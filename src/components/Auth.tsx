@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { House } from 'lucide-react';
+import { CompassMark } from './CompassMark';
 import { ApiError, api } from '../api';
 
 const msg = (e: unknown) => {
@@ -17,7 +17,7 @@ export function LoginScreen() {
   return (
     <div className="auth">
       <form onSubmit={(e) => { e.preventDefault(); login.mutate(); }}>
-        <div className="logo"><House size={28} /></div>
+        <div className="logo"><CompassMark size={56} /></div>
         <h1>Anmelden</h1>
         <p className="hint" style={{ marginTop: 0 }}>Familien-Dashboard</p>
         <div className="field"><label htmlFor="u">Benutzername</label>
@@ -40,7 +40,7 @@ export function SetupScreen() {
   return (
     <div className="auth">
       <form onSubmit={(e) => { e.preventDefault(); if (!mismatch) setup.mutate(); }}>
-        <div className="logo"><House size={28} /></div>
+        <div className="logo"><CompassMark size={56} /></div>
         <h1>Willkommen 👋</h1>
         <p className="hint" style={{ marginTop: 0 }}>Lege das <b>Superadmin-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Docker-Log).</p>
         <div className="field"><label>Einrichtungscode</label><input value={f.setupCode} onChange={(e) => set({ setupCode: e.target.value })} autoCapitalize="characters" autoCorrect="off" /></div>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Apple, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, House, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { Apple, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { api } from '../api';
 import { useApp, type View } from '../ctx';
+import { CompassMark } from './CompassMark';
 import { Popover } from './ui';
 
 export function Sidebar() {
@@ -11,7 +12,7 @@ export function Sidebar() {
   const [spin, setSpin] = useState(false);
   const [fab, setFab] = useState<HTMLElement | null>(null);
 
-  const items: { v: View; label: string; icon: typeof House; locked?: boolean }[] = [
+  const items: { v: View; label: string; icon: typeof CalendarDays; locked?: boolean }[] = [
     { v: 'calendar', label: 'Kalender', icon: CalendarDays },
     { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
     { v: 'lists', label: 'Listen', icon: ClipboardList },
@@ -27,7 +28,7 @@ export function Sidebar() {
 
   return (
     <nav className="side" aria-label="Navigation">
-      <div className="logo" aria-hidden><House size={28} strokeWidth={2.2} /></div>
+      <div className="logo" aria-hidden><CompassMark /></div>
       {items.map(({ v, label, icon: Icon, locked }) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}`} onClick={() => go(v)}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />

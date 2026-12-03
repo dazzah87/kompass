@@ -1,41 +1,44 @@
 /* ==========================================================================
-   Design: ruhiges Wanddisplay –
-   helle Flaeche, Pastell-Termine, linke Icon-Leiste, Avatar-Ringe.
+   Design „Kompass“: Seekarte statt Bilderbuch.
+   Petrol-Leiste, kuehles Kartenpapier, Rot nur fuer Nadel/Jetzt, Messing als Zier.
+   Personenfarben (Pastell) bleiben die einzigen bunten Flaechen.
    ========================================================================== */
 :root {
-  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --side-w: 92px;
+  --font: 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --side-w: 96px;
   --hour: 58px;
   --gut: 46px;
-  --r: 18px;
-  --family: #dcdfe6;
-  --fab: linear-gradient(135deg, #ffd166 0%, #f8945e 28%, #ef5f8c 52%, #9b6cf0 76%, #49c6e5 100%);
+  --r: 14px;
+  --family: #d9e1de;
+  --brass: #d4a64a;
+  --needle: #d2483b;
+  --needle-s: #eef3f1;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --page: #eef0f4; --side: #f3f4f7; --app: #ffffff; --soft: #f5f6f9; --soft-2: #eceef3;
-  --line: #eef0f4; --line-2: #e2e5eb; --text: #2b2f37; --muted: #8d93a0;
-  --accent: #ec7a4f; --on-accent: #fff; --pill: #dfe9f8; --pill-text: #34619f;
-  --side-text: #9aa0ab; --side-active: #3a3f4a; --evmix: 100%; --evtext: #2b2f37;
-  --shadow: 0 10px 30px rgba(40, 50, 80, 0.10); --shadow-sm: 0 2px 8px rgba(40, 50, 80, 0.07);
-  --danger: #d64545; --ok: #2f9e62;
+  --page: #e8edea; --side: #17414a; --app: #fbfcfb; --soft: #f0f4f2; --soft-2: #e4ebe8;
+  --line: #edf1ef; --line-2: #dce4e1; --text: #1c2b2f; --muted: #6b7d81;
+  --accent: #d2483b; --on-accent: #fff; --pill: #17414a; --pill-text: #ffffff;
+  --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 100%; --evtext: #1c2b2f;
+  --shadow: 0 12px 32px rgba(23, 65, 74, 0.12); --shadow-sm: 0 2px 8px rgba(23, 65, 74, 0.08);
+  --danger: #c63d31; --ok: #2f8a5a;
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --page: #0b0d11; --side: #111419; --app: #181b22; --soft: #1f232b; --soft-2: #272c36;
-  --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #eceff4; --muted: #8c94a2;
-  --accent: #ff8a5c; --on-accent: #1a0d06; --pill: #24324a; --pill-text: #a9c8ff;
-  --side-text: #6f7785; --side-active: #eceff4; --evmix: 38%; --evtext: #f4f6fa;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --danger: #ff6b6b; --ok: #4fd18b;
+  --page: #0c171a; --side: #0f2428; --app: #13232a; --soft: #1a2d33; --soft-2: #213840;
+  --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #e6eeec; --muted: #8ba1a4;
+  --accent: #e3b25a; --on-accent: #1d1606; --pill: #e3b25a; --pill-text: #1d1606; --needle: #e3b25a;
+  --side-text: #6e8e92; --side-active: #e6eeec; --evmix: 36%; --evtext: #f1f6f4;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --danger: #ff7a6e; --ok: #5fd39a;
 }
 [data-theme='wood'] {
   color-scheme: light;
   --page: #5d3a1f; --side: transparent; --app: #fbf6ee; --soft: #f4ebdd; --soft-2: #ecdfcb;
   --line: #f0e6d6; --line-2: #e4d5bf; --text: #3a291c; --muted: #8e7863;
-  --accent: #c9622d; --on-accent: #fff; --pill: #efdcc2; --pill-text: #7a4a22;
-  --side-text: #d8c0a1; --side-active: #3a291c; --evmix: 92%; --evtext: #3a291c;
+  --accent: #b5452a; --on-accent: #fff; --pill: #5d3a1f; --pill-text: #fbf6ee;
+  --side-text: #d8c0a1; --side-active: #fff8ee; --evmix: 92%; --evtext: #3a291c;
   --shadow: 0 10px 30px rgba(40, 20, 5, 0.25); --shadow-sm: 0 2px 8px rgba(40, 20, 5, 0.12);
   --danger: #b3261e; --ok: #3d8b4f;
 }

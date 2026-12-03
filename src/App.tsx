@@ -21,7 +21,7 @@ import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/p
 import { setWantAwake } from './lib/system';
 
 const VIEWS: View[] = ['calendar', 'chores', 'lists', 'meals', 'settings'];
-const THEME_META: Record<string, string> = { light: '#f3f4f7', dark: '#111419', wood: '#5f3b20' };
+const THEME_META: Record<string, string> = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' };
 
 const viewFromHash = (): View => {
   const v = location.hash.replace('#/', '').split('?')[0] as View;

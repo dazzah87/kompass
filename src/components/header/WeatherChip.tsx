@@ -27,7 +27,7 @@ export function WeatherChip() {
         <Popover anchor={open} onClose={() => setOpen(null)} className="wx-pop">
           <div className="muted" style={{ fontWeight: 700, fontSize: 13 }}>{settings.location.name}</div>
           <div className="wx-now">
-            <cur.icon size={56} strokeWidth={1.6} color="var(--accent)" />
+            <cur.icon size={56} strokeWidth={1.6} color="var(--brass)" />
             <div className="temp">{Math.round(d.current.temp)}°</div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 18 }}>{cur.label}</div>

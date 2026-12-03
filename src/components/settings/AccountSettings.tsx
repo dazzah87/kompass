@@ -37,6 +37,7 @@ export function AccountSettings() {
         <button className="btn danger" style={{ marginTop: 8 }} onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
       </Card>
       {myPerson && <Card title="Mein Profil & meine Kalender"><PersonCard m={myPerson} login={me.username} defaultOpen /></Card>}
+      {!myPerson && canEdit && <Card title="Meine Kalender"><p className="hint" style={{ margin: 0 }}>Dein Login ist noch keiner Person zugeordnet. Kalender verbindest du im Reiter <b>Kalender</b> – dort steht jede Person mit „Kalender verbinden“.</p></Card>}
       {canEdit && (
         <Card title="Passwort ändern">
           <form onSubmit={(e) => { e.preventDefault(); pw.mutate(); }}>

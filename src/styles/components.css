@@ -152,7 +152,7 @@
 .ring-btn .face { overflow: hidden; }
 .connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
 .btn.connect { justify-content: flex-start; min-height: 52px; gap: 10px; }
-.btn.connect:disabled { opacity: .45; }
+.btn.connect .ro { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
 .sync-cals { padding: 4px 0 12px 52px; display: grid; gap: 8px; }
 .sync-cals > label { min-height: 44px; gap: 10px; }
 a.btn { text-decoration: none; }
@@ -160,3 +160,8 @@ a.btn { text-decoration: none; }
 .auth .compass-mark { --needle-s: #c3cfcb; }
 .card.all-done { box-shadow: inset 0 0 0 2px var(--ok); }
 .card.all-done .card-head .sub { color: var(--ok); font-size: 15px; }
+.cal-owner { padding: 12px 0; border-top: 1px solid var(--line-2); }
+.cal-owner:first-of-type { border-top: 0; }
+.cal-owner h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 17px; }
+.region-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
+.region-chips .chip-btn { height: 44px; }

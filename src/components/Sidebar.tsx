@@ -7,7 +7,7 @@ import { CompassMark } from './CompassMark';
 import { Popover } from './ui';
 
 export function Sidebar() {
-  const { view, go, settings, openEvent, quickAdd } = useApp();
+  const { view, go, goHome, settings, openEvent, quickAdd } = useApp();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);
   const [fab, setFab] = useState<HTMLElement | null>(null);
@@ -28,7 +28,7 @@ export function Sidebar() {
 
   return (
     <nav className="side" aria-label="Navigation">
-      <div className="logo" aria-hidden><CompassMark /></div>
+      <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
       {items.map(({ v, label, icon: Icon, locked }) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}`} onClick={() => go(v)}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />

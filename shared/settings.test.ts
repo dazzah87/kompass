@@ -36,7 +36,9 @@ describe('normalizeSettings', () => {
 
 describe('Feiertage/Schulferien-Einstellung', () => {
   it('nimmt nur gültige Bundesländer', () => {
-    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'BB', school: false } }).holidays).toEqual({ region: 'BB', public: true, school: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'BB', school: false } }).holidays).toEqual({ region: 'BB', public: true, school: false, schoolRegions: ['BE'] });
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: ['BE', 'BB', 'BB', 'XX'] } }).holidays.schoolRegions).toEqual(['BE', 'BB']);
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: [] } }).holidays.schoolRegions).toEqual(['BE']);
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'XX' } }).holidays.region).toBe('BE');
   });
 });

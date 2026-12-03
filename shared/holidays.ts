@@ -11,7 +11,7 @@ export type Region = keyof typeof REGIONS;
 export const isRegion = (v: unknown): v is Region => typeof v === 'string' && v in REGIONS;
 
 /** Ein freier Tag oder Zeitraum; end inklusive (YYYY-MM-DD) */
-export interface HolidayItem { start: string; end: string; name: string; kind: 'public' | 'school' }
+export interface HolidayItem { start: string; end: string; name: string; kind: 'public' | 'school'; /** Schulferien: fuer welche Bundeslaender */ regions?: Region[] }
 
 const key = (d: Date) => d.toISOString().slice(0, 10);
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));

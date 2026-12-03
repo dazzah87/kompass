@@ -79,11 +79,12 @@ function Shell({ me }: { me: User }) {
   }, [theme]);
 
   // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"
-  const backHome = useCallback(() => {
-    if (viewFromHash() === 'settings') return;
+  // Startansicht: Kalender, heute, Familien-Ansicht (Logo-Knopf und Leerlauf)
+  const goHome = useCallback(() => {
     setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
     go('calendar'); setCalState({ anchor: new Date(), mode: null, school: false });
   }, [go]);
+  const backHome = useCallback(() => { if (viewFromHash() !== 'settings') goHome(); }, [goHome]);
   useIdle(s?.display.idleMinutes ?? 5, backHome);
 
   useEffect(() => {
@@ -100,9 +101,9 @@ function Shell({ me }: { me: User }) {
     filter,
     toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
     clearFilter: () => setFilter([]),
-    view, go, cal: { anchor: cal.anchor, mode, school: cal.school }, setCal,
+    view, go, goHome, cal: { anchor: cal.anchor, mode, school: cal.school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, cal.anchor, cal.school, mode, setCal, showToast]);
+  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, goHome, cal.anchor, cal.school, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);

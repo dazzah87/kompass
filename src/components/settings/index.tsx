@@ -17,8 +17,9 @@ const ADV_KEY = 'pk.advanced';
 
 /**
  * Einstellungen in zwei Stufen:
- *  - einfach (iPad/iPhone, Touch): Anzeige, Familie, Mein Konto
- *  - erweitert (Rechner/Browser): zusaetzlich alle Details, Kalender, Logins, Daten
+ *  - einfach (iPad/iPhone, Touch): Anzeige, Familie, Kalender, Mein Konto
+ *  - erweitert (Rechner/Browser): zusaetzlich Allgemein, Logins, Daten
+ *  Reiter stehen alphabetisch.
  */
 export function SettingsView() {
   const { canManage, isAdmin } = useApp();
@@ -29,14 +30,14 @@ export function SettingsView() {
   const toggleAdvanced = (v: boolean) => {
     setAdvanced(v);
     try { localStorage.setItem(ADV_KEY, v ? '1' : '0'); } catch { /* egal */ }
-    if (!v && ['general', 'calendars', 'users', 'data'].includes(tab)) setTab('display');
+    if (!v && ['general', 'users', 'data'].includes(tab)) setTab('display');
   };
   const tabs: { id: Tab; label: string; icon: typeof Monitor; show: boolean }[] = [
     { id: 'display', label: 'Anzeige', icon: Monitor, show: true },
     { id: 'family', label: 'Familie', icon: Users, show: canManage },
     { id: 'account', label: 'Mein Konto', icon: KeyRound, show: true },
     { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: advanced && canManage },
-    { id: 'calendars', label: 'Kalender', icon: CalendarDays, show: advanced && canManage },
+    { id: 'calendars', label: 'Kalender', icon: CalendarDays, show: canManage },
     { id: 'users', label: 'Logins', icon: Shield, show: advanced && isAdmin },
     { id: 'data', label: 'Daten', icon: Database, show: advanced && isAdmin },
   ];
@@ -45,7 +46,7 @@ export function SettingsView() {
   return (
     <div className="settings">
       <nav className="tabs">
-        {tabs.filter((t) => t.show).map(({ id, label, icon: Icon }) => (
+        {tabs.filter((t) => t.show).sort((a, b) => a.label.localeCompare(b.label, 'de')).map(({ id, label, icon: Icon }) => (
           <button key={id} className={`tab press${tab === id ? ' on' : ''}`} onClick={() => setTab(id)}><Icon size={19} /> {label}</button>
         ))}
         {canManage && (

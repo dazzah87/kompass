@@ -10,7 +10,7 @@
   background-size: 900px 700px, auto;
 }
 .side { display: flex; flex-direction: column; align-items: stretch; padding: 18px 0; gap: 6px; min-height: 0; }
-.logo { display: grid; place-items: center; margin: 0 auto 22px; }
+.logo { display: grid; place-items: center; margin: 0 auto 22px; width: 56px; height: 56px; border-radius: 14px; }
 .nav-btn {
   display: grid; justify-items: center; gap: 5px; padding: 12px 0 10px; color: var(--side-text);
   font-size: 12px; font-weight: 600; letter-spacing: 0.01em; position: relative;

@@ -3,12 +3,16 @@
 Der Mac ist der Server: Er speichert alle Daten, holt die Kalender ab und liefert die App ans iPad und an die iPhones.
 Ideal ist ein Mac, der dauerhaft läuft (z. B. Mac mini). Ein MacBook geht auch, solange es nicht schläft.
 
+**Projektordner:** `~/Developer/Kompass` (also `/Users/<dein Benutzername>/Developer/Kompass`).
+Alle Befehle in dieser Anleitung werden dort ausgeführt; dort liegen auch die Familiendaten (`data/`) und `.env`.
+
 ## 1. Installieren
 
 ```bash
 # Homebrew (falls noch nicht da): https://brew.sh
 brew install node
-cd ~/Projekte/kompass          # Ordner, in den du das Projekt entpackt hast
+git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass
+cd ~/Developer/Kompass
 npm install
 npm run check                    # optional: prüft, dass alles funktioniert
 npm run build
@@ -68,7 +72,7 @@ Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kale
 
 ## 7. Kalender verbinden (bis zu 5 pro Person)
 
-Einstellungen → Mein Konto (eigene) oder Familie (alle Personen) → **Kalender verbinden**.
+Einstellungen → **Kalender** → bei der Person auf **Kalender verbinden** (geht auch über Familie → Person).
 
 **Empfohlen – lesen und schreiben:** Google, Outlook/Hotmail und iCloud direkt verbinden. Termine aus Kompass landen
 dann im echten Kalender, Änderungen vom Handy sind nach spätestens 1 Minute sichtbar. Einrichtung: [SYNC.md](SYNC.md).

@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function chooseView(page: Page, name: string) {
-  await page.getByLabel('Ansicht').click();
+  await page.getByLabel('Ansicht', { exact: true }).click();
   await page.locator('.menu-item', { hasText: name }).first().click();
 }
 
@@ -52,6 +52,33 @@ test.describe('Eltern', () => {
       await expectTidyHeader(page);
     });
   }
+
+  test('Logo führt zur Startansicht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.getByLabel('Startansicht').click();
+    await expect(page).toHaveURL(/#\/calendar$/);
+    await expect(page.locator('.dayhead')).toHaveCount(7);
+  });
+
+  test('Einstellungen: Reiter alphabetisch, Kalender auch ohne „Erweitert“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tabs .tab').first()).toBeVisible();
+    const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
+    expect(labels).toContain('Kalender');
+  });
+
+  test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await page.getByRole('button', { name: /Kalender verbinden/ }).first().click();
+    await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
+    await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');
+    await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
+  });
 
   test('Stundenplan mit einem Knopf', async ({ page }) => {
     await page.setViewportSize(IPAD);

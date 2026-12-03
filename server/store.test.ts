@@ -38,12 +38,23 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
+describe('migrate v6 -> v7', () => {
+  it('leert den Feiertags-Speicher (neuer Aufbau) und ergänzt die Schulferien-Länder', () => {
+    const old = { ...seed(), version: 6, holidayCache: { region: 'BE', fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
+    delete (old.settings as { holidays: Record<string, unknown> }).holidays.schoolRegions;
+    const db = migrate(old);
+    expect(db.version).toBe(7);
+    expect(db.holidayCache).toBeNull();
+    expect(db.settings.holidays.schoolRegions).toEqual(['BE']);
+  });
+});
+
 describe('migrate v4 -> v6', () => {
   it('legt Konten, Stundenpläne und Feiertags-Speicher an, ohne Daten zu verlieren', () => {
     const old = { ...seed(), version: 4 } as Record<string, unknown>;
     delete old.accounts; delete old.timetables; delete old.holidayCache;
     const db = migrate(old);
-    expect(db.version).toBe(6);
+    expect(db.version).toBe(7);
     expect(db.accounts).toEqual([]);
     expect(db.timetables).toEqual([]);
     expect(db.holidayCache).toBeNull();
@@ -53,7 +64,7 @@ describe('migrate v4 -> v6', () => {
   it('ergänzt die Feiertags-Einstellung (Berlin) in alten Einstellungen', () => {
     const old = { ...seed(), version: 5 } as Record<string, unknown>;
     delete (old.settings as Record<string, unknown>).holidays;
-    expect(migrate(old).settings.holidays).toEqual({ region: 'BE', public: true, school: true });
+    expect(migrate(old).settings.holidays).toEqual({ region: 'BE', public: true, school: true, schoolRegions: ['BE'] });
   });
 });
 

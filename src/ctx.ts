@@ -24,6 +24,8 @@ export interface AppCtx {
   clearFilter: () => void;
   view: View;
   go: (view: View) => void;
+  /** Zur Startansicht: Kalender, heute, alle Personen */
+  goHome: () => void;
   /** school = Stundenplan statt Kalender (ein Knopfdruck in der Kopfzeile) */
   cal: { anchor: Date; mode: CalView; school: boolean };
   setCal: (p: Partial<{ anchor: Date; mode: CalView; school: boolean }>) => void;

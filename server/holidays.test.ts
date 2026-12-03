@@ -11,17 +11,23 @@ const PUBLIC = [
   { startDate: '2026-03-08', endDate: '2026-03-08', name: name('Internationaler Frauentag'), nationwide: false, subdivisions: [{ code: 'DE-BE' }, { code: 'DE-MV' }] },
   { startDate: '2026-08-08', endDate: '2026-08-08', name: name('Friedensfest'), nationwide: false, regionalScope: 'Local', subdivisions: [{ code: 'DE-BE' }] },
 ];
-const SCHOOL = [{ startDate: '2026-12-21', endDate: '2027-01-02', name: name('Weihnachtsferien'), nationwide: false, subdivisions: [{ code: 'DE-BE' }] }];
+const SCHOOL: Record<string, object[]> = {
+  'DE-BE': [{ startDate: '2026-12-21', endDate: '2027-01-02', name: name('Weihnachtsferien'), nationwide: false, subdivisions: [{ code: 'DE-BE' }] }],
+  'DE-BB': [
+    { startDate: '2026-12-21', endDate: '2027-01-02', name: name('Weihnachtsferien'), nationwide: false, subdivisions: [{ code: 'DE-BB' }] },
+    { startDate: '2026-12-07', endDate: '2026-12-08', name: name('Beweglicher Ferientag'), nationwide: false, subdivisions: [{ code: 'DE-BB' }] },
+  ],
+};
 
 vi.mock('./net.js', async (orig) => ({
   ...(await orig<typeof import('./net.js')>()),
   request: vi.fn(async (u: URL) => {
     calls.push(u.toString());
     if (fail) throw new Error('getaddrinfo ENOTFOUND');
-    return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL : PUBLIC) };
+    return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL[u.searchParams.get('subdivisionCode')!] ?? [] : PUBLIC) };
   }),
 }));
-const { refreshHolidays, holidayItems, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
+const { refreshHolidays, holidayItems, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
 const { getDb } = await import('./store');
 
 let t: ReturnType<typeof testApp>;
@@ -60,12 +66,14 @@ describe('Feiertage & Schulferien', () => {
     expect(holidayItems(...dec)).toEqual([]);
   });
 
-  it('Bundesland wechseln lädt neu', async () => {
+  it('Schulferien für mehrere Länder: gleiche Ferien nur einmal, mit beiden Kürzeln', async () => {
     await refreshHolidays();
-    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { region: 'BB' } } });
-    expect(getDb().settings.holidays.region).toBe('BB');
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BE', 'BB'] } } });
     await refreshHolidays();
     expect(calls.some((c) => c.includes('subdivisionCode=DE-BB'))).toBe(true);
+    const r = await t.call('GET', `/events?from=${dec[0].toISOString()}&to=${dec[1].toISOString()}`, { cookie: admin });
+    const titles = r.json.filter((e: { calendarName: string }) => e.calendarName === 'Schulferien').map((e: { title: string }) => e.title);
+    expect(titles).toEqual(['🎒 Beweglicher Ferientag (BB)', '🎒 Weihnachtsferien (BE, BB)']);
   });
 
   it('ohne Netz: wartet nach einem Fehler eine Stunde statt ständig neu zu fragen', async () => {
@@ -78,5 +86,11 @@ describe('Feiertage & Schulferien', () => {
     vi.spyOn(Date, 'now').mockReturnValue(later);
     fail = false;
     expect(await refreshHolidays()).toBe(true);
+  });
+
+  it('mergeSchool: gleiche Ferien zusammen, verschiedene getrennt, sortiert', () => {
+    const w = { start: '2026-12-21', end: '2027-01-02', name: 'Weihnachtsferien', kind: 'school' as const };
+    const h = { start: '2026-10-19', end: '2026-10-31', name: 'Herbstferien', kind: 'school' as const };
+    expect(mergeSchool([['BE', [w]], ['BB', [w, h]]])).toEqual([{ ...h, regions: ['BB'] }, { ...w, regions: ['BE', 'BB'] }]);
   });
 });

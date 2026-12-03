@@ -15,7 +15,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
   const add = useMutation({ mutationFn: () => api.addMember({ name: name.trim(), emoji: '🧒', color: '' }), onSuccess: () => { setName(''); void qc.invalidateQueries({ queryKey: ['members'] }); } });
   const loginOf = (id: string) => users.data?.find((u) => u.memberId === id)?.username;
   return (
-    <Card title="Familie" hint="Jede Person hat eine Farbe. Alle Termine ihrer verknüpften Konten (bis zu 5) erscheinen in dieser Farbe.">
+    <Card title="Familie" hint="Jede Person hat eine Farbe. Tippe auf eine Person, um Foto, Farbe und Kalender (Gmail, Outlook, iCloud) einzustellen – oder nutze den Reiter „Kalender“.">
       {members.map((m) => <PersonCard key={m.id} m={m} login={loginOf(m.id)} onCreateLogin={() => onCreateLogin(m.id)} />)}
       {members.length < 10 && (
         <form className="addbar" onSubmit={(e) => { e.preventDefault(); if (name.trim()) add.mutate(); }}>

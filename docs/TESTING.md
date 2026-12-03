@@ -17,7 +17,7 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/settings.test.ts`, `shared/palette.test.ts` | Einstellungs-Validierung, Migration alter Einstellungen, Farben |
 | `server/auth.test.ts` | Passwort-Hashing, Regeln |
 | `server/calendar.test.ts` | iCal: Wiederholungen, Zeitzonen, Ganztägiges, Abgesagtes, URL-Prüfung |
-| `server/store.test.ts` | Datei-Migration v1→v6, Rücksetzen wiederkehrender Aufgaben |
+| `server/store.test.ts` | Datei-Migration v1→v7, Rücksetzen wiederkehrender Aufgaben |
 | `server/api.test.ts` | Ende-zu-Ende über die echte App: Rollen, CSRF, Tokens, 5-Kalender-Limit, Profil, Suche, Export |
 | `server/security.test.ts` | Einrichtungscode (Format, Bremse, gleichzeitige Anfragen), Login-Bremse pro Benutzer, Proxy-IP, Cookie-Verlängerung, SSRF/DNS-Rebinding |
 | `server/routes.test.ts` | jeder API-Bereich: Einstellungen, Personen (Löschen kaskadiert), Kalender-Konten, Serien/Auslassen, Aufgaben, Essen, Suche |

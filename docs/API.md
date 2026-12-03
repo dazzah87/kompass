@@ -49,7 +49,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 
 **Ganztägige Termine**: `start`/`end` als `YYYY-MM-DD`, Ende **exklusiv** (ein Tag: `2026-12-24` bis `2026-12-25`). Sonst ISO-Zeitstempel.
 **Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie.
-**Feiertage/Schulferien** erscheinen in `GET /events` mit `origin: 'holiday'` (Quelle: openholidaysapi.org, Bundesland in `settings.holidays`).
+**Feiertage/Schulferien** erscheinen in `GET /events` mit `origin: 'holiday'` (Quelle: openholidaysapi.org; `settings.holidays.region` = Feiertage, `settings.holidays.schoolRegions` = Schulferien, auch mehrere Länder).
 **Kalender-Anbieter**: `provider` = `google|outlook|icloud|ics` (bei `ics` wird ein bekannter Link automatisch erkannt).
 
 ## Beispiel: Kurzbefehl „Auf die Einkaufsliste“

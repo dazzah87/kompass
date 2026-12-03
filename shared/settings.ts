@@ -29,7 +29,8 @@ export interface Settings {
   todos: { keepDoneDays: number };
   features: { mealPlanner: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
-  holidays: { region: Region; public: boolean; school: boolean };
+  /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
+  holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -42,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   display: { idleMinutes: 5, showSeconds: false },
   todos: { keepDoneDays: 3 },
   features: { mealPlanner: false },
-  holidays: { region: 'BE', public: true, school: true },
+  holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
 
 type Patch = Record<string, unknown>;
@@ -93,7 +94,13 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
-  next.holidays = { region: isRegion(h.region) ? h.region : ch.region, public: or(bool(h.public), ch.public), school: or(bool(h.school), ch.school) };
+  const region = isRegion(h.region) ? h.region : ch.region;
+  const picked = Array.isArray(h.schoolRegions) ? [...new Set(h.schoolRegions.filter(isRegion))] : null;
+  next.holidays = {
+    region, public: or(bool(h.public), ch.public), school: or(bool(h.school), ch.school),
+    // Mindestens ein Land; alte Einstellungen ohne Liste: das Feiertags-Land
+    schoolRegions: picked?.length ? picked : ch.schoolRegions?.length ? ch.schoolRegions : [region],
+  };
   return next;
 }
 

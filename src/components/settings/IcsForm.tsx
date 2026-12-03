@@ -4,15 +4,16 @@ import { RefreshCw } from 'lucide-react';
 import { PROVIDER_HELP, PROVIDER_INFO, feedUrlProblem, providerFromEmail, providerFromUrl } from '../../../shared/providers';
 import type { CalendarProvider } from '../../../shared/types';
 import { api } from '../../api';
+import { linkify } from '../../lib/linkify';
 import { errMsg } from './common';
 
-type Real = Exclude<CalendarProvider, 'demo'>;
+export type Real = Exclude<CalendarProvider, 'demo'>;
 const CHOICES: Real[] = ['google', 'outlook', 'icloud', 'ics'];
 
 /** Kalender nur lesen per geheimem iCal-Link (ohne Anmeldung beim Anbieter). */
-export function IcsForm({ memberId, onDone }: { memberId: string | null; onDone: () => void }) {
+export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: string | null; initial?: Real; onDone: () => void }) {
   const qc = useQueryClient();
-  const [provider, setProvider] = useState<Real>('ics');
+  const [provider, setProvider] = useState<Real>(initial);
   const [account, setAccount] = useState('');
   const [url, setUrl] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -39,7 +40,7 @@ export function IcsForm({ memberId, onDone }: { memberId: string | null; onDone:
       <div className="seg" style={{ marginBottom: 8 }}>
         {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
       </div>
-      <p className="hint">{PROVIDER_HELP[provider]}</p>
+      <p className="hint">{linkify(PROVIDER_HELP[provider]).map((p, i) => (p.href ? <a key={i} href={p.href} target="_blank" rel="noreferrer">{p.text}</a> : p.text))}</p>
       <div className="field"><label>Kalender-Link einfügen</label>
         <input value={url} onChange={(e) => onUrl(e.target.value)} placeholder="https://… oder webcal://…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </div>

@@ -51,6 +51,8 @@ Dauerbetrieb, Zugriff von unterwegs (Tailscale) und iPad-Kiosk: **[docs/SETUP-ma
 | `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – alles muss grün sein |
 | `npm test` | nur Tests |
 | `npm run service:install` | als macOS-Dienst starten (Autostart) |
+| `npm run service:stop` / `service:start` / `service:status` | Server anhalten, wieder starten, prüfen |
+| `npm run service:remove` | Autostart ganz entfernen |
 | `npm run reset-password -- admin "neues-passwort"` | ausgesperrt? (Server vorher stoppen) |
 
 ## Lizenz

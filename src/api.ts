@@ -1,6 +1,6 @@
 import type {
   AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
-  RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Todo, TodoList, User, WriteTarget,
+  RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
 } from '../shared/types';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
@@ -93,6 +93,11 @@ export const api = {
   addRemoteEvent: (t: WriteTarget, e: EventInput) => req('POST', '/sync/events', { ...t, ...e }),
   updateRemoteEvent: (ref: RemoteRef, e: EventInput) => req('PATCH', '/sync/events', { ...e, ref }),
   deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => req('POST', '/sync/events/delete', { ref, scope, start, allDay }),
+
+  // Stundenplan
+  timetables: () => req<Timetable[]>('GET', '/timetables'),
+  saveTimetable: (memberId: string, t: Omit<Timetable, 'memberId'>) => req<Timetable>('PUT', `/timetables/${memberId}`, t),
+  deleteTimetable: (memberId: string) => req('DELETE', `/timetables/${memberId}`),
 
   // Aufgaben & Listen
   todos: () => req<Todo[]>('GET', '/todos'),

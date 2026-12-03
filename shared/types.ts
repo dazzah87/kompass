@@ -67,7 +67,7 @@ export interface CalendarSourcePrivate extends CalendarSource {
   url: string;
 }
 
-export type EventOrigin = 'local' | 'feed' | 'demo' | 'remote';
+export type EventOrigin = 'local' | 'feed' | 'demo' | 'remote' | 'holiday';
 
 export interface CalendarEvent {
   id: string;
@@ -211,4 +211,16 @@ export interface SearchResult {
 }
 
 /** Live-Aktualisierung: Server meldet, welcher Bereich sich geaendert hat */
-export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users';
+export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users' | 'timetables';
+
+// ---------- Stundenplan (manuell gepflegt) ----------
+
+/** Eine Schulstunde: Beginn/Ende als HH:MM */
+export interface Period { start: string; end: string }
+export interface TimetableCell { subject: string; room?: string }
+export interface Timetable {
+  memberId: string;
+  periods: Period[];
+  /** Schluessel "<Wochentag 1-5>-<Stunde ab 0>", z. B. "1-0" = Montag, 1. Stunde */
+  cells: Record<string, TimetableCell>;
+}

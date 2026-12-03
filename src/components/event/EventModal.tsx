@@ -18,6 +18,7 @@ const DURATIONS: [number, string][] = [[30, '30 Min'], [60, '1 Std'], [120, '2 S
 export function EventModal({ src, onClose }: { src: CalendarEvent | EventDraft; onClose: () => void }) {
   const existing = isEvent(src) ? src : null;
   const accounts = useSyncAccounts();
+  if (existing?.origin === 'holiday') return <EventDetails e={existing} onClose={onClose} note={`${existing.calendarName} · Quelle: openholidaysapi.org (Einstellungen → Kalender)`} />;
   if (existing && !existing.local && !existing.remote) return <EventDetails e={existing} onClose={onClose} />;
   const acc = existing?.remote && accounts.data?.find((a) => a.id === existing.remote!.accountId);
   if (acc && acc.provider === 'caldav' && existing!.remote!.recurring) {

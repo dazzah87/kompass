@@ -54,7 +54,7 @@ function Shell({ me }: { me: User }) {
 
   const [view, setView] = useState<View>(viewFromHash);
   const [filter, setFilter] = useState<string[]>([]);
-  const [cal, setCalState] = useState<{ anchor: Date; mode: CalView | null }>({ anchor: new Date(), mode: null });
+  const [cal, setCalState] = useState<{ anchor: Date; mode: CalView | null; school: boolean }>({ anchor: new Date(), mode: null, school: false });
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
@@ -69,10 +69,11 @@ function Shell({ me }: { me: User }) {
   // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
   const s = settings.data;
   const startView: CalView = prefs.view !== 'family' ? prefs.view : s?.calendar.defaultView ?? 'week';
-  const mode = cal.mode ?? startView;
+  // Stundenplan blaettert wochenweise
+  const mode = cal.school ? 'week' : cal.mode ?? startView;
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
-  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
+  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView; school: boolean }>) => setCalState((c) => ({ ...c, ...p })), []);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
   const theme = s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : 'light';
@@ -91,7 +92,7 @@ function Shell({ me }: { me: User }) {
       idle.current = window.setTimeout(() => {
         if (viewFromHash() === 'settings') return;
         setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
-        go('calendar'); setCalState({ anchor: new Date(), mode: null });
+        go('calendar'); setCalState({ anchor: new Date(), mode: null, school: false });
       }, idleMin * 60_000);
     };
     reset();
@@ -121,9 +122,9 @@ function Shell({ me }: { me: User }) {
     filter,
     toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
     clearFilter: () => setFilter([]),
-    view, go, cal: { anchor: cal.anchor, mode }, setCal,
+    view, go, cal: { anchor: cal.anchor, mode, school: cal.school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, cal.anchor, mode, setCal, showToast]);
+  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, cal.anchor, cal.school, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);

@@ -12,7 +12,7 @@ export const sortTodos = (a: Todo, b: Todo) => Number(a.done) - Number(b.done) |
 /** Ein Eintrag: grosser Haken zum Abhaken; Loeschen ist rueckgaengig machbar (wichtig am Wand-Display). */
 export function TodoRow({ t, members, showMember = true }: { t: Todo; members: Member[]; showMember?: boolean }) {
   const { toggle, remove, add } = useTodoMutations();
-  const { toast } = useApp();
+  const { toast, canManage } = useApp();
   const m = memberOf(members, t.memberId);
   const del = () => {
     remove.mutate(t.id);
@@ -32,7 +32,8 @@ export function TodoRow({ t, members, showMember = true }: { t: Todo; members: M
           </div>
         )}
       </div>
-      <button className="del press" onClick={del} aria-label={`„${t.title}“ löschen`}><Trash2 size={18} /></button>
+      {/* Am Wand-Display (Kinder) nur abhaken, nicht loeschen */}
+      {canManage && <button className="del press" onClick={del} aria-label={`„${t.title}“ löschen`}><Trash2 size={18} /></button>}
     </div>
   );
 }

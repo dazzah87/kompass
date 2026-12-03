@@ -22,13 +22,15 @@
 - **User** = Login (Rolle `admin` | `member` | `display`), optional mit `memberId` verknüpft. `onboardedAt` steuert den Assistenten.
 - **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
 - **SyncAccount** = per Anmeldung (Google/Microsoft, OAuth+PKCE) oder App-Passwort (iCloud/CalDAV) verbundenes Konto, lesen + schreiben, zählt zum 5er-Limit. Zugangsdaten nur in `SyncAccountPrivate.secret` (serverseitig). Adapter je Anbieter: `server/sync/*`. Termine daraus tragen `remote` (Verweis zum Bearbeiten).
+- **Timetable** = Stundenplan einer Person (`periods`, `cells` mit Schlüssel „Tag-Stunde“), manuell gepflegt.
+- **holidayCache** = Feiertage/Schulferien aus OpenHolidays fürs gewählte Bundesland; täglich erneuert, bleibt bei Netzausfall. Ohne Daten rechnet `shared/holidays.ts` die Feiertage aus. Im Kalender als `origin: 'holiday'`.
 - **Member.photo** = Version des Fotos in `data/photos/<id>.jpg|png|webp` (Rechte 600), Prüfung per Magic Bytes (`shared/image.ts`).
 - **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
 - **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/store.ts → migrate()` (v1 → … → v5). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/store.ts → migrate()` (v1 → … → v6). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Rollen
 

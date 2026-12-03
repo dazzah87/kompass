@@ -5,6 +5,7 @@ import { useMedia } from '../../hooks';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
 import { CalendarsOverview } from './CalendarsOverview';
+import { HolidaySettings } from './HolidaySettings';
 import { DataSettings } from './DataSettings';
 import { DisplaySettings } from './DisplaySettings';
 import { FamilySettings } from './FamilySettings';
@@ -58,7 +59,7 @@ export function SettingsView() {
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings />}
         {tab === 'general' && <GeneralSettings />}
-        {tab === 'calendars' && <CalendarsOverview />}
+        {tab === 'calendars' && <><CalendarsOverview /><HolidaySettings /></>}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}
       </div>

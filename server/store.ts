@@ -3,11 +3,12 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join, resolve } from 'node:path';
 import { nextFreePastel } from '../shared/palette.js';
 import { normalizeSettings, type Settings } from '../shared/settings.js';
-import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Todo, Topic, User, UserPrivate } from '../shared/types.js';
+import type { HolidayItem, Region } from '../shared/holidays.js';
+import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, Topic, User, UserPrivate } from '../shared/types.js';
 import { notify } from './bus.js';
 
 export const TZ = process.env.TZ || 'Europe/Berlin';
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export interface Session {
   id: string;
@@ -33,7 +34,12 @@ export interface Db {
   events: LocalEvent[];
   todos: Todo[];
   meals: Meal[];
+  timetables: Timetable[];
+  /** Zwischenspeicher fuer Feiertage/Schulferien aus OpenHolidays (bleibt bei Netzausfall erhalten) */
+  holidayCache: HolidayCache | null;
 }
+
+export interface HolidayCache { region: Region; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
 
 export const uid = () => randomUUID().replace(/-/g, '').slice(0, 12);
 export const nowIso = () => new Date().toISOString();
@@ -60,6 +66,8 @@ export function seed(): Db {
       { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, enabled: true, url: 'demo:', lastSync: null, lastError: null },
     ],
     accounts: [],
+    timetables: [],
+    holidayCache: null,
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),
@@ -111,7 +119,13 @@ export function migrate(raw: any): Db {
     db.accounts = [];
     db.version = 5;
   }
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals'] as const) db[k] ??= [];
+  if (db.version === 5) {
+    db.timetables = [];
+    db.holidayCache = null;
+    db.version = 6;
+  }
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables'] as const) db[k] ??= [];
+  db.holidayCache ??= null;
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);
   return db;

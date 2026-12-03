@@ -4,13 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from './app.js';
 import { resetLoginThrottle, setupCode } from './auth.js';
-import { initStore } from './store.js';
+import { getDb, initStore, nowIso } from './store.js';
 
 export const ADMIN = { username: 'admin', password: 'admin-passwort-1' };
 
 export function testApp() {
   initStore(mkdtempSync(join(tmpdir(), 'kompass-test-')));
   resetLoginThrottle();
+  // Kein Netz in Tests: frischer, leerer Feiertags-Speicher verhindert Abrufe bei OpenHolidays
+  getDb().holidayCache = { region: getDb().settings.holidays.region, fetchedAt: nowIso(), from: '2000-01-01', to: '2100-12-31', items: [] };
   const app = createApp({ serveWeb: false });
 
   /** Anfrage mit optionalem Cookie/Token. Liefert Status, JSON und gesetztes Cookie. */

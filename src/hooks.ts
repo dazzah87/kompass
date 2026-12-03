@@ -35,7 +35,7 @@ export function useMedia(query: string) {
 /** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
 const AFFECTS: Record<Topic, string[]> = {
   settings: ['settings'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events'],
-  events: ['events'], todos: ['todos'], meals: ['meals'], users: ['users', 'auth'],
+  events: ['events'], todos: ['todos'], meals: ['meals'], users: ['users', 'auth'], timetables: ['timetables'],
 };
 export function useLive() {
   const qc = useQueryClient();
@@ -67,6 +67,7 @@ export const useMembers = () => useQuery({ queryKey: ['members'], queryFn: api.m
 export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: api.calendars });
 export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
+export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
 export const useTodos = () => useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN });
 
 export function useEvents(from: Date, to: Date) {

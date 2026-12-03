@@ -15,6 +15,8 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 | Serien-Termine | `shared/recurrence.ts` (rein) → `server/calendar.ts` (`localEvents`) |
 | Kalender-Anbieter (Gmail/Outlook/iCloud) | `shared/providers.ts` (Erkennung, Hilfetexte, Link-Fehler) |
 | Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts`), `server/routes/sync.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
+| Feiertage/Schulferien | `shared/holidays.ts` (Regeln, Rückfall), `server/holidays.ts` (OpenHolidays + Zwischenspeicher), `settings/HolidaySettings.tsx` |
+| Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
 | Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
@@ -24,7 +26,7 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 | Aufgaben/Listen | `src/components/todos/*` |
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` (einfach: Display/Family/Account; erweitert: General/Calendars/Users/Data) |
-| Styles | `src/styles/{theme,components,calendar,layout}.css` |
+| Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
 | Name/Version/Repo | `shared/app.ts` + `package.json` |
 
 Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`.

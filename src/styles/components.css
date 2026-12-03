@@ -11,7 +11,7 @@
   background: var(--app); margin-bottom: 8px; box-shadow: var(--shadow-sm);
 }
 .check {
-  width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--cs); flex: none; display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cs); flex: none; display: grid; place-items: center;
   color: #fff; transition: background 0.15s, transform 0.1s;
 }
 .item.done .check { background: var(--cs); }
@@ -158,3 +158,5 @@
 a.btn { text-decoration: none; }
 .wx-chip.dim { opacity: .5; }
 .auth .compass-mark { --needle-s: #c3cfcb; }
+.card.all-done { box-shadow: inset 0 0 0 2px var(--ok); }
+.card.all-done .card-head .sub { color: var(--ok); font-size: 15px; }

@@ -11,6 +11,7 @@ import { photoRoutes } from './routes/photos.js';
 import { searchRoutes } from './routes/search.js';
 import { syncRoutes } from './routes/sync.js';
 import { streamRoutes } from './routes/stream.js';
+import { timetableRoutes } from './routes/timetables.js';
 import { todoRoutes } from './routes/todos.js';
 
 const CSP = [
@@ -37,7 +38,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Alles unter /api ausser /api/auth/* verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') ? next() : authenticate(c, next)));
 
-  for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, calendarRoutes, eventRoutes, syncRoutes, todoRoutes, searchRoutes, streamRoutes]) app.route('/api', r);
+  for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, calendarRoutes, eventRoutes, syncRoutes, timetableRoutes, todoRoutes, searchRoutes, streamRoutes]) app.route('/api', r);
   app.all('/api/*', (c) => c.json({ error: 'not found' }, 404));
 
   if (serveWeb) {

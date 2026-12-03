@@ -45,7 +45,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             <span className="grow" />
-            <button className="btn danger sm" onClick={() => confirm(`${m.name} entfernen? Termine und Aufgaben bleiben erhalten, verknüpfte Kalender werden getrennt.`) && del.mutate()}>
+            <button className="btn danger sm" onClick={() => confirm(`${m.name} entfernen? Termine und Aufgaben bleiben erhalten, verknüpfte Kalender und Stundenplan werden entfernt.`) && del.mutate()}>
               <Trash2 size={15} /> Person entfernen
             </button>
           </div>

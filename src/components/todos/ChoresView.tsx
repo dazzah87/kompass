@@ -19,11 +19,12 @@ export function ChoresView() {
       {cols.map((col) => {
         const mine = chores.filter((t) => t.memberId === col.id).sort(sortTodos);
         const done = mine.filter((t) => t.done).length;
+        const allDone = mine.length > 0 && done === mine.length;
         return (
-          <section className="card" key={col.id ?? 'family'}>
+          <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
-              <div><h2>{col.name}</h2><div className="sub">{done} von {mine.length} erledigt</div></div>
+              <div><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}

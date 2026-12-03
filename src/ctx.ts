@@ -24,8 +24,9 @@ export interface AppCtx {
   clearFilter: () => void;
   view: View;
   go: (view: View) => void;
-  cal: { anchor: Date; mode: CalView };
-  setCal: (p: Partial<{ anchor: Date; mode: CalView }>) => void;
+  /** school = Stundenplan statt Kalender (ein Knopfdruck in der Kopfzeile) */
+  cal: { anchor: Date; mode: CalView; school: boolean };
+  setCal: (p: Partial<{ anchor: Date; mode: CalView; school: boolean }>) => void;
   openEvent: (e: CalendarEvent | EventDraft) => void;
   quickAdd: (list: TodoList) => void;
   openSearch: () => void;

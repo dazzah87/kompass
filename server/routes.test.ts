@@ -154,3 +154,25 @@ describe('Profilfotos', () => {
     expect((await get('/members/m-1/photo')).status).toBe(404);
   });
 });
+
+describe('Stundenplan', () => {
+  const plan = { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells: { '1-0': { subject: 'Mathe', room: '12' }, '5-1': { subject: 'Sport' } } };
+  it('Eltern legen an, alle sehen ihn, Display darf nicht ändern', async () => {
+    const t = testApp();
+    const admin = await t.setupAdmin();
+    expect((await t.call('PUT', '/timetables/m-3', { cookie: admin, body: plan })).status).toBe(200);
+    const { cookie: display } = await t.userCookie(admin, 'wand', 'display');
+    expect((await t.call('GET', '/timetables', { cookie: display })).json).toEqual([{ memberId: 'm-3', ...plan }]);
+    expect((await t.call('PUT', '/timetables/m-3', { cookie: display, body: plan })).status).toBe(403);
+  });
+
+  it('prüft Eingaben und Person; Person löschen entfernt den Plan', async () => {
+    const t = testApp();
+    const admin = await t.setupAdmin();
+    expect((await t.call('PUT', '/timetables/gibts-nicht', { cookie: admin, body: plan })).status).toBe(404);
+    expect((await t.call('PUT', '/timetables/m-3', { cookie: admin, body: { periods: [{ start: 'x', end: 'y' }] } })).status).toBe(400);
+    await t.call('PUT', '/timetables/m-3', { cookie: admin, body: plan });
+    await t.call('DELETE', '/members/m-3', { cookie: admin });
+    expect((await t.call('GET', '/timetables', { cookie: admin })).json).toEqual([]);
+  });
+});

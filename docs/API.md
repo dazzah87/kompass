@@ -38,6 +38,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 100 Tage) |
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
+| GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{periods:[{start,end}], cells:{"1-0":{subject, room?}}}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0) |
 | GET/POST/PATCH/DELETE | `/todos[/:id]` | alle | `list`: `chores`/`todo`/`shopping`; `{done:true}` hakt ab |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
@@ -48,6 +49,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 
 **Ganztägige Termine**: `start`/`end` als `YYYY-MM-DD`, Ende **exklusiv** (ein Tag: `2026-12-24` bis `2026-12-25`). Sonst ISO-Zeitstempel.
 **Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie.
+**Feiertage/Schulferien** erscheinen in `GET /events` mit `origin: 'holiday'` (Quelle: openholidaysapi.org, Bundesland in `settings.holidays`).
 **Kalender-Anbieter**: `provider` = `google|outlook|icloud|ics` (bei `ics` wird ein bekannter Link automatisch erkannt).
 
 ## Beispiel: Kurzbefehl „Auf die Einkaufsliste“

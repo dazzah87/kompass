@@ -1,4 +1,5 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
+import { isRegion, type Region } from './holidays';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
@@ -27,6 +28,8 @@ export interface Settings {
   };
   todos: { keepDoneDays: number };
   features: { mealPlanner: boolean };
+  /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
+  holidays: { region: Region; public: boolean; school: boolean };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -39,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   display: { idleMinutes: 5, showSeconds: false },
   todos: { keepDoneDays: 3 },
   features: { mealPlanner: false },
+  holidays: { region: 'BE', public: true, school: true },
 };
 
 type Patch = Record<string, unknown>;
@@ -87,6 +91,9 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   };
   next.todos = { keepDoneDays: or(int(obj(p.todos).keepDoneDays, 0, 60), cur.todos.keepDoneDays) };
   next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };
+  const h = obj(p.holidays);
+  const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
+  next.holidays = { region: isRegion(h.region) ? h.region : ch.region, public: or(bool(h.public), ch.public), school: or(bool(h.school), ch.school) };
   return next;
 }
 

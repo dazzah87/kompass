@@ -33,3 +33,10 @@ describe('normalizeSettings', () => {
     expect(s.calendar).toEqual(DEFAULT_SETTINGS.calendar);
   });
 });
+
+describe('Feiertage/Schulferien-Einstellung', () => {
+  it('nimmt nur gültige Bundesländer', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'BB', school: false } }).holidays).toEqual({ region: 'BB', public: true, school: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'XX' } }).holidays.region).toBe('BE');
+  });
+});

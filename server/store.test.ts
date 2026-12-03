@@ -38,14 +38,22 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
-describe('migrate v4 -> v5', () => {
-  it('legt die Liste verbundener Konten an, ohne Daten zu verlieren', () => {
+describe('migrate v4 -> v6', () => {
+  it('legt Konten, Stundenpläne und Feiertags-Speicher an, ohne Daten zu verlieren', () => {
     const old = { ...seed(), version: 4 } as Record<string, unknown>;
-    delete old.accounts;
+    delete old.accounts; delete old.timetables; delete old.holidayCache;
     const db = migrate(old);
-    expect(db.version).toBe(5);
+    expect(db.version).toBe(6);
     expect(db.accounts).toEqual([]);
+    expect(db.timetables).toEqual([]);
+    expect(db.holidayCache).toBeNull();
     expect(db.members).toEqual(seed().members);
+  });
+
+  it('ergänzt die Feiertags-Einstellung (Berlin) in alten Einstellungen', () => {
+    const old = { ...seed(), version: 5 } as Record<string, unknown>;
+    delete (old.settings as Record<string, unknown>).holidays;
+    expect(migrate(old).settings.holidays).toEqual({ region: 'BE', public: true, school: true });
   });
 });
 

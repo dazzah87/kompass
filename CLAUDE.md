@@ -32,7 +32,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
 | Name/Version/Repo | `shared/app.ts` + `package.json` |
 
-Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`.
+Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).
 
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste. Nur Dateien aus der Karte lesen, die die Aufgabe braucht.

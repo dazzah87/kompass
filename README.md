@@ -92,6 +92,7 @@ cd ~/Developer/Kompass && git pull && npm install && npm run build && npm run se
 | [docs/API.md](docs/API.md) | REST-API für Kurzbefehle und Apps |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |
 | [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | Verschobene Ideen (z. B. IServ-Anbindung) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | Mitmachen · Sicherheitslücken melden |
 | [CLAUDE.md](CLAUDE.md) | Arbeitsanweisung für Claude (KI-Assistent) |
 

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # macOS: Kompass beim Anmelden automatisch starten (launchd) und bei Absturz neu starten.
-#   bash scripts/install-macos-service.sh          installieren/aktualisieren
-#   bash scripts/install-macos-service.sh remove   entfernen
+#   bash scripts/install-macos-service.sh          installieren/aktualisieren (und starten)
+#   bash scripts/install-macos-service.sh stop     anhalten (startet erst bei der naechsten Anmeldung wieder)
+#   bash scripts/install-macos-service.sh start    wieder starten
+#   bash scripts/install-macos-service.sh status   laeuft er?
+#   bash scripts/install-macos-service.sh remove   ganz entfernen (kein Autostart mehr)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 LABEL="de.kompass.server"
@@ -11,10 +14,29 @@ LOGDIR="$HOME/Library/Logs/Kompass"
 # Sonderzeichen (&, <, >, ", ') in Pfaden fuer XML maskieren
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\&apos;/g"; }
 
-if [ "${1:-}" = "remove" ]; then
-  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-  rm -f "$PLIST"; echo "Dienst entfernt."; exit 0
-fi
+PORT="$(grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2 || true)"; PORT="${PORT:-8787}"
+running() { launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; }
+
+case "${1:-}" in
+  remove)
+    launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+    rm -f "$PLIST"; echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: npm run service:install"; exit 0 ;;
+  stop)
+    # KeepAlive startet einen beendeten Prozess sofort neu -> den Dienst bei launchd abmelden
+    if running; then launchctl bootout "gui/$(id -u)/$LABEL"; echo "Dienst angehalten. Startet bei der nächsten Anmeldung am Mac wieder (dauerhaft aus: npm run service:remove)."
+    else echo "Dienst läuft nicht."; fi
+    exit 0 ;;
+  start)
+    [ -f "$PLIST" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
+    running || launchctl bootstrap "gui/$(id -u)" "$PLIST"
+    echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
+  status)
+    if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$PLIST" ]; then echo "○ Dienst angehalten (Autostart bei nächster Anmeldung)."; else echo "○ Dienst nicht eingerichtet."; fi
+    if curl -fsS -o /dev/null "http://localhost:$PORT/api/auth/status" 2>/dev/null; then echo "  Antwortet auf http://localhost:$PORT"; else echo "  Keine Antwort auf Port $PORT."; fi
+    exit 0 ;;
+  "") ;;
+  *) echo "Unbekannt: $1 (install | stop | start | status | remove)"; exit 1 ;;
+esac
 
 NPX="$(command -v npx)" || { echo "Node.js fehlt: brew install node@22"; exit 1; }
 [ -f dist/index.html ] || npm run build

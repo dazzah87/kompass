@@ -26,7 +26,22 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log   # Format: XXXX-XXXX-XX
 ```
 
 Der Dienst startet bei der Anmeldung am Mac und nach einem Absturz neu. Log: `~/Library/Logs/Kompass/server.log`.
-Nach einem Update: `npm install && npm run build && npm run service:install`. Entfernen: `npm run service:remove`.
+Nach einem Update: `npm install && npm run build && npm run service:install`.
+
+### Server anhalten (damit er nicht ständig im Hintergrund läuft)
+
+| Befehl | Wirkung |
+|---|---|
+| `npm run service:status` | zeigt, ob der Server läuft und antwortet |
+| `npm run service:stop` | hält ihn an – bis zur nächsten Anmeldung am Mac (oder bis `service:start`) |
+| `npm run service:start` | startet ihn wieder |
+| `npm run service:remove` | ganz aus: kein Autostart mehr (wieder einrichten mit `npm run service:install`) |
+
+Wichtig: Den Prozess einfach zu beenden (Aktivitätsanzeige, `kill`) hilft nicht – der Dienst startet nach einem „Absturz“ sofort neu.
+Immer `service:stop` bzw. `service:remove` verwenden. Solange der Server aus ist, zeigen iPad und iPhones „Server nicht erreichbar“.
+
+Zum Entwickeln läuft `npm run dev` im Vordergrund und endet mit **Ctrl + C**. Vorher `npm run service:stop`, sonst ist Port 8787 belegt.
+Prüfen, was auf dem Port läuft: `lsof -i :8787`.
 
 **Ruhezustand verhindern:** Systemeinstellungen → Energie (bzw. Batterie → Optionen) → „Automatischen Ruhezustand bei ausgeschaltetem Display verhindern“ aktivieren.
 Alternativ im Terminal: `sudo pmset -c sleep 0` (nur am Netzteil).

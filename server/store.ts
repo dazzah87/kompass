@@ -7,7 +7,7 @@ import type { CalendarSourcePrivate, LocalEvent, Meal, Member, Todo, Topic, User
 import { notify } from './bus.js';
 
 export const TZ = process.env.TZ || 'Europe/Berlin';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export interface Session {
   id: string;
@@ -97,6 +97,12 @@ export function migrate(raw: any): Db {
     db.members = (db.members ?? []).map((m) => ({ ...m, color: LEGACY_COLORS[m.color.toLowerCase()] ?? m.color }));
     db.users = (db.users ?? []).map((u) => ({ ...u, onboardedAt: u.onboardedAt ?? u.lastLoginAt ?? null }));
     db.version = 3;
+  }
+  if (db.version === 3) {
+    // Mehrere Personen pro Termin + Serien
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- altes Schema
+    db.events = (db.events ?? []).map(({ memberId, ...e }: any) => ({ ...e, memberIds: memberId ? [memberId] : [], repeat: 'none', repeatUntil: null, skip: [] }));
+    db.version = 4;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'events', 'todos', 'meals'] as const) db[k] ??= [];
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

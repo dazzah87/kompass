@@ -3,16 +3,19 @@ import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
 import { api } from './api';
 import { LoginScreen, SetupScreen } from './components/Auth';
-import { CalendarView } from './components/CalendarView';
-import { EventModal } from './components/EventModal';
-import { Header } from './components/Header';
+import { CalendarView } from './components/calendar';
+import { EventModal } from './components/event/EventModal';
+import { Header } from './components/header/Header';
 import { MealPlanner } from './components/MealPlanner';
 import { Onboarding } from './components/Onboarding';
 import { SearchOverlay } from './components/SearchOverlay';
 import { SettingsView } from './components/settings';
 import { Sidebar } from './components/Sidebar';
-import { ChoresView, ListsView, QuickAddModal } from './components/Todos';
-import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
+import { ChoresView } from './components/todos/ChoresView';
+import { ListsView } from './components/todos/ListsView';
+import { QuickAddModal } from './components/todos/QuickAddModal';
+import { ToastBar } from './components/ui';
+import { Ctx, type AppCtx, type EventDraft, type Toast, type View } from './ctx';
 import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
@@ -55,10 +58,18 @@ function Shell({ me }: { me: User }) {
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+  const showToast = useCallback((t: Toast) => {
+    setToast(t);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 6000);
+  }, []);
 
-  // Startansicht: Geraet > Familie; auf dem iPhone ist "Woche" zu eng -> Tag
+  // Startansicht: Geraet > Familie; auf dem iPhone sind Wochen-Raster zu eng -> Liste
   const s = settings.data;
-  const startView: CalView = prefs.view !== 'family' ? prefs.view : compact && s?.calendar.defaultView !== 'month' ? 'day' : s?.calendar.defaultView ?? 'week';
+  const familyView = s?.calendar.defaultView ?? 'week';
+  const startView: CalView = prefs.view !== 'family' ? prefs.view : compact && ['week', 'workweek', '3day'].includes(familyView) ? 'agenda' : familyView;
   const mode = cal.mode ?? startView;
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
@@ -105,8 +116,8 @@ function Shell({ me }: { me: User }) {
     toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
     clearFilter: () => setFilter([]),
     view, go, cal: { anchor: cal.anchor, mode }, setCal,
-    openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true),
-  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, cal.anchor, mode, setCal]);
+    openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,
+  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, cal.anchor, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);
@@ -129,6 +140,7 @@ function Shell({ me }: { me: User }) {
       {eventSrc && <EventModal src={eventSrc} onClose={() => setEventSrc(null)} />}
       {quick && <QuickAddModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
+      {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={() => setToast(null)} />}
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}
     </Ctx.Provider>
   );

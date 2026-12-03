@@ -96,7 +96,7 @@ describe('Termine & Suche', () => {
 
   it('Person ohne Login (Kind) kann Termine zugeordnet bekommen', async () => {
     const r = await t.call('POST', '/events', { cookie: admin, body: { title: 'Kinderarzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberId: 'm-3' } });
-    expect(r.json.memberId).toBe('m-3');
+    expect(r.json.memberIds).toEqual(['m-3']);
   });
 });
 

@@ -20,8 +20,9 @@
 
 - **Member** = Person der Familie (Name, Emoji, Pastellfarbe). Kann ein Login haben oder nicht (Kinder).
 - **User** = Login (Rolle `admin` | `member` | `display`), optional mit `memberId` verknüpft. `onboardedAt` steuert den Assistenten.
-- **CalendarSource** = verknüpftes Kalender-Konto (Gmail/Hotmail/iCal), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig.
-- **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar). Feed-Termine werden nur gelesen.
+- **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
+- **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
+- **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 

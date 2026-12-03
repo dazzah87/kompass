@@ -4,7 +4,8 @@ import type { WeekStart } from './lib/date';
 import type { DevicePrefs } from './lib/prefs';
 
 export type View = 'calendar' | 'chores' | 'lists' | 'meals' | 'settings';
-export type EventDraft = { start: Date; allDay?: boolean; memberId?: string | null };
+export type EventDraft = { start: Date; allDay?: boolean; memberIds?: string[] };
+export type Toast = { text: string; undo?: () => void };
 
 export interface AppCtx {
   me: User;
@@ -30,6 +31,8 @@ export interface AppCtx {
   openEvent: (e: CalendarEvent | EventDraft) => void;
   quickAdd: (list: TodoList) => void;
   openSearch: () => void;
+  /** Kurze Meldung unten, optional mit "Rueckgaengig" */
+  toast: (t: Toast) => void;
 }
 
 export const Ctx = createContext<AppCtx | null>(null);
@@ -39,6 +42,8 @@ export const useApp = () => {
   return c;
 };
 
-/** Familien-Eintraege (ohne Person) sind immer sichtbar. */
-export const matches = (filter: string[], memberId: string | null) =>
-  filter.length === 0 || memberId === null || filter.includes(memberId);
+/** Passt ein Eintrag zum Personen-Filter? Familien-Eintraege (ohne Person) sind immer sichtbar. */
+export function matches(filter: string[], who: string | null | string[]): boolean {
+  const ids = Array.isArray(who) ? who : who === null ? [] : [who];
+  return filter.length === 0 || ids.length === 0 || ids.some((id) => filter.includes(id));
+}

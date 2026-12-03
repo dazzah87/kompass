@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { pickForwardedIp, pruneThrottle, sessionAlive, setupCode } from './auth';
-import { fetchIcs, guardedLookup } from './calendar';
+import { fetchIcs, guardedLookup } from './net';
 import { getDb } from './store';
 import { ADMIN, testApp } from './test-utils';
 

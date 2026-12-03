@@ -20,7 +20,10 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `server/store.test.ts` | Datei-Migration v1→v3, Rücksetzen wiederkehrender Aufgaben |
 | `server/api.test.ts` | Ende-zu-Ende über die echte App: Rollen, CSRF, Tokens, 5-Kalender-Limit, Profil, Suche, Export |
 | `server/security.test.ts` | Einrichtungscode (Format, Bremse, gleichzeitige Anfragen), Login-Bremse pro Benutzer, Proxy-IP, Cookie-Verlängerung, SSRF/DNS-Rebinding |
-| `src/lib/*.test.ts` | Zeiträume (Wochenstart), Termin-Layout im Raster, Termin-Formular (mehrtägig, über Mitternacht) |
+| `server/routes.test.ts` | jeder API-Bereich: Einstellungen, Personen (Löschen kaskadiert), Kalender-Konten, Serien/Auslassen, Aufgaben, Essen, Suche |
+| `server/events.test.ts` | Termin-Validierung (Personen, Serien, ungültige Daten wie 30.02.) |
+| `shared/{recurrence,providers,dates}.test.ts` | Serien (Sommerzeit, Monatsende, Ausnahmen), Anbieter-Erkennung Gmail/Outlook/iCloud, Datumsprüfung |
+| `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Kürzel, Personen-Filter, Design-Logik, Wettercodes |
 
 ```bash
 npm test                              # alle

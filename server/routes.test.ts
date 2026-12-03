@@ -1,0 +1,123 @@
+// API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Essen, Suche) ueber die echte App.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { getDb } from './store';
+import { testApp } from './test-utils';
+
+let t: ReturnType<typeof testApp>;
+let admin: string;
+beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); });
+const get = (path: string) => t.call('GET', path, { cookie: admin });
+const send = (method: string, path: string, body?: unknown) => t.call(method, path, { cookie: admin, body });
+
+describe('Einstellungen', () => {
+  it('speichert verschachtelte Teil-Änderungen und meldet sie live', async () => {
+    const r = await send('PUT', '/settings', { calendar: { weekStartsOn: 0 }, display: { idleMinutes: 0 } });
+    expect(r.json.calendar).toMatchObject({ weekStartsOn: 0, dayStart: 6 });
+    expect(r.json.display.idleMinutes).toBe(0);
+    expect((await get('/settings')).json.calendar.weekStartsOn).toBe(0);
+  });
+});
+
+describe('Personen', () => {
+  it('anlegen mit freier Pastellfarbe, ändern, ungültige Farbe ignorieren', async () => {
+    const m = (await send('POST', '/members', { name: 'Kind', emoji: '👧' })).json;
+    expect(getDb().members.filter((x) => x.color === m.color)).toHaveLength(1);
+    const u = (await send('PATCH', `/members/${m.id}`, { name: 'Kind 2', color: 'rot' })).json;
+    expect(u).toMatchObject({ name: 'Kind 2', color: m.color });
+    expect((await send('POST', '/members', { name: '' })).status).toBe(400);
+  });
+
+  it('löschen: Kalender der Person weg, Termine/Aufgaben bleiben für die Familie', async () => {
+    await send('POST', '/calendars', { provider: 'google', url: 'https://calendar.google.com/a.ics', memberId: 'm-1' });
+    const ev = (await send('POST', '/events', { title: 'Arzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberIds: ['m-1', 'm-2'] })).json;
+    const todo = (await send('POST', '/todos', { title: 'Müll', list: 'chores', memberId: 'm-1' })).json;
+    await send('DELETE', '/members/m-1');
+    const db = getDb();
+    expect(db.calendars.some((c) => c.memberId === 'm-1')).toBe(false);
+    expect(db.events.find((e) => e.id === ev.id)?.memberIds).toEqual(['m-2']);
+    expect(db.todos.find((x) => x.id === todo.id)?.memberId).toBeNull();
+  });
+});
+
+describe('Kalender-Konten', () => {
+  it('erkennt iCloud am Link, auch wenn "Anderer" gewählt wurde', async () => {
+    const r = await send('POST', '/calendars', { provider: 'ics', url: 'webcal://p42-caldav.icloud.com/published/2/abc', account: 'nutzer@icloud.com' });
+    expect(r.json).toMatchObject({ provider: 'icloud', name: 'nutzer@icloud.com' });
+  });
+
+  it('umhängen, abschalten, löschen; Limit gilt auch beim Umhängen', async () => {
+    const add = (memberId: string) => send('POST', '/calendars', { provider: 'outlook', url: 'https://outlook.live.com/a/calendar.ics', memberId });
+    for (let i = 0; i < 5; i++) await add('m-2');
+    const other = (await add('m-1')).json;
+    expect((await send('PATCH', `/calendars/${other.id}`, { memberId: 'm-2' })).status).toBe(400);
+    expect((await send('PATCH', `/calendars/${other.id}`, { enabled: false })).json.enabled).toBe(false);
+    await send('DELETE', `/calendars/${other.id}`);
+    expect(getDb().calendars.some((c) => c.id === other.id)).toBe(false);
+  });
+});
+
+describe('Termine', () => {
+  const day = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
+
+  it('Serie: liefert Vorkommen, einzelnes auslassen, ganze Serie löschen', async () => {
+    const ev = (await send('POST', '/events', { title: 'Training', start: day(2, 17), end: day(2, 18), repeat: 'weekly', memberIds: ['m-3'] })).json;
+    const list = async () => (await get(`/events?from=${day(1, 0)}&to=${day(31, 0)}`)).json.filter((e: { local?: { id: string } }) => e.local?.id === ev.id);
+    expect(await list()).toHaveLength(5); // 2., 9., 16., 23., 30.
+    expect((await send('POST', `/events/${ev.id}/skip`, { date: '2026-12-16' })).status).toBe(200);
+    expect(await list()).toHaveLength(4);
+    await send('DELETE', `/events/${ev.id}/skip/2026-12-16`); // Rueckgaengig
+    expect(await list()).toHaveLength(5);
+    await send('POST', `/events/${ev.id}/skip`, { date: '2026-12-16' });
+    expect((await send('POST', `/events/${ev.id}/skip`, { date: '16.12.' })).status).toBe(400);
+    await send('DELETE', `/events/${ev.id}`);
+    expect(await list()).toHaveLength(0);
+  });
+
+  it('Einzeltermin auslassen geht nicht, unbekannte IDs -> 404', async () => {
+    const ev = (await send('POST', '/events', { title: 'Einmal', start: day(4, 9), end: day(4, 10) })).json;
+    expect((await send('POST', `/events/${ev.id}/skip`, { date: '2026-12-04' })).status).toBe(400);
+    expect((await send('PATCH', '/events/gibt-es-nicht', { title: 'x' })).status).toBe(404);
+  });
+
+  it('Zeitraum wird geprüft', async () => {
+    expect((await get('/events?from=kaputt&to=2026-12-01')).status).toBe(400);
+    expect((await get(`/events?from=${day(1, 0)}&to=2027-12-01T00:00:00Z`)).status).toBe(400);
+  });
+});
+
+describe('Aufgaben & Listen', () => {
+  it('anlegen, abhaken, umbenennen, löschen, Erledigte einer Liste entfernen', async () => {
+    const a = (await send('POST', '/todos', { title: 'Milch', list: 'shopping' })).json;
+    const b = (await send('POST', '/todos', { title: 'Müll', list: 'chores', repeat: 'weekly' })).json;
+    expect((await send('PATCH', `/todos/${a.id}`, { done: true })).json.doneAt).not.toBeNull();
+    expect((await send('PATCH', `/todos/${b.id}`, { title: 'Altpapier', done: true })).json.title).toBe('Altpapier');
+    await send('POST', '/todos/clear-done', { list: 'shopping' });
+    const ids = getDb().todos.map((x) => x.id);
+    expect(ids).not.toContain(a.id);
+    expect(ids).toContain(b.id); // andere Liste + wiederkehrend bleibt
+    expect((await send('POST', '/todos', { title: ' ' })).status).toBe(400);
+    expect((await send('POST', '/todos', { title: 'x', list: 'quatsch' })).json.list).toBe('todo');
+  });
+});
+
+describe('Essensplan', () => {
+  it('setzen, lesen, leeren', async () => {
+    await send('PUT', '/meals/2026-12-04/dinner', { title: 'Pizza' });
+    expect((await get('/meals?from=2026-12-01&to=2026-12-07')).json).toEqual([{ date: '2026-12-04', slot: 'dinner', title: 'Pizza' }]);
+    await send('PUT', '/meals/2026-12-04/dinner', { title: '' });
+    expect((await get('/meals')).json).toEqual([]);
+    expect((await send('PUT', '/meals/2026-02-30/dinner', { title: 'x' })).status).toBe(400);
+    expect((await send('PUT', '/meals/2026-12-04/snack', { title: 'x' })).status).toBe(400);
+  });
+});
+
+describe('Suche', () => {
+  it('verlangt 2 Zeichen und findet in allen Bereichen (alle Wörter müssen passen)', async () => {
+    expect((await get('/search?q=a')).status).toBe(400);
+    await send('PUT', '/meals/2026-12-04/dinner', { title: 'Spätzle mit Soße' });
+    await send('POST', '/todos', { title: 'Soße kaufen', list: 'shopping' });
+    const r = (await get('/search?q=sosse spatzle')).json;
+    expect(r.meals).toHaveLength(1);
+    expect(r.todos).toHaveLength(0);
+  });
+});

@@ -1,36 +1,38 @@
 # Kompass – Arbeitsanweisung für Claude
 
-Familien-Dashboard (iPad-Wanddisplay + iPhones), Open Source (MIT). TypeScript überall, React-PWA + Node/Hono-Server, Daten in `data/db.json`.
-Nutzer arbeitet auf **macOS** (zsh, Homebrew) – Befehle und Anleitungen nur für macOS/Unix schreiben. UI-Texte und Doku auf **Deutsch**.
+Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. TypeScript überall: React-PWA (`src/`) + Node/Hono-Server (`server/`), gemeinsame Typen/Logik in `shared/`. Daten: `data/db.json` (gesperrt für Claude, siehe `.claude/settings.json` – echte Familiendaten).
+Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch.
 
 ## Befehle
-- `npm run dev` – Server (:8787) + Vite (:5173) mit Hot-Reload
-- `npm run check` – **vor jedem Abschluss**: tsc, eslint (0 Warnungen), vitest, build, smoke-test
-- `npm test` / `npx vitest run server/api.test.ts` – Tests (gezielt laufen lassen spart Zeit)
-- `npm run reset-password -- <user> <pw>` – Notfall (Server vorher stoppen)
+- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest → build → smoke-test
+- `npx vitest run <datei>` – gezielt testen (schneller als alles)
+- `npm run dev` – Server :8787 + Vite :5173
 
-Produktname/Version/Repo-URL: nur in `shared/app.ts` (+ `package.json`). Open Source (MIT, öffentlich auf GitHub): keine echten Namen, Adressen oder Links in Code/Tests/Doku – Beispiele heißen „Nutzer 1“, „nutzer1“. CI (`.github/workflows/check.yml`) führt `npm run check` aus.
-
-## Wo liegt was (nur lesen, was die Aufgabe braucht)
-| Aufgabe | Dateien |
+## Karte (nur lesen, was die Aufgabe braucht)
+| Thema | Dateien |
 |---|---|
-| Datentypen / neue Felder | `shared/types.ts`, `shared/settings.ts` (+ Migration in `server/store.ts`) |
-| API-Endpunkt | `server/routes/<bereich>.ts`, Client in `src/api.ts`, Test in `server/api.test.ts` |
-| Login, Rollen, Sitzungen | `server/auth.ts`, `server/routes/auth.ts`, `server/routes/admin.ts` |
-| Kalender-Feeds (Google/Outlook) | `server/calendar.ts` (`eventsFromIcs` rein & getestet, Abruf mit `guardedLookup` gegen SSRF) |
-| Termin-Formular | `src/lib/eventForm.ts` (rein, getestet), `src/components/EventModal.tsx` |
-| Kalender-Raster | `src/components/CalendarView.tsx`, `src/lib/layout.ts`, `src/lib/date.ts` |
-| Einstellungen | `src/components/settings/*` (einfach: Display/Family/Account, erweitert: General/Calendars/Users/Data) |
-| Design/Farben | `src/styles/index.css` (Themes oben), `shared/palette.ts` (10 Pastelltöne) |
+| Typen, neue Felder | `shared/types.ts`, `shared/settings.ts`; Migration: `server/store.ts` (`DB_VERSION`, `migrate`) |
+| Serien-Termine | `shared/recurrence.ts` (rein) → `server/calendar.ts` (`localEvents`) |
+| Kalender-Anbieter (Gmail/Outlook/iCloud) | `shared/providers.ts` (Erkennung, Hilfetexte, Link-Fehler) |
+| Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
+| Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
+| API | `server/routes/<bereich>.ts` (+ `server/events.ts` Validierung), Client `src/api.ts` |
+| Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList), Logik `src/lib/{date,layout}.ts` |
+| Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` |
+| Aufgaben/Listen | `src/components/todos/*` |
+| Kopfzeile | `src/components/header/*` |
+| Einstellungen | `src/components/settings/*` (einfach: Display/Family/Account; erweitert: General/Calendars/Users/Data) |
+| Styles | `src/styles/{theme,components,calendar,layout}.css` |
+| Name/Version/Repo | `shared/app.ts` + `package.json` |
 
-Mehr nur bei Bedarf: `docs/ARCHITECTURE.md` (Aufbau, Datenfluss), `docs/GUIDELINES.md` (Code-Regeln), `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`.
+Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`.
 
-## Regeln (Kurzfassung von docs/GUIDELINES.md)
-1. **Typen zuerst** in `shared/`; Server und App importieren dieselben Typen. Kein `any` ohne Kommentar.
-2. **Server prüft alles** (Eingaben, Rollen). Neue Schreib-Routen: Rolle bedenken (`manage`/`adminOnly` aus `routes/util.ts`) und `save('<topic>')` für Live-Sync aufrufen.
-3. **Geheimnisse bleiben auf dem Server**: Feed-URLs, Passwort-Hashes, Tokens nie in Antworten (Test vorhanden).
-4. **Datenmodell ändern** ⇒ `DB_VERSION` erhöhen + Schritt in `migrate()` + Test in `server/store.test.ts`. Nie Daten verwerfen.
-5. **Reine Logik** (Datum, Layout, Validierung) in eigene Funktionen mit Test; Komponenten bleiben dünn.
-6. Dateien klein halten (< ~250 Zeilen). Lieber neue Datei im passenden Ordner.
-7. Touch-first: Bedienelemente ≥ 44 px, kein Hover-only. iPad-Safari ist Zielplattform (WebKit).
-8. Fertig heißt: `npm run check` grün.
+## Regeln
+1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
+2. Server prüft jede Eingabe und Rolle (`manage`/`adminOnly` in `routes/util.ts`); jede Änderung ruft `save('<topic>')` (Live-Sync).
+3. Geheimnisse (Feed-URLs, Hashes, Tokens) nie in Antworten.
+4. Datenmodell geändert ⇒ `DB_VERSION`++, Schritt in `migrate()`, Test in `server/store.test.ts`.
+5. Dateien < ~150 Zeilen, Komponenten dünn. Keine neuen Abhängigkeiten ohne Grund (lightweight).
+6. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen immer mit „Rückgängig“ statt Rückfrage.
+7. Open Source: keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
+8. Fertig = `npm run check` grün. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`.

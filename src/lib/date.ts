@@ -37,8 +37,8 @@ export function timeRange(e: CalendarEvent): string {
 
 export const weekStartOf = (d: Date, ws: WeekStart = 1) => addDays(startOfDay(d), -((d.getDay() - ws + 7) % 7));
 
-export const VIEW_DAYS: Record<Exclude<CalView, 'month'>, number> = { day: 1, '3day': 3, workweek: 5, week: 7 };
-export const VIEW_LABEL: Record<CalView, string> = { day: 'Tag', '3day': '3 Tage', workweek: 'Mo – Fr', week: 'Woche', month: 'Monat' };
+export const VIEW_DAYS: Record<Exclude<CalView, 'month'>, number> = { agenda: 14, day: 1, '3day': 3, workweek: 5, week: 7 };
+export const VIEW_LABEL: Record<CalView, string> = { agenda: 'Liste', day: 'Tag', '3day': '3 Tage', workweek: 'Mo – Fr', week: 'Woche', month: 'Monat' };
 
 /** Startdatum des Zeitraums, in dem `anchor` liegt. Mo–Fr beginnt immer am Montag. */
 export function periodStart(view: CalView, anchor: Date, ws: WeekStart = 1): Date {
@@ -73,5 +73,23 @@ export function periodLabel(view: CalView, anchor: Date, ws: WeekStart = 1): str
 }
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);
+/** Farbe einer Person; ohne Person = Familienfarbe */
 export const colorOf = (members: Member[], id: string | null | undefined) => memberOf(members, id)?.color ?? 'var(--family)';
-export const initialOf = (members: Member[], id: string | null | undefined) => memberOf(members, id)?.name.slice(0, 1).toUpperCase() ?? 'F';
+/**
+ * Eindeutige Kuerzel: erster Buchstabe; bei Gleichheit erster + letzter Buchstabe/Ziffer
+ * ("Mama"/"Max" -> "MA"/"MX", "Nutzer 1"/"Nutzer 2" -> "N1"/"N2").
+ */
+export function memberCodes(members: Member[]): Record<string, string> {
+  const first = (m: Member) => m.name.trim().charAt(0).toUpperCase() || '?';
+  const last = (m: Member) => (m.name.replace(/[^\p{L}\p{N}]/gu, '').slice(-1) || '').toUpperCase();
+  return Object.fromEntries(members.map((m) => {
+    const clash = members.some((o) => o.id !== m.id && first(o) === first(m));
+    return [m.id, clash ? first(m) + last(m) : first(m)];
+  }));
+}
+export const initialOf = (members: Member[], id: string | null | undefined) => (id ? memberCodes(members)[id] : undefined) ?? 'F';
+/** Farbe eines Termins = erste beteiligte Person */
+export const eventColor = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) => colorOf(members, e.memberIds[0]);
+/** Kuerzel aller Beteiligten, z. B. ['N', 'M']; leer = ['F'] (Familie) */
+export const eventInitials = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) =>
+  e.memberIds.length ? e.memberIds.map((id) => initialOf(members, id)) : ['F'];

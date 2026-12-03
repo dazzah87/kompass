@@ -1,0 +1,29 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_PREFS, effectiveTheme, loadPrefs, storePrefs } from './prefs';
+
+describe('effectiveTheme', () => {
+  const dark = { from: 20, to: 7 };
+  it('Gerät schlägt Familie, Auto richtet sich nach der Uhrzeit (auch über Mitternacht)', () => {
+    expect(effectiveTheme('wood', 'family', 12, dark)).toBe('wood');
+    expect(effectiveTheme('wood', 'dark', 12, dark)).toBe('dark');
+    expect(effectiveTheme('auto', 'family', 12, dark)).toBe('light');
+    expect(effectiveTheme('auto', 'family', 21, dark)).toBe('dark');
+    expect(effectiveTheme('auto', 'family', 3, dark)).toBe('dark');
+    expect(effectiveTheme('light', 'auto', 14, { from: 13, to: 15 })).toBe('dark');
+  });
+});
+
+describe('Geräte-Einstellungen', () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } as Storage;
+  });
+  it('lädt Standardwerte, speichert und verträgt kaputte Daten', () => {
+    expect(loadPrefs()).toEqual(DEFAULT_PREFS);
+    storePrefs({ ...DEFAULT_PREFS, theme: 'dark' });
+    expect(loadPrefs().theme).toBe('dark');
+    store.set('pk.prefs', '{kaputt');
+    expect(loadPrefs()).toEqual(DEFAULT_PREFS);
+  });
+});

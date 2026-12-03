@@ -1,0 +1,58 @@
+// Pruefung eigener Termine (rein, ohne HTTP) – von routes/events.ts genutzt und direkt getestet.
+import { isDateKey as isKey } from '../shared/dates.js';
+import { REPEATS } from '../shared/recurrence.js';
+import type { EventRepeat, LocalEvent } from '../shared/types.js';
+import { getDb } from './store.js';
+
+export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
+type Result = { ok: true; v: EventFields } | { ok: false; error: string };
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const DAY = 86400_000;
+
+/** Nur existierende Personen, ohne Doppelte. Akzeptiert auch das alte Feld `memberId`. */
+function members(b: Record<string, unknown>, prev: string[]): string[] {
+  const raw = Array.isArray(b.memberIds) ? b.memberIds : b.memberId !== undefined ? [b.memberId] : undefined;
+  if (raw === undefined) return prev;
+  const known = new Set(getDb().members.map((m) => m.id));
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string' && known.has(id)))].slice(0, 10);
+}
+
+/** Prueft einen neuen oder geaenderten Termin. Fehlende Felder werden aus `prev` uebernommen. */
+export function parseEvent(b: Record<string, unknown>, prev?: LocalEvent): Result {
+  const title = b.title !== undefined ? text(b.title, 120) : prev?.title ?? '';
+  if (!title) return { ok: false, error: 'Titel erforderlich' };
+  const allDay = typeof b.allDay === 'boolean' ? b.allDay : prev?.allDay ?? false;
+  const start = b.start ?? prev?.start;
+  const end = b.end ?? prev?.end;
+  if (allDay) {
+    if (!isKey(start) || !isKey(end) || end <= start) return { ok: false, error: 'Datum ungültig (Ende exklusiv, nach Start)' };
+    if (Date.parse(end) - Date.parse(start) > 62 * DAY) return { ok: false, error: 'Maximal 2 Monate' };
+  } else {
+    const s = Date.parse(String(start));
+    const e = Date.parse(String(end));
+    if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return { ok: false, error: 'Zeit ungültig (Ende nach Start)' };
+    if (e - s > 14 * DAY) return { ok: false, error: 'Maximal 14 Tage, sonst ganztägig' };
+  }
+  const repeat = (b.repeat !== undefined ? b.repeat : prev?.repeat ?? 'none') as EventRepeat;
+  if (!REPEATS.includes(repeat)) return { ok: false, error: 'Wiederholung ungültig' };
+  const until = b.repeatUntil !== undefined ? b.repeatUntil : prev?.repeatUntil ?? null;
+  if (until !== null && (!isKey(until) || until < String(start).slice(0, 10))) return { ok: false, error: '„Wiederholen bis“ muss nach dem Beginn liegen' };
+
+  return {
+    ok: true,
+    v: {
+      title, allDay,
+      start: allDay ? String(start) : new Date(String(start)).toISOString(),
+      end: allDay ? String(end) : new Date(String(end)).toISOString(),
+      location: (b.location !== undefined ? text(b.location, 120) : prev?.location) || undefined,
+      notes: (b.notes !== undefined ? text(b.notes, 1000) : prev?.notes) || undefined,
+      memberIds: members(b, prev?.memberIds ?? []),
+      repeat,
+      repeatUntil: repeat === 'none' ? null : (until as string | null),
+      // Ausnahmen gelten nur fuer dieselbe Serie: bei geaendertem Beginn/Rhythmus verwerfen
+      skip: prev && prev.start === start && prev.repeat === repeat ? prev.skip : [],
+    },
+  };
+}
+

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, periodDays, periodLabel, shiftPeriod, timeRange, weekStartOf } from './date';
+import { dayKey, eventInitials, eventsOn, memberCodes, onDay, periodDays, periodLabel, shiftPeriod, timeRange, weekStartOf } from './date';
+import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
 const thu = new Date(2026, 11, 3, 15, 0); // Do, 3.12.2026
@@ -29,10 +30,37 @@ describe('Zeiträume', () => {
 });
 
 describe('timeRange', () => {
-  const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'x', title: 'x', start: '', end: '', allDay: false, memberId: null, origin: 'local', calendarId: null, ...p });
+  const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
   it('ganztägig, mehrtägig und mit Uhrzeit', () => {
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-06' }))).toBe('Ganztägig');
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-08' }))).toBe('5. Dez. – 7. Dez.');
     expect(timeRange(ev({ start: '2026-12-03T17:00:00.000Z', end: '2026-12-03T18:30:00.000Z' }))).toBe('18:00 – 19:30');
+  });
+});
+
+describe('Kürzel', () => {
+  const m = (id: string, name: string): Member => ({ id, name, color: '#ffffff', emoji: '🙂' });
+  it('eindeutig, auch bei gleichem Anfangsbuchstaben', () => {
+    expect(memberCodes([m('a', 'Mama'), m('b', 'Max'), m('c', 'Papa')])).toEqual({ a: 'MA', b: 'MX', c: 'P' });
+    expect(memberCodes([m('a', 'Nutzer 1'), m('b', 'Nutzer 2')])).toEqual({ a: 'N1', b: 'N2' });
+  });
+  it('Termin ohne Person = F (Familie)', () => {
+    expect(eventInitials([m('a', 'Mama')], { memberIds: [] })).toEqual(['F']);
+    expect(eventInitials([m('a', 'Mama')], { memberIds: ['a'] })).toEqual(['M']);
+  });
+});
+
+describe('Termine pro Tag', () => {
+  const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: p.title ?? 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+  const day = new Date(2026, 11, 3);
+  it('ganztägig zuerst, dann nach Uhrzeit; Termine über Mitternacht an beiden Tagen', () => {
+    const list = [
+      ev({ title: 'spät', start: new Date(2026, 11, 3, 20).toISOString(), end: new Date(2026, 11, 4, 1).toISOString() }),
+      ev({ title: 'früh', start: new Date(2026, 11, 3, 8).toISOString(), end: new Date(2026, 11, 3, 9).toISOString() }),
+      ev({ title: 'urlaub', allDay: true, start: '2026-12-02', end: '2026-12-04' }),
+    ];
+    expect(eventsOn(list, day).map((e) => e.title)).toEqual(['urlaub', 'früh', 'spät']);
+    expect(onDay(list[0], new Date(2026, 11, 4))).toBe(true);
+    expect(onDay(list[2], new Date(2026, 11, 4))).toBe(false); // Ende exklusiv
   });
 });

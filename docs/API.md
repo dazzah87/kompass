@@ -28,7 +28,8 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId}` (max. 5/Person) |
 | POST | `/calendars/test` · `/calendars/refresh` | Eltern / alle | Link prüfen, neu abgleichen |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 100 Tage) |
-| POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberId, location, notes}` |
+| POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, location, notes}` |
+| POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET/POST/PATCH/DELETE | `/todos[/:id]` | alle | `list`: `chores`/`todo`/`shopping`; `{done:true}` hakt ab |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
@@ -38,6 +39,8 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET | `/admin/export` | Admin | JSON-Sicherung (ohne Passwörter) |
 
 **Ganztägige Termine**: `start`/`end` als `YYYY-MM-DD`, Ende **exklusiv** (ein Tag: `2026-12-24` bis `2026-12-25`). Sonst ISO-Zeitstempel.
+**Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie.
+**Kalender-Anbieter**: `provider` = `google|outlook|icloud|ics` (bei `ics` wird ein bekannter Link automatisch erkannt).
 
 ## Beispiel: Kurzbefehl „Auf die Einkaufsliste“
 

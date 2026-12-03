@@ -5,7 +5,7 @@ import { parseISO } from 'date-fns';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api } from '../api';
 import { useApp } from '../ctx';
-import { colorOf, fmt, timeRange } from '../lib/date';
+import { eventColor, fmt, timeRange } from '../lib/date';
 import { cssVars } from './ui';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
@@ -38,7 +38,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           {!!d?.events.length && <div className="sep">Termine</div>}
           {d?.events.map((e) => (
             <button key={e.id} className="res" onClick={() => showEvent(e)}>
-              <span className="dot" style={cssVars({ '--c': colorOf(members, e.memberId) })} />
+              <span className="dot" style={cssVars({ '--c': eventColor(members, e) })} />
               <div className="grow"><b>{e.title}</b><span className="hint">{fmt(parseISO(e.start), 'EEE, d. MMM yyyy')} · {timeRange(e)}{e.location ? ` · ${e.location}` : ''}</span></div>
             </button>
           ))}

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useCalendars } from '../../hooks';
-import { CalendarRow } from './CalendarAccounts';
+import { CalendarRow } from './CalendarRow';
 import { Card, errMsg } from './common';
 
 /** Alle verknuepften Kalender auf einen Blick, mit Zuordnung zu Personen */

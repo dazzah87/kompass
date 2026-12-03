@@ -1,0 +1,40 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { TodoList } from '../../../shared/types';
+import { api } from '../../api';
+import { matches, useApp } from '../../ctx';
+import { useTodos } from '../../hooks';
+import { InlineAdd } from './InlineAdd';
+import { TodoRow, sortTodos } from './TodoRow';
+
+/** Listen: To-Do und Einkauf */
+export function ListsView() {
+  const { members, filter } = useApp();
+  const todos = useTodos();
+  const qc = useQueryClient();
+  const clear = useMutation({ mutationFn: api.clearDone, onSettled: () => qc.invalidateQueries({ queryKey: ['todos'] }) });
+  const panels: { list: TodoList; title: string; placeholder: string }[] = [
+    { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …' },
+    { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt? …' },
+  ];
+  return (
+    <div className="board">
+      {panels.map(({ list, title, placeholder }) => {
+        const mine = (todos.data ?? []).filter((t) => t.list === list && matches(filter, t.memberId)).sort(sortTodos);
+        const done = mine.filter((t) => t.done).length;
+        return (
+          <section className="card" key={list}>
+            <div className="card-head">
+              <div className="grow"><h2>{title}</h2><div className="sub">{mine.length - done} offen</div></div>
+              {done > 0 && <button className="btn ghost sm" onClick={() => clear.mutate(list)}>Erledigte entfernen</button>}
+            </div>
+            <div className="scroll">
+              {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Leer'}</div>}
+              {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />)}
+            </div>
+            <InlineAdd list={list} memberId={null} placeholder={placeholder} />
+          </section>
+        );
+      })}
+    </div>
+  );
+}

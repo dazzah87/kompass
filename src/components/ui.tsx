@@ -87,3 +87,26 @@ export function MemberPicker({ members, value, onChange, size = 40 }: {
     </div>
   );
 }
+
+/** Mehrfachauswahl von Personen; keine Auswahl = ganze Familie */
+export function MultiMemberPicker({ members, value, onChange, size = 40 }: {
+  members: Member[]; value: string[]; onChange: (v: string[]) => void; size?: number;
+}) {
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  return (
+    <div className="pick">
+      <Avatar size={size} on={value.length === 0} onClick={() => onChange([])} label="Alle" />
+      {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value.includes(m.id)} onClick={() => toggle(m.id)} />)}
+    </div>
+  );
+}
+
+/** Meldung unten am Bildschirm, optional mit "Rueckgaengig" */
+export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () => void; onClose: () => void }) {
+  return (
+    <div className="toast" role="status">
+      <span>{text}</span>
+      {onUndo && <button className="btn sm" onClick={() => { onUndo(); onClose(); }}>Rückgängig</button>}
+    </div>
+  );
+}

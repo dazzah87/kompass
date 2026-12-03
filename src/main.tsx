@@ -4,7 +4,11 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './api';
 import App from './App';
-import './styles/index.css';
+// Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
+import './styles/theme.css';
+import './styles/components.css';
+import './styles/calendar.css';
+import './styles/layout.css';
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

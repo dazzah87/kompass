@@ -1,0 +1,42 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { parseEvent } from './events';
+import { initStore } from './store';
+
+beforeAll(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-ev-'))); });
+const timed = { title: 'Arzt', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z' };
+
+describe('parseEvent', () => {
+  it('normalisiert Zeiten und übernimmt nur bekannte Personen (ohne Doppelte)', () => {
+    const r = parseEvent({ ...timed, start: '2026-12-04T10:00:00+01:00', memberIds: ['m-1', 'm-1', 'gibt-es-nicht', 'm-2'] });
+    expect(r).toMatchObject({ ok: true, v: { start: '2026-12-04T09:00:00.000Z', memberIds: ['m-1', 'm-2'], repeat: 'none' } });
+  });
+
+  it('akzeptiert das alte Feld memberId (API-Kompatibilität)', () => {
+    expect(parseEvent({ ...timed, memberId: 'm-3' })).toMatchObject({ v: { memberIds: ['m-3'] } });
+  });
+
+  it.each([
+    [{ ...timed, title: '  ' }, 'Titel'],
+    [{ ...timed, end: timed.start }, 'Ende nach Start'],
+    [{ ...timed, end: '2027-01-30T00:00:00Z' }, '14 Tage'],
+    [{ title: 'x', allDay: true, start: '2026-12-04', end: '2026-12-04' }, 'Datum'],
+    [{ title: 'x', allDay: true, start: '2026-02-30', end: '2026-03-01' }, 'Datum'],
+    [{ ...timed, repeat: 'stündlich' }, 'Wiederholung'],
+    [{ ...timed, repeat: 'weekly', repeatUntil: '2026-11-01' }, 'Wiederholen bis'],
+  ])('lehnt ungültige Eingaben ab (%#)', (input, msg) => {
+    const r = parseEvent(input);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain(msg);
+  });
+
+  it('Teil-Änderung behält den Rest; neue Serie verwirft alte Ausnahmen', () => {
+    const prev = { id: 'e', ...timed, start: '2026-12-04T09:00:00.000Z', end: '2026-12-04T10:00:00.000Z', allDay: false, memberIds: ['m-1'],
+      repeat: 'weekly' as const, repeatUntil: null, skip: ['2026-12-11'], createdBy: null, updatedAt: '' };
+    expect(parseEvent({ title: 'Neu' }, prev)).toMatchObject({ v: { title: 'Neu', memberIds: ['m-1'], repeat: 'weekly', skip: ['2026-12-11'] } });
+    expect(parseEvent({ repeat: 'daily' }, prev)).toMatchObject({ v: { skip: [] } });
+    expect(parseEvent({ repeat: 'none' }, prev)).toMatchObject({ v: { repeatUntil: null } });
+  });
+});

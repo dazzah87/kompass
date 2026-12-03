@@ -24,7 +24,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
-export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberId'> & { location?: string; notes?: string };
+export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string };
 export type UserInput = { username: string; displayName: string; role: Role; password: string; memberId: string | null; createPerson?: boolean };
 export type CalendarInput = { provider: CalendarProvider; url: string; account: string; name?: string; memberId: string | null };
 
@@ -70,6 +70,9 @@ export const api = {
   addEvent: (e: EventInput) => req<LocalEvent>('POST', '/events', e),
   updateEvent: (id: string, e: Partial<EventInput>) => req<LocalEvent>('PATCH', `/events/${id}`, e),
   deleteEvent: (id: string) => req('DELETE', `/events/${id}`),
+  /** Ein Vorkommen einer Serie auslassen bzw. wiederherstellen (date = YYYY-MM-DD) */
+  skipOccurrence: (id: string, date: string) => req<LocalEvent>('POST', `/events/${id}/skip`, { date }),
+  unskipOccurrence: (id: string, date: string) => req<LocalEvent>('DELETE', `/events/${id}/skip/${date}`),
 
   // Aufgaben & Listen
   todos: () => req<Todo[]>('GET', '/todos'),

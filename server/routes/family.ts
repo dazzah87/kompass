@@ -45,9 +45,10 @@ familyRoutes.delete('/members/:id', manage, (c) => {
   const id = c.req.param('id');
   db.members = db.members.filter((m) => m.id !== id);
   db.calendars = db.calendars.filter((k) => k.memberId !== id);
-  for (const list of [db.todos, db.events, db.users] as { memberId: string | null }[][]) {
+  for (const list of [db.todos, db.users] as { memberId: string | null }[][]) {
     list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
   }
+  db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
   save('members', 'todos', 'events', 'calendars', 'users');
   return c.json({ ok: true });
 });

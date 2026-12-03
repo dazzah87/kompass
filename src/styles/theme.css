@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Design: ruhiges Wanddisplay –
+   helle Flaeche, Pastell-Termine, linke Icon-Leiste, Avatar-Ringe.
+   ========================================================================== */
+:root {
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --side-w: 92px;
+  --hour: 58px;
+  --gut: 46px;
+  --r: 18px;
+  --family: #dcdfe6;
+  --fab: linear-gradient(135deg, #ffd166 0%, #f8945e 28%, #ef5f8c 52%, #9b6cf0 76%, #49c6e5 100%);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --page: #eef0f4; --side: #f3f4f7; --app: #ffffff; --soft: #f5f6f9; --soft-2: #eceef3;
+  --line: #eef0f4; --line-2: #e2e5eb; --text: #2b2f37; --muted: #8d93a0;
+  --accent: #ec7a4f; --on-accent: #fff; --pill: #dfe9f8; --pill-text: #34619f;
+  --side-text: #9aa0ab; --side-active: #3a3f4a; --evmix: 100%; --evtext: #2b2f37;
+  --shadow: 0 10px 30px rgba(40, 50, 80, 0.10); --shadow-sm: 0 2px 8px rgba(40, 50, 80, 0.07);
+  --danger: #d64545; --ok: #2f9e62;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0b0d11; --side: #111419; --app: #181b22; --soft: #1f232b; --soft-2: #272c36;
+  --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #eceff4; --muted: #8c94a2;
+  --accent: #ff8a5c; --on-accent: #1a0d06; --pill: #24324a; --pill-text: #a9c8ff;
+  --side-text: #6f7785; --side-active: #eceff4; --evmix: 38%; --evtext: #f4f6fa;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --danger: #ff6b6b; --ok: #4fd18b;
+}
+[data-theme='wood'] {
+  color-scheme: light;
+  --page: #5d3a1f; --side: transparent; --app: #fbf6ee; --soft: #f4ebdd; --soft-2: #ecdfcb;
+  --line: #f0e6d6; --line-2: #e4d5bf; --text: #3a291c; --muted: #8e7863;
+  --accent: #c9622d; --on-accent: #fff; --pill: #efdcc2; --pill-text: #7a4a22;
+  --side-text: #d8c0a1; --side-active: #3a291c; --evmix: 92%; --evtext: #3a291c;
+  --shadow: 0 10px 30px rgba(40, 20, 5, 0.25); --shadow-sm: 0 2px 8px rgba(40, 20, 5, 0.12);
+  --danger: #b3261e; --ok: #3d8b4f;
+}
+
+/* ===== Basis: Touch & Kiosk ========================================== */
+/* --c = Personenfarbe (Pastell), --cs = kraeftigere Variante fuer Linien/Ringe/Haken */
+*, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font); color: var(--text); background: var(--page);
+  overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: manipulation; -webkit-font-smoothing: antialiased;
+}
+input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: 17px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:disabled { cursor: default; }
+::-webkit-scrollbar { display: none; }
+.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.muted { color: var(--muted); }
+.grow { flex: 1; min-width: 0; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row.sp { justify-content: space-between; }
+.press:active, .btn:active, .icon-btn:active { transform: scale(0.95); }

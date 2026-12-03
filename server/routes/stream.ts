@@ -1,0 +1,29 @@
+import { Hono } from 'hono';
+import { streamSSE } from 'hono/streaming';
+import type { Topic } from '../../shared/types.js';
+import { sessionAlive, type Env } from '../auth.js';
+import { bus } from '../bus.js';
+
+export const streamRoutes = new Hono<Env>();
+
+/** Live-Aktualisierung (Server-Sent Events). Endet, sobald die Sitzung widerrufen wird oder ablaeuft. */
+streamRoutes.get('/stream', (c) => {
+  const sessionId = c.get('session').id;
+  return streamSSE(c, async (stream) => {
+    let open = true;
+    const stop = () => { open = false; bus.off('change', on); };
+    const on = (topic: Topic) => {
+      if (!sessionAlive(sessionId)) { stop(); void stream.close(); return; }
+      void stream.writeSSE({ event: 'change', data: topic });
+    };
+    bus.on('change', on);
+    stream.onAbort(stop);
+    await stream.writeSSE({ event: 'hello', data: 'ok' });
+    while (open && !stream.aborted) {
+      await stream.sleep(25_000);
+      if (!sessionAlive(sessionId)) break;
+      if (open && !stream.aborted) await stream.writeSSE({ event: 'ping', data: '' });
+    }
+    stop();
+  });
+});

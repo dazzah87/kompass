@@ -58,6 +58,6 @@ export function describe(code: number, isDay = true): { icon: LucideIcon; label:
   if (code >= 51 && code <= 57) return { icon: CloudDrizzle, label: 'Nieselregen' };
   if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { icon: CloudRain, label: code >= 80 ? 'Schauer' : 'Regen' };
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: code === 77 ? Snowflake : CloudSnow, label: 'Schnee' };
-  if (code >= 95) return { icon: CloudLightning, label: 'Gewitter' };
+  if (code >= 95 && code <= 99) return { icon: CloudLightning, label: 'Gewitter' };
   return { icon: Cloud, label: 'Wechselhaft' };
 }

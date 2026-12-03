@@ -4,7 +4,9 @@
 
 Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhones. Alles läuft auf eurem eigenen Rechner.
 
-- **Kalender**: Gmail- und Hotmail-Kalender (bis zu 5 Konten pro Person), alle Termine einer Person in **ihrer Pastellfarbe**. Eigene Termine direkt im Dashboard, auch für Kinder ohne E-Mail.
+- **Kalender**: Gmail, Outlook/Hotmail/Microsoft 365 und iCloud (bis zu 5 Konten pro Person, Anbieter wird automatisch erkannt). Alle Termine einer Person in **ihrer Pastellfarbe**.
+- **Eigene Termine** direkt im Dashboard – auch für Kinder ohne E-Mail, für **mehrere Personen** gleichzeitig und als **Serie** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich; einzelne Termine auslassbar).
+- Ansichten **Liste** (ideal fürs iPhone), Tag, 3 Tage, Mo–Fr, Woche, Monat. Löschen lässt sich **rückgängig** machen.
 - **Aufgaben** pro Person mit Fortschrittsring, **To-Do-** und **Einkaufsliste**, **Suche** über alles.
 - **Wetter, Uhr**, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk, Essensplaner (vorbereitet, aus).
 - **Eigene Logins** für jeden, Superadmin, Wand-Display-Konto; Änderungen erscheinen sofort auf allen Geräten.

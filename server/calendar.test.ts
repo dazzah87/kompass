@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { eventsFromIcs, normalizeFeedUrl } from './calendar';
+import { eventsFromIcs } from './calendar';
+import { normalizeFeedUrl } from './net';
 
 const ICS = `BEGIN:VCALENDAR
 VERSION:2.0
@@ -48,8 +49,80 @@ describe('eventsFromIcs', () => {
   });
 
   it('übernimmt Person, Herkunft und lässt Abgesagtes weg', () => {
-    expect(events.every((e) => e.memberId === 'm-2' && e.origin === 'feed' && e.calendarName === 'Gmail Nutzer 2')).toBe(true);
+    expect(events.every((e) => e.memberIds[0] === 'm-2' && e.origin === 'feed' && e.calendarName === 'Gmail Nutzer 2')).toBe(true);
     expect(events.some((e) => e.title === 'Abgesagt')).toBe(false);
+  });
+});
+
+// Outlook/Microsoft 365 nutzt Windows-Zeitzonennamen, Ausnahmen (EXDATE) und verschobene Einzeltermine (RECURRENCE-ID)
+const OUTLOOK = `BEGIN:VCALENDAR
+METHOD:PUBLISH
+PRODID:Microsoft Exchange Server 2010
+VERSION:2.0
+BEGIN:VTIMEZONE
+TZID:W. Europe Standard Time
+BEGIN:STANDARD
+DTSTART:16010101T030000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=10
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:16010101T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=3
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:o1
+DTSTART;TZID=W. Europe Standard Time:20261207T090000
+DTEND;TZID=W. Europe Standard Time:20261207T100000
+RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4
+EXDATE;TZID=W. Europe Standard Time:20261214T090000
+SUMMARY:Teammeeting
+DTSTAMP:20261201T000000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:o1
+RECURRENCE-ID;TZID=W. Europe Standard Time:20261221T090000
+DTSTART;TZID=W. Europe Standard Time:20261221T110000
+DTEND;TZID=W. Europe Standard Time:20261221T120000
+SUMMARY:Teammeeting (verschoben)
+DTSTAMP:20261201T000000Z
+END:VEVENT
+END:VCALENDAR`;
+
+// iCloud: Apple-Zeitzone, ganztaegige Serie (Geburtstag), Zeilenumbruch (Folding) im Titel
+const ICLOUD = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Apple Inc.//macOS 15//EN
+BEGIN:VEVENT
+UID:a1
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20200517
+DTEND;VALUE=DATE:20200518
+RRULE:FREQ=YEARLY
+SUMMARY:Geburtstag von einer sehr langen Beschreibung die umbrochen
+  wird
+END:VEVENT
+END:VCALENDAR`;
+
+describe('Anbieter-Formate', () => {
+  it('Outlook: Windows-Zeitzone, Ausnahme, verschobener Termin', () => {
+    const e = eventsFromIcs(OUTLOOK, src, new Date('2026-12-01T00:00:00Z'), new Date('2027-01-10T00:00:00Z'));
+    expect(e.map((x) => [x.title, x.start])).toEqual([
+      ['Teammeeting', '2026-12-07T08:00:00.000Z'],
+      ['Teammeeting (verschoben)', '2026-12-21T10:00:00.000Z'],
+      ['Teammeeting', '2026-12-28T08:00:00.000Z'],
+    ]);
+  });
+
+  it('iCloud: jährlicher Geburtstag, umbrochener Titel', () => {
+    const e = eventsFromIcs(ICLOUD, src, new Date('2027-01-01T00:00:00Z'), new Date('2027-12-31T00:00:00Z'));
+    expect(e).toHaveLength(1);
+    expect(e[0]).toMatchObject({ allDay: true, start: '2027-05-17', end: '2027-05-18' });
+    expect(e[0].title).toBe('Geburtstag von einer sehr langen Beschreibung die umbrochen wird');
   });
 });
 

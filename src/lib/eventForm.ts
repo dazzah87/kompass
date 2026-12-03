@@ -1,5 +1,5 @@
-import { addDays, addHours, format, parseISO } from 'date-fns';
-import type { CalendarEvent } from '../../shared/types';
+import { addDays, addHours, addMinutes, format, parseISO } from 'date-fns';
+import type { CalendarEvent, EventRepeat, LocalEvent } from '../../shared/types';
 import type { EventInput } from '../api';
 import { dayKey } from './date';
 
@@ -11,37 +11,49 @@ export interface EventForm {
   endDate: string;
   from: string;
   to: string;
-  memberId: string | null;
+  memberIds: string[];
+  repeat: EventRepeat;
+  /** '' = ohne Ende */
+  repeatUntil: string;
   location: string;
   notes: string;
 }
 
-export type EventDraftInput = { start: Date; allDay?: boolean; memberId?: string | null };
+export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[] };
 const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id' in x;
 
-/** Formular aus vorhandenem Termin oder Entwurf. Mehrtaegige Termine behalten ihr Enddatum. */
+function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'location' | 'notes'> & Partial<LocalEvent>): EventForm {
+  const base = {
+    title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
+    repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '',
+  };
+  if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
+  const s = new Date(e.start);
+  const en = new Date(e.end);
+  return { ...base, allDay: false, date: dayKey(s), endDate: dayKey(en), from: format(s, 'HH:mm'), to: format(en, 'HH:mm') };
+}
+
+/** Formular aus Termin (bei Serien: die ganze Serie) oder Entwurf. */
 export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember: string | null, now = new Date()): EventForm {
-  if (isEvent(src)) {
-    const base = { title: src.title, memberId: src.memberId, location: src.location ?? '', notes: src.notes ?? '' };
-    if (src.allDay) return { ...base, allDay: true, date: src.start, endDate: dayKey(addDays(parseISO(src.end), -1)), from: '09:00', to: '10:00' };
-    const s = new Date(src.start);
-    const e = new Date(src.end);
-    return { ...base, allDay: false, date: dayKey(s), endDate: dayKey(e), from: format(s, 'HH:mm'), to: format(e, 'HH:mm') };
-  }
+  if (isEvent(src)) return fromLocal(src.local ?? src);
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;
   const start = src.allDay || (s.getHours() === 0 && s.getMinutes() === 0) ? new Date(new Date(s).setHours(Math.min(now.getHours() + 1, 22), 0, 0, 0)) : s;
   const end = addHours(start, 1);
   return {
     title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: format(start, 'HH:mm'), to: format(end, 'HH:mm'),
-    memberId: src.memberId ?? defaultMember, location: '', notes: '',
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', location: '', notes: '',
   };
 }
 
 /** Formular -> API-Daten. Liefert einen Fehlertext, wenn etwas nicht stimmt. */
 export function formToInput(f: EventForm): EventInput | string {
   if (!f.title.trim()) return 'Bitte einen Titel eingeben';
-  const extra = { title: f.title.trim(), memberId: f.memberId, location: f.location, notes: f.notes };
+  if (f.repeat !== 'none' && f.repeatUntil && f.repeatUntil < f.date) return '„Wiederholen bis“ muss nach dem Beginn liegen';
+  const extra = {
+    title: f.title.trim(), memberIds: f.memberIds, location: f.location, notes: f.notes,
+    repeat: f.repeat, repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
+  };
   if (f.allDay) {
     const last = f.endDate < f.date ? f.date : f.endDate;
     return { ...extra, allDay: true, start: f.date, end: dayKey(addDays(parseISO(last), 1)) };
@@ -58,4 +70,17 @@ export function formToInput(f: EventForm): EventInput | string {
 export function moveStartDate(f: EventForm, date: string): EventForm {
   const shift = Math.round((parseISO(date).getTime() - parseISO(f.date).getTime()) / 86400_000);
   return { ...f, date, endDate: dayKey(addDays(parseISO(f.endDate), shift)) };
+}
+
+/** Schnellwahl "30 Min / 1 Std / 2 Std": Ende = Beginn + Dauer. */
+export function withDuration(f: EventForm, minutes: number): EventForm {
+  const end = addMinutes(new Date(`${f.date}T${f.from}`), minutes);
+  return { ...f, allDay: false, endDate: dayKey(end), to: format(end, 'HH:mm') };
+}
+
+/** Dauer in Minuten (fuer die Markierung der Schnellwahl), null bei ganztaegig/ungueltig */
+export function durationMinutes(f: EventForm): number | null {
+  if (f.allDay) return null;
+  const m = (new Date(`${f.endDate}T${f.to}`).getTime() - new Date(`${f.date}T${f.from}`).getTime()) / 60_000;
+  return Number.isFinite(m) && m > 0 ? m : null;
 }

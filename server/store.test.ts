@@ -2,10 +2,10 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getDb, initStore, maintainTodos, migrate } from './store';
+import { DB_VERSION, getDb, initStore, maintainTodos, migrate, seed } from './store';
 
 describe('migrate', () => {
-  it('hebt v1 auf v3 (Listen, Farben, Einstellungen, GMX raus)', () => {
+  it('hebt v1 auf die aktuelle Version (Listen, Farben, Einstellungen, GMX raus)', () => {
     const db = migrate({
       version: 1,
       settings: { familyName: 'Alt', theme: 'wood', showSeconds: true },
@@ -14,13 +14,27 @@ describe('migrate', () => {
       todos: [{ id: 't', title: 'Müll', list: 'household', done: false }],
       meals: [],
     });
-    expect(db.version).toBe(3);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0].list).toBe('chores');
     expect(db.members[0].color).toBe('#b8d8f8');
     expect(db.calendars.map((c) => c.id)).toEqual(['o']);
     expect(db.calendars[0].account).toBe('');
     expect(db.settings.display.showSeconds).toBe(true);
     expect(db.users).toEqual([]);
+  });
+});
+
+describe('migrate v3 -> v4', () => {
+  it('macht aus memberId eine Liste und ergänzt Serienfelder', () => {
+    const db = migrate({ ...seed(), version: 3, events: [{ id: 'e', title: 'Arzt', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: 'm-1' }, { id: 'f', title: 'x', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: null }] });
+    expect(db.events[0]).toMatchObject({ memberIds: ['m-1'], repeat: 'none', repeatUntil: null, skip: [] });
+    expect(db.events[1].memberIds).toEqual([]);
+    expect('memberId' in db.events[0]).toBe(false);
+  });
+
+  it('lässt aktuelle Daten unverändert', () => {
+    const fresh = seed();
+    expect(migrate(structuredClone(fresh))).toEqual(fresh);
   });
 });
 

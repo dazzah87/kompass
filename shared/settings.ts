@@ -1,8 +1,9 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
-export type CalView = 'day' | '3day' | 'workweek' | 'week' | 'month';
-export const CAL_VIEWS: CalView[] = ['day', '3day', 'workweek', 'week', 'month'];
+/** agenda = Liste der naechsten 14 Tage (ideal fuers iPhone) */
+export type CalView = 'agenda' | 'day' | '3day' | 'workweek' | 'week' | 'month';
+export const CAL_VIEWS: CalView[] = ['agenda', 'day', '3day', 'workweek', 'week', 'month'];
 
 export interface Settings {
   familyName: string;

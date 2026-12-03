@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { formToInput, initialForm, moveStartDate } from './eventForm';
+import { durationMinutes, formToInput, initialForm, moveStartDate, withDuration } from './eventForm';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
-const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberId: null, origin: 'local', calendarId: null, ...p });
+const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
 describe('Termin-Formular', () => {
   it('behält bei mehrtägigen Terminen das Enddatum (Bugfix)', () => {
@@ -32,11 +32,34 @@ describe('Termin-Formular', () => {
 
   it('neuer Termin ohne Uhrzeit startet zur nächsten vollen Stunde', () => {
     const f = initialForm({ start: new Date(2026, 11, 4) }, 'm-1', new Date(2026, 11, 3, 14, 20));
-    expect([f.date, f.from, f.to, f.memberId]).toEqual(['2026-12-04', '15:00', '16:00', 'm-1']);
+    expect([f.date, f.from, f.to, f.memberIds]).toEqual(['2026-12-04', '15:00', '16:00', ['m-1']]);
   });
 
   it('Verschieben des Beginns nimmt das Ende mit', () => {
     const f = initialForm(ev({ start: local(2026, 12, 4, 18), end: local(2026, 12, 6, 14) }), null);
     expect(moveStartDate(f, '2026-12-10').endDate).toBe('2026-12-12');
+  });
+
+  it('Serie: Formular zeigt die ganze Serie (erstes Vorkommen), nicht das angetippte', () => {
+    const series = { id: 's', title: 'Training', start: local(2026, 12, 2, 17), end: local(2026, 12, 2, 18), allDay: false, memberIds: ['m-3'],
+      repeat: 'weekly' as const, repeatUntil: '2027-03-31', skip: [], createdBy: null, updatedAt: '' };
+    const occurrence = ev({ id: 's:x', start: local(2026, 12, 16, 17), end: local(2026, 12, 16, 18), local: series });
+    const f = initialForm(occurrence, null);
+    expect([f.date, f.repeat, f.repeatUntil, f.memberIds]).toEqual(['2026-12-02', 'weekly', '2027-03-31', ['m-3']]);
+    expect(formToInput(f)).toMatchObject({ repeat: 'weekly', repeatUntil: '2027-03-31', start: series.start });
+  });
+
+  it('Wiederholung: "bis" vor Beginn ist ein Fehler, ohne Wiederholung wird "bis" ignoriert', () => {
+    const f = initialForm({ start: new Date(2026, 11, 4, 9) }, null);
+    expect(formToInput({ ...f, title: 'x', repeat: 'weekly', repeatUntil: '2026-12-01' })).toMatch(/Wiederholen bis/);
+    expect(formToInput({ ...f, title: 'x', repeat: 'none', repeatUntil: '2026-12-01' })).toMatchObject({ repeat: 'none', repeatUntil: null });
+  });
+
+  it('Schnellwahl Dauer, auch über Mitternacht', () => {
+    const f = { ...initialForm({ start: new Date(2026, 11, 4, 23, 30) }, null), title: 'x' };
+    const g = withDuration(f, 60);
+    expect([g.endDate, g.to]).toEqual(['2026-12-05', '00:30']);
+    expect(durationMinutes(g)).toBe(60);
+    expect(durationMinutes({ ...g, allDay: true })).toBeNull();
   });
 });

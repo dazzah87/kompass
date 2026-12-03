@@ -46,7 +46,7 @@ export interface SessionInfo {
   current: boolean;
 }
 
-export type CalendarProvider = 'google' | 'outlook' | 'ics' | 'demo';
+export type CalendarProvider = 'google' | 'outlook' | 'icloud' | 'ics' | 'demo';
 
 export interface CalendarSource {
   id: string;
@@ -77,14 +77,19 @@ export interface CalendarEvent {
   allDay: boolean;
   location?: string;
   notes?: string;
-  memberId: string | null;
-  /** local = im Dashboard angelegt (bearbeitbar), feed = aus Google/Outlook (nur lesen) */
+  /** Beteiligte Personen; leer = ganze Familie. Die erste bestimmt die Farbe. */
+  memberIds: string[];
+  /** local = im Dashboard angelegt (bearbeitbar), feed = aus Google/Outlook/iCloud (nur lesen) */
   origin: EventOrigin;
   calendarId: string | null;
   calendarName?: string;
+  /** Nur bei eigenen Terminen: der gespeicherte Termin (bei Serien die ganze Serie) */
+  local?: LocalEvent;
 }
 
-/** Im Dashboard angelegter Termin */
+export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+
+/** Im Dashboard angelegter Termin (oder Serie). start/end beschreiben das ERSTE Vorkommen. */
 export interface LocalEvent {
   id: string;
   title: string;
@@ -93,7 +98,12 @@ export interface LocalEvent {
   allDay: boolean;
   location?: string;
   notes?: string;
-  memberId: string | null;
+  memberIds: string[];
+  repeat: EventRepeat;
+  /** Letzter Tag der Serie (YYYY-MM-DD, inklusive) oder null = unbegrenzt */
+  repeatUntil: string | null;
+  /** Ausgelassene Vorkommen (YYYY-MM-DD des jeweiligen Beginns) */
+  skip: string[];
   createdBy: string | null;
   updatedAt: string;
 }

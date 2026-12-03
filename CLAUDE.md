@@ -67,6 +67,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 
 ## Stolperstellen
 - Sandbox ohne Internet zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: dort mit simulierten Antworten testen und im Bericht als *nicht prüfbar* nennen.
+- e2e erzwingen die breite Schrift „DejaVu Sans“ (GitHub hat keine Apple-Schriften) – Layout muss auch damit passen; Texte in Leisten/Knöpfen dürfen schrumpfen (`…`), nie überlaufen.
 - e2e lokal mit vorinstalliertem Chromium: `E2E_CHROMIUM=<pfad> npx playwright test`. Testserver (Port 8790) startet `e2e/setup.ts` selbst.
 - Nie `npm run check | grep … && git commit` – die Pipe verschluckt den Fehlercode. Erst `npm run check > log; status=$?`, nur bei 0 committen.
 - `tsx` ist Laufzeit-Abhängigkeit (Server, Dienst, Docker) – nicht nach devDependencies verschieben.

@@ -93,7 +93,10 @@
   }
   [data-theme='wood'] .side { background: #3d2615; }
   .logo, .side .spacer, .side-tool { display: none; }
-  .nav-btn { border-radius: 14px; padding: 8px 10px 6px; flex: 1; }
+  /* Untere Leiste: Punkte teilen sich die Breite und schrumpfen – nie breiter als der Bildschirm (auch mit breiteren Schriften) */
+  .side { min-width: 0; overflow: hidden; }
+  .nav-btn { border-radius: 14px; padding: 8px 2px 6px; flex: 1 1 0; min-width: 0; font-size: 11px; }
+  .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--needle); border-bottom: 0; }
   .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; }
   .hdr { flex-wrap: wrap; gap: 8px; }

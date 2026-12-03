@@ -9,6 +9,13 @@ const IPHONE = { width: 390, height: 844 };
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://api.open-meteo.com/**', (r) => r.abort()); // kein Netz noetig
+  // Ueberall dieselbe, breite Schrift (DejaVu Sans): ungünstigster Fall fürs Layout und
+  // gleiche Ergebnisse lokal und in GitHub Actions (dort fehlen Apple-Schriften)
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style');
+    s.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
+    document.head.appendChild(s);
+  }));
 });
 
 async function chooseView(page: Page, name: string) {

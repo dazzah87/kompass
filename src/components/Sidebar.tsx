@@ -38,12 +38,12 @@ export function Sidebar() {
       {items.map(({ v, label, icon: Icon, locked }) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}`} onClick={() => go(v)}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
-          {label}
+          <span className="nav-label">{label}</span>
           {locked && <Lock className="lock" size={11} />}
         </button>
       ))}
       <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}`} onClick={() => go('settings')}>
-        <Gear size={26} strokeWidth={view === 'settings' ? 2.3 : 1.9} />Mehr
+        <Gear size={26} strokeWidth={view === 'settings' ? 2.3 : 1.9} /><span className="nav-label">Mehr</span>
       </button>
       <div className="spacer" />
       <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>

@@ -1,5 +1,5 @@
 services:
-  praekerly:
+  kompass:
     build: .
     restart: unless-stopped
     ports: ["127.0.0.1:8787:8787"]   # nur lokal; Zugriff von aussen ueber Tailscale/Cloudflare (siehe README)

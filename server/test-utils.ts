@@ -9,7 +9,7 @@ import { initStore } from './store.js';
 export const ADMIN = { username: 'admin', password: 'admin-passwort-1' };
 
 export function testApp() {
-  initStore(mkdtempSync(join(tmpdir(), 'praekerly-test-')));
+  initStore(mkdtempSync(join(tmpdir(), 'kompass-test-')));
   resetLoginThrottle();
   const app = createApp({ serveWeb: false });
 

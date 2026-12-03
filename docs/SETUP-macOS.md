@@ -8,7 +8,7 @@ Ideal ist ein Mac, der dauerhaft läuft (z. B. Mac mini). Ein MacBook geht auch,
 ```bash
 # Homebrew (falls noch nicht da): https://brew.sh
 brew install node
-cd ~/Projekte/praekerly          # Ordner, in den du das Projekt entpackt hast
+cd ~/Projekte/kompass          # Ordner, in den du das Projekt entpackt hast
 npm install
 npm run check                    # optional: prüft, dass alles funktioniert
 npm run build
@@ -18,10 +18,10 @@ npm run build
 
 ```bash
 npm run service:install
-grep Einrichtungscode ~/Library/Logs/Praekerly/server.log   # Format: XXXX-XXXX-XXXX-XXXX
+grep Einrichtungscode ~/Library/Logs/Kompass/server.log   # Format: XXXX-XXXX-XXXX-XXXX
 ```
 
-Der Dienst startet bei der Anmeldung am Mac und nach einem Absturz neu. Log: `~/Library/Logs/Praekerly/server.log`.
+Der Dienst startet bei der Anmeldung am Mac und nach einem Absturz neu. Log: `~/Library/Logs/Kompass/server.log`.
 Nach einem Update: `npm install && npm run build && npm run service:install`. Entfernen: `npm run service:remove`.
 
 **Ruhezustand verhindern:** Systemeinstellungen → Energie (bzw. Batterie → Optionen) → „Automatischen Ruhezustand bei ausgeschaltetem Display verhindern“ aktivieren.

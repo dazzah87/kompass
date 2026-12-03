@@ -1,17 +1,17 @@
 {
-  "name": "praekerly",
+  "name": "kompass",
   "version": "0.0.1",
   "private": true,
   "description": "Selbst gehostetes Familien-Dashboard für iPad und iPhone: Kalender, Aufgaben, Listen, Wetter.",
   "license": "MIT",
   "author": "dazzah87",
-  "homepage": "https://github.com/dazzah87/praekerly#readme",
+  "homepage": "https://github.com/dazzah87/kompass#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dazzah87/praekerly.git"
+    "url": "git+https://github.com/dazzah87/kompass.git"
   },
   "bugs": {
-    "url": "https://github.com/dazzah87/praekerly/issues"
+    "url": "https://github.com/dazzah87/kompass/issues"
   },
   "keywords": [
     "family",

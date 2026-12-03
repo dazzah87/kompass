@@ -1,4 +1,4 @@
-# Praekerly – Arbeitsanweisung für Claude
+# Kompass – Arbeitsanweisung für Claude
 
 Familien-Dashboard (iPad-Wanddisplay + iPhones), Open Source (MIT). TypeScript überall, React-PWA + Node/Hono-Server, Daten in `data/db.json`.
 Nutzer arbeitet auf **macOS** (zsh, Homebrew) – Befehle und Anleitungen nur für macOS/Unix schreiben. UI-Texte und Doku auf **Deutsch**.

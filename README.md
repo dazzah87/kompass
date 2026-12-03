@@ -1,6 +1,6 @@
-# Praekerly – Familien-Dashboard
+# Kompass – Familien-Dashboard
 
-[![Check](https://github.com/dazzah87/praekerly/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/praekerly/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)
+[![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)
 
 Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhones. Alles läuft auf eurem eigenen Rechner.
 

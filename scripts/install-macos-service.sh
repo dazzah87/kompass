@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# macOS: Praekerly beim Anmelden automatisch starten (launchd) und bei Absturz neu starten.
+# macOS: Kompass beim Anmelden automatisch starten (launchd) und bei Absturz neu starten.
 #   bash scripts/install-macos-service.sh          installieren/aktualisieren
 #   bash scripts/install-macos-service.sh remove   entfernen
 set -euo pipefail
 cd "$(dirname "$0")/.."
-LABEL="de.praekerly.server"
+LABEL="de.kompass.server"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 DIR="$(pwd)"
-LOGDIR="$HOME/Library/Logs/Praekerly"
+LOGDIR="$HOME/Library/Logs/Kompass"
 # Sonderzeichen (&, <, >, ", ') in Pfaden fuer XML maskieren
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\&apos;/g"; }
 

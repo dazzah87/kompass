@@ -49,7 +49,7 @@ expect(r.status).toBe(201);
 
 ## Debuggen
 
-- **Server**: Log im Terminal bzw. `~/Library/Logs/Praekerly/server.log`. Kalenderfehler: `[calendar] …` und in Einstellungen → Kalender.
+- **Server**: Log im Terminal bzw. `~/Library/Logs/Kompass/server.log`. Kalenderfehler: `[calendar] …` und in Einstellungen → Kalender.
 - **Daten ansehen**: `data/db.json` (Server vorher stoppen, sonst wird überschrieben).
 - **iPad/iPhone**: am Gerät Einstellungen → Apps → Safari → Erweitert → **Web-Inspektor** an; am Mac Safari → Entwickler → [Gerät].
 - **VS Code**: Breakpoints im Server mit „JavaScript Debug Terminal“ und `npm run dev:server`.

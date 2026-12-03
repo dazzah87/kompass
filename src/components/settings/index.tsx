@@ -15,7 +15,7 @@ const ADV_KEY = 'pk.advanced';
 
 /**
  * Einstellungen in zwei Stufen:
- *  - einfach (iPad/iPhone, Touch): Anzeige, Familie & Kalender, Mein Konto
+ *  - einfach (iPad/iPhone, Touch): Anzeige, Familie (mit Kalendern), Konto
  *  - erweitert (Rechner/Browser): zusaetzlich Allgemein, Logins, Daten
  *  Reiter stehen alphabetisch.
  */
@@ -32,8 +32,8 @@ export function SettingsView() {
   };
   const tabs: { id: Tab; label: string; icon: typeof Monitor; show: boolean }[] = [
     { id: 'display', label: 'Anzeige', icon: Monitor, show: true },
-    { id: 'family', label: 'Familie & Kalender', icon: Users, show: canManage },
-    { id: 'account', label: 'Mein Konto', icon: KeyRound, show: true },
+    { id: 'family', label: 'Familie', icon: Users, show: canManage },
+    { id: 'account', label: 'Konto', icon: KeyRound, show: true },
     { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: advanced && canManage },
     { id: 'users', label: 'Logins', icon: Shield, show: advanced && isAdmin },
     { id: 'data', label: 'Daten', icon: Database, show: advanced && isAdmin },

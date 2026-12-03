@@ -38,7 +38,7 @@ export function Onboarding({ person }: { person: Member }) {
         </form>
       ) : (
         <>
-          <p className="hint" style={{ marginTop: 0 }}>Verknüpfe bis zu 5 Konten (z. B. Gmail und Hotmail). Ihre Termine erscheinen gesammelt in deiner Farbe. Geht auch später unter Einstellungen → Mein Konto.</p>
+          <p className="hint" style={{ marginTop: 0 }}>Verknüpfe bis zu 5 Konten (z. B. Gmail und Hotmail). Ihre Termine erscheinen gesammelt in deiner Farbe. Geht auch später unter Einstellungen → Familie.</p>
           <CalendarAccounts memberId={person.id} startOpen />
           <div className="row sp" style={{ marginTop: 14 }}>
             <button className="btn ghost" onClick={() => setStep(1)}>Zurück</button>

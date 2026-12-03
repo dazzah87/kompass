@@ -71,14 +71,23 @@ test.describe('Eltern', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
-  test('Einstellungen: Reiter alphabetisch, „Familie & Kalender“ zusammen', async ({ page }) => {
+  test('Einstellungen: Reiter alphabetisch, je ein Wort, Kalender unter „Familie“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
     const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
-    expect(labels).toContain('Familie & Kalender');
+    expect(labels).toContain('Familie');
     expect(labels).not.toContain('Kalender');
+    for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
+  });
+
+  test('Beispieldaten lassen sich unter „Familie“ ausschalten', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    const demo = page.locator('.cal-acc', { hasText: 'Beispieldaten' });
+    await expect(demo.getByRole('switch')).toBeVisible();
   });
 
   test('„Essen“ ist ausgeblendet, solange der Essensplaner aus ist', async ({ page }) => {
@@ -91,7 +100,7 @@ test.describe('Eltern', () => {
   test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Familie & Kalender' }).click();
+    await page.locator('.tab', { hasText: 'Familie' }).click();
     await page.getByRole('button', { name: /Nutzer 1/ }).click();
     await page.getByRole('button', { name: /Kalender verbinden/ }).first().click();
     await page.getByRole('button', { name: /Google \/ Gmail/ }).click();

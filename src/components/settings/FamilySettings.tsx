@@ -3,12 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
+import { useCalendars } from '../../hooks';
 import { CalendarAccounts } from './CalendarAccounts';
+import { CalendarRow } from './CalendarRow';
 import { Card } from './common';
 import { HolidaySettings } from './HolidaySettings';
 import { PersonCard } from './PersonCard';
 
-/** Familie & Kalender: Personen (auch Kinder ohne Login) mit ihren Kalendern, Familienkalender, Feiertage/Schulferien. */
+/** Reiter „Familie“: Personen (auch Kinder ohne Login) mit ihren Kalendern, Familienkalender, Feiertage/Schulferien. */
 export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: string) => void }) {
   const { members, isAdmin } = useApp();
   const qc = useQueryClient();
@@ -16,6 +18,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
   const [name, setName] = useState('');
   const add = useMutation({ mutationFn: () => api.addMember({ name: name.trim(), emoji: '🧒', color: '' }), onSuccess: () => { setName(''); void qc.invalidateQueries({ queryKey: ['members'] }); } });
   const refresh = useMutation({ mutationFn: api.refreshCalendars, onSuccess: () => qc.invalidateQueries({ queryKey: ['calendars'] }) });
+  const cals = useCalendars();
   const loginOf = (id: string) => users.data?.find((u) => u.memberId === id)?.username;
   return (
     <>
@@ -29,10 +32,12 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
       )}
     </Card>
     <Card title="Kalender für die ganze Familie" hint="z. B. Schul- oder Vereinskalender. Erscheinen grau bei allen.">
+      {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
+      {(cals.data ?? []).filter((c) => c.provider === 'demo').map((c) => <CalendarRow key={c.id} c={c} />)}
       <CalendarAccounts memberId={null} />
       <div className="row" style={{ marginTop: 8 }}>
         <button className="btn ghost sm" onClick={() => refresh.mutate()}>Jetzt neu abgleichen</button>
-        <span className="hint">Die Beispieldaten kannst du ausschalten, sobald echte Kalender verbunden sind.</span>
+        <span className="hint">„Beispieldaten“ oben ausschalten, sobald echte Kalender verbunden sind.</span>
       </div>
     </Card>
     <HolidaySettings />

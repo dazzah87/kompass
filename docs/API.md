@@ -5,7 +5,7 @@ Basis: `https://<server>/api`. JSON rein/raus. Datentypen: `shared/types.ts`.
 ## Anmeldung
 
 ```bash
-# App/Kurzbefehl: Token holen (oder in der App: Einstellungen → Mein Konto → API-Schlüssel)
+# App/Kurzbefehl: Token holen (oder in der App: Einstellungen → Konto → API-Schlüssel)
 curl -X POST https://<server>/api/auth/token -H 'Content-Type: application/json' \
   -d '{"username":"nutzer1","password":"…","name":"iPhone Kurzbefehle"}'
 # → {"token":"pk_…","id":"…","user":{…}}
@@ -13,7 +13,7 @@ curl -X POST https://<server>/api/auth/token -H 'Content-Type: application/json'
 curl https://<server>/api/todos -H 'Authorization: Bearer pk_…'
 ```
 
-Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber unter „Mein Konto“ widerrufbar.
+Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber unter Einstellungen → Konto widerrufbar.
 
 ## Endpunkte
 

@@ -54,19 +54,27 @@
 /* ===== Monat ========================================================= */
 .month { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(var(--rows), minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
 .mhead { text-align: left; padding: 8px 10px; font-size: 15px; font-weight: 650; color: var(--muted); border-bottom: 1px solid var(--line-2); }
-.mcell { border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 6px; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; text-align: left; }
+.mcell { container-type: inline-size; border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 6px; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; text-align: left; }
 .mcell:nth-child(7n + 1) { border-left: 0; }
 .mcell.other { background: var(--soft); }
 .mcell.other .d { color: var(--muted); }
 .mcell .d { font-weight: 650; font-size: 15px; display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 14px; align-self: flex-start; }
-.mcell.today { box-shadow: inset 0 3px 0 var(--accent); }
+.mcell.today { box-shadow: inset 0 3px 0 var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--app)); }
 .mcell.today .d { color: var(--accent); font-weight: 750; }
-.mchip { font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--cs) 30%, transparent); color: var(--evtext); }
+.mchip {
+  flex: none; display: flex; align-items: baseline; gap: 5px; text-align: left; min-width: 0;
+  font-size: 12px; line-height: 1.22; font-weight: 600; padding: 3px 6px; border-radius: 6px;
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--cs) 30%, transparent); color: var(--evtext);
+}
+.mchip .mt { flex: none; font-size: 10px; font-weight: 600; opacity: .6; font-variant-numeric: tabular-nums; }
+/* Titel darf zwei Zeilen haben, dann „…“ */
+.mchip .mtt { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .month.two-weeks { grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .month.two-weeks .mcell { padding: 8px; gap: 4px; }
 .month.two-weeks .d { font-size: 16px; min-width: auto; padding: 0 8px; }
 .month.two-weeks .mchip { font-size: 13.5px; padding: 4px 8px; }
-.mmore { font-size: 11px; color: var(--muted); font-weight: 700; padding-left: 4px; }
+.month.two-weeks .mchip .mt { font-size: 11.5px; }
+.mmore { flex: none; font-size: 12px; color: var(--muted); font-weight: 700; padding-left: 4px; line-height: 16px; }
 
 /* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
 .cal-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -98,3 +106,7 @@
 .ag-time > small:only-child { font-size: 12px; font-weight: 700; opacity: .8; }
 .ag-who { display: inline-flex; align-items: center; gap: 5px; }
 .ag-who .avatar { font-size: 12px; }
+/* Schmale Kachel (iPad hochkant): Uhrzeit ueber den Titel, damit der Titel die volle Breite hat */
+@container (max-width: 125px) {
+  .mchip { flex-direction: column; align-items: stretch; gap: 0; }
+}

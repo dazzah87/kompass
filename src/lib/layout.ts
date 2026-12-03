@@ -61,3 +61,12 @@ export function allDayBars(events: CalendarEvent[], days: Date[]) {
     .filter((x): x is { e: CalendarEvent; col: number; span: number } => x !== null)
     .sort((a, b) => a.col - b.col || b.span - a.span);
 }
+
+/**
+ * Wie viele Eintraege passen in eine Monats-Kachel? `bottoms` = Unterkante jedes Eintrags (px, von oben),
+ * `limit` = Hoehe der Kachel, `reserve` = Platz fuer den „+N“-Hinweis, falls nicht alle passen.
+ */
+export function fitCount(bottoms: number[], limit: number, reserve: number): number {
+  if (bottoms.length === 0 || bottoms[bottoms.length - 1] <= limit) return bottoms.length;
+  return bottoms.filter((b) => b <= limit - reserve).length;
+}

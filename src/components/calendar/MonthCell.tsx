@@ -1,0 +1,48 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CalendarEvent } from '../../../shared/types';
+import { useApp } from '../../ctx';
+import { eventColor, fmt } from '../../lib/date';
+import { fitCount } from '../../lib/layout';
+import { cssVars } from '../ui';
+
+const MORE_H = 16;
+
+/** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“. */
+export function MonthCell({ label, events, className, onOpenDay }: { label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void }) {
+  const { members, openEvent } = useApp();
+  const cell = useRef<HTMLDivElement>(null);
+  // null = alle zeigen und messen; Zahl = so viele passen
+  const [shown, setShown] = useState<number | null>(null);
+
+  // Neue Termine oder neue Groesse -> erneut messen
+  useLayoutEffect(() => setShown(null), [events]);
+  useLayoutEffect(() => {
+    const el = cell.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setShown(null));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Messen, solange alle sichtbar sind (vor dem Zeichnen -> kein Flackern)
+  useLayoutEffect(() => {
+    const el = cell.current;
+    if (shown !== null || !el) return;
+    const top = el.getBoundingClientRect().top;
+    const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => c.getBoundingClientRect().bottom - top);
+    setShown(fitCount(bottoms, el.clientHeight - 4, MORE_H));
+  }, [shown]);
+  const visible = shown === null ? events : events.slice(0, shown);
+
+  return (
+    <div ref={cell} role="button" tabIndex={0} className={className} onClick={onOpenDay}>
+      <span className="d">{label}</span>
+      {visible.map((e) => (
+        <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
+          <span className="mt">{e.allDay ? 'Ganztag' : fmt(new Date(e.start), 'HH:mm')}</span>
+          <span className="mtt">{e.title}</span>
+        </button>
+      ))}
+      {visible.length < events.length && <span className="mmore">+{events.length - visible.length}</span>}
+    </div>
+  );
+}

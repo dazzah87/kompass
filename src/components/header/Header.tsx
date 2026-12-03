@@ -15,7 +15,7 @@ export function Header({ online }: { online: boolean }) {
   const now = useNow(secs ? 1000 : 10_000);
   return (
     <header className="hdr">
-      <div style={{ minWidth: 0 }}>
+      <div className="hdr-left">
         <div className="hdr-title">
           <span className="clock">{fmt(now, 'HH:mm')}{secs && <span className="sec">:{fmt(now, 'ss')}</span>}</span>
           <span className="bar">|</span>

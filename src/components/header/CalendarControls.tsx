@@ -17,7 +17,7 @@ export function CalendarControls() {
   const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
   const weekish = cal.mode !== 'month';
   // Kalenderwoche nur in der aktuellen Pille, damit die folgenden kurz bleiben
-  const label = (d: Date, i: number) => (i === 0 && settings.calendar.showWeekNumbers && weekish && !compact ? `KW ${fmt(periodStart(cal.mode, d), 'I')} · ` : '') + periodLabel(cal.mode, d);
+  const label = (d: Date, i: number) => (i === 0 && settings.calendar.showWeekNumbers && weekish && !compact ? `KW ${fmt(periodStart(cal.mode, d), 'I')} · ` : '') + (compact && cal.mode === 'month' ? fmt(d, 'MMM yyyy') : periodLabel(cal.mode, d));
   return (
     <div className="hdr-ctrl">
       <button className={`ctl press${atToday ? '' : ' hl'}`} onClick={() => setCal({ anchor: new Date() })} aria-label="Heute">
@@ -30,7 +30,7 @@ export function CalendarControls() {
       )}
       {!cal.school && (
         <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht">
-          <CalendarRange size={18} /> {VIEW_LABEL[cal.mode]} <ChevronDown size={14} />
+          <CalendarRange size={18} />{!compact && <> {VIEW_LABEL[cal.mode]} <ChevronDown size={14} /></>}
         </button>
       )}
       <button className="ctl press" onClick={() => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, -1) })} aria-label="Zurück"><ChevronLeft size={18} /></button>

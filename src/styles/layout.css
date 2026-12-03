@@ -36,6 +36,15 @@
 
 /* ===== Kopfzeile ===================================================== */
 .hdr { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 10px; }
+.hdr-left { min-width: 0; }
+/* iPad hochkant: Bedienknoepfe in eigener, voller Zeile unter Uhr + Personen */
+@media (min-width: 761px) and (max-width: 1050px) {
+  .hdr { flex-wrap: wrap; row-gap: 4px; }
+  .hdr-left { display: contents; }
+  .hdr-title { order: 1; }
+  .hdr-right { order: 2; }
+  .hdr-ctrl { order: 3; flex-basis: 100%; margin-top: 0; }
+}
 .hdr-title { font-size: 32px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; display: flex; align-items: baseline; gap: 10px; }
 .hdr-title .clock { font-variant-numeric: tabular-nums; }
 .hdr-title .bar { display: none; }
@@ -108,5 +117,6 @@
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
   .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }
-  .month .mchip { font-size: 10px; padding: 1px 3px; }
+  .month .mchip { font-size: 10px; padding: 1px 3px; gap: 3px; }
+  .month .mchip .mt { display: none; }
 }

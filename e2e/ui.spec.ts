@@ -1,0 +1,98 @@
+// Was Screenshots bisher nur von Hand gezeigt haben, jetzt automatisch: Layout auf iPad/iPhone, Rechte, Rueckgaengig.
+import { expect, test, type Page } from '@playwright/test';
+import { join } from 'node:path';
+
+const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', `${who}.json`);
+const IPAD = { width: 1180, height: 820 };
+const IPAD_PORTRAIT = { width: 820, height: 1180 };
+const IPHONE = { width: 390, height: 844 };
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://api.open-meteo.com/**', (r) => r.abort()); // kein Netz noetig
+});
+
+async function chooseView(page: Page, name: string) {
+  await page.getByLabel('Ansicht').click();
+  await page.locator('.menu-item', { hasText: name }).first().click();
+}
+
+/** Nichts ragt seitlich heraus, und die Pille des aktuellen Zeitraums ist ganz sichtbar */
+async function expectTidyHeader(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const pill = page.locator('.pills .pill.on');
+  await expect(pill).toBeVisible();
+  const [box, row] = [await pill.boundingBox(), await page.locator('.pills').boundingBox()];
+  expect(box!.x + box!.width).toBeLessThanOrEqual(row!.x + row!.width + 1);
+  expect(box!.y).toBeLessThan(row!.y + row!.height);
+}
+
+test.describe('Eltern', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Woche Mo–So ist die Startansicht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.dayhead')).toHaveCount(7);
+    await expect(page.locator('.dayhead').first()).toContainText('Mo');
+    await expectTidyHeader(page);
+  });
+
+  for (const [name, size] of [['iPad quer', IPAD], ['iPad hochkant', IPAD_PORTRAIT], ['iPhone', IPHONE]] as const) {
+    test(`Monat (${name}): Einträge bleiben in der Kachel, Rest als „+N“`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/#/calendar');
+      await chooseView(page, 'Monat');
+      const today = page.locator('.mcell.today');
+      await expect(today.locator('.mmore')).toBeVisible();
+      const cell = (await today.boundingBox())!;
+      for (const chip of await today.locator('.mchip').all()) {
+        const b = (await chip.boundingBox())!;
+        expect(b.y + b.height).toBeLessThanOrEqual(cell.y + cell.height + 1);
+      }
+      await expectTidyHeader(page);
+    });
+  }
+
+  test('Stundenplan mit einem Knopf', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Stundenplan').click();
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible();
+  });
+
+  test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 2/ }).click();
+    await page.getByRole('button', { name: 'Person entfernen' }).click();
+    await expect(page.getByRole('button', { name: /Nutzer 2/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByRole('button', { name: /Nutzer 2/ })).toBeVisible();
+    await page.waitForTimeout(6500); // nach Ablauf der Frist darf nichts geloescht worden sein
+    const members = await page.request.get('/api/members').then((r) => r.json());
+    expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
+  });
+});
+
+test.describe('Wand-Display (Kinder)', () => {
+  test.use({ storageState: auth('wall') });
+
+  test('Aufgaben abhaken ja, löschen nein', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const check = page.getByRole('button', { name: 'Erledigt' }).first();
+    await check.click();
+    await expect(page.getByRole('button', { name: 'Wieder öffnen' }).first()).toBeVisible();
+    await expect(page.locator('.item .del')).toHaveCount(0);
+  });
+
+  test('sieht den Stundenplan, kann ihn aber nicht bearbeiten', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Stundenplan').click();
+    await expect(page.locator('.tt-line', { hasText: 'Mathe' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
+  });
+});

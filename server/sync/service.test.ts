@@ -1,7 +1,9 @@
 // Ende-zu-Ende ueber die echte App mit simuliertem Google-Server (fetch wird ersetzt).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncAccountPrivate } from '../../shared/types';
-import { getDb } from '../store';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_DIR, getDb } from '../store';
 import { testApp } from '../test-utils';
 import { clearCache, pollOnce } from './service';
 
@@ -56,6 +58,16 @@ describe('Sync mit Google (simuliert)', () => {
     expect(post?.body).toMatchObject({ summary: 'Training', recurrence: ['RRULE:FREQ=WEEKLY'] });
   });
 
+  it('nur Eltern dürfen Online-Kalender ändern, das Wand-Display nicht', async () => {
+    const { cookie: wall } = await t.userCookie(admin, 'wand', 'display');
+    const ev = { title: 'x', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z' };
+    const ref = { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false };
+    expect((await t.call('POST', '/sync/events', { cookie: wall, body: { accountId: 'acc1', calendarId: 'primary', ...ev } })).status).toBe(403);
+    expect((await t.call('PATCH', '/sync/events', { cookie: wall, body: { ref, ...ev } })).status).toBe(403);
+    expect((await t.call('POST', '/sync/events/delete', { cookie: wall, body: { ref, scope: 'one', start: ev.start } })).status).toBe(403);
+    expect(calls.filter((c) => c.method !== 'GET')).toHaveLength(0);
+  });
+
   it('schreibt nicht in schreibgeschützte Kalender und nicht in fremde Konten', async () => {
     const ev = { title: 'x', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z' };
     expect((await t.call('POST', '/sync/events', { cookie: admin, body: { accountId: 'acc1', calendarId: 'feiertage', ...ev } })).status).toBe(403);
@@ -71,9 +83,14 @@ describe('Sync mit Google (simuliert)', () => {
 
   it('erneuert abgelaufene Tokens automatisch', async () => {
     getDb().accounts[0].secret = { accessToken: 'abgelaufen', refreshToken: 'r', expiresAt: Date.now() - 1 };
+    await new Promise((r) => setTimeout(r, 400)); // ausstehendes Speichern aus dem Test-Aufbau abwarten
     await t.call('GET', `/events?${range}`, { cookie: admin });
-    expect(calls.some((c) => c.url.startsWith('https://oauth2.googleapis.com/token'))).toBe(true);
+    // zwei Kalender laden parallel, erneuert wird trotzdem nur einmal
+    expect(calls.filter((c) => c.url.startsWith('https://oauth2.googleapis.com/token'))).toHaveLength(1);
     expect(getDb().accounts[0].secret.accessToken).toBe('neu');
+    // und dauerhaft gespeichert (ueberlebt einen Neustart)
+    await new Promise((r) => setTimeout(r, 400)); // Speichern ist um 300 ms verzoegert
+    expect(readFileSync(join(DATA_DIR, 'db.json'), 'utf8')).toMatch(/"accessToken": "neu"/);
   });
 
   it('Abgleich erkennt Änderungen von außen (z. B. am Handy eingetragen)', async () => {

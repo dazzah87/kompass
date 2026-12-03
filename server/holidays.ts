@@ -44,12 +44,18 @@ async function fetchJson(path: string, params: Record<string, string>): Promise<
 }
 
 let running: Promise<boolean> | null = null;
+/** Nach einem Fehler (z. B. kein Internet) eine Stunde warten statt bei jedem Kalenderabruf neu zu fragen */
+const RETRY_AFTER = 60 * 60_000;
+let failedAt = 0;
+let failedRegion = '';
+export const resetHolidayBackoff = () => { failedAt = 0; };
 
 /** Holt die Daten neu, wenn sie aelter als ein Tag sind oder das Bundesland gewechselt hat. true = etwas hat sich geaendert. */
 export function refreshHolidays(force = false): Promise<boolean> {
   const { region } = getDb().settings.holidays;
   const c = getDb().holidayCache;
   if (!force && c && c.region === region && Date.now() - Date.parse(c.fetchedAt) < DAY) return Promise.resolve(false);
+  if (!force && failedRegion === region && Date.now() - failedAt < RETRY_AFTER) return Promise.resolve(false);
   running ??= (async () => {
     const y = new Date().getFullYear();
     const from = `${y - 1}-07-01`, to = `${y + 1}-12-31`; // die API erlaubt hoechstens 3 Jahre
@@ -62,7 +68,7 @@ export function refreshHolidays(force = false): Promise<boolean> {
     getDb().holidayCache = { region, fetchedAt: nowIso(), from, to, items };
     save(...(changed ? (['events'] as const) : []));
     return changed;
-  })().finally(() => { running = null; });
+  })().catch((e: unknown) => { failedAt = Date.now(); failedRegion = region; throw e; }).finally(() => { running = null; });
   return running;
 }
 

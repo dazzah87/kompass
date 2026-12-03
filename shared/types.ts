@@ -2,6 +2,10 @@
 
 export type { CalView, Settings, ThemeName } from './settings';
 export { PASTELS } from './palette';
+export type * from './sync-types';
+export type * from './school-types';
+export type * from './api-types';
+import type { RemoteRef } from './sync-types';
 
 /** Pro Person koennen bis zu so viele Kalender-Konten (Gmail, Hotmail, …) verknuepft werden. */
 export const MAX_CALENDARS_PER_MEMBER = 5;
@@ -36,16 +40,6 @@ export interface User {
 /** Nur serverseitig */
 export interface UserPrivate extends User {
   passwordHash: string;
-}
-
-export interface SessionInfo {
-  id: string;
-  kind: 'session' | 'token';
-  name: string;
-  createdAt: string;
-  lastSeenAt: string;
-  expiresAt: string | null;
-  current: boolean;
 }
 
 export type CalendarProvider = 'google' | 'outlook' | 'icloud' | 'ics' | 'demo';
@@ -89,61 +83,6 @@ export interface CalendarEvent {
   local?: LocalEvent;
   /** Nur bei synchronisierten Terminen (Google/Microsoft/iCloud): Verweis zum Bearbeiten */
   remote?: RemoteRef;
-}
-
-// ---------- Zwei-Wege-Sync (Google, Microsoft, iCloud/CalDAV) ----------
-
-export type SyncProvider = 'google' | 'microsoft' | 'caldav';
-
-export interface SyncCalendar {
-  id: string;
-  name: string;
-  /** Im Dashboard anzeigen */
-  enabled: boolean;
-  /** Darf beschrieben werden (eigener Kalender, nicht z. B. Feiertage) */
-  writable: boolean;
-}
-
-/** Verbundenes Konto einer Person (zaehlt zu den max. 5 Kalender-Konten) */
-export interface SyncAccount {
-  id: string;
-  memberId: string | null;
-  provider: SyncProvider;
-  email: string;
-  /** Nur CalDAV: Server, z. B. https://caldav.icloud.com */
-  serverUrl?: string;
-  calendars: SyncCalendar[];
-  /** Hierhin werden neue Termine geschrieben */
-  defaultCalendarId: string | null;
-  lastSync: string | null;
-  lastError: string | null;
-}
-
-/** Nur serverseitig: Zugangsdaten. Verlassen den Server nie. */
-export interface SyncAccountPrivate extends SyncAccount {
-  secret: { accessToken?: string; refreshToken?: string; expiresAt?: number; password?: string };
-}
-
-/** Wohin ein neuer Termin geschrieben wird */
-export interface WriteTarget { accountId: string; calendarId: string }
-
-/** Verweis auf einen synchronisierten Termin */
-export interface RemoteRef extends WriteTarget {
-  eventId: string;
-  /** Serie, zu der dieses Vorkommen gehoert */
-  seriesId?: string;
-  /** CalDAV: Ressource + Version */
-  href?: string;
-  etag?: string;
-  recurring: boolean;
-}
-
-export interface SyncStatus {
-  /** Ist der Zugang beim Server eingerichtet (Client-ID/Secret)? */
-  google: boolean;
-  microsoft: boolean;
-  /** Diese Adressen muessen bei Google/Microsoft als Redirect-URI eingetragen sein */
-  redirect: { google: string; microsoft: string };
 }
 
 export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
@@ -192,35 +131,5 @@ export interface Meal {
   note?: string;
 }
 
-export interface AuthStatus {
-  /** Noch kein Konto vorhanden -> Ersteinrichtung */
-  setupRequired: boolean;
-  user: User | null;
-}
-
-export interface FeedTestResult {
-  ok: boolean;
-  events?: number;
-  error?: string;
-}
-
-export interface SearchResult {
-  events: CalendarEvent[];
-  todos: Todo[];
-  meals: Meal[];
-}
-
 /** Live-Aktualisierung: Server meldet, welcher Bereich sich geaendert hat */
 export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users' | 'timetables';
-
-// ---------- Stundenplan (manuell gepflegt) ----------
-
-/** Eine Schulstunde: Beginn/Ende als HH:MM */
-export interface Period { start: string; end: string }
-export interface TimetableCell { subject: string; room?: string }
-export interface Timetable {
-  memberId: string;
-  periods: Period[];
-  /** Schluessel "<Wochentag 1-5>-<Stunde ab 0>", z. B. "1-0" = Montag, 1. Stunde */
-  cells: Record<string, TimetableCell>;
-}

@@ -39,6 +39,7 @@
     "lint": "eslint .",
     "check": "bash scripts/check.sh",
     "smoke": "bash scripts/smoke.sh",
+    "e2e": "vite build --logLevel warn && playwright test",
     "service:install": "bash scripts/install-macos-service.sh",
     "service:remove": "bash scripts/install-macos-service.sh remove"
   },
@@ -54,6 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

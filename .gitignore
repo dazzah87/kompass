@@ -6,3 +6,6 @@ data/*
 *.log
 dev-dist
 .DS_Store
+e2e/.auth
+test-results
+playwright-report

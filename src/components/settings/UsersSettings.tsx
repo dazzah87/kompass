@@ -7,6 +7,7 @@ import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
 import { Modal } from '../ui';
 import { Card, ROLE_LABEL, errMsg } from './common';
+import { useDeferredDeletes } from './useDeferredDelete';
 
 /** Logins verwalten (nur Superadmin). `presetMember`: "Login anlegen" aus einer Personen-Karte. */
 export function UsersSettings({ presetMember }: { presetMember?: string | null }) {
@@ -17,7 +18,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const onError = (e: unknown) => setMsg({ ok: false, text: errMsg(e) });
   const upd = useMutation({ mutationFn: (v: { id: string; p: Parameters<typeof api.updateUser>[1] }) => api.updateUser(v.id, v.p), onSuccess: () => void refresh(), onError });
-  const del = useMutation({ mutationFn: api.deleteUser, onSuccess: refresh, onError });
+  const [isGone, removeLater] = useDeferredDeletes((id) => api.deleteUser(id).then(refresh, onError));
   const revoke = useMutation({ mutationFn: api.revokeUser, onSuccess: () => setMsg({ ok: true, text: 'Alle Geräte dieses Kontos wurden abgemeldet.' }) });
   const empty = { username: '', displayName: '', role: 'member' as Role, password: '', memberId: '' };
   const [f, setF] = useState(empty);
@@ -45,7 +46,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
     <>
       <Card title="Logins">
         {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
-        {(users.data ?? []).map((u) => {
+        {(users.data ?? []).filter((u) => !isGone(u.id)).map((u) => {
           const m = members.find((x) => x.id === u.memberId);
           return (
             <div className="list-item" key={u.id} style={{ flexWrap: 'wrap' }}>
@@ -58,7 +59,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
               </select>
               <button className="btn ghost sm" onClick={() => setPwFor(u)}>Passwort</button>
               <button className="btn ghost sm" onClick={() => revoke.mutate(u.id)}>Abmelden</button>
-              {u.id !== me.id && <button className="btn ghost icon" aria-label="Löschen" onClick={() => confirm(`Login ${u.displayName} löschen? Die Person bleibt erhalten.`) && del.mutate(u.id)}><Trash2 size={18} /></button>}
+              {u.id !== me.id && <button className="btn ghost icon" aria-label="Löschen" onClick={() => removeLater(u.id, `Login ${u.displayName} gelöscht (Person bleibt)`)}><Trash2 size={18} /></button>}
             </div>
           );
         })}

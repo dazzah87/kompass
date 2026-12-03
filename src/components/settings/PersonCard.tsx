@@ -10,6 +10,7 @@ import { Face, cssVars } from '../ui';
 import { CalendarAccounts } from './CalendarAccounts';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
+import { useDeferredDelete } from './useDeferredDelete';
 
 /** Eine Person: Name, Emoji, Lieblingsfarbe, verknuepfte Kalender, Login-Status */
 export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
@@ -20,7 +21,8 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
   const accs = useSyncAccounts();
   const count = (cals.data ?? []).filter((c) => c.memberId === m.id && c.provider !== 'demo').length + (accs.data ?? []).filter((a) => a.memberId === m.id).length;
   const upd = useMutation({ mutationFn: (p: Partial<Member>) => api.updateMember(m.id, p), onSuccess: () => qc.invalidateQueries({ queryKey: ['members'] }) });
-  const del = useMutation({ mutationFn: () => api.deleteMember(m.id), onSuccess: () => qc.invalidateQueries() });
+  const [gone, remove] = useDeferredDelete(`${m.name} entfernt – verknüpfte Kalender und Stundenplan werden getrennt`, () => api.deleteMember(m.id).then(() => qc.invalidateQueries()));
+  if (gone) return null;
 
   return (
     <div className="person" style={cssVars({ '--c': m.color })}>
@@ -45,7 +47,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             <span className="grow" />
-            <button className="btn danger sm" onClick={() => confirm(`${m.name} entfernen? Termine und Aufgaben bleiben erhalten, verknüpfte Kalender und Stundenplan werden entfernt.`) && del.mutate()}>
+            <button className="btn danger sm" onClick={remove}>
               <Trash2 size={15} /> Person entfernen
             </button>
           </div>

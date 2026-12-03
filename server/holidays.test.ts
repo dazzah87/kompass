@@ -21,12 +21,12 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL : PUBLIC) };
   }),
 }));
-const { refreshHolidays, holidayItems, parseOpenHolidays } = await import('./holidays');
+const { refreshHolidays, holidayItems, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
 const { getDb } = await import('./store');
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
-beforeEach(async () => { t = testApp(); getDb().holidayCache = null; admin = await t.setupAdmin(); calls.length = 0; fail = false; });
+beforeEach(async () => { t = testApp(); getDb().holidayCache = null; resetHolidayBackoff(); vi.restoreAllMocks(); admin = await t.setupAdmin(); calls.length = 0; fail = false; });
 const dec = [new Date('2026-12-01T00:00:00Z'), new Date('2027-01-10T00:00:00Z')] as const;
 
 describe('Feiertage & Schulferien', () => {
@@ -66,5 +66,17 @@ describe('Feiertage & Schulferien', () => {
     expect(getDb().settings.holidays.region).toBe('BB');
     await refreshHolidays();
     expect(calls.some((c) => c.includes('subdivisionCode=DE-BB'))).toBe(true);
+  });
+
+  it('ohne Netz: wartet nach einem Fehler eine Stunde statt ständig neu zu fragen', async () => {
+    fail = true;
+    await expect(refreshHolidays()).rejects.toThrow();
+    const n = calls.length;
+    expect(await refreshHolidays()).toBe(false);
+    expect(calls.length).toBe(n); // keine neue Anfrage
+    const later = Date.now() + 61 * 60_000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    fail = false;
+    expect(await refreshHolidays()).toBe(true);
   });
 });

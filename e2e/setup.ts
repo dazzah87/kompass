@@ -1,0 +1,55 @@
+// Startet einen frischen Server (leere Datenbank im Temp-Ordner), legt Logins an und befuellt Testdaten.
+// Liefert die Aufraeum-Funktion zurueck (Playwright ruft sie am Ende auf).
+import { spawn } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { E2E_PORT } from '../playwright.config';
+
+const BASE = `http://localhost:${E2E_PORT}`;
+export const AUTH_DIR = join(import.meta.dirname, '.auth');
+
+async function api(path: string, body: unknown, cookie = '', method = 'POST') {
+  const res = await fetch(`${BASE}/api${path}`, {
+    method, headers: { 'Content-Type': 'application/json', Origin: BASE, ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`);
+  return { json: await res.json(), cookie: res.headers.get('set-cookie')?.split(';')[0] ?? '' };
+}
+
+/** Cookie als Playwright-Anmeldezustand speichern */
+function storeAuth(name: string, cookie: string) {
+  const [k, v] = cookie.split('=');
+  mkdirSync(AUTH_DIR, { recursive: true });
+  writeFileSync(join(AUTH_DIR, `${name}.json`), JSON.stringify({ cookies: [{ name: k, value: v, domain: 'localhost', path: '/', httpOnly: true, secure: false, sameSite: 'Lax', expires: -1 }], origins: [] }));
+}
+
+export default async function setup() {
+  const data = mkdtempSync(join(tmpdir(), 'kompass-e2e-'));
+  // Direkt mit Node starten (tsx als Lader): ein einziger Prozess, den kill() sicher beendet
+  const server = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], { env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const code = await new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Server startet nicht')), 30_000);
+    server.stdout!.on('data', (b: Buffer) => {
+      const m = /Einrichtungscode: (\S+)/.exec(b.toString());
+      if (m) { clearTimeout(timer); resolve(m[1]); }
+    });
+  });
+
+  const admin = await api('/auth/setup', { setupCode: code, username: 'nutzer1', displayName: 'Nutzer 1', password: 'geheim-passwort-1' });
+  await api('/users', { username: 'wand', displayName: 'Wand', role: 'display', password: 'wand-passwort-1', memberId: null }, admin.cookie);
+  const wall = await api('/auth/login', { username: 'wand', password: 'wand-passwort-1' });
+  storeAuth('admin', admin.cookie);
+  storeAuth('wall', wall.cookie);
+
+  // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
+  const day = new Date();
+  for (let h = 7; h < 19; h++) {
+    const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
+    await api('/events', { title: `Termin ${h} mit langem Titel zum Umbrechen`, start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: ['m-1'] }, admin.cookie);
+  }
+  const cells = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe', room: 'R 12' }]));
+  await api('/timetables/m-3', { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells }, admin.cookie, 'PUT');
+
+  return () => { server.kill(); };
+}

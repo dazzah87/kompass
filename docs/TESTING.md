@@ -46,7 +46,21 @@ const r = await t.call('POST', '/events', { cookie: admin, body: { title: 'Test'
 expect(r.status).toBe(201);
 ```
 
+## Oberflächen-Tests (Playwright)
+
+`e2e/ui.spec.ts` prüft im echten Browser, was Unit-Tests nicht sehen: Woche als Startansicht, Monats-Kacheln
+(nichts ragt heraus, Rest als „+N“) auf iPad quer/hochkant und iPhone, Kopfzeile ohne Überlauf, Stundenplan-Knopf,
+„Person entfernen“ mit Rückgängig, Wand-Display darf abhaken, aber nicht löschen.
+`e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790) und legt Testdaten an.
+
+```bash
+npx playwright install chromium   # einmalig
+npm run e2e                        # baut die App und testet
+```
+
 ## CI
+
+GitHub Actions führt zwei Jobs aus: `check` (wie oben) und `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt).
 
 `.github/workflows/check.yml` führt bei jedem Push und Pull Request `npm run check` auf GitHub aus (Ubuntu, Node aus `.nvmrc`). Dependabot schlägt wöchentlich Updates vor.
 

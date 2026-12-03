@@ -13,7 +13,7 @@
 | Ordner | Inhalt | Regeln |
 |---|---|---|
 | `shared/` | Typen, Einstellungs-Schema, Farbpalette | rein, keine Abhängigkeiten zu Node/DOM |
-| `server/` | `app.ts` (App-Fabrik), `auth.ts`, `store.ts`, `calendar.ts`, `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
+| `server/` | `app.ts` (App-Fabrik), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau + Migration), `calendar.ts`, `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
 | `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks.ts` (Datenabruf), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
 
 ## Datenmodell (`shared/types.ts`)
@@ -30,7 +30,7 @@
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/store.ts → migrate()` (v1 → … → v6). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v6). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Rollen
 

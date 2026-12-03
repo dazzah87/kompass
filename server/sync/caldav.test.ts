@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncAccountPrivate } from '../../shared/types';
 
 const sent: { method: string; url: string; headers: Record<string, string>; body?: string }[] = [];
+let redirectTo: string | null = null;
 const ICS = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:ev1\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261204T090000Z\r\nDTEND:20261204T100000Z\r\nSUMMARY:Elternabend\r\nEND:VEVENT\r\nEND:VCALENDAR';
 const ms = (inner: string) => `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">${inner}</d:multistatus>`;
 
 vi.mock('../net.js', () => ({
   request: vi.fn(async (u: URL, o: { method?: string; headers?: Record<string, string>; body?: string }) => {
     sent.push({ method: o.method ?? 'GET', url: u.toString(), headers: o.headers ?? {}, body: o.body });
+    if (redirectTo && u.hostname !== 'evil.example') return { status: 301, location: redirectTo, body: '' };
     if (o.headers?.Authorization !== `Basic ${Buffer.from('nutzer@icloud.com:abcd-efgh-ijkl-mnop').toString('base64')}`) return { status: 401, body: '' };
     const p = u.pathname;
     if (o.method === 'PROPFIND' && p === '/') return { status: 207, body: ms('<d:response><d:href>/</d:href><d:propstat><d:prop><d:current-user-principal><d:href>/123/principal/</d:href></d:current-user-principal></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>') };
@@ -21,7 +23,7 @@ vi.mock('../net.js', () => ({
   }),
 }));
 
-const { caldav } = await import('./caldav');
+const { caldav, sameSite } = await import('./caldav');
 const acc = (password = 'abcd-efgh-ijkl-mnop'): SyncAccountPrivate => ({
   id: 'a', memberId: null, provider: 'caldav', email: 'nutzer@icloud.com', serverUrl: 'https://caldav.icloud.com', calendars: [], defaultCalendarId: null,
   lastSync: null, lastError: null, secret: { password },
@@ -53,6 +55,20 @@ describe('CalDAV / iCloud', () => {
     expect(sent[0].url.startsWith(CAL)).toBe(true);
     await caldav.update(acc(), CAL, { id: 'ev1', href: `${CAL}ev1.ics`, etag: '"e1"', recurring: false, start: ev.start, allDay: false }, ev);
     expect(sent[1]).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
+  });
+
+  it('Passwort nur an die eigene Domain (iCloud-Unterserver ja, fremde nein)', () => {
+    expect(sameSite(new URL('https://p42-caldav.icloud.com/x'), 'https://caldav.icloud.com')).toBe(true);
+    expect(sameSite(new URL('https://caldav.icloud.com.evil.example/x'), 'https://caldav.icloud.com')).toBe(false);
+    expect(sameSite(new URL('https://evil.example/x'), 'https://cloud.example.org')).toBe(false);
+    expect(sameSite(new URL('https://dav.example.org/x'), 'https://example.org')).toBe(true);
+  });
+
+  it('folgt keiner Weiterleitung zu fremden Servern (Passwort bleibt geheim)', async () => {
+    redirectTo = 'https://evil.example/steal';
+    await expect(caldav.calendars(acc())).rejects.toThrow(/fremde Adresse/);
+    expect(sent.map((s) => new URL(s.url).hostname)).not.toContain('evil.example');
+    redirectTo = null;
   });
 
   it('schickt Zugangsdaten nie an fremde Adressen', async () => {

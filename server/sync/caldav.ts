@@ -12,11 +12,23 @@ export const ICLOUD_URL = 'https://caldav.icloud.com';
 
 const auth = (acc: SyncAccountPrivate) => `Basic ${Buffer.from(`${acc.email}:${acc.secret.password ?? ''}`).toString('base64')}`;
 
-/** DAV-Anfrage mit Weiterleitungen (nur https) und verstaendlichen Fehlern */
+/**
+ * Darf das Passwort an diese Adresse? Nur an den eingetragenen Server und Unteradressen seiner Domain
+ * (iCloud: caldav.icloud.com -> p42-caldav.icloud.com). Fremde Server bekommen es nie, auch nicht per Weiterleitung.
+ */
+export function sameSite(url: URL, serverUrl: string): boolean {
+  const host = new URL(serverUrl).hostname;
+  const labels = host.split('.');
+  const parent = labels.length >= 3 ? labels.slice(1).join('.') : host;
+  return url.hostname === host || url.hostname.endsWith(`.${parent}`);
+}
+
+/** DAV-Anfrage mit Weiterleitungen (nur https, nur eigene Domain) und verstaendlichen Fehlern */
 async function dav(acc: SyncAccountPrivate, url: string, method: string, body?: string, headers: Record<string, string> = {}): Promise<RawResponse & { url: string }> {
   let u = new URL(url);
   for (let hop = 0; hop < 4; hop++) {
     if (u.protocol !== 'https:') throw new SyncError('Nur https-Server sind erlaubt');
+    if (!sameSite(u, acc.serverUrl ?? ICLOUD_URL)) throw new SyncError('Kalender-Server verweist auf eine fremde Adresse – aus Sicherheitsgründen gestoppt');
     const res = await request(u, {
       method, body,
       headers: { Authorization: auth(acc), 'Content-Type': body?.startsWith('BEGIN:') ? 'text/calendar; charset=utf-8' : 'application/xml; charset=utf-8', ...headers },

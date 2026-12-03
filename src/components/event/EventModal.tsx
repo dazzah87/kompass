@@ -17,9 +17,11 @@ const DURATIONS: [number, string][] = [[30, '30 Min'], [60, '1 Std'], [120, '2 S
 
 export function EventModal({ src, onClose }: { src: CalendarEvent | EventDraft; onClose: () => void }) {
   const existing = isEvent(src) ? src : null;
+  const { canManage } = useApp();
   const accounts = useSyncAccounts();
   if (existing?.origin === 'holiday') return <EventDetails e={existing} onClose={onClose} note={`${existing.calendarName} · Quelle: openholidaysapi.org (Einstellungen → Kalender)`} />;
   if (existing && !existing.local && !existing.remote) return <EventDetails e={existing} onClose={onClose} />;
+  if (existing?.remote && !canManage) return <EventDetails e={existing} onClose={onClose} note={`Aus „${existing.calendarName}“ – ändern können nur Eltern (am Handy oder hier mit Eltern-Login).`} />;
   const acc = existing?.remote && accounts.data?.find((a) => a.id === existing.remote!.accountId);
   if (acc && acc.provider === 'caldav' && existing!.remote!.recurring) {
     return <EventDetails e={existing!} onClose={onClose} note="Serien aus iCloud bitte in der Kalender-App am iPhone oder Mac ändern." />;
@@ -28,7 +30,7 @@ export function EventModal({ src, onClose }: { src: CalendarEvent | EventDraft; 
 }
 
 function EventEditor({ existing, src, onClose }: { existing: CalendarEvent | null; src: CalendarEvent | EventDraft; onClose: () => void }) {
-  const { members, me } = useApp();
+  const { members, me, canManage } = useApp();
   const accounts = useSyncAccounts();
   const [f, setF] = useState<EventForm>(() => initialForm(src, me.memberId));
   const [more, setMore] = useState(Boolean(f.location || f.notes || f.repeat !== 'none'));
@@ -38,7 +40,8 @@ function EventEditor({ existing, src, onClose }: { existing: CalendarEvent | nul
   const { save, remove, recurring, dayLabel, editing, isRemote } = useEventActions(existing, onClose, setErr);
 
   // Neuer Termin: in welches Konto? Bei mehreren muss gewaehlt werden.
-  const options = useMemo(() => (editing ? [] : targetOptions(accounts.data ?? [], me.memberId, f.memberIds)), [editing, accounts.data, me.memberId, f.memberIds]);
+  // Wand-Display: nur Kompass-Termine (Online-Kalender aendern nur Eltern)
+  const options = useMemo(() => (editing ? [] : targetOptions(canManage ? accounts.data ?? [] : [], me.memberId, f.memberIds)), [editing, canManage, accounts.data, me.memberId, f.memberIds]);
   // Eigene Wahl zaehlt; sonst Vorauswahl erst, wenn die Konten geladen sind (sonst wuerde "Nur in Kompass" vorschnell gewaehlt)
   const [chosen, setChosen] = useState<string | null>(null);
   const targetKey = chosen && options.some((o) => o.key === chosen) ? chosen : accounts.isPending ? null : preselect(options);

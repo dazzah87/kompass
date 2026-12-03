@@ -1,16 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Hono, type Context } from 'hono';
-import { MAX_CALENDARS_PER_MEMBER, type RemoteRef, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.js';
+import { MAX_CALENDARS_PER_MEMBER, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.js';
 import type { Env } from '../auth.js';
-import { parseEvent } from '../events.js';
 import { getDb, save } from '../store.js';
 import { SyncError, errorText } from '../sync/adapter.js';
 import { ICLOUD_URL } from '../sync/caldav.js';
 import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '../sync/oauth.js';
-import { clearCache, createRemote, loadCalendars, publicAccount, removeRemote, updateRemote } from '../sync/service.js';
+import { clearCache, loadCalendars, publicAccount } from '../sync/service.js';
 import { bad, body, manage, memberRef, notFound, str } from './util.js';
 
-/** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV), Kalender waehlen, Termine schreiben. */
+/** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV) und verwalten. Termine schreiben: syncEvents.ts */
 export const syncRoutes = new Hono<Env>();
 
 const origin = (c: Context) => {
@@ -19,7 +18,8 @@ const origin = (c: Context) => {
 };
 const slots = (memberId: string | null) =>
   getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length + getDb().accounts.filter((a) => a.memberId === memberId).length;
-const fail = (c: Context, e: unknown) => {
+/** Fehler eines Anbieters -> verstaendliche Antwort mit passendem Status */
+export const fail = (c: Context, e: unknown) => {
   const status = e instanceof SyncError && [400, 401, 403, 404, 409, 412].includes(e.status) ? e.status : 502;
   return c.json({ error: errorText(e), reconnect: e instanceof SyncError && e.reconnect }, status as 400);
 };
@@ -120,40 +120,5 @@ syncRoutes.delete('/sync/accounts/:id', manage, (c) => {
   getDb().accounts = getDb().accounts.filter((a) => a.id !== c.req.param('id'));
   clearCache(c.req.param('id'));
   save('calendars', 'events');
-  return c.json({ ok: true });
-});
-
-// ---------- Termine schreiben (alle Rollen, wie eigene Termine) ----------
-
-const asRef = (v: unknown): RemoteRef | null => {
-  const r = v as Partial<RemoteRef> | null;
-  return r && typeof r.accountId === 'string' && typeof r.calendarId === 'string' && typeof r.eventId === 'string'
-    ? { accountId: r.accountId, calendarId: r.calendarId, eventId: r.eventId, seriesId: r.seriesId, href: r.href, etag: r.etag, recurring: Boolean(r.recurring) }
-    : null;
-};
-
-syncRoutes.post('/sync/events', async (c) => {
-  const b = await body(c);
-  const r = parseEvent(b);
-  if (!r.ok) return bad(c, r.error);
-  try { await createRemote({ accountId: String(b.accountId), calendarId: String(b.calendarId) }, r.v); } catch (e) { return fail(c, e); }
-  return c.json({ ok: true }, 201);
-});
-
-syncRoutes.patch('/sync/events', async (c) => {
-  const b = await body(c);
-  const ref = asRef(b.ref);
-  if (!ref) return bad(c, 'Verweis fehlt');
-  const r = parseEvent({ ...b, repeat: 'none' });
-  if (!r.ok) return bad(c, r.error);
-  try { await updateRemote(ref, r.v); } catch (e) { return fail(c, e); }
-  return c.json({ ok: true });
-});
-
-syncRoutes.post('/sync/events/delete', async (c) => {
-  const b = await body(c);
-  const ref = asRef(b.ref);
-  if (!ref) return bad(c, 'Verweis fehlt');
-  try { await removeRemote(ref, b.scope === 'series' ? 'series' : 'one', { start: str(b.start, 40), allDay: Boolean(b.allDay) }); } catch (e) { return fail(c, e); }
   return c.json({ ok: true });
 });

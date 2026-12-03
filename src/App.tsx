@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
 import { api } from './api';
@@ -15,7 +15,8 @@ import { ChoresView } from './components/todos/ChoresView';
 import { ListsView } from './components/todos/ListsView';
 import { QuickAddModal } from './components/todos/QuickAddModal';
 import { ToastBar } from './components/ui';
-import { Ctx, type AppCtx, type EventDraft, type Toast, type View } from './ctx';
+import { useIdle, useSyncReturn, useToast } from './appHooks';
+import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
@@ -58,13 +59,8 @@ function Shell({ me }: { me: User }) {
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
-  const [toast, setToast] = useState<Toast | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
-  const showToast = useCallback((t: Toast) => {
-    setToast(t);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 6000);
-  }, []);
+  const { toast, show: showToast, hide: hideToast } = useToast();
+  useSyncReturn(showToast);
 
   // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
   const s = settings.data;
@@ -83,30 +79,12 @@ function Shell({ me }: { me: User }) {
   }, [theme]);
 
   // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"
-  const idleMin = s?.display.idleMinutes ?? 5;
-  const idle = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    const reset = () => {
-      window.clearTimeout(idle.current);
-      if (!idleMin) return;
-      idle.current = window.setTimeout(() => {
-        if (viewFromHash() === 'settings') return;
-        setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
-        go('calendar'); setCalState({ anchor: new Date(), mode: null, school: false });
-      }, idleMin * 60_000);
-    };
-    reset();
-    window.addEventListener('pointerdown', reset, { passive: true });
-    return () => { window.removeEventListener('pointerdown', reset); window.clearTimeout(idle.current); };
-  }, [go, idleMin]);
-
-  // Rueckkehr von der Google/Microsoft-Anmeldung: #/settings?sync=ok|Fehlertext
-  useEffect(() => {
-    const r = new URLSearchParams(location.hash.split('?')[1] ?? '').get('sync');
-    if (!r) return;
-    showToast({ text: r === 'ok' ? '✓ Kalender verbunden' : `Verbindung fehlgeschlagen: ${r}` });
-    history.replaceState(null, '', '#/settings');
-  }, [showToast]);
+  const backHome = useCallback(() => {
+    if (viewFromHash() === 'settings') return;
+    setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
+    go('calendar'); setCalState({ anchor: new Date(), mode: null, school: false });
+  }, [go]);
+  useIdle(s?.display.idleMinutes ?? 5, backHome);
 
   useEffect(() => {
     const first = () => setWantAwake(true);
@@ -147,7 +125,7 @@ function Shell({ me }: { me: User }) {
       {eventSrc && <EventModal src={eventSrc} onClose={() => setEventSrc(null)} />}
       {quick && <QuickAddModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
-      {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={() => setToast(null)} />}
+      {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}
     </Ctx.Provider>
   );

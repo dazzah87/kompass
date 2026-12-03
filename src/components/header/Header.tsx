@@ -6,7 +6,7 @@ import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from './WeatherChip';
 
-const TITLES = { calendar: '', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', settings: 'Einstellungen' } as const;
+const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', settings: 'Einstellungen' } as const;
 
 /** Kopfzeile: Uhr | Familienname, Ansicht-Steuerung, Suche, Wetter, Personen-Filter, Einstellungen */
 export function Header({ online }: { online: boolean }) {
@@ -22,7 +22,7 @@ export function Header({ online }: { online: boolean }) {
           <span>{TITLES[view] || settings.familyName}</span>
           {!online && <span className="live-dot" title="Keine Live-Verbindung" />}
         </div>
-        {view === 'calendar'
+        {view === 'calendar' || view === 'school'
           ? <CalendarControls />
           : <div className="hdr-ctrl muted" style={{ fontWeight: 600, height: 40 }}>{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
       </div>

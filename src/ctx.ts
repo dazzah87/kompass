@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { CalView, CalendarEvent, Member, Settings, TodoList, User } from '../shared/types';
 import type { DevicePrefs } from './lib/prefs';
 
-export type View = 'calendar' | 'chores' | 'lists' | 'meals' | 'settings';
+export type View = 'calendar' | 'school' | 'chores' | 'lists' | 'meals' | 'settings';
 export type EventDraft = { start: Date; allDay?: boolean; memberIds?: string[] };
 export type Toast = { text: string; undo?: () => void };
 
@@ -26,9 +26,9 @@ export interface AppCtx {
   go: (view: View) => void;
   /** Zur Startansicht: Kalender, heute, alle Personen */
   goHome: () => void;
-  /** school = Stundenplan statt Kalender (ein Knopfdruck in der Kopfzeile) */
+  /** school = Ansicht „Stundenplan“ (blaettert wochenweise wie der Kalender) */
   cal: { anchor: Date; mode: CalView; school: boolean };
-  setCal: (p: Partial<{ anchor: Date; mode: CalView; school: boolean }>) => void;
+  setCal: (p: Partial<{ anchor: Date; mode: CalView }>) => void;
   openEvent: (e: CalendarEvent | EventDraft) => void;
   quickAdd: (list: TodoList) => void;
   openSearch: () => void;

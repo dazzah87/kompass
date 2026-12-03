@@ -1,16 +1,13 @@
 import { useState } from 'react';
-import { ArrowLeftToLine, Backpack, CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeftToLine, CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useTimetables } from '../../hooks';
 import { VIEW_LABEL, fmt, periodLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { Popover } from '../ui';
 
 /** Heute, Ansicht waehlen, zurueck, Zeitraum-Pillen (aktuell + die naechsten). */
 export function CalendarControls() {
-  const { cal, setCal, compact, settings, canManage } = useApp();
-  const plans = useTimetables();
-  const showSchool = canManage || (plans.data?.length ?? 0) > 0;
+  const { cal, setCal, compact, settings } = useApp();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const views: CalView[] = ['week', '2week', 'month'];
   const pills = [0, 1, 2].slice(0, compact ? 1 : 3).map((i) => shiftPeriod(cal.mode, cal.anchor, i));
@@ -23,11 +20,6 @@ export function CalendarControls() {
       <button className={`ctl press${atToday ? '' : ' hl'}`} onClick={() => setCal({ anchor: new Date() })} aria-label="Heute">
         <ArrowLeftToLine size={18} />{!compact && 'Heute'}
       </button>
-      {showSchool && (
-        <button className={`ctl press school-toggle${cal.school ? ' on' : ''}`} onClick={() => setCal({ school: !cal.school })} aria-pressed={cal.school} aria-label="Stundenplan">
-          <Backpack size={18} />{!compact && cal.school && 'Stundenplan'}
-        </button>
-      )}
       {!cal.school && (
         <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht">
           <CalendarRange size={18} />{!compact && <> {VIEW_LABEL[cal.mode]} <ChevronDown size={14} /></>}

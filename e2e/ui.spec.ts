@@ -35,7 +35,7 @@ test.describe('Eltern', () => {
     await expectTidyHeader(page);
     await chooseView(page, '2 Wochen');
     await expectTidyHeader(page);
-    await page.getByLabel('Stundenplan').click();
+    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
     await expectTidyHeader(page);
   });
 
@@ -108,12 +108,18 @@ test.describe('Eltern', () => {
     await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
   });
 
-  test('Stundenplan mit einem Knopf', async ({ page }) => {
+  test('Stundenplan als eigener Punkt in der Leiste, direkt unter Kalender', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    await page.getByLabel('Stundenplan').click();
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    const nav = (await page.locator('.nav-btn:visible').allInnerTexts()).map((t) => t.trim());
+    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Stundenplan', 'Aufgaben', 'Listen']);
+    await expect(page.getByLabel('Ansicht', { exact: true })).toBeVisible();
+    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/school$/);
+    await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
@@ -146,7 +152,7 @@ test.describe('Wand-Display (Kinder)', () => {
   test('sieht den Stundenplan, kann ihn aber nicht bearbeiten', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
-    await page.getByLabel('Stundenplan').click();
+    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
     await expect(page.locator('.tt-line', { hasText: 'Mathe' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
   });

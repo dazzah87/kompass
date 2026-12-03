@@ -49,7 +49,7 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 `e2e/ui.spec.ts` prüft im echten Browser, was Unit-Tests nicht sehen: Woche als Startansicht, Monats-Kacheln
-(nichts ragt heraus, Rest als „+N“) auf iPad quer/hochkant und iPhone, Kopfzeile ohne Überlauf, Stundenplan-Knopf,
+(nichts ragt heraus, Rest als „+N“) auf iPad quer/hochkant und iPhone, Kopfzeile ohne Überlauf, Leiste (Kalender oben, Stundenplan darunter),
 „Person entfernen“ mit Rückgängig, Wand-Display darf abhaken, aber nicht löschen.
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790) und legt Testdaten an.
 

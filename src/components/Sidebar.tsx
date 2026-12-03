@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Apple, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { Apple, Backpack, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { api } from '../api';
+import { useTimetables } from '../hooks';
 import { useApp, type View } from '../ctx';
 import { CompassMark } from './CompassMark';
 import { Popover } from './ui';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd } = useApp();
+  const { view, go, goHome, settings, openEvent, quickAdd, canManage } = useApp();
+  const plans = useTimetables();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);
   const [fab, setFab] = useState<HTMLElement | null>(null);
 
   const items: { v: View; label: string; icon: typeof CalendarDays; locked?: boolean }[] = [
+    // Reihenfolge: erst Geplantes (Kalender = Startansicht, Stundenplan), dann Erledigen (Aufgaben, Listen)
     { v: 'calendar', label: 'Kalender', icon: CalendarDays },
+    // Stundenplan: sichtbar, sobald einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen)
+    ...(canManage || (plans.data?.length ?? 0) > 0 ? [{ v: 'school' as View, label: 'Stundenplan', icon: Backpack }] : []),
     { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
     { v: 'lists', label: 'Listen', icon: ClipboardList },
     // Essensplaner: nur sichtbar, wenn eingeschaltet (Einstellungen → Allgemein). Code bleibt fuer spaeter.

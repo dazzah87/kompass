@@ -6,7 +6,7 @@ Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhon
 
 - **Kalender**: Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** (bis zu 5 Konten pro Person, Abgleich jede Minute). Bei mehreren Konten fragt Kompass, wohin ein neuer Termin soll. Alle Termine einer Person in **ihrer Pastellfarbe**.
 - **Ansichten**: Woche Mo–So (Standard), 2 Wochen, Monat; am iPhone als Tagesliste.
-- **Stundenplan** pro Kind (von Hand eingetragen), mit einem Knopf in der Kopfzeile; Ferien und Feiertage werden als „schulfrei“ angezeigt.
+- **Stundenplan** pro Kind (von Hand eingetragen), eigener Punkt in der Leiste direkt unter dem Kalender; Ferien und Feiertage werden als „schulfrei“ angezeigt.
 - **Feiertage & Schulferien** (auch mehrerer Bundesländer, z. B. Berlin + Brandenburg) automatisch aus [OpenHolidays](https://www.openholidaysapi.org) (Open Data), ohne Internet werden Feiertage selbst berechnet.
 - **Aufgaben für Kinder**: abhaken am Wand-Display (dort ohne Löschen), Lob bei „alles erledigt“, neue Aufgaben unterwegs per iPhone.
 - **Fotos** statt Symbole für jede Person (Upload im Browser, wird quadratisch zugeschnitten).

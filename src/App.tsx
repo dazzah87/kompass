@@ -21,7 +21,7 @@ import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 
-const VIEWS: View[] = ['calendar', 'chores', 'lists', 'meals', 'settings'];
+const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'settings'];
 const THEME_META: Record<string, string> = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' };
 
 const viewFromHash = (): View => {
@@ -55,7 +55,7 @@ function Shell({ me }: { me: User }) {
 
   const [view, setView] = useState<View>(viewFromHash);
   const [filter, setFilter] = useState<string[]>([]);
-  const [cal, setCalState] = useState<{ anchor: Date; mode: CalView | null; school: boolean }>({ anchor: new Date(), mode: null, school: false });
+  const [cal, setCalState] = useState<{ anchor: Date; mode: CalView | null }>({ anchor: new Date(), mode: null });
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
@@ -66,10 +66,11 @@ function Shell({ me }: { me: User }) {
   const s = settings.data;
   const startView: CalView = prefs.view !== 'family' ? prefs.view : s?.calendar.defaultView ?? 'week';
   // Stundenplan blaettert wochenweise
-  const mode = cal.school ? 'week' : cal.mode ?? startView;
+  const school = view === 'school';
+  const mode = school ? 'week' : cal.mode ?? startView;
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
-  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView; school: boolean }>) => setCalState((c) => ({ ...c, ...p })), []);
+  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
   const theme = s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : 'light';
@@ -82,7 +83,7 @@ function Shell({ me }: { me: User }) {
   // Startansicht: Kalender, heute, Familien-Ansicht (Logo-Knopf und Leerlauf)
   const goHome = useCallback(() => {
     setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
-    go('calendar'); setCalState({ anchor: new Date(), mode: null, school: false });
+    go('calendar'); setCalState({ anchor: new Date(), mode: null });
   }, [go]);
   const backHome = useCallback(() => { if (viewFromHash() !== 'settings') goHome(); }, [goHome]);
   useIdle(s?.display.idleMinutes ?? 5, backHome);
@@ -101,9 +102,9 @@ function Shell({ me }: { me: User }) {
     filter,
     toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
     clearFilter: () => setFilter([]),
-    view, go, goHome, cal: { anchor: cal.anchor, mode, school: cal.school }, setCal,
+    view, go, goHome, cal: { anchor: cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, goHome, cal.anchor, cal.school, mode, setCal, showToast]);
+  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);
@@ -115,7 +116,7 @@ function Shell({ me }: { me: User }) {
         <main className="main">
           <Header online={online} />
           <div className="main-body">
-            {view === 'calendar' && <CalendarView />}
+            {(view === 'calendar' || view === 'school') && <CalendarView />}
             {view === 'chores' && <ChoresView />}
             {view === 'lists' && <ListsView />}
             {view === 'meals' && (ctx.settings.features.mealPlanner ? <MealPlanner /> : <CalendarView />)}

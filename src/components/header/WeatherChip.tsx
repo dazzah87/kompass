@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Droplets, Sunrise, Sunset, Wind } from 'lucide-react';
+import { CloudOff, Droplets, Sunrise, Sunset, Wind } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { useWeather } from '../../hooks';
 import { fmt } from '../../lib/date';
@@ -11,6 +11,10 @@ export function WeatherChip() {
   const { settings } = useApp();
   const w = useWeather(settings.location.lat, settings.location.lon, settings.tempUnit);
   const [open, setOpen] = useState<HTMLElement | null>(null);
+  // Kein Netz zum Wetterdienst: sichtbar machen statt still verschwinden
+  if (!w.data && w.isError) {
+    return <button className="wx-chip press dim" onClick={() => void w.refetch()} aria-label="Wetter nicht erreichbar – erneut versuchen" title="Wetter nicht erreichbar"><CloudOff size={22} /></button>;
+  }
   if (!w.data) return null;
   const d = w.data;
   const cur = describe(d.current.code, d.current.isDay);

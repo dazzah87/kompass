@@ -156,3 +156,4 @@
 .sync-cals { padding: 4px 0 12px 52px; display: grid; gap: 8px; }
 .sync-cals > label { min-height: 44px; gap: 10px; }
 a.btn { text-decoration: none; }
+.wx-chip.dim { opacity: .5; }

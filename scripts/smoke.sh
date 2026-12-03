@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 PORT=${SMOKE_PORT:-8799}
 DATA=$(mktemp -d)
 LOG="$DATA/server.log"
+if curl -s -o /dev/null "http://localhost:$PORT/"; then echo "✗ Port $PORT ist belegt (läuft noch ein Server?) – SMOKE_PORT=… setzen"; exit 1; fi
 DATA_DIR="$DATA" PORT=$PORT npx tsx server/index.ts >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true; rm -rf "$DATA"' EXIT

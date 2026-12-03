@@ -24,6 +24,7 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `server/events.test.ts` | Termin-Validierung (Personen, Serien, ungültige Daten wie 30.02.) |
 | `shared/{recurrence,providers,dates}.test.ts` | Serien (Sommerzeit, Monatsende, Ausnahmen), Anbieter-Erkennung Gmail/Outlook/iCloud, Datumsprüfung |
 | `server/sync/*.test.ts` | Sync ohne Netz: Google simuliert (anlegen, Serie, löschen, Token erneuern, Abgleich), CalDAV/iCloud simuliert (Kalender finden, ETag, keine Zugangsdaten an fremde Adressen), Google/Microsoft-Formate, iCal-Erzeugung (Sommerzeit, EXDATE), XML, OAuth (PKCE, state) |
+| `server/docs.test.ts` | Doku ehrlich halten: genannte Dateien existieren, jede Route steht in API.md, `.env.example` ↔ Code |
 | `shared/image.test.ts` | Foto-Erkennung per Magic Bytes, Zuschnitt |
 | `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Kürzel, Personen-Filter, Design-Logik, Wettercodes |
 

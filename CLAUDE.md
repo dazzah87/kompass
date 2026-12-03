@@ -38,3 +38,11 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 6. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen immer mit „Rückgängig“ statt Rückfrage.
 7. Open Source: keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
 8. Fertig = `npm run check` grün. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`.
+
+## Selbstkontrolle (gegen Halluzinationen) – Pflicht
+1. **Erst lesen, dann behaupten**: Datei/Funktion vor dem Ändern oder Zitieren öffnen; nie Pfade, Props, Felder oder Endpunkte aus dem Gedächtnis.
+2. **Fremde APIs** (Bibliotheken, Google/Microsoft/Apple): nur nutzen, was `tsc` bestätigt oder eine aktuelle offizielle Quelle (mit Link) belegt. Unsicher ⇒ sagen, nicht raten.
+3. **Jede Änderung beweisen**: Logik ⇒ Test, der vorher fehlschlägt bzw. die Lücke zeigt; UI ⇒ Screenshot ansehen (iPad 1180×820 und iPhone 390×844); Bugfix ⇒ Ursache benennen.
+4. **Nichts als erledigt melden, was nicht gelaufen ist**: Ausgaben von Tests/Check wirklich lesen; Zahlen (Tests, Dateien) nur aus echter Ausgabe.
+5. **Abschlussbericht trennt**: *geprüft* (wie) · *nicht prüfbar* (z. B. echte Google-Konten, Netz in der Sandbox) · *offen*. Fehlendes in Screenshots erklären (z. B. kein Netz ⇒ kein Wetter), nicht übergehen.
+6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade in CLAUDE.md/docs existieren, jede Route in `docs/API.md` steht und `.env.example` zum Code passt. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.

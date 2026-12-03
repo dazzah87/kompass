@@ -1,9 +1,13 @@
+# Optional: Kompass im Container (z. B. auf einem Linux-Server). Start: docker compose up -d --build
 services:
   kompass:
     build: .
     restart: unless-stopped
-    ports: ["127.0.0.1:8787:8787"]   # nur lokal; Zugriff von aussen ueber Tailscale/Cloudflare (siehe README)
+    ports: ["127.0.0.1:8787:8787"]   # nur lokal; Zugriff von aussen ueber Tailscale (siehe docs/SETUP-macOS.md)
+    env_file:
+      - path: .env                   # Kalender-Sync (Google/Microsoft), PUBLIC_URL – siehe .env.example
+        required: false
     environment:
       TZ: Europe/Berlin
     volumes:
-      - ./data:/data
+      - ./data:/data                 # Familiendaten bleiben ausserhalb des Containers (Sicherung!)

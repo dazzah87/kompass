@@ -1,60 +1,105 @@
 # Kompass – Familien-Dashboard
 
-[![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)
+[![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue) ![Node 22+](https://img.shields.io/badge/Node-22%2B-green)
 
-Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhones. Alles läuft auf eurem eigenen Rechner.
+**Der Familienkalender für die Wand – selbst gehostet, ohne Abo, ohne Cloud-Zwang.**
+Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones.
+Die Daten bleiben auf eurem eigenen Rechner.
 
-- **Kalender**: Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** (bis zu 5 Konten pro Person, Abgleich jede Minute). Bei mehreren Konten fragt Kompass, wohin ein neuer Termin soll. Alle Termine einer Person in **ihrer Pastellfarbe**.
-- **Ansichten**: Woche Mo–So (Standard), 2 Wochen, Monat; am iPhone als Tagesliste.
-- **Stundenplan** pro Kind (von Hand eingetragen), eigener Punkt in der Leiste direkt unter dem Kalender; Ferien und Feiertage werden als „schulfrei“ angezeigt.
-- **Feiertage & Schulferien** (auch mehrerer Bundesländer, z. B. Berlin + Brandenburg) automatisch aus [OpenHolidays](https://www.openholidaysapi.org) (Open Data), ohne Internet werden Feiertage selbst berechnet.
-- **Aufgaben für Kinder**: abhaken am Wand-Display (dort ohne Löschen), Lob bei „alles erledigt“, neue Aufgaben unterwegs per iPhone.
-- **Fotos** statt Symbole für jede Person (Upload im Browser, wird quadratisch zugeschnitten).
-- **Eigene Termine** direkt im Dashboard – auch für Kinder ohne E-Mail, für **mehrere Personen** gleichzeitig und als **Serie** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich; einzelne Termine auslassbar).
-- Ansichten **Liste** (ideal fürs iPhone), Tag, 3 Tage, Mo–Fr, Woche, Monat. Löschen lässt sich **rückgängig** machen.
-- **Aufgaben** pro Person mit Fortschrittsring, **To-Do-** und **Einkaufsliste**, **Suche** über alles.
-- **Wetter, Uhr**, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk, Essensplaner (vorbereitet, aus).
-- **Eigene Logins** für jeden, Superadmin, Wand-Display-Konto; Änderungen erscheinen sofort auf allen Geräten.
-- **API** für eine spätere iOS-App oder Kurzbefehle.
+![Wochenansicht am iPad](docs/img/woche.png)
+
+| Monat | Stundenplan | iPhone |
+|---|---|---|
+| ![Monatsansicht](docs/img/monat.png) | ![Stundenplan](docs/img/stundenplan.png) | ![iPhone](docs/img/iphone.png) |
+
+<sub>Screenshots mit Beispieldaten.</sub>
+
+## Funktionen
+
+**Kalender**
+- Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** – Änderungen vom Handy erscheinen nach spätestens einer Minute. Alternativ „nur lesen“ per Kalender-Link.
+- Bis zu 5 Konten pro Person; jede Person hat **ihre Pastellfarbe** und ein **Foto**.
+- Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
+- Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar).
+- Ansichten **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“); am iPhone als Tagesliste.
+- **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
+
+**Schule & Kinder**
+- **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“.
+- **Aufgaben** pro Person mit Fortschrittsring; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
+- **To-Do- und Einkaufsliste**; neue Einträge unterwegs per iPhone.
+
+**Alltag**
+- Uhr, Wetter, Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
+- Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten.
+- Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
+
+## So funktioniert's
+
+```
+ iPad an der Wand ─┐                       ┌─▶ Google / Microsoft / iCloud (Kalender)
+ iPhones ──────────┼─ Tailscale ─▶ Mac ────┼─▶ OpenHolidays (Ferien), Open-Meteo (Wetter)
+ Kurzbefehle/API ──┘   (privat)   Kompass  └─  Daten: data/ (bleibt bei euch)
+```
+
+Kompass läuft als kleiner Server auf einem Mac (oder Linux-Rechner). iPad und iPhones öffnen ihn im Browser
+und legen ihn als App auf den Home-Bildschirm. Von unterwegs geht das über [Tailscale](https://tailscale.com) –
+privat, ohne Freigabe ins offene Internet.
 
 ## Schnellstart (macOS)
 
 ```bash
-brew install node            # einmalig, Node 22 oder neuer
-npm install
-npm run build && npm start   # → http://localhost:8787
+brew install node                                   # einmalig (Node 22 oder neuer)
+git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass
+cd ~/Developer/Kompass
+npm install && npm run build
+npm run service:install                             # startet Kompass dauerhaft im Hintergrund
+grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
-Beim ersten Start steht im Terminal ein **Einrichtungscode**. Seite öffnen, Code eingeben, Superadmin anlegen.
-Dann unter Einstellungen → Erweitert → **Logins** die Konten für euch beide und das iPad anlegen.
-Beim ersten Login wählt jede Person Symbol, Lieblingsfarbe und verknüpft ihre Kalender.
+Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
+Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Logins** (Konten für alle und fürs iPad).
 
-Dauerbetrieb, Zugriff von unterwegs (Tailscale) und iPad-Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**
+Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
+Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
-## Dokumentation
+**Update:**
+```bash
+cd ~/Developer/Kompass && git pull && npm install && npm run build && npm run service:install
+```
 
-| Datei | Inhalt |
-|---|---|
-| [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation, Autostart, Fernzugriff, iPad/iPhone einrichten, Kalender verbinden |
-| [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
-| [docs/API.md](docs/API.md) | REST-API für iOS-App & Kurzbefehle |
-| [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |
-| [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
-| [CLAUDE.md](CLAUDE.md) | Kurzanleitung für die Arbeit mit Claude |
+**Docker** (z. B. Linux-Server): `docker compose up -d --build` – Daten liegen in `./data`, Einstellungen in `.env`.
 
 ## Befehle
 
 | Befehl | Zweck |
 |---|---|
-| `npm run dev` | Entwicklung mit Hot-Reload (http://localhost:5173) |
-| `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – alles muss grün sein |
-| `npm test` | nur Tests |
-| `npm run service:install` | als macOS-Dienst starten (Autostart) |
-| `npm run service:stop` / `service:start` / `service:status` | Server anhalten, wieder starten, prüfen |
+| `npm run service:install` | als macOS-Dienst starten (Autostart, Neustart nach Absturz) |
+| `npm run service:status` / `service:stop` / `service:start` | prüfen, anhalten, wieder starten |
 | `npm run service:remove` | Autostart ganz entfernen |
-| `npm run reset-password -- admin "neues-passwort"` | ausgesperrt? (Server vorher stoppen) |
+| `npm run reset-password -- admin "neues-passwort"` | ausgesperrt? (Dienst vorher anhalten) |
+| `npm run dev` | Entwicklung mit Hot-Reload (http://localhost:5173) |
+| `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – muss grün sein |
+| `npm run e2e` | Oberflächen-Tests im Browser (iPad/iPhone) |
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation, Autostart, Fernzugriff, iPad/iPhone, Kalender verbinden |
+| [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
+| [docs/API.md](docs/API.md) | REST-API für Kurzbefehle und Apps |
+| [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |
+| [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | Mitmachen · Sicherheitslücken melden |
+| [CLAUDE.md](CLAUDE.md) | Arbeitsanweisung für Claude (KI-Assistent) |
+
+## Technik
+
+TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
+Wenige Abhängigkeiten, über 200 Unit-/API-Tests und Browser-Tests in GitHub Actions.
 
 ## Lizenz
 
-[MIT](LICENSE) © dazzah87. Selbst gehostet, ohne Cloud-Zwang, ohne Tracking.
+[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org).

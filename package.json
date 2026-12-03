@@ -2,7 +2,7 @@
   "name": "kompass",
   "version": "0.0.1",
   "private": true,
-  "description": "Selbst gehostetes Familien-Dashboard für iPad und iPhone: Kalender, Aufgaben, Listen, Wetter.",
+  "description": "Selbst gehostetes Familien-Dashboard für iPad und iPhone: Kalender (Google, Outlook, iCloud), Stundenplan, Aufgaben, Listen, Schulferien.",
   "license": "MIT",
   "author": "dazzah87",
   "homepage": "https://github.com/dazzah87/kompass#readme",
@@ -17,10 +17,17 @@
     "family",
     "dashboard",
     "calendar",
+    "family-calendar",
     "ipad",
+    "kiosk",
     "pwa",
     "self-hosted",
-    "kiosk"
+    "google-calendar",
+    "caldav",
+    "icloud",
+    "outlook",
+    "school-timetable",
+    "chores"
   ],
   "type": "module",
   "engines": {
@@ -54,7 +61,8 @@
     "lucide-react": "^1.87.0",
     "node-ical": "^0.27.7",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -67,7 +75,6 @@
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "tsx": "^4.23.15",
     "typescript": "~6.0",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",

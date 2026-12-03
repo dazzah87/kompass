@@ -1,13 +1,15 @@
 # Kompass – Arbeitsanweisung für Claude
 
 Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. TypeScript überall: React-PWA (`src/`) + Node/Hono-Server (`server/`), gemeinsame Typen/Logik in `shared/`. Daten: `data/db.json` (gesperrt für Claude, siehe `.claude/settings.json` – echte Familiendaten).
-Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch.
+Nutzer: **macOS** (zsh, Homebrew), Projekt unter `~/Developer/Kompass`, läuft als launchd-Dienst. Befehle nur für macOS/Unix.
+UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer: Deutsch, knapp, ohne Fachjargon.
 
 ## Befehle
 - `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest → build → smoke-test
 - `npx vitest run <datei>` – gezielt testen (schneller als alles)
 - `npm run e2e` – Oberflächen-Tests im Browser (`e2e/ui.spec.ts`, iPad/iPhone); läuft auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173
+- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): `git pull && npm install && npm run build && npm run service:install`
 
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |
@@ -32,6 +34,19 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 
 Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`.
 
+## Arbeitsablauf
+1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste. Nur Dateien aus der Karte lesen, die die Aufgabe braucht.
+2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad/iPhone ansehen + e2e-Test.
+3. `npm run check` grün ⇒ Commit (Präfix, Attribution) ⇒ `git push`.
+4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
+
+## Produkt-Konventionen (vom Nutzer festgelegt)
+- Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner. Logo = Startansicht.
+- Einstellungs-Reiter: **genau ein Wort**, alphabetisch (Allgemein, Anzeige, Daten, Familie, Konto, Logins).
+- Woche Mo–So ist Standard; zusätzlich nur 2 Wochen und Monat. Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“).
+- Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf abhaken, aber nicht löschen.
+- Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
+
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
 2. Server prüft jede Eingabe und Rolle (`manage`/`adminOnly` in `routes/util.ts`); jede Änderung ruft `save('<topic>')` (Live-Sync).
@@ -49,3 +64,9 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 4. **Nichts als erledigt melden, was nicht gelaufen ist**: Ausgaben von Tests/Check wirklich lesen; Zahlen (Tests, Dateien) nur aus echter Ausgabe.
 5. **Abschlussbericht trennt**: *geprüft* (wie) · *nicht prüfbar* (z. B. echte Google-Konten, Netz in der Sandbox) · *offen*. Fehlendes in Screenshots erklären (z. B. kein Netz ⇒ kein Wetter), nicht übergehen.
 6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade in CLAUDE.md/docs existieren, jede Route in `docs/API.md` steht und `.env.example` zum Code passt. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
+
+## Stolperstellen
+- Sandbox ohne Internet zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: dort mit simulierten Antworten testen und im Bericht als *nicht prüfbar* nennen.
+- e2e lokal mit vorinstalliertem Chromium: `E2E_CHROMIUM=<pfad> npx playwright test`. Testserver (Port 8790) startet `e2e/setup.ts` selbst.
+- `tsx` ist Laufzeit-Abhängigkeit (Server, Dienst, Docker) – nicht nach devDependencies verschieben.
+- Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden (privat)
+    url: https://github.com/dazzah87/kompass/security/advisories/new
+    about: Bitte nicht öffentlich – hier privat melden.
+  - name: Einrichtung & Anleitung
+    url: https://github.com/dazzah87/kompass/blob/main/docs/SETUP-macOS.md
+    about: Installation, Autostart, Fernzugriff, Kalender verbinden

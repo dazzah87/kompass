@@ -1,0 +1,37 @@
+name: Fehler
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Bitte **keine echten Namen, Termine, Kalender-Links oder Tokens** eintragen. Sicherheitslücken nicht hier, sondern über *Security → Report a vulnerability*."
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Und was hättest du erwartet?
+    validations: { required: true }
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: "1. Einstellungen → Familie öffnen\n2. …"
+    validations: { required: true }
+  - type: dropdown
+    id: geraet
+    attributes:
+      label: Gerät
+      multiple: true
+      options: [iPad (Wand-Display), iPhone, Mac/Browser, anderes]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit
+      description: "`git log -1 --oneline` im Projektordner"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log-Auszug (optional)
+      description: "`tail -50 ~/Library/Logs/Kompass/server.log` – vorher persönliche Daten entfernen"
+      render: text

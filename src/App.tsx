@@ -118,7 +118,7 @@ function Shell({ me }: { me: User }) {
             {view === 'calendar' && <CalendarView />}
             {view === 'chores' && <ChoresView />}
             {view === 'lists' && <ListsView />}
-            {view === 'meals' && <MealPlanner />}
+            {view === 'meals' && (ctx.settings.features.mealPlanner ? <MealPlanner /> : <CalendarView />)}
             {view === 'settings' && <SettingsView />}
           </div>
         </main>

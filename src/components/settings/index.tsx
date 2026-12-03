@@ -1,23 +1,21 @@
 import { useState } from 'react';
-import { CalendarDays, Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { useMedia } from '../../hooks';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
-import { CalendarsOverview } from './CalendarsOverview';
-import { HolidaySettings } from './HolidaySettings';
 import { DataSettings } from './DataSettings';
 import { DisplaySettings } from './DisplaySettings';
 import { FamilySettings } from './FamilySettings';
 import { GeneralSettings } from './GeneralSettings';
 import { UsersSettings } from './UsersSettings';
 
-type Tab = 'display' | 'family' | 'account' | 'general' | 'calendars' | 'users' | 'data';
+type Tab = 'display' | 'family' | 'account' | 'general' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
 
 /**
  * Einstellungen in zwei Stufen:
- *  - einfach (iPad/iPhone, Touch): Anzeige, Familie, Kalender, Mein Konto
+ *  - einfach (iPad/iPhone, Touch): Anzeige, Familie & Kalender, Mein Konto
  *  - erweitert (Rechner/Browser): zusaetzlich Allgemein, Logins, Daten
  *  Reiter stehen alphabetisch.
  */
@@ -34,10 +32,9 @@ export function SettingsView() {
   };
   const tabs: { id: Tab; label: string; icon: typeof Monitor; show: boolean }[] = [
     { id: 'display', label: 'Anzeige', icon: Monitor, show: true },
-    { id: 'family', label: 'Familie', icon: Users, show: canManage },
+    { id: 'family', label: 'Familie & Kalender', icon: Users, show: canManage },
     { id: 'account', label: 'Mein Konto', icon: KeyRound, show: true },
     { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: advanced && canManage },
-    { id: 'calendars', label: 'Kalender', icon: CalendarDays, show: canManage },
     { id: 'users', label: 'Logins', icon: Shield, show: advanced && isAdmin },
     { id: 'data', label: 'Daten', icon: Database, show: advanced && isAdmin },
   ];
@@ -60,7 +57,6 @@ export function SettingsView() {
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings />}
         {tab === 'general' && <GeneralSettings />}
-        {tab === 'calendars' && <><CalendarsOverview /><HolidaySettings /></>}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}
       </div>

@@ -26,7 +26,7 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 | Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` |
 | Aufgaben/Listen | `src/components/todos/*` |
 | Kopfzeile | `src/components/header/*` |
-| Einstellungen | `src/components/settings/*` (einfach: Display/Family/Account; erweitert: General/Calendars/Users/Data) |
+| Einstellungen | `src/components/settings/*` (einfach: Display/Family (= Familie & Kalender)/Account; erweitert: General/Users/Data) |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
 | Name/Version/Repo | `shared/app.ts` + `package.json` |
 

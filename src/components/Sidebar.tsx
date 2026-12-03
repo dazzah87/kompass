@@ -16,7 +16,8 @@ export function Sidebar() {
     { v: 'calendar', label: 'Kalender', icon: CalendarDays },
     { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
     { v: 'lists', label: 'Listen', icon: ClipboardList },
-    { v: 'meals', label: 'Essen', icon: Apple, locked: !settings.features.mealPlanner },
+    // Essensplaner: nur sichtbar, wenn eingeschaltet (Einstellungen → Allgemein). Code bleibt fuer spaeter.
+    ...(settings.features.mealPlanner ? [{ v: 'meals' as View, label: 'Essen', icon: Apple }] : []),
   ];
 
   const refresh = async () => {

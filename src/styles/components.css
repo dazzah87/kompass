@@ -165,3 +165,4 @@ a.btn { text-decoration: none; }
 .cal-owner h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 17px; }
 .region-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
 .region-chips .chip-btn { height: 44px; }
+.accent-text { color: var(--pill); font-weight: 700; }

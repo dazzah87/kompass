@@ -55,10 +55,12 @@ export function periodDays(view: CalView, anchor: Date): Date[] {
   return Array.from({ length: n }, (_, i) => addDays(first, i));
 }
 
-export function periodLabel(view: CalView, anchor: Date): string {
-  if (view === 'month') return fmt(anchor, 'LLLL yyyy');
+/** Zeitraum als Text; short = fuers iPhone (passt neben die Knoepfe) */
+export function periodLabel(view: CalView, anchor: Date, short = false): string {
+  if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
   const d = periodDays(view, anchor);
-  return `${fmt(d[0], 'dd.MM.')} – ${fmt(d[d.length - 1], 'dd.MM.')}`;
+  const f = short ? 'd.M.' : 'dd.MM.';
+  return `${fmt(d[0], f)}${short ? '–' : ' – '}${fmt(d[d.length - 1], f)}`;
 }
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);

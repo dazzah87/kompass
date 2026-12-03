@@ -29,6 +29,16 @@ async function expectTidyHeader(page: Page) {
 test.describe('Eltern', () => {
   test.use({ storageState: auth('admin') });
 
+  test('iPhone: Woche und 2 Wochen ohne abgeschnittene Kopfzeile', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await expectTidyHeader(page);
+    await chooseView(page, '2 Wochen');
+    await expectTidyHeader(page);
+    await page.getByLabel('Stundenplan').click();
+    await expectTidyHeader(page);
+  });
+
   test('Woche Mo–So ist die Startansicht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -61,19 +71,28 @@ test.describe('Eltern', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
-  test('Einstellungen: Reiter alphabetisch, Kalender auch ohne „Erweitert“', async ({ page }) => {
+  test('Einstellungen: Reiter alphabetisch, „Familie & Kalender“ zusammen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
     const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
-    expect(labels).toContain('Kalender');
+    expect(labels).toContain('Familie & Kalender');
+    expect(labels).not.toContain('Kalender');
+  });
+
+  test('„Essen“ ist ausgeblendet, solange der Essensplaner aus ist', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    await expect(page.locator('.nav-btn', { hasText: 'Essen' })).toHaveCount(0);
   });
 
   test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await page.locator('.tab', { hasText: 'Familie & Kalender' }).click();
+    await page.getByRole('button', { name: /Nutzer 1/ }).click();
     await page.getByRole('button', { name: /Kalender verbinden/ }).first().click();
     await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
     await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');

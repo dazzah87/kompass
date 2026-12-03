@@ -31,19 +31,19 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
         <div className="grow">
           <b style={{ fontSize: 18 }}>{m.name}</b>
           <span className="hint" style={{ display: 'block' }}>
-            {pastelName(m.color)} · {count} {count === 1 ? 'Kalender' : 'Kalender'} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
+            {pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
           </span>
         </div>
         {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
       </button>
       {open && (
         <div style={{ marginTop: 14 }}>
+          <div className="field"><label>Kalender (Gmail, Outlook/Hotmail, iCloud – Termine erscheinen in dieser Farbe)</label><CalendarAccounts memberId={m.id} /></div>
           <div className="field"><label>Name</label>
             <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></div>
           <div className="field"><label>Foto</label><PhotoPicker member={m} /></div>
           <div className="field"><label>Symbol (wenn kein Foto)</label><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></div>
           <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></div>
-          <div className="field"><label>Kalender-Konten (Termine erscheinen in dieser Farbe)</label><CalendarAccounts memberId={m.id} /></div>
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             <span className="grow" />

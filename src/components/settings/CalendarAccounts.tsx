@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link2, Plus } from 'lucide-react';
 import { MAX_CALENDARS_PER_MEMBER } from '../../../shared/types';
 import { REPO_URL } from '../../../shared/app';
@@ -9,6 +10,7 @@ import { CalendarRow } from './CalendarRow';
 import { CaldavForm } from './CaldavForm';
 import { IcsForm, type Real } from './IcsForm';
 import { SyncAccountRow } from './SyncAccountRow';
+import { errMsg } from './common';
 
 type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
 
@@ -17,8 +19,15 @@ type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
  * Google/Outlook per Anmeldung und iCloud per App-Passwort: lesen + schreiben, Aenderungen in ~1 Minute.
  * iCal-Link: nur lesen.
  */
-export function CalendarAccounts({ memberId, startOpen = false, onMove }: { memberId: string | null; startOpen?: boolean; onMove?: (calendarId: string, memberId: string | null) => void }) {
-  const { isAdmin, members } = useApp();
+export function CalendarAccounts({ memberId, startOpen = false }: { memberId: string | null; startOpen?: boolean }) {
+  const { isAdmin, members, toast } = useApp();
+  const qc = useQueryClient();
+  // Link-Kalender einer anderen Person zuordnen
+  const move = useMutation({
+    mutationFn: (v: { id: string; memberId: string | null }) => api.updateCalendar(v.id, { memberId: v.memberId }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] })),
+    onError: (e) => toast({ text: errMsg(e) }),
+  });
   const cals = useCalendars();
   const accs = useSyncAccounts();
   const status = useSyncStatus();
@@ -35,8 +44,8 @@ export function CalendarAccounts({ memberId, startOpen = false, onMove }: { memb
   return (
     <div>
       {synced.map((a) => <SyncAccountRow key={a.id} a={a} />)}
-      {links.map((c) => <CalendarRow key={c.id} c={c} extra={onMove && (
-        <select className="inline-input" aria-label="Person" value={c.memberId ?? ''} style={{ maxWidth: 130 }} onChange={(e) => onMove(c.id, e.target.value || null)}>
+      {links.map((c) => <CalendarRow key={c.id} c={c} extra={(
+        <select className="inline-input" aria-label="Gehört zu" value={c.memberId ?? ''} style={{ maxWidth: 130 }} onChange={(e) => move.mutate({ id: c.id, memberId: e.target.value || null })}>
           <option value="">Familie</option>
           {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>

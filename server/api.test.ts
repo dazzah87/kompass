@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MAX_CALENDARS_PER_MEMBER } from '../shared/types';
+import { testApp } from './test-utils';
+
+let t: ReturnType<typeof testApp>;
+let admin: string;
+beforeEach(async () => {
+  t = testApp();
+  admin = await t.setupAdmin();
+});
+
+describe('Anmeldung & Rollen', () => {
+  it('verlangt Login für Daten und erlaubt Setup nur einmal', async () => {
+    expect((await t.call('GET', '/todos')).status).toBe(401);
+    expect((await t.call('POST', '/auth/setup', { body: { setupCode: 'x', username: 'b', password: 'xxxxxxxxxxxx' } })).status).toBe(409);
+  });
+
+  it('legt für Eltern automatisch eine Person mit Pastellfarbe an', async () => {
+    const { user } = await t.userCookie(admin, 'nutzer2', 'member');
+    const members = (await t.call('GET', '/members', { cookie: admin })).json;
+    const person = members.find((m: { id: string }) => m.id === user.memberId);
+    expect(person).toMatchObject({ name: 'nutzer2' });
+    expect(members.filter((m: { color: string }) => m.color === person.color)).toHaveLength(1); // Farbe noch frei gewesen
+  });
+
+  it('Eltern dürfen keine Konten verwalten, das Display keine Einstellungen', async () => {
+    const mama = await t.userCookie(admin, 'mama', 'member');
+    const ipad = await t.userCookie(admin, 'ipad', 'display');
+    expect((await t.call('GET', '/users', { cookie: mama.cookie })).status).toBe(403);
+    const s = await t.call('PUT', '/settings', { cookie: ipad.cookie, body: { theme: 'dark', familyName: 'Hack' } });
+    expect(s.json).toMatchObject({ theme: 'dark', familyName: 'Familie' });
+    expect((await t.call('POST', '/members', { cookie: ipad.cookie, body: { name: 'x' } })).status).toBe(403);
+  });
+
+  it('blockiert Cross-Site-Schreibzugriffe (CSRF)', async () => {
+    const r = await t.call('POST', '/todos', { cookie: admin, body: { title: 'x' }, headers: { 'sec-fetch-site': 'cross-site' } });
+    expect(r.status).toBe(403);
+  });
+
+  it('API-Token funktioniert und ist widerrufbar', async () => {
+    await t.userCookie(admin, 'nutzer1', 'member');
+    const tok = await t.call('POST', '/auth/token', { body: { username: 'nutzer1', password: 'nutzer1-passwort-1', name: 'Kurzbefehle' } });
+    expect(tok.json.token).toMatch(/^pk_/);
+    expect((await t.call('POST', '/todos', { token: tok.json.token, body: { title: 'Milch', list: 'shopping' } })).status).toBe(201);
+    await t.call('DELETE', `/me/sessions/${tok.json.id}`, { token: tok.json.token });
+    expect((await t.call('GET', '/todos', { token: tok.json.token })).status).toBe(401);
+  });
+
+  it('bremst Passwort-Raten', async () => {
+    let last = 0;
+    for (let i = 0; i < 6; i++) last = (await t.call('POST', '/auth/login', { body: { username: 'admin', password: 'falsch-falsch' } })).status;
+    expect(last).toBe(429);
+  });
+});
+
+describe('Profil & Assistent', () => {
+  it('Profil setzt Farbe der eigenen Person, Assistent wird abgeschlossen', async () => {
+    const p = await t.userCookie(admin, 'nutzer2', 'member');
+    expect((await t.call('GET', '/me', { cookie: p.cookie })).json.onboardedAt).toBeNull();
+    const r = await t.call('PUT', '/me/profile', { cookie: p.cookie, body: { name: 'Nutzer Zwei', color: '#F8C4C1', emoji: '🌸' } });
+    expect(r.json.member).toMatchObject({ name: 'Nutzer Zwei', color: '#f8c4c1', emoji: '🌸' });
+    expect((await t.call('POST', '/me/onboarded', { cookie: p.cookie })).json.onboardedAt).not.toBeNull();
+  });
+});
+
+describe('Kalender-Konten', () => {
+  it(`erlaubt höchstens ${MAX_CALENDARS_PER_MEMBER} pro Person und gibt die URL nie heraus`, async () => {
+    const add = (i: number) => t.call('POST', '/calendars', {
+      cookie: admin, body: { provider: 'google', account: `konto${i}@gmail.com`, url: `https://calendar.google.com/x${i}.ics`, memberId: 'm-2' },
+    });
+    for (let i = 0; i < MAX_CALENDARS_PER_MEMBER; i++) expect((await add(i)).status).toBe(201);
+    const sixth = await add(9);
+    expect(sixth.status).toBe(400);
+    const list = await t.call('GET', '/calendars', { cookie: admin });
+    expect(JSON.stringify(list.json)).not.toContain('calendar.google.com');
+    expect(list.json.find((c: { account: string }) => c.account === 'konto0@gmail.com').name).toBe('konto0@gmail.com');
+  });
+
+  it('lehnt unsichere Feed-Adressen ab', async () => {
+    const r = await t.call('POST', '/calendars', { cookie: admin, body: { provider: 'ics', url: 'http://192.168.0.1/a.ics' } });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe('Termine & Suche', () => {
+  it('prüft Termine und findet sie über die Suche (Umlaute egal)', async () => {
+    const start = new Date(Date.now() + 86400_000).toISOString();
+    const end = new Date(Date.now() + 90000_000).toISOString();
+    expect((await t.call('POST', '/events', { cookie: admin, body: { title: 'x', start: end, end: start } })).status).toBe(400);
+    expect((await t.call('POST', '/events', { cookie: admin, body: { title: 'Fußball Kind', start, end, memberId: 'm-3' } })).status).toBe(201);
+    await t.call('POST', '/todos', { cookie: admin, body: { title: 'Fussballschuhe kaufen', list: 'todo' } });
+    const r = await t.call('GET', '/search?q=fussball', { cookie: admin });
+    expect(r.json.events.map((e: { title: string }) => e.title)).toContain('Fußball Kind');
+    expect(r.json.todos.map((x: { title: string }) => x.title)).toEqual(['Fussballschuhe kaufen']);
+  });
+
+  it('Person ohne Login (Kind) kann Termine zugeordnet bekommen', async () => {
+    const r = await t.call('POST', '/events', { cookie: admin, body: { title: 'Kinderarzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberId: 'm-3' } });
+    expect(r.json.memberId).toBe('m-3');
+  });
+});
+
+describe('Sicherung', () => {
+  it('Export enthält keine Passwort-Hashes oder Sitzungen', async () => {
+    const r = await t.call('GET', '/admin/export', { cookie: admin });
+    const text = JSON.stringify(r.json);
+    expect(text).not.toContain('scrypt$');
+    expect(r.json.sessions).toBeUndefined();
+    expect(r.json.users[0].username).toBe('admin');
+  });
+});

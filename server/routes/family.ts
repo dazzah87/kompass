@@ -1,0 +1,54 @@
+import { Hono } from 'hono';
+import { mergeSettings } from '../../shared/settings.js';
+import type { Env } from '../auth.js';
+import { createMember, getDb, save } from '../store.js';
+import { bad, body, isColor, manage, notFound, str } from './util.js';
+
+/** Familienweite Einstellungen und Personen */
+export const familyRoutes = new Hono<Env>();
+
+familyRoutes.get('/settings', (c) => c.json(getDb().settings));
+familyRoutes.put('/settings', async (c) => {
+  // Das Wand-Display darf nur das Design umschalten
+  getDb().settings = mergeSettings(getDb().settings, await body(c), c.get('user').role === 'display');
+  save('settings');
+  return c.json(getDb().settings);
+});
+
+familyRoutes.get('/members', (c) => c.json(getDb().members));
+
+familyRoutes.post('/members', manage, async (c) => {
+  const b = await body(c);
+  const name = str(b.name, 30);
+  if (!name) return bad(c, 'Name erforderlich');
+  if (getDb().members.length >= 10) return bad(c, 'Maximal 10 Personen');
+  const m = createMember(name, str(b.emoji, 8) || '🙂');
+  if (isColor(b.color)) m.color = b.color.toLowerCase();
+  save('members');
+  return c.json(m, 201);
+});
+
+familyRoutes.patch('/members/:id', manage, async (c) => {
+  const m = getDb().members.find((x) => x.id === c.req.param('id'));
+  if (!m) return notFound(c);
+  const b = await body(c);
+  if (str(b.name, 30)) m.name = str(b.name, 30);
+  if (isColor(b.color)) m.color = b.color.toLowerCase();
+  if (str(b.emoji, 8)) m.emoji = str(b.emoji, 8);
+  save('members');
+  return c.json(m);
+});
+
+/** Person loeschen: Termine/Aufgaben bleiben (werden "Familie"), Kalender-Konten der Person werden entfernt. */
+familyRoutes.delete('/members/:id', manage, (c) => {
+  const db = getDb();
+  const id = c.req.param('id');
+  db.members = db.members.filter((m) => m.id !== id);
+  db.calendars = db.calendars.filter((k) => k.memberId !== id);
+  for (const list of [db.todos, db.events, db.users] as { memberId: string | null }[][]) {
+    list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
+  }
+  save('members', 'todos', 'events', 'calendars', 'users');
+  return c.json({ ok: true });
+});
+

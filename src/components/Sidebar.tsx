@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Apple, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, House, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { api } from '../api';
+import { useApp, type View } from '../ctx';
+import { Popover } from './ui';
+
+export function Sidebar() {
+  const { view, go, settings, openEvent, quickAdd } = useApp();
+  const qc = useQueryClient();
+  const [spin, setSpin] = useState(false);
+  const [fab, setFab] = useState<HTMLElement | null>(null);
+
+  const items: { v: View; label: string; icon: typeof House; locked?: boolean }[] = [
+    { v: 'calendar', label: 'Kalender', icon: CalendarDays },
+    { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
+    { v: 'lists', label: 'Listen', icon: ClipboardList },
+    { v: 'meals', label: 'Essen', icon: Apple, locked: !settings.features.mealPlanner },
+  ];
+
+  const refresh = async () => {
+    setSpin(true);
+    try { await api.refreshCalendars(); await qc.invalidateQueries(); } finally { setTimeout(() => setSpin(false), 600); }
+  };
+
+  const pick = (fn: () => void) => { setFab(null); fn(); };
+
+  return (
+    <nav className="side" aria-label="Navigation">
+      <div className="logo" aria-hidden><House size={28} strokeWidth={2.2} /></div>
+      {items.map(({ v, label, icon: Icon, locked }) => (
+        <button key={v} className={`nav-btn${view === v ? ' active' : ''}`} onClick={() => go(v)}>
+          <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
+          {label}
+          {locked && <Lock className="lock" size={11} />}
+        </button>
+      ))}
+      <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}`} onClick={() => go('settings')}>
+        <Gear size={26} strokeWidth={view === 'settings' ? 2.3 : 1.9} />Mehr
+      </button>
+      <div className="spacer" />
+      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
+      <button className={`fab press${view === 'settings' ? ' hide-on-settings' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu"><Plus size={30} strokeWidth={2.6} /></button>
+      {fab && (
+        <Popover anchor={fab} onClose={() => setFab(null)} up>
+          <button className="menu-item" onClick={() => pick(() => openEvent({ start: new Date() }))}><CalendarPlus size={20} /> Termin</button>
+          <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
+          <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
+          <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>
+        </Popover>
+      )}
+    </nav>
+  );
+}

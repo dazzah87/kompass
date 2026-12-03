@@ -1,0 +1,83 @@
+# Einrichtung auf dem Mac
+
+Der Mac ist der Server: Er speichert alle Daten, holt die Kalender ab und liefert die App ans iPad und an die iPhones.
+Ideal ist ein Mac, der dauerhaft läuft (z. B. Mac mini). Ein MacBook geht auch, solange es nicht schläft.
+
+## 1. Installieren
+
+```bash
+# Homebrew (falls noch nicht da): https://brew.sh
+brew install node
+cd ~/Projekte/praekerly          # Ordner, in den du das Projekt entpackt hast
+npm install
+npm run check                    # optional: prüft, dass alles funktioniert
+npm run build
+```
+
+## 2. Dauerhaft starten (Autostart)
+
+```bash
+npm run service:install
+grep Einrichtungscode ~/Library/Logs/Praekerly/server.log   # Format: XXXX-XXXX-XXXX-XXXX
+```
+
+Der Dienst startet bei der Anmeldung am Mac und nach einem Absturz neu. Log: `~/Library/Logs/Praekerly/server.log`.
+Nach einem Update: `npm install && npm run build && npm run service:install`. Entfernen: `npm run service:remove`.
+
+**Ruhezustand verhindern:** Systemeinstellungen → Energie (bzw. Batterie → Optionen) → „Automatischen Ruhezustand bei ausgeschaltetem Display verhindern“ aktivieren.
+Alternativ im Terminal: `sudo pmset -c sleep 0` (nur am Netzteil).
+
+## 3. Ersteinrichtung
+
+1. Im Browser am Mac `http://localhost:8787` öffnen, Einrichtungscode eingeben und den **Superadmin** anlegen.
+2. Einstellungen → Schalter **Erweitert** → **Logins**:
+   - für dich und deine Frau je ein Login mit Rolle **Elternteil** (legt automatisch eure Person an),
+   - für das iPad ein Login mit Rolle **Wand-Display**.
+3. Einstellungen → **Familie** → Person hinzufügen, z. B. ein Kind ohne eigene E-Mail (ohne Login). Seine Termine tragt ihr im Dashboard ein und wählt bei „Für wen?“ diese Person aus.
+4. Die Beispieldaten unter Einstellungen → **Kalender** ausschalten, sobald echte Kalender verbunden sind.
+
+## 4. Von überall erreichbar – sicher mit Tailscale
+
+Tailscale verbindet eure Geräte in einem privaten Netz. Nichts wird öffentlich ins Internet gestellt, und ihr bekommt HTTPS.
+Das braucht die App z. B., damit der Bildschirm wach bleibt und sie offline startet.
+
+1. Tailscale auf dem Mac (tailscale.com oder App Store), dem iPad und beiden iPhones installieren und mit **demselben Konto** anmelden.
+2. Im Terminal am Mac:
+   ```bash
+   alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+   tailscale serve --bg 8787
+   tailscale serve status        # zeigt die Adresse, z. B. https://mac-mini.tailxxxx.ts.net
+   ```
+3. Diese **https-Adresse** nutzt ihr ab jetzt auf allen Geräten.
+
+Die Login-Bremse zählt Fehlversuche pro Benutzer; ein Vertipper auf einem Gerät sperrt also nicht die anderen aus.
+
+Bitte **keinen** Port im Router freigeben.
+
+## 5. iPad als Wand-Display
+
+1. Safari → Adresse öffnen → mit dem **Wand-Display**-Login anmelden (bleibt ein Jahr angemeldet).
+2. Teilen → **Zum Home-Bildschirm** → App von dort starten (Vollbild ohne Browserleiste).
+3. iPad: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → **Nie**; Netzteil anschließen.
+4. Optional **Geführter Zugriff** (Einstellungen → Bedienungshilfen), dann die Seitentaste 3× drücken: Das iPad bleibt in der App.
+
+## 6. iPhones
+
+Safari → Adresse → mit dem eigenen Login anmelden → Teilen → **Zum Home-Bildschirm**.
+Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kalender-Konten.
+
+## 7. Kalender verbinden (bis zu 5 pro Person)
+
+Einstellungen → Mein Konto (eigene) oder Familie (alle Personen) → **Kalender-Konto verknüpfen**.
+Die Links holst du am besten **am Mac im Browser**:
+
+- **Gmail**: calendar.google.com → ⚙️ Einstellungen → links den Kalender wählen → „Kalender integrieren“ → **Geheime Adresse im iCal-Format** kopieren.
+- **Hotmail/Outlook.com**: outlook.live.com → ⚙️ Einstellungen → Kalender → Freigegebene Kalender → **Kalender veröffentlichen** → „Alle Details anzeigen“ → Veröffentlichen → **ICS-Link** kopieren.
+
+Mit „Testen“ siehst du sofort, ob der Link funktioniert. Termine aus Google/Outlook sind im Dashboard **nur lesbar** und werden alle 5 Minuten abgeglichen.
+Wie schnell Google bzw. Microsoft Änderungen in diesen Link übernehmen, bestimmen die Anbieter.
+
+## Sicherung
+
+Alle Daten liegen in `data/` im Projektordner. Time Machine sichert sie automatisch mit.
+Zusätzlich: Einstellungen → Erweitert → **Daten** → JSON-Sicherung herunterladen.

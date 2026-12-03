@@ -1,0 +1,100 @@
+// Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
+
+export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
+export type CalView = 'day' | '3day' | 'workweek' | 'week' | 'month';
+export const CAL_VIEWS: CalView[] = ['day', '3day', 'workweek', 'week', 'month'];
+
+export interface Settings {
+  familyName: string;
+  theme: ThemeName;
+  /** "Auto"-Design: dunkel ab `from` Uhr bis `to` Uhr */
+  autoDark: { from: number; to: number };
+  location: { name: string; lat: number; lon: number };
+  tempUnit: 'c' | 'f';
+  calendar: {
+    defaultView: CalView;
+    /** Sichtbarer Bereich im Zeitraster (volle Stunden) */
+    dayStart: number;
+    dayEnd: number;
+    /** 1 = Montag, 0 = Sonntag */
+    weekStartsOn: 0 | 1;
+    showWeekNumbers: boolean;
+    dimPast: boolean;
+  };
+  display: {
+    /** Nach X Minuten ohne Beruehrung zurueck zu "Kalender, heute". 0 = aus */
+    idleMinutes: number;
+    showSeconds: boolean;
+  };
+  todos: { keepDoneDays: number };
+  features: { mealPlanner: boolean };
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  familyName: 'Familie',
+  theme: 'light',
+  autoDark: { from: 20, to: 7 },
+  location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
+  tempUnit: 'c',
+  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, weekStartsOn: 1, showWeekNumbers: true, dimPast: false },
+  display: { idleMinutes: 5, showSeconds: false },
+  todos: { keepDoneDays: 3 },
+  features: { mealPlanner: false },
+};
+
+type Patch = Record<string, unknown>;
+const obj = (v: unknown): Patch => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Patch) : {});
+const int = (v: unknown, min: number, max: number): number | undefined =>
+  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : undefined;
+const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
+const pick = <T extends string>(v: unknown, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
+const or = <T>(v: T | undefined, fallback: T) => (v === undefined ? fallback : v);
+
+/**
+ * Uebernimmt nur gueltige Felder aus `patch`. Unbekanntes/Ungueltiges wird ignoriert.
+ * `themeOnly`: Wand-Display darf nur das Design aendern.
+ */
+export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false): Settings {
+  const p = obj(patchIn);
+  const next: Settings = structuredClone(cur);
+  next.theme = or(pick(p.theme, ['auto', 'light', 'dark', 'wood'] as const), cur.theme);
+  if (themeOnly) return next;
+
+  if (typeof p.familyName === 'string' && p.familyName.trim()) next.familyName = p.familyName.trim().slice(0, 40);
+  next.tempUnit = or(pick(p.tempUnit, ['c', 'f'] as const), cur.tempUnit);
+
+  const ad = obj(p.autoDark);
+  next.autoDark = { from: or(int(ad.from, 0, 23), cur.autoDark.from), to: or(int(ad.to, 0, 23), cur.autoDark.to) };
+
+  const l = obj(p.location);
+  if (typeof l.lat === 'number' && typeof l.lon === 'number' && Math.abs(l.lat) <= 90 && Math.abs(l.lon) <= 180) {
+    next.location = { name: (typeof l.name === 'string' && l.name.trim().slice(0, 80)) || 'Zuhause', lat: l.lat, lon: l.lon };
+  }
+
+  const c = obj(p.calendar);
+  const cc = cur.calendar;
+  next.calendar = {
+    defaultView: or(pick(c.defaultView, CAL_VIEWS), cc.defaultView),
+    dayStart: or(int(c.dayStart, 0, 12), cc.dayStart),
+    dayEnd: or(int(c.dayEnd, 13, 24), cc.dayEnd),
+    weekStartsOn: or(pick(c.weekStartsOn as never, [0, 1] as never[]) as 0 | 1 | undefined, cc.weekStartsOn),
+    showWeekNumbers: or(bool(c.showWeekNumbers), cc.showWeekNumbers),
+    dimPast: or(bool(c.dimPast), cc.dimPast),
+  };
+
+  const d = obj(p.display);
+  next.display = {
+    idleMinutes: or(int(d.idleMinutes, 0, 120), cur.display.idleMinutes),
+    showSeconds: or(bool(d.showSeconds), cur.display.showSeconds),
+  };
+  next.todos = { keepDoneDays: or(int(obj(p.todos).keepDoneDays, 0, 60), cur.todos.keepDoneDays) };
+  next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };
+  return next;
+}
+
+/** Fuer die Speicher-Migration: beliebige alte Einstellungen auf das aktuelle Schema heben. */
+export function normalizeSettings(raw: unknown): Settings {
+  const r = obj(raw);
+  const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) } };
+  return mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
+}

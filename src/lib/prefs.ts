@@ -1,0 +1,29 @@
+import type { CalView, ThemeName } from '../../shared/types';
+
+/** Einstellungen nur fuer DIESES Geraet (z. B. iPhone dunkel, iPad hell). Liegen im Browser-Speicher. */
+export interface DevicePrefs {
+  theme: 'family' | ThemeName;
+  view: 'family' | CalView;
+  density: 'compact' | 'normal' | 'large';
+}
+
+export const DEFAULT_PREFS: DevicePrefs = { theme: 'family', view: 'family', density: 'normal' };
+export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 46, normal: 58, large: 74 };
+const KEY = 'pk.prefs';
+
+export function loadPrefs(): DevicePrefs {
+  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return DEFAULT_PREFS; }
+}
+
+export function storePrefs(p: DevicePrefs) {
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* privater Modus: nur fuer diese Sitzung */ }
+}
+
+/** Welches Design gilt jetzt? (Auto: dunkel zwischen from und to Uhr) */
+export function effectiveTheme(family: ThemeName, pref: DevicePrefs['theme'], hour: number, autoDark: { from: number; to: number }) {
+  const t = pref === 'family' ? family : pref;
+  if (t !== 'auto') return t;
+  const { from, to } = autoDark;
+  const dark = from > to ? hour >= from || hour < to : hour >= from && hour < to;
+  return dark ? 'dark' : 'light';
+}

@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronUp, KeyRound, Trash2 } from 'lucide-react';
+import type { Member } from '../../../shared/types';
+import { pastelName } from '../../../shared/palette';
+import { api } from '../../api';
+import { useApp } from '../../ctx';
+import { useCalendars } from '../../hooks';
+import { cssVars } from '../ui';
+import { CalendarAccounts } from './CalendarAccounts';
+import { ColorPicker, EmojiPicker } from './ColorPicker';
+
+/** Eine Person: Name, Emoji, Lieblingsfarbe, verknuepfte Kalender, Login-Status */
+export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
+  const { members, isAdmin } = useApp();
+  const qc = useQueryClient();
+  const cals = useCalendars();
+  const [open, setOpen] = useState(defaultOpen);
+  const count = (cals.data ?? []).filter((c) => c.memberId === m.id && c.provider !== 'demo').length;
+  const upd = useMutation({ mutationFn: (p: Partial<Member>) => api.updateMember(m.id, p), onSuccess: () => qc.invalidateQueries({ queryKey: ['members'] }) });
+  const del = useMutation({ mutationFn: () => api.deleteMember(m.id), onSuccess: () => qc.invalidateQueries() });
+
+  return (
+    <div className="person" style={cssVars({ '--c': m.color })}>
+      <button className="person-head" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="avatar" style={cssVars({ '--s': '48px', '--c': m.color })}>{m.emoji}</span>
+        <div className="grow">
+          <b style={{ fontSize: 18 }}>{m.name}</b>
+          <span className="hint" style={{ display: 'block' }}>
+            {pastelName(m.color)} · {count} {count === 1 ? 'Kalender' : 'Kalender'} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
+          </span>
+        </div>
+        {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+      </button>
+      {open && (
+        <div style={{ marginTop: 14 }}>
+          <div className="field"><label>Name</label>
+            <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></div>
+          <div className="field"><label>Symbol</label><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></div>
+          <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></div>
+          <div className="field"><label>Kalender-Konten (Termine erscheinen in dieser Farbe)</label><CalendarAccounts memberId={m.id} /></div>
+          <div className="row" style={{ marginTop: 8 }}>
+            {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
+            <span className="grow" />
+            <button className="btn danger sm" onClick={() => confirm(`${m.name} entfernen? Termine und Aufgaben bleiben erhalten, verknüpfte Kalender werden getrennt.`) && del.mutate()}>
+              <Trash2 size={15} /> Person entfernen
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

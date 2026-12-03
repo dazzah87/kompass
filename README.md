@@ -1,0 +1,50 @@
+# Praekerly – Familien-Dashboard
+
+[![Check](https://github.com/dazzah87/praekerly/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/praekerly/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)
+
+Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhones. Alles läuft auf eurem eigenen Rechner.
+
+- **Kalender**: Gmail- und Hotmail-Kalender (bis zu 5 Konten pro Person), alle Termine einer Person in **ihrer Pastellfarbe**. Eigene Termine direkt im Dashboard, auch für Kinder ohne E-Mail.
+- **Aufgaben** pro Person mit Fortschrittsring, **To-Do-** und **Einkaufsliste**, **Suche** über alles.
+- **Wetter, Uhr**, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk, Essensplaner (vorbereitet, aus).
+- **Eigene Logins** für jeden, Superadmin, Wand-Display-Konto; Änderungen erscheinen sofort auf allen Geräten.
+- **API** für eine spätere iOS-App oder Kurzbefehle.
+
+## Schnellstart (macOS)
+
+```bash
+brew install node            # einmalig, Node 22 oder neuer
+npm install
+npm run build && npm start   # → http://localhost:8787
+```
+
+Beim ersten Start steht im Terminal ein **Einrichtungscode**. Seite öffnen, Code eingeben, Superadmin anlegen.
+Dann unter Einstellungen → Erweitert → **Logins** die Konten für euch beide und das iPad anlegen.
+Beim ersten Login wählt jede Person Symbol, Lieblingsfarbe und verknüpft ihre Kalender.
+
+Dauerbetrieb, Zugriff von unterwegs (Tailscale) und iPad-Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation, Autostart, Fernzugriff, iPad/iPhone einrichten, Kalender verbinden |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
+| [docs/API.md](docs/API.md) | REST-API für iOS-App & Kurzbefehle |
+| [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |
+| [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
+| [CLAUDE.md](CLAUDE.md) | Kurzanleitung für die Arbeit mit Claude |
+
+## Befehle
+
+| Befehl | Zweck |
+|---|---|
+| `npm run dev` | Entwicklung mit Hot-Reload (http://localhost:5173) |
+| `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – alles muss grün sein |
+| `npm test` | nur Tests |
+| `npm run service:install` | als macOS-Dienst starten (Autostart) |
+| `npm run reset-password -- admin "neues-passwort"` | ausgesperrt? (Server vorher stoppen) |
+
+## Lizenz
+
+[MIT](LICENSE) © dazzah87. Selbst gehostet, ohne Cloud-Zwang, ohne Tracking.

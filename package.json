@@ -1,0 +1,72 @@
+{
+  "name": "praekerly",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Selbst gehostetes Familien-Dashboard für iPad und iPhone: Kalender, Aufgaben, Listen, Wetter.",
+  "license": "MIT",
+  "author": "dazzah87",
+  "homepage": "https://github.com/dazzah87/praekerly#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dazzah87/praekerly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dazzah87/praekerly/issues"
+  },
+  "keywords": [
+    "family",
+    "dashboard",
+    "calendar",
+    "ipad",
+    "pwa",
+    "self-hosted",
+    "kiosk"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -n server,web -c yellow,cyan \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "reset-password": "tsx server/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "check": "bash scripts/check.sh",
+    "smoke": "bash scripts/smoke.sh",
+    "service:install": "bash scripts/install-macos-service.sh",
+    "service:remove": "bash scripts/install-macos-service.sh remove"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@tanstack/react-query": "^5.108.4",
+    "date-fns": "^4.4.0",
+    "hono": "^4.13.23",
+    "lucide-react": "^1.87.0",
+    "node-ical": "^0.27.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

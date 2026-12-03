@@ -1,0 +1,89 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import type { Member } from '../../shared/types';
+
+export const cssVars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
+
+export function Avatar({ member, size = 32, onClick, on, label }: {
+  member?: Member | null; size?: number; onClick?: () => void; on?: boolean; label?: string;
+}) {
+  const style = cssVars({ '--s': `${size}px`, '--c': member?.color });
+  const cls = `avatar${on ? ' on' : ''}`;
+  const content = member ? member.emoji : <span className="fam">{label ?? 'Alle'}</span>;
+  return onClick
+    ? <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? 'Familie'} aria-pressed={on}>{content}</button>
+    : <span className={cls} style={style}>{content}</span>;
+}
+
+/** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute) */
+export function RingAvatar({ color, progress, children, onClick, dim, label, tag }: {
+  color: string; progress: number; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
+}) {
+  const r = 28;
+  const c = 2 * Math.PI * r;
+  return (
+    <button type="button" className={`ring-btn press${dim ? ' dim' : ''}`} onClick={onClick} aria-label={label} title={label}>
+      <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
+        <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth="4" />
+        {progress > 0 && (
+          <circle cx="31" cy="31" r={r} fill="none" strokeWidth="4" strokeLinecap="round" style={{ stroke: `color-mix(in oklab, ${color} 68%, #000)` }}
+            strokeDasharray={`${c * Math.min(1, progress)} ${c}`} />
+        )}
+      </svg>
+      <span className="face" style={cssVars({ '--c': color })}>{children}</span>
+      {tag && <span className="tag">{tag}</span>}
+    </button>
+  );
+}
+
+export function Modal({ title, onClose, children, color }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string }) {
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" style={color ? { borderTop: `6px solid ${color}` } : undefined}>
+        <div className="row sp" style={{ marginBottom: 16, flexWrap: 'nowrap' }}>
+          <h3>{title}</h3>
+          <button className="btn ghost icon" style={{ width: 40, height: 40 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Kleines Menue, an einem Knopf ausgerichtet. Bleibt immer im sichtbaren Bereich. */
+export function Popover({ anchor, onClose, children, className, up }: {
+  anchor: HTMLElement | null; onClose: () => void; children: ReactNode; className?: string; up?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' });
+  useLayoutEffect(() => {
+    if (!anchor || !ref.current) return;
+    const a = anchor.getBoundingClientRect();
+    const p = ref.current.getBoundingClientRect();
+    const left = Math.min(Math.max(8, a.left), window.innerWidth - p.width - 8);
+    const top = up ? Math.max(8, a.top - p.height - 8) : Math.min(a.bottom + 8, window.innerHeight - p.height - 8);
+    setPos({ left, top });
+  }, [anchor, up]);
+  return (
+    <>
+      <div className="popover-bg" onClick={onClose} />
+      <div ref={ref} className={`popover ${className ?? ''}`} style={pos} role="menu">{children}</div>
+    </>
+  );
+}
+
+export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return <button type="button" className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+}
+
+/** Auswahl: Familie (null) oder ein Mitglied */
+export function MemberPicker({ members, value, onChange, size = 40 }: {
+  members: Member[]; value: string | null; onChange: (v: string | null) => void; size?: number;
+}) {
+  return (
+    <div className="pick">
+      <Avatar size={size} on={value === null} onClick={() => onChange(null)} label="Alle" />
+      {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value === m.id} onClick={() => onChange(m.id)} />)}
+    </div>
+  );
+}

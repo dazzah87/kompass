@@ -1,0 +1,9 @@
+services:
+  praekerly:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:8787:8787"]   # nur lokal; Zugriff von aussen ueber Tailscale/Cloudflare (siehe README)
+    environment:
+      TZ: Europe/Berlin
+    volumes:
+      - ./data:/data

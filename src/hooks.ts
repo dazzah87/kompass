@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { addDays, startOfDay } from 'date-fns';
+import type { Settings, Todo, Topic } from '../shared/types';
+import { api } from './api';
+import { fetchWeather } from './lib/weather';
+
+const MIN = 60_000;
+
+/** Aktuelle Zeit; tickt in `ms`-Schritten (ausgerichtet). */
+export function useNow(ms = 1000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let id: number;
+    const tick = () => { setNow(new Date()); id = window.setTimeout(tick, ms - (Date.now() % ms) + 5); };
+    id = window.setTimeout(tick, ms - (Date.now() % ms) + 5);
+    const onVis = () => setNow(new Date());
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', onVis); };
+  }, [ms]);
+  return now;
+}
+
+export function useMedia(query: string) {
+  const [m, setM] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const mq = matchMedia(query);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return m;
+}
+
+/** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
+const AFFECTS: Record<Topic, string[]> = {
+  settings: ['settings'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'events'],
+  events: ['events'], todos: ['todos'], meals: ['meals'], users: ['users', 'auth'],
+};
+export function useLive() {
+  const qc = useQueryClient();
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    let es: EventSource | null = null;
+    let retry: number | undefined;
+    const open = () => {
+      es = new EventSource('/api/stream');
+      es.addEventListener('hello', () => { setOnline(true); void qc.invalidateQueries(); });
+      es.addEventListener('change', (e) => {
+        for (const k of AFFECTS[(e as MessageEvent).data as Topic] ?? []) void qc.invalidateQueries({ queryKey: [k] });
+      });
+      es.onerror = () => {
+        setOnline(false);
+        es?.close();
+        void qc.invalidateQueries({ queryKey: ['auth'] }); // evtl. abgemeldet
+        retry = window.setTimeout(open, 5000);
+      };
+    };
+    open();
+    return () => { es?.close(); clearTimeout(retry); };
+  }, [qc]);
+  return online;
+}
+
+export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: api.settings });
+export const useMembers = () => useQuery({ queryKey: ['members'], queryFn: api.members });
+export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: api.calendars });
+export const useTodos = () => useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN });
+
+export function useEvents(from: Date, to: Date) {
+  const f = startOfDay(from);
+  const t = startOfDay(addDays(to, 1));
+  return useQuery({
+    queryKey: ['events', f.getTime(), t.getTime()],
+    queryFn: () => api.events(f, t),
+    refetchInterval: 5 * MIN,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useWeather(lat?: number, lon?: number, unit: 'c' | 'f' = 'c') {
+  return useQuery({
+    queryKey: ['weather', lat, lon, unit],
+    queryFn: () => fetchWeather(lat!, lon!, unit),
+    enabled: lat !== undefined && lon !== undefined,
+    refetchInterval: 15 * MIN,
+    staleTime: 10 * MIN,
+    retry: 2,
+  });
+}
+
+export const useMeals = (from: string, to: string, enabled: boolean) =>
+  useQuery({ queryKey: ['meals', from, to], queryFn: () => api.meals(from, to), enabled });
+
+export function useSaveSettings() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.saveSettings, onSuccess: (s: Settings) => qc.setQueryData(['settings'], s) });
+}
+
+/** Aufgaben-Mutationen mit sofortiger (optimistischer) Anzeige – wichtig fuers Touch-Gefuehl. */
+export function useTodoMutations() {
+  const qc = useQueryClient();
+  const key = ['todos'];
+  const optimistic = async (fn: (old: Todo[]) => Todo[]) => {
+    await qc.cancelQueries({ queryKey: key });
+    const prev = qc.getQueryData<Todo[]>(key);
+    qc.setQueryData<Todo[]>(key, (old) => fn(old ?? []));
+    return { prev };
+  };
+  const rollback = (_e: unknown, _v: unknown, ctx?: { prev?: Todo[] }) => ctx?.prev && qc.setQueryData(key, ctx.prev);
+  const settle = () => qc.invalidateQueries({ queryKey: key });
+  const toggle = useMutation({
+    mutationFn: ({ id, done }: { id: string; done: boolean }) => api.updateTodo(id, { done }),
+    onMutate: ({ id, done }) => optimistic((o) => o.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : null } : t))),
+    onError: rollback, onSettled: settle,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.deleteTodo(id),
+    onMutate: (id) => optimistic((o) => o.filter((t) => t.id !== id)),
+    onError: rollback, onSettled: settle,
+  });
+  const add = useMutation({ mutationFn: api.addTodo, onSettled: settle });
+  return { toggle, remove, add };
+}

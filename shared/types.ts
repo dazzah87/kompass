@@ -1,0 +1,145 @@
+// Gemeinsame Typen fuer Server, Web-App und (spaeter) iOS-App. Eine Quelle der Wahrheit.
+
+export type { CalView, Settings, ThemeName } from './settings';
+export { PASTELS } from './palette';
+
+/** Pro Person koennen bis zu so viele Kalender-Konten (Gmail, Hotmail, …) verknuepft werden. */
+export const MAX_CALENDARS_PER_MEMBER = 5;
+
+/** admin = Superadmin, member = Elternteil, display = Wand-iPad (kann Daten pflegen, aber keine Einstellungen) */
+export type Role = 'admin' | 'member' | 'display';
+
+/** Person der Familie. Kann ein Login haben (User.memberId) oder nicht (z. B. Kinder). */
+export interface Member {
+  id: string;
+  name: string;
+  /** Hex-Farbe, idealerweise aus PASTELS */
+  color: string;
+  emoji: string;
+}
+
+export interface User {
+  id: string;
+  username: string;
+  displayName: string;
+  role: Role;
+  /** Optional: welches Familienmitglied ist diese Person (fuer "Meine Termine") */
+  memberId: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  /** Einrichtungs-Assistent abgeschlossen */
+  onboardedAt: string | null;
+}
+
+/** Nur serverseitig */
+export interface UserPrivate extends User {
+  passwordHash: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  kind: 'session' | 'token';
+  name: string;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string | null;
+  current: boolean;
+}
+
+export type CalendarProvider = 'google' | 'outlook' | 'ics' | 'demo';
+
+export interface CalendarSource {
+  id: string;
+  name: string;
+  /** Anzeige, z. B. die E-Mail-Adresse des Kontos */
+  account: string;
+  provider: CalendarProvider;
+  memberId: string | null;
+  enabled: boolean;
+  lastSync: string | null;
+  lastError: string | null;
+}
+
+/** Nur serverseitig: enthaelt die geheime Feed-URL. Verlaesst den Server nie. */
+export interface CalendarSourcePrivate extends CalendarSource {
+  url: string;
+}
+
+export type EventOrigin = 'local' | 'feed' | 'demo';
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  /** Ganztaegig: 'YYYY-MM-DD'. Sonst ISO-8601 UTC. */
+  start: string;
+  /** Ganztaegig: 'YYYY-MM-DD' (exklusiv, wie iCal). Sonst ISO-8601 UTC. */
+  end: string;
+  allDay: boolean;
+  location?: string;
+  notes?: string;
+  memberId: string | null;
+  /** local = im Dashboard angelegt (bearbeitbar), feed = aus Google/Outlook (nur lesen) */
+  origin: EventOrigin;
+  calendarId: string | null;
+  calendarName?: string;
+}
+
+/** Im Dashboard angelegter Termin */
+export interface LocalEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  allDay: boolean;
+  location?: string;
+  notes?: string;
+  memberId: string | null;
+  createdBy: string | null;
+  updatedAt: string;
+}
+
+export type TodoList = 'chores' | 'todo' | 'shopping';
+export type Repeat = 'none' | 'daily' | 'weekly';
+
+export interface Todo {
+  id: string;
+  title: string;
+  list: TodoList;
+  memberId: string | null;
+  done: boolean;
+  doneAt: string | null;
+  repeat: Repeat;
+  createdAt: string;
+  createdBy: string | null;
+}
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
+
+export interface Meal {
+  /** YYYY-MM-DD */
+  date: string;
+  slot: MealSlot;
+  title: string;
+  note?: string;
+}
+
+export interface AuthStatus {
+  /** Noch kein Konto vorhanden -> Ersteinrichtung */
+  setupRequired: boolean;
+  user: User | null;
+}
+
+export interface FeedTestResult {
+  ok: boolean;
+  events?: number;
+  error?: string;
+}
+
+export interface SearchResult {
+  events: CalendarEvent[];
+  todos: Todo[];
+  meals: Meal[];
+}
+
+/** Live-Aktualisierung: Server meldet, welcher Bereich sich geaendert hat */
+export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users';

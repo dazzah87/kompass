@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
+
+describe('mergeSettings', () => {
+  it('übernimmt gültige Werte', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { familyName: ' Familie Muster ', calendar: { dayStart: 7, weekStartsOn: 0 }, tempUnit: 'f' });
+    expect(s.familyName).toBe('Familie Muster');
+    expect(s.calendar.dayStart).toBe(7);
+    expect(s.calendar.weekStartsOn).toBe(0);
+    expect(s.tempUnit).toBe('f');
+  });
+
+  it('ignoriert ungültige Werte und verändert das Original nicht', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'year' }, display: { idleMinutes: -1 } });
+    expect(s).toEqual(DEFAULT_SETTINGS);
+    expect(DEFAULT_SETTINGS.theme).toBe('light');
+  });
+
+  it('erlaubt dem Wand-Display nur das Design', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'dark', familyName: 'Hack', features: { mealPlanner: true } }, true);
+    expect(s.theme).toBe('dark');
+    expect(s.familyName).toBe(DEFAULT_SETTINGS.familyName);
+    expect(s.features.mealPlanner).toBe(false);
+  });
+});
+
+describe('normalizeSettings', () => {
+  it('hebt alte Einstellungen (v2) auf das neue Schema', () => {
+    const s = normalizeSettings({ familyName: 'Alt', theme: 'wood', showSeconds: true, features: { mealPlanner: true } });
+    expect(s.familyName).toBe('Alt');
+    expect(s.display.showSeconds).toBe(true);
+    expect(s.features.mealPlanner).toBe(true);
+    expect(s.calendar).toEqual(DEFAULT_SETTINGS.calendar);
+  });
+});

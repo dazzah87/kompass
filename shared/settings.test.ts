@@ -3,15 +3,15 @@ import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
 
 describe('mergeSettings', () => {
   it('übernimmt gültige Werte', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { familyName: ' Familie Muster ', calendar: { dayStart: 7, weekStartsOn: 0 }, tempUnit: 'f' });
+    const s = mergeSettings(DEFAULT_SETTINGS, { familyName: ' Familie Muster ', calendar: { dayStart: 7, defaultView: '2week' }, tempUnit: 'f' });
     expect(s.familyName).toBe('Familie Muster');
     expect(s.calendar.dayStart).toBe(7);
-    expect(s.calendar.weekStartsOn).toBe(0);
+    expect(s.calendar.defaultView).toBe('2week');
     expect(s.tempUnit).toBe('f');
   });
 
   it('ignoriert ungültige Werte und verändert das Original nicht', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'year' }, display: { idleMinutes: -1 } });
+    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'day' }, display: { idleMinutes: -1 } });
     expect(s).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS.theme).toBe('light');
   });

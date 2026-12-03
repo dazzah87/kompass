@@ -6,13 +6,15 @@ import type { CalendarSource } from '../../../shared/types';
 import { api } from '../../api';
 import { fmt } from '../../lib/date';
 import { Switch } from '../ui';
+import { useDeferredDelete } from './useDeferredDelete';
 
 /** Ein verknuepftes Kalender-Konto: Anbieter, Status, an/aus, entfernen */
 export function CalendarRow({ c, extra }: { c: CalendarSource; extra?: ReactNode }) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] }));
   const upd = useMutation({ mutationFn: (enabled: boolean) => api.updateCalendar(c.id, { enabled }), onSuccess: refresh });
-  const del = useMutation({ mutationFn: () => api.deleteCalendar(c.id), onSuccess: refresh });
+  const [hidden, remove] = useDeferredDelete(`„${c.account || c.name}“ entfernt`, () => api.deleteCalendar(c.id).then(refresh));
+  if (hidden) return null;
   return (
     <div className="cal-acc">
       <span className={`prov ${c.provider}`}>{PROVIDER_INFO[c.provider].short}</span>
@@ -23,7 +25,7 @@ export function CalendarRow({ c, extra }: { c: CalendarSource; extra?: ReactNode
       </div>
       {extra}
       <Switch on={c.enabled} onChange={(v) => upd.mutate(v)} label="Anzeigen" />
-      <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={() => confirm(`„${c.account || c.name}“ entfernen?`) && del.mutate()}><Trash2 size={17} /></button>
+      <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={remove}><Trash2 size={17} /></button>
     </div>
   );
 }

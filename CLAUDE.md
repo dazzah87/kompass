@@ -14,6 +14,8 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 | Typen, neue Felder | `shared/types.ts`, `shared/settings.ts`; Migration: `server/store.ts` (`DB_VERSION`, `migrate`) |
 | Serien-Termine | `shared/recurrence.ts` (rein) → `server/calendar.ts` (`localEvents`) |
 | Kalender-Anbieter (Gmail/Outlook/iCloud) | `shared/providers.ts` (Erkennung, Hilfetexte, Link-Fehler) |
+| Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts`), `server/routes/sync.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
+| Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
 | API | `server/routes/<bereich>.ts` (+ `server/events.ts` Validierung), Client `src/api.ts` |
@@ -25,7 +27,7 @@ Nutzer: **macOS** (zsh, Homebrew) – Befehle nur für macOS/Unix. UI-Texte und 
 | Styles | `src/styles/{theme,components,calendar,layout}.css` |
 | Name/Version/Repo | `shared/app.ts` + `package.json` |
 
-Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`.
+Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`.
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).

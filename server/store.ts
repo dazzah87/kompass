@@ -3,11 +3,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join, resolve } from 'node:path';
 import { nextFreePastel } from '../shared/palette.js';
 import { normalizeSettings, type Settings } from '../shared/settings.js';
-import type { CalendarSourcePrivate, LocalEvent, Meal, Member, Todo, Topic, User, UserPrivate } from '../shared/types.js';
+import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Todo, Topic, User, UserPrivate } from '../shared/types.js';
 import { notify } from './bus.js';
 
 export const TZ = process.env.TZ || 'Europe/Berlin';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export interface Session {
   id: string;
@@ -28,6 +28,8 @@ export interface Db {
   users: UserPrivate[];
   sessions: Session[];
   calendars: CalendarSourcePrivate[];
+  /** Zwei-Wege-Sync: verbundene Konten (Google, Microsoft, CalDAV) */
+  accounts: SyncAccountPrivate[];
   events: LocalEvent[];
   todos: Todo[];
   meals: Meal[];
@@ -57,6 +59,7 @@ export function seed(): Db {
     calendars: [
       { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, enabled: true, url: 'demo:', lastSync: null, lastError: null },
     ],
+    accounts: [],
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),
@@ -104,7 +107,11 @@ export function migrate(raw: any): Db {
     db.events = (db.events ?? []).map(({ memberId, ...e }: any) => ({ ...e, memberIds: memberId ? [memberId] : [], repeat: 'none', repeatUntil: null, skip: [] }));
     db.version = 4;
   }
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'events', 'todos', 'meals'] as const) db[k] ??= [];
+  if (db.version === 4) {
+    db.accounts = [];
+    db.version = 5;
+  }
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals'] as const) db[k] ??= [];
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);
   return db;

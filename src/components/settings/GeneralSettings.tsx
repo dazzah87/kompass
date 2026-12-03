@@ -33,7 +33,6 @@ export function GeneralSettings() {
 
       <Card title="Kalender-Anzeige">
         <SetRow title="Standardansicht"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
-        <SetRow title="Woche beginnt am"><Seg value={s.calendar.weekStartsOn} onChange={(v) => save.mutate({ calendar: { weekStartsOn: v } })} options={[[1, 'Montag'], [0, 'Sonntag']]} /></SetRow>
         <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
           <NumberInput value={s.calendar.dayStart} min={0} max={12} label="Von" onChange={(v) => save.mutate({ calendar: { dayStart: v } })} />
           <NumberInput value={s.calendar.dayEnd} min={13} max={24} label="Bis" onChange={(v) => save.mutate({ calendar: { dayEnd: v } })} />

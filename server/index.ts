@@ -16,6 +16,8 @@ const { APP_NAME, APP_VERSION } = await import('../shared/app.js');
 
 initStore();
 const app = createApp();
+const { startPolling } = await import('./sync/service.js');
+startPolling();
 const port = Number(process.env.PORT ?? 8787);
 
 const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.0.0.0' }, (i) => {

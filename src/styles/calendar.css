@@ -56,6 +56,10 @@
 .mcell .d { font-weight: 650; font-size: 15px; display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 14px; align-self: flex-start; }
 .mcell.today .d { background: var(--accent); color: var(--on-accent); }
 .mchip { font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border-left: 3px solid var(--cs); color: var(--evtext); }
+.month.two-weeks { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.month.two-weeks .mcell { padding: 8px; gap: 4px; }
+.month.two-weeks .d { font-size: 16px; min-width: auto; padding: 0 8px; }
+.month.two-weeks .mchip { font-size: 13.5px; padding: 4px 8px; }
 .mmore { font-size: 11px; color: var(--muted); font-weight: 700; padding-left: 4px; }
 
 /* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
@@ -83,3 +87,8 @@
 .sm-icon { width: 40px; height: 40px; }
 .form-box { background: var(--soft); }
 @media (max-width: 760px) { .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } .ag-time { width: 56px; } }
+.targets { display: flex; flex-wrap: wrap; gap: 8px; }
+.targets .chip-btn { height: 44px; border-radius: 22px; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-time > small:only-child { font-size: 12px; font-weight: 700; opacity: .8; }
+.ag-who { display: inline-flex; align-items: center; gap: 5px; }
+.ag-who .avatar { font-size: 12px; }

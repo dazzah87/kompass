@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
-import { RingAvatar } from '../ui';
+import { Face, RingAvatar } from '../ui';
 
 /** Personen rechts: Ring = Anteil erledigter Aufgaben; Tippen filtert die Anzeige. */
 export function FamilyBar() {
@@ -24,7 +24,7 @@ export function FamilyBar() {
       {members.map((m) => (
         <RingAvatar key={m.id} color={m.color} progress={progress.by[m.id]} onClick={() => toggleFilter(m.id)}
           dim={filter.length > 0 && !filter.includes(m.id)} label={m.name}>
-          {m.emoji}
+          <Face member={m} />
         </RingAvatar>
       ))}
     </>

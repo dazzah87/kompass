@@ -38,6 +38,17 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
+describe('migrate v4 -> v5', () => {
+  it('legt die Liste verbundener Konten an, ohne Daten zu verlieren', () => {
+    const old = { ...seed(), version: 4 } as Record<string, unknown>;
+    delete old.accounts;
+    const db = migrate(old);
+    expect(db.version).toBe(5);
+    expect(db.accounts).toEqual([]);
+    expect(db.members).toEqual(seed().members);
+  });
+});
+
 describe('maintainTodos', () => {
   beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-store-'))); });
   const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) =>

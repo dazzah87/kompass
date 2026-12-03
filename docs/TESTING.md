@@ -17,12 +17,14 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/settings.test.ts`, `shared/palette.test.ts` | Einstellungs-Validierung, Migration alter Einstellungen, Farben |
 | `server/auth.test.ts` | Passwort-Hashing, Regeln |
 | `server/calendar.test.ts` | iCal: Wiederholungen, Zeitzonen, Ganztägiges, Abgesagtes, URL-Prüfung |
-| `server/store.test.ts` | Datei-Migration v1→v3, Rücksetzen wiederkehrender Aufgaben |
+| `server/store.test.ts` | Datei-Migration v1→v5, Rücksetzen wiederkehrender Aufgaben |
 | `server/api.test.ts` | Ende-zu-Ende über die echte App: Rollen, CSRF, Tokens, 5-Kalender-Limit, Profil, Suche, Export |
 | `server/security.test.ts` | Einrichtungscode (Format, Bremse, gleichzeitige Anfragen), Login-Bremse pro Benutzer, Proxy-IP, Cookie-Verlängerung, SSRF/DNS-Rebinding |
 | `server/routes.test.ts` | jeder API-Bereich: Einstellungen, Personen (Löschen kaskadiert), Kalender-Konten, Serien/Auslassen, Aufgaben, Essen, Suche |
 | `server/events.test.ts` | Termin-Validierung (Personen, Serien, ungültige Daten wie 30.02.) |
 | `shared/{recurrence,providers,dates}.test.ts` | Serien (Sommerzeit, Monatsende, Ausnahmen), Anbieter-Erkennung Gmail/Outlook/iCloud, Datumsprüfung |
+| `server/sync/*.test.ts` | Sync ohne Netz: Google simuliert (anlegen, Serie, löschen, Token erneuern, Abgleich), CalDAV/iCloud simuliert (Kalender finden, ETag, keine Zugangsdaten an fremde Adressen), Google/Microsoft-Formate, iCal-Erzeugung (Sommerzeit, EXDATE), XML, OAuth (PKCE, state) |
+| `shared/image.test.ts` | Foto-Erkennung per Magic Bytes, Zuschnitt |
 | `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Kürzel, Personen-Filter, Design-Logik, Wettercodes |
 
 ```bash

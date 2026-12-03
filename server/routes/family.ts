@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { mergeSettings } from '../../shared/settings.js';
 import type { Env } from '../auth.js';
 import { createMember, getDb, save } from '../store.js';
+import { removePhoto } from './photos.js';
 import { bad, body, isColor, manage, notFound, str } from './util.js';
 
 /** Familienweite Einstellungen und Personen */
@@ -44,7 +45,9 @@ familyRoutes.delete('/members/:id', manage, (c) => {
   const db = getDb();
   const id = c.req.param('id');
   db.members = db.members.filter((m) => m.id !== id);
+  removePhoto(id);
   db.calendars = db.calendars.filter((k) => k.memberId !== id);
+  db.accounts = db.accounts.filter((a) => a.memberId !== id);
   for (const list of [db.todos, db.users] as { memberId: string | null }[][]) {
     list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
   }

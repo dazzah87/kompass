@@ -1,0 +1,69 @@
+// Google Calendar API v3
+import { TZ } from '../store.js';
+import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.js';
+import { toRRule } from './rrule.js';
+
+const BASE = 'https://www.googleapis.com/calendar/v3';
+const enc = encodeURIComponent;
+
+interface GTime { date?: string; dateTime?: string }
+interface GEvent { id: string; status?: string; summary?: string; location?: string; description?: string; start: GTime; end: GTime; recurringEventId?: string; recurrence?: string[] }
+
+const time = (iso: string, allDay: boolean): GTime & { timeZone?: string } => (allDay ? { date: iso.slice(0, 10) } : { dateTime: iso, timeZone: TZ });
+
+export function toGoogle(ev: EventWrite, withRecurrence: boolean) {
+  const rrule = toRRule(ev.repeat, ev.repeatUntil, ev.allDay);
+  return {
+    summary: ev.title, location: ev.location || undefined, description: ev.notes || undefined,
+    start: time(ev.start, ev.allDay), end: time(ev.end, ev.allDay),
+    ...(withRecurrence && rrule ? { recurrence: [`RRULE:${rrule}`] } : {}),
+  };
+}
+
+export function fromGoogle(e: GEvent): RemoteEvent | null {
+  if (e.status === 'cancelled' || !(e.start.date || e.start.dateTime)) return null;
+  const allDay = Boolean(e.start.date);
+  return {
+    id: e.id, seriesId: e.recurringEventId, recurring: Boolean(e.recurringEventId),
+    title: e.summary || '(ohne Titel)', allDay, location: e.location, notes: e.description,
+    start: allDay ? e.start.date! : new Date(e.start.dateTime!).toISOString(),
+    end: allDay ? e.end.date! : new Date(e.end.dateTime!).toISOString(),
+  };
+}
+
+export const google: Adapter = {
+  async calendars(acc) {
+    const r = await api<{ items: { id: string; summary: string; accessRole: string; primary?: boolean }[] }>(`${BASE}/users/me/calendarList`, acc.secret.accessToken!);
+    return r.items.map((c) => {
+      const writable = c.accessRole === 'owner' || c.accessRole === 'writer';
+      return { id: c.id, name: c.primary ? 'Hauptkalender' : c.summary, writable, enabled: Boolean(c.primary) || c.accessRole === 'owner' };
+    });
+  },
+
+  async list(acc, cal, from, to) {
+    const out: RemoteEvent[] = [];
+    let page: string | undefined;
+    for (let i = 0; i < 5; i++) {
+      const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500', ...(page ? { pageToken: page } : {}) });
+      const r = await api<{ items: GEvent[]; nextPageToken?: string }>(`${BASE}/calendars/${enc(cal)}/events?${q}`, acc.secret.accessToken!);
+      out.push(...r.items.map(fromGoogle).filter((e): e is RemoteEvent => e !== null));
+      page = r.nextPageToken;
+      if (!page) break;
+    }
+    return out;
+  },
+
+  async create(acc, cal, ev) {
+    await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: toGoogle(ev, true) });
+  },
+
+  async update(acc, cal, t, ev) {
+    await api(`${BASE}/calendars/${enc(cal)}/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGoogle(ev, false) });
+  },
+
+  async remove(acc, cal, t, scope) {
+    // Ein Vorkommen loeschen = diese Instanz absagen; ganze Serie = Haupttermin loeschen
+    const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
+    await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+  },
+};

@@ -45,7 +45,7 @@ export function demoEvents(from: Date, to: Date): CalendarEvent[] {
     add(w + 1, 14, 0, 150, '🥨 Bäckerei', 0);
     add(w + 2, 8, 0, 90, '⚽ Fußball', 2, 'Sportplatz');
     add(w + 2, 11, 0, 240, 'Projekt-Workshop', 0);
-    add(w + 2, 17, 10, 110, '☕ Kaffee mit Anna', 1);
+    add(w + 2, 17, 10, 110, '☕ Kaffee mit Freundin', 1);
     add(w + 3, 5, 45, 75, '🏃 Joggen', 0);
     add(w + 3, 9, 0, 405, '👵 Oma besuchen', null);
     add(w + 4, 5, 30, 210, '📖 Lesen', 2);
@@ -54,7 +54,7 @@ export function demoEvents(from: Date, to: Date): CalendarEvent[] {
     add(w + 5, 10, 0, 120, '🛒 Wocheneinkauf', null);
     add(w + 6, 11, 0, 120, '🥐 Brunch mit Freunden', null, 'Café Sonne');
   }
-  allDay(0, 1, '🎂 Geburtstag Lena', null);
+  allDay(0, 1, '🎂 Geburtstag Patenkind', null);
   allDay(2, 1, 'Dienstreise', 1);
   allDay(4, 1, 'IKEA 🛋️', 2);
   allDay(9, 2, 'Kindergeburtstag', 2);

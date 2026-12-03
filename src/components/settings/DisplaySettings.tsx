@@ -34,7 +34,7 @@ export function DisplaySettings() {
         </SetRow>
         <SetRow title="Startansicht" hint={`Familie: ${VIEW_LABEL[settings.calendar.defaultView]}`}>
           <Seg value={prefs.view} onChange={(view) => setPrefs({ view })}
-            options={[['family', 'Wie Familie'], ['day', 'Tag'], ['3day', '3 Tage'], ['week', 'Woche'], ['month', 'Monat']]} />
+            options={[['family', 'Wie Familie'], ['week', 'Woche'], ['2week', '2 Wochen'], ['month', 'Monat']]} />
         </SetRow>
         <SetRow title="Größe im Kalender" hint="Höhe einer Stunde im Zeitraster">
           <Seg value={prefs.density} onChange={(density) => setPrefs({ density })} options={[['compact', 'Kompakt'], ['normal', 'Normal'], ['large', 'Groß']]} />

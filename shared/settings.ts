@@ -1,9 +1,9 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
-/** agenda = Liste der naechsten 14 Tage (ideal fuers iPhone) */
-export type CalView = 'agenda' | 'day' | '3day' | 'workweek' | 'week' | 'month';
-export const CAL_VIEWS: CalView[] = ['agenda', 'day', '3day', 'workweek', 'week', 'month'];
+/** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
+export type CalView = 'week' | '2week' | 'month';
+export const CAL_VIEWS: CalView[] = ['week', '2week', 'month'];
 
 export interface Settings {
   familyName: string;
@@ -17,8 +17,6 @@ export interface Settings {
     /** Sichtbarer Bereich im Zeitraster (volle Stunden) */
     dayStart: number;
     dayEnd: number;
-    /** 1 = Montag, 0 = Sonntag */
-    weekStartsOn: 0 | 1;
     showWeekNumbers: boolean;
     dimPast: boolean;
   };
@@ -37,7 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoDark: { from: 20, to: 7 },
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
-  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, weekStartsOn: 1, showWeekNumbers: true, dimPast: false },
+  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false },
   display: { idleMinutes: 5, showSeconds: false },
   todos: { keepDoneDays: 3 },
   features: { mealPlanner: false },
@@ -78,7 +76,6 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     defaultView: or(pick(c.defaultView, CAL_VIEWS), cc.defaultView),
     dayStart: or(int(c.dayStart, 0, 12), cc.dayStart),
     dayEnd: or(int(c.dayEnd, 13, 24), cc.dayEnd),
-    weekStartsOn: or(pick(c.weekStartsOn as never, [0, 1] as never[]) as 0 | 1 | undefined, cc.weekStartsOn),
     showWeekNumbers: or(bool(c.showWeekNumbers), cc.showWeekNumbers),
     dimPast: or(bool(c.dimPast), cc.dimPast),
   };

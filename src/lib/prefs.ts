@@ -1,3 +1,4 @@
+import { CAL_VIEWS } from '../../shared/settings';
 import type { CalView, ThemeName } from '../../shared/types';
 
 /** Einstellungen nur fuer DIESES Geraet (z. B. iPhone dunkel, iPad hell). Liegen im Browser-Speicher. */
@@ -12,7 +13,13 @@ export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 46, no
 const KEY = 'pk.prefs';
 
 export function loadPrefs(): DevicePrefs {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return DEFAULT_PREFS; }
+  try {
+    const p: DevicePrefs = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    if (p.view !== 'family' && !CAL_VIEWS.includes(p.view)) p.view = 'family'; // Ansicht gibt es nicht mehr
+    return p;
+  } catch {
+    return DEFAULT_PREFS;
+  }
 }
 
 export function storePrefs(p: DevicePrefs) {

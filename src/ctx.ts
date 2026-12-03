@@ -1,6 +1,5 @@
 import { createContext, useContext } from 'react';
 import type { CalView, CalendarEvent, Member, Settings, TodoList, User } from '../shared/types';
-import type { WeekStart } from './lib/date';
 import type { DevicePrefs } from './lib/prefs';
 
 export type View = 'calendar' | 'chores' | 'lists' | 'meals' | 'settings';
@@ -19,7 +18,6 @@ export interface AppCtx {
   isAdmin: boolean;
   /** Schmales Display (iPhone) */
   compact: boolean;
-  weekStart: WeekStart;
   /** Aktiver Personen-Filter. Leer = alle. */
   filter: string[];
   toggleFilter: (id: string) => void;

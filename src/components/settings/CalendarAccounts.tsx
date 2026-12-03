@@ -1,72 +1,69 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
-import { PROVIDER_HELP, PROVIDER_INFO, feedUrlProblem, providerFromEmail, providerFromUrl } from '../../../shared/providers';
-import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider } from '../../../shared/types';
+import { Link2, Plus } from 'lucide-react';
+import { MAX_CALENDARS_PER_MEMBER } from '../../../shared/types';
 import { api } from '../../api';
-import { useCalendars } from '../../hooks';
+import { useApp } from '../../ctx';
+import { useCalendars, useSyncAccounts, useSyncStatus } from '../../hooks';
 import { CalendarRow } from './CalendarRow';
-import { errMsg } from './common';
+import { CaldavForm } from './CaldavForm';
+import { IcsForm } from './IcsForm';
+import { SyncAccountRow } from './SyncAccountRow';
 
-type Real = Exclude<CalendarProvider, 'demo'>;
-const CHOICES: Real[] = ['google', 'outlook', 'icloud', 'ics'];
+type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
 
-/** Kalender-Konten einer Person (max. 5). Anbieter wird aus E-Mail bzw. Link erkannt. */
+/**
+ * Kalender-Konten einer Person (max. 5).
+ * Google/Outlook per Anmeldung und iCloud per App-Passwort: lesen + schreiben, Aenderungen in ~1 Minute.
+ * iCal-Link: nur lesen.
+ */
 export function CalendarAccounts({ memberId, startOpen = false }: { memberId: string | null; startOpen?: boolean }) {
-  const qc = useQueryClient();
+  const { isAdmin } = useApp();
   const cals = useCalendars();
-  const mine = (cals.data ?? []).filter((c) => c.memberId === memberId && c.provider !== 'demo');
-  const [open, setOpen] = useState(startOpen);
-  const [provider, setProvider] = useState<Real>('google');
-  const [account, setAccount] = useState('');
-  const [url, setUrl] = useState('');
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const problem = feedUrlProblem(url);
-
-  const onEmail = (v: string) => { setAccount(v); if (v.includes('@')) setProvider(providerFromEmail(v)); };
-  const onUrl = (v: string) => { setUrl(v); setMsg(null); const p = providerFromUrl(v); if (p) setProvider(p); };
-  const reset = () => { setAccount(''); setUrl(''); setMsg(null); setOpen(false); };
-
-  const test = useMutation({
-    mutationFn: () => api.testCalendar(url),
-    onSuccess: (r) => setMsg(r.ok ? { ok: true, text: `Verbindung ok · ${r.events} Termine gefunden` } : { ok: false, text: r.error ?? 'Fehler' }),
-    onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
-  });
-  const add = useMutation({
-    mutationFn: () => api.addCalendar({ provider, url, account: account.trim(), memberId }),
-    onSuccess: () => { reset(); void qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] })); },
-    onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
-  });
-  const full = mine.length >= MAX_CALENDARS_PER_MEMBER;
+  const accs = useSyncAccounts();
+  const status = useSyncStatus();
+  const links = (cals.data ?? []).filter((c) => c.memberId === memberId && c.provider !== 'demo');
+  const synced = (accs.data ?? []).filter((a) => a.memberId === memberId);
+  const [mode, setMode] = useState<Mode>(startOpen ? 'choose' : null);
+  const used = links.length + synced.length;
+  const full = used >= MAX_CALENDARS_PER_MEMBER;
+  const close = () => setMode(null);
+  const missing = status.data && (!status.data.google || !status.data.microsoft);
 
   return (
     <div>
-      {mine.map((c) => <CalendarRow key={c.id} c={c} />)}
-      {mine.length === 0 && !open && <p className="hint">Noch kein Kalender verknüpft – Termine können trotzdem im Dashboard eingetragen werden.</p>}
-      {!open && !full && <button className="btn ghost sm" onClick={() => setOpen(true)}><Plus size={16} /> Kalender-Konto verknüpfen ({mine.length}/{MAX_CALENDARS_PER_MEMBER})</button>}
+      {synced.map((a) => <SyncAccountRow key={a.id} a={a} />)}
+      {links.map((c) => <CalendarRow key={c.id} c={c} />)}
+      {used === 0 && !mode && <p className="hint">Noch kein Kalender verbunden – Termine können trotzdem im Dashboard eingetragen werden.</p>}
+      {!mode && !full && <button className="btn ghost sm" onClick={() => setMode('choose')}><Plus size={16} /> Kalender verbinden ({used}/{MAX_CALENDARS_PER_MEMBER})</button>}
       {full && <p className="hint">Maximal {MAX_CALENDARS_PER_MEMBER} Konten pro Person erreicht.</p>}
-      {open && (
+      {mode === 'choose' && (
         <div className="note form-box">
-          <div className="field"><label>1. E-Mail-Adresse des Kontos</label>
-            <input value={account} onChange={(e) => onEmail(e.target.value)} placeholder="name@gmail.com, name@outlook.de, name@icloud.com …"
-              autoCapitalize="none" autoCorrect="off" inputMode="email" maxLength={80} />
+          <p className="hint">Termine erscheinen hier und neue Termine aus Kompass landen direkt im Kalender – auch am Handy.</p>
+          <div className="connect-grid">
+            <ConnectButton ok={status.data?.google} href={api.connectUrl('google', memberId)} label="Google / Gmail" cls="google" short="G" />
+            <ConnectButton ok={status.data?.microsoft} href={api.connectUrl('microsoft', memberId)} label="Outlook / Hotmail" cls="outlook" short="O" />
+            <button className="btn ghost connect" onClick={() => setMode('icloud')}><span className="prov icloud">iC</span> iCloud</button>
+            <button className="btn ghost connect" onClick={() => setMode('caldav')}><span className="prov ics">📅</span> Anderer (CalDAV)</button>
           </div>
-          <div className="seg" style={{ marginBottom: 8 }}>
-            {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
-          </div>
-          <p className="hint">2. {PROVIDER_HELP[provider]}</p>
-          <div className="field"><label>3. Kalender-Link einfügen</label>
-            <input value={url} onChange={(e) => onUrl(e.target.value)} placeholder="https://… oder webcal://…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-          </div>
-          {problem && <div className="note err">{problem}</div>}
-          {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
+          {missing && (
+            <p className="hint">
+              Ausgegraut = auf dem Server noch nicht eingerichtet{isAdmin ? <> (Anleitung: docs/SYNC.md; Weiterleitungs-Adressen <code>{status.data!.redirect.google}</code> und <code>{status.data!.redirect.microsoft}</code>)</> : ' – bitte den Admin fragen'}.
+              Bis dahin geht „nur lesen“ per Link.
+            </p>
+          )}
           <div className="row">
-            <button className="btn ghost sm" disabled={!url || !!problem || test.isPending} onClick={() => test.mutate()}><RefreshCw size={15} className={test.isPending ? 'spin' : ''} /> Testen</button>
-            <button className="btn sm" disabled={!url || !!problem || add.isPending} onClick={() => add.mutate()}>Verknüpfen</button>
-            <button className="btn ghost sm" onClick={reset}>Abbrechen</button>
+            <button className="btn ghost sm" onClick={() => setMode('ics')}><Link2 size={15} /> Nur lesen per Link</button>
+            <button className="btn ghost sm" onClick={close}>Abbrechen</button>
           </div>
         </div>
       )}
+      {(mode === 'icloud' || mode === 'caldav') && <CaldavForm memberId={memberId} icloud={mode === 'icloud'} onDone={close} />}
+      {mode === 'ics' && <IcsForm memberId={memberId} onDone={close} />}
     </div>
   );
+}
+
+function ConnectButton({ ok, href, label, cls, short }: { ok?: boolean; href: string; label: string; cls: string; short: string }) {
+  const inner = <><span className={`prov ${cls}`}>{short}</span> {label}</>;
+  return ok ? <a className="btn ghost connect" href={href}>{inner}</a> : <button className="btn ghost connect" disabled>{inner}</button>;
 }

@@ -1,6 +1,6 @@
 import type {
   AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
-  Role, SearchResult, SessionInfo, Settings, Todo, TodoList, User,
+  RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Todo, TodoList, User, WriteTarget,
 } from '../shared/types';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
@@ -57,6 +57,13 @@ export const api = {
   addMember: (m: Omit<Member, 'id'>) => req<Member>('POST', '/members', m),
   updateMember: (id: string, m: Partial<Member>) => req<Member>('PATCH', `/members/${id}`, m),
   deleteMember: (id: string) => req('DELETE', `/members/${id}`),
+  uploadPhoto: async (id: string, photo: Blob) => {
+    const res = await fetch(`/api/members/${id}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
+    return data as Member;
+  },
+  deletePhoto: (id: string) => req<Member>('DELETE', `/members/${id}/photo`),
 
   // Kalender
   calendars: () => req<CalendarSource[]>('GET', '/calendars'),
@@ -73,6 +80,19 @@ export const api = {
   /** Ein Vorkommen einer Serie auslassen bzw. wiederherstellen (date = YYYY-MM-DD) */
   skipOccurrence: (id: string, date: string) => req<LocalEvent>('POST', `/events/${id}/skip`, { date }),
   unskipOccurrence: (id: string, date: string) => req<LocalEvent>('DELETE', `/events/${id}/skip/${date}`),
+
+  // Zwei-Wege-Sync (Google, Microsoft, iCloud/CalDAV)
+  syncStatus: () => req<SyncStatus>('GET', '/sync/status'),
+  syncAccounts: () => req<SyncAccount[]>('GET', '/sync/accounts'),
+  /** Google/Microsoft: Anmeldung laeuft als Seitenwechsel zum Anbieter und zurueck */
+  connectUrl: (p: 'google' | 'microsoft', memberId: string | null) => `/api/sync/oauth/${p}/start?memberId=${encodeURIComponent(memberId ?? '')}`,
+  connectCaldav: (b: { memberId: string | null; email: string; password: string; serverUrl?: string }) => req<SyncAccount>('POST', '/sync/caldav', b),
+  updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) => req<SyncAccount>('PATCH', `/sync/accounts/${id}`, b),
+  refreshSyncAccount: (id: string) => req<SyncAccount>('POST', `/sync/accounts/${id}/refresh`),
+  deleteSyncAccount: (id: string) => req('DELETE', `/sync/accounts/${id}`),
+  addRemoteEvent: (t: WriteTarget, e: EventInput) => req('POST', '/sync/events', { ...t, ...e }),
+  updateRemoteEvent: (ref: RemoteRef, e: EventInput) => req('PATCH', '/sync/events', { ...e, ref }),
+  deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => req('POST', '/sync/events/delete', { ref, scope, start, allDay }),
 
   // Aufgaben & Listen
   todos: () => req<Todo[]>('GET', '/todos'),

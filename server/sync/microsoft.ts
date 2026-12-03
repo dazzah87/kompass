@@ -1,0 +1,103 @@
+// Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
+import { TZ } from '../store.js';
+import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.js';
+import { wallTime } from './ics.js';
+
+const BASE = 'https://graph.microsoft.com/v1.0';
+const enc = encodeURIComponent;
+const DAY = 86400_000;
+
+/** Graph erwartet Windows-Zeitzonennamen; fuer unbekannte Zonen weichen wir auf UTC aus. */
+const WINDOWS_TZ: Record<string, string> = {
+  'Europe/Berlin': 'W. Europe Standard Time', 'Europe/Vienna': 'W. Europe Standard Time', 'Europe/Zurich': 'W. Europe Standard Time',
+  'Europe/Amsterdam': 'W. Europe Standard Time', 'Europe/Rome': 'W. Europe Standard Time', 'Europe/Stockholm': 'W. Europe Standard Time',
+  'Europe/Oslo': 'W. Europe Standard Time', 'Europe/Luxembourg': 'W. Europe Standard Time',
+  'Europe/Paris': 'Romance Standard Time', 'Europe/Brussels': 'Romance Standard Time', 'Europe/Madrid': 'Romance Standard Time', 'Europe/Copenhagen': 'Romance Standard Time',
+  'Europe/London': 'GMT Standard Time', 'Europe/Lisbon': 'GMT Standard Time', UTC: 'UTC',
+};
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+interface GraphEvent {
+  id: string; subject?: string; isAllDay: boolean; isCancelled?: boolean; seriesMasterId?: string; type?: string;
+  start: { dateTime: string }; end: { dateTime: string }; location?: { displayName?: string }; bodyPreview?: string;
+}
+
+/** Ganztaegige Termine liefert Graph um Mitternacht (je nach Zone +-Stunden) – auf den naechsten Tag runden */
+const allDayKey = (utc: string) => new Date(Math.round(Date.parse(`${utc}Z`) / DAY) * DAY).toISOString().slice(0, 10);
+
+export function fromGraph(e: GraphEvent): RemoteEvent | null {
+  if (e.isCancelled) return null;
+  const recurring = e.type === 'occurrence' || e.type === 'exception';
+  return {
+    id: e.id, seriesId: e.seriesMasterId, recurring,
+    title: e.subject || '(ohne Titel)', allDay: e.isAllDay, location: e.location?.displayName || undefined, notes: e.bodyPreview || undefined,
+    start: e.isAllDay ? allDayKey(e.start.dateTime) : new Date(`${e.start.dateTime.replace(/Z$/, '')}Z`).toISOString(),
+    end: e.isAllDay ? allDayKey(e.end.dateTime) : new Date(`${e.end.dateTime.replace(/Z$/, '')}Z`).toISOString(),
+  };
+}
+
+export function toGraph(ev: EventWrite, withRecurrence: boolean) {
+  const win = WINDOWS_TZ[TZ];
+  const at = (v: string) => (ev.allDay
+    ? { dateTime: `${v}T00:00:00`, timeZone: win ?? 'UTC' }
+    : win ? { dateTime: wallTime(v, TZ).replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, '$1-$2-$3T$4:$5:$6'), timeZone: win } : { dateTime: v.replace(/Z$/, ''), timeZone: 'UTC' });
+  const start = new Date(ev.allDay ? `${ev.start}T12:00:00` : ev.start);
+  const startKey = ev.allDay ? ev.start : wallTime(ev.start, TZ).replace(/(\d{4})(\d{2})(\d{2}).*/, '$1-$2-$3');
+  const pattern = {
+    daily: { type: 'daily', interval: 1 },
+    weekly: { type: 'weekly', interval: 1, daysOfWeek: [WEEKDAYS[start.getDay()]] },
+    biweekly: { type: 'weekly', interval: 2, daysOfWeek: [WEEKDAYS[start.getDay()]] },
+    monthly: { type: 'absoluteMonthly', interval: 1, dayOfMonth: start.getDate() },
+    yearly: { type: 'absoluteYearly', interval: 1, dayOfMonth: start.getDate(), month: start.getMonth() + 1 },
+  } as const;
+  return {
+    subject: ev.title, isAllDay: ev.allDay, start: at(ev.start), end: at(ev.end),
+    location: { displayName: ev.location ?? '' }, body: { contentType: 'text', content: ev.notes ?? '' },
+    ...(withRecurrence && ev.repeat !== 'none' ? {
+      recurrence: {
+        pattern: pattern[ev.repeat],
+        range: ev.repeatUntil ? { type: 'endDate', startDate: startKey, endDate: ev.repeatUntil } : { type: 'noEnd', startDate: startKey },
+      },
+    } : {}),
+  };
+}
+
+export const microsoft: Adapter = {
+  async calendars(acc) {
+    try {
+      const r = await api<{ value: { id: string; name: string; canEdit: boolean; isDefaultCalendar?: boolean }[] }>(`${BASE}/me/calendars?$select=id,name,canEdit,isDefaultCalendar`, acc.secret.accessToken!);
+      return r.value.map((c) => ({ id: c.id, name: c.isDefaultCalendar ? 'Hauptkalender' : c.name, writable: c.canEdit, enabled: Boolean(c.isDefaultCalendar) || c.canEdit }));
+    } catch {
+      // Bei manchen privaten Konten schlaegt die Kalenderliste fehl -> Standardkalender verwenden
+      const c = await api<{ id: string }>(`${BASE}/me/calendar?$select=id`, acc.secret.accessToken!);
+      return [{ id: c.id, name: 'Hauptkalender', writable: true, enabled: true }];
+    }
+  },
+
+  async list(acc, cal, from, to) {
+    const out: RemoteEvent[] = [];
+    let url: string | undefined = `${BASE}/me/calendars/${enc(cal)}/calendarView?` + new URLSearchParams({
+      startDateTime: from.toISOString(), endDateTime: to.toISOString(), $top: '200',
+      $select: 'id,subject,isAllDay,isCancelled,seriesMasterId,type,start,end,location,bodyPreview',
+    });
+    for (let i = 0; url && i < 10; i++) {
+      const r: { value: GraphEvent[]; '@odata.nextLink'?: string } = await api(url, acc.secret.accessToken!, { headers: { Prefer: 'outlook.timezone="UTC"' } });
+      out.push(...r.value.map(fromGraph).filter((e): e is RemoteEvent => e !== null));
+      url = r['@odata.nextLink'];
+    }
+    return out;
+  },
+
+  async create(acc, cal, ev) {
+    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: toGraph(ev, true) });
+  },
+
+  async update(acc, _cal, t, ev) {
+    await api(`${BASE}/me/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGraph(ev, false) });
+  },
+
+  async remove(acc, _cal, t, scope) {
+    const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
+    await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+  },
+};

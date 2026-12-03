@@ -1,0 +1,104 @@
+// CalDAV (iCloud, Nextcloud, Fastmail, …) mit Benutzername + (App-)Passwort.
+import { randomUUID } from 'node:crypto';
+import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.js';
+import { eventsFromIcs } from '../calendar.js';
+import { request, type RawResponse } from '../net.js';
+import { TZ } from '../store.js';
+import { SyncError, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.js';
+import { addExdate, buildIcs } from './ics.js';
+import { decode, first, has, responses } from './xml.js';
+
+export const ICLOUD_URL = 'https://caldav.icloud.com';
+
+const auth = (acc: SyncAccountPrivate) => `Basic ${Buffer.from(`${acc.email}:${acc.secret.password ?? ''}`).toString('base64')}`;
+
+/** DAV-Anfrage mit Weiterleitungen (nur https) und verstaendlichen Fehlern */
+async function dav(acc: SyncAccountPrivate, url: string, method: string, body?: string, headers: Record<string, string> = {}): Promise<RawResponse & { url: string }> {
+  let u = new URL(url);
+  for (let hop = 0; hop < 4; hop++) {
+    if (u.protocol !== 'https:') throw new SyncError('Nur https-Server sind erlaubt');
+    const res = await request(u, {
+      method, body,
+      headers: { Authorization: auth(acc), 'Content-Type': body?.startsWith('BEGIN:') ? 'text/calendar; charset=utf-8' : 'application/xml; charset=utf-8', ...headers },
+    });
+    if (res.location) { u = new URL(res.location, u); continue; }
+    if (res.status === 401) throw new SyncError('Benutzername oder App-Passwort falsch', 401, true);
+    if (res.status === 412) throw new SyncError('Termin wurde inzwischen woanders geändert – bitte neu laden', 412);
+    if (res.status >= 400) throw new SyncError(`Kalender-Server antwortet mit HTTP ${res.status}`, res.status);
+    return { ...res, url: u.toString() };
+  }
+  throw new SyncError('Zu viele Weiterleitungen');
+}
+
+const PROPFIND = (props: string) =>
+  `<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>${props}</d:prop></d:propfind>`;
+
+const abs = (href: string, base: string) => new URL(href, base).toString();
+
+/** Ressource gehoert zu diesem Kalender? Verhindert, dass Zugangsdaten an fremde Adressen gehen. */
+function inside(href: string, calendarUrl: string): string {
+  const u = abs(href, calendarUrl);
+  if (!u.startsWith(calendarUrl)) throw new SyncError('Ungültiger Termin-Verweis');
+  return u;
+}
+
+const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+export const caldav: Adapter = {
+  async calendars(acc) {
+    const root = acc.serverUrl ?? ICLOUD_URL;
+    const p1 = await dav(acc, root, 'PROPFIND', PROPFIND('<d:current-user-principal/>'), { Depth: '0' });
+    const principal = decode(first(first(p1.body, 'current-user-principal') ?? '', 'href') ?? '');
+    if (!principal) throw new SyncError('Kalender-Konto nicht gefunden – stimmt die Server-Adresse?');
+    const p2 = await dav(acc, abs(principal, p1.url), 'PROPFIND', PROPFIND('<c:calendar-home-set/>'), { Depth: '0' });
+    const home = abs(decode(first(first(p2.body, 'calendar-home-set') ?? '', 'href') ?? ''), p2.url);
+    const p3 = await dav(acc, home, 'PROPFIND', PROPFIND('<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><d:current-user-privilege-set/>'), { Depth: '1' });
+    return responses(p3.body, ['displayname', 'resourcetype', 'supported-calendar-component-set', 'current-user-privilege-set'])
+      .filter((r) => has(r.props.resourcetype, 'calendar'))
+      .filter((r) => !r.props['supported-calendar-component-set'] || r.props['supported-calendar-component-set'].includes('VEVENT'))
+      .map((r): SyncCalendar => {
+        const priv = r.props['current-user-privilege-set'];
+        const writable = !priv || has(priv, 'write') || has(priv, 'write-content') || has(priv, 'all');
+        return { id: abs(r.href, home), name: decode(r.props.displayname) || 'Kalender', writable, enabled: writable };
+      });
+  },
+
+  async list(acc, cal, from, to) {
+    const body = `<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+<d:prop><d:getetag/><c:calendar-data/></d:prop>
+<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${stamp(from)}" end="${stamp(to)}"/></c:comp-filter></c:comp-filter></c:filter>
+</c:calendar-query>`;
+    const res = await dav(acc, cal, 'REPORT', body, { Depth: '1' });
+    return responses(res.body, ['getetag', 'calendar-data']).flatMap((r) => {
+      const ics = decode(r.props['calendar-data']);
+      if (!ics) return [];
+      const recurring = /^RRULE:/m.test(ics);
+      const uid = /^UID:(.+)$/m.exec(ics.replace(/\r?\n[ \t]/g, ''))?.[1]?.trim() ?? r.href;
+      return eventsFromIcs(ics, { id: 'caldav', name: '', memberId: null }, from, to).map((e): RemoteEvent => ({
+        id: recurring ? `${uid}@${e.start}` : uid, seriesId: recurring ? uid : undefined, recurring,
+        title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location,
+        href: abs(r.href, cal), etag: decode(r.props.getetag) || undefined,
+      }));
+    });
+  },
+
+  async create(acc, cal, ev) {
+    const uid = `${randomUUID()}@kompass`;
+    await dav(acc, new URL(`${uid}.ics`, cal.endsWith('/') ? cal : `${cal}/`).toString(), 'PUT', buildIcs(uid, ev, TZ), { 'If-None-Match': '*' });
+  },
+
+  async update(acc, cal, t: RemoteHandle, ev) {
+    if (t.recurring) throw new SyncError('Serientermine aus iCloud bitte in der Kalender-App ändern');
+    await dav(acc, inside(t.href!, cal), 'PUT', buildIcs(t.id, ev, TZ), t.etag ? { 'If-Match': t.etag } : {});
+  },
+
+  async remove(acc, cal, t, scope) {
+    const url = inside(t.href!, cal);
+    if (t.recurring && scope === 'one') {
+      const cur = await dav(acc, url, 'GET');
+      await dav(acc, url, 'PUT', addExdate(cur.body, t.start, t.allDay), cur.etag ? { 'If-Match': cur.etag } : {});
+      return;
+    }
+    await dav(acc, url, 'DELETE', undefined, t.etag ? { 'If-Match': t.etag } : {});
+  },
+};

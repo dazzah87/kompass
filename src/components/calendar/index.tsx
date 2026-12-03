@@ -6,10 +6,10 @@ import { AgendaList } from './AgendaList';
 import { MonthGrid } from './MonthGrid';
 import { TimeGrid } from './TimeGrid';
 
-/** Waehlt die Ansicht (Liste/Tage/Monat), laedt Termine, filtert nach Personen; Wischen blaettert. */
+/** Waehlt die Ansicht (Woche/2 Wochen/Monat), laedt Termine, filtert nach Personen; Wischen blaettert. */
 export function CalendarView() {
-  const { filter, cal, setCal, weekStart } = useApp();
-  const days = useMemo(() => periodDays(cal.mode, cal.anchor, weekStart), [cal.mode, cal.anchor, weekStart]);
+  const { filter, cal, setCal, compact } = useApp();
+  const days = useMemo(() => periodDays(cal.mode, cal.anchor), [cal.mode, cal.anchor]);
   const events = useEvents(days[0], days[days.length - 1]);
   const list = useMemo(() => (events.data ?? []).filter((e) => matches(filter, e.memberIds)), [events.data, filter]);
 
@@ -21,11 +21,12 @@ export function CalendarView() {
     if (!t) return;
     const dx = e.changedTouches[0].clientX - t.x;
     if (Math.abs(dx) > 90 && Math.abs(e.changedTouches[0].clientY - t.y) < 50) {
-      setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, dx < 0 ? 1 : -1, weekStart) });
+      setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, dx < 0 ? 1 : -1) });
     }
   };
 
   if (events.isError && !events.data) return <div className="empty">Termine konnten nicht geladen werden.</div>;
-  const View = cal.mode === 'month' ? MonthGrid : cal.mode === 'agenda' ? AgendaList : TimeGrid;
+  // iPad: Woche = Zeitraster, 2 Wochen = grosse Tageskacheln, Monat = Uebersicht. iPhone: Wochen als Tagesliste (Mo–So).
+  const View = cal.mode === 'month' ? MonthGrid : compact ? AgendaList : cal.mode === 'week' ? TimeGrid : MonthGrid;
   return <div className="cal-wrap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}><View days={days} events={list} /></div>;
 }

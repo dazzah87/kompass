@@ -4,7 +4,9 @@
 
 Ein digitales Familien-Wanddisplay fürs iPad, dazu dieselbe App auf euren iPhones. Alles läuft auf eurem eigenen Rechner.
 
-- **Kalender**: Gmail, Outlook/Hotmail/Microsoft 365 und iCloud (bis zu 5 Konten pro Person, Anbieter wird automatisch erkannt). Alle Termine einer Person in **ihrer Pastellfarbe**.
+- **Kalender**: Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** (bis zu 5 Konten pro Person, Abgleich jede Minute). Bei mehreren Konten fragt Kompass, wohin ein neuer Termin soll. Alle Termine einer Person in **ihrer Pastellfarbe**.
+- **Ansichten**: Woche Mo–So (Standard), 2 Wochen, Monat; am iPhone als Tagesliste.
+- **Fotos** statt Symbole für jede Person (Upload im Browser, wird quadratisch zugeschnitten).
 - **Eigene Termine** direkt im Dashboard – auch für Kinder ohne E-Mail, für **mehrere Personen** gleichzeitig und als **Serie** (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich; einzelne Termine auslassbar).
 - Ansichten **Liste** (ideal fürs iPhone), Tag, 3 Tage, Mo–Fr, Woche, Monat. Löschen lässt sich **rückgängig** machen.
 - **Aufgaben** pro Person mit Fortschrittsring, **To-Do-** und **Einkaufsliste**, **Suche** über alles.
@@ -31,6 +33,7 @@ Dauerbetrieb, Zugriff von unterwegs (Tailscale) und iPad-Kiosk: **[docs/SETUP-ma
 | Datei | Inhalt |
 |---|---|
 | [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation, Autostart, Fernzugriff, iPad/iPhone einrichten, Kalender verbinden |
+| [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
 | [docs/API.md](docs/API.md) | REST-API für iOS-App & Kurzbefehle |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |

@@ -76,7 +76,8 @@ adminRoutes.post('/users/:id/revoke', adminOnly, (c) => {
 
 /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
 adminRoutes.get('/admin/export', adminOnly, (c) => {
-  const { sessions: _s, users, ...rest } = getDb();
+  const { sessions: _s, users, accounts, ...rest } = getDb();
   c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
-  return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), exportedAt: nowIso() });
+  // Zugangsdaten verbundener Konten werden nie exportiert
+  return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });
 });

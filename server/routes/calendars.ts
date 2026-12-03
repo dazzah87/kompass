@@ -13,7 +13,9 @@ export const calendarRoutes = new Hono<Env>();
 
 const PROVIDERS: CalendarProvider[] = ['google', 'outlook', 'icloud', 'ics'];
 const publicSource = ({ url: _u, ...rest }: CalendarSourcePrivate): CalendarSource => rest;
-const countFor = (memberId: string | null) => getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length;
+/** Belegte Plaetze einer Person: Lese-Links + verbundene Konten */
+const countFor = (memberId: string | null) =>
+  getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length + getDb().accounts.filter((a) => a.memberId === memberId).length;
 
 calendarRoutes.get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)));
 

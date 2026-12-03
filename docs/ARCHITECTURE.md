@@ -1,7 +1,7 @@
 # Architektur
 
 ```
- iPad (Wand, Safari-PWA) ─┐                        ┌─▶ Google / Outlook (iCal-Links, nur lesen, 5-Min-Cache)
+ iPad (Wand, Safari-PWA) ─┐                        ┌─▶ Google / Microsoft / iCloud (lesen+schreiben, Abgleich 60 s) · iCal-Links (nur lesen)
  iPhones (PWA) ───────────┼─▶ Node-Server (Hono) ──┼─▶ Open-Meteo (Wetter, direkt vom Browser)
  iOS-App/Kurzbefehle ─────┘   │  data/db.json      │
         ▲                     └─ SSE /api/stream ──┘  (Live-Updates an alle Geräte)
@@ -21,12 +21,14 @@
 - **Member** = Person der Familie (Name, Emoji, Pastellfarbe). Kann ein Login haben oder nicht (Kinder).
 - **User** = Login (Rolle `admin` | `member` | `display`), optional mit `memberId` verknüpft. `onboardedAt` steuert den Assistenten.
 - **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
+- **SyncAccount** = per Anmeldung (Google/Microsoft, OAuth+PKCE) oder App-Passwort (iCloud/CalDAV) verbundenes Konto, lesen + schreiben, zählt zum 5er-Limit. Zugangsdaten nur in `SyncAccountPrivate.secret` (serverseitig). Adapter je Anbieter: `server/sync/*`. Termine daraus tragen `remote` (Verweis zum Bearbeiten).
+- **Member.photo** = Version des Fotos in `data/photos/<id>.jpg|png|webp` (Rechte 600), Prüfung per Magic Bytes (`shared/image.ts`).
 - **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
 - **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/store.ts → migrate()` (v1 → v2 → v3). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/store.ts → migrate()` (v1 → … → v5). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Rollen
 
@@ -47,5 +49,7 @@ Datei-Migrationen: `server/store.ts → migrate()` (v1 → v2 → v3). Schreiben
 - Strenge CSP und Security-Header (`server/app.ts`).
 
 ## Live-Sync
+
+Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab; ändert sich etwas, folgt `notify('events')`.
 
 `save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks.ts → AFFECTS`).

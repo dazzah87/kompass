@@ -3,6 +3,7 @@ import ical, { type VEvent } from 'node-ical';
 import { occurrences } from '../shared/recurrence.js';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.js';
 import { demoEvents } from './demo.js';
+import { remoteEvents } from './sync/service.js';
 import { fetchIcs } from './net.js';
 import { getDb, nowIso, save } from './store.js';
 
@@ -111,7 +112,8 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
     const entry = await load(src);
     return entry ? feedEvents(src, entry, from, to) : [];
   }));
-  return [...feeds.flat(), ...localEvents(db.events, from, to)].sort((a, b) => a.start.localeCompare(b.start));
+  const remote = await remoteEvents(from, to);
+  return [...feeds.flat(), ...remote, ...localEvents(db.events, from, to)].sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

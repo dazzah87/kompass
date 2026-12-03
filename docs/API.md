@@ -27,6 +27,13 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET/POST/PATCH/DELETE | `/members[/:id]` | Eltern | Personen |
 | GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId}` (max. 5/Person) |
 | POST | `/calendars/test` · `/calendars/refresh` | Eltern / alle | Link prüfen, neu abgleichen |
+| GET/PUT/DELETE | `/members/:id/photo` | alle / Eltern | Foto (JPEG/PNG/WebP, max. 2 MB, Rohdaten mit `Content-Type`) |
+| GET | `/sync/status` · `/sync/accounts` | alle | eingerichtete Anbieter + Weiterleitungs-Adressen · verbundene Konten (ohne Zugangsdaten) |
+| GET | `/sync/oauth/:google\|microsoft/start?memberId=` | Eltern | Anmeldung beim Anbieter (Seitenwechsel, zurück auf `#/settings?sync=ok`) |
+| POST | `/sync/caldav` `{memberId, email, password, serverUrl?}` | Eltern | iCloud/CalDAV verbinden |
+| PATCH/DELETE · POST `…/refresh` | `/sync/accounts/:id` `{enabled:{calId:bool}, defaultCalendarId}` | Eltern | Konto verwalten |
+| POST | `/sync/events` `{accountId, calendarId, …Termin}` | alle | Termin im Online-Kalender anlegen |
+| PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | alle | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 100 Tage) |
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |

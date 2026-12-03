@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
+import { PROVIDER_HELP, PROVIDER_INFO, feedUrlProblem, providerFromEmail, providerFromUrl } from '../../../shared/providers';
+import type { CalendarProvider } from '../../../shared/types';
+import { api } from '../../api';
+import { errMsg } from './common';
+
+type Real = Exclude<CalendarProvider, 'demo'>;
+const CHOICES: Real[] = ['google', 'outlook', 'icloud', 'ics'];
+
+/** Kalender nur lesen per geheimem iCal-Link (ohne Anmeldung beim Anbieter). */
+export function IcsForm({ memberId, onDone }: { memberId: string | null; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [provider, setProvider] = useState<Real>('ics');
+  const [account, setAccount] = useState('');
+  const [url, setUrl] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const problem = feedUrlProblem(url);
+
+  const onEmail = (v: string) => { setAccount(v); if (v.includes('@')) setProvider(providerFromEmail(v)); };
+  const onUrl = (v: string) => { setUrl(v); setMsg(null); const p = providerFromUrl(v); if (p) setProvider(p); };
+  const test = useMutation({
+    mutationFn: () => api.testCalendar(url),
+    onSuccess: (r) => setMsg(r.ok ? { ok: true, text: `Verbindung ok · ${r.events} Termine gefunden` } : { ok: false, text: r.error ?? 'Fehler' }),
+    onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
+  });
+  const add = useMutation({
+    mutationFn: () => api.addCalendar({ provider, url, account: account.trim(), memberId }),
+    onSuccess: () => { onDone(); void qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] })); },
+    onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
+  });
+
+  return (
+    <div className="note form-box">
+      <div className="field"><label>Name oder E-Mail (zur Erkennung)</label>
+        <input value={account} onChange={(e) => onEmail(e.target.value)} placeholder="z. B. nutzer1@gmail.com oder Schulferien" autoCapitalize="none" autoCorrect="off" maxLength={80} />
+      </div>
+      <div className="seg" style={{ marginBottom: 8 }}>
+        {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
+      </div>
+      <p className="hint">{PROVIDER_HELP[provider]}</p>
+      <div className="field"><label>Kalender-Link einfügen</label>
+        <input value={url} onChange={(e) => onUrl(e.target.value)} placeholder="https://… oder webcal://…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      </div>
+      {problem && <div className="note err">{problem}</div>}
+      {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
+      <div className="row">
+        <button className="btn ghost sm" disabled={!url || !!problem || test.isPending} onClick={() => test.mutate()}><RefreshCw size={15} className={test.isPending ? 'spin' : ''} /> Testen</button>
+        <button className="btn sm" disabled={!url || !!problem || add.isPending} onClick={() => add.mutate()}>Verknüpfen</button>
+        <button className="btn ghost sm" onClick={onDone}>Abbrechen</button>
+      </div>
+    </div>
+  );
+}

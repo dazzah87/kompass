@@ -38,12 +38,11 @@ export function MealPlanner() {
 }
 
 function Planner() {
-  const { weekStart } = useApp();
   const now = useNow(60_000);
   const qc = useQueryClient();
   const [anchor, setAnchor] = useState(() => new Date());
   const [edit, setEdit] = useState<{ date: string; slot: MealSlot; title: string; label: string } | null>(null);
-  const days = periodDays('week', anchor, weekStart);
+  const days = periodDays('week', anchor);
   const meals = useMeals(dayKey(days[0]), dayKey(days[6]), true);
   const set = useMutation({
     mutationFn: (v: { date: string; slot: MealSlot; title: string }) => api.setMeal(v.date, v.slot, v.title),

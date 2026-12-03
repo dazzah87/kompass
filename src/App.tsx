@@ -24,7 +24,7 @@ const VIEWS: View[] = ['calendar', 'chores', 'lists', 'meals', 'settings'];
 const THEME_META: Record<string, string> = { light: '#f3f4f7', dark: '#111419', wood: '#5f3b20' };
 
 const viewFromHash = (): View => {
-  const v = location.hash.replace('#/', '') as View;
+  const v = location.hash.replace('#/', '').split('?')[0] as View;
   return VIEWS.includes(v) ? v : 'calendar';
 };
 
@@ -66,10 +66,9 @@ function Shell({ me }: { me: User }) {
     toastTimer.current = window.setTimeout(() => setToast(null), 6000);
   }, []);
 
-  // Startansicht: Geraet > Familie; auf dem iPhone sind Wochen-Raster zu eng -> Liste
+  // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
   const s = settings.data;
-  const familyView = s?.calendar.defaultView ?? 'week';
-  const startView: CalView = prefs.view !== 'family' ? prefs.view : compact && ['week', 'workweek', '3day'].includes(familyView) ? 'agenda' : familyView;
+  const startView: CalView = prefs.view !== 'family' ? prefs.view : s?.calendar.defaultView ?? 'week';
   const mode = cal.mode ?? startView;
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
@@ -100,6 +99,14 @@ function Shell({ me }: { me: User }) {
     return () => { window.removeEventListener('pointerdown', reset); window.clearTimeout(idle.current); };
   }, [go, idleMin]);
 
+  // Rueckkehr von der Google/Microsoft-Anmeldung: #/settings?sync=ok|Fehlertext
+  useEffect(() => {
+    const r = new URLSearchParams(location.hash.split('?')[1] ?? '').get('sync');
+    if (!r) return;
+    showToast({ text: r === 'ok' ? '✓ Kalender verbunden' : `Verbindung fehlgeschlagen: ${r}` });
+    history.replaceState(null, '', '#/settings');
+  }, [showToast]);
+
   useEffect(() => {
     const first = () => setWantAwake(true);
     window.addEventListener('pointerdown', first, { once: true });
@@ -111,7 +118,6 @@ function Shell({ me }: { me: User }) {
   const ctx = useMemo<AppCtx | null>(() => (s && members.data ? {
     me, members: members.data, settings: s, prefs, setPrefs,
     canManage: me.role !== 'display', isAdmin: me.role === 'admin', compact,
-    weekStart: s.calendar.weekStartsOn,
     filter,
     toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
     clearFilter: () => setFilter([]),

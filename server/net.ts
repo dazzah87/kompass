@@ -51,20 +51,21 @@ export function normalizeFeedUrl(raw: string): URL {
   return u;
 }
 
-interface RawResponse { status: number; location?: string; body: string }
+export interface RawResponse { status: number; location?: string; etag?: string; body: string }
+export interface RequestOptions { method?: string; headers?: Record<string, string>; body?: string }
 
-/** Ein einzelner GET mit Zeit- und Groessenlimit; IP-Pruefung beim Verbinden (guardedLookup). */
-function get(u: URL): Promise<RawResponse> {
+/**
+ * Eine HTTP-Anfrage mit Zeit- und Groessenlimit; IP-Pruefung beim Verbinden (guardedLookup).
+ * Weiterleitungen werden NICHT verfolgt, sondern als `location` zurueckgegeben.
+ */
+export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse> {
   // IP-Adressen direkt in der URL loest Node nicht auf -> hier pruefen
   const host = u.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host) && isPrivateIp(host) && !ALLOW_PRIVATE()) return Promise.reject(new Error(PRIVATE_MSG));
   const mod = u.protocol === 'https:' ? https : http;
+  const headers = { Accept: 'text/calendar, text/plain, */*', 'User-Agent': `${APP_NAME}/${APP_VERSION} (+${REPO_URL})`, ...opts.headers };
   return new Promise((resolve, reject) => {
-    const req = mod.get(u, {
-      lookup: guardedLookup as never,
-      timeout: TIMEOUT_MS,
-      headers: { Accept: 'text/calendar, text/plain, */*', 'User-Agent': `${APP_NAME}/${APP_VERSION} (+${REPO_URL})` },
-    }, (res) => {
+    const req = mod.request(u, { method: opts.method ?? 'GET', lookup: guardedLookup as never, timeout: TIMEOUT_MS, headers }, (res) => {
       const status = res.statusCode ?? 0;
       if (status >= 300 && status < 400 && res.headers.location) {
         res.resume();
@@ -74,21 +75,22 @@ function get(u: URL): Promise<RawResponse> {
       let size = 0;
       res.on('data', (chunk: Buffer) => {
         size += chunk.length;
-        if (size > MAX_BYTES) req.destroy(new Error('Kalenderdatei ist zu groß'));
+        if (size > MAX_BYTES) req.destroy(new Error('Antwort ist zu groß'));
         else chunks.push(chunk);
       });
-      res.on('end', () => resolve({ status, body: Buffer.concat(chunks).toString('utf8') }));
+      res.on('end', () => resolve({ status, etag: res.headers.etag, body: Buffer.concat(chunks).toString('utf8') }));
       res.on('error', reject);
     });
-    req.on('timeout', () => req.destroy(new Error('Zeitüberschreitung beim Kalender-Abruf')));
+    req.on('timeout', () => req.destroy(new Error('Zeitüberschreitung beim Abruf')));
     req.on('error', reject);
+    req.end(opts.body);
   });
 }
 
 export async function fetchIcs(raw: string): Promise<string> {
   let u = normalizeFeedUrl(raw);
   for (let hop = 0; hop < 4; hop++) {
-    const res = await get(u);
+    const res = await request(u);
     if (res.location) { u = normalizeFeedUrl(new URL(res.location, u).toString()); continue; }
     if (res.status < 200 || res.status >= 300) throw new Error(`Kalender-Server antwortet mit HTTP ${res.status}`);
     if (!res.body.includes('BEGIN:VCALENDAR')) throw new Error('Das ist kein gültiger iCal-Feed');

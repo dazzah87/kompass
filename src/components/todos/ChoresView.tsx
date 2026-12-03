@@ -1,7 +1,7 @@
 import { Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
-import { RingAvatar } from '../ui';
+import { Face, RingAvatar } from '../ui';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
@@ -11,7 +11,7 @@ export function ChoresView() {
   const todos = useTodos();
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
-    ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: m.emoji })),
+    ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
     { id: null, name: 'Alle', color: 'var(--muted)', face: <Users size={22} /> },
   ];
   return (

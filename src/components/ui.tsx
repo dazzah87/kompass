@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { Member } from '../../shared/types';
+import { photoUrl } from '../lib/photo';
 
 export const cssVars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
@@ -9,10 +10,15 @@ export function Avatar({ member, size = 32, onClick, on, label }: {
 }) {
   const style = cssVars({ '--s': `${size}px`, '--c': member?.color });
   const cls = `avatar${on ? ' on' : ''}`;
-  const content = member ? member.emoji : <span className="fam">{label ?? 'Alle'}</span>;
+  const content = member ? <Face member={member} /> : <span className="fam">{label ?? 'Alle'}</span>;
   return onClick
     ? <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? 'Familie'} aria-pressed={on}>{content}</button>
     : <span className={cls} style={style}>{content}</span>;
+}
+
+/** Foto der Person (falls vorhanden), sonst ihr Emoji */
+export function Face({ member }: { member: Member }) {
+  return member.photo ? <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} /> : <>{member.emoji}</>;
 }
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute) */

@@ -11,10 +11,10 @@ const send = (method: string, path: string, body?: unknown) => t.call(method, pa
 
 describe('Einstellungen', () => {
   it('speichert verschachtelte Teil-Änderungen und meldet sie live', async () => {
-    const r = await send('PUT', '/settings', { calendar: { weekStartsOn: 0 }, display: { idleMinutes: 0 } });
-    expect(r.json.calendar).toMatchObject({ weekStartsOn: 0, dayStart: 6 });
+    const r = await send('PUT', '/settings', { calendar: { defaultView: 'month' }, display: { idleMinutes: 0 } });
+    expect(r.json.calendar).toMatchObject({ defaultView: 'month', dayStart: 6 });
     expect(r.json.display.idleMinutes).toBe(0);
-    expect((await get('/settings')).json.calendar.weekStartsOn).toBe(0);
+    expect((await get('/settings')).json.calendar.defaultView).toBe('month');
   });
 });
 
@@ -119,5 +119,38 @@ describe('Suche', () => {
     const r = (await get('/search?q=sosse spatzle')).json;
     expect(r.meals).toHaveLength(1);
     expect(r.todos).toHaveLength(0);
+  });
+});
+
+describe('Profilfotos', () => {
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  const put = (body: BodyInit, type = 'image/jpeg') => t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: admin, 'content-type': type }, body });
+
+  it('hochladen, abrufen (gleiche Bytes), ersetzen, löschen', async () => {
+    const r = await put(jpg);
+    expect(r.status).toBe(200);
+    const v1 = (await r.json()).photo;
+    const img = await t.app.request('/api/members/m-1/photo', { headers: { cookie: admin } });
+    expect(img.headers.get('content-type')).toBe('image/jpeg');
+    expect(new Uint8Array(await img.arrayBuffer())).toEqual(jpg);
+    const v2 = (await (await put(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).json()).photo;
+    expect(v2).not.toBe(v1); // neue Version -> Browser laedt neu
+    expect((await t.app.request('/api/members/m-1/photo', { headers: { cookie: admin } })).headers.get('content-type')).toBe('image/png');
+    await send('DELETE', '/members/m-1/photo');
+    expect((await get('/members/m-1/photo')).status).toBe(404);
+  });
+
+  it('lehnt Nicht-Bilder und zu große Dateien ab, Display darf nicht hochladen', async () => {
+    expect((await put('<svg onload=alert(1)>', 'image/svg+xml')).status).toBe(400);
+    expect((await put(new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).status).toBe(400);
+    const ipad = await t.userCookie(admin, 'ipad', 'display');
+    const r = await t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: ipad.cookie, 'content-type': 'image/jpeg' }, body: jpg });
+    expect(r.status).toBe(403);
+  });
+
+  it('Person löschen entfernt auch das Foto', async () => {
+    await put(jpg);
+    await send('DELETE', '/members/m-1');
+    expect((await get('/members/m-1/photo')).status).toBe(404);
   });
 });

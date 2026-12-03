@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { fromGoogle, toGoogle } from './google';
+import { fromGraph, toGraph } from './microsoft';
+import { emailFromIdToken, startUrl } from './oauth';
+
+const base = { title: 'Training', location: 'Halle', notes: 'Schuhe', repeat: 'none' as const, repeatUntil: null };
+
+describe('Google-Format', () => {
+  it('liest ganztägig, mit Uhrzeit, Serien-Vorkommen, abgesagt', () => {
+    expect(fromGoogle({ id: 'a', summary: 'Urlaub', start: { date: '2026-12-24' }, end: { date: '2026-12-27' } })).toMatchObject({ allDay: true, start: '2026-12-24', end: '2026-12-27', recurring: false });
+    expect(fromGoogle({ id: 'b_20261207', recurringEventId: 'b', start: { dateTime: '2026-12-07T17:00:00+01:00' }, end: { dateTime: '2026-12-07T18:00:00+01:00' } }))
+      .toMatchObject({ start: '2026-12-07T16:00:00.000Z', seriesId: 'b', recurring: true, title: '(ohne Titel)' });
+    expect(fromGoogle({ id: 'c', status: 'cancelled', start: {}, end: {} })).toBeNull();
+  });
+  it('schreibt Zeitzone und Serie', () => {
+    const g = toGoogle({ ...base, start: '2026-12-07T16:00:00.000Z', end: '2026-12-07T17:00:00.000Z', allDay: false, repeat: 'weekly', repeatUntil: '2027-03-31' }, true);
+    expect(g).toMatchObject({ summary: 'Training', start: { dateTime: '2026-12-07T16:00:00.000Z', timeZone: 'Europe/Berlin' }, recurrence: ['RRULE:FREQ=WEEKLY;UNTIL=20270331T235959Z'] });
+    expect(toGoogle({ ...base, start: '2026-12-24', end: '2026-12-25', allDay: true }, false)).toMatchObject({ start: { date: '2026-12-24' } });
+  });
+});
+
+describe('Microsoft-Format', () => {
+  it('ganztägig: rundet auf den richtigen Tag (Mitternacht UTC oder Ortszeit)', () => {
+    const ev = (s: string, e: string) => fromGraph({ id: 'x', isAllDay: true, start: { dateTime: s }, end: { dateTime: e } });
+    expect(ev('2026-12-24T00:00:00.0000000', '2026-12-25T00:00:00.0000000')).toMatchObject({ start: '2026-12-24', end: '2026-12-25' });
+    expect(ev('2026-12-23T23:00:00.0000000', '2026-12-24T23:00:00.0000000')).toMatchObject({ start: '2026-12-24', end: '2026-12-25' });
+  });
+  it('mit Uhrzeit (UTC ohne "Z"), Serien-Vorkommen, abgesagt', () => {
+    expect(fromGraph({ id: 'o', type: 'occurrence', seriesMasterId: 'm', isAllDay: false, start: { dateTime: '2026-12-07T16:00:00.0000000' }, end: { dateTime: '2026-12-07T17:00:00.0000000' } }))
+      .toMatchObject({ start: '2026-12-07T16:00:00.000Z', seriesId: 'm', recurring: true });
+    expect(fromGraph({ id: 'c', isCancelled: true, isAllDay: false, start: { dateTime: '' }, end: { dateTime: '' } })).toBeNull();
+  });
+  it('schreibt Ortszeit mit Windows-Zeitzone und Wochenserie am richtigen Wochentag', () => {
+    const g = toGraph({ ...base, start: '2026-12-07T16:00:00.000Z', end: '2026-12-07T17:00:00.000Z', allDay: false, repeat: 'biweekly', repeatUntil: null }, true);
+    expect(g.start).toEqual({ dateTime: '2026-12-07T17:00:00', timeZone: 'W. Europe Standard Time' });
+    expect(g.recurrence).toEqual({ pattern: { type: 'weekly', interval: 2, daysOfWeek: ['monday'] }, range: { type: 'noEnd', startDate: '2026-12-07' } });
+    expect(toGraph({ ...base, start: '2027-01-31', end: '2027-02-01', allDay: true, repeat: 'monthly', repeatUntil: '2027-12-31' }, true).recurrence)
+      .toEqual({ pattern: { type: 'absoluteMonthly', interval: 1, dayOfMonth: 31 }, range: { type: 'endDate', startDate: '2027-01-31', endDate: '2027-12-31' } });
+  });
+});
+
+describe('OAuth', () => {
+  it('Anmelde-Adresse mit PKCE (S256) und eindeutigem state', () => {
+    process.env.GOOGLE_CLIENT_ID = 'cid';
+    const a = new URL(startUrl('google', 'https://kompass.example', 'm-1'));
+    const b = new URL(startUrl('google', 'https://kompass.example', 'm-1'));
+    expect(a.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(a.searchParams.get('redirect_uri')).toBe('https://kompass.example/api/sync/oauth/google/callback');
+    expect(a.searchParams.get('access_type')).toBe('offline');
+    expect(a.searchParams.get('state')).not.toBe(b.searchParams.get('state'));
+  });
+  it('liest die E-Mail aus dem ID-Token', () => {
+    const token = (claims: object) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
+    expect(emailFromIdToken(token({ email: 'nutzer@gmail.com' }))).toBe('nutzer@gmail.com');
+    expect(emailFromIdToken(token({ preferred_username: 'nutzer@outlook.de' }))).toBe('nutzer@outlook.de');
+    expect(emailFromIdToken('kaputt')).toBe('');
+  });
+});
+
+describe('Fehlertexte', async () => {
+  const { SyncError, errorText } = await import('./adapter');
+  it('übersetzt Netzfehler, behält eigene Meldungen', () => {
+    expect(errorText(new TypeError('fetch failed'))).toMatch(/nicht erreichbar/);
+    expect(errorText(Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }))).toMatch(/nicht erreichbar/);
+    expect(errorText(new SyncError('Bitte neu anmelden', 401, true))).toBe('Bitte neu anmelden');
+  });
+});

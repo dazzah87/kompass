@@ -15,6 +15,11 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 - `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`; nur beim Bauen, nicht in der App.
 - **Weiter, sobald:** Dependabot eine verträgliche Version vorschlägt. Kein `npm audit fix --force`.
 
+### TypeScript 7
+- Dependabot-Vorschlag (PR #4) scheiterte: `typescript-eslint` 8.74 unterstützt nur TypeScript < 6.1.
+- In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
+- **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
+
 ## Später
 
 ### Umzug auf einen gemieteten Server (VPS oder Seedbox)

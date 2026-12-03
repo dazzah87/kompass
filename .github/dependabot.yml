@@ -6,6 +6,10 @@ updates:
     schedule: { interval: weekly }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      # TypeScript 7 erst, wenn typescript-eslint es unterstuetzt (8.74: nur <6.1) – siehe docs/BACKLOG.md
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

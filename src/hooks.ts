@@ -32,11 +32,12 @@ export function useMedia(query: string) {
   return m;
 }
 
-/** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
+// users -> auch members: ein geaenderter Login aendert das „Eltern“-Kennzeichen der Personen
 const AFFECTS: Record<Topic, string[]> = {
   settings: ['settings'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events'],
-  events: ['events'], todos: ['todos'], meals: ['meals'], users: ['users', 'auth'], timetables: ['timetables'],
+  events: ['events'], todos: ['todos'], meals: ['meals'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
 };
+/** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
 export function useLive() {
   const qc = useQueryClient();
   const [online, setOnline] = useState(true);

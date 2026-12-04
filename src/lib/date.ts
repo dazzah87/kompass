@@ -35,20 +35,23 @@ export function timeRange(e: CalendarEvent): string {
 /** Montag der Woche (Wochen beginnen immer am Montag) */
 export const mondayOf = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 
-export const VIEW_LABEL: Record<CalView, string> = { week: 'Woche', '2week': '2 Wochen', month: 'Monat' };
+export const VIEW_LABEL: Record<CalView, string> = { day: 'Tag', week: 'Woche', '2week': '2 Wochen', month: 'Monat' };
 
 /** Startdatum des Zeitraums, in dem `anchor` liegt */
 export function periodStart(view: CalView, anchor: Date): Date {
+  if (view === 'day') return startOfDay(anchor);
   return view === 'month' ? startOfMonth(anchor) : mondayOf(anchor);
 }
 
 export function shiftPeriod(view: CalView, anchor: Date, n: number): Date {
   if (view === 'month') return addMonths(startOfMonth(anchor), n);
+  if (view === 'day') return addDays(startOfDay(anchor), n);
   return addDays(mondayOf(anchor), (view === '2week' ? 14 : 7) * n);
 }
 
 /** Alle Tage der Ansicht; Monat = volle Wochen (Mo–So) um den Monat */
 export function periodDays(view: CalView, anchor: Date): Date[] {
+  if (view === 'day') return [startOfDay(anchor)];
   const first = view === 'month' ? mondayOf(startOfMonth(anchor)) : mondayOf(anchor);
   const last = view === 'month' ? addDays(mondayOf(endOfMonth(anchor)), 6) : addDays(first, view === '2week' ? 13 : 6);
   const n = Math.round((+last - +first) / 86400_000) + 1;
@@ -58,6 +61,7 @@ export function periodDays(view: CalView, anchor: Date): Date[] {
 /** Zeitraum als Text; short = fuers iPhone (passt neben die Knoepfe) */
 export function periodLabel(view: CalView, anchor: Date, short = false): string {
   if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
+  if (view === 'day') return fmt(anchor, short ? 'EE d.M.' : 'EEEE, d. MMMM');
   const d = periodDays(view, anchor);
   const f = short ? 'd.M.' : 'dd.MM.';
   return `${fmt(d[0], f)}${short ? '–' : ' – '}${fmt(d[d.length - 1], f)}`;

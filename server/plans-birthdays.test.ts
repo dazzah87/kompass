@@ -36,6 +36,16 @@ describe('Stundenplan „gilt ab“', () => {
     await t.call('DELETE', `/timetables/${kid}`, { cookie: admin });
     expect(await mine()).toEqual([]);
   });
+  it('Eltern (mit Eltern-Login) bekommen keinen Stundenplan', async () => {
+    const parent = getDb().members[0].id;
+    await t.userCookie(admin, 'mama', 'member', { memberId: parent });
+    const members = (await t.call('GET', '/members', { cookie: admin })).json as { id: string; parent: boolean }[];
+    expect(members.find((m) => m.id === parent)?.parent).toBe(true);
+    expect(members.find((m) => m.id === kid)?.parent).toBe(false);
+    const r = await t.call('PUT', `/timetables/${parent}`, { cookie: admin, body: plan('Mathe') });
+    expect(r.json.error).toMatch(/nur für Kinder/);
+    expect(getDb().members.find((m) => m.id === parent)).not.toHaveProperty('parent'); // wird nicht gespeichert
+  });
   it('ungültiges Datum wird abgelehnt', async () => {
     expect((await put(plan('Mathe', '09.08.2027'))).status).toBe(400);
   });

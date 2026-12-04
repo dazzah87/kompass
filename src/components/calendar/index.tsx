@@ -7,7 +7,7 @@ import { MonthGrid } from './MonthGrid';
 import { TimeGrid } from './TimeGrid';
 import { TimetableView } from '../school/TimetableView';
 
-/** Waehlt die Ansicht (Woche/2 Wochen/Monat), laedt Termine, filtert nach Personen; Wischen blaettert. */
+/** Waehlt die Ansicht (Tag/Woche/2 Wochen/Monat), laedt Termine, filtert nach Personen; Wischen blaettert. */
 export function CalendarView() {
   const { filter, cal, setCal, compact } = useApp();
   const days = useMemo(() => periodDays(cal.mode, cal.anchor), [cal.mode, cal.anchor]);
@@ -28,7 +28,7 @@ export function CalendarView() {
 
   if (cal.school) return <div className="cal-wrap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}><TimetableView days={days.slice(0, 5)} events={events.data ?? []} /></div>;
   if (events.isError && !events.data) return <div className="empty">Termine konnten nicht geladen werden.</div>;
-  // iPad: Woche = Zeitraster, 2 Wochen = grosse Tageskacheln, Monat = Uebersicht. iPhone: Wochen als Tagesliste (Mo–So).
-  const View = cal.mode === 'month' ? MonthGrid : compact ? AgendaList : cal.mode === 'week' ? TimeGrid : MonthGrid;
+  // iPad: Tag/Woche = Zeitraster, 2 Wochen = grosse Tageskacheln, Monat = Uebersicht. iPhone: Tag/Wochen als Tagesliste.
+  const View = cal.mode === 'month' ? MonthGrid : compact ? AgendaList : cal.mode === 'week' || cal.mode === 'day' ? TimeGrid : MonthGrid;
   return <div className="cal-wrap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}><View days={days} events={list} /></div>;
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt } from '../../lib/date';
@@ -9,14 +9,18 @@ import { Badges } from './Badges';
 const MORE_H = 16;
 
 /** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“. */
-export function MonthCell({ label, events, className, onOpenDay }: { label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void }) {
+export function MonthCell({ label, events, className, onOpenDay, bars = 0, style }: {
+  label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
+  /** Platz fuer so viele Balken mehrtaegiger Termine (liegen ueber den Kacheln, siehe MonthGrid) */
+  bars?: number; style?: CSSProperties;
+}) {
   const { members, openEvent } = useApp();
   const cell = useRef<HTMLDivElement>(null);
   // null = alle zeigen und messen; Zahl = so viele passen
   const [shown, setShown] = useState<number | null>(null);
 
   // Neue Termine oder neue Groesse -> erneut messen
-  useLayoutEffect(() => setShown(null), [events]);
+  useLayoutEffect(() => setShown(null), [events, bars]);
   useLayoutEffect(() => {
     const el = cell.current;
     if (!el) return;
@@ -35,8 +39,9 @@ export function MonthCell({ label, events, className, onOpenDay }: { label: stri
   const visible = shown === null ? events : events.slice(0, shown);
 
   return (
-    <div ref={cell} role="button" tabIndex={0} className={className} onClick={onOpenDay}>
+    <div ref={cell} role="button" tabIndex={0} className={className} style={style} onClick={onOpenDay}>
       <span className="d">{label}</span>
+      {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
       {visible.map((e) => (
         <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
           <span className="mwhen">

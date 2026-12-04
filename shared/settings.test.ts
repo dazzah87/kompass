@@ -11,7 +11,7 @@ describe('mergeSettings', () => {
   });
 
   it('ignoriert ungültige Werte und verändert das Original nicht', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'day' }, display: { idleMinutes: -1 } });
+    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'year' }, display: { idleMinutes: -1 } });
     expect(s).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS.theme).toBe('light');
   });
@@ -40,5 +40,8 @@ describe('Feiertage/Schulferien-Einstellung', () => {
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: ['BE', 'BB', 'BB', 'XX'] } }).holidays.schoolRegions).toEqual(['BE', 'BB']);
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: [] } }).holidays.schoolRegions).toEqual(['BE']);
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'XX' } }).holidays.region).toBe('BE');
+  });
+  it('Tagesansicht ist eine gültige Standardansicht', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { calendar: { defaultView: 'day' } }).calendar.defaultView).toBe('day');
   });
 });

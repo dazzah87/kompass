@@ -61,3 +61,34 @@ export function publicHolidays(year: number, region: Region): HolidayItem[] {
     .map(([name, date]) => { const d = key(date(year)); return { start: d, end: d, name, kind: 'public' as const }; })
     .sort((a, b) => a.start.localeCompare(b.start));
 }
+
+/**
+ * Schulferien mehrerer Laender fuer die Anzeige zusammenfassen: gleichnamige Ferien werden tageweise
+ * zu Abschnitten mit derselben Laender-Menge. Beispiel: BE 19.–31.10., BB/HH 20.–30.10.
+ * → 19.10. (BE), 20.–30.10. (BE, BB, HH), 31.10. (BE). So steht pro Tag nur EIN Eintrag je Ferienname.
+ */
+export function segmentSchool(items: HolidayItem[]): HolidayItem[] {
+  const byName = new Map<string, Map<string, Set<Region>>>();
+  for (const i of items) {
+    if (i.kind !== 'school') continue;
+    const days = byName.get(i.name) ?? new Map<string, Set<Region>>();
+    byName.set(i.name, days);
+    for (let d = new Date(`${i.start}T00:00:00Z`); key(d) <= i.end; d = plus(d, 1)) {
+      const set = days.get(key(d)) ?? new Set<Region>();
+      for (const r of i.regions ?? []) set.add(r);
+      days.set(key(d), set);
+    }
+  }
+  const out: HolidayItem[] = [];
+  for (const [name, days] of byName) {
+    let cur: HolidayItem | null = null;
+    for (const day of [...days.keys()].sort()) {
+      const regions = [...days.get(day)!].sort();
+      const sig = regions.join(',');
+      const prev = cur && key(plus(new Date(`${cur.end}T00:00:00Z`), 1)) === day && (cur.regions ?? []).join(',') === sig;
+      if (prev) cur!.end = day;
+      else { cur = { start: day, end: day, name, kind: 'school', regions }; out.push(cur); }
+    }
+  }
+  return [...items.filter((i) => i.kind !== 'school'), ...out].sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+}

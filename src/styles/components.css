@@ -170,3 +170,4 @@ a.btn { text-decoration: none; }
 /* Termin-Formular: Serie in den Schulferien pausieren */
 .pause-row { gap: 10px; margin: -2px 0 12px; font-weight: 650; min-height: 44px; }
 .pause-row .hint { display: block; font-weight: 500; }
+.board > .card:only-child { max-width: 760px; } /* nur eine Liste (Einkauf aus): nicht über die ganze Breite */

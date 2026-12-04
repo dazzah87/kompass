@@ -3,26 +3,47 @@ import { isSameDay, isSameMonth } from 'date-fns';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, eventsOn, fmt } from '../../lib/date';
+import { dayKey, eventColor, eventsOn, fmt } from '../../lib/date';
+import { weekBars } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { MonthCell } from './MonthCell';
 
-/** Monat (kompakt) oder 2 Wochen (grosse Kacheln). Tippen auf einen Tag oeffnet dessen Woche. */
+/**
+ * Monat (kompakt) oder 2 Wochen (grosse Kacheln). Tippen auf einen Tag oeffnet die Tagesansicht.
+ * Mehrtaegige Ganztags-Termine (Ferien, Urlaub) liegen als durchgehende Balken ueber den Kacheln einer Woche;
+ * dafuer haben alle Kacheln feste Rasterplaetze (sonst wuerden die Balken sie verschieben).
+ */
 export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { cal, setCal, compact } = useApp();
+  const { cal, setCal, compact, members, openEvent } = useApp();
   const now = useNow(60_000);
   const rows = days.length / 7;
   const isMonth = cal.mode === 'month';
-  // Feste Listen pro Tag: Kacheln messen nur neu, wenn sich ihre Termine wirklich aendern
-  const perDay = useMemo(() => days.map((d) => eventsOn(events, d)), [days, events]);
+  const head = isMonth ? 1 : 0;
+  // Pro Woche: Balken berechnen, die restlichen Termine pro Tag (feste Listen -> Kacheln messen nur bei Aenderung neu)
+  const weeks = useMemo(() => Array.from({ length: rows }, (_, w) => {
+    const week = days.slice(w * 7, w * 7 + 7);
+    const { bars, lanes } = weekBars(events, week);
+    const inBar = new Set(bars.map((b) => b.e.id));
+    return { bars, lanes, perDay: week.map((d) => eventsOn(events, d).filter((e) => !inBar.has(e.id))) };
+  }), [days, events, rows]);
+
   return (
     <div className={`month${isMonth ? '' : ' two-weeks'}`} style={cssVars({ '--rows': rows })}>
-      {isMonth && days.slice(0, 7).map((d) => <div className="mhead" key={'h' + dayKey(d)}>{fmt(d, compact ? 'EEEEEE' : 'EEEE')}</div>)}
-      {days.map((day, i) => (
-        <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} events={perDay[i]}
-          className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}
-          onOpenDay={() => setCal({ anchor: day, mode: 'week' })} />
-      ))}
+      {isMonth && days.slice(0, 7).map((d, c) => <div className="mhead" key={'h' + dayKey(d)} style={{ gridRow: 1, gridColumn: c + 1 }}>{fmt(d, compact ? 'EEEEEE' : 'EEEE')}</div>)}
+      {days.map((day, i) => {
+        const w = Math.floor(i / 7);
+        return (
+          <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} events={weeks[w].perDay[i % 7]} bars={weeks[w].lanes}
+            style={{ gridRow: w + 1 + head, gridColumn: (i % 7) + 1 }}
+            className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}
+            onOpenDay={() => setCal({ anchor: day, mode: 'day' })} />
+        );
+      })}
+      {weeks.flatMap(({ bars }, w) => bars.map((b) => (
+        <button key={`${w}-${b.e.id}`} className={`mbar press${b.cutStart ? ' cut-start' : ''}${b.cutEnd ? ' cut-end' : ''}`}
+          style={{ gridRow: w + 1 + head, gridColumn: `${b.col} / span ${b.span}`, ...cssVars({ '--c': eventColor(members, b.e), '--lane': b.lane }) }}
+          onClick={() => openEvent(b.e)}>{b.e.title}</button>
+      )))}
     </div>
   );
 }

@@ -26,6 +26,14 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(periodLabel('month', thu, true)).toBe('Dez. 2026');
     expect(periodLabel('month', thu)).toBe('Dezember 2026');
   });
+  it('Tagesansicht: ein Tag, blättert tageweise, auch über Monats- und Jahresgrenzen', () => {
+    expect(periodDays('day', thu).map(dayKey)).toEqual(['2026-12-03']);
+    expect(dayKey(shiftPeriod('day', thu, 1))).toBe('2026-12-04');
+    expect(dayKey(shiftPeriod('day', new Date(2026, 11, 31, 18), 1))).toBe('2027-01-01');
+    expect(dayKey(shiftPeriod('day', new Date(2027, 2, 1), -1))).toBe('2027-02-28');
+    expect(periodLabel('day', thu)).toBe('Donnerstag, 3. Dezember');
+    expect(periodLabel('day', thu, true)).toBe('Do. 3.12.');
+  });
 });
 
 describe('timeRange', () => {

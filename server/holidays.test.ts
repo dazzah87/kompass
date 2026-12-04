@@ -66,14 +66,14 @@ describe('Feiertage & Schulferien', () => {
     expect(holidayItems(...dec)).toEqual([]);
   });
 
-  it('Schulferien für mehrere Länder: gleiche Ferien nur einmal, mit beiden Kürzeln', async () => {
+  it('Schulferien für mehrere Länder: gleiche Ferien nur einmal; Länder nur, wenn nicht alle frei haben', async () => {
     await refreshHolidays();
     await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BE', 'BB'] } } });
     await refreshHolidays();
     expect(calls.some((c) => c.includes('subdivisionCode=DE-BB'))).toBe(true);
     const r = await t.call('GET', `/events?from=${dec[0].toISOString()}&to=${dec[1].toISOString()}`, { cookie: admin });
     const titles = r.json.filter((e: { calendarName: string }) => e.calendarName === 'Schulferien').map((e: { title: string }) => e.title);
-    expect(titles).toEqual(['🎒 Beweglicher Ferientag (BB)', '🎒 Weihnachtsferien (BE, BB)']);
+    expect(titles).toEqual(['🎒 Beweglicher Ferientag (BB)', '🎒 Weihnachtsferien']);
   });
 
   it('ohne Netz: wartet nach einem Fehler eine Stunde statt ständig neu zu fragen', async () => {

@@ -1,9 +1,10 @@
 // API: Stundenplaene (lesen alle, aendern nur Eltern). Pro Person mehrere Plaene mit „gilt ab“ (z. B. Einschulung).
 import { Hono } from 'hono';
-import { MAX_PLANS_PER_MEMBER, parseTimetable, samePlan } from '../../shared/timetable.ts';
+import { MAX_PLANS_PER_MEMBER, canHaveTimetable, parseTimetable, samePlan } from '../../shared/timetable.ts';
 import type { Timetable } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
-import { getDb, save } from '../store.ts';
+import { dateKey, getDb, save } from '../store.ts';
+import { hasParentLogin } from './family.ts';
 import { bad, body, isDateKey, manage, notFound } from './util.ts';
 
 export const timetableRoutes = new Hono<Env>();
@@ -16,7 +17,9 @@ timetableRoutes.get('/timetables', (c) => c.json(getDb().timetables));
  */
 timetableRoutes.put('/timetables/:memberId', manage, async (c) => {
   const memberId = c.req.param('memberId');
-  if (!getDb().members.some((m) => m.id === memberId)) return notFound(c);
+  const member = getDb().members.find((m) => m.id === memberId);
+  if (!member) return notFound(c);
+  if (!canHaveTimetable({ ...member, parent: hasParentLogin(memberId) }, dateKey(new Date()))) return bad(c, 'Stundenpläne gibt es nur für Kinder (nicht für Eltern oder Erwachsene)');
   const b = await body(c);
   const r = parseTimetable(b);
   if (!r.ok) return bad(c, r.error);

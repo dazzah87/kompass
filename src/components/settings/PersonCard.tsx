@@ -4,6 +4,7 @@ import { Backpack, ChevronDown, ChevronUp, KeyRound, Trash2 } from 'lucide-react
 import type { Member } from '../../../shared/types';
 import { ageOn } from '../../../shared/birthdays';
 import { pastelName } from '../../../shared/palette';
+import { canHaveTimetable } from '../../../shared/timetable';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useCalendars, useSyncAccounts, useTimetables } from '../../hooks';
@@ -54,7 +55,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></div>
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
-            {canManage && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
+            {canManage && (hasPlan || canHaveTimetable(m, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
             <span className="grow" />
             <button className="btn danger sm" onClick={remove}>
               <Trash2 size={15} /> Person entfernen

@@ -70,7 +70,7 @@ test.describe('Eltern', () => {
     });
   }
 
-  test('gemeinsame Termine zeigen alle Beteiligten (Woche und Monat)', async ({ page }) => {
+  test('gemeinsame Termine zeigen alle Beteiligten (Woche und 2 Wochen)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const blk = page.locator('.adbar', { hasText: 'Gemeinsam' });
@@ -78,7 +78,7 @@ test.describe('Eltern', () => {
     await expect(blk.locator('.badges')).toHaveAttribute('aria-label', 'Nutzer 1, Nutzer 2');
     // Termine einer Person: nur Farbe, keine Gesichter (ruhiger)
     await expect(page.locator('.blk', { hasText: 'Termin 7' }).locator('.badges')).toHaveCount(0);
-    await chooseView(page, 'Monat');
+    await chooseView(page, '2 Wochen'); // grosse Kacheln: der volle Testtag zeigt dort mehrere Eintraege
     const today = page.locator('.mcell.today');
     await expect(today.locator('.mchip', { hasText: 'Gemeinsam' }).locator('.avatar')).toHaveCount(2);
     // Termine mit nur einer Person: Farbe genügt, keine Gesichter
@@ -209,6 +209,42 @@ test.describe('Eltern', () => {
     await page.getByLabel('Geburtstag', { exact: true }).fill(`${born}-01-01`);
     await page.getByLabel('Geburtstag', { exact: true }).blur();
     await expect(page.getByRole('button', { name: /Nutzer 3/ })).toContainText('7 Jahre');
+  });
+
+  test('Tagesansicht: ein Tag im Zeitraster, Pfeile blättern tageweise', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.dayhead')).toHaveCount(1);
+    const pill = page.locator('.pills .pill');
+    const today = await pill.innerText();
+    expect(today).toMatch(/(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), \d+\. /);
+    await page.getByLabel('Weiter').click();
+    await expect(pill).not.toHaveText(today);
+    await page.getByLabel('Zurück').click();
+    await expect(pill).toHaveText(today);
+    await expectTidyHeader(page);
+  });
+
+  test('Monat: mehrtägige Termine als durchgehender Balken, nicht pro Tag', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const bars = page.locator('.mbar', { hasText: 'Ferienlager' });
+    expect(await bars.count()).toBeGreaterThanOrEqual(1);
+    expect(await bars.count()).toBeLessThanOrEqual(2); // bei Wochenwechsel zwei Teile
+    await expect(page.locator('.mchip', { hasText: 'Ferienlager' })).toHaveCount(0);
+    await bars.first().click();
+    await expect(page.getByRole('dialog').locator('input').first()).toHaveValue('Ferienlager');
+  });
+
+  test('Listen: Einkauf nur mit Essensplaner', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    await expect(page.locator('.card h2', { hasText: 'To-Do' })).toBeVisible();
+    await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toHaveCount(0);
+    await page.getByLabel('Neu', { exact: true }).click();
+    await expect(page.locator('.menu-item', { hasText: 'Einkauf' })).toHaveCount(0);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

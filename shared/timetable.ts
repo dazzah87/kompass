@@ -1,6 +1,7 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
 import { PASTELS } from './palette.ts';
-import type { Period, Timetable, TimetableCell } from './types.ts';
+import type { Member, Period, Timetable, TimetableCell } from './types.ts';
+import { ageOn } from './birthdays.ts';
 import { isDateKey } from './dates.ts';
 import { cleanText } from './text.ts';
 
@@ -72,3 +73,7 @@ export function upcomingPlan(plans: Timetable[], memberId: string, day: string):
 /** Gleicher Plan (Person + Startdatum)? */
 export const samePlan = (a: Pick<Timetable, 'memberId' | 'validFrom'>, b: Pick<Timetable, 'memberId' | 'validFrom'>) =>
   a.memberId === b.memberId && (a.validFrom ?? null) === (b.validFrom ?? null);
+
+/** Bekommt diese Person einen Stundenplan? Nur Kinder: nicht mit Eltern-Login, nicht volljaehrig (falls Geburtsdatum bekannt). */
+export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday'>, today: string) =>
+  !m.parent && !(m.birthday && ageOn(m.birthday, today) >= 18);

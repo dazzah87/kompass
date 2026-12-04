@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
-import { MAX_PLANS_PER_MEMBER, planFor, upcomingPlan } from '../../../shared/timetable';
+import { MAX_PLANS_PER_MEMBER, canHaveTimetable, planFor, upcomingPlan } from '../../../shared/timetable';
 import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTimetables } from '../../hooks';
@@ -46,10 +46,11 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   if (edit) return <TimetableEditor {...edit} onDone={() => setEdit(null)} />;
   if (plans.isPending) return <div className="empty">Lade …</div>;
   if (!child) {
+    const kids = members.filter((m) => canHaveTimetable(m, dayKey(new Date())));
     return (
       <div className="empty tt-empty">
-        <p>Noch kein Stundenplan eingetragen.{canManage && ' Für wen?'}</p>
-        {canManage && <div className="row">{members.map((m) => (
+        <p>Noch kein Stundenplan eingetragen.{canManage && (kids.length ? ' Für wen?' : ' Stundenpläne gibt es nur für Kinder – zuerst unter Einstellungen → Familie ein Kind anlegen.')}</p>
+        {canManage && <div className="row">{kids.map((m) => (
           <button key={m.id} className="btn ghost" onClick={() => setEdit({ member: m })}><Plus size={18} /> Für {m.name} anlegen</button>
         ))}</div>}
       </div>

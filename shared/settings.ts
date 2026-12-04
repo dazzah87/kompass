@@ -4,8 +4,8 @@ import { cleanText } from './text.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
-export type CalView = 'week' | '2week' | 'month';
-export const CAL_VIEWS: CalView[] = ['week', '2week', 'month'];
+export type CalView = 'day' | 'week' | '2week' | 'month';
+export const CAL_VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 
 export interface Settings {
   familyName: string;

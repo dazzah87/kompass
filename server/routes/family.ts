@@ -8,6 +8,8 @@ import { removePhoto } from './photos.ts';
 import { bad, body, isColor, manage, notFound, str } from './util.ts';
 
 /** Familienweite Einstellungen und Personen */
+export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.memberId === memberId && u.role !== 'display');
+
 export const familyRoutes = new Hono<Env>();
 
 familyRoutes.get('/settings', (c) => c.json(getDb().settings));
@@ -18,7 +20,8 @@ familyRoutes.put('/settings', async (c) => {
   return c.json(getDb().settings);
 });
 
-familyRoutes.get('/members', (c) => c.json(getDb().members));
+/** Personen; `parent` (nicht gespeichert) = hat einen Eltern-Login – bekommt z. B. keinen Stundenplan angeboten */
+familyRoutes.get('/members', (c) => c.json(getDb().members.map((m) => ({ ...m, parent: hasParentLogin(m.id) }))));
 
 familyRoutes.post('/members', manage, async (c) => {
   const b = await body(c);

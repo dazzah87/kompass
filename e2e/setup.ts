@@ -50,10 +50,13 @@ export default async function setup() {
       const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
       await api('/events', { title: `Termin ${h} mit langem Titel zum Umbrechen`, start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: ['m-1'] }, admin.cookie);
     }
-    // Gemeinsamer Termin (zwei Personen), ganztags: steht im Monat immer oben
+    // Mehrtaegig (ab heute 3 Tage): im Monat ein durchgehender Balken statt Eintrag pro Tag
+  const in3 = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 3);
+  // Gemeinsamer Termin (zwei Personen), ganztags: steht im Monat immer oben
     const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-    await api('/events', { title: 'Gemeinsam', start: key(day), end: key(next), allDay: true, memberIds: ['m-1', 'm-2'] }, admin.cookie);
+    await api('/events', { title: 'Ferienlager', start: key(day), end: key(in3), allDay: true, memberIds: ['m-2'] }, admin.cookie);
+  await api('/events', { title: 'Gemeinsam', start: key(day), end: key(next), allDay: true, memberIds: ['m-1', 'm-2'] }, admin.cookie);
     const cells = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe', room: 'R 12' }]));
     await api('/timetables/m-3', { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells }, admin.cookie, 'PUT');
 

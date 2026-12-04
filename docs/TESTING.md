@@ -32,9 +32,9 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/{recurrence,providers,dates}.test.ts` | Serien (Sommerzeit, Monatsende, Ausnahmen), Anbieter-Erkennung Gmail/Outlook/iCloud, Datumsprüfung |
 | `server/sync/*.test.ts` | Sync ohne Netz: Google simuliert (anlegen, Serie, löschen, Token erneuern, Abgleich), CalDAV/iCloud simuliert (Kalender finden, ETag, keine Zugangsdaten an fremde Adressen), Google/Microsoft-Formate, iCal-Erzeugung (Sommerzeit, EXDATE), XML, OAuth (PKCE, state) |
 | `server/docs.test.ts` | Doku ehrlich halten: genannte Dateien existieren, jede Route steht in API.md, `.env.example` ↔ Code |
-| `shared/{holidays,timetable}.test.ts`, `server/holidays.test.ts` | Feiertagsregeln aller Länder (Ostern, Stichtage), OpenHolidays simuliert (Filter, Zwischenspeicher, Rückfall), Stundenplan-Prüfung |
+| `shared/{holidays,timetable}.test.ts`, `server/holidays.test.ts` | Feiertagsregeln aller Länder (Ostern, Stichtage), Schulferien mehrerer Länder zu Abschnitten zusammenfassen, OpenHolidays simuliert (Filter, Zwischenspeicher, Rückfall), Stundenplan-Prüfung |
 | `shared/image.test.ts` | Foto-Erkennung per Magic Bytes, Zuschnitt |
-| `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Beteiligte, Sprung in den Stundenplan-Editor, Personen-Filter, Design-Logik, Wettercodes |
+| `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume (inkl. Tagesansicht), Monats-Balken für mehrtägige Termine, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Beteiligte, Sprung in den Stundenplan-Editor, Personen-Filter, Design-Logik, Wettercodes |
 
 ```bash
 npm test                              # alle

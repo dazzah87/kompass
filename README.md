@@ -21,14 +21,14 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - Bis zu 5 Konten pro Person; jede Person hat **ihre Pastellfarbe** und ein **Foto**.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
 - Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
-- Ansichten **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“); am iPhone als Tagesliste.
+- Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 
 **Schule & Kinder**
 - **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten.
 - **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person.
 - **Aufgaben** pro Person mit Fortschrittsring, auch täglich, wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
-- **To-Do- und Einkaufsliste**; neue Einträge unterwegs per iPhone – was schon auf der Einkaufsliste steht, kommt nicht doppelt drauf.
+- **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** zusammen mit dem Essensplaner (Einstellungen → Allgemein) – was schon draufsteht, kommt nicht doppelt drauf.
 
 **Alltag**
 - Uhr, Wetter, Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.

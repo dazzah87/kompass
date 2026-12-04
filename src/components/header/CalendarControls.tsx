@@ -9,7 +9,7 @@ import { Popover } from '../ui';
 export function CalendarControls() {
   const { cal, setCal, compact, settings } = useApp();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const views: CalView[] = ['week', '2week', 'month'];
+  const views: CalView[] = ['day', 'week', '2week', 'month'];
   const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
   const weekish = cal.mode !== 'month';
   const label = (settings.calendar.showWeekNumbers && weekish && !compact ? `KW ${fmt(periodStart(cal.mode, cal.anchor), 'I')} · ` : '') + periodLabel(cal.mode, cal.anchor, compact);

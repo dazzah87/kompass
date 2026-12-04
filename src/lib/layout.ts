@@ -1,4 +1,4 @@
-import { addDays, startOfDay } from 'date-fns';
+import { addDays, parseISO, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
 import { dayKey } from './date';
 
@@ -60,6 +60,28 @@ export function allDayBars(events: CalendarEvent[], days: Date[]) {
     })
     .filter((x): x is { e: CalendarEvent; col: number; span: number } => x !== null)
     .sort((a, b) => a.col - b.col || b.span - a.span);
+}
+
+export interface WeekBar { e: CalendarEvent; col: number; span: number; lane: number; cutStart: boolean; cutEnd: boolean }
+
+/**
+ * Monat/2 Wochen: mehrtaegige Ganztags-Termine (Ferien, Urlaub) als durchgehender Balken pro Wochenzeile.
+ * Spuren werden von oben vergeben; was nicht in `maxLanes` passt, bleibt als Eintrag in den Kacheln.
+ * `cutStart`/`cutEnd`: der Termin geht vor bzw. nach dieser Woche weiter (Balken dort ohne Rundung).
+ */
+export function weekBars(events: CalendarEvent[], week: Date[], maxLanes = 3): { bars: WeekBar[]; lanes: number } {
+  const keys = week.map(dayKey);
+  const multi = events.filter((e) => e.allDay && e.end > dayKey(addDays(parseISO(e.start), 1)) && keys.some((k) => k >= e.start && k < e.end));
+  const laneEnd: number[] = []; // letzte belegte Spalte je Spur
+  const bars: WeekBar[] = [];
+  for (const { e, col, span } of allDayBars(multi, week)) {
+    let lane = laneEnd.findIndex((end) => end < col);
+    if (lane < 0) lane = laneEnd.length;
+    if (lane >= maxLanes) continue;
+    laneEnd[lane] = col + span - 1;
+    bars.push({ e, col, span, lane, cutStart: e.start < keys[0], cutEnd: e.end > dayKey(addDays(week[week.length - 1], 1)) });
+  }
+  return { bars, lanes: laneEnd.length };
 }
 
 /**

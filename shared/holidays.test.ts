@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easter, isRegion, publicHolidays } from './holidays';
+import { easter, isRegion, publicHolidays, segmentSchool, type HolidayItem, type Region } from './holidays';
 
 const days = (y: number, r: Parameters<typeof publicHolidays>[1]) => Object.fromEntries(publicHolidays(y, r).map((h) => [h.name, h.start]));
 
@@ -39,5 +39,28 @@ describe('Feiertage (Rückfall ohne Netz)', () => {
   it('erkennt gültige Bundesländer', () => {
     expect(isRegion('BE')).toBe(true);
     expect(isRegion('XX')).toBe(false);
+  });
+});
+
+describe('Schulferien mehrerer Länder zusammenfassen', () => {
+  const school = (name: string, start: string, end: string, regions: Region[]): HolidayItem => ({ name, start, end, kind: 'school', regions });
+  it('ein Eintrag pro Abschnitt mit gleicher Länder-Menge (Herbstferien BE ≠ BB/HH)', () => {
+    const r = segmentSchool([school('Herbstferien', '2026-10-19', '2026-10-31', ['BE']), school('Herbstferien', '2026-10-20', '2026-10-30', ['BB', 'HH'])]);
+    expect(r.map((i) => `${i.start}–${i.end} ${i.regions!.join(',')}`)).toEqual([
+      '2026-10-19–2026-10-19 BE', '2026-10-20–2026-10-30 BB,BE,HH', '2026-10-31–2026-10-31 BE',
+    ]);
+  });
+  it('verschiedene Namen bleiben getrennt; Feiertage unverändert; Lücken trennen', () => {
+    const r = segmentSchool([
+      school('Zusätzlicher Ferientag', '2027-05-07', '2027-05-07', ['MV']), school('Zusätzlicher Ferientag', '2027-05-28', '2027-05-28', ['MV']),
+      school('Pfingstferien', '2027-05-18', '2027-05-21', ['BE']), { name: 'Pfingstmontag', start: '2027-05-17', end: '2027-05-17', kind: 'public' },
+    ]);
+    expect(r.map((i) => `${i.name} ${i.start}–${i.end}`)).toEqual([
+      'Zusätzlicher Ferientag 2027-05-07–2027-05-07', 'Pfingstmontag 2027-05-17–2027-05-17', 'Pfingstferien 2027-05-18–2027-05-21', 'Zusätzlicher Ferientag 2027-05-28–2027-05-28',
+    ]);
+  });
+  it('über den Monatswechsel durchgehend', () => {
+    const r = segmentSchool([school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BE']), school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BB'])]);
+    expect(r).toEqual([{ name: 'Weihnachtsferien', start: '2026-12-21', end: '2027-01-02', kind: 'school', regions: ['BB', 'BE'] }]);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { allDayBars, fitCount, layoutDay } from './layout';
+import { allDayBars, fitCount, layoutDay, weekBars } from './layout';
 
 const day = new Date(2026, 11, 3);
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m).toISOString();
@@ -47,5 +47,28 @@ describe('fitCount (Monats-Kachel)', () => {
   });
   it('nie negativ, auch bei winzigen Kacheln', () => {
     expect(fitCount([40, 80], 20, 16)).toBe(0);
+  });
+});
+
+describe('weekBars (Monat: mehrtägige Termine als Balken)', () => {
+  // Woche Mo 26.10. – So 01.11.2026
+  const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, 26 + i));
+  it('mehrtägige Ganztags-Termine werden Balken, eintägige nicht', () => {
+    const { bars, lanes } = weekBars([ev('herbst', '2026-10-19', '2026-11-01', true), ev('reform', '2026-10-31', '2026-11-01', true)], week);
+    expect(bars.map((b) => [b.e.id, b.col, b.span, b.lane, b.cutStart, b.cutEnd])).toEqual([['herbst', 1, 6, 0, true, false]]);
+    expect(lanes).toBe(1);
+  });
+  it('überlappende bekommen eigene Spuren, freie Spuren werden wiederverwendet', () => {
+    const { bars, lanes } = weekBars([
+      ev('a', '2026-10-26', '2026-10-29', true), ev('b', '2026-10-27', '2026-10-30', true), ev('c', '2026-10-29', '2026-11-03', true),
+    ], week);
+    expect(bars.map((b) => `${b.e.id}:${b.col}+${b.span}@${b.lane}${b.cutEnd ? '>' : ''}`)).toEqual(['a:1+3@0', 'b:2+3@1', 'c:4+4@0>']);
+    expect(lanes).toBe(2);
+  });
+  it('höchstens maxLanes Spuren – der Rest bleibt in den Kacheln', () => {
+    const many = ['x', 'y', 'z', 'w'].map((id) => ev(id, '2026-10-26', '2026-10-28', true));
+    const { bars, lanes } = weekBars(many, week, 3);
+    expect(bars.map((b) => b.e.id)).toEqual(['x', 'y', 'z']);
+    expect(lanes).toBe(3);
   });
 });

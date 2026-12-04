@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
-import { DEFAULT_PERIODS, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan } from './timetable';
+import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan } from './timetable';
 
 describe('Stundenplan', () => {
   it('übernimmt gültige Stunden und Fächer, entfernt Leeres und Ungültiges', () => {
@@ -48,5 +48,17 @@ describe('Stundenplan „gilt ab“', () => {
     expect(parseTimetable({ ...base, validFrom: '09.08.2027' }).ok).toBe(false);
     expect(samePlan(p(null), { memberId: 'kind', validFrom: null })).toBe(true);
     expect(samePlan(p(null), p('2027-08-09'))).toBe(false);
+  });
+});
+
+describe('Stundenplan nur für Kinder', () => {
+  const today = '2026-12-04';
+  it('nicht für Eltern-Logins und Volljährige; Kinder und Personen ohne Angaben ja', () => {
+    expect(canHaveTimetable({ parent: true }, today)).toBe(false);
+    expect(canHaveTimetable({ birthday: '1988-05-01' }, today)).toBe(false);
+    expect(canHaveTimetable({ birthday: '2008-12-04' }, today)).toBe(false); // heute 18
+    expect(canHaveTimetable({ birthday: '2008-12-05' }, today)).toBe(true); // morgen 18
+    expect(canHaveTimetable({ birthday: '2021-07-22' }, today)).toBe(true);
+    expect(canHaveTimetable({}, today)).toBe(true);
   });
 });

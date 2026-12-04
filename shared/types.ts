@@ -24,6 +24,8 @@ export interface Member {
   photo?: string | null;
   /** Geburtsdatum YYYY-MM-DD (optional): Alter + Geburtstag jaehrlich im Kalender */
   birthday?: string | null;
+  /** Nur in API-Antworten (nicht gespeichert): Person hat einen Eltern-Login (Superadmin/Eltern) */
+  parent?: boolean;
 }
 
 export interface User {

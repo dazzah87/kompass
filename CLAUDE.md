@@ -42,8 +42,9 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 
 ## Produkt-Konventionen (vom Nutzer festgelegt)
 - Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner. Logo = Startansicht.
+- Listen: To-Do; **Einkauf nur bei aktivem Essensplaner** (gehört thematisch dazu). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
 - Einstellungs-Reiter: **genau ein Wort**, alphabetisch (Allgemein, Anzeige, Daten, Familie, Konto, Logins).
-- Woche Mo–So ist Standard; zusätzlich nur 2 Wochen und Monat. Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“).
+- Woche Mo–So ist Standard; zusätzlich Tag, 2 Wochen und Monat (Tippen auf einen Tag im Monat öffnet den Tag). Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“); mehrtägige Ganztags-Termine als durchgehender Balken. Schulferien mehrerer Länder: ein Eintrag je Abschnitt, Länder-Kürzel nur, wenn nicht alle gewählten Länder frei haben.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf abhaken, aber nicht löschen.
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
 

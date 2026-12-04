@@ -122,4 +122,6 @@
   .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }
   .month .mchip { font-size: 10px; padding: 1px 3px; gap: 3px; }
   .month .mchip .mt, .month .mchip .badges { display: none; } /* zu schmal: Titel geht vor */
+  .month { --bar: 16px; }
+  .month .mbar { font-size: 10px; padding: 0 4px; margin-left: 2px; margin-right: 2px; }
 }

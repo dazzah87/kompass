@@ -1,7 +1,7 @@
 // Feiertage + Schulferien aus der OpenHolidays API (openholidaysapi.org, Open Data, ohne Schluessel).
 // Zwischenspeicher in der Datenbank: taeglich erneuert, bei Netzausfall bleiben die letzten Daten.
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
-import { publicHolidays, type HolidayItem, type Region } from '../shared/holidays.ts';
+import { publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { isDateKey } from '../shared/dates.ts';
 import type { CalendarEvent } from '../shared/types.ts';
 import { request } from './net.ts';
@@ -121,11 +121,12 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
   const h = getDb().settings.holidays;
   // Im Hintergrund aktualisieren; geaenderte Daten erscheinen per Live-Meldung
   if (h.public || h.school) refreshHolidays().catch((e: Error) => console.warn('Feiertage:', e.message));
-  const several = h.schoolRegions.length > 1;
-  return holidayItems(from, to).map((i) => {
-    const where = i.kind === 'school' && several && i.regions ? ` (${i.regions.join(', ')})` : '';
+  // Laender nur nennen, wenn NICHT alle gewaehlten Laender an dem Tag frei haben
+  const all = h.schoolRegions.length;
+  return segmentSchool(holidayItems(from, to)).map((i) => {
+    const where = i.kind === 'school' && all > 1 && i.regions && i.regions.length < all ? ` (${i.regions.join(', ')})` : '';
     return {
-      id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}`, title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
+      id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`, title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
       start: i.start, end: nextDay(i.end), allDay: true, memberIds: [], origin: 'holiday', calendarId: null,
       calendarName: i.kind === 'school' ? 'Schulferien' : 'Gesetzlicher Feiertag',
     };

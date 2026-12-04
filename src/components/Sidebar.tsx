@@ -52,7 +52,7 @@ export function Sidebar() {
           <button className="menu-item" onClick={() => pick(() => openEvent({ start: new Date() }))}><CalendarPlus size={20} /> Termin</button>
           <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
           <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
-          <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>
+          {settings.features.mealPlanner && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
         </Popover>
       )}
     </nav>

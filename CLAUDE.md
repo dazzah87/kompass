@@ -7,7 +7,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 ## Befehle
 - `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest → build → smoke-test
 - `npx vitest run <datei>` – gezielt testen (schneller als alles)
-- `npm run e2e` – Oberflächen-Tests im Browser (`e2e/ui.spec.ts`, iPad/iPhone); läuft auch in GitHub Actions
+- `npm run e2e` – Oberflächen-Tests im Browser (`e2e/*.spec.ts` je Bereich, Hilfen in `e2e/helpers.ts`, iPad/iPhone); läuft auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173
 - `npm run icons` – App-Icons (PNG) aus `public/icon.svg` neu erzeugen (`scripts/icons.ts`)
 - Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): `cd ~/Developer/Kompass && npm run update` (`scripts/update.sh`: setzt von npm umgeschriebene `package-lock.json` zurück → holen → `npm ci` → bauen → Dienst neu starten → prüft per `/api/health`-Startzeit, dass die NEUE Version antwortet)
@@ -70,7 +70,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 ## Selbstkontrolle (gegen Halluzinationen) – Pflicht
 1. **Erst lesen, dann behaupten**: Datei/Funktion vor dem Ändern oder Zitieren öffnen; nie Pfade, Props, Felder oder Endpunkte aus dem Gedächtnis.
 2. **Fremde APIs** (Bibliotheken, Google/Microsoft/Apple): nur nutzen, was `tsc` bestätigt oder eine aktuelle offizielle Quelle (mit Link) belegt. Unsicher ⇒ sagen, nicht raten.
-3. **Jede Änderung beweisen**: Logik ⇒ Test, der vorher fehlschlägt bzw. die Lücke zeigt (Gegenprobe: Fix entfernen ⇒ Test rot); UI ⇒ Screenshot ansehen (iPad 1180×820 und iPhone 390×844) und Wichtiges als Test in `e2e/ui.spec.ts`; Bugfix ⇒ Ursache benennen.
+3. **Jede Änderung beweisen**: Logik ⇒ Test, der vorher fehlschlägt bzw. die Lücke zeigt (Gegenprobe: Fix entfernen ⇒ Test rot); UI ⇒ Screenshot ansehen (iPad 1180×820 und iPhone 390×844) und Wichtiges als Test in der passenden `e2e/<bereich>.spec.ts`; Bugfix ⇒ Ursache benennen.
 4. **Nichts als erledigt melden, was nicht gelaufen ist**: Ausgaben von Tests/Check wirklich lesen; Zahlen (Tests, Dateien) nur aus echter Ausgabe.
 5. **Abschlussbericht trennt**: *geprüft* (wie) · *nicht prüfbar* (z. B. echte Google-Konten, Netz in der Sandbox) · *offen*. Fehlendes in Screenshots erklären (z. B. kein Netz ⇒ kein Wetter), nicht übergehen.
 6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade in CLAUDE.md/docs existieren, jede Route in `docs/API.md` steht und `.env.example` zum Code passt. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.

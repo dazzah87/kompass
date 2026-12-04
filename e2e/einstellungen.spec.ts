@@ -1,0 +1,285 @@
+// Einstellungen: Reiter, Erinnerungen, Version, Sicherung, Hinweise, Personen.
+import { createECDH, randomBytes } from 'node:crypto';
+import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+
+freshData();
+
+test.describe('Einstellungen', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tabs .tab').first()).toBeVisible();
+    const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
+    expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Stundenplan']));
+    for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await expect(page.locator('.card h2', { hasText: 'Kalender für die ganze Familie' })).toBeVisible();
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await expect(page.locator('.card h2', { hasText: 'Feiertage & Schulferien' })).toBeVisible();
+  });
+
+  test('Beispieldaten lassen sich unter „Familie“ ausschalten', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    const demo = page.locator('.cal-acc', { hasText: 'Beispieldaten' });
+    await expect(demo.getByRole('switch')).toBeVisible();
+  });
+
+  test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 1/ }).click();
+    await page.getByRole('button', { name: /Kalender verbinden/ }).first().click();
+    await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
+    await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');
+    await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
+  });
+
+  test('Geburtsdatum an der Person zeigt das Alter', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 3/ }).click();
+    const born = new Date().getFullYear() - 7;
+    await page.getByLabel('Geburtstag', { exact: true }).fill(`${born}-01-01`);
+    await page.getByLabel('Geburtstag', { exact: true }).blur();
+    await expect(page.getByRole('button', { name: /Nutzer 3/ })).toContainText('7 Jahre');
+  });
+
+  test('Sicherung am zweiten Ort: Stand unter „Daten“, Hinweis bei Problem führt dorthin', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click();
+    await page.locator('.tab', { hasText: 'Daten' }).click();
+    await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
+    // eingerichtet, aber Ordner fehlt (simuliert)
+    await page.route('**/api/admin/backup', (r) => r.fulfill({ json: { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' } }));
+    await page.goto('/#/calendar');
+    await page.reload();
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    const banner = page.getByTestId('problems');
+    await expect(banner).toContainText('Sicherung am zweiten Ort klappt nicht');
+    await banner.getByRole('button', { name: 'Ansehen' }).click();
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await expect(page.getByTestId('backup-status')).toContainText('Ordner für die Sicherung fehlt');
+    await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
+  });
+
+  test('Bildschirm wachhalten lässt sich pro Gerät ausschalten (bleibt nach Neuladen aus)', async ({ page }) => {
+    // Wachhalte-Funktion des Browsers durch einen Zaehler ersetzen
+    await page.addInitScript(() => {
+      const w = window as unknown as { __wl: { requests: number; releases: number } };
+      w.__wl = { requests: 0, releases: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+        w.__wl.requests++;
+        const listeners: (() => void)[] = [];
+        return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => { w.__wl.releases++; listeners.forEach((f) => f()); } };
+      } } });
+    });
+    const wl = () => page.evaluate(() => (window as unknown as { __wl: { requests: number; releases: number } }).__wl);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const row = page.locator('.set-row', { hasText: 'Bildschirm wachhalten' });
+    const sw = row.getByRole('switch', { name: 'Bildschirm wachhalten' });
+    await expect(sw).toHaveAttribute('aria-checked', 'true'); // Standard: an
+    await page.mouse.click(700, 60); // erstes Tippen fordert an (Browser-Vorgabe)
+    await expect.poll(async () => (await wl()).requests).toBeGreaterThan(0);
+    await sw.click();
+    await expect.poll(async () => (await wl()).releases).toBeGreaterThan(0);
+    await expect(row).toContainText('Aus – das Gerät sperrt sich');
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await page.mouse.click(700, 60);
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+    expect((await wl()).requests).toBe(0);
+  });
+
+  test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }));
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Erinnerungen$/ }) });
+    await expect(card.getByTestId('push-hint')).toContainText('Zum Home-Bildschirm');
+    await expect(card.getByRole('button', { name: 'Einschalten' })).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/erinnerungen-iphone.png', fullPage: true });
+  });
+
+  test('Erinnerungen ein- und ausschalten, Vorlauf wählen', async ({ page }) => {
+    const ecdh = createECDH('prime256v1');
+    ecdh.generateKeys();
+    const keys = { p256dh: ecdh.getPublicKey().toString('base64url'), auth: randomBytes(16).toString('base64url') };
+    // Echte Push-Dienste gibt es im Test nicht: Erlaubnis und Abo des Browsers nachbilden
+    await page.addInitScript((k) => {
+      let cur: object | null = null;
+      Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+      Notification.requestPermission = async () => 'granted';
+      const pm = {
+        getSubscription: async () => cur,
+        subscribe: async (o: { applicationServerKey: Uint8Array }) => (cur = { options: o, toJSON: () => ({ endpoint: 'https://web.push.apple.com/e2e', keys: k }), unsubscribe: async () => { cur = null; return true; } }),
+      };
+      Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => pm });
+    }, keys);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Erinnerungen$/ }) });
+    await card.getByRole('button', { name: 'Einschalten' }).click();
+    await expect(card).toContainText('Eingeschaltet. Tippe auf „Test senden“');
+    await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
+    await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
+    await card.getByRole('radio', { name: 'Alle' }).click();
+    await expect(card).toContainText('alle Termine und Aufgaben');
+    await card.getByLabel('Wochenvorschau um').fill('09:00');
+    await expect(card).toContainText('sonntags 09:00 Uhr');
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
+    await page.screenshot({ path: 'test-results/erinnerungen-ipad.png', fullPage: true });
+    // nach Neuladen hat der nachgebildete Browser kein Abo mehr -> ehrlich „Ausgeschaltet“, Gerät bleibt in der Liste
+    await expect(card.locator('.set-row', { hasText: 'Auf diesem Gerät' })).toContainText('Ausgeschaltet');
+    const item = card.locator('.list-item');
+    await item.getByRole('button', { name: 'Entfernen' }).click();
+    await expect(item).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(item).toHaveCount(1);
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/push/subscriptions/'), { timeout: 10_000 });
+    await item.getByRole('button', { name: 'Entfernen' }).click();
+    expect((await gone).status()).toBe(200);
+    await card.getByLabel('Vorlauf').selectOption({ label: '15 Min. vorher' });
+    await card.getByRole('radio', { name: 'Meine' }).click();
+  });
+
+  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+    test(`Einstellungen zeigen Version und Git-Stand (${name})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      const v = page.getByTestId('version');
+      await v.scrollIntoViewIfNeeded();
+      await expect(v).toContainText(/Kompass Version \d+\.\d+\.\d+ · Stand [0-9a-f]{7,} vom \d{1,2}\.\d{1,2}\.\d{4}/);
+      await expect(v.locator('.note')).toHaveCount(0); // App und Server passen zusammen
+      await page.screenshot({ path: `test-results/version-${name}.png` });
+    });
+  }
+
+  test('Version: Hinweis, wenn der Server einen anderen Stand hat (Update nicht durchgelaufen)', async ({ page }) => {
+    await page.route('**/api/health', (r) => r.fulfill({ json: { ok: true, version: '0.0.1', commit: 'deadbee', date: null, startedAt: '' } }));
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    const v = page.getByTestId('version');
+    await v.scrollIntoViewIfNeeded();
+    await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 · Stand deadbee');
+    await expect(v.getByRole('button', { name: 'Neu laden' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/version-abweichung.png' });
+  });
+
+  test('Einstellungen am iPhone: Auswahl mit vielen Optionen in einer Reihe, volle Breite', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    for (const title of ['Design', 'Startansicht']) {
+      const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}$`) }) });
+      const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+      expect(new Set(tops).size, `${title}: eine Reihe`).toBe(1);
+      const [seg, card] = [await row.locator('.seg').boundingBox(), await page.locator('.card', { has: row }).boundingBox()];
+      expect(seg!.x + seg!.width).toBeLessThanOrEqual(card!.x + card!.width);
+      expect(seg!.width).toBeGreaterThan(card!.width * 0.8);
+    }
+    await expect(page.locator('.set-row', { hasText: 'Bildschirm wachhalten' }).getByRole('switch')).toBeVisible();
+    // Touch-first: jeder Auswahlknopf mind. 44 px hoch
+    const heights = await page.locator('.pane .seg button').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  });
+
+  test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel nur „Erweitert“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+    const setAdv = async (on: boolean) => { if ((await adv.getAttribute('aria-checked')) !== String(on)) await adv.click(); };
+    await setAdv(false);
+    // je Bereich ein Reiter, für Eltern immer – auch ohne „Erweitert“; keine doppelten Schalter unter „Anzeige“
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Konto/, /Stundenplan/]);
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await expect(page.getByRole('switch', { name: 'Essensplaner' })).toHaveCount(0);
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    await expect(page.getByText('Neuer API-Schlüssel')).toHaveCount(0);
+    const logout = page.getByTestId('logout');
+    const cards = await page.locator('.pane .card').evaluateAll((cs) => Math.max(...cs.map((c) => c.getBoundingClientRect().bottom)));
+    expect((await logout.boundingBox())!.y).toBeGreaterThan(cards); // nach allen Karten
+    expect((await logout.boundingBox())!.width).toBeLessThanOrEqual(320); // am iPad nicht bildschirmbreit
+    await setAdv(true);
+    await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Daten/, /Familie/, /Kalender/, /Konto/, /Logins/, /Stundenplan/]);
+  });
+
+  test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
+    const twoHours = new Date(Date.now() - 3 * 3600_000).toISOString();
+    await page.route('**/api/calendars', async (r) => {
+      const res = await r.fetch();
+      const list = await res.json();
+      await r.fulfill({ json: [...list, { id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, enabled: true, lastSync: twoHours, lastError: 'HTTP 404' }] });
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const banner = page.getByTestId('problems');
+    await expect(banner).toContainText('„schule.ics“ lädt nicht');
+    await banner.getByRole('button', { name: 'Ansehen' }).click();
+    await expect(page.locator('.tab.on')).toHaveText(/Familie/);
+    await page.screenshot({ path: 'test-results/problem-ipad.png' });
+  });
+
+  test('Kompass aufs Handy: QR-Code am iPad, am iPhone nur die Schritte', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { hasText: 'Kompass aufs Handy' });
+    await expect(card.getByTestId('qr')).toBeVisible();
+    await expect(card.locator('.steps li')).toHaveCount(4);
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'test-results/handy-ipad.png' });
+  });
+
+  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+    await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus, auch am großen Bildschirm
+    await expect(page.locator('.tab', { hasText: 'Daten' })).toHaveCount(0);
+    await adv.click();
+    await page.locator('.tab', { hasText: 'Daten' }).click();
+    // zum Kalender und zurück: wieder „Daten“ (auch nach Neuladen)
+    await page.goto('/#/calendar');
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await page.reload();
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await adv.click(); // aus ⇒ Daten verschwindet ⇒ Allgemein
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    await adv.click();
+  });
+
+  test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 2/ }).click();
+    await page.getByRole('button', { name: 'Person entfernen' }).click();
+    await expect(page.getByRole('button', { name: /Nutzer 2/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByRole('button', { name: /Nutzer 2/ })).toBeVisible();
+    await page.waitForTimeout(6500); // nach Ablauf der Frist darf nichts geloescht worden sein
+    const members = await page.request.get('/api/members').then((r) => r.json());
+    expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
+  });
+});

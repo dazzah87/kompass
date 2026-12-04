@@ -1,0 +1,354 @@
+// Kalender: Ansichten (Tag, Woche, 2 Wochen, Monat, iPhone-Liste), Termine anlegen/ziehen/wischen, Überschneidungen, Karte.
+import { join } from 'node:path';
+import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, expectTidyHeader, freshData } from './helpers.ts';
+
+freshData();
+
+test.describe('Kalender', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('iPhone: Woche und 2 Wochen ohne abgeschnittene Kopfzeile', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await expectTidyHeader(page);
+    await chooseView(page, '2 Wochen');
+    await expectTidyHeader(page);
+    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
+    await expectTidyHeader(page);
+  });
+
+  test('Woche Mo–So ist die Startansicht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.dayhead')).toHaveCount(7);
+    await expect(page.locator('.dayhead').first()).toContainText('Mo');
+    await expectTidyHeader(page);
+  });
+
+  for (const [name, size] of [['iPad quer', IPAD], ['iPad hochkant', IPAD_PORTRAIT], ['iPhone', IPHONE]] as const) {
+    test(`Monat (${name}): Einträge bleiben in der Kachel, Rest als „+N“`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/#/calendar');
+      await chooseView(page, 'Monat');
+      const today = page.locator('.mcell.today');
+      await expect(today.locator('.mmore')).toBeVisible();
+      const cell = (await today.boundingBox())!;
+      for (const chip of await today.locator('.mchip').all()) {
+        const b = (await chip.boundingBox())!;
+        expect(b.y + b.height).toBeLessThanOrEqual(cell.y + cell.height + 1);
+      }
+      await expectTidyHeader(page);
+    });
+  }
+
+  test('gemeinsame Termine zeigen alle Beteiligten (Woche und 2 Wochen)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const blk = page.locator('.adbar', { hasText: 'Gemeinsam' });
+    await expect(blk.locator('.badges .avatar')).toHaveCount(2);
+    await expect(blk.locator('.badges')).toHaveAttribute('aria-label', 'Nutzer 1, Nutzer 2');
+    // Termine einer Person: nur Farbe, keine Gesichter (ruhiger)
+    await expect(page.locator('.blk', { hasText: 'Termin 7' }).locator('.badges')).toHaveCount(0);
+    await chooseView(page, '2 Wochen'); // grosse Kacheln: der volle Testtag zeigt dort mehrere Eintraege
+    const today = page.locator('.mcell.today');
+    await expect(today.locator('.mchip', { hasText: 'Gemeinsam' }).locator('.avatar')).toHaveCount(2);
+    // Termine mit nur einer Person: Farbe genügt, keine Gesichter
+    await expect(today.locator('.mchip', { hasText: 'Termin 7' }).locator('.avatar')).toHaveCount(0);
+  });
+
+  test('Kopfzeile zeigt nur den aktuellen Zeitraum; Pfeile blättern', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const pill = page.locator('.pills .pill');
+    await expect(pill).toHaveCount(1);
+    const now = await pill.innerText();
+    expect(now).toMatch(/^KW \d+ · /);
+    await page.getByLabel('Weiter').click();
+    await expect(pill).toHaveCount(1);
+    await expect(pill).not.toHaveText(now);
+    await page.getByLabel('Zurück').click();
+    await expect(pill).toHaveText(now);
+  });
+
+  test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Neu', { exact: true }).click();
+    await page.locator('.menu-item').first().click();
+    await page.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    const pause = page.getByRole('switch', { name: 'In den Schulferien pausieren' });
+    await expect(pause).toHaveCount(0);
+    await page.locator('select').first().selectOption('weekly');
+    await expect(pause).toBeVisible();
+    const box = (await pause.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  });
+
+  test('Tagesansicht: ein Tag im Zeitraster, Pfeile blättern tageweise', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.dayhead')).toHaveCount(1);
+    const pill = page.locator('.pills .pill');
+    const today = await pill.innerText();
+    expect(today).toMatch(/(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), \d+\. /);
+    await page.getByLabel('Weiter').click();
+    await expect(pill).not.toHaveText(today);
+    await page.getByLabel('Zurück').click();
+    await expect(pill).toHaveText(today);
+    await expectTidyHeader(page);
+  });
+
+  test('Monat: mehrtägige Termine als durchgehender Balken, nicht pro Tag', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const bars = page.locator('.mbar', { hasText: 'Ferienlager' });
+    expect(await bars.count()).toBeGreaterThanOrEqual(1);
+    expect(await bars.count()).toBeLessThanOrEqual(2); // bei Wochenwechsel zwei Teile
+    await expect(page.locator('.mchip', { hasText: 'Ferienlager' })).toHaveCount(0);
+    await bars.first().click();
+    await expect(page.getByRole('dialog').locator('input').first()).toHaveValue('Ferienlager');
+  });
+
+  test('Kalender: später beginnender Termin liegt in voller Breite über dem laufenden statt ihn zu halbieren', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    // nächste Woche, gleicher Wochentag: dort liegt nichts von anderen Tests
+    const ids = await page.evaluate(async () => {
+      const mk = async (title: string, h: number, m: number, min: number) => {
+        const s = new Date(); s.setDate(s.getDate() + 7); s.setHours(h, m, 0, 0);
+        const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + min * 60_000).toISOString(), allDay: false, memberIds: [] }) });
+        return (await r.json()).id as string;
+      };
+      return [await mk('Langes Essen', 15, 0, 8 * 60), await mk('Fussballtraining Nutzer 3', 16, 45, 90)];
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    const long = page.locator('.blk', { hasText: 'Langes Essen' });
+    const train = page.locator('.blk', { hasText: 'Fussballtraining' });
+    await train.scrollIntoViewIfNeeded();
+    const [longB, trainB] = [(await long.boundingBox())!, (await train.boundingBox())!];
+    const colB = await train.evaluate((el) => { const r = el.parentElement!.getBoundingClientRect(); return { x: r.x, width: r.width }; });
+    expect(trainB.width).toBeGreaterThan(colB.width - 8); // volle Spaltenbreite (vorher: halbe)
+    expect(trainB.x).toBeLessThan(colB.x + 4);
+    expect(trainB.y).toBeGreaterThan(longB.y + 30); // Titel des langen Termins bleibt oben sichtbar
+    await expect(train).toHaveClass(/\bover\b/);
+    await expect(train).toContainText('16:45');
+    await page.screenshot({ path: 'test-results/ueberlappung-woche-ipad.png' });
+    await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/events/${id}`, { method: 'DELETE' }))), ids);
+  });
+
+  test('Termin mit Ort zeigt eine kleine Karte (ohne die App zu verlassen); Schalter aus ⇒ keine', async ({ page }) => {
+    // kein Netz zu OpenStreetMap im Test: Ort und Kartenbild simuliert
+    const asked: string[] = [];
+    await page.route('**/api/geo?*', (r) => { asked.push(new URL(r.request().url()).searchParams.get('q')!); return r.fulfill({ json: { lat: 52.5163, lon: 13.3777 } }); });
+    await page.route('**/api/geo/tile/**', (r) => r.fulfill({ path: join(import.meta.dirname, 'fixtures', 'tile.png'), contentType: 'image/png' }));
+    for (const [size, name] of [[IPAD, 'ipad'], [IPHONE, 'iphone']] as const) {
+      await page.setViewportSize(size);
+      await page.goto('/#/calendar');
+      await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
+      const map = page.getByRole('img', { name: /^Karte: Praxis Dr\. Meyer/ });
+      await expect(map).toBeVisible();
+      await expect(map.locator('img').first()).toHaveJSProperty('complete', true);
+      await expect(map.getByText('© OpenStreetMap-Mitwirkende')).toBeVisible(); // Namensnennung Pflicht
+      await expect(map.locator('a')).toHaveCount(0); // kein Link aus der App heraus
+      const [box, dlg] = [(await map.boundingBox())!, (await page.locator('.modal').boundingBox())!];
+      expect(box.x + box.width).toBeLessThanOrEqual(dlg.x + dlg.width); // nichts ragt heraus
+      await page.screenshot({ path: `test-results/karte-${name}.png` });
+      await page.getByRole('button', { name: 'Schließen' }).click();
+    }
+    expect(asked[0]).toBe('Praxis Dr. Meyer');
+    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendar: { map: on } }) }), v);
+    await set(false);
+    try {
+      await page.reload();
+      await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
+      await expect(page.locator('.modal')).toContainText('Praxis Dr. Meyer');
+      await expect(page.locator('.evmap')).toHaveCount(0);
+    } finally { await set(true); }
+  });
+
+  test('Monat zeigt Kalenderwochen (abschaltbar unter Allgemein)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const kw = page.locator('.mkw');
+    const rows = (await page.locator('.mcell').count()) / 7;
+    await expect(kw).toHaveCount(rows);
+    await expect(kw.first()).toHaveText(/^KW \d{1,2}$/);
+    // Ausschalten -> verschwinden; wieder einschalten (andere Tests erwarten den Standard)
+    const toggle = async () => {
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Kalender' }).click();
+      await page.getByRole('switch', { name: 'KW' }).click();
+      await page.goto('/#/calendar');
+    };
+    await toggle();
+    await expect(page.locator('.mkw')).toHaveCount(0);
+    await toggle();
+    await expect(page.locator('.mkw')).toHaveCount(rows);
+  });
+
+  test('Woche: kurze Termine einzeilig („13:00 Titel“), keine abgeschnittenen Uhrzeiten', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const short = page.locator('.blk.short').first();
+    await expect(short).toBeVisible();
+    await expect(short.locator('.bm')).toHaveText(/^\d\d:\d\d$/);
+    const h = await short.evaluate((el) => [el.scrollHeight, el.clientHeight]);
+    expect(h[0]).toBeLessThanOrEqual(h[1]! + 1);
+  });
+
+  test('Rückgängig: gelöschter Termin verschwindet sofort und kommt zurück', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.evaluate(() => {
+      const s = new Date(); s.setHours(8, 0, 0, 0);
+      return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Termin', start: s.toISOString(), end: new Date(+s + 3_600_000).toISOString(), allDay: false, memberIds: [] }) });
+    });
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await page.locator('.blk', { hasText: 'Undo-Termin' }).first().click();
+    await page.getByRole('button', { name: 'Löschen' }).click();
+    await expect(page.locator('.modal')).toHaveCount(0);
+    const blk = page.locator('.blk', { hasText: 'Undo-Termin' });
+    await expect(blk).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(blk).toHaveCount(1);
+    await page.waitForTimeout(6500); // Rückgängig: nichts gelöscht
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk).toHaveCount(1);
+    // ohne Rückgängig, App in den Hintergrund (iPhone: App wechseln): Löschen geht sofort ab, nicht erst nach 6 s
+    await blk.click();
+    await page.getByRole('button', { name: 'Löschen' }).click();
+    const sent = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/events/'), { timeout: 2000 });
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect((await sent).ok()).toBe(true);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk', { hasText: 'Undo-Termin' })).toHaveCount(0);
+  });
+
+  test('Termin-Formular: oben nur Was/Für wen/Wann, Rest unter „Mehr“ mit Kurzfassung', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Neu', { exact: true }).click();
+    await page.locator('.menu-item').first().click();
+    const modal = page.locator('.modal');
+    await expect(modal.getByLabel('Titel')).toBeVisible();
+    await expect(modal.getByLabel('Ende Datum')).toHaveCount(0); // ein Tag: kein zweites Datum
+    await expect(modal.getByLabel('Ort')).toHaveCount(0); // unter „Mehr“
+    await modal.getByLabel('Beginn Uhrzeit').fill('16:15');
+    await expect(modal.getByLabel('Ende Uhrzeit')).toHaveValue('17:15'); // Dauer bleibt
+    const more = modal.getByRole('button', { name: /Mehr/ });
+    await more.click();
+    await modal.getByLabel('Ort').fill('Halle');
+    await more.click();
+    await expect(more).toContainText('Halle');
+    await page.screenshot({ path: 'test-results/formular-iphone.png' });
+  });
+
+  test('Überschneidung: Hinweis im Formular und Markierung in der Woche', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const me = await page.evaluate(() => fetch('/api/members').then((r) => r.json()));
+    const id = me[1].id as string;
+    await addEventToday(page, 'Yoga', 6, 0, 60, [id]);
+    await addEventToday(page, 'Elternabend', 6, 30, 60, [id]);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk.clash', { hasText: 'Yoga' })).toHaveCount(1);
+    await expect(page.locator('.blk.clash', { hasText: 'Elternabend' })).toHaveCount(1);
+    await page.locator('.blk', { hasText: 'Yoga' }).click();
+    await expect(page.getByTestId('clash')).toContainText('„Elternabend“');
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+  });
+
+  test('Termin lange halten und ziehen: verschoben, mit Rückgängig', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Zieh-Test', 8, 0, 60);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    const blk = page.locator('.blk', { hasText: 'Zieh-Test' });
+    await blk.scrollIntoViewIfNeeded();
+    const box = (await blk.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await expect(blk).toHaveClass(/dragging/);
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 }); // +1 Std. (46 px je Stunde bei „Normal“)
+    await page.mouse.up();
+    await expect(page.locator('.toast')).toContainText('09:00–10:00');
+    await expect(page.locator('.modal')).toHaveCount(0); // kein Formular nach dem Ziehen
+    // nur lange halten, nicht bewegen: nichts speichern, keine Meldung
+    await page.getByRole('button', { name: 'Rückgängig' }).waitFor({ state: 'detached', timeout: 8000 });
+    const b0 = (await blk.boundingBox())!;
+    await page.mouse.move(b0.x + b0.width / 2, b0.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expect(page.locator('.toast')).toHaveCount(0);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+    // Rückgängig nach erneutem Ziehen
+    await blk.scrollIntoViewIfNeeded();
+    const b2 = (await blk.boundingBox())!;
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + 10 + 29, { steps: 4 });
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await page.waitForTimeout(500);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+  });
+
+  test('Wischen blättert (Pfeile bleiben)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const label = page.locator('.dayhead').first();
+    const before = await label.textContent();
+    await page.locator('.cal-wrap').evaluate((el) => {
+      const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+      el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(700)], changedTouches: [t(700)], bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchmove', { touches: [t(600)], changedTouches: [t(600)], bubbles: true }));
+      (window as unknown as { __mid: string }).__mid = (el as HTMLElement).style.transform; // folgt dem Finger
+      el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(520)], bubbles: true }));
+    });
+    expect(await page.evaluate(() => (window as unknown as { __mid: string }).__mid)).toBe('translateX(-30px)');
+    expect(await page.locator('.cal-wrap').evaluate((el) => (el as HTMLElement).style.transform)).toBe('');
+    await expect(label).not.toHaveText(before!);
+    await page.getByLabel('Zurück').click();
+    await expect(label).toHaveText(before!);
+  });
+
+  test('Termin über Mitternacht: „ab“/„bis“ statt „22:00 – 01:00“; Warnzeichen wird im Termin erklärt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Nachtfahrt', 22, 0, 180);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('ab 22:00');
+    await page.getByLabel('Weiter').click();
+    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('bis 01:00');
+    // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es
+    await page.getByLabel('Heute').click();
+    await chooseView(page, 'Woche');
+    const ro = page.locator('.blk.clash').filter({ hasNotText: 'Undo' }).first();
+    await ro.click();
+    await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
+  });
+});

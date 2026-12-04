@@ -20,6 +20,7 @@ import { syncRoutes } from './routes/sync.ts';
 import { syncEventRoutes } from './routes/syncEvents.ts';
 import { streamRoutes } from './routes/stream.ts';
 import { timetableRoutes } from './routes/timetables.ts';
+import { testingRoutes } from './routes/testing.ts';
 import { todoRoutes } from './routes/todos.ts';
 
 const CSP = [
@@ -64,6 +65,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));
 
   for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, pushRoutes, calendarRoutes, eventRoutes, syncRoutes, syncEventRoutes, timetableRoutes, todoRoutes, searchRoutes, geoRoutes, streamRoutes]) app.route('/api', r);
+  // Nur Oberflächen-Tests: Datenstand zurücksetzen (gibt es im echten Betrieb nicht)
+  if (process.env.KOMPASS_E2E === '1') app.route('/api', testingRoutes);
   app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
 
   if (serveWeb) {

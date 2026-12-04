@@ -77,6 +77,12 @@ export function save(...topics: Topic[]) {
   timer = setTimeout(() => { timer = null; persistNow(); }, 300);
 }
 
+/** Ganzen Datenstand ersetzen (nur Testbetrieb, routes/testing.ts) – dasselbe Objekt bleibt, nur der Inhalt wechselt */
+export function replaceData(next: Db) {
+  for (const k of Object.keys(db)) delete (db as unknown as Record<string, unknown>)[k];
+  Object.assign(db, next);
+}
+
 export function flush() {
   if (timer) clearTimeout(timer);
   timer = null;

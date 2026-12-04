@@ -1,0 +1,49 @@
+// Stundenplan: eigener Punkt in der Leiste, Pläne je Kind.
+import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+
+freshData();
+
+test.describe('Stundenplan', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Stundenplan als eigener Punkt in der Leiste, direkt unter Kalender', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    const nav = (await page.locator('.nav-btn:visible').allInnerTexts()).map((t) => t.trim());
+    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Stundenplan', 'Aufgaben', 'Listen']);
+    await expect(page.getByLabel('Ansicht', { exact: true })).toBeVisible();
+    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/school$/);
+    await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
+  });
+
+  test('Stundenplan: kein „Weiteres Kind“; neuen Plan legt man bei der Person an', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/school');
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Weiteres Kind|anlegen/ })).toHaveCount(0);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 3/ }).click();
+    await expect(page.getByRole('link', { name: 'Stundenplan ansehen' })).toBeVisible();
+    await page.getByRole('button', { name: /Nutzer 1/ }).click();
+    await page.getByRole('link', { name: 'Stundenplan anlegen' }).click();
+    await expect(page).toHaveURL(/#\/school$/);
+    await expect(page.locator('.tt-name', { hasText: 'Stundenplan von Nutzer 1' })).toBeVisible();
+  });
+
+  test('Stundenplan: „Neuer Plan ab …“ verlangt ein Datum', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/school');
+    await page.getByRole('button', { name: /Neuer Plan ab/ }).click();
+    await expect(page.locator('.tt-name', { hasText: 'Neuer Stundenplan von Nutzer 3' })).toBeVisible();
+    await expect(page.locator('.tt-cell.edit input').first()).toHaveValue('Mathe'); // Kopie des aktuellen Plans
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.note.err')).toHaveText(/ab wann/);
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+  });
+});

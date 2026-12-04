@@ -58,10 +58,12 @@ expect(r.status).toBe(201);
 
 ## Oberflächen-Tests (Playwright)
 
-`e2e/ui.spec.ts` prüft im echten Browser, was Unit-Tests nicht sehen: Woche als Startansicht, Monats-Kacheln
-(nichts ragt heraus, Rest als „+N“) auf iPad quer/hochkant und iPhone, Kopfzeile ohne Überlauf, Leiste (Kalender oben, Stundenplan darunter),
-„Person entfernen“ mit Rückgängig, Wand-Display darf abhaken, aber nicht löschen.
-`e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790) und legt Testdaten an.
+Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
+`e2e/kalender.spec.ts`, `e2e/aufgaben.spec.ts`, `e2e/einstellungen.spec.ts`, `e2e/stundenplan.spec.ts`, `e2e/app.spec.ts`, `e2e/wand.spec.ts` (Wand-Display: abhaken ja, löschen nein).
+`e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
+**Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
+Das Zurücksetzen (`POST /api/test/reset`) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
+Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
 
 ```bash
 npx playwright install chromium   # einmalig

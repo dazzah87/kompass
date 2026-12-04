@@ -44,7 +44,7 @@ describe('.env.example passt zum Code', () => {
   const example = [...read('.env.example').matchAll(/^#?\s*([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1] ?? '');
   const code = CODE.map(read).join('\n');
   it('jede gelesene Variable ist in .env.example erklärt', () => {
-    const used = [...new Set([...code.matchAll(/process\.env\.([A-Z_]+)/g)].map((m) => m[1] ?? ''))].filter((v) => v !== 'NODE_ENV');
+    const used = [...new Set([...code.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)/g)].map((m) => m[1] ?? ''))].filter((v) => v !== 'NODE_ENV');
     expect(used.filter((v) => !example.includes(v))).toEqual([]);
   });
   it('jede Variable in .env.example wird auch benutzt', () => {

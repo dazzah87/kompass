@@ -1,0 +1,82 @@
+// Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
+import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+
+freshData();
+
+test.describe('App', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Logo führt zur Startansicht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.getByLabel('Startansicht').click();
+    await expect(page).toHaveURL(/#\/calendar$/);
+    await expect(page.locator('.dayhead')).toHaveCount(7);
+  });
+
+  test('„Essen“ ist ausgeblendet, solange der Essensplaner aus ist', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    await expect(page.locator('.nav-btn', { hasText: 'Essen' })).toHaveCount(0);
+  });
+
+  test('Seltenes lädt erst beim Öffnen (kleineres Startpaket)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.blk').first()).toBeVisible();
+    const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\/assets\/.+\.js$/.test(n)).map((n) => n.split('/').pop()!));
+    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(false);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab').first()).toBeVisible();
+    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(true);
+  });
+
+  test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click(); // anfangs aus
+    await page.locator('.tab', { hasText: 'Logins' }).click();
+    await page.locator('.pane .card').getByRole('button', { name: 'Passwort' }).first().click();
+    const bg = page.locator('.modal-bg');
+    await expect(bg).toBeVisible();
+    expect(await bg.evaluate((el) => el.parentElement === document.body)).toBe(true);
+    expect(await bg.boundingBox()).toMatchObject({ x: 0, y: 0, width: IPAD.width, height: IPAD.height });
+    await page.getByRole('button', { name: 'Schließen' }).click();
+    await page.goto('/#/calendar');
+    await page.getByLabel('Ansicht', { exact: true }).click();
+    expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);
+  });
+
+  test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
+    const night = new Date(); night.setHours(23, 0, 0, 0);
+    await page.clock.install({ time: night });
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    await expect(page.getByTestId('quiet')).toHaveCount(0);
+    await page.clock.fastForward('02:10');
+    const quiet = page.getByTestId('quiet');
+    await expect(quiet).toBeVisible();
+    await expect(quiet).toContainText('23:02');
+    await page.clock.runFor(1500); // Einblenden abwarten
+    await page.screenshot({ path: 'test-results/ruhemodus-ipad.png', animations: 'disabled' });
+    await quiet.click({ position: { x: 700, y: 700 } }); // dort läge darunter das Zeitraster (neuer Termin)
+    await expect(quiet).toHaveCount(0);
+    await expect(page.locator('.modal')).toHaveCount(0); // Wecken löst darunter nichts aus
+  });
+
+  test('Mitteilung angetippt, Kompass schon offen: wechselt zur passenden Seite', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    const send = (url: string) => page.evaluate((u) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'kompass-open', url: u } })), url);
+    await send('/#/chores');
+    await expect(page).toHaveURL(/#\/chores$/);
+    await expect(page.locator('.board')).toBeVisible();
+    await send('https://evil.example/#/lists'); // fremde Adresse: ignorieren
+    await page.waitForTimeout(200);
+    await expect(page).toHaveURL(/#\/chores$/);
+  });
+});

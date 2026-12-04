@@ -1,0 +1,63 @@
+// Gemeinsames für alle Oberflächen-Tests: Anmeldung, Gerätegrößen, Schrift, frische Daten je Datei, kleine Helfer.
+import { expect, test as base, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { E2E_PORT } from '../playwright.config.ts';
+
+export { expect };
+export const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', `${who}.json`);
+export const IPAD = { width: 1180, height: 820 };
+export const IPAD_PORTRAIT = { width: 820, height: 1180 };
+export const IPHONE = { width: 390, height: 844 };
+
+/** Für jeden Test: kein Wetter-Abruf, überall dieselbe breite Schrift (DejaVu Sans) – ungünstigster Fall fürs Layout
+ *  und gleiche Ergebnisse lokal und in GitHub Actions (dort fehlen Apple-Schriften) */
+export const test = base.extend<{ stable: void }>({
+  stable: [async ({ page }, use) => {
+    await page.route('https://api.open-meteo.com/**', (r) => r.abort());
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('style');
+      s.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
+      document.head.appendChild(s);
+    }));
+    await use();
+  }, { auto: true }],
+});
+
+/** Jede Testdatei beginnt mit dem Datenstand aus setup.ts (keine Reste anderer Dateien) */
+export function freshData() {
+  test.beforeAll(async () => {
+    const cookie = (JSON.parse(readFileSync(auth('admin'), 'utf8')) as { cookies: { name: string; value: string }[] }).cookies
+      .map((c) => `${c.name}=${c.value}`).join('; ');
+    const base = `http://localhost:${E2E_PORT}`;
+    const r = await fetch(`${base}/api/test/reset`, { method: 'POST', headers: { Cookie: cookie, Origin: base } });
+    if (!r.ok) throw new Error(`Zurücksetzen fehlgeschlagen: ${r.status}`);
+  });
+}
+
+export async function chooseView(page: Page, name: string) {
+  await page.getByLabel('Ansicht', { exact: true }).click();
+  await page.locator('.menu-item', { hasText: name }).first().click();
+}
+
+/** Termin heute per API anlegen (aus der Seite heraus, damit Anmeldung und Herkunft stimmen) */
+export async function addEventToday(page: Page, title: string, h: number, m: number, minutes: number, memberIds: string[] = []) {
+  await page.evaluate(({ title, h, m, minutes, memberIds }) => {
+    const s = new Date(); s.setHours(h, m, 0, 0);
+    return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds }) });
+  }, { title, h, m, minutes, memberIds });
+}
+
+/** Nichts ragt seitlich heraus, und die Pille des aktuellen Zeitraums ist ganz sichtbar */
+export async function expectTidyHeader(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const pill = page.locator('.pills .pill.on');
+  await expect(pill).toBeVisible();
+  const [box, row] = [await pill.boundingBox(), await page.locator('.pills').boundingBox()];
+  expect(box!.x + box!.width).toBeLessThanOrEqual(row!.x + row!.width + 1);
+  expect(box!.y).toBeLessThan(row!.y + row!.height);
+}
+
+/** Einstellung für die ganze Familie setzen (z. B. Essensplaner an/aus) */
+export const putSettings = (page: Page, patch: unknown) =>
+  page.evaluate((p) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }), patch);

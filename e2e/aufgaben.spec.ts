@@ -1,0 +1,259 @@
+// Aufgaben & Listen: Spalten je Person, Rückgängig, „Mein Tag“, Vorlagen, Stufen.
+import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+
+freshData();
+
+test.describe('Aufgaben & Listen', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Listen: Einkauf nur mit Essensplaner', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    await expect(page.locator('.card h2', { hasText: 'To-Do' })).toBeVisible();
+    await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toHaveCount(0);
+    await page.getByLabel('Neu', { exact: true }).click();
+    await expect(page.locator('.menu-item', { hasText: 'Einkauf' })).toHaveCount(0);
+  });
+
+  test('Listen: To-Do füllt die Breite, mit Einkauf je die Hälfte', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    const board = (await page.locator('.board').boundingBox())!;
+    const todo = page.locator('.board > .card', { has: page.locator('h2', { hasText: 'To-Do' }) });
+    expect((await todo.boundingBox())!.width).toBeGreaterThan(board.width - 2);
+    const setMeal = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { mealPlanner: v } }) }), on);
+    await setMeal(true);
+    try {
+      await page.reload();
+      await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
+      const [a, b] = await page.locator('.board > .card').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+      expect(Math.abs(a! - b!)).toBeLessThan(2);
+      expect(a).toBeGreaterThan(board.width / 2 - 12);
+    } finally { await setMeal(false); }
+  });
+
+  test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const board = page.locator('.board');
+    await expect(board.locator('.card').first()).toBeVisible();
+    const [sw, cw] = await board.evaluate((b) => [b.scrollWidth, b.clientWidth]);
+    expect(sw).toBeLessThanOrEqual(cw);
+  });
+
+  test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.reload();
+    const row = page.locator('.item', { hasText: 'Undo-Test' });
+    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await expect(row).toHaveClass(/done/);
+    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    await expect(row).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
+    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    expect((await gone).ok()).toBe(true);
+    await page.reload();
+    await expect(page.locator('.item', { hasText: 'Undo-Test' })).toHaveCount(0);
+  });
+
+  test('Aufgabe antippen ⇒ bearbeiten; wöchentliche Erinnerung mit Wochentag und Uhrzeit', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' }) }));
+    await page.reload();
+    await page.getByRole('button', { name: '„Tonne raus“ bearbeiten' }).first().click();
+    const modal = page.locator('.modal');
+    await modal.getByRole('switch', { name: 'Erinnern' }).click();
+    await modal.getByRole('radio', { name: 'Di' }).click();
+    await modal.getByLabel('Erinnern um').fill('19:30');
+    await page.screenshot({ path: 'test-results/aufgabe-erinnern-iphone.png' });
+    await modal.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');
+    await page.reload();
+    await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');
+  });
+
+  test('Aufgaben am iPhone: Einträge sichtbar, Spalten überlappen nicht', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/chores');
+    await expect(page.locator('.board .item').first()).toBeVisible();
+    const boxes = await page.locator('.board > .card').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]!);
+    const h = await page.locator('.board .card .scroll').first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(h).toBeGreaterThan(40);
+    await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });
+  });
+
+  test('„Mein Tag“ fürs Kind: Bildkarten abhaken gibt Sterne', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await expect(kidCol).toBeVisible();
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day).toBeVisible();
+    const before = Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
+    const card = day.locator('.kid-card:not(.done)').first();
+    await card.click();
+    await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
+    await page.waitForTimeout(950);
+    await page.screenshot({ path: 'test-results/mein-tag-ipad.png' });
+    await day.locator('.kid-card.done').first().click(); // zurück, damit andere Tests den Stand behalten
+    await expect(day.locator('.kid-stars')).toContainText(String(before));
+    await day.getByRole('button', { name: 'Schließen' }).click();
+    await expect(day).toHaveCount(0);
+  });
+
+  test('Vorlagen: mit einem Tipp auf die Tafel und in „Mein Tag“; abschaltbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await kidCol.getByRole('button', { name: 'Vorlagen' }).click();
+    const pick = page.getByRole('dialog').filter({ hasText: 'Vorlagen für' });
+    await expect(pick.locator('h4').first()).toHaveText('Für Kinder'); // Kind: Kinder-Vorlagen zuerst
+    // Doppeltippen (Kinder!) legt nur eine Aufgabe an
+    await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).dblclick();
+    await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
+    await expect.poll(() => page.evaluate(() => fetch('/api/todos').then((r) => r.json())
+      .then((ts: { title: string }[]) => ts.filter((t) => t.title === 'Haustier füttern').length))).toBe(1);
+    await page.screenshot({ path: 'test-results/vorlagen-ipad.png' });
+    await pick.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kidCol.locator('.scroll')).toContainText('Haustier füttern');
+    // aus „Mein Tag“ heraus
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await day.getByRole('button', { name: 'Aufgabe dazunehmen' }).click();
+    await page.getByRole('button', { name: 'Lesen hinzufügen' }).click();
+    await page.keyboard.press('Escape'); // schließt nur die Vorlagen
+    await expect(day.locator('.kid-card', { hasText: 'Lesen' })).toBeVisible();
+    await expect(day.locator('.kid-card', { hasText: 'Haustier füttern' })).toBeVisible();
+    await day.getByRole('button', { name: 'Schließen' }).click();
+    // aufräumen
+    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
+      Promise.all(ts.filter((t) => ['Lesen', 'Haustier füttern'].includes(t.title)).map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    // abschalten ⇒ Knopf weg
+    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ todos: { templates: on } }) }), v);
+    await set(false);
+    try {
+      await page.reload();
+      await expect(page.locator('.board > .card').first()).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Vorlagen' })).toHaveCount(0);
+    } finally { await set(true); }
+  });
+
+  test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung – einmal für alle Geräte', async ({ page, browser }) => {
+    await page.setViewportSize(IPAD);
+    // Sternzahl vorgeben: 9 insgesamt, nach dem Abhaken 10 ⇒ „Wanderer“
+    let total = 9;
+    await page.route('**/api/todos/stars', async (r) => {
+      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total }])) });
+    });
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day.locator('.kid-rank')).toContainText('Entdecker');
+    await expect(day.locator('.kid-rank')).toContainText('Noch 1 ⭐ bis 🥾 Wanderer');
+    await expect(page.locator('.kid-party')).toHaveCount(0); // Öffnen allein feiert nicht
+    total = 10;
+    await day.locator('.kid-card:not(.done)').first().click();
+    const party = page.getByRole('button', { name: /Befördert: Wanderer/ });
+    await expect(party).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'test-results/befoerdert-ipad.png' });
+    await party.click();
+    await expect(day.locator('.kid-rank')).toContainText('Wanderer');
+    await page.screenshot({ path: 'test-results/stufe-ipad.png' });
+    // abhaken – öffnen – abhaken: keine zweite Feier
+    total = 9;
+    await day.locator('.kid-card.done').first().click();
+    await expect(day.locator('.kid-rank')).toContainText('Entdecker');
+    total = 10;
+    await day.locator('.kid-card:not(.done)').first().click();
+    await expect(day.locator('.kid-rank')).toContainText('Wanderer');
+    await expect(page.locator('.kid-party')).toHaveCount(0);
+    await day.locator('.kid-card.done').first().click(); // zurück
+    await day.getByRole('button', { name: 'Schließen' }).click();
+    // zweites Gerät (anderer Browser): dieselbe Beförderung wird dort nicht noch einmal gefeiert
+    const other = await browser.newContext({ storageState: auth('admin'), viewport: IPHONE, baseURL: test.info().project.use.baseURL });
+    const p2 = await other.newPage();
+    let total2 = 9;
+    await p2.route('**/api/todos/stars', async (r) => {
+      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total: total2 }])) });
+    });
+    await p2.goto('/#/chores');
+    await p2.getByRole('button', { name: 'Mein Tag' }).first().click();
+    const day2 = p2.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day2.locator('.kid-rank')).toContainText('Entdecker');
+    total2 = 10;
+    await day2.locator('.kid-card:not(.done)').first().click();
+    await expect(day2.locator('.kid-rank')).toContainText('Wanderer');
+    await expect(p2.locator('.kid-party')).toHaveCount(0);
+    await day2.locator('.kid-card.done').first().click();
+    await other.close();
+  });
+
+  test('Rückgängig nach kurzem App-Wechsel: Aufgabe wird wiederhergestellt statt stiller Nichtreaktion', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.reload();
+    const row = page.locator('.item', { hasText: 'Spät-Undo' });
+    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: '„Spät-Undo“ löschen' }).click();
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'));
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    });
+    await gone;
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveClass(/done/);
+  });
+
+  test('„Mein Tag“ zeigt wöchentliche Aufgaben nur an ihrem Wochentag', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidId = await page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first()
+      .evaluate(() => fetch('/api/members').then((r) => r.json()).then((ms: { id: string; parent?: boolean }[]) => ms.filter((m) => !m.parent).at(-1)!.id));
+    const wd = ((new Date().getDay() + 6) % 7) + 1; // 1 = Mo
+    const mk = (title: string, weekday: number) => page.evaluate(({ title, weekday, kidId }) => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, list: 'chores', memberId: kidId, repeat: 'weekly', remind: { time: '18:00', weekday } }) }), { title, weekday, kidId });
+    await mk('Heute-Dran', wd);
+    await mk('Anderer-Tag', (wd % 7) + 1);
+    await page.reload();
+    const col = page.locator('.board > .card', { hasText: 'Heute-Dran' });
+    await col.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day.locator('.kid-card', { hasText: 'Heute-Dran' })).toHaveCount(1);
+    await expect(day.locator('.kid-card', { hasText: 'Anderer-Tag' })).toHaveCount(0);
+    await page.keyboard.press('Escape'); // schließt auch mit der Taste
+    await expect(day).toHaveCount(0);
+  });
+
+  test('Aufgaben: Spalte „Alle“ in den Einstellungen abschaltbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+    const sw = page.getByRole('switch', { name: 'Spalte Alle' });
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await sw.click();
+    await expect(page.locator('.set-row', { hasText: 'Spalte „Alle“' })).toContainText('ausgeblendet');
+    await page.screenshot({ path: 'test-results/einstellungen-aufgaben.png' });
+    await page.goto('/#/chores');
+    await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(0);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+    await page.getByRole('switch', { name: 'Spalte Alle' }).click();
+    await page.goto('/#/chores');
+    await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(1);
+  });
+});

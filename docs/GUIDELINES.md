@@ -25,7 +25,7 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Barrierearm: Buttons mit `aria-label`, wenn nur ein Icon sichtbar ist.
 
 ## Tests & Abschluss
-- Neues Verhalten ⇒ Test (API-Verhalten in `server/routes.test.ts` / `server/api.test.ts`, Logik als Unit-Test, Oberfläche in `e2e/ui.spec.ts`).
+- Neues Verhalten ⇒ Test (API-Verhalten in `server/routes.test.ts` / `server/api.test.ts`, Logik als Unit-Test, Oberfläche in der passenden `e2e/<bereich>.spec.ts`).
 - Bugfix ⇒ zuerst Test, der den Fehler zeigt; Gegenprobe: ohne Fix muss er rot sein.
 - `npm run check` muss grün sein. Keine `eslint-disable` ohne Begründung im Kommentar.
 

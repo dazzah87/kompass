@@ -27,7 +27,7 @@ function storeAuth(name: string, cookie: string) {
 export default async function setup() {
   const data = mkdtempSync(join(tmpdir(), 'kompass-e2e-'));
   // Direkt mit Node starten (TypeScript kann Node selbst): ein einziger Prozess, den kill() sicher beendet
-  const server = spawn(process.execPath, ['server/index.ts'], { env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const server = spawn(process.execPath, ['server/index.ts'], { env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production', KOMPASS_E2E: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   const code = await new Promise<string>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Server startet nicht')), 30_000);
     server.stdout!.on('data', (b: Buffer) => {
@@ -59,6 +59,8 @@ export default async function setup() {
     await api('/events', { title: 'Gemeinsam', start: key(day), end: key(next), allDay: true, memberIds: ['m-1', 'm-2'] }, admin.cookie);
     const cells = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe', room: 'R 12' }]));
     await api('/timetables/m-3', { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells }, admin.cookie, 'PUT');
+    // Diesen Stand merken: jede Testdatei beginnt damit (helpers.ts → freshData)
+    await api('/test/snapshot', {}, admin.cookie);
 
   } catch (e) {
     server.kill();

@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Oberflächen-Tests je Bereich** (Kalender, Aufgaben, Einstellungen, Stundenplan, App, Wand-Display), jede Datei startet mit frischen Daten.
 - **Schnellerer Start**: Einstellungen, Stundenplan, Essensplaner, „Mein Tag“, Suche und Ersteinrichtung laden erst beim Öffnen (Startpaket ~20 % kleiner); offline geht weiterhin alles.
 - **Update mit Rückweg**: Klappt `npm run update` nicht (Installieren, Bauen, Start), kehrt es automatisch zur vorherigen Version zurück und startet sie wieder.
 - **Sicherung am zweiten Ort**: täglich verschlüsselt (z. B. iCloud Drive, USB-Stick), Stand unter Einstellungen → Daten, Hinweis bei Problemen; Zurückspielen mit `npm run restore`. Server-Protokoll wird bei jedem Neustart auf 5 MB begrenzt.

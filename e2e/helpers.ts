@@ -26,13 +26,7 @@ export const test = base.extend<{ stable: void }>({
 
 /** Jede Testdatei beginnt mit dem Datenstand aus setup.ts (keine Reste anderer Dateien) */
 export function freshData() {
-  test.beforeAll(async () => {
-    const cookie = (JSON.parse(readFileSync(auth('admin'), 'utf8')) as { cookies: { name: string; value: string }[] }).cookies
-      .map((c) => `${c.name}=${c.value}`).join('; ');
-    const base = `http://localhost:${E2E_PORT}`;
-    const r = await fetch(`${base}/api/test/reset`, { method: 'POST', headers: { Cookie: cookie, Origin: base } });
-    if (!r.ok) throw new Error(`Zurücksetzen fehlgeschlagen: ${r.status}`);
-  });
+  test.beforeAll(async () => { await adminApi('/test/reset'); });
 }
 
 export async function chooseView(page: Page, name: string) {
@@ -61,3 +55,16 @@ export async function expectTidyHeader(page: Page) {
 /** Einstellung für die ganze Familie setzen (z. B. Essensplaner an/aus) */
 export const putSettings = (page: Page, patch: unknown) =>
   page.evaluate((p) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }), patch);
+
+/** API als Admin aus Node (z. B. in beforeAll, ohne Seite) */
+export async function adminApi(path: string, body?: unknown, method = 'POST') {
+  const cookie = (JSON.parse(readFileSync(auth('admin'), 'utf8')) as { cookies: { name: string; value: string }[] }).cookies
+    .map((c) => `${c.name}=${c.value}`).join('; ');
+  const base = `http://localhost:${E2E_PORT}`;
+  const r = await fetch(`${base}/api${path}`, {
+    method, headers: { Cookie: cookie, Origin: base, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
+  return r.json() as Promise<unknown>;
+}

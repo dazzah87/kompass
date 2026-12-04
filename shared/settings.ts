@@ -21,6 +21,8 @@ export interface Settings {
     dayEnd: number;
     showWeekNumbers: boolean;
     dimPast: boolean;
+    /** Kleine Karte im Termin: Ortstext wird bei OpenStreetMap nachgeschlagen (nur beim Oeffnen, gespeichert) */
+    map: boolean;
   };
   display: {
     /** Nach X Minuten ohne Beruehrung zurueck zu "Kalender, heute". 0 = aus */
@@ -44,7 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoDark: { from: 20, to: 7 },
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
-  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false },
+  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: true },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true },
   features: { mealPlanner: false },
@@ -88,6 +90,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     dayEnd: or(int(c.dayEnd, 13, 24), cc.dayEnd),
     showWeekNumbers: or(bool(c.showWeekNumbers), cc.showWeekNumbers),
     dimPast: or(bool(c.dimPast), cc.dimPast),
+    map: or(bool(c.map), cc.map ?? DEFAULT_SETTINGS.calendar.map),
   };
 
   const d = obj(p.display);

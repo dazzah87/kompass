@@ -1,0 +1,34 @@
+// API: Karte im Termin – Ort nachschlagen und Kartenbilder (über den eigenen Server, siehe server/geo.ts).
+import { Hono } from 'hono';
+import { geocodable } from '../../shared/geo.ts';
+import type { Env } from '../auth.ts';
+import { geocode, tile } from '../geo.ts';
+import { getDb } from '../store.ts';
+import { bad } from './util.ts';
+
+export const geoRoutes = new Hono<Env>();
+
+/** Ort → {lat, lon}; nicht gefunden oder Karte aus ⇒ {lat: null, lon: null} */
+geoRoutes.get('/geo', async (c) => {
+  const q = geocodable(c.req.query('q'));
+  if (!q) return bad(c, 'Kein Ort');
+  if (!getDb().settings.calendar.map) return c.json({ lat: null, lon: null });
+  try {
+    const p = await geocode(q);
+    return c.json(p ?? { lat: null, lon: null });
+  } catch {
+    return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);
+  }
+});
+
+geoRoutes.get('/geo/tile/:z/:x/:y', async (c) => {
+  if (!getDb().settings.calendar.map) return c.json({ error: 'Karte ist aus' }, 404);
+  const [z, x, y] = ['z', 'x', 'y'].map((k) => Number(c.req.param(k)));
+  try {
+    const t = await tile(z, x, y);
+    if (!t) return bad(c, 'Ungültige Kachel');
+    return c.body(new Uint8Array(t.data), 200, { 'Content-Type': t.type, 'Cache-Control': 'private, max-age=604800' });
+  } catch {
+    return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);
+  }
+});

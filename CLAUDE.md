@@ -23,6 +23,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
 | Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `shared/weekPreview.ts` (sonntags, Uhrzeit je Login), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |
 | Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
+| Karte im Termin | `shared/geo.ts` (rein: Ort prüfen, Kacheln), `server/geo.ts` (Nominatim + Kacheln, Bremse 1/s, Zwischenspeicher `geoCache`), `server/routes/geo.ts`, `event/EventMap.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
 | API | `server/routes/<bereich>.ts` (+ `server/events.ts` Validierung), Client `src/api.ts` |

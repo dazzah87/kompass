@@ -43,7 +43,8 @@ export function normalizeFeedUrl(raw: string): URL {
   return u;
 }
 
-export interface RawResponse { status: number; location?: string; etag?: string; body: string }
+/** data = Rohbytes (z. B. Kartenbilder); body = dieselben Bytes als Text */
+export interface RawResponse { status: number; location?: string; etag?: string; body: string; data?: Buffer; type?: string }
 export interface RequestOptions { method?: string; headers?: Record<string, string>; body?: string }
 
 /**
@@ -70,7 +71,7 @@ export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse>
         if (size > MAX_BYTES) req.destroy(new Error('Antwort ist zu groß'));
         else chunks.push(chunk);
       });
-      res.on('end', () => resolve({ status, etag: res.headers.etag, body: Buffer.concat(chunks).toString('utf8') }));
+      res.on('end', () => { const data = Buffer.concat(chunks); resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] }); });
       res.on('error', reject);
     });
     req.on('timeout', () => req.destroy(new Error('Zeitüberschreitung beim Abruf')));

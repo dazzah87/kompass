@@ -180,6 +180,17 @@ describe('migrate v17 -> v18', () => {
   });
 });
 
+describe('migrate v18 -> v19', () => {
+  it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
+    const old = { ...seed(), version: 18 } as Record<string, unknown>;
+    delete old.geoCache;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.geoCache).toEqual({});
+    expect(db.settings.calendar.map).toBe(true);
+  });
+});
+
 describe('maintainTodos', () => {
   beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-store-'))); });
   const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) =>

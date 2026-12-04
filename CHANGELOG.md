@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Karte im Termin**: Termine mit Ort zeigen eine kleine Karte, ohne die App zu verlassen. Ort und Kartenbilder kommen von OpenStreetMap über den eigenen Server (nur beim Öffnen, max. 1 Anfrage/s, gespeichert). Abschaltbar unter Einstellungen → Kalender.
 - **Vorlagen für Aufgaben**: übliche Aufgaben (Zähne putzen, Bett machen, Müll …) mit einem Tipp hinzufügen – unter jeder Spalte und bei „Mein Tag“; Kinder sehen ihre Vorlagen zuerst.
 - **Stufen für Kinder**: mit gesammelten Sternen vom Entdecker 🧭 bis zum Weltentdecker 🌍 befördert werden, mit Feier beim Aufstieg. Vorlagen und Stufen einzeln abschaltbar (Einstellungen → Aufgaben).
 - **Überlappende Termine**: Beginnt ein Termin deutlich später, liegt er in voller Breite über dem laufenden, statt beide auf halbe Breite zu quetschen; freie Spalten daneben werden mitgenutzt.

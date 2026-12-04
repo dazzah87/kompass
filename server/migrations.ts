@@ -62,6 +62,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     db.starTotals = {};
     for (const l of db.todoLog ?? []) db.starTotals[l.memberId] = (db.starTotals[l.memberId] ?? 0) + 1;
   },
+  // Karte im Termin: Zwischenspeicher fuer nachgeschlagene Orte; Schalter settings.calendar.map (normalizeSettings, Standard an)
+  18: (db) => { db.geoCache = {}; },
 };
 
 export function migrate(raw: Old): Db {
@@ -75,6 +77,7 @@ export function migrate(raw: Old): Db {
   db.holidayCache ??= null;
   db.vapid ??= null;
   db.starTotals ??= {};
+  db.geoCache ??= {};
   db.remindersCheckedAt ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

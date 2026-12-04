@@ -5,6 +5,7 @@ import { useApp } from '../../ctx';
 import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
 import { Modal, cssVars } from '../ui';
 import { ClashNote } from './ClashNote';
+import { EventMap } from './EventMap';
 
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
@@ -18,6 +19,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
         {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
         <div className="hint" style={{ marginTop: 6 }}>{who}</div>
       </div>
+      <EventMap place={e.location} color={eventColor(members, e)} />
       <ClashNote slot={e} ignore={{ id: e.id }} />
       <div className="note"><Lock size={14} /> {note ?? `Aus „${e.calendarName}“ – bitte dort bearbeiten. Änderungen erscheinen hier nach wenigen Minuten.`}</div>
     </Modal>

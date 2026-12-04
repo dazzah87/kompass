@@ -19,6 +19,9 @@ export function CalendarSettings() {
             onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />
         </SetRow>
         <SetRow title="Kalenderwochen anzeigen"><Switch on={s.calendar.showWeekNumbers} onChange={(v) => save.mutate({ calendar: { showWeekNumbers: v } })} label="KW" /></SetRow>
+        <SetRow title="Karte im Termin" hint="kleine Karte zum Ort. Dafür fragt Kompass die Adresse einmal bei OpenStreetMap nach (nur der Ortstext, beim Öffnen eines Termins).">
+          <Switch on={s.calendar.map} onChange={(v) => save.mutate({ calendar: { map: v } })} label="Karte im Termin" />
+        </SetRow>
         <SetRow title="Vergangene Termine abblenden"><Switch on={s.calendar.dimPast} onChange={(v) => save.mutate({ calendar: { dimPast: v } })} label="Abblenden" /></SetRow>
       </Card>
       <HolidaySettings />

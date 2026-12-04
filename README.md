@@ -22,6 +22,7 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
 - Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
 - Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste.
+- **Karte im Termin**: Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; Kompass schlägt ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Abschaltbar unter Einstellungen → Kalender.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 
 **Schule & Kinder**
@@ -40,7 +41,7 @@ Die Daten bleiben auf eurem eigenen Rechner.
 
 ```
  iPad an der Wand ─┐                       ┌─▶ Google / Microsoft / iCloud (Kalender)
- iPhones ──────────┼─ Tailscale ─▶ Mac ────┼─▶ OpenHolidays (Ferien), Open-Meteo (Wetter)
+ iPhones ──────────┼─ Tailscale ─▶ Mac ────┼─▶ OpenHolidays (Ferien), Open-Meteo (Wetter), OpenStreetMap (Karte)
  Kurzbefehle/API ──┘   (privat)   Kompass  └─  Daten: data/ (bleibt bei euch)
 ```
 
@@ -106,4 +107,4 @@ Wenige Abhängigkeiten, über 200 Unit-/API-Tests und Browser-Tests in GitHub Ac
 
 ## Lizenz
 
-[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org).
+[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org), Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).

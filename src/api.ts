@@ -126,6 +126,8 @@ export const api = {
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
   addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo & { duplicate?: true }>('POST', '/todos', t),
   updateTodo: (id: string, t: Partial<Todo>) => req<Todo>('PATCH', `/todos/${id}`, t),
+  /** Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus) */
+  geo: (q: string) => req<{ lat: number | null; lon: number | null }>('GET', `/geo?q=${encodeURIComponent(q)}`),
   stars: () => req<Record<string, StarCount>>('GET', '/todos/stars'),
   deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
   clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),

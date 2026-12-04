@@ -2,7 +2,7 @@
 
 ```
  iPad (Wand, Safari-PWA) ─┐                        ┌─▶ Google / Microsoft / iCloud (lesen+schreiben, Abgleich 60 s) · iCal-Links (nur lesen)
- iPhones (PWA) ───────────┼─▶ Node-Server (Hono) ──┼─▶ Open-Meteo (Wetter, direkt vom Browser)
+ iPhones (PWA) ───────────┼─▶ Node-Server (Hono) ──┼─▶ Open-Meteo (Wetter, direkt vom Browser) · OpenStreetMap (Ort + Kartenbilder, über den Server)
  iOS-App/Kurzbefehle ─────┘   │  data/db.json      │
         ▲                     └─ SSE /api/stream ──┘  (Live-Updates an alle Geräte)
         └──────────────── Live-Änderungen ◀─────────
@@ -23,6 +23,7 @@
 - **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
 - **SyncAccount** = per Anmeldung (Google/Microsoft, OAuth+PKCE) oder App-Passwort (iCloud/CalDAV) verbundenes Konto, lesen + schreiben, zählt zum 5er-Limit. Zugangsdaten nur in `SyncAccountPrivate.secret` (serverseitig). Adapter je Anbieter: `server/sync/*`. Termine daraus tragen `remote` (Verweis zum Bearbeiten).
 - **Timetable** = Stundenplan einer Person (`periods`, `cells` mit Schlüssel „Tag-Stunde“), manuell gepflegt.
+- **geoCache** = nachgeschlagene Orte für die Karte im Termin (`server/geo.ts`, Nominatim): je Ortstext einmal, „nicht gefunden“ nach 7 Tagen neu; höchstens 1 Anfrage/s, nur beim Öffnen eines Termins. Kartenbilder holt der Server (eigene Kennung, 7 Tage im Speicher) – der Browser lädt nichts von fremden Seiten.
 - **holidayCache** = Feiertage (ein Land) und Schulferien (ein oder mehrere Länder, gleiche Ferien zusammengeführt) aus OpenHolidays; täglich erneuert, bleibt bei Netzausfall. Ohne Daten rechnet `shared/holidays.ts` die Feiertage aus. Im Kalender als `origin: 'holiday'`.
 - **Member.photo** = Version des Fotos in `data/photos/<id>.jpg|png|webp` (Rechte 600), Prüfung per Magic Bytes (`shared/image.ts`).
 - **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
@@ -31,7 +32,7 @@
 - **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim, je an die Sitzung gebunden – endet sie, endet die Erinnerung), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v18), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v19), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

@@ -287,6 +287,35 @@ test.describe('Eltern', () => {
     await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/events/${id}`, { method: 'DELETE' }))), ids);
   });
 
+  test('Termin mit Ort zeigt eine kleine Karte (ohne die App zu verlassen); Schalter aus ⇒ keine', async ({ page }) => {
+    // kein Netz zu OpenStreetMap im Test: Ort und Kartenbild simuliert
+    const asked: string[] = [];
+    await page.route('**/api/geo?*', (r) => { asked.push(new URL(r.request().url()).searchParams.get('q')!); return r.fulfill({ json: { lat: 52.5163, lon: 13.3777 } }); });
+    await page.route('**/api/geo/tile/**', (r) => r.fulfill({ path: join(import.meta.dirname, 'fixtures', 'tile.png'), contentType: 'image/png' }));
+    for (const [size, name] of [[IPAD, 'ipad'], [IPHONE, 'iphone']] as const) {
+      await page.setViewportSize(size);
+      await page.goto('/#/calendar');
+      await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
+      const map = page.getByRole('img', { name: 'Karte: Praxis Dr. Meyer' });
+      await expect(map).toBeVisible();
+      await expect(map.locator('img').first()).toHaveJSProperty('complete', true);
+      await expect(map.getByText('© OpenStreetMap')).toBeVisible(); // Namensnennung Pflicht
+      const [box, dlg] = [(await map.boundingBox())!, (await page.locator('.modal').boundingBox())!];
+      expect(box.x + box.width).toBeLessThanOrEqual(dlg.x + dlg.width); // nichts ragt heraus
+      await page.screenshot({ path: `test-results/karte-${name}.png` });
+      await page.getByRole('button', { name: 'Schließen' }).click();
+    }
+    expect(asked[0]).toBe('Praxis Dr. Meyer');
+    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendar: { map: on } }) }), v);
+    await set(false);
+    try {
+      await page.reload();
+      await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
+      await expect(page.locator('.modal')).toContainText('Praxis Dr. Meyer');
+      await expect(page.locator('.evmap')).toHaveCount(0);
+    } finally { await set(true); }
+  });
+
   test('Listen: To-Do füllt die Breite, mit Einkauf je die Hälfte', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');

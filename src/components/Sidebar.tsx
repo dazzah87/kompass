@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Apple, Backpack, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { api } from '../api';
-import { useTimetables } from '../hooks';
+import { useProblems, useTimetables } from '../hooks';
 import { useApp, type View } from '../ctx';
 import { CompassMark } from './CompassMark';
 import { Popover } from './ui';
 
 export function Sidebar() {
   const { view, go, goHome, settings, openEvent, quickAdd, canManage } = useApp();
+  const problems = useProblems(canManage);
   const plans = useTimetables();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);
@@ -41,7 +42,7 @@ export function Sidebar() {
           <span className="nav-label">{label}</span>
         </button>
       ))}
-      <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}`} onClick={() => go('settings')}>
+      <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}${problems.length ? ' has-dot' : ''}`} onClick={() => go('settings')}>
         <Gear size={26} strokeWidth={view === 'settings' ? 2.3 : 1.9} /><span className="nav-label">Mehr</span>
       </button>
       <div className="spacer" />

@@ -219,3 +219,18 @@ a.btn { text-decoration: none; }
 .remind-row input[type='time'], .remind-row input[type='date'] { width: auto; }
 .remind-row .seg { display: flex; width: 100%; }
 .remind-row .seg button { flex: 1 1 0; padding: 8px 0; min-width: 0; }
+
+/* Etwas klappt nicht: Messing-Punkt am Zahnrad, Hinweis oben in den Einstellungen */
+.has-dot { position: relative; }
+.has-dot::before { content: ''; position: absolute; top: 6px; right: 6px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px var(--app); }
+.card.problems { background: color-mix(in srgb, var(--brass) 16%, var(--app)); gap: 10px; margin-bottom: 14px; }
+.problem { display: flex; align-items: center; gap: 12px; }
+.problem .grow { display: flex; flex-direction: column; min-width: 0; }
+
+/* Kompass aufs Handy: QR-Code + nummerierte Schritte (echte Reihenfolge) */
+.phone-setup { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.phone-setup .qr { width: 168px; height: 168px; flex: none; border-radius: 12px; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1 1 240px; }
+.steps li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.steps .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); font-weight: 700; font-size: 14px; }
+.inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--pill)); }

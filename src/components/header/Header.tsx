@@ -1,6 +1,6 @@
 import { Search, Settings as Gear } from 'lucide-react';
 import { useApp } from '../../ctx';
-import { useNow } from '../../hooks';
+import { useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
@@ -10,7 +10,8 @@ const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists:
 
 /** Kopfzeile: Uhr | Familienname, Ansicht-Steuerung, Suche, Wetter, Personen-Filter, Einstellungen */
 export function Header({ online }: { online: boolean }) {
-  const { settings, view, go, compact, openSearch } = useApp();
+  const { settings, view, go, compact, openSearch, canManage } = useApp();
+  const problems = useProblems(canManage);
   const secs = settings.display.showSeconds;
   const now = useNow(secs ? 1000 : 10_000);
   return (
@@ -30,7 +31,7 @@ export function Header({ online }: { online: boolean }) {
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={24} /></button>
         <WeatherChip />
         {view !== 'settings' && <FamilyBar />}
-        <button className="gear press" onClick={() => go('settings')} aria-label="Einstellungen"><Gear size={26} /></button>
+        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={() => go('settings')} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={26} /></button>
       </div>
     </header>
   );

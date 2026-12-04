@@ -47,12 +47,21 @@ describe('migrate v9 -> v10', () => {
   });
 });
 
+describe('migrate v13 -> v14', () => {
+  it('Ruhemodus-Zeiten 22–6 Uhr, übrige Anzeige-Einstellungen bleiben', () => {
+    const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(14);
+    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 } });
+  });
+});
+
 describe('migrate v12 -> v13', () => {
   it('Aufgaben ohne Erinnerung, Wochenvorschau standardmäßig an', () => {
     const old = { ...seed(), version: 12, todos: [{ id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', createdAt: '', createdBy: null }],
       users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all' } }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(13);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0].remind).toBeNull();
     expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: true });
   });

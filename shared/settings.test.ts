@@ -45,3 +45,10 @@ describe('Feiertage/Schulferien-Einstellung', () => {
     expect(mergeSettings(DEFAULT_SETTINGS, { calendar: { defaultView: 'day' } }).calendar.defaultView).toBe('day');
   });
 });
+
+describe('Ruhemodus-Zeiten', () => {
+  it('nur gültige Stunden, einzeln änderbar', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { quiet: { from: 21 } } }).display.quiet).toEqual({ from: 21, to: 6 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { quiet: { from: 30, to: -1 } } }).display.quiet).toEqual({ from: 22, to: 6 });
+  });
+});

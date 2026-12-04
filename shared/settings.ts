@@ -26,6 +26,8 @@ export interface Settings {
     /** Nach X Minuten ohne Beruehrung zurueck zu "Kalender, heute". 0 = aus */
     idleMinutes: number;
     showSeconds: boolean;
+    /** Ruhemodus nachts am Wand-Display: grosse gedimmte Uhr + naechster Termin (from–to Uhr, ueber Mitternacht) */
+    quiet: { from: number; to: number };
   };
   todos: { keepDoneDays: number };
   features: { mealPlanner: boolean };
@@ -41,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false },
-  display: { idleMinutes: 5, showSeconds: false },
+  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3 },
   features: { mealPlanner: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
@@ -90,6 +92,10 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   next.display = {
     idleMinutes: or(int(d.idleMinutes, 0, 120), cur.display.idleMinutes),
     showSeconds: or(bool(d.showSeconds), cur.display.showSeconds),
+    quiet: {
+      from: or(int(obj(d.quiet).from, 0, 23), cur.display.quiet?.from ?? DEFAULT_SETTINGS.display.quiet.from),
+      to: or(int(obj(d.quiet).to, 0, 23), cur.display.quiet?.to ?? DEFAULT_SETTINGS.display.quiet.to),
+    },
   };
   next.todos = { keepDoneDays: or(int(obj(p.todos).keepDoneDays, 0, 60), cur.todos.keepDoneDays) };
   next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };

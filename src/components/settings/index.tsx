@@ -10,6 +10,7 @@ import { FamilySettings } from './FamilySettings';
 import { GeneralSettings } from './GeneralSettings';
 import { UsersSettings } from './UsersSettings';
 import { VersionInfo } from './VersionInfo';
+import { ProblemBanner } from './ProblemBanner';
 
 type Tab = 'display' | 'family' | 'account' | 'general' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
@@ -54,6 +55,7 @@ export function SettingsView() {
         )}
       </nav>
       <div className="pane">
+        <ProblemBanner onLook={() => setTab('family')} />
         {tab === 'display' && <DisplaySettings advanced={advanced && canManage} />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings advanced={advanced} />}

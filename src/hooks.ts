@@ -6,6 +6,7 @@ import { api } from './api';
 import { fetchWeather } from './lib/weather';
 import { eventHidden } from './lib/undo';
 import { useUndoKeys } from './useUndo';
+import { findProblems } from '../shared/problems';
 
 const MIN = 60_000;
 
@@ -69,6 +70,13 @@ export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: api
 export const useMembers = () => useQuery({ queryKey: ['members'], queryFn: api.members });
 export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: api.calendars });
 export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts });
+
+/** Was klappt im Hintergrund nicht? (nur fuer Eltern – nur sie koennen es beheben) */
+export function useProblems(enabled: boolean) {
+  const cals = useQuery({ queryKey: ['calendars'], queryFn: api.calendars, enabled, refetchInterval: 10 * MIN });
+  const accs = useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts, enabled, refetchInterval: 10 * MIN });
+  return useMemo(() => (enabled ? findProblems(cals.data ?? [], accs.data ?? []) : []), [enabled, cals.data, accs.data]);
+}
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
 /** Aufgaben – ohne die gerade geloeschten (noch rueckgaengig machbar) */

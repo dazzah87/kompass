@@ -65,6 +65,15 @@ export function DisplaySettings({ advanced = false }: { advanced?: boolean }) {
         <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
           <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
         </SetRow>
+        <SetRow title="Ruhemodus nachts" hint={`große gedimmte Uhr + nächster Termin, ${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-Display`}>
+          <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
+        </SetRow>
+        {canManage && (
+          <SetRow title="Ruhemodus-Zeit" hint="gilt für alle Geräte">
+            <HourRange label="Ruhemodus" from={settings.display.quiet.from} to={settings.display.quiet.to}
+              onFrom={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, to: v } } })} />
+          </SetRow>
+        )}
         {fullscreenSupported() && !isStandalone() && (
           <SetRow title="Vollbild" hint="ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
         )}

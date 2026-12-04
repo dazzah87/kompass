@@ -8,9 +8,11 @@ export interface DevicePrefs {
   density: 'compact' | 'normal' | 'large';
   /** Bildschirm wachhalten (Wand-iPad: an; am iPhone meist aus) */
   awake: boolean;
+  /** Ruhemodus nachts: auto = nur mit Wand-Display-Login */
+  quiet: 'auto' | 'on' | 'off';
 }
 
-export const DEFAULT_PREFS: DevicePrefs = { theme: 'family', view: 'family', density: 'normal', awake: true };
+export const DEFAULT_PREFS: DevicePrefs = { theme: 'family', view: 'family', density: 'normal', awake: true, quiet: 'auto' };
 export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 46, normal: 58, large: 74 };
 const KEY = 'pk.prefs';
 
@@ -19,6 +21,7 @@ export function loadPrefs(): DevicePrefs {
     const p: DevicePrefs = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
     if (p.view !== 'family' && !CAL_VIEWS.includes(p.view)) p.view = 'family'; // Ansicht gibt es nicht mehr
     if (typeof p.awake !== 'boolean') p.awake = DEFAULT_PREFS.awake;
+    if (!['auto', 'on', 'off'].includes(p.quiet)) p.quiet = DEFAULT_PREFS.quiet;
     return p;
   } catch {
     return DEFAULT_PREFS;

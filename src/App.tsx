@@ -14,6 +14,7 @@ import { Sidebar } from './components/Sidebar';
 import { ChoresView } from './components/todos/ChoresView';
 import { ListsView } from './components/todos/ListsView';
 import { TodoModal } from './components/todos/TodoModal';
+import { QuietScreen } from './components/QuietScreen';
 import { ToastBar } from './components/ui';
 import { useIdle, useSyncReturn, useToast } from './appHooks';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
@@ -134,6 +135,7 @@ function Shell({ me }: { me: User }) {
       {quick && <TodoModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
+      <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}
     </Ctx.Provider>
   );

@@ -312,7 +312,7 @@ test.describe('Eltern', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
-    const card = page.locator('.card', { hasText: 'Erinnerungen' });
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Erinnerungen$/ }) });
     await expect(card.getByTestId('push-hint')).toContainText('Zum Home-Bildschirm');
     await expect(card.getByRole('button', { name: 'Einschalten' })).toHaveCount(0);
     await page.screenshot({ path: 'test-results/erinnerungen-iphone.png', fullPage: true });
@@ -336,7 +336,7 @@ test.describe('Eltern', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
-    const card = page.locator('.card', { hasText: 'Erinnerungen' });
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Erinnerungen$/ }) });
     await card.getByRole('button', { name: 'Einschalten' }).click();
     await expect(card).toContainText('Eingeschaltet. Tippe auf „Test senden“');
     await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
@@ -624,6 +624,54 @@ test.describe('Eltern', () => {
     const h = await page.locator('.board .card .scroll').first().evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThan(40);
     await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });
+  });
+
+  test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
+    const twoHours = new Date(Date.now() - 3 * 3600_000).toISOString();
+    await page.route('**/api/calendars', async (r) => {
+      const res = await r.fetch();
+      const list = await res.json();
+      await r.fulfill({ json: [...list, { id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, enabled: true, lastSync: twoHours, lastError: 'HTTP 404' }] });
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const banner = page.getByTestId('problems');
+    await expect(banner).toContainText('„schule.ics“ lädt nicht');
+    await banner.getByRole('button', { name: 'Ansehen' }).click();
+    await expect(page.locator('.tab.on')).toHaveText(/Familie/);
+    await page.screenshot({ path: 'test-results/problem-ipad.png' });
+  });
+
+  test('Kompass aufs Handy: QR-Code am iPad, am iPhone nur die Schritte', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { hasText: 'Kompass aufs Handy' });
+    await expect(card.getByTestId('qr')).toBeVisible();
+    await expect(card.locator('.steps li')).toHaveCount(4);
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'test-results/handy-ipad.png' });
+  });
+
+  test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
+    const night = new Date(); night.setHours(23, 0, 0, 0);
+    await page.clock.install({ time: night });
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    await expect(page.getByTestId('quiet')).toHaveCount(0);
+    await page.clock.fastForward('02:10');
+    const quiet = page.getByTestId('quiet');
+    await expect(quiet).toBeVisible();
+    await expect(quiet).toContainText('23:02');
+    await page.clock.runFor(1500); // Einblenden abwarten
+    await page.screenshot({ path: 'test-results/ruhemodus-ipad.png', animations: 'disabled' });
+    await quiet.click();
+    await expect(quiet).toHaveCount(0);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

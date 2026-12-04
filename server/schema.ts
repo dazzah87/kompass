@@ -4,7 +4,7 @@ import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 13;
+export const DB_VERSION = 14;
 
 export interface Session {
   id: string;
@@ -171,6 +171,10 @@ export function migrate(raw: any): Db {
     // Aufgaben mit Uhrzeit-Erinnerung; Wochenvorschau je Login (Standard: an – ergaenzt normalizeReminders unten)
     db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null }));
     db.version = 13;
+  }
+  if (db.version === 13) {
+    // Ruhemodus-Zeiten (settings.display.quiet) – ergaenzt normalizeSettings beim Laden mit 22–6 Uhr
+    db.version = 14;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs'] as const) db[k] ??= [];
   db.holidayCache ??= null;

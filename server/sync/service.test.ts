@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, getDb } from '../store';
 import { testApp } from '../test-utils';
-import { clearCache, pollOnce } from './service';
+import { clearCache, loadCalendars, pollOnce, remoteEvents } from './service';
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
@@ -112,5 +112,54 @@ describe('Sync mit Google (simuliert)', () => {
   it('Person löschen trennt auch ihre Konten', async () => {
     await t.call('DELETE', '/members/m-2', { cookie: admin });
     expect(getDb().accounts).toHaveLength(0);
+  });
+
+  it('Zugang vom Anbieter abgelehnt (401), obwohl er noch gültig schien: einmal erneuern und wiederholen', async () => {
+    getDb().accounts[0]!.secret = { accessToken: 'abgelaufen', refreshToken: 'r', expiresAt: Date.now() + 3600_000 };
+    const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(ev.map((e) => e.title)).toContain('Zahnarzt');
+    expect(calls.filter((c) => c.url.startsWith('https://oauth2.googleapis.com/token'))).toHaveLength(1);
+  });
+
+  it('ein kaputtes Konto blockiert die anderen nicht; Fehler wird gemeldet und verschwindet wieder', async () => {
+    getDb().accounts.push(account({ id: 'acc2', memberId: null, email: 'kaputt@gmail.com', calendars: [{ id: 'k', name: 'Schule', enabled: true, writable: true }] }));
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes('/calendars/k/') ? Promise.resolve(new Response('{}', { status: 500 })) : fakeGoogle(input, init)));
+    const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(new Set(ev.map((e) => e.title))).toEqual(new Set(['Zahnarzt'])); // die anderen kommen trotzdem
+    expect(ev[0]).toMatchObject({ memberIds: ['m-2'], calendarName: 'nutzer@gmail.com' });
+    const broken = getDb().accounts.find((a) => a.id === 'acc2')!;
+    expect(broken.lastError).toBeTruthy();
+    await pollOnce(); // auch der Abgleich meldet den Fehler, statt abzubrechen
+    expect(broken.lastError).toBeTruthy();
+    vi.stubGlobal('fetch', vi.fn(fakeGoogle));
+    clearCache('acc2');
+    const again = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(broken.lastError).toBeNull();
+    // Termin aus einem Neben-Kalender: „Konto · Kalender“, ohne Person
+    expect(again.find((e) => e.calendarId === 'k')).toMatchObject({ calendarName: 'kaputt@gmail.com · Schule', memberIds: [] });
+  });
+
+  it('zwischengespeichert: zweiter Abruf im selben Zeitraum fragt Google nicht erneut', async () => {
+    await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    const n = calls.length;
+    await remoteEvents(new Date('2026-12-02'), new Date('2026-12-05')); // liegt im schon geladenen Fenster
+    expect(calls.length).toBe(n);
+  });
+
+  it('Kalenderliste neu laden: Auswahl bleibt, Standard-Kalender nur, wenn beschreibbar', async () => {
+    const acc = getDb().accounts[0]!;
+    acc.calendars[0]!.enabled = false;
+    acc.defaultCalendarId = 'weg';
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).includes('/calendarList')
+      ? Promise.resolve(new Response(JSON.stringify({ items: [
+        { id: 'primary', summary: 'nutzer@gmail.com', primary: true, accessRole: 'owner' },
+        { id: 'familie', summary: 'Familie', accessRole: 'owner' },
+        { id: 'feiertage', summary: 'Feiertage', accessRole: 'reader' },
+      ] }), { status: 200 }))
+      : fakeGoogle(input, init)));
+    await loadCalendars(acc);
+    expect(acc.calendars.find((c) => c.id === 'primary')!.enabled).toBe(false); // Auswahl erhalten
+    expect(acc.defaultCalendarId).toBe('familie'); // erster beschreibbarer, eingeschalteter
   });
 });

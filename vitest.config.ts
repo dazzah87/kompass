@@ -14,7 +14,7 @@ export default defineConfig({
       exclude: ['**/*.test.ts', 'server/test-utils.ts', 'server/test-push.ts', 'server/index.ts', 'server/cli.ts', 'server/restore-cli.ts', 'src/lib/system.ts', 'src/lib/photo.ts'],
       reporter: ['text-summary', 'html'],
       reportsDirectory: 'coverage',
-      thresholds: { statements: 88, branches: 80, functions: 89, lines: 91 },
+      thresholds: { statements: 93, branches: 88, functions: 93, lines: 95 },
     },
   },
 });

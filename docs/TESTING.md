@@ -44,7 +44,7 @@ npx vitest -t "CSRF"                  # nach Name
 npm run test:watch                    # beim Entwickeln
 ```
 
-**Abdeckung:** `npm run check` bricht ab, wenn sie unter die Schwellen in `vitest.config.ts` fällt (Anweisungen 88 %, Zweige 80 %, Funktionen 89 %, Zeilen 91 %). Schwellen nur anheben, nie senken.
+**Abdeckung:** `npm run check` bricht ab, wenn sie unter die Schwellen in `vitest.config.ts` fällt (Anweisungen 93 %, Zweige 88 %, Funktionen 93 %, Zeilen 95 %; erreicht: alle über 90 %). Schwellen nur anheben, nie senken.
 
 **Harness** (`server/test-utils.ts`): `testApp()` startet die App mit frischer Datenbank in einem Temp-Ordner (kein Netzwerk).
 Helfer: `setupAdmin()`, `userCookie(admin, name, rolle)`, `call(methode, pfad, {body, cookie, token})`.

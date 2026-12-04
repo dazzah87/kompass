@@ -22,6 +22,25 @@ describe('migrate', () => {
     expect(db.settings.display.showSeconds).toBe(true);
     expect(db.users).toEqual([]);
   });
+
+  it('sehr alte, fast leere Datei: fehlende Listen werden angelegt, nichts stürzt ab', () => {
+    const db = migrate({ version: 1, settings: {} });
+    expect(db.version).toBe(DB_VERSION);
+    expect([db.todos, db.calendars, db.members, db.events, db.pushSubs, db.sessions]).toEqual([[], [], [], [], [], []]);
+    expect(db.starTotals).toEqual({});
+  });
+
+  it('Farben unbekannt bleiben, Erst-Anmeldung aus letzter Anmeldung; Termine ohne Person', () => {
+    const db = migrate({
+      version: 2, settings: {}, todos: [], calendars: [], events: [{ id: 'e', title: 'X', start: '2026-01-01', end: '2026-01-02', allDay: true, memberId: null }],
+      members: [{ id: 'a', name: 'Nutzer 1', color: '#123456', emoji: '' }],
+      users: [{ id: 'u', name: 'nutzer1', role: 'admin', lastLoginAt: '2026-01-01T00:00:00Z' }, { id: 'v', name: 'nutzer2', role: 'parent' }],
+      sessions: [],
+    });
+    expect(db.members[0]!.color).toBe('#123456');
+    expect(db.users.map((u) => u.onboardedAt)).toEqual(['2026-01-01T00:00:00Z', null]);
+    expect(db.events[0]!.memberIds).toEqual([]);
+  });
 });
 
 describe('migrate v3 -> v4', () => {

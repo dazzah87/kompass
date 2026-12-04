@@ -62,7 +62,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     db.starTotals = {};
     for (const l of db.todoLog ?? []) db.starTotals[l.memberId] = (db.starTotals[l.memberId] ?? 0) + 1;
   },
-  // Karte im Termin: Zwischenspeicher fuer nachgeschlagene Orte; Schalter settings.calendar.map (normalizeSettings, Standard an)
+  // Karte im Termin: Zwischenspeicher fuer nachgeschlagene Orte; Schalter settings.calendar.map (normalizeSettings; seit v21 Standard aus)
   18: (db) => { db.geoCache = {}; },
   // Stufen: gefeierte Beförderung fuer die ganze Familie merken (vorher je Geraet)
   19: (db) => { db.rankSeen = {}; },

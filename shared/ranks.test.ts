@@ -27,4 +27,8 @@ describe('promotion', () => {
     expect(promotion(11, 10)).toBeNull(); // wieder geöffnet: keine Feier
     expect(promotion(29, 30)?.icon).toBe('🗺️');
   });
+  it('jede Stufe nur einmal feiern (abhaken – öffnen – abhaken)', () => {
+    expect(promotion(9, 10, 1)).toBeNull(); // Wanderer (1) schon gefeiert
+    expect(promotion(29, 30, 1)?.name).toBe('Pfadfinder');
+  });
 });

@@ -296,7 +296,7 @@ test.describe('Eltern', () => {
       await page.setViewportSize(size);
       await page.goto('/#/calendar');
       await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
-      const map = page.getByRole('img', { name: 'Karte: Praxis Dr. Meyer' });
+      const map = page.getByRole('group', { name: 'Karte: Praxis Dr. Meyer' });
       await expect(map).toBeVisible();
       await expect(map.locator('img').first()).toHaveJSProperty('complete', true);
       await expect(map.getByText('© OpenStreetMap')).toBeVisible(); // Namensnennung Pflicht
@@ -794,8 +794,11 @@ test.describe('Eltern', () => {
     await kidCol.getByRole('button', { name: 'Vorlagen' }).click();
     const pick = page.getByRole('dialog').filter({ hasText: 'Vorlagen für' });
     await expect(pick.locator('h4').first()).toHaveText('Für Kinder'); // Kind: Kinder-Vorlagen zuerst
-    await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).click();
+    // Doppeltippen (Kinder!) legt nur eine Aufgabe an
+    await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).dblclick();
     await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
+    await expect.poll(() => page.evaluate(() => fetch('/api/todos').then((r) => r.json())
+      .then((ts: { title: string }[]) => ts.filter((t) => t.title === 'Haustier füttern').length))).toBe(1);
     await page.screenshot({ path: 'test-results/vorlagen-ipad.png' });
     await pick.getByRole('button', { name: 'Schließen' }).click();
     await expect(kidCol.locator('.scroll')).toContainText('Haustier füttern');
@@ -845,6 +848,14 @@ test.describe('Eltern', () => {
     await party.click();
     await expect(day.locator('.kid-rank')).toContainText('Wanderer');
     await page.screenshot({ path: 'test-results/stufe-ipad.png' });
+    // abhaken – öffnen – abhaken: keine zweite Feier
+    total = 9;
+    await day.locator('.kid-card.done').first().click();
+    await expect(day.locator('.kid-rank')).toContainText('Entdecker');
+    total = 10;
+    await day.locator('.kid-card:not(.done)').first().click();
+    await expect(day.locator('.kid-rank')).toContainText('Wanderer');
+    await expect(page.locator('.kid-party')).toHaveCount(0);
     await day.locator('.kid-card.done').first().click(); // zurück
     await day.getByRole('button', { name: 'Schließen' }).click();
   });

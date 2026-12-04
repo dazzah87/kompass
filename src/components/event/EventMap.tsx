@@ -20,7 +20,7 @@ export function EventMap({ place, color }: { place: string | undefined; color?: 
   const p = geo.data;
   if (!p || p.lat === null || p.lon === null || broken) return null;
   return (
-    <div className="evmap" role="img" aria-label={`Karte: ${q}`} style={color ? cssVars({ '--c': color }) : undefined}>
+    <div className="evmap" role="group" aria-label={`Karte: ${q}`} style={color ? cssVars({ '--c': color }) : undefined}>
       <div className="evmap-in" style={{ width: W, height: H, marginLeft: -W / 2 }}>
         {tilesFor({ lat: p.lat, lon: p.lon }, W, H).map((t) => (
           <img key={`${t.x}/${t.y}`} src={`/api/geo/tile/${t.z}/${t.x}/${t.y}`} alt="" draggable={false} style={{ left: t.left, top: t.top }} onError={() => setBroken(true)} />

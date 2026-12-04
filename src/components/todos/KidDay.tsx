@@ -34,7 +34,7 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
         <div className="kid-stars" aria-label={`${stars} Sterne diese Woche`}>⭐ {stars}<small>diese Woche</small></div>
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
-      {settings.todos.ranks && <KidRank total={count?.total} />}
+      {settings.todos.ranks && <KidRank memberId={member.id} total={count?.total} />}
       <div className="kid-body">
         {SLOTS.map((slot) => {
           const list = todos.filter((t) => slotOf(t) === slot);

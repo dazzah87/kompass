@@ -3,15 +3,25 @@ import { useEffect, useRef, useState } from 'react';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { cssVars } from '../ui';
 
-export function KidRank({ total }: { total: number | undefined }) {
+/** Hoechste schon gefeierte Stufe je Kind (dieses Geraet) */
+const seenKey = (id: string) => `pk.rankSeen.${id}`;
+const readSeen = (id: string) => { try { return Number(localStorage.getItem(seenKey(id)) ?? -1); } catch { return -1; } };
+
+export function KidRank({ memberId, total }: { memberId: string; total: number | undefined }) {
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
   useEffect(() => {
     // erst ab dem zweiten bekannten Wert: Öffnen allein ist keine Beförderung
     if (total === undefined) return;
-    if (prev.current !== undefined) { const p = promotion(prev.current, total); if (p) setParty(p); }
+    if (prev.current !== undefined) {
+      const p = promotion(prev.current, total, readSeen(memberId));
+      if (p) {
+        setParty(p);
+        try { localStorage.setItem(seenKey(memberId), String(rankFor(total).index)); } catch { /* privater Modus */ }
+      }
+    }
     prev.current = total;
-  }, [total]);
+  }, [total, memberId]);
   const s = rankFor(total ?? 0);
   return (
     <>

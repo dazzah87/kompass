@@ -3,7 +3,7 @@
 //  - nur wenn jemand einen Termin öffnet (keine Serienabfragen), höchstens 1 Anfrage pro Sekunde
 //  - eigene Kennung (User-Agent aus net.ts), jede Adresse dauerhaft gespeichert, Kacheln mind. 7 Tage
 //  - Namensnennung „© OpenStreetMap“ auf der Karte (EventMap.tsx)
-import { geoKey, validTile, type GeoPoint } from '../shared/geo.ts';
+import { geoKey, MAP_ZOOM, validTile, type GeoPoint } from '../shared/geo.ts';
 import { request } from './net.ts';
 import { getDb, nowIso, save } from './store.ts';
 
@@ -16,14 +16,19 @@ const MISS_RETRY = 7 * DAY;
 const TILE_TTL = 7 * DAY;
 const MAX_TILES = 400;
 const MAX_PLACES = 1000;
+/** Mehr wartende Ortsanfragen als das = Missbrauch oder Störung: ablehnen statt endlos anstellen */
+const MAX_WAITING = 20;
 
 // ---------- höchstens 1 Anfrage pro Sekunde an Nominatim (Warteschlange) ----------
 let queue: Promise<unknown> = Promise.resolve();
 let lastAt = 0;
 export let GAP_MS = 1100;
 export const setGap = (ms: number) => { GAP_MS = ms; lastAt = 0; };
+let waiting = 0;
 function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(async () => {
+  if (waiting >= MAX_WAITING) return Promise.reject(new Error('Zu viele Ortsanfragen'));
+  waiting++;
+  const run = queue.finally(() => { waiting--; }).then(async () => {
     const wait = lastAt + GAP_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastAt = Date.now();
@@ -71,7 +76,8 @@ function remember(key: string, p: GeoPoint | null) {
 const tiles = new Map<string, { data: Buffer; type: string; at: number }>();
 
 export async function tile(z: number, x: number, y: number): Promise<{ data: Buffer; type: string } | null> {
-  if (!validTile(z, x, y)) return null;
+  // nur die Zoomstufe, die die Karte im Termin braucht – der Server ist kein allgemeiner Kartendienst
+  if (z !== MAP_ZOOM || !validTile(z, x, y)) return null;
   const key = `${z}/${x}/${y}`;
   const have = tiles.get(key);
   if (have && Date.now() - have.at < TILE_TTL) return have;

@@ -47,6 +47,12 @@ describe('Ort nachschlagen', () => {
     const gaps = calls.slice(1).map((c, i) => c.at - calls[i].at);
     for (const g of gaps) expect(g).toBeGreaterThanOrEqual(115);
   });
+  it('zu viele wartende Anfragen werden abgelehnt statt endlos angestellt', async () => {
+    setGap(30);
+    const all = await Promise.allSettled(Array.from({ length: 25 }, (_, i) => geocode(`Ort Nummer ${i}`)));
+    expect(all.filter((r) => r.status === 'rejected').length).toBeGreaterThanOrEqual(4);
+    expect(calls.length).toBeLessThanOrEqual(21);
+  });
   it('nicht gefunden wird gemerkt; Netzfehler nicht (nächstes Öffnen versucht es neu)', async () => {
     mode = 'none';
     expect((await t.call('GET', '/geo?q=Nirgendwo%20123', { cookie: admin })).json).toEqual({ lat: null, lon: null });
@@ -75,6 +81,7 @@ describe('Kartenbilder', () => {
     expect(calls.map((c) => c.url)).toEqual(['https://tile.openstreetmap.org/16/35203/21493.png']);
     expect((await t.call('GET', '/geo/tile/16/99999999/1', { cookie: admin })).status).toBe(400);
     expect((await t.call('GET', '/geo/tile/20/1/1', { cookie: admin })).status).toBe(400);
+    expect((await t.call('GET', '/geo/tile/10/1/1', { cookie: admin })).status).toBe(400); // nur die Karten-Zoomstufe
     mode = 'html';
     expect((await t.call('GET', '/geo/tile/16/1/1', { cookie: admin })).status).toBe(502);
   });

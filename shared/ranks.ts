@@ -25,9 +25,10 @@ export function rankFor(total: number): RankState {
   return { index, rank, next, toNext: next.from - stars, progress: (stars - rank.from) / (next.from - rank.from) };
 }
 
-/** Wurde mit dem Sprung von `before` auf `after` Sterne eine neue Stufe erreicht? Dann diese, sonst null. */
-export function promotion(before: number, after: number): Rank | null {
+/** Wurde mit dem Sprung von `before` auf `after` Sterne eine neue Stufe erreicht? Dann diese, sonst null.
+ *  `seen` = hoechste schon gefeierte Stufe (Index): abhaken, oeffnen, wieder abhaken feiert nicht noch einmal. */
+export function promotion(before: number, after: number, seen = -1): Rank | null {
   const a = rankFor(before).index;
   const b = rankFor(after);
-  return b.index > a ? b.rank : null;
+  return b.index > a && b.index > seen ? b.rank : null;
 }

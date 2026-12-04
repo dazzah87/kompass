@@ -17,6 +17,9 @@ self.addEventListener('notificationclick', (event) => {
   const url = new URL(event.notification.data?.url || '/', self.location.origin).href;
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
     const open = wins.find((w) => w.url.startsWith(self.location.origin));
-    return open ? open.focus() : self.clients.openWindow(url);
+    if (!open) return self.clients.openWindow(url);
+    // App laeuft schon: ihr sagen, welche Seite (z. B. #/chores), dann nach vorne holen
+    open.postMessage({ type: 'kompass-open', url });
+    return open.focus();
   }));
 });

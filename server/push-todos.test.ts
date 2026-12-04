@@ -77,4 +77,18 @@ describe('Wochenvorschau', () => {
     await checkReminders(at);
     expect(sent.map((b) => decrypt(b, dev)).filter((m) => m.tag?.startsWith('woche-'))).toEqual([]);
   });
+
+  it('eigene Uhrzeit: Sonntag 9:00 statt 18:00', async () => {
+    const sun = nextSunday();
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '09:00' } });
+    const tags = async (hhmm: string) => {
+      const at = zonedTime(sun, hhmm, TZ);
+      sent.length = 0;
+      getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+      await checkReminders(at);
+      return sent.map((b) => decrypt(b, dev).tag).filter((x: string) => x?.startsWith('woche-'));
+    };
+    expect(await tags('09:00')).toEqual([`woche-${addDay(sun, 1)}`]);
+    expect(await tags('18:00')).toEqual([]);
+  });
 });

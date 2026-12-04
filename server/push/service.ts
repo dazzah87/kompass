@@ -84,10 +84,10 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))),
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo))),
   ];
-  // Sonntag 18 Uhr: Vorschau auf die kommende Woche (je Login abschaltbar)
-  const monday = previewDue(last, now, TZ);
-  const weekly = monday ? users.filter((u) => u.reminders.weekly) : [];
-  if (monday && weekly.length) {
+  // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar
+  const weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
+  const monday = weekly.length ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
+  if (monday) {
     const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
     sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ))));
   }

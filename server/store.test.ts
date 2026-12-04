@@ -47,11 +47,20 @@ describe('migrate v9 -> v10', () => {
   });
 });
 
+describe('migrate v15 -> v16', () => {
+  it('Wochenvorschau-Uhrzeit 18:00, vorhandene Wahl bleibt', () => {
+    const old = { ...seed(), version: 15, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all', weekly: false } }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(16);
+    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00' });
+  });
+});
+
 describe('migrate v14 -> v15', () => {
   it('leeres Sterne-Protokoll', () => {
     const { todoLog: _l, ...rest } = seed();
     const db = migrate({ ...rest, version: 14 } as Record<string, unknown>);
-    expect(db.version).toBe(15);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.todoLog).toEqual([]);
   });
 });
@@ -72,7 +81,7 @@ describe('migrate v12 -> v13', () => {
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0].remind).toBeNull();
-    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: true });
+    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: true, weeklyAt: '18:00' });
   });
 });
 
@@ -96,7 +105,7 @@ describe('migrate v10 -> v11', () => {
     expect(db.pushSubs).toEqual([]);
     expect(db.vapid).toBeNull();
     expect(db.remindersCheckedAt).toBeNull();
-    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine', weekly: true });
+    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
     expect(db.users[0].passwordHash).toBe('x');
   });
 });
@@ -169,5 +178,13 @@ describe('maintainTodos', () => {
     maintainTodos(now);
     const state = Object.fromEntries(getDb().todos.map((t) => [t.id, t.done]));
     expect(state).toEqual({ 'daily-gestern': false, 'daily-heute': true, 'weekly-letzte-woche': false, 'weekly-montag': true, 'einmal-neu': true });
+  });
+});
+
+describe('Migrationsschritte', () => {
+  it('lückenlos von Version 1 bis DB_VERSION – ein vergessener Schritt fällt hier auf', async () => {
+    const { STEPS } = await import('./migrations.ts');
+    const have = Object.keys(STEPS).map(Number).sort((a, b) => a - b);
+    expect(have).toEqual(Array.from({ length: DB_VERSION - 1 }, (_, i) => i + 1));
   });
 });

@@ -21,6 +21,7 @@ import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
+import { listenForPushNavigation } from './lib/push';
 
 const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'settings'];
 const THEME_META: Record<string, string> = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' };
@@ -92,7 +93,8 @@ function Shell({ me }: { me: User }) {
   useEffect(() => {
     const onHash = () => setView(viewFromHash());
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const stopPush = listenForPushNavigation();
+    return () => { window.removeEventListener('hashchange', onHash); stopPush(); };
   }, []);
   // Bildschirm wachhalten nach Geraete-Einstellung. Browser verlangen dafuer ein Tippen -> beim ersten Tippen anfordern.
   useEffect(() => {

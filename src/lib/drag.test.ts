@@ -42,3 +42,13 @@ describe('swipeDirection', () => {
     expect(swipeDirection(-120, 0, 1200)).toBe(0); // zu langsam (eher Ziehen)
   });
 });
+
+describe('swipeOffset', () => {
+  it('folgt waagerecht gedämpft, senkrecht gar nicht', async () => {
+    const { swipeOffset } = await import('../components/calendar/useSwipe');
+    expect(swipeOffset(100, 10)).toBe(30);
+    expect(swipeOffset(-50, 5)).toBe(-15);
+    expect(swipeOffset(10, 0)).toBe(0);
+    expect(swipeOffset(100, 90)).toBe(0);
+  });
+});

@@ -25,7 +25,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | POST | `/auth/login`, `/auth/token`, `/auth/logout` | – | Anmeldung |
 | GET | `/me` · PUT `/me/profile` · POST `/me/onboarded` | alle | eigenes Konto, Profil (Name/Emoji/Farbe) |
 | PUT | `/me/password` · GET/DELETE `/me/sessions[/:id]` · POST `/me/tokens` | Eltern | Konto-Sicherheit |
-| PUT | `/me/reminders` `{lead, scope, weekly}` | Eltern | Erinnerungen: `lead` Minuten vor Beginn (0, 5, 15, 30, 60, 120), `scope` `mine` (eigene + Familie) oder `all` (gilt auch für Aufgaben), `weekly` = Wochenvorschau Sonntag 18 Uhr; Unbekanntes ⇒ 15/`mine`/an |
+| PUT | `/me/reminders` `{lead, scope, weekly, weeklyAt}` | Eltern | Erinnerungen: `lead` Minuten vor Beginn (0, 5, 15, 30, 60, 120), `scope` `mine` (eigene + Familie) oder `all` (gilt auch für Aufgaben), `weekly` = Wochenvorschau sonntags um `weeklyAt` (HH:MM, Standard 18:00); Unbekanntes ⇒ 15/`mine`/an/18:00 |
 | GET | `/push/key` | Eltern | öffentlicher VAPID-Schlüssel `{publicKey}` für `pushManager.subscribe` |
 | GET/POST/DELETE | `/push/subscriptions[/:id]` | Eltern | eigene Geräte mit Erinnerungen; POST = `PushSubscription.toJSON()` (`endpoint` nur bei Apple/Google/Mozilla/Microsoft, max. 10 Geräte), Antwort ohne Adresse/Schlüssel. Ein Gerät gehört zur **Anmeldung**, mit der es eingeschaltet wurde: Abmelden, Passwortwechsel, Ablauf oder Rolle „Wand-Display“ beenden seine Erinnerungen |
 | POST | `/push/test` | Eltern | Testnachricht an alle eigenen Geräte ⇒ `{sent, total}` |

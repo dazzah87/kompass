@@ -83,3 +83,27 @@ export function b64(buf: ArrayBuffer | ArrayBufferView | null | undefined): stri
   const bytes = buf instanceof ArrayBuffer ? new Uint8Array(buf) : new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+
+/** Ziel aus einer Mitteilung (nur eigene Adresse) ⇒ Seiten-Anker wie „#/chores“; sonst null */
+export function hashFromUrl(url: unknown, origin: string): string | null {
+  if (typeof url !== 'string') return null;
+  try {
+    const u = new URL(url, origin);
+    if (u.origin !== origin) return null;
+    return u.hash.startsWith('#/') ? u.hash : '#/';
+  } catch {
+    return null;
+  }
+}
+
+/** Mitteilung angetippt, waehrend Kompass offen ist: zur passenden Seite wechseln */
+export function listenForPushNavigation(): () => void {
+  if (!('serviceWorker' in navigator)) return () => undefined;
+  const on = (e: MessageEvent) => {
+    if (e.data?.type !== 'kompass-open') return;
+    const hash = hashFromUrl(e.data.url, location.origin);
+    if (hash && hash !== location.hash) location.hash = hash;
+  };
+  navigator.serviceWorker.addEventListener('message', on);
+  return () => navigator.serviceWorker.removeEventListener('message', on);
+}

@@ -6,7 +6,7 @@ const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1', title: 'Zahnarzt', start: '2026-03-10T13:30:00.000Z', end: '2026-03-10T14:00:00.000Z', allDay: false,
   memberIds: ['m-1'], origin: 'local', calendarId: null, ...p,
 });
-const user = (p: Partial<ReminderUser> = {}): ReminderUser => ({ id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true }, ...p });
+const user = (p: Partial<ReminderUser> = {}): ReminderUser => ({ id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' }, ...p });
 const T = Date.parse('2026-03-10T13:15:00.000Z'); // 15 Min. vor Beginn
 
 describe('dueReminders', () => {
@@ -18,14 +18,14 @@ describe('dueReminders', () => {
 
   it('beachtet Vorlauf 0 (zum Beginn)', () => {
     const begin = Date.parse('2026-03-10T13:30:00.000Z');
-    expect(dueReminders([ev({})], [user({ reminders: { lead: 0, scope: 'mine', weekly: true } })], begin - 60_000, begin)).toHaveLength(1);
+    expect(dueReminders([ev({})], [user({ reminders: { lead: 0, scope: 'mine', weekly: true, weeklyAt: '18:00' } })], begin - 60_000, begin)).toHaveLength(1);
   });
 
   it('nur eigene und Familien-Termine, ausser „alle“', () => {
     const other = ev({ memberIds: ['m-2'] });
     expect(dueReminders([other], [user()], T - 60_000, T)).toHaveLength(0);
     expect(dueReminders([ev({ memberIds: [] })], [user()], T - 60_000, T)).toHaveLength(1);
-    expect(dueReminders([other], [user({ reminders: { lead: 15, scope: 'all', weekly: true } })], T - 60_000, T)).toHaveLength(1);
+    expect(dueReminders([other], [user({ reminders: { lead: 15, scope: 'all', weekly: true, weeklyAt: '18:00' } })], T - 60_000, T)).toHaveLength(1);
     expect(dueReminders([other], [user({ memberId: null })], T - 60_000, T)).toHaveLength(1);
   });
 
@@ -65,9 +65,9 @@ describe('reminderMessage', () => {
 
 describe('normalizeReminders', () => {
   it('setzt unbekannte Werte auf Standard', () => {
-    expect(normalizeReminders(undefined)).toEqual({ lead: 15, scope: 'mine', weekly: true });
-    expect(normalizeReminders({ lead: 7, scope: 'x' })).toEqual({ lead: 15, scope: 'mine', weekly: true });
-    expect(normalizeReminders({ lead: 60, scope: 'all' })).toEqual({ lead: 60, scope: 'all', weekly: true });
+    expect(normalizeReminders(undefined)).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
+    expect(normalizeReminders({ lead: 7, scope: 'x' })).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
+    expect(normalizeReminders({ lead: 60, scope: 'all' })).toEqual({ lead: 60, scope: 'all', weekly: true, weeklyAt: '18:00' });
   });
 });
 
@@ -89,5 +89,13 @@ describe('deviceName', () => {
     expect(deviceName('Mozilla/5.0 (Linux; Android 15)')).toBe('Android');
     expect(deviceName('Mozilla/5.0 (Windows NT 10.0)')).toBe('Windows');
     expect(deviceName('curl')).toBe('Gerät');
+  });
+});
+
+describe('normalizeReminders: Uhrzeit der Wochenvorschau', () => {
+  it('nur gültige HH:MM', () => {
+    expect(normalizeReminders({ weeklyAt: '09:30' }).weeklyAt).toBe('09:30');
+    expect(normalizeReminders({ weeklyAt: '9:30' }).weeklyAt).toBe('18:00');
+    expect(normalizeReminders({ weeklyAt: '24:00' }).weeklyAt).toBe('18:00');
   });
 });

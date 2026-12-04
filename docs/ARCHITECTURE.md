@@ -14,7 +14,7 @@
 |---|---|---|
 | `shared/` | Typen, Einstellungs-Schema, Farbpalette | rein, keine Abhängigkeiten zu Node/DOM |
 | `server/` | `app.ts` (App-Fabrik), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau + Migration), `calendar.ts`, `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
-| `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks.ts` (Datenabruf), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
+| `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks/` (Datenabruf, Live-Sync, Änderungen), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
 
 ## Datenmodell (`shared/types.ts`)
 
@@ -31,7 +31,7 @@
 - **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim, je an die Sitzung gebunden – endet sie, endet die Erinnerung), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v12). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v16), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 
@@ -69,4 +69,4 @@ Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v12). Schrei
 
 Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab; ändert sich etwas, folgt `notify('events')`.
 
-`save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks.ts → AFFECTS`).
+`save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks/live.ts → AFFECTS`).

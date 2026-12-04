@@ -5,6 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Wochenvorschau**: Uhrzeit einstellbar (Erinnerungen → Wochenvorschau).
+- **Mitteilung antippen** öffnet die passende Seite, auch wenn Kompass schon offen ist.
+- Wischen im Kalender läuft flüssiger (kein Neuzeichnen pro Fingerbewegung).
 - **Mein Tag** für Kinder (Aufgaben → „Mein Tag“): große Bildkarten zum Abhaken, nach Tageszeit, Sterne der Woche.
 - **Aufgaben mit Erinnerung**: Aufgabe antippen ⇒ bearbeiten; „Erinnern“ mit Uhrzeit (und Datum/Wochentag/Tag im Monat). Kommt, solange offen.
 - **Wochenvorschau** Sonntag 18 Uhr aufs Handy (abschaltbar unter Erinnerungen).

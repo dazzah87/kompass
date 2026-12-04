@@ -8,7 +8,7 @@ const TZ = 'Europe/Berlin';
 const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({
   id: title, title, start, end: start, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p,
 });
-const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true } };
+const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' } };
 
 describe('previewDue', () => {
   const sun = zonedTime('2026-12-06', '18:00', TZ);
@@ -39,5 +39,13 @@ describe('weekPreview', () => {
   it('ruhige Woche', () => {
     expect(weekPreview([], u, '2026-12-07', TZ).body).toBe('Keine Termine – eine ruhige Woche.');
     expect(weekPreview([ev('A', '2026-12-07T16:00:00.000Z')], u, '2026-12-07', TZ).body).toBe('1 Termin · Mo 17:00 A');
+  });
+});
+
+describe('previewDue mit eigener Uhrzeit', () => {
+  it('z. B. Sonntag 9:00', () => {
+    const at = zonedTime('2026-12-06', '09:00', TZ);
+    expect(previewDue(at - 60_000, at, TZ, '09:00')).toBe('2026-12-07');
+    expect(previewDue(at - 60_000, at, TZ, '18:00')).toBeNull();
   });
 });

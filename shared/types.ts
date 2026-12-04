@@ -44,7 +44,14 @@ export interface User {
 }
 
 /** lead = Minuten vor Beginn (0 = zum Beginn) · mine = eigene + Familien-Termine, all = alle */
-export interface ReminderPrefs { lead: number; scope: 'mine' | 'all'; /** Sonntag 18 Uhr: Vorschau auf die Woche */ weekly: boolean }
+export interface ReminderPrefs {
+  lead: number;
+  scope: 'mine' | 'all';
+  /** Sonntags Vorschau auf die Woche … */
+  weekly: boolean;
+  /** … um diese Uhrzeit (HH:MM) */
+  weeklyAt: string;
+}
 
 /** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */
 export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null }

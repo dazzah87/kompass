@@ -17,7 +17,7 @@ export function CalendarView() {
 
   const swipe = useSwipe((dir) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, dir) }));
   const wrap = (child: React.ReactNode) => (
-    <div className={`cal-wrap ${swipe.className}`} style={swipe.style} onTouchStart={swipe.onTouchStart} onTouchMove={swipe.onTouchMove}
+    <div ref={swipe.ref} className={`cal-wrap ${swipe.className}`} onTouchStart={swipe.onTouchStart} onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd} onAnimationEnd={swipe.onAnimationEnd}>{child}</div>
   );
 

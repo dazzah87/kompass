@@ -13,11 +13,11 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Jede Eingabe prüfen (`routes/util.ts`: `str`, `isColor`, `isDateKey`, `memberRef`). Unbekanntes ignorieren, Ungültiges mit 400 + deutscher Meldung.
 - Rechte explizit: `manage` (Eltern+Admin) oder `adminOnly` pro Route. Standard für Familien-Daten: alle angemeldeten Rollen.
 - Nach Änderungen `save('<topic>')` → Live-Sync. Geheimnisse (URLs, Hashes, Tokens) nie ausgeben.
-- Datenmodell geändert ⇒ `DB_VERSION` + `migrate()` + Test. Daten nie still verwerfen.
+- Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `STEPS` (`server/migrations.ts`) + Test. Daten nie still verwerfen.
 - Externe Abrufe nur über `server/net.ts` (`request`): Timeout, Größenlimit, nur `https`, SSRF-Schutz beim Verbindungsaufbau. Zugangsdaten nie an fremde Hosts (siehe `sameSite` in `server/sync/caldav.ts`).
 
 ## Frontend
-- Daten nur über `src/hooks.ts` (React Query) und `src/api.ts`. Optimistische Updates dort, wo Tippen sofort wirken soll (Abhaken).
+- Daten nur über `src/hooks/` (React Query: `queries.ts`, `mutations.ts`, `live.ts`, `time.ts`) und `src/api.ts`. Optimistische Updates dort, wo Tippen sofort wirken soll (Abhaken).
 - Globaler Zustand über `ctx.ts`; Geräte-Einstellungen über `prefs`.
 - Touch-first: Ziele ≥ 44 px, `.press` für Feedback, keine Hover-Abhängigkeit. Testen in iPad-Größe (1180×820, hochkant 820×1180) und iPhone (390×844).
 - Löschen mit „Rückgängig“ (Toast) statt Bestätigungsfenster – überall derselbe Ablauf: `useUndo()` in `src/useUndo.ts` (Logik `src/lib/undo.ts`). `later(key, text, commit)` blendet aus und führt nach 6 s aus (beim Verlassen der Seite sofort); `after(text, revert)` für schon Geschehenes (z. B. Verschieben). Gelöschte Termine/Aufgaben blenden `useEvents`/`useTodos` selbst aus.

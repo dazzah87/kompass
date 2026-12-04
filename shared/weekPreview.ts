@@ -4,14 +4,12 @@ import { WEEKDAYS } from './todoReminders.ts';
 import type { CalendarEvent } from './types.ts';
 import { addDay, localDay, weekday, zonedTime } from './zone.ts';
 
-export const PREVIEW_TIME = '18:00';
-
-/** Liegt Sonntag 18:00 in (from, to]? Dann der Montag der kommenden Woche, sonst null */
-export function previewDue(from: number, to: number, tz: string): string | null {
+/** Liegt Sonntag `time` (HH:MM) in (from, to]? Dann der Montag der kommenden Woche, sonst null */
+export function previewDue(from: number, to: number, tz: string, time = '18:00'): string | null {
   const start = Math.max(from, to - MAX_CATCH_UP_MS);
   for (const day of new Set([localDay(start, tz), localDay(to, tz)])) {
     if (weekday(day) !== 7) continue;
-    const at = zonedTime(day, PREVIEW_TIME, tz);
+    const at = zonedTime(day, time, tz);
     if (at > start && at <= to) return addDay(day, 1);
   }
   return null;

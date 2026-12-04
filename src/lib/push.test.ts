@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { b64, fromB64, pushSupport, syncDevice, type PushEnv } from './push';
+import { b64, fromB64, hashFromUrl, pushSupport, syncDevice, type PushEnv } from './push';
 
 const env = (p: Partial<PushEnv> = {}): PushEnv => ({ secure: true, hasPush: true, ios: true, standalone: true, permission: 'default', ...p });
 
@@ -52,5 +52,16 @@ describe('syncDevice', () => {
     const s = stub(false, 'd1');
     expect(await syncDevice(['d1'])).toBeNull();
     expect(s.store.size).toBe(0);
+  });
+});
+
+describe('hashFromUrl', () => {
+  const o = 'https://kompass.example.ts.net';
+  it('nur eigene Adresse, sonst nichts', () => {
+    expect(hashFromUrl('/#/chores', o)).toBe('#/chores');
+    expect(hashFromUrl(`${o}/#/lists`, o)).toBe('#/lists');
+    expect(hashFromUrl('/', o)).toBe('#/');
+    expect(hashFromUrl('https://evil.example/#/chores', o)).toBeNull();
+    expect(hashFromUrl(42, o)).toBeNull();
   });
 });

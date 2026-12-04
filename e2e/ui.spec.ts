@@ -343,6 +343,8 @@ test.describe('Eltern', () => {
     await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
     await card.getByRole('radio', { name: 'Alle' }).click();
     await expect(card).toContainText('alle Termine und Aufgaben');
+    await card.getByLabel('Wochenvorschau um').fill('09:00');
+    await expect(card).toContainText('sonntags 09:00 Uhr');
     await page.reload();
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
@@ -600,8 +602,11 @@ test.describe('Eltern', () => {
       const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(700)], changedTouches: [t(700)], bubbles: true }));
       el.dispatchEvent(new TouchEvent('touchmove', { touches: [t(600)], changedTouches: [t(600)], bubbles: true }));
+      (window as unknown as { __mid: string }).__mid = (el as HTMLElement).style.transform; // folgt dem Finger
       el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(520)], bubbles: true }));
     });
+    expect(await page.evaluate(() => (window as unknown as { __mid: string }).__mid)).toBe('translateX(-30px)');
+    expect(await page.locator('.cal-wrap').evaluate((el) => (el as HTMLElement).style.transform)).toBe('');
     await expect(label).not.toHaveText(before!);
     await page.getByLabel('Zurück').click();
     await expect(label).toHaveText(before!);
@@ -702,6 +707,19 @@ test.describe('Eltern', () => {
     await expect(day.locator('.kid-stars')).toContainText(String(before));
     await day.getByRole('button', { name: 'Schließen' }).click();
     await expect(day).toHaveCount(0);
+  });
+
+  test('Mitteilung angetippt, Kompass schon offen: wechselt zur passenden Seite', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    const send = (url: string) => page.evaluate((u) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'kompass-open', url: u } })), url);
+    await send('/#/chores');
+    await expect(page).toHaveURL(/#\/chores$/);
+    await expect(page.locator('.board')).toBeVisible();
+    await send('https://evil.example/#/lists'); // fremde Adresse: ignorieren
+    await page.waitForTimeout(200);
+    await expect(page).toHaveURL(/#\/chores$/);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

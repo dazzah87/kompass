@@ -68,8 +68,12 @@ export function ReminderSettings() {
       <SetRow title="Für wen" hint={r.scope === 'mine' ? 'meine Termine/Aufgaben und die der ganzen Familie' : 'alle Termine und Aufgaben'}>
         <Seg value={r.scope} options={[['mine', 'Meine'], ['all', 'Alle']]} onChange={(scope) => prefs.mutate({ ...r, scope })} />
       </SetRow>
-      <SetRow title="Wochenvorschau" hint="Sonntag 18 Uhr: was diese Woche ansteht">
+      <SetRow title="Wochenvorschau" hint={r.weekly ? `sonntags ${r.weeklyAt} Uhr` : 'was die Woche ansteht – aus'}>
+        <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+        {r.weekly && <input type="time" step={900} className="inline-input" value={r.weeklyAt} aria-label="Wochenvorschau um"
+          onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && prefs.mutate({ ...r, weeklyAt: e.target.value })} />}
         <Switch on={r.weekly} onChange={(weekly) => prefs.mutate({ ...r, weekly })} label="Wochenvorschau" />
+        </span>
       </SetRow>
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`} role="status">{msg.text}</div>}
       {list.length > 0 && (

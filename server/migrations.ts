@@ -1,0 +1,75 @@
+// Alte Dateiversionen schrittweise bis DB_VERSION anheben. Nie Daten wegwerfen.
+// Neuer Schritt: Eintrag `[alteVersion]: (db) => …` unten anfuegen, DB_VERSION (schema.ts) erhoehen, Test in store.test.ts.
+import { normalizeReminders } from '../shared/reminders.ts';
+import { normalizeSettings } from '../shared/settings.ts';
+import type { Db } from './schema.ts';
+
+/** Kraeftige Farben aus v1/v2 auf die neuen Pastelltoene abbilden */
+const LEGACY_COLORS: Record<string, string> = {
+  '#6f7ff0': '#b8d8f8', '#4c8dff': '#b8d8f8', '#ee7b7b': '#f8c4c1', '#ff5d6c': '#f8c4c1', '#f2b53a': '#fce7b2', '#ffc233': '#fce7b2',
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- alte Schemata haben andere Felder
+type Old = any;
+
+/** Schritt von Version n nach n + 1 */
+export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
+  1: (db, raw) => {
+    db.users = [];
+    db.sessions = [];
+    db.events = [];
+    db.todos = (raw.todos ?? []).map((t: Old) => ({ ...t, list: t.list === 'household' ? 'chores' : t.list, createdBy: null }));
+    db.calendars = (raw.calendars ?? []).filter((c: Old) => c.provider !== 'gmx');
+  },
+  2: (db) => {
+    db.members = (db.members ?? []).map((m) => ({ ...m, color: LEGACY_COLORS[m.color.toLowerCase()] ?? m.color }));
+    db.users = (db.users ?? []).map((u) => ({ ...u, onboardedAt: u.onboardedAt ?? u.lastLoginAt ?? null }));
+  },
+  // Mehrere Personen pro Termin + Serien
+  3: (db) => { db.events = (db.events ?? []).map(({ memberId, ...e }: Old) => ({ ...e, memberIds: memberId ? [memberId] : [], repeat: 'none', repeatUntil: null, skip: [] })); },
+  4: (db) => { db.accounts = []; },
+  5: (db) => { db.timetables = []; db.holidayCache = null; },
+  // Schulferien fuer mehrere Laender: Zwischenspeicher hat neuen Aufbau -> neu laden
+  6: (db) => { db.holidayCache = null; },
+  // Feiertage/Schulferien nur abrufen, was eingeschaltet ist: Zwischenspeicher neu aufbauen
+  7: (db) => { db.holidayCache = null; },
+  // Serien koennen in den Schulferien pausieren (Feld optional), Aufgaben auch monatlich – nichts zu aendern,
+  // die Version schuetzt nur davor, mit einer aelteren Kompass-Version zu starten.
+  8: () => undefined,
+  // Stundenplan „gilt ab“ (mehrere Plaene pro Person); vorhandene gelten ohne Startdatum. Personen: optional Geburtsdatum.
+  9: (db) => { for (const t of db.timetables) (t as { validFrom?: string | null }).validFrom ??= null; },
+  // Erinnerungen per Push: Geraete-Abos, Schluessel, Einstellungen je Login
+  10: (db) => { db.vapid = null; db.pushSubs = []; db.remindersCheckedAt = null; },
+  // Erinnerungen an die Anmeldung des Geraets koppeln: juengste Sitzung des Logins, sonst Geraet entfernen
+  11: (db) => {
+    db.pushSubs = (db.pushSubs ?? []).flatMap((p) => {
+      const s = (db.sessions ?? []).filter((x) => x.userId === p.userId && x.kind === 'session').sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))[0];
+      return s ? [{ ...p, sessionId: s.id }] : [];
+    });
+  },
+  // Aufgaben mit Uhrzeit-Erinnerung; Wochenvorschau je Login (Standard: an – ergaenzt normalizeReminders unten)
+  12: (db) => { db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null })); },
+  // Ruhemodus-Zeiten (settings.display.quiet) – ergaenzt normalizeSettings unten mit 22–6 Uhr
+  13: () => undefined,
+  // „Mein Tag“: Sterne zaehlen ab jetzt
+  14: (db) => { db.todoLog = []; },
+  // Uhrzeit der Wochenvorschau je Login (Standard 18:00 – ergaenzt normalizeReminders unten)
+  15: () => undefined,
+};
+
+export function migrate(raw: Old): Db {
+  const db = raw as Db;
+  while (STEPS[db.version]) {
+    STEPS[db.version](db, raw);
+    db.version += 1;
+  }
+  // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog'] as const) db[k] ??= [];
+  db.holidayCache ??= null;
+  db.vapid ??= null;
+  db.remindersCheckedAt ??= null;
+  db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
+  db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
+  db.settings = normalizeSettings(db.settings);
+  return db;
+}

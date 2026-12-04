@@ -1,11 +1,10 @@
 // Datenbank-Schema: Aufbau, Startdaten und schrittweise Migration alter Dateien (rein, ohne Dateizugriff).
 import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.ts';
-import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
-export const DB_VERSION = 15;
+export const DB_VERSION = 16;
 
 export interface Session {
   id: string;
@@ -97,100 +96,5 @@ export function seed(): Db {
   };
 }
 
-/** Kraeftige Farben aus v1/v2 auf die neuen Pastelltoene abbilden */
-const LEGACY_COLORS: Record<string, string> = {
-  '#6f7ff0': '#b8d8f8', '#4c8dff': '#b8d8f8', '#ee7b7b': '#f8c4c1', '#ff5d6c': '#f8c4c1', '#f2b53a': '#fce7b2', '#ffc233': '#fce7b2',
-};
-
-/** Alte Dateiversionen schrittweise anheben. Nie Daten wegwerfen. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function migrate(raw: any): Db {
-  const db = raw as Db;
-  if (raw.version === 1) {
-    db.users = [];
-    db.sessions = [];
-    db.events = [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    db.todos = (raw.todos ?? []).map((t: any) => ({ ...t, list: t.list === 'household' ? 'chores' : t.list, createdBy: null }));
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    db.calendars = (raw.calendars ?? []).filter((c: any) => c.provider !== 'gmx');
-    db.version = 2;
-  }
-  if (db.version === 2) {
-    db.members = (db.members ?? []).map((m) => ({ ...m, color: LEGACY_COLORS[m.color.toLowerCase()] ?? m.color }));
-    db.users = (db.users ?? []).map((u) => ({ ...u, onboardedAt: u.onboardedAt ?? u.lastLoginAt ?? null }));
-    db.version = 3;
-  }
-  if (db.version === 3) {
-    // Mehrere Personen pro Termin + Serien
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- altes Schema
-    db.events = (db.events ?? []).map(({ memberId, ...e }: any) => ({ ...e, memberIds: memberId ? [memberId] : [], repeat: 'none', repeatUntil: null, skip: [] }));
-    db.version = 4;
-  }
-  if (db.version === 4) {
-    db.accounts = [];
-    db.version = 5;
-  }
-  if (db.version === 5) {
-    db.timetables = [];
-    db.holidayCache = null;
-    db.version = 6;
-  }
-  if (db.version === 6) {
-    // Schulferien fuer mehrere Laender: Zwischenspeicher hat neuen Aufbau -> neu laden
-    db.holidayCache = null;
-    db.version = 7;
-  }
-  if (db.version === 7) {
-    // Feiertage/Schulferien nur abrufen, was eingeschaltet ist: Zwischenspeicher neu aufbauen
-    db.holidayCache = null;
-    db.version = 8;
-  }
-  if (db.version === 8) {
-    // Neu: Serien koennen in den Schulferien pausieren (Feld optional), Aufgaben auch monatlich.
-    // Keine Daten zu aendern – die Version schuetzt nur davor, mit einer aelteren Kompass-Version zu starten.
-    db.version = 9;
-  }
-  if (db.version === 9) {
-    // Stundenplan „gilt ab“ (mehrere Plaene pro Person); vorhandene gelten ohne Startdatum. Personen: optional Geburtsdatum.
-    for (const t of db.timetables) (t as { validFrom?: string | null }).validFrom ??= null;
-    db.version = 10;
-  }
-  if (db.version === 10) {
-    // Erinnerungen per Push: Geraete-Abos, Schluessel, Einstellungen je Login
-    db.vapid = null;
-    db.pushSubs = [];
-    db.remindersCheckedAt = null;
-    db.version = 11;
-  }
-  if (db.version === 11) {
-    // Erinnerungen an die Anmeldung des Geraets koppeln: juengste Sitzung des Logins, sonst Geraet entfernen
-    db.pushSubs = (db.pushSubs ?? []).flatMap((p) => {
-      const s = (db.sessions ?? []).filter((x) => x.userId === p.userId && x.kind === 'session').sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))[0];
-      return s ? [{ ...p, sessionId: s.id }] : [];
-    });
-    db.version = 12;
-  }
-  if (db.version === 12) {
-    // Aufgaben mit Uhrzeit-Erinnerung; Wochenvorschau je Login (Standard: an – ergaenzt normalizeReminders unten)
-    db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null }));
-    db.version = 13;
-  }
-  if (db.version === 13) {
-    // Ruhemodus-Zeiten (settings.display.quiet) – ergaenzt normalizeSettings beim Laden mit 22–6 Uhr
-    db.version = 14;
-  }
-  if (db.version === 14) {
-    // „Mein Tag“: Sterne zaehlen ab jetzt
-    db.todoLog = [];
-    db.version = 15;
-  }
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog'] as const) db[k] ??= [];
-  db.holidayCache ??= null;
-  db.vapid ??= null;
-  db.remindersCheckedAt ??= null;
-  db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
-  db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
-  db.settings = normalizeSettings(db.settings);
-  return db;
-}
+// Schritte von alten Dateiversionen bis DB_VERSION: server/migrations.ts
+export { migrate } from './migrations.ts';

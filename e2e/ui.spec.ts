@@ -563,6 +563,15 @@ test.describe('Eltern', () => {
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText('09:00–10:00');
     await expect(page.locator('.modal')).toHaveCount(0); // kein Formular nach dem Ziehen
+    // nur lange halten, nicht bewegen: nichts speichern, keine Meldung
+    await page.getByRole('button', { name: 'Rückgängig' }).waitFor({ state: 'detached', timeout: 8000 });
+    const b0 = (await blk.boundingBox())!;
+    await page.mouse.move(b0.x + b0.width / 2, b0.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expect(page.locator('.toast')).toHaveCount(0);
     await page.reload();
     await chooseView(page, 'Tag');
     await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
@@ -670,8 +679,9 @@ test.describe('Eltern', () => {
     await expect(quiet).toContainText('23:02');
     await page.clock.runFor(1500); // Einblenden abwarten
     await page.screenshot({ path: 'test-results/ruhemodus-ipad.png', animations: 'disabled' });
-    await quiet.click();
+    await quiet.click({ position: { x: 700, y: 700 } }); // dort läge darunter das Zeitraster (neuer Termin)
     await expect(quiet).toHaveCount(0);
+    await expect(page.locator('.modal')).toHaveCount(0); // Wecken löst darunter nichts aus
   });
 
   test('„Mein Tag“ fürs Kind: Bildkarten abhaken gibt Sterne', async ({ page }) => {

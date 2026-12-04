@@ -1,6 +1,6 @@
 // Termin lange gedrueckt halten und ziehen: verschieben (Mitte) oder Dauer aendern (unterer Rand).
 import { useEffect, useRef, useState } from 'react';
-import { dayDeltaFor, dragResult, LONG_PRESS_MS, type DragMode } from '../../lib/drag';
+import { changed, dayDeltaFor, dragResult, LONG_PRESS_MS, type DragMode } from '../../lib/drag';
 
 export interface DragState { mode: DragMode; dx: number; dy: number; colW: number }
 
@@ -10,7 +10,10 @@ export const isDragging = () => active;
 
 export function useEventDrag(opts: { enabled: boolean; start: Date; end: Date; hourPx: number; col: number; cols: number; onDrop: (start: Date, end: Date) => void }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [drag, setDrag] = useState<DragState | null>(null);
+  const [drag, setDragState] = useState<DragState | null>(null);
+  // letzter Stand auch ohne neues Rendern (schnelles Loslassen nach der letzten Bewegung)
+  const latest = useRef<DragState | null>(null);
+  const setDrag = (d: DragState | null) => { latest.current = d; setDragState(d); };
   const st = useRef<{ x: number; y: number; timer: number; mode: DragMode; colW: number; on: boolean; suppress: boolean } | null>(null);
 
   // Waehrend des Ziehens darf die Seite nicht scrollen (iOS: nur mit nicht-passivem touchmove abschaltbar)
@@ -20,16 +23,22 @@ export function useEventDrag(opts: { enabled: boolean; start: Date; end: Date; h
     const stop = (e: Event) => { if (st.current?.on) e.preventDefault(); };
     el.addEventListener('touchmove', stop, { passive: false });
     el.addEventListener('contextmenu', stop);
-    return () => { el.removeEventListener('touchmove', stop); el.removeEventListener('contextmenu', stop); };
+    return () => {
+      el.removeEventListener('touchmove', stop);
+      el.removeEventListener('contextmenu', stop);
+      if (st.current?.on) active = false; // mitten im Ziehen verschwunden (z. B. neu geladen)
+    };
   }, []);
 
   const end = (commit: boolean) => {
     const s = st.current;
     if (!s) return;
     window.clearTimeout(s.timer);
-    if (s.on && commit && drag) {
-      const r = dragResult(opts.start, opts.end, drag.mode, drag.dy, dayDeltaFor(drag.dx, drag.colW, opts.col, opts.cols), opts.hourPx);
-      opts.onDrop(r.start, r.end);
+    const d = latest.current;
+    if (s.on && commit && d) {
+      const r = dragResult(opts.start, opts.end, d.mode, d.dy, dayDeltaFor(d.dx, d.colW, opts.col, opts.cols), opts.hourPx);
+      // nur gehalten, nicht bewegt: nichts speichern
+      if (changed({ start: opts.start, end: opts.end }, r)) opts.onDrop(r.start, r.end);
     }
     st.current = s.on ? { ...s, on: false, suppress: true } : null;
     active = false;

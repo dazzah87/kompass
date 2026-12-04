@@ -70,6 +70,19 @@ test.describe('Eltern', () => {
     });
   }
 
+  test('gemeinsame Termine zeigen alle Beteiligten (Woche und Monat)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const blk = page.locator('.adbar', { hasText: 'Gemeinsam' });
+    await expect(blk.locator('.badges .avatar')).toHaveCount(2);
+    await expect(blk.locator('.badges')).toHaveAttribute('aria-label', 'Nutzer 1, Nutzer 2');
+    await chooseView(page, 'Monat');
+    const today = page.locator('.mcell.today');
+    await expect(today.locator('.mchip', { hasText: 'Gemeinsam' }).locator('.avatar')).toHaveCount(2);
+    // Termine mit nur einer Person: Farbe genügt, keine Gesichter
+    await expect(today.locator('.mchip', { hasText: 'Termin 7' }).locator('.avatar')).toHaveCount(0);
+  });
+
   test('Logo führt zur Startansicht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');

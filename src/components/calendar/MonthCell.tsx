@@ -4,6 +4,7 @@ import { useApp } from '../../ctx';
 import { eventColor, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
 import { cssVars } from '../ui';
+import { Badges } from './Badges';
 
 const MORE_H = 16;
 
@@ -38,7 +39,10 @@ export function MonthCell({ label, events, className, onOpenDay }: { label: stri
       <span className="d">{label}</span>
       {visible.map((e) => (
         <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
-          <span className="mt">{e.allDay ? 'Ganztag' : fmt(new Date(e.start), 'HH:mm')}</span>
+          <span className="mwhen">
+            <span className="mt">{e.allDay ? 'Ganztag' : fmt(new Date(e.start), 'HH:mm')}</span>
+            <Badges e={e} members={members} size={14} max={2} minPeople={2} inline />
+          </span>
           <span className="mtt">{e.title}</span>
         </button>
       ))}

@@ -81,6 +81,9 @@ export function memberCodes(members: Member[]): Record<string, string> {
 export const initialOf = (members: Member[], id: string | null | undefined) => (id ? memberCodes(members)[id] : undefined) ?? 'F';
 /** Farbe eines Termins = erste beteiligte Person */
 export const eventColor = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) => colorOf(members, e.memberIds[0]);
+/** Beteiligte Personen eines Termins (ohne Doppelte, unbekannte weggelassen); leer = Familie */
+export const eventPeople = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>): Member[] =>
+  [...new Set(e.memberIds)].map((id) => memberOf(members, id)).filter((m): m is Member => !!m);
 /** Kuerzel aller Beteiligten, z. B. ['N', 'M']; leer = ['F'] (Familie) */
 export const eventInitials = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) =>
   e.memberIds.length ? e.memberIds.map((id) => initialOf(members, id)) : ['F'];

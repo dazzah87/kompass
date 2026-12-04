@@ -1,14 +1,22 @@
 import type { CalendarEvent, Member } from '../../../shared/types';
-import { colorOf, eventInitials } from '../../lib/date';
-import { cssVars } from '../ui';
+import { colorOf, eventPeople } from '../../lib/date';
+import { Avatar, cssVars } from '../ui';
 
-/** Kuerzel aller beteiligten Personen, jeweils in ihrer Farbe */
-export function Badges({ e, members }: { e: CalendarEvent; members: Member[] }) {
-  const ids = e.memberIds.length ? e.memberIds : [null];
-  const initials = eventInitials(members, e);
+/**
+ * Wer ist dabei? Foto bzw. Emoji jeder beteiligten Person (in ihrer Farbe), hoechstens `max`, sonst „+N“.
+ * Ohne Personen: kleines „F“ fuer Familie. `minPeople` blendet aus, wenn weniger beteiligt sind (Monat: erst ab 2).
+ */
+export function Badges({ e, members, size = 20, max = 3, minPeople = 0, inline }: {
+  e: CalendarEvent; members: Member[]; size?: number; max?: number; minPeople?: number; inline?: boolean;
+}) {
+  const people = eventPeople(members, e);
+  if (people.length < minPeople) return null;
+  const cls = `badges${inline ? ' inline' : ''}`;
+  if (!people.length) return <span className={cls}><span className="badge" style={cssVars({ '--c': colorOf(members, null) })}>F</span></span>;
   return (
-    <span className="badges">
-      {ids.slice(0, 3).map((id, i) => <span key={id ?? 'f'} className="badge" style={cssVars({ '--c': colorOf(members, id) })}>{initials[i]}</span>)}
+    <span className={cls} role="img" aria-label={people.map((m) => m.name).join(', ')}>
+      {people.slice(0, max).map((m) => <Avatar key={m.id} member={m} size={size} />)}
+      {people.length > max && <span className="badge more">+{people.length - max}</span>}
     </span>
   );
 }

@@ -36,20 +36,30 @@ export default async function setup() {
     });
   });
 
-  const admin = await api('/auth/setup', { setupCode: code, username: 'nutzer1', displayName: 'Nutzer 1', password: 'geheim-passwort-1' });
-  await api('/users', { username: 'wand', displayName: 'Wand', role: 'display', password: 'wand-passwort-1', memberId: null }, admin.cookie);
-  const wall = await api('/auth/login', { username: 'wand', password: 'wand-passwort-1' });
-  storeAuth('admin', admin.cookie);
-  storeAuth('wall', wall.cookie);
+  // Scheitert die Vorbereitung, den Testserver trotzdem beenden (sonst bleibt Port 8790 belegt)
+  try {
+    const admin = await api('/auth/setup', { setupCode: code, username: 'nutzer1', displayName: 'Nutzer 1', password: 'geheim-passwort-1' });
+    await api('/users', { username: 'wand', displayName: 'Wand', role: 'display', password: 'wand-passwort-1', memberId: null }, admin.cookie);
+    const wall = await api('/auth/login', { username: 'wand', password: 'wand-passwort-1' });
+    storeAuth('admin', admin.cookie);
+    storeAuth('wall', wall.cookie);
 
-  // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
-  const day = new Date();
-  for (let h = 7; h < 19; h++) {
-    const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
-    await api('/events', { title: `Termin ${h} mit langem Titel zum Umbrechen`, start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: ['m-1'] }, admin.cookie);
+    // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
+    const day = new Date();
+    for (let h = 7; h < 19; h++) {
+      const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
+      await api('/events', { title: `Termin ${h} mit langem Titel zum Umbrechen`, start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: ['m-1'] }, admin.cookie);
+    }
+    // Gemeinsamer Termin (zwei Personen), ganztags: steht im Monat immer oben
+    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    await api('/events', { title: 'Gemeinsam', start: key(day), end: key(next), allDay: true, memberIds: ['m-1', 'm-2'] }, admin.cookie);
+    const cells = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe', room: 'R 12' }]));
+    await api('/timetables/m-3', { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells }, admin.cookie, 'PUT');
+
+  } catch (e) {
+    server.kill();
+    throw e;
   }
-  const cells = Object.fromEntries([1, 2, 3, 4, 5].map((d) => [`${d}-0`, { subject: 'Mathe', room: 'R 12' }]));
-  await api('/timetables/m-3', { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells }, admin.cookie, 'PUT');
-
   return () => { server.kill(); };
 }

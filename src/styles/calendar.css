@@ -47,6 +47,13 @@
 .badges { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 2px; }
 .badges .badge { position: static; }
 .adbar .badges { position: static; }
+/* Wer ist dabei: Fotos/Emojis leicht ueberlappend, mit Rand in Hintergrundfarbe */
+.badges .avatar { border: 1.5px solid var(--app); font-size: calc(var(--s) * 0.62); overflow: hidden; }
+.badges .avatar + .avatar { margin-left: -5px; }
+.badges .badge.more { min-width: 0; height: auto; padding: 0 3px; background: none; color: var(--evtext); opacity: .7; }
+.badges.inline { position: static; display: inline-flex; vertical-align: middle; }
+.mchip .mwhen { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mchip .badges .avatar + .avatar { margin-left: -7px; } /* im Monat enger: Titel braucht den Platz */
 .rep { margin-left: 4px; vertical-align: -1px; opacity: 0.7; }
 .nowline { position: absolute; left: -5px; right: 0; height: 2px; background: var(--accent); z-index: 3; pointer-events: none; }
 .nowline::before { content: ''; position: absolute; left: -2px; top: -6px; border: 7px solid transparent; border-left: 10px solid var(--accent); border-right: 0; }

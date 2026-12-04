@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, eventInitials, eventsOn, memberCodes, mondayOf, onDay, periodDays, periodLabel, shiftPeriod, timeRange } from './date';
+import { dayKey, eventInitials, eventPeople, eventsOn, memberCodes, mondayOf, onDay, periodDays, periodLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
@@ -46,6 +46,12 @@ describe('Kürzel', () => {
   it('Termin ohne Person = F (Familie)', () => {
     expect(eventInitials([m('a', 'Mama')], { memberIds: [] })).toEqual(['F']);
     expect(eventInitials([m('a', 'Mama')], { memberIds: ['a'] })).toEqual(['M']);
+  });
+  it('Beteiligte: alle Personen, ohne Doppelte und ohne gelöschte', () => {
+    const all = [m('a', 'Mama'), m('b', 'Papa'), m('c', 'Kind')];
+    expect(eventPeople(all, { memberIds: ['b', 'c'] }).map((x) => x.name)).toEqual(['Papa', 'Kind']);
+    expect(eventPeople(all, { memberIds: ['a', 'a', 'weg'] }).map((x) => x.name)).toEqual(['Mama']);
+    expect(eventPeople(all, { memberIds: [] })).toEqual([]);
   });
 });
 

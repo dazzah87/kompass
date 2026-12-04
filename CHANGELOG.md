@@ -2,6 +2,11 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## Unveröffentlicht
+
+### Neu
+- Gemeinsame Termine zeigen Foto bzw. Emoji **aller** Beteiligten (statt Kürzel): Woche/2 Wochen immer, Monat ab zwei Personen (iPhone-Monat: ausgeblendet, zu schmal). Farbe bleibt die der ersten Person.
+
 ## 0.1.0 – 2026-12-04
 
 Erste gezählte Version: Architektur-Überprüfung (Sicherheit, Betrieb, Aktualität).

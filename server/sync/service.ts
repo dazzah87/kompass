@@ -1,13 +1,13 @@
 // Sync-Dienst: Tokens, Cache, Abgleich alle 60 s, Lesen/Schreiben ueber die Adapter.
 import { createHash } from 'node:crypto';
-import type { CalendarEvent, RemoteRef, SyncAccount, SyncAccountPrivate, WriteTarget } from '../../shared/types.js';
-import { notify } from '../bus.js';
-import { getDb, nowIso, save } from '../store.js';
-import { SyncError, errorText, type Adapter, type EventWrite, type RemoteEvent } from './adapter.js';
-import { caldav } from './caldav.js';
-import { google } from './google.js';
-import { microsoft } from './microsoft.js';
-import { refreshToken } from './oauth.js';
+import type { CalendarEvent, RemoteRef, SyncAccount, SyncAccountPrivate, WriteTarget } from '../../shared/types.ts';
+import { notify } from '../bus.ts';
+import { getDb, nowIso, save } from '../store.ts';
+import { SyncError, errorText, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { caldav } from './caldav.ts';
+import { google } from './google.ts';
+import { microsoft } from './microsoft.ts';
+import { refreshToken } from './oauth.ts';
 
 export const adapters: Record<SyncAccount['provider'], Adapter> = { google, microsoft, caldav };
 export const publicAccount = ({ secret: _s, ...a }: SyncAccountPrivate): SyncAccount => a;

@@ -1,6 +1,6 @@
 # Kompass – Familien-Dashboard
 
-[![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue) ![Node 22+](https://img.shields.io/badge/Node-22%2B-green)
+[![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue) ![Node 22.18+](https://img.shields.io/badge/Node-22.18%2B-green)
 
 **Der Familienkalender für die Wand – selbst gehostet, ohne Abo, ohne Cloud-Zwang.**
 Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones.
@@ -49,7 +49,7 @@ privat, ohne Freigabe ins offene Internet.
 ## Schnellstart (macOS)
 
 ```bash
-brew install node                                   # einmalig (Node 22 oder neuer)
+brew install node                                   # einmalig (Node 22.18 oder neuer, empfohlen: 26 LTS)
 git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass
 cd ~/Developer/Kompass
 npm install && npm run build

@@ -1,4 +1,5 @@
 # Optional: Kompass im Container (z. B. auf einem Linux-Server). Start: docker compose up -d --build
+# Braucht Docker Compose 2.24 oder neuer (env_file mit required) – siehe docs/BACKLOG.md
 services:
   kompass:
     build: .
@@ -10,4 +11,9 @@ services:
     environment:
       TZ: Europe/Berlin
     volumes:
-      - ./data:/data                 # Familiendaten bleiben ausserhalb des Containers (Sicherung!)
+      - ./data:/data                 # Familiendaten + automatische Sicherungen (data/backups) bleiben ausserhalb
+    # Haertung: Dateisystem nur lesbar (ausser /data), keine Zusatzrechte
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

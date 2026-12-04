@@ -1,6 +1,6 @@
 // iCal-Text erzeugen (fuer CalDAV/iCloud) – rein und getestet.
-import type { EventRepeat } from '../../shared/types.js';
-import { toRRule } from './rrule.js';
+import type { EventRepeat } from '../../shared/types.ts';
+import { toRRule } from './rrule.ts';
 
 export interface EventWrite {
   title: string;

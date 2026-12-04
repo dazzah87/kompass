@@ -1,0 +1,17 @@
+# Nie ins Docker-Image: Familiendaten, Zugangsdaten, Sicherungen
+data
+.env
+.env.*
+!.env.example
+e2e/.auth
+*.log
+
+# Wird im Image neu erzeugt bzw. nicht gebraucht
+node_modules
+dist
+dev-dist
+test-results
+playwright-report
+.git
+.github
+.claude

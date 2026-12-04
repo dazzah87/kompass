@@ -1,5 +1,5 @@
 // Kalender-Anbieter: Erkennung aus E-Mail-Adresse oder Link, typische Fehler beim Kopieren erkennen.
-import type { CalendarProvider } from './types';
+import type { CalendarProvider } from './types.ts';
 
 type Real = Exclude<CalendarProvider, 'demo'>;
 

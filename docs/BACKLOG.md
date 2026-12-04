@@ -25,7 +25,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 
 ### Umzug auf einen gemieteten Server (VPS oder Seedbox)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn der Anbieter Dauerprogramme erlaubt.
-- Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 22, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
+- Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
 - **Erst beim Umzug wichtig:** `docker-compose.yml` nutzt `env_file` mit `required: false` – das braucht Docker Compose 2.24 oder neuer (`docker compose version`). Ältere Versionen brechen beim Start ab; dann Docker aktualisieren. Auf dem Mac ohne Docker egal.
 
 ### Essensplaner

@@ -2,9 +2,9 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createApp } from './app.js';
-import { resetLoginThrottle, setupCode } from './auth.js';
-import { getDb, initStore, nowIso } from './store.js';
+import { createApp } from './app.ts';
+import { resetLoginThrottle, setupCode } from './auth.ts';
+import { getDb, initStore, nowIso } from './store.ts';
 
 export const ADMIN = { username: 'admin', password: 'admin-passwort-1' };
 

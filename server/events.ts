@@ -1,8 +1,8 @@
 // Pruefung eigener Termine (rein, ohne HTTP) – von routes/events.ts genutzt und direkt getestet.
-import { isDateKey as isKey } from '../shared/dates.js';
-import { REPEATS } from '../shared/recurrence.js';
-import type { EventRepeat, LocalEvent } from '../shared/types.js';
-import { getDb } from './store.js';
+import { isDateKey as isKey } from '../shared/dates.ts';
+import { REPEATS } from '../shared/recurrence.ts';
+import type { EventRepeat, LocalEvent } from '../shared/types.ts';
+import { getDb } from './store.ts';
 
 export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };

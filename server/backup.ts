@@ -1,0 +1,50 @@
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** Automatische Sicherungen von db.json: eine pro Tag, die neuesten KEEP bleiben. */
+export const KEEP_BACKUPS = 14;
+const NAME = /^db-\d{4}-\d{2}-\d{2}\.json$/;
+
+export const backupDir = (dataDir: string) => join(dataDir, 'backups');
+
+/** Lokales Datum (TZ), z. B. 2026-12-04 */
+const today = (now: Date) => now.toLocaleDateString('sv-SE');
+
+/** Sichert db.json einmal pro Tag (erster Aufruf des Tages) und raeumt alte Sicherungen auf. */
+export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): string | null {
+  if (!existsSync(dbFile)) return null;
+  const dir = backupDir(dataDir);
+  const file = join(dir, `db-${today(now)}.json`);
+  if (existsSync(file)) return null;
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  copyFileSync(dbFile, file);
+  chmodSync(file, 0o600); // enthaelt Passwort-Hashes
+  for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) unlinkSync(join(dir, old));
+  return file;
+}
+
+/** Einmalige Kopie vor dem Anheben des Datenstands (wird nicht automatisch geloescht). */
+export function backupBeforeMigration(dataDir: string, dbFile: string, fromVersion: number): string {
+  const dir = backupDir(dataDir);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, `vor-update-v${fromVersion}-${Date.now()}.json`);
+  copyFileSync(dbFile, file);
+  chmodSync(file, 0o600);
+  return file;
+}
+
+/** Sicherungen, neueste zuerst */
+export function listBackups(dataDir: string): string[] {
+  const dir = backupDir(dataDir);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse();
+}
+
+/** Neueste lesbare Sicherung (fuer eine defekte db.json) – oder null */
+export function latestReadableBackup(dataDir: string): { file: string; data: unknown } | null {
+  for (const f of listBackups(dataDir)) {
+    const file = join(backupDir(dataDir), f);
+    try { return { file, data: JSON.parse(readFileSync(file, 'utf8')) }; } catch { /* naechste probieren */ }
+  }
+  return null;
+}

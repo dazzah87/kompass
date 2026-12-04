@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import type { SearchResult } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { getEvents } from '../calendar.js';
-import { getDb } from '../store.js';
-import { bad } from './util.js';
+import type { SearchResult } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { getEvents } from '../calendar.ts';
+import { getDb } from '../store.ts';
+import { bad } from './util.ts';
 
 export const searchRoutes = new Hono<Env>();
 

@@ -37,6 +37,29 @@ describe('Anmeldung & Rollen', () => {
     expect(r.status).toBe(403);
   });
 
+  it('weist zu große Anfragen ab – auch ohne Größenangabe (gestreamt)', async () => {
+    const big = { title: 'x'.repeat(300 * 1024) };
+    expect((await t.call('POST', '/todos', { cookie: admin, body: big })).status).toBe(413);
+    const stream = new ReadableStream({ start(ctl) { ctl.enqueue(new TextEncoder().encode(JSON.stringify(big))); ctl.close(); } });
+    const r = await t.app.request('/api/todos', { method: 'POST', body: stream, duplex: 'half', headers: { cookie: admin, 'content-type': 'application/json' } } as RequestInit);
+    expect(r.status).toBe(413);
+    expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch' } })).status).toBe(201);
+  });
+
+  it('Zustand ist ohne Login abrufbar und verrät nichts über die Familie', async () => {
+    const r = await t.app.request('/api/health');
+    expect(r.status).toBe(200);
+    expect(Object.keys(await r.json()).sort()).toEqual(['ok', 'version']);
+  });
+
+  it('setzt Sicherheits-Header, HSTS nur bei HTTPS', async () => {
+    const http = await t.app.request('/api/auth/status');
+    expect(http.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(http.headers.get('strict-transport-security')).toBeNull();
+    const https = await t.app.request('/api/auth/status', { headers: { 'x-forwarded-proto': 'https' } });
+    expect(https.headers.get('strict-transport-security')).toMatch(/max-age=\d+/);
+  });
+
   it('API-Token funktioniert und ist widerrufbar', async () => {
     await t.userCookie(admin, 'nutzer1', 'member');
     const tok = await t.call('POST', '/auth/token', { body: { username: 'nutzer1', password: 'nutzer1-passwort-1', name: 'Kurzbefehle' } });

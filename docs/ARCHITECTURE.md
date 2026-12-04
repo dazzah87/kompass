@@ -32,6 +32,15 @@
 
 Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v7). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
+## Laufzeit und Betrieb
+
+- **Node 26 LTS** (mind. 22.18). Der Server ist TypeScript und läuft **ohne Build-Schritt und ohne Zusatzpaket**: Node entfernt die Typen selbst (`node server/index.ts`). Dafür: relative Imports mit `.ts`, nur löschbare Syntax (`erasableSyntaxOnly`), `import type` (`verbatimModuleSyntax`).
+- Server-Abhängigkeiten nur `hono`, `@hono/node-server`, `node-ical`, `date-fns`; React & Co. sind Build-Werkzeuge (devDependencies), die Oberfläche wird von Vite gebündelt.
+- `.env` liest Node selbst (`process.loadEnvFile`); gesetzte Umgebungsvariablen haben Vorrang.
+- **Zustand:** `GET /api/health` → `{ok, version}` (Docker-HEALTHCHECK, `npm run service:status`).
+- **Sicherungen** (`server/backup.ts`): täglich eine Kopie von `db.json` in `data/backups/` (14 bleiben), vor jedem Datenstand-Update zusätzlich `vor-update-v<N>-….json`. Ist `db.json` defekt, wird sie beiseitegelegt und die neueste lesbare Sicherung geladen.
+- **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist.
+
 ## Rollen
 
 | | Superadmin | Elternteil | Wand-Display |
@@ -49,6 +58,10 @@ Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v7). Schreib
 - Sitzungs-Cookies werden bei Nutzung verlängert; widerrufene Sitzungen beenden auch die Live-Verbindung.
 - Feeds: nur `https://`, keine privaten Adressen. Die IP wird **beim Verbindungsaufbau** geprüft (`guardedLookup`, schützt vor DNS-Rebinding), 10 MB-Limit, 15 s Timeout, Weiterleitungen geprüft.
 - Strenge CSP und Security-Header (`server/app.ts`).
+- Größenlimit für Anfragen: 256 KB JSON, 2 MB Fotos – auch ohne Größenangabe (gestreamt), sonst 413.
+- HSTS unter HTTPS; `Cross-Origin-Resource-Policy: same-origin`.
+- Docker: `.dockerignore` hält `data/` und `.env` aus dem Image (CI prüft das mit Lockvogel-Dateien); Container läuft als `node`, nur lesbar, ohne Zusatzrechte.
+- GitHub Actions auf feste Commits gepinnt; CI bricht bei hohen/kritischen `npm audit`-Funden ab.
 
 ## Live-Sync
 

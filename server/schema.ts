@@ -1,8 +1,8 @@
 // Datenbank-Schema: Aufbau, Startdaten und schrittweise Migration alter Dateien (rein, ohne Dateizugriff).
 import { randomUUID } from 'node:crypto';
-import { normalizeSettings, type Settings } from '../shared/settings.js';
-import type { HolidayItem, Region } from '../shared/holidays.js';
-import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.js';
+import { normalizeSettings, type Settings } from '../shared/settings.ts';
+import type { HolidayItem, Region } from '../shared/holidays.ts';
+import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 export const DB_VERSION = 8;
 
 export interface Session {

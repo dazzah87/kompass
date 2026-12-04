@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { nextFreePastel } from '../shared/palette.js';
-import type { Member, Topic, User, UserPrivate } from '../shared/types.js';
-import { notify } from './bus.js';
-import { migrate, seed, uid, type Db } from './schema.js';
+import { nextFreePastel } from '../shared/palette.ts';
+import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
+import { notify } from './bus.ts';
+import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
+import { DB_VERSION, migrate, seed, uid, type Db } from './schema.ts';
 
-export { DB_VERSION, migrate, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.js';
+export { DB_VERSION, migrate, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
 
 export const TZ = process.env.TZ || 'Europe/Berlin';
 export const publicUser = ({ passwordHash: _p, ...u }: UserPrivate): User => u;
@@ -21,18 +22,37 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
   dbFile = join(DATA_DIR, 'db.json');
   mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
   if (existsSync(dbFile)) {
+    let raw: unknown;
     try {
-      db = migrate(JSON.parse(readFileSync(dbFile, 'utf8')));
-      persistNow();
-      return db;
+      raw = JSON.parse(readFileSync(dbFile, 'utf8'));
+      dailyBackup(DATA_DIR, dbFile); // Stand vor einer eventuellen Migration
     } catch (e) {
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
-      console.error('db.json war defekt und wurde gesichert:', e);
+      console.error('db.json war defekt und wurde beiseitegelegt:', e);
+      const b = latestReadableBackup(DATA_DIR);
+      if (b) console.error(`Stelle die letzte Sicherung wieder her: ${b.file}`);
+      raw = b?.data;
+    }
+    if (raw !== undefined) {
+      assertNotNewer(raw);
+      const v = (raw as { version?: number }).version ?? 0;
+      if (v < DB_VERSION && existsSync(dbFile)) backupBeforeMigration(DATA_DIR, dbFile, v);
+      db = migrate(raw);
+      persistNow();
+      return db;
     }
   }
   db = seed();
   persistNow();
   return db;
+}
+
+/** Daten aus einer neueren Kompass-Version nicht anfassen (sonst gingen Felder verloren). */
+export function assertNotNewer(raw: unknown) {
+  const v = (raw as { version?: unknown } | null)?.version;
+  if (typeof v === 'number' && v > DB_VERSION) {
+    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: git pull && npm install && npm run build`);
+  }
 }
 
 export const getDb = () => db;
@@ -41,6 +61,7 @@ function persistNow() {
   const tmp = `${dbFile}.tmp`;
   writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 }); // enthaelt Passwort-Hashes
   renameSync(tmp, dbFile); // atomar
+  dailyBackup(DATA_DIR, dbFile);
 }
 
 /** Speichert gebuendelt. Mit Topics werden alle Geraete live informiert. */

@@ -1,8 +1,8 @@
 // Notfall-Werkzeug: Passwort zuruecksetzen, wenn man sich ausgesperrt hat.
 //   npm run reset-password -- <benutzername> <neues-passwort>
 // Server vorher stoppen (sonst ueberschreibt er die Datei).
-import { hashPassword, passwordProblem } from './auth.js';
-import { flush, getDb, initStore } from './store.js';
+import { hashPassword, passwordProblem } from './auth.ts';
+import { flush, getDb, initStore } from './store.ts';
 
 const [username, password] = process.argv.slice(2);
 initStore();

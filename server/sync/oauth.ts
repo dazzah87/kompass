@@ -1,7 +1,7 @@
 // OAuth 2.0 (Authorization Code + PKCE) fuer Google und Microsoft. Zugangsdaten kommen aus der .env.
 import { createHash, randomBytes } from 'node:crypto';
-import type { SyncAccountPrivate } from '../../shared/types.js';
-import { SyncError } from './adapter.js';
+import type { SyncAccountPrivate } from '../../shared/types.ts';
+import { SyncError } from './adapter.ts';
 
 export type OAuthProvider = 'google' | 'microsoft';
 

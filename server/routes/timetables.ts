@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
-import { parseTimetable } from '../../shared/timetable.js';
-import type { Env } from '../auth.js';
-import { getDb, save } from '../store.js';
-import { bad, body, manage, notFound } from './util.js';
+import { parseTimetable } from '../../shared/timetable.ts';
+import type { Env } from '../auth.ts';
+import { getDb, save } from '../store.ts';
+import { bad, body, manage, notFound } from './util.ts';
 
 /** Stundenplaene (manuell gepflegt): ansehen alle, bearbeiten Eltern. Einer pro Person. */
 export const timetableRoutes = new Hono<Env>();

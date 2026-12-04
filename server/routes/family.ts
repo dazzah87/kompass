@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { mergeSettings } from '../../shared/settings.js';
-import type { Env } from '../auth.js';
-import { createMember, getDb, save } from '../store.js';
-import { removePhoto } from './photos.js';
-import { bad, body, isColor, manage, notFound, str } from './util.js';
+import { mergeSettings } from '../../shared/settings.ts';
+import type { Env } from '../auth.ts';
+import { createMember, getDb, save } from '../store.ts';
+import { removePhoto } from './photos.ts';
+import { bad, body, isColor, manage, notFound, str } from './util.ts';
 
 /** Familienweite Einstellungen und Personen */
 export const familyRoutes = new Hono<Env>();

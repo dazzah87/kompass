@@ -1,22 +1,18 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { serve } from '@hono/node-server';
 
-// .env lesen, bevor andere Module Umgebungsvariablen auswerten (ohne Zusatzpaket)
-if (existsSync('.env')) {
-  for (const line of readFileSync('.env', 'utf8').split('\n')) {
-    const m = /^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m && !line.trim().startsWith('#') && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
-  }
-}
+// .env lesen, bevor andere Module Umgebungsvariablen auswerten. Eingebaut in Node:
+// versteht Anfuehrungszeichen und Kommentare; bereits gesetzte Variablen haben Vorrang.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
-const { initStore, flush } = await import('./store.js');
-const { setupCode, setupRequired } = await import('./auth.js');
-const { createApp } = await import('./app.js');
-const { APP_NAME, APP_VERSION } = await import('../shared/app.js');
+const { initStore, flush } = await import('./store.ts');
+const { setupCode, setupRequired } = await import('./auth.ts');
+const { createApp } = await import('./app.ts');
+const { APP_NAME, APP_VERSION } = await import('../shared/app.ts');
 
 initStore();
 const app = createApp();
-const { startPolling } = await import('./sync/service.js');
+const { startPolling } = await import('./sync/service.ts');
 startPolling();
 const port = Number(process.env.PORT ?? 8787);
 

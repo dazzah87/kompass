@@ -1,5 +1,5 @@
 // Serien-Regeln fuer Google/CalDAV (RFC 5545 RRULE) – rein und getestet.
-import type { EventRepeat } from '../../shared/types.js';
+import type { EventRepeat } from '../../shared/types.ts';
 
 const FREQ: Record<Exclude<EventRepeat, 'none'>, string> = {
   daily: 'FREQ=DAILY', weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY', yearly: 'FREQ=YEARLY',

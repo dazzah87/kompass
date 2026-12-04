@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { E2E_PORT } from '../playwright.config';
+import { E2E_PORT } from '../playwright.config.ts';
 
 const BASE = `http://localhost:${E2E_PORT}`;
 export const AUTH_DIR = join(import.meta.dirname, '.auth');
@@ -26,8 +26,8 @@ function storeAuth(name: string, cookie: string) {
 
 export default async function setup() {
   const data = mkdtempSync(join(tmpdir(), 'kompass-e2e-'));
-  // Direkt mit Node starten (tsx als Lader): ein einziger Prozess, den kill() sicher beendet
-  const server = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], { env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  // Direkt mit Node starten (TypeScript kann Node selbst): ein einziger Prozess, den kill() sicher beendet
+  const server = spawn(process.execPath, ['server/index.ts'], { env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] });
   const code = await new Promise<string>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Server startet nicht')), 30_000);
     server.stdout!.on('data', (b: Buffer) => {

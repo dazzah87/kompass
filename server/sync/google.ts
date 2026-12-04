@@ -1,7 +1,7 @@
 // Google Calendar API v3
-import { TZ } from '../store.js';
-import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.js';
-import { toRRule } from './rrule.js';
+import { TZ } from '../store.ts';
+import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { toRRule } from './rrule.ts';
 
 const BASE = 'https://www.googleapis.com/calendar/v3';
 const enc = encodeURIComponent;

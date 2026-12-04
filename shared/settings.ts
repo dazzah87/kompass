@@ -1,5 +1,5 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
-import { isRegion, type Region } from './holidays';
+import { isRegion, type Region } from './holidays.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */

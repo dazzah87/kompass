@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
-import type { Meal, MealSlot, Repeat, Todo, TodoList } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { getDb, maintainTodos, nowIso, save, uid } from '../store.js';
-import { bad, body, isDateKey, memberRef, notFound, str } from './util.js';
+import type { Meal, MealSlot, Repeat, Todo, TodoList } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
+import { bad, body, isDateKey, memberRef, notFound, str } from './util.ts';
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
 export const todoRoutes = new Hono<Env>();

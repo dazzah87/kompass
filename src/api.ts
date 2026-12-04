@@ -7,8 +7,12 @@ import type {
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public data?: unknown) {
+  readonly status: number;
+  readonly data?: unknown;
+  constructor(status: number, message: string, data?: unknown) {
     super(message);
+    this.status = status;
+    this.data = data;
   }
 }
 

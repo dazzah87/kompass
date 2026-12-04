@@ -1,10 +1,10 @@
 import type { Context } from 'hono';
-import { requireRole } from '../auth.js';
-import { getDb } from '../store.js';
+import { requireRole } from '../auth.ts';
+import { getDb } from '../store.ts';
 
 export const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 export const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
-export { isDateKey } from '../../shared/dates.js';
+export { isDateKey } from '../../shared/dates.ts';
 export const bad = (c: Context, msg: string) => c.json({ error: msg }, 400);
 export const notFound = (c: Context) => c.json({ error: 'nicht gefunden' }, 404);
 /** Verweis auf eine existierende Person, sonst null (= ganze Familie) */

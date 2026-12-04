@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
-import type { RemoteRef } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { parseEvent } from '../events.js';
-import { createRemote, removeRemote, updateRemote } from '../sync/service.js';
-import { fail } from './sync.js';
-import { bad, body, manage, str } from './util.js';
+import type { RemoteRef } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { parseEvent } from '../events.ts';
+import { createRemote, removeRemote, updateRemote } from '../sync/service.ts';
+import { fail } from './sync.ts';
+import { bad, body, manage, str } from './util.ts';
 
 /** Termine direkt in Google/Outlook/iCloud anlegen, aendern, loeschen. */
 export const syncEventRoutes = new Hono<Env>();

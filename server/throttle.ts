@@ -2,9 +2,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Context } from 'hono';
 import { getConnInfo } from '@hono/node-server/conninfo';
-import type { UserPrivate } from '../shared/types.js';
-import { dummyHash, verifyPassword } from './passwords.js';
-import { getDb, nowIso } from './store.js';
+import type { UserPrivate } from '../shared/types.ts';
+import { dummyHash, verifyPassword } from './passwords.ts';
+import { getDb, nowIso } from './store.ts';
 
 // ---------- Brute-Force-Bremse ----------
 //

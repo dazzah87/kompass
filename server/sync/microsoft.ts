@@ -1,7 +1,7 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
-import { TZ } from '../store.js';
-import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.js';
-import { wallTime } from './ics.js';
+import { TZ } from '../store.ts';
+import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { wallTime } from './ics.ts';
 
 const BASE = 'https://graph.microsoft.com/v1.0';
 const enc = encodeURIComponent;

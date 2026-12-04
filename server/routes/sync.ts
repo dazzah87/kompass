@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Hono, type Context } from 'hono';
-import { MAX_CALENDARS_PER_MEMBER, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { getDb, save } from '../store.js';
-import { SyncError, errorText } from '../sync/adapter.js';
-import { ICLOUD_URL } from '../sync/caldav.js';
-import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '../sync/oauth.js';
-import { clearCache, loadCalendars, publicAccount } from '../sync/service.js';
-import { bad, body, manage, memberRef, notFound, str } from './util.js';
+import { MAX_CALENDARS_PER_MEMBER, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { getDb, save } from '../store.ts';
+import { SyncError, errorText } from '../sync/adapter.ts';
+import { ICLOUD_URL } from '../sync/caldav.ts';
+import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '../sync/oauth.ts';
+import { clearCache, loadCalendars, publicAccount } from '../sync/service.ts';
+import { bad, body, manage, memberRef, notFound, str } from './util.ts';
 
 /** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV) und verwalten. Termine schreiben: syncEvents.ts */
 export const syncRoutes = new Hono<Env>();

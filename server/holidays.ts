@@ -1,11 +1,11 @@
 // Feiertage + Schulferien aus der OpenHolidays API (openholidaysapi.org, Open Data, ohne Schluessel).
 // Zwischenspeicher in der Datenbank: taeglich erneuert, bei Netzausfall bleiben die letzten Daten.
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
-import { publicHolidays, type HolidayItem, type Region } from '../shared/holidays.js';
-import { isDateKey } from '../shared/dates.js';
-import type { CalendarEvent } from '../shared/types.js';
-import { request } from './net.js';
-import { getDb, nowIso, save } from './store.js';
+import { publicHolidays, type HolidayItem, type Region } from '../shared/holidays.ts';
+import { isDateKey } from '../shared/dates.ts';
+import type { CalendarEvent } from '../shared/types.ts';
+import { request } from './net.ts';
+import { getDb, nowIso, save } from './store.ts';
 
 const API = 'https://openholidaysapi.org';
 const DAY = 86_400_000;

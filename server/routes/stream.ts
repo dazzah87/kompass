@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
-import type { Topic } from '../../shared/types.js';
-import { sessionAlive, type Env } from '../auth.js';
-import { bus } from '../bus.js';
+import type { Topic } from '../../shared/types.ts';
+import { sessionAlive, type Env } from '../auth.ts';
+import { bus } from '../bus.ts';
 
 export const streamRoutes = new Hono<Env>();
 

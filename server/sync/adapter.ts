@@ -1,6 +1,6 @@
 // Gemeinsame Schnittstelle aller Anbieter. Jeder Adapter uebersetzt nur – Cache, Tokens und Rechte liegen in service.ts.
-import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.js';
-import type { EventWrite } from './ics.js';
+import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
+import type { EventWrite } from './ics.ts';
 
 export type { EventWrite };
 
@@ -31,8 +31,12 @@ export interface Adapter {
 }
 
 export class SyncError extends Error {
-  constructor(message: string, public status = 0, public reconnect = false) {
+  readonly status: number;
+  readonly reconnect: boolean;
+  constructor(message: string, status = 0, reconnect = false) {
     super(message);
+    this.status = status;
+    this.reconnect = reconnect;
   }
 }
 

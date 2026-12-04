@@ -3,7 +3,7 @@ import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import { isIP } from 'node:net';
-import { APP_NAME, APP_VERSION, REPO_URL } from '../shared/app.js';
+import { APP_NAME, APP_VERSION, REPO_URL } from '../shared/app.ts';
 
 const ALLOW_PRIVATE = () => process.env.ALLOW_PRIVATE_FEEDS === '1';
 const MAX_BYTES = 10 * 1024 * 1024;

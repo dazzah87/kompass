@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import type { Role, UserPrivate } from '../shared/types.js';
-import { getDb, nowIso, save, uid, type Session } from './store.js';
+import type { Role, UserPrivate } from '../shared/types.ts';
+import { getDb, nowIso, save, uid, type Session } from './store.ts';
 
 export type Env = { Variables: { user: UserPrivate; session: Session } };
 
@@ -59,7 +59,7 @@ export function revokeSessions(userId: string, exceptId?: string) {
 /** Ist die Sitzung (noch) gueltig? Fuer langlebige Verbindungen wie SSE. */
 export const sessionAlive = (id: string) => getDb().sessions.some((s) => s.id === id && (!s.expiresAt || Date.parse(s.expiresAt) > Date.now()));
 
-const isHttps = (c: Context) =>
+export const isHttps = (c: Context) =>
   new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
 
 export function setSessionCookie(c: Context, token: string, user: UserPrivate) {
@@ -113,5 +113,5 @@ export const requireRole = (...roles: Role[]): MiddlewareHandler<Env> => async (
   await next();
 };
 
-export { hashPassword, passwordProblem, validUsername, verifyPassword } from './passwords.js';
-export { checkLogin, checkSetupCode, clientIp, pickForwardedIp, pruneThrottle, resetLoginThrottle, setupCode, setupRequired } from './throttle.js';
+export { hashPassword, passwordProblem, validUsername, verifyPassword } from './passwords.ts';
+export { checkLogin, checkSetupCode, clientIp, pickForwardedIp, pruneThrottle, resetLoginThrottle, setupCode, setupRequired } from './throttle.ts';

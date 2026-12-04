@@ -1,6 +1,6 @@
 # Kompass – Arbeitsanweisung für Claude
 
-Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. TypeScript überall: React-PWA (`src/`) + Node/Hono-Server (`server/`), gemeinsame Typen/Logik in `shared/`. Daten: `data/db.json` (gesperrt für Claude, siehe `.claude/settings.json` – echte Familiendaten).
+Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript überall: React-PWA (`src/`) + Node/Hono-Server (`server/`), gemeinsame Typen/Logik in `shared/`. Daten: `data/db.json` (gesperrt für Claude, siehe `.claude/settings.json` – echte Familiendaten).
 Nutzer: **macOS** (zsh, Homebrew), Projekt unter `~/Developer/Kompass`, läuft als launchd-Dienst. Befehle nur für macOS/Unix.
 UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer: Deutsch, knapp, ohne Fachjargon.
 
@@ -70,5 +70,5 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 - e2e erzwingen die breite Schrift „DejaVu Sans“ (GitHub hat keine Apple-Schriften) – Layout muss auch damit passen; Texte in Leisten/Knöpfen dürfen schrumpfen (`…`), nie überlaufen.
 - e2e lokal mit vorinstalliertem Chromium: `E2E_CHROMIUM=<pfad> npx playwright test`. Testserver (Port 8790) startet `e2e/setup.ts` selbst.
 - Nie `npm run check | grep … && git commit` – die Pipe verschluckt den Fehlercode. Erst `npm run check > log; status=$?`, nur bei 0 committen.
-- `tsx` ist Laufzeit-Abhängigkeit (Server, Dienst, Docker) – nicht nach devDependencies verschieben.
+- Server läuft mit Nodes eingebautem TypeScript (ab 22.18, kein tsx): relative Imports **mit `.ts`-Endung**, nur „löschbare“ Syntax (`erasableSyntaxOnly`: keine `enum`, keine `constructor(public x)`), Typ-Importe mit `import type`.
 - Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

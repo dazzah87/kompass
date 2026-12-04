@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import type { LocalEvent } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { getEvents } from '../calendar.js';
-import { isDateKey } from '../../shared/dates.js';
-import { parseEvent } from '../events.js';
-import { getDb, nowIso, save, uid } from '../store.js';
-import { bad, body, notFound } from './util.js';
+import type { LocalEvent } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { getEvents } from '../calendar.ts';
+import { isDateKey } from '../../shared/dates.ts';
+import { parseEvent } from '../events.ts';
+import { getDb, nowIso, save, uid } from '../store.ts';
+import { bad, body, notFound } from './util.ts';
 
 /** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Alle Rollen duerfen das. */
 export const eventRoutes = new Hono<Env>();

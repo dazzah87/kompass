@@ -33,13 +33,16 @@ case "${1:-}" in
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
     if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$PLIST" ]; then echo "○ Dienst angehalten (Autostart bei nächster Anmeldung)."; else echo "○ Dienst nicht eingerichtet."; fi
-    if curl -fsS -o /dev/null "http://localhost:$PORT/api/auth/status" 2>/dev/null; then echo "  Antwortet auf http://localhost:$PORT"; else echo "  Keine Antwort auf Port $PORT."; fi
+    if curl -fsS -o /dev/null "http://localhost:$PORT/api/health" 2>/dev/null; then echo "  Antwortet auf http://localhost:$PORT"; else echo "  Keine Antwort auf Port $PORT."; fi
     exit 0 ;;
   "") ;;
   *) echo "Unbekannt: $1 (install | stop | start | status | remove)"; exit 1 ;;
 esac
 
-NPX="$(command -v npx)" || { echo "Node.js fehlt: brew install node@22"; exit 1; }
+NODE="$(command -v node)" || { echo "Node.js fehlt: brew install node"; exit 1; }
+# TypeScript fuehrt Node ab 22.18 selbst aus (kein Zusatzpaket mehr noetig)
+"$NODE" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)' \
+  || { echo "Node.js $("$NODE" -v) ist zu alt – nötig ist 22.18 oder neuer: brew upgrade node"; exit 1; }
 [ -f dist/index.html ] || npm run build
 mkdir -p "$LOGDIR" "$(dirname "$PLIST")"
 cat >"$PLIST" <<PL
@@ -48,9 +51,9 @@ cat >"$PLIST" <<PL
 <plist version="1.0"><dict>
   <key>Label</key><string>$LABEL</string>
   <key>WorkingDirectory</key><string>$(xml "$DIR")</string>
-  <key>ProgramArguments</key><array><string>$(xml "$NPX")</string><string>tsx</string><string>server/index.ts</string></array>
+  <key>ProgramArguments</key><array><string>$(xml "$NODE")</string><string>server/index.ts</string></array>
   <key>EnvironmentVariables</key><dict>
-    <key>PATH</key><string>$(xml "$(dirname "$NPX")"):/usr/bin:/bin</string>
+    <key>PATH</key><string>$(xml "$(dirname "$NODE")"):/usr/bin:/bin</string>
     <key>NODE_ENV</key><string>production</string>
   </dict>
   <key>RunAtLoad</key><true/>

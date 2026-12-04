@@ -1,6 +1,6 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
-import { PASTELS } from './palette';
-import type { Period, Timetable, TimetableCell } from './types';
+import { PASTELS } from './palette.ts';
+import type { Period, Timetable, TimetableCell } from './types.ts';
 
 export const SCHOOL_DAYS = [1, 2, 3, 4, 5] as const;
 export const MAX_PERIODS = 12;

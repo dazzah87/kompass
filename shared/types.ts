@@ -1,11 +1,11 @@
 // Gemeinsame Typen fuer Server, Web-App und (spaeter) iOS-App. Eine Quelle der Wahrheit.
 
-export type { CalView, Settings, ThemeName } from './settings';
-export { PASTELS } from './palette';
-export type * from './sync-types';
-export type * from './school-types';
-export type * from './api-types';
-import type { RemoteRef } from './sync-types';
+export type { CalView, Settings, ThemeName } from './settings.ts';
+export { PASTELS } from './palette.ts';
+export type * from './sync-types.ts';
+export type * from './school-types.ts';
+export type * from './api-types.ts';
+import type { RemoteRef } from './sync-types.ts';
 
 /** Pro Person koennen bis zu so viele Kalender-Konten (Gmail, Hotmail, …) verknuepft werden. */
 export const MAX_CALENDARS_PER_MEMBER = 5;

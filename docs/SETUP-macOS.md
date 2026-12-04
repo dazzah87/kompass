@@ -103,4 +103,7 @@ Wie schnell Google bzw. Microsoft Änderungen in diesen Link übernehmen, bestim
 ## Sicherung
 
 Alle Daten liegen in `data/` im Projektordner. Time Machine sichert sie automatisch mit.
+Kompass legt außerdem **jeden Tag selbst eine Sicherung** an: `data/backups/db-JJJJ-MM-TT.json`, die letzten 14 Tage bleiben erhalten. Vor jedem Update, das den Datenstand anhebt, entsteht zusätzlich `data/backups/vor-update-….json`.
+Ist die Datei einmal beschädigt, lädt Kompass beim Start automatisch die neueste lesbare Sicherung.
+Wiederherstellen von Hand: Dienst stoppen (`npm run service:stop`), gewünschte Sicherung nach `data/db.json` kopieren, Dienst starten (`npm run service:start`).
 Zusätzlich: Einstellungen → Erweitert → **Daten** → JSON-Sicherung herunterladen.

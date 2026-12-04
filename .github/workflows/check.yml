@@ -1,4 +1,5 @@
-# Prueft jeden Push und jeden Pull Request: Typen, Lint, Tests, Build, Smoke-Test.
+# Prueft jeden Push und jeden Pull Request: Typen, Lint, Tests, Build, Smoke-Test, Browser-Tests, Docker.
+# Actions sind auf feste Commits gepinnt (Lieferketten-Schutz); Dependabot haelt sie aktuell.
 name: Check
 
 on:
@@ -13,18 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Aelteste unterstuetzte (22.18+) und empfohlene Node-Version (26 LTS)
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '26']
     env:
       TZ: Europe/Berlin
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Sicherheitslücken (hoch/kritisch)
+        run: npm audit --audit-level=high
       - run: npm run check
 
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
@@ -34,17 +44,47 @@ jobs:
     env:
       TZ: Europe/Berlin
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-ergebnisse
           path: test-results
           retention-days: 7
+
+  # Docker-Image bauen und starten: antwortet es, und sind keine Familiendaten/Geheimnisse drin?
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lockvogel-Dateien anlegen (duerfen nie ins Image)
+        run: mkdir -p data && echo geheim > data/db.json && echo SECRET=1 > .env
+      - name: Bauen
+        run: |
+          docker build --target build -t kompass-build .
+          docker build -t kompass .
+      - name: Keine Familiendaten oder .env im Image
+        run: |
+          for img in kompass-build kompass; do
+            docker run --rm --entrypoint sh "$img" -c 'test ! -e /app/data/db.json && test ! -e /app/.env' \
+              || { echo "::error::$img enthaelt data/ oder .env"; exit 1; }
+          done
+      - name: Starten und Zustand pruefen
+        run: |
+          mkdir -p "$RUNNER_TEMP/data" && sudo chown 1000:1000 "$RUNNER_TEMP/data"
+          docker run -d --name k --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v "$RUNNER_TEMP/data:/data" -p 8787:8787 kompass
+          for i in $(seq 1 30); do curl -fsS localhost:8787/api/health && exit 0; sleep 1; done
+          docker logs k; exit 1

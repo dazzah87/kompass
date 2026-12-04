@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import { providerFromUrl } from '../../shared/providers.js';
-import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, type CalendarSourcePrivate } from '../../shared/types.js';
-import type { Env } from '../auth.js';
-import { invalidate, testFeed } from '../calendar.js';
-import { normalizeFeedUrl } from '../net.js';
-import { getDb, save, uid } from '../store.js';
-import { bad, body, manage, memberRef, notFound, str } from './util.js';
+import { providerFromUrl } from '../../shared/providers.ts';
+import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, type CalendarSourcePrivate } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { invalidate, testFeed } from '../calendar.ts';
+import { normalizeFeedUrl } from '../net.ts';
+import { getDb, save, uid } from '../store.ts';
+import { bad, body, manage, memberRef, notFound, str } from './util.ts';
 
 export const calendarRoutes = new Hono<Env>();
 

@@ -1,5 +1,5 @@
 // Antworten der REST-API, die keine eigenen Daten sind. Ueber shared/types.ts erreichbar.
-import type { CalendarEvent, Meal, Todo, User } from './types';
+import type { CalendarEvent, Meal, Todo, User } from './types.ts';
 
 export interface SessionInfo {
   id: string;

@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { APP_SLUG, APP_VERSION } from '../../shared/app.js';
-import type { Role } from '../../shared/types.js';
-import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.js';
-import { DB_VERSION, createMember, getDb, nowIso, publicUser, save, uid } from '../store.js';
-import { adminOnly, bad, body, memberRef, notFound, str } from './util.js';
+import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
+import type { Role } from '../../shared/types.ts';
+import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
+import { DB_VERSION, createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
+import { adminOnly, bad, body, memberRef, notFound, str } from './util.ts';
 
 const ROLES: Role[] = ['admin', 'member', 'display'];
 export const adminRoutes = new Hono<Env>();

@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import type { SessionInfo } from '../../shared/types.js';
+import type { SessionInfo } from '../../shared/types.ts';
 import {
   checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve,
   revokeSessions, setSessionCookie, setupRequired, validUsername, verifyPassword, type Env,
-} from '../auth.js';
-import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.js';
-import { bad, body, isColor, str } from './util.js';
+} from '../auth.ts';
+import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
+import { bad, body, isColor, str } from './util.ts';
 
 export const authRoutes = new Hono<Env>();
 

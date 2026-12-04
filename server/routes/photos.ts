@@ -1,10 +1,10 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Hono } from 'hono';
-import { IMAGE_MIME, MAX_PHOTO_BYTES, imageType, type ImageType } from '../../shared/image.js';
-import type { Env } from '../auth.js';
-import { DATA_DIR, getDb, save, uid } from '../store.js';
-import { bad, manage, notFound } from './util.js';
+import { IMAGE_MIME, MAX_PHOTO_BYTES, imageType, type ImageType } from '../../shared/image.ts';
+import type { Env } from '../auth.ts';
+import { DATA_DIR, getDb, save, uid } from '../store.ts';
+import { bad, manage, notFound } from './util.ts';
 
 /** Profilfotos: data/photos/<personId>.<jpg|png|webp>. Nur echte Bilder (Magic Bytes), max. 2 MB. */
 export const photoRoutes = new Hono<Env>();

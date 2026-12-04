@@ -1,6 +1,6 @@
 // Wiederholte Termine (Serien) – reine Funktionen, gut testbar.
 import { addDays, addMonths, addWeeks, addYears, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import type { EventRepeat, LocalEvent } from './types';
+import type { EventRepeat, LocalEvent } from './types.ts';
 
 export const REPEAT_LABEL: Record<EventRepeat, string> = {
   none: 'Nie', daily: 'Täglich', weekly: 'Wöchentlich', biweekly: 'Alle 2 Wochen', monthly: 'Monatlich', yearly: 'Jährlich',

@@ -1,6 +1,6 @@
 // Beispieltermine, damit das Dashboard vor dem Verbinden echter Kalender nicht leer ist.
-import type { CalendarEvent } from '../shared/types.js';
-import { TZ, getDb } from './store.js';
+import type { CalendarEvent } from '../shared/types.ts';
+import { TZ, getDb } from './store.ts';
 
 
 function tzOffsetMinutes(utcMs: number): number {

@@ -20,7 +20,7 @@ const SCHOOL: Record<string, object[]> = {
 };
 
 vi.mock('./net.js', async (orig) => ({
-  ...(await orig<typeof import('./net.js')>()),
+  ...(await orig<typeof import('./net.ts')>()),
   request: vi.fn(async (u: URL) => {
     calls.push(u.toString());
     if (fail) throw new Error('getaddrinfo ENOTFOUND');

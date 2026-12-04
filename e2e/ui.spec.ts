@@ -779,6 +779,19 @@ test.describe('Eltern', () => {
     await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
   });
 
+  test('Einstellungen öffnen mit dem ersten Reiter: „Allgemein“ (erweitert), sonst „Anzeige“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+    if ((await adv.getAttribute('aria-checked')) !== 'true') await adv.click();
+    await page.goto('/#/calendar');
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    await adv.click(); // aus ⇒ Allgemein verschwindet ⇒ Anzeige
+    await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
+    await adv.click();
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

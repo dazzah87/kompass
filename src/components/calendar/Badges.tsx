@@ -4,7 +4,8 @@ import { Avatar, cssVars } from '../ui';
 
 /**
  * Wer ist dabei? Foto bzw. Emoji jeder beteiligten Person (in ihrer Farbe), hoechstens `max`, sonst „+N“.
- * Ohne Personen: kleines „F“ fuer Familie. `minPeople` blendet aus, wenn weniger beteiligt sind (Monat: erst ab 2).
+ * Ohne Personen: kleines „F“ fuer Familie. `minPeople` blendet aus, wenn weniger beteiligt sind –
+ * Kalender nutzt 2: Termine einer Person erkennt man an der Farbe (ruhiger), nur gemeinsame zeigen Gesichter.
  */
 export function Badges({ e, members, size = 20, max = 3, minPeople = 0, inline }: {
   e: CalendarEvent; members: Member[]; size?: number; max?: number; minPeople?: number; inline?: boolean;

@@ -76,6 +76,8 @@ test.describe('Eltern', () => {
     const blk = page.locator('.adbar', { hasText: 'Gemeinsam' });
     await expect(blk.locator('.badges .avatar')).toHaveCount(2);
     await expect(blk.locator('.badges')).toHaveAttribute('aria-label', 'Nutzer 1, Nutzer 2');
+    // Termine einer Person: nur Farbe, keine Gesichter (ruhiger)
+    await expect(page.locator('.blk', { hasText: 'Termin 7' }).locator('.badges')).toHaveCount(0);
     await chooseView(page, 'Monat');
     const today = page.locator('.mcell.today');
     await expect(today.locator('.mchip', { hasText: 'Gemeinsam' }).locator('.avatar')).toHaveCount(2);

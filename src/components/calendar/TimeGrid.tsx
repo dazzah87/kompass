@@ -48,7 +48,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         <div className="allday" style={{ gridColumn: `2 / span ${n}` }}>
           {bars.map(({ e, col, span }) => (
             <button key={e.id} className="adbar press" style={{ gridColumn: `${col} / span ${span}`, ...cssVars({ '--c': eventColor(members, e) }) }} onClick={() => openEvent(e)}>
-              <span>{e.title}</span><Badges e={e} members={members} />
+              <span>{e.title}</span><Badges e={e} members={members} minPeople={2} />
             </button>
           ))}
         </div>
@@ -72,7 +72,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
                         {fmt(new Date(p.e.start), 'HH:mm')} – {fmt(new Date(p.e.end), 'HH:mm')}
                         {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}
                       </span>
-                      {!short && <Badges e={p.e} members={members} />}
+                      {!short && <Badges e={p.e} members={members} minPeople={2} />}
                     </button>
                   );
                 })}

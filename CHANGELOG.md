@@ -5,7 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
-- Gemeinsame Termine zeigen Foto bzw. Emoji **aller** Beteiligten (statt Kürzel): Woche/2 Wochen immer, Monat ab zwei Personen (iPhone-Monat: ausgeblendet, zu schmal). Farbe bleibt die der ersten Person.
+- Gemeinsame Termine (ab zwei Personen) zeigen Foto bzw. Emoji aller Beteiligten – in Woche, 2 Wochen und Monat (iPhone-Monat: ausgeblendet, zu schmal). Termine einer Person tragen nur ihre Farbe, ohne Kürzel oder Gesicht (ruhiger). Farbe gemeinsamer Termine = erste Person.
 
 ## 0.1.0 – 2026-12-04
 

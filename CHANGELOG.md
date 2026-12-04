@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Gemeinsamer Vertrag App ↔ Server**: Die App bezieht Eingaben und Antworten jeder Route als Typen direkt vom Server (Hono RPC, keine neue Abhängigkeit); **zentrale Eingabeprüfung** je Route (`server/validate.ts`). Fand beim Umbau u. a.: „Geburtstag löschen“ hätte mit der neuen Prüfung nicht mehr funktioniert – jetzt mit Test abgesichert. Fehler kommen immer als `{error}` (auch bei kaputtem JSON).
 - **Bildvergleich**: Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen werden bei jeder Änderung automatisch mit Referenzbildern verglichen (streng, je Umgebung eigene Bilder; Ablauf „Referenzbilder“ in GitHub).
 - **Oberflächen-Tests je Bereich** (Kalender, Aufgaben, Einstellungen, Stundenplan, App, Wand-Display), jede Datei startet mit frischen Daten.
 - **Schnellerer Start**: Einstellungen, Stundenplan, Essensplaner, „Mein Tag“, Suche und Ersteinrichtung laden erst beim Öffnen (Startpaket ~20 % kleiner); offline geht weiterhin alles.

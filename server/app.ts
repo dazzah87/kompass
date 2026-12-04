@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { HTTPException } from 'hono/http-exception';
 import { APP_VERSION } from '../shared/app.ts';
 import { gitInfo } from './git.ts';
 import { MAX_PHOTO_BYTES } from '../shared/image.ts';
@@ -55,6 +56,12 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Nur Oberflächen-Tests: Datenstand zurücksetzen (gibt es im echten Betrieb nicht)
   if (process.env.KOMPASS_E2E === '1') app.route('/api', testingRoutes);
   app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
+  // Fehler immer im gewohnten Format {error} – z. B. kaputtes JSON (400) statt Klartext; Unerwartetes nur ins Protokoll
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) return c.json({ error: err.status === 400 ? 'Ungültige Anfrage (kein gültiges JSON)' : err.message }, err.status);
+    console.error(err);
+    return c.json({ error: 'Interner Fehler' }, 500);
+  });
 
   if (serveWeb) {
     app.use('*', serveStatic({ root: './dist' }));

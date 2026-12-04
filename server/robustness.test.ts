@@ -48,6 +48,8 @@ describe('kaputte und feindliche Eingaben', () => {
     for (const raw of ['{', '{"a":', '\u0000', 'null', '[1,2', '"' + 'x'.repeat(1000)]) {
       const r = await t.app.request('/api/todos', { method: 'POST', headers: { cookie: admin, 'content-type': 'application/json' }, body: raw });
       expect(r.status, raw).toBeLessThan(500);
+      // Fehler im gewohnten Format, damit die App die Meldung zeigen kann
+      if (!r.ok) expect(await r.json(), raw).toHaveProperty('error');
     }
     const r = await t.app.request('/api/todos', { method: 'POST', headers: { cookie: admin, 'content-type': 'text/plain' }, body: 'Milch' });
     expect(r.status).toBeLessThan(500);

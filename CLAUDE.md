@@ -26,7 +26,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Karte im Termin | `shared/geo.ts` (rein: Ort prüfen, Kacheln), `server/geo.ts` (Nominatim + Kacheln, Bremse 1/s, Zwischenspeicher `geoCache`), `server/routes/geo.ts`, `event/EventMap.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
-| API | `server/routes/<bereich>.ts` (+ `server/events.ts` Validierung), Client `src/api.ts` |
+| API | `server/routes/<bereich>.ts` (verkettet: `new Hono<Env>().get(…).post(…)`), alle in `server/routes/index.ts` (`ApiType` = Vertrag); Eingaben per `json({ feld: f.string() … })` / `whole<T>()` aus `server/validate.ts` (+ `server/events.ts` Termin-Prüfung); Client `src/api.ts` (`hono/client`, Typen kommen aus dem Server) |
 | Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList), Logik `src/lib/{date,layout}.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` (EventEditor: oben Was/Für wen/Wann, Rest in EventMore) |
 | Rückgängig (überall gleich) | `src/lib/undo.ts` (rein) + `src/useUndo.ts`; gelöschte Einträge blenden `useEvents`/`useTodos` aus |
@@ -59,7 +59,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
-2. Server prüft jede Eingabe und Rolle (`manage`/`adminOnly` in `routes/util.ts`); jede Änderung ruft `save('<topic>')` (Live-Sync).
+2. Server prüft jede Eingabe (Form per `json(…)`/`query(…)` aus `server/validate.ts`, fachlich in der Route) und Rolle (`manage`/`adminOnly` in `routes/util.ts`); jede Änderung ruft `save('<topic>')` (Live-Sync). Neue Route: in der Kette der Bereichsdatei – dann kennt die App sie automatisch.
 3. Geheimnisse (Feed-URLs, Hashes, Tokens) nie in Antworten.
 4. Datenmodell geändert ⇒ `DB_VERSION`++, Schritt in `STEPS` (`server/migrations.ts`), Test in `server/store.test.ts`.
 5. Dateien < ~150 Zeilen, Komponenten dünn. Keine neuen Abhängigkeiten ohne Grund (lightweight).

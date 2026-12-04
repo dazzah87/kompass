@@ -44,3 +44,10 @@ export function pick<S extends Shape>(shape: S, raw: unknown): Input<S> {
 
 /** Middleware: JSON-Inhalt nach Form prüfen; in der Route mit c.req.valid('json') lesen */
 export const json = <S extends Shape>(shape: S) => validator('json', (raw) => pick(shape, raw));
+
+/** Ganzer Inhalt mit eigener, ausführlicher Prüfung in der Route (z. B. mergeSettings, parseEvent):
+ *  hier nur „ist ein Objekt“, T ist der Vertrag zur App */
+export const whole = <T>() => validator('json', (raw): T => (isObject(raw) ? raw : {}) as T);
+
+/** Middleware: Suchparameter (?a=b) nach Form prüfen; in der Route mit c.req.valid('query') lesen */
+export const query = <S extends Shape>(shape: S) => validator('query', (raw) => pick(shape, raw));

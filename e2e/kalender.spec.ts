@@ -237,6 +237,8 @@ test.describe('Kalender', () => {
   });
 
   test('Termin-Formular: oben nur Was/Für wen/Wann, Rest unter „Mehr“ mit Kurzfassung', async ({ page }) => {
+    // feste Uhrzeit: abends ginge ein neuer Termin über Mitternacht (dann zu Recht mit zweitem Datum)
+    await page.clock.setFixedTime(new Date(new Date().setHours(10, 0, 0, 0)));
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
     await page.getByLabel('Neu', { exact: true }).click();

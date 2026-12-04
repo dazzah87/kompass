@@ -28,7 +28,7 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const dayLabel = day ? fmt(parseISO(day), 'd. MMMM') : '';
 
   const save = useMutation({
-    mutationFn: ({ v, target }: { v: EventInput; target: WriteTarget | null }) =>
+    mutationFn: ({ v, target }: { v: EventInput; target: WriteTarget | null }): Promise<unknown> =>
       local ? api.updateEvent(local.id, v)
         : remote ? api.updateRemoteEvent(remote, v)
           : target ? api.addRemoteEvent(target, v) : api.addEvent(v),

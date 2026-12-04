@@ -5,89 +5,89 @@ import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
 import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
 import { DB_VERSION, createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
-import { adminOnly, bad, body, memberRef, notFound, str } from './util.ts';
+import { f, json } from '../validate.ts';
+import { adminOnly, bad, memberRef, notFound, ok, str } from './util.ts';
 import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 
 const ROLES: Role[] = ['admin', 'member', 'display'];
-export const adminRoutes = new Hono<Env>();
+/** Eingaben eines Logins – Rolle und Passwort gehen unverändert an die genaue Prüfung (klare Fehlermeldung) */
+const UserIn = {
+  username: f.string(), displayName: f.string(), role: f.nested<Role>(), password: f.nested<string>(),
+  memberId: f.ref(), createPerson: f.boolean(),
+};
 
 const adminCount = () => getDb().users.filter((u) => u.role === 'admin').length;
 
-adminRoutes.get('/users', adminOnly, (c) => c.json(getDb().users.map(publicUser)));
-
-/** Neues Login. Ohne memberId wird fuer Eltern automatisch eine Person mit freier Pastellfarbe angelegt. */
-adminRoutes.post('/users', adminOnly, async (c) => {
-  const b = await body(c);
-  const username = str(b.username, 32).toLowerCase();
-  if (!validUsername(username)) return bad(c, 'Benutzername: 3–32 Zeichen, a–z, 0–9, . _ -');
-  if (getDb().users.some((u) => u.username === username)) return bad(c, 'Benutzername schon vergeben');
-  if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
-  const pwErr = passwordProblem(b.password);
-  if (pwErr) return bad(c, pwErr);
-  const displayName = str(b.displayName, 40) || username;
-  let memberId = memberRef(b.memberId);
-  if (memberId && getDb().users.some((u) => u.memberId === memberId)) return bad(c, 'Diese Person hat schon ein Login');
-  if (!memberId && b.role !== 'display' && b.createPerson !== false) memberId = createMember(displayName).id;
-  const user = {
-    id: uid(), username, displayName, role: b.role as Role, memberId,
-    createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },
-  };
-  getDb().users.push(user);
-  save('users', 'members');
-  return c.json(publicUser(user), 201);
-});
-
-adminRoutes.patch('/users/:id', adminOnly, async (c) => {
-  const user = getDb().users.find((u) => u.id === c.req.param('id'));
-  if (!user) return notFound(c);
-  const b = await body(c);
-  if (str(b.displayName, 40)) user.displayName = str(b.displayName, 40);
-  if (b.memberId !== undefined) {
-    const target = memberRef(b.memberId);
-    if (target && getDb().users.some((u) => u.id !== user.id && u.memberId === target)) return bad(c, 'Diese Person hat schon ein Login');
-    user.memberId = target;
-  }
-  if (b.role !== undefined) {
-    if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
-    if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
-    user.role = b.role;
-    // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten
-    if (user.role === 'display') getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== user.id);
-  }
-  if (b.password !== undefined) {
+export const adminRoutes = new Hono<Env>()
+  .get('/users', adminOnly, (c) => c.json(getDb().users.map(publicUser)))
+  /** Neues Login. Ohne memberId wird fuer Eltern automatisch eine Person mit freier Pastellfarbe angelegt. */
+  .post('/users', adminOnly, json(UserIn), async (c) => {
+    const b = c.req.valid('json');
+    const username = str(b.username, 32).toLowerCase();
+    if (!validUsername(username)) return bad(c, 'Benutzername: 3–32 Zeichen, a–z, 0–9, . _ -');
+    if (getDb().users.some((u) => u.username === username)) return bad(c, 'Benutzername schon vergeben');
+    if (!b.role || !ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
     const pwErr = passwordProblem(b.password);
-    if (pwErr) return bad(c, pwErr);
-    user.passwordHash = await hashPassword(b.password);
-    revokeSessions(user.id, user.id === c.get('user').id ? c.get('session').id : undefined);
-  }
-  save('users');
-  return c.json(publicUser(user));
-});
-
-adminRoutes.delete('/users/:id', adminOnly, (c) => {
-  const id = c.req.param('id');
-  if (id === c.get('user').id) return bad(c, 'Du kannst dich nicht selbst löschen');
-  getDb().users = getDb().users.filter((u) => u.id !== id);
-  getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== id);
-  revokeSessions(id);
-  save('users');
-  return c.json({ ok: true });
-});
-
-adminRoutes.post('/users/:id/revoke', adminOnly, (c) => {
-  const id = c.req.param('id');
-  revokeSessions(id, id === c.get('user').id ? c.get('session').id : undefined);
-  return c.json({ ok: true });
-});
-
-/** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
-/** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Daten) */
-adminRoutes.get('/admin/backup', adminOnly, (c) => c.json(offsiteStatus()));
-
-adminRoutes.get('/admin/export', adminOnly, (c) => {
-  // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
-  const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, ...rest } = getDb();
-  c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
-  // Zugangsdaten verbundener Konten werden nie exportiert
-  return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });
-});
+    if (pwErr || typeof b.password !== 'string') return bad(c, pwErr ?? 'Passwort fehlt');
+    const displayName = str(b.displayName, 40) || username;
+    let memberId = memberRef(b.memberId);
+    if (memberId && getDb().users.some((u) => u.memberId === memberId)) return bad(c, 'Diese Person hat schon ein Login');
+    if (!memberId && b.role !== 'display' && b.createPerson !== false) memberId = createMember(displayName).id;
+    const user = {
+      id: uid(), username, displayName, role: b.role, memberId,
+      createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },
+    };
+    getDb().users.push(user);
+    save('users', 'members');
+    return c.json(publicUser(user), 201);
+  })
+  .patch('/users/:id', adminOnly, json(UserIn), async (c) => {
+    const user = getDb().users.find((u) => u.id === c.req.param('id'));
+    if (!user) return notFound(c);
+    const b = c.req.valid('json');
+    if (str(b.displayName, 40)) user.displayName = str(b.displayName, 40);
+    if ('memberId' in b) {
+      const target = memberRef(b.memberId);
+      if (target && getDb().users.some((u) => u.id !== user.id && u.memberId === target)) return bad(c, 'Diese Person hat schon ein Login');
+      user.memberId = target;
+    }
+    if (b.role !== undefined) {
+      if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
+      if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
+      user.role = b.role;
+      // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten
+      if (user.role === 'display') getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== user.id);
+    }
+    if (b.password !== undefined) {
+      const pwErr = passwordProblem(b.password);
+      if (pwErr || typeof b.password !== 'string') return bad(c, pwErr ?? 'Passwort fehlt');
+      user.passwordHash = await hashPassword(b.password);
+      revokeSessions(user.id, user.id === c.get('user').id ? c.get('session').id : undefined);
+    }
+    save('users');
+    return c.json(publicUser(user), 200);
+  })
+  .delete('/users/:id', adminOnly, (c) => {
+    const id = c.req.param('id');
+    if (id === c.get('user').id) return bad(c, 'Du kannst dich nicht selbst löschen');
+    getDb().users = getDb().users.filter((u) => u.id !== id);
+    getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== id);
+    revokeSessions(id);
+    save('users');
+    return ok(c);
+  })
+  .post('/users/:id/revoke', adminOnly, (c) => {
+    const id = c.req.param('id');
+    revokeSessions(id, id === c.get('user').id ? c.get('session').id : undefined);
+    return ok(c);
+  })
+  /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Daten) */
+  .get('/admin/backup', adminOnly, (c) => c.json(offsiteStatus()))
+  /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
+  .get('/admin/export', adminOnly, (c) => {
+    // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
+    const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, ...rest } = getDb();
+    c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
+    // Zugangsdaten verbundener Konten werden nie exportiert
+    return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });
+  });

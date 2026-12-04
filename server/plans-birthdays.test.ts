@@ -67,4 +67,9 @@ describe('Geburtstage aus dem Geburtsdatum', () => {
     expect(cleared.json.birthday).toBeUndefined();
     expect(await events()).toEqual([]);
   });
+  it('null löscht ebenfalls (so schickt es die App)', async () => {
+    await t.call('PATCH', `/members/${kid}`, { cookie: admin, body: { birthday: '2021-07-22' } });
+    const cleared = await t.call('PATCH', `/members/${kid}`, { cookie: admin, body: { birthday: null } });
+    expect(cleared.json.birthday).toBeUndefined();
+  });
 });

@@ -10,7 +10,10 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Formatierung: 2 Leerzeichen, einfache Anführungszeichen, Semikolons, max. 140 Zeichen pro Zeile (`.editorconfig`).
 
 ## Server
-- Jede Eingabe prüfen (`routes/util.ts`: `str`, `isColor`, `isDateKey`, `memberRef`). Unbekanntes ignorieren, Ungültiges mit 400 + deutscher Meldung.
+- Jede Eingabe prüfen – zweistufig:
+  1. **Form** zentral (`server/validate.ts`): `json({ title: f.string(), done: f.boolean(), memberId: f.ref() … })` – nur beschriebene Felder kommen durch, falscher Typ gilt als nicht angegeben. Für Strukturen mit eigener ausführlicher Prüfung (Termin, Einstellungen, Stundenplan) `whole<T>()`; Felder, deren falscher Typ eine klare Meldung braucht (Rolle, Passwort), `f.nested<T>()`.
+  2. **Inhalt** in der Route (`routes/util.ts`: `str`, `isColor`, `isDateKey`, `memberRef`). Ungültiges mit 400 + deutscher Meldung.
+- Routen verkettet schreiben (`new Hono<Env>().get(…).post(…)`) und in `server/routes/index.ts` einhängen: so wird die Form zum **Vertrag** – `src/api.ts` bekommt Eingabe- und Antwort-Typen direkt vom Server, Abweichungen meldet `tsc`.
 - Rechte explizit: `manage` (Eltern+Admin) oder `adminOnly` pro Route. Standard für Familien-Daten: alle angemeldeten Rollen.
 - Nach Änderungen `save('<topic>')` → Live-Sync. Geheimnisse (URLs, Hashes, Tokens) nie ausgeben.
 - Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `STEPS` (`server/migrations.ts`) + Test. Daten nie still verwerfen.

@@ -1,14 +1,12 @@
-import type {
-  AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, MealSlot, Member,
-  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, TodoList, User, WriteTarget,
-} from '../shared/types';
-import type { BackupStatus } from '../shared/problems';
+// Zugang zur Server-API. Eingaben und Antworten kommen als Typen direkt aus den Server-Routen (server/routes/index.ts):
+// ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt.
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
+import type { Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type { EventInput } from '../shared/types';
 
-/** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
-export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+export type { DeepPartial, EventInput } from '../shared/types';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -23,10 +21,11 @@ export class ApiError extends Error {
 /** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
 export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
 
-/** Typisierter Zugang zur API: Eingaben und Antworten kommen aus den Server-Routen (server/routes/index.ts) */
 const client = hc<ApiType>('/api', {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
+    // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
+    // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
     return fetch(input, { ...init, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) });
   },
 });
@@ -36,131 +35,119 @@ type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends S
 
 /** Antwort lesen; bei Fehler ApiError mit der Meldung des Servers */
 async function ok<R extends ClientResponse<unknown, number, string>>(call: Promise<R>): Promise<Ok<R>> {
-  const res = await call;
+  return read(await call) as Promise<Ok<R>>;
+}
+
+async function read(res: Response | ClientResponse<unknown, number, string>): Promise<unknown> {
   const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
-  return data as Ok<R>;
+  return data;
 }
 
-async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const json = body === undefined ? undefined : JSON.stringify(body);
-  const res = await fetch(`/api${path}`, {
-    method,
-    credentials: 'same-origin',
-    headers: json === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: json,
-    // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
-    // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
-    keepalive: keepsAlive(method, path),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
-  return data as T;
-}
+type Json<F extends (...a: never[]) => unknown> = Parameters<F>[0] extends { json: infer J } ? J : never;
+/** Eingaben – genau das, was der Server annimmt */
+export type TodoInput = Json<typeof client.todos.$post>;
+export type UserInput = Json<typeof client.users.$post>;
+export type CalendarInput = Json<typeof client.calendars.$post>;
+export type MemberInput = Json<typeof client.members.$post>;
 
-export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean };
-export type UserInput = { username: string; displayName: string; role: Role; password: string; memberId: string | null; createPerson?: boolean };
-/** Eingaben einer Aufgabe – genau das, was der Server annimmt */
-export type TodoInput = Parameters<typeof client.todos.$post>[0]['json'];
-export type CalendarInput = { provider: CalendarProvider; url: string; account: string; name?: string; memberId: string | null };
+const iso = (d: Date) => d.toISOString();
 
 export const api = {
   // Anmeldung
-  authStatus: () => req<AuthStatus>('GET', '/auth/status'),
-  health: () => req<{ ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string }>('GET', '/health'),
-  setup: (b: { setupCode: string; username: string; displayName: string; password: string }) => req<{ ok: true }>('POST', '/auth/setup', b),
-  login: (username: string, password: string) => req<{ ok: true }>('POST', '/auth/login', { username, password }),
-  logout: () => req('POST', '/auth/logout'),
+  authStatus: () => ok(client.auth.status.$get()),
+  /** Liegt ausserhalb der Routen (ohne Anmeldung, auch fuer den Dienst-Check) */
+  health: async () => (await read(await fetch('/api/health'))) as { ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string },
+  setup: (b: { setupCode: string; username: string; displayName: string; password: string }) => ok(client.auth.setup.$post({ json: b })),
+  login: (username: string, password: string) => ok(client.auth.login.$post({ json: { username, password } })),
+  logout: () => ok(client.auth.logout.$post()),
 
   // Eigenes Konto
-  saveProfile: (p: { name?: string; emoji?: string; color?: string }) => req<{ user: User; member: Member }>('PUT', '/me/profile', p),
-  finishOnboarding: () => req<User>('POST', '/me/onboarded'),
-  changePassword: (current: string, next: string) => req('PUT', '/me/password', { current, next }),
-  sessions: () => req<SessionInfo[]>('GET', '/me/sessions'),
-  revokeSession: (id: string) => req('DELETE', `/me/sessions/${id}`),
-  createToken: (name: string) => req<{ token: string; id: string }>('POST', '/me/tokens', { name }),
+  saveProfile: (p: { name?: string; emoji?: string; color?: string }) => ok(client.me.profile.$put({ json: p })),
+  finishOnboarding: () => ok(client.me.onboarded.$post()),
+  changePassword: (current: string, next: string) => ok(client.me.password.$put({ json: { current, next } })),
+  sessions: () => ok(client.me.sessions.$get()),
+  revokeSession: (id: string) => ok(client.me.sessions[':id'].$delete({ param: { id } })),
+  createToken: (name: string) => ok(client.me.tokens.$post({ json: { name } })),
 
   // Erinnerungen (Push)
-  saveReminders: (r: ReminderPrefs) => req<User>('PUT', '/me/reminders', r),
-  pushKey: () => req<{ publicKey: string }>('GET', '/push/key'),
-  pushDevices: () => req<PushDevice[]>('GET', '/push/subscriptions'),
-  addPushDevice: (sub: PushSubscriptionJSON) => req<PushDevice>('POST', '/push/subscriptions', sub),
-  removePushDevice: (id: string) => req('DELETE', `/push/subscriptions/${id}`),
-  testPush: () => req<{ sent: number; total: number }>('POST', '/push/test'),
+  saveReminders: (r: ReminderPrefs) => ok(client.me.reminders.$put({ json: r })),
+  pushKey: () => ok(client.push.key.$get()),
+  pushDevices: () => ok(client.push.subscriptions.$get()),
+  addPushDevice: (sub: PushSubscriptionJSON) => ok(client.push.subscriptions.$post({ json: { endpoint: sub.endpoint, keys: sub.keys } })),
+  removePushDevice: (id: string) => ok(client.push.subscriptions[':id'].$delete({ param: { id } })),
+  testPush: () => ok(client.push.test.$post()),
 
   // Benutzerverwaltung (nur Admin)
-  users: () => req<User[]>('GET', '/users'),
-  addUser: (u: UserInput) => req<User>('POST', '/users', u),
-  updateUser: (id: string, u: Partial<UserInput>) => req<User>('PATCH', `/users/${id}`, u),
-  deleteUser: (id: string) => req('DELETE', `/users/${id}`),
-  revokeUser: (id: string) => req('POST', `/users/${id}/revoke`),
+  users: () => ok(client.users.$get()),
+  addUser: (u: UserInput) => ok(client.users.$post({ json: u })),
+  updateUser: (id: string, u: UserInput) => ok(client.users[':id'].$patch({ param: { id }, json: u })),
+  deleteUser: (id: string) => ok(client.users[':id'].$delete({ param: { id } })),
+  revokeUser: (id: string) => ok(client.users[':id'].revoke.$post({ param: { id } })),
 
   // Familie & Einstellungen
-  settings: () => req<Settings>('GET', '/settings'),
-  saveSettings: (s: DeepPartial<Settings>) => req<Settings>('PUT', '/settings', s),
-  members: () => req<Member[]>('GET', '/members'),
-  addMember: (m: Omit<Member, 'id'>) => req<Member>('POST', '/members', m),
-  updateMember: (id: string, m: Partial<Member>) => req<Member>('PATCH', `/members/${id}`, m),
-  deleteMember: (id: string) => req('DELETE', `/members/${id}`),
-  uploadPhoto: async (id: string, photo: Blob) => {
-    const res = await fetch(`/api/members/${id}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
-    return data as Member;
-  },
-  deletePhoto: (id: string) => req<Member>('DELETE', `/members/${id}/photo`),
+  settings: () => ok(client.settings.$get()),
+  saveSettings: (s: SettingsPatch) => ok(client.settings.$put({ json: s })),
+  members: () => ok(client.members.$get()),
+  addMember: (m: MemberInput) => ok(client.members.$post({ json: m })),
+  updateMember: (id: string, m: MemberInput) => ok(client.members[':id'].$patch({ param: { id }, json: m })),
+  deleteMember: (id: string) => ok(client.members[':id'].$delete({ param: { id } })),
+  /** Foto: rohe Bilddaten statt JSON */
+  uploadPhoto: async (id: string, photo: Blob) =>
+    (await read(await fetch(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }))) as Member,
+  deletePhoto: (id: string) => ok(client.members[':id'].photo.$delete({ param: { id } })),
 
   // Kalender
-  calendars: () => req<CalendarSource[]>('GET', '/calendars'),
-  addCalendar: (c: CalendarInput) => req<CalendarSource>('POST', '/calendars', c),
-  updateCalendar: (id: string, c: Partial<CalendarSource>) => req<CalendarSource>('PATCH', `/calendars/${id}`, c),
-  deleteCalendar: (id: string) => req('DELETE', `/calendars/${id}`),
-  testCalendar: (url: string) => req<FeedTestResult>('POST', '/calendars/test', { url }),
-  refreshCalendars: () => req('POST', '/calendars/refresh'),
-  events: (from: Date, to: Date) =>
-    req<CalendarEvent[]>('GET', `/events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`),
-  addEvent: (e: EventInput) => req<LocalEvent>('POST', '/events', e),
-  updateEvent: (id: string, e: Partial<EventInput>) => req<LocalEvent>('PATCH', `/events/${id}`, e),
-  deleteEvent: (id: string) => req('DELETE', `/events/${id}`),
+  calendars: () => ok(client.calendars.$get()),
+  addCalendar: (c: CalendarInput) => ok(client.calendars.$post({ json: c })),
+  updateCalendar: (id: string, c: CalendarInput) => ok(client.calendars[':id'].$patch({ param: { id }, json: c })),
+  deleteCalendar: (id: string) => ok(client.calendars[':id'].$delete({ param: { id } })),
+  testCalendar: (url: string) => ok(client.calendars.test.$post({ json: { url } })),
+  refreshCalendars: () => ok(client.calendars.refresh.$post()),
+  events: (from: Date, to: Date) => ok(client.events.$get({ query: { from: iso(from), to: iso(to) } })),
+  addEvent: (e: EventInput) => ok(client.events.$post({ json: e })),
+  updateEvent: (id: string, e: Partial<EventInput>) => ok(client.events[':id'].$patch({ param: { id }, json: e })),
+  deleteEvent: (id: string) => ok(client.events[':id'].$delete({ param: { id } })),
   /** Ein Vorkommen einer Serie auslassen bzw. wiederherstellen (date = YYYY-MM-DD) */
-  skipOccurrence: (id: string, date: string) => req<LocalEvent>('POST', `/events/${id}/skip`, { date }),
-  unskipOccurrence: (id: string, date: string) => req<LocalEvent>('DELETE', `/events/${id}/skip/${date}`),
+  skipOccurrence: (id: string, date: string) => ok(client.events[':id'].skip.$post({ param: { id }, json: { date } })),
+  unskipOccurrence: (id: string, date: string) => ok(client.events[':id'].skip[':date'].$delete({ param: { id, date } })),
 
   // Zwei-Wege-Sync (Google, Microsoft, iCloud/CalDAV)
-  syncStatus: () => req<SyncStatus>('GET', '/sync/status'),
-  syncAccounts: () => req<SyncAccount[]>('GET', '/sync/accounts'),
+  syncStatus: () => ok(client.sync.status.$get()),
+  syncAccounts: () => ok(client.sync.accounts.$get()),
   /** Google/Microsoft: Anmeldung laeuft als Seitenwechsel zum Anbieter und zurueck */
   connectUrl: (p: 'google' | 'microsoft', memberId: string | null) => `/api/sync/oauth/${p}/start?memberId=${encodeURIComponent(memberId ?? '')}`,
-  connectCaldav: (b: { memberId: string | null; email: string; password: string; serverUrl?: string }) => req<SyncAccount>('POST', '/sync/caldav', b),
-  updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) => req<SyncAccount>('PATCH', `/sync/accounts/${id}`, b),
-  refreshSyncAccount: (id: string) => req<SyncAccount>('POST', `/sync/accounts/${id}/refresh`),
-  deleteSyncAccount: (id: string) => req('DELETE', `/sync/accounts/${id}`),
-  addRemoteEvent: (t: WriteTarget, e: EventInput) => req('POST', '/sync/events', { ...t, ...e }),
-  updateRemoteEvent: (ref: RemoteRef, e: EventInput) => req('PATCH', '/sync/events', { ...e, ref }),
-  deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => req('POST', '/sync/events/delete', { ref, scope, start, allDay }),
+  connectCaldav: (b: { memberId: string | null; email: string; password: string; serverUrl?: string }) => ok(client.sync.caldav.$post({ json: b })),
+  updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) => ok(client.sync.accounts[':id'].$patch({ param: { id }, json: b })),
+  refreshSyncAccount: (id: string) => ok(client.sync.accounts[':id'].refresh.$post({ param: { id } })),
+  deleteSyncAccount: (id: string) => ok(client.sync.accounts[':id'].$delete({ param: { id } })),
+  addRemoteEvent: (t: WriteTarget, e: EventInput) => ok(client.sync.events.$post({ json: { ...t, ...e } })),
+  updateRemoteEvent: (ref: RemoteRef, e: EventInput) => ok(client.sync.events.$patch({ json: { ...e, ref } })),
+  deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 
   // Stundenplan
-  timetables: () => req<Timetable[]>('GET', '/timetables'),
+  timetables: () => ok(client.timetables.$get()),
   /** `previousValidFrom`: beim Bearbeiten das bisherige „gilt ab“ (ersetzt den alten Plan) */
-  saveTimetable: (memberId: string, t: Omit<Timetable, 'memberId'> & { previousValidFrom?: string | null }) => req<Timetable>('PUT', `/timetables/${memberId}`, t),
+  saveTimetable: (memberId: string, t: TimetableInput) => ok(client.timetables[':memberId'].$put({ param: { memberId }, json: t })),
   /** Nur einen Plan loeschen (validFrom: Datum oder null = Plan ohne Startdatum) */
-  deleteTimetable: (memberId: string, validFrom: string | null) => req('DELETE', `/timetables/${memberId}?validFrom=${validFrom ?? ''}`),
+  deleteTimetable: (memberId: string, validFrom: string | null) => ok(client.timetables[':memberId'].$delete({ param: { memberId }, query: { validFrom: validFrom ?? '' } })),
 
   // Aufgaben & Listen
   todos: () => ok(client.todos.$get()),
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
   addTodo: (t: TodoInput & { title: string; list: TodoList }) => ok(client.todos.$post({ json: t })),
   updateTodo: (id: string, t: TodoInput) => ok(client.todos[':id'].$patch({ param: { id }, json: t })),
-  /** Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus) */
-  geo: (q: string) => req<{ lat: number | null; lon: number | null }>('GET', `/geo?q=${encodeURIComponent(q)}`),
-  rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
-  backupStatus: () => req<BackupStatus>('GET', '/admin/backup'),
-  stars: () => ok(client.todos.stars.$get()),
   deleteTodo: (id: string) => ok(client.todos[':id'].$delete({ param: { id } })),
   clearDone: (list: TodoList) => ok(client.todos['clear-done'].$post({ json: { list } })),
+  stars: () => ok(client.todos.stars.$get()),
+  rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
+
+  // Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus)
+  geo: (q: string) => ok(client.geo.$get({ query: { q } })),
+  backupStatus: () => ok(client.admin.backup.$get()),
 
   // Suche
-  search: (q: string) => req<SearchResult>('GET', `/search?q=${encodeURIComponent(q)}`),
+  search: (q: string) => ok(client.search.$get({ query: { q } })),
 
   // Essensplaner
   meals: (from: string, to: string) => ok(client.meals.$get({ query: { from, to } })),

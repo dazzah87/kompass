@@ -17,9 +17,3 @@ export const memberRef = (v: unknown) => (getDb().members.some((m) => m.id === v
 /** Eltern und Admin duerfen verwalten, das Wand-Display nicht */
 export const manage = requireRole('admin', 'member');
 export const adminOnly = requireRole('admin');
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const body = async (c: Context): Promise<Record<string, any>> => {
-  const b = await c.req.json().catch(() => null);
-  return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
-};

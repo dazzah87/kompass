@@ -1,14 +1,14 @@
 // API: Termine in verbundenen Online-Kalendern anlegen, aendern, loeschen – nur Eltern.
 import { Hono } from 'hono';
-import type { RemoteRef } from '../../shared/types.ts';
+import type { EventInput, RemoteRef, WriteTarget } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { parseEvent } from '../events.ts';
 import { createRemote, removeRemote, updateRemote } from '../sync/write.ts';
 import { fail } from './sync.ts';
-import { bad, body, manage, str } from './util.ts';
+import { f, json, whole } from '../validate.ts';
+import { bad, manage, ok, str } from './util.ts';
 
 /** Termine direkt in Google/Outlook/iCloud anlegen, aendern, loeschen. */
-export const syncEventRoutes = new Hono<Env>();
 
 // ---------- Termine schreiben: nur Eltern (das Wand-Display darf Online-Kalender nicht aendern) ----------
 
@@ -19,28 +19,32 @@ const asRef = (v: unknown): RemoteRef | null => {
     : null;
 };
 
-syncEventRoutes.post('/sync/events', manage, async (c) => {
-  const b = await body(c);
-  const r = parseEvent(b);
-  if (!r.ok) return bad(c, r.error);
-  try { await createRemote({ accountId: String(b.accountId), calendarId: String(b.calendarId) }, r.v); } catch (e) { return fail(c, e); }
-  return c.json({ ok: true }, 201);
-});
+/** Termin in einem Online-Kalender: Ziel (Konto + Kalender) bzw. Verweis auf den vorhandenen Termin */
+type NewRemote = EventInput & WriteTarget;
+type ChangeRemote = EventInput & { ref: RemoteRef };
 
-syncEventRoutes.patch('/sync/events', manage, async (c) => {
-  const b = await body(c);
-  const ref = asRef(b.ref);
-  if (!ref) return bad(c, 'Verweis fehlt');
-  const r = parseEvent({ ...b, repeat: 'none' });
-  if (!r.ok) return bad(c, r.error);
-  try { await updateRemote(ref, r.v); } catch (e) { return fail(c, e); }
-  return c.json({ ok: true });
-});
-
-syncEventRoutes.post('/sync/events/delete', manage, async (c) => {
-  const b = await body(c);
-  const ref = asRef(b.ref);
-  if (!ref) return bad(c, 'Verweis fehlt');
-  try { await removeRemote(ref, b.scope === 'series' ? 'series' : 'one', { start: str(b.start, 40), allDay: Boolean(b.allDay) }); } catch (e) { return fail(c, e); }
-  return c.json({ ok: true });
-});
+export const syncEventRoutes = new Hono<Env>()
+  // Ausführliche Prüfung des Termins: parseEvent (server/events.ts)
+  .post('/sync/events', manage, whole<NewRemote>(), async (c) => {
+    const b = c.req.valid('json');
+    const r = parseEvent(b);
+    if (!r.ok) return bad(c, r.error);
+    try { await createRemote({ accountId: String(b.accountId), calendarId: String(b.calendarId) }, r.v); } catch (e) { return fail(c, e); }
+    return c.json({ ok: true as const }, 201);
+  })
+  .patch('/sync/events', manage, whole<ChangeRemote>(), async (c) => {
+    const b = c.req.valid('json');
+    const ref = asRef(b.ref);
+    if (!ref) return bad(c, 'Verweis fehlt');
+    const r = parseEvent({ ...b, repeat: 'none' });
+    if (!r.ok) return bad(c, r.error);
+    try { await updateRemote(ref, r.v); } catch (e) { return fail(c, e); }
+    return ok(c);
+  })
+  .post('/sync/events/delete', manage, json({ ref: f.nested<RemoteRef>(), scope: f.oneOf(['one', 'series']), start: f.string(), allDay: f.boolean() }), async (c) => {
+    const b = c.req.valid('json');
+    const ref = asRef(b.ref);
+    if (!ref) return bad(c, 'Verweis fehlt');
+    try { await removeRemote(ref, b.scope === 'series' ? 'series' : 'one', { start: str(b.start, 40), allDay: Boolean(b.allDay) }); } catch (e) { return fail(c, e); }
+    return ok(c);
+  });

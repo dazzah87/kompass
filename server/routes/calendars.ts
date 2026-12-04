@@ -6,65 +6,68 @@ import type { Env } from '../auth.ts';
 import { invalidate, testFeed } from '../calendar.ts';
 import { normalizeFeedUrl } from '../net.ts';
 import { getDb, save, uid } from '../store.ts';
-import { bad, body, manage, memberRef, notFound, str } from './util.ts';
-
-export const calendarRoutes = new Hono<Env>();
+import { f, json } from '../validate.ts';
+import { bad, manage, memberRef, notFound, ok, str } from './util.ts';
 
 // ---------- Kalender-Konten (Feed-URLs verlassen den Server nie) ----------
 
-const PROVIDERS: CalendarProvider[] = ['google', 'outlook', 'icloud', 'ics'];
+const PROVIDERS = ['google', 'outlook', 'icloud', 'ics'] as const satisfies readonly CalendarProvider[];
 const publicSource = ({ url: _u, ...rest }: CalendarSourcePrivate): CalendarSource => rest;
 /** Belegte Plaetze einer Person: Lese-Links + verbundene Konten */
 const countFor = (memberId: string | null) =>
   getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length + getDb().accounts.filter((a) => a.memberId === memberId).length;
 
-calendarRoutes.get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)));
+/** Eingaben eines Kalender-Links */
+const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), enabled: f.boolean() };
 
-calendarRoutes.post('/calendars', manage, async (c) => {
-  const b = await body(c);
-  if (!PROVIDERS.includes(b.provider)) return bad(c, 'Anbieter ungültig');
-  // Bekannter Link (z. B. icloud.com) schlaegt die Auswahl "Anderer"
-  const provider: CalendarProvider = b.provider === 'ics' ? providerFromUrl(str(b.url, 2000)) ?? 'ics' : b.provider;
-  const memberId = memberRef(b.memberId);
-  if (countFor(memberId) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
-  let url: string;
-  try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
-  const account = str(b.account, 80);
-  const name = str(b.name, 40) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
-  const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, enabled: true, url, lastSync: null, lastError: null };
-  getDb().calendars.push(src);
-  save('calendars', 'events');
-  return c.json(publicSource(src), 201);
-});
+export const calendarRoutes = new Hono<Env>()
+  .get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)))
 
-calendarRoutes.patch('/calendars/:id', manage, async (c) => {
-  const src = getDb().calendars.find((x) => x.id === c.req.param('id'));
-  if (!src) return notFound(c);
-  const b = await body(c);
-  if (str(b.name, 40)) src.name = str(b.name, 40);
-  if (b.account !== undefined) src.account = str(b.account, 80);
-  if (typeof b.enabled === 'boolean') src.enabled = b.enabled;
-  if (b.memberId !== undefined) {
-    const target = memberRef(b.memberId);
-    if (target !== src.memberId && countFor(target) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
-    src.memberId = target;
-  }
-  save('calendars', 'events');
-  return c.json(publicSource(src));
-});
+  .post('/calendars', manage, json(CalendarIn), (c) => {
+    const b = c.req.valid('json');
+    if (!b.provider) return bad(c, 'Anbieter ungültig');
+    // Bekannter Link (z. B. icloud.com) schlaegt die Auswahl "Anderer"
+    const provider: CalendarProvider = b.provider === 'ics' ? providerFromUrl(str(b.url, 2000)) ?? 'ics' : b.provider;
+    const memberId = memberRef(b.memberId);
+    if (countFor(memberId) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
+    let url: string;
+    try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
+    const account = str(b.account, 80);
+    const name = str(b.name, 40) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
+    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, enabled: true, url, lastSync: null, lastError: null };
+    getDb().calendars.push(src);
+    save('calendars', 'events');
+    return c.json(publicSource(src), 201);
+  })
 
-calendarRoutes.delete('/calendars/:id', manage, (c) => {
-  const id = c.req.param('id');
-  getDb().calendars = getDb().calendars.filter((k) => k.id !== id);
-  invalidate(id);
-  save('calendars', 'events');
-  return c.json({ ok: true });
-});
+  .patch('/calendars/:id', manage, json(CalendarIn), (c) => {
+    const src = getDb().calendars.find((x) => x.id === c.req.param('id'));
+    if (!src) return notFound(c);
+    const b = c.req.valid('json');
+    if (str(b.name, 40)) src.name = str(b.name, 40);
+    if (b.account !== undefined) src.account = str(b.account, 80);
+    if (b.enabled !== undefined) src.enabled = b.enabled;
+    if ('memberId' in b) {
+      const target = memberRef(b.memberId);
+      if (target !== src.memberId && countFor(target) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
+      src.memberId = target;
+    }
+    save('calendars', 'events');
+    return c.json(publicSource(src), 200);
+  })
 
-calendarRoutes.post('/calendars/test', manage, async (c) => c.json(await testFeed(str((await body(c)).url, 2000))));
+  .delete('/calendars/:id', manage, (c) => {
+    const id = c.req.param('id');
+    getDb().calendars = getDb().calendars.filter((k) => k.id !== id);
+    invalidate(id);
+    save('calendars', 'events');
+    return ok(c);
+  })
 
-calendarRoutes.post('/calendars/refresh', (c) => {
-  getDb().calendars.forEach((k) => invalidate(k.id));
-  save('events');
-  return c.json({ ok: true });
-});
+  .post('/calendars/test', manage, json({ url: f.string() }), async (c) => c.json(await testFeed(str(c.req.valid('json').url, 2000))))
+
+  .post('/calendars/refresh', (c) => {
+    getDb().calendars.forEach((k) => invalidate(k.id));
+    save('events');
+    return ok(c);
+  });

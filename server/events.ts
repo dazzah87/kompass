@@ -20,7 +20,9 @@ function members(b: Record<string, unknown>, prev: string[]): string[] {
 }
 
 /** Prueft einen neuen oder geaenderten Termin. Fehlende Felder werden aus `prev` uebernommen. */
-export function parseEvent(b: Record<string, unknown>, prev?: LocalEvent): Result {
+/** Prüft einen Termin vollständig – die Eingabe gilt als ungeprüft, egal welcher Typ draufsteht */
+export function parseEvent(input: object, prev?: LocalEvent): Result {
+  const b = input as Record<string, unknown>;
   const title = b.title !== undefined ? text(b.title, 120) : prev?.title ?? '';
   if (!title) return { ok: false, error: 'Titel erforderlich' };
   const allDay = typeof b.allDay === 'boolean' ? b.allDay : prev?.allDay ?? false;

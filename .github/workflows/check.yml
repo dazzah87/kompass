@@ -84,7 +84,7 @@ jobs:
       - name: Starten und Zustand pruefen
         run: |
           mkdir -p "$RUNNER_TEMP/data" && sudo chown 1000:1000 "$RUNNER_TEMP/data"
-          docker run -d --name k --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+          docker run -d --name kompass-test --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
             -v "$RUNNER_TEMP/data:/data" -p 8787:8787 kompass
           for i in $(seq 1 30); do curl -fsS localhost:8787/api/health && exit 0; sleep 1; done
-          docker logs k; exit 1
+          docker logs kompass-test; exit 1

@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Größe im Kalender**: „Normal“ ist jetzt so dicht wie bisher „Kompakt“; „Kompakt“ zeigt noch mehr Stunden (ganzer Tag auf dem iPad). „Groß“ unverändert.
 - **Einstellungen je Bereich**: neue Reiter Aufgaben, Kalender (Anzeige + Feiertage/Schulferien) und Stundenplan; „Allgemein“ für Eltern immer sichtbar, „Erweitert“ blendet nur noch Logins und Daten ein.
 - **Spalte „Alle“** bei Aufgaben abschaltbar (Einstellungen → Aufgaben), ebenso der Knopf „Mein Tag“.
 - Termine über Mitternacht zeigen im Raster „ab 15:00“ bzw. „bis 13:00“ statt „15:00 – 13:00“; im Termin „Do. 3.12., 15:00 – Fr. 4.12., 13:00 Uhr“.

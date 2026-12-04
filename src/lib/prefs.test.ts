@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PREFS, effectiveTheme, loadPrefs, storePrefs } from './prefs';
+import { DEFAULT_PREFS, effectiveTheme, loadPrefs, storePrefs, HOUR_PX } from './prefs';
 
 describe('effectiveTheme', () => {
   const dark = { from: 20, to: 7 };
@@ -31,5 +31,11 @@ describe('Geräte-Einstellungen', () => {
     expect(loadPrefs().awake).toBe(false); // Ausschalten bleibt gespeichert
     store.set('pk.prefs', '{kaputt');
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
+  });
+});
+
+describe('Größe im Kalender', () => {
+  it('Kompakt kleiner als bisher, Normal = früheres Kompakt, Groß unverändert', () => {
+    expect(HOUR_PX).toEqual({ compact: 36, normal: 46, large: 74 });
   });
 });

@@ -564,7 +564,7 @@ test.describe('Eltern', () => {
     await page.mouse.down();
     await page.waitForTimeout(600);
     await expect(blk).toHaveClass(/dragging/);
-    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 58, { steps: 6 }); // +1 Std. (58 px je Stunde)
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 }); // +1 Std. (46 px je Stunde bei „Normal“)
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText('09:00–10:00');
     await expect(page.locator('.modal')).toHaveCount(0); // kein Formular nach dem Ziehen

@@ -13,7 +13,8 @@ export interface DevicePrefs {
 }
 
 export const DEFAULT_PREFS: DevicePrefs = { theme: 'family', view: 'family', density: 'normal', awake: true, quiet: 'auto' };
-export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 46, normal: 58, large: 74 };
+/** Hoehe einer Stunde im Zeitraster (px). Normal = frueheres „Kompakt“; Kompakt passt einen ganzen Tag auf das iPad. */
+export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 36, normal: 46, large: 74 };
 const KEY = 'pk.prefs';
 
 export function loadPrefs(): DevicePrefs {

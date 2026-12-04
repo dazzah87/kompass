@@ -1,0 +1,31 @@
+// Typen fuer Aufgaben, Listen (To-Do, Einkauf) und Essensplan – ueber shared/types.ts importieren.
+
+export type TodoList = 'chores' | 'todo' | 'shopping';
+export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly';
+
+export interface Todo {
+  id: string;
+  title: string;
+  list: TodoList;
+  memberId: string | null;
+  done: boolean;
+  doneAt: string | null;
+  repeat: Repeat;
+  /** Erinnerung per Push (nur solange offen); null = keine */
+  remind: TodoRemind | null;
+  createdAt: string;
+  createdBy: string | null;
+}
+
+/** Uhrzeit HH:MM; dazu je nach Rhythmus: einmalig = Datum, wöchentlich = Wochentag (1 = Mo), monatlich = Tag im Monat */
+export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
+
+export interface Meal {
+  /** YYYY-MM-DD */
+  date: string;
+  slot: MealSlot;
+  title: string;
+  note?: string;
+}

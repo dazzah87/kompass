@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import type { RemoteRef } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { parseEvent } from '../events.ts';
-import { createRemote, removeRemote, updateRemote } from '../sync/service.ts';
+import { createRemote, removeRemote, updateRemote } from '../sync/write.ts';
 import { fail } from './sync.ts';
 import { bad, body, manage, str } from './util.ts';
 

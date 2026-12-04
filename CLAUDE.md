@@ -14,10 +14,10 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |
 |---|---|
-| Typen, neue Felder | `shared/types.ts` (+ `shared/{sync,school,api}-types.ts`), `shared/settings.ts`; Schema: `server/schema.ts` (`DB_VERSION`); Migration: `server/migrations.ts` (`STEPS`); Laden/Speichern: `server/store.ts` |
+| Typen, neue Felder | `shared/types.ts` (+ `shared/{sync,school,api,todo}-types.ts`), `shared/settings.ts`; Schema: `server/schema.ts` (`DB_VERSION`); Migration: `server/migrations.ts` (`STEPS`); Laden/Speichern: `server/store.ts` |
 | Serien-Termine | `shared/recurrence.ts` (rein) → `server/calendar.ts` (`localEvents`) |
 | Kalender-Anbieter (Gmail/Outlook/iCloud) | `shared/providers.ts` (Erkennung, Hilfetexte, Link-Fehler) |
-| Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts`), `server/routes/{sync,syncEvents}.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
+| Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts` = lesen/abgleichen, `write.ts` = anlegen/ändern/löschen), `server/routes/{sync,syncEvents}.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
 | Feiertage/Schulferien | `shared/holidays.ts` (Regeln, Rückfall), `server/holidays.ts` (OpenHolidays + Zwischenspeicher), `settings/HolidaySettings.tsx` |
 | Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
 | Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `shared/weekPreview.ts` (sonntags, Uhrzeit je Login), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |

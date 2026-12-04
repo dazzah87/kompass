@@ -67,6 +67,6 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 
 ## Live-Sync
 
-Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab; ändert sich etwas, folgt `notify('events')`.
+Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab (Schreiben: `server/sync/write.ts`); ändert sich etwas, folgt `notify('events')`.
 
 `save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks/live.ts → AFFECTS`).

@@ -1,14 +1,14 @@
 // Ein Termin im Zeitraster: antippen = öffnen, lange halten + ziehen = verschieben, am unteren Rand = Dauer ändern.
 import { AlertTriangle, Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
-import { eventColor, fmt } from '../../lib/date';
+import { eventColor, fmt, segmentLabel } from '../../lib/date';
 import type { Placed } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
 import { useEventDrag } from './useEventDrag';
 
-export function TimeBlock({ p, members, hourPx, col, cols, past, clash, draggable, onOpen, onDrop }: {
-  p: Placed; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; clash: boolean; draggable: boolean;
+export function TimeBlock({ p, day, members, hourPx, col, cols, past, clash, draggable, onOpen, onDrop }: {
+  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; clash: boolean; draggable: boolean;
   onOpen: (e: CalendarEvent) => void; onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
 }) {
   const start = new Date(p.e.start);
@@ -28,9 +28,9 @@ export function TimeBlock({ p, members, hourPx, col, cols, past, clash, draggabl
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>
       <span className="bt">{p.e.title}</span>
       <span className="bm">
-        {clash && <AlertTriangle size={11} className="clash-ico" aria-label="Überschneidung" />}
-        {/* kurz: nur Beginn, vor dem Titel in einer Zeile (sonst abgeschnittene Zeilen) */}
-        {fmt(shown.start, 'HH:mm')}{(!short || drag) && <> – {fmt(shown.end, 'HH:mm')}</>}
+        {clash && <AlertTriangle size={11} className="clash-ico" aria-label="Überschneidung – antippen für Details" />}
+        {/* kurz: nur Beginn, vor dem Titel; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“ */}
+        {drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, short)}
         {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}
         {!short && !drag && <Badges e={p.e} members={members} inline />}
       </span>

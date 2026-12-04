@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, shiftPeriod, timeRange } from './date';
+import { clashLine, dayKey, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, segmentLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
@@ -67,5 +67,32 @@ describe('Termine pro Tag', () => {
     expect(eventsOn(list, day).map((e) => e.title)).toEqual(['urlaub', 'früh', 'spät']);
     expect(onDay(list[0], new Date(2026, 11, 4))).toBe(true);
     expect(onDay(list[2], new Date(2026, 11, 4))).toBe(false); // Ende exklusiv
+  });
+});
+
+describe('segmentLabel (Termin über Mitternacht)', () => {
+  const e = { start: new Date(2026, 11, 3, 15, 0).toISOString(), end: new Date(2026, 11, 4, 13, 0).toISOString() };
+  const day = (d: number) => [new Date(2026, 11, d).getTime(), new Date(2026, 11, d + 1).getTime()] as const;
+  it('erster Tag „ab“, letzter Tag „bis“, dazwischen „ganzer Tag“', () => {
+    expect(segmentLabel(e, ...day(3))).toBe('ab 15:00');
+    expect(segmentLabel(e, ...day(4))).toBe('bis 13:00');
+    expect(segmentLabel({ start: e.start, end: new Date(2026, 11, 6, 9).toISOString() }, ...day(4))).toBe('ganzer Tag');
+    const one = { start: new Date(2026, 11, 3, 9).toISOString(), end: new Date(2026, 11, 3, 10, 30).toISOString() };
+    expect(segmentLabel(one, ...day(3))).toBe('09:00 – 10:30');
+    expect(segmentLabel(one, ...day(3), true)).toBe('09:00');
+  });
+  it('Überschneidung in Worten', () => {
+    expect(clashLine({ title: 'Yoga', start: new Date(2026, 11, 3, 17).toISOString(), end: new Date(2026, 11, 3, 18).toISOString() }, 'Nutzer 1')).toBe('Nutzer 1: „Yoga“ (Do. 17:00–18:00)');
+    expect(clashLine({ title: 'Reise', ...e }, 'Nutzer 1')).toBe('Nutzer 1: „Reise“ (Do. 15:00–Fr. 13:00)');
+  });
+});
+
+describe('timeRange über mehrere Tage', () => {
+  it('mit Wochentag und Datum, ohne doppelte Überschrift', () => {
+    const e = { id: 'x', title: 'Reise', allDay: false, memberIds: [], origin: 'local', calendarId: null,
+      start: new Date(2026, 11, 3, 15).toISOString(), end: new Date(2026, 11, 4, 13).toISOString() } as CalendarEvent;
+    expect(timeRange(e)).toBe('Do. 3.12., 15:00 – Fr. 4.12., 13:00 Uhr');
+    expect(multiDay(e)).toBe(true);
+    expect(multiDay({ ...e, end: new Date(2026, 11, 3, 16).toISOString() })).toBe(false);
   });
 });

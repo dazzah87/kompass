@@ -762,6 +762,23 @@ test.describe('Eltern', () => {
     await expect(day).toHaveCount(0);
   });
 
+  test('Termin über Mitternacht: „ab“/„bis“ statt „22:00 – 01:00“; Warnzeichen wird im Termin erklärt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Nachtfahrt', 22, 0, 180);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('ab 22:00');
+    await page.getByLabel('Weiter').click();
+    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('bis 01:00');
+    // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es
+    await page.getByLabel('Heute').click();
+    await chooseView(page, 'Woche');
+    const ro = page.locator('.blk.clash').filter({ hasNotText: 'Undo' }).first();
+    await ro.click();
+    await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

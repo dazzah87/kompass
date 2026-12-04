@@ -1,15 +1,15 @@
 // Termin anlegen/bearbeiten: oben das Wichtige (Was, Für wen, Wann), alles Seltene unter „Mehr“.
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Cloud, Repeat, Trash2 } from 'lucide-react';
-import { conflictsFor } from '../../../shared/conflicts';
+import { Cloud, Repeat, Trash2 } from 'lucide-react';
 import { REPEAT_LABEL } from '../../../shared/recurrence';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp, type EventDraft } from '../../ctx';
-import { useEvents, useSyncAccounts } from '../../hooks';
-import { eventColor, eventPeople, fmt } from '../../lib/date';
+import { useSyncAccounts } from '../../hooks';
+import { eventColor } from '../../lib/date';
 import { formToInput, initialForm, isMultiDay, type EventForm } from '../../lib/eventForm';
 import { preselect, targetOptions } from '../../lib/targets';
 import { Modal, MultiMemberPicker } from '../ui';
+import { ClashNote } from './ClashNote';
 import { EventMore } from './EventMore';
 import { EventWhen } from './EventWhen';
 import { TargetPicker } from './TargetPicker';
@@ -36,11 +36,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
   const mustChoose = options.length > 1 && auto === null;
   const targets = { options, value: targetKey, onChange: setChosen };
 
-  // Ueberschneidung mit Terminen derselben Person am selben Tag
-  const day = useMemo(() => new Date(`${f.date}T00:00`), [f.date]);
-  const dayEvents = useEvents(day, day); // leeres/ungueltiges Datum: laedt nichts (useEvents prueft)
   const draft = formToInput(f);
-  const clashes = typeof draft === 'string' || !dayEvents.data ? [] : conflictsFor(draft, dayEvents.data, { id: existing?.id, localId: existing?.local?.id });
 
   const submit = () => {
     setErr('');
@@ -61,12 +57,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         {mustChoose && <TargetPicker {...targets} />}
         {!toRemote && <div className="field"><label>Für wen?</label><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></div>}
         <EventWhen f={f} setF={setF} multi={multi} />
-        {clashes.length > 0 && (
-          <div className="note warn" role="status" data-testid="clash">
-            <AlertTriangle size={15} /> {clashes.slice(0, 2).map((c) => `${eventPeople(members, c).map((m) => m.name).join(', ')}: „${c.title}“ ${fmt(new Date(c.start), 'HH:mm')}–${fmt(new Date(c.end), 'HH:mm')}`).join(' · ')}
-            {clashes.length > 2 && ` · +${clashes.length - 2}`} – zur selben Zeit
-          </div>
-        )}
+        <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}
           schoolHolidays={settings.holidays.school} targets={!mustChoose && options.length > 1 ? targets : undefined} />
 

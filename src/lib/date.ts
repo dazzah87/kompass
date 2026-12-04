@@ -21,6 +21,9 @@ export function eventsOn(events: CalendarEvent[], day: Date): CalendarEvent[] {
   return events.filter((e) => onDay(e, day)).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
 }
 
+/** Ein oder mehrere Tage? (fuer Ueberschriften: Datum nicht doppelt nennen) */
+export const multiDay = (e: CalendarEvent) => (e.allDay ? !isSameDay(parseKey(e.start), addDays(parseKey(e.end), -1)) : !isSameDay(evStart(e), evEnd(e)));
+
 export function timeRange(e: CalendarEvent): string {
   if (e.allDay) {
     const s = parseKey(e.start);
@@ -29,7 +32,7 @@ export function timeRange(e: CalendarEvent): string {
   }
   const s = evStart(e);
   const en = evEnd(e);
-  return isSameDay(s, en) ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')}` : `${fmt(s, 'd.M. HH:mm')} – ${fmt(en, 'd.M. HH:mm')}`;
+  return isSameDay(s, en) ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')}` : `${fmt(s, 'EEE d.M., HH:mm')} – ${fmt(en, 'EEE d.M., HH:mm')} Uhr`;
 }
 
 /** Montag der Woche (Wochen beginnen immer am Montag) */
@@ -75,3 +78,20 @@ export const eventColor = (members: Member[], e: Pick<CalendarEvent, 'memberIds'
 /** Beteiligte Personen eines Termins (ohne Doppelte, unbekannte weggelassen); leer = Familie */
 export const eventPeople = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>): Member[] =>
   [...new Set(e.memberIds)].map((id) => memberOf(members, id)).filter((m): m is Member => !!m);
+
+/** Uhrzeit im Zeitraster fuer den sichtbaren Teil eines Tages: mehrtaegig ⇒ „ab 15:00“ / „bis 13:00“ / „ganzer Tag“
+ *  statt verwirrendem „15:00 – 13:00“. dayStart/dayEnd = Grenzen des Tages (ms). */
+export function segmentLabel(e: Pick<CalendarEvent, 'start' | 'end'>, dayStart: number, dayEnd: number, short = false): string {
+  const s = Date.parse(e.start);
+  const en = Date.parse(e.end);
+  const before = s < dayStart;
+  const after = en > dayEnd;
+  if (before && after) return 'ganzer Tag';
+  if (before) return `bis ${fmt(new Date(en), 'HH:mm')}`;
+  if (after) return `ab ${fmt(new Date(s), 'HH:mm')}`;
+  return short ? fmt(new Date(s), 'HH:mm') : `${fmt(new Date(s), 'HH:mm')} – ${fmt(new Date(en), 'HH:mm')}`;
+}
+
+/** Eine Ueberschneidung in Worten, z. B. „Nutzer 1: „Yoga“ (Do 17:00–18:00)“ */
+export const clashLine = (c: Pick<CalendarEvent, 'title' | 'start' | 'end'>, names: string) =>
+  `${names}: „${c.title}“ (${fmt(new Date(c.start), 'EEE HH:mm')}–${fmt(new Date(c.end), isSameDay(new Date(c.start), new Date(c.end)) ? 'HH:mm' : 'EEE HH:mm')})`;

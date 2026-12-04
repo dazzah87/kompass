@@ -2,18 +2,16 @@ import { addDays, parseISO, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
 import { dayKey } from './date';
 
-/** `left`/`width`: Anteil der Tagesspalte (0–1); `over`: liegt eingerueckt ueber einem frueher beginnenden Termin. */
+/** `left`/`width`: Anteil der Tagesspalte (0–1); `over`: liegt ueber einem frueher beginnenden Termin. */
 export interface Placed { e: CalendarEvent; top: number; height: number; lane: number; lanes: number; left: number; width: number; over: boolean; startMs: number; endMs: number }
 
-/** Beginnt ein Termin mind. so viel spaeter, liegt er eingerueckt darueber statt daneben (Titel oben bleibt sichtbar). */
+/** Beginnt ein Termin mind. so viel spaeter, liegt er in voller Breite darueber statt daneben (Titel oben bleibt sichtbar). */
 export const NEAR_MS = 45 * 60_000;
-const INDENT = 0.18;
-const MAX_INDENT = 0.54;
 
 /**
  * Ordnet die Termine eines Tages im Zeitraster an – wie gaengige Kalender-Apps:
  *  - fast gleichzeitig beginnende Termine stehen nebeneinander (Spuren),
- *  - ein spaeter beginnender Termin legt sich leicht eingerueckt ueber den laufenden, statt ihn zu halbieren.
+ *  - ein spaeter beginnender Termin legt sich in voller Breite ueber den laufenden (Rand trennt), statt ihn zu halbieren.
  * Nur der Bereich `fromHour`–`toHour` wird gezeigt; Termine ausserhalb werden an den Rand geklemmt.
  */
 export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fromHour = 0, toHour = 24): Placed[] {
@@ -30,7 +28,7 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
     // kurze Termine brauchen Platz fuer Text
     .map((x) => ({ ...x, ve: Math.max(x.en, x.s + 30 * 60_000) }));
 
-  // 1. Einrueck-Stufe: 1 + hoechste Stufe der frueher (≥ NEAR_MS) begonnenen, noch laufenden Termine
+  // 1. Ebene: 1 + hoechste Stufe der frueher (≥ NEAR_MS) begonnenen, noch laufenden Termine
   const depth: number[] = [];
   items.forEach((x, i) => {
     let d = 0;
@@ -67,14 +65,13 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
 
   // 3. Lage in der Spalte; rechts freie Spuren derselben Stufe mitbenutzen (nicht unnoetig schmal)
   out.forEach((p, i) => {
-    const indent = Math.min(depth[i] * INDENT, MAX_INDENT);
-    const laneW = (1 - indent) / p.lanes;
+    const laneW = 1 / p.lanes;
     const pe = Math.max(p.endMs, p.startMs + 30 * 60_000);
     const busy = (lane: number) => out.some((q, j) => depth[j] === depth[i] && q.lanes === p.lanes && q.lane === lane
       && q.startMs < pe && Math.max(q.endMs, q.startMs + 30 * 60_000) > p.startMs);
     let span = 1;
     while (p.lane + span < p.lanes && !busy(p.lane + span)) span++;
-    p.left = indent + p.lane * laneW;
+    p.left = p.lane * laneW;
     p.width = laneW * span;
   });
   return out;

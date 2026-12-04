@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Backpack, CalendarDays, CircleCheckBig, Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
-import { useMedia } from '../../hooks';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
 import { CalendarSettings } from './CalendarSettings';
@@ -28,8 +27,8 @@ const TAB_KEY = 'pk.settingsTab'; // zuletzt geoeffneter Reiter (je Geraet)
  */
 export function SettingsView() {
   const { canManage, isAdmin } = useApp();
-  const desktop = useMedia('(pointer: fine) and (min-width: 1000px)');
-  const [advanced, setAdvanced] = useState(() => localStorage.getItem(ADV_KEY) === null ? desktop : localStorage.getItem(ADV_KEY) === '1');
+  // „Erweitert“ standardmaessig aus; einmal eingeschaltet bleibt es auf diesem Geraet an
+  const [advanced, setAdvanced] = useState(() => { try { return localStorage.getItem(ADV_KEY) === '1'; } catch { return false; } });
   // null = erster sichtbarer Reiter (alphabetisch: „Allgemein“ fuer Eltern, sonst „Anzeige“)
   const [chosen, setChosen] = useState<Tab | null>(() => { try { return localStorage.getItem(TAB_KEY) as Tab | null; } catch { return null; } });
   const setTab = (t: Tab) => {

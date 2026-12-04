@@ -7,7 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Neu
 - **Vorlagen für Aufgaben**: übliche Aufgaben (Zähne putzen, Bett machen, Müll …) mit einem Tipp hinzufügen – unter jeder Spalte und bei „Mein Tag“; Kinder sehen ihre Vorlagen zuerst.
 - **Stufen für Kinder**: mit gesammelten Sternen vom Entdecker 🧭 bis zum Weltentdecker 🌍 befördert werden, mit Feier beim Aufstieg. Vorlagen und Stufen einzeln abschaltbar (Einstellungen → Aufgaben).
-- **Überlappende Termine**: Beginnt ein Termin deutlich später, liegt er leicht eingerückt über dem laufenden, statt beide auf halbe Breite zu quetschen; freie Spalten daneben werden mitgenutzt.
+- **Überlappende Termine**: Beginnt ein Termin deutlich später, liegt er in voller Breite über dem laufenden, statt beide auf halbe Breite zu quetschen; freie Spalten daneben werden mitgenutzt.
+- **„Erweitert“** in den Einstellungen ist anfangs aus (auch am Mac); einmal eingeschaltet bleibt es auf dem Gerät an.
 - **Listen**: To-Do nutzt die ganze Breite; mit Einkaufsliste je die Hälfte.
 - **Einstellungen** öffnen mit dem zuletzt benutzten Reiter (je Gerät).
 - **App-Icon** zeigt jetzt die Kompassrose.

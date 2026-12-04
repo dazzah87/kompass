@@ -259,7 +259,7 @@ test.describe('Eltern', () => {
     await expect(page.locator('.menu-item', { hasText: 'Einkauf' })).toHaveCount(0);
   });
 
-  test('Kalender: später beginnender Termin liegt eingerückt über dem laufenden statt ihn zu halbieren', async ({ page }) => {
+  test('Kalender: später beginnender Termin liegt in voller Breite über dem laufenden statt ihn zu halbieren', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     // nächste Woche, gleicher Wochentag: dort liegt nichts von anderen Tests
@@ -277,8 +277,10 @@ test.describe('Eltern', () => {
     const train = page.locator('.blk', { hasText: 'Fussballtraining' });
     await train.scrollIntoViewIfNeeded();
     const [longB, trainB] = [(await long.boundingBox())!, (await train.boundingBox())!];
-    expect(trainB.width).toBeGreaterThan(longB.width * 0.75); // vorher: je halbe Breite
-    expect(trainB.x).toBeGreaterThan(longB.x + 10); // eingerückt: Titel darunter bleibt links sichtbar
+    const colB = await train.evaluate((el) => { const r = el.parentElement!.getBoundingClientRect(); return { x: r.x, width: r.width }; });
+    expect(trainB.width).toBeGreaterThan(colB.width - 8); // volle Spaltenbreite (vorher: halbe)
+    expect(trainB.x).toBeLessThan(colB.x + 4);
+    expect(trainB.y).toBeGreaterThan(longB.y + 30); // Titel des langen Termins bleibt oben sichtbar
     await expect(train).toHaveClass(/\bover\b/);
     await expect(train).toContainText('16:45');
     await page.screenshot({ path: 'test-results/ueberlappung-woche-ipad.png' });
@@ -453,6 +455,7 @@ test.describe('Eltern', () => {
   test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click(); // anfangs aus
     await page.locator('.tab', { hasText: 'Logins' }).click();
     await page.locator('.pane .card').getByRole('button', { name: 'Passwort' }).first().click();
     const bg = page.locator('.modal-bg');
@@ -892,7 +895,9 @@ test.describe('Eltern', () => {
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
-    if ((await adv.getAttribute('aria-checked')) !== 'true') await adv.click();
+    await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus, auch am großen Bildschirm
+    await expect(page.locator('.tab', { hasText: 'Daten' })).toHaveCount(0);
+    await adv.click();
     await page.locator('.tab', { hasText: 'Daten' }).click();
     // zum Kalender und zurück: wieder „Daten“ (auch nach Neuladen)
     await page.goto('/#/calendar');

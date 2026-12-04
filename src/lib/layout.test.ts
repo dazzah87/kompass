@@ -17,23 +17,20 @@ describe('layoutDay', () => {
     expect(by.a.height).toBe(120);
   });
 
-  it('später beginnender Termin legt sich eingerückt darüber statt zu halbieren', () => {
+  it('später beginnender Termin legt sich in voller Breite darüber statt zu halbieren', () => {
     // langer Termin ab 15:00, Training 16:45 – vorher halbe Breite, Training kaum lesbar
     const p = layoutDay([ev('essen', at(15), at(23)), ev('training', at(16, 45), at(18, 15))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
     expect([by.essen.left, by.essen.width, by.essen.over]).toEqual([0, 1, false]);
     expect(by.training.over).toBe(true);
-    expect(by.training.left).toBeCloseTo(0.18);
-    expect(by.training.width).toBeCloseTo(0.82);
+    expect([by.training.left, by.training.width]).toEqual([0, 1]);
   });
 
-  it('fast gleichzeitig beginnende Termine bleiben nebeneinander, auch in der Einrückung', () => {
+  it('fast gleichzeitig beginnende Termine bleiben nebeneinander, auch darüberliegend', () => {
     const p = layoutDay([ev('a', at(9), at(14)), ev('b', at(9, 15), at(10)), ev('c', at(11), at(12)), ev('d', at(11, 20), at(12))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
     expect([by.a.left, by.a.width, by.b.left, by.b.width]).toEqual([0, 0.5, 0.5, 0.5]);
-    expect(by.c.left).toBeCloseTo(0.18);
-    expect(by.c.width).toBeCloseTo(0.41);
-    expect(by.d.left).toBeCloseTo(0.59);
+    expect([by.c.over, by.c.left, by.c.width, by.d.left, by.d.width]).toEqual([true, 0, 0.5, 0.5, 0.5]);
   });
 
   it('nutzt freie Spuren rechts daneben mit (nicht unnötig schmal)', () => {
@@ -46,9 +43,10 @@ describe('layoutDay', () => {
     expect(by.a.width).toBeCloseTo(1 / 3);
   });
 
-  it('Einrückung ist begrenzt (Titel bleibt lesbar)', () => {
+  it('auch mehrfach übereinander: jeder in voller Breite, zuletzt beginnender oben', () => {
     const p = layoutDay([0, 1, 2, 3, 4].map((h) => ev(`e${h}`, at(8 + h), at(20))), day, 60);
-    expect(Math.min(...p.map((x) => x.width))).toBeCloseTo(0.46);
+    expect(p.map((x) => x.width)).toEqual([1, 1, 1, 1, 1]);
+    expect(p.map((x) => x.e.id)).toEqual(['e0', 'e1', 'e2', 'e3', 'e4']); // Reihenfolge = Zeichen-Reihenfolge
   });
 
   it('klemmt Termine an den sichtbaren Bereich (6–22 Uhr)', () => {

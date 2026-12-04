@@ -25,8 +25,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 
 ### Aus der Jahres-Simulation (Vater/Mutter, 2026-12)
 - **Erinnerungen aufs iPhone** (z. B. 30 Min vor dem Termin, „Müll rausbringen“ am Abend): Web-Push für die installierte App (iOS ab 16.4). Größter Wunsch aus Mutter-Sicht; braucht Push-Schlüssel und Zustimmung pro Gerät.
-- **Stundenplan zum Schuljahreswechsel**: neuen Plan „gültig ab“ vorbereiten (statt am letzten Ferientag umzutippen); optional A/B-Wochen.
-- **Alter beim Geburtstag** anzeigen („🎂 Sohn wird 9“) – Geburtsjahr an der Person.
+- **A/B-Wochen im Stundenplan** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr ist umgesetzt.
 - **Nachtmodus fürs Wand-Display als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“ starten. Bestehende: Einstellungen → Anzeige → Auto.
 
 ### Umzug auf einen gemieteten Server (VPS oder Seedbox)

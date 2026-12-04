@@ -100,8 +100,10 @@ export const api = {
 
   // Stundenplan
   timetables: () => req<Timetable[]>('GET', '/timetables'),
-  saveTimetable: (memberId: string, t: Omit<Timetable, 'memberId'>) => req<Timetable>('PUT', `/timetables/${memberId}`, t),
-  deleteTimetable: (memberId: string) => req('DELETE', `/timetables/${memberId}`),
+  /** `previousValidFrom`: beim Bearbeiten das bisherige „gilt ab“ (ersetzt den alten Plan) */
+  saveTimetable: (memberId: string, t: Omit<Timetable, 'memberId'> & { previousValidFrom?: string | null }) => req<Timetable>('PUT', `/timetables/${memberId}`, t),
+  /** Nur einen Plan loeschen (validFrom: Datum oder null = Plan ohne Startdatum) */
+  deleteTimetable: (memberId: string, validFrom: string | null) => req('DELETE', `/timetables/${memberId}?validFrom=${validFrom ?? ''}`),
 
   // Aufgaben & Listen
   todos: () => req<Todo[]>('GET', '/todos'),

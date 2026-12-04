@@ -25,7 +25,8 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 
 **Schule & Kinder**
-- **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“.
+- **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten.
+- **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person.
 - **Aufgaben** pro Person mit Fortschrittsring, auch täglich, wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
 - **To-Do- und Einkaufsliste**; neue Einträge unterwegs per iPhone – was schon auf der Einkaufsliste steht, kommt nicht doppelt drauf.
 

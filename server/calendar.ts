@@ -2,6 +2,7 @@
 import ical, { type VEvent } from 'node-ical';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
+import { birthdayEvents } from './birthdays.ts';
 import { demoEvents } from './demo.ts';
 import { holidayEvents, holidayItems } from './holidays.ts';
 import { remoteEvents } from './sync/service.ts';
@@ -118,7 +119,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
   }));
   const remote = await remoteEvents(from, to);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
-  return [...holidayEvents(from, to), ...feeds.flat(), ...remote, ...localEvents(db.events, from, to, schoolHolidays)].sort((a, b) => a.start.localeCompare(b.start));
+  return [...holidayEvents(from, to), ...birthdayEvents(from, to), ...feeds.flat(), ...remote, ...localEvents(db.events, from, to, schoolHolidays)].sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

@@ -1,58 +1,68 @@
 import { useEffect, useState } from 'react';
-import { isSameDay } from 'date-fns';
-import { Pencil, Plus } from 'lucide-react';
-import { SCHOOL_DAYS, cellKey, subjectColor } from '../../../shared/timetable';
-import type { CalendarEvent, Member } from '../../../shared/types';
+import { parseISO } from 'date-fns';
+import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
+import { MAX_PLANS_PER_MEMBER, planFor, upcomingPlan } from '../../../shared/timetable';
+import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useNow, useTimetables } from '../../hooks';
+import { useTimetables } from '../../hooks';
 import { dayKey, fmt } from '../../lib/date';
 import { editTarget } from '../../lib/schoolLink';
 import { Face, cssVars } from '../ui';
 import { TimetableDayList } from './TimetableDayList';
 import { TimetableEditor } from './TimetableEditor';
+import { TimetableWeekGrid, type FreeDay } from './TimetableWeekGrid';
+
+/** Was bearbeitet wird: vorhandener Plan, oder neuer (optional als Kopie von `base`, z. B. fuers naechste Schuljahr) */
+type Editing = { member: Member; plan?: Timetable; base?: Timetable };
+const longDate = (key: string) => fmt(parseISO(key), 'EEEE, d. MMMM yyyy');
 
 /**
  * Stundenplan der Woche (Mo–Fr). Feiertage und Ferien werden als „frei“ angezeigt.
+ * Pro Person mehrere Plaene mit „gilt ab“ (Einschulung, neues Schuljahr): angezeigt wird der, der in dieser Woche gilt.
  * Nur Personen mit Plan erscheinen; weitere Plaene legt man bei der Person an (Einstellungen → Familie).
  */
 export function TimetableView({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { members, filter, canManage, compact } = useApp();
+  const { members, filter, canManage, compact, setCal } = useApp();
   const plans = useTimetables();
-  const now = useNow(60_000);
-  const withPlan = members.filter((m) => plans.data?.some((p) => p.memberId === m.id));
+  const all = plans.data ?? [];
+  const withPlan = members.filter((m) => all.some((p) => p.memberId === m.id));
   const [pick, setPick] = useState<string | null>(null);
-  const [edit, setEdit] = useState<Member | null>(null);
+  const [edit, setEdit] = useState<Editing | null>(null);
   // Aus Einstellungen → Familie: #/school?edit=<Person> oeffnet den Editor – erst wenn die Personen da sind,
   // danach wird die Adresse aufgeraeumt (einmalig; kein Seiteneffekt waehrend des Zeichnens)
   useEffect(() => {
     const target = editTarget(location.hash, members);
     if (target === undefined || !location.hash.includes('?')) return;
     history.replaceState(null, '', '#/school');
-    if (target && canManage) setEdit(target);
+    if (target && canManage) setEdit({ member: target });
   }, [members, canManage]);
   // Personen-Filter in der Kopfzeile waehlt das Kind mit
   const child = withPlan.find((m) => m.id === pick) ?? withPlan.find((m) => filter.includes(m.id)) ?? withPlan[0];
-  const plan = plans.data?.find((p) => p.memberId === child?.id);
+  const refDay = dayKey(days[days.length - 1]); // Freitag der angezeigten Woche
+  const plan = child && planFor(all, child.id, refDay);
+  const next = child && upcomingPlan(all, child.id, refDay);
+  const room = child && all.filter((p) => p.memberId === child.id).length < MAX_PLANS_PER_MEMBER;
 
-  if (edit) return <TimetableEditor member={edit} plan={plans.data?.find((p) => p.memberId === edit.id)} onDone={() => setEdit(null)} />;
+  if (edit) return <TimetableEditor {...edit} onDone={() => setEdit(null)} />;
   if (plans.isPending) return <div className="empty">Lade …</div>;
-  if (!child || !plan) {
-    const kids = members.filter((m) => !withPlan.includes(m));
+  if (!child) {
     return (
       <div className="empty tt-empty">
         <p>Noch kein Stundenplan eingetragen.{canManage && ' Für wen?'}</p>
-        {canManage && <div className="row">{kids.map((m) => (
-          <button key={m.id} className="btn ghost" onClick={() => setEdit(m)}><Plus size={18} /> Für {m.name} anlegen</button>
+        {canManage && <div className="row">{members.map((m) => (
+          <button key={m.id} className="btn ghost" onClick={() => setEdit({ member: m })}><Plus size={18} /> Für {m.name} anlegen</button>
         ))}</div>}
       </div>
     );
   }
+  const jump = (t: Timetable) => setCal({ anchor: parseISO(t.validFrom!) });
 
-  // Frei wegen Feiertag/Ferien? (Ende der Ganztags-Eintraege ist exklusiv)
-  // Gesetzlicher Feiertag hat Vorrang vor dem Ferien-Namen
-  const free = (d: Date) => {
+  // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name) oder weil der Plan erst spaeter gilt
+  const free: FreeDay = (d) => {
+    if (plan?.validFrom && dayKey(d) < plan.validFrom) return { title: 'Noch kein Unterricht', note: `Plan gilt ab ${fmt(parseISO(plan.validFrom), 'd.M.')}` };
     const on = events.filter((e) => e.origin === 'holiday' && e.start <= dayKey(d) && e.end > dayKey(d));
-    return (on.find((e) => e.calendarName !== 'Schulferien') ?? on[0])?.title;
+    const hit = on.find((e) => e.calendarName !== 'Schulferien') ?? on[0];
+    return hit && { title: hit.title, note: 'schulfrei' };
   };
 
   return (
@@ -64,28 +74,21 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
           </button>
         ))}
         {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
+        {plan?.validFrom && <span className="hint">gilt seit {fmt(parseISO(plan.validFrom), 'd.M.yyyy')}</span>}
         <span className="grow" />
-        {canManage && <button className="btn ghost sm" onClick={() => setEdit(child)}><Pencil size={15} /> Bearbeiten</button>}
+        {next && plan && <button className="btn ghost sm" onClick={() => jump(next)}><CalendarClock size={15} /> Neuer Plan ab {fmt(parseISO(next.validFrom!), 'd.M.yyyy')}</button>}
+        {canManage && plan && <button className="btn ghost sm" onClick={() => setEdit({ member: child, plan })}><Pencil size={15} /> Bearbeiten</button>}
+        {canManage && plan && !next && room && <button className="btn ghost sm" onClick={() => setEdit({ member: child, base: plan })}><CopyPlus size={15} /> Neuer Plan ab …</button>}
       </div>
-      {compact ? <TimetableDayList days={days} plan={plan} free={free} /> : <div className="tt-grid scroll" style={cssVars({ '--rows': String(plan.periods.length) })}>
-        <div />
-        {days.map((d, j) => <div key={+d} className={`tt-day${isSameDay(d, now) ? ' today' : ''}`} style={{ gridColumn: j + 2 }}>{fmt(d, 'EEEE')}<small>{fmt(d, 'd.M.')}</small></div>)}
-        {plan.periods.map((p, i) => (
-          <div key={i} className="tt-row">
-            <div className="tt-time" style={{ gridRow: i + 2 }}><b>{i + 1}.</b><small>{p.start}–{p.end}</small></div>
-            {SCHOOL_DAYS.map((wd, j) => {
-              const c = plan.cells[cellKey(wd, i)];
-              const off = free(days[j]);
-              const at = { gridColumn: j + 2, gridRow: i + 2 };
-              if (off && i === 0) return <div key={wd} className="tt-free" style={{ gridColumn: j + 2, gridRow: `2 / span ${plan.periods.length}` }}>{off}<small>schulfrei</small></div>;
-              if (off) return null;
-              return c
-                ? <div key={wd} className="tt-cell" style={{ ...at, ...cssVars({ '--c': subjectColor(c.subject) }) }}><b>{c.subject}</b>{c.room && <small>{c.room}</small>}</div>
-                : <div key={wd} className="tt-cell empty-cell" style={at} />;
-            })}
+      {!plan && next ? (
+        <div className="empty tt-empty">
+          <p>Der Stundenplan von {child.name} gilt ab <b>{longDate(next.validFrom!)}</b>.</p>
+          <div className="row">
+            <button className="btn" onClick={() => jump(next)}><CalendarClock size={18} /> Zum Schulstart</button>
+            {canManage && <button className="btn ghost" onClick={() => setEdit({ member: child, plan: next })}><Pencil size={18} /> Bearbeiten</button>}
           </div>
-        ))}
-      </div>}
+        </div>
+      ) : plan && (compact ? <TimetableDayList days={days} plan={plan} free={free} /> : <TimetableWeekGrid days={days} plan={plan} free={free} />)}
     </div>
   );
 }

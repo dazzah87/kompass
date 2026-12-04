@@ -20,6 +20,7 @@ export function EventModal({ src, onClose }: { src: CalendarEvent | EventDraft; 
   const { canManage } = useApp();
   const accounts = useSyncAccounts();
   if (existing?.origin === 'holiday') return <EventDetails e={existing} onClose={onClose} note={`${existing.calendarName} · Quelle: openholidaysapi.org (Einstellungen → Kalender)`} />;
+  if (existing?.origin === 'birthday') return <EventDetails e={existing} onClose={onClose} note="Geburtstag – Datum ändern unter Einstellungen → Familie → Person." />;
   if (existing && !existing.local && !existing.remote) return <EventDetails e={existing} onClose={onClose} />;
   if (existing?.remote && !canManage) return <EventDetails e={existing} onClose={onClose} note={`Aus „${existing.calendarName}“ – ändern können nur Eltern (am Handy oder hier mit Eltern-Login).`} />;
   const acc = existing?.remote && accounts.data?.find((a) => a.id === existing.remote!.accountId);

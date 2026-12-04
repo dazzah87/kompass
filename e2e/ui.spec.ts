@@ -188,6 +188,29 @@ test.describe('Eltern', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
 
+  test('Stundenplan: „Neuer Plan ab …“ verlangt ein Datum', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/school');
+    await page.getByRole('button', { name: /Neuer Plan ab/ }).click();
+    await expect(page.locator('.tt-name', { hasText: 'Neuer Stundenplan von Nutzer 3' })).toBeVisible();
+    await expect(page.locator('.tt-cell.edit input').first()).toHaveValue('Mathe'); // Kopie des aktuellen Plans
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.note.err')).toHaveText(/ab wann/);
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+  });
+
+  test('Geburtsdatum an der Person zeigt das Alter', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 3/ }).click();
+    const born = new Date().getFullYear() - 7;
+    await page.getByLabel('Geburtstag', { exact: true }).fill(`${born}-01-01`);
+    await page.getByLabel('Geburtstag', { exact: true }).blur();
+    await expect(page.getByRole('button', { name: /Nutzer 3/ })).toContainText('7 Jahre');
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

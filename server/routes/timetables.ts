@@ -1,30 +1,42 @@
-// API: Stundenplaene (lesen alle, aendern nur Eltern).
+// API: Stundenplaene (lesen alle, aendern nur Eltern). Pro Person mehrere Plaene mit „gilt ab“ (z. B. Einschulung).
 import { Hono } from 'hono';
-import { parseTimetable } from '../../shared/timetable.ts';
+import { MAX_PLANS_PER_MEMBER, parseTimetable, samePlan } from '../../shared/timetable.ts';
+import type { Timetable } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, save } from '../store.ts';
-import { bad, body, manage, notFound } from './util.ts';
+import { bad, body, isDateKey, manage, notFound } from './util.ts';
 
-/** Stundenplaene (manuell gepflegt): ansehen alle, bearbeiten Eltern. Einer pro Person. */
 export const timetableRoutes = new Hono<Env>();
 
 timetableRoutes.get('/timetables', (c) => c.json(getDb().timetables));
 
+/**
+ * Plan speichern. Ersetzt den Plan derselben Person mit gleichem „gilt ab“.
+ * `previousValidFrom`: beim Bearbeiten das bisherige Datum (falls es geaendert wurde, wird der alte Plan ersetzt).
+ */
 timetableRoutes.put('/timetables/:memberId', manage, async (c) => {
   const memberId = c.req.param('memberId');
   if (!getDb().members.some((m) => m.id === memberId)) return notFound(c);
-  const r = parseTimetable(await body(c));
+  const b = await body(c);
+  const r = parseTimetable(b);
   if (!r.ok) return bad(c, r.error);
   const db = getDb();
-  const t = { memberId, ...r.v };
-  db.timetables = [...db.timetables.filter((x) => x.memberId !== memberId), t];
+  const t: Timetable = { memberId, ...r.v };
+  const prev = b.previousValidFrom === undefined ? undefined : { memberId, validFrom: isDateKey(b.previousValidFrom) ? b.previousValidFrom : null };
+  if (prev && !samePlan(prev, t) && db.timetables.some((x) => samePlan(x, t))) return bad(c, 'Für dieses Datum gibt es schon einen Stundenplan');
+  const rest = db.timetables.filter((x) => !samePlan(x, t) && !(prev && samePlan(x, prev)));
+  if (rest.filter((x) => x.memberId === memberId).length >= MAX_PLANS_PER_MEMBER) return bad(c, `Höchstens ${MAX_PLANS_PER_MEMBER} Stundenpläne pro Person`);
+  db.timetables = [...rest, t];
   save('timetables');
   return c.json(t);
 });
 
+/** Ohne Angabe: alle Plaene der Person. Mit ?validFrom=YYYY-MM-DD (leer = Plan ohne Startdatum): nur diesen. */
 timetableRoutes.delete('/timetables/:memberId', manage, (c) => {
+  const memberId = c.req.param('memberId');
+  const q = c.req.query('validFrom');
   const db = getDb();
-  db.timetables = db.timetables.filter((x) => x.memberId !== c.req.param('memberId'));
+  db.timetables = db.timetables.filter((x) => x.memberId !== memberId || (q !== undefined && !samePlan(x, { memberId, validFrom: q || null })));
   save('timetables');
   return c.json({ ok: true });
 });

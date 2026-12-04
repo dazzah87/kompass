@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PERIODS, parseTimetable, subjectColor } from './timetable';
+import type { Timetable } from './types';
+import { DEFAULT_PERIODS, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan } from './timetable';
 
 describe('Stundenplan', () => {
   it('übernimmt gültige Stunden und Fächer, entfernt Leeres und Ungültiges', () => {
@@ -7,7 +8,7 @@ describe('Stundenplan', () => {
       periods: DEFAULT_PERIODS.slice(0, 2),
       cells: { '1-0': { subject: ' Mathe ', room: 'R12' }, '1-1': { subject: '' }, '6-0': { subject: 'Sa' }, '2-5': { subject: 'zu spät' }, x: 1 },
     });
-    expect(r).toEqual({ ok: true, v: { periods: DEFAULT_PERIODS.slice(0, 2), cells: { '1-0': { subject: 'Mathe', room: 'R12' } } } });
+    expect(r).toEqual({ ok: true, v: { validFrom: null, periods: DEFAULT_PERIODS.slice(0, 2), cells: { '1-0': { subject: 'Mathe', room: 'R12' } } } });
   });
 
   it('lehnt falsche Zeiten ab', () => {
@@ -21,5 +22,31 @@ describe('Stundenplan', () => {
   it('gleiches Fach bekommt immer dieselbe Farbe', () => {
     expect(subjectColor('Mathe')).toBe(subjectColor('📐 mathe'));
     expect(subjectColor('Mathe')).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('Stundenplan „gilt ab“', () => {
+  const p = (validFrom: string | null, memberId = 'kind'): Timetable => ({ memberId, validFrom, periods: [], cells: {} });
+  const plans = [p(null), p('2027-08-09'), p('2028-08-14'), p('2027-01-01', 'anderes')];
+  it('wählt den Plan, der am Tag gilt', () => {
+    expect(planFor(plans, 'kind', '2027-03-01')?.validFrom).toBeNull();
+    expect(planFor(plans, 'kind', '2027-08-08')?.validFrom).toBeNull();
+    expect(planFor(plans, 'kind', '2027-08-09')?.validFrom).toBe('2027-08-09');
+    expect(planFor(plans, 'kind', '2029-01-01')?.validFrom).toBe('2028-08-14');
+  });
+  it('Einschulung: vorher kein Plan, aber der künftige ist bekannt', () => {
+    const school = [p('2027-08-09')];
+    expect(planFor(school, 'kind', '2027-03-01')).toBeUndefined();
+    expect(upcomingPlan(school, 'kind', '2027-03-01')?.validFrom).toBe('2027-08-09');
+    expect(upcomingPlan(school, 'kind', '2027-08-09')).toBeUndefined();
+  });
+  it('Gilt-ab wird geprüft; leer = ohne Startdatum', () => {
+    const base = { periods: DEFAULT_PERIODS.slice(0, 1), cells: {} };
+    expect(parseTimetable({ ...base, validFrom: '2027-08-09' })).toMatchObject({ ok: true, v: { validFrom: '2027-08-09' } });
+    expect(parseTimetable({ ...base, validFrom: '' })).toMatchObject({ ok: true, v: { validFrom: null } });
+    expect(parseTimetable(base)).toMatchObject({ ok: true, v: { validFrom: null } });
+    expect(parseTimetable({ ...base, validFrom: '09.08.2027' }).ok).toBe(false);
+    expect(samePlan(p(null), { memberId: 'kind', validFrom: null })).toBe(true);
+    expect(samePlan(p(null), p('2027-08-09'))).toBe(false);
   });
 });

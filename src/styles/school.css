@@ -2,6 +2,8 @@
 .tt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .tt-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tt-name { font-size: 18px; }
+.tt-from { gap: 8px; font-weight: 650; font-size: 14px; color: var(--muted); }
+.tt-from input { height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--soft); padding: 0 12px; outline: none; color: inherit; font: inherit; }
 .tt-kid { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 8px; }
 .tt-grid {
   flex: 1; min-height: 0; display: grid; gap: 6px;

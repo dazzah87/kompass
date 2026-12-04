@@ -22,6 +22,8 @@ export interface Member {
   emoji: string;
   /** Version des Profilfotos (fuer Cache), null/fehlt = kein Foto, dann Emoji */
   photo?: string | null;
+  /** Geburtsdatum YYYY-MM-DD (optional): Alter + Geburtstag jaehrlich im Kalender */
+  birthday?: string | null;
 }
 
 export interface User {
@@ -61,7 +63,7 @@ export interface CalendarSourcePrivate extends CalendarSource {
   url: string;
 }
 
-export type EventOrigin = 'local' | 'feed' | 'demo' | 'remote' | 'holiday';
+export type EventOrigin = 'local' | 'feed' | 'demo' | 'remote' | 'holiday' | 'birthday';
 
 export interface CalendarEvent {
   id: string;

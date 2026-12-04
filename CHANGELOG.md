@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Stundenplan „gilt ab“**: Plan schon vor der Einschulung oder fürs nächste Schuljahr anlegen. Bis zum Start zeigt Kompass „gilt ab …“ mit Sprung zum Schulstart; danach automatisch der richtige Plan je Woche. Bis zu 3 Pläne pro Kind, „Neuer Plan ab …“ als Kopie des aktuellen.
+- **Geburtsdatum an der Person**: Alter in den Einstellungen, Geburtstag jedes Jahr automatisch im Kalender („🎂 Name wird 6“, 29.02. → 28.02.). Datenstand 10.
 - Serien (z. B. Training, AG) können **in den Schulferien pausieren** – Schalter im Termin, sobald „Wiederholen“ gewählt ist. Spart das Auslassen jedes einzelnen Ferientermins.
 - Aufgaben auch **monatlich** wiederkehrend (z. B. Filter wechseln) – wieder offen am Monatsersten.
 - Einkaufsliste: ein Artikel, der schon offen draufsteht, wird nicht doppelt eingetragen („steht schon auf der Liste“).

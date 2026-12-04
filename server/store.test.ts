@@ -38,12 +38,21 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
+describe('migrate v9 -> v10', () => {
+  it('vorhandene Stundenpläne gelten ohne Startdatum', () => {
+    const old = { ...seed(), version: 9, timetables: [{ memberId: 'm-3', periods: [{ start: '08:00', end: '08:45' }], cells: {} }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(10);
+    expect(db.timetables[0].validFrom).toBeNull();
+  });
+});
+
 describe('migrate v8 -> v9', () => {
   it('hebt nur die Version (neue Felder sind optional), Daten bleiben gleich', () => {
     const old = { ...seed(), version: 8 } as Record<string, unknown>;
     const before = JSON.stringify({ ...old, version: 0 });
     const db = migrate(old);
-    expect(db.version).toBe(9);
+    expect(db.version).toBe(DB_VERSION);
     expect(JSON.stringify({ ...db, version: 0 })).toBe(before);
   });
 });

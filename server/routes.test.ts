@@ -186,7 +186,7 @@ describe('Stundenplan', () => {
     const admin = await t.setupAdmin();
     expect((await t.call('PUT', '/timetables/m-3', { cookie: admin, body: plan })).status).toBe(200);
     const { cookie: display } = await t.userCookie(admin, 'wand', 'display');
-    expect((await t.call('GET', '/timetables', { cookie: display })).json).toEqual([{ memberId: 'm-3', ...plan }]);
+    expect((await t.call('GET', '/timetables', { cookie: display })).json).toEqual([{ memberId: 'm-3', validFrom: null, ...plan }]);
     expect((await t.call('PUT', '/timetables/m-3', { cookie: display, body: plan })).status).toBe(403);
   });
 

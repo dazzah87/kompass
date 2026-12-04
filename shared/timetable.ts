@@ -1,10 +1,13 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
 import { PASTELS } from './palette.ts';
 import type { Period, Timetable, TimetableCell } from './types.ts';
+import { isDateKey } from './dates.ts';
 import { cleanText } from './text.ts';
 
 export const SCHOOL_DAYS = [1, 2, 3, 4, 5] as const;
 export const MAX_PERIODS = 12;
+/** Pro Person: aktueller Plan + vorbereitete fuer spaetere Schuljahre */
+export const MAX_PLANS_PER_MEMBER = 3;
 
 /** Uebliche 45-Minuten-Stunden mit Pausen – nur Vorschlag, alles aenderbar */
 export const DEFAULT_PERIODS: Period[] = [
@@ -29,7 +32,9 @@ export type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { o
 
 /** Prueft Eingaben vom Client. Leere Faecher werden entfernt. */
 export function parseTimetable(input: unknown): TimetableResult {
-  const b = (input && typeof input === 'object' ? input : {}) as { periods?: unknown; cells?: unknown };
+  const b = (input && typeof input === 'object' ? input : {}) as { periods?: unknown; cells?: unknown; validFrom?: unknown };
+  const validFrom = b.validFrom === undefined || b.validFrom === null || b.validFrom === '' ? null : b.validFrom;
+  if (validFrom !== null && !isDateKey(validFrom)) return { ok: false, error: '„Gilt ab“: Datum prüfen' };
   if (!Array.isArray(b.periods) || b.periods.length === 0 || b.periods.length > MAX_PERIODS) return { ok: false, error: `1 bis ${MAX_PERIODS} Stunden angeben` };
   const periods: Period[] = [];
   for (const [i, p] of b.periods.entries()) {
@@ -47,5 +52,23 @@ export function parseTimetable(input: unknown): TimetableResult {
     const room = text((c as TimetableCell)?.room, 20);
     if (subject) cells[k] = room ? { subject, room } : { subject };
   }
-  return { ok: true, v: { periods, cells } };
+  return { ok: true, v: { validFrom, periods, cells } };
 }
+
+// ---------- Welcher Plan gilt wann? (mehrere Plaene pro Person, z. B. ab Einschulung / neuem Schuljahr) ----------
+
+const from = (t: Timetable) => t.validFrom ?? '';
+
+/** Plan, der am Tag `day` (YYYY-MM-DD) gilt: der mit dem spaetesten Startdatum, das nicht in der Zukunft liegt. */
+export function planFor(plans: Timetable[], memberId: string, day: string): Timetable | undefined {
+  return plans.filter((t) => t.memberId === memberId && from(t) <= day).sort((a, b) => from(b).localeCompare(from(a)))[0];
+}
+
+/** Naechster Plan, der erst nach `day` beginnt (fuer „neuer Plan ab …“). */
+export function upcomingPlan(plans: Timetable[], memberId: string, day: string): Timetable | undefined {
+  return plans.filter((t) => t.memberId === memberId && from(t) > day).sort((a, b) => from(a).localeCompare(from(b)))[0];
+}
+
+/** Gleicher Plan (Person + Startdatum)? */
+export const samePlan = (a: Pick<Timetable, 'memberId' | 'validFrom'>, b: Pick<Timetable, 'memberId' | 'validFrom'>) =>
+  a.memberId === b.memberId && (a.validFrom ?? null) === (b.validFrom ?? null);

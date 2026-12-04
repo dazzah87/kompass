@@ -17,10 +17,11 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/settings.test.ts`, `shared/palette.test.ts` | Einstellungs-Validierung, Migration alter Einstellungen, Farben |
 | `server/auth.test.ts` | Passwort-Hashing, Regeln |
 | `server/calendar.test.ts` | iCal: Wiederholungen, Zeitzonen, Ganztägiges, Abgesagtes, URL-Prüfung |
-| `server/store.test.ts`, `server/backup.test.ts` | Datei-Migration v1→v9, Rücksetzen wiederkehrender Aufgaben; tägliche Sicherung, Wiederherstellung bei defekter Datei, Downgrade-Schutz |
+| `server/store.test.ts`, `server/backup.test.ts` | Datei-Migration v1→v10, Rücksetzen wiederkehrender Aufgaben; tägliche Sicherung, Wiederherstellung bei defekter Datei, Downgrade-Schutz |
 | `server/permissions.test.ts` | **Rechte-Matrix:** jede API-Route × jede Rolle (ohne Login, Wand-Display, Eltern, Admin). Neue Route ohne Eintrag ⇒ Test rot |
 | `server/robustness.test.ts` | kaputte/feindliche Eingaben an **jede** Schreib-Route: nie 500, keine Prototyp-Verschmutzung, Datei bleibt gültig |
 | `server/net.test.ts` | SSRF-Schutz: private Adressen in jeder Schreibweise (IPv4-in-IPv6, NAT64, 6to4, Teredo), Weiterleitungen, Größenlimit |
+| `server/plans-birthdays.test.ts`, `shared/birthdays.test.ts` | Stundenplan „gilt ab“ (Auswahl je Woche, Ersetzen ohne Überschreiben fremder Pläne, max. 3), Geburtstage (Alter, 29.02., Jahreswechsel, Prüfung) |
 | `server/pause.test.ts`, `shared/todos.test.ts` | Serien in den Schulferien pausieren (mit Ferien-Daten), monatliche Aufgaben, wann Erledigtes wieder offen wird |
 | `server/admin.test.ts`, `server/sync-routes.test.ts`, `server/stream.test.ts` | Nutzerverwaltung (letzter Admin, Sitzungen beenden), Export ohne Geheimnisse; OAuth-state, CalDAV-Prüfung, Kalender-Limit; Live-Updates, Trennung, kein Speicherleck |
 | `server/source.test.ts`, `shared/text.test.ts` | keine unsichtbaren Steuer-/Richtungszeichen im Quelltext („Trojan Source“); Texteingaben bereinigen (Zufallstests) |

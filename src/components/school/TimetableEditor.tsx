@@ -11,17 +11,31 @@ import { cssVars } from '../ui';
 const DAY = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
 const SUBJECTS = ['Deutsch', 'Mathe', 'Englisch', 'Sachunterricht', 'Kunst', 'Musik', 'Sport', 'Ethik', 'Religion', 'Biologie', 'Geschichte', 'Erdkunde', 'Physik', 'Chemie', 'Informatik', 'Französisch'];
 
-/** Stundenplan eintragen: Zeiten links, Fach + Raum je Feld. Gleiche Faecher bekommen automatisch dieselbe Farbe. */
-export function TimetableEditor({ member, plan, onDone }: { member: Member; plan?: Timetable; onDone: () => void }) {
+/**
+ * Stundenplan eintragen: Zeiten links, Fach + Raum je Feld. Gleiche Faecher bekommen automatisch dieselbe Farbe.
+ * „Gilt ab“: fuer Einschulung oder neues Schuljahr. `base` = neuer Plan als Kopie (dann ist das Datum Pflicht).
+ */
+export function TimetableEditor({ member, plan, base, onDone }: { member: Member; plan?: Timetable; base?: Timetable; onDone: () => void }) {
   const { toast } = useApp();
   const qc = useQueryClient();
-  const [periods, setPeriods] = useState<Period[]>(plan?.periods ?? DEFAULT_PERIODS.slice(0, 6));
-  const [cells, setCells] = useState<Record<string, TimetableCell>>(plan?.cells ?? {});
+  const src = plan ?? base;
+  const [periods, setPeriods] = useState<Period[]>(src?.periods ?? DEFAULT_PERIODS.slice(0, 6));
+  const [cells, setCells] = useState<Record<string, TimetableCell>>(src?.cells ?? {});
+  const [validFrom, setValidFrom] = useState(plan?.validFrom ?? '');
   const [err, setErr] = useState('');
   const refresh = () => qc.invalidateQueries({ queryKey: ['timetables'] });
-  const save = useMutation({ mutationFn: () => api.saveTimetable(member.id, { periods, cells }), onSuccess: () => { void refresh(); onDone(); }, onError: (e) => setErr(errMsg(e)) });
+  const save = useMutation({
+    mutationFn: () => api.saveTimetable(member.id, { periods, cells, validFrom: validFrom || null, ...(plan ? { previousValidFrom: plan.validFrom } : {}) }),
+    onSuccess: () => { void refresh(); onDone(); }, onError: (e) => setErr(errMsg(e)),
+  });
+  const submit = () => {
+    setErr('');
+    if (base && !validFrom) return setErr('Bitte angeben, ab wann der neue Plan gilt');
+    if (base?.validFrom && validFrom <= base.validFrom) return setErr('Der neue Plan muss nach dem bisherigen beginnen');
+    save.mutate();
+  };
   const remove = useMutation({
-    mutationFn: () => api.deleteTimetable(member.id),
+    mutationFn: () => api.deleteTimetable(member.id, plan!.validFrom),
     onSuccess: () => { void refresh(); onDone(); if (plan) toast({ text: `Stundenplan von ${member.name} gelöscht`, undo: () => void api.saveTimetable(member.id, plan).then(refresh) }); },
   });
 
@@ -33,11 +47,14 @@ export function TimetableEditor({ member, plan, onDone }: { member: Member; plan
   return (
     <div className="tt editing">
       <div className="tt-top">
-        <b className="tt-name">Stundenplan von {member.name}</b>
+        <b className="tt-name">{base ? 'Neuer Stundenplan' : 'Stundenplan'} von {member.name}</b>
+        <label className="row tt-from">Gilt ab
+          <input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} aria-label="Gilt ab" required={Boolean(base)} />
+        </label>
         <span className="grow" />
         {plan && <button className="btn danger sm" onClick={() => remove.mutate()}><Trash2 size={15} /> Löschen</button>}
         <button className="btn ghost sm" onClick={onDone}>Abbrechen</button>
-        <button className="btn sm" disabled={save.isPending} onClick={() => { setErr(''); save.mutate(); }}>Speichern</button>
+        <button className="btn sm" disabled={save.isPending} onClick={submit}>Speichern</button>
       </div>
       {err && <div className="note err">{err}</div>}
       <datalist id="tt-subjects">{used.map((s) => <option key={s} value={s} />)}</datalist>
@@ -67,7 +84,7 @@ export function TimetableEditor({ member, plan, onDone }: { member: Member; plan
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn ghost sm" disabled={periods.length >= MAX_PERIODS} onClick={addPeriod}><Plus size={15} /> Stunde</button>
         <button className="btn ghost sm" disabled={periods.length <= 1} onClick={() => setPeriods((ps) => ps.slice(0, -1))}><Minus size={15} /> Letzte Stunde</button>
-        <span className="hint">Leere Felder = frei. Gleiche Fächer bekommen automatisch dieselbe Farbe.</span>
+        <span className="hint">Leere Felder = frei. Gleiche Fächer bekommen automatisch dieselbe Farbe. „Gilt ab“ leer = gilt sofort; mit Datum z. B. für Einschulung oder das neue Schuljahr.</span>
       </div>
     </div>
   );

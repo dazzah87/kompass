@@ -1,8 +1,9 @@
 // API: Familien-Einstellungen (Wand-Display: nur Design) und Personen.
 import { Hono } from 'hono';
+import { parseBirthday } from '../../shared/birthdays.ts';
 import { mergeSettings } from '../../shared/settings.ts';
 import type { Env } from '../auth.ts';
-import { createMember, getDb, save } from '../store.ts';
+import { createMember, dateKey, getDb, save } from '../store.ts';
 import { removePhoto } from './photos.ts';
 import { bad, body, isColor, manage, notFound, str } from './util.ts';
 
@@ -37,7 +38,12 @@ familyRoutes.patch('/members/:id', manage, async (c) => {
   if (str(b.name, 30)) m.name = str(b.name, 30);
   if (isColor(b.color)) m.color = b.color.toLowerCase();
   if (str(b.emoji, 8)) m.emoji = str(b.emoji, 8);
-  save('members');
+  if (b.birthday !== undefined) {
+    const bd = parseBirthday(b.birthday, dateKey(new Date()));
+    if (!bd.ok) return bad(c, 'Geburtsdatum ungültig (nicht in der Zukunft)');
+    if (bd.v) m.birthday = bd.v; else delete m.birthday;
+  }
+  save('members', 'events');
   return c.json(m);
 });
 

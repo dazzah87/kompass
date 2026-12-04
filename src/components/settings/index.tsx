@@ -54,9 +54,9 @@ export function SettingsView() {
         )}
       </nav>
       <div className="pane">
-        {tab === 'display' && <DisplaySettings />}
+        {tab === 'display' && <DisplaySettings advanced={advanced && canManage} />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
-        {tab === 'account' && <AccountSettings />}
+        {tab === 'account' && <AccountSettings advanced={advanced} />}
         {tab === 'general' && <GeneralSettings />}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}

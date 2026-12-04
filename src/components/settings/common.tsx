@@ -46,3 +46,15 @@ export function NumberInput({ value, min, max, onChange, label }: { value: numbe
       }} />
   );
 }
+
+/** Zeitspanne „von 6 bis 22 Uhr“ – beschriftet statt zwei nackter Zahlenfelder */
+export function HourRange({ from, to, min = [0, 0], max = [23, 23], onFrom, onTo, label }: {
+  from: number; to: number; min?: [number, number]; max?: [number, number]; onFrom: (v: number) => void; onTo: (v: number) => void; label: string;
+}) {
+  return (
+    <span className="hour-range">
+      von <NumberInput value={from} min={min[0]} max={max[0]} label={`${label} von`} onChange={onFrom} />
+      bis <NumberInput value={to} min={min[1]} max={max[1]} label={`${label} bis`} onChange={onTo} /> Uhr
+    </span>
+  );
+}

@@ -6,7 +6,7 @@ import { useSaveSettings } from '../../hooks';
 import { VIEW_LABEL } from '../../lib/date';
 import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
-import { Card, NumberInput, Seg, SetRow } from './common';
+import { Card, HourRange, NumberInput, Seg, SetRow } from './common';
 
 /** Ausfuehrliche Einstellungen (am Rechner/Browser). Jede Aenderung wird sofort gespeichert. */
 export function GeneralSettings() {
@@ -21,21 +21,17 @@ export function GeneralSettings() {
       <Card title="Allgemein">
         <div className="field"><label htmlFor="fn">Name der Familie (oben im Kalender)</label>
           <input id="fn" key={s.familyName} defaultValue={s.familyName} maxLength={40} onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })} /></div>
-        <SetRow title="Uhr mit Sekunden"><Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Sekunden" /></SetRow>
+        <SetRow title="Uhr mit Sekunden"><Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" /></SetRow>
         <SetRow title="Zurück zur Startansicht" hint="Minuten ohne Berührung, danach „Kalender, heute“ (0 = nie)">
           <NumberInput value={s.display.idleMinutes} min={0} max={120} label="Minuten" onChange={(v) => save.mutate({ display: { idleMinutes: v } })} />
-        </SetRow>
-        <SetRow title="Auto-Design: dunkel von … bis … Uhr">
-          <NumberInput value={s.autoDark.from} min={0} max={23} label="Von" onChange={(v) => save.mutate({ autoDark: { from: v } })} />
-          <NumberInput value={s.autoDark.to} min={0} max={23} label="Bis" onChange={(v) => save.mutate({ autoDark: { to: v } })} />
         </SetRow>
       </Card>
 
       <Card title="Kalender-Anzeige">
-        <SetRow title="Standardansicht"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
+        <SetRow title="Startansicht" hint="für alle Geräte, die unter Anzeige „Familie“ haben"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
         <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
-          <NumberInput value={s.calendar.dayStart} min={0} max={12} label="Von" onChange={(v) => save.mutate({ calendar: { dayStart: v } })} />
-          <NumberInput value={s.calendar.dayEnd} min={13} max={24} label="Bis" onChange={(v) => save.mutate({ calendar: { dayEnd: v } })} />
+          <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
+            onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />
         </SetRow>
         <SetRow title="Kalenderwochen anzeigen"><Switch on={s.calendar.showWeekNumbers} onChange={(v) => save.mutate({ calendar: { showWeekNumbers: v } })} label="KW" /></SetRow>
         <SetRow title="Vergangene Termine abblenden"><Switch on={s.calendar.dimPast} onChange={(v) => save.mutate({ calendar: { dimPast: v } })} label="Abblenden" /></SetRow>
@@ -58,10 +54,10 @@ export function GeneralSettings() {
       </Card>
 
       <Card title="Aufgaben & Funktionen">
-        <SetRow title="Erledigte Einmal-Aufgaben behalten" hint="Tage, danach automatisch entfernt. Tägliche/wöchentliche setzen sich selbst zurück.">
+        <SetRow title="Erledigtes aufräumen nach" hint="Tagen – gilt für einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
           <NumberInput value={s.todos.keepDoneDays} min={0} max={60} label="Tage" onChange={(v) => save.mutate({ todos: { keepDoneDays: v } })} />
         </SetRow>
-        <SetRow title="Essensplaner (7 Tage)" hint="Vorbereitet, standardmäßig aus"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
+        <SetRow title="Essensplaner" hint="Wochenplan fürs Essen, mit Einkaufsliste"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
       </Card>
     </>
   );

@@ -8,7 +8,8 @@
 .tt-grid {
   flex: 1; min-height: 0; display: grid; gap: 6px;
   grid-template-columns: 86px repeat(5, minmax(96px, 1fr));
-  grid-template-rows: auto repeat(var(--rows), minmax(58px, 1fr));
+  /* wenige Stunden: Zeilen nicht riesig ziehen, viele: bis 58 px zusammenruecken */
+  grid-template-rows: auto repeat(var(--rows), minmax(58px, 112px)); align-content: start;
 }
 .tt-row { display: contents; }
 .tt-day { grid-row: 1; font-weight: 700; font-size: 17px; padding: 4px 8px; display: flex; flex-direction: column; }

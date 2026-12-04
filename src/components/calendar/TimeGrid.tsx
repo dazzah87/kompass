@@ -69,7 +69,8 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
                       onClick={(ev) => { ev.stopPropagation(); openEvent(p.e); }}>
                       <span className="bt">{p.e.title}</span>
                       <span className="bm">
-                        {fmt(new Date(p.e.start), 'HH:mm')} – {fmt(new Date(p.e.end), 'HH:mm')}
+                        {/* kurz: nur Beginn, vor dem Titel in einer Zeile (sonst abgeschnittene Zeilen) */}
+                        {fmt(new Date(p.e.start), 'HH:mm')}{!short && <> – {fmt(new Date(p.e.end), 'HH:mm')}</>}
                         {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}
                         {/* Wer ist dabei: direkt unter dem Titel, damit es auch bei langen Terminen sichtbar ist */}
                         {!short && <Badges e={p.e} members={members} inline />}

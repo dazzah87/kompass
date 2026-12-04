@@ -8,7 +8,8 @@ import { Card, ROLE_LABEL, errMsg } from './common';
 import { PersonCard } from './PersonCard';
 import { ReminderSettings } from './ReminderSettings';
 
-export function AccountSettings() {
+/** Reihenfolge: wer bin ich → Profil → Erinnerungen → Sicherheit → Abmelden (zerstoererisch, daher zuletzt) */
+export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
   const { me, members } = useApp();
   const qc = useQueryClient();
   const [cur, setCur] = useState('');
@@ -35,7 +36,6 @@ export function AccountSettings() {
           <div className="grow"><b>{me.displayName}</b><span className="hint">@{me.username}</span></div>
           <span className="role">{ROLE_LABEL[me.role]}</span>
         </div>
-        <button className="btn danger" style={{ marginTop: 8 }} onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
       </Card>
       {myPerson && <Card title="Mein Profil & meine Kalender"><PersonCard m={myPerson} login={me.username} defaultOpen /></Card>}
       {!myPerson && canEdit && <Card title="Meine Kalender"><p className="hint" style={{ margin: 0 }}>Dein Login ist noch keiner Person zugeordnet. Kalender verbindest du im Reiter <b>Familie</b> – Person antippen → „Kalender verbinden“.</p></Card>}
@@ -50,7 +50,7 @@ export function AccountSettings() {
           </form>
         </Card>
       )}
-      <Card title="Angemeldete Geräte & App-Zugänge">
+      <Card title={advanced ? 'Angemeldete Geräte & App-Zugänge' : 'Angemeldete Geräte'}>
         {(sessions.data ?? []).map((s) => (
           <div className="list-item" key={s.id}>
             <div className="grow">
@@ -60,7 +60,7 @@ export function AccountSettings() {
             {!s.current && <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>Abmelden</button>}
           </div>
         ))}
-        {canEdit && (
+        {canEdit && advanced && (
           <>
             <div className="sep">Neuer API-Schlüssel (iOS-App, Kurzbefehle)</div>
             <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
@@ -77,6 +77,7 @@ export function AccountSettings() {
           </>
         )}
       </Card>
+      <button className="btn danger logout" onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
     </>
   );
 }

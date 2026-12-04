@@ -264,15 +264,17 @@ test.describe('Eltern', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     const row = page.locator('.set-row', { hasText: 'Bildschirm wachhalten' });
-    await row.getByRole('radio', { name: 'An' }).click(); // Standard: an -> Tippen fordert an
+    const sw = row.getByRole('switch', { name: 'Bildschirm wachhalten' });
+    await expect(sw).toHaveAttribute('aria-checked', 'true'); // Standard: an
+    await page.mouse.click(700, 60); // erstes Tippen fordert an (Browser-Vorgabe)
     await expect.poll(async () => (await wl()).requests).toBeGreaterThan(0);
-    await row.getByRole('radio', { name: 'Aus' }).click();
+    await sw.click();
     await expect.poll(async () => (await wl()).releases).toBeGreaterThan(0);
     await expect(row).toContainText('Aus – das Gerät sperrt sich');
     await page.reload();
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    await page.mouse.click(600, 400);
-    await expect(row.getByRole('radio', { name: 'Aus' })).toHaveAttribute('aria-checked', 'true');
+    await page.mouse.click(700, 60);
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
     expect((await wl()).requests).toBe(0);
   });
 
@@ -372,6 +374,60 @@ test.describe('Eltern', () => {
     await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 · Stand deadbee');
     await expect(v.getByRole('button', { name: 'Neu laden' })).toBeVisible();
     await page.screenshot({ path: 'test-results/version-abweichung.png' });
+  });
+
+  test('Einstellungen am iPhone: Auswahl mit vielen Optionen in einer Reihe, volle Breite', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    for (const title of ['Design', 'Startansicht']) {
+      const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}$`) }) });
+      const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+      expect(new Set(tops).size, `${title}: eine Reihe`).toBe(1);
+      const [seg, card] = [await row.locator('.seg').boundingBox(), await page.locator('.card', { has: row }).boundingBox()];
+      expect(seg!.x + seg!.width).toBeLessThanOrEqual(card!.x + card!.width);
+      expect(seg!.width).toBeGreaterThan(card!.width * 0.8);
+    }
+    await expect(page.locator('.set-row', { hasText: 'Bildschirm wachhalten' }).getByRole('switch')).toBeVisible();
+  });
+
+  test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel nur „Erweitert“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+    const quick = page.locator('.card', { hasText: 'Für die ganze Familie' });
+    const setAdv = async (on: boolean) => { if ((await adv.getAttribute('aria-checked')) !== String(on)) await adv.click(); };
+    await setAdv(false);
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await expect(quick).toBeVisible(); // ohne „Allgemein“ hier erreichbar
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    await expect(page.getByText('Neuer API-Schlüssel')).toHaveCount(0);
+    const last = page.locator('.pane > *').nth(-2); // vor der Versionszeile
+    await expect(last).toHaveText(/Abmelden/);
+    await setAdv(true);
+    await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await expect(quick).toHaveCount(0); // steht dann unter „Allgemein“
+  });
+
+  test('Woche: kurze Termine einzeilig („13:00 Titel“), keine abgeschnittenen Uhrzeiten', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const short = page.locator('.blk.short').first();
+    await expect(short).toBeVisible();
+    await expect(short.locator('.bm')).toHaveText(/^\d\d:\d\d$/);
+    const h = await short.evaluate((el) => [el.scrollHeight, el.clientHeight]);
+    expect(h[0]).toBeLessThanOrEqual(h[1] + 1);
+  });
+
+  test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const board = page.locator('.board');
+    await expect(board.locator('.card').first()).toBeVisible();
+    const [sw, cw] = await board.evaluate((b) => [b.scrollWidth, b.clientWidth]);
+    expect(sw).toBeLessThanOrEqual(cw);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

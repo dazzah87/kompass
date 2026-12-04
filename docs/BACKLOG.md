@@ -1,6 +1,6 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsortieren, Erledigtes löschen.
+Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 4.12.2026.
 
 ## Wartet auf andere
 
@@ -21,25 +21,24 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 - In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
-## Später
+## Später (nach Nutzen sortiert)
 
-### Aus der Jahres-Simulation (Vater/Mutter, 2026-12)
-- **A/B-Wochen im Stundenplan** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr ist umgesetzt.
-- **Nachtmodus fürs Wand-Display als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“ starten. Bestehende: Einstellungen → Anzeige → Auto.
+### 1. Fürs Wand-Display im Alltag
+- **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen.
+- **Nachtmodus als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“. Bestehende: Einstellungen → Anzeige → Auto.
 
-### Ideen aus der UX-Runde (2026-12)
-- **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen am Wand-Display.
-- **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum neuen Formular mit „Mehr“.
+### 2. Schneller eintragen
+- **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
-- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – erleichtert „Jetzt & Gleich“.
 
-### Umzug auf einen gemieteten Server (VPS oder Seedbox)
-- Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn der Anbieter Dauerprogramme erlaubt.
+### 3. Stundenplan
+- **A/B-Wochen** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr gibt es schon.
+
+### 4. Technik (erst bei Bedarf)
+- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage für „Jetzt & Gleich“.
+- **Essensplaner** weiterentwickeln: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein → Funktionen).
+
+### 5. Umzug auf einen gemieteten Server (VPS)
+- Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn Dauerprogramme erlaubt sind.
 - Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
-- **Erst beim Umzug wichtig:** `docker-compose.yml` nutzt `env_file` mit `required: false` – das braucht Docker Compose 2.24 oder neuer (`docker compose version`). Ältere Versionen brechen beim Start ab; dann Docker aktualisieren. Auf dem Mac ohne Docker egal.
-
-### Essensplaner
-- Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Bei Bedarf weiterentwickeln.
-
-### App-Icon als PNG neu erzeugen
-- `public/icon.svg` zeigt die Kompassrose; `icon-192.png`, `icon-512.png` und `apple-touch-icon.png` sind noch die alten Bilder.
+- **Beim Umzug beachten:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).

@@ -53,7 +53,8 @@
     "service:status": "bash scripts/install-macos-service.sh status",
     "service:remove": "bash scripts/install-macos-service.sh remove",
     "test:coverage": "vitest run --coverage",
-    "update": "bash scripts/update.sh"
+    "update": "bash scripts/update.sh",
+    "icons": "node scripts/icons.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

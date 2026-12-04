@@ -49,7 +49,6 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
   };
 }
 
-export type UndoQueue = ReturnType<typeof createUndoQueue>;
 
 /** Schluessel fuer Termine: ein Vorkommen oder die ganze Serie */
 export const eventKeys = (e: { id: string; local?: { id: string } | null; remote?: { seriesId?: string; eventId: string } | null }) => ({

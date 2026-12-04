@@ -62,4 +62,4 @@ button:disabled { cursor: default; }
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row.sp { justify-content: space-between; }
-.press:active, .btn:active, .icon-btn:active { transform: scale(0.95); }
+.press:active, .btn:active { transform: scale(0.95); }

@@ -92,9 +92,6 @@
 .tile { border-radius: 16px; padding: 12px 6px; text-align: center; font-weight: 650; border: 3px solid transparent; background: var(--app); font-size: 14px; }
 .tile.on { border-color: var(--pill); }
 .tile i { display: block; height: 34px; border-radius: 10px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--line-2); }
-.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-.swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; }
-.swatch.on { border-color: var(--text); }
 .inline-input { height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--app); padding: 0 12px; outline: none; }
 .role { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: var(--pill); color: var(--pill-text); }
 
@@ -162,9 +159,6 @@ a.btn { text-decoration: none; }
 .auth .compass-mark { --needle-s: #c3cfcb; }
 .card.all-done { box-shadow: inset 0 0 0 2px var(--ok); }
 .card.all-done .card-head .sub { color: var(--ok); font-size: 15px; }
-.cal-owner { padding: 12px 0; border-top: 1px solid var(--line-2); }
-.cal-owner:first-of-type { border-top: 0; }
-.cal-owner h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 17px; }
 .region-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
 .region-chips .chip-btn { height: 44px; }
 .accent-text { color: var(--pill); font-weight: 700; }

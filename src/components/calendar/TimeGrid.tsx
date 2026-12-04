@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { addMinutes, isSameDay, isWeekend, startOfDay } from 'date-fns';
-import { Plus, Repeat } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { conflictIds } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
@@ -9,16 +10,20 @@ import { allDayBars, layoutDay } from '../../lib/layout';
 import { HOUR_PX } from '../../lib/prefs';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
+import { TimeBlock } from './TimeBlock';
+import { canDrag, useMoveEvent } from './useMoveEvent';
 
-/** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit, rote Jetzt-Linie. */
+/** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { members, openEvent, settings, prefs } = useApp();
+  const { members, openEvent, settings, prefs, canManage } = useApp();
+  const move = useMoveEvent();
   const now = useNow(60_000);
   const body = useRef<HTMLDivElement>(null);
   const H = HOUR_PX[prefs.density];
   const { dayStart: from, dayEnd: to, dimPast } = settings.calendar;
   const n = days.length;
   const bars = useMemo(() => allDayBars(events, days), [events, days]);
+  const clashes = useMemo(() => conflictIds(events), [events]);
 
   // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten
   const firstKey = dayKey(days[0]);
@@ -59,25 +64,13 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
             <div className="hours">
               {Array.from({ length: to - from - 1 }, (_, i) => from + i + 1).map((h) => <span key={h} style={{ top: (h - from) * H }}>{h}</span>)}
             </div>
-            {days.map((d) => (
+            {days.map((d, i) => (
               <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={(e) => newAt(d, e)}>
-                {layoutDay(events, d, H, from, to).map((p) => {
-                  const short = p.height < 44;
-                  return (
-                    <button key={p.e.id + dayKey(d)} className={`blk press${short ? ' short' : ''}${dimPast && p.endMs < +now ? ' past' : ''}`}
-                      style={cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2}px`, '--l': p.lane / p.lanes, '--w': 1 / p.lanes })}
-                      onClick={(ev) => { ev.stopPropagation(); openEvent(p.e); }}>
-                      <span className="bt">{p.e.title}</span>
-                      <span className="bm">
-                        {/* kurz: nur Beginn, vor dem Titel in einer Zeile (sonst abgeschnittene Zeilen) */}
-                        {fmt(new Date(p.e.start), 'HH:mm')}{!short && <> – {fmt(new Date(p.e.end), 'HH:mm')}</>}
-                        {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}
-                        {/* Wer ist dabei: direkt unter dem Titel, damit es auch bei langen Terminen sichtbar ist */}
-                        {!short && <Badges e={p.e} members={members} inline />}
-                      </span>
-                    </button>
-                  );
-                })}
+                {layoutDay(events, d, H, from, to).map((p) => (
+                  <TimeBlock key={p.e.id + dayKey(d)} p={p} members={members} hourPx={H} col={i} cols={n}
+                    past={dimPast && p.endMs < +now} clash={clashes.has(p.e.id)} draggable={canDrag(p.e, canManage)}
+                    onOpen={openEvent} onDrop={(e, s0, e0) => void move(e, s0, e0)} />
+                ))}
                 {isSameDay(d, now) && now.getHours() >= from && now.getHours() < to && (
                   <div className="nowline" style={{ top: ((+now - +startOfDay(now)) / 3600_000 - from) * H }} />
                 )}

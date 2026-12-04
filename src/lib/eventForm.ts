@@ -87,3 +87,23 @@ export function durationMinutes(f: EventForm): number | null {
   const m = (new Date(`${f.endDate}T${f.to}`).getTime() - new Date(`${f.date}T${f.from}`).getTime()) / 60_000;
   return Number.isFinite(m) && m > 0 ? m : null;
 }
+
+/** Beginn-Uhrzeit geaendert: Dauer beibehalten (wie in der Kalender-App am iPhone). */
+export function moveStartTime(f: EventForm, from: string): EventForm {
+  const mins = durationMinutes(f);
+  if (!/^\d\d:\d\d$/.test(from)) return { ...f, from };
+  return mins === null ? { ...f, from } : withDuration({ ...f, from }, mins);
+}
+
+/** Endet an einem anderen Tag als dem Beginn (dann wird das Ende-Datum gezeigt) */
+export const isMultiDay = (f: EventForm) => f.endDate !== f.date;
+
+/** Kurzfassung dessen, was unter „Mehr“ eingestellt ist – damit man es zugeklappt sieht */
+export function moreSummary(f: EventForm, repeatLabel: (r: EventRepeat) => string, calendar?: string): string {
+  return [
+    f.repeat !== 'none' && repeatLabel(f.repeat) + (f.pauseInHolidays ? ', nicht in den Ferien' : ''),
+    f.location.trim(),
+    f.notes.trim() && 'Notiz',
+    calendar,
+  ].filter(Boolean).join(' · ');
+}

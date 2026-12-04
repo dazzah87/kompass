@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
 import type { Settings, Todo, Topic } from '../shared/types';
 import { api } from './api';
 import { fetchWeather } from './lib/weather';
+import { eventHidden } from './lib/undo';
+import { useUndoKeys } from './useUndo';
 
 const MIN = 60_000;
 
@@ -69,18 +71,28 @@ export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: a
 export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
-export const useTodos = () => useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN });
+/** Aufgaben – ohne die gerade geloeschten (noch rueckgaengig machbar) */
+export function useTodos() {
+  const q = useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN });
+  const keys = useUndoKeys();
+  const data = useMemo(() => (keys.size && q.data ? q.data.filter((t) => !keys.has(`todo:${t.id}`)) : q.data), [q.data, keys]);
+  return { ...q, data };
+}
 
 export function useEvents(from: Date, to: Date) {
   const f = startOfDay(from);
   const t = startOfDay(addDays(to, 1));
-  return useQuery({
+  const q = useQuery({
     queryKey: ['events', f.getTime(), t.getTime()],
     queryFn: () => api.events(f, t),
     refetchInterval: 5 * MIN,
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
+  // gerade geloeschte Termine (noch rueckgaengig machbar) ausblenden
+  const keys = useUndoKeys();
+  const data = useMemo(() => (keys.size && q.data ? q.data.filter((e) => !eventHidden(e, keys)) : q.data), [q.data, keys]);
+  return { ...q, data };
 }
 
 export function useWeather(lat?: number, lon?: number, unit: 'c' | 'f' = 'c') {

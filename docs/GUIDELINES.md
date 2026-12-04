@@ -20,7 +20,7 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Daten nur über `src/hooks.ts` (React Query) und `src/api.ts`. Optimistische Updates dort, wo Tippen sofort wirken soll (Abhaken).
 - Globaler Zustand über `ctx.ts`; Geräte-Einstellungen über `prefs`.
 - Touch-first: Ziele ≥ 44 px, `.press` für Feedback, keine Hover-Abhängigkeit. Testen in iPad-Größe (1180×820, hochkant 820×1180) und iPhone (390×844).
-- Löschen mit „Rückgängig“ (Toast) statt Bestätigungsfenster (`useDeferredDelete` in `src/components/settings/useDeferredDelete.ts`).
+- Löschen mit „Rückgängig“ (Toast) statt Bestätigungsfenster – überall derselbe Ablauf: `useUndo()` in `src/useUndo.ts` (Logik `src/lib/undo.ts`). `later(key, text, commit)` blendet aus und führt nach 6 s aus (beim Verlassen der Seite sofort); `after(text, revert)` für schon Geschehenes (z. B. Verschieben). Gelöschte Termine/Aufgaben blenden `useEvents`/`useTodos` selbst aus.
 - Farben nur über CSS-Variablen; Personenfarbe als `--c`, kräftige Variante automatisch `--cs`.
 - Barrierearm: Buttons mit `aria-label`, wenn nur ein Icon sichtbar ist.
 

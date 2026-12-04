@@ -3,6 +3,7 @@ import { TODO_REPEAT_LABEL } from '../../../shared/todos';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTodoMutations } from '../../hooks';
+import { useUndo } from '../../useUndo';
 import { colorOf, memberOf } from '../../lib/date';
 import { cssVars } from '../ui';
 
@@ -11,13 +12,12 @@ export const sortTodos = (a: Todo, b: Todo) => Number(a.done) - Number(b.done) |
 
 /** Ein Eintrag: grosser Haken zum Abhaken; Loeschen ist rueckgaengig machbar (wichtig am Wand-Display). */
 export function TodoRow({ t, members, showMember = true }: { t: Todo; members: Member[]; showMember?: boolean }) {
-  const { toggle, remove, add } = useTodoMutations();
-  const { toast, canManage } = useApp();
+  const { toggle, remove } = useTodoMutations();
+  const { canManage } = useApp();
+  const undo = useUndo();
   const m = memberOf(members, t.memberId);
-  const del = () => {
-    remove.mutate(t.id);
-    toast({ text: `„${t.title}“ gelöscht`, undo: () => add.mutate({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat }) });
-  };
+  // erst nach 6 s wirklich loeschen – Rueckgaengig behaelt Erledigt-Status und Reihenfolge
+  const del = () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id));
   return (
     <div className={`item${t.done ? ' done' : ''}`} style={cssVars({ '--c': colorOf(members, t.memberId) })}>
       <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} aria-label={t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>

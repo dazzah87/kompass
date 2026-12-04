@@ -141,3 +141,18 @@
 @container (max-width: 125px) {
   .mchip { flex-direction: column; align-items: stretch; gap: 0; }
 }
+
+/* Ziehen: lange halten, dann verschieben; Griff unten = Dauer ändern */
+.blk.can-drag { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.blk.can-drag:not(.short)::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; border-radius: 2px; background: var(--evtext); opacity: 0.22; transform: translateX(-50%); }
+.blk.dragging { z-index: 6; box-shadow: var(--shadow); opacity: 0.96; transition: none; outline: 2px solid var(--c); }
+.blk.dragging .bm { color: var(--evtext); font-weight: 700; display: flex; }
+/* Überschneidung derselben Person: Messing-Rand + kleines Warnzeichen (Rot bleibt Heute/Jetzt vorbehalten) */
+.blk.clash { box-shadow: inset 0 0 0 2px var(--brass); }
+.clash-ico { color: var(--brass); margin-right: 2px; flex: none; }
+
+/* Wischen: neuer Zeitraum gleitet von der Seite herein */
+.swipe-from-right { animation: swipe-in 0.22s ease-out; --from: 36px; }
+.swipe-from-left { animation: swipe-in 0.22s ease-out; --from: -36px; }
+@keyframes swipe-in { from { opacity: 0.35; transform: translateX(var(--from)); } }
+@media (prefers-reduced-motion: reduce) { .swipe-from-right, .swipe-from-left { animation: none; } }

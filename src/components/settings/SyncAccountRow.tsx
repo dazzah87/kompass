@@ -7,7 +7,7 @@ import { fmt } from '../../lib/date';
 import { PROVIDER_NAME } from '../../lib/targets';
 import { Switch } from '../ui';
 import { errMsg } from './common';
-import { useDeferredDelete } from './useDeferredDelete';
+import { useUndo } from '../../useUndo';
 
 const CLS = { google: ['google', 'G'], microsoft: ['outlook', 'O'], caldav: ['icloud', 'iC'] } as const;
 
@@ -18,8 +18,9 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ['sync'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] }));
   const upd = useMutation({ mutationFn: (b: Parameters<typeof api.updateSyncAccount>[1]) => api.updateSyncAccount(a.id, b), onSuccess: refresh });
   const reload = useMutation({ mutationFn: () => api.refreshSyncAccount(a.id), onSuccess: refresh });
-  const [hidden, remove] = useDeferredDelete(`„${a.email}“ getrennt`, () => api.deleteSyncAccount(a.id).then(refresh));
-  if (hidden) return null;
+  const undo = useUndo();
+  const remove = () => undo.later(`sync:${a.id}`, `„${a.email}“ getrennt`, () => api.deleteSyncAccount(a.id).then(refresh));
+  if (undo.hidden(`sync:${a.id}`)) return null;
   const [cls, short] = CLS[a.provider];
   const writable = a.calendars.filter((c) => c.writable);
   const error = a.lastError ?? (reload.error ? errMsg(reload.error) : null);

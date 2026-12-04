@@ -24,6 +24,14 @@ async function chooseView(page: Page, name: string) {
   await page.locator('.menu-item', { hasText: name }).first().click();
 }
 
+/** Termin heute per API anlegen (aus der Seite heraus, damit Anmeldung und Herkunft stimmen) */
+async function addEventToday(page: Page, title: string, h: number, m: number, minutes: number, memberIds: string[] = []) {
+  await page.evaluate(({ title, h, m, minutes, memberIds }) => {
+    const s = new Date(); s.setHours(h, m, 0, 0);
+    return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds }) });
+  }, { title, h, m, minutes, memberIds });
+}
+
 /** Nichts ragt seitlich heraus, und die Pille des aktuellen Zeitraums ist ganz sichtbar */
 async function expectTidyHeader(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -448,6 +456,146 @@ test.describe('Eltern', () => {
     await expect(board.locator('.card').first()).toBeVisible();
     const [sw, cw] = await board.evaluate((b) => [b.scrollWidth, b.clientWidth]);
     expect(sw).toBeLessThanOrEqual(cw);
+  });
+
+  test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.reload();
+    const row = page.locator('.item', { hasText: 'Undo-Test' });
+    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await expect(row).toHaveClass(/done/);
+    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    await expect(row).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
+    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    expect((await gone).ok()).toBe(true);
+    await page.reload();
+    await expect(page.locator('.item', { hasText: 'Undo-Test' })).toHaveCount(0);
+  });
+
+  test('Rückgängig: gelöschter Termin verschwindet sofort und kommt zurück', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.evaluate(() => {
+      const s = new Date(); s.setHours(8, 0, 0, 0);
+      return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Termin', start: s.toISOString(), end: new Date(+s + 3_600_000).toISOString(), allDay: false, memberIds: [] }) });
+    });
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await page.locator('.blk', { hasText: 'Undo-Termin' }).first().click();
+    await page.getByRole('button', { name: 'Löschen' }).click();
+    await expect(page.locator('.modal')).toHaveCount(0);
+    const blk = page.locator('.blk', { hasText: 'Undo-Termin' });
+    await expect(blk).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(blk).toHaveCount(1);
+    await page.waitForTimeout(6500); // Rückgängig: nichts gelöscht
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk).toHaveCount(1);
+    // ohne Rückgängig, App in den Hintergrund (iPhone: App wechseln): Löschen geht sofort ab, nicht erst nach 6 s
+    await blk.click();
+    await page.getByRole('button', { name: 'Löschen' }).click();
+    const sent = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/events/'), { timeout: 2000 });
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect((await sent).ok()).toBe(true);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk', { hasText: 'Undo-Termin' })).toHaveCount(0);
+  });
+
+  test('Termin-Formular: oben nur Was/Für wen/Wann, Rest unter „Mehr“ mit Kurzfassung', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Neu', { exact: true }).click();
+    await page.locator('.menu-item').first().click();
+    const modal = page.locator('.modal');
+    await expect(modal.getByLabel('Titel')).toBeVisible();
+    await expect(modal.getByLabel('Ende Datum')).toHaveCount(0); // ein Tag: kein zweites Datum
+    await expect(modal.getByLabel('Ort')).toHaveCount(0); // unter „Mehr“
+    await modal.getByLabel('Beginn Uhrzeit').fill('16:15');
+    await expect(modal.getByLabel('Ende Uhrzeit')).toHaveValue('17:15'); // Dauer bleibt
+    const more = modal.getByRole('button', { name: /Mehr/ });
+    await more.click();
+    await modal.getByLabel('Ort').fill('Halle');
+    await more.click();
+    await expect(more).toContainText('Halle');
+    await page.screenshot({ path: 'test-results/formular-iphone.png' });
+  });
+
+  test('Überschneidung: Hinweis im Formular und Markierung in der Woche', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const me = await page.evaluate(() => fetch('/api/members').then((r) => r.json()));
+    const id = me[1].id as string;
+    await addEventToday(page, 'Yoga', 6, 0, 60, [id]);
+    await addEventToday(page, 'Elternabend', 6, 30, 60, [id]);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.blk.clash', { hasText: 'Yoga' })).toHaveCount(1);
+    await expect(page.locator('.blk.clash', { hasText: 'Elternabend' })).toHaveCount(1);
+    await page.locator('.blk', { hasText: 'Yoga' }).click();
+    await expect(page.getByTestId('clash')).toContainText('„Elternabend“');
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+  });
+
+  test('Termin lange halten und ziehen: verschoben, mit Rückgängig', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Zieh-Test', 8, 0, 60);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    const blk = page.locator('.blk', { hasText: 'Zieh-Test' });
+    await blk.scrollIntoViewIfNeeded();
+    const box = (await blk.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await expect(blk).toHaveClass(/dragging/);
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 58, { steps: 6 }); // +1 Std. (58 px je Stunde)
+    await page.mouse.up();
+    await expect(page.locator('.toast')).toContainText('09:00–10:00');
+    await expect(page.locator('.modal')).toHaveCount(0); // kein Formular nach dem Ziehen
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+    // Rückgängig nach erneutem Ziehen
+    await blk.scrollIntoViewIfNeeded();
+    const b2 = (await blk.boundingBox())!;
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + 10 + 29, { steps: 4 });
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await page.waitForTimeout(500);
+    await page.reload();
+    await chooseView(page, 'Tag');
+    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+  });
+
+  test('Wischen blättert (Pfeile bleiben)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const label = page.locator('.dayhead').first();
+    const before = await label.textContent();
+    await page.locator('.cal-wrap').evaluate((el) => {
+      const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+      el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(700)], changedTouches: [t(700)], bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchmove', { touches: [t(600)], changedTouches: [t(600)], bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(520)], bubbles: true }));
+    });
+    await expect(label).not.toHaveText(before!);
+    await page.getByLabel('Zurück').click();
+    await expect(label).toHaveText(before!);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

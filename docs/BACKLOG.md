@@ -24,9 +24,14 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 ## Später
 
 ### Aus der Jahres-Simulation (Vater/Mutter, 2026-12)
-- **Erinnerungen für Aufgaben** („Müll rausbringen“ am Abend): Termin-Erinnerungen sind umgesetzt; Aufgaben haben noch keine Uhrzeit.
 - **A/B-Wochen im Stundenplan** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr ist umgesetzt.
 - **Nachtmodus fürs Wand-Display als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“ starten. Bestehende: Einstellungen → Anzeige → Auto.
+
+### Ideen aus der UX-Runde (2026-12)
+- **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen am Wand-Display.
+- **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum neuen Formular mit „Mehr“.
+- **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
+- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – erleichtert „Jetzt & Gleich“.
 
 ### Umzug auf einen gemieteten Server (VPS oder Seedbox)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn der Anbieter Dauerprogramme erlaubt.

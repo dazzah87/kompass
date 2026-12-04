@@ -6,15 +6,16 @@ import type { CalendarSource } from '../../../shared/types';
 import { api } from '../../api';
 import { fmt } from '../../lib/date';
 import { Switch } from '../ui';
-import { useDeferredDelete } from './useDeferredDelete';
+import { useUndo } from '../../useUndo';
 
 /** Ein verknuepftes Kalender-Konto: Anbieter, Status, an/aus, entfernen */
 export function CalendarRow({ c, extra }: { c: CalendarSource; extra?: ReactNode }) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] }));
   const upd = useMutation({ mutationFn: (enabled: boolean) => api.updateCalendar(c.id, { enabled }), onSuccess: refresh });
-  const [hidden, remove] = useDeferredDelete(`„${c.account || c.name}“ entfernt`, () => api.deleteCalendar(c.id).then(refresh));
-  if (hidden) return null;
+  const undo = useUndo();
+  const remove = () => undo.later(`cal:${c.id}`, `„${c.account || c.name}“ entfernt`, () => api.deleteCalendar(c.id).then(refresh));
+  if (undo.hidden(`cal:${c.id}`)) return null;
   return (
     <div className="cal-acc">
       <span className={`prov ${c.provider}`}>{PROVIDER_INFO[c.provider].short}</span>

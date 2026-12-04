@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { durationMinutes, formToInput, initialForm, moveStartDate, withDuration } from './eventForm';
+import { durationMinutes, formToInput, initialForm, isMultiDay, moreSummary, moveStartDate, moveStartTime, withDuration } from './eventForm';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
 const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
@@ -73,5 +73,22 @@ describe('Serie in den Schulferien pausieren', () => {
     expect(typeof once !== 'string' && once.pauseInHolidays).toBe(false);
     const local = { id: 'x', title: 'Fußball', start: '2027-03-24T15:00:00.000Z', end: '2027-03-24T16:30:00.000Z', allDay: false, memberIds: [], repeat: 'weekly', repeatUntil: null, skip: [], pauseInHolidays: true, createdBy: null, updatedAt: '' } as const;
     expect(initialForm({ ...local, origin: 'local', calendarId: null, calendarName: 'Familie', local } as unknown as CalendarEvent, null).pauseInHolidays).toBe(true);
+  });
+});
+
+describe('Formular: Beginn verschieben und „Mehr“-Zusammenfassung', () => {
+  const base = initialForm({ start: new Date(2026, 2, 10, 14, 0) }, null);
+  it('neue Beginn-Uhrzeit behält die Dauer', () => {
+    const f = moveStartTime(withDuration(base, 90), '16:15');
+    expect([f.from, f.to, f.endDate]).toEqual(['16:15', '17:45', '2026-03-10']);
+    const late = moveStartTime(base, '23:30');
+    expect([late.to, late.endDate, isMultiDay(late)]).toEqual(['00:30', '2026-03-11', true]);
+    expect(moveStartTime(base, '').from).toBe(''); // halb getippt: nichts kaputt machen
+    expect(isMultiDay(base)).toBe(false);
+  });
+  it('fasst Serie, Ort, Notiz und Kalender zusammen', () => {
+    const label = (r: string) => (r === 'weekly' ? 'Wöchentlich' : r);
+    expect(moreSummary(base, label)).toBe('');
+    expect(moreSummary({ ...base, repeat: 'weekly', pauseInHolidays: true, location: ' Halle ', notes: 'x' }, label, 'Google')).toBe('Wöchentlich, nicht in den Ferien · Halle · Notiz · Google');
   });
 });

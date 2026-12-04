@@ -17,11 +17,14 @@ export class ApiError extends Error {
 }
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const json = body === undefined ? undefined : JSON.stringify(body);
   const res = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: json === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: json,
+    // Aenderungen kurz vor dem Schliessen (z. B. ausstehendes Loeschen) sollen ankommen; Browser erlauben das bis 64 KB
+    keepalive: method !== 'GET' && (json?.length ?? 0) < 60_000,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);

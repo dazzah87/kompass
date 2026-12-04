@@ -14,7 +14,7 @@ import { Face, cssVars } from '../ui';
 import { CalendarAccounts } from './CalendarAccounts';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
-import { useDeferredDelete } from './useDeferredDelete';
+import { useUndo } from '../../useUndo';
 
 /** Eine Person: Name, Emoji, Lieblingsfarbe, verknuepfte Kalender, Login-Status */
 export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
@@ -27,8 +27,9 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
   const accs = useSyncAccounts();
   const count = (cals.data ?? []).filter((c) => c.memberId === m.id && c.provider !== 'demo').length + (accs.data ?? []).filter((a) => a.memberId === m.id).length;
   const upd = useMutation({ mutationFn: (p: Partial<Member>) => api.updateMember(m.id, p), onSuccess: () => qc.invalidateQueries({ queryKey: ['members'] }) });
-  const [gone, remove] = useDeferredDelete(`${m.name} entfernt – verknüpfte Kalender und Stundenplan werden getrennt`, () => api.deleteMember(m.id).then(() => qc.invalidateQueries()));
-  if (gone) return null;
+  const undo = useUndo();
+  const remove = () => undo.later(`member:${m.id}`, `${m.name} entfernt – verknüpfte Kalender und Stundenplan werden getrennt`, () => api.deleteMember(m.id).then(() => qc.invalidateQueries()));
+  if (undo.hidden(`member:${m.id}`)) return null;
 
   return (
     <div className="person" style={cssVars({ '--c': m.color })}>

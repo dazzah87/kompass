@@ -4,7 +4,7 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, cellKey, subjectColor } from '../../../shared/timetable';
 import type { Member, Period, Timetable, TimetableCell } from '../../../shared/types';
 import { api } from '../../api';
-import { useApp } from '../../ctx';
+import { useUndo } from '../../useUndo';
 import { errMsg } from '../settings/common';
 import { cssVars } from '../ui';
 
@@ -16,7 +16,7 @@ const SUBJECTS = ['Deutsch', 'Mathe', 'Englisch', 'Sachunterricht', 'Kunst', 'Mu
  * „Gilt ab“: fuer Einschulung oder neues Schuljahr. `base` = neuer Plan als Kopie (dann ist das Datum Pflicht).
  */
 export function TimetableEditor({ member, plan, base, onDone }: { member: Member; plan?: Timetable; base?: Timetable; onDone: () => void }) {
-  const { toast } = useApp();
+  const undo = useUndo();
   const qc = useQueryClient();
   const src = plan ?? base;
   const [periods, setPeriods] = useState<Period[]>(src?.periods ?? DEFAULT_PERIODS.slice(0, 6));
@@ -36,7 +36,7 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
   };
   const remove = useMutation({
     mutationFn: () => api.deleteTimetable(member.id, plan!.validFrom),
-    onSuccess: () => { void refresh(); onDone(); if (plan) toast({ text: `Stundenplan von ${member.name} gelöscht`, undo: () => void api.saveTimetable(member.id, plan).then(refresh) }); },
+    onSuccess: () => { void refresh(); onDone(); if (plan) undo.after(`Stundenplan von ${member.name} gelöscht`, () => api.saveTimetable(member.id, plan).then(refresh)); },
   });
 
   const setCell = (k: string, p: Partial<TimetableCell>) => setCells((c) => ({ ...c, [k]: { ...(c[k] ?? { subject: '' }), ...p } }));

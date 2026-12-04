@@ -201,3 +201,16 @@ a.btn { text-decoration: none; }
   .item .txt { font-size: 16px; }
   .item .del { width: 34px; }
 }
+
+/* Termin-Formular: „Wann?“ in einer Zeile, Rest unter „Mehr“ */
+.when-row { grid-template-columns: 1.5fr 1fr 1fr; }
+.more { border-radius: 12px; background: var(--soft); margin: 4px 0 12px; }
+.more-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; }
+.more-toggle .hint { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.more-body { padding: 4px 12px 8px; }
+.note.warn { color: var(--text); background: color-mix(in srgb, var(--brass) 22%, var(--app)); }
+.note.warn svg { color: var(--brass); vertical-align: -2px; }
+@media (max-width: 600px) {
+  .field-row.when-row { grid-template-columns: 1fr 1fr; }
+  .field-row.when-row > :first-child { grid-column: 1 / -1; }
+}

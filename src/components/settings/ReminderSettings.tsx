@@ -9,7 +9,7 @@ import { currentEnv, disablePush, enablePush, pushSupport, syncDevice } from '..
 import { leadLabel, REMINDER_LEADS } from '../../../shared/reminders';
 import type { ReminderPrefs } from '../../../shared/types';
 import { Card, Seg, SetRow, errMsg } from './common';
-import { useDeferredDeletes } from './useDeferredDelete';
+import { useUndo } from '../../useUndo';
 
 const HINTS = {
   install: <>Auf dem iPhone kommen Erinnerungen nur in der Kompass-App: In Safari <b>Teilen → Zum Home-Bildschirm</b>, dann Kompass von dort öffnen und hier einschalten.</>,
@@ -43,9 +43,10 @@ export function ReminderSettings() {
     mutationFn: (p: ReminderPrefs) => api.saveReminders(p),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['auth'] }),
   });
-  const [isHidden, remove] = useDeferredDeletes((id) => api.removePushDevice(id).then(refresh));
+  const undo = useUndo();
+  const remove = (id: string, text: string) => undo.later(`push:${id}`, text, () => api.removePushDevice(id).then(refresh));
   const r = me.reminders;
-  const list = (devices.data ?? []).filter((d) => !isHidden(d.id));
+  const list = (devices.data ?? []).filter((d) => !undo.hidden(`push:${d.id}`));
 
   return (
     <Card title="Erinnerungen" hint="Kurz vor Terminen eine Mitteilung aufs Handy – auch wenn Kompass geschlossen ist.">

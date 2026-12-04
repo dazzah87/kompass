@@ -11,9 +11,10 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 - **Schon heute möglich (ohne Code):** IServ-*Kalender* (Termine, Klausuren, Aufgaben) per CalDAV oder ICS-Link unter Einstellungen → Familie → Kalender verbinden → „Anderer (CalDAV)“. Mit IServ nicht getestet.
 - **Kleine Vorstufen (optional):** „IServ“ als eigene Auswahl im Verbinden-Dialog mit Anleitung; Knopf „Vertretungsplan“ im Stundenplan, der den öffentlichen Plan-Link der Schule öffnet.
 
-### Build-Werkzeuge: 4 „moderate“ npm-audit-Meldungen
-- `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`; nur beim Bauen, nicht in der App.
-- **Weiter, sobald:** Dependabot eine verträgliche Version vorschlägt. Kein `npm audit fix --force`.
+### Build-Werkzeuge: erzwungene glob-Version wieder entfernen
+- `workbox-build` (über `vite-plugin-pwa`) verlangt `glob` 11 mit bekannten Lücken (GHSA-3g3m-2fjr-6pw4, minimatch GHSA-g3hv-75wg-m249 / GHSA-c859-jr93-m5j4). Nur beim Bauen, nicht in der App.
+- Übergangslösung: `overrides` in `package.json` erzwingt `glob` ^14.0.7 (workbox nutzt nur `globSync`; Offline-Dateien beim Bauen geprüft: unverändert). `npm audit`: 0 Lücken.
+- **Weiter, sobald:** `npm view workbox-build@latest dependencies.glob` ≥ 14 verlangt. Dann `overrides` entfernen, `npm install`, `npm audit`, `npm run check`.
 
 ### TypeScript 7
 - Dependabot-Vorschlag (PR #4) scheiterte: `typescript-eslint` 8.74 unterstützt nur TypeScript < 6.1.

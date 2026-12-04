@@ -351,6 +351,29 @@ test.describe('Eltern', () => {
     await card.getByRole('radio', { name: 'Meine' }).click();
   });
 
+  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+    test(`Einstellungen zeigen Version und Git-Stand (${name})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      const v = page.getByTestId('version');
+      await v.scrollIntoViewIfNeeded();
+      await expect(v).toContainText(/Kompass Version \d+\.\d+\.\d+ · Stand [0-9a-f]{7,} vom \d{1,2}\.\d{1,2}\.\d{4}/);
+      await expect(v.locator('.note')).toHaveCount(0); // App und Server passen zusammen
+      await page.screenshot({ path: `test-results/version-${name}.png` });
+    });
+  }
+
+  test('Version: Hinweis, wenn der Server einen anderen Stand hat (Update nicht durchgelaufen)', async ({ page }) => {
+    await page.route('**/api/health', (r) => r.fulfill({ json: { ok: true, version: '0.0.1', commit: 'deadbee', date: null, startedAt: '' } }));
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    const v = page.getByTestId('version');
+    await v.scrollIntoViewIfNeeded();
+    await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 · Stand deadbee');
+    await expect(v.getByRole('button', { name: 'Neu laden' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/version-abweichung.png' });
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

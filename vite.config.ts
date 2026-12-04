@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME, APP_VERSION } from './shared/app.ts';
+import { gitInfo } from './server/git.ts';
 
 // index.html nutzt %VITE_APP_NAME%
 process.env.VITE_APP_NAME = APP_NAME;
@@ -9,7 +10,7 @@ process.env.VITE_APP_NAME = APP_NAME;
 const API_PORT = process.env.PORT ?? '8787';
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION), __APP_GIT__: JSON.stringify(gitInfo()) },
   plugins: [
     react(),
     VitePWA({

@@ -20,7 +20,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | Methode | Pfad | Rolle | Zweck |
 |---|---|---|---|
 | GET | `/auth/status` | – | `{setupRequired, user}` |
-| GET | `/health` | – | `{ok, version, startedAt}` – Zustand für Docker-HEALTHCHECK, `npm run service:status` und `npm run update` (Startzeit beweist den Neustart) |
+| GET | `/health` | – | `{ok, version, commit, date, startedAt}` (`commit`/`date` = Git-Stand, ohne git `null`) – Zustand für Docker-HEALTHCHECK, `npm run service:status` und `npm run update` (Startzeit beweist den Neustart) |
 | POST | `/auth/setup` `{setupCode, username, displayName, password}` | – | Ersteinrichtung (nur einmal, Code aus dem Server-Log) |
 | POST | `/auth/login`, `/auth/token`, `/auth/logout` | – | Anmeldung |
 | GET | `/me` · PUT `/me/profile` · POST `/me/onboarded` | alle | eigenes Konto, Profil (Name/Emoji/Farbe) |

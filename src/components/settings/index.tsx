@@ -9,6 +9,7 @@ import { DisplaySettings } from './DisplaySettings';
 import { FamilySettings } from './FamilySettings';
 import { GeneralSettings } from './GeneralSettings';
 import { UsersSettings } from './UsersSettings';
+import { VersionInfo } from './VersionInfo';
 
 type Tab = 'display' | 'family' | 'account' | 'general' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
@@ -59,6 +60,7 @@ export function SettingsView() {
         {tab === 'general' && <GeneralSettings />}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}
+        <VersionInfo />
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` (einfach: Display/Family (Personen + Kalender + Feiertage)/Account; erweitert: General/Users/Data) |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
-| Name/Version/Repo | `shared/app.ts` + `package.json` |
+| Name/Version/Repo | `shared/app.ts` + `package.json`; Git-Stand `server/git.ts` (Anzeige `settings/VersionInfo.tsx`, `/api/health`) |
 
 Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).
 

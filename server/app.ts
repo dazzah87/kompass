@@ -4,6 +4,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { APP_VERSION } from '../shared/app.ts';
+import { gitInfo } from './git.ts';
 import { MAX_PHOTO_BYTES } from '../shared/image.ts';
 import { authenticate, isHttps, type Env } from './auth.ts';
 import { adminRoutes } from './routes/admin.ts';
@@ -33,6 +34,8 @@ const photoLimit = bodyLimit({ maxSize: MAX_PHOTO_BYTES + 64 * 1024, onError: (c
 
 /** Startzeit des Servers (zeigt nach einem Update, dass wirklich neu gestartet wurde) */
 const STARTED_AT = new Date().toISOString();
+/** Git-Stand beim Start – zeigt in den Einstellungen, ob nach einem Update wirklich der neue Code laeuft */
+const GIT = gitInfo();
 
 /** Baut die komplette App. `initStore()` muss vorher gelaufen sein. Tests nutzen `app.request(...)`. */
 export function createApp({ serveWeb = existsSync('dist') } = {}) {
@@ -54,7 +57,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.use('/api/*', (c, next) => (c.req.path.endsWith('/photo') ? photoLimit(c, next) : tooLarge(c, next)));
 
   // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
-  app.get('/api/health', (c) => c.json({ ok: true, version: APP_VERSION, startedAt: STARTED_AT }));
+  app.get('/api/health', (c) => c.json({ ok: true, version: APP_VERSION, ...GIT, startedAt: STARTED_AT }));
 
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));

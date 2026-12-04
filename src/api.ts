@@ -35,6 +35,7 @@ export type CalendarInput = { provider: CalendarProvider; url: string; account: 
 export const api = {
   // Anmeldung
   authStatus: () => req<AuthStatus>('GET', '/auth/status'),
+  health: () => req<{ ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string }>('GET', '/health'),
   setup: (b: { setupCode: string; username: string; displayName: string; password: string }) => req<{ ok: true }>('POST', '/auth/setup', b),
   login: (username: string, password: string) => req<{ ok: true }>('POST', '/auth/login', { username, password }),
   logout: () => req('POST', '/auth/logout'),

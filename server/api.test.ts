@@ -50,7 +50,7 @@ describe('Anmeldung & Rollen', () => {
     const r = await t.app.request('/api/health');
     expect(r.status).toBe(200);
     const j = await r.json();
-    expect(Object.keys(j).sort()).toEqual(['ok', 'startedAt', 'version']);
+    expect(Object.keys(j).sort()).toEqual(['commit', 'date', 'ok', 'startedAt', 'version']);
     expect(Date.parse(j.startedAt)).toBeLessThanOrEqual(Date.now());
   });
 

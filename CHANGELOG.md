@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- Einstellungen zeigen unten **Version und Git-Stand** (z. B. „Stand f225630 vom 4.12.2026“). Läuft der Server mit einem anderen Stand als die App (Update nicht durchgelaufen oder alte App im Zwischenspeicher), erscheint ein Hinweis mit „Neu laden“.
 - **Erinnerungen aufs iPhone**: Mitteilung kurz vor Terminen (zum Beginn bis 2 Std. vorher), auch wenn Kompass geschlossen ist. Einschalten pro Gerät unter Einstellungen → Konto; „Meine“ (eigene + Familie) oder „Alle“. Ohne Zusatzdienst: der Mac verschickt sie selbst (Web-Push, iOS ab 16.4, App vom Home-Bildschirm, https nötig).
   Ein abgemeldetes Gerät (Abmelden, Passwort geändert) bekommt keine Erinnerungen mehr; anderswo entfernte Geräte zeigen „Ausgeschaltet“; Entfernen mit „Rückgängig“.
 - Monat/2 Wochen zeigen die **Kalenderwoche** im Montag jeder Zeile (Einstellung „Kalenderwochen anzeigen“ unter Allgemein; am iPhone nur die Zahl).

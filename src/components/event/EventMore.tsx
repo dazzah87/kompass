@@ -36,7 +36,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
           </div>}
           {!toRemote && f.repeat !== 'none' && (
             <label className="row pause-row">
-              <span className="grow">In den Schulferien pausieren{!schoolHolidays && <small className="hint"> – Schulferien in Einstellungen → Familie einschalten</small>}</span>
+              <span className="grow">In den Schulferien pausieren{!schoolHolidays && <small className="hint"> – Schulferien in Einstellungen → Kalender einschalten</small>}</span>
               <Switch on={f.pauseInHolidays} onChange={(pauseInHolidays) => set({ pauseInHolidays })} label="In den Schulferien pausieren" />
             </label>
           )}

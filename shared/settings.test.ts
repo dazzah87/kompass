@@ -52,3 +52,12 @@ describe('Ruhemodus-Zeiten', () => {
     expect(mergeSettings(DEFAULT_SETTINGS, { display: { quiet: { from: 30, to: -1 } } }).display.quiet).toEqual({ from: 22, to: 6 });
   });
 });
+
+describe('Aufgaben-Einstellungen', () => {
+  it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
+    expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true });
+    expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: 'nein' } }).todos.familyColumn).toBe(true);
+  });
+});

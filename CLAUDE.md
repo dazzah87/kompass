@@ -33,7 +33,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (Sterne: `todoLog`) |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
 | Kopfzeile | `src/components/header/*` |
-| Einstellungen | `src/components/settings/*` (einfach: Display/Family (Personen + Kalender + Feiertage)/Account; erweitert: General/Users/Data) |
+| Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
 | Name/Version/Repo | `shared/app.ts` + `package.json`; Git-Stand `server/git.ts` (Anzeige `settings/VersionInfo.tsx`, `/api/health`) |
 
@@ -48,7 +48,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 ## Produkt-Konventionen (vom Nutzer festgelegt)
 - Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner. Logo = Startansicht.
 - Listen: To-Do; **Einkauf nur bei aktivem Essensplaner** (gehört thematisch dazu). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
-- Einstellungs-Reiter: **genau ein Wort**, alphabetisch (Allgemein, Anzeige, Daten, Familie, Konto, Logins).
+- Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird der erste Reiter.
 - Woche Mo–So ist Standard; zusätzlich Tag, 2 Wochen und Monat (Tippen auf einen Tag im Monat öffnet den Tag). Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“); mehrtägige Ganztags-Termine als durchgehender Balken. Schulferien mehrerer Länder: ein Eintrag je Abschnitt, Länder-Kürzel nur, wenn nicht alle gewählten Länder frei haben.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf abhaken, aber nicht löschen.
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.

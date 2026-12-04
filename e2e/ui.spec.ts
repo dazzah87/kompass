@@ -102,15 +102,18 @@ test.describe('Eltern', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
-  test('Einstellungen: Reiter alphabetisch, je ein Wort, Kalender unter „Familie“', async ({ page }) => {
+  test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
     const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
-    expect(labels).toContain('Familie');
-    expect(labels).not.toContain('Kalender');
+    expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Stundenplan']));
     for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await expect(page.locator('.card h2', { hasText: 'Kalender für die ganze Familie' })).toBeVisible();
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await expect(page.locator('.card h2', { hasText: 'Feiertage & Schulferien' })).toBeVisible();
   });
 
   test('Beispieldaten lassen sich unter „Familie“ ausschalten', async ({ page }) => {
@@ -297,7 +300,7 @@ test.describe('Eltern', () => {
     // Ausschalten -> verschwinden; wieder einschalten (andere Tests erwarten den Standard)
     const toggle = async () => {
       await page.goto('/#/settings');
-      await page.locator('.tab', { hasText: 'Allgemein' }).click();
+      await page.locator('.tab', { hasText: 'Kalender' }).click();
       await page.getByRole('switch', { name: 'KW' }).click();
       await page.goto('/#/calendar');
     };
@@ -423,11 +426,12 @@ test.describe('Eltern', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
-    const quick = page.locator('.card', { hasText: 'Für die ganze Familie' });
     const setAdv = async (on: boolean) => { if ((await adv.getAttribute('aria-checked')) !== String(on)) await adv.click(); };
     await setAdv(false);
+    // je Bereich ein Reiter, für Eltern immer – auch ohne „Erweitert“; keine doppelten Schalter unter „Anzeige“
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Konto/, /Stundenplan/]);
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    await expect(quick).toBeVisible(); // ohne „Allgemein“ hier erreichbar
+    await expect(page.getByRole('switch', { name: 'Essensplaner' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(page.getByText('Neuer API-Schlüssel')).toHaveCount(0);
     const logout = page.getByTestId('logout');
@@ -436,8 +440,7 @@ test.describe('Eltern', () => {
     expect((await logout.boundingBox())!.width).toBeLessThanOrEqual(320); // am iPad nicht bildschirmbreit
     await setAdv(true);
     await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
-    await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    await expect(quick).toHaveCount(0); // steht dann unter „Allgemein“
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Daten/, /Familie/, /Kalender/, /Konto/, /Logins/, /Stundenplan/]);
   });
 
   test('Woche: kurze Termine einzeilig („13:00 Titel“), keine abgeschnittenen Uhrzeiten', async ({ page }) => {
@@ -779,7 +782,7 @@ test.describe('Eltern', () => {
     await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
   });
 
-  test('Einstellungen öffnen mit dem ersten Reiter: „Allgemein“ (erweitert), sonst „Anzeige“', async ({ page }) => {
+  test('Einstellungen öffnen mit dem ersten Reiter: „Allgemein“; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
@@ -787,9 +790,28 @@ test.describe('Eltern', () => {
     await page.goto('/#/calendar');
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
-    await adv.click(); // aus ⇒ Allgemein verschwindet ⇒ Anzeige
-    await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
+    await page.locator('.tab', { hasText: 'Logins' }).click();
+    await adv.click(); // aus ⇒ Logins verschwindet ⇒ Allgemein
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     await adv.click();
+  });
+
+  test('Aufgaben: Spalte „Alle“ in den Einstellungen abschaltbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+    const sw = page.getByRole('switch', { name: 'Spalte Alle' });
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await sw.click();
+    await expect(page.locator('.set-row', { hasText: 'Spalte „Alle“' })).toContainText('ausgeblendet');
+    await page.screenshot({ path: 'test-results/einstellungen-aufgaben.png' });
+    await page.goto('/#/chores');
+    await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(0);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+    await page.getByRole('switch', { name: 'Spalte Alle' }).click();
+    await page.goto('/#/chores');
+    await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(1);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

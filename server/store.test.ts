@@ -47,11 +47,20 @@ describe('migrate v9 -> v10', () => {
   });
 });
 
+describe('migrate v16 -> v17', () => {
+  it('Aufgaben: Spalte „Alle“ und „Mein Tag“ an, Aufräum-Tage bleiben', () => {
+    const old = { ...seed(), version: 16, settings: { ...seed().settings, todos: { keepDoneDays: 9 } } } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(17);
+    expect(db.settings.todos).toEqual({ keepDoneDays: 9, familyColumn: true, kidDay: true });
+  });
+});
+
 describe('migrate v15 -> v16', () => {
   it('Wochenvorschau-Uhrzeit 18:00, vorhandene Wahl bleibt', () => {
     const old = { ...seed(), version: 15, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all', weekly: false } }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(16);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00' });
   });
 });

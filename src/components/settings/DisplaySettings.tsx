@@ -27,9 +27,8 @@ function useFullscreen(): [boolean, () => void] {
   return [on, () => void toggleFullscreen()];
 }
 
-/** Die "einfachen" Einstellungen – gross und touch-freundlich, wie auf dem Wand-Display gewohnt.
- *  `advanced`: Allgemein ist sichtbar ⇒ die Schnell-Einstellungen (Doppel von dort) entfallen. */
-export function DisplaySettings({ advanced = false }: { advanced?: boolean }) {
+/** Reiter „Anzeige“: Design der Familie und alles, was nur dieses Geraet betrifft – gross und touch-freundlich. */
+export function DisplaySettings() {
   const { settings, prefs, setPrefs, canManage } = useApp();
   const save = useSaveSettings();
   const [fs, toggleFs] = useFullscreen();
@@ -79,14 +78,6 @@ export function DisplaySettings({ advanced = false }: { advanced?: boolean }) {
         )}
         <p className="hint" style={{ marginBottom: 0 }}>Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
       </Card>
-      {canManage && !advanced && (
-        <Card title="Für die ganze Familie">
-          <SetRow title="Uhr mit Sekunden"><Switch on={settings.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" /></SetRow>
-          <SetRow title="Essensplaner" hint="Wochenplan fürs Essen, mit Einkaufsliste">
-            <Switch on={settings.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" />
-          </SetRow>
-        </Card>
-      )}
     </>
   );
 }

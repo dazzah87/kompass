@@ -55,6 +55,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   14: (db) => { db.todoLog = []; },
   // Uhrzeit der Wochenvorschau je Login (Standard 18:00 – ergaenzt normalizeReminders unten)
   15: () => undefined,
+  // Aufgaben: Spalte „Alle“ und „Mein Tag“ abschaltbar (settings.todos – ergaenzt normalizeSettings unten, Standard an)
+  16: () => undefined,
 };
 
 export function migrate(raw: Old): Db {

@@ -12,7 +12,7 @@ import { TodoRow, sortTodos } from './TodoRow';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
-  const { members, filter } = useApp();
+  const { members, filter, settings } = useApp();
   const todos = useTodos();
   const [kid, setKid] = useState<string | null>(null);
   // Kind inzwischen geloescht (z. B. auf einem anderen Geraet): „Mein Tag“ einfach nicht mehr zeigen
@@ -21,7 +21,8 @@ export function ChoresView() {
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
     ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
-    { id: null, name: 'Alle', color: 'var(--muted)', face: <Users size={22} /> },
+    // Spalte „Alle“ (Aufgaben ohne Person) – abschaltbar unter Einstellungen → Aufgaben
+    ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: 'var(--muted)', face: <Users size={22} /> }] : []),
   ];
   return (
     <div className="board">
@@ -36,7 +37,7 @@ export function ChoresView() {
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
               <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
               {/* Kinder: grosse Bildkarten zum Abhaken */}
-              {member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => setKid(member.id)}><Sparkles size={16} /> Mein Tag</button>}
+              {settings.todos.kidDay && member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => setKid(member.id)}><Sparkles size={16} /> Mein Tag</button>}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}

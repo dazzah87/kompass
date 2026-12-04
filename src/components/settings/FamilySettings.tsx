@@ -7,10 +7,9 @@ import { useCalendars } from '../../hooks';
 import { CalendarAccounts } from './CalendarAccounts';
 import { CalendarRow } from './CalendarRow';
 import { Card } from './common';
-import { HolidaySettings } from './HolidaySettings';
 import { PersonCard } from './PersonCard';
 
-/** Reiter „Familie“: Personen (auch Kinder ohne Login) mit ihren Kalendern, Familienkalender, Feiertage/Schulferien. */
+/** Reiter „Familie“: Personen (auch Kinder ohne Login) mit ihren Kalendern, Familienkalender. Feiertage: Reiter „Kalender“. */
 export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: string) => void }) {
   const { members, isAdmin } = useApp();
   const qc = useQueryClient();
@@ -40,7 +39,6 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
         <span className="hint">„Beispieldaten“ oben ausschalten, sobald echte Kalender verbunden sind.</span>
       </div>
     </Card>
-    <HolidaySettings />
     </>
   );
 }

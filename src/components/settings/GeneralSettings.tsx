@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { CAL_VIEWS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
-import { VIEW_LABEL } from '../../lib/date';
 import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
-import { Card, HourRange, NumberInput, Seg, SetRow } from './common';
+import { Card, NumberInput, Seg, SetRow } from './common';
 
-/** Ausfuehrliche Einstellungen (am Rechner/Browser). Jede Aenderung wird sofort gespeichert. */
+/** Reiter „Allgemein“: Familienname, Uhr, Rueckkehr zur Startansicht, Wetter, Funktionen. Jede Aenderung wird sofort gespeichert. */
 export function GeneralSettings() {
   const { settings: s } = useApp();
   const save = useSaveSettings();
@@ -27,16 +25,6 @@ export function GeneralSettings() {
         </SetRow>
       </Card>
 
-      <Card title="Kalender-Anzeige">
-        <SetRow title="Startansicht" hint="für alle Geräte, die unter Anzeige „Familie“ haben"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
-        <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
-          <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
-            onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />
-        </SetRow>
-        <SetRow title="Kalenderwochen anzeigen"><Switch on={s.calendar.showWeekNumbers} onChange={(v) => save.mutate({ calendar: { showWeekNumbers: v } })} label="KW" /></SetRow>
-        <SetRow title="Vergangene Termine abblenden"><Switch on={s.calendar.dimPast} onChange={(v) => save.mutate({ calendar: { dimPast: v } })} label="Abblenden" /></SetRow>
-      </Card>
-
       <Card title="Wetter">
         <SetRow title="Einheit"><Seg value={s.tempUnit} onChange={(v) => save.mutate({ tempUnit: v })} options={[['c', '°C'], ['f', '°F']]} /></SetRow>
         <p style={{ margin: '10px 0' }}><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>
@@ -53,10 +41,7 @@ export function GeneralSettings() {
         ))}
       </Card>
 
-      <Card title="Aufgaben & Funktionen">
-        <SetRow title="Erledigtes aufräumen" hint="einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
-          <span className="hour-range">nach <NumberInput value={s.todos.keepDoneDays} min={0} max={60} label="Tage" onChange={(v) => save.mutate({ todos: { keepDoneDays: v } })} /> Tagen</span>
-        </SetRow>
+      <Card title="Funktionen">
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen, mit Einkaufsliste"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
       </Card>
     </>

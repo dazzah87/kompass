@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Einstellungen je Bereich**: neue Reiter Aufgaben, Kalender (Anzeige + Feiertage/Schulferien) und Stundenplan; „Allgemein“ für Eltern immer sichtbar, „Erweitert“ blendet nur noch Logins und Daten ein.
+- **Spalte „Alle“** bei Aufgaben abschaltbar (Einstellungen → Aufgaben), ebenso der Knopf „Mein Tag“.
 - Termine über Mitternacht zeigen im Raster „ab 15:00“ bzw. „bis 13:00“ statt „15:00 – 13:00“; im Termin „Do. 3.12., 15:00 – Fr. 4.12., 13:00 Uhr“.
 - Warnzeichen am Termin = Überschneidung derselben Person; der Termin (auch aus Google & Co.) erklärt jetzt, mit was.
 - Erinnerungen „Meine“ umfassen jetzt auch Termine und Aufgaben der Kinder (sie haben kein eigenes Handy-Login).

@@ -257,3 +257,4 @@ a.btn { text-decoration: none; }
 @keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
 .kid-open { flex: none; }
+.kid-face.sm { width: 40px; height: 40px; font-size: 22px; --c: var(--soft-2); }

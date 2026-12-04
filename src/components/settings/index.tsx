@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Backpack, CalendarDays, CircleCheckBig, Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { useMedia } from '../../hooks';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
+import { CalendarSettings } from './CalendarSettings';
+import { ChoresSettings } from './ChoresSettings';
+import { SchoolSettings } from './SchoolSettings';
 import { DataSettings } from './DataSettings';
 import { DisplaySettings } from './DisplaySettings';
 import { FamilySettings } from './FamilySettings';
@@ -12,14 +15,15 @@ import { UsersSettings } from './UsersSettings';
 import { VersionInfo } from './VersionInfo';
 import { ProblemBanner } from './ProblemBanner';
 
-type Tab = 'display' | 'family' | 'account' | 'general' | 'users' | 'data';
+type Tab = 'display' | 'family' | 'account' | 'general' | 'calendar' | 'chores' | 'school' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
 
 /**
- * Einstellungen in zwei Stufen:
- *  - einfach (iPad/iPhone, Touch): Anzeige, Familie (mit Kalendern), Konto
- *  - erweitert (Rechner/Browser): zusaetzlich Allgemein, Logins, Daten
- *  Reiter stehen alphabetisch.
+ * Einstellungen: ein Reiter je Bereich, alphabetisch, jeweils ein Wort.
+ *  - alle: Anzeige (nur dieses Geraet), Konto
+ *  - Eltern: Allgemein, Aufgaben, Familie, Kalender, Stundenplan
+ *  - Admin mit „Erweitert“: Daten, Logins
+ * Geoeffnet wird der erste sichtbare Reiter.
  */
 export function SettingsView() {
   const { canManage, isAdmin } = useApp();
@@ -36,7 +40,11 @@ export function SettingsView() {
     { id: 'display', label: 'Anzeige', icon: Monitor, show: true },
     { id: 'family', label: 'Familie', icon: Users, show: canManage },
     { id: 'account', label: 'Konto', icon: KeyRound, show: true },
-    { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: advanced && canManage },
+    // je Bereich ein Reiter (nur Eltern); „Erweitert“ blendet nur noch Logins und Daten ein
+    { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: canManage },
+    { id: 'calendar', label: 'Kalender', icon: CalendarDays, show: canManage },
+    { id: 'chores', label: 'Aufgaben', icon: CircleCheckBig, show: canManage },
+    { id: 'school', label: 'Stundenplan', icon: Backpack, show: canManage },
     { id: 'users', label: 'Logins', icon: Shield, show: advanced && isAdmin },
     { id: 'data', label: 'Daten', icon: Database, show: advanced && isAdmin },
   ];
@@ -59,10 +67,13 @@ export function SettingsView() {
       </nav>
       <div className="pane">
         <ProblemBanner onLook={() => setTab('family')} />
-        {tab === 'display' && <DisplaySettings advanced={advanced && canManage} />}
+        {tab === 'display' && <DisplaySettings />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings advanced={advanced} />}
         {tab === 'general' && <GeneralSettings />}
+        {tab === 'calendar' && <CalendarSettings />}
+        {tab === 'chores' && <ChoresSettings />}
+        {tab === 'school' && <SchoolSettings />}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}
         <VersionInfo />

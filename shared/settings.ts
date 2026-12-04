@@ -29,7 +29,8 @@ export interface Settings {
     /** Ruhemodus nachts am Wand-Display: grosse gedimmte Uhr + naechster Termin (from–to Uhr, ueber Mitternacht) */
     quiet: { from: number; to: number };
   };
-  todos: { keepDoneDays: number };
+  /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern */
+  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean };
   features: { mealPlanner: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
@@ -44,7 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
-  todos: { keepDoneDays: 3 },
+  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true },
   features: { mealPlanner: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
@@ -97,7 +98,13 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
       to: or(int(obj(d.quiet).to, 0, 23), cur.display.quiet?.to ?? DEFAULT_SETTINGS.display.quiet.to),
     },
   };
-  next.todos = { keepDoneDays: or(int(obj(p.todos).keepDoneDays, 0, 60), cur.todos.keepDoneDays) };
+  const td = obj(p.todos);
+  const ct = { ...DEFAULT_SETTINGS.todos, ...cur.todos };
+  next.todos = {
+    keepDoneDays: or(int(td.keepDoneDays, 0, 60), ct.keepDoneDays),
+    familyColumn: or(bool(td.familyColumn), ct.familyColumn),
+    kidDay: or(bool(td.kidDay), ct.kidDay),
+  };
   next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;

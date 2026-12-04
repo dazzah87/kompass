@@ -1,0 +1,144 @@
+// Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
+import { createDecipheriv, createECDH, hkdfSync, randomBytes } from 'node:crypto';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { checkReminders, setSender } from './push/service.ts';
+import { getDb } from './store.ts';
+import { testApp } from './test-utils';
+
+const t = testApp();
+let admin = '';
+let parent = { cookie: '', user: { id: '', memberId: '' } };
+const sent: { url: string; headers: Record<string, string>; body: Buffer }[] = [];
+let status = 201;
+setSender(async (url, init) => { sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) }); return { status }; });
+
+/** Ein „Geraet“: Schluesselpaar wie im Browser */
+function phone(endpoint = `https://web.push.apple.com/${randomBytes(8).toString('hex')}`) {
+  const ecdh = createECDH('prime256v1');
+  ecdh.generateKeys();
+  const auth = randomBytes(16);
+  return { ecdh, auth, sub: { endpoint, keys: { p256dh: ecdh.getPublicKey().toString('base64url'), auth: auth.toString('base64url') } } };
+}
+
+/** Entschluesseln wie der Browser (RFC 8291) */
+function decrypt(body: Buffer, p: ReturnType<typeof phone>) {
+  const salt = body.subarray(0, 16);
+  const idlen = body[20];
+  const asPublic = body.subarray(21, 21 + idlen);
+  const data = body.subarray(21 + idlen);
+  const h = (s: Buffer, k: Buffer, info: string | Buffer, n: number) => Buffer.from(hkdfSync('sha256', k, s, info, n));
+  const ikm = h(p.auth, p.ecdh.computeSecret(asPublic), Buffer.concat([Buffer.from('WebPush: info\0'), p.ecdh.getPublicKey(), asPublic]), 32);
+  const d = createDecipheriv('aes-128-gcm', h(salt, ikm, 'Content-Encoding: aes128gcm\0', 16), h(salt, ikm, 'Content-Encoding: nonce\0', 12));
+  d.setAuthTag(data.subarray(-16));
+  const plain = Buffer.concat([d.update(data.subarray(0, -16)), d.final()]);
+  expect(plain.at(-1)).toBe(2);
+  return JSON.parse(plain.subarray(0, -1).toString());
+}
+
+beforeAll(async () => {
+  admin = await t.setupAdmin();
+  parent = await t.userCookie(admin, 'eltern1', 'member');
+});
+
+describe('Erinnerungen', () => {
+  it('liefert den oeffentlichen Schluessel (immer derselbe)', async () => {
+    const a = await t.call('GET', '/push/key', { cookie: parent.cookie });
+    const b = await t.call('GET', '/push/key', { cookie: admin });
+    expect(Buffer.from(a.json.publicKey, 'base64url')).toHaveLength(65);
+    expect(b.json.publicKey).toBe(a.json.publicKey);
+  });
+
+  it('meldet ein Geraet an, ersetzt es bei erneuter Anmeldung und zeigt keine Geheimnisse', async () => {
+    const p = phone();
+    const ua = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' };
+    expect((await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub, headers: ua })).status).toBe(201);
+    const again = await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub, headers: ua });
+    expect(again.json.device).toBe('iPhone');
+    const list = await t.call('GET', '/push/subscriptions', { cookie: parent.cookie });
+    expect(list.json).toEqual([again.json]);
+    expect(JSON.stringify(list.json)).not.toContain(p.sub.endpoint);
+    expect((await t.call('GET', '/push/subscriptions', { cookie: admin })).json).toEqual([]);
+  });
+
+  it('lehnt fremde Adressen und kaputte Schluessel ab', async () => {
+    const p = phone();
+    for (const body of [
+      { ...p.sub, endpoint: 'https://127.0.0.1/x' },
+      { ...p.sub, endpoint: 'http://web.push.apple.com/x' },
+      { ...p.sub, keys: { ...p.sub.keys, auth: 'AAAA' } },
+      { ...p.sub, keys: { ...p.sub.keys, p256dh: Buffer.alloc(65, 3).toString('base64url') } },
+      { endpoint: p.sub.endpoint },
+    ]) expect((await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body })).status).toBe(400);
+  });
+
+  it('erinnert 15 Min. vorher – nur eigene/Familien-Termine – und die Nachricht laesst sich entschluesseln', async () => {
+    getDb().pushSubs = [];
+    const p = phone();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub });
+    const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 3 * 3600_000);
+    const at = start.getTime() - 15 * 60_000;
+    const mk = (title: string, memberIds: string[]) => t.call('POST', '/events', { cookie: admin, body: { title, start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds, location: 'Praxis' } });
+    await mk('Zahnarzt', [parent.user.memberId]);
+    await mk('Fremd', ['m-2']);
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    expect(await checkReminders(at)).toBe(1);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].url).toBe(p.sub.endpoint);
+    expect(sent[0].headers.authorization).toMatch(/^vapid t=.+, k=/);
+    expect(sent[0].headers['content-encoding']).toBe('aes128gcm');
+    const msg = decrypt(sent[0].body, p);
+    expect(msg.title).toBe('Zahnarzt');
+    expect(msg.body).toMatch(/^in 15 Min\. · \d\d:\d\d Uhr · Praxis$/);
+    // dieselbe Minute nicht nochmal
+    expect(await checkReminders(at)).toBe(0);
+    expect(await checkReminders(at + 60_000)).toBe(0);
+    expect(sent).toHaveLength(1);
+    expect(getDb().pushSubs[0].lastOkAt).not.toBeNull();
+  });
+
+  it('Vorlauf und Umfang einstellbar; unbekannte Werte werden Standard', async () => {
+    const r = await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 60, scope: 'all' } });
+    expect(r.json.reminders).toEqual({ lead: 60, scope: 'all' });
+    expect(r.json.passwordHash).toBeUndefined();
+    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3 } })).json.reminders).toEqual({ lead: 15, scope: 'mine' });
+  });
+
+  it('Testnachricht; abgelaufenes Geraet (410) wird entfernt', async () => {
+    sent.length = 0;
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json).toEqual({ sent: 1, total: 1 });
+    status = 410;
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json).toEqual({ sent: 0, total: 1 });
+    status = 201;
+    expect(getDb().pushSubs).toEqual([]);
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).status).toBe(400);
+  });
+
+  it('Netzfehler laesst das Geraet bestehen', async () => {
+    const p = phone();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub });
+    setSender(async () => { throw new Error('offline'); });
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json).toEqual({ sent: 0, total: 1 });
+    expect(getDb().pushSubs).toHaveLength(1);
+    setSender(async () => ({ status: 500 }));
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(0);
+    expect(getDb().pushSubs).toHaveLength(1);
+  });
+
+  it('nur eigene Geraete abmelden; Export ohne Schluessel; Login loeschen entfernt Geraete', async () => {
+    const id = getDb().pushSubs[0].id;
+    expect((await t.call('DELETE', `/push/subscriptions/${id}`, { cookie: admin })).status).toBe(404);
+    const exp = await t.call('GET', '/admin/export', { cookie: admin });
+    expect(exp.json.vapid).toBeUndefined();
+    expect(exp.json.pushSubs).toBeUndefined();
+    expect((await t.call('DELETE', `/push/subscriptions/${id}`, { cookie: parent.cookie })).status).toBe(200);
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    await t.call('DELETE', `/users/${parent.user.id}`, { cookie: admin });
+    expect(getDb().pushSubs).toEqual([]);
+  });
+
+  it('hoechstens 10 Geraete pro Login', async () => {
+    for (let i = 0; i < 10; i++) expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(201);
+    expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(400);
+  });
+});

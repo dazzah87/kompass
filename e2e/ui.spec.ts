@@ -1,5 +1,6 @@
 // Was Screenshots bisher nur von Hand gezeigt haben, jetzt automatisch: Layout auf iPad/iPhone, Rechte, Rueckgaengig.
 import { expect, test, type Page } from '@playwright/test';
+import { createECDH, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
 const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', `${who}.json`);
@@ -294,6 +295,53 @@ test.describe('Eltern', () => {
     await expect(page.locator('.mkw')).toHaveCount(0);
     await toggle();
     await expect(page.locator('.mkw')).toHaveCount(rows);
+  });
+
+  test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }));
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { hasText: 'Erinnerungen' });
+    await expect(card.getByTestId('push-hint')).toContainText('Zum Home-Bildschirm');
+    await expect(card.getByRole('button', { name: 'Einschalten' })).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/erinnerungen-iphone.png', fullPage: true });
+  });
+
+  test('Erinnerungen ein- und ausschalten, Vorlauf wählen', async ({ page }) => {
+    const ecdh = createECDH('prime256v1');
+    ecdh.generateKeys();
+    const keys = { p256dh: ecdh.getPublicKey().toString('base64url'), auth: randomBytes(16).toString('base64url') };
+    // Echte Push-Dienste gibt es im Test nicht: Erlaubnis und Abo des Browsers nachbilden
+    await page.addInitScript((k) => {
+      let cur: object | null = null;
+      Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+      Notification.requestPermission = async () => 'granted';
+      const pm = {
+        getSubscription: async () => cur,
+        subscribe: async (o: { applicationServerKey: Uint8Array }) => (cur = { options: o, toJSON: () => ({ endpoint: 'https://web.push.apple.com/e2e', keys: k }), unsubscribe: async () => { cur = null; return true; } }),
+      };
+      Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => pm });
+    }, keys);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const card = page.locator('.card', { hasText: 'Erinnerungen' });
+    await card.getByRole('button', { name: 'Einschalten' }).click();
+    await expect(card).toContainText('Eingeschaltet. Tippe auf „Test senden“');
+    await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
+    await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
+    await card.getByRole('radio', { name: 'Alle' }).click();
+    await expect(card).toContainText('alle Termine im Kalender');
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
+    await page.screenshot({ path: 'test-results/erinnerungen-ipad.png', fullPage: true });
+    // nach Neuladen kennt der nachgebildete Browser das Abo nicht mehr -> ueber die Liste entfernen
+    await card.locator('.list-item').getByRole('button', { name: 'Entfernen' }).click();
+    await expect(card.locator('.list-item')).toHaveCount(0);
+    await card.getByLabel('Vorlauf').selectOption({ label: '15 Min. vorher' });
+    await card.getByRole('radio', { name: 'Meine' }).click();
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

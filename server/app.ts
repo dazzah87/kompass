@@ -12,6 +12,7 @@ import { calendarRoutes } from './routes/calendars.ts';
 import { eventRoutes } from './routes/events.ts';
 import { familyRoutes } from './routes/family.ts';
 import { photoRoutes } from './routes/photos.ts';
+import { pushRoutes } from './routes/push.ts';
 import { searchRoutes } from './routes/search.ts';
 import { syncRoutes } from './routes/sync.ts';
 import { syncEventRoutes } from './routes/syncEvents.ts';
@@ -58,7 +59,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));
 
-  for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, calendarRoutes, eventRoutes, syncRoutes, syncEventRoutes, timetableRoutes, todoRoutes, searchRoutes, streamRoutes]) app.route('/api', r);
+  for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, pushRoutes, calendarRoutes, eventRoutes, syncRoutes, syncEventRoutes, timetableRoutes, todoRoutes, searchRoutes, streamRoutes]) app.route('/api', r);
   app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
 
   if (serveWeb) {

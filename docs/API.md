@@ -25,6 +25,10 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | POST | `/auth/login`, `/auth/token`, `/auth/logout` | – | Anmeldung |
 | GET | `/me` · PUT `/me/profile` · POST `/me/onboarded` | alle | eigenes Konto, Profil (Name/Emoji/Farbe) |
 | PUT | `/me/password` · GET/DELETE `/me/sessions[/:id]` · POST `/me/tokens` | Eltern | Konto-Sicherheit |
+| PUT | `/me/reminders` `{lead, scope}` | Eltern | Erinnerungen: `lead` Minuten vor Beginn (0, 5, 15, 30, 60, 120), `scope` `mine` (eigene + Familie) oder `all`; Unbekanntes ⇒ 15/`mine` |
+| GET | `/push/key` | Eltern | öffentlicher VAPID-Schlüssel `{publicKey}` für `pushManager.subscribe` |
+| GET/POST/DELETE | `/push/subscriptions[/:id]` | Eltern | eigene Geräte mit Erinnerungen; POST = `PushSubscription.toJSON()` (`endpoint` nur bei Apple/Google/Mozilla/Microsoft, max. 10 Geräte), Antwort ohne Adresse/Schlüssel |
+| POST | `/push/test` | Eltern | Testnachricht an alle eigenen Geräte ⇒ `{sent, total}` |
 | GET/PUT | `/settings` | alle (Display: nur `theme`) | Familien-Einstellungen |
 | GET/POST/PATCH/DELETE | `/members[/:id]` | Eltern | Personen `{name, emoji, color, birthday?}`; `birthday` = `YYYY-MM-DD` (nicht in der Zukunft, `""` löscht) ⇒ Geburtstage erscheinen jährlich als Termine (`origin: "birthday"`, „🎂 Name wird N“) |
 | GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId}` (max. 5/Person) |

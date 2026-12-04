@@ -24,7 +24,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 ## Später
 
 ### Aus der Jahres-Simulation (Vater/Mutter, 2026-12)
-- **Erinnerungen aufs iPhone** (z. B. 30 Min vor dem Termin, „Müll rausbringen“ am Abend): Web-Push für die installierte App (iOS ab 16.4). Größter Wunsch aus Mutter-Sicht; braucht Push-Schlüssel und Zustimmung pro Gerät.
+- **Erinnerungen für Aufgaben** („Müll rausbringen“ am Abend): Termin-Erinnerungen sind umgesetzt; Aufgaben haben noch keine Uhrzeit.
 - **A/B-Wochen im Stundenplan** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr ist umgesetzt.
 - **Nachtmodus fürs Wand-Display als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“ starten. Bestehende: Einstellungen → Anzeige → Auto.
 

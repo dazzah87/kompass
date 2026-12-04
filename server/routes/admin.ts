@@ -5,6 +5,7 @@ import type { Role } from '../../shared/types.ts';
 import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
 import { DB_VERSION, createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
 import { adminOnly, bad, body, memberRef, notFound, str } from './util.ts';
+import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 
 const ROLES: Role[] = ['admin', 'member', 'display'];
 export const adminRoutes = new Hono<Env>();
@@ -28,7 +29,7 @@ adminRoutes.post('/users', adminOnly, async (c) => {
   if (!memberId && b.role !== 'display' && b.createPerson !== false) memberId = createMember(displayName).id;
   const user = {
     id: uid(), username, displayName, role: b.role as Role, memberId,
-    createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password),
+    createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },
   };
   getDb().users.push(user);
   save('users', 'members');
@@ -64,6 +65,7 @@ adminRoutes.delete('/users/:id', adminOnly, (c) => {
   const id = c.req.param('id');
   if (id === c.get('user').id) return bad(c, 'Du kannst dich nicht selbst löschen');
   getDb().users = getDb().users.filter((u) => u.id !== id);
+  getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== id);
   revokeSessions(id);
   save('users');
   return c.json({ ok: true });
@@ -77,7 +79,8 @@ adminRoutes.post('/users/:id/revoke', adminOnly, (c) => {
 
 /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
 adminRoutes.get('/admin/export', adminOnly, (c) => {
-  const { sessions: _s, users, accounts, ...rest } = getDb();
+  // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
+  const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, ...rest } = getDb();
   c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
   // Zugangsdaten verbundener Konten werden nie exportiert
   return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });

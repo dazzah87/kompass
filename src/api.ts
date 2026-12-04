@@ -1,6 +1,6 @@
 import type {
   AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
-  RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
+  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
 } from '../shared/types';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
@@ -46,6 +46,14 @@ export const api = {
   sessions: () => req<SessionInfo[]>('GET', '/me/sessions'),
   revokeSession: (id: string) => req('DELETE', `/me/sessions/${id}`),
   createToken: (name: string) => req<{ token: string; id: string }>('POST', '/me/tokens', { name }),
+
+  // Erinnerungen (Push)
+  saveReminders: (r: ReminderPrefs) => req<User>('PUT', '/me/reminders', r),
+  pushKey: () => req<{ publicKey: string }>('GET', '/push/key'),
+  pushDevices: () => req<PushDevice[]>('GET', '/push/subscriptions'),
+  addPushDevice: (sub: PushSubscriptionJSON) => req<PushDevice>('POST', '/push/subscriptions', sub),
+  removePushDevice: (id: string) => req('DELETE', `/push/subscriptions/${id}`),
+  testPush: () => req<{ sent: number; total: number }>('POST', '/push/test'),
 
   // Benutzerverwaltung (nur Admin)
   users: () => req<User[]>('GET', '/users'),

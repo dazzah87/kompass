@@ -20,6 +20,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts`), `server/routes/{sync,syncEvents}.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
 | Feiertage/Schulferien | `shared/holidays.ts` (Regeln, Rückfall), `server/holidays.ts` (OpenHolidays + Zwischenspeicher), `settings/HolidaySettings.tsx` |
 | Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
+| Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |
 | Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |

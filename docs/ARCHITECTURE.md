@@ -28,9 +28,10 @@
 - **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
 - **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
+- **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v7). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v11). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 
@@ -57,6 +58,7 @@ Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v7). Schreib
 - Ersteinrichtung nur mit Einmal-Code (80 Bit) aus dem Server-Log, ebenfalls gebremst; gleichzeitige Anfragen erzeugen nur einen Admin.
 - Sitzungs-Cookies werden bei Nutzung verlängert; widerrufene Sitzungen beenden auch die Live-Verbindung.
 - Feeds: nur `https://`, keine privaten Adressen. Die IP wird **beim Verbindungsaufbau** geprüft (`guardedLookup`, schützt vor DNS-Rebinding), 10 MB-Limit, 15 s Timeout, Weiterleitungen geprüft.
+- Push: Abo-Adressen nur bei den Push-Diensten von Apple, Google, Mozilla, Microsoft (`isPushEndpoint`, sonst könnte ein Abo den Server beliebige Adressen aufrufen lassen); Schlüssel und Abos nie im Export.
 - Strenge CSP und Security-Header (`server/app.ts`).
 - Größenlimit für Anfragen: 256 KB JSON, 2 MB Fotos – auch ohne Größenangabe (gestreamt), sonst 413.
 - HSTS unter HTTPS; `Cross-Origin-Resource-Policy: same-origin`.

@@ -20,6 +20,12 @@ const ROUTES: Record<string, Level> = {
   'GET /api/me/sessions': 'any',
   'DELETE /api/me/sessions/:id': 'any',
   'POST /api/me/tokens': 'manage',
+  'PUT /api/me/reminders': 'manage',
+  'GET /api/push/key': 'manage', // Erinnerungen: nur Eltern (das Wand-Display braucht keine)
+  'GET /api/push/subscriptions': 'manage',
+  'POST /api/push/subscriptions': 'manage',
+  'DELETE /api/push/subscriptions/:id': 'manage',
+  'POST /api/push/test': 'manage',
   'GET /api/users': 'admin',
   'POST /api/users': 'admin',
   'PATCH /api/users/:id': 'admin',

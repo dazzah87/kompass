@@ -32,6 +32,8 @@ export default defineConfig({
         // API-Aufrufe nie aus dem Cache bedienen, nur die App-Huelle.
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [],
+        // Erinnerungen: Push empfangen und anzeigen (public/push-sw.js)
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

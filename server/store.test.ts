@@ -42,8 +42,22 @@ describe('migrate v9 -> v10', () => {
   it('vorhandene Stundenpläne gelten ohne Startdatum', () => {
     const old = { ...seed(), version: 9, timetables: [{ memberId: 'm-3', periods: [{ start: '08:00', end: '08:45' }], cells: {} }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(10);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.timetables[0].validFrom).toBeNull();
+  });
+});
+
+describe('migrate v10 -> v11', () => {
+  it('legt Erinnerungen an: keine Geräte, kein Schlüssel, Standard-Vorlauf je Login', () => {
+    const { vapid: _v, pushSubs: _p, remindersCheckedAt: _r, ...rest } = seed();
+    const old = { ...rest, version: 10, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: 'm-1', createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x' }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(11);
+    expect(db.pushSubs).toEqual([]);
+    expect(db.vapid).toBeNull();
+    expect(db.remindersCheckedAt).toBeNull();
+    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine' });
+    expect(db.users[0].passwordHash).toBe('x');
   });
 });
 
@@ -53,7 +67,8 @@ describe('migrate v8 -> v9', () => {
     const before = JSON.stringify({ ...old, version: 0 });
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(JSON.stringify({ ...db, version: 0 })).toBe(before);
+    // spaetere Schritte (v11: Erinnerungen) setzen nur ihre eigenen, leeren Felder neu
+    expect(JSON.stringify({ ...db, version: 0, vapid: null, pushSubs: [], remindersCheckedAt: null })).toBe(before);
   });
 });
 

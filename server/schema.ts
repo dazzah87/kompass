@@ -1,9 +1,10 @@
 // Datenbank-Schema: Aufbau, Startdaten und schrittweise Migration alter Dateien (rein, ohne Dateizugriff).
 import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.ts';
+import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 10;
+export const DB_VERSION = 11;
 
 export interface Session {
   id: string;
@@ -32,7 +33,15 @@ export interface Db {
   timetables: Timetable[];
   /** Zwischenspeicher fuer Feiertage/Schulferien aus OpenHolidays (bleibt bei Netzausfall erhalten) */
   holidayCache: HolidayCache | null;
+  /** Schluesselpaar fuer Web-Push (VAPID) – wird beim ersten Bedarf erzeugt, geheim */
+  vapid: { publicKey: string; privateKey: string } | null;
+  /** Geraete mit eingeschalteten Erinnerungen. endpoint/keys sind geheim (wer sie kennt, kann Nachrichten schicken). */
+  pushSubs: PushSub[];
+  /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
+  remindersCheckedAt: string | null;
 }
+
+export interface PushSub { id: string; userId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
 export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
@@ -63,6 +72,9 @@ export function seed(): Db {
     accounts: [],
     timetables: [],
     holidayCache: null,
+    vapid: null,
+    pushSubs: [],
+    remindersCheckedAt: null,
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),
@@ -139,8 +151,18 @@ export function migrate(raw: any): Db {
     for (const t of db.timetables) (t as { validFrom?: string | null }).validFrom ??= null;
     db.version = 10;
   }
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables'] as const) db[k] ??= [];
+  if (db.version === 10) {
+    // Erinnerungen per Push: Geraete-Abos, Schluessel, Einstellungen je Login
+    db.vapid = null;
+    db.pushSubs = [];
+    db.remindersCheckedAt = null;
+    db.version = 11;
+  }
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs'] as const) db[k] ??= [];
   db.holidayCache ??= null;
+  db.vapid ??= null;
+  db.remindersCheckedAt ??= null;
+  db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);
   return db;

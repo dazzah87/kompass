@@ -85,6 +85,8 @@ Bitte **keinen** Port im Router freigeben.
 Safari → Adresse → mit dem eigenen Login anmelden → Teilen → **Zum Home-Bildschirm**.
 Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kalender-Konten.
 
+**Erinnerungen** (Mitteilung kurz vor Terminen, iOS ab 16.4): Kompass **vom Home-Bildschirm** öffnen → Einstellungen → Konto → Erinnerungen → **Einschalten** → „Erlauben“ tippen → **Test senden**. Klappt nur über die https-Adresse (Tailscale, Schritt 4). Vorlauf (z. B. 15 Min.) und „Meine/Alle“ gelten für alle Geräte dieses Logins. Der Mac muss wach sein – er verschickt die Erinnerungen.
+
 ## 7. Kalender verbinden (bis zu 5 pro Person)
 
 Einstellungen → **Familie** → Person antippen → **Kalender verbinden**.

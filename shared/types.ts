@@ -39,7 +39,15 @@ export interface User {
   lastLoginAt: string | null;
   /** Einrichtungs-Assistent abgeschlossen */
   onboardedAt: string | null;
+  /** Erinnerungen per Push (gelten fuer alle Geraete dieser Person, die sie eingeschaltet haben) */
+  reminders: ReminderPrefs;
 }
+
+/** lead = Minuten vor Beginn (0 = zum Beginn) · mine = eigene + Familien-Termine, all = alle */
+export interface ReminderPrefs { lead: number; scope: 'mine' | 'all' }
+
+/** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */
+export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null }
 
 /** Nur serverseitig */
 export interface UserPrivate extends User {

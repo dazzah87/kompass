@@ -7,6 +7,7 @@ import {
 } from '../auth.ts';
 import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
 import { bad, body, isColor, str } from './util.ts';
+import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 
 export const authRoutes = new Hono<Env>();
 
@@ -33,7 +34,7 @@ authRoutes.post('/auth/setup', async (c) => {
   if (pwErr) return bad(c, pwErr);
   const user = {
     id: uid(), username, displayName: str(b.displayName, 40) || username, role: 'admin' as const, memberId: null,
-    createdAt: nowIso(), lastLoginAt: nowIso(), onboardedAt: nowIso(), passwordHash: await hashPassword(b.password),
+    createdAt: nowIso(), lastLoginAt: nowIso(), onboardedAt: nowIso(), passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },
   };
   // Zwei gleichzeitige Anfragen: waehrend des Hashens kann schon ein Admin entstanden sein
   if (!setupRequired()) return c.json({ error: 'Bereits eingerichtet' }, 409);

@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Erinnerungen aufs iPhone**: Mitteilung kurz vor Terminen (zum Beginn bis 2 Std. vorher), auch wenn Kompass geschlossen ist. Einschalten pro Gerät unter Einstellungen → Konto; „Meine“ (eigene + Familie) oder „Alle“. Ohne Zusatzdienst: der Mac verschickt sie selbst (Web-Push, iOS ab 16.4, App vom Home-Bildschirm, https nötig).
 - Monat/2 Wochen zeigen die **Kalenderwoche** im Montag jeder Zeile (Einstellung „Kalenderwochen anzeigen“ unter Allgemein; am iPhone nur die Zahl).
 - **Bildschirm wachhalten** ist jetzt ein An/Aus-Schalter pro Gerät (Einstellungen → Anzeige); vorher ließ es sich nicht ausschalten und wurde bei jedem Öffnen wieder aktiv.
 - Dienst-Neustart (Update/`service:install`) wartet, bis macOS den alten Dienst wirklich beendet hat, und versucht die Anmeldung bis zu 5-mal – vorher konnte er mit „Bootstrap failed: 5: Input/output error“ abbrechen.

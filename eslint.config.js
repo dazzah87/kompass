@@ -7,6 +7,8 @@ export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'data', 'dev-dist', 'coverage'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Service-Worker-Zusatz (reines JS, laeuft im Service Worker)
+  { files: ['public/**/*.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },

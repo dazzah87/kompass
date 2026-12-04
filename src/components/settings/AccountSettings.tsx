@@ -6,6 +6,7 @@ import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { PersonCard } from './PersonCard';
+import { ReminderSettings } from './ReminderSettings';
 
 export function AccountSettings() {
   const { me, members } = useApp();
@@ -38,6 +39,7 @@ export function AccountSettings() {
       </Card>
       {myPerson && <Card title="Mein Profil & meine Kalender"><PersonCard m={myPerson} login={me.username} defaultOpen /></Card>}
       {!myPerson && canEdit && <Card title="Meine Kalender"><p className="hint" style={{ margin: 0 }}>Dein Login ist noch keiner Person zugeordnet. Kalender verbindest du im Reiter <b>Familie</b> – Person antippen → „Kalender verbinden“.</p></Card>}
+      {canEdit && <ReminderSettings />}
       {canEdit && (
         <Card title="Passwort ändern">
           <form onSubmit={(e) => { e.preventDefault(); pw.mutate(); }}>

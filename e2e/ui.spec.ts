@@ -144,6 +144,35 @@ test.describe('Eltern', () => {
     await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
   });
 
+  test('Kopfzeile zeigt nur den aktuellen Zeitraum; Pfeile blättern', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const pill = page.locator('.pills .pill');
+    await expect(pill).toHaveCount(1);
+    const now = await pill.innerText();
+    expect(now).toMatch(/^KW \d+ · /);
+    await page.getByLabel('Weiter').click();
+    await expect(pill).toHaveCount(1);
+    await expect(pill).not.toHaveText(now);
+    await page.getByLabel('Zurück').click();
+    await expect(pill).toHaveText(now);
+  });
+
+  test('Stundenplan: kein „Weiteres Kind“; neuen Plan legt man bei der Person an', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/school');
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Weiteres Kind|anlegen/ })).toHaveCount(0);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 3/ }).click();
+    await expect(page.getByRole('link', { name: 'Stundenplan ansehen' })).toBeVisible();
+    await page.getByRole('button', { name: /Nutzer 1/ }).click();
+    await page.getByRole('link', { name: 'Stundenplan anlegen' }).click();
+    await expect(page).toHaveURL(/#\/school$/);
+    await expect(page.locator('.tt-name', { hasText: 'Stundenplan von Nutzer 1' })).toBeVisible();
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

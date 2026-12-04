@@ -10,14 +10,22 @@ import { Face, cssVars } from '../ui';
 import { TimetableDayList } from './TimetableDayList';
 import { TimetableEditor } from './TimetableEditor';
 
-/** Stundenplan der Woche (Mo–Fr). Feiertage und Ferien werden als „frei“ angezeigt. */
+/**
+ * Stundenplan der Woche (Mo–Fr). Feiertage und Ferien werden als „frei“ angezeigt.
+ * Nur Personen mit Plan erscheinen; weitere Plaene legt man bei der Person an (Einstellungen → Familie).
+ */
 export function TimetableView({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
   const { members, filter, canManage, compact } = useApp();
   const plans = useTimetables();
   const now = useNow(60_000);
   const withPlan = members.filter((m) => plans.data?.some((p) => p.memberId === m.id));
   const [pick, setPick] = useState<string | null>(null);
-  const [edit, setEdit] = useState<Member | null>(null);
+  // Aus Einstellungen → Familie: #/school?edit=<Person> oeffnet direkt den Editor (einmalig)
+  const [edit, setEdit] = useState<Member | null>(() => {
+    const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('edit');
+    if (id) history.replaceState(null, '', '#/school');
+    return (canManage && members.find((m) => m.id === id)) || null;
+  });
   // Personen-Filter in der Kopfzeile waehlt das Kind mit
   const child = withPlan.find((m) => m.id === pick) ?? withPlan.find((m) => filter.includes(m.id)) ?? withPlan[0];
   const plan = plans.data?.find((p) => p.memberId === child?.id);
@@ -28,7 +36,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
     const kids = members.filter((m) => !withPlan.includes(m));
     return (
       <div className="empty tt-empty">
-        <p>Noch kein Stundenplan eingetragen.</p>
+        <p>Noch kein Stundenplan eingetragen.{canManage && ' Für wen?'}</p>
         {canManage && <div className="row">{kids.map((m) => (
           <button key={m.id} className="btn ghost" onClick={() => setEdit(m)}><Plus size={18} /> Für {m.name} anlegen</button>
         ))}</div>}
@@ -54,7 +62,6 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
         {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
         <span className="grow" />
         {canManage && <button className="btn ghost sm" onClick={() => setEdit(child)}><Pencil size={15} /> Bearbeiten</button>}
-        {canManage && members.some((m) => !withPlan.includes(m)) && <button className="btn ghost sm" onClick={() => setEdit(members.find((m) => !withPlan.includes(m))!)}><Plus size={15} /> Weiteres Kind</button>}
       </div>
       {compact ? <TimetableDayList days={days} plan={plan} free={free} /> : <div className="tt-grid scroll" style={cssVars({ '--rows': String(plan.periods.length) })}>
         <div />

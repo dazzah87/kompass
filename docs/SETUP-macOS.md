@@ -117,7 +117,7 @@ Bricht es ab, steht der Grund dabei. Die häufigsten:
   git fetch origin && git reset --hard origin/main && git branch -u origin/main
   npm run update
   ```
-- **„Dateien geändert“** – im Ordner wurde etwas von Hand verändert. `git status` zeigt was; verwerfen mit `git checkout -- <datei>` oder beiseitelegen mit `git stash`.
+- **„Dateien geändert“** – im Ordner wurde etwas von Hand verändert (`package-lock.json` zählt nicht: die schreibt npm selbst um, das Update setzt sie automatisch zurück). `git status` zeigt was; verwerfen mit `git checkout -- <datei>` oder beiseitelegen mit `git stash`.
 - **„Holen fehlgeschlagen“** – Internet prüfen; bei privatem Repository einmal `gh auth login` (GitHub-App fürs Terminal, `brew install gh`).
 - **„antwortet nicht“** – die letzten Protokollzeilen stehen darunter; vollständig: `tail -50 ~/Library/Logs/Kompass/server.log`.
 

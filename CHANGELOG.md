@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- `npm run update` setzt eine von npm umgeschriebene `package-lock.json` selbst zurück und installiert mit `npm ci` (verändert sie nicht mehr) – kein Abbruch „Dateien geändert“ mehr.
 - **Stundenplan „gilt ab“**: Plan schon vor der Einschulung oder fürs nächste Schuljahr anlegen. Bis zum Start zeigt Kompass „gilt ab …“ mit Sprung zum Schulstart; danach automatisch der richtige Plan je Woche. Bis zu 3 Pläne pro Kind, „Neuer Plan ab …“ als Kopie des aktuellen.
 - **Geburtsdatum an der Person**: Alter in den Einstellungen, Geburtstag jedes Jahr automatisch im Kalender („🎂 Name wird 6“, 29.02. → 28.02.). Datenstand 10.
 - Serien (z. B. Training, AG) können **in den Schulferien pausieren** – Schalter im Termin, sobald „Wiederholen“ gewählt ist. Spart das Auslassen jedes einzelnen Ferientermins.

@@ -20,9 +20,9 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, clash, dra
   const dh = preview && drag?.mode === 'resize' ? ((+preview.end - +end) / 3600_000) * hourPx : 0;
   return (
     <button {...handlers}
-      className={`blk press${short ? ' short' : ''}${past ? ' past' : ''}${clash ? ' clash' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk press${short ? ' short' : ''}${past ? ' past' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       style={{
-        ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--l': p.lane / p.lanes, '--w': 1 / p.lanes }),
+        ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--l': p.left, '--w': p.width }),
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),
       }}
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>

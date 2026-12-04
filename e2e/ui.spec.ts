@@ -259,6 +259,49 @@ test.describe('Eltern', () => {
     await expect(page.locator('.menu-item', { hasText: 'Einkauf' })).toHaveCount(0);
   });
 
+  test('Kalender: später beginnender Termin liegt eingerückt über dem laufenden statt ihn zu halbieren', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    // nächste Woche, gleicher Wochentag: dort liegt nichts von anderen Tests
+    const ids = await page.evaluate(async () => {
+      const mk = async (title: string, h: number, m: number, min: number) => {
+        const s = new Date(); s.setDate(s.getDate() + 7); s.setHours(h, m, 0, 0);
+        const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + min * 60_000).toISOString(), allDay: false, memberIds: [] }) });
+        return (await r.json()).id as string;
+      };
+      return [await mk('Langes Essen', 15, 0, 8 * 60), await mk('Fussballtraining Nutzer 3', 16, 45, 90)];
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    const long = page.locator('.blk', { hasText: 'Langes Essen' });
+    const train = page.locator('.blk', { hasText: 'Fussballtraining' });
+    await train.scrollIntoViewIfNeeded();
+    const [longB, trainB] = [(await long.boundingBox())!, (await train.boundingBox())!];
+    expect(trainB.width).toBeGreaterThan(longB.width * 0.75); // vorher: je halbe Breite
+    expect(trainB.x).toBeGreaterThan(longB.x + 10); // eingerückt: Titel darunter bleibt links sichtbar
+    await expect(train).toHaveClass(/\bover\b/);
+    await expect(train).toContainText('16:45');
+    await page.screenshot({ path: 'test-results/ueberlappung-woche-ipad.png' });
+    await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/events/${id}`, { method: 'DELETE' }))), ids);
+  });
+
+  test('Listen: To-Do füllt die Breite, mit Einkauf je die Hälfte', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    const board = (await page.locator('.board').boundingBox())!;
+    const todo = page.locator('.board > .card', { has: page.locator('h2', { hasText: 'To-Do' }) });
+    expect((await todo.boundingBox())!.width).toBeGreaterThan(board.width - 2);
+    const setMeal = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { mealPlanner: v } }) }), on);
+    await setMeal(true);
+    try {
+      await page.reload();
+      await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
+      const [a, b] = await page.locator('.board > .card').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+      expect(Math.abs(a - b)).toBeLessThan(2);
+      expect(a).toBeGreaterThan(board.width / 2 - 12);
+    } finally { await setMeal(false); }
+  });
+
   test('Bildschirm wachhalten lässt sich pro Gerät ausschalten (bleibt nach Neuladen aus)', async ({ page }) => {
     // Wachhalte-Funktion des Browsers durch einen Zaehler ersetzen
     await page.addInitScript(() => {
@@ -712,6 +755,68 @@ test.describe('Eltern', () => {
     await expect(day).toHaveCount(0);
   });
 
+  test('Vorlagen: mit einem Tipp auf die Tafel und in „Mein Tag“; abschaltbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await kidCol.getByRole('button', { name: 'Vorlagen' }).click();
+    const pick = page.getByRole('dialog').filter({ hasText: 'Vorlagen für' });
+    await expect(pick.locator('h4').first()).toHaveText('Für Kinder'); // Kind: Kinder-Vorlagen zuerst
+    await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).click();
+    await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
+    await page.screenshot({ path: 'test-results/vorlagen-ipad.png' });
+    await pick.getByRole('button', { name: 'Schließen' }).click();
+    await expect(kidCol.locator('.scroll')).toContainText('Haustier füttern');
+    // aus „Mein Tag“ heraus
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await day.getByRole('button', { name: 'Aufgabe dazunehmen' }).click();
+    await page.getByRole('button', { name: 'Lesen hinzufügen' }).click();
+    await page.keyboard.press('Escape'); // schließt nur die Vorlagen
+    await expect(day.locator('.kid-card', { hasText: 'Lesen' })).toBeVisible();
+    await expect(day.locator('.kid-card', { hasText: 'Haustier füttern' })).toBeVisible();
+    await day.getByRole('button', { name: 'Schließen' }).click();
+    // aufräumen
+    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
+      Promise.all(ts.filter((t) => ['Lesen', 'Haustier füttern'].includes(t.title)).map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    // abschalten ⇒ Knopf weg
+    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ todos: { templates: on } }) }), v);
+    await set(false);
+    try {
+      await page.reload();
+      await expect(page.locator('.board > .card').first()).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Vorlagen' })).toHaveCount(0);
+    } finally { await set(true); }
+  });
+
+  test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    // Sternzahl vorgeben: 9 insgesamt, nach dem Abhaken 10 ⇒ „Wanderer“
+    let total = 9;
+    await page.route('**/api/todos/stars', async (r) => {
+      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total }])) });
+    });
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day.locator('.kid-rank')).toContainText('Entdecker');
+    await expect(day.locator('.kid-rank')).toContainText('Noch 1 ⭐ bis 🥾 Wanderer');
+    await expect(page.locator('.kid-party')).toHaveCount(0); // Öffnen allein feiert nicht
+    total = 10;
+    await day.locator('.kid-card:not(.done)').first().click();
+    const party = page.getByRole('button', { name: /Befördert: Wanderer/ });
+    await expect(party).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'test-results/befoerdert-ipad.png' });
+    await party.click();
+    await expect(day.locator('.kid-rank')).toContainText('Wanderer');
+    await page.screenshot({ path: 'test-results/stufe-ipad.png' });
+    await day.locator('.kid-card.done').first().click(); // zurück
+    await day.getByRole('button', { name: 'Schließen' }).click();
+  });
+
   test('Mitteilung angetippt, Kompass schon offen: wechselt zur passenden Seite', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -782,16 +887,20 @@ test.describe('Eltern', () => {
     await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
   });
 
-  test('Einstellungen öffnen mit dem ersten Reiter: „Allgemein“; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
+  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
     if ((await adv.getAttribute('aria-checked')) !== 'true') await adv.click();
+    await page.locator('.tab', { hasText: 'Daten' }).click();
+    // zum Kalender und zurück: wieder „Daten“ (auch nach Neuladen)
     await page.goto('/#/calendar');
     await page.goto('/#/settings');
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
-    await page.locator('.tab', { hasText: 'Logins' }).click();
-    await adv.click(); // aus ⇒ Logins verschwindet ⇒ Allgemein
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await page.reload();
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await adv.click(); // aus ⇒ Daten verschwindet ⇒ Allgemein
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     await adv.click();
   });

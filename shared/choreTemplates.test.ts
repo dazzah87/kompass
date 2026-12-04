@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { hasTemplate, TEMPLATE_GROUPS, templateGroups } from './choreTemplates.ts';
+import { choreIcon } from './kidday.ts';
+
+describe('Vorlagen', () => {
+  it('jede Vorlage hat ein eigenes Bild (kein Ersatz-Stern)', () => {
+    for (const t of TEMPLATE_GROUPS.flatMap((g) => g.items)) expect(choreIcon(t.title).icon, t.title).not.toBe('⭐');
+    expect(choreIcon('Wäsche waschen').icon).toBe('🧺');
+  });
+  it('Kinder sehen ihre Vorlagen zuerst, Eltern den Haushalt', () => {
+    expect(templateGroups(true)[0].kids).toBe(true);
+    expect(templateGroups(false)[0].kids).toBe(false);
+  });
+  it('schon vorhanden: gleiche Person, gleiche Tafel, Groß-/Kleinschreibung egal', () => {
+    const todos = [{ title: 'Bett machen', list: 'chores' as const, memberId: 'k1' }, { title: 'Lesen', list: 'todo' as const, memberId: 'k1' }];
+    expect(hasTemplate(todos, 'k1', 'bett MACHEN')).toBe(true);
+    expect(hasTemplate(todos, 'k2', 'Bett machen')).toBe(false);
+    expect(hasTemplate(todos, 'k1', 'Lesen')).toBe(false);
+  });
+});

@@ -31,7 +31,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Rückgängig (überall gleich) | `src/lib/undo.ts` (rein) + `src/useUndo.ts`; gelöschte Einträge blenden `useEvents`/`useTodos` aus |
 | Überschneidungen, Ziehen, Wischen | `shared/conflicts.ts`, `src/lib/drag.ts` (rein); `calendar/{TimeBlock,useEventDrag,useMoveEvent,useSwipe}` |
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
-| Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (Sterne: `todoLog`) |
+| Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |

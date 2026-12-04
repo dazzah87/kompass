@@ -55,9 +55,11 @@ describe('Ruhemodus-Zeiten', () => {
 
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
-    expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true });
-    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true });
-    expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true });
+    const on = { templates: true, ranks: true };
+    expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true, ...on });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true, ...on });
+    expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true, ...on });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { templates: false, ranks: false } }).todos).toMatchObject({ templates: false, ranks: false, kidDay: true });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: 'nein' } }).todos.familyColumn).toBe(true);
   });
 });

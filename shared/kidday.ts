@@ -4,6 +4,7 @@ import { weekday } from './zone.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
+  [/wäsche/i, '🧺'], [/staubsaug|saugen|fegen/i, '🧹'], [/einkauf/i, '🛒'],
   [/zähne|zahn/i, '🦷'], [/schul|ranzen|tasche/i, '🎒'], [/bett/i, '🛏️'], [/anzieh|kleid|socken/i, '👕'],
   [/hausaufgab|lern|üben/i, '✏️'], [/aufräum|zimmer|spielzeug/i, '🧸'], [/händ|wasch/i, '🧼'], [/tisch|geschirr|spülmasch/i, '🍽️'],
   [/müll|abfall|tonne/i, '🗑️'], [/pflanz|blume|gieß/i, '🪴'], [/hund|katze|füttern|tier/i, '🐾'], [/lesen|buch/i, '📖'],

@@ -57,6 +57,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   15: () => undefined,
   // Aufgaben: Spalte „Alle“ und „Mein Tag“ abschaltbar (settings.todos – ergaenzt normalizeSettings unten, Standard an)
   16: () => undefined,
+  // Stufen fuer Kinder: Gesamt-Sterne, Start mit dem, was im Protokoll noch steht. Vorlagen/Stufen-Schalter: normalizeSettings
+  17: (db) => {
+    db.starTotals = {};
+    for (const l of db.todoLog ?? []) db.starTotals[l.memberId] = (db.starTotals[l.memberId] ?? 0) + 1;
+  },
 };
 
 export function migrate(raw: Old): Db {
@@ -69,6 +74,7 @@ export function migrate(raw: Old): Db {
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog'] as const) db[k] ??= [];
   db.holidayCache ??= null;
   db.vapid ??= null;
+  db.starTotals ??= {};
   db.remindersCheckedAt ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

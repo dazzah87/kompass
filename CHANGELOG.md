@@ -5,6 +5,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Vorlagen für Aufgaben**: übliche Aufgaben (Zähne putzen, Bett machen, Müll …) mit einem Tipp hinzufügen – unter jeder Spalte und bei „Mein Tag“; Kinder sehen ihre Vorlagen zuerst.
+- **Stufen für Kinder**: mit gesammelten Sternen vom Entdecker 🧭 bis zum Weltentdecker 🌍 befördert werden, mit Feier beim Aufstieg. Vorlagen und Stufen einzeln abschaltbar (Einstellungen → Aufgaben).
+- **Überlappende Termine**: Beginnt ein Termin deutlich später, liegt er leicht eingerückt über dem laufenden, statt beide auf halbe Breite zu quetschen; freie Spalten daneben werden mitgenutzt.
+- **Listen**: To-Do nutzt die ganze Breite; mit Einkaufsliste je die Hälfte.
+- **Einstellungen** öffnen mit dem zuletzt benutzten Reiter (je Gerät).
+- **App-Icon** zeigt jetzt die Kompassrose.
 - **Größe im Kalender**: „Normal“ ist jetzt so dicht wie bisher „Kompakt“; „Kompakt“ zeigt noch mehr Stunden (ganzer Tag auf dem iPad). „Groß“ unverändert.
 - **Einstellungen je Bereich**: neue Reiter Aufgaben, Kalender (Anzeige + Feiertage/Schulferien) und Stundenplan; „Allgemein“ für Eltern immer sichtbar, „Erweitert“ blendet nur noch Logins und Daten ein.
 - **Spalte „Alle“** bei Aufgaben abschaltbar (Einstellungen → Aufgaben), ebenso der Knopf „Mein Tag“.

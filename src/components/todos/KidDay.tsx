@@ -1,15 +1,22 @@
 // „Mein Tag“ fürs Kind: große Bildkarten zum Abhaken, nach Tageszeit; Sterne der Woche. Ganzer Bildschirm, für Kinderhände.
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { ListPlus, X } from 'lucide-react';
 import { choreIcon, slotOf, SLOTS } from '../../../shared/kidday';
 import type { Member, Todo } from '../../../shared/types';
-import { useEscape, useStars, useTodoMutations } from '../../hooks';
+import { useApp } from '../../ctx';
+import { useEscape, useStars, useTodoMutations, useTodos } from '../../hooks';
+import { KidRank } from './KidRank';
+import { TemplatePicker } from './TemplatePicker';
 import { cssVars, Face, overlay } from '../ui';
 
 export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo[]; onClose: () => void }) {
   const { toggle } = useTodoMutations();
-  useEscape(onClose);
-  const stars = useStars().data?.[member.id] ?? 0;
+  const { settings } = useApp();
+  const all = useTodos().data ?? [];
+  const [tpl, setTpl] = useState(false);
+  useEscape(onClose); // Vorlagen-Fenster liegt darueber und faengt Escape zuerst ab
+  const count = useStars().data?.[member.id];
+  const stars = count?.week ?? 0;
   const [burst, setBurst] = useState<string | null>(null);
   const open = todos.filter((t) => !t.done).length;
   const tap = (t: Todo) => {
@@ -27,6 +34,7 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
         <div className="kid-stars" aria-label={`${stars} Sterne diese Woche`}>⭐ {stars}<small>diese Woche</small></div>
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
+      {settings.todos.ranks && <KidRank total={count?.total} />}
       <div className="kid-body">
         {SLOTS.map((slot) => {
           const list = todos.filter((t) => slotOf(t) === slot);
@@ -50,7 +58,11 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
             </section>
           );
         })}
+        {settings.todos.templates && (
+          <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>
+        )}
       </div>
+      {tpl && <TemplatePicker member={member} kid todos={all.filter((t) => t.list === 'chores')} onClose={() => setTpl(false)} />}
     </div>,
   );
 }

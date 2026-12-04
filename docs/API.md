@@ -46,7 +46,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |
 | GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`weekly`/`monthly`; `{done:true}` hakt ab. Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
-| GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: Anzahl}` erledigter Aufgaben seit Montag (je Aufgabe und Tag einer) |
+| GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer) |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |
 | GET | `/stream` | alle | Server-Sent Events: `change` mit Bereich (`todos`, `events`, …) |

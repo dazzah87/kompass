@@ -4,7 +4,7 @@ import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
-export const DB_VERSION = 17;
+export const DB_VERSION = 18;
 
 export interface Session {
   id: string;
@@ -39,6 +39,8 @@ export interface Db {
   pushSubs: PushSub[];
   /** Erledigt-Protokoll fuer die Sterne bei „Mein Tag“ (je Aufgabe und Tag; nach 5 Wochen weg) */
   todoLog: DoneLog[];
+  /** Alle je gesammelten Sterne je Person (fuer die Stufen; das Protokoll oben wird nach 5 Wochen gekuerzt) */
+  starTotals: Record<string, number>;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -78,6 +80,7 @@ export function seed(): Db {
     vapid: null,
     pushSubs: [],
     todoLog: [],
+    starTotals: {},
     remindersCheckedAt: null,
     events: [],
     todos: [

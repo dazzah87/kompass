@@ -28,7 +28,7 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten.
 - **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person.
 - **Erinnerungen aufs iPhone** kurz vor Terminen (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https).
-- **Aufgaben** pro Person mit Fortschrittsring, auch täglich, wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
+- **Aufgaben** pro Person mit Fortschrittsring, auch täglich, wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; Kinder sammeln Sterne und steigen in **Stufen** auf (abschaltbar).
 - **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** zusammen mit dem Essensplaner (Einstellungen → Allgemein) – was schon draufsteht, kommt nicht doppelt drauf.
 
 **Alltag**

@@ -48,6 +48,10 @@
   display: grid; place-items: center; background: var(--cs); color: #fff; opacity: 0.85;
 }
 .blk.past { opacity: 0.45; }
+/* eingerueckt ueber einem laufenden Termin: schmaler Rand in Hintergrundfarbe trennt die beiden */
+.blk.over { box-shadow: 0 0 0 2px var(--app), 0 2px 6px rgb(0 0 0 / 0.12); }
+/* vergangene Termine nicht durchscheinend, sonst schimmert der Text darunter durch */
+.blk.past.over { opacity: 1; filter: saturate(0.4) brightness(1.04); color: color-mix(in srgb, var(--evtext) 50%, transparent); }
 .badges { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 2px; }
 .badges .badge { position: static; }
 .adbar .badges { position: static; }

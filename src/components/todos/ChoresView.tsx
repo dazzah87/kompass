@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Users } from 'lucide-react';
+import { ListPlus, Sparkles, Users } from 'lucide-react';
 import { showsToday } from '../../../shared/kidday';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
@@ -9,12 +9,15 @@ import { useTodos } from '../../hooks';
 import { Face, RingAvatar } from '../ui';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
+import { TemplatePicker } from './TemplatePicker';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
   const { members, filter, settings } = useApp();
   const todos = useTodos();
   const [kid, setKid] = useState<string | null>(null);
+  // Vorlagen-Fenster: fuer welche Spalte (undefined = zu; null = „Alle“)
+  const [tplFor, setTplFor] = useState<string | null | undefined>(undefined);
   // Kind inzwischen geloescht (z. B. auf einem anderen Geraet): „Mein Tag“ einfach nicht mehr zeigen
   const kidMember = members.find((m) => m.id === kid);
   const today = dayKey(new Date());
@@ -42,11 +45,16 @@ export function ChoresView() {
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}
               {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={false} />)}
+              {settings.todos.templates && <button className="btn ghost tpl-open" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
             </div>
             <InlineAdd list="chores" memberId={col.id} placeholder="Neu …" withRepeat />
           </section>
         );
       })}
+      {tplFor !== undefined && (() => {
+        const m = members.find((x) => x.id === tplFor) ?? null;
+        return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} onClose={() => setTplFor(undefined)} />;
+      })()}
       {kidMember && (
         <KidDay member={kidMember} onClose={() => setKid(null)}
           todos={chores.filter((t) => t.memberId === kid && showsToday(t, today, t.doneAt && dayKey(new Date(t.doneAt)))).sort(sortTodos)} />

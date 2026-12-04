@@ -17,20 +17,25 @@ import { ProblemBanner } from './ProblemBanner';
 
 type Tab = 'display' | 'family' | 'account' | 'general' | 'calendar' | 'chores' | 'school' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
+const TAB_KEY = 'pk.settingsTab'; // zuletzt geoeffneter Reiter (je Geraet)
 
 /**
  * Einstellungen: ein Reiter je Bereich, alphabetisch, jeweils ein Wort.
  *  - alle: Anzeige (nur dieses Geraet), Konto
  *  - Eltern: Allgemein, Aufgaben, Familie, Kalender, Stundenplan
  *  - Admin mit „Erweitert“: Daten, Logins
- * Geoeffnet wird der erste sichtbare Reiter.
+ * Geoeffnet wird der zuletzt benutzte Reiter, sonst der erste sichtbare.
  */
 export function SettingsView() {
   const { canManage, isAdmin } = useApp();
   const desktop = useMedia('(pointer: fine) and (min-width: 1000px)');
   const [advanced, setAdvanced] = useState(() => localStorage.getItem(ADV_KEY) === null ? desktop : localStorage.getItem(ADV_KEY) === '1');
-  // null = erster sichtbarer Reiter (alphabetisch: „Allgemein“, wenn erweitert, sonst „Anzeige“)
-  const [chosen, setTab] = useState<Tab | null>(null);
+  // null = erster sichtbarer Reiter (alphabetisch: „Allgemein“ fuer Eltern, sonst „Anzeige“)
+  const [chosen, setChosen] = useState<Tab | null>(() => { try { return localStorage.getItem(TAB_KEY) as Tab | null; } catch { return null; } });
+  const setTab = (t: Tab) => {
+    setChosen(t);
+    try { localStorage.setItem(TAB_KEY, t); } catch { /* privater Modus: dann eben nicht merken */ }
+  };
   const [presetMember, setPresetMember] = useState<string | null>(null);
   const toggleAdvanced = (v: boolean) => {
     setAdvanced(v);

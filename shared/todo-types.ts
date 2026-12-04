@@ -20,6 +20,9 @@ export interface Todo {
 /** Uhrzeit HH:MM; dazu je nach Rhythmus: einmalig = Datum, wöchentlich = Wochentag (1 = Mo), monatlich = Tag im Monat */
 export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
 
+/** Sterne je Person: diese Woche (ab Montag) und insgesamt (fuer die Stufen) */
+export interface StarCount { week: number; total: number }
+
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
 
 export interface Meal {

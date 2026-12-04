@@ -51,8 +51,8 @@ describe('migrate v16 -> v17', () => {
   it('Aufgaben: Spalte „Alle“ und „Mein Tag“ an, Aufräum-Tage bleiben', () => {
     const old = { ...seed(), version: 16, settings: { ...seed().settings, todos: { keepDoneDays: 9 } } } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(17);
-    expect(db.settings.todos).toEqual({ keepDoneDays: 9, familyColumn: true, kidDay: true });
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.todos).toMatchObject({ keepDoneDays: 9, familyColumn: true, kidDay: true });
   });
 });
 
@@ -166,6 +166,17 @@ describe('migrate v4 -> v6', () => {
     const old = { ...seed(), version: 5 } as Record<string, unknown>;
     delete (old.settings as Record<string, unknown>).holidays;
     expect(migrate(old).settings.holidays).toEqual({ region: 'BE', public: true, school: true, schoolRegions: ['BE'] });
+  });
+});
+
+describe('migrate v17 -> v18', () => {
+  it('Gesamt-Sterne aus dem Protokoll, neue Schalter für Vorlagen und Stufen (an)', () => {
+    const old = { ...seed(), version: 17, todoLog: [{ todoId: 'a', memberId: 'k', day: '2026-12-01' }, { todoId: 'b', memberId: 'k', day: '2026-12-02' }] } as Record<string, unknown>;
+    delete old.starTotals;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.starTotals).toEqual({ k: 2 });
+    expect(db.settings.todos).toMatchObject({ templates: true, ranks: true });
   });
 });
 

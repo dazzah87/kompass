@@ -1,6 +1,6 @@
 import type {
   AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
-  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
+  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, StarCount, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
 } from '../shared/types';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
@@ -126,7 +126,7 @@ export const api = {
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
   addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo & { duplicate?: true }>('POST', '/todos', t),
   updateTodo: (id: string, t: Partial<Todo>) => req<Todo>('PATCH', `/todos/${id}`, t),
-  stars: () => req<Record<string, number>>('GET', '/todos/stars'),
+  stars: () => req<Record<string, StarCount>>('GET', '/todos/stars'),
   deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
   clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),
 

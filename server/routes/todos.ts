@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { isTodoRepeat } from '../../shared/todos.ts';
-import type { Meal, MealSlot, Todo, TodoList } from '../../shared/types.ts';
+import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
 import { weekStars } from '../../shared/kidday.ts';
@@ -53,19 +53,24 @@ todoRoutes.patch('/todos/:id', async (c) => {
   return c.json(t);
 });
 
-/** Sterne fuer „Mein Tag“: erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg */
+/** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg */
 function logDone(t: Todo, done: boolean) {
   if (!t.memberId || t.list !== 'chores') return;
   const db = getDb();
   const day = dateKey(new Date());
+  const had = db.todoLog.some((l) => l.todoId === t.id && l.day === day);
   db.todoLog = db.todoLog.filter((l) => !(l.todoId === t.id && l.day === day));
   if (done) db.todoLog.push({ todoId: t.id, memberId: t.memberId, day });
+  // Gesamt fuer die Stufen: nur echte Aenderungen zaehlen (zweimal abhaken = ein Stern)
+  const delta = done && !had ? 1 : !done && had ? -1 : 0;
+  if (delta) db.starTotals[t.memberId] = Math.max(0, (db.starTotals[t.memberId] ?? 0) + delta);
 }
 
 todoRoutes.get('/todos/stars', (c) => {
   const db = getDb();
   const from = weekStartKey(new Date());
-  return c.json(Object.fromEntries(db.members.map((m) => [m.id, weekStars(db.todoLog, m.id, from)])));
+  const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0 }]));
+  return c.json(out);
 });
 
 // Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei

@@ -5,7 +5,7 @@ import { periodDays, shiftPeriod } from '../../lib/date';
 import { AgendaList } from './AgendaList';
 import { MonthGrid } from './MonthGrid';
 import { TimeGrid } from './TimeGrid';
-import { TimetableView } from '../school/TimetableView';
+import { TimetableView } from '../lazy';
 import { useSwipe } from './useSwipe';
 import { ends } from '../../../shared/arrays';
 

@@ -34,6 +34,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
+| Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |

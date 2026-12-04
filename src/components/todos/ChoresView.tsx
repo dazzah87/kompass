@@ -3,7 +3,7 @@ import { ListPlus, Sparkles, Users } from 'lucide-react';
 import { showsToday } from '../../../shared/kidday';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
-import { KidDay } from './KidDay';
+import { KidDay } from '../lazy';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
 import { Face, RingAvatar } from '../ui';

@@ -337,6 +337,17 @@ test.describe('Eltern', () => {
     await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
   });
 
+  test('Seltenes lädt erst beim Öffnen (kleineres Startpaket)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.blk').first()).toBeVisible();
+    const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\/assets\/.+\.js$/.test(n)).map((n) => n.split('/').pop()!));
+    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(false);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab').first()).toBeVisible();
+    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(true);
+  });
+
   test('Listen: To-Do füllt die Breite, mit Einkauf je die Hälfte', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');

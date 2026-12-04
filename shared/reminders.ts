@@ -6,6 +6,11 @@ export const DEFAULT_REMINDERS: ReminderPrefs = { lead: 15, scope: 'mine' };
 /** Nach einer Pause (Mac im Ruhezustand) hoechstens so weit zurueck nachholen – aeltere Erinnerungen sind wertlos */
 export const MAX_CATCH_UP_MS = 15 * 60_000;
 
+/** Welche Termine fuer eine Pruefung geladen werden: ab dem nachholbaren Bereich bis zum laengsten Vorlauf (+ Puffer) */
+export function eventWindow(last: number, now: number): { from: Date; to: Date } {
+  return { from: new Date(Math.max(last, now - MAX_CATCH_UP_MS) - 60_000), to: new Date(now + (Math.max(...REMINDER_LEADS) + 60) * 60_000) };
+}
+
 export function normalizeReminders(v: unknown): ReminderPrefs {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<ReminderPrefs>;
   return {

@@ -337,9 +337,16 @@ test.describe('Eltern', () => {
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
     await page.screenshot({ path: 'test-results/erinnerungen-ipad.png', fullPage: true });
-    // nach Neuladen kennt der nachgebildete Browser das Abo nicht mehr -> ueber die Liste entfernen
-    await card.locator('.list-item').getByRole('button', { name: 'Entfernen' }).click();
-    await expect(card.locator('.list-item')).toHaveCount(0);
+    // nach Neuladen hat der nachgebildete Browser kein Abo mehr -> ehrlich „Ausgeschaltet“, Gerät bleibt in der Liste
+    await expect(card.locator('.set-row', { hasText: 'Auf diesem Gerät' })).toContainText('Ausgeschaltet');
+    const item = card.locator('.list-item');
+    await item.getByRole('button', { name: 'Entfernen' }).click();
+    await expect(item).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(item).toHaveCount(1);
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/push/subscriptions/'), { timeout: 10_000 });
+    await item.getByRole('button', { name: 'Entfernen' }).click();
+    expect((await gone).status()).toBe(200);
     await card.getByLabel('Vorlauf').selectOption({ label: '15 Min. vorher' });
     await card.getByRole('radio', { name: 'Meine' }).click();
   });

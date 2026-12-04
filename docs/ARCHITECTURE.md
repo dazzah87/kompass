@@ -28,10 +28,10 @@
 - **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
 - **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
 - **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
-- **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
+- **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim, je an die Sitzung gebunden – endet sie, endet die Erinnerung), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v11). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/schema.ts → migrate()` (v1 → … → v12). Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

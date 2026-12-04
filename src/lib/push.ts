@@ -36,12 +36,18 @@ const ID_KEY = 'kompass.pushId';
 const readId = () => { try { return localStorage.getItem(ID_KEY); } catch { return null; } };
 const writeId = (v: string | null) => { try { if (v) localStorage.setItem(ID_KEY, v); else localStorage.removeItem(ID_KEY); } catch { /* privat */ } };
 
-/** Server-Kennung dieses Geraets, wenn hier eingeschaltet */
-export async function thisDeviceId(): Promise<string | null> {
+/** Server-Kennung dieses Geraets, wenn hier eingeschaltet UND dem Server bekannt (`known` = Liste vom Server).
+ *  Kennt der Server es nicht mehr (anderswo entfernt, abgemeldet, abgelaufen), wird es auch hier ausgeschaltet –
+ *  ein bewusstes Entfernen soll nicht still rueckgaengig gemacht werden. */
+export async function syncDevice(known: string[]): Promise<string | null> {
   if (!('serviceWorker' in navigator)) return null;
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager?.getSubscription();
-  return sub ? readId() : null;
+  const id = readId();
+  if (sub && id && known.includes(id)) return id;
+  await sub?.unsubscribe();
+  writeId(null);
+  return null;
 }
 
 /** Muss direkt aus einem Tippen kommen (Vorgabe von iOS) */

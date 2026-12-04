@@ -2,7 +2,9 @@
 import { createDecipheriv, createECDH, hkdfSync, randomBytes } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { checkReminders, setSender } from './push/service.ts';
-import { getDb } from './store.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_DIR, flush, getDb } from './store.ts';
 import { testApp } from './test-utils';
 
 const t = testApp();
@@ -140,5 +142,50 @@ describe('Erinnerungen', () => {
   it('hoechstens 10 Geraete pro Login', async () => {
     for (let i = 0; i < 10; i++) expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(201);
     expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(400);
+  });
+});
+
+describe('Erinnerungen enden mit der Anmeldung des Geräts', () => {
+  const login = async (username: string) => (await t.call('POST', '/auth/login', { body: { username, password: `${username}-passwort-1` } })).cookie!;
+  const devices = () => getDb().pushSubs.map((s) => s.device);
+
+  it('Abmelden am iPhone beendet dessen Erinnerungen, andere Geräte bleiben', async () => {
+    getDb().pushSubs = [];
+    const { cookie: ipad } = await t.userCookie(admin, 'eltern3', 'member');
+    const iphone = await login('eltern3');
+    await t.call('POST', '/push/subscriptions', { cookie: ipad, body: phone().sub, headers: { 'user-agent': 'Macintosh Mobile' } });
+    await t.call('POST', '/push/subscriptions', { cookie: iphone, body: phone().sub, headers: { 'user-agent': 'iPhone' } });
+    await t.call('POST', '/auth/logout', { cookie: iphone });
+    expect((await t.call('GET', '/push/subscriptions', { cookie: ipad })).json.map((d: { device: string }) => d.device)).toEqual(['iPad']);
+  });
+
+  it('Passwort ändern meldet andere Geräte ab – auch deren Erinnerungen', async () => {
+    getDb().pushSubs = [];
+    const { cookie: here } = await t.userCookie(admin, 'eltern4', 'member');
+    const lost = await login('eltern4');
+    await t.call('POST', '/push/subscriptions', { cookie: lost, body: phone().sub, headers: { 'user-agent': 'iPhone' } });
+    expect(devices()).toEqual(['iPhone']);
+    expect((await t.call('PUT', '/me/password', { cookie: here, body: { current: 'eltern4-passwort-1', next: 'eltern4-passwort-2' } })).status).toBe(200);
+    sent.length = 0;
+    expect((await t.call('POST', '/push/test', { cookie: here })).status).toBe(400);
+    expect(sent).toHaveLength(0);
+    expect(devices()).toEqual([]);
+  });
+
+  it('Rolle „Wand-Display“ entfernt die Geräte', async () => {
+    getDb().pushSubs = [];
+    const { cookie, user } = await t.userCookie(admin, 'eltern5', 'member');
+    await t.call('POST', '/push/subscriptions', { cookie, body: phone().sub });
+    await t.call('PATCH', `/users/${user.id}`, { cookie: admin, body: { role: 'display' } });
+    expect(getDb().pushSubs).toEqual([]);
+  });
+
+  it('ohne Geräte schreibt die Minuten-Prüfung nichts auf die Platte', async () => {
+    getDb().pushSubs = [];
+    flush();
+    const before = readFileSync(join(DATA_DIR, 'db.json'), 'utf8');
+    await checkReminders(Date.now() + 60_000);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(readFileSync(join(DATA_DIR, 'db.json'), 'utf8')).toBe(before);
   });
 });

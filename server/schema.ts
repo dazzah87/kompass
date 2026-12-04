@@ -4,7 +4,7 @@ import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 11;
+export const DB_VERSION = 12;
 
 export interface Session {
   id: string;
@@ -41,7 +41,8 @@ export interface Db {
   remindersCheckedAt: string | null;
 }
 
-export interface PushSub { id: string; userId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
+/** sessionId: Anmeldung des Geraets – endet sie (Abmelden, Passwortwechsel, Ablauf), endet auch die Erinnerung */
+export interface PushSub { id: string; userId: string; sessionId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
 export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
@@ -157,6 +158,14 @@ export function migrate(raw: any): Db {
     db.pushSubs = [];
     db.remindersCheckedAt = null;
     db.version = 11;
+  }
+  if (db.version === 11) {
+    // Erinnerungen an die Anmeldung des Geraets koppeln: juengste Sitzung des Logins, sonst Geraet entfernen
+    db.pushSubs = (db.pushSubs ?? []).flatMap((p) => {
+      const s = (db.sessions ?? []).filter((x) => x.userId === p.userId && x.kind === 'session').sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))[0];
+      return s ? [{ ...p, sessionId: s.id }] : [];
+    });
+    db.version = 12;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs'] as const) db[k] ??= [];
   db.holidayCache ??= null;

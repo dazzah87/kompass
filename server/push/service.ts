@@ -1,6 +1,7 @@
 // Erinnerungen versenden: Schluessel verwalten, an Geraete schicken, jede Minute faellige Termine pruefen.
 import { APP_NAME, REPO_URL } from '../../shared/app.ts';
-import { dueReminders, reminderMessage, type PushMessage } from '../../shared/reminders.ts';
+import { dueReminders, eventWindow, reminderMessage, type PushMessage } from '../../shared/reminders.ts';
+import { sessionAlive } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
@@ -45,9 +46,18 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   return 'failed';
 }
 
+/** Geraete ohne gueltige Anmeldung (abgemeldet, Passwort geaendert, abgelaufen) oder von Wand-Display-Logins entfernen */
+export function pruneDevices(): PushSub[] {
+  const db = getDb();
+  const ok = new Set(db.users.filter((u) => u.role !== 'display').map((u) => u.id));
+  const keep = db.pushSubs.filter((s) => ok.has(s.userId) && sessionAlive(s.sessionId));
+  if (keep.length !== db.pushSubs.length) { db.pushSubs = keep; save(); }
+  return keep;
+}
+
 /** Alle Geraete einer Person; liefert, wie viele erreicht wurden */
 export async function sendToUser(userId: string, msg: PushMessage): Promise<number> {
-  const subs = getDb().pushSubs.filter((s) => s.userId === userId);
+  const subs = pruneDevices().filter((s) => s.userId === userId);
   const results = await Promise.all(subs.map((s) => sendTo(s, msg)));
   return results.filter((r) => r === 'ok').length;
 }
@@ -56,13 +66,15 @@ export async function sendToUser(userId: string, msg: PushMessage): Promise<numb
 export async function checkReminders(now = Date.now()): Promise<number> {
   const db = getDb();
   const last = db.remindersCheckedAt ? Date.parse(db.remindersCheckedAt) : now - 60_000;
+  // nur im Speicher fortschreiben; auf die Platte erst, wenn es Geraete gibt (sonst jede Minute ein Schreibvorgang)
   db.remindersCheckedAt = new Date(now).toISOString();
+  const userIds = new Set(pruneDevices().map((s) => s.userId));
+  if (!userIds.size || now <= last) return 0;
   save();
-  const userIds = new Set(db.pushSubs.map((s) => s.userId));
   const users = db.users.filter((u) => userIds.has(u.id));
-  if (!users.length || now <= last) return 0;
-  // Vorlauf hoechstens 2 Std. -> Termine bis dahin laden
-  const events = await getEvents(new Date(last - 60_000), new Date(now + 3 * 3600_000));
+  // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
+  const { from, to } = eventWindow(last, now);
+  const events = await getEvents(from, to);
   const due = dueReminders(events, users, last, now);
   await Promise.all(due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))));
   return due.length;

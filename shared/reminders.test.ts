@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from './types.ts';
-import { deviceName, dueReminders, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
+import { deviceName, dueReminders, eventWindow, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
 
 const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1', title: 'Zahnarzt', start: '2026-03-10T13:30:00.000Z', end: '2026-03-10T14:00:00.000Z', allDay: false,
@@ -41,6 +41,16 @@ describe('dueReminders', () => {
 
   it('denselben Termin aus zwei Kalendern nur einmal', () => {
     expect(dueReminders([ev({}), ev({ id: 'e2', calendarId: 'c2' })], [user(), user({ id: 'u2' })], T - 60_000, T)).toHaveLength(2);
+  });
+});
+
+describe('eventWindow', () => {
+  it('laedt nach langer Pause nur die nachholbaren 15 Min., vorne bis zum laengsten Vorlauf', () => {
+    const now = Date.UTC(2026, 2, 10, 12);
+    const w = eventWindow(now - 7 * 86_400_000, now);
+    expect(now - w.from.getTime()).toBe(MAX_CATCH_UP_MS + 60_000);
+    expect(w.to.getTime() - now).toBe(180 * 60_000);
+    expect(eventWindow(now - 60_000, now).from.getTime()).toBe(now - 120_000);
   });
 });
 

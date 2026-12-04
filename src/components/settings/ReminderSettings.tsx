@@ -5,10 +5,11 @@ import { Bell, BellOff, Send } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
-import { currentEnv, disablePush, enablePush, pushSupport, thisDeviceId } from '../../lib/push';
+import { currentEnv, disablePush, enablePush, pushSupport, syncDevice } from '../../lib/push';
 import { leadLabel, REMINDER_LEADS } from '../../../shared/reminders';
 import type { ReminderPrefs } from '../../../shared/types';
 import { Card, Seg, SetRow, errMsg } from './common';
+import { useDeferredDeletes } from './useDeferredDelete';
 
 const HINTS = {
   install: <>Auf dem iPhone kommen Erinnerungen nur in der Kompass-App: In Safari <b>Teilen → Zum Home-Bildschirm</b>, dann Kompass von dort öffnen und hier einschalten.</>,
@@ -23,9 +24,10 @@ export function ReminderSettings() {
   const support = pushSupport(currentEnv());
   const [here, setHere] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => { void thisDeviceId().then(setHere); }, []);
   const devices = useQuery({ queryKey: ['push-devices'], queryFn: api.pushDevices });
   const refresh = () => qc.invalidateQueries({ queryKey: ['push-devices'] });
+  // Mit der Server-Liste abgleichen: anderswo entfernt ⇒ hier nicht mehr „Eingeschaltet“ anzeigen
+  useEffect(() => { if (devices.data) void syncDevice(devices.data.map((d) => d.id)).then(setHere); }, [devices.data]);
 
   const toggle = useMutation({
     mutationFn: () => (here ? disablePush().then(() => null) : enablePush()),
@@ -41,9 +43,9 @@ export function ReminderSettings() {
     mutationFn: (p: ReminderPrefs) => api.saveReminders(p),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['auth'] }),
   });
-  const remove = useMutation({ mutationFn: api.removePushDevice, onSuccess: refresh });
+  const [isHidden, remove] = useDeferredDeletes((id) => api.removePushDevice(id).then(refresh));
   const r = me.reminders;
-  const list = devices.data ?? [];
+  const list = (devices.data ?? []).filter((d) => !isHidden(d.id));
 
   return (
     <Card title="Erinnerungen" hint="Kurz vor Terminen eine Mitteilung aufs Handy – auch wenn Kompass geschlossen ist.">
@@ -74,7 +76,7 @@ export function ReminderSettings() {
                 <b>{d.device}{d.id === here && <span className="muted"> · dieses Gerät</span>}</b>
                 <span className="hint">{d.lastOkAt ? `zuletzt zugestellt ${fmt(new Date(d.lastOkAt), 'd. MMM, HH:mm')}` : `seit ${fmt(new Date(d.createdAt), 'd. MMM')}`}</span>
               </div>
-              {d.id !== here && <button className="btn ghost sm" onClick={() => remove.mutate(d.id)}>Entfernen</button>}
+              {d.id !== here && <button className="btn ghost sm" onClick={() => remove(d.id, `${d.device} bekommt keine Erinnerungen mehr`)}>Entfernen</button>}
             </div>
           ))}
           <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => test.mutate()} disabled={test.isPending}><Send size={18} /> Test senden</button>

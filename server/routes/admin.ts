@@ -50,6 +50,8 @@ adminRoutes.patch('/users/:id', adminOnly, async (c) => {
     if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
     if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
     user.role = b.role;
+    // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten
+    if (user.role === 'display') getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== user.id);
   }
   if (b.password !== undefined) {
     const pwErr = passwordProblem(b.password);

@@ -5,7 +5,7 @@ import type { PushDevice } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, nowIso, publicUser, save, uid } from '../store.ts';
 import type { PushSub } from '../schema.ts';
-import { sendToUser, testMessage, vapidKeys } from '../push/service.ts';
+import { pruneDevices, sendToUser, testMessage, vapidKeys } from '../push/service.ts';
 import { bad, body, manage, notFound } from './util.ts';
 
 export const pushRoutes = new Hono<Env>();
@@ -17,7 +17,7 @@ const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice 
 pushRoutes.get('/push/key', manage, (c) => c.json({ publicKey: vapidKeys().publicKey }));
 
 pushRoutes.get('/push/subscriptions', manage, (c) =>
-  c.json(getDb().pushSubs.filter((s) => s.userId === c.get('user').id).map(device)));
+  c.json(pruneDevices().filter((s) => s.userId === c.get('user').id).map(device)));
 
 pushRoutes.post('/push/subscriptions', manage, async (c) => {
   const b = await body(c);
@@ -30,7 +30,7 @@ pushRoutes.post('/push/subscriptions', manage, async (c) => {
   db.pushSubs = db.pushSubs.filter((s) => s.endpoint !== b.endpoint);
   if (db.pushSubs.filter((s) => s.userId === user.id).length >= MAX_DEVICES_PER_USER) return bad(c, `Höchstens ${MAX_DEVICES_PER_USER} Geräte`);
   const sub: PushSub = {
-    id: uid(), userId: user.id, endpoint: b.endpoint, p256dh: keys.p256dh, auth: keys.auth,
+    id: uid(), userId: user.id, sessionId: c.get('session').id, endpoint: b.endpoint, p256dh: keys.p256dh, auth: keys.auth,
     device: deviceName(c.req.header('user-agent') ?? ''), createdAt: nowIso(), lastOkAt: null,
   };
   db.pushSubs.push(sub);
@@ -49,7 +49,7 @@ pushRoutes.delete('/push/subscriptions/:id', manage, (c) => {
 
 pushRoutes.post('/push/test', manage, async (c) => {
   const user = c.get('user');
-  const total = getDb().pushSubs.filter((s) => s.userId === user.id).length;
+  const total = pruneDevices().filter((s) => s.userId === user.id).length;
   if (!total) return bad(c, 'Auf keinem Gerät eingeschaltet');
   return c.json({ sent: await sendToUser(user.id, testMessage()), total });
 });

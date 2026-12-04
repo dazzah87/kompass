@@ -187,7 +187,7 @@ describe('migrate v18 -> v19', () => {
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.geoCache).toEqual({});
-    expect(db.settings.calendar.map).toBe(true);
+    expect(db.settings.calendar.map).toBe(false); // Datenschutz: erst einschalten, dann fragt Kompass bei OpenStreetMap
   });
 });
 
@@ -198,6 +198,18 @@ describe('migrate v19 -> v20', () => {
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.rankSeen).toEqual({});
+  });
+});
+
+describe('migrate v20 -> v21', () => {
+  it('Kurzbefehl-Schlüssel ohne Ablauf bekommen ein Jahr; Wetter-Schalter an, Karte bleibt wie sie war', () => {
+    const old = { ...seed(), version: 20, sessions: [{ id: 't', hash: 'h', userId: 'u', kind: 'token', name: 'App', createdAt: 'x', lastSeenAt: 'x', expiresAt: null }] } as Record<string, unknown>;
+    (old.settings as { calendar: Record<string, unknown> }).calendar.map = true; // wer sie eingeschaltet hatte, behält sie
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(Math.round((Date.parse(db.sessions[0]!.expiresAt!) - Date.now()) / 86400_000)).toBe(365);
+    expect(db.settings.features.weather).toBe(true);
+    expect(db.settings.calendar.map).toBe(true);
   });
 });
 

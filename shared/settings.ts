@@ -34,7 +34,8 @@ export interface Settings {
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
    *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) */
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean };
-  features: { mealPlanner: boolean };
+  /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt) */
+  features: { mealPlanner: boolean; weather: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
   holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
@@ -46,10 +47,10 @@ export const DEFAULT_SETTINGS: Settings = {
   autoDark: { from: 20, to: 7 },
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
-  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: true },
+  calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true },
-  features: { mealPlanner: false },
+  features: { mealPlanner: false, weather: true },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
 
@@ -111,7 +112,11 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     templates: or(bool(td.templates), ct.templates),
     ranks: or(bool(td.ranks), ct.ranks),
   };
-  next.features = { mealPlanner: or(bool(obj(p.features).mealPlanner), cur.features.mealPlanner) };
+  const pf = obj(p.features);
+  next.features = {
+    mealPlanner: or(bool(pf.mealPlanner), cur.features.mealPlanner),
+    weather: or(bool(pf.weather), cur.features.weather ?? DEFAULT_SETTINGS.features.weather),
+  };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
   const region = isRegion(h.region) ? h.region : ch.region;

@@ -52,10 +52,12 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 ## Produkt-Konventionen (vom Nutzer festgelegt)
 - Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner. Logo = Startansicht.
 - Listen: To-Do; **Einkauf nur bei aktivem Essensplaner** (gehört thematisch dazu). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
-- Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird der erste Reiter.
+- Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird zuerst „Allgemein“, danach der zuletzt benutzte Reiter (je Gerät); „Erweitert“ ist anfangs aus.
 - Woche Mo–So ist Standard; zusätzlich Tag, 2 Wochen und Monat (Tippen auf einen Tag im Monat öffnet den Tag). Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“); mehrtägige Ganztags-Termine als durchgehender Balken. Schulferien mehrerer Länder: ein Eintrag je Abschnitt, Länder-Kürzel nur, wenn nicht alle gewählten Länder frei haben.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf abhaken, aber nicht löschen.
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
+- **Datenschutz:** Familiendaten verlassen den Rechner nie ungefragt. Alles, was nach draußen geht, ist in README → „Datenschutz“ aufgeführt und abschaltbar; Neues, das Daten nach draußen schickt, ist **standardmäßig aus** und kommt in diese Liste.
+- Repository vorerst **privat**, alles so vorbereiten, dass es später öffentlich werden kann (Checkliste in `docs/BACKLOG.md`).
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).

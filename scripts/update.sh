@@ -34,10 +34,7 @@ main() {
     for _ in $(seq 1 "${KOMPASS_HEALTH_TRIES:-30}"); do
       health="$(curl -fsS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
       started="$(printf '%s' "$health" | sed -nE 's/.*"startedAt":"([^"]+)".*/\1/p')"
-      if [ -n "$started" ] && [[ ! "${started:0:19}" < "${since:0:19}" ]]; then
-        printf '%s' "$health" | sed -nE 's/.*"version":"([^"]+)".*/\1/p'
-        return 0
-      fi
+      if [ -n "$started" ] && [[ ! "${started:0:19}" < "${since:0:19}" ]]; then return 0; fi
       sleep "${KOMPASS_HEALTH_SLEEP:-1}"
     done
     return 1
@@ -48,7 +45,7 @@ main() {
     step "Pakete installieren"; npm ci --no-fund --no-audit || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
     step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
     step "Dienst neu starten";   bash scripts/install-macos-service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
-    step "Prüfen";               VERSION="$(healthy "$since")" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
+    step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
   }
 
   step "Neueste Version holen"
@@ -57,7 +54,7 @@ main() {
   [ "$before" = "$after" ] && echo "Schon aktuell (${after:0:7})." || echo "${before:0:7} → ${after:0:7}"
 
   if deploy; then
-    printf '\n\033[1;32m✔ Kompass %s läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$VERSION" "$port" "${after:0:7}"
+    printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
     echo "  Falls der Browser noch die alte Ansicht zeigt: einmal neu laden (⌘ + Shift + R)."
     return 0
   fi

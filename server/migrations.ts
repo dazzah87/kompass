@@ -66,6 +66,12 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   18: (db) => { db.geoCache = {}; },
   // Stufen: gefeierte Beförderung fuer die ganze Familie merken (vorher je Geraet)
   19: (db) => { db.rankSeen = {}; },
+  // Kurzbefehl-Schlüssel liefen nie ab ⇒ jetzt ein Jahr ab heute (verlängert sich bei Benutzung).
+  // Wetter-Schalter (settings.features.weather, Standard an) ergänzt normalizeSettings.
+  20: (db) => {
+    const until = new Date(Date.now() + 365 * 86400_000).toISOString();
+    for (const s of db.sessions ?? []) if (!s.expiresAt) s.expiresAt = until;
+  },
 };
 
 export function migrate(raw: Old): Db {

@@ -63,3 +63,12 @@ describe('Aufgaben-Einstellungen', () => {
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: 'nein' } }).todos.familyColumn).toBe(true);
   });
 });
+
+describe('Datenschutz-Standards', () => {
+  it('Karte im Termin aus, bis man sie einschaltet; Wetter an und abschaltbar', () => {
+    expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
+    expect(DEFAULT_SETTINGS.features.weather).toBe(true);
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: false } }).features).toEqual({ mealPlanner: false, weather: false });
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: true });
+  });
+});

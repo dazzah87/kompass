@@ -1,6 +1,6 @@
 // Einstellungen: Reiter, Erinnerungen, Version, Sicherung, Hinweise, Personen.
 import { createECDH, randomBytes } from 'node:crypto';
-import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
 
@@ -220,7 +220,7 @@ test.describe('Einstellungen', () => {
   });
 
   test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
-    const twoHours = new Date(Date.now() - 3 * 3600_000).toISOString();
+    const twoHours = new Date(+noon() - 3 * 3600_000).toISOString(); // „vor 3 Stunden“ nach der Uhr im Browser
     await page.route('**/api/calendars', async (r) => {
       const res = await r.fetch();
       const list = await res.json();

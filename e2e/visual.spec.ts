@@ -28,6 +28,9 @@ test.beforeAll(async () => {
 });
 
 test.describe('Bildvergleich', () => {
+  // Referenzbilder gibt es nur für Linux (GitHub Actions bzw. vorinstalliertes Chromium) –
+  // auf dem Mac glättet der Browser Schrift anders, der Vergleich würde fälschlich anschlagen
+  test.skip(process.platform !== 'linux', 'Bildvergleich nur unter Linux (Referenzbilder aus GitHub Actions)');
   test.use({ storageState: auth('admin') });
   test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NOW); });
 

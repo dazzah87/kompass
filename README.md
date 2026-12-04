@@ -4,7 +4,7 @@
 
 **Der Familienkalender für die Wand – selbst gehostet, ohne Abo, ohne Cloud-Zwang.**
 Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones.
-Die Daten bleiben auf eurem eigenen Rechner.
+Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht und was nicht, steht unter [Datenschutz](#datenschutz-was-verlässt-das-haus).
 
 ![Wochenansicht am iPad](docs/img/woche.png)
 
@@ -22,7 +22,7 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
 - Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
 - Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste.
-- **Karte im Termin**: Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; Kompass schlägt ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Abschaltbar unter Einstellungen → Kalender.
+- **Karte im Termin** (standardmäßig aus): Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; eingeschaltet schlägt Kompass ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Einschalten unter Einstellungen → Kalender.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 
 **Schule & Kinder**
@@ -49,11 +49,27 @@ Kompass läuft als kleiner Server auf einem Mac (oder Linux-Rechner). iPad und i
 und legen ihn als App auf den Home-Bildschirm. Von unterwegs geht das über [Tailscale](https://tailscale.com) –
 privat, ohne Freigabe ins offene Internet.
 
+## Datenschutz: Was verlässt das Haus?
+
+**Termine, Aufgaben, Namen, Fotos, Stundenpläne und Logins liegen nur in `data/` auf eurem Rechner** – kein Kompass-Server, kein Konto, kein Tracking, keine Werbung.
+Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr es selbst einrichtet:
+
+| Was | An wen | Was genau | Wann / abschalten |
+|---|---|---|---|
+| Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Familie) |
+| Kalender-Links (iCal) | der jeweilige Anbieter | Abruf des Links | nur eingetragene Links |
+| Feiertage & Schulferien | [OpenHolidays](https://www.openholidaysapi.org) (vom Server) | nur das Bundesland-Kürzel, z. B. „BE“ | Einstellungen → Kalender (Feiertage/Ferien aus) |
+| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | Einstellungen → Allgemein → „Wetter anzeigen“ |
+| Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
+| Erinnerungen aufs Handy | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
+| Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
+| Update | GitHub, npm | Abruf von Code und Paketen | nur bei `npm run update` |
+
 ## Schnellstart (macOS)
 
 ```bash
 brew install node                                   # einmalig (Node 22.18 oder neuer, empfohlen: 26 LTS)
-git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass
+git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass   # privates Repository: vorher gh auth login
 cd ~/Developer/Kompass
 npm install && npm run build
 npm run service:install                             # startet Kompass dauerhaft im Hintergrund
@@ -103,7 +119,7 @@ cd ~/Developer/Kompass && npm run update
 ## Technik
 
 TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
-Wenige Abhängigkeiten, über 200 Unit-/API-Tests und Browser-Tests in GitHub Actions.
+Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 600 Unit-/API-Tests und Browser-Tests (iPad/iPhone, Bildvergleich) in GitHub Actions.
 
 ## Lizenz
 

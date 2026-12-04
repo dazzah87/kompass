@@ -11,9 +11,15 @@ export const IPAD_PORTRAIT = { width: 820, height: 1180 };
 export const IPHONE = { width: 390, height: 844 };
 
 /** Für jeden Test: kein Wetter-Abruf, überall dieselbe breite Schrift (DejaVu Sans) – ungünstigster Fall fürs Layout
- *  und gleiche Ergebnisse lokal und in GitHub Actions (dort fehlen Apple-Schriften) */
+ *  und gleiche Ergebnisse lokal und in GitHub Actions (dort fehlen Apple-Schriften).
+ *  Uhr im Browser: heute 12:00, läuft von dort normal weiter – kein Test hängt von der Tageszeit ab
+ *  (abends ginge z. B. ein neuer Termin über Mitternacht). Tests mit eigener Uhr stellen sie selbst. */
+/** Uhrzeit im Browser beim Start jedes Tests (heute 12:00) */
+export const noon = () => new Date(new Date().setHours(12, 0, 0, 0));
+
 export const test = base.extend<{ stable: void }>({
   stable: [async ({ page }, use) => {
+    await page.clock.setSystemTime(noon());
     await page.route('https://api.open-meteo.com/**', (r) => r.abort());
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');

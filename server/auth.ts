@@ -11,6 +11,9 @@ const COOKIE = 'pk_sid';
 const DAY = 86400_000;
 /** Gleitende Laufzeit: wer das Dashboard nutzt, bleibt angemeldet. */
 const TTL: Record<Role, number> = { admin: 30 * DAY, member: 90 * DAY, display: 365 * DAY };
+/** Schlüssel für Kurzbefehle/Apps: verfallen nach einem Jahr ohne Benutzung (Benutzung verlängert) */
+export const TOKEN_TTL = 365 * DAY;
+const ttl = (kind: Session['kind'], role: Role) => (kind === 'token' ? TOKEN_TTL : TTL[role]);
 
 // ---------- Sessions & API-Tokens ----------
 
@@ -22,8 +25,8 @@ export function createSession(user: UserPrivate, kind: Session['kind'], name: st
   const session: Session = {
     id: uid(), hash: sha(token), userId: user.id, kind, name: name.slice(0, 60) || (kind === 'token' ? 'API-Token' : 'Browser'),
     createdAt: nowIso(), lastSeenAt: nowIso(),
-    // API-Tokens laufen nicht ab, koennen aber jederzeit widerrufen werden
-    expiresAt: kind === 'token' ? null : new Date(now + TTL[user.role]).toISOString(),
+    // Auch API-Tokens laufen ab (ein Jahr ohne Benutzung); widerrufen geht jederzeit
+    expiresAt: new Date(now + ttl(kind, user.role)).toISOString(),
   };
   const db = getDb();
   db.sessions.push(session);
@@ -46,7 +49,7 @@ function touch(s: Session, user: UserPrivate): boolean {
   const now = Date.now();
   if (now - Date.parse(s.lastSeenAt) < 10 * 60_000) return false;
   s.lastSeenAt = new Date(now).toISOString();
-  if (s.expiresAt) s.expiresAt = new Date(now + TTL[user.role]).toISOString();
+  s.expiresAt = new Date(now + ttl(s.kind, user.role)).toISOString();
   save();
   return true;
 }

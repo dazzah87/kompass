@@ -71,7 +71,8 @@ Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addE
 (`e2e/visual.spec.ts-snapshots/`). Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes Mal gleich;
 der Versionsstand wird abgedeckt. Der Vergleich ist streng (höchstens 0,1 % abweichende Pixel) – schon eine um 8 px verschobene
 Beschriftung fällt auf. Weil Chromium-Versionen Schrift minimal anders glätten, gibt es Bilder je Umgebung:
-`*-ci.png` (GitHub Actions) und `*-lokal.png` (vorinstalliertes Chromium über `E2E_CHROMIUM`).
+`*-ci.png` (GitHub Actions) und `*-lokal.png` (vorinstalliertes Chromium unter Linux über `E2E_CHROMIUM`, z. B. Claudes Arbeitsumgebung).
+**Nur unter Linux:** Auf dem Mac wird der Bildvergleich übersprungen (andere Schriftglättung) – maßgeblich ist der Lauf in GitHub.
 
 Nach einer **gewollten** Design-Änderung die Bilder erneuern:
 - lokal: `E2E_CHROMIUM=<pfad> npm run e2e:bilder`

@@ -21,6 +21,15 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend ein
 - In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
+## Repository öffentlich machen (wenn gewünscht)
+Vorbereitet: keine echten Namen oder Geheimnisse im Git-Verlauf (geprüft 4.12.2026), README/SECURITY/CONTRIBUTING für beide Fälle formuliert.
+Beim Umstellen (Settings → General → Change visibility):
+- Verlauf noch einmal prüfen (echte Namen, Adressen, Kalender-Links, Tokens) – notfalls neues Repository mit sauberem Stand.
+- Settings → Security: **Private vulnerability reporting**, **Secret scanning** und **Dependabot security updates** einschalten.
+- Settings → Branches: Schutz für `main` (Prüfung „Check“ muss grün sein; bei privatem Repo nur mit GitHub Pro).
+- SECURITY.md: Abschnitt „solange privat“ entfernen; CONTRIBUTING: Hinweis „privat“ entfernen; README-Schnellstart: Hinweis `gh auth login` entfernen.
+- Alte Zweige aufräumen (`referenzbilder`, alte Dependabot-Zweige).
+
 ## Später (nach Nutzen sortiert)
 
 ### 1. Fürs Wand-Display im Alltag

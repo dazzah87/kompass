@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MAX_CALENDARS_PER_MEMBER } from '../shared/types';
+import { getDb } from './store.ts';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
@@ -46,12 +47,14 @@ describe('Anmeldung & Rollen', () => {
     expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch' } })).status).toBe(201);
   });
 
-  it('Zustand ist ohne Login abrufbar und verrät nichts über die Familie', async () => {
+  it('Zustand ist ohne Login abrufbar und verrät nichts – Version und Git-Stand nur angemeldet', async () => {
     const r = await t.app.request('/api/health');
     expect(r.status).toBe(200);
     const j = await r.json();
-    expect(Object.keys(j).sort()).toEqual(['commit', 'date', 'ok', 'startedAt', 'version']);
+    expect(Object.keys(j).sort()).toEqual(['ok', 'startedAt']);
     expect(Date.parse(j.startedAt)).toBeLessThanOrEqual(Date.now());
+    const me = await (await t.app.request('/api/health', { headers: { cookie: admin } })).json();
+    expect(Object.keys(me).sort()).toEqual(['commit', 'date', 'ok', 'startedAt', 'version']);
   });
 
   it('setzt Sicherheits-Header, HSTS nur bei HTTPS', async () => {
@@ -68,6 +71,21 @@ describe('Anmeldung & Rollen', () => {
     expect(tok.json.token).toMatch(/^pk_/);
     expect((await t.call('POST', '/todos', { token: tok.json.token, body: { title: 'Kaffee', list: 'shopping' } })).status).toBe(201);
     await t.call('DELETE', `/me/sessions/${tok.json.id}`, { token: tok.json.token });
+    expect((await t.call('GET', '/todos', { token: tok.json.token })).status).toBe(401);
+  });
+
+  it('API-Token verfällt nach einem Jahr ohne Benutzung; Benutzung verlängert', async () => {
+    await t.userCookie(admin, 'nutzer2', 'member');
+    const tok = await t.call('POST', '/auth/token', { body: { username: 'nutzer2', password: 'nutzer2-passwort-1' } });
+    const s = getDb().sessions.find((x) => x.id === tok.json.id)!;
+    const days = (iso: string | null) => Math.round((Date.parse(iso!) - Date.now()) / 86400_000);
+    expect(days(s.expiresAt)).toBe(365);
+    // vor 11 Monaten zuletzt benutzt ⇒ Benutzung jetzt verlängert wieder auf ein Jahr
+    s.lastSeenAt = new Date(Date.now() - 330 * 86400_000).toISOString();
+    s.expiresAt = new Date(Date.now() + 35 * 86400_000).toISOString();
+    expect((await t.call('GET', '/todos', { token: tok.json.token })).status).toBe(200);
+    expect(days(s.expiresAt)).toBe(365);
+    s.expiresAt = new Date(Date.now() - 1000).toISOString(); // abgelaufen
     expect((await t.call('GET', '/todos', { token: tok.json.token })).status).toBe(401);
   });
 

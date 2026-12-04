@@ -140,10 +140,20 @@ test.describe('Kalender', () => {
     await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/events/${id}`, { method: 'DELETE' }))), ids);
   });
 
-  test('Termin mit Ort zeigt eine kleine Karte (ohne die App zu verlassen); Schalter aus ⇒ keine', async ({ page }) => {
+  test('Karte im Termin: standardmäßig aus (Datenschutz); eingeschaltet kleine Karte ohne die App zu verlassen', async ({ page }) => {
     // kein Netz zu OpenStreetMap im Test: Ort und Kartenbild simuliert
     const asked: string[] = [];
+    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendar: { map: on } }) }), v);
+    // Ausgangslage: aus ⇒ keine Karte und KEINE Anfrage nach draußen
     await page.route('**/api/geo?*', (r) => { asked.push(new URL(r.request().url()).searchParams.get('q')!); return r.fulfill({ json: { lat: 52.5163, lon: 13.3777 } }); });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.locator('.blk', { hasText: 'Zahnarzt' }).first().click();
+    await expect(page.locator('.modal')).toContainText('Praxis Dr. Meyer');
+    await expect(page.locator('.evmap')).toHaveCount(0);
+    expect(asked).toEqual([]);
+    await page.getByRole('button', { name: 'Schließen' }).click();
+    await set(true);
     await page.route('**/api/geo/tile/**', (r) => r.fulfill({ path: join(import.meta.dirname, 'fixtures', 'tile.png'), contentType: 'image/png' }));
     for (const [size, name] of [[IPAD, 'ipad'], [IPHONE, 'iphone']] as const) {
       await page.setViewportSize(size);
@@ -160,14 +170,7 @@ test.describe('Kalender', () => {
       await page.getByRole('button', { name: 'Schließen' }).click();
     }
     expect(asked[0]).toBe('Praxis Dr. Meyer');
-    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendar: { map: on } }) }), v);
     await set(false);
-    try {
-      await page.reload();
-      await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
-      await expect(page.locator('.modal')).toContainText('Praxis Dr. Meyer');
-      await expect(page.locator('.evmap')).toHaveCount(0);
-    } finally { await set(true); }
   });
 
   test('Monat zeigt Kalenderwochen (abschaltbar unter Allgemein)', async ({ page }) => {
@@ -237,8 +240,6 @@ test.describe('Kalender', () => {
   });
 
   test('Termin-Formular: oben nur Was/Für wen/Wann, Rest unter „Mehr“ mit Kurzfassung', async ({ page }) => {
-    // feste Uhrzeit: abends ginge ein neuer Termin über Mitternacht (dann zu Recht mit zweitem Datum)
-    await page.clock.setFixedTime(new Date(new Date().setHours(10, 0, 0, 0)));
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
     await page.getByLabel('Neu', { exact: true }).click();

@@ -1,8 +1,9 @@
 // Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
 // aus BACKUP_PASSWORD). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
-import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createCipheriv, createDecipheriv, randomBytes, scrypt, scryptSync, type BinaryLike } from 'node:crypto';
+import { readFile, stat, unlink, writeFile } from 'node:fs/promises';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { BackupStatus } from '../shared/problems.ts';
 
@@ -12,13 +13,17 @@ export const MIN_PASSWORD = 12;
 /** Die Tageskopie wird höchstens so oft aufgefrischt (nicht bei jedem Speichern – schont iCloud & Co.) */
 export const REFRESH_MS = 3600_000;
 const NAME = /^kompass-\d{4}-\d{2}-\d{2}\.json\.enc$/;
-const key = (password: string, salt: Buffer) => scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+const key = (password: string, salt: Buffer) => scryptSync(password, salt, 32, SCRYPT);
+/** Schlüssel im Hintergrund ableiten (~80 ms) – der Server bleibt dabei ansprechbar */
+const keyAsync = (password: BinaryLike, salt: Buffer) =>
+  new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, SCRYPT, (err, k) => (err ? fail(err) : ok(k))));
 
 /** Aufbau: KOMPASS1 | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten */
-export function encrypt(plain: Buffer, password: string): Buffer {
+export async function encrypt(plain: Buffer, password: string): Promise<Buffer> {
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const c = createCipheriv('aes-256-gcm', key(password, salt), iv);
+  const c = createCipheriv('aes-256-gcm', await keyAsync(password, salt), iv);
   const body = Buffer.concat([c.update(plain), c.final()]);
   return Buffer.concat([MAGIC, salt, iv, c.getAuthTag(), body]);
 }
@@ -47,9 +52,19 @@ export function listOffsite(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse() : [];
 }
 
-/** Eine verschlüsselte Kopie je Tag am zweiten Ort, höchstens stündlich aufgefrischt (Stand des Tages);
- *  Fehler landen im Status (Hinweis in den Einstellungen). */
-export function offsiteBackup(dbFile: string, now = new Date()): string | null {
+let busy: Promise<string | null> | null = null;
+
+/** Eine verschlüsselte Kopie je Tag am zweiten Ort, höchstens stündlich aufgefrischt (Stand des Tages).
+ *  Läuft im Hintergrund (blockiert das Speichern nicht); Fehler landen im Status (Hinweis in den Einstellungen). */
+export function offsiteBackup(dbFile: string, now = new Date()): Promise<string | null> {
+  busy ??= write(dbFile, now).finally(() => { busy = null; });
+  return busy;
+}
+
+/** Für Tests: auf eine laufende Sicherung warten */
+export const offsiteSettled = () => busy ?? Promise.resolve(null);
+
+async function write(dbFile: string, now: Date): Promise<string | null> {
   const cfg = config();
   if (!cfg || !existsSync(dbFile)) return null;
   try {
@@ -57,9 +72,9 @@ export function offsiteBackup(dbFile: string, now = new Date()): string | null {
     // Den Ordner selbst nicht anlegen: fehlt er (z. B. USB-Stick abgezogen), soll das auffallen
     if (!existsSync(cfg.dir)) throw new Error(`Ordner für die Sicherung fehlt: ${cfg.dir}`);
     const file = join(cfg.dir, `kompass-${today(now)}.json.enc`);
-    if (existsSync(file) && now.getTime() - statSync(file).mtimeMs < REFRESH_MS) { lastError = null; return null; }
-    writeFileSync(file, encrypt(readFileSync(dbFile), cfg.password), { mode: 0o600 });
-    for (const old of listOffsite(cfg.dir).slice(KEEP_OFFSITE)) unlinkSync(join(cfg.dir, old));
+    if (existsSync(file) && now.getTime() - (await stat(file)).mtimeMs < REFRESH_MS) { lastError = null; return null; }
+    await writeFile(file, await encrypt(await readFile(dbFile), cfg.password), { mode: 0o600 });
+    for (const old of listOffsite(cfg.dir).slice(KEEP_OFFSITE)) await unlink(join(cfg.dir, old));
     lastError = null;
     return file;
   } catch (e) {

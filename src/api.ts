@@ -3,8 +3,7 @@
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
-import type { Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
-import type { EventInput } from '../shared/types';
+import type { EventInput, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 
 export type { DeepPartial, EventInput } from '../shared/types';
 
@@ -34,10 +33,7 @@ const client = hc<ApiType>('/api', {
 type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends SuccessStatusCode ? T : never) : never;
 
 /** Antwort lesen; bei Fehler ApiError mit der Meldung des Servers */
-async function ok<R extends ClientResponse<unknown, number, string>>(call: Promise<R>): Promise<Ok<R>> {
-  return read(await call) as Promise<Ok<R>>;
-}
-
+const ok = async <R extends ClientResponse<unknown, number, string>>(call: Promise<R>) => read(await call) as Promise<Ok<R>>;
 async function read(res: Response | ClientResponse<unknown, number, string>): Promise<unknown> {
   const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
@@ -142,11 +138,9 @@ export const api = {
   stars: () => ok(client.todos.stars.$get()),
   rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
 
-  // Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus)
+  // Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus); Sicherung; Suche
   geo: (q: string) => ok(client.geo.$get({ query: { q } })),
   backupStatus: () => ok(client.admin.backup.$get()),
-
-  // Suche
   search: (q: string) => ok(client.search.$get({ query: { q } })),
 
   // Essensplaner

@@ -22,14 +22,17 @@ test.describe('App', () => {
   });
 
   test('Seltenes lädt erst beim Öffnen (kleineres Startpaket)', async ({ page }) => {
+    // Anfragen der Seite mitschreiben (die Ladezeit-Messung des Browsers ist bei gestellter Uhr leer)
+    const loaded: string[] = [];
+    page.on('request', (r) => { if (/\/assets\/.+\.js$/.test(r.url())) loaded.push(r.url().split('/').pop()!); });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.blk').first()).toBeVisible();
-    const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\/assets\/.+\.js$/.test(n)).map((n) => n.split('/').pop()!));
-    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(false);
+    expect(loaded.some((n) => n.startsWith('index-'))).toBe(true); // Mitschrift funktioniert
+    expect(loaded.some((n) => n.startsWith('settings-'))).toBe(false);
     await page.goto('/#/settings');
     await expect(page.locator('.tab').first()).toBeVisible();
-    expect((await loaded()).some((n) => n.startsWith('settings-'))).toBe(true);
+    expect(loaded.some((n) => n.startsWith('settings-'))).toBe(true);
   });
 
   test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {

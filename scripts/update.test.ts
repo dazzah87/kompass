@@ -53,7 +53,7 @@ describe('npm run update', () => {
     const r = update();
     expect(r.code, r.out).toBe(0);
     expect(git(work, 'rev-parse', 'HEAD')).not.toBe(before);
-    expect(r.out).toContain('✔ Kompass 0.1 läuft');
+    expect(r.out).toContain('✔ Kompass läuft');
   });
 
   it('Bauen scheitert ⇒ zurück zur vorherigen Version, die wieder läuft (Code 2); Familiendaten unberührt', () => {

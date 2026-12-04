@@ -9,8 +9,11 @@ import { Popover } from '../ui';
 /** Aktuelles Wetter; Tippen zeigt die Vorhersage. */
 export function WeatherChip() {
   const { settings } = useApp();
-  const w = useWeather(settings.location.lat, settings.location.lon, settings.tempUnit);
+  // Wetter aus (Einstellungen → Allgemein): kein Abruf bei Open-Meteo
+  const on = settings.features.weather;
+  const w = useWeather(on ? settings.location.lat : undefined, on ? settings.location.lon : undefined, settings.tempUnit);
   const [open, setOpen] = useState<HTMLElement | null>(null);
+  if (!on) return null;
   // Kein Netz zum Wetterdienst: sichtbar machen statt still verschwinden
   if (!w.data && w.isError) {
     return <button className="wx-chip press dim" onClick={() => void w.refetch()} aria-label="Wetter nicht erreichbar – erneut versuchen" title="Wetter nicht erreichbar"><CloudOff size={22} /></button>;

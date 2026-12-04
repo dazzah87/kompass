@@ -7,7 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { APP_VERSION } from '../shared/app.ts';
 import { gitInfo } from './git.ts';
 import { MAX_PHOTO_BYTES } from '../shared/image.ts';
-import { authenticate, isHttps, type Env } from './auth.ts';
+import { authenticate, isHttps, resolve, type Env } from './auth.ts';
 import { apiRoutes } from './routes/index.ts';
 import { testingRoutes } from './routes/testing.ts';
 
@@ -47,7 +47,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.use('/api/*', (c, next) => (c.req.path.endsWith('/photo') ? photoLimit(c, next) : tooLarge(c, next)));
 
   // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
-  app.get('/api/health', (c) => c.json({ ok: true, version: APP_VERSION, ...GIT, startedAt: STARTED_AT }));
+  // Version und Git-Stand nur für Angemeldete (verrät sonst Fremden, welcher Stand läuft)
+  app.get('/api/health', (c) => c.json(resolve(c) ? { ok: true, startedAt: STARTED_AT, version: APP_VERSION, ...GIT } : { ok: true, startedAt: STARTED_AT }));
 
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));

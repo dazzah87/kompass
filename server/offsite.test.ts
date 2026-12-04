@@ -1,0 +1,111 @@
+// Sicherung am zweiten Ort (verschlüsselt) und Zurückspielen – inkl. vollständigem Rückspiel-Test.
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { backupProblem } from '../shared/problems.ts';
+import { decrypt, encrypt, KEEP_OFFSITE, offsiteBackup, offsiteStatus } from './offsite.ts';
+import { restoreBackup } from './restore.ts';
+import { seed } from './schema.ts';
+import { flush, getDb, initStore } from './store.ts';
+
+const PW = 'richtig-langes-passwort';
+const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
+let target = '';
+beforeEach(() => { target = tmp('icloud'); process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = PW; });
+afterEach(() => { delete process.env.BACKUP_DIR; delete process.env.BACKUP_PASSWORD; });
+
+describe('Verschlüsselung', () => {
+  it('hin und zurück; falsches Passwort und fremde Dateien klar abgelehnt', () => {
+    const blob = encrypt(Buffer.from('{"familie":"Nutzer 1"}'), PW);
+    expect(blob.includes(Buffer.from('Nutzer 1'))).toBe(false);
+    expect(decrypt(blob, PW).toString()).toBe('{"familie":"Nutzer 1"}');
+    expect(() => decrypt(blob, 'falsches-passwort-123')).toThrow('Falsches Passwort');
+    const broken = Buffer.from(blob); broken[broken.length - 1] ^= 1;
+    expect(() => decrypt(broken, PW)).toThrow('beschädigte Datei');
+    expect(() => decrypt(Buffer.from('{"x":1}'), PW)).toThrow('keine verschlüsselte Kompass-Sicherung');
+  });
+});
+
+describe('tägliche Sicherung am zweiten Ort', () => {
+  const db = () => { const d = tmp('data'); const f = join(d, 'db.json'); writeFileSync(f, JSON.stringify(seed())); return f; };
+  it('je Tag eine Datei, höchstens stündlich aufgefrischt, verschlüsselt; die letzten 30 bleiben', () => {
+    const f = db();
+    const first = offsiteBackup(f)!;
+    expect(first).toMatch(/kompass-\d{4}-\d{2}-\d{2}\.json\.enc$/);
+    expect(offsiteBackup(f)).toBeNull(); // gleich danach: nein
+    const hoursAgo = new Date(Date.now() - 2 * 3600_000);
+    utimesSync(first, hoursAgo, hoursAgo);
+    expect(offsiteBackup(f)).toBe(first); // nach über einer Stunde: dieselbe Tagesdatei aufgefrischt
+    const file = join(target, readdirSync(target)[0]);
+    expect(readFileSync(file).subarray(0, 8).toString()).toBe('KOMPASS1');
+    for (let d = 1; d <= 40; d++) offsiteBackup(f, new Date(2027, 0, d, 12));
+    expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);
+    expect(offsiteStatus()).toMatchObject({ configured: true, lastError: null });
+  });
+  it('fehlender Ordner (USB-Stick ab) und zu kurzes Passwort fallen auf – Speichern selbst klappt weiter', () => {
+    const f = db();
+    process.env.BACKUP_DIR = join(target, 'gibts-nicht');
+    expect(offsiteBackup(f)).toBeNull();
+    expect(offsiteStatus().lastError).toMatch(/Ordner für die Sicherung fehlt/);
+    expect(existsSync(join(target, 'gibts-nicht'))).toBe(false); // nicht stillschweigend angelegt
+    process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = 'kurz';
+    offsiteBackup(f);
+    expect(offsiteStatus().lastError).toMatch(/mind|kürzer als 12/);
+    const p = backupProblem(offsiteStatus());
+    expect(p).toMatchObject({ id: 'backup', action: 'data' });
+  });
+  it('nicht eingerichtet ⇒ nichts, kein Hinweis', () => {
+    delete process.env.BACKUP_DIR;
+    expect(offsiteBackup(db())).toBeNull();
+    expect(offsiteStatus().configured).toBe(false);
+    expect(backupProblem(offsiteStatus())).toBeNull();
+  });
+});
+
+describe('Hinweis', () => {
+  const now = Date.parse('2026-12-04T12:00:00Z');
+  it('erst wenn 2 Tage keine neue Sicherung kam oder ein Fehler auftrat', () => {
+    const ok = { configured: true, dir: '/x', lastOkAt: '2026-12-03T12:00:00Z', lastError: null };
+    expect(backupProblem(ok, now)).toBeNull();
+    expect(backupProblem({ ...ok, lastOkAt: '2026-12-01T12:00:00Z' }, now)?.detail).toMatch(/Seit 2 Tagen/);
+    expect(backupProblem({ ...ok, lastOkAt: null }, now)).not.toBeNull();
+    expect(backupProblem({ ...ok, lastError: 'Ordner fehlt' }, now)?.detail).toBe('Ordner fehlt');
+  });
+});
+
+describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () => {
+  it('sichern → auf „neuem Mac“ zurückspielen → Kompass lädt dieselben Daten', () => {
+    const home = tmp('alt');
+    initStore(home);
+    getDb().members.push({ id: 'm-x', name: 'Nutzer 7', emoji: '🙂', color: '#a3c4f3' } as never);
+    getDb().events.push({ id: 'e-x', title: 'Zahnarzt', start: '2026-12-07T10:00:00.000Z', end: '2026-12-07T11:00:00.000Z', allDay: false, memberIds: ['m-x'] } as never);
+    for (const f of readdirSync(target)) rmSync(join(target, f)); // wie „über eine Stunde später“
+    flush(); // speichert ⇒ zweite Sicherung mit aktuellem Stand
+    const enc = readdirSync(target).find((f) => f.endsWith('.enc'))!;
+    const fresh = tmp('neu');
+    const r = restoreBackup(join(target, enc), fresh, PW);
+    expect(r.savedCurrentAs).toBeNull();
+    initStore(fresh);
+    expect(getDb().members.map((m) => m.name)).toContain('Nutzer 7');
+    expect(getDb().events.map((e) => e.title)).toContain('Zahnarzt');
+  });
+  it('alter Datenstand wird beim Laden angehoben; bisheriger Stand wird vorher beiseitegelegt', () => {
+    const dir = tmp('daten');
+    initStore(dir); flush();
+    const old = join(tmp('quelle'), 'db-2026-01-01.json');
+    writeFileSync(old, JSON.stringify({ ...seed(), version: 12 }));
+    const r = restoreBackup(old, dir);
+    expect(r.version).toBeGreaterThan(12);
+    expect(existsSync(r.savedCurrentAs!)).toBe(true);
+  });
+  it('falsches Passwort oder fremde Datei ⇒ nichts überschrieben', () => {
+    const dir = tmp('daten'); mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'db.json'), '{"bleibt":true}');
+    writeFileSync(join(target, 'kompass-2026-12-04.json.enc'), encrypt(Buffer.from(JSON.stringify(seed())), PW));
+    expect(() => restoreBackup(join(target, 'kompass-2026-12-04.json.enc'), dir, 'falsch-falsch-falsch')).toThrow('Falsches Passwort');
+    const junk = join(target, 'quatsch.json'); writeFileSync(junk, '{"x":1}');
+    expect(() => restoreBackup(junk, dir)).toThrow('keine gültige Kompass-Datei');
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"bleibt":true}');
+  });
+});

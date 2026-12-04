@@ -2,6 +2,8 @@
 # Kompass aktualisieren (macOS): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
 #   npm run update
 # Bricht bei jedem Fehler mit klarer Meldung ab. Familiendaten (data/) und .env werden nie angefasst.
+# Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
+# zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2).
 #
 # Alles steckt in main(): bash liest die Funktion komplett ein, bevor sie laeuft.
 # So stoert es nicht, dass `git pull` dieses Skript waehrend der Ausfuehrung aktualisiert.
@@ -23,37 +25,55 @@ main() {
     fail "Hier wurden Dateien geändert (siehe oben). Erst klären, z. B. mit „git stash“, dann erneut: npm run update"
   fi
 
-  local before; before="$(git rev-parse --short HEAD)"
-  local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  local before; before="$(git rev-parse HEAD)"
+  local port; port="$(sed -nE 's/^[[:space:]]*PORT[[:space:]]*=[[:space:]]*["'\'']?([0-9]+).*/\1/p' .env 2>/dev/null | tail -1 || true)"; port="${port:-8787}"
+
+  # Antwortet der NEU gestartete Server? (Startzeit nach $1, sekundengenau – Server liefert ms, „date“ nicht)
+  healthy() {
+    local since="$1" health started
+    for _ in $(seq 1 "${KOMPASS_HEALTH_TRIES:-30}"); do
+      health="$(curl -fsS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
+      started="$(printf '%s' "$health" | sed -nE 's/.*"startedAt":"([^"]+)".*/\1/p')"
+      if [ -n "$started" ] && [[ ! "${started:0:19}" < "${since:0:19}" ]]; then
+        printf '%s' "$health" | sed -nE 's/.*"version":"([^"]+)".*/\1/p'
+        return 0
+      fi
+      sleep "${KOMPASS_HEALTH_SLEEP:-1}"
+    done
+    return 1
+  }
+  # installieren → bauen → neu starten → pruefen; Rueckgabe ≠ 0 mit Grund auf stderr
+  deploy() {
+    local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    step "Pakete installieren"; npm ci --no-fund --no-audit || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
+    step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
+    step "Dienst neu starten";   bash scripts/install-macos-service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
+    step "Prüfen";               VERSION="$(healthy "$since")" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
+  }
 
   step "Neueste Version holen"
   git pull --ff-only || fail "Holen fehlgeschlagen (Internet? GitHub-Anmeldung: gh auth login)."
-  local after; after="$(git rev-parse --short HEAD)"
-  [ "$before" = "$after" ] && echo "Schon aktuell ($after)." || echo "$before → $after"
+  local after; after="$(git rev-parse HEAD)"
+  [ "$before" = "$after" ] && echo "Schon aktuell (${after:0:7})." || echo "${before:0:7} → ${after:0:7}"
 
-  # npm ci: genau die festgelegten Versionen, veraendert package-lock.json nicht (naechstes Update bleibt sauber)
-  step "Pakete installieren";  npm ci --no-fund --no-audit || fail "Installieren fehlgeschlagen (npm ci)."
-  step "Oberfläche bauen";      npm run build || fail "Bauen fehlgeschlagen – nichts neu gestartet, die alte Version läuft weiter."
-  step "Dienst neu starten";    bash scripts/install-macos-service.sh || fail "Dienst ließ sich nicht starten."
+  if deploy; then
+    printf '\n\033[1;32m✔ Kompass %s läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$VERSION" "$port" "${after:0:7}"
+    echo "  Falls der Browser noch die alte Ansicht zeigt: einmal neu laden (⌘ + Shift + R)."
+    return 0
+  fi
 
-  step "Prüfen"
-  local port; port="$(sed -nE 's/^[[:space:]]*PORT[[:space:]]*=[[:space:]]*["'\'']?([0-9]+).*/\1/p' .env 2>/dev/null | tail -1 || true)"; port="${port:-8787}"
-  local health=""
-  for _ in $(seq 1 30); do
-    health="$(curl -fsS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
-    # Nur der NEU gestartete Server zaehlt (Startzeit nach Beginn des Updates)
-    local started; started="$(printf '%s' "$health" | sed -nE 's/.*"startedAt":"([^"]+)".*/\1/p')"
-    # Sekundengenau vergleichen (Server liefert Millisekunden, „date“ nicht)
-    if [ -n "$started" ] && [[ ! "${started:0:19}" < "${since:0:19}" ]]; then
-      local version; version="$(printf '%s' "$health" | sed -nE 's/.*"version":"([^"]+)".*/\1/p')"
-      printf '\n\033[1;32m✔ Kompass %s läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$version" "$port" "$after"
-      echo "  Falls der Browser noch die alte Ansicht zeigt: einmal neu laden (⌘ + Shift + R)."
-      return 0
-    fi
-    sleep 1
-  done
   echo "Letzte Zeilen aus dem Server-Protokoll:"; tail -15 "$log" 2>/dev/null || true
-  fail "Der neu gestartete Server antwortet nicht. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  [ "$before" = "$after" ] && fail "Kompass läuft nicht richtig – es gab keine neue Version, zu der man zurückkehren könnte. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+
+  # Rueckweg: die vorherige, funktionierende Version wieder herstellen (data/ und .env bleiben unberuehrt)
+  printf '\n\033[1;33m↩ Neue Version (%s) funktioniert nicht – zurück zu %s\033[0m\n' "${after:0:7}" "${before:0:7}"
+  git reset --hard -q "$before" || fail "Zurücksetzen fehlgeschlagen. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  if deploy; then
+    printf '\n\033[1;33m✔ Alte Version %s läuft wieder (http://localhost:%s). Das Update wurde zurückgenommen.\033[0m\n' "${before:0:7}" "$port"
+    echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."
+    exit 2
+  fi
+  fail "Auch die alte Version startet nicht mehr. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
 }
 
 main "$@"

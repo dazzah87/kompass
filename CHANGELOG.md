@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Update mit Rückweg**: Klappt `npm run update` nicht (Installieren, Bauen, Start), kehrt es automatisch zur vorherigen Version zurück und startet sie wieder.
+- **Sicherung am zweiten Ort**: täglich verschlüsselt (z. B. iCloud Drive, USB-Stick), Stand unter Einstellungen → Daten, Hinweis bei Problemen; Zurückspielen mit `npm run restore`. Server-Protokoll wird bei jedem Neustart auf 5 MB begrenzt.
 - Beförderung wird für alle Geräte nur einmal gefeiert; gelöschte Personen nehmen ihre Sterne mit. Kartenbilder bleiben nach einem Neustart erhalten (`data/tiles`), Hinweis „© OpenStreetMap-Mitwirkende“ ohne Link.
 - **Karte im Termin**: Termine mit Ort zeigen eine kleine Karte, ohne die App zu verlassen. Ort und Kartenbilder kommen von OpenStreetMap über den eigenen Server (nur beim Öffnen, max. 1 Anfrage/s, gespeichert). Abschaltbar unter Einstellungen → Kalender.
 - **Vorlagen für Aufgaben**: übliche Aufgaben (Zähne putzen, Bett machen, Müll …) mit einem Tipp hinzufügen – unter jeder Spalte und bei „Mein Tag“; Kinder sehen ihre Vorlagen zuerst.

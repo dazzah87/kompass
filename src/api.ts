@@ -2,6 +2,7 @@ import type {
   AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
   PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, StarCount, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
 } from '../shared/types';
+import type { BackupStatus } from '../shared/problems';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -129,6 +130,7 @@ export const api = {
   /** Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus) */
   geo: (q: string) => req<{ lat: number | null; lon: number | null }>('GET', `/geo?q=${encodeURIComponent(q)}`),
   rankSeen: (memberId: string, index: number) => req<{ seen: number }>('POST', `/todos/stars/${memberId}/seen`, { index }),
+  backupStatus: () => req<BackupStatus>('GET', '/admin/backup'),
   stars: () => req<Record<string, StarCount>>('GET', '/todos/stars'),
   deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
   clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),

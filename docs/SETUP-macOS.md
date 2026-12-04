@@ -122,6 +122,8 @@ Bricht es ab, steht der Grund dabei. Die häufigsten:
 - **„Dateien geändert“** – im Ordner wurde etwas von Hand verändert (`package-lock.json` zählt nicht: die schreibt npm selbst um, das Update setzt sie automatisch zurück). `git status` zeigt was; verwerfen mit `git checkout -- <datei>` oder beiseitelegen mit `git stash`.
 - **„Holen fehlgeschlagen“** – Internet prüfen; bei privatem Repository einmal `gh auth login` (GitHub-App fürs Terminal, `brew install gh`).
 - **„antwortet nicht“** – die letzten Protokollzeilen stehen darunter; vollständig: `tail -50 ~/Library/Logs/Kompass/server.log`.
+- **„↩ zurück zu …“** – die neue Version ließ sich nicht installieren, bauen oder starten. Das Update geht dann **automatisch zur vorherigen Version zurück** und startet sie wieder; Kompass läuft weiter wie vorher. Die Zeilen darüber zeigen den Grund – bitte weitergeben. Das nächste `npm run update` versucht es erneut.
+- **Protokoll**: wird beim Neustart des Dienstes (also bei jedem Update) auf 5 MB begrenzt; Älteres steht in `server.log.1`.
 
 Zeigt der Browser danach noch die alte Ansicht: einmal neu laden (⌘ + Shift + R).
 
@@ -130,5 +132,25 @@ Zeigt der Browser danach noch die alte Ansicht: einmal neu laden (⌘ + Shift + 
 Alle Daten liegen in `data/` im Projektordner. Time Machine sichert sie automatisch mit.
 Kompass legt außerdem **jeden Tag selbst eine Sicherung** an: `data/backups/db-JJJJ-MM-TT.json`, die letzten 14 Tage bleiben erhalten. Vor jedem Update, das den Datenstand anhebt, entsteht zusätzlich `data/backups/vor-update-….json`.
 Ist die Datei einmal beschädigt, lädt Kompass beim Start automatisch die neueste lesbare Sicherung.
-Wiederherstellen von Hand: Dienst stoppen (`npm run service:stop`), gewünschte Sicherung nach `data/db.json` kopieren, Dienst starten (`npm run service:start`).
+### Zweiter Ort (empfohlen): falls die Festplatte des Macs ausfällt
+
+Kompass legt dann zusätzlich jeden Tag eine **verschlüsselte** Kopie an einem zweiten Ort ab (stündlich aufgefrischt, letzte 30 Tage), z. B. in iCloud Drive oder auf einem USB-Stick. In `.env`:
+
+```bash
+BACKUP_DIR="/Users/<name>/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung"   # Ordner vorher anlegen
+BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
+```
+
+Danach `npm run update`. Unter Einstellungen → Erweitert → **Daten** steht, wann zuletzt gesichert wurde. Klappt es nicht (Ordner fehlt, Stick abgezogen) oder kam 2 Tage nichts Neues, erscheint ein Hinweis am Zahnrad.
+**Das Passwort gut aufheben** (z. B. im Passwort-Manager) – ohne lässt sich die Sicherung nicht öffnen.
+
+### Zurückspielen
+
+```bash
+npm run service:stop
+npm run restore -- "<Pfad zur Sicherung>"   # data/backups/db-….json oder kompass-….json.enc vom zweiten Ort
+npm run service:start
+```
+
+Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
 Zusätzlich: Einstellungen → Erweitert → **Daten** → JSON-Sicherung herunterladen.

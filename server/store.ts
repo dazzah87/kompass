@@ -5,6 +5,7 @@ import { nextFreePastel } from '../shared/palette.ts';
 import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
+import { offsiteBackup } from './offsite.ts';
 import { DB_VERSION, migrate, seed, uid, type Db } from './schema.ts';
 import { reopens } from '../shared/todos.ts';
 
@@ -28,6 +29,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
     try {
       raw = JSON.parse(readFileSync(dbFile, 'utf8'));
       dailyBackup(DATA_DIR, dbFile); // Stand vor einer eventuellen Migration
+      offsiteBackup(dbFile);
     } catch (e) {
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
       console.error('db.json war defekt und wurde beiseitegelegt:', e);
@@ -64,6 +66,7 @@ function persistNow() {
   writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 }); // enthaelt Passwort-Hashes
   renameSync(tmp, dbFile); // atomar
   dailyBackup(DATA_DIR, dbFile);
+  offsiteBackup(dbFile); // zweiter Ort, verschlüsselt (wenn BACKUP_DIR gesetzt) – Fehler nur im Status, nie beim Speichern
 }
 
 /** Speichert gebuendelt. Mit Topics werden alle Geraete live informiert. */

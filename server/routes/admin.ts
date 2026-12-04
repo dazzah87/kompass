@@ -1,5 +1,6 @@
 // API: Logins verwalten und Sicherungs-Export – nur Superadmin.
 import { Hono } from 'hono';
+import { offsiteStatus } from '../offsite.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
 import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
@@ -80,6 +81,9 @@ adminRoutes.post('/users/:id/revoke', adminOnly, (c) => {
 });
 
 /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
+/** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Daten) */
+adminRoutes.get('/admin/backup', adminOnly, (c) => c.json(offsiteStatus()));
+
 adminRoutes.get('/admin/export', adminOnly, (c) => {
   // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
   const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, ...rest } = getDb();

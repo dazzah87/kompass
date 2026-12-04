@@ -6,8 +6,8 @@ export const STALE_MS = 2 * 3600_000;
 
 export interface Problem {
   id: string;
-  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen */
-  action: 'reconnect' | 'look';
+  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Daten */
+  action: 'reconnect' | 'look' | 'data';
   title: string;
   detail: string;
   provider?: 'google' | 'microsoft';
@@ -24,6 +24,18 @@ export function plain(msg: string): string {
 
 const reconnect = (msg: string) => /neu verbinden|neu anmelden|abgelaufen/i.test(msg);
 const since = (iso: string | null, now: number) => (iso ? now - Date.parse(iso) : Infinity);
+
+/** Sicherung am zweiten Ort (server/offsite.ts) */
+export interface BackupStatus { configured: boolean; dir: string | null; lastOkAt: string | null; lastError: string | null }
+/** Länger als das ohne neue Sicherung ⇒ Hinweis (gesichert wird täglich) */
+export const BACKUP_STALE_MS = 2 * 86_400_000;
+
+/** Nur wenn eingerichtet: Fehler oder seit 2 Tagen keine neue Sicherung */
+export function backupProblem(s: BackupStatus | undefined, now = Date.now()): Problem | null {
+  if (!s?.configured) return null;
+  if (!s.lastError && since(s.lastOkAt, now) < BACKUP_STALE_MS) return null;
+  return { id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' };
+}
 
 export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[], now = Date.now()): Problem[] {
   const out: Problem[] = [];

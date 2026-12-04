@@ -8,8 +8,8 @@ import { CompassMark } from './CompassMark';
 import { Popover } from './ui';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd, canManage } = useApp();
-  const problems = useProblems(canManage);
+  const { view, go, goHome, settings, openEvent, quickAdd, canManage, isAdmin } = useApp();
+  const problems = useProblems(canManage, isAdmin);
   const plans = useTimetables();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);

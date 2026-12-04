@@ -70,7 +70,7 @@ export function SettingsView() {
         )}
       </nav>
       <div className="pane">
-        <ProblemBanner onLook={() => setTab('family')} />
+        <ProblemBanner onLook={(t) => { if (t === 'data') toggleAdvanced(true); setTab(t); }} />
         {tab === 'display' && <DisplaySettings />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings advanced={advanced} />}

@@ -317,6 +317,26 @@ test.describe('Eltern', () => {
     } finally { await set(true); }
   });
 
+  test('Sicherung am zweiten Ort: Stand unter „Daten“, Hinweis bei Problem führt dorthin', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click();
+    await page.locator('.tab', { hasText: 'Daten' }).click();
+    await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
+    // eingerichtet, aber Ordner fehlt (simuliert)
+    await page.route('**/api/admin/backup', (r) => r.fulfill({ json: { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' } }));
+    await page.goto('/#/calendar');
+    await page.reload();
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    const banner = page.getByTestId('problems');
+    await expect(banner).toContainText('Sicherung am zweiten Ort klappt nicht');
+    await banner.getByRole('button', { name: 'Ansehen' }).click();
+    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await expect(page.getByTestId('backup-status')).toContainText('Ordner für die Sicherung fehlt');
+    await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
+  });
+
   test('Listen: To-Do füllt die Breite, mit Einkauf je die Hälfte', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');

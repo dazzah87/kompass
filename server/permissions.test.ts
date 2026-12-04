@@ -77,6 +77,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/meals': 'any',
   'PUT /api/meals/:date/:slot': 'any',
   'GET /api/search': 'any',
+  'GET /api/admin/backup': 'admin',
   'GET /api/geo': 'any', // Karte im Termin – auch am Wand-Display
   'GET /api/geo/tile/:z/:x/:y': 'any',
   'GET /api/stream': 'any',

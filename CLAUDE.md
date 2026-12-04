@@ -37,6 +37,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
+| Sicherung, Update | `server/backup.ts` (täglich lokal), `server/offsite.ts` (zweiter Ort, verschlüsselt), `server/restore.ts` + `restore-cli.ts` (`npm run restore`), `scripts/update.sh` (mit Rückweg, Test `scripts/update.test.ts`), `scripts/rotate-log.sh` |
 | Name/Version/Repo | `shared/app.ts` + `package.json`; Git-Stand `server/git.ts` (Anzeige `settings/VersionInfo.tsx`, `/api/health`) |
 
 Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/SYNC.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).

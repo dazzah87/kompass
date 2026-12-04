@@ -29,6 +29,7 @@ case "${1:-}" in
     exit 0 ;;
   start)
     [ -f "$PLIST" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
+    running || bash scripts/rotate-log.sh "$LOGDIR/server.log"
     running || launchctl bootstrap "gui/$(id -u)" "$PLIST" || { sleep 2; running || launchctl bootstrap "gui/$(id -u)" "$PLIST"; }
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
@@ -66,6 +67,7 @@ PL
 # „Bootstrap failed: 5: Input/output error“ -> warten, bis der alte Dienst weg ist, und notfalls wiederholen.
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 for _ in $(seq 1 20); do running || break; sleep 0.5; done
+bash scripts/rotate-log.sh "$LOGDIR/server.log" # Dienst ist jetzt aus ⇒ Protokoll gefahrlos begrenzen
 ok=0
 for try in 1 2 3 4 5; do
   if launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null; then ok=1; break; fi

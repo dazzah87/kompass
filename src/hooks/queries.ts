@@ -2,7 +2,7 @@
 import { useCallback, useMemo } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
-import { findProblems } from '../../shared/problems';
+import { backupProblem, findProblems } from '../../shared/problems';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api } from '../api';
 import { eventHidden } from '../lib/undo';
@@ -17,11 +17,18 @@ export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: a
 export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts });
 
 /** Was klappt im Hintergrund nicht? (nur fuer Eltern – nur sie koennen es beheben) */
-export function useProblems(enabled: boolean) {
+export function useProblems(enabled: boolean, admin = false) {
   const cals = useQuery({ queryKey: ['calendars'], queryFn: api.calendars, enabled, refetchInterval: 10 * MIN });
   const accs = useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts, enabled, refetchInterval: 10 * MIN });
-  return useMemo(() => (enabled ? findProblems(cals.data ?? [], accs.data ?? []) : []), [enabled, cals.data, accs.data]);
+  // Sicherung: nur Admins (nur sie kommen an den Mac bzw. die .env)
+  const backup = useBackupStatus(enabled && admin);
+  return useMemo(() => {
+    if (!enabled) return [];
+    const b = backupProblem(backup.data);
+    return [...(b ? [b] : []), ...findProblems(cals.data ?? [], accs.data ?? [])];
+  }, [enabled, cals.data, accs.data, backup.data]);
 }
+export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });

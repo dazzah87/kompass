@@ -41,6 +41,7 @@
     "start": "NODE_ENV=production node server/index.ts",
     "typecheck": "tsc --noEmit",
     "reset-password": "node server/cli.ts",
+    "restore": "node server/restore-cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",

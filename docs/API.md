@@ -30,6 +30,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET/POST/DELETE | `/push/subscriptions[/:id]` | Eltern | eigene Geräte mit Erinnerungen; POST = `PushSubscription.toJSON()` (`endpoint` nur bei Apple/Google/Mozilla/Microsoft, max. 10 Geräte), Antwort ohne Adresse/Schlüssel. Ein Gerät gehört zur **Anmeldung**, mit der es eingeschaltet wurde: Abmelden, Passwortwechsel, Ablauf oder Rolle „Wand-Display“ beenden seine Erinnerungen |
 | POST | `/push/test` | Eltern | Testnachricht an alle eigenen Geräte ⇒ `{sent, total}` |
 | GET | `/geo?q=Ort` · `/geo/tile/:z/:x/:y` | alle | Karte im Termin (Schalter `settings.calendar.map`): Ort ⇒ `{lat, lon}` (nicht gefunden: `null`), Kartenbild (PNG). Beides holt der Server bei OpenStreetMap (Nominatim bzw. Kacheln) – höchstens 1 Ortsanfrage/s, Orte dauerhaft und Kacheln 7 Tage gespeichert, nur beim Öffnen eines Termins |
+| GET | `/admin/backup` | Admin | Sicherung am zweiten Ort: `{configured, dir, lastOkAt, lastError}` (eingerichtet über `BACKUP_DIR`/`BACKUP_PASSWORD` in `.env`) |
 | GET/PUT | `/settings` | alle (Display: nur `theme`) | Familien-Einstellungen |
 | GET/POST/PATCH/DELETE | `/members[/:id]` | Eltern | Personen `{name, emoji, color, birthday?}`; `birthday` = `YYYY-MM-DD` (nicht in der Zukunft, `""` löscht) ⇒ Geburtstage erscheinen jährlich als Termine (`origin: "birthday"`, „🎂 Name wird N“) |
 | GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId}` (max. 5/Person) |

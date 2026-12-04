@@ -10,8 +10,8 @@ const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists:
 
 /** Kopfzeile: Uhr | Familienname, Ansicht-Steuerung, Suche, Wetter, Personen-Filter, Einstellungen */
 export function Header({ online }: { online: boolean }) {
-  const { settings, view, go, compact, openSearch, canManage } = useApp();
-  const problems = useProblems(canManage);
+  const { settings, view, go, compact, openSearch, canManage, isAdmin } = useApp();
+  const problems = useProblems(canManage, isAdmin);
   const secs = settings.display.showSeconds;
   const now = useNow(secs ? 1000 : 10_000);
   return (

@@ -291,3 +291,6 @@ a.btn { text-decoration: none; }
 .evmap-pin path { fill: var(--cs, var(--pill)); stroke: #fff; stroke-width: 1.5; }
 .evmap-pin circle { fill: #fff; }
 .evmap-osm { position: absolute; right: 0; bottom: 0; padding: 2px 6px; font-size: 10.5px; color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: 8px; pointer-events: none; }
+.backup-status { display: flex; gap: 10px; align-items: flex-start; }
+.backup-status .hint { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.ok-ico { color: var(--ok); flex: none; margin-top: 2px; }

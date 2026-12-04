@@ -1,10 +1,13 @@
-// Versionszeile fuer die Einstellungen: „Version 0.1.0 · Stand f225630 vom 4.12.2026“ und ob App und Server zusammenpassen.
+// Versionszeile fuer die Einstellungen: „Version 0.1 (f225630) vom 4.12.2026“ und ob App und Server zusammenpassen.
 
 export interface Build { version: string; commit: string | null; date: string | null }
 
+/** Kurzform: 0.1.0 → 0.1 (eine Patch-Nummer ≠ 0 bleibt stehen, z. B. 0.1.2) */
+export const shortVersion = (v: string) => v.replace(/^(\d+\.\d+)\.0$/, '$1');
+
 export function versionLabel(b: Build): string {
   const day = b.date && !Number.isNaN(Date.parse(b.date)) ? ` vom ${new Date(b.date).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}` : '';
-  return `Version ${b.version}${b.commit ? ` · Stand ${b.commit}${day}` : ''}`;
+  return `Version ${shortVersion(b.version)}${b.commit ? ` (${b.commit})${day}` : ''}`;
 }
 
 /** Unterschiedlicher Stand: meist alte App im Zwischenspeicher (neu laden) oder Server nicht neu gestartet (Update) */

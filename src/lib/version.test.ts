@@ -3,9 +3,10 @@ import { mismatch, versionLabel } from './version';
 
 describe('versionLabel', () => {
   it('Version, Stand und Datum', () => {
-    expect(versionLabel({ version: '0.1.0', commit: 'f225630', date: '2026-12-04T13:38:00+01:00' })).toBe('Version 0.1.0 · Stand f225630 vom 4.12.2026');
-    expect(versionLabel({ version: '0.1.0', commit: 'f225630', date: null })).toBe('Version 0.1.0 · Stand f225630');
-    expect(versionLabel({ version: '0.1.0', commit: null, date: null })).toBe('Version 0.1.0');
+    expect(versionLabel({ version: '0.1.0', commit: 'f225630', date: '2026-12-04T13:38:00+01:00' })).toBe('Version 0.1 (f225630) vom 4.12.2026');
+    expect(versionLabel({ version: '0.1.0', commit: 'f225630', date: null })).toBe('Version 0.1 (f225630)');
+    expect(versionLabel({ version: '0.1.0', commit: null, date: null })).toBe('Version 0.1');
+    expect(versionLabel({ version: '0.1.2', commit: 'f225630', date: null })).toBe('Version 0.1.2 (f225630)');
   });
 });
 

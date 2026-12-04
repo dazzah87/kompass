@@ -2,7 +2,7 @@
 // aus BACKUP_PASSWORD). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { BackupStatus } from '../shared/problems.ts';
 
@@ -76,5 +76,3 @@ export function offsiteStatus(): BackupStatus {
   return { configured: true, dir: cfg.dir, lastOkAt, lastError };
 }
 
-/** Ordner für die Sicherung anlegen (nur für Tests/Einrichtung) */
-export const ensureDir = (dir: string) => mkdirSync(dir, { recursive: true, mode: 0o700 });

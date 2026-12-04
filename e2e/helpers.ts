@@ -52,10 +52,6 @@ export async function expectTidyHeader(page: Page) {
   expect(box!.y).toBeLessThan(row!.y + row!.height);
 }
 
-/** Einstellung für die ganze Familie setzen (z. B. Essensplaner an/aus) */
-export const putSettings = (page: Page, patch: unknown) =>
-  page.evaluate((p) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }), patch);
-
 /** API als Admin aus Node (z. B. in beforeAll, ohne Seite) */
 export async function adminApi(path: string, body?: unknown, method = 'POST') {
   const cookie = (JSON.parse(readFileSync(auth('admin'), 'utf8')) as { cookies: { name: string; value: string }[] }).cookies

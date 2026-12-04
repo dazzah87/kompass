@@ -163,7 +163,7 @@ test.describe('Einstellungen', () => {
       await page.goto('/#/settings');
       const v = page.getByTestId('version');
       await v.scrollIntoViewIfNeeded();
-      await expect(v).toContainText(/Kompass Version \d+\.\d+\.\d+ · Stand [0-9a-f]{7,} vom \d{1,2}\.\d{1,2}\.\d{4}/);
+      await expect(v).toContainText(/Kompass Version 0\.1 \([0-9a-f]{7,}\) vom \d{1,2}\.\d{1,2}\.\d{4}/);
       await expect(v.locator('.note')).toHaveCount(0); // App und Server passen zusammen
       await page.screenshot({ path: `test-results/version-${name}.png` });
     });
@@ -175,7 +175,7 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     const v = page.getByTestId('version');
     await v.scrollIntoViewIfNeeded();
-    await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 · Stand deadbee');
+    await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 (deadbee)');
     await expect(v.getByRole('button', { name: 'Neu laden' })).toBeVisible();
     await page.screenshot({ path: 'test-results/version-abweichung.png' });
   });

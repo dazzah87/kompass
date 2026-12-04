@@ -1,3 +1,4 @@
+// API: eigene Termine und Serien (anlegen, aendern, einzelne Termine auslassen, loeschen).
 import { Hono } from 'hono';
 import type { LocalEvent } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';

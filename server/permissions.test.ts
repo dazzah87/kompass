@@ -87,7 +87,7 @@ const fill = (p: string) => p.replace('/api', '').replace(':provider', 'google')
 async function denied(route: string, who: keyof typeof cookies) {
   const [method, path] = route.split(' ');
   const r = await t.call(method, fill(path), { cookie: cookies[who], body: method === 'GET' || method === 'DELETE' ? undefined : {} });
-  return (r.status === 401 && r.json?.error === 'unauthorized') || (r.status === 403 && r.json?.error === 'Keine Berechtigung');
+  return (r.status === 401 && r.json?.error === 'Nicht angemeldet') || (r.status === 403 && r.json?.error === 'Keine Berechtigung');
 }
 
 describe('Rechte-Matrix', () => {

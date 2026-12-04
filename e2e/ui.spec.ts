@@ -173,6 +173,21 @@ test.describe('Eltern', () => {
     await expect(page.locator('.tt-name', { hasText: 'Stundenplan von Nutzer 1' })).toBeVisible();
   });
 
+  test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Neu', { exact: true }).click();
+    await page.locator('.menu-item').first().click();
+    await page.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    const pause = page.getByRole('switch', { name: 'In den Schulferien pausieren' });
+    await expect(pause).toHaveCount(0);
+    await page.locator('select').first().selectOption('weekly');
+    await expect(pause).toBeVisible();
+    const box = (await pause.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

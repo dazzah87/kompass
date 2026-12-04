@@ -1,3 +1,4 @@
+// API: Online-Kalender verbinden (Google/Microsoft per OAuth, iCloud per CalDAV) und verwalten.
 import { randomUUID } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { MAX_CALENDARS_PER_MEMBER, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.ts';

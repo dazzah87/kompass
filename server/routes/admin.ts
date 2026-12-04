@@ -1,3 +1,4 @@
+// API: Logins verwalten und Sicherungs-Export – nur Superadmin.
 import { Hono } from 'hono';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
@@ -18,7 +19,7 @@ adminRoutes.post('/users', adminOnly, async (c) => {
   const username = str(b.username, 32).toLowerCase();
   if (!validUsername(username)) return bad(c, 'Benutzername: 3–32 Zeichen, a–z, 0–9, . _ -');
   if (getDb().users.some((u) => u.username === username)) return bad(c, 'Benutzername schon vergeben');
-  if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungueltig');
+  if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
   const pwErr = passwordProblem(b.password);
   if (pwErr) return bad(c, pwErr);
   const displayName = str(b.displayName, 40) || username;
@@ -45,7 +46,7 @@ adminRoutes.patch('/users/:id', adminOnly, async (c) => {
     user.memberId = target;
   }
   if (b.role !== undefined) {
-    if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungueltig');
+    if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
     if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
     user.role = b.role;
   }

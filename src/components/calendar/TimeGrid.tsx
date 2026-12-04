@@ -71,8 +71,9 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
                       <span className="bm">
                         {fmt(new Date(p.e.start), 'HH:mm')} – {fmt(new Date(p.e.end), 'HH:mm')}
                         {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}
+                        {/* Wer ist dabei: direkt unter dem Titel, damit es auch bei langen Terminen sichtbar ist */}
+                        {!short && <Badges e={p.e} members={members} inline />}
                       </span>
-                      {!short && <Badges e={p.e} members={members} />}
                     </button>
                   );
                 })}

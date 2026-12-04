@@ -66,7 +66,7 @@ describe('Anmeldung & Rollen', () => {
     await t.userCookie(admin, 'nutzer1', 'member');
     const tok = await t.call('POST', '/auth/token', { body: { username: 'nutzer1', password: 'nutzer1-passwort-1', name: 'Kurzbefehle' } });
     expect(tok.json.token).toMatch(/^pk_/);
-    expect((await t.call('POST', '/todos', { token: tok.json.token, body: { title: 'Milch', list: 'shopping' } })).status).toBe(201);
+    expect((await t.call('POST', '/todos', { token: tok.json.token, body: { title: 'Kaffee', list: 'shopping' } })).status).toBe(201);
     await t.call('DELETE', `/me/sessions/${tok.json.id}`, { token: tok.json.token });
     expect((await t.call('GET', '/todos', { token: tok.json.token })).status).toBe(401);
   });

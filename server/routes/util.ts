@@ -1,3 +1,4 @@
+// Gemeinsame Helfer fuer Routen: Eingaben bereinigen, Fehlerantworten, Rollen-Waechter.
 import type { Context } from 'hono';
 import { requireRole } from '../auth.ts';
 import { getDb } from '../store.ts';

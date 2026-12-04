@@ -63,3 +63,15 @@ describe('Termin-Formular', () => {
     expect(durationMinutes({ ...g, allDay: true })).toBeNull();
   });
 });
+
+describe('Serie in den Schulferien pausieren', () => {
+  it('nur bei Serien; geht beim Bearbeiten nicht verloren', () => {
+    const f = { ...initialForm({ start: new Date(2027, 2, 24, 16) }, null), title: 'Fußball', repeat: 'weekly' as const, pauseInHolidays: true };
+    const v = formToInput(f);
+    expect(typeof v !== 'string' && v.pauseInHolidays).toBe(true);
+    const once = formToInput({ ...f, repeat: 'none' });
+    expect(typeof once !== 'string' && once.pauseInHolidays).toBe(false);
+    const local = { id: 'x', title: 'Fußball', start: '2027-03-24T15:00:00.000Z', end: '2027-03-24T16:30:00.000Z', allDay: false, memberIds: [], repeat: 'weekly', repeatUntil: null, skip: [], pauseInHolidays: true, createdBy: null, updatedAt: '' } as const;
+    expect(initialForm({ ...local, origin: 'local', calendarId: null, calendarName: 'Familie', local } as unknown as CalendarEvent, null).pauseInHolidays).toBe(true);
+  });
+});

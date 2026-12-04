@@ -23,6 +23,12 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues oben einsor
 
 ## Später
 
+### Aus der Jahres-Simulation (Vater/Mutter, 2026-12)
+- **Erinnerungen aufs iPhone** (z. B. 30 Min vor dem Termin, „Müll rausbringen“ am Abend): Web-Push für die installierte App (iOS ab 16.4). Größter Wunsch aus Mutter-Sicht; braucht Push-Schlüssel und Zustimmung pro Gerät.
+- **Stundenplan zum Schuljahreswechsel**: neuen Plan „gültig ab“ vorbereiten (statt am letzten Ferientag umzutippen); optional A/B-Wochen.
+- **Alter beim Geburtstag** anzeigen („🎂 Sohn wird 9“) – Geburtsjahr an der Person.
+- **Nachtmodus fürs Wand-Display als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“ starten. Bestehende: Einstellungen → Anzeige → Auto.
+
 ### Umzug auf einen gemieteten Server (VPS oder Seedbox)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn der Anbieter Dauerprogramme erlaubt.
 - Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).

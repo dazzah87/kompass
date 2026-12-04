@@ -1,3 +1,4 @@
+// API: Live-Aktualisierung per Server-Sent Events.
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import type { Topic } from '../../shared/types.ts';

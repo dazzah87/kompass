@@ -5,11 +5,20 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- Serien (z. B. Training, AG) können **in den Schulferien pausieren** – Schalter im Termin, sobald „Wiederholen“ gewählt ist. Spart das Auslassen jedes einzelnen Ferientermins.
+- Aufgaben auch **monatlich** wiederkehrend (z. B. Filter wechseln) – wieder offen am Monatsersten.
+- Einkaufsliste: ein Artikel, der schon offen draufsteht, wird nicht doppelt eingetragen („steht schon auf der Liste“).
+- Wer ist dabei? Gesichter stehen bei gemeinsamen Terminen jetzt direkt unter dem Titel – auch bei langen Terminen sichtbar.
 - `npm run update`: holt, installiert, baut, startet den Dienst neu und prüft, dass wirklich die neue Version antwortet (`/api/health` meldet dafür die Startzeit). Klare Meldungen bei Problemen.
 - Kopfzeile zeigt nur noch den aktuellen Zeitraum (keine Vorschau-Wochen mehr); geblättert wird mit den Pfeilen.
 - Stundenplan: kein „Weiteres Kind“-Knopf mehr – nur Personen mit Plan erscheinen. Neuer Plan: Einstellungen → Familie → Person → „Stundenplan anlegen“.
 - Tests „von allen Seiten“: Rechte-Matrix für jede Route und Rolle, feindliche Eingaben an jede Route, SSRF-Schreibweisen, Live-Updates, Nutzerverwaltung, Export; Mindest-Abdeckung in `npm run check` (Zeilen 80 % → 93 %).
 - Gemeinsame Termine (ab zwei Personen) zeigen Foto bzw. Emoji aller Beteiligten – in Woche, 2 Wochen und Monat (iPhone-Monat: ausgeblendet, zu schmal). Termine einer Person tragen nur ihre Farbe, ohne Kürzel oder Gesicht (ruhiger). Farbe gemeinsamer Termine = erste Person.
+
+### Geändert
+- Fehlermeldungen durchgehend auf Deutsch mit Umlauten (z. B. „Rolle ungültig“ statt „ungueltig“, „Nicht angemeldet“ statt „unauthorized“).
+- Jede Server-Datei beginnt mit einer Zeile, wofür sie da ist.
+- Datenstand 9 (neue Felder; ältere Kompass-Versionen starten damit bewusst nicht).
 
 ### Sicherheit
 - Kalender-Links/CalDAV: private Adressen in versteckter IPv6-Schreibweise (z. B. `[::ffff:127.0.0.1]`, NAT64, 6to4, Teredo) und weitere interne Bereiche werden jetzt erkannt und blockiert.

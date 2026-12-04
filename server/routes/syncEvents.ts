@@ -1,3 +1,4 @@
+// API: Termine in verbundenen Online-Kalendern anlegen, aendern, loeschen – nur Eltern.
 import { Hono } from 'hono';
 import type { RemoteRef } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';

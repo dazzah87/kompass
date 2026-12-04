@@ -1,11 +1,11 @@
 import { Check, Repeat, Trash2 } from 'lucide-react';
-import type { Member, Repeat as RepeatT, Todo } from '../../../shared/types';
+import { TODO_REPEAT_LABEL } from '../../../shared/todos';
+import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTodoMutations } from '../../hooks';
 import { colorOf, memberOf } from '../../lib/date';
 import { cssVars } from '../ui';
 
-export const REPEAT_LABEL: Record<RepeatT, string> = { none: 'einmalig', daily: 'täglich', weekly: 'wöchentlich' };
 
 export const sortTodos = (a: Todo, b: Todo) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt);
 
@@ -28,7 +28,7 @@ export function TodoRow({ t, members, showMember = true }: { t: Todo; members: M
         {((showMember && m) || t.repeat !== 'none') && (
           <div className="meta">
             {showMember && m && <span>{m.emoji} {m.name}</span>}
-            {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {REPEAT_LABEL[t.repeat]}</span>}
+            {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
           </div>
         )}
       </div>

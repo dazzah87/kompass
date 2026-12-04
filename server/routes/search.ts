@@ -1,3 +1,4 @@
+// API: Suche ueber Termine, Aufgaben und Listen.
 import { Hono } from 'hono';
 import type { SearchResult } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';

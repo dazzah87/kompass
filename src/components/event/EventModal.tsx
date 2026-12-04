@@ -30,7 +30,7 @@ export function EventModal({ src, onClose }: { src: CalendarEvent | EventDraft; 
 }
 
 function EventEditor({ existing, src, onClose }: { existing: CalendarEvent | null; src: CalendarEvent | EventDraft; onClose: () => void }) {
-  const { members, me, canManage } = useApp();
+  const { members, me, canManage, settings } = useApp();
   const accounts = useSyncAccounts();
   const [f, setF] = useState<EventForm>(() => initialForm(src, me.memberId));
   const [more, setMore] = useState(Boolean(f.location || f.notes || f.repeat !== 'none'));
@@ -102,6 +102,12 @@ function EventEditor({ existing, src, onClose }: { existing: CalendarEvent | nul
                 <div className="field"><label>bis (optional)</label><input type="date" value={f.repeatUntil} min={f.date} onChange={(e) => set({ repeatUntil: e.target.value })} /></div>
               )}
             </div>}
+            {!toRemote && f.repeat !== 'none' && (
+              <label className="row pause-row">
+                <span className="grow">In den Schulferien pausieren{!settings.holidays.school && <small className="hint"> – Schulferien in Einstellungen → Familie einschalten</small>}</span>
+                <Switch on={f.pauseInHolidays} onChange={(pauseInHolidays) => set({ pauseInHolidays })} label="In den Schulferien pausieren" />
+              </label>
+            )}
             <div className="field"><input value={f.location} onChange={(e) => set({ location: e.target.value })} placeholder="Ort" maxLength={120} aria-label="Ort" /></div>
             <div className="field"><textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Notiz" maxLength={1000} aria-label="Notiz" /></div>
           </>

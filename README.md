@@ -20,14 +20,14 @@ Die Daten bleiben auf eurem eigenen Rechner.
 - Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** – Änderungen vom Handy erscheinen nach spätestens einer Minute. Alternativ „nur lesen“ per Kalender-Link.
 - Bis zu 5 Konten pro Person; jede Person hat **ihre Pastellfarbe** und ein **Foto**.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
-- Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar).
+- Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
 - Ansichten **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“); am iPhone als Tagesliste.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 
 **Schule & Kinder**
 - **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“.
-- **Aufgaben** pro Person mit Fortschrittsring; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
-- **To-Do- und Einkaufsliste**; neue Einträge unterwegs per iPhone.
+- **Aufgaben** pro Person mit Fortschrittsring, auch täglich, wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“.
+- **To-Do- und Einkaufsliste**; neue Einträge unterwegs per iPhone – was schon auf der Einkaufsliste steht, kommt nicht doppelt drauf.
 
 **Alltag**
 - Uhr, Wetter, Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.

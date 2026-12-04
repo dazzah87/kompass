@@ -102,12 +102,14 @@ export interface LocalEvent {
   repeatUntil: string | null;
   /** Ausgelassene Vorkommen (YYYY-MM-DD des jeweiligen Beginns) */
   skip: string[];
+  /** Serie faellt in den Schulferien aus (z. B. Training, AG) – nach den eingestellten Bundeslaendern */
+  pauseInHolidays?: boolean;
   createdBy: string | null;
   updatedAt: string;
 }
 
 export type TodoList = 'chores' | 'todo' | 'shopping';
-export type Repeat = 'none' | 'daily' | 'weekly';
+export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly';
 
 export interface Todo {
   id: string;

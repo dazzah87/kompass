@@ -1,5 +1,7 @@
+// API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
 import { Hono } from 'hono';
-import type { Meal, MealSlot, Repeat, Todo, TodoList } from '../../shared/types.ts';
+import { isTodoRepeat } from '../../shared/todos.ts';
+import type { Meal, MealSlot, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
 import { bad, body, isDateKey, manage, memberRef, notFound, str } from './util.ts';
@@ -15,9 +17,13 @@ todoRoutes.post('/todos', async (c) => {
   const b = await body(c);
   const title = str(b.title, 120);
   if (!title) return bad(c, 'Titel erforderlich');
+  const list: TodoList = LISTS.includes(b.list) ? b.list : 'todo';
+  // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
+  const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+  if (same) return c.json({ ...same, duplicate: true });
   const t: Todo = {
-    id: uid(), title, list: LISTS.includes(b.list) ? b.list : 'todo', memberId: memberRef(b.memberId),
-    done: false, doneAt: null, repeat: (['daily', 'weekly'].includes(b.repeat) ? b.repeat : 'none') as Repeat,
+    id: uid(), title, list, memberId: memberRef(b.memberId),
+    done: false, doneAt: null, repeat: isTodoRepeat(b.repeat) ? b.repeat : 'none',
     createdAt: nowIso(), createdBy: c.get('user').id,
   };
   getDb().todos.push(t);
@@ -32,7 +38,7 @@ todoRoutes.patch('/todos/:id', async (c) => {
   if (typeof b.done === 'boolean' && b.done !== t.done) { t.done = b.done; t.doneAt = b.done ? nowIso() : null; }
   if (str(b.title, 120)) t.title = str(b.title, 120);
   if (b.memberId !== undefined) t.memberId = memberRef(b.memberId);
-  if (['none', 'daily', 'weekly'].includes(b.repeat)) t.repeat = b.repeat;
+  if (isTodoRepeat(b.repeat)) t.repeat = b.repeat;
   save('todos');
   return c.json(t);
 });
@@ -63,7 +69,7 @@ todoRoutes.get('/meals', (c) => {
 todoRoutes.put('/meals/:date/:slot', async (c) => {
   const date = c.req.param('date');
   const slot = c.req.param('slot') as MealSlot;
-  if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Slot ungueltig');
+  if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Mahlzeit ungültig');
   const title = str((await body(c)).title, 120);
   const db = getDb();
   db.meals = db.meals.filter((m) => !(m.date === date && m.slot === slot));

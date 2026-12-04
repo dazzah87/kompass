@@ -1,3 +1,4 @@
+// Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { nextFreePastel } from '../shared/palette.ts';
@@ -5,6 +6,7 @@ import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
 import { DB_VERSION, migrate, seed, uid, type Db } from './schema.ts';
+import { reopens } from '../shared/todos.ts';
 
 export { DB_VERSION, migrate, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
 
@@ -51,7 +53,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
 export function assertNotNewer(raw: unknown) {
   const v = (raw as { version?: unknown } | null)?.version;
   if (typeof v === 'number' && v > DB_VERSION) {
-    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: git pull && npm install && npm run build`);
+    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`);
   }
 }
 
@@ -105,7 +107,7 @@ export function maintainTodos(now = new Date()) {
   for (const t of db.todos) {
     if (!t.done || !t.doneAt) continue;
     const doneDay = dateKey(new Date(t.doneAt));
-    if ((t.repeat === 'daily' && doneDay < today) || (t.repeat === 'weekly' && doneDay < weekStart)) {
+    if (reopens(t.repeat, doneDay, today, weekStart)) {
       t.done = false;
       t.doneAt = null;
       changed = true;

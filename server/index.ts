@@ -1,3 +1,4 @@
+// Startpunkt: .env laden, Datenbank oeffnen, Sync starten, HTTP-Server auf PORT. Laeuft direkt mit Node (natives TypeScript).
 import { existsSync } from 'node:fs';
 import { serve } from '@hono/node-server';
 

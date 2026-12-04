@@ -41,7 +41,7 @@ describe('Live-Aktualisierung', () => {
     expect(a.res.headers.get('content-type')).toMatch(/text\/event-stream/);
     expect(await a.next()).toEqual({ event: 'hello', data: 'ok' });
     expect(await b.next()).toEqual({ event: 'hello', data: 'ok' });
-    await t.call('POST', '/todos', { cookie: admin, body: { title: 'Brot', list: 'shopping' } });
+    await t.call('POST', '/todos', { cookie: admin, body: { title: 'Butter', list: 'shopping' } });
     expect(await a.next()).toEqual({ event: 'change', data: 'todos' });
     expect(await b.next()).toEqual({ event: 'change', data: 'todos' });
     await a.close(); await b.close();

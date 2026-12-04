@@ -1,3 +1,4 @@
+// API: Familien-Einstellungen (Wand-Display: nur Design) und Personen.
 import { Hono } from 'hono';
 import { mergeSettings } from '../../shared/settings.ts';
 import type { Env } from '../auth.ts';

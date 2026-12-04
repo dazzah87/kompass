@@ -1,3 +1,4 @@
+// API: Profilfotos der Personen (Typ per Magic Bytes geprueft, max. 2 MB).
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Hono } from 'hono';

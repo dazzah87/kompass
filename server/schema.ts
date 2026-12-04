@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 8;
+export const DB_VERSION = 9;
 
 export interface Session {
   id: string;
@@ -128,6 +128,11 @@ export function migrate(raw: any): Db {
     // Feiertage/Schulferien nur abrufen, was eingeschaltet ist: Zwischenspeicher neu aufbauen
     db.holidayCache = null;
     db.version = 8;
+  }
+  if (db.version === 8) {
+    // Neu: Serien koennen in den Schulferien pausieren (Feld optional), Aufgaben auch monatlich.
+    // Keine Daten zu aendern – die Version schuetzt nur davor, mit einer aelteren Kompass-Version zu starten.
+    db.version = 9;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables'] as const) db[k] ??= [];
   db.holidayCache ??= null;

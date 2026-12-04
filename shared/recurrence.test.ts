@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { occurrences } from './recurrence';
+import { inRanges, occurrences } from './recurrence';
 import type { LocalEvent } from './types';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -49,5 +49,19 @@ describe('occurrences', () => {
   it('täglich über Jahre bleibt begrenzt und schnell', () => {
     const daily = ev({ allDay: true, start: '2020-01-01', end: '2020-01-02', repeat: 'daily' });
     expect(occurrences(daily, local(2026, 12, 1), local(2026, 12, 7, 23))).toHaveLength(7);
+  });
+});
+
+describe('inRanges (Schulferien)', () => {
+  const ferien = [{ start: '2027-03-29', end: '2027-04-09' }];
+  it('Ende inklusive, ganztägig und mit Uhrzeit (lokaler Tag)', () => {
+    expect(inRanges('2027-03-29', ferien)).toBe(true);
+    expect(inRanges('2027-04-09', ferien)).toBe(true);
+    expect(inRanges('2027-04-10', ferien)).toBe(false);
+    expect(inRanges('2027-03-28', ferien)).toBe(false);
+    // 30.03. 00:30 Uhr in Berlin = 29.03. 22:30 UTC -> lokaler Tag zaehlt
+    expect(inRanges('2027-03-28T22:30:00.000Z', [{ start: '2027-03-29', end: '2027-03-29' }])).toBe(true);
+    expect(inRanges('2027-04-10T15:00:00.000Z', ferien)).toBe(false);
+    expect(inRanges('2027-04-01', [])).toBe(false);
   });
 });

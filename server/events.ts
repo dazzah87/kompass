@@ -53,6 +53,7 @@ export function parseEvent(b: Record<string, unknown>, prev?: LocalEvent): Resul
       repeatUntil: repeat === 'none' ? null : (until as string | null),
       // Ausnahmen gelten nur fuer dieselbe Serie: bei geaendertem Beginn/Rhythmus verwerfen
       skip: prev && prev.start === start && prev.repeat === repeat ? prev.skip : [],
+      pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
     },
   };
 }

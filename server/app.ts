@@ -1,3 +1,4 @@
+// App-Fabrik: Sicherheits-Header, Groessenlimits, Anmeldepflicht, alle API-Bereiche und die gebaute Oberflaeche (dist/).
 import { existsSync } from 'node:fs';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
@@ -58,7 +59,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));
 
   for (const r of [authRoutes, adminRoutes, familyRoutes, photoRoutes, calendarRoutes, eventRoutes, syncRoutes, syncEventRoutes, timetableRoutes, todoRoutes, searchRoutes, streamRoutes]) app.route('/api', r);
-  app.all('/api/*', (c) => c.json({ error: 'not found' }, 404));
+  app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
 
   if (serveWeb) {
     app.use('*', serveStatic({ root: './dist' }));

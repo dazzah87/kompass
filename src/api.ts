@@ -28,7 +28,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
-export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string };
+export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean };
 export type UserInput = { username: string; displayName: string; role: Role; password: string; memberId: string | null; createPerson?: boolean };
 export type CalendarInput = { provider: CalendarProvider; url: string; account: string; name?: string; memberId: string | null };
 
@@ -105,7 +105,8 @@ export const api = {
 
   // Aufgaben & Listen
   todos: () => req<Todo[]>('GET', '/todos'),
-  addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo>('POST', '/todos', t),
+  /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
+  addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo & { duplicate?: true }>('POST', '/todos', t),
   updateTodo: (id: string, t: Partial<Todo>) => req<Todo>('PATCH', `/todos/${id}`, t),
   deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
   clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),

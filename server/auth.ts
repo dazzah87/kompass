@@ -1,3 +1,4 @@
+// Anmeldung: Sitzungen und API-Tokens (nur Hash gespeichert), Cookies, CSRF-Schutz und Rollenpruefung.
 import { createHash, randomBytes } from 'node:crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -97,9 +98,9 @@ function sameOrigin(c: Context): boolean {
 
 export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   const r = resolve(c);
-  if (!r) return c.json({ error: 'unauthorized' }, 401);
+  if (!r) return c.json({ error: 'Nicht angemeldet' }, 401);
   if (r.viaCookie && c.req.method !== 'GET' && c.req.method !== 'HEAD' && !sameOrigin(c)) {
-    return c.json({ error: 'forbidden (origin)' }, 403);
+    return c.json({ error: 'Anfrage von fremder Seite blockiert' }, 403);
   }
   // Laufzeit verlaengern – auch im Browser-Cookie, sonst laeuft es trotz Nutzung ab
   if (touch(r.session, r.user) && r.viaCookie) setSessionCookie(c, r.token, r.user);

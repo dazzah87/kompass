@@ -166,3 +166,7 @@ a.btn { text-decoration: none; }
 .region-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
 .region-chips .chip-btn { height: 44px; }
 .accent-text { color: var(--pill); font-weight: 700; }
+
+/* Termin-Formular: Serie in den Schulferien pausieren */
+.pause-row { gap: 10px; margin: -2px 0 12px; font-weight: 650; min-height: 44px; }
+.pause-row .hint { display: block; font-weight: 500; }

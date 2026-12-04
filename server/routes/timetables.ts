@@ -1,3 +1,4 @@
+// API: Stundenplaene (lesen alle, aendern nur Eltern).
 import { Hono } from 'hono';
 import { parseTimetable } from '../../shared/timetable.ts';
 import type { Env } from '../auth.ts';

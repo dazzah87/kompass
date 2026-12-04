@@ -1,3 +1,4 @@
+// API: Status, Ersteinrichtung, Login/Logout, Tokens; eigenes Konto (Profil, Passwort, Sitzungen).
 import { Hono } from 'hono';
 import type { SessionInfo } from '../../shared/types.ts';
 import {

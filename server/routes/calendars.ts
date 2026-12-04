@@ -1,3 +1,4 @@
+// API: Kalender-Links (iCal, nur lesen) anlegen, aendern, testen, neu laden – max. 5 pro Person.
 import { Hono } from 'hono';
 import { providerFromUrl } from '../../shared/providers.ts';
 import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, type CalendarSourcePrivate } from '../../shared/types.ts';
@@ -21,7 +22,7 @@ calendarRoutes.get('/calendars', (c) => c.json(getDb().calendars.map(publicSourc
 
 calendarRoutes.post('/calendars', manage, async (c) => {
   const b = await body(c);
-  if (!PROVIDERS.includes(b.provider)) return bad(c, 'Anbieter ungueltig');
+  if (!PROVIDERS.includes(b.provider)) return bad(c, 'Anbieter ungültig');
   // Bekannter Link (z. B. icloud.com) schlaegt die Auswahl "Anderer"
   const provider: CalendarProvider = b.provider === 'ics' ? providerFromUrl(str(b.url, 2000)) ?? 'ics' : b.provider;
   const memberId = memberRef(b.memberId);

@@ -15,6 +15,8 @@ export interface EventForm {
   repeat: EventRepeat;
   /** '' = ohne Ende */
   repeatUntil: string;
+  /** Serie faellt in den Schulferien aus */
+  pauseInHolidays: boolean;
   location: string;
   notes: string;
 }
@@ -25,7 +27,7 @@ const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id'
 function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'location' | 'notes'> & Partial<LocalEvent>): EventForm {
   const base = {
     title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
-    repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '',
+    repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '', pauseInHolidays: e.pauseInHolidays ?? false,
   };
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
   const s = new Date(e.start);
@@ -42,7 +44,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   const end = addHours(start, 1);
   return {
     title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: format(start, 'HH:mm'), to: format(end, 'HH:mm'),
-    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', location: '', notes: '',
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, location: '', notes: '',
   };
 }
 
@@ -53,6 +55,7 @@ export function formToInput(f: EventForm): EventInput | string {
   const extra = {
     title: f.title.trim(), memberIds: f.memberIds, location: f.location, notes: f.notes,
     repeat: f.repeat, repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
+    pauseInHolidays: f.repeat !== 'none' && f.pauseInHolidays,
   };
   if (f.allDay) {
     const last = f.endDate < f.date ? f.date : f.endDate;

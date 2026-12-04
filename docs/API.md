@@ -37,10 +37,10 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | POST | `/sync/events` `{accountId, calendarId, …Termin}` | Eltern | Termin im Online-Kalender anlegen |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 100 Tage) |
-| POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, location, notes}` |
+| POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{periods:[{start,end}], cells:{"1-0":{subject, room?}}}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0) |
-| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle | `list`: `chores`/`todo`/`shopping`; `{done:true}` hakt ab |
+| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`weekly`/`monthly`; `{done:true}` hakt ab. Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |
@@ -49,7 +49,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | GET | `/admin/export` | Admin | JSON-Sicherung (ohne Passwörter) |
 
 **Ganztägige Termine**: `start`/`end` als `YYYY-MM-DD`, Ende **exklusiv** (ein Tag: `2026-12-24` bis `2026-12-25`). Sonst ISO-Zeitstempel.
-**Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie.
+**Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie. `pauseInHolidays: true` lässt Vorkommen in den Schulferien (eingestellte Bundesländer) weg.
 **Feiertage/Schulferien** erscheinen in `GET /events` mit `origin: 'holiday'` (Quelle: openholidaysapi.org; `settings.holidays.region` = Feiertage, `settings.holidays.schoolRegions` = Schulferien, auch mehrere Länder).
 **Kalender-Anbieter**: `provider` = `google|outlook|icloud|ics` (bei `ics` wird ein bekannter Link automatisch erkannt).
 

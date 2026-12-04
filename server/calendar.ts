@@ -1,9 +1,9 @@
 // Kalender: iCal-Feeds lesen (mit Cache), eigene Termine/Serien aufloesen, alles zusammenfuehren.
 import ical, { type VEvent } from 'node-ical';
-import { occurrences } from '../shared/recurrence.ts';
+import { inRanges, occurrences } from '../shared/recurrence.ts';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { demoEvents } from './demo.ts';
-import { holidayEvents } from './holidays.ts';
+import { holidayEvents, holidayItems } from './holidays.ts';
 import { remoteEvents } from './sync/service.ts';
 import { fetchIcs } from './net.ts';
 import { getDb, nowIso, save } from './store.ts';
@@ -98,8 +98,11 @@ function feedEvents(src: SrcInfo, entry: Pick<CacheEntry, 'data'>, from: Date, t
 }
 
 /** Eigene Termine (inkl. Serien) als Vorkommen im Zeitraum */
-export function localEvents(events: LocalEvent[], from: Date, to: Date): CalendarEvent[] {
-  return events.flatMap((e) => occurrences(e, from, to).map((o) => ({
+/** Eigene Termine im Zeitraum; Serien mit „in den Ferien pausieren“ entfallen in `pauses` (Schulferien). */
+export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: { start: string; end: string }[] = []): CalendarEvent[] {
+  return events.flatMap((e) => occurrences(e, from, to)
+    .filter((o) => !(e.pauseInHolidays && e.repeat !== 'none' && inRanges(o.start, pauses)))
+    .map((o) => ({
     id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
     title: e.title, start: o.start, end: o.end, allDay: e.allDay, location: e.location, notes: e.notes,
     memberIds: e.memberIds, origin: 'local' as const, calendarId: null, calendarName: 'Familie', local: e,
@@ -114,7 +117,8 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
     return entry ? feedEvents(src, entry, from, to) : [];
   }));
   const remote = await remoteEvents(from, to);
-  return [...holidayEvents(from, to), ...feeds.flat(), ...remote, ...localEvents(db.events, from, to)].sort((a, b) => a.start.localeCompare(b.start));
+  const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
+  return [...holidayEvents(from, to), ...feeds.flat(), ...remote, ...localEvents(db.events, from, to, schoolHolidays)].sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

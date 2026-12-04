@@ -38,11 +38,21 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
+describe('migrate v8 -> v9', () => {
+  it('hebt nur die Version (neue Felder sind optional), Daten bleiben gleich', () => {
+    const old = { ...seed(), version: 8 } as Record<string, unknown>;
+    const before = JSON.stringify({ ...old, version: 0 });
+    const db = migrate(old);
+    expect(db.version).toBe(9);
+    expect(JSON.stringify({ ...db, version: 0 })).toBe(before);
+  });
+});
+
 describe('migrate v7 -> v8', () => {
   it('leert den Feiertags-Speicher (merkt sich jetzt, was abgerufen wurde)', () => {
     const old = { ...seed(), version: 7, holidayCache: { region: 'BE', schoolRegions: ['BE'], fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(8);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.holidayCache).toBeNull();
   });
 });

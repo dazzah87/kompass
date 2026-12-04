@@ -1,6 +1,6 @@
 // API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Essen, Suche) ueber die echte App.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getDb } from './store';
+import { getDb, maintainTodos } from './store';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
@@ -86,6 +86,30 @@ describe('Termine', () => {
 });
 
 describe('Aufgaben & Listen', () => {
+  it('Einkaufsliste: gleicher offener Eintrag wird nicht doppelt angelegt (Groß/klein egal)', async () => {
+    const first = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'shopping' } });
+    expect(first.status).toBe(201);
+    const again = await t.call('POST', '/todos', { cookie: admin, body: { title: 'hafermilch ', list: 'shopping' } });
+    expect(again.status).toBe(200);
+    expect(again.json).toMatchObject({ id: first.json.id, duplicate: true });
+    // abgehakt -> neu eintragen ist wieder erlaubt; in anderen Listen keine Sperre
+    await t.call('PATCH', `/todos/${first.json.id}`, { cookie: admin, body: { done: true } });
+    expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'shopping' } })).status).toBe(201);
+    expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'todo' } })).status).toBe(201);
+    expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'todo' } })).status).toBe(201);
+  });
+
+  it('monatliche Aufgaben werden am Monatsersten wieder offen', async () => {
+    const r = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Filter wechseln', list: 'chores', repeat: 'monthly' } });
+    expect(r.json.repeat).toBe('monthly');
+    const todo = getDb().todos.find((x) => x.id === r.json.id)!;
+    todo.done = true; todo.doneAt = '2027-03-30T10:00:00.000Z';
+    maintainTodos(new Date('2027-03-31T12:00:00'));
+    expect(todo.done).toBe(true);
+    maintainTodos(new Date('2027-04-01T08:00:00'));
+    expect(todo.done).toBe(false);
+  });
+
   it('anlegen, abhaken, umbenennen, löschen, Erledigte einer Liste entfernen', async () => {
     const a = (await send('POST', '/todos', { title: 'Milch', list: 'shopping' })).json;
     const b = (await send('POST', '/todos', { title: 'Müll', list: 'chores', repeat: 'weekly' })).json;

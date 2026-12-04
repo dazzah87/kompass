@@ -29,7 +29,7 @@ case "${1:-}" in
     exit 0 ;;
   start)
     [ -f "$PLIST" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
-    running || launchctl bootstrap "gui/$(id -u)" "$PLIST"
+    running || launchctl bootstrap "gui/$(id -u)" "$PLIST" || { sleep 2; running || launchctl bootstrap "gui/$(id -u)" "$PLIST"; }
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
     if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$PLIST" ]; then echo "○ Dienst angehalten (Autostart bei nächster Anmeldung)."; else echo "○ Dienst nicht eingerichtet."; fi
@@ -62,7 +62,16 @@ cat >"$PLIST" <<PL
   <key>StandardErrorPath</key><string>$(xml "$LOGDIR")/server.log</string>
 </dict></plist>
 PL
+# Neustart: bootout arbeitet im Hintergrund weiter. Ein zu fruehes bootstrap scheitert mit
+# „Bootstrap failed: 5: Input/output error“ -> warten, bis der alte Dienst weg ist, und notfalls wiederholen.
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+for _ in $(seq 1 20); do running || break; sleep 0.5; done
+ok=0
+for try in 1 2 3 4 5; do
+  if launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null; then ok=1; break; fi
+  running && { ok=1; break; } # inzwischen doch angemeldet
+  echo "  Dienst noch nicht bereit – neuer Versuch ($try/5) …"; sleep 2
+done
+[ "$ok" = 1 ] || { echo "✘ Dienst ließ sich nicht anmelden. Abmelden und neu versuchen: npm run service:stop && npm run service:install"; exit 1; }
 echo "✔ Dienst läuft. Log: $LOGDIR/server.log"
 echo "  Einrichtungscode (beim ersten Start): grep Einrichtungscode \"$LOGDIR/server.log\""

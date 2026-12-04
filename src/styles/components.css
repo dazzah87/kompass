@@ -190,8 +190,8 @@ a.btn { text-decoration: none; }
 }
 /* Schalter: 32 px sichtbar, aber 44 px Tippflaeche (Touch-first) */
 .switch::before { content: ''; position: absolute; inset: -6px -4px; }
-.seg button { min-height: 38px; }
-.btn.logout { width: 100%; margin: 4px 0 14px; }
+.seg button { min-height: 44px; } /* Touch-first: mind. 44 px */
+.btn.logout { display: flex; width: 100%; max-width: 320px; margin: 4px auto 14px; } /* zerstoererisch: zuletzt, nicht bildschirmbreit */
 
 /* Aufgaben-Spalten: in schmalen Spalten (4 Personen am iPad) etwas kompakter, damit Woerter seltener getrennt werden */
 .board > .card { container-type: inline-size; }

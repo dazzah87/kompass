@@ -12,6 +12,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
   - Am iPhone steht eine Auswahl mit vielen Optionen in einer Reihe über die volle Breite.
   - Konto: „Abmelden“ ganz unten, API-Schlüssel nur unter „Erweitert“.
   - Daten: Hinweis auf die automatischen Sicherungen.
+  - Auswahlknöpfe mind. 44 px hoch; „Abmelden“ am iPad nicht mehr bildschirmbreit; „Erledigtes aufräumen nach [7] Tagen“.
+  - Fenster, Menüs und Meldungen liegen immer über der ganzen Seite (nicht in einer Karte eingeklemmt).
 - **Kalender, Aufgaben, Stundenplan**:
   - Kurze Termine einzeilig („13:00 Titel“) statt abgeschnittener Uhrzeiten; sehr schmale Termine zeigen nur den Titel.
   - Wochentag und Datum stehen zusammen.

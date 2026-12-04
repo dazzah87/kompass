@@ -111,7 +111,7 @@
   .only-compact { display: grid !important; }
   .fab.hide-on-settings { display: none; }
   .dayhead { font-size: 16px; padding-left: 8px; }
-  .dayhead .num { min-width: 30px; height: 30px; }
+  .dayhead .num { height: 30px; }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }
   .board .card { min-height: 0; }
   .settings { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }

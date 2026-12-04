@@ -74,7 +74,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
           </form>
         </Modal>
       )}
-      <Card title="Neues Login" hint={<>Rolle <b>Elternteil</b> für dich und deine Frau, <b>Wand-Display</b> fürs iPad (darf Termine und Aufgaben pflegen, aber keine Einstellungen).</>}>
+      <Card title="Neues Login" hint={<>Rolle <b>Elternteil</b> für Eltern, <b>Wand-Display</b> fürs iPad (darf Termine und Aufgaben pflegen, aber keine Einstellungen).</>}>
         <form onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
           <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
             <div className="field"><label>Benutzername</label><input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase() })} autoCapitalize="none" autoCorrect="off" placeholder="z. B. nutzer1" /></div>

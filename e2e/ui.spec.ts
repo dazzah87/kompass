@@ -389,6 +389,24 @@ test.describe('Eltern', () => {
       expect(seg!.width).toBeGreaterThan(card!.width * 0.8);
     }
     await expect(page.locator('.set-row', { hasText: 'Bildschirm wachhalten' }).getByRole('switch')).toBeVisible();
+    // Touch-first: jeder Auswahlknopf mind. 44 px hoch
+    const heights = await page.locator('.pane .seg button').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  });
+
+  test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Logins' }).click();
+    await page.locator('.pane .card').getByRole('button', { name: 'Passwort' }).first().click();
+    const bg = page.locator('.modal-bg');
+    await expect(bg).toBeVisible();
+    expect(await bg.evaluate((el) => el.parentElement === document.body)).toBe(true);
+    expect(await bg.boundingBox()).toMatchObject({ x: 0, y: 0, width: IPAD.width, height: IPAD.height });
+    await page.getByRole('button', { name: 'Schließen' }).click();
+    await page.goto('/#/calendar');
+    await page.getByLabel('Ansicht', { exact: true }).click();
+    expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);
   });
 
   test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel nur „Erweitert“', async ({ page }) => {
@@ -402,8 +420,10 @@ test.describe('Eltern', () => {
     await expect(quick).toBeVisible(); // ohne „Allgemein“ hier erreichbar
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(page.getByText('Neuer API-Schlüssel')).toHaveCount(0);
-    const last = page.locator('.pane > *').nth(-2); // vor der Versionszeile
-    await expect(last).toHaveText(/Abmelden/);
+    const logout = page.getByTestId('logout');
+    const cards = await page.locator('.pane .card').evaluateAll((cs) => Math.max(...cs.map((c) => c.getBoundingClientRect().bottom)));
+    expect((await logout.boundingBox())!.y).toBeGreaterThan(cards); // nach allen Karten
+    expect((await logout.boundingBox())!.width).toBeLessThanOrEqual(320); // am iPad nicht bildschirmbreit
     await setAdv(true);
     await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
     await page.locator('.tab', { hasText: 'Anzeige' }).click();

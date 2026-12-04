@@ -54,8 +54,8 @@ export function GeneralSettings() {
       </Card>
 
       <Card title="Aufgaben & Funktionen">
-        <SetRow title="Erledigtes aufräumen nach" hint="Tagen – gilt für einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
-          <NumberInput value={s.todos.keepDoneDays} min={0} max={60} label="Tage" onChange={(v) => save.mutate({ todos: { keepDoneDays: v } })} />
+        <SetRow title="Erledigtes aufräumen" hint="einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
+          <span className="hour-range">nach <NumberInput value={s.todos.keepDoneDays} min={0} max={60} label="Tage" onChange={(v) => save.mutate({ todos: { keepDoneDays: v } })} /> Tagen</span>
         </SetRow>
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen, mit Einkaufsliste"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
       </Card>

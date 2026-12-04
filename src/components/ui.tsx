@@ -2,6 +2,11 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
+import { createPortal } from 'react-dom';
+
+/** Ueberlagerungen (Fenster, Menues, Meldungen) immer direkt in <body>: so bleiben sie bildschirmfuellend,
+ *  auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …). */
+export const overlay = (node: ReactNode) => createPortal(node, document.body);
 
 export const cssVars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
@@ -43,7 +48,7 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
 }
 
 export function Modal({ title, onClose, children, color }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string }) {
-  return (
+  return overlay(
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" style={color ? { borderTop: `6px solid ${color}` } : undefined}>
         <div className="row sp" style={{ marginBottom: 16, flexWrap: 'nowrap' }}>
@@ -70,11 +75,11 @@ export function Popover({ anchor, onClose, children, className, up }: {
     const top = up ? Math.max(8, a.top - p.height - 8) : Math.min(a.bottom + 8, window.innerHeight - p.height - 8);
     setPos({ left, top });
   }, [anchor, up]);
-  return (
+  return overlay(
     <>
       <div className="popover-bg" onClick={onClose} />
       <div ref={ref} className={`popover ${className ?? ''}`} style={pos} role="menu">{children}</div>
-    </>
+    </>,
   );
 }
 
@@ -109,7 +114,7 @@ export function MultiMemberPicker({ members, value, onChange, size = 40 }: {
 
 /** Meldung unten am Bildschirm, optional mit "Rueckgaengig" */
 export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () => void; onClose: () => void }) {
-  return (
+  return overlay(
     <div className="toast" role="status">
       <span>{text}</span>
       {onUndo && <button className="btn sm" onClick={() => { onUndo(); onClose(); }}>Rückgängig</button>}

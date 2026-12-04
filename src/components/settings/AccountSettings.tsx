@@ -77,7 +77,7 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
           </>
         )}
       </Card>
-      <button className="btn danger logout" onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
+      <button className="btn danger logout" data-testid="logout" onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
 import { testApp } from './test-utils';
-import { decrypt, phone } from './push/testPhone.ts';
+import { decrypt, phone } from './test-push.ts';
 
 const t = testApp();
 let admin = '';
@@ -58,7 +58,9 @@ describe('Erinnerungen', () => {
     const at = start.getTime() - 15 * 60_000;
     const mk = (title: string, memberIds: string[]) => t.call('POST', '/events', { cookie: admin, body: { title, start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds, location: 'Praxis' } });
     await mk('Zahnarzt', [parent.user.memberId]);
-    await mk('Fremd', ['m-2']);
+    // Termin des anderen Elternteils (Kinder zaehlen bei „Meine“ mit – s. push-todos.test.ts)
+    const other = (await t.userCookie(admin, 'eltern9', 'member')).user.memberId;
+    await mk('Fremd', [other]);
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(1);

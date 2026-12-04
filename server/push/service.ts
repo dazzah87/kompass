@@ -4,7 +4,9 @@ import { dueReminders, eventWindow, reminderMessage, type PushMessage } from '..
 import { sessionAlive } from '../auth.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
-import { addDay, zonedTime } from '../../shared/zone.ts';
+import { addDay, localDay, zonedTime } from '../../shared/zone.ts';
+import { canHaveTimetable } from '../../shared/timetable.ts';
+import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
 import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
@@ -65,6 +67,9 @@ export async function sendToUser(userId: string, msg: PushMessage): Promise<numb
   return results.filter((r) => r === 'ok').length;
 }
 
+/** Kinder = Personen ohne Eltern-Login und unter 18 (wie beim Stundenplan) */
+const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, localDay(Date.now(), TZ))).map((m) => m.id));
+
 /** Eine Runde: alles seit der letzten Pruefung bis jetzt */
 export async function checkReminders(now = Date.now()): Promise<number> {
   const db = getDb();
@@ -78,8 +83,9 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
   const { from, to } = eventWindow(last, now);
   const events = await getEvents(from, to);
-  const due = dueReminders(events, users, last, now);
-  const todos = dueTodoReminders(db.todos, users, last, now, TZ);
+  const kids = kidIds();
+  const due = dueReminders(events, users, last, now, kids);
+  const todos = dueTodoReminders(db.todos, users, last, now, TZ, kids);
   const sends = [
     ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))),
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo))),
@@ -89,7 +95,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const monday = weekly.length ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
   if (monday) {
     const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
-    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ))));
+    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids))));
   }
   await Promise.all(sends);
   return sends.length;

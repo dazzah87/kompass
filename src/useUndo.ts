@@ -17,8 +17,9 @@ export function useUndo() {
   const { toast } = useApp();
   const keys = useUndoKeys();
   return {
-    /** Ausblenden, nach 6 s ausfuehren (z. B. Loeschen) */
-    later: (key: string, text: string, commit: () => unknown) => toast({ text, undo: undoQueue.defer(key, commit) }),
+    /** Ausblenden, nach 6 s ausfuehren (z. B. Loeschen). `restore`: falls schon geloescht wurde (App kurz verlassen) */
+    later: (key: string, text: string, commit: () => unknown, restore?: () => unknown) =>
+      toast({ text, undo: undoQueue.defer(key, commit, () => (restore ? void restore() : toast({ text: 'Schon endgültig gelöscht – Rückgängig nicht mehr möglich' }))) }),
     /** Schon geschehen; Rueckgaengig = Gegenaktion (z. B. alte Uhrzeit wiederherstellen) */
     after: (text: string, revert?: () => unknown) => toast({ text, undo: revert ? () => void revert() : undefined }),
     hidden: (key: string) => keys.has(key),

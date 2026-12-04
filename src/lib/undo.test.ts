@@ -23,6 +23,22 @@ describe('createUndoQueue', () => {
     expect(q.isPending('a')).toBe(false);
   });
 
+  it('Rückgängig nach dem Ausführen (App kurz verlassen): Ersatz statt stiller Nichtreaktion', async () => {
+    const q = createUndoQueue(fakeTimers().timers);
+    const late = vi.fn();
+    const undo = q.defer('a', vi.fn(), late);
+    q.flush();
+    undo();
+    expect(late).toHaveBeenCalledTimes(1);
+    // derselbe Schlüssel neu gelöscht: altes Rückgängig darf das neue nicht abbrechen
+    const late2 = vi.fn();
+    const old = q.defer('b', vi.fn(), late2);
+    q.defer('b', vi.fn());
+    old();
+    expect(late2).toHaveBeenCalled();
+    expect(q.isPending('b')).toBe(true);
+  });
+
   it('Rückgängig verhindert die Ausführung', async () => {
     const ft = fakeTimers();
     const q = createUndoQueue(ft.timers);

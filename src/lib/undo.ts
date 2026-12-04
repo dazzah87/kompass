@@ -25,14 +25,17 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
   };
 
   return {
-    /** Ausblenden und spaeter ausfuehren; liefert „Rueckgaengig“. Gleicher Schluessel erneut ⇒ alter wird sofort ausgefuehrt. */
-    defer(key: string, commit: () => unknown): () => void {
+    /** Ausblenden und spaeter ausfuehren; liefert „Rueckgaengig“. Gleicher Schluessel erneut ⇒ alter wird sofort ausgefuehrt.
+     *  `late`: Rueckgaengig, nachdem schon ausgefuehrt wurde (App kurz verlassen) – z. B. neu anlegen oder Hinweis. */
+    defer(key: string, commit: () => unknown, late?: () => void): () => void {
       run(key);
-      pending.set(key, { commit, timer: timers.set(() => run(key), delay) });
+      const entry = { commit, timer: 0 };
+      entry.timer = timers.set(() => run(key), delay);
+      pending.set(key, entry);
       changed();
       return () => {
         const p = pending.get(key);
-        if (!p) return;
+        if (p !== entry) { late?.(); return; }
         timers.clear(p.timer);
         pending.delete(key);
         changed();

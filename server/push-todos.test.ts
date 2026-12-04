@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
 import { checkReminders, setSender } from './push/service.ts';
-import { decrypt, phone } from './push/testPhone.ts';
+import { decrypt, phone } from './test-push.ts';
 import { getDb, TZ } from './store.ts';
 import { testApp } from './test-utils';
 
@@ -54,6 +54,25 @@ describe('Aufgaben mit Erinnerung', () => {
   });
 });
 
+describe('Kinder-Aufgaben', () => {
+  it('erreichen Eltern auch mit „Meine“ – Aufgaben des anderen Elternteils nicht', async () => {
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: false } });
+    const linked = new Set(getDb().users.map((u) => u.memberId));
+    const kid = getDb().members.find((m) => !linked.has(m.id))!.id;
+    const other = (await t.userCookie(admin, 'eltern2', 'member')).user.memberId;
+    getDb().todos = [];
+    const day = localDay(Date.now() + 86_400_000, TZ);
+    const at = zonedTime(day, '07:15', TZ);
+    for (const [title, memberId] of [['Zähne putzen', kid], ['Steuer', other]] as const)
+      await t.call('POST', '/todos', { cookie: parent.cookie, body: { title, list: 'chores', memberId, repeat: 'daily', remind: { time: '07:15' } } });
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    await checkReminders(at);
+    expect(sent.map((b) => decrypt(b, dev).title)).toEqual(['☑︎ Zähne putzen']);
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true } });
+  });
+});
+
 describe('Wochenvorschau', () => {
   const nextSunday = () => { const d = localDay(Date.now(), TZ); return addDay(d, 7 - weekday(d) || 7); };
 
@@ -69,7 +88,7 @@ describe('Wochenvorschau', () => {
     const msgs = sent.map((b) => decrypt(b, dev));
     const week = msgs.find((m) => m.tag === `woche-${mon}`);
     expect(week.title).toBe(`Deine Woche ab Mo, ${mon.slice(8)}.${mon.slice(5, 7)}.`);
-    expect(week.body).toContain('Mi 19:00 Elternabend');
+    expect(week.body).toMatch(/^\d+ Termine · Mo /); // Inhalt im Detail: shared/weekPreview.test.ts
 
     await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: false } });
     sent.length = 0;

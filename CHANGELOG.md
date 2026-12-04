@@ -5,6 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- Erinnerungen „Meine“ umfassen jetzt auch Termine und Aufgaben der Kinder (sie haben kein eigenes Handy-Login).
+- „Mein Tag“ zeigt wöchentliche/monatliche Aufgaben nur an ihrem Tag; Escape schließt Fenster und „Mein Tag“.
+- „Rückgängig“ nach kurzem App-Wechsel stellt Aufgaben/Termine wieder her, statt nichts zu tun.
 - **Wochenvorschau**: Uhrzeit einstellbar (Erinnerungen → Wochenvorschau).
 - **Mitteilung antippen** öffnet die passende Seite, auch wenn Kompass schon offen ist.
 - Wischen im Kalender läuft flüssiger (kein Neuzeichnen pro Fingerbewegung).

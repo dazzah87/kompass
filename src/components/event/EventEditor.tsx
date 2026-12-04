@@ -38,7 +38,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
 
   // Ueberschneidung mit Terminen derselben Person am selben Tag
   const day = useMemo(() => new Date(`${f.date}T00:00`), [f.date]);
-  const dayEvents = useEvents(day, day);
+  const dayEvents = useEvents(day, day); // leeres/ungueltiges Datum: laedt nichts (useEvents prueft)
   const draft = formToInput(f);
   const clashes = typeof draft === 'string' || !dayEvents.data ? [] : conflictsFor(draft, dayEvents.data, { id: existing?.id, localId: existing?.local?.id });
 

@@ -21,7 +21,8 @@ export function QuietScreen() {
     return () => window.removeEventListener('pointerdown', touch, { capture: true });
   }, []);
   const on = quietEnabled(prefs.quiet, me.role) && inQuiet(now.getHours(), settings.display.quiet) && +now - last >= QUIET_IDLE_MS;
-  shown.current = on;
+  // fuer den Beruehrungs-Zuhoerer merken, ob das Ruhebild gerade zu sehen ist (nicht waehrend des Renderns setzen)
+  useEffect(() => { shown.current = on; }, [on]);
   const today = useMemo(() => startOfDay(now), [now]);
   const events = useEvents(today, addDays(today, 1));
   if (!on) return null;

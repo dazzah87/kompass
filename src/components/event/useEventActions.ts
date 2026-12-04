@@ -10,6 +10,12 @@ import { errMsg } from '../settings/common';
 
 export type DeleteScope = 'one' | 'series';
 
+/** Geloeschten Termin wieder in API-Daten umwandeln (Rueckgaengig, wenn schon endgueltig geloescht) */
+const toInput = (e: CalendarEvent | NonNullable<CalendarEvent['local']>): EventInput => ({
+  title: e.title, start: e.start, end: e.end, allDay: e.allDay, memberIds: e.memberIds, location: e.location, notes: e.notes,
+  repeat: 'repeat' in e ? e.repeat : 'none', repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
+});
+
 /** Speichern/Loeschen fuer eigene Termine (Kompass) und synchronisierte (Google, Outlook, iCloud). */
 export function useEventActions(existing: CalendarEvent | null, onClose: () => void, setErr: (s: string) => void) {
   const { toast } = useApp();
@@ -47,7 +53,10 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
         }
         await refresh();
       };
-      undo.later(scope === 'series' ? keys.series : keys.one, text, commit);
+      // Falls schon endgueltig geloescht: Vorkommen wieder einblenden bzw. neu anlegen (Online-Serien gehen nicht verlustfrei)
+      const restore = local ? () => (scope === 'one' && series ? api.unskipOccurrence(local.id, day) : api.addEvent(toInput(local))).then(refresh)
+        : remote && !remote.recurring ? () => api.addRemoteEvent(remote, toInput(e)).then(refresh) : undefined;
+      undo.later(scope === 'series' ? keys.series : keys.one, text, commit, restore);
       onClose();
     },
   };

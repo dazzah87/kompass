@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { createPortal } from 'react-dom';
+import { useEscape } from '../hooks/keys';
 
 /** Ueberlagerungen (Fenster, Menues, Meldungen) immer direkt in <body>: so bleiben sie bildschirmfuellend,
  *  auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …). */
@@ -48,6 +49,7 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
 }
 
 export function Modal({ title, onClose, children, color }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string }) {
+  useEscape(onClose);
   return overlay(
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" style={color ? { borderTop: `6px solid ${color}` } : undefined}>
@@ -65,6 +67,7 @@ export function Modal({ title, onClose, children, color }: { title: ReactNode; o
 export function Popover({ anchor, onClose, children, className, up }: {
   anchor: HTMLElement | null; onClose: () => void; children: ReactNode; className?: string; up?: boolean;
 }) {
+  useEscape(onClose);
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' });
   useLayoutEffect(() => {

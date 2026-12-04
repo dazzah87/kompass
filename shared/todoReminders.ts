@@ -32,7 +32,7 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string): bool
 export interface DueTodo { userId: string; todo: Todo; at: number }
 
 /** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“ */
-export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string): DueTodo[] {
+export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>): DueTodo[] {
   const start = Math.max(from, to - MAX_CATCH_UP_MS);
   const days = [...new Set([localDay(start, tz), localDay(to, tz)])];
   const out: DueTodo[] = [];
@@ -42,8 +42,8 @@ export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: num
       if (!remindsOn(t, day)) continue;
       const at = zonedTime(day, t.remind.time, tz);
       if (at <= start || at > to) continue;
-      const asEvent = { memberIds: t.memberId ? [t.memberId] : [] } as Parameters<typeof concerns>[0];
-      for (const u of users) if (concerns(asEvent, u)) out.push({ userId: u.id, todo: t, at });
+      const asEvent = { memberIds: t.memberId ? [t.memberId] : [] };
+      for (const u of users) if (concerns(asEvent, u, kids)) out.push({ userId: u.id, todo: t, at });
     }
   }
   return out;

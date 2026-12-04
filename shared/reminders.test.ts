@@ -99,3 +99,13 @@ describe('normalizeReminders: Uhrzeit der Wochenvorschau', () => {
     expect(normalizeReminders({ weeklyAt: '24:00' }).weeklyAt).toBe('18:00');
   });
 });
+
+describe('concerns: Kinder zählen für Eltern auch bei „Meine“', () => {
+  it('Termin des Kindes ja, des anderen Elternteils nein', () => {
+    const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' } };
+    const kids = new Set(['m-3']);
+    expect(dueReminders([ev({ memberIds: ['m-3'] })], [u], T - 60_000, T, kids)).toHaveLength(1);
+    expect(dueReminders([ev({ memberIds: ['m-2'] })], [u], T - 60_000, T, kids)).toHaveLength(0);
+    expect(dueReminders([ev({ memberIds: ['m-3'] })], [u], T - 60_000, T)).toHaveLength(0); // ohne Kinder-Liste wie bisher
+  });
+});

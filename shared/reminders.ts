@@ -26,12 +26,15 @@ export const leadLabel = (lead: number) => (lead === 0 ? 'Zum Beginn' : lead < 6
 export interface ReminderUser { id: string; memberId: string | null; reminders: ReminderPrefs }
 export interface DueReminder { userId: string; event: CalendarEvent }
 
-/** Betrifft der Termin diese Person? Familien-Termine (ohne Personen) immer; ohne verknuepfte Person alles. */
-export const concerns = (e: CalendarEvent, u: ReminderUser) =>
-  u.reminders.scope === 'all' || !u.memberId || e.memberIds.length === 0 || e.memberIds.includes(u.memberId);
+/** Betrifft der Termin diese Person? Familien-Termine (ohne Personen) immer; ohne verknuepfte Person alles.
+ *  Termine/Aufgaben der Kinder (`kids`, ohne eigenes Eltern-Login) gelten fuer Eltern auch bei „Meine“ –
+ *  Kinder haben kein Handy-Login, sonst bekaeme sie niemand. */
+export const concerns = (e: Pick<CalendarEvent, 'memberIds'>, u: ReminderUser, kids: ReadonlySet<string> = NO_KIDS) =>
+  u.reminders.scope === 'all' || !u.memberId || e.memberIds.length === 0 || e.memberIds.includes(u.memberId) || e.memberIds.some((m) => kids.has(m));
+const NO_KIDS: ReadonlySet<string> = new Set();
 
 /** Erinnerungen, deren Zeitpunkt (Beginn − Vorlauf) in (from, to] liegt. Ganztags, Feiertage und Geburtstage nicht. */
-export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number): DueReminder[] {
+export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>): DueReminder[] {
   const start = Math.max(from, to - MAX_CATCH_UP_MS);
   const out: DueReminder[] = [];
   const seen = new Set<string>();
@@ -43,7 +46,7 @@ export function dueReminders(events: CalendarEvent[], users: ReminderUser[], fro
       const at = begin - u.reminders.lead * 60_000;
       // derselbe Termin kann doppelt vorkommen (z. B. in zwei Kalendern) – je Person nur einmal
       const key = `${u.id}|${e.title}|${e.start}`;
-      if (at > start && at <= to && concerns(e, u) && !seen.has(key)) {
+      if (at > start && at <= to && concerns(e, u, kids) && !seen.has(key)) {
         seen.add(key);
         out.push({ userId: u.id, event: e });
       }

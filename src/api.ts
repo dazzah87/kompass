@@ -16,6 +16,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
+export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
+
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const json = body === undefined ? undefined : JSON.stringify(body);
   const res = await fetch(`/api${path}`, {
@@ -23,8 +26,9 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     credentials: 'same-origin',
     headers: json === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: json,
-    // Aenderungen kurz vor dem Schliessen (z. B. ausstehendes Loeschen) sollen ankommen; Browser erlauben das bis 64 KB
-    keepalive: method !== 'GET' && (json?.length ?? 0) < 60_000,
+    // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
+    // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
+    keepalive: keepsAlive(method, path),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);

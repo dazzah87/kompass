@@ -1,5 +1,6 @@
 // „Mein Tag“ fürs Kind (rein): Bild zur Aufgabe, Tageszeit, Sterne der Woche.
 import type { Todo } from './types.ts';
+import { weekday } from './zone.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
@@ -31,3 +32,15 @@ export interface DoneLog { todoId: string; memberId: string; day: string }
 /** Sterne = erledigte Aufgaben seit Montag (je Aufgabe und Tag einer) */
 export const weekStars = (log: DoneLog[], memberId: string, weekStart: string) =>
   log.filter((l) => l.memberId === memberId && l.day >= weekStart).length;
+
+/** Gehoert die Aufgabe auf „Mein Tag“ (today = YYYY-MM-DD)? Heute erledigte bleiben sichtbar (Erfolg zeigen).
+ *  woechentlich mit Wochentag: nur an dem Tag · monatlich mit Tag: nur an dem Tag · einmalig mit Datum: ab dem Datum ·
+ *  ohne Erinnerungstag: wie bisher jeden Tag (bis erledigt). */
+export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'>, today: string, doneDay?: string | null): boolean {
+  if (t.done && doneDay === today) return true;
+  const r = t.remind;
+  if (t.repeat === 'weekly' && r?.weekday) return weekday(today) === r.weekday;
+  if (t.repeat === 'monthly' && r?.monthDay) return Number(today.slice(8)) === r.monthDay;
+  if (t.repeat === 'none' && r?.date) return r.date <= today;
+  return true;
+}

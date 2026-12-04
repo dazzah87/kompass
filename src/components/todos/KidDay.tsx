@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { choreIcon, slotOf, SLOTS } from '../../../shared/kidday';
 import type { Member, Todo } from '../../../shared/types';
-import { useStars, useTodoMutations } from '../../hooks';
+import { useEscape, useStars, useTodoMutations } from '../../hooks';
 import { cssVars, Face, overlay } from '../ui';
 
 export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo[]; onClose: () => void }) {
   const { toggle } = useTodoMutations();
+  useEscape(onClose);
   const stars = useStars().data?.[member.id] ?? 0;
   const [burst, setBurst] = useState<string | null>(null);
   const open = todos.filter((t) => !t.done).length;

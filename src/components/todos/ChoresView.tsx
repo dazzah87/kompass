@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Sparkles, Users } from 'lucide-react';
+import { showsToday } from '../../../shared/kidday';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
 import { KidDay } from './KidDay';
@@ -14,6 +15,8 @@ export function ChoresView() {
   const { members, filter } = useApp();
   const todos = useTodos();
   const [kid, setKid] = useState<string | null>(null);
+  // Kind inzwischen geloescht (z. B. auf einem anderen Geraet): „Mein Tag“ einfach nicht mehr zeigen
+  const kidMember = members.find((m) => m.id === kid);
   const today = dayKey(new Date());
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
@@ -43,7 +46,10 @@ export function ChoresView() {
           </section>
         );
       })}
-      {kid && <KidDay member={members.find((m) => m.id === kid)!} todos={chores.filter((t) => t.memberId === kid).sort(sortTodos)} onClose={() => setKid(null)} />}
+      {kidMember && (
+        <KidDay member={kidMember} onClose={() => setKid(null)}
+          todos={chores.filter((t) => t.memberId === kid && showsToday(t, today, t.doneAt && dayKey(new Date(t.doneAt)))).sort(sortTodos)} />
+      )}
     </div>
   );
 }

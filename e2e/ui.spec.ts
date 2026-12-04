@@ -722,6 +722,46 @@ test.describe('Eltern', () => {
     await expect(page).toHaveURL(/#\/chores$/);
   });
 
+  test('Rückgängig nach kurzem App-Wechsel: Aufgabe wird wiederhergestellt statt stiller Nichtreaktion', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.reload();
+    const row = page.locator('.item', { hasText: 'Spät-Undo' });
+    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: '„Spät-Undo“ löschen' }).click();
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'));
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    });
+    await gone;
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveClass(/done/);
+  });
+
+  test('„Mein Tag“ zeigt wöchentliche Aufgaben nur an ihrem Wochentag', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidId = await page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first()
+      .evaluate(() => fetch('/api/members').then((r) => r.json()).then((ms: { id: string; parent?: boolean }[]) => ms.filter((m) => !m.parent).at(-1)!.id));
+    const wd = ((new Date().getDay() + 6) % 7) + 1; // 1 = Mo
+    const mk = (title: string, weekday: number) => page.evaluate(({ title, weekday, kidId }) => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, list: 'chores', memberId: kidId, repeat: 'weekly', remind: { time: '18:00', weekday } }) }), { title, weekday, kidId });
+    await mk('Heute-Dran', wd);
+    await mk('Anderer-Tag', (wd % 7) + 1);
+    await page.reload();
+    const col = page.locator('.board > .card', { hasText: 'Heute-Dran' });
+    await col.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day.locator('.kid-card', { hasText: 'Heute-Dran' })).toHaveCount(1);
+    await expect(day.locator('.kid-card', { hasText: 'Anderer-Tag' })).toHaveCount(0);
+    await page.keyboard.press('Escape'); // schließt auch mit der Taste
+    await expect(day).toHaveCount(0);
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

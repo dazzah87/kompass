@@ -33,7 +33,7 @@ export function useTodos() {
   return useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN, select });
 }
 
-export function useEvents(from: Date, to: Date) {
+export function useEvents(from: Date, to: Date, enabled = true) {
   const f = startOfDay(from);
   const t = startOfDay(addDays(to, 1));
   // gerade geloeschte Termine (noch rueckgaengig machbar) ausblenden
@@ -46,6 +46,7 @@ export function useEvents(from: Date, to: Date) {
     staleTime: 30_000,
     placeholderData: keepPreviousData,
     select,
+    enabled: enabled && !Number.isNaN(+f) && !Number.isNaN(+t),
   });
 }
 

@@ -55,7 +55,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 5. Dateien < ~150 Zeilen, Komponenten dünn. Keine neuen Abhängigkeiten ohne Grund (lightweight).
 6. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen immer mit „Rückgängig“ statt Rückfrage.
 7. Open Source: keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
-8. Fertig = `npm run check` grün. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`.
+8. Fertig = `npm run check` grün. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`build:` (Abhängigkeiten, CI).
 
 ## Selbstkontrolle (gegen Halluzinationen) – Pflicht
 1. **Erst lesen, dann behaupten**: Datei/Funktion vor dem Ändern oder Zitieren öffnen; nie Pfade, Props, Felder oder Endpunkte aus dem Gedächtnis.

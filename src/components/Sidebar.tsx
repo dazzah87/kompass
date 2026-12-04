@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Apple, Backpack, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Lock, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { Apple, Backpack, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { api } from '../api';
 import { useTimetables } from '../hooks';
 import { useApp, type View } from '../ctx';
@@ -14,7 +14,7 @@ export function Sidebar() {
   const [spin, setSpin] = useState(false);
   const [fab, setFab] = useState<HTMLElement | null>(null);
 
-  const items: { v: View; label: string; icon: typeof CalendarDays; locked?: boolean }[] = [
+  const items: { v: View; label: string; icon: typeof CalendarDays }[] = [
     // Reihenfolge: erst Geplantes (Kalender = Startansicht, Stundenplan), dann Erledigen (Aufgaben, Listen)
     { v: 'calendar', label: 'Kalender', icon: CalendarDays },
     // Stundenplan: sichtbar, sobald einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen)
@@ -35,11 +35,10 @@ export function Sidebar() {
   return (
     <nav className="side" aria-label="Navigation">
       <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
-      {items.map(({ v, label, icon: Icon, locked }) => (
+      {items.map(({ v, label, icon: Icon }) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}`} onClick={() => go(v)}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
           <span className="nav-label">{label}</span>
-          {locked && <Lock className="lock" size={11} />}
         </button>
       ))}
       <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}`} onClick={() => go('settings')}>

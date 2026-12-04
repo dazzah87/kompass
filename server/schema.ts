@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.js';
 import type { HolidayItem, Region } from '../shared/holidays.js';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.js';
-export const DB_VERSION = 7;
+export const DB_VERSION = 8;
 
 export interface Session {
   id: string;
@@ -34,7 +34,8 @@ export interface Db {
   holidayCache: HolidayCache | null;
 }
 
-export interface HolidayCache { region: Region; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
+/** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
+export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
 
 export const uid = () => randomUUID().replace(/-/g, '').slice(0, 12);
 export const nowIso = () => new Date().toISOString();
@@ -122,6 +123,11 @@ export function migrate(raw: any): Db {
     // Schulferien fuer mehrere Laender: Zwischenspeicher hat neuen Aufbau -> neu laden
     db.holidayCache = null;
     db.version = 7;
+  }
+  if (db.version === 7) {
+    // Feiertage/Schulferien nur abrufen, was eingeschaltet ist: Zwischenspeicher neu aufbauen
+    db.holidayCache = null;
+    db.version = 8;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables'] as const) db[k] ??= [];
   db.holidayCache ??= null;

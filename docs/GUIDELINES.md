@@ -30,4 +30,4 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - `npm run check` muss grün sein. Keine `eslint-disable` ohne Begründung im Kommentar.
 
 ## Git
-- Kleine Commits, Präfix: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`. `data/` und `.env` niemals committen.
+- Kleine Commits, Präfix: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `build:` (Abhängigkeiten, CI). `data/` und `.env` niemals committen.

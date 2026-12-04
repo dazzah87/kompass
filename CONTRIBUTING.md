@@ -17,7 +17,7 @@ Regeln: [docs/GUIDELINES.md](docs/GUIDELINES.md). Kurz: Typen in `shared/`, rein
 Dateien unter ~150 Zeilen, Touch-first (≥ 44 px), UI-Texte auf Deutsch, Code auf Englisch, keine neuen Abhängigkeiten ohne Grund.
 
 ## Pull Requests
-- Klein und fokussiert; Commit-Präfixe `feat:` `fix:` `refactor:` `test:` `docs:`.
+- Klein und fokussiert; Commit-Präfixe `feat:` `fix:` `refactor:` `test:` `docs:` `build:` (Abhängigkeiten, GitHub Actions, Dependabot).
 - Neues Verhalten ⇒ Test; Bugfix ⇒ Test, der ohne den Fix fehlschlägt; Oberfläche ⇒ Screenshot iPad + iPhone im PR.
 - Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `migrate()` + Test (`server/store.test.ts`).
 - GitHub Actions (`check` und `e2e`) müssen grün sein.

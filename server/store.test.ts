@@ -38,12 +38,21 @@ describe('migrate v3 -> v4', () => {
   });
 });
 
+describe('migrate v7 -> v8', () => {
+  it('leert den Feiertags-Speicher (merkt sich jetzt, was abgerufen wurde)', () => {
+    const old = { ...seed(), version: 7, holidayCache: { region: 'BE', schoolRegions: ['BE'], fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(8);
+    expect(db.holidayCache).toBeNull();
+  });
+});
+
 describe('migrate v6 -> v7', () => {
   it('leert den Feiertags-Speicher (neuer Aufbau) und ergänzt die Schulferien-Länder', () => {
     const old = { ...seed(), version: 6, holidayCache: { region: 'BE', fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
     delete (old.settings as { holidays: Record<string, unknown> }).holidays.schoolRegions;
     const db = migrate(old);
-    expect(db.version).toBe(7);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.holidayCache).toBeNull();
     expect(db.settings.holidays.schoolRegions).toEqual(['BE']);
   });
@@ -54,7 +63,7 @@ describe('migrate v4 -> v6', () => {
     const old = { ...seed(), version: 4 } as Record<string, unknown>;
     delete old.accounts; delete old.timetables; delete old.holidayCache;
     const db = migrate(old);
-    expect(db.version).toBe(7);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.accounts).toEqual([]);
     expect(db.timetables).toEqual([]);
     expect(db.holidayCache).toBeNull();

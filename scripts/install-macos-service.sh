@@ -14,7 +14,8 @@ LOGDIR="$HOME/Library/Logs/Kompass"
 # Sonderzeichen (&, <, >, ", ') in Pfaden fuer XML maskieren
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\&apos;/g"; }
 
-PORT="$(grep -E '^PORT=' .env 2>/dev/null | cut -d= -f2 || true)"; PORT="${PORT:-8787}"
+# PORT aus .env lesen; erlaubt Anfuehrungszeichen, Leerzeichen und Kommentar (PORT="8787"  # ...)
+PORT="$(sed -nE 's/^[[:space:]]*PORT[[:space:]]*=[[:space:]]*["'\'']?([0-9]+).*/\1/p' .env 2>/dev/null | tail -1 || true)"; PORT="${PORT:-8787}"
 running() { launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; }
 
 case "${1:-}" in

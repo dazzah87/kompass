@@ -88,6 +88,38 @@ describe('Feiertage & Schulferien', () => {
     expect(await refreshHolidays()).toBe(true);
   });
 
+  it('ruft nur ab, was eingeschaltet ist', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { school: false } } });
+    await refreshHolidays();
+    expect(calls.some((c) => c.includes('/SchoolHolidays'))).toBe(false);
+    expect(calls.some((c) => c.includes('/PublicHolidays'))).toBe(true);
+    calls.length = 0;
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { school: true, public: false } } });
+    await refreshHolidays();
+    expect(calls.some((c) => c.includes('/PublicHolidays'))).toBe(false);
+    expect(calls.some((c) => c.includes('/SchoolHolidays'))).toBe(true);
+    calls.length = 0;
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { school: false } } });
+    expect(await refreshHolidays()).toBe(false);
+    expect(calls).toEqual([]); // alles aus -> gar keine Anfrage
+  });
+
+  it('ohne Netz nach Länder-Wechsel: bekannte Schulferien bleiben sichtbar', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BE', 'BB'] } } });
+    await refreshHolidays();
+    fail = true;
+    // Land abgewählt: nur noch BB, ohne neuen Abruf
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BB'] } } });
+    await expect(refreshHolidays()).rejects.toThrow();
+    const school = holidayItems(...dec).filter((i) => i.kind === 'school');
+    expect(school.map((i) => [i.name, i.regions])).toEqual([['Beweglicher Ferientag', ['BB']], ['Weihnachtsferien', ['BB']]]);
+    // Land dazu, das noch nie abgerufen wurde: die bekannten bleiben
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BB', 'HH'] } } });
+    expect(holidayItems(...dec).filter((i) => i.kind === 'school')).toHaveLength(2);
+    // Feiertage bleiben aus dem Speicher (gleiches Land)
+    expect(holidayItems(...dec).filter((i) => i.kind === 'public').map((i) => i.name)).toEqual(['1. Weihnachtstag']);
+  });
+
   it('mergeSchool: gleiche Ferien zusammen, verschiedene getrennt, sortiert', () => {
     const w = { start: '2026-12-21', end: '2027-01-02', name: 'Weihnachtsferien', kind: 'school' as const };
     const h = { start: '2026-10-19', end: '2026-10-31', name: 'Herbstferien', kind: 'school' as const };

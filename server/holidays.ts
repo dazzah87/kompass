@@ -50,12 +50,13 @@ let failedAt = 0;
 let failedKey = '';
 export const resetHolidayBackoff = () => { failedAt = 0; };
 
-/** Welche Daten gebraucht werden: Feiertags-Land + Schulferien-Laender */
-const wanted = () => {
+/** Was gebraucht wird: nur eingeschaltete Teile (Feiertags-Land, Schulferien-Laender) */
+type Want = { publicRegion: Region | null; schoolRegions: Region[] };
+const keyOf = (w: Want) => `${w.publicRegion ?? '-'}|${w.schoolRegions.join(',')}`;
+const wanted = (): Want => {
   const h = getDb().settings.holidays;
-  return { region: h.region, schoolRegions: h.schoolRegions, key: `${h.region}|${h.schoolRegions.join(',')}` };
+  return { publicRegion: h.public ? h.region : null, schoolRegions: h.school ? h.schoolRegions : [] };
 };
-const keyOf = (c: { region: Region; schoolRegions: Region[] }) => `${c.region}|${c.schoolRegions.join(',')}`;
 
 /** Gleiche Ferien in mehreren Laendern (z. B. Berlin + Brandenburg) nur einmal, mit allen Laendern. */
 export function mergeSchool(perRegion: [Region, HolidayItem[]][]): HolidayItem[] {
@@ -71,42 +72,48 @@ export function mergeSchool(perRegion: [Region, HolidayItem[]][]): HolidayItem[]
   return [...byKey.values()].sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** Holt die Daten neu, wenn sie aelter als ein Tag sind oder sich die Laender geaendert haben. true = etwas hat sich geaendert. */
+/** Holt die Daten neu, wenn sie aelter als ein Tag sind oder sich die Auswahl geaendert hat. true = etwas hat sich geaendert. */
 export function refreshHolidays(force = false): Promise<boolean> {
   const w = wanted();
+  const key = keyOf(w);
+  if (!w.publicRegion && !w.schoolRegions.length) return Promise.resolve(false); // alles aus -> nichts abrufen
   const c = getDb().holidayCache;
-  if (!force && c && keyOf(c) === w.key && Date.now() - Date.parse(c.fetchedAt) < DAY) return Promise.resolve(false);
-  if (!force && failedKey === w.key && Date.now() - failedAt < RETRY_AFTER) return Promise.resolve(false);
+  if (!force && c && keyOf(c) === key && Date.now() - Date.parse(c.fetchedAt) < DAY) return Promise.resolve(false);
+  if (!force && failedKey === key && Date.now() - failedAt < RETRY_AFTER) return Promise.resolve(false);
   running ??= (async () => {
     const y = new Date().getFullYear();
     const from = `${y - 1}-07-01`, to = `${y + 1}-12-31`; // die API erlaubt hoechstens 3 Jahre
     const [pub, ...schools] = await Promise.all([
-      fetchJson('PublicHolidays', { validFrom: from, validTo: to }),
+      w.publicRegion ? fetchJson('PublicHolidays', { validFrom: from, validTo: to }) : Promise.resolve([]),
       ...w.schoolRegions.map((r) => fetchJson('SchoolHolidays', { validFrom: from, validTo: to, subdivisionCode: `DE-${r}` })),
     ]);
     const school = mergeSchool(w.schoolRegions.map((r, i) => [r, parseOpenHolidays(schools[i], 'school', r)]));
-    const items = [...parseOpenHolidays(pub, 'public', w.region), ...school];
-    const changed = !c || keyOf(c) !== w.key || JSON.stringify(c.items) !== JSON.stringify(items);
-    getDb().holidayCache = { region: w.region, schoolRegions: w.schoolRegions, fetchedAt: nowIso(), from, to, items };
+    const items = [...(w.publicRegion ? parseOpenHolidays(pub, 'public', w.publicRegion) : []), ...school];
+    const changed = !c || keyOf(c) !== key || JSON.stringify(c.items) !== JSON.stringify(items);
+    getDb().holidayCache = { ...w, fetchedAt: nowIso(), from, to, items };
     save(...(changed ? (['events'] as const) : []));
     return changed;
-  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = w.key; throw e; }).finally(() => { running = null; });
+  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; throw e; }).finally(() => { running = null; });
   return running;
 }
 
-/** Eintraege fuer den Zeitraum: aus dem Zwischenspeicher, sonst selbst berechnete Feiertage. */
+/**
+ * Eintraege fuer einen Zeitraum. Feiertage: aus dem Speicher, sonst selbst berechnet.
+ * Schulferien: alles Gespeicherte fuer noch gewaehlte Laender – auch wenn neue Laender
+ * (z. B. ohne Internet) noch fehlen.
+ */
 export function holidayItems(from: Date, to: Date): HolidayItem[] {
   const s = getDb().settings.holidays;
   const c = getDb().holidayCache;
   const f = from.toISOString().slice(0, 10), t = to.toISOString().slice(0, 10);
-  const fresh = c && keyOf(c) === wanted().key;
-  let items: HolidayItem[];
-  if (fresh && f >= c.from && t <= c.to) items = c.items;
-  else {
-    const years = [...new Set([from.getUTCFullYear(), to.getUTCFullYear()])];
-    items = [...years.flatMap((y) => publicHolidays(y, s.region)), ...(fresh ? c.items.filter((i) => i.kind === 'school') : [])];
-  }
-  return items.filter((i) => (i.kind === 'public' ? s.public : s.school) && i.end >= f && i.start <= t);
+  const pub = c && c.publicRegion === s.region && f >= c.from && t <= c.to
+    ? c.items.filter((i) => i.kind === 'public')
+    : [...new Set([from.getUTCFullYear(), to.getUTCFullYear()])].flatMap((y) => publicHolidays(y, s.region));
+  const school = (c?.items ?? []).filter((i) => i.kind === 'school').flatMap((i) => {
+    const regions = (i.regions ?? []).filter((r) => s.schoolRegions.includes(r));
+    return regions.length ? [{ ...i, regions }] : [];
+  });
+  return [...pub, ...school].filter((i) => (i.kind === 'public' ? s.public : s.school) && i.end >= f && i.start <= t);
 }
 
 export function holidayEvents(from: Date, to: Date): CalendarEvent[] {

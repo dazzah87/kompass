@@ -1,5 +1,6 @@
 // Ein Termin im Zeitraster: antippen = öffnen, lange halten + ziehen = verschieben, am unteren Rand = Dauer ändern.
-import { AlertTriangle, Repeat } from 'lucide-react';
+// Überschneidung: nur dezenter Rahmen; der Hinweis selbst steht im geöffneten Termin (ClashNote).
+import { Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { eventColor, fmt, segmentLabel } from '../../lib/date';
 import type { Placed } from '../../lib/layout';
@@ -28,7 +29,6 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, clash, dra
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>
       <span className="bt">{p.e.title}</span>
       <span className="bm">
-        {clash && <AlertTriangle size={11} className="clash-ico" aria-label="Überschneidung – antippen für Details" />}
         {/* kurz: nur Beginn, vor dem Titel; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“ */}
         {drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, short)}
         {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />}

@@ -14,6 +14,25 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
+  test('Personen-Filter: „Alle“ hervorgehoben; alle einzeln gewählt ⇒ wieder „Alle“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const bar = page.getByRole('group', { name: 'Wessen Termine anzeigen' });
+    const alle = bar.getByRole('button', { name: 'Alle anzeigen' });
+    await expect(alle).toHaveAttribute('aria-pressed', 'true');
+    const people = bar.locator('.ring-btn:not(.active)');
+    const n = await people.count();
+    expect(n).toBeGreaterThan(1);
+    await people.nth(0).click();
+    await expect(alle).toHaveAttribute('aria-pressed', 'false');
+    await expect(bar.locator('.ring-btn.dim')).toHaveCount(n - 1); // übrige grau
+    await expect(bar.locator('.pick')).toHaveCount(1); // gewählte mit Haken
+    for (let i = 1; i < n; i++) await bar.locator('.ring-btn').nth(i + 1).click();
+    await expect(alle).toHaveAttribute('aria-pressed', 'true');
+    await expect(bar.locator('.pick')).toHaveCount(0);
+    await expect(bar.locator('.ring-btn.dim')).toHaveCount(0);
+  });
+
   test('„Essen“ ist ausgeblendet, solange der Essensplaner aus ist', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

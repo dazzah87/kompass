@@ -76,6 +76,19 @@
   background: color-mix(in srgb, var(--c, var(--family)) 75%, var(--app)); color: var(--muted); border: 2px solid var(--app);
 }
 .ring-btn.dim { opacity: 0.38; }
+/* Personen-Filter: „Alle“ hervorgehoben, Gewählte mit Haken, Ausgeblendete grau und kleiner */
+.family-bar { display: flex; align-items: center; gap: 6px; }
+.family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }
+.family-bar .ring-btn.dim .face { transform: scale(0.88); }
+.ring-btn .face { transition: transform .15s ease, background-color .15s ease; }
+.ring-btn.active .face { background: var(--pill); color: var(--pill-text); }
+.ring-btn .pick {
+  position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pill); color: var(--pill-text); border: 2px solid var(--app);
+}
+.ring-btn:focus:not(:focus-visible) { outline: none; }
+.ring-btn:focus-visible { outline: 2px solid var(--pill); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ring-btn .face { transition: none; } }
 .ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: 10px; font-size: 11px; font-weight: 800; padding: 1px 5px; box-shadow: var(--shadow-sm); }
 .gear { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
@@ -105,6 +118,9 @@
   .hdr-right { gap: 2px; }
   .ring-btn { width: 44px; height: 44px; }
   .ring-btn .face { width: 34px; height: 34px; font-size: 18px; }
+  .family-bar { gap: 2px; }
+  .ring-btn .pick { width: 16px; height: 16px; right: -2px; bottom: -2px; }
+  .ring-btn .pick svg { width: 10px; height: 10px; }
   .wx-chip { height: 40px; font-size: 15px; padding: 0 10px 0 8px; }
   .gear, .hide-compact { display: none; }
   .gear.always { display: grid; width: 40px; }

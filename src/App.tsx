@@ -19,6 +19,7 @@ import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { listenForPushNavigation } from './lib/push';
+import { toggleMember } from './lib/filter';
 
 const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'settings'];
 const THEME_META = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' } as Record<string, string> & { light: string };
@@ -106,7 +107,7 @@ function Shell({ me }: { me: User }) {
     me, members: members.data, settings: s, prefs, setPrefs,
     canManage: me.role !== 'display', isAdmin: me.role === 'admin', compact,
     filter,
-    toggleFilter: (id) => setFilter((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
+    toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),
     view, go, goHome, cal: { anchor: cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,

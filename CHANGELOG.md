@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Personen oben**: „Alle“ ist hervorgehoben, solange niemand gefiltert ist; gewählte Personen bekommen einen Haken, ausgeblendete werden grau. Sind alle Personen einzeln gewählt, springt es zurück auf „Alle“.
+- **Überschneidungen**: kein Warnzeichen mehr am Termin (nur der dezente Rand); der Hinweis steht weiter im geöffneten Termin.
 - **Datenschutz**: Karte im Termin jetzt standardmäßig aus; neuer Schalter „Wetter anzeigen“; README listet alles, was nach draußen geht. SECURITY.md vervollständigt.
 - **Sicherheit**: Kurzbefehl-Schlüssel verfallen nach einem Jahr ohne Benutzung; `/api/health` zeigt Version/Stand nur angemeldet; Sicherung am zweiten Ort rechnet im Hintergrund.
 - **Versionsanzeige** in den Einstellungen: „Version 0.1 (Commit) vom Datum“.

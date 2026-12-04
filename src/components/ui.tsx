@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { createPortal } from 'react-dom';
@@ -28,13 +28,15 @@ export function Face({ member }: { member: Member }) {
 }
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute) */
-export function RingAvatar({ color, progress, children, onClick, dim, label, tag }: {
+/** `pressed` = Umschalter (Filter): an/aus für Vorleser; `active` = hervorgehoben („Alle“); `picked` = Haken-Abzeichen. */
+export function RingAvatar({ color, progress, children, onClick, dim, label, tag, pressed, active, picked }: {
   color: string; progress: number; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
+  pressed?: boolean; active?: boolean; picked?: boolean;
 }) {
   const r = 28;
   const c = 2 * Math.PI * r;
   return (
-    <button type="button" className={`ring-btn press${dim ? ' dim' : ''}`} onClick={onClick} aria-label={label} title={label}>
+    <button type="button" className={`ring-btn press${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed}>
       <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
         <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth="4" />
         {progress > 0 && (
@@ -44,6 +46,7 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
       </svg>
       <span className="face" style={cssVars({ '--c': color })}>{children}</span>
       {tag && <span className="tag">{tag}</span>}
+      {picked && <span className="pick" aria-hidden><Check size={12} strokeWidth={3.5} /></span>}
     </button>
   );
 }

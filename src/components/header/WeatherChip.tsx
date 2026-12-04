@@ -35,7 +35,7 @@ export function WeatherChip() {
             </div>
           </div>
           <div className="hint" style={{ display: 'flex', gap: 12, marginTop: 6 }}>
-            <span><Droplets size={13} /> {d.daily[0].rain}%</span><span><Wind size={13} /> {Math.round(d.current.wind)} km/h</span>
+            <span><Droplets size={13} /> {d.daily[0]?.rain ?? 0}%</span><span><Wind size={13} /> {Math.round(d.current.wind)} km/h</span>
             <span><Sunrise size={13} /> {d.sunrise.slice(11, 16)}</span><span><Sunset size={13} /> {d.sunset.slice(11, 16)}</span>
           </div>
           <div className="wx-days">

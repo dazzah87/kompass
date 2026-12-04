@@ -82,12 +82,12 @@ describe('Sync mit Google (simuliert)', () => {
   });
 
   it('erneuert abgelaufene Tokens automatisch', async () => {
-    getDb().accounts[0].secret = { accessToken: 'abgelaufen', refreshToken: 'r', expiresAt: Date.now() - 1 };
+    getDb().accounts[0]!.secret = { accessToken: 'abgelaufen', refreshToken: 'r', expiresAt: Date.now() - 1 };
     await new Promise((r) => setTimeout(r, 400)); // ausstehendes Speichern aus dem Test-Aufbau abwarten
     await t.call('GET', `/events?${range}`, { cookie: admin });
     // zwei Kalender laden parallel, erneuert wird trotzdem nur einmal
     expect(calls.filter((c) => c.url.startsWith('https://oauth2.googleapis.com/token'))).toHaveLength(1);
-    expect(getDb().accounts[0].secret.accessToken).toBe('neu');
+    expect(getDb().accounts[0]!.secret.accessToken).toBe('neu');
     // und dauerhaft gespeichert (ueberlebt einen Neustart)
     await new Promise((r) => setTimeout(r, 400)); // Speichern ist um 300 ms verzoegert
     expect(readFileSync(join(DATA_DIR, 'db.json'), 'utf8')).toMatch(/"accessToken": "neu"/);

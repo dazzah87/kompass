@@ -54,7 +54,7 @@ describe('Login-Bremse', () => {
 describe('Sitzungen', () => {
   it('verlängert bei Nutzung auch das Browser-Cookie', async () => {
     const admin = await t.setupAdmin();
-    getDb().sessions[0].lastSeenAt = new Date(Date.now() - 60 * 60_000).toISOString();
+    getDb().sessions[0]!.lastSeenAt = new Date(Date.now() - 60 * 60_000).toISOString();
     const r = await t.call('GET', '/me', { cookie: admin });
     expect(r.cookie).toBe(admin);
     expect((await t.call('GET', '/me', { cookie: admin })).cookie).toBeUndefined(); // nicht bei jedem Aufruf
@@ -62,7 +62,7 @@ describe('Sitzungen', () => {
 
   it('widerrufene Sitzung gilt sofort als beendet (Live-Verbindung schließt)', async () => {
     const admin = await t.setupAdmin();
-    const id = getDb().sessions[0].id;
+    const id = getDb().sessions[0]!.id;
     expect(sessionAlive(id)).toBe(true);
     await t.call('POST', '/auth/logout', { cookie: admin });
     expect(sessionAlive(id)).toBe(false);

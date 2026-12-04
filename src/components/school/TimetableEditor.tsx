@@ -41,7 +41,7 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
 
   const setCell = (k: string, p: Partial<TimetableCell>) => setCells((c) => ({ ...c, [k]: { ...(c[k] ?? { subject: '' }), ...p } }));
   const setTime = (i: number, p: Partial<Period>) => setPeriods((ps) => ps.map((x, j) => (j === i ? { ...x, ...p } : x)));
-  const addPeriod = () => setPeriods((ps) => [...ps, DEFAULT_PERIODS[ps.length] ?? { start: ps[ps.length - 1].end, end: ps[ps.length - 1].end }]);
+  const addPeriod = () => setPeriods((ps) => [...ps, DEFAULT_PERIODS[ps.length] ?? { start: ps.at(-1)?.end ?? '08:00', end: ps.at(-1)?.end ?? '08:45' }]);
   const used = [...new Set([...Object.values(cells).map((c) => c.subject).filter(Boolean), ...SUBJECTS])];
 
   return (

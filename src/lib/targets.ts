@@ -36,6 +36,6 @@ export function targetOptions(accounts: SyncAccount[], myMemberId: string | null
 export function preselect(opts: TargetOption[]): string | null {
   const remote = opts.filter((o) => o.target);
   if (remote.length === 0) return LOCAL_KEY;
-  if (remote.length === 1) return remote[0].key;
+  if (remote.length === 1) return remote[0]?.key ?? null;
   return null;
 }

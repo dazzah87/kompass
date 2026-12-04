@@ -11,36 +11,36 @@ describe('layoutDay', () => {
   it('legt überlappende Termine nebeneinander', () => {
     const p = layoutDay([ev('a', at(9), at(11)), ev('b', at(9, 30), at(12)), ev('c', at(13), at(14))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
-    expect([by.a.lane, by.a.lanes, by.b.lane, by.b.lanes]).toEqual([0, 2, 1, 2]);
-    expect([by.c.lane, by.c.lanes]).toEqual([0, 1]);
-    expect(by.a.top).toBe(540);
-    expect(by.a.height).toBe(120);
+    expect([by.a!.lane, by.a!.lanes, by.b!.lane, by.b!.lanes]).toEqual([0, 2, 1, 2]);
+    expect([by.c!.lane, by.c!.lanes]).toEqual([0, 1]);
+    expect(by.a!.top).toBe(540);
+    expect(by.a!.height).toBe(120);
   });
 
   it('später beginnender Termin legt sich in voller Breite darüber statt zu halbieren', () => {
     // langer Termin ab 15:00, Training 16:45 – vorher halbe Breite, Training kaum lesbar
     const p = layoutDay([ev('essen', at(15), at(23)), ev('training', at(16, 45), at(18, 15))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
-    expect([by.essen.left, by.essen.width, by.essen.over]).toEqual([0, 1, false]);
-    expect(by.training.over).toBe(true);
-    expect([by.training.left, by.training.width]).toEqual([0, 1]);
+    expect([by.essen!.left, by.essen!.width, by.essen!.over]).toEqual([0, 1, false]);
+    expect(by.training!.over).toBe(true);
+    expect([by.training!.left, by.training!.width]).toEqual([0, 1]);
   });
 
   it('fast gleichzeitig beginnende Termine bleiben nebeneinander, auch darüberliegend', () => {
     const p = layoutDay([ev('a', at(9), at(14)), ev('b', at(9, 15), at(10)), ev('c', at(11), at(12)), ev('d', at(11, 20), at(12))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
-    expect([by.a.left, by.a.width, by.b.left, by.b.width]).toEqual([0, 0.5, 0.5, 0.5]);
-    expect([by.c.over, by.c.left, by.c.width, by.d.left, by.d.width]).toEqual([true, 0, 0.5, 0.5, 0.5]);
+    expect([by.a!.left, by.a!.width, by.b!.left, by.b!.width]).toEqual([0, 0.5, 0.5, 0.5]);
+    expect([by.c!.over, by.c!.left, by.c!.width, by.d!.left, by.d!.width]).toEqual([true, 0, 0.5, 0.5, 0.5]);
   });
 
   it('nutzt freie Spuren rechts daneben mit (nicht unnötig schmal)', () => {
     // a, b, x fast gleichzeitig (3 Spuren); c folgt auf b, Spur von x ist dann auch frei ⇒ c doppelt so breit
     const p = layoutDay([ev('a', at(9), at(11)), ev('b', at(9, 10), at(9, 40)), ev('x', at(9, 12), at(9, 42)), ev('c', at(9, 44), at(10, 30))], day, 60);
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
-    expect(by.a.lanes).toBe(3);
-    expect(by.c.lane).toBe(1);
-    expect(by.c.width).toBeCloseTo(2 / 3); // Spur 2 (x) ist ab 10:00 frei
-    expect(by.a.width).toBeCloseTo(1 / 3);
+    expect(by.a!.lanes).toBe(3);
+    expect(by.c!.lane).toBe(1);
+    expect(by.c!.width).toBeCloseTo(2 / 3); // Spur 2 (x) ist ab 10:00 frei
+    expect(by.a!.width).toBeCloseTo(1 / 3);
   });
 
   it('auch mehrfach übereinander: jeder in voller Breite, zuletzt beginnender oben', () => {
@@ -50,10 +50,10 @@ describe('layoutDay', () => {
   });
 
   it('klemmt Termine an den sichtbaren Bereich (6–22 Uhr)', () => {
-    const [early] = layoutDay([ev('früh', at(5), at(7))], day, 60, 6, 22);
+    const early = layoutDay([ev('früh', at(5), at(7))], day, 60, 6, 22)[0]!;
     expect(early.top).toBe(0);
     expect(early.height).toBe(60);
-    const [late] = layoutDay([ev('spät', at(23), at(23, 30))], day, 60, 6, 22);
+    const late = layoutDay([ev('spät', at(23), at(23, 30))], day, 60, 6, 22)[0]!;
     expect(late.top).toBe((22 - 6) * 60 - 30);
   });
 });

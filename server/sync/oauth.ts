@@ -67,7 +67,7 @@ async function tokenRequest(p: OAuthProvider, params: Record<string, string>): P
 /** E-Mail aus dem ID-Token (kommt direkt vom Anbieter ueber TLS, daher ohne Signaturpruefung lesbar) */
 export function emailFromIdToken(idToken?: string): string {
   try {
-    const claims = JSON.parse(Buffer.from(idToken!.split('.')[1], 'base64url').toString('utf8')) as Record<string, string>;
+    const claims = JSON.parse(Buffer.from(idToken?.split('.')[1] ?? '', 'base64url').toString('utf8')) as Record<string, string | undefined>;
     return claims.email ?? claims.preferred_username ?? '';
   } catch {
     return '';

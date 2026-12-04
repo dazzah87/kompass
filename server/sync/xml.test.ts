@@ -21,12 +21,12 @@ describe('DAV-XML', () => {
   it('liest Antworten mit beliebigen Präfixen, nur erfolgreiche Eigenschaften', () => {
     const r = responses(MULTI, ['displayname', 'resourcetype', 'calendar-color', 'getetag', 'calendar-data']);
     expect(r.map((x) => x.href)).toEqual(['/123/calendars/home/', '/123/calendars/inbox/', '/123/calendars/home/a.ics']);
-    expect(decode(r[0].props.displayname)).toBe('Privat & Familie');
-    expect(has(r[0].props.resourcetype, 'calendar')).toBe(true);
-    expect(has(r[1].props.resourcetype, 'calendar')).toBe(false);
-    expect(r[0].props['calendar-color']).toBe(''); // 404-Propstat ignoriert
-    expect(decode(r[2].props.getetag)).toBe('"e1"');
-    expect(decode(r[2].props['calendar-data'])).toBe('BEGIN:VCALENDAR\nSUMMARY:A & B <x>\nEND:VCALENDAR');
+    expect(decode(r[0]!.props.displayname)).toBe('Privat & Familie');
+    expect(has(r[0]!.props.resourcetype, 'calendar')).toBe(true);
+    expect(has(r[1]!.props.resourcetype, 'calendar')).toBe(false);
+    expect(r[0]!.props['calendar-color']).toBe(''); // 404-Propstat ignoriert
+    expect(decode(r[2]!.props.getetag)).toBe('"e1"');
+    expect(decode(r[2]!.props['calendar-data'])).toBe('BEGIN:VCALENDAR\nSUMMARY:A & B <x>\nEND:VCALENDAR');
   });
   it('dekodiert Entities und erkennt leere Elemente', () => {
     expect(decode('&lt;a&gt; &#228; &#xFC; &quot;')).toBe('<a> ä ü "');

@@ -22,7 +22,7 @@ export function FamilyBar() {
         <Users size={24} strokeWidth={2} />
       </RingAvatar>
       {members.map((m) => (
-        <RingAvatar key={m.id} color={m.color} progress={progress.by[m.id]} onClick={() => toggleFilter(m.id)}
+        <RingAvatar key={m.id} color={m.color} progress={progress.by[m.id] ?? 0} onClick={() => toggleFilter(m.id)}
           dim={filter.length > 0 && !filter.includes(m.id)} label={m.name}>
           <Face member={m} />
         </RingAvatar>

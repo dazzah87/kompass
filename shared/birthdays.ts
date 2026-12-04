@@ -1,5 +1,5 @@
 // Geburtstage aus dem Geburtsdatum der Personen: Alter und jaehrliche Eintraege im Kalender (rein, gut testbar).
-import { isDateKey } from './dates.ts';
+import { dateParts, isDateKey } from './dates.ts';
 import type { Member } from './types.ts';
 
 const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** An welchem Tag wird in `year` gefeiert? 29.02. in Nicht-Schaltjahren am 28.02. */
 export function celebration(birthday: string, year: number): string {
-  const [, m, d] = birthday.split('-').map(Number);
+  const [, m, d] = dateParts(birthday);
   return `${year}-${pad(m)}-${pad(m === 2 && d === 29 && !isLeap(year) ? 28 : d)}`;
 }
 

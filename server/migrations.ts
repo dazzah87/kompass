@@ -70,8 +70,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
 
 export function migrate(raw: Old): Db {
   const db = raw as Db;
-  while (STEPS[db.version]) {
-    STEPS[db.version](db, raw);
+  for (let step = STEPS[db.version]; step; step = STEPS[db.version]) {
+    step(db, raw);
     db.version += 1;
   }
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte

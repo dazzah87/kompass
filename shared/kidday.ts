@@ -14,7 +14,7 @@ const LEADING = /^(\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*)
 
 export function choreIcon(title: string): { icon: string; text: string } {
   const m = LEADING.exec(title);
-  if (m) return { icon: m[1], text: title.slice(m[0].length) || title };
+  if (m?.[1]) return { icon: m[1], text: title.slice(m[0].length) || title };
   return { icon: ICONS.find(([re]) => re.test(title))?.[1] ?? '⭐', text: title };
 }
 

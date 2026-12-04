@@ -16,11 +16,12 @@ function privateV4([a, b, c]: V4): boolean {
 
 /** IPv6 als 16 Bytes; null bei Unsinn. Versteht "::", eingebettetes a.b.c.d und Zonen (%eth0). */
 export function v6Bytes(ip: string): number[] | null {
-  let s = ip.toLowerCase().split('%')[0];
+  let s = ip.toLowerCase().split('%')[0] ?? '';
   if (isIP(s) !== 6) return null;
   let tail: number[] = [];
   const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(s);
-  if (dotted) { tail = dotted[1].split('.').map(Number); s = `${s.slice(0, -dotted[1].length)}0:0`; }
+  const v4 = dotted?.[1];
+  if (v4) { tail = v4.split('.').map(Number); s = `${s.slice(0, -v4.length)}0:0`; }
   const [head, rest] = s.split('::');
   const h = head ? head.split(':') : [];
   const r = rest ? rest.split(':') : [];
@@ -35,12 +36,14 @@ const zero = (b: number[], from: number, to: number) => b.slice(from, to).every(
 
 /** In IPv6 eingebettete IPv4 (mapped, compatible, NAT64, 6to4, Teredo) – sonst null */
 function embeddedV4(b: number[]): V4 | null {
-  const last = [b[12], b[13], b[14], b[15]] as V4;
-  if (zero(b, 0, 10) && b[10] === 0xff && b[11] === 0xff) return last; // ::ffff:a.b.c.d
+  // v6Bytes liefert immer genau 16 Bytes – die Vorgaben (= 0) greifen nie
+  const [b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, , , , , b10 = 0, b11 = 0, b12 = 0, b13 = 0, b14 = 0, b15 = 0] = b;
+  const last: V4 = [b12, b13, b14, b15];
+  if (zero(b, 0, 10) && b10 === 0xff && b11 === 0xff) return last; // ::ffff:a.b.c.d
   if (zero(b, 0, 12)) return last; // ::a.b.c.d (veraltet), auch :: und ::1
-  if (b[0] === 0 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b) return last; // NAT64 64:ff9b::/96 und 64:ff9b:1::/48
-  if (b[0] === 0x20 && b[1] === 0x02) return [b[2], b[3], b[4], b[5]]; // 6to4 2002::/16
-  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0 && b[3] === 0) return last.map((x) => x ^ 0xff) as V4; // Teredo
+  if (b0 === 0 && b1 === 0x64 && b2 === 0xff && b3 === 0x9b) return last; // NAT64 64:ff9b::/96 und 64:ff9b:1::/48
+  if (b0 === 0x20 && b1 === 0x02) return [b2, b3, b4, b5]; // 6to4 2002::/16
+  if (b0 === 0x20 && b1 === 0x01 && b2 === 0 && b3 === 0) return last.map((x) => x ^ 0xff) as V4; // Teredo
   return null;
 }
 
@@ -50,8 +53,9 @@ export function isPrivateIp(ip: string): boolean {
   if (!b) return true; // unbekannt -> sicherheitshalber blockieren
   const v4 = embeddedV4(b);
   if (v4) return privateV4(v4);
-  return (b[0] & 0xfe) === 0xfc || // fc00::/7 Unique Local
-    (b[0] === 0xfe && (b[1] & 0xc0) === 0x80) || // fe80::/10 Link-Local
-    (b[0] === 0xfe && (b[1] & 0xc0) === 0xc0) || // fec0::/10 Site-Local (veraltet)
-    b[0] === 0xff; // Multicast
+  const [b0 = 0, b1 = 0] = b;
+  return (b0 & 0xfe) === 0xfc || // fc00::/7 Unique Local
+    (b0 === 0xfe && (b1 & 0xc0) === 0x80) || // fe80::/10 Link-Local
+    (b0 === 0xfe && (b1 & 0xc0) === 0xc0) || // fec0::/10 Site-Local (veraltet)
+    b0 === 0xff; // Multicast
 }

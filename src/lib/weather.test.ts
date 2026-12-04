@@ -27,7 +27,7 @@ describe('Wetter abrufen (simuliert)', () => {
       { date: '2026-12-05', code: 3, max: 6, min: 0, rain: 0 },
     ]);
     expect(w.sunrise).toBe('2026-12-04T08:04');
-    const u = f.mock.calls[0][0];
+    const u = f.mock.calls[0]![0];
     expect(u.host).toBe('api.open-meteo.com');
     expect(u.searchParams.get('temperature_unit')).toBeNull();
   });
@@ -36,7 +36,7 @@ describe('Wetter abrufen (simuliert)', () => {
     const f = reply(API);
     vi.stubGlobal('fetch', f);
     await fetchWeather(1, 2, 'f');
-    expect(f.mock.calls[0][0].searchParams.get('temperature_unit')).toBe('fahrenheit');
+    expect(f.mock.calls[0]![0].searchParams.get('temperature_unit')).toBe('fahrenheit');
     vi.stubGlobal('fetch', reply({}, false));
     await expect(fetchWeather(1, 2)).rejects.toThrow(/nicht erreichbar/);
   });

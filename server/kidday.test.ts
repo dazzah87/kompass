@@ -14,7 +14,7 @@ beforeAll(async () => {
 
 describe('Sterne', () => {
   it('abhaken = Stern, wieder öffnen = weg, gleicher Tag nur einmal; Familien-Aufgaben zählen nicht', async () => {
-    const kid = getDb().members[2].id;
+    const kid = getDb().members[2]!.id;
     const mk = async (memberId: string | null) => (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId, repeat: 'daily' } })).json.id as string;
     const a = await mk(kid);
     const fam = await mk(null);
@@ -32,7 +32,7 @@ describe('Sterne', () => {
   });
 
   it('Gesamt-Sterne für die Stufen: zählen mit, bleiben nach dem Aufräumen des Protokolls', async () => {
-    const kid = getDb().members[2].id;
+    const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
     const before = await total();
     const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Bett machen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
@@ -53,7 +53,7 @@ describe('Sterne', () => {
   });
 
   it('gefeierte Stufe gilt für alle Geräte: nur höher, nie zurück; Unsinn abgelehnt', async () => {
-    const kid = getDb().members[2].id;
+    const kid = getDb().members[2]!.id;
     const seen = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[kid].seen as number;
     expect(await seen()).toBe(-1);
     expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 2 } })).status).toBe(200);

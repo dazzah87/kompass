@@ -38,7 +38,7 @@ describe('nextUp', () => {
     expect(nextUp(list, new Date(2026, 2, 11, 8, 0))).toMatchObject({ e: { title: 'Zahnarzt' }, day: 'heute' });
   });
   it('nur Ganztägiges oder nichts', () => {
-    expect(nextUp([list[2]], new Date(2026, 2, 10, 22, 0))).toMatchObject({ e: { title: 'Ausflug' } });
+    expect(nextUp([list[2]!], new Date(2026, 2, 10, 22, 0))).toMatchObject({ e: { title: 'Ausflug' } });
     expect(nextUp([], new Date(2026, 2, 10, 22, 0))).toBeNull();
   });
 });

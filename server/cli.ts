@@ -5,6 +5,7 @@ import { hashPassword, passwordProblem } from './auth.ts';
 import { flush, getDb, initStore } from './store.ts';
 
 const [username, password] = process.argv.slice(2);
+if (!username || !password) { console.error('Aufruf: npm run reset-password -- <benutzername> <neues-passwort>'); process.exit(1); }
 initStore();
 const user = getDb().users.find((u) => u.username === username);
 if (!user) {

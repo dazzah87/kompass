@@ -349,7 +349,7 @@ test.describe('Eltern', () => {
       await page.reload();
       await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
       const [a, b] = await page.locator('.board > .card').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
-      expect(Math.abs(a - b)).toBeLessThan(2);
+      expect(Math.abs(a! - b!)).toBeLessThan(2);
       expect(a).toBeGreaterThan(board.width / 2 - 12);
     } finally { await setMeal(false); }
   });
@@ -547,7 +547,7 @@ test.describe('Eltern', () => {
     await expect(short).toBeVisible();
     await expect(short.locator('.bm')).toHaveText(/^\d\d:\d\d$/);
     const h = await short.evaluate((el) => [el.scrollHeight, el.clientHeight]);
-    expect(h[0]).toBeLessThanOrEqual(h[1] + 1);
+    expect(h[0]).toBeLessThanOrEqual(h[1]! + 1);
   });
 
   test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', async ({ page }) => {
@@ -733,7 +733,7 @@ test.describe('Eltern', () => {
     await page.goto('/#/chores');
     await expect(page.locator('.board .item').first()).toBeVisible();
     const boxes = await page.locator('.board > .card').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
-    for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1]);
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]!);
     const h = await page.locator('.board .card .scroll').first().evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThan(40);
     await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });

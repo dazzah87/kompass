@@ -10,6 +10,6 @@ describe('PASTELS', () => {
 
   it('nextFreePastel wählt die erste freie Farbe', () => {
     expect(nextFreePastel([])).toBe(PASTELS[0].hex);
-    expect(nextFreePastel([PASTELS[0].hex.toUpperCase()])).toBe(PASTELS[1].hex);
+    expect(nextFreePastel([PASTELS[0]!.hex.toUpperCase()])).toBe(PASTELS[1]!.hex);
   });
 });

@@ -45,14 +45,14 @@ describe('CalDAV / iCloud', () => {
   it('liest Termine mit Verweis und Version (ETag)', async () => {
     const [e] = await caldav.list(acc(), CAL, new Date('2026-12-01'), new Date('2026-12-08'));
     expect(e).toMatchObject({ id: 'ev1', title: 'Elternabend', href: `${CAL}ev1.ics`, etag: '"e1"', recurring: false });
-    expect(sent[0].body).toContain('time-range start="20261201T000000Z"');
+    expect(sent[0]!.body).toContain('time-range start="20261201T000000Z"');
   });
 
   it('legt neu an (nie überschreiben) und ändert nur mit passender Version', async () => {
     const ev = { title: 'Neu', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z', allDay: false, repeat: 'none' as const, repeatUntil: null };
     await caldav.create(acc(), CAL, ev);
     expect(sent[0]).toMatchObject({ method: 'PUT', headers: { 'If-None-Match': '*' } });
-    expect(sent[0].url.startsWith(CAL)).toBe(true);
+    expect(sent[0]!.url.startsWith(CAL)).toBe(true);
     await caldav.update(acc(), CAL, { id: 'ev1', href: `${CAL}ev1.ics`, etag: '"e1"', recurring: false, start: ev.start, allDay: false }, ev);
     expect(sent[1]).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
   });

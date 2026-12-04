@@ -15,7 +15,7 @@ export async function hashPassword(pw: string): Promise<string> {
 
 export async function verifyPassword(pw: string, stored: string): Promise<boolean> {
   const [alg, N, r, p, s, h] = stored.split('$');
-  if (alg !== 'scrypt' || !s || !h) return false;
+  if (alg !== 'scrypt' || !N || !r || !p || !s || !h) return false; // unvollstaendig/kaputt ⇒ nie gueltig
   const key = await derive(pw, Buffer.from(s, 'base64'), { N: +N, r: +r, p: +p });
   const want = Buffer.from(h, 'base64');
   return want.length === key.length && timingSafeEqual(want, key);

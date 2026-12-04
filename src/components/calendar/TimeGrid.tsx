@@ -26,7 +26,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const clashes = useMemo(() => conflictIds(events), [events]);
 
   // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten
-  const firstKey = dayKey(days[0]);
+  const firstKey = dayKey(days[0] ?? now);
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = Math.max(0, now.getHours() - 2 - from) * H;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Blaettern/Ansichtswechsel scrollen

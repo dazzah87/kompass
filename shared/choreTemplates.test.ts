@@ -8,8 +8,8 @@ describe('Vorlagen', () => {
     expect(choreIcon('Wäsche waschen').icon).toBe('🧺');
   });
   it('Kinder sehen ihre Vorlagen zuerst, Eltern den Haushalt', () => {
-    expect(templateGroups(true)[0].kids).toBe(true);
-    expect(templateGroups(false)[0].kids).toBe(false);
+    expect(templateGroups(true)[0]!.kids).toBe(true);
+    expect(templateGroups(false)[0]!.kids).toBe(false);
   });
   it('schon vorhanden: gleiche Person, gleiche Tafel, Groß-/Kleinschreibung egal', () => {
     const todos = [{ title: 'Bett machen', list: 'chores' as const, memberId: 'k1' }, { title: 'Lesen', list: 'todo' as const, memberId: 'k1' }];

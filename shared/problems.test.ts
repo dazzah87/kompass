@@ -17,7 +17,7 @@ describe('findProblems', () => {
     expect(findProblems([], [acc({ lastError: 'Zugang abgelaufen – bitte Konto neu verbinden' })], now)).toEqual([{
       id: 'acc:a1', action: 'reconnect', title: 'nutzer1@example.org: Zugang abgelaufen', detail: 'Zugang abgelaufen – bitte Konto neu verbinden', provider: 'google', memberId: 'm-1',
     }]);
-    expect(findProblems([], [acc({ provider: 'caldav', lastError: 'Anmeldung abgelaufen – bitte Konto neu verbinden', lastSync: iso(STALE_MS + 1) })], now)[0].action).toBe('look');
+    expect(findProblems([], [acc({ provider: 'caldav', lastError: 'Anmeldung abgelaufen – bitte Konto neu verbinden', lastSync: iso(STALE_MS + 1) })], now)[0]!.action).toBe('look');
   });
   it('ausgeschaltete Kalender, Demo und fehlerfreie zählen nicht', () => {
     expect(findProblems([cal({ enabled: false, lastError: 'x', lastSync: null }), cal({ provider: 'demo', lastError: 'x', lastSync: null }), cal({})], [acc({})], now)).toEqual([]);

@@ -8,6 +8,7 @@ import { useApp } from '../ctx';
 import { useMeals, useNow, useSaveSettings } from '../hooks';
 import { dayKey, fmt, periodDays } from '../lib/date';
 import { Modal } from './ui';
+import { ends } from '../../shared/arrays';
 
 const SLOTS: { slot: MealSlot; label: string }[] = [
   { slot: 'breakfast', label: 'Frühstück' }, { slot: 'lunch', label: 'Mittag' }, { slot: 'dinner', label: 'Abend' },
@@ -43,7 +44,8 @@ function Planner() {
   const [anchor, setAnchor] = useState(() => new Date());
   const [edit, setEdit] = useState<{ date: string; slot: MealSlot; title: string; label: string } | null>(null);
   const days = periodDays('week', anchor);
-  const meals = useMeals(dayKey(days[0]), dayKey(days[6]), true);
+  const [mon, sun] = ends(days, anchor);
+  const meals = useMeals(dayKey(mon), dayKey(sun), true);
   const set = useMutation({
     mutationFn: (v: { date: string; slot: MealSlot; title: string }) => api.setMeal(v.date, v.slot, v.title),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['meals'] }),
@@ -52,7 +54,7 @@ function Planner() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, minHeight: 0 }}>
       <div className="row">
         <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, -1))} aria-label="Vorherige Woche"><ChevronLeft size={18} /></button>
-        <button className="pill on" onClick={() => setAnchor(new Date())}>{fmt(days[0], 'dd.MM.')} – {fmt(days[6], 'dd.MM.')}</button>
+        <button className="pill on" onClick={() => setAnchor(new Date())}>{fmt(mon, 'dd.MM.')} – {fmt(sun, 'dd.MM.')}</button>
         <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, 1))} aria-label="Nächste Woche"><ChevronRight size={18} /></button>
       </div>
       <div className="meal-grid">

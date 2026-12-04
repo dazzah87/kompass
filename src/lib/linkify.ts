@@ -7,7 +7,7 @@ export function linkify(text: string): Part[] {
   const parts: Part[] = [];
   let last = 0;
   for (const m of text.matchAll(DOMAIN)) {
-    const raw = m[1].replace(/[.,;:]+$/, '');
+    const raw = (m[1] ?? '').replace(/[.,;:]+$/, '');
     const at = m.index!;
     if (at > last) parts.push({ text: text.slice(last, at) });
     parts.push({ text: raw, href: raw.startsWith('http') ? raw : `https://${raw}` });

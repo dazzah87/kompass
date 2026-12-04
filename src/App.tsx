@@ -24,7 +24,7 @@ import { setWantAwake } from './lib/system';
 import { listenForPushNavigation } from './lib/push';
 
 const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'settings'];
-const THEME_META: Record<string, string> = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' };
+const THEME_META = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' } as Record<string, string> & { light: string };
 
 const viewFromHash = (): View => {
   const v = location.hash.replace('#/', '').split('?')[0] as View;
@@ -78,7 +78,7 @@ function Shell({ me }: { me: User }) {
   const theme = s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : 'light';
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme] ?? THEME_META.light);
   }, [theme]);
 
   // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"

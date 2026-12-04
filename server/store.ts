@@ -1,6 +1,7 @@
 // Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { dateParts } from '../shared/dates.ts';
 import { nextFreePastel } from '../shared/palette.ts';
 import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
 import { notify } from './bus.ts';
@@ -96,7 +97,7 @@ export function dateKey(d: Date): string {
 }
 
 export function weekStartKey(d: Date): string {
-  const [y, m, day] = dateKey(d).split('-').map(Number);
+  const [y, m, day] = dateParts(dateKey(d));
   const utc = new Date(Date.UTC(y, m - 1, day));
   utc.setUTCDate(utc.getUTCDate() - ((utc.getUTCDay() + 6) % 7));
   return utc.toISOString().slice(0, 10);

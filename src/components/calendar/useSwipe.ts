@@ -17,19 +17,22 @@ export function useSwipe(go: (dir: -1 | 1) => void) {
     className: anim ? `swipe-${anim}` : '',
     onAnimationEnd: () => setAnim(''),
     onTouchStart: (e: React.TouchEvent) => {
-      start.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+      const t = e.touches.length === 1 ? e.touches[0] : undefined;
+      start.current = t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
     },
     onTouchMove: (e: React.TouchEvent) => {
       const s = start.current;
-      if (!s || isDragging()) return shift(0);
-      shift(swipeOffset(e.touches[0].clientX - s.x, e.touches[0].clientY - s.y));
+      const t = e.touches[0];
+      if (!s || !t || isDragging()) return shift(0);
+      shift(swipeOffset(t.clientX - s.x, t.clientY - s.y));
     },
     onTouchEnd: (e: React.TouchEvent) => {
       const s = start.current;
       start.current = null;
       shift(0);
-      if (!s || isDragging()) return;
-      const dir = swipeDirection(e.changedTouches[0].clientX - s.x, e.changedTouches[0].clientY - s.y, Date.now() - s.t);
+      const t = e.changedTouches[0];
+      if (!s || !t || isDragging()) return;
+      const dir = swipeDirection(t.clientX - s.x, t.clientY - s.y, Date.now() - s.t);
       if (!dir) return;
       go(dir);
       setAnim(dir === 1 ? 'from-right' : 'from-left');

@@ -47,8 +47,8 @@ describe('Aufgaben mit Erinnerung', () => {
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(1);
-    expect(decrypt(sent[0], dev)).toMatchObject({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 19:30 Uhr – noch offen', url: '/#/chores' });
-    getDb().todos[0].done = true;
+    expect(decrypt(sent[0]!, dev)).toMatchObject({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 19:30 Uhr – noch offen', url: '/#/chores' });
+    getDb().todos[0]!.done = true;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(0); // erledigt ⇒ keine Erinnerung
   });

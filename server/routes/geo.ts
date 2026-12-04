@@ -23,7 +23,7 @@ geoRoutes.get('/geo', async (c) => {
 
 geoRoutes.get('/geo/tile/:z/:x/:y', async (c) => {
   if (!getDb().settings.calendar.map) return c.json({ error: 'Karte ist aus' }, 404);
-  const [z, x, y] = ['z', 'x', 'y'].map((k) => Number(c.req.param(k)));
+  const [z, x, y] = [Number(c.req.param('z')), Number(c.req.param('x')), Number(c.req.param('y'))];
   try {
     const t = await tile(z, x, y);
     if (!t) return bad(c, 'Ungültige Kachel');

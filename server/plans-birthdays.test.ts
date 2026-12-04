@@ -6,7 +6,7 @@ import { testApp } from './test-utils';
 const t = testApp();
 let admin = '';
 let kid = '';
-beforeAll(async () => { admin = await t.setupAdmin(); kid = getDb().members[2].id; });
+beforeAll(async () => { admin = await t.setupAdmin(); kid = getDb().members[2]!.id; });
 const plan = (subject: string, validFrom?: string | null, extra: object = {}) =>
   ({ periods: [{ start: '08:00', end: '08:45' }], cells: { '1-0': { subject } }, ...(validFrom !== undefined ? { validFrom } : {}), ...extra });
 const put = (body: object) => t.call('PUT', `/timetables/${kid}`, { cookie: admin, body });
@@ -17,14 +17,14 @@ describe('Stundenplan „gilt ab“', () => {
   it('Einschulung: Plan mit Startdatum; weiterer Plan fürs nächste Schuljahr', async () => {
     expect((await put(plan('Mathe', '2027-08-09'))).json.validFrom).toBe('2027-08-09');
     await put(plan('Englisch', '2028-08-14'));
-    expect((await mine()).map((p) => [p.validFrom, p.cells['1-0'].subject])).toEqual([['2027-08-09', 'Mathe'], ['2028-08-14', 'Englisch']]);
+    expect((await mine()).map((p) => [p.validFrom, p.cells['1-0']?.subject])).toEqual([['2027-08-09', 'Mathe'], ['2028-08-14', 'Englisch']]);
   });
   it('Bearbeiten mit geändertem Datum ersetzt den alten Plan – aber nie einen anderen', async () => {
     await put(plan('Mathe+', '2027-08-16', { previousValidFrom: '2027-08-09' }));
     expect((await mine()).map((p) => p.validFrom)).toEqual(['2027-08-16', '2028-08-14']);
     const clash = await put(plan('X', '2028-08-14', { previousValidFrom: '2027-08-16' }));
     expect(clash.json.error).toMatch(/schon einen Stundenplan/);
-    expect((await mine()).map((p) => p.cells['1-0'].subject)).toEqual(['Mathe+', 'Englisch']);
+    expect((await mine()).map((p) => p.cells['1-0']?.subject)).toEqual(['Mathe+', 'Englisch']);
   });
   it('höchstens 3 Pläne pro Person; Löschen nur des gewählten Plans', async () => {
     await put(plan('Alt', null));
@@ -37,7 +37,7 @@ describe('Stundenplan „gilt ab“', () => {
     expect(await mine()).toEqual([]);
   });
   it('Eltern (mit Eltern-Login) bekommen keinen Stundenplan', async () => {
-    const parent = getDb().members[0].id;
+    const parent = getDb().members[0]!.id;
     await t.userCookie(admin, 'mama', 'member', { memberId: parent });
     const members = (await t.call('GET', '/members', { cookie: admin })).json as { id: string; parent: boolean }[];
     expect(members.find((m) => m.id === parent)?.parent).toBe(true);

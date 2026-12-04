@@ -1,6 +1,7 @@
 import { addDays, addMonths, endOfMonth, format, isSameDay, parseISO, startOfDay, startOfMonth } from 'date-fns';
 import { de } from 'date-fns/locale';
 import type { CalView, CalendarEvent, Member } from '../../shared/types';
+import { ends } from '../../shared/arrays';
 
 export const dayKey = (d: Date) => format(d, 'yyyy-MM-dd');
 export const fmt = (d: Date, f: string) => format(d, f, { locale: de });
@@ -65,9 +66,9 @@ export function periodDays(view: CalView, anchor: Date): Date[] {
 export function periodLabel(view: CalView, anchor: Date, short = false): string {
   if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
   if (view === 'day') return fmt(anchor, short ? 'EE d.M.' : 'EEEE, d. MMMM');
-  const d = periodDays(view, anchor);
+  const [a, b] = ends(periodDays(view, anchor), anchor);
   const f = short ? 'd.M.' : 'dd.MM.';
-  return `${fmt(d[0], f)}${short ? '–' : ' – '}${fmt(d[d.length - 1], f)}`;
+  return `${fmt(a, f)}${short ? '–' : ' – '}${fmt(b, f)}`;
 }
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);

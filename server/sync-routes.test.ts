@@ -62,8 +62,8 @@ describe('iCloud/CalDAV verbinden', () => {
 
 describe('Konten verwalten', () => {
   it('Umhängen auf eine Person mit vollem Kalender-Kontingent wird abgelehnt', async () => {
-    const full = getDb().members[0].id;
-    const other = getDb().members[1].id;
+    const full = getDb().members[0]!.id;
+    const other = getDb().members[1]!.id;
     for (let i = 0; i < MAX_CALENDARS_PER_MEMBER; i++) {
       getDb().accounts.push({ id: `voll-${i}`, provider: 'caldav', email: 'x', memberId: full, calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, secret: {} } as never);
     }

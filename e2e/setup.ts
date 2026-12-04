@@ -32,7 +32,7 @@ export default async function setup() {
     const timer = setTimeout(() => reject(new Error('Server startet nicht')), 30_000);
     server.stdout!.on('data', (b: Buffer) => {
       const m = /Einrichtungscode: (\S+)/.exec(b.toString());
-      if (m) { clearTimeout(timer); resolve(m[1]); }
+      if (m?.[1]) { clearTimeout(timer); resolve(m[1]); }
     });
   });
 

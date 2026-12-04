@@ -19,7 +19,7 @@ describe('occurrences', () => {
   it('wöchentlich: jede Woche zur gleichen Ortszeit, auch über die Zeitumstellung', () => {
     const o = occurrences(training, local(2027, 3, 20), local(2027, 4, 5));
     expect(o.map((x) => new Date(x.start).getHours())).toEqual([17, 17]); // vor und nach dem 28.03.
-    expect(new Date(o[0].end).getMinutes()).toBe(30);
+    expect(new Date(o[0]!.end).getMinutes()).toBe(30);
   });
 
   it('beachtet "bis" (inklusive) und ausgelassene Termine', () => {

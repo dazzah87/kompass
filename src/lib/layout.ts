@@ -32,7 +32,7 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
   const depth: number[] = [];
   items.forEach((x, i) => {
     let d = 0;
-    for (let j = 0; j < i; j++) if (items[j].ve > x.s && x.s - items[j].s >= NEAR_MS) d = Math.max(d, depth[j] + 1);
+    items.slice(0, i).forEach((y, j) => { if (y.ve > x.s && x.s - y.s >= NEAR_MS) d = Math.max(d, (depth[j] ?? 0) + 1); });
     depth.push(d);
   });
 
@@ -44,8 +44,9 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
     st.cluster = []; st.lanesEnd = [];
   };
   items.forEach((x, i) => {
-    const st = state.get(depth[i]) ?? { lanesEnd: [], cluster: [], end: -Infinity };
-    state.set(depth[i], st);
+    const level = depth[i] ?? 0;
+    const st = state.get(level) ?? { lanesEnd: [], cluster: [], end: -Infinity };
+    state.set(level, st);
     if (x.s >= st.end) { finish(st); st.end = -Infinity; }
     let lane = st.lanesEnd.findIndex((end) => end <= x.s);
     if (lane < 0) { lane = st.lanesEnd.length; st.lanesEnd.push(x.ve); } else st.lanesEnd[lane] = x.ve;
@@ -54,7 +55,7 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
     const top = Math.min(Math.max(x.s, vs), ve - 30 * 60_000);
     const bottom = Math.max(Math.min(x.en, ve), top + 30 * 60_000);
     const p: Placed = {
-      e: x.e, lane, lanes: 1, left: 0, width: 1, over: depth[i] > 0, startMs: x.s, endMs: x.en,
+      e: x.e, lane, lanes: 1, left: 0, width: 1, over: level > 0, startMs: x.s, endMs: x.en,
       top: ((top - vs) / 3600_000) * hourH,
       height: Math.max(((bottom - top) / 3600_000) * hourH, 24),
     };
@@ -109,7 +110,7 @@ export function weekBars(events: CalendarEvent[], week: Date[], maxLanes = 3): {
     if (lane < 0) lane = laneEnd.length;
     if (lane >= maxLanes) continue;
     laneEnd[lane] = col + span - 1;
-    bars.push({ e, col, span, lane, cutStart: e.start < keys[0], cutEnd: e.end > dayKey(addDays(week[week.length - 1], 1)) });
+    bars.push({ e, col, span, lane, cutStart: e.start < (keys[0] ?? ''), cutEnd: e.end > dayKey(addDays(week.at(-1) ?? new Date(), 1)) });
   }
   return { bars, lanes: laneEnd.length };
 }
@@ -119,6 +120,7 @@ export function weekBars(events: CalendarEvent[], week: Date[], maxLanes = 3): {
  * `limit` = Hoehe der Kachel, `reserve` = Platz fuer den „+N“-Hinweis, falls nicht alle passen.
  */
 export function fitCount(bottoms: number[], limit: number, reserve: number): number {
-  if (bottoms.length === 0 || bottoms[bottoms.length - 1] <= limit) return bottoms.length;
+  const lastBottom = bottoms.at(-1);
+  if (lastBottom === undefined || lastBottom <= limit) return bottoms.length;
   return bottoms.filter((b) => b <= limit - reserve).length;
 }

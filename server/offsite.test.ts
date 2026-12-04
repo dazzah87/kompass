@@ -21,7 +21,7 @@ describe('Verschlüsselung', () => {
     expect(blob.includes(Buffer.from('Nutzer 1'))).toBe(false);
     expect(decrypt(blob, PW).toString()).toBe('{"familie":"Nutzer 1"}');
     expect(() => decrypt(blob, 'falsches-passwort-123')).toThrow('Falsches Passwort');
-    const broken = Buffer.from(blob); broken[broken.length - 1] ^= 1;
+    const broken = Buffer.from(blob); broken.writeUInt8(broken.readUInt8(broken.length - 1) ^ 1, broken.length - 1);
     expect(() => decrypt(broken, PW)).toThrow('beschädigte Datei');
     expect(() => decrypt(Buffer.from('{"x":1}'), PW)).toThrow('keine verschlüsselte Kompass-Sicherung');
   });
@@ -37,7 +37,7 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     const hoursAgo = new Date(Date.now() - 2 * 3600_000);
     utimesSync(first, hoursAgo, hoursAgo);
     expect(offsiteBackup(f)).toBe(first); // nach über einer Stunde: dieselbe Tagesdatei aufgefrischt
-    const file = join(target, readdirSync(target)[0]);
+    const file = join(target, readdirSync(target)[0] ?? '');
     expect(readFileSync(file).subarray(0, 8).toString()).toBe('KOMPASS1');
     for (let d = 1; d <= 40; d++) offsiteBackup(f, new Date(2027, 0, d, 12));
     expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);

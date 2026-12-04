@@ -38,7 +38,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   }, [members, canManage]);
   // Personen-Filter in der Kopfzeile waehlt das Kind mit
   const child = withPlan.find((m) => m.id === pick) ?? withPlan.find((m) => filter.includes(m.id)) ?? withPlan[0];
-  const refDay = dayKey(days[days.length - 1]); // Freitag der angezeigten Woche
+  const refDay = dayKey(days.at(-1) ?? new Date()); // Freitag der angezeigten Woche
   const plan = child && planFor(all, child.id, refDay);
   const next = child && upcomingPlan(all, child.id, refDay);
   const room = child && all.filter((p) => p.memberId === child.id).length < MAX_PLANS_PER_MEMBER;

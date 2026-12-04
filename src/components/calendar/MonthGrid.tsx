@@ -33,7 +33,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
       {days.map((day, i) => {
         const w = Math.floor(i / 7);
         return (
-          <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} events={weeks[w].perDay[i % 7]} bars={weeks[w].lanes}
+          <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} events={weeks[w]?.perDay[i % 7] ?? []} bars={weeks[w]?.lanes ?? 0}
             style={{ gridRow: w + 1 + head, gridColumn: (i % 7) + 1 }}
             week={settings.calendar.showWeekNumbers && i % 7 === 0 ? fmt(day, 'I') : undefined}
             className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}

@@ -16,7 +16,7 @@ describe('rankFor', () => {
     expect(rankFor(-3).index).toBe(0);
   });
   it('Stufen steigen streng an', () => {
-    RANKS.slice(1).forEach((r, i) => expect(r.from).toBeGreaterThan(RANKS[i].from));
+    RANKS.slice(1).forEach((r, i) => expect(r.from).toBeGreaterThan(RANKS[i]!.from));
   });
 });
 

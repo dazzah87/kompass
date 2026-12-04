@@ -4,3 +4,15 @@ export function isDateKey(v: unknown): v is string {
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === v;
 }
+
+/** 'YYYY-MM-DD' → [Jahr, Monat, Tag]; fehlende/kaputte Teile = 0 (Aufrufer prüfen Datumsschlüssel vorher mit isDateKey) */
+export function dateParts(key: string): [number, number, number] {
+  const [y = 0, m = 0, d = 0] = key.split('-').map(Number);
+  return [y, m, d];
+}
+
+/** 'HH:MM' → [Stunde, Minute]; fehlende Teile = 0 */
+export function timeParts(hhmm: string): [number, number] {
+  const [h = 0, m = 0] = hhmm.split(':').map(Number);
+  return [h, m];
+}

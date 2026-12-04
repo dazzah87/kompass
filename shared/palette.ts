@@ -1,5 +1,7 @@
 /** 10 Pastelltoene zur Auswahl. Dunkle Schrift ist auf allen gut lesbar. */
-export const PASTELS = [
+import { cyclic, type NonEmpty } from './arrays.ts';
+
+export const PASTELS: NonEmpty<{ readonly name: string; readonly hex: string }> = [
   { name: 'Lavendel', hex: '#c9c6f5' },
   { name: 'Himmelblau', hex: '#b8d8f8' },
   { name: 'Meeresgrün', hex: '#b2dfdb' },
@@ -10,12 +12,12 @@ export const PASTELS = [
   { name: 'Koralle', hex: '#f8c4c1' },
   { name: 'Rosé', hex: '#f6c6dc' },
   { name: 'Flieder', hex: '#e3c8f0' },
-] as const;
+];
 
 export const pastelName = (hex: string) => PASTELS.find((p) => p.hex === hex.toLowerCase())?.name ?? hex;
 
 /** Erste noch nicht vergebene Farbe (sonst reihum) */
 export function nextFreePastel(taken: string[]): string {
   const used = new Set(taken.map((c) => c.toLowerCase()));
-  return (PASTELS.find((p) => !used.has(p.hex)) ?? PASTELS[taken.length % PASTELS.length]).hex;
+  return (PASTELS.find((p) => !used.has(p.hex)) ?? cyclic(PASTELS, taken.length)).hex;
 }

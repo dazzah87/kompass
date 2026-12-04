@@ -15,10 +15,10 @@ describe('migrate', () => {
       meals: [],
     });
     expect(db.version).toBe(DB_VERSION);
-    expect(db.todos[0].list).toBe('chores');
-    expect(db.members[0].color).toBe('#b8d8f8');
+    expect(db.todos[0]!.list).toBe('chores');
+    expect(db.members[0]!.color).toBe('#b8d8f8');
     expect(db.calendars.map((c) => c.id)).toEqual(['o']);
-    expect(db.calendars[0].account).toBe('');
+    expect(db.calendars[0]!.account).toBe('');
     expect(db.settings.display.showSeconds).toBe(true);
     expect(db.users).toEqual([]);
   });
@@ -28,8 +28,8 @@ describe('migrate v3 -> v4', () => {
   it('macht aus memberId eine Liste und ergänzt Serienfelder', () => {
     const db = migrate({ ...seed(), version: 3, events: [{ id: 'e', title: 'Arzt', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: 'm-1' }, { id: 'f', title: 'x', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: null }] });
     expect(db.events[0]).toMatchObject({ memberIds: ['m-1'], repeat: 'none', repeatUntil: null, skip: [] });
-    expect(db.events[1].memberIds).toEqual([]);
-    expect('memberId' in db.events[0]).toBe(false);
+    expect(db.events[1]!.memberIds).toEqual([]);
+    expect('memberId' in db.events[0]!).toBe(false);
   });
 
   it('lässt aktuelle Daten unverändert', () => {
@@ -43,7 +43,7 @@ describe('migrate v9 -> v10', () => {
     const old = { ...seed(), version: 9, timetables: [{ memberId: 'm-3', periods: [{ start: '08:00', end: '08:45' }], cells: {} }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.timetables[0].validFrom).toBeNull();
+    expect(db.timetables[0]!.validFrom).toBeNull();
   });
 });
 
@@ -61,7 +61,7 @@ describe('migrate v15 -> v16', () => {
     const old = { ...seed(), version: 15, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all', weekly: false } }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00' });
+    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00' });
   });
 });
 
@@ -89,8 +89,8 @@ describe('migrate v12 -> v13', () => {
       users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all' } }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.todos[0].remind).toBeNull();
-    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: true, weeklyAt: '18:00' });
+    expect(db.todos[0]!.remind).toBeNull();
+    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: true, weeklyAt: '18:00' });
   });
 });
 
@@ -114,8 +114,8 @@ describe('migrate v10 -> v11', () => {
     expect(db.pushSubs).toEqual([]);
     expect(db.vapid).toBeNull();
     expect(db.remindersCheckedAt).toBeNull();
-    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
-    expect(db.users[0].passwordHash).toBe('x');
+    expect(db.users[0]!.reminders).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
+    expect(db.users[0]!.passwordHash).toBe('x');
   });
 });
 

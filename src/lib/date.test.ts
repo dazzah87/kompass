@@ -11,9 +11,9 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(dayKey(mondayOf(new Date(2026, 11, 6)))).toBe('2026-11-30'); // Sonntag gehoert zur Woche davor
     expect(periodDays('week', thu).map(dayKey)).toEqual(['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
     const two = periodDays('2week', thu);
-    expect([two.length, dayKey(two[0]), dayKey(two[13])]).toEqual([14, '2026-11-30', '2026-12-13']);
+    expect([two.length, dayKey(two[0]!), dayKey(two[13]!)]).toEqual([14, '2026-11-30', '2026-12-13']);
     const month = periodDays('month', thu);
-    expect([month.length % 7, dayKey(month[0]), dayKey(month[month.length - 1])]).toEqual([0, '2026-11-30', '2027-01-03']);
+    expect([month.length % 7, dayKey(month[0]!), dayKey(month.at(-1)!)]).toEqual([0, '2026-11-30', '2027-01-03']);
   });
 
   it('blättert und beschriftet', () => {
@@ -65,8 +65,8 @@ describe('Termine pro Tag', () => {
       ev({ title: 'urlaub', allDay: true, start: '2026-12-02', end: '2026-12-04' }),
     ];
     expect(eventsOn(list, day).map((e) => e.title)).toEqual(['urlaub', 'früh', 'spät']);
-    expect(onDay(list[0], new Date(2026, 11, 4))).toBe(true);
-    expect(onDay(list[2], new Date(2026, 11, 4))).toBe(false); // Ende exklusiv
+    expect(onDay(list[0]!, new Date(2026, 11, 4))).toBe(true);
+    expect(onDay(list[2]!, new Date(2026, 11, 4))).toBe(false); // Ende exklusiv
   });
 });
 

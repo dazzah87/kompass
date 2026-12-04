@@ -26,12 +26,13 @@ export function guardedLookup(
 ) {
   dnsLookup(hostname, { family: options.family ?? 0, all: true }, (err, addresses) => {
     if (err) return callback(err, '');
-    if (!addresses.length) return callback(Object.assign(new Error(`Keine Adresse für ${hostname}`), { code: 'ENOTFOUND' }), '');
+    const [first] = addresses;
+    if (!first) return callback(Object.assign(new Error(`Keine Adresse für ${hostname}`), { code: 'ENOTFOUND' }), '');
     if (!ALLOW_PRIVATE() && addresses.some((a) => isPrivateIp(a.address))) {
       return callback(Object.assign(new Error(PRIVATE_MSG), { code: 'EPRIVATE' }), '');
     }
     if (options.all) callback(null, addresses);
-    else callback(null, addresses[0].address, addresses[0].family);
+    else callback(null, first.address, first.family);
   });
 }
 

@@ -1,4 +1,5 @@
 // Ortszeit in einer Zeitzone (z. B. Europe/Berlin) ohne Zusatzpaket: Tag, Wochentag, „18:00 am 10.03.“ als Zeitpunkt.
+import { dateParts, timeParts } from './dates.ts';
 
 /** Abstand der Zeitzone zu UTC in Minuten zu einem Zeitpunkt (Sommerzeit beachtet) */
 export function tzOffsetMinutes(utcMs: number, tz: string): number {
@@ -10,8 +11,8 @@ export function tzOffsetMinutes(utcMs: number, tz: string): number {
 
 /** Zeitpunkt (ms) fuer Ortsdatum + Uhrzeit, z. B. ('2026-03-29', '18:00', 'Europe/Berlin') */
 export function zonedTime(day: string, hhmm: string, tz: string): number {
-  const [y, mo, d] = day.split('-').map(Number);
-  const [h, mi] = hhmm.split(':').map(Number);
+  const [y, mo, d] = dateParts(day);
+  const [h, mi] = timeParts(hhmm);
   const guess = Date.UTC(y, mo - 1, d, h, mi);
   const first = guess - tzOffsetMinutes(guess, tz) * 60_000;
   // zweiter Durchgang: am Tag der Zeitumstellung stimmt der erste Abstand evtl. nicht
@@ -24,12 +25,12 @@ export const localDay = (ms: number, tz: string) =>
 
 /** Wochentag eines Ortsdatums: 1 = Montag … 7 = Sonntag */
 export function weekday(day: string): number {
-  const [y, m, d] = day.split('-').map(Number);
+  const [y, m, d] = dateParts(day);
   return ((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7) + 1;
 }
 
 /** Ortsdatum + n Tage */
 export function addDay(day: string, n: number): string {
-  const [y, m, d] = day.split('-').map(Number);
+  const [y, m, d] = dateParts(day);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }

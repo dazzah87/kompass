@@ -96,7 +96,7 @@ const fill = (p: string) => p.replace('/api', '').replace(':provider', 'google')
 
 /** Abgewiesen wegen Rolle (nicht wegen falscher Eingabe)? */
 async function denied(route: string, who: keyof typeof cookies) {
-  const [method, path] = route.split(' ');
+  const [method = '', path = ''] = route.split(' ');
   const r = await t.call(method, fill(path), { cookie: cookies[who], body: method === 'GET' || method === 'DELETE' ? undefined : {} });
   return (r.status === 401 && r.json?.error === 'Nicht angemeldet') || (r.status === 403 && r.json?.error === 'Keine Berechtigung');
 }

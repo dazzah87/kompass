@@ -8,12 +8,12 @@ import { testApp } from './test-utils';
 
 const t = testApp();
 let admin = '';
-let ids: Record<string, string> = {};
+let ids = { id: '', eventId: '', memberId: '' };
 beforeAll(async () => {
   admin = await t.setupAdmin();
   const todo = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch', list: 'shopping' } });
   const ev = await t.call('POST', '/events', { cookie: admin, body: { title: 'Arzt', start: '2026-12-04T09:00:00.000Z', end: '2026-12-04T10:00:00.000Z', allDay: false, memberIds: [] } });
-  ids = { id: todo.json.id, eventId: ev.json.id, memberId: getDb().members[0].id };
+  ids = { id: todo.json.id, eventId: ev.json.id, memberId: getDb().members[0]!.id };
 });
 
 const BODIES: unknown[] = [
@@ -35,7 +35,7 @@ describe('kaputte und feindliche Eingaben', () => {
   it('kein Absturz (500) bei irgendeiner Route und irgendeinem Inhalt', async () => {
     const crashes: string[] = [];
     for (const route of routes()) {
-      const [method, path] = route.split(' ');
+      const [method = '', path = ''] = route.split(' ');
       for (const body of BODIES) {
         const r = await t.call(method, fill(path).replace(ids.eventId, route.includes('/todos/') ? ids.id : ids.eventId), { cookie: admin, body });
         if (r.status >= 500) crashes.push(`${route} ← ${JSON.stringify(body)?.slice(0, 60)}: ${r.status}`);

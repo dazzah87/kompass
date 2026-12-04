@@ -37,7 +37,7 @@ describe('VAPID', () => {
     const h = vapidHeader('https://web.push.apple.com/abc?x=1', keys, 'https://example.org', now);
     const [, token, k] = /^vapid t=([^,]+), k=(.+)$/.exec(h)!;
     expect(k).toBe(keys.publicKey);
-    const [head, claims, sig] = token.split('.');
+    const [head = '', claims = '', sig = ''] = token!.split('.');
     expect(JSON.parse(fromB64u(claims).toString())).toEqual({ aud: 'https://web.push.apple.com', exp: now / 1000 + 43200, sub: 'https://example.org' });
     const pub = fromB64u(keys.publicKey);
     const key = createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33)) } });

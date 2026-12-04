@@ -27,11 +27,13 @@ export function conflictsFor(draft: Slot, events: CalendarEvent[], ignore: { id?
 export function conflictIds(events: CalendarEvent[]): Set<string> {
   const list = events.filter(timed).sort((a, b) => a.start.localeCompare(b.start));
   const out = new Set<string>();
-  for (let i = 0; i < list.length; i++) {
-    const end = Date.parse(list[i].end);
-    for (let j = i + 1; j < list.length && Date.parse(list[j].start) < end; j++) {
-      if (clash(list[i], list[j]) && list[i].title !== list[j].title) { out.add(list[i].id); out.add(list[j].id); }
+  list.forEach((a, i) => {
+    const end = Date.parse(a.end);
+    // sortiert nach Beginn: sobald einer nach dem Ende von a beginnt, kommt nichts mehr
+    for (const b of list.slice(i + 1)) {
+      if (Date.parse(b.start) >= end) break;
+      if (clash(a, b) && a.title !== b.title) { out.add(a.id); out.add(b.id); }
     }
-  }
+  });
   return out;
 }

@@ -37,7 +37,7 @@ describe('Ort nachschlagen', () => {
     expect(r.json).toEqual({ lat: 52.5163, lon: 13.3777 });
     expect((await t.call('GET', '/geo?q=musterstraße%20%201,%20berlin', { cookie: admin })).json).toEqual({ lat: 52.5163, lon: 13.3777 });
     expect(calls).toHaveLength(1);
-    const u = new URL(calls[0].url);
+    const u = new URL(calls[0]!.url);
     expect(u.hostname).toBe('nominatim.openstreetmap.org');
     expect(u.searchParams.get('limit')).toBe('1');
   });
@@ -48,7 +48,7 @@ describe('Ort nachschlagen', () => {
   it('höchstens eine Anfrage pro Abstand (Regel: 1 pro Sekunde)', async () => {
     setGap(120);
     await Promise.all([geocode('Ort A'), geocode('Ort B'), geocode('Ort C')]);
-    const gaps = calls.slice(1).map((c, i) => c.at - calls[i].at);
+    const gaps = calls.slice(1).map((c, i) => c.at - calls[i]!.at);
     for (const g of gaps) expect(g).toBeGreaterThanOrEqual(115);
   });
   it('zu viele wartende Anfragen werden abgelehnt statt endlos angestellt', async () => {

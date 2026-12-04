@@ -12,7 +12,7 @@ export function phone(endpoint = `https://web.push.apple.com/${randomBytes(8).to
 /** Entschluesseln wie der Browser (RFC 8291) */
 export function decrypt(body: Buffer, p: ReturnType<typeof phone>) {
   const salt = body.subarray(0, 16);
-  const idlen = body[20];
+  const idlen = body[20] ?? 0;
   const asPublic = body.subarray(21, 21 + idlen);
   const data = body.subarray(21 + idlen);
   const h = (s: Buffer, k: Buffer, info: string | Buffer, n: number) => Buffer.from(hkdfSync('sha256', k, s, info, n));

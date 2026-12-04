@@ -16,7 +16,7 @@ describe('Ziel-Konto für neue Termine', () => {
     const o = targetOptions([acc('a', 'm1'), acc('fremd', 'm2')], 'm1', ['m2']);
     expect(o.map((x) => x.key)).toEqual(['a', LOCAL_KEY]);
     expect(preselect(o)).toBe('a');
-    expect(o[0].target).toEqual({ accountId: 'a', calendarId: 'p' });
+    expect(o[0]!.target).toEqual({ accountId: 'a', calendarId: 'p' });
   });
 
   it('mehrere Konten: muss gefragt werden', () => {
@@ -35,6 +35,6 @@ describe('Ziel-Konto für neue Termine', () => {
     expect(targetOptions([ro], 'm1', []).map((x) => x.key)).toEqual([LOCAL_KEY]);
     const two = { ...acc('a', 'm1', 'google', [{ id: 'x', name: 'Privat', enabled: true, writable: true }, { id: 'y', name: 'Familie', enabled: true, writable: true }]), defaultCalendarId: 'y' };
     expect(writableCalendar(two)?.id).toBe('y');
-    expect(targetOptions([two], 'm1', [])[0].label).toContain('(Familie)');
+    expect(targetOptions([two], 'm1', [])[0]!.label).toContain('(Familie)');
   });
 });

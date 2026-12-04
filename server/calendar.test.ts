@@ -39,8 +39,8 @@ describe('eventsFromIcs', () => {
   it('löst Wiederholungen im Zeitraum auf (Zeitzone beachtet)', () => {
     const training = events.filter((e) => e.title === 'Training');
     expect(training).toHaveLength(7);
-    expect(training[0].start).toBe('2026-12-01T17:00:00.000Z'); // 18:00 Berlin = 17:00 UTC
-    expect(training[0].location).toBe('Halle');
+    expect(training[0]!.start).toBe('2026-12-01T17:00:00.000Z'); // 18:00 Berlin = 17:00 UTC
+    expect(training[0]!.location).toBe('Halle');
   });
 
   it('liefert Ganztägiges als Datum mit exklusivem Ende', () => {
@@ -122,7 +122,7 @@ describe('Anbieter-Formate', () => {
     const e = eventsFromIcs(ICLOUD, src, new Date('2027-01-01T00:00:00Z'), new Date('2027-12-31T00:00:00Z'));
     expect(e).toHaveLength(1);
     expect(e[0]).toMatchObject({ allDay: true, start: '2027-05-17', end: '2027-05-18' });
-    expect(e[0].title).toBe('Geburtstag von einer sehr langen Beschreibung die umbrochen wird');
+    expect(e[0]!.title).toBe('Geburtstag von einer sehr langen Beschreibung die umbrochen wird');
   });
 });
 

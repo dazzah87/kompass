@@ -1,4 +1,5 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
+import { cyclic } from './arrays.ts';
 import { PASTELS } from './palette.ts';
 import type { Member, Period, Timetable, TimetableCell } from './types.ts';
 import { ageOn } from './birthdays.ts';
@@ -11,10 +12,10 @@ export const MAX_PERIODS = 12;
 export const MAX_PLANS_PER_MEMBER = 3;
 
 /** Uebliche 45-Minuten-Stunden mit Pausen – nur Vorschlag, alles aenderbar */
-export const DEFAULT_PERIODS: Period[] = [
+export const DEFAULT_PERIODS: Period[] = ([
   ['08:00', '08:45'], ['08:50', '09:35'], ['09:55', '10:40'], ['10:45', '11:30'],
   ['11:50', '12:35'], ['12:40', '13:25'], ['13:35', '14:20'], ['14:25', '15:10'],
-].map(([start, end]) => ({ start, end }));
+] as const).map(([start, end]) => ({ start, end }));
 
 export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
@@ -26,7 +27,7 @@ export function subjectColor(subject: string): string {
   const k = subject.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   let h = 0;
   for (const ch of k) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return PASTELS[h % PASTELS.length].hex;
+  return cyclic(PASTELS, h).hex;
 }
 
 export type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { ok: false; error: string };
@@ -41,14 +42,15 @@ export function parseTimetable(input: unknown): TimetableResult {
   for (const [i, p] of b.periods.entries()) {
     const { start, end } = (p ?? {}) as Partial<Period>;
     if (!TIME.test(String(start)) || !TIME.test(String(end)) || String(start) >= String(end)) return { ok: false, error: `${i + 1}. Stunde: Zeit prüfen (HH:MM, Beginn vor Ende)` };
-    if (i > 0 && String(start) < periods[i - 1].end) return { ok: false, error: `${i + 1}. Stunde beginnt vor dem Ende der vorigen` };
+    const prev = periods[i - 1];
+    if (prev && String(start) < prev.end) return { ok: false, error: `${i + 1}. Stunde beginnt vor dem Ende der vorigen` };
     periods.push({ start: String(start), end: String(end) });
   }
   const cells: Record<string, TimetableCell> = {};
   const raw = (b.cells && typeof b.cells === 'object' ? b.cells : {}) as Record<string, unknown>;
   for (const [k, c] of Object.entries(raw)) {
     const m = /^([1-5])-(\d{1,2})$/.exec(k);
-    if (!m || +m[2] >= periods.length) continue;
+    if (!m || Number(m[2]) >= periods.length) continue;
     const subject = text((c as TimetableCell)?.subject, 40);
     const room = text((c as TimetableCell)?.room, 20);
     if (subject) cells[k] = room ? { subject, room } : { subject };

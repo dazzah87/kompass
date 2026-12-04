@@ -54,7 +54,7 @@ export function SettingsView() {
   ];
   const visible = tabs.filter((t) => t.show).sort((a, b) => a.label.localeCompare(b.label, 'de'));
   // ausgeblendeter Reiter (z. B. „Erweitert“ ausgeschaltet) ⇒ wieder der erste
-  const tab: Tab = visible.some((t) => t.id === chosen) ? chosen! : visible[0].id;
+  const tab: Tab = visible.find((t) => t.id === chosen)?.id ?? visible[0]?.id ?? 'display';
   const createLogin = (memberId: string) => { toggleAdvanced(true); setPresetMember(memberId); setTab('users'); };
 
   return (

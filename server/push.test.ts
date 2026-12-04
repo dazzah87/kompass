@@ -65,17 +65,17 @@ describe('Erinnerungen', () => {
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(1);
     expect(sent).toHaveLength(1);
-    expect(sent[0].url).toBe(p.sub.endpoint);
-    expect(sent[0].headers.authorization).toMatch(/^vapid t=.+, k=/);
-    expect(sent[0].headers['content-encoding']).toBe('aes128gcm');
-    const msg = decrypt(sent[0].body, p);
+    expect(sent[0]!.url).toBe(p.sub.endpoint);
+    expect(sent[0]!.headers.authorization).toMatch(/^vapid t=.+, k=/);
+    expect(sent[0]!.headers['content-encoding']).toBe('aes128gcm');
+    const msg = decrypt(sent[0]!.body, p);
     expect(msg.title).toBe('Zahnarzt');
     expect(msg.body).toMatch(/^in 15 Min\. · \d\d:\d\d Uhr · Praxis$/);
     // dieselbe Minute nicht nochmal
     expect(await checkReminders(at)).toBe(0);
     expect(await checkReminders(at + 60_000)).toBe(0);
     expect(sent).toHaveLength(1);
-    expect(getDb().pushSubs[0].lastOkAt).not.toBeNull();
+    expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
   });
 
   it('Vorlauf und Umfang einstellbar; unbekannte Werte werden Standard', async () => {
@@ -107,7 +107,7 @@ describe('Erinnerungen', () => {
   });
 
   it('nur eigene Geraete abmelden; Export ohne Schluessel; Login loeschen entfernt Geraete', async () => {
-    const id = getDb().pushSubs[0].id;
+    const id = getDb().pushSubs[0]!.id;
     expect((await t.call('DELETE', `/push/subscriptions/${id}`, { cookie: admin })).status).toBe(404);
     const exp = await t.call('GET', '/admin/export', { cookie: admin });
     expect(exp.json.vapid).toBeUndefined();

@@ -7,7 +7,7 @@ export function gitInfo(cwd = process.cwd()): GitInfo {
   try {
     const out = execFileSync('git', ['log', '-1', '--format=%h %cI'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 3000 }).trim();
     const [commit, date] = out.split(' ');
-    return /^[0-9a-f]{7,40}$/.test(commit ?? '') ? { commit, date: date ?? null } : { commit: null, date: null };
+    return commit && /^[0-9a-f]{7,40}$/.test(commit) ? { commit, date: date ?? null } : { commit: null, date: null };
   } catch {
     return { commit: null, date: null };
   }

@@ -37,7 +37,7 @@ describe('Logins verwalten', () => {
   });
 
   it('eine Person kann nur ein Login haben', async () => {
-    const m = getDb().members[1].id;
+    const m = getDb().members[1]!.id;
     await t.userCookie(admin, 'nutzer4', 'member', { memberId: m });
     const r = await t.call('POST', '/users', { cookie: admin, body: { username: 'nutzer5', displayName: 'x', role: 'member', password: 'nutzer5-passwort-1', memberId: m } });
     expect(r.json.error).toMatch(/schon ein Login/);

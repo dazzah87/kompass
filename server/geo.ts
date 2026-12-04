@@ -70,7 +70,7 @@ function remember(key: string, p: GeoPoint | null) {
   cache[key] = { lat: p?.lat ?? null, lon: p?.lon ?? null, at: nowIso() };
   // Begrenzen: älteste Einträge zuerst weg
   const keys = Object.keys(cache);
-  if (keys.length > MAX_PLACES) keys.sort((a, b) => cache[a].at.localeCompare(cache[b].at)).slice(0, keys.length - MAX_PLACES).forEach((k) => delete cache[k]);
+  if (keys.length > MAX_PLACES) keys.sort((a, b) => (cache[a]?.at ?? '').localeCompare(cache[b]?.at ?? '')).slice(0, keys.length - MAX_PLACES).forEach((k) => delete cache[k]);
   save();
 }
 

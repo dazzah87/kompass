@@ -47,7 +47,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
           ))}
           {writable.length > 1 && (
             <div className="field"><label>Neue Termine speichern in</label>
-              <select value={a.defaultCalendarId ?? writable[0].id} onChange={(e) => upd.mutate({ defaultCalendarId: e.target.value })}>
+              <select value={a.defaultCalendarId ?? writable[0]?.id ?? ''} onChange={(e) => upd.mutate({ defaultCalendarId: e.target.value })}>
                 {writable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>

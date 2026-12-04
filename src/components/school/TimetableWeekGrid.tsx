@@ -20,7 +20,8 @@ export function TimetableWeekGrid({ days, plan, free }: { days: Date[]; plan: Ti
           <div className="tt-time" style={{ gridRow: i + 2 }}><b>{i + 1}.</b><small>{p.start}–{p.end}</small></div>
           {SCHOOL_DAYS.map((wd, j) => {
             const c = plan.cells[cellKey(wd, i)];
-            const off = free(days[j]);
+            const day = days[j];
+            const off = day ? free(day) : null;
             const at = { gridColumn: j + 2, gridRow: i + 2 };
             if (off && i === 0) return <div key={wd} className="tt-free" style={{ gridColumn: j + 2, gridRow: `2 / span ${plan.periods.length}` }}>{off.title}<small>{off.note}</small></div>;
             if (off) return null;

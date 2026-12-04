@@ -32,7 +32,7 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `server/docs.test.ts` | Doku ehrlich halten: genannte Dateien existieren, jede Route steht in API.md, `.env.example` ↔ Code |
 | `shared/{holidays,timetable}.test.ts`, `server/holidays.test.ts` | Feiertagsregeln aller Länder (Ostern, Stichtage), OpenHolidays simuliert (Filter, Zwischenspeicher, Rückfall), Stundenplan-Prüfung |
 | `shared/image.test.ts` | Foto-Erkennung per Magic Bytes, Zuschnitt |
-| `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Kürzel, Personen-Filter, Design-Logik, Wettercodes |
+| `src/lib/*.test.ts`, `src/ctx.test.ts` | Zeiträume, Raster-Layout, Termin-Formular (Serien, Dauer, Mitternacht), Beteiligte, Sprung in den Stundenplan-Editor, Personen-Filter, Design-Logik, Wettercodes |
 
 ```bash
 npm test                              # alle

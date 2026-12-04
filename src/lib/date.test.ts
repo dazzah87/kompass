@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, eventInitials, eventPeople, eventsOn, memberCodes, mondayOf, onDay, periodDays, periodLabel, shiftPeriod, timeRange } from './date';
+import { dayKey, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
@@ -37,16 +37,8 @@ describe('timeRange', () => {
   });
 });
 
-describe('Kürzel', () => {
+describe('Beteiligte Personen', () => {
   const m = (id: string, name: string): Member => ({ id, name, color: '#ffffff', emoji: '🙂' });
-  it('eindeutig, auch bei gleichem Anfangsbuchstaben', () => {
-    expect(memberCodes([m('a', 'Mama'), m('b', 'Max'), m('c', 'Papa')])).toEqual({ a: 'MA', b: 'MX', c: 'P' });
-    expect(memberCodes([m('a', 'Nutzer 1'), m('b', 'Nutzer 2')])).toEqual({ a: 'N1', b: 'N2' });
-  });
-  it('Termin ohne Person = F (Familie)', () => {
-    expect(eventInitials([m('a', 'Mama')], { memberIds: [] })).toEqual(['F']);
-    expect(eventInitials([m('a', 'Mama')], { memberIds: ['a'] })).toEqual(['M']);
-  });
   it('Beteiligte: alle Personen, ohne Doppelte und ohne gelöschte', () => {
     const all = [m('a', 'Mama'), m('b', 'Papa'), m('c', 'Kind')];
     expect(eventPeople(all, { memberIds: ['b', 'c'] }).map((x) => x.name)).toEqual(['Papa', 'Kind']);

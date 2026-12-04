@@ -41,7 +41,7 @@ export function MonthCell({ label, events, className, onOpenDay }: { label: stri
         <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
           <span className="mwhen">
             <span className="mt">{e.allDay ? 'Ganztag' : fmt(new Date(e.start), 'HH:mm')}</span>
-            <Badges e={e} members={members} size={14} max={2} minPeople={2} inline />
+            <Badges e={e} members={members} size={14} max={2} inline />
           </span>
           <span className="mtt">{e.title}</span>
         </button>

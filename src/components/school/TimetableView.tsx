@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isSameDay } from 'date-fns';
 import { Pencil, Plus } from 'lucide-react';
 import { SCHOOL_DAYS, cellKey, subjectColor } from '../../../shared/timetable';
@@ -6,6 +6,7 @@ import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow, useTimetables } from '../../hooks';
 import { dayKey, fmt } from '../../lib/date';
+import { editTarget } from '../../lib/schoolLink';
 import { Face, cssVars } from '../ui';
 import { TimetableDayList } from './TimetableDayList';
 import { TimetableEditor } from './TimetableEditor';
@@ -20,12 +21,15 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   const now = useNow(60_000);
   const withPlan = members.filter((m) => plans.data?.some((p) => p.memberId === m.id));
   const [pick, setPick] = useState<string | null>(null);
-  // Aus Einstellungen → Familie: #/school?edit=<Person> oeffnet direkt den Editor (einmalig)
-  const [edit, setEdit] = useState<Member | null>(() => {
-    const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('edit');
-    if (id) history.replaceState(null, '', '#/school');
-    return (canManage && members.find((m) => m.id === id)) || null;
-  });
+  const [edit, setEdit] = useState<Member | null>(null);
+  // Aus Einstellungen → Familie: #/school?edit=<Person> oeffnet den Editor – erst wenn die Personen da sind,
+  // danach wird die Adresse aufgeraeumt (einmalig; kein Seiteneffekt waehrend des Zeichnens)
+  useEffect(() => {
+    const target = editTarget(location.hash, members);
+    if (target === undefined || !location.hash.includes('?')) return;
+    history.replaceState(null, '', '#/school');
+    if (target && canManage) setEdit(target);
+  }, [members, canManage]);
   // Personen-Filter in der Kopfzeile waehlt das Kind mit
   const child = withPlan.find((m) => m.id === pick) ?? withPlan.find((m) => filter.includes(m.id)) ?? withPlan[0];
   const plan = plans.data?.find((p) => p.memberId === child?.id);

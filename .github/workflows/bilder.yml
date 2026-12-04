@@ -1,13 +1,13 @@
 # Referenzbilder für den Bildvergleich (e2e/visual.spec.ts) in GitHub erzeugen – nur von Hand starten:
-# Actions → „Referenzbilder“ → Run workflow. Danach das Ergebnis (Artefakt „referenzbilder-ci“) nach
-# e2e/visual.spec.ts-snapshots/ kopieren und committen. Nötig nach gewollten Design-Änderungen.
+# Actions → „Referenzbilder“ → Run workflow (Zweig wählen). Die neuen Bilder (*-ci.png) werden als Commit
+# auf genau diesem Zweig abgelegt. Nötig nach gewollten Design-Änderungen.
 name: Referenzbilder
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # nur um die Bilder auf den gewählten Zweig zu legen
 
 jobs:
   bilder:
@@ -17,8 +17,6 @@ jobs:
       TZ: Europe/Berlin
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -26,8 +24,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:bilder
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: referenzbilder-ci
-          path: e2e/visual.spec.ts-snapshots/*-ci.png
-          retention-days: 7
+      - name: Bilder auf den Zweig legen
+        run: |
+          git add e2e/visual.spec.ts-snapshots/*-ci.png
+          if git diff --cached --quiet; then echo "Referenzbilder unverändert."; exit 0; fi
+          git -c user.name=dazzah87 -c user.email=dazzah87@users.noreply.github.com commit -m "test: Referenzbilder (GitHub Actions) erneuert"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

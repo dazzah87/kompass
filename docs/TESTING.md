@@ -65,6 +65,20 @@ Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen –
 Das Zurücksetzen (`POST /api/test/reset`) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
 Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
 
+### Bildvergleich
+
+`e2e/visual.spec.ts` vergleicht Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen mit gespeicherten Referenzbildern
+(`e2e/visual.spec.ts-snapshots/`). Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes Mal gleich;
+der Versionsstand wird abgedeckt. Der Vergleich ist streng (höchstens 0,1 % abweichende Pixel) – schon eine um 8 px verschobene
+Beschriftung fällt auf. Weil Chromium-Versionen Schrift minimal anders glätten, gibt es Bilder je Umgebung:
+`*-ci.png` (GitHub Actions) und `*-lokal.png` (vorinstalliertes Chromium über `E2E_CHROMIUM`).
+
+Nach einer **gewollten** Design-Änderung die Bilder erneuern:
+- lokal: `E2E_CHROMIUM=<pfad> npm run e2e:bilder`
+- GitHub: Actions → „Referenzbilder“ → *Run workflow* (`.github/workflows/bilder.yml`), Artefakt `referenzbilder-ci` nach `e2e/visual.spec.ts-snapshots/` kopieren, committen.
+
+Schlägt der Vergleich fehl, liegen Ist-Bild, Soll-Bild und Unterschied im Artefakt `playwright-ergebnisse`.
+
 ```bash
 npx playwright install chromium   # einmalig
 npm run e2e                        # baut die App und testet

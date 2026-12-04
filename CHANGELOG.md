@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Bildvergleich**: Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen werden bei jeder Änderung automatisch mit Referenzbildern verglichen (streng, je Umgebung eigene Bilder; Ablauf „Referenzbilder“ in GitHub).
 - **Oberflächen-Tests je Bereich** (Kalender, Aufgaben, Einstellungen, Stundenplan, App, Wand-Display), jede Datei startet mit frischen Daten.
 - **Schnellerer Start**: Einstellungen, Stundenplan, Essensplaner, „Mein Tag“, Suche und Ersteinrichtung laden erst beim Öffnen (Startpaket ~20 % kleiner); offline geht weiterhin alles.
 - **Update mit Rückweg**: Klappt `npm run update` nicht (Installieren, Bauen, Start), kehrt es automatisch zur vorherigen Version zurück und startet sie wieder.

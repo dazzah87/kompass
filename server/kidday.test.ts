@@ -51,4 +51,27 @@ describe('Sterne', () => {
     maintainTodos();
     expect(getDb().todoLog.some((l) => l.day === '2020-01-01')).toBe(false);
   });
+
+  it('gefeierte Stufe gilt für alle Geräte: nur höher, nie zurück; Unsinn abgelehnt', async () => {
+    const kid = getDb().members[2].id;
+    const seen = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[kid].seen as number;
+    expect(await seen()).toBe(-1);
+    expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 2 } })).status).toBe(200);
+    await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 1 } });
+    expect(await seen()).toBe(2);
+    expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 99 } })).status).toBe(400);
+    expect((await t.call('POST', '/todos/stars/gibtsnicht/seen', { cookie: wall, body: { index: 1 } })).status).toBe(404);
+  });
+
+  it('Person gelöscht ⇒ ihre Sterne und Stufe auch', async () => {
+    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 9', emoji: '🙂', color: '#a3c4f3' } })).json.id as string;
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'daily' } })).json.id as string;
+    await t.call('PATCH', `/todos/${todo}`, { cookie: admin, body: { done: true } });
+    await t.call('POST', `/todos/stars/${id}/seen`, { cookie: admin, body: { index: 0 } });
+    expect(getDb().starTotals[id]).toBe(1);
+    await t.call('DELETE', `/members/${id}`, { cookie: admin });
+    expect(getDb().starTotals[id]).toBeUndefined();
+    expect(getDb().rankSeen[id]).toBeUndefined();
+    expect(getDb().todoLog.some((l) => l.memberId === id)).toBe(false);
+  });
 });

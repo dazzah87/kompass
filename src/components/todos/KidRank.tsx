@@ -1,27 +1,29 @@
 // Stufe bei „Mein Tag“: aktueller Rang, Weg zur nächsten Stufe, Feier bei der Beförderung.
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
+import { api } from '../../api';
 import { cssVars } from '../ui';
 
-/** Hoechste schon gefeierte Stufe je Kind (dieses Geraet) */
-const seenKey = (id: string) => `pk.rankSeen.${id}`;
-const readSeen = (id: string) => { try { return Number(localStorage.getItem(seenKey(id)) ?? -1); } catch { return -1; } };
-
-export function KidRank({ memberId, total }: { memberId: string; total: number | undefined }) {
+/** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
+export function KidRank({ memberId, total, seen }: { memberId: string; total: number | undefined; seen: number }) {
+  const qc = useQueryClient();
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
   useEffect(() => {
     // erst ab dem zweiten bekannten Wert: Öffnen allein ist keine Beförderung
     if (total === undefined) return;
     if (prev.current !== undefined) {
-      const p = promotion(prev.current, total, readSeen(memberId));
+      const p = promotion(prev.current, total, seen);
       if (p) {
         setParty(p);
-        try { localStorage.setItem(seenKey(memberId), String(rankFor(total).index)); } catch { /* privater Modus */ }
+        // sofort hier merken (kein zweites Mal, falls die Antwort dauert), dann am Server fuer alle Geraete
+        qc.setQueryData<Record<string, { seen: number }>>(['stars'], (o) => o && { ...o, [memberId]: { ...o[memberId], seen: rankFor(total).index } });
+        api.rankSeen(memberId, rankFor(total).index).finally(() => qc.invalidateQueries({ queryKey: ['stars'] }));
       }
     }
     prev.current = total;
-  }, [total, memberId]);
+  }, [total, memberId, seen, qc]);
   const s = rankFor(total ?? 0);
   return (
     <>

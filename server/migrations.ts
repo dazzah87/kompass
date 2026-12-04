@@ -64,6 +64,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // Karte im Termin: Zwischenspeicher fuer nachgeschlagene Orte; Schalter settings.calendar.map (normalizeSettings, Standard an)
   18: (db) => { db.geoCache = {}; },
+  // Stufen: gefeierte Beförderung fuer die ganze Familie merken (vorher je Geraet)
+  19: (db) => { db.rankSeen = {}; },
 };
 
 export function migrate(raw: Old): Db {
@@ -78,6 +80,7 @@ export function migrate(raw: Old): Db {
   db.vapid ??= null;
   db.starTotals ??= {};
   db.geoCache ??= {};
+  db.rankSeen ??= {};
   db.remindersCheckedAt ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

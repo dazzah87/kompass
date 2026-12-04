@@ -69,6 +69,7 @@ const ROUTES: Record<string, Level> = {
   'DELETE /api/timetables/:memberId': 'manage',
   'GET /api/todos': 'any',
   'GET /api/todos/stars': 'any', // Sterne fuer „Mein Tag“ – auch am Wand-Display
+  'POST /api/todos/stars/:memberId/seen': 'any', // Feier am Wand-Display gesehen
   'POST /api/todos': 'any',
   'PATCH /api/todos/:id': 'any', // abhaken
   'DELETE /api/todos/:id': 'manage', // Wand-Display darf abhaken, aber nicht loeschen

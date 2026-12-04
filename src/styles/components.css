@@ -290,4 +290,4 @@ a.btn { text-decoration: none; }
 .evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; margin: -33px 0 0 -13px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
 .evmap-pin path { fill: var(--cs, var(--pill)); stroke: #fff; stroke-width: 1.5; }
 .evmap-pin circle { fill: #fff; }
-.evmap-osm { position: absolute; right: 0; bottom: 0; padding: 2px 6px; font-size: 10.5px; color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: 8px; text-decoration: none; }
+.evmap-osm { position: absolute; right: 0; bottom: 0; padding: 2px 6px; font-size: 10.5px; color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: 8px; pointer-events: none; }

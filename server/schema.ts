@@ -5,7 +5,7 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 19;
+export const DB_VERSION = 20;
 
 export interface Session {
   id: string;
@@ -42,6 +42,8 @@ export interface Db {
   todoLog: DoneLog[];
   /** Alle je gesammelten Sterne je Person (fuer die Stufen; das Protokoll oben wird nach 5 Wochen gekuerzt) */
   starTotals: Record<string, number>;
+  /** Hoechste schon gefeierte Stufe je Person (Index in RANKS) – die Feier kommt auf allen Geraeten nur einmal */
+  rankSeen: Record<string, number>;
   /** Karte im Termin: nachgeschlagene Orte (OpenStreetMap), je Adresse einmal – Schluessel = geoKey(Ortstext) */
   geoCache: Record<string, GeoHit>;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
@@ -84,6 +86,7 @@ export function seed(): Db {
     pushSubs: [],
     todoLog: [],
     starTotals: {},
+    rankSeen: {},
     geoCache: {},
     remindersCheckedAt: null,
     events: [],

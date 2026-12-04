@@ -1,11 +1,13 @@
 // Karte im Termin: Ort nachschlagen (Nominatim) und Kartenbilder holen (OpenStreetMap-Kacheln).
 // Regeln der Spendendienste (operations.osmfoundation.org/policies/nominatim + /tiles) eingehalten:
 //  - nur wenn jemand einen Termin öffnet (keine Serienabfragen), höchstens 1 Anfrage pro Sekunde
-//  - eigene Kennung (User-Agent aus net.ts), jede Adresse dauerhaft gespeichert, Kacheln mind. 7 Tage
+//  - eigene Kennung (User-Agent aus net.ts), jede Adresse dauerhaft gespeichert, Kacheln mind. 7 Tage (data/tiles)
 //  - Namensnennung „© OpenStreetMap“ auf der Karte (EventMap.tsx)
 import { geoKey, MAP_ZOOM, validTile, type GeoPoint } from '../shared/geo.ts';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { request } from './net.ts';
-import { getDb, nowIso, save } from './store.ts';
+import { DATA_DIR, getDb, nowIso, save } from './store.ts';
 
 const SEARCH = 'https://nominatim.openstreetmap.org/search';
 const TILES = 'https://tile.openstreetmap.org';
@@ -14,7 +16,7 @@ const DAY = 86_400_000;
 const MISS_RETRY = 7 * DAY;
 /** Kacheln: Mindest-Haltezeit laut Regeln */
 const TILE_TTL = 7 * DAY;
-const MAX_TILES = 400;
+const MAX_TILES = 2000; // ca. 30 MB
 const MAX_PLACES = 1000;
 /** Mehr wartende Ortsanfragen als das = Missbrauch oder Störung: ablehnen statt endlos anstellen */
 const MAX_WAITING = 20;
@@ -72,24 +74,44 @@ function remember(key: string, p: GeoPoint | null) {
   save();
 }
 
-// ---------- Kartenbilder: über den Server (eigene Kennung, Zwischenspeicher, Browser bleibt ohne fremde Quellen) ----------
-const tiles = new Map<string, { data: Buffer; type: string; at: number }>();
+// ---------- Kartenbilder: über den Server, auf dem Mac abgelegt (data/tiles) – überstehen Neustarts ----------
+// Browser bleibt ohne fremde Quellen; je Kachel mind. 7 Tage behalten (Regel), danach neu holen.
+const tileDir = () => join(DATA_DIR, 'tiles');
+const tileFile = (z: number, x: number, y: number) => join(tileDir(), `${z}-${x}-${y}.png`);
+let writes = 0;
 
 export async function tile(z: number, x: number, y: number): Promise<{ data: Buffer; type: string } | null> {
   // nur die Zoomstufe, die die Karte im Termin braucht – der Server ist kein allgemeiner Kartendienst
   if (z !== MAP_ZOOM || !validTile(z, x, y)) return null;
-  const key = `${z}/${x}/${y}`;
-  const have = tiles.get(key);
-  if (have && Date.now() - have.at < TILE_TTL) return have;
-  const r = await request(new URL(`${TILES}/${key}.png`), { headers: { Accept: 'image/png' } });
-  if (r.status !== 200 || !r.data || !(r.type ?? '').startsWith('image/')) {
-    if (have) return have; // lieber alt als gar nicht
+  const file = tileFile(z, x, y);
+  const age = existsSync(file) ? Date.now() - statSync(file).mtimeMs : Infinity;
+  if (age < TILE_TTL) return { data: readFileSync(file), type: 'image/png' };
+  const old = () => (age < Infinity ? { data: readFileSync(file), type: 'image/png' } : null);
+  let r;
+  try {
+    r = await request(new URL(`${TILES}/${z}/${x}/${y}.png`), { headers: { Accept: 'image/png' } });
+  } catch (e) {
+    const o = old(); // lieber alt als gar nicht (z. B. kein Internet)
+    if (o) return o;
+    throw e;
+  }
+  if (r.status !== 200 || !r.data || r.type !== 'image/png') {
+    const o = old();
+    if (o) return o;
     throw new Error(`Kartenbild: HTTP ${r.status}`);
   }
-  tiles.delete(key);
-  tiles.set(key, { data: r.data, type: r.type!, at: Date.now() });
-  if (tiles.size > MAX_TILES) tiles.delete(tiles.keys().next().value!);
-  return { data: r.data, type: r.type! };
+  mkdirSync(tileDir(), { recursive: true, mode: 0o700 });
+  writeFileSync(file, r.data);
+  if (++writes % 50 === 0) trimTiles();
+  return { data: r.data, type: 'image/png' };
 }
 
-export const clearTiles = () => tiles.clear();
+/** Ablage begrenzen: älteste Kacheln zuerst weg */
+export function trimTiles(max = MAX_TILES) {
+  if (!existsSync(tileDir())) return;
+  const files = readdirSync(tileDir()).filter((f) => f.endsWith('.png')).map((f) => ({ f, t: statSync(join(tileDir(), f)).mtimeMs }));
+  if (files.length <= max) return;
+  files.sort((a, b) => a.t - b.t).slice(0, files.length - max).forEach(({ f }) => rmSync(join(tileDir(), f), { force: true }));
+}
+
+export const clearTiles = () => rmSync(tileDir(), { recursive: true, force: true });

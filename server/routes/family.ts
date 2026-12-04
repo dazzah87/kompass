@@ -63,6 +63,10 @@ familyRoutes.delete('/members/:id', manage, (c) => {
     list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
   }
   db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
+  // Sterne und Stufe gehoeren zur Person
+  db.todoLog = db.todoLog.filter((l) => l.memberId !== id);
+  delete db.starTotals[id];
+  delete db.rankSeen[id];
   save('members', 'todos', 'events', 'calendars', 'users', 'timetables');
   return c.json({ ok: true });
 });

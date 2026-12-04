@@ -191,6 +191,16 @@ describe('migrate v18 -> v19', () => {
   });
 });
 
+describe('migrate v19 -> v20', () => {
+  it('gefeierte Stufen je Person (für alle Geräte), anfangs leer', () => {
+    const old = { ...seed(), version: 19 } as Record<string, unknown>;
+    delete old.rankSeen;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.rankSeen).toEqual({});
+  });
+});
+
 describe('maintainTodos', () => {
   beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-store-'))); });
   const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) =>

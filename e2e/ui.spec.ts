@@ -296,10 +296,11 @@ test.describe('Eltern', () => {
       await page.setViewportSize(size);
       await page.goto('/#/calendar');
       await page.locator('.blk, .ag-item', { hasText: 'Zahnarzt' }).first().click();
-      const map = page.getByRole('group', { name: 'Karte: Praxis Dr. Meyer' });
+      const map = page.getByRole('img', { name: /^Karte: Praxis Dr\. Meyer/ });
       await expect(map).toBeVisible();
       await expect(map.locator('img').first()).toHaveJSProperty('complete', true);
-      await expect(map.getByText('© OpenStreetMap')).toBeVisible(); // Namensnennung Pflicht
+      await expect(map.getByText('© OpenStreetMap-Mitwirkende')).toBeVisible(); // Namensnennung Pflicht
+      await expect(map.locator('a')).toHaveCount(0); // kein Link aus der App heraus
       const [box, dlg] = [(await map.boundingBox())!, (await page.locator('.modal').boundingBox())!];
       expect(box.x + box.width).toBeLessThanOrEqual(dlg.x + dlg.width); // nichts ragt heraus
       await page.screenshot({ path: `test-results/karte-${name}.png` });
@@ -824,7 +825,7 @@ test.describe('Eltern', () => {
     } finally { await set(true); }
   });
 
-  test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung', async ({ page }) => {
+  test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung – einmal für alle Geräte', async ({ page, browser }) => {
     await page.setViewportSize(IPAD);
     // Sternzahl vorgeben: 9 insgesamt, nach dem Abhaken 10 ⇒ „Wanderer“
     let total = 9;
@@ -858,6 +859,24 @@ test.describe('Eltern', () => {
     await expect(page.locator('.kid-party')).toHaveCount(0);
     await day.locator('.kid-card.done').first().click(); // zurück
     await day.getByRole('button', { name: 'Schließen' }).click();
+    // zweites Gerät (anderer Browser): dieselbe Beförderung wird dort nicht noch einmal gefeiert
+    const other = await browser.newContext({ storageState: auth('admin'), viewport: IPHONE, baseURL: test.info().project.use.baseURL });
+    const p2 = await other.newPage();
+    let total2 = 9;
+    await p2.route('**/api/todos/stars', async (r) => {
+      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total: total2 }])) });
+    });
+    await p2.goto('/#/chores');
+    await p2.getByRole('button', { name: 'Mein Tag' }).first().click();
+    const day2 = p2.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day2.locator('.kid-rank')).toContainText('Entdecker');
+    total2 = 10;
+    await day2.locator('.kid-card:not(.done)').first().click();
+    await expect(day2.locator('.kid-rank')).toContainText('Wanderer');
+    await expect(p2.locator('.kid-party')).toHaveCount(0);
+    await day2.locator('.kid-card.done').first().click();
+    await other.close();
   });
 
   test('Mitteilung angetippt, Kompass schon offen: wechselt zur passenden Seite', async ({ page }) => {

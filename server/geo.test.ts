@@ -16,8 +16,12 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(mode === 'none' ? [] : [{ lat: '52.5163', lon: '13.3777', display_name: 'x' }]) };
   }),
 }));
-const { geocode, setGap, clearTiles } = await import('./geo');
-const { getDb } = await import('./store');
+const { geocode, setGap, clearTiles, trimTiles } = await import('./geo');
+const { existsSync, readdirSync, utimesSync } = await import('node:fs');
+const { join } = await import('node:path');
+const store = await import('./store');
+const { getDb } = store;
+const tilesDir = () => join(store.DATA_DIR, 'tiles'); // DATA_DIR erst nach testApp() gesetzt
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
@@ -84,6 +88,26 @@ describe('Kartenbilder', () => {
     expect((await t.call('GET', '/geo/tile/10/1/1', { cookie: admin })).status).toBe(400); // nur die Karten-Zoomstufe
     mode = 'html';
     expect((await t.call('GET', '/geo/tile/16/1/1', { cookie: admin })).status).toBe(502);
+  });
+  it('liegen auf dem Mac (überstehen Neustarts); nach 7 Tagen neu, ohne Netz das alte Bild', async () => {
+    await t.call('GET', '/geo/tile/16/35203/21493', { cookie: admin });
+    const file = join(tilesDir(), '16-35203-21493.png');
+    expect(existsSync(file)).toBe(true);
+    const old = new Date(Date.now() - 8 * 86_400_000);
+    utimesSync(file, old, old);
+    mode = 'down';
+    expect((await t.call('GET', '/geo/tile/16/35203/21493', { cookie: admin })).status).toBe(200); // altes Bild
+    mode = 'ok';
+    await t.call('GET', '/geo/tile/16/35203/21493', { cookie: admin });
+    expect(calls).toHaveLength(3);
+    expect(Date.now() - (await import('node:fs')).statSync(file).mtimeMs).toBeLessThan(60_000); // erneuert
+  });
+  it('Ablage begrenzt: älteste zuerst weg', async () => {
+    for (const x of [1, 2, 3]) await t.call('GET', `/geo/tile/16/${x}/1`, { cookie: admin });
+    const f1 = join(tilesDir(), '16-1-1.png');
+    utimesSync(f1, new Date(1000), new Date(1000));
+    trimTiles(2);
+    expect(readdirSync(tilesDir()).sort()).toEqual(['16-2-1.png', '16-3-1.png']);
   });
   it('ohne Anmeldung gesperrt', async () => {
     expect((await t.call('GET', '/geo?q=Musterstraße%201')).status).toBe(401);

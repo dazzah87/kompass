@@ -6,6 +6,7 @@ import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/typ
 import type { Env } from '../auth.ts';
 import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
 import { weekStars } from '../../shared/kidday.ts';
+import { RANKS } from '../../shared/ranks.ts';
 import { bad, body, isDateKey, manage, memberRef, notFound, str } from './util.ts';
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
@@ -69,8 +70,20 @@ function logDone(t: Todo, done: boolean) {
 todoRoutes.get('/todos/stars', (c) => {
   const db = getDb();
   const from = weekStartKey(new Date());
-  const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0 }]));
+  const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1 }]));
   return c.json(out);
+});
+
+/** Beförderung gefeiert (auf irgendeinem Geraet) ⇒ auf keinem anderen noch einmal. Nur hoeher, nie zurueck. */
+todoRoutes.post('/todos/stars/:memberId/seen', async (c) => {
+  const db = getDb();
+  const id = c.req.param('memberId');
+  const index = (await body(c)).index;
+  if (!db.members.some((m) => m.id === id)) return notFound(c);
+  if (!Number.isInteger(index) || index < 0 || index >= RANKS.length) return bad(c, 'Ungültige Stufe');
+  db.rankSeen[id] = Math.max(db.rankSeen[id] ?? -1, index);
+  save('todos');
+  return c.json({ seen: db.rankSeen[id] });
 });
 
 // Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei

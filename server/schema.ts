@@ -4,7 +4,7 @@ import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 12;
+export const DB_VERSION = 13;
 
 export interface Session {
   id: string;
@@ -59,7 +59,7 @@ export function seed(): Db {
     { id: 'm-3', name: 'Nutzer 3', color: '#fce7b2', emoji: '🙂' },
   ];
   const t = (title: string, list: Todo['list'], memberId: string | null, repeat: Todo['repeat'] = 'none'): Todo => ({
-    id: uid(), title, list, memberId, done: false, doneAt: null, repeat, createdAt: now, createdBy: null,
+    id: uid(), title, list, memberId, done: false, doneAt: null, repeat, remind: null, createdAt: now, createdBy: null,
   });
   return {
     version: DB_VERSION,
@@ -166,6 +166,11 @@ export function migrate(raw: any): Db {
       return s ? [{ ...p, sessionId: s.id }] : [];
     });
     db.version = 12;
+  }
+  if (db.version === 12) {
+    // Aufgaben mit Uhrzeit-Erinnerung; Wochenvorschau je Login (Standard: an – ergaenzt normalizeReminders unten)
+    db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null }));
+    db.version = 13;
   }
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs'] as const) db[k] ??= [];
   db.holidayCache ??= null;

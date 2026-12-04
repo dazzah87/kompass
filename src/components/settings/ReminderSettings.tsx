@@ -8,6 +8,7 @@ import { fmt } from '../../lib/date';
 import { currentEnv, disablePush, enablePush, pushSupport, syncDevice } from '../../lib/push';
 import { leadLabel, REMINDER_LEADS } from '../../../shared/reminders';
 import type { ReminderPrefs } from '../../../shared/types';
+import { Switch } from '../ui';
 import { Card, Seg, SetRow, errMsg } from './common';
 import { useUndo } from '../../useUndo';
 
@@ -64,8 +65,11 @@ export function ReminderSettings() {
           {REMINDER_LEADS.map((l) => <option key={l} value={l}>{leadLabel(l)}</option>)}
         </select>
       </SetRow>
-      <SetRow title="Welche Termine" hint={r.scope === 'mine' ? 'meine und die der ganzen Familie' : 'alle Termine im Kalender'}>
+      <SetRow title="Für wen" hint={r.scope === 'mine' ? 'meine Termine/Aufgaben und die der ganzen Familie' : 'alle Termine und Aufgaben'}>
         <Seg value={r.scope} options={[['mine', 'Meine'], ['all', 'Alle']]} onChange={(scope) => prefs.mutate({ ...r, scope })} />
+      </SetRow>
+      <SetRow title="Wochenvorschau" hint="Sonntag 18 Uhr: was diese Woche ansteht">
+        <Switch on={r.weekly} onChange={(weekly) => prefs.mutate({ ...r, weekly })} label="Wochenvorschau" />
       </SetRow>
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`} role="status">{msg.text}</div>}
       {list.length > 0 && (

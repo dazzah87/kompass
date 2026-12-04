@@ -214,3 +214,8 @@ a.btn { text-decoration: none; }
   .field-row.when-row { grid-template-columns: 1fr 1fr; }
   .field-row.when-row > :first-child { grid-column: 1 / -1; }
 }
+.item .txt.editable { cursor: pointer; }
+.remind-row { gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.remind-row input[type='time'], .remind-row input[type='date'] { width: auto; }
+.remind-row .seg { display: flex; width: 100%; }
+.remind-row .seg button { flex: 1 1 0; padding: 8px 0; min-width: 0; }

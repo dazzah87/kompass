@@ -44,7 +44,7 @@ export interface User {
 }
 
 /** lead = Minuten vor Beginn (0 = zum Beginn) · mine = eigene + Familien-Termine, all = alle */
-export interface ReminderPrefs { lead: number; scope: 'mine' | 'all' }
+export interface ReminderPrefs { lead: number; scope: 'mine' | 'all'; /** Sonntag 18 Uhr: Vorschau auf die Woche */ weekly: boolean }
 
 /** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */
 export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null }
@@ -131,9 +131,14 @@ export interface Todo {
   done: boolean;
   doneAt: string | null;
   repeat: Repeat;
+  /** Erinnerung per Push (nur solange offen); null = keine */
+  remind: TodoRemind | null;
   createdAt: string;
   createdBy: string | null;
 }
+
+/** Uhrzeit HH:MM; dazu je nach Rhythmus: einmalig = Datum, wöchentlich = Wochentag (1 = Mo), monatlich = Tag im Monat */
+export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
 

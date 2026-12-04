@@ -2,6 +2,9 @@
 import { APP_NAME, REPO_URL } from '../../shared/app.ts';
 import { dueReminders, eventWindow, reminderMessage, type PushMessage } from '../../shared/reminders.ts';
 import { sessionAlive } from '../auth.ts';
+import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
+import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
+import { addDay, zonedTime } from '../../shared/zone.ts';
 import { getEvents } from '../calendar.ts';
 import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
@@ -76,8 +79,20 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const { from, to } = eventWindow(last, now);
   const events = await getEvents(from, to);
   const due = dueReminders(events, users, last, now);
-  await Promise.all(due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))));
-  return due.length;
+  const todos = dueTodoReminders(db.todos, users, last, now, TZ);
+  const sends = [
+    ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))),
+    ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo))),
+  ];
+  // Sonntag 18 Uhr: Vorschau auf die kommende Woche (je Login abschaltbar)
+  const monday = previewDue(last, now, TZ);
+  const weekly = monday ? users.filter((u) => u.reminders.weekly) : [];
+  if (monday && weekly.length) {
+    const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
+    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ))));
+  }
+  await Promise.all(sends);
+  return sends.length;
 }
 
 let timer: NodeJS.Timeout | null = null;

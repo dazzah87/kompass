@@ -1,39 +1,27 @@
 // Beispieltermine, damit das Dashboard vor dem Verbinden echter Kalender nicht leer ist.
 import type { CalendarEvent } from '../shared/types.ts';
+import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
 import { TZ, getDb } from './store.ts';
 
-
-function tzOffsetMinutes(utcMs: number): number {
-  const part = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'shortOffset' })
-    .formatToParts(new Date(utcMs)).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
-  const m = /GMT([+-]\d+)(?::(\d+))?/.exec(part);
-  return m ? Number(m[1]) * 60 + Math.sign(Number(m[1])) * Number(m[2] ?? 0) : 0;
-}
-
-function zonedDate(y: number, m: number, d: number, h: number, min: number): Date {
-  const guess = Date.UTC(y, m, d, h, min);
-  return new Date(guess - tzOffsetMinutes(guess) * 60_000);
-}
 
 export function demoEvents(from: Date, to: Date): CalendarEvent[] {
   const m = getDb().members.map((x) => x.id);
   const out: CalendarEvent[] = [];
-  const [ty, tm, td] = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()).split('-').map(Number);
   // Montag dieser Woche als Bezug
-  const dow = (new Date(Date.UTC(ty, tm - 1, td)).getUTCDay() + 6) % 7;
-  const base = td - dow;
+  const today = localDay(Date.now(), TZ);
+  const monday = addDay(today, 1 - weekday(today));
   const add = (day: number, h: number, min: number, dur: number, title: string, who: number | null, location?: string) => {
-    const start = zonedDate(ty, tm - 1, base + day, h, min);
+    const start = new Date(zonedTime(addDay(monday, day), `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`, TZ));
     const end = new Date(start.getTime() + dur * 60_000);
     if (end < from || start > to) return;
     out.push({ id: `demo-${day}-${h}${min}-${title}`, title, start: start.toISOString(), end: end.toISOString(), allDay: false,
       location, memberIds: who === null || !m[who] ? [] : [m[who]], origin: 'demo', calendarId: 'cal-demo', calendarName: 'Demo' });
   };
   const allDay = (day: number, days: number, title: string, who: number | null) => {
-    const s = new Date(Date.UTC(ty, tm - 1, base + day));
-    const e = new Date(Date.UTC(ty, tm - 1, base + day + days));
-    if (e < from || s > to) return;
-    out.push({ id: `demo-ad-${day}-${title}`, title, start: s.toISOString().slice(0, 10), end: e.toISOString().slice(0, 10),
+    const s = addDay(monday, day);
+    const e = addDay(monday, day + days);
+    if (new Date(e) < from || new Date(s) > to) return;
+    out.push({ id: `demo-ad-${day}-${title}`, title, start: s, end: e,
       allDay: true, memberIds: who === null || !m[who] ? [] : [m[who]], origin: 'demo', calendarId: 'cal-demo', calendarName: 'Demo' });
   };
   for (let w = -14; w <= 21; w += 7) {

@@ -2,7 +2,7 @@
 import type { CalendarEvent, ReminderPrefs } from './types.ts';
 
 export const REMINDER_LEADS = [0, 5, 15, 30, 60, 120] as const;
-export const DEFAULT_REMINDERS: ReminderPrefs = { lead: 15, scope: 'mine' };
+export const DEFAULT_REMINDERS: ReminderPrefs = { lead: 15, scope: 'mine', weekly: true };
 /** Nach einer Pause (Mac im Ruhezustand) hoechstens so weit zurueck nachholen – aeltere Erinnerungen sind wertlos */
 export const MAX_CATCH_UP_MS = 15 * 60_000;
 
@@ -16,6 +16,7 @@ export function normalizeReminders(v: unknown): ReminderPrefs {
   return {
     lead: REMINDER_LEADS.includes(o.lead as never) ? (o.lead as number) : DEFAULT_REMINDERS.lead,
     scope: o.scope === 'all' ? 'all' : 'mine',
+    weekly: typeof o.weekly === 'boolean' ? o.weekly : DEFAULT_REMINDERS.weekly,
   };
 }
 

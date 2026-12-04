@@ -1,11 +1,11 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
-import { createDecipheriv, createECDH, hkdfSync, randomBytes } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { checkReminders, setSender } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
 import { testApp } from './test-utils';
+import { decrypt, phone } from './push/testPhone.ts';
 
 const t = testApp();
 let admin = '';
@@ -13,29 +13,6 @@ let parent = { cookie: '', user: { id: '', memberId: '' } };
 const sent: { url: string; headers: Record<string, string>; body: Buffer }[] = [];
 let status = 201;
 setSender(async (url, init) => { sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) }); return { status }; });
-
-/** Ein „Geraet“: Schluesselpaar wie im Browser */
-function phone(endpoint = `https://web.push.apple.com/${randomBytes(8).toString('hex')}`) {
-  const ecdh = createECDH('prime256v1');
-  ecdh.generateKeys();
-  const auth = randomBytes(16);
-  return { ecdh, auth, sub: { endpoint, keys: { p256dh: ecdh.getPublicKey().toString('base64url'), auth: auth.toString('base64url') } } };
-}
-
-/** Entschluesseln wie der Browser (RFC 8291) */
-function decrypt(body: Buffer, p: ReturnType<typeof phone>) {
-  const salt = body.subarray(0, 16);
-  const idlen = body[20];
-  const asPublic = body.subarray(21, 21 + idlen);
-  const data = body.subarray(21 + idlen);
-  const h = (s: Buffer, k: Buffer, info: string | Buffer, n: number) => Buffer.from(hkdfSync('sha256', k, s, info, n));
-  const ikm = h(p.auth, p.ecdh.computeSecret(asPublic), Buffer.concat([Buffer.from('WebPush: info\0'), p.ecdh.getPublicKey(), asPublic]), 32);
-  const d = createDecipheriv('aes-128-gcm', h(salt, ikm, 'Content-Encoding: aes128gcm\0', 16), h(salt, ikm, 'Content-Encoding: nonce\0', 12));
-  d.setAuthTag(data.subarray(-16));
-  const plain = Buffer.concat([d.update(data.subarray(0, -16)), d.final()]);
-  expect(plain.at(-1)).toBe(2);
-  return JSON.parse(plain.subarray(0, -1).toString());
-}
 
 beforeAll(async () => {
   admin = await t.setupAdmin();
@@ -101,9 +78,9 @@ describe('Erinnerungen', () => {
 
   it('Vorlauf und Umfang einstellbar; unbekannte Werte werden Standard', async () => {
     const r = await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 60, scope: 'all' } });
-    expect(r.json.reminders).toEqual({ lead: 60, scope: 'all' });
+    expect(r.json.reminders).toEqual({ lead: 60, scope: 'all', weekly: true });
     expect(r.json.passwordHash).toBeUndefined();
-    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3 } })).json.reminders).toEqual({ lead: 15, scope: 'mine' });
+    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3, weekly: false } })).json.reminders).toEqual({ lead: 15, scope: 'mine', weekly: false });
   });
 
   it('Testnachricht; abgelaufenes Geraet (410) wird entfernt', async () => {

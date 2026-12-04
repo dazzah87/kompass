@@ -13,7 +13,7 @@ import { SettingsView } from './components/settings';
 import { Sidebar } from './components/Sidebar';
 import { ChoresView } from './components/todos/ChoresView';
 import { ListsView } from './components/todos/ListsView';
-import { QuickAddModal } from './components/todos/QuickAddModal';
+import { TodoModal } from './components/todos/TodoModal';
 import { ToastBar } from './components/ui';
 import { useIdle, useSyncReturn, useToast } from './appHooks';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
@@ -131,7 +131,7 @@ function Shell({ me }: { me: User }) {
         </main>
       </div>
       {eventSrc && <EventModal src={eventSrc} onClose={() => setEventSrc(null)} />}
-      {quick && <QuickAddModal list={quick} onClose={() => setQuick(null)} />}
+      {quick && <TodoModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}

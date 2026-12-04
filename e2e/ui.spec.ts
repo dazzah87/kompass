@@ -342,7 +342,7 @@ test.describe('Eltern', () => {
     await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
     await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
     await card.getByRole('radio', { name: 'Alle' }).click();
-    await expect(card).toContainText('alle Termine im Kalender');
+    await expect(card).toContainText('alle Termine und Aufgaben');
     await page.reload();
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
@@ -596,6 +596,34 @@ test.describe('Eltern', () => {
     await expect(label).not.toHaveText(before!);
     await page.getByLabel('Zurück').click();
     await expect(label).toHaveText(before!);
+  });
+
+  test('Aufgabe antippen ⇒ bearbeiten; wöchentliche Erinnerung mit Wochentag und Uhrzeit', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/chores');
+    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' }) }));
+    await page.reload();
+    await page.getByRole('button', { name: '„Tonne raus“ bearbeiten' }).first().click();
+    const modal = page.locator('.modal');
+    await modal.getByRole('switch', { name: 'Erinnern' }).click();
+    await modal.getByRole('radio', { name: 'Di' }).click();
+    await modal.getByLabel('Erinnern um').fill('19:30');
+    await page.screenshot({ path: 'test-results/aufgabe-erinnern-iphone.png' });
+    await modal.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');
+    await page.reload();
+    await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');
+  });
+
+  test('Aufgaben am iPhone: Einträge sichtbar, Spalten überlappen nicht', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/chores');
+    await expect(page.locator('.board .item').first()).toBeVisible();
+    const boxes = await page.locator('.board > .card').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1]);
+    const h = await page.locator('.board .card .scroll').first().evaluate((el) => el.getBoundingClientRect().height);
+    expect(h).toBeGreaterThan(40);
+    await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

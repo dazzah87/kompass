@@ -1,5 +1,6 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
 import { Hono } from 'hono';
+import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { isTodoRepeat } from '../../shared/todos.ts';
 import type { Meal, MealSlot, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
@@ -21,9 +22,10 @@ todoRoutes.post('/todos', async (c) => {
   // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
   const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
   if (same) return c.json({ ...same, duplicate: true });
+  const repeat = isTodoRepeat(b.repeat) ? b.repeat : 'none';
   const t: Todo = {
     id: uid(), title, list, memberId: memberRef(b.memberId),
-    done: false, doneAt: null, repeat: isTodoRepeat(b.repeat) ? b.repeat : 'none',
+    done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
     createdAt: nowIso(), createdBy: c.get('user').id,
   };
   getDb().todos.push(t);
@@ -39,6 +41,9 @@ todoRoutes.patch('/todos/:id', async (c) => {
   if (str(b.title, 120)) t.title = str(b.title, 120);
   if (b.memberId !== undefined) t.memberId = memberRef(b.memberId);
   if (isTodoRepeat(b.repeat)) t.repeat = b.repeat;
+  // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
+  const remind = c.get('user').role === 'display' ? undefined : b.remind;
+  if (remind !== undefined || isTodoRepeat(b.repeat)) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);
   save('todos');
   return c.json(t);
 });

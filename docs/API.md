@@ -25,7 +25,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | POST | `/auth/login`, `/auth/token`, `/auth/logout` | – | Anmeldung |
 | GET | `/me` · PUT `/me/profile` · POST `/me/onboarded` | alle | eigenes Konto, Profil (Name/Emoji/Farbe) |
 | PUT | `/me/password` · GET/DELETE `/me/sessions[/:id]` · POST `/me/tokens` | Eltern | Konto-Sicherheit |
-| PUT | `/me/reminders` `{lead, scope}` | Eltern | Erinnerungen: `lead` Minuten vor Beginn (0, 5, 15, 30, 60, 120), `scope` `mine` (eigene + Familie) oder `all`; Unbekanntes ⇒ 15/`mine` |
+| PUT | `/me/reminders` `{lead, scope, weekly}` | Eltern | Erinnerungen: `lead` Minuten vor Beginn (0, 5, 15, 30, 60, 120), `scope` `mine` (eigene + Familie) oder `all` (gilt auch für Aufgaben), `weekly` = Wochenvorschau Sonntag 18 Uhr; Unbekanntes ⇒ 15/`mine`/an |
 | GET | `/push/key` | Eltern | öffentlicher VAPID-Schlüssel `{publicKey}` für `pushManager.subscribe` |
 | GET/POST/DELETE | `/push/subscriptions[/:id]` | Eltern | eigene Geräte mit Erinnerungen; POST = `PushSubscription.toJSON()` (`endpoint` nur bei Apple/Google/Mozilla/Microsoft, max. 10 Geräte), Antwort ohne Adresse/Schlüssel. Ein Gerät gehört zur **Anmeldung**, mit der es eingeschaltet wurde: Abmelden, Passwortwechsel, Ablauf oder Rolle „Wand-Display“ beenden seine Erinnerungen |
 | POST | `/push/test` | Eltern | Testnachricht an alle eigenen Geräte ⇒ `{sent, total}` |
@@ -44,7 +44,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens laufen nicht ab, sind aber
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |
-| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`weekly`/`monthly`; `{done:true}` hakt ab. Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt |
+| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`weekly`/`monthly`; `{done:true}` hakt ab. Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |

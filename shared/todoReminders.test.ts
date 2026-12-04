@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import type { ReminderUser } from './reminders.ts';
+import { defaultRemind, dueTodoReminders, normalizeRemind, remindLabel, remindsOn, todoMessage } from './todoReminders.ts';
+import type { Todo } from './types.ts';
+import { zonedTime } from './zone.ts';
+
+const TZ = 'Europe/Berlin';
+const todo = (p: Partial<Todo>): Todo => ({ id: 't1', title: 'Müll rausbringen', list: 'chores', memberId: 'm-1', done: false, doneAt: null, repeat: 'weekly', remind: { time: '18:00', weekday: 2 }, createdAt: '', createdBy: null, ...p });
+const user = (p: Partial<ReminderUser> = {}): ReminderUser => ({ id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true }, ...p });
+const at = zonedTime('2026-03-10', '18:00', TZ); // Dienstag
+
+describe('normalizeRemind', () => {
+  it('passt zur Wiederholung, sonst keine Erinnerung', () => {
+    expect(normalizeRemind({ time: '18:00', date: '2026-03-10' }, 'none')).toEqual({ time: '18:00', date: '2026-03-10' });
+    expect(normalizeRemind({ time: '18:00' }, 'none')).toBeNull();
+    expect(normalizeRemind({ time: '7:00' }, 'daily')).toBeNull();
+    expect(normalizeRemind({ time: '07:00', weekday: 9 }, 'daily')).toEqual({ time: '07:00' });
+    expect(normalizeRemind({ time: '07:00', weekday: 8 }, 'weekly')).toBeNull();
+    expect(normalizeRemind({ time: '07:00', weekday: 7 }, 'weekly')).toEqual({ time: '07:00', weekday: 7 });
+    expect(normalizeRemind({ time: '07:00', monthDay: 31 }, 'monthly')).toBeNull();
+    expect(normalizeRemind({ time: '24:00' }, 'daily')).toBeNull();
+    expect(normalizeRemind(null, 'daily')).toBeNull();
+  });
+});
+
+describe('remindsOn', () => {
+  it('nach Rhythmus', () => {
+    expect(remindsOn(todo({}), '2026-03-10')).toBe(true);
+    expect(remindsOn(todo({}), '2026-03-11')).toBe(false);
+    expect(remindsOn(todo({ repeat: 'daily', remind: { time: '18:00' } }), '2026-03-11')).toBe(true);
+    expect(remindsOn(todo({ repeat: 'monthly', remind: { time: '18:00', monthDay: 10 } }), '2026-04-10')).toBe(true);
+    expect(remindsOn(todo({ repeat: 'none', remind: { time: '18:00', date: '2026-03-10' } }), '2026-03-10')).toBe(true);
+    expect(remindsOn(todo({ remind: null }), '2026-03-10')).toBe(false);
+  });
+});
+
+describe('dueTodoReminders', () => {
+  it('nur offene, zur Ortszeit, für die richtige Person', () => {
+    expect(dueTodoReminders([todo({})], [user()], at - 60_000, at, TZ)).toHaveLength(1);
+    expect(dueTodoReminders([todo({ done: true })], [user()], at - 60_000, at, TZ)).toHaveLength(0);
+    expect(dueTodoReminders([todo({})], [user()], at, at + 60_000, TZ)).toHaveLength(0);
+    expect(dueTodoReminders([todo({ memberId: 'm-2' })], [user()], at - 60_000, at, TZ)).toHaveLength(0);
+    expect(dueTodoReminders([todo({ memberId: null })], [user()], at - 60_000, at, TZ)).toHaveLength(1);
+  });
+  it('kurz nach Mitternacht: Erinnerung von 23:55 wird noch nachgeholt', () => {
+    const late = zonedTime('2026-03-10', '23:55', TZ);
+    const t = todo({ repeat: 'daily', remind: { time: '23:55' } });
+    expect(dueTodoReminders([t], [user()], late - 60_000, late + 6 * 60_000, TZ)).toHaveLength(1);
+  });
+});
+
+describe('Beschriftung und Nachricht', () => {
+  it('kurz und eindeutig', () => {
+    expect(remindLabel(todo({}))).toBe('Di 18:00');
+    expect(remindLabel(todo({ repeat: 'monthly', remind: { time: '08:00', monthDay: 5 } }))).toBe('am 5. 08:00');
+    expect(remindLabel(todo({ repeat: 'none', remind: { time: '08:00', date: '2026-03-12' } }))).toBe('12.03. 08:00');
+    expect(remindLabel(todo({ repeat: 'daily', remind: { time: '08:00' } }))).toBe('08:00');
+    expect(remindLabel(todo({ remind: null }))).toBe('');
+    expect(todoMessage(todo({}))).toEqual({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 18:00 Uhr – noch offen', url: '/#/chores', tag: 'todo-t1' });
+    expect(todoMessage(todo({ list: 'todo', remind: null })).url).toBe('/#/lists');
+  });
+  it('Vorschlag beim Einschalten', () => {
+    expect(defaultRemind('weekly', '2026-03-10')).toEqual({ time: '18:00', weekday: 2 });
+    expect(defaultRemind('monthly', '2026-03-31')).toEqual({ time: '18:00', monthDay: 28 });
+    expect(defaultRemind('none', '2026-03-10')).toEqual({ time: '18:00', date: '2026-03-10' });
+    expect(defaultRemind('daily', '2026-03-10')).toEqual({ time: '18:00' });
+  });
+});

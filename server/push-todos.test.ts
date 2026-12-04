@@ -1,0 +1,80 @@
+// Aufgaben-Erinnerungen und Wochenvorschau Ende-zu-Ende: anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
+import { checkReminders, setSender } from './push/service.ts';
+import { decrypt, phone } from './push/testPhone.ts';
+import { getDb, TZ } from './store.ts';
+import { testApp } from './test-utils';
+
+const t = testApp();
+let admin = '';
+let parent = { cookie: '', user: { id: '', memberId: '' } };
+const sent: Buffer[] = [];
+setSender(async (_url, init) => { sent.push(Buffer.from(init.body as Uint8Array)); return { status: 201 }; });
+const dev = phone();
+
+beforeAll(async () => {
+  admin = await t.setupAdmin();
+  parent = await t.userCookie(admin, 'eltern1', 'member');
+  await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: dev.sub });
+});
+
+describe('Aufgaben mit Erinnerung', () => {
+  it('prüft die Eingabe passend zur Wiederholung', async () => {
+    const mk = (b: object) => t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'X', list: 'chores', ...b } });
+    expect((await mk({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 } })).json.remind).toEqual({ time: '18:00', weekday: 2 });
+    expect((await mk({ repeat: 'weekly', remind: { time: '18:00' } })).json.remind).toBeNull();
+    expect((await mk({ repeat: 'daily', remind: { time: '25:00' } })).json.remind).toBeNull();
+    // Wiederholung geaendert: unpassende Erinnerung entfaellt
+    const w = (await mk({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 } })).json;
+    expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { repeat: 'monthly' } })).json.remind).toBeNull();
+    expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { remind: { time: '07:30', monthDay: 3 } } })).json.remind).toEqual({ time: '07:30', monthDay: 3 });
+    expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { remind: null } })).json.remind).toBeNull();
+  });
+
+  it('Wand-Display kann keine Erinnerung setzen', async () => {
+    const { cookie } = await t.userCookie(admin, 'wand1', 'display');
+    expect((await t.call('POST', '/todos', { cookie, body: { title: 'Y', list: 'chores', repeat: 'daily', remind: { time: '18:00' } } })).json.remind).toBeNull();
+    const id = getDb().todos.find((x) => x.title === 'Y')!.id;
+    expect((await t.call('PATCH', `/todos/${id}`, { cookie, body: { remind: { time: '18:00' } } })).json.remind).toBeNull();
+  });
+
+  it('erinnert zur Uhrzeit, solange offen – entschlüsselbar wie am iPhone', async () => {
+    getDb().todos = [];
+    const day = localDay(Date.now() + 86_400_000, TZ);
+    const at = zonedTime(day, '19:30', TZ);
+    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Müll rausbringen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '19:30' } } });
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    expect(await checkReminders(at)).toBe(1);
+    expect(decrypt(sent[0], dev)).toMatchObject({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 19:30 Uhr – noch offen', url: '/#/chores' });
+    getDb().todos[0].done = true;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    expect(await checkReminders(at)).toBe(0); // erledigt ⇒ keine Erinnerung
+  });
+});
+
+describe('Wochenvorschau', () => {
+  const nextSunday = () => { const d = localDay(Date.now(), TZ); return addDay(d, 7 - weekday(d) || 7); };
+
+  it('kommt Sonntag 18 Uhr mit den Terminen der Woche; abschaltbar', async () => {
+    getDb().todos = [];
+    const sun = nextSunday();
+    const mon = addDay(sun, 1);
+    await t.call('POST', '/events', { cookie: parent.cookie, body: { title: 'Elternabend', start: new Date(zonedTime(addDay(mon, 2), '19:00', TZ)).toISOString(), end: new Date(zonedTime(addDay(mon, 2), '20:00', TZ)).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    const at = zonedTime(sun, '18:00', TZ);
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    await checkReminders(at);
+    const msgs = sent.map((b) => decrypt(b, dev));
+    const week = msgs.find((m) => m.tag === `woche-${mon}`);
+    expect(week.title).toBe(`Deine Woche ab Mo, ${mon.slice(8)}.${mon.slice(5, 7)}.`);
+    expect(week.body).toContain('Mi 19:00 Elternabend');
+
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: false } });
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    await checkReminders(at);
+    expect(sent.map((b) => decrypt(b, dev)).filter((m) => m.tag?.startsWith('woche-'))).toEqual([]);
+  });
+});

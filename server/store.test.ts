@@ -47,13 +47,24 @@ describe('migrate v9 -> v10', () => {
   });
 });
 
+describe('migrate v12 -> v13', () => {
+  it('Aufgaben ohne Erinnerung, Wochenvorschau standardmäßig an', () => {
+    const old = { ...seed(), version: 12, todos: [{ id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', createdAt: '', createdBy: null }],
+      users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all' } }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(13);
+    expect(db.todos[0].remind).toBeNull();
+    expect(db.users[0].reminders).toEqual({ lead: 30, scope: 'all', weekly: true });
+  });
+});
+
 describe('migrate v11 -> v12', () => {
   it('koppelt Geräte an die jüngste Anmeldung des Logins, ohne Anmeldung fallen sie weg', () => {
     const sess = (id: string, userId: string, lastSeenAt: string, kind = 'session') => ({ id, userId, kind, hash: '', name: '', createdAt: '', lastSeenAt, expiresAt: null });
     const sub = (id: string, userId: string) => ({ id, userId, endpoint: 'https://web.push.apple.com/' + id, p256dh: '', auth: '', device: 'iPhone', createdAt: '', lastOkAt: null });
     const old = { ...seed(), version: 11, sessions: [sess('alt', 'u1', '2026-01-01'), sess('neu', 'u1', '2026-02-01'), sess('tok', 'u2', '2026-03-01', 'token')], pushSubs: [sub('a', 'u1'), sub('b', 'u2')] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(12);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.pushSubs).toEqual([{ ...sub('a', 'u1'), sessionId: 'neu' }]);
   });
 });
@@ -67,7 +78,7 @@ describe('migrate v10 -> v11', () => {
     expect(db.pushSubs).toEqual([]);
     expect(db.vapid).toBeNull();
     expect(db.remindersCheckedAt).toBeNull();
-    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine' });
+    expect(db.users[0].reminders).toEqual({ lead: 15, scope: 'mine', weekly: true });
     expect(db.users[0].passwordHash).toBe('x');
   });
 });
@@ -125,7 +136,7 @@ describe('migrate v4 -> v6', () => {
 describe('maintainTodos', () => {
   beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-store-'))); });
   const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) =>
-    ({ id, title: id, list: 'chores' as const, memberId: null, done: true, doneAt, repeat, createdAt: doneAt, createdBy: null });
+    ({ id, title: id, list: 'chores' as const, memberId: null, done: true, doneAt, repeat, remind: null, createdAt: doneAt, createdBy: null });
 
   it('setzt tägliche/wöchentliche zurück und räumt alte Einmal-Aufgaben weg', () => {
     const now = new Date('2026-12-03T12:00:00Z'); // Donnerstag

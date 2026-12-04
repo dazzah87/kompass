@@ -10,6 +10,8 @@ export const isColor = (v: unknown): v is string => typeof v === 'string' && /^#
 export { isDateKey } from '../../shared/dates.ts';
 export const bad = (c: Context, msg: string) => c.json({ error: msg }, 400);
 export const notFound = (c: Context) => c.json({ error: 'nicht gefunden' }, 404);
+/** Erfolg ohne weitere Daten */
+export const ok = (c: Context) => c.json({ ok: true as const }, 200);
 /** Verweis auf eine existierende Person, sonst null (= ganze Familie) */
 export const memberRef = (v: unknown) => (getDb().members.some((m) => m.id === v) ? (v as string) : null);
 /** Eltern und Admin duerfen verwalten, das Wand-Display nicht */

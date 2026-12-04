@@ -28,7 +28,7 @@ export function TodoModal({ list, todo, onClose }: { list: TodoList; todo?: Todo
     if (!t) return;
     const p = { title: t, memberId, repeat, ...(canManage ? { remind } : {}) };
     if (todo) update.mutate({ id: todo.id, p });
-    else add.mutate({ ...p, list }, { onSuccess: (r) => { if (r.duplicate) toast({ text: `„${r.title}“ steht schon auf der Liste` }); } });
+    else add.mutate({ ...p, list }, { onSuccess: (r) => { if ('duplicate' in r) toast({ text: `„${r.title}“ steht schon auf der Liste` }); } });
     onClose();
   };
   return (

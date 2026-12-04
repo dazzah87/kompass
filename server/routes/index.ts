@@ -1,0 +1,36 @@
+// Alle API-Routen an einem Ort – und ihr Typ als Vertrag für die App (src/api.ts liest daraus Eingaben und Antworten).
+import { Hono } from 'hono';
+import type { Env } from '../auth.ts';
+import { adminRoutes } from './admin.ts';
+import { authRoutes } from './auth.ts';
+import { calendarRoutes } from './calendars.ts';
+import { eventRoutes } from './events.ts';
+import { familyRoutes } from './family.ts';
+import { geoRoutes } from './geo.ts';
+import { photoRoutes } from './photos.ts';
+import { pushRoutes } from './push.ts';
+import { searchRoutes } from './search.ts';
+import { streamRoutes } from './stream.ts';
+import { syncRoutes } from './sync.ts';
+import { syncEventRoutes } from './syncEvents.ts';
+import { timetableRoutes } from './timetables.ts';
+import { todoRoutes } from './todos.ts';
+
+export const apiRoutes = new Hono<Env>()
+  .route('/', authRoutes)
+  .route('/', adminRoutes)
+  .route('/', familyRoutes)
+  .route('/', photoRoutes)
+  .route('/', pushRoutes)
+  .route('/', calendarRoutes)
+  .route('/', eventRoutes)
+  .route('/', syncRoutes)
+  .route('/', syncEventRoutes)
+  .route('/', timetableRoutes)
+  .route('/', todoRoutes)
+  .route('/', searchRoutes)
+  .route('/', geoRoutes)
+  .route('/', streamRoutes);
+
+/** Vertrag App ↔ Server: nur als Typ in src/api.ts benutzt */
+export type ApiType = typeof apiRoutes;

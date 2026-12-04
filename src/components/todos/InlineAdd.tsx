@@ -12,7 +12,7 @@ export function InlineAdd({ list, memberId, placeholder, withRepeat }: { list: T
   const [title, setTitle] = useState('');
   const [repeat, setRepeat] = useState<RepeatT>('none');
   return (
-    <form className="addbar" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { add.mutate({ title: title.trim(), list, memberId, repeat }, { onSuccess: (r) => { if (r.duplicate) toast({ text: `„${r.title}“ steht schon auf der Liste` }); } }); setTitle(''); } }}>
+    <form className="addbar" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { add.mutate({ title: title.trim(), list, memberId, repeat }, { onSuccess: (r) => { if ('duplicate' in r) toast({ text: `„${r.title}“ steht schon auf der Liste` }); } }); setTitle(''); } }}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={placeholder} maxLength={120} enterKeyHint="done" aria-label={placeholder} />
       {withRepeat && (
         <button type="button" className={`btn sm ${repeat === 'none' ? 'ghost' : ''}`} style={{ padding: '0 10px' }} onClick={() => setRepeat(nextTodoRepeat)}

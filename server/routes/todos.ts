@@ -1,58 +1,23 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
 import { Hono } from 'hono';
+import { weekStars } from '../../shared/kidday.ts';
+import { RANKS } from '../../shared/ranks.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
-import { isTodoRepeat } from '../../shared/todos.ts';
+import { TODO_REPEATS } from '../../shared/todos.ts';
 import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
-import { weekStars } from '../../shared/kidday.ts';
-import { RANKS } from '../../shared/ranks.ts';
-import { bad, body, isDateKey, manage, memberRef, notFound, str } from './util.ts';
+import { f, json } from '../validate.ts';
+import { bad, isDateKey, manage, memberRef, notFound, ok, str } from './util.ts';
 
-/** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
-export const todoRoutes = new Hono<Env>();
+const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoList[];
+const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 
-const LISTS: TodoList[] = ['chores', 'todo', 'shopping'];
-
-todoRoutes.get('/todos', (c) => { maintainTodos(); return c.json(getDb().todos); });
-
-todoRoutes.post('/todos', async (c) => {
-  const b = await body(c);
-  const title = str(b.title, 120);
-  if (!title) return bad(c, 'Titel erforderlich');
-  const list: TodoList = LISTS.includes(b.list) ? b.list : 'todo';
-  // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
-  const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
-  if (same) return c.json({ ...same, duplicate: true });
-  const repeat = isTodoRepeat(b.repeat) ? b.repeat : 'none';
-  const t: Todo = {
-    id: uid(), title, list, memberId: memberRef(b.memberId),
-    done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
-    createdAt: nowIso(), createdBy: c.get('user').id,
-  };
-  getDb().todos.push(t);
-  save('todos');
-  return c.json(t, 201);
-});
-
-todoRoutes.patch('/todos/:id', async (c) => {
-  const t = getDb().todos.find((x) => x.id === c.req.param('id'));
-  if (!t) return notFound(c);
-  const b = await body(c);
-  if (typeof b.done === 'boolean' && b.done !== t.done) {
-    t.done = b.done;
-    t.doneAt = b.done ? nowIso() : null;
-    logDone(t, b.done);
-  }
-  if (str(b.title, 120)) t.title = str(b.title, 120);
-  if (b.memberId !== undefined) t.memberId = memberRef(b.memberId);
-  if (isTodoRepeat(b.repeat)) t.repeat = b.repeat;
-  // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
-  const remind = c.get('user').role === 'display' ? undefined : b.remind;
-  if (remind !== undefined || isTodoRepeat(b.repeat)) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);
-  save('todos');
-  return c.json(t);
-});
+/** Eingaben einer Aufgabe (zugleich Vertrag zur App) */
+const TodoIn = {
+  title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
+  done: f.boolean(), remind: f.nested<Todo['remind']>(),
+};
 
 /** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg */
 function logDone(t: Todo, done: boolean) {
@@ -67,56 +32,97 @@ function logDone(t: Todo, done: boolean) {
   if (delta) db.starTotals[t.memberId] = Math.max(0, (db.starTotals[t.memberId] ?? 0) + delta);
 }
 
-todoRoutes.get('/todos/stars', (c) => {
-  const db = getDb();
-  const from = weekStartKey(new Date());
-  const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1 }]));
-  return c.json(out);
-});
+/** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
+export const todoRoutes = new Hono<Env>()
+  .get('/todos', (c) => { maintainTodos(); return c.json(getDb().todos); })
 
-/** Beförderung gefeiert (auf irgendeinem Geraet) ⇒ auf keinem anderen noch einmal. Nur hoeher, nie zurueck. */
-todoRoutes.post('/todos/stars/:memberId/seen', async (c) => {
-  const db = getDb();
-  const id = c.req.param('memberId');
-  const index = (await body(c)).index;
-  if (!db.members.some((m) => m.id === id)) return notFound(c);
-  if (!Number.isInteger(index) || index < 0 || index >= RANKS.length) return bad(c, 'Ungültige Stufe');
-  db.rankSeen[id] = Math.max(db.rankSeen[id] ?? -1, index);
-  save('todos');
-  return c.json({ seen: db.rankSeen[id] });
-});
+  .post('/todos', json(TodoIn), (c) => {
+    const b = c.req.valid('json');
+    const title = str(b.title, 120);
+    if (!title) return bad(c, 'Titel erforderlich');
+    const list: TodoList = b.list ?? 'todo';
+    // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
+    const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+    if (same) return c.json({ ...same, duplicate: true as const }, 200);
+    const repeat = b.repeat ?? 'none';
+    const t: Todo = {
+      id: uid(), title, list, memberId: memberRef(b.memberId),
+      done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
+      createdAt: nowIso(), createdBy: c.get('user').id,
+    };
+    getDb().todos.push(t);
+    save('todos');
+    return c.json(t, 201);
+  })
 
-// Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei
-todoRoutes.delete('/todos/:id', manage, (c) => {
-  getDb().todos = getDb().todos.filter((t) => t.id !== c.req.param('id'));
-  save('todos');
-  return c.json({ ok: true });
-});
+  .patch('/todos/:id', json(TodoIn), (c) => {
+    const t = getDb().todos.find((x) => x.id === c.req.param('id'));
+    if (!t) return notFound(c);
+    const b = c.req.valid('json');
+    if (b.done !== undefined && b.done !== t.done) {
+      t.done = b.done;
+      t.doneAt = b.done ? nowIso() : null;
+      logDone(t, b.done);
+    }
+    if (str(b.title, 120)) t.title = str(b.title, 120);
+    if ('memberId' in b) t.memberId = memberRef(b.memberId);
+    if (b.repeat) t.repeat = b.repeat;
+    // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
+    const remind = c.get('user').role === 'display' ? undefined : b.remind;
+    if (remind !== undefined || b.repeat) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);
+    save('todos');
+    return c.json(t, 200);
+  })
 
-todoRoutes.post('/todos/clear-done', async (c) => {
-  const list = (await body(c)).list;
-  getDb().todos = getDb().todos.filter((t) => !(t.done && t.list === list && t.repeat === 'none'));
-  save('todos');
-  return c.json({ ok: true });
-});
+  .get('/todos/stars', (c) => {
+    const db = getDb();
+    const from = weekStartKey(new Date());
+    const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1 }]));
+    return c.json(out);
+  })
 
-// ---------- Essensplan (im Frontend per Schalter aus) ----------
-const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner'];
+  /** Beförderung gefeiert (auf irgendeinem Geraet) ⇒ auf keinem anderen noch einmal. Nur hoeher, nie zurueck. */
+  .post('/todos/stars/:memberId/seen', json({ index: f.number() }), (c) => {
+    const db = getDb();
+    const id = c.req.param('memberId');
+    const { index } = c.req.valid('json');
+    if (!db.members.some((m) => m.id === id)) return notFound(c);
+    if (index === undefined || !Number.isInteger(index) || index < 0 || index >= RANKS.length) return bad(c, 'Ungültige Stufe');
+    const seen = Math.max(db.rankSeen[id] ?? -1, index);
+    db.rankSeen[id] = seen;
+    save('todos');
+    return c.json({ seen }, 200);
+  })
 
-todoRoutes.get('/meals', (c) => {
-  const from = c.req.query('from') ?? '0000-00-00';
-  const to = c.req.query('to') ?? '9999-99-99';
-  return c.json(getDb().meals.filter((m) => m.date >= from && m.date <= to));
-});
+  // Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei
+  .delete('/todos/:id', manage, (c) => {
+    getDb().todos = getDb().todos.filter((t) => t.id !== c.req.param('id'));
+    save('todos');
+    return ok(c);
+  })
 
-todoRoutes.put('/meals/:date/:slot', async (c) => {
-  const date = c.req.param('date');
-  const slot = c.req.param('slot') as MealSlot;
-  if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Mahlzeit ungültig');
-  const title = str((await body(c)).title, 120);
-  const db = getDb();
-  db.meals = db.meals.filter((m) => !(m.date === date && m.slot === slot));
-  if (title) db.meals.push({ date, slot, title } satisfies Meal);
-  save('meals');
-  return c.json({ ok: true });
-});
+  .post('/todos/clear-done', json({ list: f.oneOf(LISTS) }), (c) => {
+    const { list } = c.req.valid('json');
+    getDb().todos = getDb().todos.filter((t) => !(t.done && t.list === list && t.repeat === 'none'));
+    save('todos');
+    return ok(c);
+  })
+
+  // ---------- Essensplan (im Frontend per Schalter aus) ----------
+  .get('/meals', (c) => {
+    const from = c.req.query('from') ?? '0000-00-00';
+    const to = c.req.query('to') ?? '9999-99-99';
+    return c.json(getDb().meals.filter((m) => m.date >= from && m.date <= to));
+  })
+
+  .put('/meals/:date/:slot', json({ title: f.string() }), (c) => {
+    const date = c.req.param('date');
+    const slot = c.req.param('slot') as MealSlot;
+    if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Mahlzeit ungültig');
+    const title = str(c.req.valid('json').title, 120);
+    const db = getDb();
+    db.meals = db.meals.filter((m) => !(m.date === date && m.slot === slot));
+    if (title) db.meals.push({ date, slot, title } satisfies Meal);
+    save('meals');
+    return ok(c);
+  });

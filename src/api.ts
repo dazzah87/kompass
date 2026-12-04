@@ -1,8 +1,11 @@
 import type {
-  AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, Meal, MealSlot, Member,
-  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, StarCount, SyncAccount, SyncStatus, Timetable, Todo, TodoList, User, WriteTarget,
+  AuthStatus, CalendarEvent, CalendarProvider, CalendarSource, FeedTestResult, LocalEvent, MealSlot, Member,
+  PushDevice, ReminderPrefs, RemoteRef, Role, SearchResult, SessionInfo, Settings, SyncAccount, SyncStatus, Timetable, TodoList, User, WriteTarget,
 } from '../shared/types';
 import type { BackupStatus } from '../shared/problems';
+import { hc, type ClientResponse } from 'hono/client';
+import type { SuccessStatusCode } from 'hono/utils/http-status';
+import type { ApiType } from '../server/routes/index.ts';
 
 /** Teil-Aenderung, auch fuer verschachtelte Einstellungen */
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -19,6 +22,25 @@ export class ApiError extends Error {
 
 /** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
 export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
+
+/** Typisierter Zugang zur API: Eingaben und Antworten kommen aus den Server-Routen (server/routes/index.ts) */
+const client = hc<ApiType>('/api', {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
+    return fetch(input, { ...init, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) });
+  },
+});
+
+/** Erfolgs-Antwort einer Route (Fehler-Antworten wie {error} fallen heraus) */
+type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends SuccessStatusCode ? T : never) : never;
+
+/** Antwort lesen; bei Fehler ApiError mit der Meldung des Servers */
+async function ok<R extends ClientResponse<unknown, number, string>>(call: Promise<R>): Promise<Ok<R>> {
+  const res = await call;
+  const data: unknown = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
+  return data as Ok<R>;
+}
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const json = body === undefined ? undefined : JSON.stringify(body);
@@ -38,6 +60,8 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 
 export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean };
 export type UserInput = { username: string; displayName: string; role: Role; password: string; memberId: string | null; createPerson?: boolean };
+/** Eingaben einer Aufgabe – genau das, was der Server annimmt */
+export type TodoInput = Parameters<typeof client.todos.$post>[0]['json'];
 export type CalendarInput = { provider: CalendarProvider; url: string; account: string; name?: string; memberId: string | null };
 
 export const api = {
@@ -123,22 +147,22 @@ export const api = {
   deleteTimetable: (memberId: string, validFrom: string | null) => req('DELETE', `/timetables/${memberId}?validFrom=${validFrom ?? ''}`),
 
   // Aufgaben & Listen
-  todos: () => req<Todo[]>('GET', '/todos'),
+  todos: () => ok(client.todos.$get()),
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
-  addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo & { duplicate?: true }>('POST', '/todos', t),
-  updateTodo: (id: string, t: Partial<Todo>) => req<Todo>('PATCH', `/todos/${id}`, t),
+  addTodo: (t: TodoInput & { title: string; list: TodoList }) => ok(client.todos.$post({ json: t })),
+  updateTodo: (id: string, t: TodoInput) => ok(client.todos[':id'].$patch({ param: { id }, json: t })),
   /** Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus) */
   geo: (q: string) => req<{ lat: number | null; lon: number | null }>('GET', `/geo?q=${encodeURIComponent(q)}`),
-  rankSeen: (memberId: string, index: number) => req<{ seen: number }>('POST', `/todos/stars/${memberId}/seen`, { index }),
+  rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
   backupStatus: () => req<BackupStatus>('GET', '/admin/backup'),
-  stars: () => req<Record<string, StarCount>>('GET', '/todos/stars'),
-  deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
-  clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),
+  stars: () => ok(client.todos.stars.$get()),
+  deleteTodo: (id: string) => ok(client.todos[':id'].$delete({ param: { id } })),
+  clearDone: (list: TodoList) => ok(client.todos['clear-done'].$post({ json: { list } })),
 
   // Suche
   search: (q: string) => req<SearchResult>('GET', `/search?q=${encodeURIComponent(q)}`),
 
   // Essensplaner
-  meals: (from: string, to: string) => req<Meal[]>('GET', `/meals?from=${from}&to=${to}`),
-  setMeal: (date: string, slot: MealSlot, title: string) => req('PUT', `/meals/${date}/${slot}`, { title }),
+  meals: (from: string, to: string) => ok(client.meals.$get({ query: { from, to } })),
+  setMeal: (date: string, slot: MealSlot, title: string) => ok(client.meals[':date'][':slot'].$put({ param: { date, slot }, json: { title } })),
 };

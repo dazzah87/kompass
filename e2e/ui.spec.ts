@@ -674,6 +674,26 @@ test.describe('Eltern', () => {
     await expect(quiet).toHaveCount(0);
   });
 
+  test('„Mein Tag“ fürs Kind: Bildkarten abhaken gibt Sterne', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    await expect(kidCol).toBeVisible();
+    await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day).toBeVisible();
+    const before = Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
+    const card = day.locator('.kid-card:not(.done)').first();
+    await card.click();
+    await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
+    await page.waitForTimeout(950);
+    await page.screenshot({ path: 'test-results/mein-tag-ipad.png' });
+    await day.locator('.kid-card.done').first().click(); // zurück, damit andere Tests den Stand behalten
+    await expect(day.locator('.kid-stars')).toContainText(String(before));
+    await day.getByRole('button', { name: 'Schließen' }).click();
+    await expect(day).toHaveCount(0);
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

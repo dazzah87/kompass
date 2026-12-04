@@ -78,6 +78,7 @@ export function useProblems(enabled: boolean) {
   return useMemo(() => (enabled ? findProblems(cals.data ?? [], accs.data ?? []) : []), [enabled, cals.data, accs.data]);
 }
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
+export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
 /** Aufgaben – ohne die gerade geloeschten (noch rueckgaengig machbar) */
 export function useTodos() {
@@ -133,7 +134,7 @@ export function useTodoMutations() {
     return { prev };
   };
   const rollback = (_e: unknown, _v: unknown, ctx?: { prev?: Todo[] }) => ctx?.prev && qc.setQueryData(key, ctx.prev);
-  const settle = () => qc.invalidateQueries({ queryKey: key });
+  const settle = () => Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ['stars'] })]);
   const toggle = useMutation({
     mutationFn: ({ id, done }: { id: string; done: boolean }) => api.updateTodo(id, { done }),
     onMutate: ({ id, done }) => optimistic((o) => o.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : null } : t))),

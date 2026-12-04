@@ -4,7 +4,8 @@ import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { isTodoRepeat } from '../../shared/todos.ts';
 import type { Meal, MealSlot, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
-import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
+import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
+import { weekStars } from '../../shared/kidday.ts';
 import { bad, body, isDateKey, manage, memberRef, notFound, str } from './util.ts';
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
@@ -37,7 +38,11 @@ todoRoutes.patch('/todos/:id', async (c) => {
   const t = getDb().todos.find((x) => x.id === c.req.param('id'));
   if (!t) return notFound(c);
   const b = await body(c);
-  if (typeof b.done === 'boolean' && b.done !== t.done) { t.done = b.done; t.doneAt = b.done ? nowIso() : null; }
+  if (typeof b.done === 'boolean' && b.done !== t.done) {
+    t.done = b.done;
+    t.doneAt = b.done ? nowIso() : null;
+    logDone(t, b.done);
+  }
   if (str(b.title, 120)) t.title = str(b.title, 120);
   if (b.memberId !== undefined) t.memberId = memberRef(b.memberId);
   if (isTodoRepeat(b.repeat)) t.repeat = b.repeat;
@@ -46,6 +51,21 @@ todoRoutes.patch('/todos/:id', async (c) => {
   if (remind !== undefined || isTodoRepeat(b.repeat)) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);
   save('todos');
   return c.json(t);
+});
+
+/** Sterne fuer „Mein Tag“: erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg */
+function logDone(t: Todo, done: boolean) {
+  if (!t.memberId || t.list !== 'chores') return;
+  const db = getDb();
+  const day = dateKey(new Date());
+  db.todoLog = db.todoLog.filter((l) => !(l.todoId === t.id && l.day === day));
+  if (done) db.todoLog.push({ todoId: t.id, memberId: t.memberId, day });
+}
+
+todoRoutes.get('/todos/stars', (c) => {
+  const db = getDb();
+  const from = weekStartKey(new Date());
+  return c.json(Object.fromEntries(db.members.map((m) => [m.id, weekStars(db.todoLog, m.id, from)])));
 });
 
 // Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei

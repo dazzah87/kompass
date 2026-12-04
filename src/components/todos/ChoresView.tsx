@@ -1,4 +1,8 @@
-import { Users } from 'lucide-react';
+import { useState } from 'react';
+import { Sparkles, Users } from 'lucide-react';
+import { canHaveTimetable } from '../../../shared/timetable';
+import { dayKey } from '../../lib/date';
+import { KidDay } from './KidDay';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
 import { Face, RingAvatar } from '../ui';
@@ -9,6 +13,8 @@ import { TodoRow, sortTodos } from './TodoRow';
 export function ChoresView() {
   const { members, filter } = useApp();
   const todos = useTodos();
+  const [kid, setKid] = useState<string | null>(null);
+  const today = dayKey(new Date());
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
     ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
@@ -18,13 +24,16 @@ export function ChoresView() {
     <div className="board">
       {cols.map((col) => {
         const mine = chores.filter((t) => t.memberId === col.id).sort(sortTodos);
+        const member = members.find((m) => m.id === col.id);
         const done = mine.filter((t) => t.done).length;
         const allDone = mine.length > 0 && done === mine.length;
         return (
           <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
-              <div><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
+              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
+              {/* Kinder: grosse Bildkarten zum Abhaken */}
+              {member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => setKid(member.id)}><Sparkles size={16} /> Mein Tag</button>}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}
@@ -34,6 +43,7 @@ export function ChoresView() {
           </section>
         );
       })}
+      {kid && <KidDay member={members.find((m) => m.id === kid)!} todos={chores.filter((t) => t.memberId === kid).sort(sortTodos)} onClose={() => setKid(null)} />}
     </div>
   );
 }

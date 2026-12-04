@@ -117,5 +117,10 @@ export function maintainTodos(now = new Date()) {
   const before = db.todos.length;
   db.todos = db.todos.filter((t) => !(t.done && t.repeat === 'none' && t.doneAt && dateKey(new Date(t.doneAt)) < cutoff));
   if (db.todos.length !== before) changed = true;
+  // Sterne-Protokoll: aelter als 5 Wochen wird nicht mehr gebraucht
+  const keepFrom = dateKey(new Date(now.getTime() - 35 * 86400_000));
+  const logBefore = db.todoLog.length;
+  db.todoLog = db.todoLog.filter((l) => l.day >= keepFrom);
+  if (db.todoLog.length !== logBefore) changed = true;
   if (changed) save('todos');
 }

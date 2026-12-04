@@ -4,7 +4,8 @@ import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import { normalizeReminders } from '../shared/reminders.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
-export const DB_VERSION = 14;
+import type { DoneLog } from '../shared/kidday.ts';
+export const DB_VERSION = 15;
 
 export interface Session {
   id: string;
@@ -37,6 +38,8 @@ export interface Db {
   vapid: { publicKey: string; privateKey: string } | null;
   /** Geraete mit eingeschalteten Erinnerungen. endpoint/keys sind geheim (wer sie kennt, kann Nachrichten schicken). */
   pushSubs: PushSub[];
+  /** Erledigt-Protokoll fuer die Sterne bei „Mein Tag“ (je Aufgabe und Tag; nach 5 Wochen weg) */
+  todoLog: DoneLog[];
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -75,6 +78,7 @@ export function seed(): Db {
     holidayCache: null,
     vapid: null,
     pushSubs: [],
+    todoLog: [],
     remindersCheckedAt: null,
     events: [],
     todos: [
@@ -176,7 +180,12 @@ export function migrate(raw: any): Db {
     // Ruhemodus-Zeiten (settings.display.quiet) – ergaenzt normalizeSettings beim Laden mit 22–6 Uhr
     db.version = 14;
   }
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs'] as const) db[k] ??= [];
+  if (db.version === 14) {
+    // „Mein Tag“: Sterne zaehlen ab jetzt
+    db.todoLog = [];
+    db.version = 15;
+  }
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog'] as const) db[k] ??= [];
   db.holidayCache ??= null;
   db.vapid ??= null;
   db.remindersCheckedAt ??= null;

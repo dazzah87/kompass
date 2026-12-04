@@ -47,11 +47,20 @@ describe('migrate v9 -> v10', () => {
   });
 });
 
+describe('migrate v14 -> v15', () => {
+  it('leeres Sterne-Protokoll', () => {
+    const { todoLog: _l, ...rest } = seed();
+    const db = migrate({ ...rest, version: 14 } as Record<string, unknown>);
+    expect(db.version).toBe(15);
+    expect(db.todoLog).toEqual([]);
+  });
+});
+
 describe('migrate v13 -> v14', () => {
   it('Ruhemodus-Zeiten 22–6 Uhr, übrige Anzeige-Einstellungen bleiben', () => {
     const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(14);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 } });
   });
 });

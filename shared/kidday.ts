@@ -1,0 +1,33 @@
+// „Mein Tag“ fürs Kind (rein): Bild zur Aufgabe, Tageszeit, Sterne der Woche.
+import type { Todo } from './types.ts';
+
+/** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
+const ICONS: [RegExp, string][] = [
+  [/zähne|zahn/i, '🦷'], [/schul|ranzen|tasche/i, '🎒'], [/bett/i, '🛏️'], [/anzieh|kleid|socken/i, '👕'],
+  [/hausaufgab|lern|üben/i, '✏️'], [/aufräum|zimmer|spielzeug/i, '🧸'], [/händ|wasch/i, '🧼'], [/tisch|geschirr|spülmasch/i, '🍽️'],
+  [/müll|abfall|tonne/i, '🗑️'], [/pflanz|blume|gieß/i, '🪴'], [/hund|katze|füttern|tier/i, '🐾'], [/lesen|buch/i, '📖'],
+  [/dusch|bad|baden/i, '🛁'], [/frühstück|essen/i, '🥣'], [/schuh/i, '👟'], [/instrument|klavier|gitarre|üben/i, '🎵'],
+];
+const LEADING = /^(\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*)\s*/u;
+
+export function choreIcon(title: string): { icon: string; text: string } {
+  const m = LEADING.exec(title);
+  if (m) return { icon: m[1], text: title.slice(m[0].length) || title };
+  return { icon: ICONS.find(([re]) => re.test(title))?.[1] ?? '⭐', text: title };
+}
+
+export type Slot = 'Morgens' | 'Mittags' | 'Abends' | 'Heute';
+export const SLOTS: Slot[] = ['Morgens', 'Mittags', 'Abends', 'Heute'];
+
+/** Nach Erinnerungs-Uhrzeit sortieren; ohne Uhrzeit: „Heute“ */
+export function slotOf(t: Pick<Todo, 'remind'>): Slot {
+  const h = t.remind ? Number(t.remind.time.slice(0, 2)) : NaN;
+  if (Number.isNaN(h)) return 'Heute';
+  return h < 11 ? 'Morgens' : h < 16 ? 'Mittags' : 'Abends';
+}
+
+export interface DoneLog { todoId: string; memberId: string; day: string }
+
+/** Sterne = erledigte Aufgaben seit Montag (je Aufgabe und Tag einer) */
+export const weekStars = (log: DoneLog[], memberId: string, weekStart: string) =>
+  log.filter((l) => l.memberId === memberId && l.day >= weekStart).length;

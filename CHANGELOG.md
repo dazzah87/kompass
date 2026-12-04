@@ -5,6 +5,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Mein Tag** für Kinder (Aufgaben → „Mein Tag“): große Bildkarten zum Abhaken, nach Tageszeit, Sterne der Woche.
+- **Aufgaben mit Erinnerung**: Aufgabe antippen ⇒ bearbeiten; „Erinnern“ mit Uhrzeit (und Datum/Wochentag/Tag im Monat). Kommt, solange offen.
+- **Wochenvorschau** Sonntag 18 Uhr aufs Handy (abschaltbar unter Erinnerungen).
+- **Ruhemodus nachts** (22–6 Uhr, Wand-Display): große gedimmte Uhr + nächster Termin, Tippen weckt.
+- **Kompass aufs Handy**: QR-Code und Schritte unter Einstellungen → Konto.
+- **Hinweis bei Problemen**: Kalender lädt seit Stunden nicht oder Zugang abgelaufen ⇒ Punkt am Zahnrad, Hinweis mit „Neu verbinden“.
+- **Termine ziehen**: lange halten und verschieben, am unteren Rand die Dauer ändern – mit „Rückgängig“.
+- **Überschneidungen**: Hinweis im Formular, Messing-Rand in der Woche.
+- **Termin-Formular**: oben nur Was/Für wen/Wann, Rest unter „Mehr“ (mit Kurzfassung); neue Beginnzeit behält die Dauer.
+- **Rückgängig überall gleich**: Löschen blendet aus und löscht nach 6 s – auch Aufgaben behalten ihren Erledigt-Status; Wischen blättert mit Rückmeldung.
 - **Einstellungen aufgeräumt**:
   - An/Aus überall als Schalter mit größerer Tippfläche.
   - Keine doppelten Schalter mehr: „Für die ganze Familie“ erscheint unter Anzeige nur ohne „Erweitert“.

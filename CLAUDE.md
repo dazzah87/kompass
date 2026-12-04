@@ -20,14 +20,18 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts`), `server/routes/{sync,syncEvents}.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
 | Feiertage/Schulferien | `shared/holidays.ts` (Regeln, Rückfall), `server/holidays.ts` (OpenHolidays + Zwischenspeicher), `settings/HolidaySettings.tsx` |
 | Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
-| Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |
+| Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `shared/weekPreview.ts` (Sonntag 18 Uhr), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |
 | Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts` |
 | API | `server/routes/<bereich>.ts` (+ `server/events.ts` Validierung), Client `src/api.ts` |
 | Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList), Logik `src/lib/{date,layout}.ts` |
-| Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` |
-| Aufgaben/Listen | `src/components/todos/*` |
+| Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` (EventEditor: oben Was/Für wen/Wann, Rest in EventMore) |
+| Rückgängig (überall gleich) | `src/lib/undo.ts` (rein) + `src/useUndo.ts`; gelöschte Einträge blenden `useEvents`/`useTodos` aus |
+| Überschneidungen, Ziehen, Wischen | `shared/conflicts.ts`, `src/lib/drag.ts` (rein); `calendar/{TimeBlock,useEventDrag,useMoveEvent,useSwipe}` |
+| Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
+| Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (Sterne: `todoLog`) |
+| Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` (einfach: Display/Family (Personen + Kalender + Feiertage)/Account; erweitert: General/Users/Data) |
 | Styles | `src/styles/{theme,components,calendar,layout,school}.css` |

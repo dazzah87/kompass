@@ -122,6 +122,7 @@ export const api = {
   /** `duplicate`: stand schon offen auf der Einkaufsliste – nichts Neues angelegt */
   addTodo: (t: Partial<Todo> & { title: string; list: TodoList }) => req<Todo & { duplicate?: true }>('POST', '/todos', t),
   updateTodo: (id: string, t: Partial<Todo>) => req<Todo>('PATCH', `/todos/${id}`, t),
+  stars: () => req<Record<string, number>>('GET', '/todos/stars'),
   deleteTodo: (id: string) => req('DELETE', `/todos/${id}`),
   clearDone: (list: TodoList) => req('POST', '/todos/clear-done', { list }),
 

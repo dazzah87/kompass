@@ -234,3 +234,26 @@ a.btn { text-decoration: none; }
 .steps li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
 .steps .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); font-weight: 700; font-size: 14px; }
 .inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--pill)); }
+
+/* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
+.kidday { position: fixed; inset: 0; z-index: 70; background: color-mix(in srgb, var(--c) 22%, var(--app)); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px 20px; overflow-y: auto; }
+.kid-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
+.kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
+.kid-head h2 { margin: 0; font-size: 28px; }
+.kid-stars { display: flex; flex-direction: column; align-items: center; font-size: 28px; font-weight: 800; line-height: 1; }
+.kid-stars small { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.kidday h3 { margin: 14px 4px 8px; font-size: 18px; color: var(--muted); }
+.kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 44vw), 1fr)); gap: 14px; }
+.kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 170px; padding: 14px 10px; border-radius: 22px;
+  background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent); text-align: center; }
+.kid-card .pic { font-size: 72px; line-height: 1; }
+.kid-card .label { font-size: 18px; font-weight: 700; line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.kid-card .when { font-size: 13px; color: var(--muted); font-weight: 600; }
+.kid-card.done { background: color-mix(in srgb, var(--ok) 14%, var(--app)); box-shadow: inset 0 0 0 3px var(--ok); }
+.kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
+.kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 14px; font-size: 30px; font-weight: 900; color: var(--ok); }
+.kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
+@keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
+.kid-open { flex: none; }

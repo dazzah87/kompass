@@ -9,7 +9,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 - `npx vitest run <datei>` – gezielt testen (schneller als alles)
 - `npm run e2e` – Oberflächen-Tests im Browser (`e2e/ui.spec.ts`, iPad/iPhone); läuft auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173
-- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): `git pull && npm install && npm run build && npm run service:install`
+- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): `cd ~/Developer/Kompass && npm run update` (`scripts/update.sh`: holen → installieren → bauen → Dienst neu starten → prüft per `/api/health`-Startzeit, dass die NEUE Version antwortet)
 
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |

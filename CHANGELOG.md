@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- `npm run update`: holt, installiert, baut, startet den Dienst neu und prüft, dass wirklich die neue Version antwortet (`/api/health` meldet dafür die Startzeit). Klare Meldungen bei Problemen.
 - Kopfzeile zeigt nur noch den aktuellen Zeitraum (keine Vorschau-Wochen mehr); geblättert wird mit den Pfeilen.
 - Stundenplan: kein „Weiteres Kind“-Knopf mehr – nur Personen mit Plan erscheinen. Neuer Plan: Einstellungen → Familie → Person → „Stundenplan anlegen“.
 - Tests „von allen Seiten“: Rechte-Matrix für jede Route und Rolle, feindliche Eingaben an jede Route, SSRF-Schreibweisen, Live-Updates, Nutzerverwaltung, Export; Mindest-Abdeckung in `npm run check` (Zeilen 80 % → 93 %).

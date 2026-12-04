@@ -100,6 +100,29 @@ dann im echten Kalender, Änderungen vom Handy sind nach spätestens 1 Minute si
 Mit „Testen“ siehst du sofort, ob der Link funktioniert. Termine über Links sind im Dashboard **nur lesbar** und werden alle 5 Minuten abgeglichen.
 Wie schnell Google bzw. Microsoft Änderungen in diesen Link übernehmen, bestimmen die Anbieter.
 
+## Aktualisieren
+
+```bash
+cd ~/Developer/Kompass
+npm run update
+```
+
+Das holt die neueste Version, installiert, baut, startet den Dienst neu und **prüft, dass wirklich die neue Version antwortet** (nicht noch der alte Server). Am Ende steht „✔ Kompass … läuft“. Familiendaten (`data/`) und `.env` bleiben unberührt.
+Bricht es ab, steht der Grund dabei. Die häufigsten:
+
+- **„keine Git-Kopie“** – der Ordner wurde einmal als ZIP geladen. Einmalig umstellen (Daten bleiben erhalten):
+  ```bash
+  cd ~/Developer/Kompass && cp -R data ~/Desktop/kompass-daten-sicherung
+  git init -b main && git remote add origin https://github.com/dazzah87/kompass.git
+  git fetch origin && git reset --hard origin/main && git branch -u origin/main
+  npm run update
+  ```
+- **„Dateien geändert“** – im Ordner wurde etwas von Hand verändert. `git status` zeigt was; verwerfen mit `git checkout -- <datei>` oder beiseitelegen mit `git stash`.
+- **„Holen fehlgeschlagen“** – Internet prüfen; bei privatem Repository einmal `gh auth login` (GitHub-App fürs Terminal, `brew install gh`).
+- **„antwortet nicht“** – die letzten Protokollzeilen stehen darunter; vollständig: `tail -50 ~/Library/Logs/Kompass/server.log`.
+
+Zeigt der Browser danach noch die alte Ansicht: einmal neu laden (⌘ + Shift + R).
+
 ## Sicherung
 
 Alle Daten liegen in `data/` im Projektordner. Time Machine sichert sie automatisch mit.

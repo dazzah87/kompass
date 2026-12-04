@@ -63,9 +63,9 @@ Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
-**Update:**
+**Update** (holt, baut, startet neu und prüft, dass die neue Version antwortet):
 ```bash
-cd ~/Developer/Kompass && git pull && npm install && npm run build && npm run service:install
+cd ~/Developer/Kompass && npm run update
 ```
 
 **Docker** (z. B. Linux-Server): `docker compose up -d --build` – Daten liegen in `./data`, Einstellungen in `.env`.
@@ -74,6 +74,7 @@ cd ~/Developer/Kompass && git pull && npm install && npm run build && npm run se
 
 | Befehl | Zweck |
 |---|---|
+| `npm run update` | auf die neueste Version aktualisieren (holen, bauen, Dienst neu starten, prüfen) |
 | `npm run service:install` | als macOS-Dienst starten (Autostart, Neustart nach Absturz) |
 | `npm run service:status` / `service:stop` / `service:start` | prüfen, anhalten, wieder starten |
 | `npm run service:remove` | Autostart ganz entfernen |

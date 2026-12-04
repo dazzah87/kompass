@@ -29,6 +29,9 @@ export const MAX_JSON_BYTES = 256 * 1024;
 const tooLarge = bodyLimit({ maxSize: MAX_JSON_BYTES, onError: (c) => c.json({ error: 'Anfrage zu groß' }, 413) });
 const photoLimit = bodyLimit({ maxSize: MAX_PHOTO_BYTES + 64 * 1024, onError: (c) => c.json({ error: 'Foto ist zu groß (max. 2 MB)' }, 413) });
 
+/** Startzeit des Servers (zeigt nach einem Update, dass wirklich neu gestartet wurde) */
+const STARTED_AT = new Date().toISOString();
+
 /** Baut die komplette App. `initStore()` muss vorher gelaufen sein. Tests nutzen `app.request(...)`. */
 export function createApp({ serveWeb = existsSync('dist') } = {}) {
   const app = new Hono<Env>();
@@ -49,7 +52,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.use('/api/*', (c, next) => (c.req.path.endsWith('/photo') ? photoLimit(c, next) : tooLarge(c, next)));
 
   // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
-  app.get('/api/health', (c) => c.json({ ok: true, version: APP_VERSION }));
+  app.get('/api/health', (c) => c.json({ ok: true, version: APP_VERSION, startedAt: STARTED_AT }));
 
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));

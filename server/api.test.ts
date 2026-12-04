@@ -49,7 +49,9 @@ describe('Anmeldung & Rollen', () => {
   it('Zustand ist ohne Login abrufbar und verrät nichts über die Familie', async () => {
     const r = await t.app.request('/api/health');
     expect(r.status).toBe(200);
-    expect(Object.keys(await r.json()).sort()).toEqual(['ok', 'version']);
+    const j = await r.json();
+    expect(Object.keys(j).sort()).toEqual(['ok', 'startedAt', 'version']);
+    expect(Date.parse(j.startedAt)).toBeLessThanOrEqual(Date.now());
   });
 
   it('setzt Sicherheits-Header, HSTS nur bei HTTPS', async () => {

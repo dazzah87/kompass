@@ -25,6 +25,10 @@ describe('Geräte-Einstellungen', () => {
     expect(loadPrefs().theme).toBe('dark');
     store.set('pk.prefs', JSON.stringify({ view: 'agenda' }));
     expect(loadPrefs().view).toBe('family'); // entfernte Ansicht
+    store.set('pk.prefs', JSON.stringify({ awake: 'ja' }));
+    expect(loadPrefs().awake).toBe(true); // Unsinn -> Standard (an)
+    storePrefs({ ...DEFAULT_PREFS, awake: false });
+    expect(loadPrefs().awake).toBe(false); // Ausschalten bleibt gespeichert
     store.set('pk.prefs', '{kaputt');
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
   });

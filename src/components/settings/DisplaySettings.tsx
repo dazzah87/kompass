@@ -2,7 +2,7 @@ import type { ThemeName } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { VIEW_LABEL } from '../../lib/date';
-import { fullscreenSupported, isAwake, isFullscreen, isStandalone, setWantAwake, toggleFullscreen } from '../../lib/system';
+import { fullscreenSupported, isAwake, isFullscreen, isStandalone, toggleFullscreen } from '../../lib/system';
 import { Card, Seg, SetRow } from './common';
 
 const THEMES: { id: ThemeName; label: string; bg: string }[] = [
@@ -39,8 +39,8 @@ export function DisplaySettings() {
         <SetRow title="Größe im Kalender" hint="Höhe einer Stunde im Zeitraster">
           <Seg value={prefs.density} onChange={(density) => setPrefs({ density })} options={[['compact', 'Kompakt'], ['normal', 'Normal'], ['large', 'Groß']]} />
         </SetRow>
-        <SetRow title="Bildschirm wachhalten" hint={isAwake() ? 'Aktiv' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
-          <button className="btn ghost sm" onClick={() => setWantAwake(true)}>Aktivieren</button>
+        <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'Aktiv' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
+          <Seg value={prefs.awake ? 'on' : 'off'} onChange={(v) => setPrefs({ awake: v === 'on' })} options={[['on', 'An'], ['off', 'Aus']]} />
         </SetRow>
         {fullscreenSupported() && !isStandalone() && (
           <SetRow title="Vollbild" hint={isFullscreen() ? 'An' : 'Aus'}><button className="btn ghost sm" onClick={() => void toggleFullscreen()}>Umschalten</button></SetRow>

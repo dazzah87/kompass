@@ -14,7 +14,7 @@ import { MonthCell } from './MonthCell';
  * dafuer haben alle Kacheln feste Rasterplaetze (sonst wuerden die Balken sie verschieben).
  */
 export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { cal, setCal, compact, members, openEvent } = useApp();
+  const { cal, setCal, compact, members, openEvent, settings } = useApp();
   const now = useNow(60_000);
   const rows = days.length / 7;
   const isMonth = cal.mode === 'month';
@@ -35,6 +35,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
         return (
           <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} events={weeks[w].perDay[i % 7]} bars={weeks[w].lanes}
             style={{ gridRow: w + 1 + head, gridColumn: (i % 7) + 1 }}
+            week={settings.calendar.showWeekNumbers && i % 7 === 0 ? fmt(day, 'I') : undefined}
             className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}
             onOpenDay={() => setCal({ anchor: day, mode: 'day' })} />
         );

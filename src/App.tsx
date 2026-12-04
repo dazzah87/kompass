@@ -89,12 +89,18 @@ function Shell({ me }: { me: User }) {
   useIdle(s?.display.idleMinutes ?? 5, backHome);
 
   useEffect(() => {
-    const first = () => setWantAwake(true);
-    window.addEventListener('pointerdown', first, { once: true });
     const onHash = () => setView(viewFromHash());
     window.addEventListener('hashchange', onHash);
-    return () => { window.removeEventListener('pointerdown', first); window.removeEventListener('hashchange', onHash); };
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
+  // Bildschirm wachhalten nach Geraete-Einstellung. Browser verlangen dafuer ein Tippen -> beim ersten Tippen anfordern.
+  useEffect(() => {
+    setWantAwake(prefs.awake);
+    if (!prefs.awake) return;
+    const first = () => setWantAwake(true);
+    window.addEventListener('pointerdown', first, { once: true });
+    return () => window.removeEventListener('pointerdown', first);
+  }, [prefs.awake]);
 
   const ctx = useMemo<AppCtx | null>(() => (s && members.data ? {
     me, members: members.data, settings: s, prefs, setPrefs,

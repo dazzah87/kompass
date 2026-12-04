@@ -66,6 +66,9 @@
 .mcell:nth-child(7n + 1) { border-left: 0; }
 .mcell.other { background: var(--soft); }
 .mcell.other .d { color: var(--muted); }
+/* Kalenderwoche oben rechts im Montag (Monat/2 Wochen) */
+.mcell { position: relative; }
+.mkw { position: absolute; top: 9px; right: 8px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; font-variant-numeric: tabular-nums; pointer-events: none; }
 .mcell .d { font-weight: 650; font-size: 15px; display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 14px; align-self: flex-start; }
 .mcell.today { box-shadow: inset 0 3px 0 var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--app)); }
 .mcell.today .d { color: var(--accent); font-weight: 750; }
@@ -129,6 +132,8 @@
 .ag-who { display: inline-flex; align-items: center; gap: 5px; }
 .ag-who .avatar { font-size: 12px; }
 /* Schmale Kachel (iPad hochkant): Uhrzeit ueber den Titel, damit der Titel die volle Breite hat */
+/* Schmale Kachel (iPhone): nur die Wochennummer, damit sie die Tageszahl nicht ueberdeckt */
+@container (max-width: 80px) { .mkw-l { display: none; } }
 @container (max-width: 125px) {
   .mchip { flex-direction: column; align-items: stretch; gap: 0; }
 }

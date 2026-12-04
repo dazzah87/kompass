@@ -9,10 +9,12 @@ import { Badges } from './Badges';
 const MORE_H = 16;
 
 /** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“. */
-export function MonthCell({ label, events, className, onOpenDay, bars = 0, style }: {
+export function MonthCell({ label, events, className, onOpenDay, bars = 0, style, week }: {
   label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
   /** Platz fuer so viele Balken mehrtaegiger Termine (liegen ueber den Kacheln, siehe MonthGrid) */
   bars?: number; style?: CSSProperties;
+  /** Kalenderwoche (nur im Montag jeder Zeile, wenn eingeschaltet) */
+  week?: string;
 }) {
   const { members, openEvent } = useApp();
   const cell = useRef<HTMLDivElement>(null);
@@ -41,6 +43,7 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
   return (
     <div ref={cell} role="button" tabIndex={0} className={className} style={style} onClick={onOpenDay}>
       <span className="d">{label}</span>
+      {week && <span className="mkw" aria-label={`Kalenderwoche ${week}`}><span className="mkw-l">KW </span>{week}</span>}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
       {visible.map((e) => (
         <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>

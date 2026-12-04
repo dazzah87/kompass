@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- Monat/2 Wochen zeigen die **Kalenderwoche** im Montag jeder Zeile (Einstellung „Kalenderwochen anzeigen“ unter Allgemein; am iPhone nur die Zahl).
+- **Bildschirm wachhalten** ist jetzt ein An/Aus-Schalter pro Gerät (Einstellungen → Anzeige); vorher ließ es sich nicht ausschalten und wurde bei jedem Öffnen wieder aktiv.
 - Dienst-Neustart (Update/`service:install`) wartet, bis macOS den alten Dienst wirklich beendet hat, und versucht die Anmeldung bis zu 5-mal – vorher konnte er mit „Bootstrap failed: 5: Input/output error“ abbrechen.
 - **Tagesansicht** (iPad: Zeitraster über die ganze Breite, iPhone: Tagesliste); Tippen auf einen Tag im Monat öffnet ihn.
 - Monat/2 Wochen: **mehrtägige Termine als durchgehender Balken** (Ferien, Urlaub) statt eines Eintrags pro Tag.

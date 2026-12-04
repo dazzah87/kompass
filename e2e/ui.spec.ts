@@ -247,6 +247,55 @@ test.describe('Eltern', () => {
     await expect(page.locator('.menu-item', { hasText: 'Einkauf' })).toHaveCount(0);
   });
 
+  test('Bildschirm wachhalten lässt sich pro Gerät ausschalten (bleibt nach Neuladen aus)', async ({ page }) => {
+    // Wachhalte-Funktion des Browsers durch einen Zaehler ersetzen
+    await page.addInitScript(() => {
+      const w = window as unknown as { __wl: { requests: number; releases: number } };
+      w.__wl = { requests: 0, releases: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+        w.__wl.requests++;
+        const listeners: (() => void)[] = [];
+        return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => { w.__wl.releases++; listeners.forEach((f) => f()); } };
+      } } });
+    });
+    const wl = () => page.evaluate(() => (window as unknown as { __wl: { requests: number; releases: number } }).__wl);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const row = page.locator('.set-row', { hasText: 'Bildschirm wachhalten' });
+    await row.getByRole('radio', { name: 'An' }).click(); // Standard: an -> Tippen fordert an
+    await expect.poll(async () => (await wl()).requests).toBeGreaterThan(0);
+    await row.getByRole('radio', { name: 'Aus' }).click();
+    await expect.poll(async () => (await wl()).releases).toBeGreaterThan(0);
+    await expect(row).toContainText('Aus – das Gerät sperrt sich');
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await page.mouse.click(600, 400);
+    await expect(row.getByRole('radio', { name: 'Aus' })).toHaveAttribute('aria-checked', 'true');
+    expect((await wl()).requests).toBe(0);
+  });
+
+  test('Monat zeigt Kalenderwochen (abschaltbar unter Allgemein)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const kw = page.locator('.mkw');
+    const rows = (await page.locator('.mcell').count()) / 7;
+    await expect(kw).toHaveCount(rows);
+    await expect(kw.first()).toHaveText(/^KW \d{1,2}$/);
+    // Ausschalten -> verschwinden; wieder einschalten (andere Tests erwarten den Standard)
+    const toggle = async () => {
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Allgemein' }).click();
+      await page.getByRole('switch', { name: 'KW' }).click();
+      await page.goto('/#/calendar');
+    };
+    await toggle();
+    await expect(page.locator('.mkw')).toHaveCount(0);
+    await toggle();
+    await expect(page.locator('.mkw')).toHaveCount(rows);
+  });
+
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

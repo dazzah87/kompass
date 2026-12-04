@@ -1,0 +1,114 @@
+// Rechte-Matrix: JEDE API-Route mit JEDER Rolle. Kommt eine neue Route dazu, schlaegt der Test fehl,
+// bis sie hier eingetragen ist – so kann keine Route versehentlich ohne Rechtepruefung online gehen.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { testApp } from './test-utils';
+
+/** public = ohne Login · any = jede Anmeldung (auch Wand-Display) · manage = Eltern + Admin · admin = nur Superadmin */
+type Level = 'public' | 'any' | 'manage' | 'admin';
+
+const ROUTES: Record<string, Level> = {
+  'GET /api/health': 'public',
+  'GET /api/auth/status': 'public',
+  'POST /api/auth/setup': 'public',
+  'POST /api/auth/login': 'public',
+  'POST /api/auth/token': 'public',
+  'POST /api/auth/logout': 'public',
+  'GET /api/me': 'any',
+  'PUT /api/me/profile': 'manage',
+  'POST /api/me/onboarded': 'any',
+  'PUT /api/me/password': 'manage',
+  'GET /api/me/sessions': 'any',
+  'DELETE /api/me/sessions/:id': 'any',
+  'POST /api/me/tokens': 'manage',
+  'GET /api/users': 'admin',
+  'POST /api/users': 'admin',
+  'PATCH /api/users/:id': 'admin',
+  'DELETE /api/users/:id': 'admin',
+  'POST /api/users/:id/revoke': 'admin',
+  'GET /api/admin/export': 'admin',
+  'GET /api/settings': 'any',
+  'PUT /api/settings': 'any', // Wand-Display: nur Design (eigener Test in api.test.ts)
+  'GET /api/members': 'any',
+  'POST /api/members': 'manage',
+  'PATCH /api/members/:id': 'manage',
+  'DELETE /api/members/:id': 'manage',
+  'GET /api/members/:id/photo': 'any',
+  'PUT /api/members/:id/photo': 'manage',
+  'DELETE /api/members/:id/photo': 'manage',
+  'GET /api/calendars': 'any',
+  'POST /api/calendars': 'manage',
+  'PATCH /api/calendars/:id': 'manage',
+  'DELETE /api/calendars/:id': 'manage',
+  'POST /api/calendars/test': 'manage',
+  'POST /api/calendars/refresh': 'any',
+  'GET /api/events': 'any',
+  'POST /api/events': 'any', // eigene (lokale) Termine darf auch das Wand-Display
+  'PATCH /api/events/:id': 'any',
+  'POST /api/events/:id/skip': 'any',
+  'DELETE /api/events/:id/skip/:date': 'any',
+  'DELETE /api/events/:id': 'any',
+  'GET /api/sync/status': 'any',
+  'GET /api/sync/accounts': 'any',
+  'GET /api/sync/oauth/:provider/start': 'manage',
+  'GET /api/sync/oauth/:provider/callback': 'manage',
+  'POST /api/sync/caldav': 'manage',
+  'PATCH /api/sync/accounts/:id': 'manage',
+  'POST /api/sync/accounts/:id/refresh': 'manage',
+  'DELETE /api/sync/accounts/:id': 'manage',
+  'POST /api/sync/events': 'manage', // Online-Kalender aendern nur Eltern
+  'PATCH /api/sync/events': 'manage',
+  'POST /api/sync/events/delete': 'manage',
+  'GET /api/timetables': 'any',
+  'PUT /api/timetables/:memberId': 'manage',
+  'DELETE /api/timetables/:memberId': 'manage',
+  'GET /api/todos': 'any',
+  'POST /api/todos': 'any',
+  'PATCH /api/todos/:id': 'any', // abhaken
+  'DELETE /api/todos/:id': 'manage', // Wand-Display darf abhaken, aber nicht loeschen
+  'POST /api/todos/clear-done': 'any', // Einkaufsliste aufraeumen
+  'GET /api/meals': 'any',
+  'PUT /api/meals/:date/:slot': 'any',
+  'GET /api/search': 'any',
+  'GET /api/stream': 'any',
+};
+
+const t = testApp();
+const cookies: Record<'anon' | 'display' | 'member' | 'admin', string | undefined> = { anon: undefined, display: '', member: '', admin: '' };
+beforeAll(async () => {
+  cookies.admin = await t.setupAdmin();
+  cookies.member = (await t.userCookie(cookies.admin, 'eltern2', 'member')).cookie;
+  cookies.display = (await t.userCookie(cookies.admin, 'wand', 'display')).cookie;
+});
+
+const appRoutes = () => [...new Set(t.app.routes.filter((r) => r.method !== 'ALL' && r.path.startsWith('/api/') && r.path !== '/api/*').map((r) => `${r.method} ${r.path}`))];
+const fill = (p: string) => p.replace('/api', '').replace(':provider', 'google').replace(':date', '2026-12-04').replace(':slot', 'dinner').replace(/:[a-zA-Z]+/g, 'unbekannt');
+
+/** Abgewiesen wegen Rolle (nicht wegen falscher Eingabe)? */
+async function denied(route: string, who: keyof typeof cookies) {
+  const [method, path] = route.split(' ');
+  const r = await t.call(method, fill(path), { cookie: cookies[who], body: method === 'GET' || method === 'DELETE' ? undefined : {} });
+  return (r.status === 401 && r.json?.error === 'unauthorized') || (r.status === 403 && r.json?.error === 'Keine Berechtigung');
+}
+
+describe('Rechte-Matrix', () => {
+  it('jede Route ist eingetragen (neue Route ⇒ hier entscheiden, wer sie darf)', () => {
+    expect(appRoutes().filter((r) => !ROUTES[r])).toEqual([]);
+    expect(Object.keys(ROUTES).filter((r) => !appRoutes().includes(r))).toEqual([]);
+  });
+
+  const expectDenied: Record<Level, (keyof typeof cookies)[]> = {
+    public: [], any: ['anon'], manage: ['anon', 'display'], admin: ['anon', 'display', 'member'],
+  };
+  // Abmelden und Live-Verbindung nicht aufrufen (beendet Sitzungen bzw. bleibt offen) – ohne Login trotzdem pruefen
+  const skipCall = new Set(['POST /api/auth/logout']);
+
+  for (const [route, level] of Object.entries(ROUTES)) {
+    if (skipCall.has(route)) continue;
+    const roles = route === 'GET /api/stream' ? (['anon'] as const) : (['anon', 'display', 'member', 'admin'] as const);
+    it(`${route} → ${level}`, async () => {
+      for (const who of roles) {
+        expect(await denied(route, who), `${who} bei ${route}`).toBe(expectDenied[level].includes(who));
+      }
+    });
+  }
+});

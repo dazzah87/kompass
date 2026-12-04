@@ -3,7 +3,7 @@
 ## Prüfskript
 
 ```bash
-npm run check      # tsc → eslint (0 Warnungen) → vitest → vite build → smoke-test
+npm run check      # tsc → eslint (0 Warnungen) → vitest + Abdeckung → vite build → smoke-test
 ```
 
 Nur wenn alles grün ist, gilt eine Änderung als fertig.
@@ -17,7 +17,12 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/settings.test.ts`, `shared/palette.test.ts` | Einstellungs-Validierung, Migration alter Einstellungen, Farben |
 | `server/auth.test.ts` | Passwort-Hashing, Regeln |
 | `server/calendar.test.ts` | iCal: Wiederholungen, Zeitzonen, Ganztägiges, Abgesagtes, URL-Prüfung |
-| `server/store.test.ts` | Datei-Migration v1→v7, Rücksetzen wiederkehrender Aufgaben |
+| `server/store.test.ts`, `server/backup.test.ts` | Datei-Migration v1→v8, Rücksetzen wiederkehrender Aufgaben; tägliche Sicherung, Wiederherstellung bei defekter Datei, Downgrade-Schutz |
+| `server/permissions.test.ts` | **Rechte-Matrix:** jede API-Route × jede Rolle (ohne Login, Wand-Display, Eltern, Admin). Neue Route ohne Eintrag ⇒ Test rot |
+| `server/robustness.test.ts` | kaputte/feindliche Eingaben an **jede** Schreib-Route: nie 500, keine Prototyp-Verschmutzung, Datei bleibt gültig |
+| `server/net.test.ts` | SSRF-Schutz: private Adressen in jeder Schreibweise (IPv4-in-IPv6, NAT64, 6to4, Teredo), Weiterleitungen, Größenlimit |
+| `server/admin.test.ts`, `server/sync-routes.test.ts`, `server/stream.test.ts` | Nutzerverwaltung (letzter Admin, Sitzungen beenden), Export ohne Geheimnisse; OAuth-state, CalDAV-Prüfung, Kalender-Limit; Live-Updates, Trennung, kein Speicherleck |
+| `server/source.test.ts`, `shared/text.test.ts` | keine unsichtbaren Steuer-/Richtungszeichen im Quelltext („Trojan Source“); Texteingaben bereinigen (Zufallstests) |
 | `server/api.test.ts` | Ende-zu-Ende über die echte App: Rollen, CSRF, Tokens, 5-Kalender-Limit, Profil, Suche, Export |
 | `server/security.test.ts` | Einrichtungscode (Format, Bremse, gleichzeitige Anfragen), Login-Bremse pro Benutzer, Proxy-IP, Cookie-Verlängerung, SSRF/DNS-Rebinding |
 | `server/routes.test.ts` | jeder API-Bereich: Einstellungen, Personen (Löschen kaskadiert), Kalender-Konten, Serien/Auslassen, Aufgaben, Essen, Suche |
@@ -31,10 +36,13 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 
 ```bash
 npm test                              # alle
+npm run test:coverage                 # mit Abdeckung (Bericht: coverage/index.html)
 npx vitest run server/api.test.ts     # eine Datei
 npx vitest -t "CSRF"                  # nach Name
 npm run test:watch                    # beim Entwickeln
 ```
+
+**Abdeckung:** `npm run check` bricht ab, wenn sie unter die Schwellen in `vitest.config.ts` fällt (Anweisungen 88 %, Zweige 80 %, Funktionen 89 %, Zeilen 91 %). Schwellen nur anheben, nie senken.
 
 **Harness** (`server/test-utils.ts`): `testApp()` startet die App mit frischer Datenbank in einem Temp-Ordner (kein Netzwerk).
 Helfer: `setupAdmin()`, `userCookie(admin, name, rolle)`, `call(methode, pfad, {body, cookie, token})`.

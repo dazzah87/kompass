@@ -7,5 +7,6 @@ data/*
 dev-dist
 .DS_Store
 e2e/.auth
+coverage
 test-results
 playwright-report

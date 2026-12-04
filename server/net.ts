@@ -4,24 +4,16 @@ import http from 'node:http';
 import https from 'node:https';
 import { isIP } from 'node:net';
 import { APP_NAME, APP_VERSION, REPO_URL } from '../shared/app.ts';
+import { isPrivateIp } from './ip.ts';
+
+export { isPrivateIp };
 
 const ALLOW_PRIVATE = () => process.env.ALLOW_PRIVATE_FEEDS === '1';
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 const PRIVATE_MSG = 'Feed-Adresse zeigt auf ein privates Netz';
 
-// ---------- SSRF-Schutz: Feeds duerfen nicht ins Heimnetz oder auf localhost zeigen ----------
-
-export function isPrivateIp(ip: string): boolean {
-  if (isIP(ip) === 4) {
-    const [a, b] = ip.split('.').map(Number);
-    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
-  }
-  const v = ip.toLowerCase();
-  if (v.startsWith('::ffff:')) return isPrivateIp(v.slice(7));
-  return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80');
-}
+// ---------- SSRF-Schutz: Feeds duerfen nicht ins Heimnetz oder auf localhost zeigen (Pruefung: ip.ts) ----------
 
 /**
  * DNS-Aufloesung MIT Pruefung, direkt beim Verbindungsaufbau. Dadurch kann ein Angreifer die Adresse nicht

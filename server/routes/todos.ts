@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Meal, MealSlot, Repeat, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
-import { bad, body, isDateKey, memberRef, notFound, str } from './util.ts';
+import { bad, body, isDateKey, manage, memberRef, notFound, str } from './util.ts';
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
 export const todoRoutes = new Hono<Env>();
@@ -37,7 +37,8 @@ todoRoutes.patch('/todos/:id', async (c) => {
   return c.json(t);
 });
 
-todoRoutes.delete('/todos/:id', (c) => {
+// Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei
+todoRoutes.delete('/todos/:id', manage, (c) => {
   getDb().todos = getDb().todos.filter((t) => t.id !== c.req.param('id'));
   save('todos');
   return c.json({ ok: true });

@@ -1,0 +1,66 @@
+// Nutzerverwaltung (nur Superadmin) und Sicherungs-Export
+import { beforeAll, describe, expect, it } from 'vitest';
+import { getDb } from './store';
+import { ADMIN, testApp } from './test-utils';
+
+const t = testApp();
+let admin = '';
+beforeAll(async () => { admin = await t.setupAdmin(); });
+const me = async (cookie: string) => (await t.call('GET', '/me', { cookie })).status;
+
+describe('Logins verwalten', () => {
+  it('prüft Benutzername, Rolle und Passwort beim Anlegen', async () => {
+    const base = { username: 'nutzer2', displayName: 'Nutzer 2', role: 'member', password: 'nutzer2-passwort-1' };
+    expect((await t.call('POST', '/users', { cookie: admin, body: { ...base, username: 'A B' } })).status).toBe(400);
+    expect((await t.call('POST', '/users', { cookie: admin, body: { ...base, role: 'root' } })).status).toBe(400);
+    expect((await t.call('POST', '/users', { cookie: admin, body: { ...base, password: 'kurz' } })).status).toBe(400);
+    expect((await t.call('POST', '/users', { cookie: admin, body: base })).status).toBe(201);
+    expect((await t.call('POST', '/users', { cookie: admin, body: base })).json.error).toMatch(/vergeben/);
+  });
+
+  it('der letzte Admin kann sich nicht herabstufen; man kann sich nicht selbst löschen', async () => {
+    const self = getDb().users.find((u) => u.username === ADMIN.username)!;
+    expect((await t.call('PATCH', `/users/${self.id}`, { cookie: admin, body: { role: 'member' } })).json.error).toMatch(/Mindestens ein Admin/);
+    expect((await t.call('DELETE', `/users/${self.id}`, { cookie: admin })).json.error).toMatch(/nicht selbst/);
+    expect(getDb().users.find((u) => u.id === self.id)?.role).toBe('admin');
+  });
+
+  it('Passwort zurücksetzen und Löschen beenden alle Sitzungen der Person sofort', async () => {
+    const { cookie, user } = await t.userCookie(admin, 'nutzer3', 'member');
+    expect(await me(cookie)).toBe(200);
+    await t.call('PATCH', `/users/${user.id}`, { cookie: admin, body: { password: 'ganz-neues-passwort-1' } });
+    expect(await me(cookie)).toBe(401);
+    const again = await t.call('POST', '/auth/login', { body: { username: 'nutzer3', password: 'ganz-neues-passwort-1' } });
+    expect(await me(again.cookie!)).toBe(200);
+    await t.call('DELETE', `/users/${user.id}`, { cookie: admin });
+    expect(await me(again.cookie!)).toBe(401);
+  });
+
+  it('eine Person kann nur ein Login haben', async () => {
+    const m = getDb().members[1].id;
+    await t.userCookie(admin, 'nutzer4', 'member', { memberId: m });
+    const r = await t.call('POST', '/users', { cookie: admin, body: { username: 'nutzer5', displayName: 'x', role: 'member', password: 'nutzer5-passwort-1', memberId: m } });
+    expect(r.json.error).toMatch(/schon ein Login/);
+  });
+
+  it('Antworten enthalten nie Passwort-Hashes', async () => {
+    const r = await t.call('GET', '/users', { cookie: admin });
+    expect(JSON.stringify(r.json)).not.toMatch(/scrypt\$|passwordHash/);
+  });
+});
+
+describe('Sicherungs-Export', () => {
+  it('ohne Hashes, Sitzungen und Zugangsdaten verbundener Konten', async () => {
+    // Verbundenes Konto mit Geheimnissen direkt anlegen (wie nach erfolgreicher Verbindung)
+    getDb().accounts.push({ id: 'acc-test', provider: 'caldav', name: 'iCloud', memberId: null, calendars: [],
+      secret: { username: 'nutzer1@example.org', password: 'APP-SPEZIFISCH-GEHEIM', refreshToken: 'REFRESH-GEHEIM' } } as never);
+    const r = await t.call('GET', '/admin/export', { cookie: admin });
+    const text = JSON.stringify(r.json);
+    for (const secret of ['scrypt$', 'APP-SPEZIFISCH-GEHEIM', 'REFRESH-GEHEIM', '"hash"', 'passwordHash']) expect(text, secret).not.toContain(secret);
+    expect(r.json.sessions).toBeUndefined();
+    expect(r.json.accounts[0].id).toBe('acc-test');
+    const raw = await t.app.request('/api/admin/export', { headers: { cookie: admin } });
+    expect(raw.headers.get('content-disposition')).toMatch(/attachment; filename="[a-z0-9-]+-backup-\d{4}-\d{2}-\d{2}\.json"/);
+    getDb().accounts = getDb().accounts.filter((a) => a.id !== 'acc-test');
+  });
+});

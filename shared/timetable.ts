@@ -1,6 +1,7 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
 import { PASTELS } from './palette.ts';
 import type { Period, Timetable, TimetableCell } from './types.ts';
+import { cleanText } from './text.ts';
 
 export const SCHOOL_DAYS = [1, 2, 3, 4, 5] as const;
 export const MAX_PERIODS = 12;
@@ -14,7 +15,7 @@ export const DEFAULT_PERIODS: Period[] = [
 export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const text = (v: unknown, max: number) => cleanText(v, max);
 
 /** Gleiches Fach = gleiche Farbe (Gross/Klein und Emoji egal) */
 export function subjectColor(subject: string): string {

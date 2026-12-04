@@ -3,11 +3,12 @@ import { isDateKey as isKey } from '../shared/dates.ts';
 import { REPEATS } from '../shared/recurrence.ts';
 import type { EventRepeat, LocalEvent } from '../shared/types.ts';
 import { getDb } from './store.ts';
+import { cleanText } from '../shared/text.ts';
 
 export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };
 
-const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const text = (v: unknown, max: number, multiline = false) => cleanText(v, max, multiline);
 const DAY = 86400_000;
 
 /** Nur existierende Personen, ohne Doppelte. Akzeptiert auch das alte Feld `memberId`. */
@@ -46,7 +47,7 @@ export function parseEvent(b: Record<string, unknown>, prev?: LocalEvent): Resul
       start: allDay ? String(start) : new Date(String(start)).toISOString(),
       end: allDay ? String(end) : new Date(String(end)).toISOString(),
       location: (b.location !== undefined ? text(b.location, 120) : prev?.location) || undefined,
-      notes: (b.notes !== undefined ? text(b.notes, 1000) : prev?.notes) || undefined,
+      notes: (b.notes !== undefined ? text(b.notes, 1000, true) : prev?.notes) || undefined,
       memberIds: members(b, prev?.memberIds ?? []),
       repeat,
       repeatUntil: repeat === 'none' ? null : (until as string | null),

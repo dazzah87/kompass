@@ -51,7 +51,8 @@
     "service:stop": "bash scripts/install-macos-service.sh stop",
     "service:start": "bash scripts/install-macos-service.sh start",
     "service:status": "bash scripts/install-macos-service.sh status",
-    "service:remove": "bash scripts/install-macos-service.sh remove"
+    "service:remove": "bash scripts/install-macos-service.sh remove",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -67,6 +68,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",

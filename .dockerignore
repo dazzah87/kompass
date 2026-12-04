@@ -10,6 +10,7 @@ e2e/.auth
 node_modules
 dist
 dev-dist
+coverage
 test-results
 playwright-report
 .git

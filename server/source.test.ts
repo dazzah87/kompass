@@ -1,0 +1,27 @@
+// Quelltext-Hygiene: keine unsichtbaren Steuer- oder Schreibrichtungszeichen ("Trojan Source"),
+// die Code anders aussehen lassen, als er ausgefuehrt wird. In Strings/Regex immer als \uXXXX schreiben.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOTS = ['src', 'server', 'shared', 'e2e', 'scripts', 'docs', '.github'];
+const FILES = ['CLAUDE.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'Dockerfile', 'docker-compose.yml', 'index.html', 'package.json'];
+const TEXT = /\.(ts|tsx|js|css|md|json|yml|yaml|sh|html)$/;
+// eslint-disable-next-line no-control-regex
+const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/;
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? walk(p) : TEXT.test(p) ? [p] : [];
+  });
+}
+
+describe('Quelltext', () => {
+  it('enthält keine unsichtbaren Steuer- oder Schreibrichtungszeichen', () => {
+    const files = [...ROOTS.flatMap(walk), ...FILES];
+    expect(files.length).toBeGreaterThan(100);
+    const hits = files.filter((f) => INVISIBLE.test(readFileSync(f, 'utf8')));
+    expect(hits).toEqual([]);
+  });
+});

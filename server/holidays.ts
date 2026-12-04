@@ -6,6 +6,7 @@ import { isDateKey } from '../shared/dates.ts';
 import type { CalendarEvent } from '../shared/types.ts';
 import { request } from './net.ts';
 import { getDb, nowIso, save } from './store.ts';
+import { cleanText } from '../shared/text.ts';
 
 const API = 'https://openholidaysapi.org';
 const DAY = 86_400_000;
@@ -25,7 +26,7 @@ export function parseOpenHolidays(json: unknown, kind: HolidayItem['kind'], regi
     const here = h.nationwide || (h.subdivisions ?? []).some((s) => s.code === `DE-${region}`);
     if (!here || h.regionalScope === 'Local') return [];
     const text = Array.isArray(h.name) ? (h.name.find((n) => n.language === 'DE') ?? h.name[0])?.text : h.name;
-    const name = (typeof text === 'string' && text.trim().slice(0, 80)) || (kind === 'school' ? 'Schulferien' : 'Feiertag');
+    const name = cleanText(text, 80) || (kind === 'school' ? 'Schulferien' : 'Feiertag');
     return [{ start: h.startDate, end: h.endDate, name, kind }];
   });
 }

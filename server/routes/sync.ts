@@ -101,7 +101,11 @@ syncRoutes.patch('/sync/accounts/:id', manage, async (c) => {
     if (!acc.calendars.some((x) => x.id === b.defaultCalendarId && x.writable)) return bad(c, 'Kalender nicht beschreibbar');
     acc.defaultCalendarId = b.defaultCalendarId;
   }
-  if (b.memberId !== undefined) acc.memberId = memberRef(b.memberId);
+  if (b.memberId !== undefined) {
+    const target = memberRef(b.memberId);
+    if (target !== acc.memberId && slots(target) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
+    acc.memberId = target;
+  }
   clearCache(acc.id);
   save('calendars', 'events');
   return c.json(publicAccount(acc));

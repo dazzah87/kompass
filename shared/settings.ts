@@ -1,5 +1,6 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
 import { isRegion, type Region } from './holidays.ts';
+import { cleanText } from './text.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
@@ -64,7 +65,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   next.theme = or(pick(p.theme, ['auto', 'light', 'dark', 'wood'] as const), cur.theme);
   if (themeOnly) return next;
 
-  if (typeof p.familyName === 'string' && p.familyName.trim()) next.familyName = p.familyName.trim().slice(0, 40);
+  if (cleanText(p.familyName, 40)) next.familyName = cleanText(p.familyName, 40);
   next.tempUnit = or(pick(p.tempUnit, ['c', 'f'] as const), cur.tempUnit);
 
   const ad = obj(p.autoDark);
@@ -72,7 +73,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
 
   const l = obj(p.location);
   if (typeof l.lat === 'number' && typeof l.lon === 'number' && Math.abs(l.lat) <= 90 && Math.abs(l.lon) <= 180) {
-    next.location = { name: (typeof l.name === 'string' && l.name.trim().slice(0, 80)) || 'Zuhause', lat: l.lat, lon: l.lon };
+    next.location = { name: cleanText(l.name, 80) || 'Zuhause', lat: l.lat, lon: l.lon };
   }
 
   const c = obj(p.calendar);

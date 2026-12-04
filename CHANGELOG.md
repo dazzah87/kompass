@@ -5,7 +5,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- Tests „von allen Seiten“: Rechte-Matrix für jede Route und Rolle, feindliche Eingaben an jede Route, SSRF-Schreibweisen, Live-Updates, Nutzerverwaltung, Export; Mindest-Abdeckung in `npm run check` (Zeilen 80 % → 93 %).
 - Gemeinsame Termine (ab zwei Personen) zeigen Foto bzw. Emoji aller Beteiligten – in Woche, 2 Wochen und Monat (iPhone-Monat: ausgeblendet, zu schmal). Termine einer Person tragen nur ihre Farbe, ohne Kürzel oder Gesicht (ruhiger). Farbe gemeinsamer Termine = erste Person.
+
+### Sicherheit
+- Kalender-Links/CalDAV: private Adressen in versteckter IPv6-Schreibweise (z. B. `[::ffff:127.0.0.1]`, NAT64, 6to4, Teredo) und weitere interne Bereiche werden jetzt erkannt und blockiert.
+- Wand-Display kann Aufgaben auch am Server vorbei nicht mehr löschen (vorher nur in der Oberfläche gesperrt).
+- Texteingaben ohne unsichtbare Steuer-/Schreibrichtungszeichen (Namen ließen sich sonst optisch fälschen).
+- Konto umhängen beachtet das Limit von 5 Kalendern pro Person.
 
 ## 0.1.0 – 2026-12-04
 

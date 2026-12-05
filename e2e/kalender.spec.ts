@@ -390,7 +390,7 @@ test.describe('Kalender', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await addEventToday(page, 'Suchtermin Zahnarzt', 9, 0, 30);
-    await page.getByRole('button', { name: 'Suche' }).click();
+    await page.getByRole('button', { name: 'Suche', exact: true }).click();
     const dlg = page.getByRole('dialog', { name: 'Suche' });
     await dlg.getByLabel('Suchbegriff').fill('suchtermin');
     await expect(dlg.getByRole('button', { name: /Suchtermin Zahnarzt/ })).toBeVisible();

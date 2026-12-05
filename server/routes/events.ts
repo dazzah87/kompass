@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { isDateKey } from '../../shared/dates.ts';
 import type { EventInput, LocalEvent } from '../../shared/types.ts';
+import { joinVacation, vacationToJoin } from '../../shared/vacationJoin.ts';
 import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { parseEvent } from '../events.ts';
@@ -28,6 +29,13 @@ export const eventRoutes = new Hono<Env>()
   .post('/events', wallCreate, whole<EventInput>(), (c) => {
     const r = parseEvent(c.req.valid('json'));
     if (!r.ok) return bad(c, r.error);
+    // Urlaub über dieselben Tage wie ein schon eingetragener ⇒ „Urlaub gemeinsam“ statt zwei Einträgen
+    const same = vacationToJoin(getDb().events, r.v);
+    if (same) {
+      Object.assign(same, joinVacation(same, r.v), { updatedAt: nowIso() });
+      save('events');
+      return c.json({ ...same, joined: true }, 200);
+    }
     const ev: LocalEvent = { id: `ev-${uid()}`, ...r.v, createdBy: c.get('user').id, updatedAt: nowIso() };
     getDb().events.push(ev);
     save('events');

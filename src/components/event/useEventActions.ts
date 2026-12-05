@@ -33,7 +33,12 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       local ? api.updateEvent(local.id, v)
         : remote ? api.updateRemoteEvent(remote, v)
           : target ? api.addRemoteEvent(target, v) : api.addEvent(v),
-    onSuccess: done,
+    onSuccess: (r) => {
+      // Server hat den Urlaub mit einem vorhandenen über dieselben Tage zusammengelegt
+      const j = r as { joined?: boolean; title?: string } | null;
+      if (j?.joined) toast({ text: `Zum vorhandenen Urlaub dazugelegt – jetzt „${j.title}“` });
+      done();
+    },
     onError: (e) => setErr(errMsg(e)),
   });
 

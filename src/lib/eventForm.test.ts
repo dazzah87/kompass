@@ -96,7 +96,8 @@ describe('Formular: Beginn verschieben und „Mehr“-Zusammenfassung', () => {
 describe('Urlaub eintragen', () => {
   it('Entwurf aus der Urlaubsansicht: ganztägig, „Urlaub“, eine Woche (oder bis zum gewählten Ende), ganze Familie', () => {
     const f = initialForm({ start: new Date(2027, 6, 5), vacation: true }, 'm-1');
-    expect(f).toMatchObject({ title: 'Urlaub', allDay: true, date: '2027-07-05', endDate: '2027-07-11', vacation: true, memberIds: [] });
+    expect(f).toMatchObject({ title: 'Urlaub', allDay: true, date: '2027-07-05', endDate: '2027-07-11', vacation: true, memberIds: ['m-1'] });
+    expect(initialForm({ start: new Date(2027, 6, 5), vacation: true }, null).memberIds).toEqual([]); // ohne eigene Person: Familie
     expect(initialForm({ start: new Date(2027, 6, 5), end: new Date(2027, 6, 9), vacation: true }, null).endDate).toBe('2027-07-09');
     const v = formToInput(f);
     expect(v).toMatchObject({ allDay: true, start: '2027-07-05', end: '2027-07-12', vacation: true });

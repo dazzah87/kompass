@@ -73,6 +73,23 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Urlaubstage');
   });
 
+  test('Gleiche Tage wie der Urlaub des anderen ⇒ ein Eintrag „Urlaub gemeinsam“', async ({ page }) => {
+    await prepare();
+    await adminApi('/events', { title: 'Urlaub', start: '2027-09-13', end: '2027-09-18', allDay: true, memberIds: ['m-2'], vacation: true });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await page.locator('[data-day="2027-09-13"]').click();
+    await page.locator('[data-day="2027-09-17"]').click();
+    await page.locator('.modal .pick').getByRole('button', { name: 'Nutzer 1' }).click(); // für sich selbst
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByText('Zum vorhandenen Urlaub dazugelegt – jetzt „Urlaub gemeinsam“')).toBeVisible();
+    const evs = await adminApi('/events?from=2027-09-01T00:00:00Z&to=2027-09-30T00:00:00Z', undefined, 'GET') as { title: string; memberIds: string[]; local?: { vacation?: boolean } }[];
+    const vac = evs.filter((e) => e.local?.vacation);
+    expect(vac).toHaveLength(1);
+    expect(vac[0]).toMatchObject({ title: 'Urlaub gemeinsam' });
+    expect(vac[0]!.memberIds.sort()).toEqual(['m-1', 'm-2']);
+  });
+
   test('Urlaubstage je Elternteil: Anspruch eintragen ⇒ verplant/übrig je Jahr', async ({ page }) => {
     await prepare();
     // Eltern = Personen mit eigenem Login: Admin-Login mit Nutzer 1 verknüpfen

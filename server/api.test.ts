@@ -141,6 +141,18 @@ describe('Termine & Suche', () => {
     const r = await t.call('POST', '/events', { cookie: admin, body: { title: 'Kinderarzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberId: 'm-3' } });
     expect(r.json.memberIds).toEqual(['m-3']);
   });
+
+  it('Urlaub über dieselben Tage wie ein vorhandener ⇒ ein Eintrag „Urlaub gemeinsam“', async () => {
+    const vac = (memberIds: string[]) => ({ title: 'Urlaub', allDay: true, start: '2026-12-22', end: '2026-12-23', memberIds, vacation: true });
+    const first = await t.call('POST', '/events', { cookie: admin, body: vac(['m-1']) });
+    expect(first.status).toBe(201);
+    const second = await t.call('POST', '/events', { cookie: admin, body: vac(['m-2']) });
+    expect(second.status).toBe(200);
+    expect(second.json).toMatchObject({ id: first.json.id, title: 'Urlaub gemeinsam', memberIds: ['m-1', 'm-2'], joined: true });
+    expect(getDb().events.filter((e) => e.vacation)).toHaveLength(1);
+    // anderer Tag ⇒ eigener Eintrag
+    expect((await t.call('POST', '/events', { cookie: admin, body: { ...vac(['m-2']), start: '2026-12-21', end: '2026-12-22' } })).status).toBe(201);
+  });
 });
 
 describe('Sicherung', () => {

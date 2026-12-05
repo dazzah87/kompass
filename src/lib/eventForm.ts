@@ -23,7 +23,8 @@ export interface EventForm {
   notes: string;
 }
 
-/** Entwurf; vacation = „Urlaub eintragen“ (ganztägig, eine Woche vorbelegt bzw. bis `end`) */
+/** Entwurf; vacation = „Urlaub eintragen“ (ganztägig, eine Woche vorbelegt bzw. bis `end`, für einen selbst – trägt der
+ *  andere dieselben Tage ein, legt der Server beides zu „Urlaub gemeinsam“ zusammen) */
 export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
 const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id' in x;
 
@@ -45,7 +46,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   if (src.vacation) {
     const date = dayKey(src.start);
     return { title: 'Urlaub', allDay: true, date, endDate: dayKey(src.end ?? addDays(src.start, 6)), from: '09:00', to: '10:00',
-      memberIds: src.memberIds ?? [], repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, location: '', notes: '' };
+      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, location: '', notes: '' };
   }
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;

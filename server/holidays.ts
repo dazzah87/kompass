@@ -132,3 +132,9 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
     };
   });
 }
+
+/** Ist der Tag (YYYY-MM-DD) frei – Feiertag oder Schulferien (nur, was in den Einstellungen an ist)? Für „an Schultagen“. */
+export function isFreeDay(day: string): boolean {
+  const d = new Date(`${day}T12:00:00Z`);
+  return holidayItems(d, d).some((i) => i.start <= day && day <= i.end);
+}

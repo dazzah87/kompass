@@ -1,7 +1,8 @@
 // Typen fuer Aufgaben, Listen (To-Do, Einkauf) und Essensplan – ueber shared/types.ts importieren.
 
 export type TodoList = 'chores' | 'todo' | 'shopping';
-export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly';
+/** school = an Schultagen: Mo–Fr ohne Feiertage und Schulferien (der eingestellten Länder) */
+export type Repeat = 'none' | 'daily' | 'school' | 'weekly' | 'monthly';
 
 export interface Todo {
   id: string;

@@ -1,5 +1,5 @@
 // „Mein Tag“ fürs Kind (rein): Bild zur Aufgabe, Tageszeit, Sterne der Woche.
-import type { Todo } from './types.ts';
+import type { CalendarEvent, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
@@ -36,9 +36,10 @@ export const weekStars = (log: DoneLog[], memberId: string, weekStart: string) =
 
 /** Gehoert die Aufgabe auf „Mein Tag“ (today = YYYY-MM-DD)? Heute erledigte bleiben sichtbar (Erfolg zeigen).
  *  woechentlich mit Wochentag: nur an dem Tag · monatlich mit Tag: nur an dem Tag · einmalig mit Datum: ab dem Datum ·
- *  ohne Erinnerungstag: wie bisher jeden Tag (bis erledigt). */
-export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'>, today: string, doneDay?: string | null): boolean {
+ *  an Schultagen: nur, wenn heute Schule ist (`schoolDay`) · ohne Erinnerungstag: wie bisher jeden Tag (bis erledigt). */
+export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'>, today: string, doneDay?: string | null, schoolDay = true): boolean {
   if (t.done && doneDay === today) return true;
+  if (t.repeat === 'school') return schoolDay; // nur an Schultagen (Wochenende, Feiertage, Ferien: nicht)
   const r = t.remind;
   if (t.repeat === 'weekly' && r?.weekday) return weekday(today) === r.weekday;
   if (t.repeat === 'monthly' && r?.monthDay) return Number(today.slice(8)) === r.monthDay;
@@ -55,11 +56,15 @@ export const starFor = (t: Pick<Todo, 'memberId'>, by: string | null | undefined
 
 type DayTodo = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt'>;
 /** Aufgaben für „Mein Tag“: eigene + (wenn die Spalte „Alle“ an ist) die für alle – jeweils nur, was heute dran ist.
- *  dayOf = Tag (YYYY-MM-DD) eines Zeitpunkts in Ortszeit. */
-export function kidDayTodos<T extends DayTodo>(todos: T[], memberId: string, today: string, dayOf: (iso: string) => string, family: boolean): T[] {
+ *  dayOf = Tag (YYYY-MM-DD) eines Zeitpunkts in Ortszeit; schoolDay = ist heute Schule? */
+export function kidDayTodos<T extends DayTodo>(todos: T[], memberId: string, today: string, dayOf: (iso: string) => string, family: boolean, schoolDay = true): T[] {
   return todos.filter((t) => t.list === 'chores' && (t.memberId === memberId || (family && t.memberId === null))
-    && showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null));
+    && showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null, schoolDay));
 }
 
 /** Woche als kleine Sterne-Reihe: höchstens `max` Sterne, Rest als „+N“ */
 export const weekRow = (week: number, max = 7) => ({ stars: Math.min(Math.max(0, week), max), more: Math.max(0, week - max) });
+
+/** Frei laut Kalender? Feiertage/Schulferien stehen dort als Ganztags-Einträge (origin 'holiday', Ende ausschließlich). */
+export const freeByEvents = (events: Pick<CalendarEvent, 'origin' | 'start' | 'end'>[]) =>
+  (day: string) => events.some((e) => e.origin === 'holiday' && e.start <= day && day < e.end);

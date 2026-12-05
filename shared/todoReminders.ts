@@ -1,6 +1,7 @@
 // Aufgaben-Erinnerungen (rein): pruefen, wann eine offene Aufgabe erinnert, Beschriftung, Nachrichtentext.
 import { concerns, MAX_CATCH_UP_MS, type PushMessage, type ReminderUser } from './reminders.ts';
 import type { Repeat, Todo, TodoRemind } from './types.ts';
+import { isSchoolDay } from './todos.ts';
 import { localDay, weekday, zonedTime } from './zone.ts';
 
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -19,10 +20,11 @@ export function normalizeRemind(v: unknown, repeat: Repeat): TodoRemind | null {
   return { time: o.time };
 }
 
-/** Erinnert die Aufgabe an diesem Ortstag? */
-export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string): boolean {
+/** Erinnert die Aufgabe an diesem Ortstag? free = Feiertag/Schulferien (für „an Schultagen“) */
+export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string, free?: (day: string) => boolean): boolean {
   const r = t.remind;
   if (!r) return false;
+  if (t.repeat === 'school') return isSchoolDay(day, free);
   if (t.repeat === 'none') return r.date === day;
   if (t.repeat === 'weekly') return weekday(day) === r.weekday;
   if (t.repeat === 'monthly') return Number(day.slice(8)) === r.monthDay;
@@ -32,14 +34,14 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string): bool
 export interface DueTodo { userId: string; todo: Todo; at: number }
 
 /** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“ */
-export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>): DueTodo[] {
+export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string) => boolean): DueTodo[] {
   const start = Math.max(from, to - MAX_CATCH_UP_MS);
   const days = [...new Set([localDay(start, tz), localDay(to, tz)])];
   const out: DueTodo[] = [];
   for (const t of todos) {
     if (t.done || !t.remind) continue;
     for (const day of days) {
-      if (!remindsOn(t, day)) continue;
+      if (!remindsOn(t, day, free)) continue;
       const at = zonedTime(day, t.remind.time, tz);
       if (at <= start || at > to) continue;
       const asEvent = { memberIds: t.memberId ? [t.memberId] : [] };

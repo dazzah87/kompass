@@ -27,7 +27,7 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL[u.searchParams.get('subdivisionCode')!] ?? [] : PUBLIC) };
   }),
 }));
-const { refreshHolidays, holidayItems, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
+const { refreshHolidays, holidayItems, isFreeDay, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
 const { getDb } = await import('./store');
 
 let t: ReturnType<typeof testApp>;
@@ -56,6 +56,15 @@ describe('Feiertage & Schulferien', () => {
     const r = await t.call('GET', `/events?from=${dec[0].toISOString()}&to=${dec[1].toISOString()}`, { cookie: admin });
     const ferien = r.json.find((e: { origin: string; title: string }) => e.origin === 'holiday' && e.title.includes('Weihnachtsferien'));
     expect(ferien).toMatchObject({ allDay: true, start: '2026-12-21', end: '2027-01-03', memberIds: [], calendarName: 'Schulferien' });
+  });
+
+  it('„an Schultagen“: Ferien und Feiertage sind frei, normale Tage nicht; Schalter wirken', async () => {
+    await refreshHolidays();
+    expect(isFreeDay('2026-12-22')).toBe(true); // Weihnachtsferien
+    expect(isFreeDay('2026-12-25')).toBe(true); // Feiertag
+    expect(isFreeDay('2026-12-15')).toBe(false);
+    await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { school: false } } });
+    expect(isFreeDay('2026-12-22')).toBe(false); // Schulferien aus ⇒ zählt als Schultag
   });
 
   it('ohne Netz: Feiertage selbst berechnet; Schalter in den Einstellungen wirken', async () => {

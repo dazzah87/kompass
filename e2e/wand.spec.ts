@@ -1,5 +1,5 @@
 // Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
-import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 
@@ -31,6 +31,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await expect(day).toBeVisible();
     const stars = async () => Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
+    await page.waitForLoadState('networkidle'); // Sternzahl geladen (vorher kurz 0)
     const before = await stars();
     const fam = day.locator('.kid-card', { has: page.getByLabel('Für alle') }).first();
     await fam.click();
@@ -53,5 +54,25 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.goto('/#/calendar');
     await expect(page.locator('.blk').first()).toBeVisible();
     await expect(page.locator('.blk.can-drag')).toHaveCount(0);
+  });
+
+  test('„an Schultagen“: Mo in „Mein Tag“, nicht am Feiertag und nicht am Wochenende', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    await adminApi('/todos', { title: 'Schulranzen packen', list: 'chores', memberId: members[2]!.id, repeat: 'school' });
+    const dayOf = async (iso: string) => {
+      await page.clock.setSystemTime(new Date(iso));
+      await page.goto('/#/calendar');
+      await page.reload();
+      await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+      await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem', { name: members[2]!.name }).click();
+      const day = page.getByRole('dialog', { name: /Mein Tag/ });
+      await expect(day).toBeVisible();
+      await page.waitForTimeout(400); // Kalender (Feiertage) geladen
+      return day.locator('.kid-card', { hasText: 'Schulranzen packen' });
+    };
+    await expect(await dayOf('2026-12-07T12:00:00')).toBeVisible(); // Montag
+    await expect(await dayOf('2026-12-25T12:00:00')).toHaveCount(0); // 1. Weihnachtstag (Freitag)
+    await expect(await dayOf('2026-12-12T12:00:00')).toHaveCount(0); // Samstag
   });
 });

@@ -240,6 +240,14 @@ describe('migrate v20 -> v21', () => {
     }
   });
 
+  it('v21 → 22: „an Schultagen“ – Aufgaben bleiben unverändert, nur die Version steigt', () => {
+    const old = { ...seed(), version: 21 } as Record<string, unknown>;
+    const todos = structuredClone((old as { todos: unknown[] }).todos);
+    const db = migrate(old);
+    expect(db.version).toBe(22);
+    expect(db.todos).toEqual(todos);
+  });
+
   it('neue Einrichtung: Wetter aus', () => {
     expect(seed().settings.features.weather).toBe(false);
   });

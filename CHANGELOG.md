@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Aufgaben „an Schultagen“**: neue Wiederholung neben täglich/wöchentlich/monatlich – Montag bis Freitag, aber nicht an Feiertagen und in den Schulferien (der eingestellten Länder). Erscheint dann nicht in „Mein Tag“ und erinnert nicht. Vorlagen „Schulranzen packen“ und „Hausaufgaben“ nutzen sie. Bestehende Aufgaben bleiben, wie sie sind (umstellen: Aufgabe antippen → Wiederholen).
 - **Ein Jahr aus Kindersicht** (Simulation, danach umgesetzt):
   - **Stufen** reichen jetzt über gut ein Jahr (12 Stufen bis 1.500 Sterne, etwa monatlich eine) und gehen danach endlos weiter („Weltentdecker 2“, „3“ …). Bisher war nach rund einem Monat Schluss. Bisherige Grenzen bleiben – niemand wird zurückgestuft.
   - **Sterne**: Am Wand-iPad selbst angelegte Aufgaben geben erst ab morgen Sterne („⭐ ab morgen“ auf der Karte). Aufgaben **für alle** stehen in „Mein Tag“ und geben dem Kind, das sie abhakt, einen Stern.

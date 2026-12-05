@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, freeByEvents, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -68,15 +68,35 @@ describe('kidDayTodos / weekRow', () => {
     { ...base, id: 'mine', memberId: 'k' }, { ...base, id: 'sib', memberId: 'x' }, { ...base, id: 'fam', memberId: null },
     { ...base, id: 'todo', memberId: 'k', list: 'todo' as const },
     { ...base, id: 'sat', memberId: 'k', repeat: 'weekly' as const, remind: { time: '10:00', weekday: 6 } },
+    { ...base, id: 'ranzen', memberId: 'k', repeat: 'school' as const },
   ];
   it('eigene + für alle, nur heute Fälliges; „Alle“ aus ⇒ nur eigene', () => {
     const day = (iso: string) => iso.slice(0, 10);
-    expect(kidDayTodos(todos, 'k', '2026-12-07', day, true).map((t) => t.id)).toEqual(['mine', 'fam']); // Montag
-    expect(kidDayTodos(todos, 'k', '2026-12-05', day, false).map((t) => t.id)).toEqual(['mine', 'sat']); // Samstag
+    expect(kidDayTodos(todos, 'k', '2026-12-07', day, true).map((t) => t.id)).toEqual(['mine', 'fam', 'ranzen']); // Montag
+    expect(kidDayTodos(todos, 'k', '2026-12-05', day, false, false).map((t) => t.id)).toEqual(['mine', 'sat']); // Samstag
+  });
+  it('an Schultagen: an schulfreien Tagen nicht; heute schon erledigt bleibt sichtbar', () => {
+    const day = (iso: string) => iso.slice(0, 10);
+    expect(kidDayTodos(todos, 'k', '2026-12-22', day, false, false).map((t) => t.id)).not.toContain('ranzen'); // Ferien
+    const done = [{ ...base, id: 'r', memberId: 'k', repeat: 'school' as const, done: true, doneAt: '2026-12-22T08:00:00Z' }];
+    expect(kidDayTodos(done, 'k', '2026-12-22', day, false, false)).toHaveLength(1);
   });
   it('Sterne-Reihe: bis 7 Sterne, Rest als Zahl', () => {
     expect(weekRow(3)).toEqual({ stars: 3, more: 0 });
     expect(weekRow(12)).toEqual({ stars: 7, more: 5 });
     expect(weekRow(-1)).toEqual({ stars: 0, more: 0 });
+  });
+});
+
+describe('freeByEvents', () => {
+  it('Feiertag/Ferien aus dem Kalender (Ende ausschließlich); normale Termine zählen nicht', () => {
+    const free = freeByEvents([
+      { origin: 'holiday', start: '2026-12-21', end: '2027-01-03' },
+      { origin: 'local', start: '2026-12-07', end: '2026-12-08' },
+    ]);
+    expect(free('2026-12-21')).toBe(true);
+    expect(free('2027-01-02')).toBe(true);
+    expect(free('2027-01-03')).toBe(false);
+    expect(free('2026-12-07')).toBe(false);
   });
 });

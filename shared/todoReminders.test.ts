@@ -32,6 +32,13 @@ describe('remindsOn', () => {
     expect(remindsOn(todo({ repeat: 'none', remind: { time: '18:00', date: '2026-03-10' } }), '2026-03-10')).toBe(true);
     expect(remindsOn(todo({ remind: null }), '2026-03-10')).toBe(false);
   });
+  it('an Schultagen: Mo–Fr, nicht am Wochenende, nicht an Feiertagen/in den Ferien', () => {
+    const t = todo({ repeat: 'school', remind: { time: '19:00' } });
+    expect(remindsOn(t, '2026-03-10')).toBe(true); // Dienstag
+    expect(remindsOn(t, '2026-03-14')).toBe(false); // Samstag
+    expect(remindsOn(t, '2026-03-10', (d) => d === '2026-03-10')).toBe(false); // frei
+    expect(normalizeRemind({ time: '19:00' }, 'school')).toEqual({ time: '19:00' });
+  });
 });
 
 describe('dueTodoReminders', () => {
@@ -41,6 +48,11 @@ describe('dueTodoReminders', () => {
     expect(dueTodoReminders([todo({})], [user()], at, at + 60_000, TZ)).toHaveLength(0);
     expect(dueTodoReminders([todo({ memberId: 'm-2' })], [user()], at - 60_000, at, TZ)).toHaveLength(0);
     expect(dueTodoReminders([todo({ memberId: null })], [user()], at - 60_000, at, TZ)).toHaveLength(1);
+  });
+  it('an Schultagen: in den Ferien keine Erinnerung', () => {
+    const t = todo({ repeat: 'school', remind: { time: '18:00' } }); // `at` = Di 10.3.2026 18:00
+    expect(dueTodoReminders([t], [user()], at - 60_000, at, TZ)).toHaveLength(1);
+    expect(dueTodoReminders([t], [user()], at - 60_000, at, TZ, undefined, () => true)).toHaveLength(0);
   });
   it('kurz nach Mitternacht: Erinnerung von 23:55 wird noch nachgeholt', () => {
     const late = zonedTime('2026-03-10', '23:55', TZ);

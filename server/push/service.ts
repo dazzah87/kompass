@@ -8,6 +8,7 @@ import { addDay, localDay, zonedTime } from '../../shared/zone.ts';
 import { canHaveTimetable } from '../../shared/timetable.ts';
 import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
+import { isFreeDay } from '../holidays.ts';
 import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
 import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
@@ -85,7 +86,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const events = await getEvents(from, to);
   const kids = kidIds();
   const due = dueReminders(events, users, last, now, kids);
-  const todos = dueTodoReminders(db.todos, users, last, now, TZ, kids);
+  const todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, isFreeDay);
   const sends = [
     ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))),
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo))),

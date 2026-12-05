@@ -75,6 +75,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const st = db.settings as unknown as { features?: { weather?: boolean } } | undefined;
     if (st) { st.features ??= {}; st.features.weather ??= true; }
   },
+  // Aufgaben: neue Wiederholung „an Schultagen“ (repeat 'school'). Nichts umzustellen – die höhere Version sorgt nur
+  // dafür, dass eine ältere Kompass-Version (Rückweg beim Update) diese Datei nicht falsch liest, sondern ablehnt.
+  21: () => {},
 };
 
 export function migrate(raw: Old): Db {

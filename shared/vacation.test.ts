@@ -23,6 +23,9 @@ describe('Urlaub erkennen', () => {
   it('Tage eines Termins: ganztags Ende ausschließlich; mit Uhrzeit jeder berührte Tag', () => {
     expect(daysOf({ start: '2027-05-01', end: '2027-05-04', allDay: true })).toEqual(['2027-05-01', '2027-05-02', '2027-05-03']);
     expect(daysOf({ start: '2027-05-01T08:00:00Z', end: '2027-05-02T10:00:00Z', allDay: false })).toEqual(['2027-05-01', '2027-05-02']);
+    // Mit Uhrzeit zählt der Ortstag (Berlin): Abflug 0:30 Uhr am 10.7. ist in Weltzeit noch der 9.7.; Ende um Mitternacht zählt nicht mit
+    expect(daysOf({ start: '2027-07-09T22:30:00Z', end: '2027-07-10T08:00:00Z', allDay: false })).toEqual(['2027-07-10']);
+    expect(daysOf({ start: '2027-07-10T08:00:00Z', end: '2027-07-11T22:00:00Z', allDay: false })).toEqual(['2027-07-10', '2027-07-11']);
   });
 });
 

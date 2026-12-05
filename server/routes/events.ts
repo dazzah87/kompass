@@ -11,11 +11,11 @@ import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
 
 const find = (id: string) => getDb().events.find((e) => e.id === id);
 
-/** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Alle Rollen duerfen das.
- *  Ausführliche Prüfung eines Termins: parseEvent (server/events.ts) */
 /** Längster abfragbarer Zeitraum in Tagen */
 export const MAX_RANGE_DAYS = 400;
 
+/** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Lesen alle; am Wand-iPad Anlegen nur, wenn Kinder dürfen,
+ *  Ändern/Löschen nur im Eltern-Modus. Ausführliche Prüfung eines Termins: parseEvent (server/events.ts) */
 export const eventRoutes = new Hono<Env>()
   .get('/events', async (c) => {
     const from = new Date(c.req.query('from') ?? '');

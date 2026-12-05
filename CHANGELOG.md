@@ -4,7 +4,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+## 0.2.0 – 2026-12-05
+
+Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktionen (unten).
+
 ### Fehler behoben
+- Urlaubsansicht und Countdown: Urlaubs-Termine **mit Uhrzeit** (z. B. Abflug 0:30 Uhr) wurden einen Tag zu früh gezählt – jetzt zählt der Tag, wie er auf der Uhr steht.
+- Update: Scheitert eine neue Version, nachdem sie den Datenstand schon umgestellt hat, startete die alte Version beim automatischen Zurückgehen nicht mehr („Daten aus einer neueren Version“). Jetzt wird dabei die Kopie von vor dem Update zurückgelegt. (Greift ab dem übernächsten Update – das laufende Update nutzt noch das bisherige Skript.)
+- Suche: Escape schließt sie jetzt (wie alle anderen Fenster); für VoiceOver ein richtiges Fenster. Schließen-Knopf 44 px.
+- Kleine Knöpfe (Termin „+“ im Tageskopf, Papierkorb, Auswahl-Chips, Abhaken in schmalen Spalten) haben jetzt mindestens 44 px Tippfläche – sie sehen gleich aus, sind aber leichter zu treffen.
 - „Rückgängig“-Hinweise lagen hinter „Mein Tag“ und waren dort nicht zu sehen (z. B. nach dem Einlösen) – jetzt über allen Fenstern.
 - Online-Kalender: Nach dem Öffnen eines größeren Zeitraums (Urlaubsansicht, weit vorgeblätterter Monat) meldete der Minuten-Abgleich jedes Mal eine Änderung – alle Geräte luden neu, Google & Co. wurden ständig für den ganzen Zeitraum gefragt. Der Abgleich vergleicht jetzt nur mit seinem eigenen letzten Stand; echte Änderungen erscheinen sofort.
 

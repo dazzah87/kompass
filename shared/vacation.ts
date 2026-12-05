@@ -1,7 +1,7 @@
 // Urlaubsansicht (rein): ein Jahr auf einen Blick – Urlaube, Schulferien, Feiertage, Geburtstage – und Tipps zum Planen
 // (Brückentage, Schulferien ohne Urlaub). Alle Tage als YYYY-MM-DD; Ganztags-Enden sind ausschließlich (wie im Kalender).
 import type { CalendarEvent } from './types.ts';
-import { addDay, weekday } from './zone.ts';
+import { addDay, localDay, weekday } from './zone.ts';
 
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
 
@@ -12,10 +12,15 @@ export const isVacation = (e: Ev) =>
 /** Gemeinsam = für die ganze Familie (niemand gewählt) oder für mindestens zwei Personen */
 export const isShared = (e: Pick<CalendarEvent, 'memberIds'>) => e.memberIds.length !== 1;
 
-/** Tage, die ein Termin abdeckt (Ganztags: Ende ausschließlich; mit Uhrzeit: jeder berührte Tag) */
-export function daysOf(e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>): string[] {
-  const first = e.start.slice(0, 10);
-  const last = e.allDay ? addDay(e.end.slice(0, 10), -1) : e.end.slice(0, 10);
+/** Zeitzone dieses Geräts (Urlaubsansicht und Countdown laufen in der App) */
+const hereTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** Erster Ortstag eines Termins (mit Uhrzeit steht er in Weltzeit – 0:30 Uhr wäre sonst noch der Vortag) */
+export const firstDay = (e: Pick<CalendarEvent, 'start' | 'allDay'>, tz = hereTz()) => (e.allDay ? e.start.slice(0, 10) : localDay(Date.parse(e.start), tz));
+
+/** Tage, die ein Termin abdeckt (Ganztags: Ende ausschließlich; mit Uhrzeit: jeder berührte Ortstag, Ende um 0:00 zählt nicht) */
+export function daysOf(e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>, tz = hereTz()): string[] {
+  const first = firstDay(e, tz);
+  const last = e.allDay ? addDay(e.end.slice(0, 10), -1) : localDay(Math.max(Date.parse(e.start), Date.parse(e.end) - 1), tz);
   const out: string[] = [];
   for (let d = first; d <= last && out.length < 400; d = addDay(d, 1)) out.push(d);
   return out.length ? out : [first];

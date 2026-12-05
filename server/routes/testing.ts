@@ -18,7 +18,7 @@ testingRoutes.post('/test/snapshot', adminOnly, (c) => {
 testingRoutes.post('/test/reset', adminOnly, (c) => {
   if (!snapshot) return c.json({ error: 'Noch kein Stand gemerkt' }, 409);
   replaceData(JSON.parse(snapshot) as Db);
-  save('settings', 'members', 'calendars', 'events', 'todos', 'meals', 'users', 'timetables');
+  save('settings', 'members', 'calendars', 'events', 'todos', 'meals', 'users', 'timetables', 'rewards', 'contacts');
   return c.json({ ok: true });
 });
 

@@ -4,6 +4,7 @@ import { CircleCheckBig, ClipboardList, ShoppingBasket, Utensils, X, Search } fr
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api } from '../api';
+import { useEscape } from '../hooks/keys';
 import { useApp } from '../ctx';
 import { eventColor, fmt, multiDay, timeRange } from '../lib/date';
 import { cssVars } from './ui';
@@ -13,6 +14,7 @@ const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: Shopp
 /** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben, Listen und Essensplan */
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const { members, go, setCal, openEvent, settings } = useApp();
+  useEscape(onClose);
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
   useEffect(() => { const t = setTimeout(() => setQ(input.trim()), 250); return () => clearTimeout(t); }, [input]);
@@ -25,11 +27,11 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal" style={{ width: 'min(680px, 100%)' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Suche">
+      <div className="modal" style={{ width: 'min(680px, 100%)' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Suche">
         <div className="search-box">
           <Search size={22} color="var(--muted)" />
           <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
-          <button className="btn ghost icon" style={{ width: 40, height: 40 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <button className="btn ghost icon" style={{ width: 44, height: 44 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         <div className="results">
           {q.length < 2 && <p className="hint" style={{ textAlign: 'center' }}>Mindestens 2 Buchstaben eingeben</p>}

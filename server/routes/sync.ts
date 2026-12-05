@@ -25,10 +25,6 @@ export const fail = (c: Context, e: unknown) => {
   return c.json({ error: errorText(e), reconnect: e instanceof SyncError && e.reconnect }, status as 400);
 };
 
-// ---------- Verbinden ----------
-
-// ---------- Verwalten ----------
-
 const findAcc = (id: string) => getDb().accounts.find((a) => a.id === id);
 
 export const syncRoutes = new Hono<Env>()

@@ -122,7 +122,7 @@ Bricht es ab, steht der Grund dabei. Die häufigsten:
 - **„Dateien geändert“** – im Ordner wurde etwas von Hand verändert (`package-lock.json` zählt nicht: die schreibt npm selbst um, das Update setzt sie automatisch zurück). `git status` zeigt was; verwerfen mit `git checkout -- <datei>` oder beiseitelegen mit `git stash`.
 - **„Holen fehlgeschlagen“** – Internet prüfen; bei privatem Repository einmal `gh auth login` (GitHub-App fürs Terminal, `brew install gh`).
 - **„antwortet nicht“** – die letzten Protokollzeilen stehen darunter; vollständig: `tail -50 ~/Library/Logs/Kompass/server.log`.
-- **„↩ zurück zu …“** – die neue Version ließ sich nicht installieren, bauen oder starten. Das Update geht dann **automatisch zur vorherigen Version zurück** und startet sie wieder; Kompass läuft weiter wie vorher. Die Zeilen darüber zeigen den Grund – bitte weitergeben. Das nächste `npm run update` versucht es erneut.
+- **„↩ zurück zu …“** – die neue Version ließ sich nicht installieren, bauen oder starten. Das Update geht dann **automatisch zur vorherigen Version zurück** und startet sie wieder; Kompass läuft weiter wie vorher. Hatte die neue Version den Datenstand schon umgestellt, legt es dafür die Kopie von vor dem Update zurück (der kurze Stand danach bleibt als Sicherung in `data/backups/`). Die Zeilen darüber zeigen den Grund – bitte weitergeben. Das nächste `npm run update` versucht es erneut.
 - **Protokoll**: wird beim Neustart des Dienstes (also bei jedem Update) auf 5 MB begrenzt; Älteres steht in `server.log.1`.
 
 Zeigt der Browser danach noch die alte Ansicht: einmal neu laden (⌘ + Shift + R).

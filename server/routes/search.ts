@@ -9,8 +9,6 @@ import { bad } from './util.ts';
 /** Klein, ohne Akzente: "Fußball" findet "fussball", "Ärzte" findet "arzte" */
 export const fold = (s: string) => s.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 
-/** Live-Aktualisierung (Server-Sent Events) */
-
 export const searchRoutes = new Hono<Env>()
   /** Volltextsuche ueber Termine (-180 bis +365 Tage), Aufgaben/Listen und Essensplan */
   .get('/search', async (c) => {

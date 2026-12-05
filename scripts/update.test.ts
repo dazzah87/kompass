@@ -30,7 +30,13 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'pk-update-'));
   mkdirSync(join(root, 'bin'));
   // npm: Bauen scheitert, wenn BUILD_FAILS im Stand liegt
-  exe(join(root, 'bin', 'npm'), '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0');
+  // npm ci mit MIGRATES im Stand: der neue Server hebt den Datenstand an (legt wie server/backup.ts eine Kopie an);
+  // npm run restore: wird nur mitprotokolliert
+  exe(join(root, 'bin', 'npm'), [
+    '[ "$1 $2" = "run restore" ] && { echo "$4" >> "$HOME/restored"; exit 0; }',
+    '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; touch "data/backups/vor-update-v26-$(( $(date +%s) * 1000 + 900 )).json" "data/backups/vor-update-v25-$(( $(date +%s) * 1000 + 500 )).json"; }',
+    '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
+  ].join('\n'));
   // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; sonst „gerade gestartet“
   exe(join(root, 'bin', 'curl'), `[ -f NO_START ] && exit 7; printf '{"ok":true,"version":"0.1","startedAt":"%s"}' "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"`);
   git(root, 'init', '-q', '--bare', '-b', 'main', 'origin.git');
@@ -73,6 +79,20 @@ describe('npm run update', () => {
     const r = update();
     expect(r.code, r.out).toBe(2);
     expect(git(work, 'rev-parse', 'HEAD')).toBe(before);
+  });
+
+  it('neue Version hob den Datenstand an und scheitert ⇒ Kopie von vor dem Update zurück, dann alte Version', () => {
+    // ältere Kopie aus einem früheren Update darf NICHT genommen werden
+    mkdirSync(join(work, 'data', 'backups'));
+    writeFileSync(join(work, 'data', 'backups', 'vor-update-v20-1000.json'), '{}');
+    publish('MIGRATES');
+    publish('NO_START');
+    const r = update();
+    expect(r.code, r.out).toBe(2);
+    const restored = execFileSync('cat', [join(root, 'restored')], { encoding: 'utf8' }).trim().split('\n');
+    expect(restored).toHaveLength(1);
+    expect(restored[0]).toMatch(/data\/backups\/vor-update-v25-\d+\.json$/);
+    expect(r.out).toContain('Datenstand von vor dem Update');
   });
 
   it('keine neue Version, aber Server antwortet nicht ⇒ klare Meldung, kein Zurück', () => {

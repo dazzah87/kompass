@@ -354,4 +354,30 @@ test.describe('Kalender', () => {
     await ro.click();
     await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
   });
+
+  test('Kleine Knöpfe: sichtbar klein, aber mind. 44 px Tippfläche (Termin „+“ im Tageskopf)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const add = page.locator('.dayhead .add').first();
+    const b = (await add.boundingBox())!;
+    expect(b.width).toBeLessThan(44); // Aussehen unverändert
+    // 3 px neben dem sichtbaren Knopf zählt noch als Tippen auf ihn
+    const [x, y] = [b.x - 3, b.y + b.height / 2];
+    expect(await page.evaluate(({ px, py }) => Boolean(document.elementFromPoint(px, py)?.closest('.add')), { px: x, py: y })).toBe(true);
+    await page.mouse.click(x, y);
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('Suche: findet Termine, öffnet sie; Escape schließt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Suchtermin Zahnarzt', 9, 0, 30);
+    await page.getByRole('button', { name: 'Suche' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Suche' });
+    await dlg.getByLabel('Suchbegriff').fill('suchtermin');
+    await expect(dlg.getByRole('button', { name: /Suchtermin Zahnarzt/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dlg).toBeHidden();
+  });
 });
+

@@ -29,4 +29,8 @@ describe('Countdown für Vorfreude', () => {
     expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }]))
       .toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag!');
   });
+  it('Termin mit Uhrzeit: zählt der Ortstag (nicht der Tag in Weltzeit)', () => {
+    const flight = { title: 'Flug', start: '2027-07-09T22:30:00Z', end: '2027-07-10T03:00:00Z', allDay: false, origin: 'local' as const, memberIds: [], local: { vacation: true } as never, calendarName: '' };
+    expect(countdowns([flight], 'k', '2027-07-07')).toEqual([{ title: 'Flug', icon: '🏖️', day: '2027-07-10', sleeps: 3 }]);
+  });
 });

@@ -188,6 +188,10 @@ a.btn { text-decoration: none; }
 /* Schalter: 32 px sichtbar, aber 44 px Tippflaeche (Touch-first) */
 .switch::before { content: ''; position: absolute; inset: -6px -4px; }
 .seg button { min-height: 44px; } /* Touch-first: mind. 44 px */
+/* Kleine Knöpfe (Termin „+“, Papierkorb, Auswahl-Chips, kleine Knöpfe, Abhaken): Aussehen bleibt, Tippfläche mind. 44 px.
+   Prozentwerte: oben/unten von der Höhe, links/rechts von der Breite – größere Knöpfe bekommen keinen Rand. */
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check) { position: relative; }
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check)::before { content: ''; position: absolute; inset: min(0px, calc(50% - 22px)); }
 .btn.logout { display: flex; width: 100%; max-width: 320px; margin: 4px auto 14px; } /* zerstoererisch: zuletzt, nicht bildschirmbreit */
 
 /* Aufgaben-Spalten: in schmalen Spalten (4 Personen am iPad) etwas kompakter, damit Woerter seltener getrennt werden */

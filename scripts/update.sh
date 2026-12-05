@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Kompass aktualisieren (macOS): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
 #   npm run update
-# Bricht bei jedem Fehler mit klarer Meldung ab. Familiendaten (data/) und .env werden nie angefasst.
+# Bricht bei jedem Fehler mit klarer Meldung ab. .env wird nie angefasst, Familiendaten (data/) nur im Notfall unten.
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
-# zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2).
+# zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2). Hatte die neue Version den Datenstand
+# schon angehoben, wird dabei die Kopie von vor dem Update zurueckgelegt (npm run restore; der Stand danach bleibt liegen).
 #
 # Alles steckt in main(): bash liest die Funktion komplett ein, bevor sie laeuft.
 # So stoert es nicht, dass `git pull` dieses Skript waehrend der Ausfuehrung aktualisiert.
@@ -26,7 +27,12 @@ main() {
   fi
 
   local before; before="$(git rev-parse HEAD)"
-  local port; port="$(sed -nE 's/^[[:space:]]*PORT[[:space:]]*=[[:space:]]*["'\'']?([0-9]+).*/\1/p' .env 2>/dev/null | tail -1 || true)"; port="${port:-8787}"
+  # Wert aus .env (ohne Anführungszeichen), sonst leer
+  env_value() { sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*[\"']?([^\"'#]*[^\"'#[:space:]])[\"']?.*/\\1/p" .env 2>/dev/null | tail -1 || true; }
+  local port; port="$(env_value PORT)"; port="${port:-8787}"
+  local data_dir; data_dir="$(env_value DATA_DIR)"; data_dir="${data_dir:-data}"
+  # Beginn dieses Updates (ms) – Kopien „vor-update-v…-<ms>.json“ danach stammen von der neuen Version
+  local started_ms; started_ms="$(( $(date +%s) * 1000 ))"
 
   # Antwortet der NEU gestartete Server? (Startzeit nach $1, sekundengenau – Server liefert ms, „date“ nicht)
   healthy() {
@@ -65,6 +71,21 @@ main() {
   # Rueckweg: die vorherige, funktionierende Version wieder herstellen (data/ und .env bleiben unberuehrt)
   printf '\n\033[1;33m↩ Neue Version (%s) funktioniert nicht – zurück zu %s\033[0m\n' "${after:0:7}" "${before:0:7}"
   git reset --hard -q "$before" || fail "Zurücksetzen fehlgeschlagen. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  # Hat die neue Version den Datenstand schon angehoben? Dann startet die alte nicht mehr („Daten aus einer neueren
+  # Version“) – also die Kopie von vor dem Update zurücklegen (der Stand danach bleibt als Sicherung liegen).
+  local copy="" copy_ms=0 f ms
+  for f in "$data_dir"/backups/vor-update-v*-*.json; do
+    [ -e "$f" ] || continue
+    ms="${f##*-}"; ms="${ms%.json}"
+    [[ "$ms" =~ ^[0-9]+$ ]] && [ "$ms" -ge "$started_ms" ] || continue
+    # die früheste Kopie seit Beginn = der Stand vor dem Update
+    if [ -z "$copy" ] || [ "$ms" -lt "$copy_ms" ]; then copy="$f"; copy_ms="$ms"; fi
+  done
+  if [ -n "$copy" ]; then
+    step "Datenstand von vor dem Update zurücklegen"
+    bash scripts/install-macos-service.sh stop || true
+    npm run restore -- "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  fi
   if deploy; then
     printf '\n\033[1;33m✔ Alte Version %s läuft wieder (http://localhost:%s). Das Update wurde zurückgenommen.\033[0m\n' "${before:0:7}" "$port"
     echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."

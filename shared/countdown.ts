@@ -1,6 +1,6 @@
 // Countdown für Vorfreude (rein): „Wie oft noch schlafen?“ bis Urlaub, Geburtstag, Ferienbeginn – für „Mein Tag“.
 import type { CalendarEvent } from './types.ts';
-import { isVacation } from './vacation.ts';
+import { firstDay, isVacation } from './vacation.ts';
 
 export interface Countdown { title: string; icon: string; day: string; sleeps: number }
 
@@ -14,7 +14,7 @@ const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '').replace(/\s*\(
 export function countdowns(events: Ev[], memberId: string, today: string, max = 3, horizon = 100): Countdown[] {
   const out: Countdown[] = [];
   for (const e of events) {
-    const day = e.start.slice(0, 10);
+    const day = firstDay(e);
     const sleeps = nights(today, day);
     if (sleeps < 0 || sleeps > horizon) continue;
     if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🏖️', day, sleeps });

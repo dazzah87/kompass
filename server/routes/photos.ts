@@ -7,8 +7,7 @@ import type { Env } from '../auth.ts';
 import { DATA_DIR, getDb, save, uid } from '../store.ts';
 import { bad, manage, notFound } from './util.ts';
 
-/** Profilfotos: data/photos/<personId>.<jpg|png|webp>. Nur echte Bilder (Magic Bytes), max. 2 MB. */
-
+/** Ablage: data/photos/<personId>.<jpg|png|webp> */
 const dir = () => join(DATA_DIR, 'photos');
 const fileOf = (id: string): { path: string; type: ImageType } | null => {
   const name = (() => { try { return readdirSync(dir()).find((f) => f.startsWith(`${id}.`)); } catch { return undefined; } })();

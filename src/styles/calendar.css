@@ -155,8 +155,12 @@
 .blk.clash { box-shadow: inset 0 0 0 2px var(--brass); }
 .clash-ico { color: var(--brass); margin-right: 2px; flex: none; }
 
-/* Wischen: neuer Zeitraum gleitet von der Seite herein */
-.swipe-from-right { animation: swipe-in 0.22s ease-out; --from: 36px; }
-.swipe-from-left { animation: swipe-in 0.22s ease-out; --from: -36px; }
-@keyframes swipe-in { from { opacity: 0.35; transform: translateX(var(--from)); } }
-@media (prefers-reduced-motion: reduce) { .swipe-from-right, .swipe-from-left { animation: none; } }
+/* Sanfte Übergänge (src/lib/calMotion.ts): Blättern gleitet aus der Richtung herein, Tag/Woche/Monat zoomt */
+.cal-from-right { animation: cal-slide 0.22s ease-out; --from: 36px; }
+.cal-from-left { animation: cal-slide 0.22s ease-out; --from: -36px; }
+.cal-zoom-in { animation: cal-zoom 0.24s ease-out; --scale: 0.965; }
+.cal-zoom-out { animation: cal-zoom 0.24s ease-out; --scale: 1.035; }
+@keyframes cal-slide { from { opacity: 0.35; transform: translateX(var(--from)); } }
+@keyframes cal-zoom { from { opacity: 0.3; transform: scale(var(--scale)); } }
+.cal-zoom-in, .cal-zoom-out { transform-origin: 50% 0; }
+@media (prefers-reduced-motion: reduce) { .cal-from-right, .cal-from-left, .cal-zoom-in, .cal-zoom-out { animation: none; } }

@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './api';
 import App from './App';
+import { keepOffline } from './lib/offline';
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
 import './styles/theme.css';
 import './styles/components.css';
@@ -22,6 +23,8 @@ const qc: QueryClient = new QueryClient({
 });
 
 registerSW({ immediate: true });
+// Letzter Stand: sofort zeigen (auch wenn der Kompass-Rechner gerade nicht erreichbar ist), dann neu laden
+keepOffline(qc);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

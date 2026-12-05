@@ -1,6 +1,7 @@
 // Zugang zur Server-API. Eingaben und Antworten kommen als Typen direkt aus den Server-Routen (server/routes/index.ts):
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt.
 import { withPin } from './lib/pinGate';
+import { markContact } from './lib/contact';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
@@ -28,7 +29,9 @@ export const client = hc<ApiType>('/api', {
     // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
     // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
     // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
-    return withPin(() => fetch(input, { ...init, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }));
+    // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
+    return withPin(() => fetch(input, { ...init, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) })
+      .then((res) => { markContact(); return res; }));
   },
 });
 

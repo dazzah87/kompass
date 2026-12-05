@@ -49,7 +49,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   familyName: 'Familie',
-  theme: 'light',
+  theme: 'auto', // neue Einrichtungen: nachts automatisch dunkel (autoDark); bestehende behalten ihr Design
   autoDark: { from: 20, to: 7 },
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',

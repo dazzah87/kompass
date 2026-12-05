@@ -13,7 +13,7 @@ describe('mergeSettings', () => {
   it('ignoriert ungültige Werte und verändert das Original nicht', () => {
     const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'year' }, display: { idleMinutes: -1 } });
     expect(s).toEqual(DEFAULT_SETTINGS);
-    expect(DEFAULT_SETTINGS.theme).toBe('light');
+    expect(DEFAULT_SETTINGS.theme).toBe('auto');
   });
 
   it('erlaubt dem Wand-Display nur das Design', () => {

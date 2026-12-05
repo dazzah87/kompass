@@ -292,6 +292,13 @@ describe('migrate v20 -> v21', () => {
   it('neue Einrichtung: Wetter aus', () => {
     expect(seed().settings.features.weather).toBe(false);
   });
+
+  it('neue Einrichtung: Design „Auto“ (nachts dunkel, 20–7 Uhr); bestehende behalten ihr Design', () => {
+    expect(seed().settings.theme).toBe('auto');
+    expect(seed().settings.autoDark).toEqual({ from: 20, to: 7 });
+    const old = { ...seed(), version: DB_VERSION, settings: { ...seed().settings, theme: 'light' } } as Record<string, unknown>;
+    expect(migrate(old).settings.theme).toBe('light');
+  });
 });
 
 describe('maintainTodos', () => {

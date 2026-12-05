@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Letzter Stand bei Ausfall:** Schläft der Mac oder ist das WLAN weg, zeigt Kompass auf jedem Gerät weiter den zuletzt geladenen Stand – sofort beim Öffnen, mit Hinweis „Keine Verbindung zum Kompass-Rechner – Stand von 20:45 Uhr“. Vorsorglich hält jedes Gerät die Termine von einer Woche zurück bis zwei Monate voraus bereit, so geht auch Blättern. Logins, Sitzungen und Kalender-Links werden nie gemerkt; abgemeldet ⇒ gelöscht. Nebeneffekt: Die App erscheint beim Start schneller, und eine Woche innerhalb eines schon geladenen Monats steht sofort da.
+- **Sanfte Übergänge im Kalender:** Blättern (Pfeile, Wischen, „Heute“) gleitet aus der passenden Richtung herein, Tag/Woche/Monat zoomt hinein bzw. heraus. Mit „Bewegung reduzieren“ (iPad-Bedienungshilfen) ohne Bewegung.
+- **Neue Einrichtungen starten mit Design „Auto“** (nachts 20–7 Uhr dunkel). Bestehende behalten ihr Design.
+- Hinweis „Keine Verbindung zum Kompass-Rechner – bitte später noch einmal“ statt „Fehler“, wenn Speichern ohne Verbindung scheitert.
 - **Wichtige Nummern direkt bearbeiten:** Eltern tippen unter „Nummern“ einen Eintrag an – ändern oder löschen (mit Rückgängig). „Nummer eintragen“ und die Vorschläge (112, 110, 116 117) stehen oben. Der eigene Reiter in den Einstellungen entfällt.
 - Nummern mit **Sprechzeiten** und **Adresse** (mehrzeilig).
 - **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.

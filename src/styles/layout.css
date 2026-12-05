@@ -158,3 +158,8 @@
 .quiet-next span { font-weight: 700; }
 @keyframes quiet-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .quiet { animation: none; } }
+
+/* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */
+.offline-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--r);
+  background: var(--soft); box-shadow: inset 4px 0 0 var(--brass); font-size: 14px; line-height: 1.35; }
+.offline-bar svg { flex: none; color: var(--muted); }

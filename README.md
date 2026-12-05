@@ -35,7 +35,8 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse, eigenen Symbolen (🚓 Polizei, 🚒 Feuerwehr …), auch am Wand-iPad. Eltern tragen sie direkt dort ein und tippen zum Ändern einen Eintrag an.
 
 **Alltag**
-- Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
+- Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto (neu eingerichtet: Auto – nachts dunkel), Vollbild-Kiosk; sanfte Übergänge beim Blättern und beim Wechsel Tag/Woche/Monat.
+- **Letzter Stand bei Ausfall:** Schläft der Mac oder ist das WLAN weg, zeigt jedes Gerät weiter den zuletzt geladenen Stand (dazu vorsorglich die nächsten zwei Monate) – mit Hinweis „Stand von …“. Ändern geht erst wieder mit Verbindung.
 - Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten. **Eltern-PIN** fürs Wand-iPad: Kinder haken ab und lösen Belohnungen ein – Löschen, Ändern und Einstellungen nur nach PIN (dann 2 Minuten Eltern-Modus).
 - Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
 
@@ -54,6 +55,7 @@ privat, ohne Freigabe ins offene Internet.
 ## Datenschutz: Was verlässt das Haus?
 
 **Termine, Aufgaben, Namen, Fotos, Stundenpläne und Logins liegen nur in `data/` auf eurem Rechner** – kein Kompass-Server, kein Konto, kein Tracking, keine Werbung.
+Für den Ausfall merkt sich jedes angemeldete Gerät (iPad, iPhone) den zuletzt gesehenen Stand im Browser – ohne Logins, Sitzungen und Kalender-Links; beim Abmelden wird er gelöscht.
 Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr es selbst einrichtet:
 
 | Was | An wen | Was genau | Wann / abschalten |

@@ -34,7 +34,6 @@ Beim Umstellen (Settings → General → Change visibility):
 
 ### 1. Fürs Wand-Display im Alltag
 - **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen.
-- **Nachtmodus als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“. Bestehende: Einstellungen → Anzeige → Auto.
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { Role } from '../../../shared/types';
 import { ApiError } from '../../api';
 
-export const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : 'Fehler – bitte erneut versuchen');
+export const errMsg = (e: unknown) => (e instanceof ApiError ? e.message
+  : e instanceof TypeError ? 'Keine Verbindung zum Kompass-Rechner – bitte später noch einmal' : 'Fehler – bitte erneut versuchen');
 export const ROLE_LABEL: Record<Role, string> = { admin: 'Superadmin', member: 'Elternteil', display: 'Wand-Display' };
 
 export function Card({ title, children, hint }: { title: string; children: ReactNode; hint?: ReactNode }) {

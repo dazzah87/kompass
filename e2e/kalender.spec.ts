@@ -379,5 +379,35 @@ test.describe('Kalender', () => {
     await page.keyboard.press('Escape');
     await expect(dlg).toBeHidden();
   });
+
+  test('Sanfte Übergänge: Blättern gleitet aus der Richtung herein, Tag/Woche/Monat zoomt; „Bewegung reduzieren“ ⇒ keine', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.cal-wrap')).toBeVisible();
+    // jede gestartete Bewegung am Kalender mitschreiben (sie dauert nur ~0,2 s)
+    await page.evaluate(() => {
+      const w = window as unknown as { motions: string[] };
+      w.motions = [];
+      new MutationObserver(() => {
+        const c = [...document.querySelector('.cal-wrap')!.classList].find((x) => x.startsWith('cal-') && x !== 'cal-wrap');
+        if (c && w.motions.at(-1) !== c) w.motions.push(c);
+      }).observe(document.querySelector('.cal-wrap')!, { attributes: true, attributeFilter: ['class'] });
+    });
+    const motions = () => page.evaluate(() => (window as unknown as { motions: string[] }).motions);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect.poll(motions).toEqual(['cal-from-right']);
+    await page.getByRole('button', { name: 'Zurück' }).click();
+    await expect.poll(motions).toEqual(['cal-from-right', 'cal-from-left']);
+    await chooseView(page, 'Monat');
+    await expect.poll(motions).toEqual(['cal-from-right', 'cal-from-left', 'cal-zoom-out']);
+    await chooseView(page, 'Tag');
+    await expect.poll(motions).toEqual(['cal-from-right', 'cal-from-left', 'cal-zoom-out', 'cal-zoom-in']);
+    await expect.poll(() => page.evaluate(() => document.querySelector('.cal-wrap')!.className)).toBe('cal-wrap'); // danach aufgeräumt
+    // „Bewegung reduzieren“ (iPad: Bedienungshilfen): Klasse ja, aber keine Animation
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect.poll(motions).toEqual(['cal-from-right', 'cal-from-left', 'cal-zoom-out', 'cal-zoom-in', 'cal-from-right']);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.cal-wrap')!).animationName)).toBe('none');
+  });
 });
 

@@ -1,6 +1,7 @@
-// Wischen zum Blaettern (nur Touch): Inhalt folgt dem Finger ein Stueck, danach gleitet der neue Zeitraum herein.
+// Wischen zum Blaettern (nur Touch): Inhalt folgt dem Finger ein Stueck. Das Hereingleiten des neuen Zeitraums
+// macht der Kalender fuer jedes Blaettern gleich (src/lib/calMotion.ts) – auch mit den Pfeilen oben.
 // Waehrend der Bewegung wird nur die Verschiebung am Element gesetzt – kein Neuzeichnen des Kalenders pro Fingerbewegung.
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { swipeDirection } from '../../lib/drag';
 import { isDragging } from './useEventDrag';
 
@@ -10,12 +11,9 @@ export const swipeOffset = (dx: number, dy: number) => (Math.abs(dx) > 12 && Mat
 export function useSwipe(go: (dir: -1 | 1) => void) {
   const ref = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; t: number } | null>(null);
-  const [anim, setAnim] = useState<'' | 'from-right' | 'from-left'>('');
   const shift = (px: number) => { if (ref.current) ref.current.style.transform = px ? `translateX(${px}px)` : ''; };
   return {
     ref,
-    className: anim ? `swipe-${anim}` : '',
-    onAnimationEnd: () => setAnim(''),
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches.length === 1 ? e.touches[0] : undefined;
       start.current = t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
@@ -35,7 +33,6 @@ export function useSwipe(go: (dir: -1 | 1) => void) {
       const dir = swipeDirection(t.clientX - s.x, t.clientY - s.y, Date.now() - s.t);
       if (!dir) return;
       go(dir);
-      setAnim(dir === 1 ? 'from-right' : 'from-left');
     },
   };
 }

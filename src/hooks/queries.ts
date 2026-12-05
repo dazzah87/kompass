@@ -1,10 +1,11 @@
 // Daten vom Server (React Query): Einstellungen, Personen, Termine, Aufgaben, Wetter …
 import { useCallback, useMemo } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
 import { backupProblem, findProblems } from '../../shared/problems';
 import type { CalendarEvent, Todo } from '../../shared/types';
-import { api } from '../api';
+import { api, ApiError } from '../api';
+import { coveredEvents, type Range } from '../lib/eventCache';
 import { eventHidden } from '../lib/undo';
 import { fetchWeather } from '../lib/weather';
 import { useUndoKeys } from '../useUndo';
@@ -40,21 +41,46 @@ export function useTodos() {
   return useQuery({ queryKey: ['todos'], queryFn: api.todos, refetchInterval: 10 * MIN, select });
 }
 
+/** Abfrage-Schlüssel für Termine von `from` bis einschließlich `to` (ganze Tage) */
+export const eventsKey = (from: Date, to: Date) => ['events', startOfDay(from).getTime(), startOfDay(addDays(to, 1)).getTime()] as const;
+
+/** Schon geladene Termin-Zeiträume, die [f, t) lückenlos abdecken (src/lib/eventCache.ts) – sonst undefined */
+function fromCache(qc: QueryClient, f: number, t: number) {
+  const ranges: Range[] = qc.getQueriesData<CalendarEvent[]>({ queryKey: ['events'] }).flatMap(([key, data]) =>
+    data && typeof key[1] === 'number' && typeof key[2] === 'number'
+      ? [{ from: key[1], to: key[2], at: qc.getQueryState(key)?.dataUpdatedAt ?? 0, events: data }] : []);
+  return coveredEvents(ranges, f, t);
+}
+
 export function useEvents(from: Date, to: Date, enabled = true) {
-  const f = startOfDay(from);
-  const t = startOfDay(addDays(to, 1));
+  const qc = useQueryClient();
+  const key = eventsKey(from, to);
+  const [, f, t] = key;
   // gerade geloeschte Termine (noch rueckgaengig machbar) ausblenden
   const keys = useUndoKeys();
   const select = useCallback((d: CalendarEvent[]) => (keys.size ? d.filter((e) => !eventHidden(e, keys)) : d), [keys]);
   return useQuery({
-    queryKey: ['events', f.getTime(), t.getTime()],
-    queryFn: () => api.events(f, t),
+    queryKey: key,
+    // Kompass-Rechner nicht erreichbar (keine Antwort, kein Fehlertext): aus schon Geladenem, wenn es den Zeitraum abdeckt
+    queryFn: () => api.events(new Date(f), new Date(t)).catch((e: unknown) => {
+      const kept = e instanceof ApiError ? undefined : fromCache(qc, f, t);
+      if (kept) return kept;
+      throw e;
+    }),
     refetchInterval: 5 * MIN,
     staleTime: 30_000,
-    placeholderData: keepPreviousData,
+    // beim Blättern: sofort aus Geladenem (z. B. Woche im Monat), sonst wie bisher die vorige Ansicht stehen lassen
+    placeholderData: (prev) => fromCache(qc, f, t) ?? prev,
     select,
-    enabled: enabled && !Number.isNaN(+f) && !Number.isNaN(+t),
+    enabled: enabled && !Number.isNaN(f) && !Number.isNaN(t),
   });
+}
+
+/** Vorrat für den Ausfall: Termine von vor einer Woche bis in zwei Monaten (alle 30 Min. neu) – Blättern geht dann auch offline */
+export function useEventsReserve() {
+  const today = new Date();
+  const key = eventsKey(addDays(today, -7), addDays(today, 62));
+  return useQuery({ queryKey: key, queryFn: () => api.events(new Date(key[1]), new Date(key[2])), refetchInterval: 30 * MIN, staleTime: 30 * MIN });
 }
 
 export function useWeather(lat?: number, lon?: number, unit: 'c' | 'f' = 'c') {

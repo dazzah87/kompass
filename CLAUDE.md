@@ -20,7 +20,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Kalender-Anbieter (Gmail/Outlook/iCloud) | `shared/providers.ts` (Erkennung, Hilfetexte, Link-Fehler) |
 | Zwei-Wege-Sync (Google/Microsoft/iCloud) | `server/sync/*` (Adapter je Anbieter, `service.ts` = lesen/abgleichen, `write.ts` = anlegen/ändern/löschen), `server/routes/{sync,syncEvents}.ts`; Ziel-Auswahl `src/lib/targets.ts`; Doku `docs/SYNC.md` |
 | Feiertage/Schulferien | `shared/holidays.ts` (Regeln, Rückfall), `server/holidays.ts` (OpenHolidays + Zwischenspeicher), `settings/HolidaySettings.tsx` |
-| Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
+| Stundenplan | `shared/timetable.ts` (Prüfung, Fächerfarben, A/B-Wochen `weekLetter`/`cellsFor`), `server/routes/timetables.ts`, `src/components/school/*`, `src/styles/school.css` |
 | Erinnerungen (Push) | `shared/reminders.ts` (rein: fällig?, Text, erlaubte Push-Dienste), `shared/weekPreview.ts` (sonntags, Uhrzeit je Login), `server/push/{crypto,service}.ts`, `server/routes/push.ts`, `public/push-sw.js` (Service Worker), `src/lib/push.ts`, `settings/ReminderSettings.tsx` |
 | Fotos | `shared/image.ts`, `server/routes/photos.ts`, `src/lib/photo.ts`, `settings/PhotoPicker.tsx` |
 | Karte im Termin | `shared/geo.ts` (rein: Ort prüfen, Kacheln), `server/geo.ts` (Nominatim + Kacheln, Bremse 1/s, Zwischenspeicher `geoCache`), `server/routes/geo.ts`, `event/EventMap.tsx` |
@@ -33,7 +33,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Überschneidungen, Ziehen, Wischen | `shared/conflicts.ts`, `src/lib/drag.ts` (rein); `calendar/{TimeBlock,useEventDrag,useMoveEvent,useSwipe}` |
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (öffnen: `todos/KidDayHost.tsx`, Leiste `todos/KidDayButton.tsx`) (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |
-| Urlaubsansicht | `shared/vacation.ts` (rein: Tagesplan, Brückentage, Schulferien mit/ohne Urlaub), `src/components/vacation/*`, `src/styles/vacation.css`; Urlaub am Termin: `LocalEvent.vacation` |
+| Urlaubsansicht | `shared/vacation.ts` (rein: Tagesplan, Brückentage, Schulferien mit/ohne Urlaub, `vacationUsed` je Elternteil; Anspruch `Member.vacationDays`), `src/components/vacation/*`, `src/styles/vacation.css`; Urlaub am Termin: `LocalEvent.vacation` |
 | Belohnungen, Wichtige Nummern | `shared/{rewards,contacts}.ts` (rein), `server/routes/{rewards,contacts}.ts`, Client `src/apiFamily.ts` + `src/hooks/family.ts`; App `todos/RewardShop.tsx`, `settings/{RewardsSettings,ContactsSettings,ContactForm}.tsx`, `contacts/ContactsView.tsx`, `src/styles/family.css` |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
 | Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, Urlaub, Nummern, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
@@ -59,7 +59,8 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf ohne PIN nur abhaken, „Mein Tag“ und Belohnungen einlösen. **Eltern-PIN** (Einstellungen → Allgemein, nur am Eltern-Gerät festzulegen): Löschen, Ändern, Anlegen und Einstellungen am Wand-iPad nur nach PIN ⇒ 2 Min. Eltern-Modus (`server/elevation.ts`, Wächter `wallPin`/`wallCreate` in `routes/util.ts`; App fragt zentral über `src/lib/pinGate.ts`). Schalter `wall.kidsCreate` erlaubt Kindern das Anlegen (für später, wenn sie lesen). Keine Termine ziehen am Wand-iPad.
 - Aufgaben „an Schultagen“: Mo–Fr ohne Feiertage/Schulferien (`isSchoolDay` in `shared/todos.ts`; Server `isFreeDay`, App über Ferien-Einträge im Kalender).
 - Sterne: am Wand-iPad selbst angelegte Aufgaben erst ab dem nächsten Tag; Aufgaben „für alle“ in „Mein Tag“ geben dem Kind den Stern. Stufen reichen über gut ein Jahr, danach endlos. **Belohnungen** (Aufgaben-Reiter, anfangs aus): Eltern legen fest, Kinder lösen in „Mein Tag“ ein (verbraucht nur Sterne zum Einlösen, nie die Stufe); Wand-iPad nimmt nur in den ersten 10 Min. zurück.
-- „Mein Tag“ hat „Vorlesen“ (eingebaute Sprachausgabe, lokal).
+- „Mein Tag“ ist der Bereich der Kinder (keine eigene Kinder-App): „Vorlesen“ (eingebaute Sprachausgabe, lokal), Countdown für Vorfreude (`shared/countdown.ts`, `todos/KidCountdown.tsx`; Urlaub, Geburtstage, Ferienbeginn, „noch N-mal schlafen“, Schalter `todos.countdown`, anfangs an).
+- Stundenplan mit A/B-Wochen (im Wechsel, „Diese Woche ist A/B“ legt die Startwoche fest). Urlaubstage je Elternteil (= Person mit eigenem Login) in der Urlaubsansicht.
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
 - **Datenschutz:** Familiendaten verlassen den Rechner nie ungefragt. Alles, was nach draußen geht, ist in README → „Datenschutz“ aufgeführt und abschaltbar; Neues, das Daten nach draußen schickt, ist **standardmäßig aus** und kommt in diese Liste.
 - Repository vorerst **privat**, alles so vorbereiten, dass es später öffentlich werden kann (Checkliste in `docs/BACKLOG.md`).

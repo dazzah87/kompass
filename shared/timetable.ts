@@ -5,6 +5,7 @@ import type { Member, Period, Timetable, TimetableCell } from './types.ts';
 import { ageOn } from './birthdays.ts';
 import { isDateKey } from './dates.ts';
 import { cleanText } from './text.ts';
+import { addDay, weekday } from './zone.ts';
 
 export const SCHOOL_DAYS = [1, 2, 3, 4, 5] as const;
 export const MAX_PERIODS = 12;
@@ -46,17 +47,45 @@ export function parseTimetable(input: unknown): TimetableResult {
     if (prev && String(start) < prev.end) return { ok: false, error: `${i + 1}. Stunde beginnt vor dem Ende der vorigen` };
     periods.push({ start: String(start), end: String(end) });
   }
+  const cells = parseCells(b.cells, periods.length);
+  // A/B-Wochen: zweiter Plan + Startwoche (auf Montag gerundet)
+  const ab = (input as { cellsB?: unknown; abStart?: unknown }) ?? {};
+  if (ab.cellsB === undefined || ab.cellsB === null) return { ok: true, v: { validFrom, periods, cells } };
+  if (!isDateKey(ab.abStart)) return { ok: false, error: 'A/B-Wochen: angeben, welche Woche die A-Woche ist' };
+  return { ok: true, v: { validFrom, periods, cells, cellsB: parseCells(ab.cellsB, periods.length), abStart: mondayOf(ab.abStart) } };
+}
+
+function parseCells(v: unknown, periods: number): Record<string, TimetableCell> {
   const cells: Record<string, TimetableCell> = {};
-  const raw = (b.cells && typeof b.cells === 'object' ? b.cells : {}) as Record<string, unknown>;
+  const raw = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   for (const [k, c] of Object.entries(raw)) {
     const m = /^([1-5])-(\d{1,2})$/.exec(k);
-    if (!m || Number(m[2]) >= periods.length) continue;
+    if (!m || Number(m[2]) >= periods) continue;
     const subject = text((c as TimetableCell)?.subject, 40);
     const room = text((c as TimetableCell)?.room, 20);
     if (subject) cells[k] = room ? { subject, room } : { subject };
   }
-  return { ok: true, v: { validFrom, periods, cells } };
+  return cells;
 }
+
+// ---------- A/B-Wochen ----------
+
+/** Montag der Woche (YYYY-MM-DD) */
+export const mondayOf = (day: string) => addDay(day, 1 - weekday(day));
+
+/** Welche Woche ist am Tag `day`? null = keine A/B-Wochen. Wechsel jede Woche ab `abStart` (auch über Ferien hinweg). */
+export function weekLetter(plan: Pick<Timetable, 'cellsB' | 'abStart'>, day: string): 'A' | 'B' | null {
+  if (!plan.cellsB || !plan.abStart) return null;
+  const weeks = Math.round((Date.parse(mondayOf(day)) - Date.parse(mondayOf(plan.abStart))) / (7 * 86400_000));
+  return ((weeks % 2) + 2) % 2 === 0 ? 'A' : 'B';
+}
+
+/** Fächer der Woche von `day` (bei A/B-Wochen die passende) */
+export const cellsFor = (plan: Pick<Timetable, 'cells' | 'cellsB' | 'abStart'>, day: string) =>
+  weekLetter(plan, day) === 'B' ? plan.cellsB! : plan.cells;
+
+/** Startwoche so wählen, dass die Woche von `day` die Woche `letter` ist („Diese Woche ist eine B-Woche“) */
+export const abStartFor = (day: string, letter: 'A' | 'B') => (letter === 'A' ? mondayOf(day) : addDay(mondayOf(day), -7));
 
 // ---------- Welcher Plan gilt wann? (mehrere Plaene pro Person, z. B. ab Einschulung / neuem Schuljahr) ----------
 

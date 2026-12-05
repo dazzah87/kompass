@@ -14,7 +14,7 @@ import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.memberId === memberId && u.role !== 'display');
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
-const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString() };
+const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString(), vacationDays: f.number() };
 
 export const familyRoutes = new Hono<Env>()
   .get('/settings', (c) => c.json(getDb().settings))
@@ -50,6 +50,11 @@ export const familyRoutes = new Hono<Env>()
       const bd = parseBirthday(b.birthday, dateKey(new Date()));
       if (!bd.ok) return bad(c, 'Geburtsdatum ungültig (nicht in der Zukunft)');
       if (bd.v) m.birthday = bd.v; else delete m.birthday;
+    }
+    // Urlaubstage im Jahr: 1–100; 0 = nicht mehr verfolgen
+    if (b.vacationDays !== undefined) {
+      if (!Number.isInteger(b.vacationDays) || b.vacationDays < 0 || b.vacationDays > 100) return bad(c, 'Urlaubstage: 0 bis 100');
+      if (b.vacationDays) m.vacationDays = b.vacationDays; else delete m.vacationDays;
     }
     save('members', 'events');
     return c.json(m, 200);

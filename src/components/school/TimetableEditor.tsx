@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, Trash2 } from 'lucide-react';
-import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, cellKey, subjectColor } from '../../../shared/timetable';
+import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, abStartFor, cellKey, subjectColor, weekLetter } from '../../../shared/timetable';
+import { dayKey } from '../../lib/date';
+import { Switch } from '../ui';
 import type { Member, Period, Timetable, TimetableCell } from '../../../shared/types';
 import { api } from '../../api';
 import { useUndo } from '../../useUndo';
@@ -20,12 +22,20 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
   const qc = useQueryClient();
   const src = plan ?? base;
   const [periods, setPeriods] = useState<Period[]>(src?.periods ?? DEFAULT_PERIODS.slice(0, 6));
-  const [cells, setCells] = useState<Record<string, TimetableCell>>(src?.cells ?? {});
+  const [cellsA, setCellsA] = useState<Record<string, TimetableCell>>(src?.cells ?? {});
+  // A/B-Wochen: zweiter Plan (null = jede Woche gleich), Startwoche, gerade bearbeitete Woche
+  const [cellsB, setCellsB] = useState<Record<string, TimetableCell> | null>(src?.cellsB ?? null);
+  const today = dayKey(new Date());
+  const [abStart, setAbStart] = useState(src?.abStart ?? abStartFor(today, 'A'));
+  const [week, setWeek] = useState<'A' | 'B'>('A');
+  const cells = week === 'B' && cellsB ? cellsB : cellsA;
+  const setCells = week === 'B' && cellsB ? (f: (c: Record<string, TimetableCell>) => Record<string, TimetableCell>) => setCellsB((c) => f(c ?? {})) : setCellsA;
+  const thisWeek = weekLetter({ cellsB: cellsB ?? {}, abStart }, today);
   const [validFrom, setValidFrom] = useState(plan?.validFrom ?? '');
   const [err, setErr] = useState('');
   const refresh = () => qc.invalidateQueries({ queryKey: ['timetables'] });
   const save = useMutation({
-    mutationFn: () => api.saveTimetable(member.id, { periods, cells, validFrom: validFrom || null, ...(plan ? { previousValidFrom: plan.validFrom } : {}) }),
+    mutationFn: () => api.saveTimetable(member.id, { periods, cells: cellsA, validFrom: validFrom || null, ...(cellsB ? { cellsB, abStart } : {}), ...(plan ? { previousValidFrom: plan.validFrom } : {}) }),
     onSuccess: () => { void refresh(); onDone(); }, onError: (e) => setErr(errMsg(e)),
   });
   const submit = () => {
@@ -42,7 +52,7 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
   const setCell = (k: string, p: Partial<TimetableCell>) => setCells((c) => ({ ...c, [k]: { ...(c[k] ?? { subject: '' }), ...p } }));
   const setTime = (i: number, p: Partial<Period>) => setPeriods((ps) => ps.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const addPeriod = () => setPeriods((ps) => [...ps, DEFAULT_PERIODS[ps.length] ?? { start: ps.at(-1)?.end ?? '08:00', end: ps.at(-1)?.end ?? '08:45' }]);
-  const used = [...new Set([...Object.values(cells).map((c) => c.subject).filter(Boolean), ...SUBJECTS])];
+  const used = [...new Set([...Object.values(cellsA), ...Object.values(cellsB ?? {})].map((c) => c.subject).filter(Boolean).concat(SUBJECTS))];
 
   return (
     <div className="tt editing">
@@ -57,6 +67,18 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
         <button className="btn sm" disabled={save.isPending} onClick={submit}>Speichern</button>
       </div>
       {err && <div className="note err">{err}</div>}
+      <div className="row tt-ab">
+        <label className="row"><Switch on={Boolean(cellsB)} onChange={(on) => { setCellsB(on ? { ...cellsA } : null); setWeek('A'); }} label="A/B-Wochen" /> A/B-Wochen (im Wechsel)</label>
+        {cellsB && <>
+          <div className="seg" role="radiogroup" aria-label="Woche bearbeiten">
+            {(['A', 'B'] as const).map((w) => <button key={w} type="button" role="radio" aria-checked={week === w} className={week === w ? 'on' : ''} onClick={() => setWeek(w)}>{w}-Woche</button>)}
+          </div>
+          <span className="hint">Diese Woche ist eine</span>
+          <div className="seg" role="radiogroup" aria-label="Diese Woche ist">
+            {(['A', 'B'] as const).map((w) => <button key={w} type="button" role="radio" aria-checked={thisWeek === w} className={thisWeek === w ? 'on' : ''} onClick={() => setAbStart(abStartFor(today, w))}>{w}-Woche</button>)}
+          </div>
+        </>}
+      </div>
       <datalist id="tt-subjects">{used.map((s) => <option key={s} value={s} />)}</datalist>
       <div className="tt-grid scroll" style={cssVars({ '--rows': String(periods.length) })}>
         <div />

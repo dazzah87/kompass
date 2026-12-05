@@ -25,6 +25,9 @@ export function ChoresSettings() {
       <SetRow title="Stufen für Kinder" hint="mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍 (bei „Mein Tag“)">
         <Switch on={s.todos.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
       </SetRow>
+      <SetRow title="Countdown für Vorfreude" hint="„noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien (bei „Mein Tag“, wird mit vorgelesen)">
+        <Switch on={s.todos.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
+      </SetRow>
       <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt (bei „Mein Tag“)">
         <Switch on={s.todos.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />
       </SetRow>

@@ -5,6 +5,8 @@ import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak } from '../../lib/speak';
 import { RewardShop } from './RewardShop';
+import { KidCountdown } from './KidCountdown';
+import { countdownText, type Countdown } from '../../../shared/countdown';
 import { dayKey } from '../../lib/date';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
@@ -13,7 +15,8 @@ import { KidRank } from './KidRank';
 import { TemplatePicker } from './TemplatePicker';
 import { cssVars, Face, overlay } from '../ui';
 
-export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo[]; onClose: () => void }) {
+/** soon = Countdown für Vorfreude (leer = aus) */
+export function KidDay({ member, todos, soon = [], onClose }: { member: Member; todos: Todo[]; soon?: Countdown[]; onClose: () => void }) {
   const { toggle } = useTodoMutations();
   const { settings, me } = useApp();
   const all = useTodos().data ?? [];
@@ -41,9 +44,10 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
           <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? 'Alles geschafft! 🎉' : `Noch ${open} von ${todos.length}`}</div>
         </div>
         <div className="kid-stars" aria-label={`${big} Sterne${ranks ? '' : ' diese Woche'}`}>⭐ {big}{!ranks && <small>diese Woche</small>}</div>
-        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(readAloud(member.name, todos))} aria-label="Vorlesen"><Volume2 size={26} /></button>}
+        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${countdownText(soon)}`.trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
+      {soon.length > 0 && <KidCountdown list={soon} />}
       {ranks && <KidRank memberId={member.id} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
       <div className="kid-body">
         {SLOTS.map((slot) => {

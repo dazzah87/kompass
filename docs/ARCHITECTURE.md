@@ -22,7 +22,8 @@
 - **User** = Login (Rolle `admin` | `member` | `display`), optional mit `memberId` verknüpft. `onboardedAt` steuert den Assistenten.
 - **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
 - **SyncAccount** = per Anmeldung (Google/Microsoft, OAuth+PKCE) oder App-Passwort (iCloud/CalDAV) verbundenes Konto, lesen + schreiben, zählt zum 5er-Limit. Zugangsdaten nur in `SyncAccountPrivate.secret` (serverseitig). Adapter je Anbieter: `server/sync/*`. Termine daraus tragen `remote` (Verweis zum Bearbeiten).
-- **Timetable** = Stundenplan einer Person (`periods`, `cells` mit Schlüssel „Tag-Stunde“), manuell gepflegt.
+- **Timetable** = Stundenplan einer Person (`periods`, `cells` mit Schlüssel „Tag-Stunde“), manuell gepflegt; A/B-Wochen: `cellsB` + `abStart` (Wechsel jede Woche, `weekLetter`).
+- **Member.vacationDays** = Urlaubstage im Jahr eines Elternteils; verplant = Arbeitstage mit eigenem oder Familien-Urlaub (`vacationUsed`).
 - **geoCache** = nachgeschlagene Orte für die Karte im Termin (`server/geo.ts`, Nominatim): je Ortstext einmal, „nicht gefunden“ nach 7 Tagen neu; höchstens 1 Anfrage/s, nur beim Öffnen eines Termins. Kartenbilder holt der Server (eigene Kennung) und legt sie unter `data/tiles/` ab (mind. 7 Tage, max. 2000 Stück, übersteht Neustarts; ohne Netz das letzte Bild) – der Browser lädt nichts von fremden Seiten.
 - **starTotals / rankSeen** = Gesamt-Sterne und höchste schon gefeierte Stufe je Person (Feier auf allen Geräten nur einmal); beim Löschen der Person mit entfernt.
 - **holidayCache** = Feiertage (ein Land) und Schulferien (ein oder mehrere Länder, gleiche Ferien zusammengeführt) aus OpenHolidays; täglich erneuert, bleibt bei Netzausfall. Ohne Daten rechnet `shared/holidays.ts` die Feiertage aus. Im Kalender als `origin: 'holiday'`.
@@ -35,7 +36,7 @@
 - **contacts** = Wichtige Nummern (`shared/contacts.ts`), nur Ziffern/Leerzeichen/`+ / - ( )`, Anruf über `tel:`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v25), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v26), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

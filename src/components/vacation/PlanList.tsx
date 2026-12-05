@@ -1,5 +1,6 @@
 // Rechts neben dem Jahr: was ansteht und was sich lohnt – Urlaube, Brückentage, Schulferien (mit/ohne Urlaub), Geburtstage.
 // Tipps lassen sich mit einem Tipp als Urlaub eintragen (nur Eltern).
+import type { ReactNode } from 'react';
 import { CalendarPlus } from 'lucide-react';
 import type { Member } from '../../../shared/types';
 import type { Block, Bridge, Trip } from '../../../shared/vacation';
@@ -17,12 +18,15 @@ function AddBtn({ add, from, to, label }: { add: Add; from: string; to: string; 
   return <button type="button" className="btn ghost sm plan-add" onClick={() => add(from, to)} aria-label={label}><CalendarPlus size={16} /> Eintragen</button>;
 }
 
-export function PlanList({ trips, bridges, blocks, birthdays, members, add }: {
+export function PlanList({ trips, bridges, blocks, birthdays, members, add, children }: {
   trips: Trip[]; bridges: Bridge[]; blocks: Block[]; birthdays: [string, string[]][]; members: Member[]; add: Add;
+  /** oben in der Liste (z. B. Urlaubstage je Elternteil) */
+  children?: ReactNode;
 }) {
   const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.emoji ?? '').join(' ') : 'Familie');
   return (
     <div className="plan-list">
+      {children}
       <section>
         <h3>Urlaube{trips.length > 0 && <small> · {n(trips.reduce((a, t) => a + t.workdays, 0), 'Urlaubstag', 'Urlaubstage')} verplant</small>}</h3>
         {trips.length === 0 && <p className="hint">Noch kein Urlaub eingetragen. Tipp: Termin mit Häkchen „Urlaub“ – oder „Urlaub“ im Titel eines Ganztags-Termins.</p>}

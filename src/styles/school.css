@@ -41,3 +41,7 @@
 .tt-line .tt-n { font-weight: 700; opacity: .6; width: 22px; }
 .tt-line .t { font-variant-numeric: tabular-nums; }
 .tt-free-row { padding: 16px; margin-bottom: 6px; }
+/* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */
+.tt-week { padding: 4px 10px; border-radius: 10px; background: var(--pill); color: var(--pill-text); font-weight: 750; font-size: 14px; }
+.tt-ab { flex-wrap: wrap; gap: 10px; margin: 4px 0 10px; }
+.tt-ab .seg button { min-height: 44px; }

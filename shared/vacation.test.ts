@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bridges, daysOf, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips } from './vacation';
+import { bridges, daysOf, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips, vacationUsed } from './vacation';
 
 type E = Parameters<typeof planDays>[0][number];
 const ev = (over: Partial<E>): E => ({ title: 'X', start: '2027-05-01', end: '2027-05-02', allDay: true, origin: 'local', memberIds: [], ...over });
@@ -84,5 +84,21 @@ describe('monthsFrom', () => {
       '2027-06-01', '2027-07-01', '2027-08-01', '2027-09-01', '2027-10-01', '2027-11-01']);
     expect(monthsFrom('2026-12-05', -12)[0]).toBe('2025-12-01');
     expect(monthsFrom('2026-12-05', 12)[11]).toBe('2028-11-01');
+  });
+});
+
+describe('Urlaubstage je Elternteil', () => {
+  it('zählt Arbeitstage mit eigenem oder Familien-Urlaub im Jahr; Feiertage/Wochenende nicht; Überlappung einmal', () => {
+    const vac = (start: string, end: string, memberIds: string[]) => ev({ title: 'Urlaub', start, end, memberIds, local: { vacation: true } as never });
+    const events = [
+      vac('2027-05-03', '2027-05-10', []), // Familie: Mo–So, darin Himmelfahrt ⇒ 4 Tage
+      holiday('2027-05-06', 'Christi Himmelfahrt'),
+      vac('2027-05-05', '2027-05-08', ['a']), // überlappt ⇒ nichts zusätzlich
+      vac('2027-08-02', '2027-08-07', ['a']), // nur a: 5 Tage
+      vac('2027-12-30', '2028-01-04', ['b']), // nur b: 30.–31.12. ⇒ 2 Tage in 2027
+    ];
+    expect(vacationUsed(events, 'a', 2027)).toBe(9);
+    expect(vacationUsed(events, 'b', 2027)).toBe(6);
+    expect(vacationUsed(events, 'b', 2028)).toBe(1); // Sa 1.1./So 2.1. frei, Mo 3.1. Urlaub, 4.1. = Ende (ausschließlich)
   });
 });

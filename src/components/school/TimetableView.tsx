@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
-import { MAX_PLANS_PER_MEMBER, canHaveTimetable, planFor, upcomingPlan } from '../../../shared/timetable';
+import { MAX_PLANS_PER_MEMBER, canHaveTimetable, cellsFor, planFor, upcomingPlan, weekLetter } from '../../../shared/timetable';
 import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTimetables } from '../../hooks';
@@ -57,6 +57,10 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
     );
   }
   const jump = (t: Timetable) => setCal({ anchor: parseISO(t.validFrom!) });
+  // A/B-Wochen: die Fächer der angezeigten Woche
+  const monday = dayKey(days[0] ?? new Date());
+  const letter = plan ? weekLetter(plan, monday) : null;
+  const shown = plan && { ...plan, cells: cellsFor(plan, monday) };
 
   // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name) oder weil der Plan erst spaeter gilt
   const free: FreeDay = (d) => {
@@ -75,6 +79,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
           </button>
         ))}
         {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
+        {letter && <span className="tt-week" aria-label={`${letter}-Woche`}>{letter}-Woche</span>}
         {plan?.validFrom && <span className="hint">gilt seit {fmt(parseISO(plan.validFrom), 'd.M.yyyy')}</span>}
         <span className="grow" />
         {next && plan && <button className="btn ghost sm" onClick={() => jump(next)}><CalendarClock size={15} /> Neuer Plan ab {fmt(parseISO(next.validFrom!), 'd.M.yyyy')}</button>}
@@ -89,7 +94,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
             {canManage && <button className="btn ghost" onClick={() => setEdit({ member: child, plan: next })}><Pencil size={18} /> Bearbeiten</button>}
           </div>
         </div>
-      ) : plan && (compact ? <TimetableDayList days={days} plan={plan} free={free} /> : <TimetableWeekGrid days={days} plan={plan} free={free} />)}
+      ) : shown && (compact ? <TimetableDayList days={days} plan={shown} free={free} /> : <TimetableWeekGrid days={days} plan={shown} free={free} />)}
     </div>
   );
 }

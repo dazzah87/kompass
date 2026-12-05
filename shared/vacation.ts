@@ -119,3 +119,13 @@ export function monthsFrom(today: string, shift: number): string[] {
   const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)) - 1 + shift;
   return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m + i, 1)).toISOString().slice(0, 10));
 }
+
+/** Verplante Urlaubstage einer Person im Kalenderjahr: Arbeitstage (ohne Wochenende/Feiertage) mit Urlaub dieser Person
+ *  oder der ganzen Familie. Überlappende Urlaube zählen je Tag nur einmal. events = Einträge des ganzen Jahres. */
+export function vacationUsed(events: Ev[], memberId: string, year: number): number {
+  let n = 0;
+  for (const p of planDays(events, `${year}-01-01`, `${year}-12-31`).values()) {
+    if (!off(p) && p.vacation.some((v) => v.memberIds.length === 0 || v.memberIds.includes(memberId))) n++;
+  }
+  return n;
+}

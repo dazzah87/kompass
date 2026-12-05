@@ -63,3 +63,13 @@
 .parent-chip.on { background: var(--brass); color: #1d1606; }
 .pin-in { width: 140px; height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
 .pin-in::placeholder { letter-spacing: 0; }
+
+/* „Mein Tag“: Countdown für Vorfreude */
+.kid-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.soon-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r); background: var(--app); }
+.soon-card .pic { font-size: 34px; }
+.soon-card .grow { display: flex; flex-direction: column; min-width: 0; }
+.soon-card b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soon-card .when { font-size: 15px; font-weight: 700; color: var(--muted); }
+.soon-card.near .when { color: var(--ok); }
+.soon-card .moons { font-size: 15px; letter-spacing: 1px; }

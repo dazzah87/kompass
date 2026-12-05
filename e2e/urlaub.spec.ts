@@ -72,4 +72,19 @@ test.describe('Urlaubsansicht', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Urlaubstage');
   });
+
+  test('Urlaubstage je Elternteil: Anspruch eintragen ⇒ verplant/übrig je Jahr', async ({ page }) => {
+    await prepare();
+    // Eltern = Personen mit eigenem Login: Admin-Login mit Nutzer 1 verknüpfen
+    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
+    await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    const field = page.getByLabel(/Urlaubstage im Jahr für/).first();
+    await field.fill('30');
+    await field.blur();
+    const y2027 = page.locator('.allowance', { hasText: '2027' }).first();
+    await expect(y2027).toContainText(/von 30 Urlaubstagen verplant · noch \d+/);
+    await page.locator('.plan-list').screenshot({ path: 'test-results/urlaubstage-ipad.png' });
+  });
 });

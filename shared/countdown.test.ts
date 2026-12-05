@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { countdownText, countdowns, sleepsLabel } from './countdown';
+
+type E = Parameters<typeof countdowns>[0][number];
+const ev = (over: Partial<E>): E => ({ title: 'X', start: '2026-12-10', end: '2026-12-11', allDay: true, origin: 'local', memberIds: [], ...over });
+
+describe('Countdown für Vorfreude', () => {
+  const events = [
+    ev({ title: 'Urlaub Ostsee', start: '2026-12-20', end: '2026-12-27', local: { vacation: true } as never }),
+    ev({ title: 'Urlaub Papa', start: '2026-12-08', end: '2026-12-10', memberIds: ['papa'], local: { vacation: true } as never }), // nicht meins
+    ev({ title: '🎂 Nutzer 3 wird 7', start: '2026-12-12', origin: 'birthday', memberIds: ['kind'] }),
+    ev({ title: '🎂 Nutzer 2 wird 9', start: '2026-12-06', origin: 'birthday', memberIds: ['geschwister'] }),
+    ev({ title: '🎒 Weihnachtsferien (BE)', start: '2026-12-21', end: '2027-01-03', origin: 'holiday', calendarName: 'Schulferien' }),
+    ev({ title: '🎉 1. Weihnachtstag', start: '2026-12-25', origin: 'holiday', calendarName: 'Gesetzlicher Feiertag' }),
+    ev({ title: 'Zahnarzt', start: '2026-12-07' }),
+    ev({ title: 'Urlaub vorbei', start: '2026-11-01', end: '2026-11-08', local: { vacation: true } as never }),
+  ];
+  it('Urlaub (eigener/Familie), Geburtstage, Ferienbeginn – nächstes zuerst, höchstens 3', () => {
+    expect(countdowns(events, 'kind', '2026-12-05')).toEqual([
+      { title: 'Nutzer 2 wird 9', icon: '🎂', day: '2026-12-06', sleeps: 1 },
+      { title: 'Mein Geburtstag', icon: '🎂', day: '2026-12-12', sleeps: 7 },
+      { title: 'Urlaub Ostsee', icon: '🏖️', day: '2026-12-20', sleeps: 15 },
+    ]);
+    expect(countdowns(events, 'kind', '2026-12-05', 5).map((c) => c.title)).toContain('Weihnachtsferien');
+    expect(countdowns(events, 'kind', '2026-12-05', 9, 10).map((c) => c.title)).toEqual(['Nutzer 2 wird 9', 'Mein Geburtstag']); // Horizont
+  });
+  it('kindgerecht: heute / morgen / noch N-mal schlafen; vorlesbar', () => {
+    expect([0, 1, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'noch 4-mal schlafen']);
+    expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }]))
+      .toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag!');
+  });
+});

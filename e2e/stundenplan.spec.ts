@@ -46,4 +46,22 @@ test.describe('Stundenplan', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
   });
+
+  test('A/B-Wochen: B-Woche bearbeiten, „Diese Woche ist A“; Anzeige wechselt mit der Woche', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/school');
+    await page.getByRole('button', { name: 'Bearbeiten' }).click();
+    await page.getByRole('switch', { name: 'A/B-Wochen' }).click();
+    await page.getByRole('radiogroup', { name: 'Woche bearbeiten' }).getByRole('radio', { name: 'B-Woche' }).click();
+    await page.getByLabel('Montag, 1. Stunde', { exact: true }).fill('Kunst');
+    await page.getByRole('radiogroup', { name: 'Diese Woche ist' }).getByRole('radio', { name: 'A-Woche' }).click();
+    await page.screenshot({ path: 'test-results/ab-editor-ipad.png' });
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.tt-week')).toHaveText('A-Woche');
+    await expect(page.locator('.tt-cell', { hasText: 'Kunst' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await expect(page.locator('.tt-week')).toHaveText('B-Woche');
+    await expect(page.locator('.tt-cell', { hasText: 'Kunst' }).first()).toBeVisible();
+    await page.screenshot({ path: 'test-results/ab-view-ipad.png' });
+  });
 });

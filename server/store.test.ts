@@ -274,6 +274,14 @@ describe('migrate v20 -> v21', () => {
     }
   });
 
+  it('v25 → 26: Urlaubstage und A/B-Wochen sind optional – Personen und Stundenpläne bleiben unverändert', () => {
+    const old = { ...seed(), version: 25 } as Record<string, unknown>;
+    const before = structuredClone({ members: old.members, timetables: old.timetables });
+    const db = migrate(old);
+    expect(db.version).toBe(26);
+    expect({ members: db.members, timetables: db.timetables }).toEqual(before);
+  });
+
   it('neue Einrichtung: Wetter aus', () => {
     expect(seed().settings.features.weather).toBe(false);
   });

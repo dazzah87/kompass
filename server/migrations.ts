@@ -86,6 +86,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   23: () => {},
   // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
   24: () => {},
+  // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
+  // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
+  25: () => {},
 };
 
 export function migrate(raw: Old): Db {

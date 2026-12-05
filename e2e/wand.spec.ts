@@ -151,4 +151,23 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('dialog', { name: 'Eltern-PIN' }).getByRole('button', { name: 'Schließen' }).click();
     await expect(page.getByText('Nur mit Eltern-PIN')).toBeVisible();
   });
+
+  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; wird vorgelesen', async ({ page }) => {
+    const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+    await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
+    await page.addInitScript(() => {
+      (window as unknown as { spoken: string[] }).spoken = [];
+      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    const card = page.locator('.soon-card', { hasText: 'Urlaub Ostsee' });
+    await expect(card).toContainText('noch 3-mal schlafen');
+    await expect(card.locator('.moons')).toHaveText('🌙🌙🌙');
+    await page.screenshot({ path: 'test-results/countdown-ipad.png' });
+    await page.getByRole('button', { name: 'Vorlesen' }).click();
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Noch 3-mal schlafen bis Urlaub Ostsee.');
+  });
 });

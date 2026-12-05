@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
-import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan } from './timetable';
+import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, mondayOf, weekLetter } from './timetable';
 
 describe('Stundenplan', () => {
   it('übernimmt gültige Stunden und Fächer, entfernt Leeres und Ungültiges', () => {
@@ -60,5 +60,29 @@ describe('Stundenplan nur für Kinder', () => {
     expect(canHaveTimetable({ birthday: '2008-12-05' }, today)).toBe(true); // morgen 18
     expect(canHaveTimetable({ birthday: '2021-07-22' }, today)).toBe(true);
     expect(canHaveTimetable({}, today)).toBe(true);
+  });
+});
+
+describe('A/B-Wochen', () => {
+  const cellsA = { '1-0': { subject: 'Mathe' } };
+  const cellsB = { '1-0': { subject: 'Kunst' } };
+  const plan = { cells: cellsA, cellsB, abStart: '2026-12-07' }; // Montag einer A-Woche
+  it('wechselt wöchentlich, auch rückwärts; ohne B-Plan keine Wochen', () => {
+    expect(['2026-12-07', '2026-12-11', '2026-12-14', '2026-12-21', '2026-11-30'].map((d) => weekLetter(plan, d))).toEqual(['A', 'A', 'B', 'A', 'B']);
+    expect(weekLetter({ cellsB: undefined, abStart: '2026-12-07' }, '2026-12-14')).toBeNull();
+    expect(cellsFor(plan, '2026-12-15')).toBe(cellsB);
+    expect(cellsFor({ cells: cellsA }, '2026-12-15')).toBe(cellsA);
+  });
+  it('„Diese Woche ist …“ ⇒ passende Startwoche; Montag-Rundung', () => {
+    expect(mondayOf('2026-12-10')).toBe('2026-12-07');
+    expect(weekLetter({ ...plan, abStart: abStartFor('2026-12-10', 'B') }, '2026-12-10')).toBe('B');
+    expect(weekLetter({ ...plan, abStart: abStartFor('2026-12-10', 'A') }, '2026-12-10')).toBe('A');
+  });
+  it('Eingabe: B-Plan wird geprüft wie A, Startwoche Pflicht und auf Montag gerundet; ohne B-Plan wie bisher', () => {
+    const periods = [{ start: '08:00', end: '08:45' }];
+    const r = parseTimetable({ periods, cells: cellsA, cellsB: { '1-0': { subject: ' Kunst ' }, '1-5': { subject: 'zu spät' } }, abStart: '2026-12-10' });
+    expect(r).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA, cellsB, abStart: '2026-12-07' } });
+    expect(parseTimetable({ periods, cells: cellsA, cellsB: {} })).toMatchObject({ ok: false });
+    expect(parseTimetable({ periods, cells: cellsA })).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA } });
   });
 });

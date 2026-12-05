@@ -36,7 +36,6 @@ Beim Umstellen (Settings → General → Change visibility):
 - **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen.
 - **Nachtmodus als Vorgabe**: Neue Installationen mit Design „Auto“ (dunkel 20–7 Uhr) statt „Hell“. Bestehende: Einstellungen → Anzeige → Auto.
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
-- **Countdown für Vorfreude**: „noch 12 Tage“ bis Urlaub, Geburtstag, Ferienbeginn – Kinder fragen „wie oft noch schlafen?“.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 
@@ -46,16 +45,12 @@ Beim Umstellen (Settings → General → Change visibility):
 
 ### 3. Familienorganisation
 - **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
-- **Urlaubstage je Elternteil** in der Urlaubsansicht: Jahresanspruch eintragen, „noch 12 übrig“ – passt zu den Brückentag-Tipps.
 
-### 4. Stundenplan
-- **A/B-Wochen** (im Wechsel). „Gilt ab“ für Einschulung/Schuljahr gibt es schon.
-
-### 5. Technik (erst bei Bedarf)
+### 4. Technik (erst bei Bedarf)
 - **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage für „Jetzt & Gleich“.
 - **Essensplaner** weiterentwickeln: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Die Einkaufsliste ist inzwischen eigenständig schaltbar.
 
-### 6. Umzug auf einen gemieteten Server (VPS)
+### 5. Umzug auf einen gemieteten Server (VPS)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn Dauerprogramme erlaubt sind.
 - Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
 - **Beim Umzug beachten:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).

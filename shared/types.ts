@@ -25,6 +25,8 @@ export interface Member {
   photo?: string | null;
   /** Geburtsdatum YYYY-MM-DD (optional): Alter + Geburtstag jaehrlich im Kalender */
   birthday?: string | null;
+  /** Urlaubstage im Jahr (Jahresanspruch, z. B. 30) – Urlaubsansicht zeigt, wie viele noch übrig sind. Fehlt = nicht verfolgt */
+  vacationDays?: number;
   /** Nur in API-Antworten (nicht gespeichert): Person hat einen Eltern-Login (Superadmin/Eltern) */
   parent?: boolean;
 }

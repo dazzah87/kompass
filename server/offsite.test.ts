@@ -55,6 +55,20 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     const p = backupProblem(offsiteStatus());
     expect(p).toMatchObject({ id: 'backup', action: 'data' });
   });
+  it('Schreiben bricht ab (z. B. Strom weg): die bisherige Tageskopie bleibt heil', async () => {
+    const f = db();
+    const file = (await offsiteBackup(f))!;
+    const before = readFileSync(file);
+    const hoursAgo = new Date(Date.now() - 2 * 3600_000);
+    utimesSync(file, hoursAgo, hoursAgo);
+    mkdirSync(`${file}.tmp`); // Zwischendatei nicht schreibbar ⇒ Schreiben scheitert mittendrin
+    expect(await offsiteBackup(f)).toBeNull();
+    expect(offsiteStatus().lastError).toBeTruthy();
+    expect(readFileSync(file).equals(before)).toBe(true);
+    rmSync(`${file}.tmp`, { recursive: true });
+    expect(await offsiteBackup(f)).toBe(file); // danach klappt es wieder, ohne Reste
+    expect(readdirSync(target).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+  });
   it('nicht eingerichtet ⇒ nichts, kein Hinweis', async () => {
     delete process.env.BACKUP_DIR;
     expect(await offsiteBackup(db())).toBeNull();

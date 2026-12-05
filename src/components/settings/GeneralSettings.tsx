@@ -25,7 +25,7 @@ export function GeneralSettings() {
         </SetRow>
       </Card>
 
-      <Card title="Wetter" hint="Fragt Open-Meteo direkt vom Gerät nach dem Wetter dieser Stadt – ohne Familiendaten.">
+      <Card title="Wetter" hint="Fragt Open-Meteo direkt vom Gerät nach dem Wetter dieser Stadt – ohne Familiendaten. Standardmäßig aus.">
         <SetRow title="Wetter anzeigen"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
         <SetRow title="Einheit"><Seg value={s.tempUnit} onChange={(v) => save.mutate({ tempUnit: v })} options={[['c', '°C'], ['f', '°F']]} /></SetRow>
         <p style={{ margin: '10px 0' }}><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>

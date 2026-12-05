@@ -67,10 +67,13 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Stufen: gefeierte Beförderung fuer die ganze Familie merken (vorher je Geraet)
   19: (db) => { db.rankSeen = {}; },
   // Kurzbefehl-Schlüssel liefen nie ab ⇒ jetzt ein Jahr ab heute (verlängert sich bei Benutzung).
-  // Wetter-Schalter (settings.features.weather, Standard an) ergänzt normalizeSettings.
+  // Wetter-Schalter settings.features.weather: neu eingerichtet aus; bestehende Installationen zeigten das Wetter
+  // schon immer ⇒ dort bleibt es an (der Nutzer kann es unter Allgemein ausschalten).
   20: (db) => {
     const until = new Date(Date.now() + 365 * 86400_000).toISOString();
     for (const s of db.sessions ?? []) if (!s.expiresAt) s.expiresAt = until;
+    const st = db.settings as unknown as { features?: { weather?: boolean } } | undefined;
+    if (st) { st.features ??= {}; st.features.weather ??= true; }
   },
 };
 

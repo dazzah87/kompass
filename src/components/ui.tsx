@@ -27,8 +27,8 @@ export function Face({ member }: { member: Member }) {
   return member.photo ? <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} /> : <>{member.emoji}</>;
 }
 
-/** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute) */
-/** `pressed` = Umschalter (Filter): an/aus für Vorleser; `active` = hervorgehoben („Alle“); `picked` = Haken-Abzeichen. */
+/** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute).
+ *  Als Filter: `pressed` = an/aus für Vorleser, `active` = hervorgehoben („Alle“), `picked` = Haken-Abzeichen. */
 export function RingAvatar({ color, progress, children, onClick, dim, label, tag, pressed, active, picked }: {
   color: string; progress: number; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
   pressed?: boolean; active?: boolean; picked?: boolean;

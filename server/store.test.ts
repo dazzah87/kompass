@@ -221,14 +221,27 @@ describe('migrate v19 -> v20', () => {
 });
 
 describe('migrate v20 -> v21', () => {
-  it('Kurzbefehl-Schlüssel ohne Ablauf bekommen ein Jahr; Wetter-Schalter an, Karte bleibt wie sie war', () => {
+  it('Kurzbefehl-Schlüssel ohne Ablauf bekommen ein Jahr; bisherige Installation behält das Wetter, Karte bleibt wie sie war', () => {
     const old = { ...seed(), version: 20, sessions: [{ id: 't', hash: 'h', userId: 'u', kind: 'token', name: 'App', createdAt: 'x', lastSeenAt: 'x', expiresAt: null }] } as Record<string, unknown>;
     (old.settings as { calendar: Record<string, unknown> }).calendar.map = true; // wer sie eingeschaltet hatte, behält sie
+    delete (old.settings as { features: Record<string, unknown> }).features.weather; // gab es vor v21 nicht
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(Math.round((Date.parse(db.sessions[0]!.expiresAt!) - Date.now()) / 86400_000)).toBe(365);
     expect(db.settings.features.weather).toBe(true);
     expect(db.settings.calendar.map).toBe(true);
+  });
+
+  it('Wetter, das schon gespeichert ist, bleibt wie es ist (an oder aus)', () => {
+    for (const weather of [true, false]) {
+      const old = { ...seed(), version: 20 } as Record<string, unknown>;
+      (old.settings as { features: Record<string, unknown> }).features.weather = weather;
+      expect(migrate(old).settings.features.weather).toBe(weather);
+    }
+  });
+
+  it('neue Einrichtung: Wetter aus', () => {
+    expect(seed().settings.features.weather).toBe(false);
   });
 });
 

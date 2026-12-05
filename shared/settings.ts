@@ -34,7 +34,8 @@ export interface Settings {
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
    *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) */
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean };
-  /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt) */
+  /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
+   *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
   features: { mealPlanner: boolean; weather: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
@@ -50,7 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true },
-  features: { mealPlanner: false, weather: true },
+  features: { mealPlanner: false, weather: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
 

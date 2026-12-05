@@ -54,7 +54,6 @@ describe('Kalender-Links', () => {
 
   it('Ausfall: Fehler wird vermerkt, der letzte Stand bleibt sichtbar; ohne Stand leer', async () => {
     await getEvents(from, to);
-    const cache = (await import('./calendar'));
     fail = true;
     // Zwischenspeicher künstlich veralten lassen
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3600_000);
@@ -62,11 +61,11 @@ describe('Kalender-Links', () => {
     vi.restoreAllMocks();
     expect(ev.map((e) => e.title)).toContain('Training');
     expect(getDb().calendars[0]!.lastError).toBe('HTTP 404');
-    cache.invalidate('f1');
+    invalidate('f1');
     expect((await getEvents(from, to)).filter((e) => e.origin === 'feed')).toEqual([]);
   });
 
-  it('ausgeschaltete Links und Beispieldaten (mit Person) ', async () => {
+  it('ausgeschaltete Links und Beispieldaten (mit Person)', async () => {
     getDb().calendars = [feed({ enabled: false }), feed({ id: 'd', provider: 'demo', url: '', memberId: 'm-1' })];
     const ev = await getEvents(new Date(), new Date(Date.now() + 7 * 86400_000));
     expect(ev.some((e) => e.origin === 'feed')).toBe(false);

@@ -71,6 +71,22 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
   });
 
+  test('Wetter: bei neuer Einrichtung aus (keine Anfrage nach draußen); eingeschaltet bleibt es an', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const asked: string[] = [];
+    await page.route('https://api.open-meteo.com/**', (r) => { asked.push(r.request().url()); return r.abort(); });
+    await page.goto('/#/calendar');
+    await expect(page.getByRole('group', { name: 'Wessen Termine anzeigen' })).toBeVisible();
+    await expect(page.getByLabel(/Wetter/)).toHaveCount(0);
+    expect(asked).toEqual([]);
+    await page.goto('/#/settings');
+    await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
+    await expect(page.getByRole('switch', { name: 'Wetter anzeigen' })).toBeChecked();
+    await page.reload();
+    await expect(page.getByRole('switch', { name: 'Wetter anzeigen' })).toBeChecked(); // gespeichert
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+  });
+
   test('Bildschirm wachhalten lässt sich pro Gerät ausschalten (bleibt nach Neuladen aus)', async ({ page }) => {
     // Wachhalte-Funktion des Browsers durch einen Zaehler ersetzen
     await page.addInitScript(() => {

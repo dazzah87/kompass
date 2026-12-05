@@ -2,7 +2,7 @@
 // aus BACKUP_PASSWORD). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
 import { createCipheriv, createDecipheriv, randomBytes, scrypt, scryptSync, type BinaryLike } from 'node:crypto';
-import { readFile, stat, unlink, writeFile } from 'node:fs/promises';
+import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { BackupStatus } from '../shared/problems.ts';
@@ -73,7 +73,11 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     if (!existsSync(cfg.dir)) throw new Error(`Ordner für die Sicherung fehlt: ${cfg.dir}`);
     const file = join(cfg.dir, `kompass-${today(now)}.json.enc`);
     if (existsSync(file) && now.getTime() - (await stat(file)).mtimeMs < REFRESH_MS) { lastError = null; return null; }
-    await writeFile(file, await encrypt(await readFile(dbFile), cfg.password), { mode: 0o600 });
+    // Erst vollständig in eine Zwischendatei, dann in einem Schritt umbenennen: bricht das Schreiben ab
+    // (Strom weg, Absturz), bleibt die bisherige Tageskopie heil
+    const tmp = `${file}.tmp`;
+    await writeFile(tmp, await encrypt(await readFile(dbFile), cfg.password), { mode: 0o600 });
+    await rename(tmp, file);
     for (const old of listOffsite(cfg.dir).slice(KEEP_OFFSITE)) await unlink(join(cfg.dir, old));
     lastError = null;
     return file;

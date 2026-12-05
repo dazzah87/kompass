@@ -3,9 +3,11 @@ import { calMotion } from '../../lib/calMotion';
 import { matches, useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { dayKey, periodDays, shiftPeriod } from '../../lib/date';
+import { isToday } from 'date-fns';
 import { AgendaList } from './AgendaList';
 import { MonthGrid } from './MonthGrid';
 import { TimeGrid } from './TimeGrid';
+import { NowPanel } from './NowPanel';
 import { TimetableView } from '../lazy';
 import { useSwipe } from './useSwipe';
 import { ends } from '../../../shared/arrays';
@@ -42,6 +44,10 @@ export function CalendarView() {
   if (cal.school) return wrap(<TimetableView days={days.slice(0, 5)} events={events.data ?? []} />);
   if (events.isError && !events.data) return <div className="empty">Termine konnten nicht geladen werden.</div>;
   // iPad: Tag/Woche = Zeitraster, 2 Wochen = grosse Tageskacheln, Monat = Uebersicht. iPhone: Tag/Wochen als Tagesliste.
+  // Tag (heute) am iPad/Rechner: daneben „Jetzt & gleich“
+  if (cal.mode === 'day' && !compact && days[0] && isToday(days[0])) {
+    return wrap(<div className="day-split"><TimeGrid days={days} events={list} /><NowPanel events={list} /></div>);
+  }
   const View = cal.mode === 'month' ? MonthGrid : compact ? AgendaList : cal.mode === 'week' || cal.mode === 'day' ? TimeGrid : MonthGrid;
   return wrap(<View days={days} events={list} />);
 }

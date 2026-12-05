@@ -1,0 +1,31 @@
+// „Jetzt & gleich“ (rein): was gerade läuft und was heute noch kommt – neben der Tagesansicht am iPad/Rechner.
+import type { CalendarEvent } from '../../shared/types';
+
+type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
+
+const MIN = 60_000;
+
+/** Laufende Termine (mit Uhrzeit) und die nächsten bis Mitternacht, nach Beginn sortiert */
+export function nowAndNext<T extends Ev>(events: T[], now: Date, max = 5): { running: T[]; next: T[] } {
+  const t = now.getTime();
+  const midnight = new Date(now).setHours(24, 0, 0, 0);
+  const timed = events.filter((e) => !e.allDay).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const running = timed.filter((e) => Date.parse(e.start) <= t && Date.parse(e.end) > t);
+  const next = timed.filter((e) => Date.parse(e.start) > t && Date.parse(e.start) < midnight).slice(0, max);
+  return { running, next };
+}
+
+const span = (min: number) => {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h === 0 ? `${m} Min.` : m === 0 ? `${h} Std.` : `${h} Std. ${m} Min.`;
+};
+
+/** „noch 25 Min.“ / „noch 1 Std. 20 Min.“ */
+export const leftText = (e: Ev, now: Date) => `noch ${span(Math.max(1, Math.ceil((Date.parse(e.end) - now.getTime()) / MIN)))}`;
+
+/** „in 5 Min.“ / „in 1 Std. 10 Min.“ – ab 3 Stunden genügt die Uhrzeit (steht schon daneben) */
+export function soonText(e: Ev, now: Date): string {
+  const min = Math.max(1, Math.ceil((Date.parse(e.start) - now.getTime()) / MIN));
+  return min < 180 ? `in ${span(min)}` : '';
+}

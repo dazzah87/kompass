@@ -164,3 +164,20 @@
 @keyframes cal-zoom { from { opacity: 0.3; transform: scale(var(--scale)); } }
 .cal-zoom-in, .cal-zoom-out { transform-origin: 50% 0; }
 @media (prefers-reduced-motion: reduce) { .cal-from-right, .cal-from-left, .cal-zoom-in, .cal-zoom-out { animation: none; } }
+
+/* Tag (heute) am iPad/Rechner: daneben „Jetzt & gleich“ */
+.day-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; }
+.day-split > .tg { min-width: 0; }
+@media (max-width: 1050px) { .day-split { grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; } }
+.now-panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px 16px; }
+.now-panel h3 { margin: 4px 4px 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+.now-panel h3:first-child { color: var(--accent); } /* Rot nur für „Jetzt“ */
+.now-panel > * { flex: none; } /* nicht zusammenstauchen – das Seitenteil scrollt */
+.now-panel > .hint { margin: 0 4px 6px; }
+.now-item { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; text-align: left; padding: 12px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: var(--evtext); }
+.now-item b { font-size: 17px; line-height: 1.25; }
+.now-item.live { box-shadow: 0 0 0 2px var(--accent); }
+.now-time { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .75; }
+.now-left { font-size: 13px; font-weight: 700; color: var(--accent); }
+.now-soon { font-size: 13px; font-weight: 600; color: var(--muted); }

@@ -88,6 +88,25 @@ test.describe('Kalender', () => {
     await expect(page.locator('.pills .pill.on')).not.toContainText('KW');
   });
 
+  test('Tag (heute) am iPad: daneben „Jetzt & gleich“ – was läuft, was heute noch kommt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Läuft-Test', 11, 30, 90);
+    await addEventToday(page, 'Gleich-Test', 12, 20, 30);
+    await chooseView(page, 'Tag');
+    const panel = page.getByRole('complementary', { name: 'Jetzt und gleich' });
+    await expect(panel.locator('.now-item.live', { hasText: 'Läuft-Test' })).toContainText('Läuft · noch 1 Std.');
+    await expect(panel.locator('.now-item:not(.live)', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
+    await panel.locator('.now-item', { hasText: 'Gleich-Test' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    // anderer Tag oder Woche: kein Seitenteil
+    await page.getByLabel('Weiter').click();
+    await expect(panel).toHaveCount(0);
+    await chooseView(page, 'Woche');
+    await expect(panel).toHaveCount(0);
+  });
+
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');

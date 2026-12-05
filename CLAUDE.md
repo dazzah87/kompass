@@ -27,7 +27,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Feed-Abruf / SSRF | `server/net.ts`; Parsen + Cache: `server/calendar.ts`; Demo: `server/demo.ts` |
 | Login, Sitzungen, Bremse | `server/auth.ts`, `server/passwords.ts`, `server/throttle.ts`; Eltern-PIN `shared/pin.ts`, `server/{elevation.ts,routes/pin.ts}`, App `src/lib/pinGate.ts`, `components/{PinHost,PinDialog}.tsx`, `header/ParentChip.tsx`, `settings/WallSettings.tsx` |
 | API | `server/routes/<bereich>.ts` (verkettet: `new Hono<Env>().get(…).post(…)`), alle in `server/routes/index.ts` (`ApiType` = Vertrag); Eingaben per `json({ feld: f.string() … })` / `whole<T>()` aus `server/validate.ts` (+ `server/events.ts` Termin-Prüfung); Client `src/api.ts` (`hono/client`, Typen kommen aus dem Server) |
-| Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList), Logik `src/lib/{date,layout}.ts` |
+| Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList; Tag heute + „Jetzt & gleich“ `NowPanel`), Logik `src/lib/{date,layout,nowNext}.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` (EventEditor: oben Was/Für wen/Wann, Rest in EventMore) |
 | Rückgängig (überall gleich) | `src/lib/undo.ts` (rein) + `src/useUndo.ts`; gelöschte Einträge blenden `useEvents`/`useTodos` aus |
 | Doppel-Tipp-Schutz | `src/lib/taps.ts` (rein) + `useTapGuard` (`src/hooks/taps.ts`): Vorschläge, Einlösen, Karten in „Mein Tag“ – nicht über `isPending` (greift zu spät) |

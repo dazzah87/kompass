@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { leftText, nowAndNext, soonText } from './nowNext';
+
+const at = (h: number, m = 0, day = 5) => new Date(2026, 11, day, h, m).toISOString();
+const ev = (id: string, s: string, e: string, allDay = false) => ({ id, start: s, end: e, allDay });
+const now = new Date(2026, 11, 5, 12, 0);
+
+describe('Jetzt & gleich', () => {
+  const list = [
+    ev('später', at(19, 30), at(22)),
+    ev('läuft', at(11), at(13)),
+    ev('vorbei', at(9), at(10)),
+    ev('gleich', at(15), at(17)),
+    ev('endet-jetzt', at(11), at(12)),
+    ev('ganztags', '2026-12-05', '2026-12-06', true),
+    ev('morgen', at(9, 0, 6), at(10, 0, 6)),
+  ];
+  it('läuft gerade: begonnen und noch nicht zu Ende; danach der Rest des Tages, sortiert', () => {
+    const r = nowAndNext(list, now);
+    expect(r.running.map((e) => e.id)).toEqual(['läuft']);
+    expect(r.next.map((e) => e.id)).toEqual(['gleich', 'später']);
+  });
+  it('höchstens max Termine unter „Gleich“', () => {
+    expect(nowAndNext(list, now, 1).next.map((e) => e.id)).toEqual(['gleich']);
+  });
+  it('Restzeit und Abstand in Worten', () => {
+    expect(leftText(ev('a', at(11), at(14)), now)).toBe('noch 2 Std.');
+    expect(leftText(ev('a', at(11), at(13, 20)), now)).toBe('noch 1 Std. 20 Min.');
+    expect(leftText(ev('a', at(11), at(12, 25)), now)).toBe('noch 25 Min.');
+    expect(soonText(ev('a', at(12, 5), at(13)), now)).toBe('in 5 Min.');
+    expect(soonText(ev('a', at(14, 10), at(15)), now)).toBe('in 2 Std. 10 Min.');
+    expect(soonText(ev('a', at(19), at(20)), now)).toBe('');
+  });
+});

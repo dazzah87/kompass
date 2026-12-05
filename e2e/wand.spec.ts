@@ -1,6 +1,9 @@
 // Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
+/** Tag in Ortszeit wie im Browser (Europe/Berlin) – in UTC wäre es kurz nach Mitternacht noch der Vortag */
+const localDay = (n: number) => new Date(Date.now() + n * 86400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+
 freshData();
 
 test.describe('Wand-Display (Kinder)', () => {
@@ -123,7 +126,7 @@ test.describe('Wand-Display (Kinder)', () => {
 
   test('Eltern-PIN: Termin löschen nur mit PIN (falsch ⇒ Hinweis, richtig ⇒ gelöscht); Eltern-Modus sichtbar, „Sperren“', async ({ page }) => {
     await adminApi('/pin', { pin: '4711' }, 'PUT');
-    await adminApi('/events', { title: 'Zahnarzt Wand', start: new Date().toISOString().slice(0, 10), end: new Date(Date.now() + 86400_000).toISOString().slice(0, 10), allDay: true, memberIds: [] });
+    await adminApi('/events', { title: 'Zahnarzt Wand', start: localDay(0), end: localDay(1), allDay: true, memberIds: [] });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Eltern-Modus (PIN)' })).toBeVisible();
@@ -166,7 +169,7 @@ test.describe('Wand-Display (Kinder)', () => {
   });
 
   test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; wird vorgelesen', async ({ page }) => {
-    const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+    const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
     await page.addInitScript(() => {
       (window as unknown as { spoken: string[] }).spoken = [];

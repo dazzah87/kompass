@@ -1,5 +1,6 @@
 // Quelltext-Hygiene: keine unsichtbaren Steuer- oder Schreibrichtungszeichen ("Trojan Source"),
 // die Code anders aussehen lassen, als er ausgefuehrt wird. In Strings/Regex immer als \uXXXX schreiben.
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -23,5 +24,12 @@ describe('Quelltext', () => {
     expect(files.length).toBeGreaterThan(100);
     const hits = files.filter((f) => INVISIBLE.test(readFileSync(f, 'utf8')));
     expect(hits).toEqual([]);
+  });
+
+  it('keine Bau- oder Zwischenstände im Projekt (gehören in .gitignore)', () => {
+    let tracked: string[];
+    try { tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n'); } catch { return; } // ohne git (z. B. Docker-Bau) nichts zu prüfen
+    const junk = /(^|\/)(dist|dev-dist|coverage|node_modules|test-results|playwright-report)\/|\.tsbuildinfo$|\.log$|(^|\/)\.DS_Store$|^\.env$|^data\/(?!\.gitkeep$)/;
+    expect(tracked.filter((f) => junk.test(f))).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 // Wichtige Nummern: Notfall, Ärzte, Schule & Kita – mit Sprechzeiten und Adresse, für alle sichtbar (auch am Wand-iPad).
 // Eltern tippen einen Eintrag an, um ihn zu ändern oder zu löschen; oben neue Nummern und Vorschläge (112, 110, 116 117).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Clock, MapPin, Pencil, Plus } from 'lucide-react';
 import { CONTACT_ICON, CONTACT_LABEL, CONTACT_PRESETS, contactIcon, groupContacts, type Contact } from '../../../shared/contacts';
 import { familyApi } from '../../apiFamily';
@@ -32,6 +32,13 @@ export function ContactsView() {
   const [edit, setEdit] = useState<Contact | 'new' | null>(null);
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
+  // Doppel-Tipp: jeder Vorschlag nur einmal unterwegs (Ref statt Zustand – greift sofort, vor dem nächsten Zeichnen)
+  const adding = useRef(new Set<string>());
+  const takePreset = (p: (typeof presets)[number]) => {
+    if (adding.current.has(p.phone)) return;
+    adding.current.add(p.phone);
+    add.mutate([p], { onSettled: () => adding.current.delete(p.phone) });
+  };
   const groups = groupContacts(list);
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
@@ -40,7 +47,7 @@ export function ContactsView() {
         <div className="contacts-bar">
           <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={18} /> Nummer eintragen</button>
           {presets.map((p) => (
-            <button key={p.phone} type="button" className="btn ghost" onClick={() => add.mutate([p])} aria-label={`Vorschlag übernehmen: ${p.name}`}>
+            <button key={p.phone} type="button" className="btn ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
               <Plus size={16} /> {contactIcon(p)} {p.name} ({p.phone})
             </button>
           ))}

@@ -20,6 +20,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
   - Aus Stundenplan, Nummern, Logins und Daten werden so 2 Reiter; ein gemerkter alter Reiter öffnet den neuen.
 - Datenstand 27 (Nummern bekommen leere Sprechzeiten/Adresse; wird beim Update automatisch umgestellt).
 
+### Fehler behoben
+- Nummern: ein schneller Doppel-Tipp auf einen Vorschlag (z. B. „Polizei“) legte die Nummer doppelt an.
+- Ein Zwischenstand der Prüfwerkzeuge war versehentlich im Projekt gelandet; eine Prüfung verhindert das jetzt.
+
 ## 0.2.0 – 2026-12-05
 
 Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktionen (unten).

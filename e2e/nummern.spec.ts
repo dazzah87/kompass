@@ -14,7 +14,10 @@ test.describe('Nummern', () => {
       await page.goto('/#/contacts');
       await expect(page.getByText('Noch keine Nummern eingetragen.')).toBeVisible();
       await page.getByRole('button', { name: /Vorschlag übernehmen: Feuerwehr/ }).click();
-      await page.getByRole('button', { name: /Vorschlag übernehmen: Polizei/ }).click();
+      await page.getByRole('button', { name: /Vorschlag übernehmen: Polizei/ }).dblclick(); // Doppel-Tipp ⇒ trotzdem nur einmal
+      await expect(page.locator('.contact-card', { hasText: 'Polizei' })).toHaveCount(1);
+      await page.waitForTimeout(500);
+      expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(1); // nur noch 116 117
       const fire = page.locator('.contact-card', { hasText: 'Feuerwehr' });
       const police = page.locator('.contact-card', { hasText: 'Polizei' });

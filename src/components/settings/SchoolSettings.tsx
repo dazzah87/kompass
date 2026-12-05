@@ -1,4 +1,4 @@
-// Reiter „Stundenplan“: fuer welche Kinder es Plaene gibt, mit direktem Weg zum Anlegen/Bearbeiten.
+// Reiter „Kinder“ → Stundenplan: fuer welche Kinder es Plaene gibt, mit direktem Weg zum Anlegen/Bearbeiten.
 import { Backpack } from 'lucide-react';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { useApp } from '../../ctx';

@@ -1,4 +1,4 @@
-// Allgemein → „Wand-iPad (Kinder)“: Eltern-PIN festlegen/ändern/entfernen; ob Kinder selbst Termine/Aufgaben anlegen dürfen.
+// Reiter „Kinder“ → „Wand-iPad (Kinder)“: Eltern-PIN festlegen/ändern/entfernen; ob Kinder selbst Termine/Aufgaben anlegen dürfen.
 // Nur am Eltern-Gerät (nicht am Wand-iPad, auch nicht im Eltern-Modus).
 import { useState } from 'react';
 import { isPin } from '../../../shared/pin';

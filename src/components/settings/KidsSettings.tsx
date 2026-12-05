@@ -1,0 +1,40 @@
+// Reiter „Kinder“: alles, was die Kinder betrifft, an einem Ort – Wand-iPad (Eltern-PIN), „Mein Tag“ mit Stufen,
+// Countdown und Belohnungen, Stundenpläne. Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist.
+import { useApp } from '../../ctx';
+import { useSaveSettings } from '../../hooks';
+import { Switch } from '../ui';
+import { Card, SetRow } from './common';
+import { RewardsSettings } from './RewardsSettings';
+import { SchoolSettings } from './SchoolSettings';
+import { WallSettings } from './WallSettings';
+
+export function KidsSettings() {
+  const { settings: s, me } = useApp();
+  const save = useSaveSettings();
+  const t = s.todos;
+  return (
+    <>
+      <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: große Bildkarten zum Abhaken, Sterne der Woche, Vorlesen.">
+        <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'an – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'aus'}>
+          <Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />
+        </SetRow>
+        {t.kidDay && (
+          <>
+            <SetRow title="Stufen" hint="mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍">
+              <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
+            </SetRow>
+            <SetRow title="Countdown für Vorfreude" hint="„noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien – wird mit vorgelesen">
+              <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
+            </SetRow>
+            <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
+              <Switch on={t.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />
+            </SetRow>
+          </>
+        )}
+      </Card>
+      {t.kidDay && t.rewards && <RewardsSettings />}
+      {me.role !== 'display' && <WallSettings />}
+      <SchoolSettings />
+    </>
+  );
+}

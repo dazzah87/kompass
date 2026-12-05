@@ -7,7 +7,7 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 26;
+export const DB_VERSION = 27;
 
 export interface Session {
   id: string;

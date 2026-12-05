@@ -37,7 +37,7 @@ export const pinRoutes = new Hono<Env>()
   /** Entsperren (Wand-iPad): gebremst wie der Login */
   .post('/pin/unlock', json({ pin: f.string() }), async (c) => {
     const hash = getDb().parentPin;
-    if (!hash) return bad(c, 'Noch keine Eltern-PIN – Eltern legen sie am eigenen Gerät fest (Einstellungen → Allgemein)');
+    if (!hash) return bad(c, 'Noch keine Eltern-PIN – Eltern legen sie am eigenen Gerät fest (Einstellungen → Kinder)');
     const r = await checkPin(c, c.req.valid('json').pin ?? '', hash);
     if (!r.ok) return r.retryAfter ? c.json({ error: `Zu viele Versuche – bitte in ${Math.ceil(r.retryAfter / 60)} Min. erneut`, retryAfter: r.retryAfter }, 429) : c.json({ error: 'PIN falsch' }, 401);
     return c.json({ left: elevate(c.get('session').id) - Date.now() }, 200);

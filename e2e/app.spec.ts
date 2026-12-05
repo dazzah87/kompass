@@ -58,7 +58,7 @@ test.describe('App', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click(); // anfangs aus
-    await page.locator('.tab', { hasText: 'Logins' }).click();
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await page.locator('.pane .card').getByRole('button', { name: 'Passwort' }).first().click();
     const bg = page.locator('.modal-bg');
     await expect(bg).toBeVisible();

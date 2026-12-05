@@ -27,14 +27,14 @@ function useFullscreen(): [boolean, () => void] {
   return [on, () => void toggleFullscreen()];
 }
 
-/** Reiter „Anzeige“: Design der Familie und alles, was nur dieses Geraet betrifft – gross und touch-freundlich. */
+/** Reiter „Anzeige“: fuer alle Geraete (Design der Familie, Ruhezeit) und was nur dieses Geraet betrifft – gross und touch-freundlich. */
 export function DisplaySettings() {
   const { settings, prefs, setPrefs, canManage } = useApp();
   const save = useSaveSettings();
   const [fs, toggleFs] = useFullscreen();
   return (
     <>
-      <Card title="Design der Familie" hint="Gilt für alle Geräte, die unten „Familie“ eingestellt haben.">
+      <Card title="Für alle Geräte" hint="Design der Familie und Ruhezeit – jedes Gerät kann unten beim Design abweichen.">
         <div className="tiles">
           {THEMES.map((t) => (
             <button key={t.id} className={`tile press${settings.theme === t.id ? ' on' : ''}`} aria-pressed={settings.theme === t.id} onClick={() => save.mutate({ theme: t.id })}>
@@ -46,6 +46,12 @@ export function DisplaySettings() {
           <SetRow title="Auto: dunkel" hint="nachts dunkel, tagsüber hell">
             <HourRange label="Dunkel" from={settings.autoDark.from} to={settings.autoDark.to}
               onFrom={(v) => save.mutate({ autoDark: { from: v } })} onTo={(v) => save.mutate({ autoDark: { to: v } })} />
+          </SetRow>
+        )}
+        {canManage && (
+          <SetRow title="Ruhezeit" hint="nachts große gedimmte Uhr + nächster Termin (je Gerät unten an/aus)">
+            <HourRange label="Ruhemodus" from={settings.display.quiet.from} to={settings.display.quiet.to}
+              onFrom={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, to: v } } })} />
           </SetRow>
         )}
       </Card>
@@ -64,15 +70,9 @@ export function DisplaySettings() {
         <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
           <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
         </SetRow>
-        <SetRow title="Ruhemodus nachts" hint={`große gedimmte Uhr + nächster Termin, ${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-Display`}>
+        <SetRow title="Ruhemodus nachts" hint={`${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-Display`}>
           <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
         </SetRow>
-        {canManage && (
-          <SetRow title="Ruhemodus-Zeit" hint="gilt für alle Geräte">
-            <HourRange label="Ruhemodus" from={settings.display.quiet.from} to={settings.display.quiet.to}
-              onFrom={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, to: v } } })} />
-          </SetRow>
-        )}
         {fullscreenSupported() && !isStandalone() && (
           <SetRow title="Vollbild" hint="ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
         )}

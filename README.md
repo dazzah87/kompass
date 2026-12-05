@@ -32,7 +32,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **Erinnerungen aufs iPhone** kurz vor Terminen (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https).
 - **Aufgaben** pro Person mit Fortschrittsring, auch täglich, an Schultagen (ohne Wochenende, Feiertage und Ferien), wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; Kinder sammeln Sterne und steigen in **Stufen** auf – vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen sie gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Am Wand-iPad öffnen Kinder „Mein Tag“ direkt aus der Leiste; ein Knopf **liest die Aufgaben vor** (eingebaute Sprachausgabe), und ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
 - **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (einschaltbar unter Einstellungen → Allgemein) – was schon draufsteht, kommt nicht doppelt drauf.
-- **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Anruf-Knopf, auch am Wand-iPad. Eltern tragen sie ein.
+- **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse, eigenen Symbolen (🚓 Polizei, 🚒 Feuerwehr …), auch am Wand-iPad. Eltern tragen sie direkt dort ein und tippen zum Ändern einen Eintrag an.
 
 **Alltag**
 - Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
@@ -61,7 +61,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Familie) |
 | Kalender-Links (iCal) | der jeweilige Anbieter | Abruf des Links | nur eingetragene Links |
 | Feiertage & Schulferien | [OpenHolidays](https://www.openholidaysapi.org) (vom Server) | nur das Bundesland-Kürzel, z. B. „BE“ | Einstellungen → Kalender (Feiertage/Ferien aus) |
-| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → „Wetter anzeigen“ |
+| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Funktionen → „Wetter“ |
 | Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
 | Erinnerungen aufs Handy | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
 | Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
@@ -79,7 +79,7 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
 Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
-Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Logins** (Konten für alle und fürs iPad).
+Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Verwaltung** (bei „Erweitert“: Konten für alle und fürs iPad, Daten & Sicherung).
 
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.

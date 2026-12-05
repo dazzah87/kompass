@@ -14,7 +14,7 @@ const SLOTS: { slot: MealSlot; label: string }[] = [
   { slot: 'breakfast', label: 'Frühstück' }, { slot: 'lunch', label: 'Mittag' }, { slot: 'dinner', label: 'Abend' },
 ];
 
-/** Vorbereitet, aber per Schalter aus (Einstellungen → Funktionen). API + Daten laufen bereits. */
+/** Vorbereitet, aber per Schalter aus (Einstellungen → Allgemein → Funktionen). API + Daten laufen bereits. */
 export function MealPlanner() {
   const { settings, canManage, go } = useApp();
   const save = useSaveSettings();

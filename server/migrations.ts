@@ -89,6 +89,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
   // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
   25: () => {},
+  // Wichtige Nummern: Sprechzeiten, Adresse und Symbol ('' = automatisch) – bestehende Einträge bekommen leere Felder.
+  26: (db) => {
+    for (const c of db.contacts ?? []) { c.hours ??= ''; c.address ??= ''; c.icon ??= ''; }
+  },
 };
 
 export function migrate(raw: Old): Db {

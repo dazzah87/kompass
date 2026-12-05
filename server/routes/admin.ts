@@ -81,7 +81,7 @@ export const adminRoutes = new Hono<Env>()
     revokeSessions(id, id === c.get('user').id ? c.get('session').id : undefined);
     return ok(c);
   })
-  /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Daten) */
+  /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Verwaltung) */
   .get('/admin/backup', adminOnly, (c) => c.json(offsiteStatus()))
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {

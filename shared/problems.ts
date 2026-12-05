@@ -6,7 +6,7 @@ export const STALE_MS = 2 * 3600_000;
 
 export interface Problem {
   id: string;
-  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Daten */
+  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Verwaltung (Daten & Sicherung) */
   action: 'reconnect' | 'look' | 'data';
   title: string;
   detail: string;

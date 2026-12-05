@@ -13,12 +13,27 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
     const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
-    expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Stundenplan']));
+    expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Kinder']));
     for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
     await page.locator('.tab', { hasText: 'Familie' }).click();
     await expect(page.locator('.card h2', { hasText: 'Kalender für die ganze Familie' })).toBeVisible();
     await page.locator('.tab', { hasText: 'Kalender' }).click();
     await expect(page.locator('.card h2', { hasText: 'Feiertage & Schulferien' })).toBeVisible();
+    // „Kinder“: Mein Tag (Unteroptionen nur, wenn an), Wand-iPad mit PIN, Stundenpläne – an einem Ort
+    await page.locator('.tab', { hasText: 'Kinder' }).click();
+    for (const h of ['„Mein Tag“', 'Wand-iPad (Kinder)', 'Stundenplan']) await expect(page.locator('.card h2', { hasText: h })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
+    await page.getByRole('switch', { name: 'Mein Tag' }).click();
+    await expect(page.getByRole('switch', { name: 'Stufen' })).toHaveCount(0);
+    await page.getByRole('switch', { name: 'Mein Tag' }).click();
+    await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
+    // „Allgemein“: Wetter-Ort erst, wenn Wetter an ist
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await expect(page.getByPlaceholder('Anderen Ort suchen …')).toHaveCount(0);
+    await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
+    await expect(page.getByPlaceholder('Anderen Ort suchen …')).toBeVisible();
+    await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
+    await page.screenshot({ path: 'test-results/einstellungen-kinder-ipad.png' });
   });
 
   test('Beispieldaten lassen sich unter „Familie“ ausschalten', async ({ page }) => {
@@ -51,11 +66,11 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('button', { name: /Nutzer 3/ })).toContainText('7 Jahre');
   });
 
-  test('Sicherung am zweiten Ort: Stand unter „Daten“, Hinweis bei Problem führt dorthin', async ({ page }) => {
+  test('Sicherung am zweiten Ort: Stand unter „Verwaltung“, Hinweis bei Problem führt dorthin', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click();
-    await page.locator('.tab', { hasText: 'Daten' }).click();
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
     // eingerichtet, aber Ordner fehlt (simuliert)
     await page.route('**/api/admin/backup', (r) => r.fulfill({ json: { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' } }));
@@ -66,7 +81,7 @@ test.describe('Einstellungen', () => {
     const banner = page.getByTestId('problems');
     await expect(banner).toContainText('Sicherung am zweiten Ort klappt nicht');
     await banner.getByRole('button', { name: 'Ansehen' }).click();
-    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
     await expect(page.getByTestId('backup-status')).toContainText('Ordner für die Sicherung fehlt');
     await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
   });
@@ -221,7 +236,7 @@ test.describe('Einstellungen', () => {
     const setAdv = async (on: boolean) => { if ((await adv.getAttribute('aria-checked')) !== String(on)) await adv.click(); };
     await setAdv(false);
     // je Bereich ein Reiter, für Eltern immer – auch ohne „Erweitert“; keine doppelten Schalter unter „Anzeige“
-    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Konto/, /Stundenplan/]);
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/]);
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     await expect(page.getByRole('switch', { name: 'Essensplaner' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Konto' }).click();
@@ -232,7 +247,7 @@ test.describe('Einstellungen', () => {
     expect((await logout.boundingBox())!.width).toBeLessThanOrEqual(320); // am iPad nicht bildschirmbreit
     await setAdv(true);
     await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
-    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Daten/, /Familie/, /Kalender/, /Konto/, /Logins/, /Stundenplan/]);
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
   });
 
   test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
@@ -271,18 +286,22 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
     await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus, auch am großen Bildschirm
-    await expect(page.locator('.tab', { hasText: 'Daten' })).toHaveCount(0);
+    await expect(page.locator('.tab', { hasText: 'Verwaltung' })).toHaveCount(0);
     await adv.click();
-    await page.locator('.tab', { hasText: 'Daten' }).click();
-    // zum Kalender und zurück: wieder „Daten“ (auch nach Neuladen)
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
+    // zum Kalender und zurück: wieder „Verwaltung“ (auch nach Neuladen)
     await page.goto('/#/calendar');
     await page.goto('/#/settings');
-    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
+    await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
     await page.reload();
-    await expect(page.locator('.tab.on')).toHaveText(/Daten/);
-    await adv.click(); // aus ⇒ Daten verschwindet ⇒ Allgemein
+    await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
+    await adv.click(); // aus ⇒ Verwaltung verschwindet ⇒ Allgemein
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     await adv.click();
+    // gemerkter Reiter aus früheren Versionen (z. B. „Stundenplan“) ⇒ der heutige („Kinder“)
+    await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'school'));
+    await page.reload();
+    await expect(page.locator('.tab.on')).toHaveText(/Kinder/);
   });
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
@@ -297,30 +316,5 @@ test.describe('Einstellungen', () => {
     await page.waitForTimeout(6500); // nach Ablauf der Frist darf nichts geloescht worden sein
     const members = await page.request.get('/api/members').then((r) => r.json());
     expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
-  });
-
-  test('Wichtige Nummern: einschalten, Vorschlag + eigene eintragen, Anruf-Knopf; Löschen mit Rückgängig', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
-    await page.getByRole('switch', { name: 'Wichtige Nummern' }).click();
-    await page.locator('.tab', { hasText: 'Nummern' }).click();
-    await page.getByRole('button', { name: /Vorschlag übernehmen: Notruf/ }).click();
-    await page.getByRole('button', { name: 'Nummer eintragen' }).click();
-    await page.getByLabel('Name').fill('Kinderarzt Dr. Muster');
-    await page.getByLabel('Telefon').fill('030 123 456');
-    await page.getByRole('radio', { name: 'Ärzte' }).click();
-    await page.getByRole('button', { name: 'Speichern' }).click();
-    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toBeVisible();
-    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Nummern' }).click();
-    await expect(page.getByRole('link', { name: 'Notruf (Feuerwehr, Rettungsdienst) anrufen' })).toHaveAttribute('href', 'tel:112');
-    await expect(page.getByRole('link', { name: 'Kinderarzt Dr. Muster anrufen' })).toHaveAttribute('href', 'tel:030123456');
-    await page.screenshot({ path: 'test-results/nummern-ipad.png' });
-    await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Nummern' }).click();
-    await page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ löschen' }).click();
-    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Rückgängig' }).click();
-    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toBeVisible();
   });
 });

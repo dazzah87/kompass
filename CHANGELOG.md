@@ -4,6 +4,22 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Neu
+- **Wichtige Nummern direkt bearbeiten:** Eltern tippen unter „Nummern“ einen Eintrag an – ändern oder löschen (mit Rückgängig). „Nummer eintragen“ und die Vorschläge (112, 110, 116 117) stehen oben. Der eigene Reiter in den Einstellungen entfällt.
+- Nummern mit **Sprechzeiten** und **Adresse** (mehrzeilig).
+- **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.
+
+### Geändert
+- **Kein Anruf-Knopf** mehr bei den Nummern (die Nummer steht groß da).
+- **Einstellungen aufgeräumt** – weniger Reiter, Zusammengehöriges an einem Ort:
+  - neuer Reiter **Kinder**: „Mein Tag“ (Stufen, Countdown, Belohnungen erscheinen nur, wenn „Mein Tag“ an ist), Belohnungen, Wand-iPad mit Eltern-PIN, Stundenpläne;
+  - **Aufgaben** nur noch für die Tafel (Spalte „Alle“, Vorlagen, Aufräumen);
+  - **Allgemein**: oben die Grundeinstellungen, darunter „Funktionen“ (Einkauf, Essen, Nummern, Urlaub, Wetter); den Wetter-Ort gibt es erst, wenn Wetter an ist;
+  - **Anzeige**: „Für alle Geräte“ (Design der Familie, Ruhezeit) und „Nur dieses Gerät“ sauber getrennt;
+  - **Verwaltung** (bei „Erweitert“) fasst Logins und Daten & Sicherung zusammen.
+  - Aus Stundenplan, Nummern, Logins und Daten werden so 2 Reiter; ein gemerkter alter Reiter öffnet den neuen.
+- Datenstand 27 (Nummern bekommen leere Sprechzeiten/Adresse; wird beim Update automatisch umgestellt).
+
 ## 0.2.0 – 2026-12-05
 
 Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktionen (unten).

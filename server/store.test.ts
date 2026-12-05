@@ -278,8 +278,15 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 25 } as Record<string, unknown>;
     const before = structuredClone({ members: old.members, timetables: old.timetables });
     const db = migrate(old);
-    expect(db.version).toBe(26);
+    expect(db.version).toBeGreaterThanOrEqual(26);
     expect({ members: db.members, timetables: db.timetables }).toEqual(before);
+  });
+
+  it('v26 → 27: Nummern bekommen leere Sprechzeiten, Adresse und Symbol (automatisch); Rest bleibt', () => {
+    const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(27);
+    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '' }]);
   });
 
   it('neue Einrichtung: Wetter aus', () => {

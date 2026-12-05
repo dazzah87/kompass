@@ -1,5 +1,5 @@
 // Belohnungen einlösen (Kind, in „Mein Tag“): große Bildkarten mit Preis; was noch zu teuer ist, zeigt „noch N ⭐“.
-// Einlösen ohne Rückfrage – mit „Rückgängig“ (vertippt); Eltern sehen es unter Einstellungen → Aufgaben und haken es ab.
+// Einlösen ohne Rückfrage – mit „Rückgängig“ (vertippt); Eltern sehen es unter Einstellungen → Kinder und haken es ab.
 import { familyApi } from '../../apiFamily';
 import type { Member } from '../../../shared/types';
 import { useApp } from '../../ctx';

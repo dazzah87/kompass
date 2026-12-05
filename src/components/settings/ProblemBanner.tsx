@@ -4,8 +4,8 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useProblems } from '../../hooks';
 
-/** onLook(tab): passender Reiter (Kalender-Probleme → Familie, Sicherung → Daten) */
-export function ProblemBanner({ onLook }: { onLook: (tab: 'family' | 'data') => void }) {
+/** onLook(tab): passender Reiter (Kalender-Probleme → Familie, Sicherung → Verwaltung) */
+export function ProblemBanner({ onLook }: { onLook: (tab: 'family' | 'admin') => void }) {
   const { canManage, isAdmin } = useApp();
   const problems = useProblems(canManage, isAdmin);
   if (!problems.length) return null;
@@ -17,7 +17,7 @@ export function ProblemBanner({ onLook }: { onLook: (tab: 'family' | 'data') => 
           <div className="grow"><b>{p.title}</b><span className="hint">{p.detail}</span></div>
           {p.action === 'reconnect' && p.provider
             ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={15} /> Neu verbinden</a>
-            : <button className="btn ghost sm" onClick={() => onLook(p.action === 'data' ? 'data' : 'family')}>Ansehen</button>}
+            : <button className="btn ghost sm" onClick={() => onLook(p.action === 'data' ? 'admin' : 'family')}>Ansehen</button>}
         </div>
       ))}
     </div>

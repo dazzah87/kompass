@@ -5,16 +5,21 @@
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
 .contact-group h2 { margin: 0 0 8px; font-size: 18px; font-weight: 750; }
 .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 10px; }
-.contact-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--soft); }
-.contact-card .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.contacts-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
+.contact-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
+.contact-card .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.contact-ico { font-size: 30px; line-height: 1.2; flex: none; }
+.contact-pen { flex: none; color: var(--muted); margin-top: 4px; }
+.contact-line { display: flex; gap: 6px; align-items: flex-start; white-space: pre-line; font-weight: 600; font-size: 14px; }
+.contact-line svg { flex: none; margin-top: 2px; color: var(--muted); }
 .contact-card b { font-size: 16px; }
 .contact-phone { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .contact-card small { color: var(--muted); font-weight: 600; }
 .contact-group.emergency .contact-card { box-shadow: inset 4px 0 0 var(--brass); }
-.btn.call { min-height: 48px; flex: none; text-decoration: none; }
 .contacts-empty { align-items: center; gap: 8px; }
-.contact-row { gap: 6px; }
-.contact-edit { text-align: left; display: flex; flex-direction: column; min-height: 44px; justify-content: center; }
+.icon-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-pick .chip-btn.emoji { font-size: 22px; min-width: 44px; padding: 0 6px; }
 
 /* Belohnungen: Einlösen (Kind) */
 .reward-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }

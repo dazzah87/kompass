@@ -1,44 +1,72 @@
-// Wichtige Nummern: Notfall, Ärzte, Schule & Kita – große Anruf-Knöpfe, für alle sichtbar (auch am Wand-iPad).
-import { Phone } from 'lucide-react';
-import { CONTACT_ICON, CONTACT_LABEL, groupContacts, telHref } from '../../../shared/contacts';
+// Wichtige Nummern: Notfall, Ärzte, Schule & Kita – mit Sprechzeiten und Adresse, für alle sichtbar (auch am Wand-iPad).
+// Eltern tippen einen Eintrag an, um ihn zu ändern oder zu löschen; oben neue Nummern und Vorschläge (112, 110, 116 117).
+import { useState } from 'react';
+import { Clock, MapPin, Pencil, Plus } from 'lucide-react';
+import { CONTACT_ICON, CONTACT_LABEL, CONTACT_PRESETS, contactIcon, groupContacts, type Contact } from '../../../shared/contacts';
+import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
-import { useContacts } from '../../hooks';
+import { CONTACT_KEYS, useContacts, useFamilyMutation } from '../../hooks';
+import { ContactForm } from './ContactForm';
+
+const digits = (s: string) => s.replace(/\D/g, '');
+
+function Details({ c }: { c: Contact }) {
+  const { members } = useApp();
+  const who = c.memberIds.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ');
+  return (
+    <span className="grow">
+      <b>{c.name}</b>
+      <span className="contact-phone">{c.phone}</span>
+      {c.hours && <span className="contact-line"><Clock size={15} aria-hidden /><span>{c.hours}</span></span>}
+      {c.address && <span className="contact-line"><MapPin size={15} aria-hidden /><span>{c.address}</span></span>}
+      {c.note && <small>{c.note}</small>}
+      {who && <small className="contact-who">für {who}</small>}
+    </span>
+  );
+}
 
 export function ContactsView() {
-  const { members, canManage, go } = useApp();
+  const { canManage } = useApp();
   const contacts = useContacts();
-  const groups = groupContacts(contacts.data ?? []);
+  const list = contacts.data ?? [];
+  const [edit, setEdit] = useState<Contact | 'new' | null>(null);
+  const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
+  const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
+  const groups = groupContacts(list);
   if (contacts.isPending) return <div className="empty">Lade …</div>;
-  if (!groups.length) {
-    return (
-      <div className="card contacts-empty">
-        <p className="empty">Noch keine Nummern eingetragen.</p>
-        {canManage
-          ? <button className="btn" onClick={() => go('settings')}>In den Einstellungen unter „Nummern“ eintragen</button>
-          : <p className="hint">Eltern tragen sie in den Einstellungen ein.</p>}
-      </div>
-    );
-  }
   return (
     <div className="contacts">
-      {groups.map(([kind, list]) => (
+      {canManage && (
+        <div className="contacts-bar">
+          <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={18} /> Nummer eintragen</button>
+          {presets.map((p) => (
+            <button key={p.phone} type="button" className="btn ghost" onClick={() => add.mutate([p])} aria-label={`Vorschlag übernehmen: ${p.name}`}>
+              <Plus size={16} /> {contactIcon(p)} {p.name} ({p.phone})
+            </button>
+          ))}
+        </div>
+      )}
+      {!groups.length && (
+        <div className="card contacts-empty">
+          <p className="empty">Noch keine Nummern eingetragen.</p>
+          {!canManage && <p className="hint">Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).</p>}
+        </div>
+      )}
+      {groups.map(([kind, items]) => (
         <section key={kind} className={`contact-group ${kind}`}>
           <h2>{CONTACT_ICON[kind]} {CONTACT_LABEL[kind]}</h2>
           <div className="contact-grid">
-            {list.map((c) => (
-              <div key={c.id} className="contact-card">
-                <div className="grow">
-                  <b>{c.name}</b>
-                  <span className="contact-phone">{c.phone}</span>
-                  {c.note && <small>{c.note}</small>}
-                  {c.memberIds.length > 0 && <small className="contact-who">für {c.memberIds.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ')}</small>}
-                </div>
-                <a className="btn call press" href={telHref(c.phone)} aria-label={`${c.name} anrufen`}><Phone size={20} /> Anrufen</a>
-              </div>
-            ))}
+            {items.map((c) => canManage
+              ? (
+                <button key={c.id} type="button" className="contact-card press" onClick={() => setEdit(c)} title="Ändern">
+                  <span className="contact-ico" aria-hidden>{contactIcon(c)}</span><Details c={c} /><Pencil size={18} className="contact-pen" aria-label="ändern" />
+                </button>
+              )
+              : <div key={c.id} className="contact-card"><span className="contact-ico" aria-hidden>{contactIcon(c)}</span><Details c={c} /></div>)}
           </div>
         </section>
       ))}
+      {edit && <ContactForm contact={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
     </div>
   );
 }

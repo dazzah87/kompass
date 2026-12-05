@@ -42,7 +42,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | PATCH/DELETE · POST `…/refresh` | `/sync/accounts/:id` `{enabled:{calId:bool}, defaultCalendarId}` | Eltern | Konto verwalten |
 | POST | `/sync/events` `{accountId, calendarId, …Termin}` | Eltern | Termin im Online-Kalender anlegen |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
-| GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 100 Tage) |
+| GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 400 Tage – die Urlaubsansicht fragt ein Jahr ab) |
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |

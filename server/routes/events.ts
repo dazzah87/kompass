@@ -13,11 +13,15 @@ const find = (id: string) => getDb().events.find((e) => e.id === id);
 
 /** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Alle Rollen duerfen das.
  *  Ausführliche Prüfung eines Termins: parseEvent (server/events.ts) */
+/** Längster abfragbarer Zeitraum in Tagen */
+export const MAX_RANGE_DAYS = 400;
+
 export const eventRoutes = new Hono<Env>()
   .get('/events', async (c) => {
     const from = new Date(c.req.query('from') ?? '');
     const to = new Date(c.req.query('to') ?? '');
-    if (Number.isNaN(+from) || Number.isNaN(+to) || to < from || +to - +from > 100 * 86400_000) return bad(c, 'from/to ungültig');
+    // höchstens gut 13 Monate (Urlaubsansicht zeigt ein Jahr) – schützt vor Riesen-Abfragen
+    if (Number.isNaN(+from) || Number.isNaN(+to) || to < from || +to - +from > MAX_RANGE_DAYS * 86400_000) return bad(c, 'from/to ungültig');
     return c.json(await getEvents(from, to), 200);
   })
 

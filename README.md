@@ -24,6 +24,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste.
 - **Karte im Termin** (standardmäßig aus): Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; eingeschaltet schlägt Kompass ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Einschalten unter Einstellungen → Kalender.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
+- **Urlaubsansicht** (einschaltbar unter Einstellungen → Allgemein): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage. Dazu Tipps: **Brückentage** („1 Urlaubstag ⇒ 4 Tage frei“), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen.
 
 **Schule & Kinder**
 - **Stundenplan** pro Kind, von Hand eingetragen; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten.
@@ -33,7 +34,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** zusammen mit dem Essensplaner (Einstellungen → Allgemein) – was schon draufsteht, kommt nicht doppelt drauf.
 
 **Alltag**
-- Uhr, Wetter, Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
+- Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
 - Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten.
 - Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
 

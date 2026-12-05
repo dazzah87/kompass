@@ -92,3 +92,17 @@ describe('Formular: Beginn verschieben und „Mehr“-Zusammenfassung', () => {
     expect(moreSummary({ ...base, repeat: 'weekly', pauseInHolidays: true, location: ' Halle ', notes: 'x' }, label, 'Google')).toBe('Wöchentlich, nicht in den Ferien · Halle · Notiz · Google');
   });
 });
+
+describe('Urlaub eintragen', () => {
+  it('Entwurf aus der Urlaubsansicht: ganztägig, „Urlaub“, eine Woche (oder bis zum gewählten Ende), ganze Familie', () => {
+    const f = initialForm({ start: new Date(2027, 6, 5), vacation: true }, 'm-1');
+    expect(f).toMatchObject({ title: 'Urlaub', allDay: true, date: '2027-07-05', endDate: '2027-07-11', vacation: true, memberIds: [] });
+    expect(initialForm({ start: new Date(2027, 6, 5), end: new Date(2027, 6, 9), vacation: true }, null).endDate).toBe('2027-07-09');
+    const v = formToInput(f);
+    expect(v).toMatchObject({ allDay: true, start: '2027-07-05', end: '2027-07-12', vacation: true });
+    expect(moreSummary(f, () => '')).toBe('Urlaub');
+  });
+  it('normaler Termin: kein Urlaub', () => {
+    expect(initialForm({ start: new Date(2027, 6, 5, 10) }, null).vacation).toBe(false);
+  });
+});

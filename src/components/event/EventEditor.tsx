@@ -59,7 +59,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         <EventWhen f={f} setF={setF} multi={multi} />
         <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}
-          schoolHolidays={settings.holidays.school} targets={!mustChoose && options.length > 1 ? targets : undefined} />
+          schoolHolidays={settings.holidays.school} vacations={settings.features.vacation} targets={!mustChoose && options.length > 1 ? targets : undefined} />
 
         {err && <div className="note err">{err}</div>}
         {askDelete && recurring ? (

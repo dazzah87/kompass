@@ -124,6 +124,8 @@ export interface LocalEvent {
   skip: string[];
   /** Serie faellt in den Schulferien aus (z. B. Training, AG) – nach den eingestellten Bundeslaendern */
   pauseInHolidays?: boolean;
+  /** Urlaub: erscheint in der Urlaubsansicht (Jahresüberblick zum Planen) */
+  vacation?: boolean;
   createdBy: string | null;
   updatedAt: string;
 }

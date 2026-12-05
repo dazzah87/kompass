@@ -36,7 +36,7 @@ export interface Settings {
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean };
   /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
    *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
-  features: { mealPlanner: boolean; weather: boolean };
+  features: { mealPlanner: boolean; weather: boolean; vacation: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
   holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true },
-  features: { mealPlanner: false, weather: false },
+  features: { mealPlanner: false, weather: false, vacation: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
 
@@ -117,6 +117,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   next.features = {
     mealPlanner: or(bool(pf.mealPlanner), cur.features.mealPlanner),
     weather: or(bool(pf.weather), cur.features.weather ?? DEFAULT_SETTINGS.features.weather),
+    vacation: or(bool(pf.vacation), cur.features.vacation ?? DEFAULT_SETTINGS.features.vacation),
   };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;

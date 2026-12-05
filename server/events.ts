@@ -56,6 +56,7 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       // Ausnahmen gelten nur fuer dieselbe Serie: bei geaendertem Beginn/Rhythmus verwerfen
       skip: prev && prev.start === start && prev.repeat === repeat ? prev.skip : [],
       pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
+      vacation: (typeof b.vacation === 'boolean' ? b.vacation : prev?.vacation ?? false) ? true : undefined,
     },
   };
 }

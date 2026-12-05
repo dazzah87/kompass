@@ -26,7 +26,7 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log   # Format: XXXX-XXXX-XX
 ```
 
 Der Dienst startet bei der Anmeldung am Mac und nach einem Absturz neu. Log: `~/Library/Logs/Kompass/server.log`.
-Nach einem Update: `npm install && npm run build && npm run service:install`.
+Aktualisieren: `npm run update` (holt, baut, startet neu und geht bei Fehlern automatisch zurück – siehe unten).
 
 ### Server anhalten (damit er nicht ständig im Hintergrund läuft)
 

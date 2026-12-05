@@ -39,4 +39,13 @@ describe('parseEvent', () => {
     expect(parseEvent({ repeat: 'daily' }, prev)).toMatchObject({ v: { skip: [] } });
     expect(parseEvent({ repeat: 'none' }, prev)).toMatchObject({ v: { repeatUntil: null } });
   });
+
+  it('Urlaub: Häkchen wird gespeichert, bleibt beim Bearbeiten, lässt sich abwählen; sonst nicht gesetzt', () => {
+    const on = parseEvent({ ...timed, vacation: true });
+    expect(on).toMatchObject({ ok: true, v: { vacation: true } });
+    expect(parseEvent(timed)).toMatchObject({ ok: true, v: { vacation: undefined } });
+    const prev = { id: 'e', ...timed, allDay: false, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], vacation: true, createdBy: null, updatedAt: '' };
+    expect(parseEvent({ title: 'Ostsee' }, prev)).toMatchObject({ v: { vacation: true } });
+    expect(parseEvent({ vacation: false }, prev)).toMatchObject({ v: { vacation: undefined } });
+  });
 });

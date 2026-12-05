@@ -59,10 +59,10 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/kalender.spec.ts`, `e2e/aufgaben.spec.ts`, `e2e/einstellungen.spec.ts`, `e2e/stundenplan.spec.ts`, `e2e/app.spec.ts`, `e2e/wand.spec.ts` (Wand-Display: abhaken ja, löschen nein).
+`e2e/kalender.spec.ts`, `e2e/aufgaben.spec.ts`, `e2e/einstellungen.spec.ts`, `e2e/stundenplan.spec.ts`, `e2e/app.spec.ts`, `e2e/wand.spec.ts` (Wand-Display: abhaken ja, löschen und ziehen nein, „Mein Tag“), `e2e/urlaub.spec.ts` (Urlaubsansicht), `e2e/visual.spec.ts` (Bildvergleich).
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
-Das Zurücksetzen (`POST /api/test/reset`) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
+Das Zurücksetzen (`POST /api/test/reset`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
 Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
 
 ### Bildvergleich
@@ -76,7 +76,7 @@ Beschriftung fällt auf. Weil Chromium-Versionen Schrift minimal anders glätten
 
 Nach einer **gewollten** Design-Änderung die Bilder erneuern:
 - lokal: `E2E_CHROMIUM=<pfad> npm run e2e:bilder`
-- GitHub: Actions → „Referenzbilder“ → *Run workflow* (`.github/workflows/bilder.yml`), Artefakt `referenzbilder-ci` nach `e2e/visual.spec.ts-snapshots/` kopieren, committen.
+- GitHub: Actions → „Referenzbilder“ → *Run workflow* auf dem eigenen Zweig (`.github/workflows/bilder.yml`) – erzeugt die `*-ci.png` und committet sie selbst auf diesen Zweig.
 
 Schlägt der Vergleich fehl, liegen Ist-Bild, Soll-Bild und Unterschied im Artefakt `playwright-ergebnisse`.
 

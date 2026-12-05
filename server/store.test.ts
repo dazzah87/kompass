@@ -244,8 +244,18 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 21 } as Record<string, unknown>;
     const todos = structuredClone((old as { todos: unknown[] }).todos);
     const db = migrate(old);
-    expect(db.version).toBe(22);
+    expect(db.version).toBeGreaterThanOrEqual(22);
     expect(db.todos).toEqual(todos);
+  });
+
+  it('v22 → 23: Urlaubsansicht anfangs aus, Termine unverändert', () => {
+    const old = { ...seed(), version: 22 } as Record<string, unknown>;
+    delete (old.settings as { features: Record<string, unknown> }).features.vacation;
+    const events = structuredClone((old as { events: unknown[] }).events);
+    const db = migrate(old);
+    expect(db.version).toBe(23);
+    expect(db.settings.features.vacation).toBe(false);
+    expect(db.events).toEqual(events);
   });
 
   it('neue Einrichtung: Wetter aus', () => {

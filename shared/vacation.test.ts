@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { bridges, daysOf, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips } from './vacation';
+
+type E = Parameters<typeof planDays>[0][number];
+const ev = (over: Partial<E>): E => ({ title: 'X', start: '2027-05-01', end: '2027-05-02', allDay: true, origin: 'local', memberIds: [], ...over });
+const holiday = (day: string, title: string): E => ev({ title: `🎉 ${title}`, start: day, end: addOne(day), origin: 'holiday', calendarName: 'Gesetzlicher Feiertag' });
+const ferien = (start: string, endExcl: string, title = 'Pfingstferien'): E => ev({ title: `🎒 ${title}`, start, end: endExcl, origin: 'holiday', calendarName: 'Schulferien' });
+function addOne(d: string) { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
+
+describe('Urlaub erkennen', () => {
+  it('eigener Termin mit Häkchen oder Ganztags-Termin mit „Urlaub“ im Titel – nicht Feiertage/Geburtstage', () => {
+    expect(isVacation(ev({ local: { vacation: true } as never }))).toBe(true);
+    expect(isVacation(ev({ title: 'Urlaub Ostsee', origin: 'remote' }))).toBe(true);
+    expect(isVacation(ev({ title: 'Urlaub Ostsee', allDay: false }))).toBe(false);
+    expect(isVacation(ev({ title: 'Urlaubstag (Feiertag)', origin: 'holiday' }))).toBe(false);
+    expect(isVacation(ev({ title: 'Zahnarzt' }))).toBe(false);
+  });
+  it('gemeinsam: ganze Familie oder mindestens zwei Personen', () => {
+    expect(isShared({ memberIds: [] })).toBe(true);
+    expect(isShared({ memberIds: ['a', 'b'] })).toBe(true);
+    expect(isShared({ memberIds: ['a'] })).toBe(false);
+  });
+  it('Tage eines Termins: ganztags Ende ausschließlich; mit Uhrzeit jeder berührte Tag', () => {
+    expect(daysOf({ start: '2027-05-01', end: '2027-05-04', allDay: true })).toEqual(['2027-05-01', '2027-05-02', '2027-05-03']);
+    expect(daysOf({ start: '2027-05-01T08:00:00Z', end: '2027-05-02T10:00:00Z', allDay: false })).toEqual(['2027-05-01', '2027-05-02']);
+  });
+});
+
+describe('Jahresüberblick', () => {
+  it('Tag kennt Wochenende, Feiertag, Ferien, Urlaub, Geburtstag', () => {
+    const days = planDays([
+      holiday('2027-05-06', 'Christi Himmelfahrt'), ferien('2027-05-18', '2027-05-22'),
+      ev({ title: 'Urlaub', start: '2027-05-19', end: '2027-05-21', local: { vacation: true } as never, memberIds: ['a'] }),
+      ev({ title: '🎂 Nutzer 1 wird 9', start: '2027-05-20', end: '2027-05-21', origin: 'birthday' }),
+      ev({ title: 'Zahnarzt', start: '2027-05-20', end: '2027-05-21' }),
+    ], '2027-05-01', '2027-05-31');
+    expect(days.size).toBe(31);
+    expect(days.get('2027-05-01')!.weekend).toBe(true); // Samstag
+    expect(days.get('2027-05-06')!.holiday).toBe('Christi Himmelfahrt');
+    expect(days.get('2027-05-18')!.school).toBe('Pfingstferien');
+    expect(days.get('2027-05-22')!.school).toBeUndefined();
+    expect(days.get('2027-05-20')).toMatchObject({ vacation: [{ title: 'Urlaub', shared: false }], birthdays: ['Nutzer 1 wird 9'] });
+  });
+});
+
+describe('Brückentage', () => {
+  const may = (extra: E[] = []) => planDays([holiday('2027-05-06', 'Christi Himmelfahrt'), ...extra], '2027-05-01', '2027-05-31');
+  it('Feiertag am Donnerstag ⇒ Freitag nehmen, 4 Tage frei', () => {
+    expect(bridges(may())).toEqual([{ take: ['2027-05-07'], from: '2027-05-06', to: '2027-05-09', total: 4, reason: 'Christi Himmelfahrt', inSchoolHolidays: false }]);
+  });
+  it('Feiertag am Mittwoch ⇒ zwei Möglichkeiten mit je 2 Urlaubstagen, 5 Tage frei', () => {
+    const r = bridges(planDays([holiday('2027-11-17', 'Buß- und Bettag')], '2027-11-01', '2027-11-30'));
+    expect(r.map((b) => [b.take, b.total])).toEqual([[['2027-11-15', '2027-11-16'], 5], [['2027-11-18', '2027-11-19'], 5]]);
+  });
+  it('nur Wochenende drumherum ist kein Brückentag; schon Urlaub ⇒ kein Tipp; in den Ferien markiert', () => {
+    expect(bridges(planDays([], '2027-05-01', '2027-05-31'))).toEqual([]);
+    expect(bridges(may([ev({ start: '2027-05-07', end: '2027-05-08', local: { vacation: true } as never })]))).toEqual([]);
+    expect(bridges(may([ferien('2027-05-07', '2027-05-08')]))[0]!.inSchoolHolidays).toBe(true);
+  });
+});
+
+describe('Schulferien und Urlaube', () => {
+  it('Ferien-Abschnitte: Arbeitstage und wie viele davon mit Urlaub', () => {
+    const days = planDays([
+      ferien('2027-05-17', '2027-05-29'), holiday('2027-05-17', 'Pfingstmontag'),
+      ev({ title: 'Urlaub', start: '2027-05-18', end: '2027-05-20', local: { vacation: true } as never }),
+    ], '2027-05-01', '2027-05-31');
+    expect(schoolBlocks(days)).toEqual([{ name: 'Pfingstferien', from: '2027-05-17', to: '2027-05-28', workdays: 9, covered: 2 }]);
+  });
+  it('Urlaube mit benötigten Urlaubstagen (ohne Wochenende/Feiertage), sortiert, nur im Zeitraum', () => {
+    const evs = [
+      ev({ title: 'Urlaub Ostsee', start: '2027-05-03', end: '2027-05-10', local: { vacation: true } as never }),
+      holiday('2027-05-06', 'Christi Himmelfahrt'),
+      ev({ title: 'Urlaub früher', start: '2026-01-01', end: '2026-01-05', local: { vacation: true } as never }),
+    ];
+    const days = planDays(evs, '2027-05-01', '2027-05-31');
+    expect(trips(evs, days)).toEqual([{ title: 'Urlaub Ostsee', from: '2027-05-03', to: '2027-05-09', days: 7, shared: true, memberIds: [], workdays: 4 }]);
+  });
+});
+
+describe('monthsFrom', () => {
+  it('12 Monate ab dem aktuellen, über den Jahreswechsel; blättern um 12 zurück/vor', () => {
+    expect(monthsFrom('2026-12-05', 0)).toEqual(['2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01', '2027-05-01',
+      '2027-06-01', '2027-07-01', '2027-08-01', '2027-09-01', '2027-10-01', '2027-11-01']);
+    expect(monthsFrom('2026-12-05', -12)[0]).toBe('2025-12-01');
+    expect(monthsFrom('2026-12-05', 12)[11]).toBe('2028-11-01');
+  });
+});

@@ -1,0 +1,121 @@
+// Urlaubsansicht (rein): ein Jahr auf einen Blick – Urlaube, Schulferien, Feiertage, Geburtstage – und Tipps zum Planen
+// (Brückentage, Schulferien ohne Urlaub). Alle Tage als YYYY-MM-DD; Ganztags-Enden sind ausschließlich (wie im Kalender).
+import type { CalendarEvent } from './types.ts';
+import { addDay, weekday } from './zone.ts';
+
+type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
+
+/** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google). */
+export const isVacation = (e: Ev) =>
+  Boolean(e.local?.vacation) || (e.allDay && e.origin !== 'holiday' && e.origin !== 'birthday' && /urlaub/i.test(e.title));
+
+/** Gemeinsam = für die ganze Familie (niemand gewählt) oder für mindestens zwei Personen */
+export const isShared = (e: Pick<CalendarEvent, 'memberIds'>) => e.memberIds.length !== 1;
+
+/** Tage, die ein Termin abdeckt (Ganztags: Ende ausschließlich; mit Uhrzeit: jeder berührte Tag) */
+export function daysOf(e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>): string[] {
+  const first = e.start.slice(0, 10);
+  const last = e.allDay ? addDay(e.end.slice(0, 10), -1) : e.end.slice(0, 10);
+  const out: string[] = [];
+  for (let d = first; d <= last && out.length < 400; d = addDay(d, 1)) out.push(d);
+  return out.length ? out : [first];
+}
+
+export interface PlanDay {
+  weekend: boolean;
+  /** Name des gesetzlichen Feiertags */
+  holiday?: string;
+  /** Name der Schulferien */
+  school?: string;
+  vacation: { title: string; shared: boolean; memberIds: string[] }[];
+  birthdays: string[];
+}
+
+const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '');
+
+/** Jeder Tag im Zeitraum [from, to] mit allem, was für die Planung zählt */
+export function planDays(events: Ev[], from: string, to: string): Map<string, PlanDay> {
+  const map = new Map<string, PlanDay>();
+  for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], birthdays: [] });
+  for (const e of events) {
+    const vac = isVacation(e);
+    if (!vac && e.origin !== 'holiday' && e.origin !== 'birthday') continue;
+    for (const d of daysOf(e)) {
+      const p = map.get(d);
+      if (!p) continue;
+      if (vac) p.vacation.push({ title: e.title, shared: isShared(e), memberIds: e.memberIds });
+      else if (e.origin === 'birthday') p.birthdays.push(strip(e.title));
+      else if (e.calendarName === 'Schulferien') p.school ??= strip(e.title);
+      else p.holiday ??= strip(e.title);
+    }
+  }
+  return map;
+}
+
+/** Frei ohne Urlaubstag: Wochenende oder Feiertag */
+const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
+
+export interface Bridge {
+  /** Urlaubstage, die man nehmen müsste */
+  take: string[];
+  /** frei am Stück: von – bis */
+  from: string; to: string; total: number;
+  /** Anlass, z. B. „Christi Himmelfahrt“ */
+  reason: string;
+  /** Kinder haben an den Urlaubstagen ohnehin Schulferien */
+  inSchoolHolidays: boolean;
+}
+
+/** Brückentage: 1–2 Arbeitstage zwischen freien Tagen (mit mindestens einem Feiertag) ⇒ mindestens 4 Tage am Stück frei */
+export function bridges(days: Map<string, PlanDay>): Bridge[] {
+  const keys = [...days.keys()];
+  const out: Bridge[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    const p = days.get(keys[i]!)!;
+    if (off(p) || i === 0 || !off(days.get(keys[i - 1]!)!)) continue; // Beginn einer Lücke nach freien Tagen
+    let j = i;
+    while (j < keys.length && !off(days.get(keys[j]!)!)) j++;
+    const take = keys.slice(i, j);
+    if (take.length > 2 || j >= keys.length) continue;
+    let a = i - 1; while (a > 0 && off(days.get(keys[a - 1]!)!)) a--;
+    let b = j; while (b + 1 < keys.length && off(days.get(keys[b + 1]!)!)) b++;
+    const span = keys.slice(a, b + 1);
+    const reason = span.map((k) => days.get(k)!.holiday).find(Boolean);
+    if (!reason || span.length < 4) continue; // nur Wochenende drumherum: kein Brückentag
+    if (take.every((k) => days.get(k)!.vacation.length)) continue; // schon Urlaub eingetragen
+    out.push({ take, from: keys[a]!, to: keys[b]!, total: span.length, reason, inSchoolHolidays: take.every((k) => days.get(k)!.school) });
+  }
+  return out;
+}
+
+export interface Block { name: string; from: string; to: string; workdays: number; covered: number }
+
+/** Schulferien als Abschnitte: wie viele Arbeitstage, wie viele davon mit (irgendeinem) Urlaub – hilft, Betreuung zu planen */
+export function schoolBlocks(days: Map<string, PlanDay>): Block[] {
+  const out: Block[] = [];
+  let cur: Block | null = null;
+  for (const [d, p] of days) {
+    if (!p.school) { cur = null; continue; }
+    if (!cur || cur.name !== p.school || addDay(cur.to, 1) !== d) out.push((cur = { name: p.school, from: d, to: d, workdays: 0, covered: 0 }));
+    cur.to = d;
+    if (!off(p)) { cur.workdays++; if (p.vacation.length) cur.covered++; }
+  }
+  return out;
+}
+
+export interface Trip { title: string; from: string; to: string; days: number; shared: boolean; memberIds: string[]; workdays: number }
+
+/** Urlaube im Zeitraum (zusammengefasst je Termin) mit benötigten Urlaubstagen (Arbeitstage ohne Feiertage) */
+export function trips(events: Ev[], days: Map<string, PlanDay>): Trip[] {
+  return events.filter(isVacation).map((e) => {
+    const ds = daysOf(e);
+    const workdays = ds.filter((d) => { const p = days.get(d); return p ? !off(p) : weekday(d) <= 5; }).length;
+    return { title: e.title, from: ds[0]!, to: ds[ds.length - 1]!, days: ds.length, shared: isShared(e), memberIds: e.memberIds, workdays };
+  }).filter((t) => days.has(t.from) || days.has(t.to)).sort((a, b) => a.from.localeCompare(b.from));
+}
+
+/** Erster Tag von 12 Monaten ab dem Monat von `today` (YYYY-MM-DD), verschoben um `shift` Monate */
+export function monthsFrom(today: string, shift: number): string[] {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)) - 1 + shift;
+  return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m + i, 1)).toISOString().slice(0, 10));
+}

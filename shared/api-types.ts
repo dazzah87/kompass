@@ -6,7 +6,7 @@ export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartia
 /** PUT /settings: nur, was sich aendert */
 export type SettingsPatch = DeepPartial<Settings>;
 /** POST/PATCH /events (und Online-Kalender): was ein Termin enthaelt */
-export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean };
+export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean; vacation?: boolean };
 /** PUT /timetables/:memberId – `previousValidFrom`: beim Bearbeiten das bisherige „gilt ab“ (ersetzt den alten Plan) */
 export type TimetableInput = Omit<Timetable, 'memberId'> & { previousValidFrom?: string | null };
 

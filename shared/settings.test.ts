@@ -68,11 +68,22 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true });
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false });
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { mealPlanner: true } }).features.weather).toBe(true);
     expect(normalizeSettings(on).features.weather).toBe(true);
   });
 });
+
+describe('Urlaubsansicht', () => {
+  it('anfangs aus, einschaltbar, bleibt an', () => {
+    expect(DEFAULT_SETTINGS.features.vacation).toBe(false);
+    const on = mergeSettings(DEFAULT_SETTINGS, { features: { vacation: true } });
+    expect(on.features.vacation).toBe(true);
+    expect(mergeSettings(on, { features: { weather: true } }).features.vacation).toBe(true);
+    expect(normalizeSettings({ features: { vacation: 'ja' } }).features.vacation).toBe(false);
+  });
+});
+

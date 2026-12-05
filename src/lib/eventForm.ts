@@ -17,17 +17,21 @@ export interface EventForm {
   repeatUntil: string;
   /** Serie faellt in den Schulferien aus */
   pauseInHolidays: boolean;
+  /** Urlaub (Urlaubsansicht) */
+  vacation: boolean;
   location: string;
   notes: string;
 }
 
-export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[] };
+/** Entwurf; vacation = „Urlaub eintragen“ (ganztägig, eine Woche vorbelegt bzw. bis `end`) */
+export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
 const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id' in x;
 
 function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'location' | 'notes'> & Partial<LocalEvent>): EventForm {
   const base = {
     title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
     repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '', pauseInHolidays: e.pauseInHolidays ?? false,
+    vacation: e.vacation ?? false,
   };
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
   const s = new Date(e.start);
@@ -38,13 +42,18 @@ function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'm
 /** Formular aus Termin (bei Serien: die ganze Serie) oder Entwurf. */
 export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember: string | null, now = new Date()): EventForm {
   if (isEvent(src)) return fromLocal(src.local ?? src);
+  if (src.vacation) {
+    const date = dayKey(src.start);
+    return { title: 'Urlaub', allDay: true, date, endDate: dayKey(src.end ?? addDays(src.start, 6)), from: '09:00', to: '10:00',
+      memberIds: src.memberIds ?? [], repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, location: '', notes: '' };
+  }
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;
   const start = src.allDay || (s.getHours() === 0 && s.getMinutes() === 0) ? new Date(new Date(s).setHours(Math.min(now.getHours() + 1, 22), 0, 0, 0)) : s;
   const end = addHours(start, 1);
   return {
     title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: format(start, 'HH:mm'), to: format(end, 'HH:mm'),
-    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, location: '', notes: '',
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, location: '', notes: '',
   };
 }
 
@@ -56,6 +65,7 @@ export function formToInput(f: EventForm): EventInput | string {
     title: f.title.trim(), memberIds: f.memberIds, location: f.location, notes: f.notes,
     repeat: f.repeat, repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
     pauseInHolidays: f.repeat !== 'none' && f.pauseInHolidays,
+    vacation: f.vacation,
   };
   if (f.allDay) {
     const last = f.endDate < f.date ? f.date : f.endDate;
@@ -101,6 +111,7 @@ export const isMultiDay = (f: EventForm) => f.endDate !== f.date;
 /** Kurzfassung dessen, was unter „Mehr“ eingestellt ist – damit man es zugeklappt sieht */
 export function moreSummary(f: EventForm, repeatLabel: (r: EventRepeat) => string, calendar?: string): string {
   return [
+    f.vacation && 'Urlaub',
     f.repeat !== 'none' && repeatLabel(f.repeat) + (f.pauseInHolidays ? ', nicht in den Ferien' : ''),
     f.location.trim(),
     f.notes.trim() && 'Notiz',

@@ -33,11 +33,12 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Überschneidungen, Ziehen, Wischen | `shared/conflicts.ts`, `src/lib/drag.ts` (rein); `calendar/{TimeBlock,useEventDrag,useMoveEvent,useSwipe}` |
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (öffnen: `todos/KidDayHost.tsx`, Leiste `todos/KidDayButton.tsx`) (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |
+| Urlaubsansicht | `shared/vacation.ts` (rein: Tagesplan, Brückentage, Schulferien mit/ohne Urlaub), `src/components/vacation/*`, `src/styles/vacation.css`; Urlaub am Termin: `LocalEvent.vacation` |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
-| Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
+| Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, Urlaub, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
 | Kopfzeile | `src/components/header/*` |
 | Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
-| Styles | `src/styles/{theme,components,calendar,layout,school}.css` |
+| Styles | `src/styles/{theme,components,calendar,layout,school,vacation}.css` |
 | Sicherung, Update | `server/backup.ts` (täglich lokal), `server/offsite.ts` (zweiter Ort, verschlüsselt), `server/restore.ts` + `restore-cli.ts` (`npm run restore`), `scripts/update.sh` (mit Rückweg, Test `scripts/update.test.ts`), `scripts/rotate-log.sh` |
 | Name/Version/Repo | `shared/app.ts` + `package.json`; Git-Stand `server/git.ts` (Anzeige `settings/VersionInfo.tsx`, `/api/health`) |
 
@@ -50,7 +51,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
 
 ## Produkt-Konventionen (vom Nutzer festgelegt)
-- Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner; am Wand-iPad zusätzlich „Mein Tag“ (mehrere Kinder ⇒ Gesichter zur Wahl). Logo = Startansicht.
+- Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner, „Urlaub“ nur bei eingeschalteter Urlaubsansicht (Einstellungen → Allgemein, anfangs aus); am Wand-iPad zusätzlich „Mein Tag“ (mehrere Kinder ⇒ Gesichter zur Wahl). Logo = Startansicht.
 - Listen: To-Do; **Einkauf nur bei aktivem Essensplaner** (gehört thematisch dazu). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
 - Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird zuerst „Allgemein“, danach der zuletzt benutzte Reiter (je Gerät); „Erweitert“ ist anfangs aus.
 - Woche Mo–So ist Standard; zusätzlich Tag, 2 Wochen und Monat (Tippen auf einen Tag im Monat öffnet den Tag). Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“); mehrtägige Ganztags-Termine als durchgehender Balken. Schulferien mehrerer Länder: ein Eintrag je Abschnitt, Länder-Kürzel nur, wenn nicht alle gewählten Länder frei haben.

@@ -78,6 +78,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Aufgaben: neue Wiederholung „an Schultagen“ (repeat 'school'). Nichts umzustellen – die höhere Version sorgt nur
   // dafür, dass eine ältere Kompass-Version (Rückweg beim Update) diese Datei nicht falsch liest, sondern ablehnt.
   21: () => {},
+  // Urlaubsansicht: Termine mit `vacation` (optional) und Schalter settings.features.vacation (normalizeSettings, Standard aus).
+  // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
+  22: () => {},
 };
 
 export function migrate(raw: Old): Db {

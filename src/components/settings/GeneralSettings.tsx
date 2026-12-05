@@ -44,6 +44,7 @@ export function GeneralSettings() {
 
       <Card title="Funktionen">
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen, mit Einkaufsliste"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
+        <SetRow title="Urlaubsansicht" hint="Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen"><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
       </Card>
     </>
   );

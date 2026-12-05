@@ -79,9 +79,11 @@ describe('Termine', () => {
     expect((await send('PATCH', '/events/gibt-es-nicht', { title: 'x' })).status).toBe(404);
   });
 
-  it('Zeitraum wird geprüft', async () => {
+  it('Zeitraum wird geprüft: ein Jahr geht (Urlaubsansicht), deutlich mehr oder rückwärts nicht', async () => {
     expect((await get('/events?from=kaputt&to=2026-12-01')).status).toBe(400);
-    expect((await get(`/events?from=${day(1, 0)}&to=2027-12-01T00:00:00Z`)).status).toBe(400);
+    expect((await get('/events?from=2027-01-01T00:00:00Z&to=2028-01-01T00:00:00Z')).status).toBe(200);
+    expect((await get('/events?from=2027-01-01T00:00:00Z&to=2028-06-01T00:00:00Z')).status).toBe(400);
+    expect((await get('/events?from=2027-02-01T00:00:00Z&to=2027-01-01T00:00:00Z')).status).toBe(400);
   });
 });
 

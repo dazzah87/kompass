@@ -7,9 +7,11 @@ import type { TargetOption } from '../../lib/targets';
 import { Switch } from '../ui';
 import { TargetPicker } from './TargetPicker';
 
-export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, schoolHolidays, targets }: {
+export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, schoolHolidays, vacations, targets }: {
   f: EventForm; setF: (f: EventForm) => void; multi: boolean; setMulti: (v: boolean) => void;
   isRemote: boolean; toRemote: boolean; schoolHolidays: boolean;
+  /** Urlaubsansicht eingeschaltet ⇒ Schalter „Urlaub“ anbieten (nur eigene Termine; Online-Termine: „Urlaub“ im Titel) */
+  vacations: boolean;
   /** Kalender-Auswahl, wenn sie vorbelegt ist (sonst steht sie oben, weil gewaehlt werden muss) */
   targets?: { options: TargetOption[]; value: string | null; onChange: (k: string) => void };
 }) {
@@ -38,6 +40,12 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
             <label className="row pause-row">
               <span className="grow">In den Schulferien pausieren{!schoolHolidays && <small className="hint"> – Schulferien in Einstellungen → Kalender einschalten</small>}</span>
               <Switch on={f.pauseInHolidays} onChange={(pauseInHolidays) => set({ pauseInHolidays })} label="In den Schulferien pausieren" />
+            </label>
+          )}
+          {vacations && !toRemote && (
+            <label className="row pause-row">
+              <span className="grow">Urlaub<small className="hint"> – erscheint in der Urlaubsansicht</small></span>
+              <Switch on={f.vacation} onChange={(vacation) => set({ vacation })} label="Urlaub" />
             </label>
           )}
           <div className="field"><input value={f.location} onChange={(e) => set({ location: e.target.value })} placeholder="Ort" maxLength={120} aria-label="Ort" /></div>

@@ -1,0 +1,63 @@
+// Urlaubsansicht: einschalten, Jahr mit Urlauben/Ferien/Feiertagen, Brückentage, Tipp als Urlaub eintragen.
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+
+freshData();
+
+/** Einmal vorbereiten: Ansicht an, Schulferien Berlin (vorgegeben, ohne Internet), zwei Urlaube, ein Geburtstag */
+async function prepare() {
+  await adminApi('/settings', { features: { vacation: true }, holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] } }, 'PUT');
+  const school = (name: string, start: string, end: string) => ({ name, start, end, kind: 'school', regions: ['BE'] });
+  await adminApi('/test/holidays', [
+    school('Weihnachtsferien', '2026-12-21', '2027-01-02'), school('Winterferien', '2027-02-01', '2027-02-06'),
+    school('Osterferien', '2027-03-22', '2027-04-02'), school('Sommerferien', '2027-07-08', '2027-08-20'),
+    school('Herbstferien', '2027-10-11', '2027-10-23'),
+  ]);
+  const members = await adminApi('/members', undefined, 'GET') as { id: string }[];
+  await adminApi('/events', { title: 'Urlaub Ostsee', start: '2027-07-12', end: '2027-07-25', allDay: true, memberIds: [], vacation: true });
+  await adminApi('/events', { title: 'Wandern', start: '2027-04-26', end: '2027-05-01', allDay: true, memberIds: [members[0]!.id], vacation: true });
+  await adminApi(`/members/${members[1]!.id}`, { birthday: '2018-05-20' }, 'PATCH');
+}
+
+test.describe('Urlaubsansicht', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('anfangs aus; eingeschaltet: Leiste „Urlaub“, Jahr, Tipps; Brückentag mit einem Tipp eintragen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('nav').getByRole('button', { name: 'Urlaub' })).toHaveCount(0);
+    await prepare();
+    await page.reload();
+    await page.locator('nav').getByRole('button', { name: 'Urlaub' }).click();
+    await expect(page.locator('.ym')).toHaveCount(12);
+    await expect(page.locator('.plan-item', { hasText: 'Urlaub Ostsee' })).toContainText('gemeinsam');
+    await expect(page.locator('.plan-list h3', { hasText: 'Urlaube' })).toContainText('15 Urlaubstage verplant'); // 5 + 10
+    await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('davon mit Urlaub');
+    const bridge = page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' });
+    await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: 'test-results/urlaub-ipad.png' });
+    // Tipp eintragen: Formular als Urlaub vorbelegt, speichern ⇒ Tipp verschwindet
+    await bridge.getByRole('button', { name: /als Urlaub eintragen/ }).click();
+    await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
+    await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
+    await expect(page.locator('.plan-item.shared', { hasText: 'Fr 7.5.' })).toBeVisible();
+  });
+
+  test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {
+    await prepare();
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/vacation');
+    await expect(page.locator('.ym').first()).toBeVisible();
+    const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(over).toBe(false);
+    await page.screenshot({ path: 'test-results/urlaub-iphone.png' });
+    const wall = await browser.newContext({ storageState: auth('wall'), viewport: IPAD, baseURL: test.info().project.use.baseURL });
+    const p2 = await wall.newPage();
+    await p2.goto('/#/vacation');
+    await expect(p2.locator('.ym')).toHaveCount(12);
+    await expect(p2.getByRole('button', { name: /eintragen/i })).toHaveCount(0);
+    await wall.close();
+  });
+});

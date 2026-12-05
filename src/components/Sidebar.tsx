@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Apple, Backpack, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { Apple, Backpack, Plane, Settings as Gear, CalendarDays, CircleCheckBig, ClipboardList, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { api } from '../api';
 import { useProblems, useTimetables } from '../hooks';
 import { useApp, type View } from '../ctx';
@@ -25,6 +25,8 @@ export function Sidebar() {
     { v: 'lists', label: 'Listen', icon: ClipboardList },
     // Essensplaner: nur sichtbar, wenn eingeschaltet (Einstellungen → Allgemein). Code bleibt fuer spaeter.
     ...(settings.features.mealPlanner ? [{ v: 'meals' as View, label: 'Essen', icon: Apple }] : []),
+    // Urlaubsansicht: Jahresüberblick zum Planen – nur, wenn eingeschaltet (Einstellungen → Allgemein)
+    ...(settings.features.vacation ? [{ v: 'vacation' as View, label: 'Urlaub', icon: Plane }] : []),
   ];
 
   const refresh = async () => {

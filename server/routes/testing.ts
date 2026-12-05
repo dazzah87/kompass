@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
 import { getDb, replaceData, save } from '../store.ts';
 import type { Db } from '../schema.ts';
+import { publicHolidays, type HolidayItem } from '../../shared/holidays.ts';
 import { adminOnly } from './util.ts';
 
 export const testingRoutes = new Hono<Env>();
@@ -18,5 +19,18 @@ testingRoutes.post('/test/reset', adminOnly, (c) => {
   if (!snapshot) return c.json({ error: 'Noch kein Stand gemerkt' }, 409);
   replaceData(JSON.parse(snapshot) as Db);
   save('settings', 'members', 'calendars', 'events', 'todos', 'meals', 'users', 'timetables');
+  return c.json({ ok: true });
+});
+
+// Schulferien vorgeben (die Testumgebung hat kein Internet zu OpenHolidays): wie frisch abgerufen speichern
+testingRoutes.post('/test/holidays', adminOnly, async (c) => {
+  const items = (await c.req.json()) as HolidayItem[];
+  const s = getDb().settings.holidays;
+  const y = new Date().getFullYear();
+  // Feiertage wie im echten Abruf dabei (hier selbst berechnet)
+  const pub = s.public ? [y - 1, y, y + 1].flatMap((year) => publicHolidays(year, s.region)) : [];
+  getDb().holidayCache = { publicRegion: s.public ? s.region : null, schoolRegions: s.school ? s.schoolRegions : [],
+    fetchedAt: new Date().toISOString(), from: `${y - 1}-07-01`, to: `${y + 1}-12-31`, items: [...pub, ...items] };
+  save('events');
   return c.json({ ok: true });
 });

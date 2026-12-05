@@ -6,7 +6,7 @@ import { LoginScreen, SetupScreen } from './components/Auth';
 import { CalendarView } from './components/calendar';
 import { EventModal } from './components/event/EventModal';
 import { Header } from './components/header/Header';
-import { MealPlanner, Onboarding, SearchOverlay, SettingsView } from './components/lazy';
+import { MealPlanner, Onboarding, SearchOverlay, SettingsView, VacationView } from './components/lazy';
 import { Sidebar } from './components/Sidebar';
 import { ChoresView } from './components/todos/ChoresView';
 import { KidDayHost } from './components/todos/KidDayHost';
@@ -22,7 +22,7 @@ import { setWantAwake } from './lib/system';
 import { listenForPushNavigation } from './lib/push';
 import { toggleMember } from './lib/filter';
 
-const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'settings'];
+const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'vacation', 'settings'];
 const THEME_META = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' } as Record<string, string> & { light: string };
 
 const viewFromHash = (): View => {
@@ -129,6 +129,7 @@ function Shell({ me }: { me: User }) {
             {view === 'chores' && <ChoresView />}
             {view === 'lists' && <ListsView />}
             {view === 'meals' && (ctx.settings.features.mealPlanner ? <MealPlanner /> : <CalendarView />)}
+            {view === 'vacation' && (ctx.settings.features.vacation ? <VacationView /> : <CalendarView />)}
             {view === 'settings' && <SettingsView />}
           </div>
         </main>

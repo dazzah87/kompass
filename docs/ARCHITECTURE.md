@@ -27,20 +27,20 @@
 - **starTotals / rankSeen** = Gesamt-Sterne und höchste schon gefeierte Stufe je Person (Feier auf allen Geräten nur einmal); beim Löschen der Person mit entfernt.
 - **holidayCache** = Feiertage (ein Land) und Schulferien (ein oder mehrere Länder, gleiche Ferien zusammengeführt) aus OpenHolidays; täglich erneuert, bleibt bei Netzausfall. Ohne Daten rechnet `shared/holidays.ts` die Feiertage aus. Im Kalender als `origin: 'holiday'`.
 - **Member.photo** = Version des Fotos in `data/photos/<id>.jpg|png|webp` (Rechte 600), Prüfung per Magic Bytes (`shared/image.ts`).
-- **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
+- **LocalEvent** = im Dashboard angelegter Termin (bearbeitbar): `memberIds` (mehrere Personen, erste = Farbe), `repeat` + `repeatUntil` (Serie), `skip` (ausgelassene Tage), `pauseInHolidays` (Serie fällt in den Schulferien aus), `vacation` (Urlaub – Urlaubsansicht). `shared/recurrence.ts` erzeugt die Vorkommen. Feed-Termine werden nur gelesen.
 - **CalendarEvent** = was die App anzeigt (Feed, Demo oder Vorkommen eines LocalEvent; dann mit `local`).
-- **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/wöchentlich), `todo`, `shopping`.
+- **Todo** mit `list`: `chores` (Aufgaben pro Person, Wiederholung täglich/an Schultagen/wöchentlich/monatlich), `todo`, `shopping`. Sterne: `todoLog` (je Aufgabe und Tag), `starTotals`.
 - **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim, je an die Sitzung gebunden – endet sie, endet die Erinnerung), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v20), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v23), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 
 - **Node 26 LTS** (mind. 22.18). Der Server ist TypeScript und läuft **ohne Build-Schritt und ohne Zusatzpaket**: Node entfernt die Typen selbst (`node server/index.ts`). Dafür: relative Imports mit `.ts`, nur löschbare Syntax (`erasableSyntaxOnly`), `import type` (`verbatimModuleSyntax`).
 - Server-Abhängigkeiten nur `hono`, `@hono/node-server`, `node-ical`, `date-fns`; React & Co. sind Build-Werkzeuge (devDependencies), die Oberfläche wird von Vite gebündelt.
 - `.env` liest Node selbst (`process.loadEnvFile`); gesetzte Umgebungsvariablen haben Vorrang.
-- **Zustand:** `GET /api/health` → `{ok, version}` (Docker-HEALTHCHECK, `npm run service:status`).
+- **Zustand:** `GET /api/health` → `{ok, startedAt}` (angemeldet zusätzlich Version und Git-Stand; Docker-HEALTHCHECK, `npm run service:status`, `scripts/update.sh`).
 - **Sicherungen** (`server/backup.ts`): täglich eine Kopie von `db.json` in `data/backups/` (14 bleiben), vor jedem Datenstand-Update zusätzlich `vor-update-v<N>-….json`. Ist `db.json` defekt, wird sie beiseitegelegt und die neueste lesbare Sicherung geladen.
 - **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist.
 
@@ -48,7 +48,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 
 | | Superadmin | Elternteil | Wand-Display |
 |---|---|---|---|
-| Termine, Aufgaben, Listen | ✓ | ✓ | ✓ |
+| Termine, Aufgaben, Listen | ✓ | ✓ | ✓ (ohne Löschen, Termine nicht ziehen) |
 | Personen, Kalender, Einstellungen | ✓ | ✓ | nur Design |
 | Logins verwalten, Sicherung | ✓ | – | – |
 
@@ -70,6 +70,13 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - HSTS unter HTTPS; `Cross-Origin-Resource-Policy: same-origin`.
 - Docker: `.dockerignore` hält `data/` und `.env` aus dem Image (CI prüft das mit Lockvogel-Dateien); Container läuft als `node`, nur lesbar, ohne Zusatzrechte.
 - GitHub Actions auf feste Commits gepinnt; CI bricht bei hohen/kritischen `npm audit`-Funden ab.
+
+## Urlaubsansicht
+
+`shared/vacation.ts` (rein) baut aus den Kalender-Einträgen eines Jahres (`GET /api/events`, bis 400 Tage) einen Tagesplan: Urlaub
+(`LocalEvent.vacation` oder Ganztags-Termin mit „Urlaub“ im Titel), Schulferien/Feiertage (`origin: 'holiday'`), Geburtstage.
+Daraus: Brückentage (1–2 Arbeitstage zwischen freien Tagen mit Feiertag ⇒ ≥ 4 Tage frei), Schulferien mit/ohne Urlaub,
+verplante Urlaubstage. Oberfläche: `src/components/vacation/*` (nur geladen, wenn geöffnet), Schalter `settings.features.vacation`.
 
 ## Live-Sync
 

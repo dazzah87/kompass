@@ -10,6 +10,7 @@ import './styles/components.css';
 import './styles/calendar.css';
 import './styles/layout.css';
 import './styles/school.css';
+import './styles/vacation.css';
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

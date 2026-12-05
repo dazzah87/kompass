@@ -9,6 +9,7 @@ import { clearCache, loadCalendars, pollOnce, remoteEvents } from './service';
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
+const DAY = 86400_000;
 let googleEvents: object[];
 const calls: { method: string; url: string; body?: unknown }[] = [];
 
@@ -19,7 +20,13 @@ function fakeGoogle(input: RequestInfo | URL, init?: RequestInit) {
   const json = (status: number, data: unknown) => Promise.resolve(new Response(status === 204 ? null : JSON.stringify(data), { status }));
   if (url.startsWith('https://oauth2.googleapis.com/token')) return json(200, { access_token: 'neu', expires_in: 3600 });
   if (init?.headers && (init.headers as Record<string, string>).Authorization === 'Bearer abgelaufen') return json(401, { error: { message: 'expired' } });
-  if (url.includes('/events?')) return json(200, { items: googleEvents });
+  if (url.includes('/events?')) {
+    // wie Google: nur Termine im gefragten Zeitraum (timeMin/timeMax)
+    const q = new URL(url).searchParams;
+    const lo = Date.parse(q.get('timeMin') ?? '1970-01-01'), hi = Date.parse(q.get('timeMax') ?? '2999-01-01');
+    const at = (e: { start?: { dateTime?: string; date?: string } }) => Date.parse(e.start?.dateTime ?? e.start?.date ?? '');
+    return json(200, { items: (googleEvents as { start?: { dateTime?: string; date?: string } }[]).filter((e) => at(e) >= lo && at(e) < hi) });
+  }
   if (method === 'POST' || method === 'PATCH') return json(200, { id: 'neu' });
   if (method === 'DELETE') return json(204, null);
   return json(404, {});
@@ -162,4 +169,17 @@ describe('Sync mit Google (simuliert)', () => {
     expect(acc.calendars.find((c) => c.id === 'primary')!.enabled).toBe(false); // Auswahl erhalten
     expect(acc.defaultCalendarId).toBe('familie'); // erster beschreibbarer, eingeschalteter
   });
+
+  it('Jahresabfrage (Urlaubsansicht) daneben: Abgleich meldet keine Schein-Änderung, echte Änderungen sofort', async () => {
+    const year = async () => remoteEvents(new Date(Date.now() - DAY), new Date(Date.now() + 360 * DAY));
+    googleEvents = [...googleEvents, { id: 'g8', summary: 'Sommerurlaub', start: { date: '2027-07-12' }, end: { date: '2027-07-25' } }];
+    await year();
+    expect(await pollOnce()).toBe(false); // nur das kleinere Fenster – nichts hat sich geändert
+    expect(await pollOnce()).toBe(false);
+    const soon = new Date(Date.now() + 3 * DAY).toISOString().slice(0, 10);
+    googleEvents = [...googleEvents, { id: 'g9', summary: 'Neu vom Handy', start: { date: soon }, end: { date: soon } }];
+    expect(await pollOnce()).toBe(true);
+    expect((await year()).map((e) => e.title)).toContain('Neu vom Handy'); // nicht der alte Jahresstand
+  });
 });
+

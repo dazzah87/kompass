@@ -20,7 +20,12 @@ const windowNow = () => ({ from: new Date(Date.now() - 7 * DAY), to: new Date(Da
 interface Entry { at: number; from: number; to: number; hash: string; events: RemoteEvent[] }
 const cache = new Map<string, Entry>();
 const key = (accId: string, calId: string) => `${accId}\n${calId}`;
-export const clearCache = (accountId?: string) => { for (const k of cache.keys()) if (!accountId || k.startsWith(`${accountId}\n`)) cache.delete(k); };
+/** Letzter Stand des Abgleich-Fensters je Kalender. Getrennt vom Zwischenspeicher: dort kann ein größeres Fenster liegen
+ *  (z. B. ein Jahr für die Urlaubsansicht) – ein Vergleich damit meldete sonst jede Minute eine Schein-Änderung. */
+const pollHash = new Map<string, string>();
+export const clearCache = (accountId?: string) => {
+  for (const m of [cache, pollHash]) for (const k of m.keys()) if (!accountId || k.startsWith(`${accountId}\n`)) m.delete(k);
+};
 
 /** Pro Konto hoechstens eine Erneuerung gleichzeitig (mehrere Kalender eines Kontos laden parallel). */
 const refreshing = new Map<string, Promise<void>>();
@@ -104,10 +109,15 @@ export async function pollOnce(): Promise<boolean> {
   let changed = false;
   for (const acc of getDb().accounts) {
     for (const cal of acc.calendars.filter((c) => c.enabled)) {
-      const before = cache.get(key(acc.id, cal.id))?.hash;
+      const k = key(acc.id, cal.id);
+      const before = pollHash.get(k);
       try {
         const entry = await load(acc, cal.id, from, to, true);
-        if (before !== undefined && before !== entry.hash) changed = true;
+        pollHash.set(k, entry.hash);
+        if (before !== undefined && before !== entry.hash) {
+          changed = true;
+          cache.set(k, entry); // ein größeres, älteres Fenster ist jetzt veraltet ⇒ beim nächsten Abruf neu laden
+        }
         setStatus(acc, null);
       } catch (e) {
         setStatus(acc, e);

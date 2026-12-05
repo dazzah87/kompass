@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Fehler behoben
+- Online-Kalender: Nach dem Öffnen eines größeren Zeitraums (Urlaubsansicht, weit vorgeblätterter Monat) meldete der Minuten-Abgleich jedes Mal eine Änderung – alle Geräte luden neu, Google & Co. wurden ständig für den ganzen Zeitraum gefragt. Der Abgleich vergleicht jetzt nur mit seinem eigenen letzten Stand; echte Änderungen erscheinen sofort.
+
 ### Neu
 - **Urlaubsansicht** (Einstellungen → Allgemein, anfangs aus): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage; blättern um ein Jahr. Rechts Tipps zum Planen: Brückentage („1 Urlaubstag ⇒ 4 Tage frei“, mit Hinweis, wenn die Kinder ohnehin Ferien haben), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen (Eltern). Urlaub = Termin mit dem neuen Häkchen „Urlaub“ (unter „Mehr“) oder Ganztags-Termin mit „Urlaub“ im Titel (auch aus Google & Co.).
 - Termine lassen sich für bis zu 400 Tage am Stück abfragen (vorher 100) – für den Jahresüberblick.

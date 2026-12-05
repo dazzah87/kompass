@@ -8,7 +8,10 @@ LOG="$DATA/server.log"
 if curl -s -o /dev/null "http://localhost:$PORT/"; then echo "✗ Port $PORT ist belegt (läuft noch ein Server?) – SMOKE_PORT=… setzen"; exit 1; fi
 DATA_DIR="$DATA" PORT=$PORT node server/index.ts >"$LOG" 2>&1 &
 PID=$!
-trap 'kill $PID 2>/dev/null || true; rm -rf "$DATA"' EXIT
+# Aufräumen: Server beenden UND auf ihn warten – beim Beenden schreibt er noch Daten/Sicherung; sonst räumt
+# rm -rf gleichzeitig auf und scheitert („Directory not empty“). Danach zweiter Versuch, falls noch etwas nachkommt.
+cleanup() { kill "$PID" 2>/dev/null || true; wait "$PID" 2>/dev/null || true; rm -rf "$DATA" 2>/dev/null || { sleep 0.5; rm -rf "$DATA"; }; }
+trap cleanup EXIT
 for _ in $(seq 1 40); do curl -sf "http://localhost:$PORT/api/auth/status" >/dev/null && break; sleep 0.25; done
 
 B="http://localhost:$PORT/api"; J='content-type: application/json'; JAR="$DATA/jar"

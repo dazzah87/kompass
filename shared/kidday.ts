@@ -45,3 +45,21 @@ export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'
   if (t.repeat === 'none' && r?.date) return r.date <= today;
   return true;
 }
+
+/** Am Wand-iPad heute selbst angelegt? Dann gibt es dafür erst ab morgen Sterne (sonst: anlegen, abhaken, Stern …).
+ *  Aufgaben der Eltern zählen sofort. createdDay/today = YYYY-MM-DD. */
+export const starsFromTomorrow = (createdDay: string, createdOnWall: boolean, today: string) => createdOnWall && createdDay >= today;
+
+/** Wer bekommt den Stern? Die Person der Aufgabe – bei Aufgaben für alle das Kind, das in „Mein Tag“ abhakt. */
+export const starFor = (t: Pick<Todo, 'memberId'>, by: string | null | undefined) => t.memberId ?? by ?? null;
+
+type DayTodo = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt'>;
+/** Aufgaben für „Mein Tag“: eigene + (wenn die Spalte „Alle“ an ist) die für alle – jeweils nur, was heute dran ist.
+ *  dayOf = Tag (YYYY-MM-DD) eines Zeitpunkts in Ortszeit. */
+export function kidDayTodos<T extends DayTodo>(todos: T[], memberId: string, today: string, dayOf: (iso: string) => string, family: boolean): T[] {
+  return todos.filter((t) => t.list === 'chores' && (t.memberId === memberId || (family && t.memberId === null))
+    && showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null));
+}
+
+/** Woche als kleine Sterne-Reihe: höchstens `max` Sterne, Rest als „+N“ */
+export const weekRow = (week: number, max = 7) => ({ stars: Math.min(Math.max(0, week), max), more: Math.max(0, week - max) });

@@ -5,6 +5,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Ein Jahr aus Kindersicht** (Simulation, danach umgesetzt):
+  - **Stufen** reichen jetzt über gut ein Jahr (12 Stufen bis 1.500 Sterne, etwa monatlich eine) und gehen danach endlos weiter („Weltentdecker 2“, „3“ …). Bisher war nach rund einem Monat Schluss. Bisherige Grenzen bleiben – niemand wird zurückgestuft.
+  - **Sterne**: Am Wand-iPad selbst angelegte Aufgaben geben erst ab morgen Sterne („⭐ ab morgen“ auf der Karte). Aufgaben **für alle** stehen in „Mein Tag“ und geben dem Kind, das sie abhakt, einen Stern.
+  - **„Mein Tag“**: oben nur noch eine große Zahl (alle Sterne); die Woche als kleine Sterne-Reihe. Am Wand-iPad direkt aus der Leiste erreichbar (mehrere Kinder ⇒ Gesichter zur Wahl).
+  - **Am Wand-iPad** lassen sich Termine nicht mehr versehentlich ziehen (öffnen und bewusst ändern geht weiter).
+- **Aufgaben am iPad**: In schmalen Spalten steht „Mein Tag“ in eigener Zeile – Name und „x von y erledigt“ bleiben lesbar.
+- **Neu-Knopf** in Messing statt Rot (Rot nur für Heute/Jetzt).
 - **Personen oben**: „Alle“ ist hervorgehoben, solange niemand gefiltert ist; gewählte Personen bekommen einen Haken, ausgeblendete werden grau. Sind alle Personen einzeln gewählt, springt es zurück auf „Alle“.
 - **Überschneidungen**: kein Warnzeichen mehr am Termin (nur der dezente Rand); der Hinweis steht weiter im geöffneten Termin.
 - **Sicherung am zweiten Ort** wird erst vollständig in eine Zwischendatei geschrieben und dann umbenannt – ein Absturz mittendrin beschädigt die Tageskopie nicht mehr.

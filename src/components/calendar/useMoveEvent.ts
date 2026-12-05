@@ -7,12 +7,6 @@ import { fmt } from '../../lib/date';
 import { errMsg } from '../settings/common';
 import { useUndo } from '../../useUndo';
 
-/** Darf dieser Termin gezogen werden? Eigene Einzeltermine; Online-Termine nur Eltern und nicht aus Serien. */
-export function canDrag(e: CalendarEvent, canManage: boolean): boolean {
-  if (e.allDay) return false;
-  if (e.local) return e.local.repeat === 'none';
-  return Boolean(e.remote && canManage && !e.remote.recurring);
-}
 
 const input = (e: CalendarEvent, start: Date, end: Date): EventInput => ({
   title: e.title, start: start.toISOString(), end: end.toISOString(), allDay: false, memberIds: e.memberIds,

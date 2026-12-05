@@ -196,6 +196,9 @@ test.describe('Aufgaben & Listen', () => {
     await expect(day2.locator('.kid-rank')).toContainText('Wanderer');
     await expect(p2.locator('.kid-party')).toHaveCount(0);
     await day2.locator('.kid-card.done').first().click();
+    // noch laufende Sterne-Abfragen nicht mehr umleiten (sonst „Response has been disposed“ beim Schließen)
+    await p2.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     await other.close();
   });
 

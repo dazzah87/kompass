@@ -1,4 +1,6 @@
 // Stufen fürs Kind (rein): mit gesammelten Sternen „befördert“ werden – Kompass-Thema, vom Entdecker zum Weltentdecker.
+// Ein Kind sammelt grob 2–4 Sterne am Tag: die Stufen reichen über gut ein Jahr (etwa monatlich eine), danach geht es
+// endlos weiter („Weltentdecker 2“, „3“ …). Die ersten fünf Grenzen sind seit v0.1 gleich – niemand wird zurückgestuft.
 import type { NonEmpty } from './arrays.ts';
 
 export interface Rank { name: string; icon: string; from: number }
@@ -10,19 +12,37 @@ export const RANKS: NonEmpty<Rank> = [
   { name: 'Pfadfinder', icon: '🗺️', from: 30 },
   { name: 'Kapitän', icon: '⛵', from: 60 },
   { name: 'Gipfelstürmer', icon: '🏔️', from: 100 },
-  { name: 'Weltentdecker', icon: '🌍', from: 160 },
+  { name: 'Spurenleser', icon: '🔍', from: 160 },
+  { name: 'Bergführer', icon: '🧗', from: 250 },
+  { name: 'Polarforscher', icon: '🧊', from: 380 },
+  { name: 'Tiefseetaucher', icon: '🤿', from: 550 },
+  { name: 'Sternennavigator', icon: '🔭', from: 780 },
+  { name: 'Astronaut', icon: '🚀', from: 1080 },
+  { name: 'Weltentdecker', icon: '🌍', from: 1500 },
 ];
+/** Nach der letzten Stufe: alle so viele Sterne eine weitere („Weltentdecker 2“, „3“ …) */
+export const ENDLESS_STEP = 500;
+/** Höchster gültiger Stufen-Index (Schutz gegen Unsinn am Server) */
+export const MAX_RANK_INDEX = 10_000;
 
-export interface RankState { index: number; rank: Rank; next: Rank | null; toNext: number; progress: number }
+export interface RankState { index: number; rank: Rank; next: Rank; toNext: number; progress: number }
 
-/** Stufe zu einer Sternzahl; progress = Anteil des Wegs zur nächsten Stufe (0–1, oberste Stufe: 1) */
+const last = RANKS[RANKS.length - 1]!;
+/** Stufe mit Index (ab der letzten: endlos weiter) */
+function rankAt(index: number): Rank {
+  if (index < RANKS.length) return RANKS[index]!;
+  const n = index - RANKS.length + 2; // erste Wiederholung = „2“
+  return { name: `${last.name} ${n}`, icon: last.icon, from: last.from + (n - 1) * ENDLESS_STEP };
+}
+
+/** Stufe zu einer Sternzahl; progress = Anteil des Wegs zur nächsten Stufe (0–1). Es gibt immer eine nächste. */
 export function rankFor(total: number): RankState {
-  const stars = Math.max(0, Math.floor(total));
+  const stars = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
   let index = 0;
-  let rank: Rank = RANKS[0];
-  RANKS.forEach((r, i) => { if (stars >= r.from) { index = i; rank = r; } });
-  const next = RANKS[index + 1] ?? null;
-  if (!next) return { index, rank, next, toNext: 0, progress: 1 };
+  if (stars >= last.from) index = RANKS.length - 1 + Math.floor((stars - last.from) / ENDLESS_STEP);
+  else RANKS.forEach((r, i) => { if (stars >= r.from) index = i; });
+  const rank = rankAt(index);
+  const next = rankAt(index + 1);
   return { index, rank, next, toNext: next.from - stars, progress: (stars - rank.from) / (next.from - rank.from) };
 }
 

@@ -11,7 +11,8 @@ import { HOUR_PX } from '../../lib/prefs';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
 import { TimeBlock } from './TimeBlock';
-import { canDrag, useMoveEvent } from './useMoveEvent';
+import { canDrag } from '../../lib/drag';
+import { useMoveEvent } from './useMoveEvent';
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {

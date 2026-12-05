@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { ListPlus, Sparkles, Users } from 'lucide-react';
-import { showsToday } from '../../../shared/kidday';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
-import { KidDay } from '../lazy';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
 import { Face, RingAvatar } from '../ui';
@@ -13,13 +11,10 @@ import { TemplatePicker } from './TemplatePicker';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
-  const { members, filter, settings } = useApp();
+  const { members, filter, settings, openKidDay } = useApp();
   const todos = useTodos();
-  const [kid, setKid] = useState<string | null>(null);
   // Vorlagen-Fenster: fuer welche Spalte (undefined = zu; null = „Alle“)
   const [tplFor, setTplFor] = useState<string | null | undefined>(undefined);
-  // Kind inzwischen geloescht (z. B. auf einem anderen Geraet): „Mein Tag“ einfach nicht mehr zeigen
-  const kidMember = members.find((m) => m.id === kid);
   const today = dayKey(new Date());
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
@@ -40,7 +35,7 @@ export function ChoresView() {
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
               <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
               {/* Kinder: grosse Bildkarten zum Abhaken */}
-              {settings.todos.kidDay && member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => setKid(member.id)}><Sparkles size={16} /> Mein Tag</button>}
+              {settings.todos.kidDay && member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => openKidDay(member.id)}><Sparkles size={16} /> Mein Tag</button>}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}
@@ -55,10 +50,6 @@ export function ChoresView() {
         const m = members.find((x) => x.id === tplFor) ?? null;
         return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} onClose={() => setTplFor(undefined)} />;
       })()}
-      {kidMember && (
-        <KidDay member={kidMember} onClose={() => setKid(null)}
-          todos={chores.filter((t) => t.memberId === kid && showsToday(t, today, t.doneAt && dayKey(new Date(t.doneAt)))).sort(sortTodos)} />
-      )}
     </div>
   );
 }

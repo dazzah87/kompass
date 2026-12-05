@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changed, dayDeltaFor, dragResult, snapMinutes, swipeDirection } from './drag';
+import { canDrag, changed, dayDeltaFor, dragResult, snapMinutes, swipeDirection } from './drag';
 
 const s = new Date(2026, 2, 10, 14, 0);
 const e = new Date(2026, 2, 10, 15, 0);
@@ -50,5 +50,19 @@ describe('swipeOffset', () => {
     expect(swipeOffset(-50, 5)).toBe(-15);
     expect(swipeOffset(10, 0)).toBe(0);
     expect(swipeOffset(100, 90)).toBe(0);
+  });
+});
+
+describe('canDrag', () => {
+  const local = { allDay: false, local: { repeat: 'none' }, remote: undefined } as never;
+  it('Eltern: eigene Einzeltermine und Online-Termine (nicht aus Serien)', () => {
+    expect(canDrag(local, true)).toBe(true);
+    expect(canDrag({ allDay: false, local: { repeat: 'weekly' } } as never, true)).toBe(false);
+    expect(canDrag({ allDay: false, remote: { recurring: false } } as never, true)).toBe(true);
+    expect(canDrag({ allDay: false, remote: { recurring: true } } as never, true)).toBe(false);
+    expect(canDrag({ allDay: true, local: { repeat: 'none' } } as never, true)).toBe(false);
+  });
+  it('Wand-iPad (Kinder): nichts verschieben – kein versehentliches Ziehen', () => {
+    expect(canDrag(local, false)).toBe(false);
   });
 });

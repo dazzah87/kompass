@@ -1,5 +1,6 @@
 // Termin ziehen (rein): aus Fingerweg neue Zeiten berechnen, auf 15 Min. gerastert; Wischen erkennen.
 import { addDays, addMinutes } from 'date-fns';
+import type { CalendarEvent } from '../../shared/types';
 
 export const SNAP_MIN = 15;
 export const LONG_PRESS_MS = 450;
@@ -33,4 +34,12 @@ export const dayDeltaFor = (dx: number, colWidth: number, col: number, cols: num
 export function swipeDirection(dx: number, dy: number, ms: number): -1 | 0 | 1 {
   if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy) || ms > 800) return 0;
   return dx < 0 ? 1 : -1;
+}
+
+/** Darf dieser Termin gezogen werden? Nur Eltern (am Wand-iPad verschieben Kinder sonst leicht aus Versehen –
+ *  ändern geht dort weiter bewusst über das Formular). Einzeltermine; Online-Termine nicht aus Serien. */
+export function canDrag(e: Pick<CalendarEvent, 'allDay' | 'local' | 'remote'>, canManage: boolean): boolean {
+  if (!canManage || e.allDay) return false;
+  if (e.local) return e.local.repeat === 'none';
+  return Boolean(e.remote && !e.remote.recurring);
 }

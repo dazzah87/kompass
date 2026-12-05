@@ -1,4 +1,4 @@
-// Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein.
+// Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
 import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
@@ -21,5 +21,37 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
     await expect(page.locator('.tt-line', { hasText: 'Mathe' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
+  });
+
+  test('„Mein Tag“ aus der Leiste: Kind wählen; Aufgabe für alle gibt dem Kind einen Stern; selbst angelegt erst ab morgen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await expect(day).toBeVisible();
+    const stars = async () => Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
+    const before = await stars();
+    const fam = day.locator('.kid-card', { has: page.getByLabel('Für alle') }).first();
+    await fam.click();
+    await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
+    await fam.click(); // zurück
+    await expect(day.locator('.kid-stars')).toContainText(String(before));
+    // selbst dazugenommen: Hinweis „ab morgen“, abhaken gibt heute keinen Stern
+    await day.getByRole('button', { name: 'Aufgabe dazunehmen' }).click();
+    await page.getByRole('button', { name: 'Lesen hinzufügen' }).click();
+    await page.keyboard.press('Escape');
+    const mine = day.locator('.kid-card', { hasText: 'Lesen' });
+    await expect(mine).toContainText('ab morgen');
+    await mine.click();
+    await expect(mine).toHaveClass(/done/);
+    await expect(day.locator('.kid-stars')).toContainText(String(before));
+  });
+
+  test('Termine lassen sich am Wand-iPad nicht versehentlich ziehen (öffnen geht)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.blk').first()).toBeVisible();
+    await expect(page.locator('.blk.can-drag')).toHaveCount(0);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, showsToday, slotOf, weekStars } from './kidday.ts';
+import { choreIcon, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -46,5 +46,37 @@ describe('showsToday', () => {
     expect(showsToday({ ...base, repeat: 'none', remind: { time: '08:00', date: '2026-12-01' } }, tue)).toBe(true); // überfällig
     expect(showsToday({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 }, done: true, doneAt: 'x' }, '2026-12-09', '2026-12-09')).toBe(true);
     expect(showsToday({ ...base, repeat: 'daily', remind: null }, tue)).toBe(true);
+  });
+});
+
+describe('Sterne-Regeln', () => {
+  it('am Wand-iPad heute angelegt ⇒ erst ab morgen; Eltern oder gestern ⇒ sofort', () => {
+    expect(starsFromTomorrow('2026-12-05', true, '2026-12-05')).toBe(true);
+    expect(starsFromTomorrow('2026-12-04', true, '2026-12-05')).toBe(false);
+    expect(starsFromTomorrow('2026-12-05', false, '2026-12-05')).toBe(false);
+  });
+  it('Stern an die Person der Aufgabe, bei „Alle“ an das abhakende Kind', () => {
+    expect(starFor({ memberId: 'a' }, 'b')).toBe('a');
+    expect(starFor({ memberId: null }, 'b')).toBe('b');
+    expect(starFor({ memberId: null }, undefined)).toBeNull();
+  });
+});
+
+describe('kidDayTodos / weekRow', () => {
+  const base = { list: 'chores' as const, repeat: 'daily' as const, remind: null, done: false, doneAt: null };
+  const todos = [
+    { ...base, id: 'mine', memberId: 'k' }, { ...base, id: 'sib', memberId: 'x' }, { ...base, id: 'fam', memberId: null },
+    { ...base, id: 'todo', memberId: 'k', list: 'todo' as const },
+    { ...base, id: 'sat', memberId: 'k', repeat: 'weekly' as const, remind: { time: '10:00', weekday: 6 } },
+  ];
+  it('eigene + für alle, nur heute Fälliges; „Alle“ aus ⇒ nur eigene', () => {
+    const day = (iso: string) => iso.slice(0, 10);
+    expect(kidDayTodos(todos, 'k', '2026-12-07', day, true).map((t) => t.id)).toEqual(['mine', 'fam']); // Montag
+    expect(kidDayTodos(todos, 'k', '2026-12-05', day, false).map((t) => t.id)).toEqual(['mine', 'sat']); // Samstag
+  });
+  it('Sterne-Reihe: bis 7 Sterne, Rest als Zahl', () => {
+    expect(weekRow(3)).toEqual({ stars: 3, more: 0 });
+    expect(weekRow(12)).toEqual({ stars: 7, more: 5 });
+    expect(weekRow(-1)).toEqual({ stars: 0, more: 0 });
   });
 });

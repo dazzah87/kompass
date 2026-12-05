@@ -9,6 +9,7 @@ import { Header } from './components/header/Header';
 import { MealPlanner, Onboarding, SearchOverlay, SettingsView } from './components/lazy';
 import { Sidebar } from './components/Sidebar';
 import { ChoresView } from './components/todos/ChoresView';
+import { KidDayHost } from './components/todos/KidDayHost';
 import { ListsView } from './components/todos/ListsView';
 import { TodoModal } from './components/todos/TodoModal';
 import { QuietScreen } from './components/QuietScreen';
@@ -59,6 +60,7 @@ function Shell({ me }: { me: User }) {
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
+  const [kidDay, setKidDay] = useState<string | null>(null);
   const { toast, show: showToast, hide: hideToast } = useToast();
   useSyncReturn(showToast);
 
@@ -82,7 +84,7 @@ function Shell({ me }: { me: User }) {
   // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"
   // Startansicht: Kalender, heute, Familien-Ansicht (Logo-Knopf und Leerlauf)
   const goHome = useCallback(() => {
-    setEventSrc(null); setQuick(null); setSearch(false); setFilter([]);
+    setEventSrc(null); setQuick(null); setSearch(false); setKidDay(null); setFilter([]);
     go('calendar'); setCalState({ anchor: new Date(), mode: null });
   }, [go]);
   const backHome = useCallback(() => { if (viewFromHash() !== 'settings') goHome(); }, [goHome]);
@@ -110,7 +112,7 @@ function Shell({ me }: { me: User }) {
     toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),
     view, go, goHome, cal: { anchor: cal.anchor, mode, school }, setCal,
-    openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), toast: showToast,
+    openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
   } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
@@ -134,6 +136,7 @@ function Shell({ me }: { me: User }) {
       {eventSrc && <EventModal src={eventSrc} onClose={() => setEventSrc(null)} />}
       {quick && <TodoModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
+      {kidDay && <KidDayHost memberId={kidDay} onClose={() => setKidDay(null)} />}
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
       <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}

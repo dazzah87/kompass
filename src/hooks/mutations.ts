@@ -21,7 +21,8 @@ export function useTodoMutations() {
   const rollback = (_e: unknown, _v: unknown, ctx?: { prev?: Todo[] }) => ctx?.prev && qc.setQueryData(key, ctx.prev);
   const settle = () => Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ['stars'] })]);
   const toggle = useMutation({
-    mutationFn: ({ id, done }: { id: string; done: boolean }) => api.updateTodo(id, { done }),
+    // by: Aufgabe für alle in „Mein Tag“ abgehakt ⇒ dieses Kind bekommt den Stern
+    mutationFn: ({ id, done, by }: { id: string; done: boolean; by?: string }) => api.updateTodo(id, by ? { done, by } : { done }),
     onMutate: ({ id, done }) => optimistic((o) => o.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : null } : t))),
     onError: rollback, onSettled: settle,
   });

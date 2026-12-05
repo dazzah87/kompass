@@ -1,7 +1,7 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
 import { Hono } from 'hono';
-import { weekStars } from '../../shared/kidday.ts';
-import { RANKS } from '../../shared/ranks.ts';
+import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
+import { MAX_RANK_INDEX } from '../../shared/ranks.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { TODO_REPEATS } from '../../shared/todos.ts';
 import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/types.ts';
@@ -17,19 +17,29 @@ const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 const TodoIn = {
   title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
   done: f.boolean(), remind: f.nested<Todo['remind']>(),
+  /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
+  by: f.ref(),
 };
 
-/** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg */
-function logDone(t: Todo, done: boolean) {
-  if (!t.memberId || t.list !== 'chores') return;
+/** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg.
+ *  Zweimal abhaken = ein Stern. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen. */
+function logDone(t: Todo, done: boolean, by: string | null | undefined) {
+  if (t.list !== 'chores') return;
   const db = getDb();
   const day = dateKey(new Date());
-  const had = db.todoLog.some((l) => l.todoId === t.id && l.day === day);
-  db.todoLog = db.todoLog.filter((l) => !(l.todoId === t.id && l.day === day));
-  if (done) db.todoLog.push({ todoId: t.id, memberId: t.memberId, day });
-  // Gesamt fuer die Stufen: nur echte Aenderungen zaehlen (zweimal abhaken = ein Stern)
-  const delta = done && !had ? 1 : !done && had ? -1 : 0;
-  if (delta) db.starTotals[t.memberId] = Math.max(0, (db.starTotals[t.memberId] ?? 0) + delta);
+  const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
+  if (!done) {
+    if (!prev) return;
+    db.todoLog = db.todoLog.filter((l) => l !== prev);
+    db.starTotals[prev.memberId] = Math.max(0, (db.starTotals[prev.memberId] ?? 0) - 1);
+    return;
+  }
+  const who = starFor(t, by);
+  if (prev || !who || !db.members.some((m) => m.id === who)) return;
+  const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
+  if (starsFromTomorrow(dateKey(new Date(t.createdAt)), onWall, day)) return;
+  db.todoLog.push({ todoId: t.id, memberId: who, day });
+  db.starTotals[who] = (db.starTotals[who] ?? 0) + 1;
 }
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */
@@ -62,7 +72,7 @@ export const todoRoutes = new Hono<Env>()
     if (b.done !== undefined && b.done !== t.done) {
       t.done = b.done;
       t.doneAt = b.done ? nowIso() : null;
-      logDone(t, b.done);
+      logDone(t, b.done, b.by);
     }
     if (str(b.title, 120)) t.title = str(b.title, 120);
     if ('memberId' in b) t.memberId = memberRef(b.memberId);
@@ -87,7 +97,7 @@ export const todoRoutes = new Hono<Env>()
     const id = c.req.param('memberId');
     const { index } = c.req.valid('json');
     if (!db.members.some((m) => m.id === id)) return notFound(c);
-    if (index === undefined || !Number.isInteger(index) || index < 0 || index >= RANKS.length) return bad(c, 'Ungültige Stufe');
+    if (index === undefined || !Number.isInteger(index) || index < 0 || index > MAX_RANK_INDEX) return bad(c, 'Ungültige Stufe');
     const seen = Math.max(db.rankSeen[id] ?? -1, index);
     db.rankSeen[id] = seen;
     save('todos');

@@ -5,6 +5,7 @@ import { api } from '../api';
 import { useProblems, useTimetables } from '../hooks';
 import { useApp, type View } from '../ctx';
 import { CompassMark } from './CompassMark';
+import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './ui';
 
 export function Sidebar() {
@@ -42,6 +43,8 @@ export function Sidebar() {
           <span className="nav-label">{label}</span>
         </button>
       ))}
+      {/* Wand-iPad: „Mein Tag“ direkt, ohne Umweg über die Aufgaben */}
+      <KidDayButton />
       <button className={`nav-btn only-compact${view === 'settings' ? ' active' : ''}${problems.length ? ' has-dot' : ''}`} onClick={() => go('settings')}>
         <Gear size={26} strokeWidth={view === 'settings' ? 2.3 : 1.9} /><span className="nav-label">Mehr</span>
       </button>

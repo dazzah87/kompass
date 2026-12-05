@@ -1,8 +1,9 @@
 /* ===== Karten (Aufgaben, Listen, Einstellungen) ===================== */
 .board { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 12px; overflow-x: auto; padding-top: 4px; }
 .card { background: var(--soft); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.card-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.card-head > .grow { min-width: 0; }
+.card-head h2 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-head .sub { font-size: 13px; color: var(--muted); font-weight: 650; }
 .card .scroll { flex: 1; min-height: 0; }
 .empty { color: var(--muted); text-align: center; padding: 26px 8px; font-size: 15px; }
@@ -243,6 +244,10 @@ a.btn { text-decoration: none; }
 .kid-card .pic { font-size: 72px; line-height: 1; }
 .kid-card .label { font-size: 18px; font-weight: 700; line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: 13px; color: var(--muted); font-weight: 600; }
+.kid-card .for-all { position: absolute; top: 12px; left: 14px; color: var(--muted); }
+.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 15px; letter-spacing: -2px; white-space: nowrap; }
+.kid-week small { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.kid-week b { font-size: 14px; letter-spacing: 0; }
 .kid-card.done { background: color-mix(in srgb, var(--ok) 14%, var(--app)); box-shadow: inset 0 0 0 3px var(--ok); }
 .kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
 .kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 14px; font-size: 30px; font-weight: 900; color: var(--ok); }
@@ -250,6 +255,8 @@ a.btn { text-decoration: none; }
 @keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
 .kid-open { flex: none; }
+/* Schmale Spalte (z. B. vier Spalten am iPad): „Mein Tag“ eigene Zeile, Name und „x von y“ bleiben lesbar */
+@container (max-width: 320px) { .card-head .kid-open { flex-basis: 100%; justify-content: center; min-height: 44px; } }
 .kid-face.sm { width: 40px; height: 40px; font-size: 22px; --c: var(--soft-2); }
 /* Vorlagen (Aufgaben, „Mein Tag“) */
 .kidday ~ .modal-bg { z-index: 75; } /* auch über „Mein Tag“ */
@@ -270,7 +277,6 @@ a.btn { text-decoration: none; }
 .kid-rank small { font-size: 13px; color: var(--muted); font-weight: 600; }
 .kid-rank .bar { height: 10px; margin: 5px 0 4px; border-radius: 5px; background: var(--soft-2); overflow: hidden; max-width: 420px; }
 .kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--ok); transition: width 0.4s ease-out; }
-.kid-rank .total { font-size: 18px; font-weight: 800; white-space: nowrap; }
 .kid-more { margin: 18px auto 4px; display: flex; min-height: 52px; font-size: 17px; }
 .kid-party { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text);
   background: color-mix(in srgb, var(--c) 35%, var(--app)); animation: party-in 0.35s ease-out; }
@@ -294,3 +300,10 @@ a.btn { text-decoration: none; }
 .backup-status { display: flex; gap: 10px; align-items: flex-start; }
 .backup-status .hint { display: block; margin-top: 2px; overflow-wrap: anywhere; }
 .ok-ico { color: var(--ok); flex: none; margin-top: 2px; }
+
+/* Leiste am Wand-iPad: „Mein Tag“ – Kind wählen (Gesichter, groß genug für Kinderhände) */
+.kid-pick { display: flex; gap: 10px; padding: 6px; }
+.kid-pick-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 84px; padding: 8px; border-radius: 16px; font-weight: 700; }
+.kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
+  background: color-mix(in srgb, var(--c) 60%, var(--app)); }
+.kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }

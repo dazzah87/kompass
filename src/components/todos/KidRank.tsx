@@ -1,12 +1,14 @@
 // Stufe bei „Mein Tag“: aktueller Rang, Weg zur nächsten Stufe, Feier bei der Beförderung.
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { weekRow } from '../../../shared/kidday';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { api } from '../../api';
 import { cssVars } from '../ui';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
-export function KidRank({ memberId, total, seen }: { memberId: string; total: number | undefined; seen: number }) {
+/** week = Sterne dieser Woche, als kleine Reihe (die große Zahl oben zeigt alle Sterne) */
+export function KidRank({ memberId, total, seen, week }: { memberId: string; total: number | undefined; seen: number; week: number }) {
   const qc = useQueryClient();
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
@@ -32,9 +34,9 @@ export function KidRank({ memberId, total, seen }: { memberId: string; total: nu
         <div className="grow">
           <b>{s.rank.name}</b>
           <div className="bar" style={cssVars({ '--p': s.progress })} aria-hidden><i /></div>
-          <small>{s.next ? `Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}` : 'Höchste Stufe erreicht – toll!'}</small>
+          <small>{`Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
         </div>
-        <span className="total" aria-label={`${total ?? 0} Sterne insgesamt`}>⭐ {total ?? 0}</span>
+        <WeekRow week={week} />
       </div>
       {party && (
         <button className="kid-party" onClick={() => setParty(null)} aria-label={`Befördert: ${party.name}. Antippen zum Schließen`}>
@@ -45,5 +47,16 @@ export function KidRank({ memberId, total, seen }: { memberId: string; total: nu
         </button>
       )}
     </>
+  );
+}
+
+/** Diese Woche als kleine Sterne (auch ohne Lesen verständlich) */
+function WeekRow({ week }: { week: number }) {
+  const { stars, more } = weekRow(week);
+  return (
+    <span className="kid-week" aria-label={`${week} Sterne diese Woche`}>
+      <small>Diese Woche</small>
+      <span aria-hidden>{stars ? '⭐'.repeat(stars) : '·'}{more > 0 && <b> +{more}</b>}</span>
+    </span>
   );
 }

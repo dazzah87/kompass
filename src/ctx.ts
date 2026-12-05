@@ -32,6 +32,8 @@ export interface AppCtx {
   openEvent: (e: CalendarEvent | EventDraft) => void;
   quickAdd: (list: TodoList) => void;
   openSearch: () => void;
+  /** „Mein Tag“ eines Kindes öffnen (große Bildkarten, ganzer Bildschirm) */
+  openKidDay: (memberId: string) => void;
   /** Kurze Meldung unten, optional mit "Rueckgaengig" */
   toast: (t: Toast) => void;
 }

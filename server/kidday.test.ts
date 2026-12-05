@@ -46,6 +46,38 @@ describe('Sterne', () => {
     expect(await total()).toBe(before + 1);
   });
 
+  it('Aufgabe für alle: ohne Kind kein Stern; in „Mein Tag“ abgehakt bekommt ihn das Kind (und gibt ihn beim Öffnen zurück)', async () => {
+    const kid = getDb().members[2]!.id;
+    const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
+    const fam = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Staubsaugen', list: 'chores', memberId: null, repeat: 'weekly' } })).json.id as string;
+    const before = await total();
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true } }); // in der Spalte „Alle“: wer war's?
+    expect(await total()).toBe(before);
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: false } });
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true, by: kid } });
+    expect(await total()).toBe(before + 1);
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: false } });
+    expect(await total()).toBe(before);
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true, by: 'gibtsnicht' } });
+    expect(await total()).toBe(before);
+  });
+
+  it('am Wand-iPad selbst angelegt: Stern erst ab morgen; von den Eltern angelegt: sofort', async () => {
+    const kid = getDb().members[2]!.id;
+    const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
+    const mine = (await t.call('POST', '/todos', { cookie: wall, body: { title: 'Lesen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const before = await total();
+    await t.call('PATCH', `/todos/${mine}`, { cookie: wall, body: { done: true } });
+    expect(await total()).toBe(before); // heute angelegt
+    await t.call('PATCH', `/todos/${mine}`, { cookie: wall, body: { done: false } });
+    getDb().todos.find((x) => x.id === mine)!.createdAt = new Date(Date.now() - 86400_000).toISOString(); // „morgen“
+    await t.call('PATCH', `/todos/${mine}`, { cookie: wall, body: { done: true } });
+    expect(await total()).toBe(before + 1);
+    const parents = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Tisch decken', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    await t.call('PATCH', `/todos/${parents}`, { cookie: wall, body: { done: true } });
+    expect(await total()).toBe(before + 2);
+  });
+
   it('altes Protokoll wird aufgeräumt', () => {
     getDb().todoLog.push({ todoId: 'x', memberId: 'm', day: '2020-01-01' });
     maintainTodos();
@@ -59,7 +91,7 @@ describe('Sterne', () => {
     expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 2 } })).status).toBe(200);
     await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 1 } });
     expect(await seen()).toBe(2);
-    expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 99 } })).status).toBe(400);
+    expect((await t.call('POST', `/todos/stars/${kid}/seen`, { cookie: wall, body: { index: 10_001 } })).status).toBe(400);
     expect((await t.call('POST', '/todos/stars/gibtsnicht/seen', { cookie: wall, body: { index: 1 } })).status).toBe(404);
   });
 

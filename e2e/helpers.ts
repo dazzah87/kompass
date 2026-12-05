@@ -35,7 +35,11 @@ export function freshData() {
   test.beforeAll(async () => { await adminApi('/test/reset'); });
 }
 
+/** Ansicht wählen: iPad/Rechner per Umschalter, iPhone per Menü */
 export async function chooseView(page: Page, name: string) {
+  await page.locator('.hdr-ctrl').waitFor();
+  const tabs = page.getByRole('tablist', { name: 'Ansicht' });
+  if (await tabs.isVisible()) return tabs.getByRole('tab', { name, exact: true }).click();
   await page.getByLabel('Ansicht', { exact: true }).click();
   await page.locator('.menu-item', { hasText: name }).first().click();
 }

@@ -65,6 +65,7 @@ test.describe('App', () => {
     expect(await bg.evaluate((el) => el.parentElement === document.body)).toBe(true);
     expect(await bg.boundingBox()).toMatchObject({ x: 0, y: 0, width: IPAD.width, height: IPAD.height });
     await page.getByRole('button', { name: 'Schließen' }).click();
+    await page.setViewportSize(IPHONE); // Ansicht-Menü gibt es am iPhone; iPad/Rechner haben den Umschalter
     await page.goto('/#/calendar');
     await page.getByLabel('Ansicht', { exact: true }).click();
     expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);

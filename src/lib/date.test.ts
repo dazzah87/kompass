@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clashLine, dayKey, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, segmentLabel, shiftPeriod, timeRange } from './date';
+import { clashLine, dayKey, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, headerLabel, segmentLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
@@ -20,11 +20,18 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(dayKey(shiftPeriod('week', thu, 1))).toBe('2026-12-07');
     expect(dayKey(shiftPeriod('2week', thu, 1))).toBe('2026-12-14');
     expect(dayKey(shiftPeriod('month', thu, -1))).toBe('2026-11-01');
-    expect(periodLabel('week', thu)).toBe('30.11. – 06.12.');
-    expect(periodLabel('2week', thu)).toBe('30.11. – 13.12.');
+    expect(periodLabel('week', thu)).toBe('30. Nov. – 6. Dez.');
+    expect(periodLabel('2week', thu)).toBe('30. Nov. – 13. Dez.');
     expect(periodLabel('week', thu, true)).toBe('30.11.–6.12.');
     expect(periodLabel('month', thu, true)).toBe('Dez. 2026');
     expect(periodLabel('month', thu)).toBe('Dezember 2026');
+  });
+  it('Kopfzeile: Kalenderwoche hinter dem Zeitraum – nicht im Monat, nicht am iPhone, nur wenn gewünscht', () => {
+    expect(headerLabel('week', thu, false, true)).toBe('30. Nov. – 6. Dez. · KW 49');
+    expect(headerLabel('day', thu, false, true)).toBe('Donnerstag, 3. Dezember · KW 49');
+    expect(headerLabel('month', thu, false, true)).toBe('Dezember 2026');
+    expect(headerLabel('week', thu, true, true)).toBe('30.11.–6.12.');
+    expect(headerLabel('week', thu, false, false)).toBe('30. Nov. – 6. Dez.');
   });
   it('Tagesansicht: ein Tag, blättert tageweise, auch über Monats- und Jahresgrenzen', () => {
     expect(periodDays('day', thu).map(dayKey)).toEqual(['2026-12-03']);

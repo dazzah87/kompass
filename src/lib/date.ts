@@ -67,8 +67,14 @@ export function periodLabel(view: CalView, anchor: Date, short = false): string 
   if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
   if (view === 'day') return fmt(anchor, short ? 'EE d.M.' : 'EEEE, d. MMMM');
   const [a, b] = ends(periodDays(view, anchor), anchor);
-  const f = short ? 'd.M.' : 'dd.MM.';
+  const f = short ? 'd.M.' : 'd. MMM';
   return `${fmt(a, f)}${short ? '–' : ' – '}${fmt(b, f)}`;
+}
+
+/** Beschriftung in der Kopfzeile: Zeitraum, bei Tag/Woche/2 Wochen auf Wunsch mit Kalenderwoche dahinter */
+export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo: boolean): string {
+  const kw = weekNo && view !== 'month' && !short ? ` · KW ${fmt(periodStart(view, anchor), 'I')}` : '';
+  return periodLabel(view, anchor, short) + kw;
 }
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);

@@ -62,12 +62,30 @@ test.describe('Kalender', () => {
     const pill = page.locator('.pills .pill');
     await expect(pill).toHaveCount(1);
     const now = await pill.innerText();
-    expect(now).toMatch(/^KW \d+ · /);
+    expect(now).toMatch(/^\d{1,2}\. \S+ – \d{1,2}\. \S+ · KW \d+$/);
     await page.getByLabel('Weiter').click();
     await expect(pill).toHaveCount(1);
     await expect(pill).not.toHaveText(now);
     await page.getByLabel('Zurück').click();
     await expect(pill).toHaveText(now);
+  });
+
+  test('Kopfzeile iPad: oben Personen, Wetter, Suche, Einstellungen – darunter Heute, Umschalter und ‹ Zeitraum ›', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const tabs = page.getByRole('tablist', { name: 'Ansicht' });
+    await expect(tabs.getByRole('tab', { name: 'Woche', exact: true })).toHaveAttribute('aria-selected', 'true');
+    // eine Zeile unter Suche/Einstellungen, alle Knöpfe mindestens 48 px hoch
+    const [search, today, back, next] = await Promise.all(['Suche', 'Heute', 'Zurück', 'Weiter'].map((n) => page.getByLabel(n, { exact: true }).boundingBox()));
+    expect(today!.y).toBeGreaterThan(search!.y + search!.height - 1);
+    for (const b of [search, today, back, next]) expect(b!.height).toBeGreaterThanOrEqual(48);
+    // Pfeile umrahmen den Zeitraum
+    const pill = await page.locator('.pills .pill.on').boundingBox();
+    expect(back!.x + back!.width).toBeLessThanOrEqual(pill!.x);
+    expect(next!.x).toBeGreaterThanOrEqual(pill!.x + pill!.width);
+    await tabs.getByRole('tab', { name: 'Monat' }).click();
+    await expect(tabs.getByRole('tab', { name: 'Monat' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.pills .pill.on')).not.toContainText('KW');
   });
 
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {

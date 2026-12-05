@@ -9,7 +9,7 @@ import { WeatherChip } from './WeatherChip';
 
 const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', vacation: 'Urlaub', contacts: 'Wichtige Nummern', settings: 'Einstellungen' } as const;
 
-/** Kopfzeile: Uhr | Familienname, Ansicht-Steuerung, Suche, Wetter, Personen-Filter, Einstellungen */
+/** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
 export function Header({ online }: { online: boolean }) {
   const { settings, view, go, compact, openSearch, canManage, isAdmin, me } = useApp();
   const problems = useProblems(canManage, isAdmin);
@@ -29,11 +29,12 @@ export function Header({ online }: { online: boolean }) {
           : <div className="hdr-ctrl muted" style={{ fontWeight: 600, height: 40 }}>{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
       </div>
       <div className="hdr-right">
-        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={24} /></button>
-        <WeatherChip />
         {me.role === 'display' && <ParentChip />}
         {view !== 'settings' && <FamilyBar />}
-        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={() => go('settings')} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={26} /></button>
+        {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
+        <WeatherChip />
+        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={22} /></button>
+        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={() => go('settings')} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={22} /></button>
       </div>
     </header>
   );

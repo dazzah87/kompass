@@ -1,0 +1,90 @@
+// Eltern-PIN am Wand-iPad: Kinder können nichts versehentlich (oder absichtlich) löschen oder ändern.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetElevation } from './elevation';
+import { getDb } from './store';
+import { testApp } from './test-utils';
+import { resetLoginThrottle } from './auth';
+
+let t: ReturnType<typeof testApp>;
+let admin = '', wall = '';
+const ev = { title: 'Training', start: '2026-12-10', end: '2026-12-11', allDay: true, memberIds: [] };
+
+beforeEach(async () => {
+  t = testApp();
+  resetElevation();
+  resetLoginThrottle();
+  admin = await t.setupAdmin();
+  wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
+});
+afterEach(() => vi.useRealTimers());
+
+const unlock = (pin: string) => t.call('POST', '/pin/unlock', { cookie: wall, body: { pin } });
+
+describe('Eltern-PIN', () => {
+  it('nur Eltern legen sie fest (4–6 Ziffern); gespeichert nur verschlüsselt, nie im Export', async () => {
+    expect((await t.call('PUT', '/pin', { cookie: wall, body: { pin: '1234' } })).status).toBe(403);
+    expect((await t.call('PUT', '/pin', { cookie: admin, body: { pin: '12' } })).status).toBe(400);
+    expect((await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } })).status).toBe(200);
+    expect(getDb().parentPin).toBeTruthy();
+    expect(getDb().parentPin).not.toContain('4711');
+    expect((await t.call('GET', '/pin', { cookie: wall })).json).toEqual({ set: true, left: null });
+    expect(JSON.stringify((await t.call('GET', '/admin/export', { cookie: admin })).json)).not.toContain('parentPin');
+  });
+
+  it('Wand-iPad ohne PIN: Termine nicht anlegen/ändern/löschen, Aufgaben nur abhaken – Server antwortet „PIN nötig“', async () => {
+    const id = (await t.call('POST', '/events', { cookie: admin, body: ev })).json.id as string;
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne', list: 'chores', memberId: null } })).json.id as string;
+    const denied = [
+      await t.call('POST', '/events', { cookie: wall, body: ev }),
+      await t.call('PATCH', `/events/${id}`, { cookie: wall, body: { title: 'X' } }),
+      await t.call('DELETE', `/events/${id}`, { cookie: wall }),
+      await t.call('POST', '/todos', { cookie: wall, body: { title: 'Neu', list: 'chores' } }),
+      await t.call('PATCH', `/todos/${todo}`, { cookie: wall, body: { title: 'Umbenannt' } }),
+      await t.call('POST', '/todos/clear-done', { cookie: wall, body: { list: 'chores' } }),
+      await t.call('PUT', '/settings', { cookie: wall, body: { features: { vacation: true } } }),
+    ];
+    expect(denied.map((r) => r.status)).toEqual([403, 403, 403, 403, 403, 403, 200]);
+    expect(denied.slice(0, 6).every((r) => r.json.pin === true)).toBe(true);
+    expect(getDb().settings.features.vacation).toBe(false); // Wand-iPad: nur das Design
+    expect((await t.call('PATCH', `/todos/${todo}`, { cookie: wall, body: { done: true } })).status).toBe(200); // abhaken geht
+    expect(getDb().events.some((e) => e.id === id)).toBe(true);
+  });
+
+  it('richtige PIN ⇒ 2 Minuten Eltern-Modus (auch Einstellungen), dann von selbst gesperrt; Sperren-Knopf', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const id = (await t.call('POST', '/events', { cookie: admin, body: ev })).json.id as string;
+    expect((await unlock('0000')).status).toBe(401);
+    const r = await unlock('4711');
+    expect(r.status).toBe(200);
+    expect(r.json.left).toBeGreaterThan(119_000);
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeLessThanOrEqual(120_000);
+    expect((await t.call('PATCH', `/events/${id}`, { cookie: wall, body: { title: 'Fußball' } })).status).toBe(200);
+    expect((await t.call('PUT', '/settings', { cookie: wall, body: { features: { vacation: true } } })).json.features.vacation).toBe(true);
+    expect((await t.call('PUT', '/pin', { cookie: wall, body: { pin: '0000' } })).status).toBe(403); // PIN ändern nur am Eltern-Gerät
+    expect((await t.call('GET', '/admin/export', { cookie: wall })).status).toBe(403); // nie Admin
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 2 * 60_000 + 1000);
+    expect((await t.call('DELETE', `/events/${id}`, { cookie: wall })).status).toBe(403);
+    vi.useRealTimers();
+    await unlock('4711');
+    await t.call('POST', '/pin/lock', { cookie: wall });
+    expect((await t.call('DELETE', `/events/${id}`, { cookie: wall })).status).toBe(403);
+  });
+
+  it('Durchprobieren wird gebremst; ohne festgelegte PIN klare Meldung', async () => {
+    expect((await unlock('1234')).json.error).toMatch(/Noch keine Eltern-PIN/);
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    for (let i = 0; i < 5; i++) await unlock(String(1000 + i));
+    const blocked = await unlock('4711'); // selbst die richtige nicht sofort
+    expect(blocked.status).toBe(429);
+    expect(blocked.json.retryAfter).toBeGreaterThan(0);
+  });
+
+  it('Schalter „Kinder dürfen anlegen“: Anlegen ohne PIN, Ändern/Löschen weiter nur mit PIN', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
+    const r = await t.call('POST', '/events', { cookie: wall, body: ev });
+    expect(r.status).toBe(201);
+    expect((await t.call('POST', '/todos', { cookie: wall, body: { title: 'Lesen', list: 'chores' } })).status).toBe(201);
+    expect((await t.call('DELETE', `/events/${r.json.id}`, { cookie: wall })).status).toBe(403);
+  });
+});

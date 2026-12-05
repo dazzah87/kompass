@@ -1,5 +1,7 @@
 // Gemeinsame Helfer fuer Routen: Eingaben bereinigen, Fehlerantworten, Rollen-Waechter.
-import type { Context } from 'hono';
+import type { Context, MiddlewareHandler } from 'hono';
+import type { Env } from '../auth.ts';
+import { kidsMayCreate, lockedWall, pinRequired } from '../elevation.ts';
 import { requireRole } from '../auth.ts';
 import { getDb } from '../store.ts';
 import { cleanText } from '../../shared/text.ts';
@@ -17,3 +19,8 @@ export const memberRef = (v: unknown) => (getDb().members.some((m) => m.id === v
 /** Eltern und Admin duerfen verwalten, das Wand-Display nicht */
 export const manage = requireRole('admin', 'member');
 export const adminOnly = requireRole('admin');
+
+/** Wand-iPad: nur im Eltern-Modus (Eltern-PIN) – z. B. Termine ändern/löschen */
+export const wallPin: MiddlewareHandler<Env> = async (c, next) => (lockedWall(c.get('user'), c.get('session')) ? pinRequired(c) : next());
+/** Wand-iPad: Anlegen nur, wenn Kinder dürfen (Einstellung) oder im Eltern-Modus */
+export const wallCreate: MiddlewareHandler<Env> = async (c, next) => (lockedWall(c.get('user'), c.get('session')) && !kidsMayCreate() ? pinRequired(c) : next());

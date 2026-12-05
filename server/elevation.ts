@@ -1,0 +1,25 @@
+// Eltern-Modus am Wand-iPad: nach richtiger Eltern-PIN darf diese Sitzung kurz wie ein Elternteil handeln.
+// Nur im Speicher (nach Neustart wieder gesperrt), je Sitzung, läuft von selbst ab.
+import type { Context } from 'hono';
+import { ELEVATION_MS } from '../shared/pin.ts';
+import { getDb } from './store.ts';
+
+const until = new Map<string, number>();
+
+export const elevate = (sessionId: string, now = Date.now()) => { until.set(sessionId, now + ELEVATION_MS); return now + ELEVATION_MS; };
+export const lockElevation = (sessionId: string) => until.delete(sessionId);
+/** Bis wann diese Sitzung entsperrt ist (ms) – oder null */
+export function elevatedUntil(sessionId: string, now = Date.now()): number | null {
+  const u = until.get(sessionId);
+  if (u === undefined) return null;
+  if (u <= now) { until.delete(sessionId); return null; }
+  return u;
+}
+/** Nur für Tests */
+export const resetElevation = () => until.clear();
+
+/** Wand-iPad ohne Eltern-Modus? (Eltern-Logins sind nie betroffen) */
+export const lockedWall = (user: { role: string }, session: { id: string }) => user.role === 'display' && elevatedUntil(session.id) === null;
+/** Kinder dürfen am Wand-iPad anlegen (Einstellung) – sonst nur im Eltern-Modus */
+export const kidsMayCreate = () => getDb().settings.wall.kidsCreate;
+export const pinRequired = (c: Context) => c.json({ error: 'Nur mit Eltern-PIN', pin: true as const }, 403);

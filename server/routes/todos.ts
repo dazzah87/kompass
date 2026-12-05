@@ -1,4 +1,6 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
+import { kidTodoPatch } from '../../shared/pin.ts';
+import { lockedWall, pinRequired } from '../elevation.ts';
 import { spendable } from '../../shared/rewards.ts';
 import { Hono } from 'hono';
 import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
@@ -9,7 +11,7 @@ import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/typ
 import type { Env } from '../auth.ts';
 import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
 import { f, json } from '../validate.ts';
-import { bad, isDateKey, manage, memberRef, notFound, ok, str } from './util.ts';
+import { bad, isDateKey, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';
 
 const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoList[];
 const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
@@ -47,7 +49,7 @@ function logDone(t: Todo, done: boolean, by: string | null | undefined) {
 export const todoRoutes = new Hono<Env>()
   .get('/todos', (c) => { maintainTodos(); return c.json(getDb().todos); })
 
-  .post('/todos', json(TodoIn), (c) => {
+  .post('/todos', wallCreate, json(TodoIn), (c) => {
     const b = c.req.valid('json');
     const title = str(b.title, 120);
     if (!title) return bad(c, 'Titel erforderlich');
@@ -70,6 +72,8 @@ export const todoRoutes = new Hono<Env>()
     const t = getDb().todos.find((x) => x.id === c.req.param('id'));
     if (!t) return notFound(c);
     const b = c.req.valid('json');
+    // Wand-iPad (Kinder): abhaken ja – umbenennen, anderen zuweisen usw. nur mit Eltern-PIN
+    if (!kidTodoPatch(b) && lockedWall(c.get('user'), c.get('session'))) return pinRequired(c);
     if (b.done !== undefined && b.done !== t.done) {
       t.done = b.done;
       t.doneAt = b.done ? nowIso() : null;
@@ -115,7 +119,7 @@ export const todoRoutes = new Hono<Env>()
     return ok(c);
   })
 
-  .post('/todos/clear-done', json({ list: f.oneOf(LISTS) }), (c) => {
+  .post('/todos/clear-done', wallPin, json({ list: f.oneOf(LISTS) }), (c) => {
     const { list } = c.req.valid('json');
     getDb().todos = getDb().todos.filter((t) => !(t.done && t.list === list && t.repeat === 'none'));
     save('todos');
@@ -129,7 +133,7 @@ export const todoRoutes = new Hono<Env>()
     return c.json(getDb().meals.filter((m) => m.date >= from && m.date <= to));
   })
 
-  .put('/meals/:date/:slot', json({ title: f.string() }), (c) => {
+  .put('/meals/:date/:slot', wallPin, json({ title: f.string() }), (c) => {
     const date = c.req.param('date');
     const slot = c.req.param('slot') as MealSlot;
     if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Mahlzeit ungültig');

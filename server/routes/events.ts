@@ -7,7 +7,7 @@ import { getEvents } from '../calendar.ts';
 import { parseEvent } from '../events.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { f, json, whole } from '../validate.ts';
-import { bad, notFound, ok } from './util.ts';
+import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
 
 const find = (id: string) => getDb().events.find((e) => e.id === id);
 
@@ -25,7 +25,7 @@ export const eventRoutes = new Hono<Env>()
     return c.json(await getEvents(from, to), 200);
   })
 
-  .post('/events', whole<EventInput>(), (c) => {
+  .post('/events', wallCreate, whole<EventInput>(), (c) => {
     const r = parseEvent(c.req.valid('json'));
     if (!r.ok) return bad(c, r.error);
     const ev: LocalEvent = { id: `ev-${uid()}`, ...r.v, createdBy: c.get('user').id, updatedAt: nowIso() };
@@ -34,7 +34,7 @@ export const eventRoutes = new Hono<Env>()
     return c.json(ev, 201);
   })
 
-  .patch('/events/:id', whole<Partial<EventInput>>(), (c) => {
+  .patch('/events/:id', wallPin, whole<Partial<EventInput>>(), (c) => {
     const prev = find(c.req.param('id'));
     if (!prev) return notFound(c);
     const r = parseEvent(c.req.valid('json'), prev);
@@ -45,7 +45,7 @@ export const eventRoutes = new Hono<Env>()
   })
 
   /** Ein Vorkommen einer Serie auslassen, z. B. "Training faellt diese Woche aus". */
-  .post('/events/:id/skip', json({ date: f.string() }), (c) => {
+  .post('/events/:id/skip', wallPin, json({ date: f.string() }), (c) => {
     const ev = find(c.req.param('id'));
     if (!ev) return notFound(c);
     const { date } = c.req.valid('json');
@@ -57,7 +57,7 @@ export const eventRoutes = new Hono<Env>()
     return c.json(ev, 200);
   })
 
-  .delete('/events/:id/skip/:date', (c) => {
+  .delete('/events/:id/skip/:date', wallPin, (c) => {
     const ev = find(c.req.param('id'));
     if (!ev) return notFound(c);
     ev.skip = ev.skip.filter((d) => d !== c.req.param('date'));
@@ -66,7 +66,8 @@ export const eventRoutes = new Hono<Env>()
     return c.json(ev, 200);
   })
 
-  .delete('/events/:id', (c) => {
+  // Wand-iPad (Kinder): Termine ändern/löschen nur mit Eltern-PIN
+  .delete('/events/:id', wallPin, (c) => {
     getDb().events = getDb().events.filter((e) => e.id !== c.req.param('id'));
     save('events');
     return ok(c);

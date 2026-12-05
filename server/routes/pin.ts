@@ -1,0 +1,49 @@
+// Eltern-PIN fürs Wand-iPad: Eltern legen sie fest; am Wand-iPad entsperrt sie kurz den Eltern-Modus.
+import { Hono } from 'hono';
+import type { Env } from '../auth.ts';
+import { hashPassword } from '../passwords.ts';
+import { checkPin } from '../throttle.ts';
+import { isPin } from '../../shared/pin.ts';
+import { elevate, elevatedUntil, lockElevation } from '../elevation.ts';
+import { getDb, save } from '../store.ts';
+import { f, json } from '../validate.ts';
+import { bad, manage, ok } from './util.ts';
+
+export const pinRoutes = new Hono<Env>()
+  /** set = PIN festgelegt · left = Eltern-Modus dieser Sitzung noch so viele ms (oder null). Restzeit statt Uhrzeit:
+   *  die Uhr des iPads kann von der des Servers abweichen. */
+  .get('/pin', (c) => {
+    const until = elevatedUntil(c.get('session').id);
+    return c.json({ set: Boolean(getDb().parentPin), left: until === null ? null : until - Date.now() }, 200);
+  })
+
+  /** Festlegen/ändern – nur echte Eltern-Logins (nicht das Wand-iPad im Eltern-Modus: sonst ließe sich die PIN dort umstellen) */
+  .put('/pin', manage, json({ pin: f.string() }), async (c) => {
+    if (c.get('user').role === 'display') return c.json({ error: 'Die PIN ändern Eltern an ihrem eigenen Gerät' }, 403);
+    const { pin } = c.req.valid('json');
+    if (!isPin(pin)) return bad(c, 'Die PIN hat 4 bis 6 Ziffern');
+    getDb().parentPin = await hashPassword(pin);
+    save();
+    return ok(c);
+  })
+
+  .delete('/pin', manage, (c) => {
+    if (c.get('user').role === 'display') return c.json({ error: 'Die PIN ändern Eltern an ihrem eigenen Gerät' }, 403);
+    getDb().parentPin = null;
+    save();
+    return ok(c);
+  })
+
+  /** Entsperren (Wand-iPad): gebremst wie der Login */
+  .post('/pin/unlock', json({ pin: f.string() }), async (c) => {
+    const hash = getDb().parentPin;
+    if (!hash) return bad(c, 'Noch keine Eltern-PIN – Eltern legen sie am eigenen Gerät fest (Einstellungen → Allgemein)');
+    const r = await checkPin(c, c.req.valid('json').pin ?? '', hash);
+    if (!r.ok) return r.retryAfter ? c.json({ error: `Zu viele Versuche – bitte in ${Math.ceil(r.retryAfter / 60)} Min. erneut`, retryAfter: r.retryAfter }, 429) : c.json({ error: 'PIN falsch' }, 401);
+    return c.json({ left: elevate(c.get('session').id) - Date.now() }, 200);
+  })
+
+  .post('/pin/lock', (c) => {
+    lockElevation(c.get('session').id);
+    return ok(c);
+  });

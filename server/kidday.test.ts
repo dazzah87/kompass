@@ -63,6 +63,7 @@ describe('Sterne', () => {
   });
 
   it('am Wand-iPad selbst angelegt: Stern erst ab morgen; von den Eltern angelegt: sofort', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } }); // Kinder dürfen anlegen
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
     const mine = (await t.call('POST', '/todos', { cookie: wall, body: { title: 'Lesen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;

@@ -29,6 +29,7 @@ Nur der aktuelle Stand von `main`. Aktualisieren: `npm run update` (geht bei Feh
 - Jede Eingabe wird nach fester Form geprüft (`server/validate.ts`), Unbekanntes verworfen; kaputte oder feindliche Eingaben bringen den Server nicht zum Absturz (Test an jeder Route).
 - Kalender-Links: nur `https`, keine Adressen im Heimnetz (Prüfung beim Verbindungsaufbau).
 - Strenge Browser-Sicherheitsregeln (CSP); fremde Inhalte (Kartenbilder) holt der Server, nicht der Browser.
+- Wand-iPad: Löschen, Ändern, Anlegen und Einstellungen nur mit Eltern-PIN (verschlüsselt gespeichert, Bremse gegen Durchprobieren, Server prüft mit).
 - `/api/health` verrät ohne Anmeldung nur „läuft seit“ – Version und Stand nur angemeldet.
 - Abhängigkeiten: wenige, Dependabot, CI bricht bei hohen Lücken ab; GitHub Actions auf feste Versionen gepinnt.
 

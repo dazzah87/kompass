@@ -43,10 +43,13 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/sync/events` `{accountId, calendarId, …Termin}` | Eltern | Termin im Online-Kalender anlegen |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 400 Tage – die Urlaubsansicht fragt ein Jahr ab) |
+
+> **Wand-iPad (Kinder):** Termine anlegen/ändern/löschen, Aufgaben ändern, Essensplan, Aufräumen und Eltern-Bereiche antworten ohne Eltern-Modus mit `403 {error, pin: true}` – die App fragt dann nach der Eltern-PIN (`POST /pin/unlock`) und wiederholt die Aktion.
+
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |
-| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`school` (an Schultagen: Mo–Fr ohne Feiertage/Schulferien)/`weekly`/`monthly`; `{done:true}` hakt ab (Aufgabe für alle: `{done:true, by:memberId}` ⇒ Stern an dieses Kind; am Wand-iPad heute angelegte Aufgaben geben erst ab morgen Sterne). Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
+| GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern; Wand-iPad: nur abhaken, Anlegen/Ändern mit Eltern-PIN oder Schalter `wall.kidsCreate`) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`school` (an Schultagen: Mo–Fr ohne Feiertage/Schulferien)/`weekly`/`monthly`; `{done:true}` hakt ab (Aufgabe für alle: `{done:true, by:memberId}` ⇒ Stern an dieses Kind; am Wand-iPad heute angelegte Aufgaben geben erst ab morgen Sterne). Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total, spendable}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer); `seen` = höchste schon gefeierte Stufe (−1 = keine) |
 | GET | `/rewards` | alle | `{rewards, redemptions}` – Belohnungen und Eingelöstes (offen + letzte 60 Tage) |
@@ -54,6 +57,10 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/rewards/:id/redeem` `{memberId}` | alle | einlösen – nur wenn eingeschaltet (`todos.rewards`) und genug Sterne zum Einlösen (`spendable` bei `/todos/stars`) |
 | DELETE | `/redemptions/:id` | alle | zurücknehmen (Sterne kommen zurück); Wand-iPad nur in den ersten 10 Min. und solange nicht erfüllt |
 | PATCH | `/redemptions/:id` `{done}` | Eltern | erfüllt abhaken / wieder öffnen |
+| GET | `/pin` | alle | `{set, left}` – Eltern-PIN festgelegt? Eltern-Modus dieser Sitzung noch `left` ms (Restzeit, nicht Uhrzeit – Uhren können abweichen) oder `null` |
+| PUT/DELETE | `/pin` `{pin}` | Eltern | Eltern-PIN fürs Wand-iPad festlegen (4–6 Ziffern, scrypt) / entfernen – nicht vom Wand-iPad aus |
+| POST | `/pin/unlock` `{pin}` | alle | Wand-iPad: Eltern-Modus für 2 Minuten (`{left}`) (gebremst wie der Login: 401 falsch, 429 + `retryAfter`) |
+| POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )` |
 | POST | `/todos/stars/:memberId/seen` `{index}` | alle | Beförderung gefeiert ⇒ auf keinem Gerät noch einmal (nur höher, nie zurück); Index ab der letzten Stufe endlos weiter („Weltentdecker 2“ …) |

@@ -1,4 +1,5 @@
 // Anmeldung: Sitzungen und API-Tokens (nur Hash gespeichert), Cookies, CSRF-Schutz und Rollenpruefung.
+import { elevatedUntil, pinRequired } from './elevation.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -113,7 +114,10 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
 };
 
 export const requireRole = (...roles: Role[]): MiddlewareHandler<Env> => async (c, next) => {
-  if (!roles.includes(c.get('user').role)) return c.json({ error: 'Keine Berechtigung' }, 403);
+  const role = c.get('user').role;
+  // Wand-iPad im Eltern-Modus (richtige Eltern-PIN, kurz) handelt wie ein Elternteil – nie wie der Admin
+  const asParent = role === 'display' && roles.includes('member') && elevatedUntil(c.get('session').id) !== null;
+  if (!roles.includes(role) && !asParent) return role === 'display' && roles.includes('member') ? pinRequired(c) : c.json({ error: 'Keine Berechtigung' }, 403);
   await next();
 };
 

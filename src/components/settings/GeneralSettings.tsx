@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WallSettings } from './WallSettings';
 import { useMutation } from '@tanstack/react-query';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
@@ -8,7 +9,7 @@ import { Card, NumberInput, Seg, SetRow } from './common';
 
 /** Reiter „Allgemein“: Familienname, Uhr, Rueckkehr zur Startansicht, Wetter, Funktionen. Jede Aenderung wird sofort gespeichert. */
 export function GeneralSettings() {
-  const { settings: s } = useApp();
+  const { settings: s, me } = useApp();
   const save = useSaveSettings();
   const [q, setQ] = useState('');
   const places = useMutation({ mutationFn: () => searchPlaces(q) });
@@ -42,6 +43,7 @@ export function GeneralSettings() {
         ))}
       </Card>
 
+      {me.role !== 'display' && <WallSettings />}
       <Card title="Funktionen">
         <SetRow title="Einkaufsliste" hint="eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf"><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>

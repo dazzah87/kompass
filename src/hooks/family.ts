@@ -1,6 +1,8 @@
 // Belohnungen und Wichtige Nummern: Abfragen + Änderungen (nach jeder Änderung neu laden; Live-Sync hält andere Geräte aktuell).
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { familyApi } from '../apiFamily';
+import { setUnlockedUntil } from '../lib/pinGate';
 
 export const useRewards = (enabled = true) => useQuery({ queryKey: ['rewards'], queryFn: familyApi.rewards, enabled });
 export const useContacts = (enabled = true) => useQuery({ queryKey: ['contacts'], queryFn: familyApi.contacts, enabled });
@@ -15,3 +17,19 @@ export function useFamilyMutation<A extends unknown[], R>(fn: (...a: A) => Promi
 }
 export const REWARD_KEYS = [['rewards'], ['stars']];
 export const CONTACT_KEYS = [['contacts']];
+
+/** Eltern-Modus am Wand-iPad: bis wann entsperrt (nach richtiger Eltern-PIN, 2 Min.) – läuft von selbst ab */
+export function useParentMode(isWall: boolean) {
+  // Restzeit vom Server ⇒ Ende nach der eigenen Uhr (Uhren von iPad und Server können abweichen)
+  const q = useQuery({ queryKey: ['pin'], queryFn: async () => { const r = await familyApi.pin(); return { set: r.set, until: r.left === null ? null : Date.now() + r.left }; }, enabled: isWall });
+  const until = q.data?.until ?? null;
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    setUnlockedUntil(until);
+    const ms = (until ?? 0) - Date.now();
+    if (ms <= 0) return;
+    const id = window.setTimeout(() => { setUnlockedUntil(null); rerender((n) => n + 1); }, ms + 50);
+    return () => window.clearTimeout(id);
+  }, [until]);
+  return { pinSet: q.data?.set ?? false, until, unlocked: isWall && until !== null && until > Date.now() };
+}

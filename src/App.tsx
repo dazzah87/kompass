@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PinHost } from './components/PinHost';
 import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
 import { api } from './api';
@@ -16,7 +17,7 @@ import { QuietScreen } from './components/QuietScreen';
 import { ToastBar } from './components/ui';
 import { useIdle, useSyncReturn, useToast } from './appHooks';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
-import { useLive, useMedia, useMembers, useNow, useSettings } from './hooks';
+import { useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { listenForPushNavigation } from './lib/push';
@@ -105,15 +106,17 @@ function Shell({ me }: { me: User }) {
     return () => window.removeEventListener('pointerdown', first);
   }, [prefs.awake]);
 
+  // Wand-iPad: nach Eltern-PIN kurz Eltern-Rechte (Server prüft mit)
+  const parent = useParentMode(me.role === 'display');
   const ctx = useMemo<AppCtx | null>(() => (s && members.data ? {
     me, members: members.data, settings: s, prefs, setPrefs,
-    canManage: me.role !== 'display', isAdmin: me.role === 'admin', compact,
+    canManage: me.role !== 'display' || parent.unlocked, isAdmin: me.role === 'admin', compact,
     filter,
     toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),
     view, go, goHome, cal: { anchor: cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
+  } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Server nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);
@@ -139,6 +142,7 @@ function Shell({ me }: { me: User }) {
       {quick && <TodoModal list={quick} onClose={() => setQuick(null)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
       {kidDay && <KidDayHost memberId={kidDay} onClose={() => setKidDay(null)} />}
+      {me.role === 'display' && <PinHost />}
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
       <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}

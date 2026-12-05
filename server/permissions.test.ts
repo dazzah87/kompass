@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { testApp } from './test-utils';
 
 /** public = ohne Login · any = jede Anmeldung (auch Wand-Display) · manage = Eltern + Admin · admin = nur Superadmin */
-type Level = 'public' | 'any' | 'manage' | 'admin';
+/** wall = alle Logins, das Wand-iPad (Kinder) aber nur mit Eltern-PIN */
+type Level = 'public' | 'any' | 'wall' | 'manage' | 'admin';
 
 const ROUTES: Record<string, Level> = {
   'GET /api/health': 'public',
@@ -48,11 +49,11 @@ const ROUTES: Record<string, Level> = {
   'POST /api/calendars/test': 'manage',
   'POST /api/calendars/refresh': 'any',
   'GET /api/events': 'any',
-  'POST /api/events': 'any', // eigene (lokale) Termine darf auch das Wand-Display
-  'PATCH /api/events/:id': 'any',
-  'POST /api/events/:id/skip': 'any',
-  'DELETE /api/events/:id/skip/:date': 'any',
-  'DELETE /api/events/:id': 'any',
+  'POST /api/events': 'wall', // Wand-iPad nur mit Eltern-PIN (oder Schalter „Kinder dürfen anlegen“)
+  'PATCH /api/events/:id': 'wall',
+  'POST /api/events/:id/skip': 'wall',
+  'DELETE /api/events/:id/skip/:date': 'wall',
+  'DELETE /api/events/:id': 'wall',
   'GET /api/sync/status': 'any',
   'GET /api/sync/accounts': 'any',
   'GET /api/sync/oauth/:provider/start': 'manage',
@@ -70,7 +71,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/todos': 'any',
   'GET /api/todos/stars': 'any', // Sterne fuer „Mein Tag“ – auch am Wand-Display
   'POST /api/todos/stars/:memberId/seen': 'any', // Feier am Wand-Display gesehen
-  'POST /api/todos': 'any',
+  'POST /api/todos': 'wall',
   'PATCH /api/todos/:id': 'any', // abhaken
   'DELETE /api/todos/:id': 'manage', // Wand-Display darf abhaken, aber nicht loeschen
   'GET /api/rewards': 'any',
@@ -80,13 +81,18 @@ const ROUTES: Record<string, Level> = {
   'POST /api/rewards/:id/redeem': 'any', // einlösen auch am Wand-iPad
   'DELETE /api/redemptions/:id': 'any', // Wand-iPad nur kurz danach (in der Route geprüft)
   'PATCH /api/redemptions/:id': 'manage', // erfüllt abhaken nur Eltern
+  'GET /api/pin': 'any',
+  'PUT /api/pin': 'manage', // PIN festlegen nur Eltern (am eigenen Gerät)
+  'DELETE /api/pin': 'manage',
+  'POST /api/pin/unlock': 'any',
+  'POST /api/pin/lock': 'any',
   'GET /api/contacts': 'any',
   'POST /api/contacts': 'manage',
   'PATCH /api/contacts/:id': 'manage',
   'DELETE /api/contacts/:id': 'manage',
-  'POST /api/todos/clear-done': 'any', // Einkaufsliste aufraeumen
+  'POST /api/todos/clear-done': 'wall', // aufräumen: am Wand-iPad nur mit Eltern-PIN
   'GET /api/meals': 'any',
-  'PUT /api/meals/:date/:slot': 'any',
+  'PUT /api/meals/:date/:slot': 'wall',
   'GET /api/search': 'any',
   'GET /api/admin/backup': 'admin',
   'GET /api/geo': 'any', // Karte im Termin – auch am Wand-Display
@@ -109,7 +115,8 @@ const fill = (p: string) => p.replace('/api', '').replace(':provider', 'google')
 async function denied(route: string, who: keyof typeof cookies) {
   const [method = '', path = ''] = route.split(' ');
   const r = await t.call(method, fill(path), { cookie: cookies[who], body: method === 'GET' || method === 'DELETE' ? undefined : {} });
-  return (r.status === 401 && r.json?.error === 'Nicht angemeldet') || (r.status === 403 && r.json?.error === 'Keine Berechtigung');
+  // „Nur mit Eltern-PIN“ (pin: true) zählt als abgewiesen – das Wand-iPad ohne Eltern-Modus
+  return (r.status === 401 && r.json?.error === 'Nicht angemeldet') || (r.status === 403 && (r.json?.error === 'Keine Berechtigung' || r.json?.pin === true));
 }
 
 describe('Rechte-Matrix', () => {
@@ -119,7 +126,7 @@ describe('Rechte-Matrix', () => {
   });
 
   const expectDenied: Record<Level, (keyof typeof cookies)[]> = {
-    public: [], any: ['anon'], manage: ['anon', 'display'], admin: ['anon', 'display', 'member'],
+    public: [], any: ['anon'], wall: ['anon', 'display'], manage: ['anon', 'display'], admin: ['anon', 'display', 'member'],
   };
   // Abmelden und Live-Verbindung nicht aufrufen (beendet Sitzungen bzw. bleibt offen) – ohne Login trotzdem pruefen
   const skipCall = new Set(['POST /api/auth/logout']);

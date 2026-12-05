@@ -47,3 +47,19 @@
   .kid-stars { font-size: 22px; }
   .kid-head .btn.icon { width: 44px; height: 44px; padding: 0; }
 }
+
+/* Eltern-PIN: Tastenfeld (große Tasten, Ziffern gemischt), Punkte, Eltern-Modus oben rechts */
+.pin-hint { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin: 14px 0; }
+.pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); }
+.pin-dots span.req { border-color: var(--muted); }
+.pin-dots span.on { background: var(--pill); border-color: var(--pill); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto; }
+.pin-pad button { height: 64px; border-radius: 16px; background: var(--soft); font-size: 26px; font-weight: 750; display: grid; place-items: center; }
+.pin-pad .pin-del { color: var(--muted); }
+.pin-pad .pin-ok { background: var(--pill); color: var(--pill-text); font-size: 20px; }
+.pin-pad .pin-ok:disabled { opacity: 0.35; }
+.parent-chip { height: 44px; padding: 0 12px; border-radius: 22px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.parent-chip.on { background: var(--brass); color: #1d1606; }
+.pin-in { width: 140px; height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
+.pin-in::placeholder { letter-spacing: 0; }

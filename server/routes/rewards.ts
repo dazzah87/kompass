@@ -1,5 +1,6 @@
 // Belohnungen gegen Sterne: Eltern legen fest (manage), alle sehen sie; Kinder lösen am Wand-iPad ein.
 // Einlösen verbraucht nur „Sterne zum Einlösen“ – die Stufen zählen weiter alle je gesammelten Sterne.
+import { lockedWall, pinRequired } from '../elevation.ts';
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
 import { MAX_REWARDS, mayUndo, parseReward, spendable, type Redemption, type Reward } from '../../shared/rewards.ts';
@@ -65,7 +66,7 @@ export const rewardRoutes = new Hono<Env>()
     const db = getDb();
     const r = db.redemptions.find((x) => x.id === c.req.param('id'));
     if (!r) return notFound(c);
-    if (!mayUndo(r, c.get('user').role !== 'display')) return c.json({ error: 'Nur Eltern können das zurücknehmen' }, 403);
+    if (!mayUndo(r, !lockedWall(c.get('user'), c.get('session')))) return pinRequired(c); // danach nur Eltern (oder Eltern-PIN)
     db.redemptions = db.redemptions.filter((x) => x !== r);
     save('rewards');
     return ok(c);

@@ -7,7 +7,7 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 24;
+export const DB_VERSION = 25;
 
 export interface Session {
   id: string;
@@ -51,6 +51,8 @@ export interface Db {
   /** Belohnungen gegen Sterne (Eltern legen fest) und eingelöste (Eltern haken Erfülltes ab) */
   rewards: Reward[];
   redemptions: Redemption[];
+  /** Eltern-PIN fürs Wand-iPad (scrypt wie Passwörter) oder null = keine */
+  parentPin: string | null;
   /** Wichtige Nummern: Ärzte, Schule/Kita, Notfall */
   contacts: Contact[];
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
@@ -97,6 +99,7 @@ export function seed(): Db {
     rewards: [],
     redemptions: [],
     contacts: [],
+    parentPin: null,
     geoCache: {},
     remindersCheckedAt: null,
     events: [],

@@ -36,7 +36,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 
 **Alltag**
 - Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto, Vollbild-Kiosk.
-- Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten.
+- Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten. **Eltern-PIN** fürs Wand-iPad: Kinder haken ab und lösen Belohnungen ein – Löschen, Ändern und Einstellungen nur nach PIN (dann 2 Minuten Eltern-Modus).
 - Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
 
 ## So funktioniert's

@@ -84,6 +84,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
   // Schalter – wer den Essensplaner an hatte, behält die Liste (normalizeSettings übernimmt dessen Stand).
   23: () => {},
+  // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
+  24: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -95,6 +97,7 @@ export function migrate(raw: Old): Db {
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
   db.holidayCache ??= null;
+  db.parentPin ??= null;
   db.vapid ??= null;
   db.starTotals ??= {};
   db.geoCache ??= {};

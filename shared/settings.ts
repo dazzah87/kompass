@@ -39,6 +39,8 @@ export interface Settings {
    *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
   /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) */
   features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean };
+  /** Wand-iPad (Kinder): kidsCreate = Termine/Aufgaben ohne Eltern-PIN anlegen (für Kinder, die schon lesen und schreiben) */
+  wall: { kidsCreate: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
   holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false },
   features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
+  wall: { kidsCreate: false },
 };
 
 type Patch = Record<string, unknown>;
@@ -124,6 +127,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),
     contacts: or(bool(pf.contacts), cur.features.contacts ?? DEFAULT_SETTINGS.features.contacts),
   };
+  next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
   const region = isRegion(h.region) ? h.region : ch.region;

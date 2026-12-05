@@ -35,7 +35,7 @@
 - **contacts** = Wichtige Nummern (`shared/contacts.ts`), nur Ziffern/Leerzeichen/`+ / - ( )`, Anruf über `tel:`.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v24), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v25), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 
@@ -50,8 +50,8 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 
 | | Superadmin | Elternteil | Wand-Display |
 |---|---|---|---|
-| Termine, Aufgaben, Listen | ✓ | ✓ | ✓ (ohne Löschen, Termine nicht ziehen) |
-| Personen, Kalender, Einstellungen | ✓ | ✓ | nur Design |
+| Termine, Aufgaben, Listen | ✓ | ✓ | abhaken, „Mein Tag“, Belohnungen einlösen; Anlegen/Ändern/Löschen nur mit Eltern-PIN (oder Schalter „Kinder dürfen anlegen“ fürs Anlegen) |
+| Personen, Kalender, Einstellungen | ✓ | ✓ | nur Design – mit Eltern-PIN 2 Min. wie Eltern (nie Admin, PIN nicht änderbar) |
 | Logins verwalten, Sicherung | ✓ | – | – |
 
 ## Sicherheit
@@ -60,6 +60,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - Eingaben: Form je Route zentral (`server/validate.ts`, nur beschriebene Felder), Inhalt in der Route; Fehler immer als `{error}` (`app.onError`), Unerwartetes nur ins Protokoll.
 - `/api/health` ohne Anmeldung nur `{ok, startedAt}`; Version/Git-Stand nur angemeldet.
 - Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD`, eigener Salt/IV je Datei; Rechnen im Hintergrund.
+- Eltern-PIN fürs Wand-iPad: scrypt wie Passwörter, nicht im Export; Entsperren gebremst wie der Login (5 Fehlversuche ⇒ 1, 2, 4 … Min.); Eltern-Modus nur im Speicher je Sitzung, 2 Min., Server prüft jede geschützte Route (403 `{pin: true}`); Tastenfeld jedes Mal gemischt.
 - Testbetrieb (`KOMPASS_E2E=1`): Routen zum Zurücksetzen gibt es nur dann und nur für Admins.
 - Cookies: HttpOnly, SameSite=Lax, Secure unter HTTPS. CSRF: `Sec-Fetch-Site`/Origin-Prüfung bei Cookie-Schreibzugriffen.
 - Login-Bremse: 5 Fehlversuche pro Benutzer, 20 pro IP (nicht für localhost, damit hinter `tailscale serve` kein Vertipper alle aussperrt). Hinter Proxy (`TRUST_PROXY=1`) zählt der **letzte** `X-Forwarded-For`-Eintrag.

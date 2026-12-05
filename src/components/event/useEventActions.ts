@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ensureParent } from '../../lib/pinGate';
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, WriteTarget } from '../../../shared/types';
 import { api, type EventInput } from '../../api';
@@ -18,7 +19,7 @@ const toInput = (e: CalendarEvent | NonNullable<CalendarEvent['local']>): EventI
 
 /** Speichern/Loeschen fuer eigene Termine (Kompass) und synchronisierte (Google, Outlook, iCloud). */
 export function useEventActions(existing: CalendarEvent | null, onClose: () => void, setErr: (s: string) => void) {
-  const { toast } = useApp();
+  const { toast, me } = useApp();
   const qc = useQueryClient();
   const local = existing?.local;
   const remote = existing?.remote;
@@ -39,7 +40,9 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const undo = useUndo();
   /** Loeschen mit echtem Rueckgaengig: sofort ausgeblendet, nach 6 s geloescht – auch Serien in Online-Kalendern */
   const remove = {
-    mutate: (scope: DeleteScope) => {
+    mutate: async (scope: DeleteScope) => {
+      // Wand-iPad: Eltern-PIN jetzt fragen – das Löschen selbst kommt erst nach der „Rückgängig“-Frist beim Server an
+      if (!(await ensureParent(me.role === 'display'))) return;
       const e = existing!;
       const keys = eventKeys(e);
       const series = local ? local.repeat !== 'none' : Boolean(remote?.recurring);

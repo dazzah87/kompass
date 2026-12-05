@@ -47,11 +47,12 @@ const isLocal = (ip: string) => ['127.0.0.1', '::1', '::ffff:127.0.0.1', 'unknow
 
 type Key = { key: string; limit: number };
 
-function throttleKeys(c: Context, scope: 'login' | 'setup', username?: string): Key[] {
+function throttleKeys(c: Context, scope: 'login' | 'setup' | 'pin', username?: string): Key[] {
   const ip = clientIp(c);
   const keys: Key[] = [];
   if (username) keys.push({ key: `u:${username}`, limit: 5 });
   if (scope === 'setup') keys.push({ key: 'setup', limit: 10 });
+  if (scope === 'pin') keys.push({ key: 'pin', limit: 5 }); // eine PIN für die Familie ⇒ ein Zähler
   if (!isLocal(ip)) keys.push({ key: `${scope}-ip:${ip}`, limit: scope === 'setup' ? 5 : 20 });
   return keys;
 }
@@ -84,6 +85,19 @@ export async function checkLogin(c: Context, username: string, password: string)
   keys.forEach(({ key }) => buckets.delete(key));
   user.lastLoginAt = nowIso();
   return { ok: true, user };
+}
+
+/** Eltern-PIN prüfen – gebremst wie der Login (5 Fehlversuche ⇒ Pause 1, 2, 4 … Minuten). */
+export async function checkPin(c: Context, pin: string, hash: string): Promise<{ ok: true } | { ok: false; retryAfter?: number }> {
+  const keys = throttleKeys(c, 'pin');
+  const wait = waitMs(keys);
+  if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
+  if (!(await verifyPassword(pin, hash))) {
+    registerFail(keys);
+    return { ok: false };
+  }
+  keys.forEach(({ key }) => buckets.delete(key));
+  return { ok: true };
 }
 
 // ---------- Ersteinrichtung ----------

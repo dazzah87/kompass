@@ -86,7 +86,7 @@ export const adminRoutes = new Hono<Env>()
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {
     // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
-    const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, ...rest } = getDb();
+    const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, parentPin: _pin, ...rest } = getDb();
     c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
     // Zugangsdaten verbundener Konten werden nie exportiert
     return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });

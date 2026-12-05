@@ -1,4 +1,4 @@
-// API-Ergänzung: Belohnungen und Wichtige Nummern (gleicher Vertrag wie src/api.ts – Typen kommen aus dem Server).
+// API-Ergänzung: Belohnungen, Wichtige Nummern, Eltern-PIN (gleicher Vertrag wie src/api.ts – Typen kommen aus dem Server).
 import { client, ok } from './api';
 
 type Json<T> = T extends (args: { json: infer J }) => unknown ? J : never;
@@ -13,6 +13,11 @@ export const familyApi = {
   redeem: (id: string, memberId: string) => ok(client.rewards[':id'].redeem.$post({ param: { id }, json: { memberId } })),
   undoRedeem: (id: string) => ok(client.redemptions[':id'].$delete({ param: { id } })),
   fulfill: (id: string, done: boolean) => ok(client.redemptions[':id'].$patch({ param: { id }, json: { done } })),
+  pin: () => ok(client.pin.$get()),
+  setPin: (pin: string) => ok(client.pin.$put({ json: { pin } })),
+  removePin: () => ok(client.pin.$delete()),
+  unlock: (pin: string) => ok(client.pin.unlock.$post({ json: { pin } })),
+  lock: () => ok(client.pin.lock.$post()),
   contacts: () => ok(client.contacts.$get()),
   addContact: (c: ContactInput) => ok(client.contacts.$post({ json: c })),
   updateContact: (id: string, c: ContactInput) => ok(client.contacts[':id'].$patch({ param: { id }, json: c })),

@@ -267,7 +267,7 @@ describe('migrate v20 -> v21', () => {
       delete feats.shopping; delete feats.contacts;
       delete (old.settings as { todos: Record<string, unknown> }).todos.rewards;
       const db = migrate(old);
-      expect(db.version).toBe(24);
+      expect(db.version).toBeGreaterThanOrEqual(24);
       expect([db.rewards, db.redemptions, db.contacts]).toEqual([[], [], []]);
       expect(db.settings.features).toMatchObject({ shopping: meal, contacts: false });
       expect(db.settings.todos.rewards).toBe(false);

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
@@ -53,12 +53,13 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
 
 export function Modal({ title, onClose, children, color }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string }) {
   useEscape(onClose);
+  const id = useId(); // Überschrift = Name des Fensters (VoiceOver, Tests)
   return overlay(
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" style={color ? { borderTop: `6px solid ${color}` } : undefined}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={id} style={color ? { borderTop: `6px solid ${color}` } : undefined}>
         <div className="row sp" style={{ marginBottom: 16, flexWrap: 'nowrap' }}>
-          <h3>{title}</h3>
-          <button className="btn ghost icon" style={{ width: 40, height: 40 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <h3 id={id}>{title}</h3>
+          <button className="btn ghost icon" style={{ width: 44, height: 44 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         {children}
       </div>

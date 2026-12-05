@@ -34,9 +34,12 @@ describe('Aufgaben mit Erinnerung', () => {
 
   it('Wand-Display kann keine Erinnerung setzen', async () => {
     const { cookie } = await t.userCookie(admin, 'wand1', 'display');
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } }); // Kinder dürfen anlegen
     expect((await t.call('POST', '/todos', { cookie, body: { title: 'Y', list: 'chores', repeat: 'daily', remind: { time: '18:00' } } })).json.remind).toBeNull();
     const id = getDb().todos.find((x) => x.title === 'Y')!.id;
-    expect((await t.call('PATCH', `/todos/${id}`, { cookie, body: { remind: { time: '18:00' } } })).json.remind).toBeNull();
+    const r = await t.call('PATCH', `/todos/${id}`, { cookie, body: { remind: { time: '18:00' } } });
+    expect(r.json.pin).toBe(true); // Ändern am Wand-iPad nur mit Eltern-PIN
+    expect(getDb().todos.find((x) => x.id === id)!.remind).toBeNull();
   });
 
   it('erinnert zur Uhrzeit, solange offen – entschlüsselbar wie am iPhone', async () => {

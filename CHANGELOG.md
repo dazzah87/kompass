@@ -5,9 +5,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Fehler behoben
+- „Rückgängig“-Hinweise lagen hinter „Mein Tag“ und waren dort nicht zu sehen (z. B. nach dem Einlösen) – jetzt über allen Fenstern.
 - Online-Kalender: Nach dem Öffnen eines größeren Zeitraums (Urlaubsansicht, weit vorgeblätterter Monat) meldete der Minuten-Abgleich jedes Mal eine Änderung – alle Geräte luden neu, Google & Co. wurden ständig für den ganzen Zeitraum gefragt. Der Abgleich vergleicht jetzt nur mit seinem eigenen letzten Stand; echte Änderungen erscheinen sofort.
 
 ### Neu
+- **Belohnungen für Sterne** (Einstellungen → Aufgaben, anfangs aus): Eltern legen fest, was wie viele Sterne kostet – mit Vorschlägen (länger aufbleiben, Eis, Spielzeit, Lieblingsessen, Filmabend, Übernachtung, Ausflug). Kinder lösen in „Mein Tag“ ein; „Rückgängig“ bei Vertippen (am Wand-iPad 10 Minuten lang). Eltern sehen Eingelöstes und haken es als erfüllt ab. Die Stufen zählen weiter alle gesammelten Sterne.
+- **Wichtige Nummern** (Einstellungen → Allgemein, anfangs aus): Ärzte, Schule & Kita, Notfall mit großem Anruf-Knopf – für alle sichtbar, auch am Wand-iPad. Eltern pflegen sie im neuen Reiter „Nummern“ (Vorschläge: 112, 110, 116 117). Löschen mit Rückgängig.
+- **Einkaufsliste** mit eigenem Schalter, unabhängig vom Essensplaner (wer den Essensplaner an hatte, behält sie).
+- **„Mein Tag“ liest vor**: Lautsprecher-Knopf oben liest die offenen Aufgaben (mit Uhrzeit) vor – eingebaute Sprachausgabe, nichts geht nach draußen.
+- **Urlaub direkt im Jahr eintragen**: ersten und letzten Tag antippen ⇒ Urlaub-Formular.
+- **iPhone-Leiste**: höchstens vier Bereiche plus „Mehr“ – nichts mehr abgeschnitten; Stundenplan heißt dort „Schule“, Urlaub/Nummern/Essen stehen unter „Mehr“.
 - **Urlaubsansicht** (Einstellungen → Allgemein, anfangs aus): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage; blättern um ein Jahr. Rechts Tipps zum Planen: Brückentage („1 Urlaubstag ⇒ 4 Tage frei“, mit Hinweis, wenn die Kinder ohnehin Ferien haben), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen (Eltern). Urlaub = Termin mit dem neuen Häkchen „Urlaub“ (unter „Mehr“) oder Ganztags-Termin mit „Urlaub“ im Titel (auch aus Google & Co.).
 - Termine lassen sich für bis zu 400 Tage am Stück abfragen (vorher 100) – für den Jahresüberblick.
 - **Aufgaben „an Schultagen“**: neue Wiederholung neben täglich/wöchentlich/monatlich – Montag bis Freitag, aber nicht an Feiertagen und in den Schulferien (der eingestellten Länder). Erscheint dann nicht in „Mein Tag“ und erinnert nicht. Vorlagen „Schulranzen packen“ und „Hausaufgaben“ nutzen sie. Bestehende Aufgaben bleiben, wie sie sind (umstellen: Aufgabe antippen → Wiederholen).

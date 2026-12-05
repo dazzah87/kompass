@@ -34,11 +34,12 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (öffnen: `todos/KidDayHost.tsx`, Leiste `todos/KidDayButton.tsx`) (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |
 | Urlaubsansicht | `shared/vacation.ts` (rein: Tagesplan, Brückentage, Schulferien mit/ohne Urlaub), `src/components/vacation/*`, `src/styles/vacation.css`; Urlaub am Termin: `LocalEvent.vacation` |
+| Belohnungen, Wichtige Nummern | `shared/{rewards,contacts}.ts` (rein), `server/routes/{rewards,contacts}.ts`, Client `src/apiFamily.ts` + `src/hooks/family.ts`; App `todos/RewardShop.tsx`, `settings/{RewardsSettings,ContactsSettings,ContactForm}.tsx`, `contacts/ContactsView.tsx`, `src/styles/family.css` |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx` |
-| Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, Urlaub, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
+| Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, Urlaub, Nummern, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
 | Kopfzeile | `src/components/header/*` |
-| Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
-| Styles | `src/styles/{theme,components,calendar,layout,school,vacation}.css` |
+| Einstellungen | `src/components/settings/*` – je Reiter eine Datei: General, Display (nur dieses Gerät), Chores (+ Rewards), Contacts, Family (Personen + Online-Kalender), Calendar (+ Feiertage), Account, School; „Erweitert“ (Admin): Users, Data |
+| Styles | `src/styles/{theme,components,calendar,layout,school,vacation,family}.css` |
 | Sicherung, Update | `server/backup.ts` (täglich lokal), `server/offsite.ts` (zweiter Ort, verschlüsselt), `server/restore.ts` + `restore-cli.ts` (`npm run restore`), `scripts/update.sh` (mit Rückweg, Test `scripts/update.test.ts`), `scripts/rotate-log.sh` |
 | Name/Version/Repo | `shared/app.ts` + `package.json`; Git-Stand `server/git.ts` (Anzeige `settings/VersionInfo.tsx`, `/api/health`) |
 
@@ -51,13 +52,14 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
 
 ## Produkt-Konventionen (vom Nutzer festgelegt)
-- Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner, „Urlaub“ nur bei eingeschalteter Urlaubsansicht (Einstellungen → Allgemein, anfangs aus); am Wand-iPad zusätzlich „Mein Tag“ (mehrere Kinder ⇒ Gesichter zur Wahl). Logo = Startansicht.
-- Listen: To-Do; **Einkauf nur bei aktivem Essensplaner** (gehört thematisch dazu). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
-- Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird zuerst „Allgemein“, danach der zuletzt benutzte Reiter (je Gerät); „Erweitert“ ist anfangs aus.
+- Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner, „Urlaub“ nur bei eingeschalteter Urlaubsansicht, „Nummern“ nur bei eingeschalteten Wichtigen Nummern (beides Einstellungen → Allgemein, anfangs aus); am iPhone höchstens vier Bereiche unten (Stundenplan heißt dort „Schule“), der Rest unter „Mehr“ (`src/components/nav.ts`); am Wand-iPad zusätzlich „Mein Tag“ (mehrere Kinder ⇒ Gesichter zur Wahl). Logo = Startansicht.
+- Listen: To-Do; **Einkauf mit eigenem Schalter** (Einstellungen → Allgemein, unabhängig vom Essensplaner). Stundenplan **nur für Kinder** (nicht für Personen mit Eltern-Login oder ab 18).
+- Einstellungs-Reiter: **genau ein Wort**, alphabetisch, **je Bereich einer** (Allgemein, Anzeige, Aufgaben, Daten, Familie, Kalender, Konto, Logins, Nummern, Stundenplan). Online-Kalender verbinden unter Familie (je Person); Kalender-Anzeige und Feiertage unter Kalender. Geöffnet wird zuerst „Allgemein“, danach der zuletzt benutzte Reiter (je Gerät); „Erweitert“ ist anfangs aus.
 - Woche Mo–So ist Standard; zusätzlich Tag, 2 Wochen und Monat (Tippen auf einen Tag im Monat öffnet den Tag). Termine kompakt (Zeit klein, Titel ≤ 2 Zeilen, „+N“); mehrtägige Ganztags-Termine als durchgehender Balken. Schulferien mehrerer Länder: ein Eintrag je Abschnitt, Länder-Kürzel nur, wenn nicht alle gewählten Länder frei haben.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf abhaken, aber nicht löschen und keine Termine ziehen (versehentlich); Ändern dort nur bewusst über das Formular.
 - Aufgaben „an Schultagen“: Mo–Fr ohne Feiertage/Schulferien (`isSchoolDay` in `shared/todos.ts`; Server `isFreeDay`, App über Ferien-Einträge im Kalender).
-- Sterne: am Wand-iPad selbst angelegte Aufgaben erst ab dem nächsten Tag; Aufgaben „für alle“ in „Mein Tag“ geben dem Kind den Stern. Stufen reichen über gut ein Jahr, danach endlos.
+- Sterne: am Wand-iPad selbst angelegte Aufgaben erst ab dem nächsten Tag; Aufgaben „für alle“ in „Mein Tag“ geben dem Kind den Stern. Stufen reichen über gut ein Jahr, danach endlos. **Belohnungen** (Aufgaben-Reiter, anfangs aus): Eltern legen fest, Kinder lösen in „Mein Tag“ ein (verbraucht nur Sterne zum Einlösen, nie die Stufe); Wand-iPad nimmt nur in den ersten 10 Min. zurück.
+- „Mein Tag“ hat „Vorlesen“ (eingebaute Sprachausgabe, lokal).
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
 - **Datenschutz:** Familiendaten verlassen den Rechner nie ungefragt. Alles, was nach draußen geht, ist in README → „Datenschutz“ aufgeführt und abschaltbar; Neues, das Daten nach draußen schickt, ist **standardmäßig aus** und kommt in diese Liste.
 - Repository vorerst **privat**, alles so vorbereiten, dass es später öffentlich werden kann (Checkliste in `docs/BACKLOG.md`).

@@ -72,6 +72,7 @@
 .popover { position: fixed; z-index: 41; background: var(--app); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: 8px; min-width: 200px; }
 .menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; font-weight: 600; text-align: left; font-size: 16px; }
 .menu-item.on { background: var(--pill); color: var(--pill-text); }
+.menu-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); margin-left: auto; }
 .wx-pop { padding: 16px; width: 340px; }
 .wx-now { display: flex; align-items: center; gap: 14px; }
 .wx-now .temp { font-size: 52px; font-weight: 750; letter-spacing: -0.03em; }

@@ -55,7 +55,7 @@ describe('Ruhemodus-Zeiten', () => {
 
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
-    const on = { templates: true, ranks: true };
+    const on = { templates: true, ranks: true, rewards: false };
     expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true, ...on });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true, ...on });
     expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true, ...on });
@@ -68,8 +68,8 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false });
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false, shopping: false, contacts: false });
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false, shopping: true, contacts: false });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { mealPlanner: true } }).features.weather).toBe(true);
@@ -84,6 +84,19 @@ describe('Urlaubsansicht', () => {
     expect(on.features.vacation).toBe(true);
     expect(mergeSettings(on, { features: { weather: true } }).features.vacation).toBe(true);
     expect(normalizeSettings({ features: { vacation: 'ja' } }).features.vacation).toBe(false);
+  });
+});
+
+describe('Einkaufsliste, Nummern, Belohnungen', () => {
+  it('Einkaufsliste eigenständig: unabhängig vom Essensplaner schaltbar; ohne eigenen Wert wie der Essensplaner', () => {
+    const on = mergeSettings(DEFAULT_SETTINGS, { features: { shopping: true } });
+    expect(on.features).toMatchObject({ shopping: true, mealPlanner: false });
+    expect(mergeSettings(on, { features: { mealPlanner: true, shopping: false } }).features).toMatchObject({ shopping: false, mealPlanner: true });
+  });
+  it('Nummern und Belohnungen anfangs aus, einschaltbar', () => {
+    expect([DEFAULT_SETTINGS.features.contacts, DEFAULT_SETTINGS.todos.rewards]).toEqual([false, false]);
+    const s = mergeSettings(DEFAULT_SETTINGS, { features: { contacts: true }, todos: { rewards: true } });
+    expect([s.features.contacts, s.todos.rewards]).toEqual([true, true]);
   });
 });
 

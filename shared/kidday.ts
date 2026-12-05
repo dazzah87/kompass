@@ -68,3 +68,17 @@ export const weekRow = (week: number, max = 7) => ({ stars: Math.min(Math.max(0,
 /** Frei laut Kalender? Feiertage/Schulferien stehen dort als Ganztags-Einträge (origin 'holiday', Ende ausschließlich). */
 export const freeByEvents = (events: Pick<CalendarEvent, 'origin' | 'start' | 'end'>[]) =>
   (day: string) => events.some((e) => e.origin === 'holiday' && e.start <= day && day < e.end);
+
+/** Vorlesen in „Mein Tag“ (für Kinder, die noch nicht lesen): offene Aufgaben mit Uhrzeit, sonst Lob */
+export function readAloud(name: string, todos: Pick<Todo, 'title' | 'done' | 'remind'>[]): string {
+  const open = todos.filter((t) => !t.done);
+  if (!todos.length) return `Hallo ${name}! Heute hast du nichts zu tun.`;
+  if (!open.length) return `Super, ${name}! Du hast alles geschafft.`;
+  const items = open.map((t) => {
+    const title = choreIcon(t.title).text;
+    if (!t.remind?.time) return title;
+    const [h, m] = t.remind.time.split(':').map(Number);
+    return `${title}, um ${h} Uhr${m ? ` ${m}` : ''}`;
+  });
+  return `Hallo ${name}! Noch ${open.length === 1 ? 'eine Aufgabe' : `${open.length} Aufgaben`}: ${items.join('. ')}.`;
+}

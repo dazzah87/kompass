@@ -22,7 +22,8 @@ export interface Todo {
 export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
 
 /** Sterne je Person: diese Woche (ab Montag), insgesamt (fuer die Stufen), hoechste schon gefeierte Stufe (-1 = keine) */
-export interface StarCount { week: number; total: number; seen: number }
+/** spendable = Sterne zum Einlösen (Belohnungen); total zählt weiter alle für die Stufen */
+export interface StarCount { week: number; total: number; seen: number; spendable: number }
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
 

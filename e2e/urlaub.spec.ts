@@ -60,4 +60,16 @@ test.describe('Urlaubsansicht', () => {
     await expect(p2.getByRole('button', { name: /eintragen/i })).toHaveCount(0);
     await wall.close();
   });
+
+  test('Urlaub direkt im Jahr: ersten und letzten Tag antippen ⇒ Formular mit diesen Tagen', async ({ page }) => {
+    await prepare();
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await page.locator('[data-day="2027-06-11"]').click();
+    await expect(page.locator('.vac-pick')).toContainText('Beginn 11.6.');
+    await page.locator('[data-day="2027-06-07"]').click(); // auch rückwärts
+    await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Urlaubstage');
+  });
 });

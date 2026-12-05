@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, freeByEvents, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -98,5 +98,16 @@ describe('freeByEvents', () => {
     expect(free('2027-01-02')).toBe(true);
     expect(free('2027-01-03')).toBe(false);
     expect(free('2026-12-07')).toBe(false);
+  });
+});
+
+describe('Vorlesen', () => {
+  it('offene Aufgaben mit Uhrzeit, ohne Bild-Zeichen; sonst Lob bzw. nichts zu tun', () => {
+    const t = (title: string, done = false, time?: string) => ({ title, done, remind: time ? { time } : null });
+    expect(readAloud('Nutzer 1', [t('🦷 Zähne putzen', false, '19:30'), t('Bett machen'), t('Lesen', true)]))
+      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um 19 Uhr 30. Bett machen.');
+    expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe('Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um 18 Uhr.');
+    expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Super, Nutzer 1! Du hast alles geschafft.');
+    expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });
 });

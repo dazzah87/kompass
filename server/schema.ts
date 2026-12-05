@@ -1,11 +1,13 @@
 // Datenbank-Schema: Aufbau, Startdaten und schrittweise Migration alter Dateien (rein, ohne Dateizugriff).
+import type { Reward, Redemption } from '../shared/rewards.ts';
+import type { Contact } from '../shared/contacts.ts';
 import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 23;
+export const DB_VERSION = 24;
 
 export interface Session {
   id: string;
@@ -46,6 +48,11 @@ export interface Db {
   rankSeen: Record<string, number>;
   /** Karte im Termin: nachgeschlagene Orte (OpenStreetMap), je Adresse einmal – Schluessel = geoKey(Ortstext) */
   geoCache: Record<string, GeoHit>;
+  /** Belohnungen gegen Sterne (Eltern legen fest) und eingelöste (Eltern haken Erfülltes ab) */
+  rewards: Reward[];
+  redemptions: Redemption[];
+  /** Wichtige Nummern: Ärzte, Schule/Kita, Notfall */
+  contacts: Contact[];
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -87,6 +94,9 @@ export function seed(): Db {
     todoLog: [],
     starTotals: {},
     rankSeen: {},
+    rewards: [],
+    redemptions: [],
+    contacts: [],
     geoCache: {},
     remindersCheckedAt: null,
     events: [],

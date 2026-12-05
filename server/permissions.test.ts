@@ -73,6 +73,17 @@ const ROUTES: Record<string, Level> = {
   'POST /api/todos': 'any',
   'PATCH /api/todos/:id': 'any', // abhaken
   'DELETE /api/todos/:id': 'manage', // Wand-Display darf abhaken, aber nicht loeschen
+  'GET /api/rewards': 'any',
+  'POST /api/rewards': 'manage', // Belohnungen legen nur Eltern fest
+  'PATCH /api/rewards/:id': 'manage',
+  'DELETE /api/rewards/:id': 'manage',
+  'POST /api/rewards/:id/redeem': 'any', // einlösen auch am Wand-iPad
+  'DELETE /api/redemptions/:id': 'any', // Wand-iPad nur kurz danach (in der Route geprüft)
+  'PATCH /api/redemptions/:id': 'manage', // erfüllt abhaken nur Eltern
+  'GET /api/contacts': 'any',
+  'POST /api/contacts': 'manage',
+  'PATCH /api/contacts/:id': 'manage',
+  'DELETE /api/contacts/:id': 'manage',
   'POST /api/todos/clear-done': 'any', // Einkaufsliste aufraeumen
   'GET /api/meals': 'any',
   'PUT /api/meals/:date/:slot': 'any',

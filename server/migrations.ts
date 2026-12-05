@@ -81,6 +81,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Urlaubsansicht: Termine mit `vacation` (optional) und Schalter settings.features.vacation (normalizeSettings, Standard aus).
   // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
   22: () => {},
+  // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
+  // Schalter – wer den Essensplaner an hatte, behält die Liste (normalizeSettings übernimmt dessen Stand).
+  23: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -90,7 +93,7 @@ export function migrate(raw: Old): Db {
     db.version += 1;
   }
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog'] as const) db[k] ??= [];
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
   db.holidayCache ??= null;
   db.vapid ??= null;
   db.starTotals ??= {};

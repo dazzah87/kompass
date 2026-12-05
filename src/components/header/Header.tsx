@@ -6,7 +6,7 @@ import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from './WeatherChip';
 
-const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', vacation: 'Urlaub', settings: 'Einstellungen' } as const;
+const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', vacation: 'Urlaub', contacts: 'Wichtige Nummern', settings: 'Einstellungen' } as const;
 
 /** Kopfzeile: Uhr | Familienname, Ansicht-Steuerung, Suche, Wetter, Personen-Filter, Einstellungen */
 export function Header({ online }: { online: boolean }) {

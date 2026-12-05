@@ -28,7 +28,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
       <div className="modal" style={{ width: 'min(680px, 100%)' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Suche">
         <div className="search-box">
           <Search size={22} color="var(--muted)" />
-          <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.mealPlanner ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
+          <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
           <button className="btn ghost icon" style={{ width: 40, height: 40 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         <div className="results">

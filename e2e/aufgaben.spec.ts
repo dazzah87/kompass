@@ -21,7 +21,7 @@ test.describe('Aufgaben & Listen', () => {
     const board = (await page.locator('.board').boundingBox())!;
     const todo = page.locator('.board > .card', { has: page.locator('h2', { hasText: 'To-Do' }) });
     expect((await todo.boundingBox())!.width).toBeGreaterThan(board.width - 2);
-    const setMeal = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { mealPlanner: v } }) }), on);
+    const setMeal = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { shopping: v } }) }), on); // Einkaufsliste: eigener Schalter
     await setMeal(true);
     try {
       await page.reload();

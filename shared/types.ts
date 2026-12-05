@@ -131,4 +131,4 @@ export interface LocalEvent {
 }
 
 /** Live-Aktualisierung: Server meldet, welcher Bereich sich geaendert hat */
-export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users' | 'timetables';
+export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'meals' | 'users' | 'timetables' | 'rewards' | 'contacts';

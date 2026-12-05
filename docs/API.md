@@ -48,7 +48,14 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |
 | GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`school` (an Schultagen: Mo–Fr ohne Feiertage/Schulferien)/`weekly`/`monthly`; `{done:true}` hakt ab (Aufgabe für alle: `{done:true, by:memberId}` ⇒ Stern an dieses Kind; am Wand-iPad heute angelegte Aufgaben geben erst ab morgen Sterne). Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
-| GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer); `seen` = höchste schon gefeierte Stufe (−1 = keine) |
+| GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total, spendable}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer); `seen` = höchste schon gefeierte Stufe (−1 = keine) |
+| GET | `/rewards` | alle | `{rewards, redemptions}` – Belohnungen und Eingelöstes (offen + letzte 60 Tage) |
+| POST/PATCH/DELETE | `/rewards[/:id]` | Eltern | Belohnung `{title, icon, cost}` (1–2000 Sterne, max. 30) |
+| POST | `/rewards/:id/redeem` `{memberId}` | alle | einlösen – nur wenn eingeschaltet (`todos.rewards`) und genug Sterne zum Einlösen (`spendable` bei `/todos/stars`) |
+| DELETE | `/redemptions/:id` | alle | zurücknehmen (Sterne kommen zurück); Wand-iPad nur in den ersten 10 Min. und solange nicht erfüllt |
+| PATCH | `/redemptions/:id` `{done}` | Eltern | erfüllt abhaken / wieder öffnen |
+| GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds}]` |
+| POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )` |
 | POST | `/todos/stars/:memberId/seen` `{index}` | alle | Beförderung gefeiert ⇒ auf keinem Gerät noch einmal (nur höher, nie zurück); Index ab der letzten Stufe endlos weiter („Weltentdecker 2“ …) |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |

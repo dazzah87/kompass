@@ -1,8 +1,10 @@
 // „Mein Tag“ fürs Kind: große Bildkarten zum Abhaken, nach Tageszeit. Ganzer Bildschirm, für Kinderhände.
 // Oben eine große Zahl: alle Sterne (mit Stufen) bzw. Sterne der Woche (ohne Stufen); die Woche sonst als kleine Sterne-Reihe.
 import { useState } from 'react';
-import { ListPlus, Users, X } from 'lucide-react';
-import { choreIcon, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
+import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
+import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
+import { canSpeak, speak } from '../../lib/speak';
+import { RewardShop } from './RewardShop';
 import { dayKey } from '../../lib/date';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
@@ -16,6 +18,7 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
   const { settings, me } = useApp();
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
+  const [shop, setShop] = useState(false);
   useEscape(onClose); // Vorlagen-Fenster liegt darueber und faengt Escape zuerst ab
   const count = useStars().data?.[member.id];
   const ranks = settings.todos.ranks;
@@ -38,6 +41,7 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
           <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? 'Alles geschafft! 🎉' : `Noch ${open} von ${todos.length}`}</div>
         </div>
         <div className="kid-stars" aria-label={`${big} Sterne${ranks ? '' : ' diese Woche'}`}>⭐ {big}{!ranks && <small>diese Woche</small>}</div>
+        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(readAloud(member.name, todos))} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
       {ranks && <KidRank memberId={member.id} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
@@ -66,10 +70,12 @@ export function KidDay({ member, todos, onClose }: { member: Member; todos: Todo
             </section>
           );
         })}
-        {settings.todos.templates && (
-          <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>
-        )}
+        <div className="kid-actions">
+          {settings.todos.rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={22} /> Belohnungen · ⭐ {count?.spendable ?? 0}</button>}
+          {settings.todos.templates && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
+        </div>
       </div>
+      {shop && <RewardShop member={member} spendable={count?.spendable ?? 0} onClose={() => setShop(false)} />}
       {tpl && <TemplatePicker member={member} kid todos={all.filter((t) => t.list === 'chores')} onClose={() => setTpl(false)} />}
     </div>,
   );

@@ -7,6 +7,7 @@ import type { Topic } from '../../shared/types';
 const AFFECTS: Record<Topic, string[]> = {
   settings: ['settings'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events'],
   events: ['events'], todos: ['todos', 'stars'], meals: ['meals'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
+  rewards: ['rewards', 'stars'], contacts: ['contacts'],
 };
 /** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
 export function useLive() {

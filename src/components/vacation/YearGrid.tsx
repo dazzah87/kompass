@@ -6,10 +6,10 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /** Ein Tag als Klassen: Reihenfolge = was am meisten zählt, bekommt die Fläche (Urlaub > Feiertag > Ferien) */
-function cls(p: PlanDay | undefined, today: boolean): string {
+function cls(p: PlanDay | undefined, today: boolean, picked: boolean): string {
   if (!p) return 'yd';
   return ['yd', p.weekend && 'we', p.school && 'sc', p.holiday && 'ho',
-    p.vacation.length && (p.vacation.some((v) => v.shared) ? 'va' : 'vp'), p.birthdays.length && 'bd', today && 'today'].filter(Boolean).join(' ');
+    p.vacation.length && (p.vacation.some((v) => v.shared) ? 'va' : 'vp'), p.birthdays.length && 'bd', today && 'today', picked && 'picked'].filter(Boolean).join(' ');
 }
 
 function label(day: string, p: PlanDay | undefined): string {
@@ -17,7 +17,7 @@ function label(day: string, p: PlanDay | undefined): string {
   return [`${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`, ...parts.filter(Boolean)].join(' · ');
 }
 
-function Month({ first, days, today }: { first: string; days: Map<string, PlanDay>; today: string }) {
+function Month({ first, days, today, picked }: { first: string; days: Map<string, PlanDay>; today: string; picked: string | null }) {
   const cells: (string | null)[] = Array.from({ length: weekday(first) - 1 }, () => null);
   for (let d = first; d.slice(0, 7) === first.slice(0, 7); d = addDay(d, 1)) cells.push(d);
   return (
@@ -26,16 +26,20 @@ function Month({ first, days, today }: { first: string; days: Map<string, PlanDa
       <div className="ym-grid">
         {WD.map((w) => <span key={w} className="ym-wd" aria-hidden>{w.slice(0, 1)}</span>)}
         {cells.map((d, i) => d
-          ? <span key={d} className={cls(days.get(d), d === today)} title={label(d, days.get(d))}>{Number(d.slice(8))}</span>
+          ? <span key={d} data-day={d} className={cls(days.get(d), d === today, d === picked)} title={label(d, days.get(d))}>{Number(d.slice(8))}</span>
           : <span key={`e${i}`} />)}
       </div>
     </section>
   );
 }
 
-/** months = erster Tag jedes Monats (YYYY-MM-01) */
-export function YearGrid({ months, days, today }: { months: string[]; days: Map<string, PlanDay>; today: string }) {
-  return <div className="year-grid">{months.map((m) => <Month key={m} first={m} days={days} today={today} />)}</div>;
+/** months = erster Tag jedes Monats (YYYY-MM-01); onDay = Tag angetippt (Urlaub eintragen), picked = gewählter erster Tag */
+export function YearGrid({ months, days, today, onDay, picked = null }: {
+  months: string[]; days: Map<string, PlanDay>; today: string; onDay?: (day: string) => void; picked?: string | null;
+}) {
+  // ein Klick-Empfänger fürs ganze Jahr statt 365 einzelner
+  const click = onDay ? (e: React.MouseEvent) => { const d = (e.target as HTMLElement).closest<HTMLElement>('[data-day]')?.dataset.day; if (d) onDay(d); } : undefined;
+  return <div className={`year-grid${onDay ? ' pickable' : ''}`} onClick={click}>{months.map((m) => <Month key={m} first={m} days={days} today={today} picked={picked} />)}</div>;
 }
 
 export function Legend({ school }: { school: boolean }) {

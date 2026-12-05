@@ -15,7 +15,7 @@ export function ListsView() {
   const panels: { list: TodoList; title: string; placeholder: string }[] = [
     { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …' },
     { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt? …' },
-  ].filter((p) => p.list !== 'shopping' || settings.features.mealPlanner) as { list: TodoList; title: string; placeholder: string }[];
+  ].filter((p) => p.list !== 'shopping' || settings.features.shopping) as { list: TodoList; title: string; placeholder: string }[];
   return (
     <div className="board">
       {panels.map(({ list, title, placeholder }) => {

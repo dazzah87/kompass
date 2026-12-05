@@ -1,5 +1,5 @@
 // Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
-import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 
@@ -100,5 +100,27 @@ test.describe('App', () => {
     await send('https://evil.example/#/lists'); // fremde Adresse: ignorieren
     await page.waitForTimeout(200);
     await expect(page).toHaveURL(/#\/chores$/);
+  });
+
+  test('iPhone: höchstens vier Bereiche + „Mehr“; Weiteres im „Mehr“-Menü; kurze Namen; Einkaufsliste eigenständig', async ({ page }) => {
+    await adminApi('/settings', { features: { vacation: true, contacts: true, shopping: true, mealPlanner: false } }, 'PUT');
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    const nav = page.getByRole('navigation', { name: 'Navigation' });
+    await expect(nav.getByRole('button', { name: 'Schule' })).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'Urlaub' })).toBeHidden();
+    const over = await page.evaluate(() => [...document.querySelectorAll('.nav-label')].some((e) => e.scrollWidth > e.clientWidth + 1 && (e as HTMLElement).offsetParent));
+    expect(over).toBe(false); // keine abgeschnittenen Namen
+    await nav.getByRole('button', { name: 'Mehr' }).click();
+    const menu = page.getByRole('menu', { name: 'Mehr' });
+    await expect(menu.getByRole('menuitem')).toHaveText([/Urlaub/, /Nummern/, /Einstellungen/]);
+    await page.screenshot({ path: 'test-results/iphone-mehr.png' });
+    await menu.getByRole('menuitem', { name: /Nummern/ }).click();
+    await expect(page).toHaveURL(/#\/contacts$/);
+    await expect(nav.getByRole('button', { name: 'Mehr' })).toHaveClass(/active/);
+    // Einkaufsliste ohne Essensplaner
+    await page.goto('/#/lists');
+    await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
+    await adminApi('/settings', { features: { vacation: false, contacts: false, shopping: false } }, 'PUT');
   });
 });

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Backpack, CalendarDays, CircleCheckBig, Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
+import { Backpack, Phone, CalendarDays, CircleCheckBig, Database, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
 import { CalendarSettings } from './CalendarSettings';
 import { ChoresSettings } from './ChoresSettings';
+import { ContactsSettings } from './ContactsSettings';
 import { SchoolSettings } from './SchoolSettings';
 import { DataSettings } from './DataSettings';
 import { DisplaySettings } from './DisplaySettings';
@@ -14,19 +15,19 @@ import { UsersSettings } from './UsersSettings';
 import { VersionInfo } from './VersionInfo';
 import { ProblemBanner } from './ProblemBanner';
 
-type Tab = 'display' | 'family' | 'account' | 'general' | 'calendar' | 'chores' | 'school' | 'users' | 'data';
+type Tab = 'display' | 'family' | 'account' | 'general' | 'calendar' | 'chores' | 'contacts' | 'school' | 'users' | 'data';
 const ADV_KEY = 'pk.advanced';
 const TAB_KEY = 'pk.settingsTab'; // zuletzt geoeffneter Reiter (je Geraet)
 
 /**
  * Einstellungen: ein Reiter je Bereich, alphabetisch, jeweils ein Wort.
  *  - alle: Anzeige (nur dieses Geraet), Konto
- *  - Eltern: Allgemein, Aufgaben, Familie, Kalender, Stundenplan
+ *  - Eltern: Allgemein, Aufgaben, Familie, Kalender, Stundenplan; Nummern (wenn eingeschaltet)
  *  - Admin mit „Erweitert“: Daten, Logins
  * Geoeffnet wird der zuletzt benutzte Reiter, sonst der erste sichtbare.
  */
 export function SettingsView() {
-  const { canManage, isAdmin } = useApp();
+  const { canManage, isAdmin, settings } = useApp();
   // „Erweitert“ standardmaessig aus; einmal eingeschaltet bleibt es auf diesem Geraet an
   const [advanced, setAdvanced] = useState(() => { try { return localStorage.getItem(ADV_KEY) === '1'; } catch { return false; } });
   // null = erster sichtbarer Reiter (alphabetisch: „Allgemein“ fuer Eltern, sonst „Anzeige“)
@@ -49,6 +50,7 @@ export function SettingsView() {
     { id: 'calendar', label: 'Kalender', icon: CalendarDays, show: canManage },
     { id: 'chores', label: 'Aufgaben', icon: CircleCheckBig, show: canManage },
     { id: 'school', label: 'Stundenplan', icon: Backpack, show: canManage },
+    { id: 'contacts', label: 'Nummern', icon: Phone, show: canManage && settings.features.contacts },
     { id: 'users', label: 'Logins', icon: Shield, show: advanced && isAdmin },
     { id: 'data', label: 'Daten', icon: Database, show: advanced && isAdmin },
   ];
@@ -78,6 +80,7 @@ export function SettingsView() {
         {tab === 'calendar' && <CalendarSettings />}
         {tab === 'chores' && <ChoresSettings />}
         {tab === 'school' && <SchoolSettings />}
+        {tab === 'contacts' && <ContactsSettings />}
         {tab === 'users' && <UsersSettings presetMember={presetMember} />}
         {tab === 'data' && <DataSettings />}
         <VersionInfo />

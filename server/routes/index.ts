@@ -4,11 +4,13 @@ import type { Env } from '../auth.ts';
 import { adminRoutes } from './admin.ts';
 import { authRoutes } from './auth.ts';
 import { calendarRoutes } from './calendars.ts';
+import { contactRoutes } from './contacts.ts';
 import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
 import { geoRoutes } from './geo.ts';
 import { photoRoutes } from './photos.ts';
 import { pushRoutes } from './push.ts';
+import { rewardRoutes } from './rewards.ts';
 import { searchRoutes } from './search.ts';
 import { streamRoutes } from './stream.ts';
 import { syncRoutes } from './sync.ts';
@@ -28,6 +30,8 @@ export const apiRoutes = new Hono<Env>()
   .route('/', syncEventRoutes)
   .route('/', timetableRoutes)
   .route('/', todoRoutes)
+  .route('/', rewardRoutes)
+  .route('/', contactRoutes)
   .route('/', searchRoutes)
   .route('/', geoRoutes)
   .route('/', streamRoutes);

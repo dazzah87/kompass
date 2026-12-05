@@ -44,3 +44,8 @@
   .year-grid, .plan-list { overflow: visible; }
   .year-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+/* Urlaub direkt im Jahr eintragen */
+.year-grid.pickable .yd[data-day] { cursor: pointer; }
+.yd.picked { background: var(--ok); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
+.vac-pick { font-size: 13.5px; color: var(--muted); font-weight: 650; display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: 12px; padding: 4px 4px 4px 12px; }

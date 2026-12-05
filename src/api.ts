@@ -20,7 +20,8 @@ export class ApiError extends Error {
 /** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
 export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
 
-const client = hc<ApiType>('/api', {
+/** Für Ergänzungen in eigenen Dateien (z. B. `src/apiFamily.ts`), damit diese hier klein bleibt */
+export const client = hc<ApiType>('/api', {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
     // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
@@ -33,7 +34,7 @@ const client = hc<ApiType>('/api', {
 type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends SuccessStatusCode ? T : never) : never;
 
 /** Antwort lesen; bei Fehler ApiError mit der Meldung des Servers */
-const ok = async <R extends ClientResponse<unknown, number, string>>(call: Promise<R>) => read(await call) as Promise<Ok<R>>;
+export const ok = async <R extends ClientResponse<unknown, number, string>>(call: Promise<R>) => read(await call) as Promise<Ok<R>>;
 async function read(res: Response | ClientResponse<unknown, number, string>): Promise<unknown> {
   const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);

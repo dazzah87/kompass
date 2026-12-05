@@ -75,4 +75,35 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(await dayOf('2026-12-25T12:00:00')).toHaveCount(0); // 1. Weihnachtstag (Freitag)
     await expect(await dayOf('2026-12-12T12:00:00')).toHaveCount(0); // Samstag
   });
+
+  test('Belohnungen: Kind löst in „Mein Tag“ ein (Sterne weg), „Rückgängig“ gibt sie zurück; Vorlesen', async ({ page }) => {
+    await adminApi('/settings', { todos: { rewards: true } }, 'PUT');
+    await adminApi('/rewards', { title: 'Eis essen', icon: '🍦', cost: 1 });
+    await adminApi('/rewards', { title: 'Ausflug', icon: '🎡', cost: 500 });
+    await page.addInitScript(() => {
+      (window as unknown as { spoken: string[] }).spoken = [];
+      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await day.getByRole('button', { name: 'Vorlesen' }).click();
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch \d+ Aufgabe/);
+    await day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') }).first().click(); // mind. ein Stern
+    await expect(day.getByRole('button', { name: /Belohnungen · ⭐ [1-9]/ })).toBeVisible();
+    await day.getByRole('button', { name: /Belohnungen/ }).click();
+    const balance = page.locator('.reward-balance');
+    await expect(balance).toHaveText(/⭐ [1-9]/);
+    const have = Number((await balance.textContent())!.replace(/\D/g, ''));
+    await expect(page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ })).toBeDisabled();
+    await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).click();
+    await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
+    await expect(balance).toHaveText(`⭐ ${have - 1}`);
+    await expect(page.locator('.reward-pending')).toContainText('wartet auf die Eltern');
+    await page.screenshot({ path: 'test-results/belohnungen-ipad.png' });
+    await page.getByRole('button', { name: 'Rückgängig' }).click(); // Hinweis liegt über „Mein Tag“
+    await expect(balance).toHaveText(`⭐ ${have}`);
+  });
 });

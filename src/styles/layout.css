@@ -16,6 +16,7 @@
   font-size: 12px; font-weight: 600; letter-spacing: 0.01em; position: relative;
 }
 .nav-btn.active { color: var(--side-active); }
+.nav-label .short { display: none; }
 /* Nadel: markiert die aktive Seite am Leistenrand */
 .nav-btn.active::after {
   content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 0; height: 0;
@@ -110,6 +111,10 @@
   .side { min-width: 0; overflow: hidden; }
   .nav-btn { border-radius: 14px; padding: 8px 2px 6px; flex: 1 1 0; min-width: 0; font-size: 11px; }
   .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü; kurze Namen (Stundenplan ⇒ Schule) */
+  .nav-extra { display: none; }
+  .nav-label .long { display: none; }
+  .nav-label .short { display: inline; }
   .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--needle); border-bottom: 0; }
   .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; }
   .hdr { flex-wrap: wrap; gap: 8px; }

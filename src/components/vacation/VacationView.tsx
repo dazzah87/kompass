@@ -15,6 +15,8 @@ const atNoon = (d: string) => new Date(`${d}T12:00:00`);
 export function VacationView() {
   const { members, canManage, openEvent, settings, go } = useApp();
   const [shift, setShift] = useState(0);
+  // Urlaub direkt im Jahr: ersten Tag antippen, dann den letzten ⇒ Formular (Eltern)
+  const [pick, setPick] = useState<string | null>(null);
   const today = dayKey(new Date());
   const months = monthsFrom(today, shift);
   const from = months[0]!;
@@ -50,8 +52,15 @@ export function VacationView() {
         </div>
       )}
       <Legend school={settings.holidays.school} />
+      {add && (
+        <div className={`vac-pick${pick ? ' on' : ''}`} role="status">
+          {pick ? <>Beginn {fmtDay(pick)} – jetzt den letzten Urlaubstag antippen <button className="btn ghost sm" onClick={() => setPick(null)}>Abbrechen</button></>
+            : 'Tipp: ersten und letzten Urlaubstag im Kalender antippen.'}
+        </div>
+      )}
       <div className="vac-body">
-        <YearGrid months={months} days={plan.days} today={today} />
+        <YearGrid months={months} days={plan.days} today={today} picked={pick}
+          onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
         <PlanList trips={plan.trips} bridges={plan.bridges} blocks={plan.blocks} birthdays={plan.birthdays} members={members} add={add} />
       </div>
     </div>
@@ -60,3 +69,4 @@ export function VacationView() {
 
 const MONTHS = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sept', 'Okt', 'Nov', 'Dez'];
 const fmtMonth = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+const fmtDay = (d: string) => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;

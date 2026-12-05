@@ -1,0 +1,49 @@
+/* Wichtige Nummern und Belohnungen. Notfall in Messing (Rot bleibt für Heute/Jetzt). */
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); flex: none; }
+
+/* Nummern */
+.contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+.contact-group h2 { margin: 0 0 8px; font-size: 18px; font-weight: 750; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 10px; }
+.contact-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); background: var(--soft); }
+.contact-card .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.contact-card b { font-size: 16px; }
+.contact-phone { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.contact-card small { color: var(--muted); font-weight: 600; }
+.contact-group.emergency .contact-card { box-shadow: inset 4px 0 0 var(--brass); }
+.btn.call { min-height: 48px; flex: none; text-decoration: none; }
+.contacts-empty { align-items: center; gap: 8px; }
+.contact-row { gap: 6px; }
+.contact-edit { text-align: left; display: flex; flex-direction: column; min-height: 44px; justify-content: center; }
+
+/* Belohnungen: Einlösen (Kind) */
+.reward-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.reward-balance { font-size: 28px; font-weight: 800; }
+.reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: var(--r);
+  background: var(--soft); text-align: center; font-weight: 700; min-height: 130px; justify-content: center; }
+.reward-card .pic { font-size: 40px; line-height: 1.1; }
+.reward-card .cost { font-size: 15px; color: var(--muted); }
+.reward-card:disabled { opacity: 0.45; }
+.reward-card .need { font-size: 12px; font-weight: 650; color: var(--muted); }
+.reward-pending { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.reward-pending .note { margin: 0; display: flex; align-items: center; gap: 8px; }
+
+/* Belohnungen: Eltern */
+.reward-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.reward-row input { min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--app); color: var(--text); font: inherit; font-weight: 600; }
+.reward-row input:focus { outline: none; border-color: var(--pill); }
+.reward-row .icon-in { width: 52px; text-align: center; font-size: 20px; }
+.reward-row .cost-in { width: 76px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kid-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 4px; }
+.kid-actions .kid-more { margin: 0; }
+/* iPhone: Kopf von „Mein Tag“ mit Vorlese-Knopf – Titel bleibt einzeilig */
+@media (max-width: 760px) {
+  .kid-head { gap: 8px; }
+  .kid-face { width: 44px; height: 44px; font-size: 26px; }
+  .kid-head h2 { font-size: 22px; white-space: nowrap; }
+  .kid-head .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kid-stars { font-size: 22px; }
+  .kid-head .btn.icon { width: 44px; height: 44px; padding: 0; }
+}

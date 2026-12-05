@@ -298,4 +298,29 @@ test.describe('Einstellungen', () => {
     const members = await page.request.get('/api/members').then((r) => r.json());
     expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
   });
+
+  test('Wichtige Nummern: einschalten, Vorschlag + eigene eintragen, Anruf-Knopf; Löschen mit Rückgängig', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await page.getByRole('switch', { name: 'Wichtige Nummern' }).click();
+    await page.locator('.tab', { hasText: 'Nummern' }).click();
+    await page.getByRole('button', { name: /Vorschlag übernehmen: Notruf/ }).click();
+    await page.getByRole('button', { name: 'Nummer eintragen' }).click();
+    await page.getByLabel('Name').fill('Kinderarzt Dr. Muster');
+    await page.getByLabel('Telefon').fill('030 123 456');
+    await page.getByRole('radio', { name: 'Ärzte' }).click();
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Nummern' }).click();
+    await expect(page.getByRole('link', { name: 'Notruf (Feuerwehr, Rettungsdienst) anrufen' })).toHaveAttribute('href', 'tel:112');
+    await expect(page.getByRole('link', { name: 'Kinderarzt Dr. Muster anrufen' })).toHaveAttribute('href', 'tel:030123456');
+    await page.screenshot({ path: 'test-results/nummern-ipad.png' });
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Nummern' }).click();
+    await page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ löschen' }).click();
+    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(page.getByRole('button', { name: '„Kinderarzt Dr. Muster“ bearbeiten' })).toBeVisible();
+  });
 });

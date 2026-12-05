@@ -32,11 +32,13 @@ export interface Settings {
     quiet: { from: number; to: number };
   };
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
-   *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) */
-  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean };
+   *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) ·
+   *  rewards = Belohnungen gegen Sterne (Eltern legen fest, Kinder loesen in „Mein Tag“ ein) */
+  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean };
   /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
    *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
-  features: { mealPlanner: boolean; weather: boolean; vacation: boolean };
+  /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) */
+  features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
   /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
   holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
@@ -50,8 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
-  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true },
-  features: { mealPlanner: false, weather: false, vacation: false },
+  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false },
+  features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
 };
 
@@ -112,12 +114,15 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     kidDay: or(bool(td.kidDay), ct.kidDay),
     templates: or(bool(td.templates), ct.templates),
     ranks: or(bool(td.ranks), ct.ranks),
+    rewards: or(bool(td.rewards), ct.rewards),
   };
   const pf = obj(p.features);
   next.features = {
     mealPlanner: or(bool(pf.mealPlanner), cur.features.mealPlanner),
     weather: or(bool(pf.weather), cur.features.weather ?? DEFAULT_SETTINGS.features.weather),
     vacation: or(bool(pf.vacation), cur.features.vacation ?? DEFAULT_SETTINGS.features.vacation),
+    shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),
+    contacts: or(bool(pf.contacts), cur.features.contacts ?? DEFAULT_SETTINGS.features.contacts),
   };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
@@ -134,6 +139,9 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
 /** Fuer die Speicher-Migration: beliebige alte Einstellungen auf das aktuelle Schema heben. */
 export function normalizeSettings(raw: unknown): Settings {
   const r = obj(raw);
-  const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) } };
+  const rf = obj(r.features);
+  // Einkaufsliste war früher an den Essensplaner gekoppelt ⇒ ohne eigenen Wert dessen Stand übernehmen
+  const features = 'shopping' in rf ? rf : { ...rf, shopping: rf.mealPlanner };
+  const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) }, features };
   return mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
 }

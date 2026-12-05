@@ -1,4 +1,5 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
+import { spendable } from '../../shared/rewards.ts';
 import { Hono } from 'hono';
 import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
 import { MAX_RANK_INDEX } from '../../shared/ranks.ts';
@@ -87,7 +88,10 @@ export const todoRoutes = new Hono<Env>()
   .get('/todos/stars', (c) => {
     const db = getDb();
     const from = weekStartKey(new Date());
-    const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => [m.id, { week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1 }]));
+    const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => {
+      const total = db.starTotals[m.id] ?? 0;
+      return [m.id, { week: weekStars(db.todoLog, m.id, from), total, seen: db.rankSeen[m.id] ?? -1, spendable: spendable(total, db.redemptions, m.id) }];
+    }));
     return c.json(out);
   })
 

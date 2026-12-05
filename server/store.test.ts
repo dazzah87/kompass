@@ -253,9 +253,25 @@ describe('migrate v20 -> v21', () => {
     delete (old.settings as { features: Record<string, unknown> }).features.vacation;
     const events = structuredClone((old as { events: unknown[] }).events);
     const db = migrate(old);
-    expect(db.version).toBe(23);
+    expect(db.version).toBeGreaterThanOrEqual(23);
     expect(db.settings.features.vacation).toBe(false);
     expect(db.events).toEqual(events);
+  });
+
+  it('v23 → 24: Belohnungen/Nummern leer; Einkaufsliste behält, wer den Essensplaner an hatte', () => {
+    for (const meal of [true, false]) {
+      const old = { ...seed(), version: 23 } as Record<string, unknown>;
+      for (const k of ['rewards', 'redemptions', 'contacts']) delete old[k];
+      const feats = (old.settings as { features: Record<string, unknown> }).features;
+      feats.mealPlanner = meal;
+      delete feats.shopping; delete feats.contacts;
+      delete (old.settings as { todos: Record<string, unknown> }).todos.rewards;
+      const db = migrate(old);
+      expect(db.version).toBe(24);
+      expect([db.rewards, db.redemptions, db.contacts]).toEqual([[], [], []]);
+      expect(db.settings.features).toMatchObject({ shopping: meal, contacts: false });
+      expect(db.settings.todos.rewards).toBe(false);
+    }
   });
 
   it('neue Einrichtung: Wetter aus', () => {

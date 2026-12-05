@@ -1,0 +1,20 @@
+// API-Ergänzung: Belohnungen und Wichtige Nummern (gleicher Vertrag wie src/api.ts – Typen kommen aus dem Server).
+import { client, ok } from './api';
+
+type Json<T> = T extends (args: { json: infer J }) => unknown ? J : never;
+export type RewardInput = Json<typeof client.rewards.$post>;
+export type ContactInput = Json<typeof client.contacts.$post>;
+
+export const familyApi = {
+  rewards: () => ok(client.rewards.$get()),
+  addReward: (r: RewardInput) => ok(client.rewards.$post({ json: r })),
+  updateReward: (id: string, r: RewardInput) => ok(client.rewards[':id'].$patch({ param: { id }, json: r })),
+  deleteReward: (id: string) => ok(client.rewards[':id'].$delete({ param: { id } })),
+  redeem: (id: string, memberId: string) => ok(client.rewards[':id'].redeem.$post({ param: { id }, json: { memberId } })),
+  undoRedeem: (id: string) => ok(client.redemptions[':id'].$delete({ param: { id } })),
+  fulfill: (id: string, done: boolean) => ok(client.redemptions[':id'].$patch({ param: { id }, json: { done } })),
+  contacts: () => ok(client.contacts.$get()),
+  addContact: (c: ContactInput) => ok(client.contacts.$post({ json: c })),
+  updateContact: (id: string, c: ContactInput) => ok(client.contacts[':id'].$patch({ param: { id }, json: c })),
+  deleteContact: (id: string) => ok(client.contacts[':id'].$delete({ param: { id } })),
+};

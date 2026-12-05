@@ -57,7 +57,7 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
           <div className="list-item" key={s.id}>
             <div className="grow">
               <b>{s.kind === 'token' ? '🔑 ' : ''}{s.name}{s.current && <span className="muted"> · dieses Gerät</span>}</b>
-              <span className="hint">zuletzt aktiv {fmt(new Date(s.lastSeenAt), 'd. MMM, HH:mm')}</span>
+              <span className="hint">Zuletzt aktiv {fmt(new Date(s.lastSeenAt), 'd. MMM, HH:mm')}</span>
             </div>
             {!s.current && <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>Abmelden</button>}
           </div>

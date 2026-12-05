@@ -80,7 +80,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
         ))}
         {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
         {letter && <span className="tt-week" aria-label={`${letter}-Woche`}>{letter}-Woche</span>}
-        {plan?.validFrom && <span className="hint">gilt seit {fmt(parseISO(plan.validFrom), 'd.M.yyyy')}</span>}
+        {plan?.validFrom && <span className="hint">Gilt seit {fmt(parseISO(plan.validFrom), 'd.M.yyyy')}</span>}
         <span className="grow" />
         {next && plan && <button className="btn ghost sm" onClick={() => jump(next)}><CalendarClock size={15} /> Neuer Plan ab {fmt(parseISO(next.validFrom!), 'd.M.yyyy')}</button>}
         {canManage && plan && <button className="btn ghost sm" onClick={() => setEdit({ member: child, plan })}><Pencil size={15} /> Bearbeiten</button>}

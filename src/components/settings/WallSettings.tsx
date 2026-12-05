@@ -24,7 +24,7 @@ export function WallSettings() {
   };
   return (
     <Card title="Wand-iPad (Kinder)" hint="Am Wand-iPad dürfen Kinder abhaken, „Mein Tag“ benutzen und Belohnungen einlösen. Löschen, Ändern und Einstellungen gehen dort nur mit der Eltern-PIN (danach 2 Minuten Eltern-Modus).">
-      <SetRow title="Eltern-PIN" hint={pinSet ? 'festgelegt – hier ändern' : 'noch keine – ohne PIN ist am Wand-iPad nichts davon möglich'}>
+      <SetRow title="Eltern-PIN" hint={pinSet ? 'Festgelegt – hier ändern' : 'Noch keine – ohne PIN ist am Wand-iPad nichts davon möglich'}>
         <form className="row" onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <input className="pin-in" type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="4–6 Ziffern" aria-label="Neue Eltern-PIN" />
@@ -33,7 +33,7 @@ export function WallSettings() {
         </form>
       </SetRow>
       {err && <div className="note err">{err}</div>}
-      <SetRow title="Kinder dürfen anlegen" hint="neue Termine und Aufgaben am Wand-iPad ohne PIN – für Kinder, die schon lesen und schreiben. Ändern und Löschen bleiben bei der PIN.">
+      <SetRow title="Kinder dürfen anlegen" hint="Neue Termine und Aufgaben am Wand-iPad ohne PIN – für Kinder, die schon lesen und schreiben. Ändern und Löschen bleiben bei der PIN.">
         <Switch on={s.wall.kidsCreate} onChange={(v) => save.mutate({ wall: { kidsCreate: v } })} label="Kinder dürfen anlegen" />
       </SetRow>
     </Card>

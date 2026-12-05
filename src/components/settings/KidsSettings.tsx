@@ -15,15 +15,15 @@ export function KidsSettings() {
   return (
     <>
       <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: große Bildkarten zum Abhaken, Sterne der Woche, Vorlesen.">
-        <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'an – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'aus'}>
+        <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'An – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'Aus'}>
           <Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />
         </SetRow>
         {t.kidDay && (
           <>
-            <SetRow title="Stufen" hint="mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍">
+            <SetRow title="Stufen" hint="Mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍">
               <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
             </SetRow>
-            <SetRow title="Countdown für Vorfreude" hint="„noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien – wird mit vorgelesen">
+            <SetRow title="Countdown für Vorfreude" hint="Zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien – wird mit vorgelesen">
               <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
             </SetRow>
             <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">

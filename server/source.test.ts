@@ -32,4 +32,12 @@ describe('Quelltext', () => {
     const junk = /(^|\/)(dist|dev-dist|coverage|node_modules|test-results|playwright-report)\/|\.tsbuildinfo$|\.log$|(^|\/)\.DS_Store$|^\.env$|^data\/(?!\.gitkeep$)/;
     expect(tracked.filter((f) => junk.test(f))).toEqual([]);
   });
+
+  it('Hinweistexte unter Einstellungen beginnen groß (Satzanfang)', () => {
+    // hint="eigene Liste …" ⇒ falsch; auch in Bedingungen: hint={x ? 'aus' : …}
+    const LOWER = /hint=(?:"[a-zäöü]|\{[^}\n]*[?:] ['`][a-zäöü])/;
+    const hits = walk('src').filter((f) => f.endsWith('.tsx')).flatMap((f) =>
+      readFileSync(f, 'utf8').split('\n').flatMap((line, i) => (LOWER.test(line) ? [`${f}:${i + 1}`] : [])));
+    expect(hits).toEqual([]);
+  });
 });

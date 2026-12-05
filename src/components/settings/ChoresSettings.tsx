@@ -11,13 +11,13 @@ export function ChoresSettings() {
   const familyOpen = (useTodos().data ?? []).filter((t) => t.list === 'chores' && t.memberId === null && !t.done).length;
   return (
     <Card title="Aufgaben" hint="Die Tafel mit einer Spalte je Person.">
-      <SetRow title="Spalte „Alle“" hint={s.todos.familyColumn ? 'Aufgaben ohne bestimmte Person' : familyOpen ? `aus – ${familyOpen} offene Aufgabe${familyOpen === 1 ? '' : 'n'} ohne Person ausgeblendet (bleiben gespeichert)` : 'aus'}>
+      <SetRow title="Spalte „Alle“" hint={s.todos.familyColumn ? 'Aufgaben ohne bestimmte Person' : familyOpen ? `Aus – ${familyOpen} offene Aufgabe${familyOpen === 1 ? '' : 'n'} ohne Person ausgeblendet (bleiben gespeichert)` : 'Aus'}>
         <Switch on={s.todos.familyColumn} onChange={(v) => save.mutate({ todos: { familyColumn: v } })} label="Spalte Alle" />
       </SetRow>
-      <SetRow title="Vorlagen" hint="übliche Aufgaben mit einem Tipp hinzufügen (neben dem Eingabefeld und bei „Mein Tag“)">
+      <SetRow title="Vorlagen" hint="Übliche Aufgaben mit einem Tipp hinzufügen (neben dem Eingabefeld und bei „Mein Tag“)">
         <Switch on={s.todos.templates} onChange={(v) => save.mutate({ todos: { templates: v } })} label="Vorlagen" />
       </SetRow>
-      <SetRow title="Erledigtes aufräumen" hint="einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
+      <SetRow title="Erledigtes aufräumen" hint="Einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">
         <span className="hour-range">nach <NumberInput value={s.todos.keepDoneDays} min={0} max={60} label="Tage" onChange={(v) => save.mutate({ todos: { keepDoneDays: v } })} /> Tagen</span>
       </SetRow>
     </Card>

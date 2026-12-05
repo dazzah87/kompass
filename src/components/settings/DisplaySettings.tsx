@@ -43,13 +43,13 @@ export function DisplaySettings() {
           ))}
         </div>
         {canManage && (
-          <SetRow title="Auto: dunkel" hint="nachts dunkel, tagsüber hell">
+          <SetRow title="Auto: dunkel" hint="Nachts dunkel, tagsüber hell">
             <HourRange label="Dunkel" from={settings.autoDark.from} to={settings.autoDark.to}
               onFrom={(v) => save.mutate({ autoDark: { from: v } })} onTo={(v) => save.mutate({ autoDark: { to: v } })} />
           </SetRow>
         )}
         {canManage && (
-          <SetRow title="Ruhezeit" hint="nachts große gedimmte Uhr + nächster Termin (je Gerät unten an/aus)">
+          <SetRow title="Ruhezeit" hint="Nachts große gedimmte Uhr + nächster Termin (je Gerät unten an/aus)">
             <HourRange label="Ruhemodus" from={settings.display.quiet.from} to={settings.display.quiet.to}
               onFrom={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, to: v } } })} />
           </SetRow>
@@ -74,7 +74,7 @@ export function DisplaySettings() {
           <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
         </SetRow>
         {fullscreenSupported() && !isStandalone() && (
-          <SetRow title="Vollbild" hint="ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
+          <SetRow title="Vollbild" hint="Ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
         )}
         <p className="hint" style={{ marginBottom: 0 }}>Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
       </Card>

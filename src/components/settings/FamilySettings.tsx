@@ -30,7 +30,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
         </form>
       )}
     </Card>
-    <Card title="Kalender für die ganze Familie" hint="z. B. Schul- oder Vereinskalender. Erscheinen grau bei allen.">
+    <Card title="Kalender für die ganze Familie" hint="Zum Beispiel Schul- oder Vereinskalender. Erscheinen grau bei allen.">
       {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
       {(cals.data ?? []).filter((c) => c.provider === 'demo').map((c) => <CalendarRow key={c.id} c={c} />)}
       <CalendarAccounts memberId={null} />

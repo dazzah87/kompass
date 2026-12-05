@@ -60,15 +60,15 @@ export function ReminderSettings() {
           </button>
         </SetRow>
       )}
-      <SetRow title="Wann" hint="vor Terminbeginn (nicht ganztägig)">
+      <SetRow title="Wann" hint="Vor Terminbeginn (nicht ganztägig)">
         <select className="inline-input" aria-label="Vorlauf" value={r.lead} onChange={(e) => prefs.mutate({ ...r, lead: Number(e.target.value) })}>
           {REMINDER_LEADS.map((l) => <option key={l} value={l}>{leadLabel(l)}</option>)}
         </select>
       </SetRow>
-      <SetRow title="Für wen" hint={r.scope === 'mine' ? 'meine, die der Kinder und der ganzen Familie' : 'alle Termine und Aufgaben'}>
+      <SetRow title="Für wen" hint={r.scope === 'mine' ? 'Meine, die der Kinder und der ganzen Familie' : 'Alle Termine und Aufgaben'}>
         <Seg value={r.scope} options={[['mine', 'Meine'], ['all', 'Alle']]} onChange={(scope) => prefs.mutate({ ...r, scope })} />
       </SetRow>
-      <SetRow title="Wochenvorschau" hint={r.weekly ? `sonntags ${r.weeklyAt} Uhr` : 'was die Woche ansteht – aus'}>
+      <SetRow title="Wochenvorschau" hint={r.weekly ? `Sonntags ${r.weeklyAt} Uhr` : 'Was die Woche ansteht – aus'}>
         <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
         {r.weekly && <input type="time" step={900} className="inline-input" value={r.weeklyAt} aria-label="Wochenvorschau um"
           onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && prefs.mutate({ ...r, weeklyAt: e.target.value })} />}
@@ -83,7 +83,7 @@ export function ReminderSettings() {
             <div className="list-item" key={d.id}>
               <div className="grow">
                 <b>{d.device}{d.id === here && <span className="muted"> · dieses Gerät</span>}</b>
-                <span className="hint">{d.lastOkAt ? `zuletzt zugestellt ${fmt(new Date(d.lastOkAt), 'd. MMM, HH:mm')}` : `seit ${fmt(new Date(d.createdAt), 'd. MMM')}`}</span>
+                <span className="hint">{d.lastOkAt ? `Zuletzt zugestellt ${fmt(new Date(d.lastOkAt), 'd. MMM, HH:mm')}` : `Seit ${fmt(new Date(d.createdAt), 'd. MMM')}`}</span>
               </div>
               {d.id !== here && <button className="btn ghost sm" onClick={() => remove(d.id, `${d.device} bekommt keine Erinnerungen mehr`)}>Entfernen</button>}
             </div>

@@ -27,11 +27,11 @@ export function GeneralSettings() {
       </Card>
 
       <Card title="Funktionen" hint="Was es in Kompass gibt. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert.">
-        <SetRow title="Einkaufsliste" hint="eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf"><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
+        <SetRow title="Einkaufsliste" hint="Eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf"><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
         <SetRow title="Wichtige Nummern" hint="Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort"><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
         <SetRow title="Urlaubsansicht" hint="Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen"><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
-        <SetRow title="Wetter" hint="oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
+        <SetRow title="Wetter" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
       </Card>
 
       {s.features.weather && <Card title="Wetter" hint="Ort für die Vorhersage">

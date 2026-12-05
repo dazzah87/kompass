@@ -167,9 +167,9 @@ test.describe('Einstellungen', () => {
     await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
     await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
     await card.getByRole('radio', { name: 'Alle' }).click();
-    await expect(card).toContainText('alle Termine und Aufgaben');
+    await expect(card).toContainText('Alle Termine und Aufgaben');
     await card.getByLabel('Wochenvorschau um').fill('09:00');
-    await expect(card).toContainText('sonntags 09:00 Uhr');
+    await expect(card).toContainText('Sonntags 09:00 Uhr');
     await page.reload();
     await page.locator('.tab', { hasText: 'Konto' }).click();
     await expect(card.getByLabel('Vorlauf')).toHaveValue('60');

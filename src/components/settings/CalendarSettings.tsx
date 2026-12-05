@@ -13,7 +13,7 @@ export function CalendarSettings() {
   return (
     <>
       <Card title="Kalender" hint="Gilt für alle Geräte; Design und Größe je Gerät unter „Anzeige“.">
-        <SetRow title="Startansicht" hint="für alle Geräte, die unter Anzeige „Familie“ haben"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
+        <SetRow title="Startansicht" hint="Für alle Geräte, die unter Anzeige „Familie“ haben"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
         <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
           <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
             onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />

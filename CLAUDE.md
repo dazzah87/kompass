@@ -30,6 +30,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Kalender-UI | `src/components/calendar/*` (TimeGrid, MonthGrid, AgendaList), Logik `src/lib/{date,layout}.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` (rein) + `src/components/event/*` (EventEditor: oben Was/Für wen/Wann, Rest in EventMore) |
 | Rückgängig (überall gleich) | `src/lib/undo.ts` (rein) + `src/useUndo.ts`; gelöschte Einträge blenden `useEvents`/`useTodos` aus |
+| Doppel-Tipp-Schutz | `src/lib/taps.ts` (rein) + `useTapGuard` (`src/hooks/taps.ts`): Vorschläge, Einlösen, Karten in „Mein Tag“ – nicht über `isPending` (greift zu spät) |
 | Überschneidungen, Ziehen, Wischen | `shared/conflicts.ts`, `src/lib/drag.ts` (rein); `calendar/{TimeBlock,useEventDrag,useMoveEvent,useSwipe}` |
 | Ortszeit (Zeitzone, Sommerzeit) | `shared/zone.ts` |
 | Aufgaben/Listen | `src/components/todos/*` (TodoModal = anlegen/bearbeiten); Erinnerungen `shared/todoReminders.ts`; „Mein Tag“ `shared/kidday.ts` + `todos/KidDay.tsx` (öffnen: `todos/KidDayHost.tsx`, Leiste `todos/KidDayButton.tsx`) (Sterne: `todoLog`, gesamt `starTotals`); Vorlagen `shared/choreTemplates.ts` + `todos/TemplatePicker.tsx`; Stufen `shared/ranks.ts` + `todos/KidRank.tsx` |

@@ -174,9 +174,11 @@ test.describe('Aufgaben & Listen', () => {
     await day.locator('.kid-card.done').first().click();
     await expect(day.locator('.kid-rank')).toContainText('Entdecker');
     total = 10;
+    await page.waitForTimeout(600); // bewusst erneut tippen – ein Doppel-Tipp (< 0,5 s) würde verschluckt
     await day.locator('.kid-card:not(.done)').first().click();
     await expect(day.locator('.kid-rank')).toContainText('Wanderer');
     await expect(page.locator('.kid-party')).toHaveCount(0);
+    await page.waitForTimeout(600);
     await day.locator('.kid-card.done').first().click(); // zurück
     await day.getByRole('button', { name: 'Schließen' }).click();
     // zweites Gerät (anderer Browser): dieselbe Beförderung wird dort nicht noch einmal gefeiert

@@ -36,6 +36,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const fam = day.locator('.kid-card', { has: page.getByLabel('Für alle') }).first();
     await fam.click();
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
+    await page.waitForTimeout(600); // bewusst wieder aufhaken (nicht als Doppel-Tipp)
     await fam.click(); // zurück
     await expect(day.locator('.kid-stars')).toContainText(String(before));
     // selbst dazugenommen (Kinder dürfen anlegen): Hinweis „ab morgen“, abhaken gibt heute keinen Stern
@@ -92,16 +93,28 @@ test.describe('Wand-Display (Kinder)', () => {
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await day.getByRole('button', { name: 'Vorlesen' }).click();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch \d+ Aufgabe/);
-    await day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') }).first().click(); // mind. ein Stern
+    // Doppel-Tipp auf eine Karte (Kinderhände): bleibt abgehakt, der Stern bleibt
+    const card = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') }).first();
+    const title = (await card.locator('.label').textContent())!;
+    await card.dblclick();
+    const ticked = day.locator('.kid-card', { hasText: title }).first();
+    await page.waitForTimeout(600);
+    await expect(ticked).toHaveAttribute('aria-pressed', 'true');
+    // zweiter Stern, falls noch eine Karte offen ist (im Gesamtlauf haben frühere Tests schon Sterne gesammelt)
+    const second = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') });
+    if (await second.count()) await second.first().click();
     await expect(day.getByRole('button', { name: /Belohnungen · ⭐ [1-9]/ })).toBeVisible();
     await day.getByRole('button', { name: /Belohnungen/ }).click();
     const balance = page.locator('.reward-balance');
     await expect(balance).toHaveText(/⭐ [1-9]/);
     const have = Number((await balance.textContent())!.replace(/\D/g, ''));
     await expect(page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ })).toBeDisabled();
-    await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).click();
+    expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
+    await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
     await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
+    await page.waitForTimeout(600);
     await expect(balance).toHaveText(`⭐ ${have - 1}`);
+    await expect(page.locator('.reward-pending .note')).toHaveCount(1);
     await expect(page.locator('.reward-pending')).toContainText('wartet auf die Eltern');
     await page.screenshot({ path: 'test-results/belohnungen-ipad.png' });
     await page.getByRole('button', { name: 'Rückgängig' }).click(); // Hinweis liegt über „Mein Tag“

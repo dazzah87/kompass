@@ -10,7 +10,7 @@ import { countdownText, type Countdown } from '../../../shared/countdown';
 import { dayKey } from '../../lib/date';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useEscape, useStars, useTodoMutations, useTodos } from '../../hooks';
+import { useEscape, useStars, useTapGuard, useTodoMutations, useTodos } from '../../hooks';
 import { KidRank } from './KidRank';
 import { TemplatePicker } from './TemplatePicker';
 import { cssVars, Face, overlay } from '../ui';
@@ -31,7 +31,10 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const today = dayKey(new Date());
   // hier am Wand-iPad heute angelegt ⇒ Stern erst ab morgen (Regel wie am Server)
   const later = (t: Todo) => starsFromTomorrow(dayKey(new Date(t.createdAt)), me.role === 'display' && t.createdBy === me.id, today);
+  // Doppel-Tipp auf dieselbe Karte: nicht gleich wieder aufhaken (Stern bliebe sonst weg) – bewusst später geht
+  const guard = useTapGuard();
   const tap = (t: Todo) => {
+    if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t)) { setBurst(t.id); window.setTimeout(() => setBurst(null), 900); }
     toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) });
   };

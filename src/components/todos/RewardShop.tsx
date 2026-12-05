@@ -3,7 +3,7 @@
 import { familyApi } from '../../apiFamily';
 import type { Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { REWARD_KEYS, useFamilyMutation, useRewards } from '../../hooks';
+import { REWARD_KEYS, useFamilyMutation, useRewards, useTapGuard } from '../../hooks';
 import { Modal } from '../ui';
 
 export function RewardShop({ member, spendable, onClose }: { member: Member; spendable: number; onClose: () => void }) {
@@ -13,8 +13,11 @@ export function RewardShop({ member, spendable, onClose }: { member: Member; spe
   const undo = useFamilyMutation(familyApi.undoRedeem, REWARD_KEYS);
   const rewards = [...(data?.rewards ?? [])].sort((a, b) => a.cost - b.cost);
   const waiting = (data?.redemptions ?? []).filter((r) => r.memberId === member.id && !r.doneAt);
-  const take = (id: string) => redeem.mutate([id, member.id], {
+  // Doppel-Tipp: nur ein Einlösen gleichzeitig (sonst zweimal eingelöst, wenn die Sterne reichen)
+  const guard = useTapGuard();
+  const take = (id: string) => guard.take('redeem') && redeem.mutate([id, member.id], {
     onSuccess: (r) => toast({ text: `${r.icon} ${r.title} eingelöst – sag den Eltern Bescheid!`, undo: () => undo.mutate([r.id]) }),
+    onSettled: () => guard.release('redeem'),
   });
   return (
     <Modal title="Belohnungen" onClose={onClose} color={member.color}>

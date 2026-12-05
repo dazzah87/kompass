@@ -10,6 +10,13 @@ describe('choreIcon', () => {
     expect(choreIcon('Etwas Neues')).toEqual({ icon: '⭐', text: 'Etwas Neues' });
     expect(choreIcon('👨‍👩‍👧 Familienrunde').icon).toBe('👨‍👩‍👧');
   });
+  it('Musik vor Lernen: „Klavier üben“ ist Musik, „Diktat üben“ Lernen', () => {
+    expect(choreIcon('Klavier üben').icon).toBe('🎵');
+    expect(choreIcon('Flöte üben').icon).toBe('🎵');
+    expect(choreIcon('Geige spielen').icon).toBe('🎵');
+    expect(choreIcon('Diktat üben').icon).toBe('✏️');
+    expect(choreIcon('Hausaufgaben').icon).toBe('✏️');
+  });
 });
 
 describe('slotOf', () => {

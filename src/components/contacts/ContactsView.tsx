@@ -1,11 +1,11 @@
 // Wichtige Nummern: Notfall, Ärzte, Schule & Kita – mit Sprechzeiten und Adresse, für alle sichtbar (auch am Wand-iPad).
 // Eltern tippen einen Eintrag an, um ihn zu ändern oder zu löschen; oben neue Nummern und Vorschläge (112, 110, 116 117).
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Clock, MapPin, Pencil, Plus } from 'lucide-react';
 import { CONTACT_ICON, CONTACT_LABEL, CONTACT_PRESETS, contactIcon, groupContacts, type Contact } from '../../../shared/contacts';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
-import { CONTACT_KEYS, useContacts, useFamilyMutation } from '../../hooks';
+import { CONTACT_KEYS, useContacts, useFamilyMutation, useTapGuard } from '../../hooks';
 import { ContactForm } from './ContactForm';
 
 const digits = (s: string) => s.replace(/\D/g, '');
@@ -32,12 +32,10 @@ export function ContactsView() {
   const [edit, setEdit] = useState<Contact | 'new' | null>(null);
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
-  // Doppel-Tipp: jeder Vorschlag nur einmal unterwegs (Ref statt Zustand – greift sofort, vor dem nächsten Zeichnen)
-  const adding = useRef(new Set<string>());
+  // Doppel-Tipp: jeder Vorschlag nur einmal unterwegs, bis die Liste neu geladen ist
+  const guard = useTapGuard();
   const takePreset = (p: (typeof presets)[number]) => {
-    if (adding.current.has(p.phone)) return;
-    adding.current.add(p.phone);
-    add.mutate([p], { onSettled: () => adding.current.delete(p.phone) });
+    if (guard.take(p.phone)) add.mutate([p], { onSettled: () => guard.release(p.phone) });
   };
   const groups = groupContacts(list);
   if (contacts.isPending) return <div className="empty">Lade …</div>;

@@ -21,6 +21,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - Datenstand 27 (Nummern bekommen leere Sprechzeiten/Adresse; wird beim Update automatisch umgestellt).
 
 ### Fehler behoben
+- „Mein Tag“: ein Doppel-Tipp auf eine Aufgabenkarte hakte ab und gleich wieder auf – der Stern war weg. Jetzt zählt nur der erste Tipp (bewusst wieder aufhaken geht weiter).
+- Belohnungen: ein Doppel-Tipp konnte zweimal einlösen (wenn die Sterne reichten).
+- „Mein Tag“: „Klavier üben“, „Flöte üben“ usw. zeigen die Note 🎵 statt des Stifts ✏️.
 - Einstellungen: Hinweistexte beginnen jetzt groß („Eigene Liste …“, „Oben neben der Uhr …“ usw.); eine Prüfung achtet darauf.
 - Nummern: ein schneller Doppel-Tipp auf einen Vorschlag (z. B. „Polizei“) legte die Nummer doppelt an.
 - Ein Zwischenstand der Prüfwerkzeuge war versehentlich im Projekt gelandet; eine Prüfung verhindert das jetzt.

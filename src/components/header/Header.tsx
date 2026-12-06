@@ -14,7 +14,7 @@ export function Header({ online }: { online: boolean }) {
   const { settings, view, go, compact, openSearch, canManage, isAdmin, me } = useApp();
   const problems = useProblems(canManage, isAdmin);
   const secs = settings.display.showSeconds;
-  const now = useNow(secs ? 1000 : 10_000);
+  const now = useNow(secs ? 1000 : 60_000); // ohne Sekunden: einmal pro Minute (auf die volle Minute) – spart Akku
   return (
     <header className="hdr">
       <div className="hdr-left">

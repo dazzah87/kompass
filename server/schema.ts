@@ -7,7 +7,7 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 27;
+export const DB_VERSION = 28;
 
 export interface Session {
   id: string;
@@ -72,9 +72,9 @@ export function seed(): Db {
   const now = nowIso();
   const members: Member[] = [
     // Platzhalter – jede Person gibt beim ersten Login Namen, Symbol und Farbe selbst an
-    { id: 'm-1', name: 'Nutzer 1', color: '#b8d8f8', emoji: '🙂' },
-    { id: 'm-2', name: 'Nutzer 2', color: '#f8c4c1', emoji: '🙂' },
-    { id: 'm-3', name: 'Nutzer 3', color: '#fce7b2', emoji: '🙂' },
+    { id: 'm-1', name: 'Nutzer 1', color: '#b8d8f8', emoji: '' },
+    { id: 'm-2', name: 'Nutzer 2', color: '#f8c4c1', emoji: '' },
+    { id: 'm-3', name: 'Nutzer 3', color: '#fce7b2', emoji: '' },
   ];
   const t = (title: string, list: Todo['list'], memberId: string | null, repeat: Todo['repeat'] = 'none'): Todo => ({
     id: uid(), title, list, memberId, done: false, doneAt: null, repeat, remind: null, createdAt: now, createdBy: null,

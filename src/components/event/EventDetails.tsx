@@ -1,3 +1,4 @@
+import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
 import { Lock, MapPin } from 'lucide-react';
 import type { CalendarEvent } from '../../../shared/types';
@@ -10,7 +11,7 @@ import { EventMap } from './EventMap';
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
   const { members } = useApp();
-  const who = e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m) => `${m!.emoji} ${m!.name}`).join(', ') || 'Familie';
+  const who = e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m) => memberLabel(m!)).join(', ') || 'Familie';
   return (
     <Modal title="Termin" onClose={onClose}>
       <div className="ev-detail" style={cssVars({ '--c': eventColor(members, e) })}>

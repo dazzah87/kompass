@@ -1,3 +1,4 @@
+import { memberLabel } from '../../../shared/initial';
 import { useState } from 'react';
 import { Bell, Check, Repeat, Trash2 } from 'lucide-react';
 import { useSwipeRow } from './useSwipeRow';
@@ -48,7 +49,7 @@ export function TodoRow({ t, members, showMember = true }: { t: Todo; members: M
           {t.title}
           {((showMember && m) || t.repeat !== 'none' || t.remind) && (
             <div className="meta">
-              {showMember && m && <span>{m.emoji} {m.name}</span>}
+              {showMember && m && <span>{memberLabel(m)}</span>}
               {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
               {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}
             </div>

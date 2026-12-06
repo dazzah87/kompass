@@ -171,3 +171,14 @@ test.describe('Tagwechsel', () => {
     await expect(page.getByRole('region', { name: 'Jetzt' })).toBeVisible(); // der neue Tag ist „heute“
   });
 });
+
+test.describe('Gesichter', () => {
+  test.use({ storageState: auth('admin') });
+  test('Person ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe (Kopfzeile)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const face = page.getByRole('button', { name: /Nutzer 1/ }).first().locator('.initial');
+    await expect(face).toHaveText('N');
+    expect(await face.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('800');
+  });
+});

@@ -33,7 +33,7 @@ export const familyRoutes = new Hono<Env>()
     const name = str(b.name, 30);
     if (!name) return bad(c, 'Name erforderlich');
     if (getDb().members.length >= 10) return bad(c, 'Maximal 10 Personen');
-    const m = createMember(name, str(b.emoji, 8) || '🙂');
+    const m = createMember(name, str(b.emoji, 8));
     if (isColor(b.color)) m.color = b.color.toLowerCase();
     save('members');
     return c.json(m, 201);
@@ -45,7 +45,7 @@ export const familyRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     if (str(b.name, 30)) m.name = str(b.name, 30);
     if (isColor(b.color)) m.color = b.color.toLowerCase();
-    if (str(b.emoji, 8)) m.emoji = str(b.emoji, 8);
+    if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
     if (b.birthday !== undefined) {
       const bd = parseBirthday(b.birthday, dateKey(new Date()));
       if (!bd.ok) return bad(c, 'Geburtsdatum ungültig (nicht in der Zukunft)');

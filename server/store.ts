@@ -90,7 +90,7 @@ export function flush() {
 }
 
 /** Legt eine Person mit der naechsten freien Pastellfarbe an. */
-export function createMember(name: string, emoji = '🙂'): Member {
+export function createMember(name: string, emoji = ''): Member {
   const m: Member = { id: uid(), name: name.slice(0, 30), emoji, color: nextFreePastel(db.members.map((x) => x.color)) };
   db.members.push(m);
   return m;

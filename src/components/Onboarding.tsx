@@ -31,7 +31,7 @@ export function Onboarding({ person }: { person: Member }) {
           <p className="hint" style={{ marginTop: 0 }}>So erscheinst du auf dem Familien-Display. Alle deine Termine bekommen deine Farbe.</p>
           <div className="field"><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} /></div>
           <div className="field"><label>Foto (optional)</label><PhotoPicker member={members.find((m) => m.id === person.id) ?? person} /></div>
-          <div className="field"><label>Symbol (wenn kein Foto)</label><EmojiPicker value={emoji} onChange={setEmoji} /></div>
+          <div className="field"><label>Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)</label><EmojiPicker value={emoji} onChange={setEmoji} /></div>
           <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={color} onChange={setColor} members={members} selfId={person.id} /></div>
           {profile.isError && <div className="note err">{errMsg(profile.error)}</div>}
           <div className="row sp"><span /><button className="btn" type="submit" disabled={!name.trim() || profile.isPending}>Weiter</button></div>

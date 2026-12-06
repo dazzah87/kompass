@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Anfangsbuchstabe statt 🙂:** Personen ohne Foto und ohne gewähltes Symbol zeigen ihren Anfangsbuchstaben auf der Personenfarbe (Kopfzeile, Aufgaben, Termine). Beim Symbol gibt es dafür „Aa“. Bestehende Platzhalter 🙂 werden beim Update umgestellt (Datenstand 28); selbst gewählte Symbole bleiben.
 - **Logo wie im Entwurf:** schlichter Messingring mit roter und heller Nadel – in der Leiste, beim Anmelden und als App-Symbol (Home-Bildschirm: Kompass einmal neu hinzufügen, damit iOS das neue Symbol übernimmt).
 - **Heute in der Woche:** „So., (6) Heute“ in einer Zeile – Ziffer weiß auf roter Pille. In schmalen Spalten weicht zuerst das „+“, sehr schmal auch das Wort.
 - **Absturzschutz:** Stürzt ein Bereich ab, steht dort „Hier hat etwas nicht geklappt“ mit „Neu laden“ und „Zur Startansicht“ – statt weißer Seite. Leiste und Kopfzeile bleiben bedienbar; nach 60 Sekunden lädt die Seite selbst neu (Wand-iPad heilt sich). Der Fehler steht als `[app-fehler] …` im Server-Log (bleibt auf dem Rechner).

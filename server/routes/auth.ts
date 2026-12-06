@@ -86,7 +86,7 @@ export const authRoutes = new Hono<Env>()
       user.memberId = m.id;
     }
     if (str(b.name, 30)) { m.name = str(b.name, 30); user.displayName = m.name; }
-    if (str(b.emoji, 8)) m.emoji = str(b.emoji, 8);
+    if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
     if (isColor(b.color)) m.color = b.color.toLowerCase();
     save('members', 'users');
     return c.json({ user: publicUser(user), member: m });

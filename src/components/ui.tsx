@@ -1,3 +1,4 @@
+import { initialOf } from '../../shared/initial';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
@@ -24,7 +25,9 @@ export function Avatar({ member, size = 32, onClick, on, label }: {
 
 /** Foto der Person (falls vorhanden), sonst ihr Emoji */
 export function Face({ member }: { member: Member }) {
-  return member.photo ? <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} /> : <>{member.emoji}</>;
+  if (member.photo) return <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} />;
+  // ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe
+  return member.emoji ? <>{member.emoji}</> : <span className="initial" aria-hidden>{initialOf(member.name)}</span>;
 }
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute).

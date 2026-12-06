@@ -1,5 +1,6 @@
 // Rechts neben dem Jahr: was ansteht und was sich lohnt – Urlaube, Brückentage, Schulferien (mit/ohne Urlaub), Geburtstage.
 // Tipps lassen sich mit einem Tipp als Urlaub eintragen (nur Eltern).
+import { memberMark } from '../../../shared/initial';
 import type { ReactNode } from 'react';
 import { CalendarPlus } from 'lucide-react';
 import type { Member } from '../../../shared/types';
@@ -23,7 +24,7 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, chil
   /** oben in der Liste (z. B. Urlaubstage je Elternteil) */
   children?: ReactNode;
 }) {
-  const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.emoji ?? '').join(' ') : 'Familie');
+  const who = (ids: string[]) => (ids.length ? ids.map((id) => ((m) => (m ? memberMark(m) : ''))(members.find((m) => m.id === id))).join(' ') : 'Familie');
   return (
     <div className="plan-list">
       {children}

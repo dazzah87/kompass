@@ -20,6 +20,7 @@ export interface Member {
   name: string;
   /** Hex-Farbe, idealerweise aus PASTELS */
   color: string;
+  /** Symbol (Emoji); '' = keins gewählt ⇒ Anfangsbuchstabe auf der Personenfarbe */
   emoji: string;
   /** Version des Profilfotos (fuer Cache), null/fehlt = kein Foto, dann Emoji */
   photo?: string | null;

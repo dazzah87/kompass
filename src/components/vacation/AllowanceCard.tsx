@@ -1,5 +1,6 @@
 // Urlaubsansicht: Urlaubstage je Elternteil – Jahresanspruch (von Eltern eingetragen) und wie viele schon verplant sind.
 // Zählt Arbeitstage mit eigenem oder Familien-Urlaub (ohne Wochenende/Feiertage) im ganzen Kalenderjahr.
+import { memberLabel } from '../../../shared/initial';
 import { useQueryClient } from '@tanstack/react-query';
 import { vacationUsed } from '../../../shared/vacation';
 import type { Member } from '../../../shared/types';
@@ -24,7 +25,7 @@ function YearRow({ year, parents, edit }: { year: number; parents: Member[]; edi
         const left = total - (used ?? 0);
         return (
           <div key={m.id} className={`plan-item allowance${total && left < 0 ? ' over' : ''}`}>
-            <b>{m.emoji} {m.name} · {year}</b>
+            <b>{memberLabel(m)} · {year}</b>
             {total ? <span>{used ?? '…'} von {total} Urlaubstagen verplant · <b>{left < 0 ? `${-left} zu viel` : `noch ${left}`}</b></span>
               : <span className="hint">{used ?? '…'} Urlaubstage verplant{edit ? ' – Jahresanspruch eintragen:' : ''}</span>}
             {total > 0 && <span className="bar" aria-hidden><i style={{ width: `${Math.min(100, ((used ?? 0) / total) * 100)}%` }} /></span>}

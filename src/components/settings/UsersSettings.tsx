@@ -1,3 +1,4 @@
+import { memberLabel } from '../../../shared/initial';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
@@ -52,7 +53,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
           return (
             <div className="list-item" key={u.id} style={{ flexWrap: 'wrap' }}>
               <div className="grow" style={{ minWidth: 170 }}>
-                <b>{m?.emoji} {u.displayName} {u.id === me.id && <span className="muted">(du)</span>}</b>
+                <b>{m?.emoji ? `${m.emoji} ` : ''}{u.displayName} {u.id === me.id && <span className="muted">(du)</span>}</b>
                 <span className="hint">@{u.username}{u.lastLoginAt ? ` · zuletzt ${fmt(new Date(u.lastLoginAt), 'd. MMM')}` : ' · noch nie angemeldet'}</span>
               </div>
               <select className="inline-input" value={u.role} aria-label="Rolle" onChange={(e) => upd.mutate({ id: u.id, p: { role: e.target.value as Role } })}>
@@ -90,7 +91,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
             <div className="field"><label>Person</label>
               <select value={f.memberId} onChange={(e) => setF({ ...f, memberId: e.target.value })} disabled={f.role === 'display'}>
                 <option value="">Neue Person anlegen</option>
-                {withoutLogin.map((m) => <option key={m.id} value={m.id}>{m.emoji} {m.name}</option>)}
+                {withoutLogin.map((m) => <option key={m.id} value={m.id}>{memberLabel(m)}</option>)}
               </select>
             </div>
           </div>

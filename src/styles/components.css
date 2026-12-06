@@ -328,3 +328,6 @@ a.btn { text-decoration: none; }
 .kiosk-steps li { padding-left: 4px; }
 .kiosk-steps b { display: block; font-size: 17px; }
 .kiosk-steps .hint { display: block; margin-top: 2px; }
+/* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
+.initial { font-weight: 800; font-size: 0.78em; line-height: 1; color: #20363b; font-family: inherit; letter-spacing: -0.01em; }
+.emojis .initial-opt { font-weight: 800; font-size: 16px; }

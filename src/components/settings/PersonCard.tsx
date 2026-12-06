@@ -52,7 +52,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
             <input type="date" key={m.birthday ?? ''} defaultValue={m.birthday ?? ''} max={dayKey(new Date())} aria-label="Geburtstag"
               onBlur={(e) => e.target.value !== (m.birthday ?? '') && upd.mutate({ birthday: e.target.value || null })} /></div>
           <div className="field"><label>Foto</label><PhotoPicker member={m} /></div>
-          <div className="field"><label>Symbol (wenn kein Foto)</label><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></div>
+          <div className="field"><label>Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)</label><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></div>
           <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></div>
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}

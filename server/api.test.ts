@@ -180,3 +180,13 @@ describe('Absturz-Meldung aus der App', () => {
     warn.mockRestore();
   });
 });
+
+describe('Person ohne Symbol', () => {
+  it('neue Person ohne Symbol ⇒ leer (Anfangsbuchstabe); Symbol setzen und wieder entfernen', async () => {
+    const m = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 8' } })).json;
+    expect(m.emoji).toBe('');
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { emoji: '🦊' } })).json.emoji).toBe('🦊');
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { name: 'Nutzer 8' } })).json.emoji).toBe('🦊'); // ohne Feld bleibt es
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { emoji: '' } })).json.emoji).toBe('');
+  });
+});

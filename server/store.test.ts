@@ -285,8 +285,15 @@ describe('migrate v20 -> v21', () => {
   it('v26 → 27: Nummern bekommen leere Sprechzeiten, Adresse und Symbol (automatisch); Rest bleibt', () => {
     const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(27);
+    expect(db.version).toBe(28);
     expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '' }]);
+  });
+
+  it('v27 → 28: Platzhalter 🙂 wird zu „kein Symbol“ (Anfangsbuchstabe); gewählte Symbole bleiben', () => {
+    const old = { ...seed(), version: 27, members: [{ id: 'm-1', name: 'A', color: '#b8d8f8', emoji: '🙂' }, { id: 'm-2', name: 'B', color: '#f8c4c1', emoji: '🦊' }] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(28);
+    expect(db.members.map((m) => m.emoji)).toEqual(['', '🦊']);
   });
 
   it('neue Einrichtung: Wetter aus', () => {

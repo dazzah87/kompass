@@ -93,6 +93,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   26: (db) => {
     for (const c of db.contacts ?? []) { c.hours ??= ''; c.address ??= ''; c.icon ??= ''; }
   },
+  // Personen ohne gewähltes Symbol: Platzhalter 🙂 ⇒ '' (zeigt den Anfangsbuchstaben auf der Personenfarbe)
+  27: (db) => {
+    for (const m of db.members ?? []) if (m.emoji === '🙂') m.emoji = '';
+  },
 };
 
 export function migrate(raw: Old): Db {

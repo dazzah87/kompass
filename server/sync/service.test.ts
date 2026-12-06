@@ -147,6 +147,18 @@ describe('Sync mit Google (simuliert)', () => {
     expect(again.find((e) => e.calendarId === 'k')).toMatchObject({ calendarName: 'kaputt@gmail.com · Schule', memberIds: [] });
   });
 
+  it('ein kaputter und ein guter Kalender im selben Konto: Fehler bleibt stehen, statt bei jedem Abgleich zu flackern', async () => {
+    const acc = getDb().accounts[0]!;
+    acc.calendars = [{ id: 'k', name: 'Schule', enabled: true, writable: true }, { id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }];
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes('/calendars/k/') ? Promise.resolve(new Response('{}', { status: 500 })) : fakeGoogle(input, init)));
+    await pollOnce();
+    expect(acc.lastError).toBeTruthy();
+    const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(ev.map((e) => e.title)).toContain('Zahnarzt'); // der gute Kalender kommt trotzdem
+    expect(acc.lastError).toBeTruthy();
+  });
+
   it('zwischengespeichert: zweiter Abruf im selben Zeitraum fragt Google nicht erneut', async () => {
     await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
     const n = calls.length;

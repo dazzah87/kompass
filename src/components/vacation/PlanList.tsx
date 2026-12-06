@@ -41,7 +41,7 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, chil
       {children}
       <section>
         <Head icon={Plane} tone="vac" title="Urlaube" count={trips.length} sub={trips.length ? `${n(trips.reduce((a, t) => a + t.workdays, 0), 'Urlaubstag', 'Urlaubstage')} verplant` : undefined} />
-        {trips.length === 0 && <p className="hint">Noch kein Urlaub eingetragen. Tipp: Termin mit Häkchen „Urlaub“ – oder „Urlaub“ im Titel eines Ganztags-Termins.</p>}
+        {trips.length === 0 && <p className="hint">Noch kein Urlaub eingetragen. Tipp: Termin mit Häkchen „Urlaub“ – oder „Urlaub“ im Titel eines ganztägigen Termins.</p>}
         {trips.map((t) => (
           <div key={t.from + t.title} className={`plan-item${t.shared ? ' shared' : ''}`}>
             <b>{t.title}</b>

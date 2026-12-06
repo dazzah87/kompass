@@ -36,7 +36,7 @@ export function useSyncReturn(show: (t: Toast) => void) {
   useEffect(() => {
     const r = new URLSearchParams(location.hash.split('?')[1] ?? '').get('sync');
     if (!r) return;
-    show({ text: r === 'ok' ? '✓ Kalender verbunden' : `Verbindung fehlgeschlagen: ${r}` });
+    show({ text: r === 'ok' ? '✓ Kalender verbunden' : `Kalender nicht verbunden: ${r}. Bitte noch einmal versuchen.` });
     history.replaceState(null, '', '#/settings');
   }, [show]);
 }

@@ -3,8 +3,8 @@ import type { Role } from '../../../shared/types';
 import { ApiError } from '../../api';
 
 export const errMsg = (e: unknown) => (e instanceof ApiError ? e.message
-  : e instanceof TypeError ? 'Keine Verbindung zum Kompass-Rechner – bitte später noch einmal' : 'Fehler – bitte erneut versuchen');
-export const ROLE_LABEL: Record<Role, string> = { admin: 'Superadmin', member: 'Elternteil', display: 'Wand-Display' };
+  : e instanceof TypeError ? 'Der Kompass-Rechner antwortet nicht. Ist er an und im WLAN? Dann gleich noch einmal versuchen.' : 'Das hat nicht geklappt. Bitte noch einmal tippen.');
+export const ROLE_LABEL: Record<Role, string> = { admin: 'Verwalter', member: 'Elternteil', display: 'Wand-iPad' };
 
 export function Card({ title, children, hint }: { title: string; children: ReactNode; hint?: ReactNode }) {
   return (

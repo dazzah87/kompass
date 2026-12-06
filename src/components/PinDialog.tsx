@@ -18,7 +18,7 @@ export function PinDialog({ onDone }: { onDone: (until: number | null) => void }
     try {
       onDone(Date.now() + (await familyApi.unlock(pin)).left);
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : 'Fehler – bitte erneut versuchen');
+      setErr(e instanceof ApiError ? e.message : 'PIN konnte nicht geprüft werden. Bitte noch einmal eingeben.');
       setPin('');
     } finally { setBusy(false); }
   };

@@ -23,7 +23,10 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     const list = page.locator('.agenda');
     await expect(list.locator('.ag-head.today')).toBeVisible();
-    await list.evaluate((el) => { el.scrollTop = 0; });
+    const box = (await list.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -10_000); // selbst nach oben scrollen
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
     await page.clock.runFor(2 * 60_000);
     expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
   });

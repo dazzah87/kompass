@@ -1,6 +1,6 @@
 import { addDays, isSameDay, startOfDay } from 'date-fns';
 import { MapPin, Plus, Repeat } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
@@ -14,15 +14,18 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
   const today = startOfDay(now);
   const groups = days.map((d) => ({ d, ev: eventsOn(events, d) }));
   const label = (d: Date) => (isSameDay(d, today) ? 'Heute' : isSameDay(d, addDays(today, 1)) ? 'Morgen' : fmt(d, 'EEEE'));
-  // Heutigen Tag anspringen – nur beim Öffnen, Blättern oder Tagwechsel, nicht bei jedem Minutentakt
-  // (eine neue Ref-Funktion je Zeichnen sprang sonst jede Minute zurück zu „Heute“)
+  // Heutigen Tag oben halten (auch wenn Termine nachladen und die Liste darüber wächst) – aber nur, bis man selbst
+  // scrollt; sonst sprang die Liste im Minutentakt zurück zu „Heute“. Blättern oder Tagwechsel fängt neu an.
   const todayRef = useRef<HTMLElement>(null);
+  const touched = useRef(false);
   const todayKey = dayKey(today);
   const firstKey = days[0] ? dayKey(days[0]) : '';
-  useEffect(() => { todayRef.current?.scrollIntoView({ block: 'start' }); }, [todayKey, firstKey]);
+  useEffect(() => { touched.current = false; }, [todayKey, firstKey]);
+  useLayoutEffect(() => { if (!touched.current) todayRef.current?.scrollIntoView({ block: 'start' }); });
+  const touch = () => { touched.current = true; };
 
   return (
-    <div className="agenda scroll">
+    <div className="agenda scroll" onTouchStart={touch} onWheel={touch} onKeyDown={touch}>
       {groups.map(({ d, ev }) => (
         <section key={dayKey(d)} className="ag-day" ref={isSameDay(d, today) ? todayRef : undefined}>
           <div className={`ag-head${isSameDay(d, today) ? ' today' : ''}`}>

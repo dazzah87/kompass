@@ -16,3 +16,4 @@ Vom Nutzer festgelegt. Vor Änderungen an Leiste, Einstellungen, Kalender, Aufga
 - **Datenschutz:** Familiendaten verlassen den Rechner nie ungefragt. Alles, was nach draußen geht, ist in README → „Datenschutz“ aufgeführt und abschaltbar; Neues, das Daten nach draußen schickt, ist **standardmäßig aus** und kommt in diese Liste.
 - Repository vorerst **privat**, alles so vorbereiten, dass es später öffentlich werden kann (Checkliste in `docs/BACKLOG.md`).
 - **Zoom bleibt gesperrt** (`user-scalable=no` in `index.html`): kein Auto-Zoom in Eingabefelder, kein versehentliches Vergrößern am Wand-iPad. Größere Schrift kommt über Einstellungen → Anzeige, nicht über Zoom.
+- **Mindestversion iPadOS 27** (Wand-iPad: iPad Air 13" ab M2 oder iPad Pro 13" ab M4). Neue Web-Funktionen dürfen alles nutzen, was Safari unter iPadOS 27 kann; Rückfalllösungen für ältere Versionen sind nicht nötig.

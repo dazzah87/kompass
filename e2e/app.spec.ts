@@ -14,6 +14,14 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
+  test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
+    await page.goto('/#/calendar');
+    await page.locator('.dayhead').first().waitFor();
+    const loaded = await page.evaluate(async () => (await document.fonts.load('700 16px Nunito', 'Zähne Größe')).length);
+    expect(loaded).toBeGreaterThan(0);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font'))).toMatch(/^\s*Nunito/);
+  });
+
   test('Personen-Filter: „Alle“ hervorgehoben; alle einzeln gewählt ⇒ wieder „Alle“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

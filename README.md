@@ -127,4 +127,4 @@ Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Ve
 
 ## Lizenz
 
-[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org), Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
+[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org), Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Schrift [Nunito](https://github.com/googlefonts/nunito) unter der SIL Open Font License (`src/styles/fonts/OFL-Nunito.txt`), liegt der App bei.

@@ -33,6 +33,8 @@ export default defineConfig({
         // API-Aufrufe nie aus dem Cache bedienen, nur die App-Huelle.
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [],
+        // App-Huelle inkl. Schrift (Nunito) fuer den Offline-Betrieb merken
+        globPatterns: ['**/*.{js,wasm,css,html,woff2}'],
         // Erinnerungen: Push empfangen und anzeigen (public/push-sw.js)
         importScripts: ['push-sw.js'],
       },

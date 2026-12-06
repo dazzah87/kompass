@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easter, isRegion, publicHolidays, segmentSchool, type HolidayItem, type Region } from './holidays';
+import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, easter, holidaysOn, isRegion, isSchoolHoliday, publicHolidays, segmentSchool, type HolidayItem, type Region } from './holidays';
 
 const days = (y: number, r: Parameters<typeof publicHolidays>[1]) => Object.fromEntries(publicHolidays(y, r).map((h) => [h.name, h.start]));
 
@@ -62,5 +62,27 @@ describe('Schulferien mehrerer Länder zusammenfassen', () => {
   it('über den Monatswechsel durchgehend', () => {
     const r = segmentSchool([school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BE']), school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BB'])]);
     expect(r).toEqual([{ name: 'Weihnachtsferien', start: '2026-12-21', end: '2027-01-02', kind: 'school', regions: ['BB', 'BE'] }]);
+  });
+});
+
+describe('Feiertage/Ferien an einem Tag (ein Weg für Stundenplan, Mein Tag, Urlaub, Countdown)', () => {
+  const ev = (title: string, start: string, end: string, calendarName: string, origin: 'holiday' | 'local' = 'holiday') => ({ title, start, end, calendarName, origin });
+  const events = [
+    ev('🎒 Herbstferien', '2026-10-19', '2026-10-31', SCHOOL_HOLIDAYS),
+    ev('🎉 Reformationstag', '2026-10-31', '2026-11-01', PUBLIC_HOLIDAY),
+    ev('Ausflug', '2026-10-20', '2026-10-21', 'Familie', 'local'),
+  ];
+  it('nur Feiertage/Ferien, Ende ausschließlich', () => {
+    expect(holidaysOn(events, '2026-10-20').map((e) => e.title)).toEqual(['🎒 Herbstferien']);
+    expect(holidaysOn(events, '2026-11-01')).toEqual([]);
+  });
+  it('gesetzlicher Feiertag vor Ferien', () => {
+    const both = [ev('🎒 Ferien', '2026-10-30', '2026-11-03', SCHOOL_HOLIDAYS), events[1]!];
+    expect(holidaysOn(both, '2026-10-31').map((e) => e.title)).toEqual(['🎉 Reformationstag', '🎒 Ferien']);
+  });
+  it('erkennt Schulferien nur an Feiertags-Einträgen', () => {
+    expect(isSchoolHoliday(events[0]!)).toBe(true);
+    expect(isSchoolHoliday(events[1]!)).toBe(false);
+    expect(isSchoolHoliday({ origin: 'local', calendarName: SCHOOL_HOLIDAYS })).toBe(false);
   });
 });

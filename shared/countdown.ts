@@ -1,4 +1,5 @@
 // Countdown für Vorfreude (rein): „Wie oft noch schlafen?“ bis Urlaub, Geburtstag, Ferienbeginn – für „Mein Tag“.
+import { isSchoolHoliday } from './holidays.ts';
 import type { CalendarEvent } from './types.ts';
 import { firstDay, isVacation } from './vacation.ts';
 
@@ -19,7 +20,7 @@ export function countdowns(events: Ev[], memberId: string, today: string, max = 
     if (sleeps < 0 || sleeps > horizon) continue;
     if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🏖️', day, sleeps });
     else if (e.origin === 'birthday') out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
-    else if (e.origin === 'holiday' && e.calendarName === 'Schulferien') out.push({ title: strip(e.title), icon: '🌞', day, sleeps });
+    else if (isSchoolHoliday(e)) out.push({ title: strip(e.title), icon: '🌞', day, sleeps });
     else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🎉', day, sleeps });
   }
   const seen = new Set<string>();

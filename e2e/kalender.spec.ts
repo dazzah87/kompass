@@ -1,6 +1,6 @@
 // Kalender: Ansichten (Tag, Woche, 2 Wochen, Monat, iPhone-Liste), Termine anlegen/ziehen/wischen, Überschneidungen, Karte.
 import { join } from 'node:path';
-import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, expectTidyHeader, freshData } from './helpers.ts';
+import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, adminApi, expectTidyHeader, freshData } from './helpers.ts';
 
 freshData();
 
@@ -191,6 +191,27 @@ test.describe('Kalender', () => {
     await joy.click();
     await expect(joy).toBeChecked();
     await expect(page.locator('.more-toggle')).toContainText('Vorfreude'); // Kurzfassung nennt es
+  });
+
+  test('Woche öffnet ohne abgeschnittenen Termin; Monat ohne „Ganztag“-Etikett; iPhone: runder Knopf nicht über den Aufgaben', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Langer Vormittag', 8, 30, 330); // läuft um 10 Uhr (2 h vor „jetzt“ = 12 Uhr)
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const blk = page.locator('.blk', { hasText: 'Langer Vormittag' });
+    await expect(blk).toBeVisible();
+    // Termin beginnt sichtbar, nicht oben abgeschnitten (Termine laden nach dem Öffnen – Raster zieht nach)
+    await expect.poll(async () => (await blk.boundingBox())!.y - (await page.locator('.tg-body').boundingBox())!.y).toBeGreaterThanOrEqual(-1);
+    await chooseView(page, 'Monat');
+    await expect(page.locator('.mchip').first()).toBeVisible();
+    await expect(page.locator('.mchip .mt', { hasText: 'Ganztag' })).toHaveCount(0);
+    await page.setViewportSize(IPHONE);
+    await expect(page.getByLabel('Neu', { exact: true })).toBeVisible();
+    await page.goto('/#/chores');
+    await expect(page.locator('.card').first()).toBeVisible();
+    await expect(page.getByLabel('Neu', { exact: true })).toBeHidden();
+    await adminApi(`/events/${id}`, undefined, 'DELETE'); // sonst drei gleichzeitige Termine in späteren Tests
   });
 
   test('Tagesansicht: Pfeile blättern tageweise', async ({ page }) => {

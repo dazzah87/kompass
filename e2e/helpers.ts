@@ -49,10 +49,11 @@ export async function chooseView(page: Page, name: string) {
 }
 
 /** Termin heute per API anlegen (aus der Seite heraus, damit Anmeldung und Herkunft stimmen) */
-export async function addEventToday(page: Page, title: string, h: number, m: number, minutes: number, memberIds: string[] = []) {
-  await page.evaluate(({ title, h, m, minutes, memberIds }) => {
+export async function addEventToday(page: Page, title: string, h: number, m: number, minutes: number, memberIds: string[] = []): Promise<string> {
+  return page.evaluate(async ({ title, h, m, minutes, memberIds }) => {
     const s = new Date(); s.setHours(h, m, 0, 0);
-    return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds }) });
+    const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds }) });
+    return ((await r.json()) as { id: string }).id; // zum Aufräumen: adminApi(`/events/${id}`, undefined, 'DELETE')
   }, { title, h, m, minutes, memberIds });
 }
 

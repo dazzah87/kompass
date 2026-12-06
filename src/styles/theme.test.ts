@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
-const block = (sel: string) => css.slice(css.indexOf(sel)).split('}')[0];
+const block = (sel: string) => css.slice(css.indexOf(sel)).split('}')[0] ?? '';
 const tokens = (theme: string) => {
   const out: Record<string, string> = {};
   for (const src of [block(':root {'), block(`[data-theme='${theme}']`)]) {
@@ -12,10 +12,10 @@ const tokens = (theme: string) => {
   return out;
 };
 const lum = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const lin = (i: number) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
 };
-const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
 describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
   const t = tokens(theme);

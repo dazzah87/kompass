@@ -152,7 +152,8 @@
   .gear.always { display: grid; width: 40px; height: 40px; background: none; }
   .wx-chip { background: none; }
   .only-compact { display: grid !important; }
-  .fab.hide-on-settings { display: none; }
+  .fab.fab-off { display: none; }
+  .tg-body { padding-bottom: 76px; } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
   .dayhead { padding-left: 8px; }
   .dayhead .num { height: 28px; min-width: 28px; font-size: 17px; }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }

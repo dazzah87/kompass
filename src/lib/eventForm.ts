@@ -1,7 +1,7 @@
-import { addDays, addHours, addMinutes, format, parseISO } from 'date-fns';
+import { addDays, addHours, addMinutes, parseISO } from 'date-fns';
 import type { CalendarEvent, EventRepeat, LocalEvent } from '../../shared/types';
 import type { EventInput } from '../api';
-import { dayKey } from './date';
+import { dayKey, fmt } from './date';
 
 /** Formular-Zustand eines Termins: lokale Datum/Zeit-Strings, so wie die iOS-Picker sie liefern. */
 export interface EventForm {
@@ -39,7 +39,7 @@ function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'm
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
   const s = new Date(e.start);
   const en = new Date(e.end);
-  return { ...base, allDay: false, date: dayKey(s), endDate: dayKey(en), from: format(s, 'HH:mm'), to: format(en, 'HH:mm') };
+  return { ...base, allDay: false, date: dayKey(s), endDate: dayKey(en), from: fmt(s, 'HH:mm'), to: fmt(en, 'HH:mm') };
 }
 
 /** Formular aus Termin (bei Serien: die ganze Serie) oder Entwurf. */
@@ -55,7 +55,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   const start = src.allDay || (s.getHours() === 0 && s.getMinutes() === 0) ? new Date(new Date(s).setHours(Math.min(now.getHours() + 1, 22), 0, 0, 0)) : s;
   const end = addHours(start, 1);
   return {
-    title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: format(start, 'HH:mm'), to: format(end, 'HH:mm'),
+    title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: fmt(start, 'HH:mm'), to: fmt(end, 'HH:mm'),
     memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, countdown: false, location: '', notes: '',
   };
 }
@@ -92,7 +92,7 @@ export function moveStartDate(f: EventForm, date: string): EventForm {
 /** Schnellwahl "30 Min / 1 Std / 2 Std": Ende = Beginn + Dauer. */
 export function withDuration(f: EventForm, minutes: number): EventForm {
   const end = addMinutes(new Date(`${f.date}T${f.from}`), minutes);
-  return { ...f, allDay: false, endDate: dayKey(end), to: format(end, 'HH:mm') };
+  return { ...f, allDay: false, endDate: dayKey(end), to: fmt(end, 'HH:mm') };
 }
 
 /** Dauer in Minuten (fuer die Markierung der Schnellwahl), null bei ganztaegig/ungueltig */

@@ -1,11 +1,14 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { checkReminders, getLastPause, resetPause, setSender } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
 import { testApp } from './test-utils';
 import { decrypt, phone } from './test-push.ts';
+
+// Ruhezeit des Rechners simulieren: sonst liefert pmset auf einem echten Mac eine Zahl statt null
+vi.mock('./macSleep.ts', () => ({ macSleepMinutes: async () => null }));
 
 const t = testApp();
 let admin = '';
@@ -94,7 +97,7 @@ describe('Erinnerungen', () => {
     expect(getLastPause()).toMatchObject({ missed: 2, from: new Date(base).toISOString(), to: new Date(base + 8 * 3600_000).toISOString() });
     const h = await t.call('GET', '/push/health', { cookie: parent.cookie });
     expect(h.json).toMatchObject({ pause: { missed: 2 }, devices: 1 });
-    expect(h.json.sleepMinutes).toBeNull(); // kein Mac in der Testumgebung
+    expect(h.json.sleepMinutes).toBeNull(); // Ruhezeit oben simuliert (unbekannt)
     // kurze Lücke (normale Minute) ändert nichts
     expect(await checkReminders(base + 8 * 3600_000 + 60_000)).toBe(0);
     expect(getLastPause()!.missed).toBe(2);

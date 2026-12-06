@@ -22,7 +22,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend ein
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
 ## Repository öffentlich machen (wenn gewünscht)
-Vorbereitet: keine echten Namen oder Geheimnisse im Git-Verlauf (geprüft 4.12.2026), README/SECURITY/CONTRIBUTING für beide Fälle formuliert.
+Vorbereitet: README/SECURITY/CONTRIBUTING für beide Fälle formuliert. **Achtung:** ältere Commits enthalten noch echte Vornamen (Beispiel bei den Anfangsbuchstaben, seit 6.12.2026 im aktuellen Stand ersetzt) ⇒ vor dem Umstellen Verlauf bereinigen oder neues Repository mit sauberem Stand.
 Beim Umstellen (Settings → General → Change visibility):
 - Verlauf noch einmal prüfen (echte Namen, Adressen, Kalender-Links, Tokens) – notfalls neues Repository mit sauberem Stand.
 - Settings → Security: **Private vulnerability reporting**, **Secret scanning** und **Dependabot security updates** einschalten.

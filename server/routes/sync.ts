@@ -38,7 +38,7 @@ export const syncRoutes = new Hono<Env>()
     if (!isOAuthProvider(p) || !isConfigured(p)) return bad(c, 'Anbieter ist auf dem Server nicht eingerichtet (siehe docs/SYNC.md)');
     const memberId = memberRef(c.req.query('memberId'));
     if (slots(memberId) >= MAX_CALENDARS_PER_MEMBER) return c.redirect(`/#/settings?sync=${encodeURIComponent(`Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`)}`);
-    return c.redirect(startUrl(p, origin(c), memberId));
+    return c.redirect(startUrl(p, origin(c), memberId, c.get('session').id));
   })
   .get('/sync/oauth/:provider/callback', manage, async (c) => {
     const p = c.req.param('provider');
@@ -46,7 +46,7 @@ export const syncRoutes = new Hono<Env>()
     if (!isOAuthProvider(p)) return back('Unbekannter Anbieter');
     if (c.req.query('error')) return back('Verbindung abgebrochen');
     try {
-      const r = await finish(p, c.req.query('code') ?? '', c.req.query('state') ?? '');
+      const r = await finish(p, c.req.query('code') ?? '', c.req.query('state') ?? '', c.get('session').id);
       // Gleiches Konto erneut verbunden? Dann Zugang erneuern statt doppelt anlegen
       const existing = getDb().accounts.find((a) => a.provider === p && a.email === r.email && a.memberId === r.memberId);
       const acc: SyncAccountPrivate = existing ?? {

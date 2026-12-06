@@ -18,7 +18,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
   // (eine neue Ref-Funktion je Zeichnen sprang sonst jede Minute zurück zu „Heute“)
   const todayRef = useRef<HTMLElement>(null);
   const todayKey = dayKey(today);
-  const firstKey = days.length ? dayKey(days[0]) : '';
+  const firstKey = days[0] ? dayKey(days[0]) : '';
   useEffect(() => { todayRef.current?.scrollIntoView({ block: 'start' }); }, [todayKey, firstKey]);
 
   return (

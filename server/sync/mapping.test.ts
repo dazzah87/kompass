@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fromGoogle, toGoogle } from './google';
 import { fromGraph, toGraph } from './microsoft';
-import { emailFromIdToken, startUrl } from './oauth';
+import { emailFromIdToken, finish, startUrl } from './oauth';
 
 const base = { title: 'Training', location: 'Halle', notes: 'Schuhe', repeat: 'none' as const, repeatUntil: null };
 
@@ -42,12 +42,17 @@ describe('Microsoft-Format', () => {
 describe('OAuth', () => {
   it('Anmelde-Adresse mit PKCE (S256) und eindeutigem state', () => {
     process.env.GOOGLE_CLIENT_ID = 'cid';
-    const a = new URL(startUrl('google', 'https://kompass.example', 'm-1'));
-    const b = new URL(startUrl('google', 'https://kompass.example', 'm-1'));
+    const a = new URL(startUrl('google', 'https://kompass.example', 'm-1', 's-1'));
+    const b = new URL(startUrl('google', 'https://kompass.example', 'm-1', 's-1'));
     expect(a.searchParams.get('code_challenge_method')).toBe('S256');
     expect(a.searchParams.get('redirect_uri')).toBe('https://kompass.example/api/sync/oauth/google/callback');
     expect(a.searchParams.get('access_type')).toBe('offline');
     expect(a.searchParams.get('state')).not.toBe(b.searchParams.get('state'));
+  });
+  it('nur die Sitzung, die das Verbinden gestartet hat, darf es abschließen', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'cid';
+    const state = new URL(startUrl('google', 'https://kompass.example', 'm-1', 's-1')).searchParams.get('state')!;
+    await expect(finish('google', 'code', state, 's-2')).rejects.toThrow(/abgelaufen/);
   });
   it('liest die E-Mail aus dem ID-Token', () => {
     const token = (claims: object) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;

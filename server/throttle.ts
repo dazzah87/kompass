@@ -16,13 +16,18 @@ interface Bucket { n: number; until: number; last: number }
 const buckets = new Map<string, Bucket>();
 const MAX_BUCKETS = 10_000;
 const STALE_MS = 15 * 60_000;
+/** Eltern-PIN: Fehlversuche bleiben einen Tag stehen. Sonst könnte ein Kind am Wand-iPad nach jeder Sperre
+ *  20 Min. warten und wieder bei null anfangen (~400 Versuche am Tag ⇒ 4 Ziffern in gut einer Woche).
+ *  So steigt die Sperre bis 60 Min. je Versuch (~30 Versuche am Tag). */
+const STALE_PIN_MS = 24 * 3600_000;
+const staleAfter = (key: string) => (key === 'pin' || key.startsWith('pin-ip:') ? STALE_PIN_MS : STALE_MS);
 
 /** Nur fuer Tests */
 export const resetLoginThrottle = () => buckets.clear();
 
 /** Alte Eintraege entfernen, damit zufaellige Benutzernamen den Speicher nicht fuellen. */
 export function pruneThrottle(now = Date.now()) {
-  for (const [k, b] of buckets) if (b.until < now && now - b.last > STALE_MS) buckets.delete(k);
+  for (const [k, b] of buckets) if (b.until < now && now - b.last > staleAfter(k)) buckets.delete(k);
   // Notbremse bei Flut: aelteste Eintraege verwerfen
   if (buckets.size > MAX_BUCKETS) [...buckets.keys()].slice(0, buckets.size - MAX_BUCKETS).forEach((k) => buckets.delete(k));
   return buckets.size;
@@ -85,6 +90,19 @@ export async function checkLogin(c: Context, username: string, password: string)
   keys.forEach(({ key }) => buckets.delete(key));
   user.lastLoginAt = nowIso();
   return { ok: true, user };
+}
+
+/** Aktuelles Passwort bestätigen (z. B. vor dem Ändern) – gebremst wie der Login, damit ein entsperrtes Gerät
+ *  nicht zum Durchprobieren reicht. */
+export async function checkCurrentPassword(c: Context, user: UserPrivate, password: string): Promise<{ ok: true } | { ok: false; retryAfter?: number }> {
+  const keys = throttleKeys(c, 'login', user.username);
+  const wait = waitMs(keys);
+  if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
+  if (!(await verifyPassword(password, user.passwordHash))) {
+    registerFail(keys);
+    return { ok: false };
+  }
+  return { ok: true };
 }
 
 /** Eltern-PIN prüfen – gebremst wie der Login (5 Fehlversuche ⇒ Pause 1, 2, 4 … Minuten). */

@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import type { SessionInfo } from '../../shared/types.ts';
 import {
   checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve,
-  revokeSessions, setSessionCookie, setupRequired, validUsername, verifyPassword, type Env,
+  revokeSessions, setSessionCookie, setupRequired, validUsername, checkCurrentPassword, type Env,
 } from '../auth.ts';
 import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
@@ -99,7 +99,12 @@ export const authRoutes = new Hono<Env>()
   .put('/me/password', requireRole('admin', 'member'), json({ current: f.nested<string>(), next: f.nested<string>() }), async (c) => {
     const b = c.req.valid('json');
     const user = c.get('user');
-    if (!(await verifyPassword(pw(b.current), user.passwordHash))) return c.json({ error: 'Aktuelles Passwort falsch' }, 403);
+    const check = await checkCurrentPassword(c, user, pw(b.current));
+    if (!check.ok) {
+      return check.retryAfter
+        ? c.json({ error: `Zu viele Versuche – bitte in ${Math.ceil(check.retryAfter / 60)} Min. erneut`, retryAfter: check.retryAfter }, 429)
+        : c.json({ error: 'Aktuelles Passwort falsch' }, 403);
+    }
     const pwErr = passwordProblem(b.next);
     if (pwErr) return bad(c, pwErr);
     user.passwordHash = await hashPassword(pw(b.next));

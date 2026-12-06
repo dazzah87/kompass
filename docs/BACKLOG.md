@@ -33,23 +33,47 @@ Beim Umstellen (Settings → General → Change visibility):
 ## Später (nach Nutzen sortiert)
 
 ### 1. Fürs Wand-Display im Alltag
-- **„Jetzt & Gleich“-Leiste** über dem Kalender: laufender und nächster Termin mit „in 25 Min.“ – fürs Vorbeigehen.
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 
-### 2. Schneller eintragen
+- **Ruhigere Termine**: Zieh-Griffe nur, wo Ziehen erlaubt ist; ab 3 gleichzeitigen Terminen eine Sammelkarte; Wochenraster nach den Terminen der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
+- **Aufgaben aufgeräumt**: Löschen per Wischen statt Mülleimer je Zeile; „Mein Tag“ als Symbol am Spaltenkopf; ein „+ Aufgabe“ statt Eingabezeile mit drei Knöpfen.
+- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px; ohne Foto Initiale statt 🙂.
+- **Wand-Kiosk-Anleitung** in der Ersteinrichtung: Geführter Zugriff, Auto-Sperre nie, „Optimiertes Laden“.
+
+### 2. Verlässlichkeit im Alltag
+- **Absturzschutz**: Fehlergrenze je Bereich mit „Neu laden“, Fehler lokal ins Server-Log (heute: weißer Bildschirm).
+- **Tagwechsel um Mitternacht**: Aufgaben/„Mein Tag“/Kalender sofort neu laden (heute bis zu 10 Min. Verzug).
+- **Zustandsseite**: Mac zuletzt wach, verpasste Erinnerungen, letzte Sicherung, Version je Gerät; „Neue Version – tippen zum Laden“, Wand-iPad lädt nachts selbst.
+- **Wiederherstellen üben**: jährlicher Probelauf, der eine Sicherung prüft, ohne echte Daten anzufassen.
+- **Zoom erlauben** (`user-scalable=no` entfernen) und iOS-Textgröße übernehmen.
+
+### 3. Schneller eintragen
 - **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
 
-### 3. Familienorganisation
-- **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
+- **Siri und Teilen** über iOS-Kurzbefehle und den vorhandenen API-Schlüssel („Hey Siri, trag Zahnarzt ein“).
 
-### 4. Technik (erst bei Bedarf)
-- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage für „Jetzt & Gleich“.
+### 4. Familienorganisation
+- **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
+- **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren.
+- **Reisen**: Reise als durchgehender Block; Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
+- **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
+- **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
+- **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
+- **Wochenziel für ältere Kinder** statt einzelner Sterne, optional mit Taschengeld.
+- **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
+
+### 5. Technik (erst bei Bedarf)
+- **Feste Server-Zeit für Browser-Tests** (Umgebungsvariable): heute hängen Tests am echten Datum – rot nach Mitternacht oder sonntags.
+- **Automatische Barrierefreiheits-Prüfung** im Browser-Test: jeder Knopf mit Namen, jede Tippfläche ≥ 44 px, alle Ansichten.
+- **CSS aufteilen**: `components.css` (316 Zeilen) je Bereich; Werte für Schrift, Abstand, Rundung.
+- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
+- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage z. B. für „Jetzt & gleich“ und Erinnerungen.
 - **Essensplaner** weiterentwickeln: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Die Einkaufsliste ist inzwischen eigenständig schaltbar.
 
-### 5. Umzug auf einen gemieteten Server (VPS)
+### 6. Umzug auf einen gemieteten Server (VPS)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn Dauerprogramme erlaubt sind.
 - Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
 - **Beim Umzug beachten:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).

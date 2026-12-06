@@ -1,5 +1,5 @@
 // Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { dateParts } from '../shared/dates.ts';
 import { nextFreePastel } from '../shared/palette.ts';
@@ -78,10 +78,11 @@ export const saveStatus = () => saveError;
 
 /** Schreibt erst eine Zwischendatei, zwingt sie auf die Platte (fsync) und ersetzt dann in einem Schritt:
  *  Strom weg oder Absturz mitten im Schreiben lässt die bisherige db.json heil. */
-function writeAtomic(file: string, text: string) {
+export function writeAtomic(file: string, text: string) {
   const tmp = `${file}.tmp`;
   const fd = openSync(tmp, 'w', 0o600); // enthaelt Passwort-Hashes
-  try { writeSync(fd, text); fsyncSync(fd); } finally { closeSync(fd); }
+  // writeFileSync schreibt so lange, bis alles drin ist (writeSync allein darf bei fast voller Platte still kürzen)
+  try { writeFileSync(fd, text); fsyncSync(fd); } finally { closeSync(fd); }
   renameSync(tmp, file);
 }
 

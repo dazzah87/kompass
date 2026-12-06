@@ -1,10 +1,29 @@
 // Seltener Gebrauchtes (Einstellungen, Stundenplan, Essen, Urlaub, Nummern, „Mein Tag“, Suche, Ersteinrichtung, Wand-iPad-Anleitung) wird erst beim Öffnen geladen (kleineres Startpaket, schneller nach Updates).
 // Die App speichert alle Teile trotzdem vorab (Service Worker) – offline geht weiterhin alles.
 import { lazy, Suspense, type ComponentProps, type ComponentType } from 'react';
+import { reloadAfterChunkError } from '../lib/swUpdate';
+
+const RELOAD_KEY = 'kompass:chunk-reload';
+/** Teil fehlt (neue Version schon aktiv, Seite noch alt) ⇒ neu laden statt Fehleranzeige. true = lädt gerade neu. */
+function reloadForNewVersion(): boolean {
+  let last: number | null = null;
+  try { last = Number(sessionStorage.getItem(RELOAD_KEY)) || null; } catch { /* kein Speicher – dann eben ohne Merker */ }
+  if (!reloadAfterChunkError(Date.now(), last)) return false;
+  try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* s. o. */ }
+  location.reload();
+  return true;
+}
 
 /** Benannten Export einer Datei erst bei Bedarf laden */
 function later<P extends object>(load: () => Promise<ComponentType<P>>) {
-  const C = lazy(async () => ({ default: await load() }));
+  const C = lazy(async () => {
+    try {
+      return { default: await load() };
+    } catch (e) {
+      if (reloadForNewVersion()) return new Promise<never>(() => undefined); // bis zum Neuladen „Lade …“ zeigen
+      throw e;
+    }
+  });
   return function Later(props: P) {
     return <Suspense fallback={<div className="empty">Lade …</div>}><C {...(props as ComponentProps<typeof C>)} /></Suspense>;
   };

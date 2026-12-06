@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
-import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, save, saveStatus, seed } from './store';
+import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, save, saveStatus, seed, writeAtomic } from './store';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
 
@@ -101,5 +101,12 @@ describe('Speichern mit Fehler', () => {
     vi.advanceTimersByTime(RETRY_SAVE_MS);
     expect(saveStatus()).toBeNull();
     expect(JSON.parse(readFileSync(file, 'utf8')).settings.familyName).toBe('Familie Nutzer 2');
+  });
+  it('schreibt die Datei vollständig (auch groß und mit Umlauten) und lässt keine Zwischendatei liegen', () => {
+    const file = join(tmp(), 'db.json');
+    const text = JSON.stringify({ x: 'Größe äöü ß 🙂'.repeat(200_000) });
+    writeAtomic(file, text);
+    expect(readFileSync(file, 'utf8')).toBe(text);
+    expect(existsSync(`${file}.tmp`)).toBe(false);
   });
 });

@@ -30,3 +30,8 @@ export function isBusy(doc: Document): boolean {
 /** Netzfehler (Kompass-Rechner kurz nicht erreichbar) sind kein Programmfehler und werden nicht gemeldet */
 export const isNetworkError = (e: unknown) =>
   e instanceof TypeError && /load failed|failed to fetch|networkerror|network connection was lost|network request failed/i.test(e.message);
+
+/** Nach einem Update fehlen der noch offenen alten Seite ihre nachgeladenen Teile (Einstellungen, „Mein Tag“ …):
+ *  dann sofort neu laden – höchstens einmal in diesem Abstand, sonst droht eine Endlosschleife */
+export const CHUNK_RELOAD_GAP_MS = 5 * 60_000;
+export const reloadAfterChunkError = (now: number, lastReload: number | null) => lastReload === null || now - lastReload >= CHUNK_RELOAD_GAP_MS;

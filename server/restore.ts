@@ -1,7 +1,7 @@
 // Sicherung zurückspielen (lokale data/backups/*.json oder verschlüsselte *.json.enc vom zweiten Ort, dort mit Fotos).
 // Prüft vorher, dass die Datei lesbar und ladbar ist; die aktuelle db.json wird vorher beiseitegelegt.
 // Probelauf (probe): nur prüfen, nichts schreiben – zum regelmäßigen Üben, auch während Kompass läuft.
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backupDir } from './backup.ts';
 import { unpack, writePhotos } from './bundle.ts';
@@ -9,7 +9,7 @@ import { migrate } from './migrations.ts';
 import { decrypt } from './offsite.ts';
 import { assertNotNewer } from './store.ts';
 
-export interface RestoreResult { from: string; savedCurrentAs: string | null; version: number; members: number; events: number; photos: number }
+export interface RestoreResult { from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
 
 export function restoreBackup(file: string, dataDir: string, password = '', opts: { probe?: boolean } = {}): RestoreResult {
   if (!existsSync(file)) throw new Error(`Datei nicht gefunden: ${file}`);
@@ -21,19 +21,41 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
   assertNotNewer(data); // sonst würde Kompass danach gar nicht mehr starten
   // Lässt sie sich auf den aktuellen Stand heben? (auf einer Kopie)
   const db = migrate(structuredClone(data) as never);
-  const result = { from: file, savedCurrentAs: null as string | null, version: db.version, members: db.members.length, events: db.events.length, photos: Object.keys(photos).length };
+  const result = { from: file, savedCurrentAs: null as string | null, savedPhotosAs: null as string | null, version: db.version, members: db.members.length, events: db.events.length, photos: Object.keys(photos).length };
   if (opts.probe) return result;
   const dbFile = join(dataDir, 'db.json');
+  const stamp = Date.now();
   if (existsSync(dbFile)) {
     mkdirSync(backupDir(dataDir), { recursive: true, mode: 0o700 });
-    result.savedCurrentAs = join(backupDir(dataDir), `vor-wiederherstellung-${Date.now()}.json`);
+    result.savedCurrentAs = join(backupDir(dataDir), `vor-wiederherstellung-${stamp}.json`);
     copyFileSync(dbFile, result.savedCurrentAs);
     chmodSync(result.savedCurrentAs, 0o600);
   }
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  writePhotos(photos, join(dataDir, 'photos'));
+  result.savedPhotosAs = replacePhotos(photos, dataDir, stamp);
   // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
   writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
   renameSync(`${dbFile}.tmp`, dbFile);
   return result;
+}
+
+/** Sicherung mit Fotos: die bisherigen Fotos erst beiseitelegen (wie db.json), dann die aus der Sicherung schreiben –
+ *  so bleibt kein altes Foto (z. B. .png neben dem zurückgespielten .jpg) übrig. Gibt den Ordner mit den bisherigen Fotos zurück. */
+function replacePhotos(photos: Record<string, string>, dataDir: string, stamp: number): string | null {
+  if (!Object.keys(photos).length) return null; // alte Sicherung ohne Fotos: die vorhandenen bleiben
+  const dir = join(dataDir, 'photos');
+  let saved: string | null = null;
+  if (existsSync(dir) && readdirSync(dir).length) {
+    mkdirSync(backupDir(dataDir), { recursive: true, mode: 0o700 });
+    saved = join(backupDir(dataDir), `vor-wiederherstellung-${stamp}-fotos`);
+    renameSync(dir, saved);
+  }
+  try {
+    writePhotos(photos, dir);
+  } catch (e) {
+    rmSync(dir, { recursive: true, force: true });
+    if (saved) renameSync(saved, dir); // bisherige Fotos zurück an ihren Platz
+    throw e;
+  }
+  return saved;
 }

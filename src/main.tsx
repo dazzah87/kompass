@@ -25,9 +25,10 @@ const qc: QueryClient = new QueryClient({
 });
 
 // Neue Version: stündlich nachsehen (das Wand-iPad lädt sonst nie neu) und erst in einer Ruhepause neu laden
-let lastInput = Date.now();
+const loadedAt = Date.now();
+let lastInput = loadedAt;
 for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => { lastInput = Date.now(); }, { capture: true, passive: true });
-const reloadWhenIdle = () => (reloadNow(Date.now(), lastInput, isBusy(document)) ? location.reload() : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS));
+const reloadWhenIdle = () => (reloadNow(Date.now(), lastInput, isBusy(document), loadedAt) ? location.reload() : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS));
 registerSW({
   immediate: true,
   onRegisteredSW: (_url, r) => { if (r) setInterval(() => { r.update().catch(() => undefined); }, UPDATE_CHECK_MS); },

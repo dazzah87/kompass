@@ -1,6 +1,7 @@
 // App-Fabrik: Sicherheits-Header, Groessenlimits, Anmeldepflicht, alle API-Bereiche und die gebaute Oberflaeche (dist/).
 import { existsSync } from 'node:fs';
 import { serveStatic } from '@hono/node-server/serve-static';
+import { staticCacheControl } from './cacheHeaders.ts';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
@@ -41,7 +42,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
     c.header('Content-Security-Policy', CSP);
     c.header('Cross-Origin-Resource-Policy', 'same-origin');
     if (isHttps(c)) c.header('Strict-Transport-Security', 'max-age=31536000');
-    if (c.req.path.startsWith('/api/')) c.header('Cache-Control', 'no-store');
+    // API nie zwischenspeichern; Oberfläche: siehe cacheHeaders.ts
+    c.header('Cache-Control', c.req.path.startsWith('/api/') ? 'no-store' : staticCacheControl(c.req.path));
   });
 
   app.use('/api/*', (c, next) => (c.req.path.endsWith('/photo') ? photoLimit(c, next) : tooLarge(c, next)));

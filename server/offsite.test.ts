@@ -2,9 +2,10 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backupProblem } from '../shared/problems.ts';
-import { decrypt, encrypt, KEEP_OFFSITE, offsiteBackup, offsiteSettled, offsiteStatus } from './offsite.ts';
+import { cancelRefresh, decrypt, encrypt, KEEP_OFFSITE, offsiteBackup, offsiteSettled, offsiteStatus, REFRESH_MS } from './offsite.ts';
+import { unpack } from './bundle.ts';
 import { restoreBackup } from './restore.ts';
 import { seed } from './schema.ts';
 import { DB_VERSION, flush, getDb, initStore } from './store.ts';
@@ -85,6 +86,24 @@ describe('Hinweis', () => {
     expect(backupProblem({ ...ok, lastOkAt: '2026-12-01T12:00:00Z' }, now)?.detail).toMatch(/Seit 2 Tagen/);
     expect(backupProblem({ ...ok, lastOkAt: null }, now)).not.toBeNull();
     expect(backupProblem({ ...ok, lastError: 'Ordner fehlt' }, now)?.detail).toBe('Ordner fehlt');
+  });
+});
+
+describe('Nachholen', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  it('Änderung kurz nach der letzten Kopie landet nach Ablauf der Stunde am zweiten Ort', async () => {
+    await offsiteSettled(); cancelRefresh(); // nichts aus vorigen Tests
+    const f = join(tmp('daten'), 'db.json');
+    writeFileSync(f, '{"stand":1}');
+    const file = (await offsiteBackup(f))!;
+    const before = new Date(Date.now() - REFRESH_MS + 60_000); // vor 59 Minuten
+    utimesSync(file, before, before);
+    writeFileSync(f, '{"stand":2}');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'], now: Date.now() });
+    expect(await offsiteBackup(f)).toBeNull(); // noch frisch ⇒ jetzt nicht
+    await vi.advanceTimersByTimeAsync(62_000);
+    await offsiteSettled();
+    expect(unpack(decrypt(readFileSync(file), PW).toString()).db).toBe('{"stand":2}');
   });
 });
 

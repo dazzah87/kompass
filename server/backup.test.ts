@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
-import { DB_VERSION, flush, getDb, initStore, RETRY_SAVE_MS, save, saveStatus, seed } from './store';
+import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, save, saveStatus, seed } from './store';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
 
@@ -31,6 +31,25 @@ describe('automatische Sicherungen', () => {
     initStore(dir);
     expect(getDb().settings.familyName).toBe('Familie Nutzer 1');
     expect(readdirSync(dir).some((f) => f.startsWith('db.json.broken-'))).toBe(true);
+    expect(restoredStatus()).toBe('db-2026-12-02.json'); // Hinweis in den Einstellungen
+  });
+
+  it('defekte db.json ohne lesbare Sicherung: Start verweigert statt leerer Familie', () => {
+    const dir = tmp();
+    writeFileSync(join(dir, 'db.json'), '{ kaputt');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => initStore(dir)).toThrow(/keine lesbare Sicherung/);
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{ kaputt'); // liegt unverändert da
+    expect(() => initStore(dir)).toThrow(/keine lesbare Sicherung/); // auch beim nächsten Start (launchd) keine leere Familie
+  });
+
+  it('abgebrochene Tagessicherung hinterlässt keine halbe Datei', () => {
+    const dir = tmp();
+    const db = join(dir, 'db.json');
+    writeFileSync(db, '{}');
+    mkdirSync(join(backupDir(dir), 'db-2026-12-01.json.tmp'), { recursive: true }); // Zwischendatei nicht schreibbar
+    expect(() => dailyBackup(dir, db, new Date('2026-12-01T10:00:00'))).toThrow();
+    expect(existsSync(join(backupDir(dir), 'db-2026-12-01.json'))).toBe(false); // nächster Versuch sichert neu
   });
 
   it('Daten aus einer neueren Version: Start wird verweigert, Datei bleibt unangetastet', () => {

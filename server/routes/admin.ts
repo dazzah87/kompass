@@ -4,7 +4,7 @@ import { offsiteStatus } from '../offsite.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
 import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
-import { DB_VERSION, createMember, getDb, nowIso, publicUser, save, saveStatus, uid } from '../store.ts';
+import { DB_VERSION, createMember, getDb, nowIso, publicUser, restoredStatus, save, saveStatus, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { adminOnly, bad, memberRef, notFound, ok, str } from './util.ts';
 import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
@@ -82,7 +82,7 @@ export const adminRoutes = new Hono<Env>()
     return ok(c);
   })
   /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Verwaltung) */
-  .get('/admin/backup', adminOnly, (c) => c.json({ ...offsiteStatus(), saveError: saveStatus() }))
+  .get('/admin/backup', adminOnly, (c) => c.json({ ...offsiteStatus(), saveError: saveStatus(), restoredFrom: restoredStatus() }))
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {
     // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren

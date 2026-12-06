@@ -1,6 +1,6 @@
 // Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { dateParts } from '../shared/dates.ts';
 import { nextFreePastel } from '../shared/palette.ts';
 import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
@@ -22,6 +22,7 @@ export let DATA_DIR = '';
 
 /** Laedt (oder erzeugt) die Datenbank. Tests uebergeben ein eigenes Verzeichnis. */
 export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
+  restoredFrom = null;
   DATA_DIR = resolve(dir);
   dbFile = join(DATA_DIR, 'db.json');
   mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
@@ -30,11 +31,15 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
     try {
       raw = JSON.parse(readFileSync(dbFile, 'utf8'));
     } catch (e) {
+      const b = latestReadableBackup(DATA_DIR);
+      // Ohne lesbare Sicherung NICHT leer starten und die Datei liegen lassen: sonst startet der nächste Versuch
+      // (launchd) mit leerer Familie, die auch die Sicherung am zweiten Ort überschreiben würde
+      if (!b) throw new Error('db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)', { cause: e });
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
       console.error('db.json war defekt und wurde beiseitegelegt:', e);
-      const b = latestReadableBackup(DATA_DIR);
-      if (b) console.error(`Stelle die letzte Sicherung wieder her: ${b.file}`);
-      raw = b?.data;
+      console.error(`Stelle die letzte Sicherung wieder her: ${b.file}`);
+      restoredFrom = basename(b.file);
+      raw = b.data;
     }
     // Erst NACH dem Lesen sichern: ein Fehler beim Sichern (Platte voll, Ordner gesperrt) darf die heile Datei nie beiseitelegen
     if (raw !== undefined && existsSync(dbFile)) backupQuietly(); // Stand vor einer eventuellen Migration
@@ -65,6 +70,9 @@ export const getDb = () => db;
 /** Nach einem Fehler beim Speichern: so lange warten, dann erneut (Daten bleiben solange im Speicher) */
 export const RETRY_SAVE_MS = 30_000;
 let saveError: string | null = null;
+/** Beim Start war db.json defekt ⇒ aus dieser Sicherung geladen (Hinweis, bis zum nächsten Neustart) */
+let restoredFrom: string | null = null;
+export const restoredStatus = () => restoredFrom;
 /** Letzter Fehler beim Speichern von db.json (null = zuletzt geklappt) – für den Hinweis in den Einstellungen */
 export const saveStatus = () => saveError;
 

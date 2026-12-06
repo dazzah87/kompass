@@ -39,7 +39,7 @@ UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer
 | Letzter Stand bei Ausfall | `src/lib/snapshot.ts` (rein: was gemerkt wird – nie Logins/Kalender-Links), `src/lib/offline.ts` (merken/zurücklegen, beim Abmelden löschen), `src/lib/eventCache.ts` (Termine aus geladenen Zeiträumen), `src/lib/contact.ts` (zuletzt erreicht), `useEventsReserve` (2 Monate Vorrat), `components/OfflineBar.tsx` |
 | Sanfte Übergänge im Kalender | `src/lib/calMotion.ts` (rein) + `calendar/index.tsx`; CSS `cal-*` in `src/styles/calendar.css` (aus bei „Bewegung reduzieren“) |
 | Ruhemodus nachts, Probleme-Hinweis | `src/lib/quiet.ts` + `components/QuietScreen.tsx`; `shared/problems.ts` + `settings/ProblemBanner.tsx`; Mac schlief/schläft ein: `shared/sleep.ts`, `server/macSleep.ts`, Pause in `server/push/service.ts` |
-| Absturzschutz, Tagwechsel | `components/ErrorBoundary.tsx` (je Bereich in `components/MainBody.tsx`) + `src/lib/crash.ts` → `POST /client-error` (`server/routes/diag.ts`, `server/clientErrors.ts`); Mitternacht `src/lib/dayChange.ts` + `useDayChange` (`src/appHooks.ts`); neue Version stündlich, Neuladen in Ruhepause `src/lib/swUpdate.ts` (+ `src/main.tsx`) |
+| Absturzschutz, Tagwechsel | `components/ErrorBoundary.tsx` (je Bereich in `components/MainBody.tsx`) + `src/lib/crash.ts` → `POST /client-error` (`server/routes/diag.ts`, `server/clientErrors.ts`); Mitternacht `src/lib/dayChange.ts` + `useDayChange` (`src/appHooks.ts`); neue Version nach Server-Neustart und stündlich, Neuladen in Ruhepause `src/lib/swUpdate.ts` (+ `src/main.tsx`, `hooks/live.ts`); Zwischenspeicher-Regeln `server/cacheHeaders.ts` |
 | Wand-iPad einrichten | `src/lib/kiosk.ts` (Schritte) + `components/KioskGuide.tsx` (erster Start am Wand-iPad; Einstellungen → Kinder) |
 | Laden bei Bedarf | `src/components/lazy.tsx` (Einstellungen, Stundenplan, Essen, Urlaub, Nummern, „Mein Tag“, Suche, Ersteinrichtung); Größengrenze Startpaket in `scripts/check.sh` |
 | Kopfzeile | `src/components/header/*` |
@@ -55,6 +55,12 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad/iPhone ansehen + e2e-Test.
 3. `npm run check` grün ⇒ Commit (Präfix, Attribution) ⇒ `git push`.
 4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
+
+## Plugins (vom Nutzer installiert – passend einsetzen, im Bericht nennen)
+- **Server-Änderung** (Speichern, Sicherung, Login/PIN, Routen): vor dem Commit Agent `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf zusätzlich `backend-design:incident-thinker`. `DB_VERSION`++ ⇒ Skill `backend-design:migration-safety`.
+- **UI-Änderung**: Screenshots mit `design:design-critique` ansehen; Farben, Schrift, Tippflächen mit `design:accessibility-review`; CSS-Werte mit `design:design-system` (Skala statt fester Zahlen). Neue Gestaltung: `frontend-design`.
+- **Größere Funktion**: `feature-dev` (Plan + `feature-dev:code-reviewer`); Gesamt-Review: `code-review` bzw. `engineering` (tech-debt, testing-strategy). CLAUDE.md pflegen: `claude-md-management`.
+- Befunde der Plugins sind Hinweise: erst im Code prüfen (Selbstkontrolle 1), dann umsetzen oder begründet verwerfen.
 
 ## Produkt-Konventionen (vom Nutzer festgelegt)
 - Leiste: **Kalender oben** (Startansicht), dann Stundenplan, Aufgaben, Listen; „Essen“ nur bei aktivem Essensplaner, „Urlaub“ nur bei eingeschalteter Urlaubsansicht, „Nummern“ nur bei eingeschalteten Wichtigen Nummern (beides Einstellungen → Allgemein → Funktionen, anfangs aus); am iPhone höchstens vier Bereiche unten (Stundenplan heißt dort „Schule“), der Rest unter „Mehr“ (`src/components/nav.ts`); am Wand-iPad zusätzlich „Mein Tag“ (mehrere Kinder ⇒ Gesichter zur Wahl). Logo = Startansicht.

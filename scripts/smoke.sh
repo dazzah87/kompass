@@ -27,4 +27,8 @@ expect "Suche"                   "$(curl -s -o /dev/null -w '%{http_code}' -b "$
 if [ -f dist/index.html ]; then
   expect "Web-App ausgeliefert"  "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:$PORT/)" 200
   expect "Security-Header (CSP)" "$(curl -sI http://localhost:$PORT/ | grep -ci 'content-security-policy')" 1
+  # Nach einem Update keine alten Grafiken: Seite und Icons immer nachfragen, Dateien mit Prüfwert ewig behalten
+  expect "Seite wird nachgefragt"  "$(curl -sI http://localhost:$PORT/icon.svg | grep -ci 'cache-control: no-cache')" 1
+  asset="$(ls dist/assets/index-*.js | head -1)"
+  expect "Assets bleiben gespeichert" "$(curl -sI "http://localhost:$PORT/assets/$(basename "$asset")" | grep -ci 'immutable')" 1
 fi

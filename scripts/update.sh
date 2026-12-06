@@ -61,7 +61,7 @@ main() {
 
   if deploy; then
     printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
-    echo "  Falls der Browser noch die alte Ansicht zeigt: einmal neu laden (⌘ + Shift + R)."
+    echo "  Offene Geräte holen sich die neue Version selbst (in Ruhepausen; beim Öffnen sofort)."
     return 0
   fi
 

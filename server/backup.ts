@@ -1,5 +1,5 @@
 // Automatische Sicherungen von data/db.json (taeglich, 14 Tage) und Wiederherstellung bei defekter Datei.
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Automatische Sicherungen von db.json: eine pro Tag, die neuesten KEEP bleiben. */
@@ -18,8 +18,7 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   const file = join(dir, `db-${today(now)}.json`);
   if (existsSync(file)) return null;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  copyFileSync(dbFile, file);
-  chmodSync(file, 0o600); // enthaelt Passwort-Hashes
+  copySafely(dbFile, file);
   for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) unlinkSync(join(dir, old));
   return file;
 }
@@ -29,9 +28,17 @@ export function backupBeforeMigration(dataDir: string, dbFile: string, fromVersi
   const dir = backupDir(dataDir);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = join(dir, `vor-update-v${fromVersion}-${Date.now()}.json`);
-  copyFileSync(dbFile, file);
-  chmodSync(file, 0o600);
+  copySafely(dbFile, file);
   return file;
+}
+
+/** Erst vollständig in eine Zwischendatei, dann umbenennen: bricht das Kopieren ab (Platte voll),
+ *  bleibt keine halbe Sicherung liegen, die den Tag als „schon gesichert“ markiert. */
+function copySafely(from: string, to: string) {
+  const tmp = `${to}.tmp`;
+  copyFileSync(from, tmp);
+  chmodSync(tmp, 0o600); // enthaelt Passwort-Hashes
+  renameSync(tmp, to);
 }
 
 /** Sicherungen, neueste zuerst */

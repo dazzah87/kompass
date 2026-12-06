@@ -1,5 +1,5 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
-import { TZ } from '../store.ts';
+import { TZ } from '../config.ts';
 import { api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { wallTime } from './ics.ts';
 

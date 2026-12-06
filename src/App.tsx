@@ -18,7 +18,7 @@ import { ToastBar } from './components/ui';
 import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
-import { useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
+import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { listenForPushNavigation } from './lib/push';
@@ -53,7 +53,8 @@ function Shell({ me }: { me: User }) {
   const online = useLive();
   useEventsReserve(); // Vorrat für den Ausfall (src/lib/offline.ts)
   const compact = useMedia('(max-width: 760px)');
-  const hourNow = useNow(60_000);
+  // nur Stunde und Tag zählen (Design „Auto“, Mitternacht): Shell zeichnet einmal pro Stunde statt jede Minute neu
+  const hourNow = useNow(60_000, hourStep);
 
   const [prefs, setPrefsState] = useState<DevicePrefs>(loadPrefs);
   const setPrefs = useCallback((p: Partial<DevicePrefs>) => setPrefsState((cur) => { const n = { ...cur, ...p }; storePrefs(n); return n; }), []);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventsFromIcs } from './calendar';
+import { eventsFromIcs } from './ical';
 import { normalizeFeedUrl } from './net';
 
 const ICS = `BEGIN:VCALENDAR

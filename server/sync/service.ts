@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
-import { getDb, nowIso, save } from '../store.ts';
+import { getDb, nowIso, save, saveLater } from '../store.ts';
 import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
@@ -57,7 +57,8 @@ function setStatus(acc: SyncAccountPrivate, error: unknown) {
   if (changed && msg) console.warn(`[sync] ${acc.provider}: ${msg}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;
   if (!msg) acc.lastSync = nowIso();
-  save(...(changed ? (['calendars'] as const) : []));
+  // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; „zuletzt abgeglichen“ jede Minute nur später
+  if (changed) save('calendars'); else saveLater();
 }
 
 async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date, force = false): Promise<Entry> {

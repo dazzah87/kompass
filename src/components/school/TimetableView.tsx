@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
+import { holidaysOn } from '../../../shared/holidays';
 import { MAX_PLANS_PER_MEMBER, canHaveTimetable, cellsFor, planFor, upcomingPlan, weekLetter } from '../../../shared/timetable';
 import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
@@ -65,8 +66,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name) oder weil der Plan erst spaeter gilt
   const free: FreeDay = (d) => {
     if (plan?.validFrom && dayKey(d) < plan.validFrom) return { title: 'Noch kein Unterricht', note: `Plan gilt ab ${fmt(parseISO(plan.validFrom), 'd.M.')}` };
-    const on = events.filter((e) => e.origin === 'holiday' && e.start <= dayKey(d) && e.end > dayKey(d));
-    const hit = on.find((e) => e.calendarName !== 'Schulferien') ?? on[0];
+    const [hit] = holidaysOn(events, dayKey(d));
     return hit && { title: hit.title, note: 'schulfrei' };
   };
 

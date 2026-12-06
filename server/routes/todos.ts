@@ -9,7 +9,9 @@ import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { TODO_REPEATS } from '../../shared/todos.ts';
 import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
-import { dateKey, getDb, maintainTodos, nowIso, save, uid, weekStartKey } from '../store.ts';
+import { mondayKey } from '../../shared/zone.ts';
+import { today } from '../config.ts';
+import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, isDateKey, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';
 
@@ -29,7 +31,7 @@ const TodoIn = {
 function logDone(t: Todo, done: boolean, by: string | null | undefined) {
   if (t.list !== 'chores') return;
   const db = getDb();
-  const day = dateKey(new Date());
+  const day = today();
   const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
   if (!done) {
     if (!prev) return;
@@ -40,7 +42,7 @@ function logDone(t: Todo, done: boolean, by: string | null | undefined) {
   const who = starFor(t, by);
   if (prev || !who || !db.members.some((m) => m.id === who)) return;
   const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
-  if (starsFromTomorrow(dateKey(new Date(t.createdAt)), onWall, day)) return;
+  if (starsFromTomorrow(today(Date.parse(t.createdAt)), onWall, day)) return;
   db.todoLog.push({ todoId: t.id, memberId: who, day });
   db.starTotals[who] = (db.starTotals[who] ?? 0) + 1;
 }
@@ -92,7 +94,7 @@ export const todoRoutes = new Hono<Env>()
 
   .get('/todos/stars', (c) => {
     const db = getDb();
-    const from = weekStartKey(new Date());
+    const from = mondayKey(today());
     const out: Record<string, StarCount> = Object.fromEntries(db.members.map((m) => {
       const total = db.starTotals[m.id] ?? 0;
       return [m.id, { week: weekStars(db.todoLog, m.id, from), total, seen: db.rankSeen[m.id] ?? -1, spendable: spendable(total, db.redemptions, m.id) }];

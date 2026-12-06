@@ -1,5 +1,6 @@
 // Urlaubsansicht (rein): ein Jahr auf einen Blick – Urlaube, Schulferien, Feiertage, Geburtstage – und Tipps zum Planen
 // (Brückentage, Schulferien ohne Urlaub). Alle Tage als YYYY-MM-DD; Ganztags-Enden sind ausschließlich (wie im Kalender).
+import { isSchoolHoliday } from './holidays.ts';
 import type { CalendarEvent } from './types.ts';
 import { addDay, localDay, weekday } from './zone.ts';
 
@@ -50,7 +51,7 @@ export function planDays(events: Ev[], from: string, to: string): Map<string, Pl
       if (!p) continue;
       if (vac) p.vacation.push({ title: e.title, shared: isShared(e), memberIds: e.memberIds });
       else if (e.origin === 'birthday') p.birthdays.push(strip(e.title));
-      else if (e.calendarName === 'Schulferien') p.school ??= strip(e.title);
+      else if (isSchoolHoliday(e)) p.school ??= strip(e.title);
       else p.holiday ??= strip(e.title);
     }
   }

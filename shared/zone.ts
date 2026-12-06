@@ -29,6 +29,9 @@ export function weekday(day: string): number {
   return ((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7) + 1;
 }
 
+/** Montag der Woche eines Ortsdatums (YYYY-MM-DD) */
+export const mondayKey = (day: string) => addDay(day, 1 - weekday(day));
+
 /** Ortsdatum + n Tage */
 export function addDay(day: string, n: number): string {
   const [y, m, d] = dateParts(day);

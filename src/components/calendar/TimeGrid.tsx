@@ -29,6 +29,8 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const n = days.length;
   const bars = useMemo(() => allDayBars(events, days), [events, days]);
   const clashes = useMemo(() => conflictIds(events), [events]);
+  // Anordnung je Tag nur bei neuen Terminen/Tagen rechnen – nicht bei jedem Minutentakt der Jetzt-Linie
+  const placed = useMemo(() => days.map((d) => crowds(layoutDay(events, d, H, from, to))), [events, days, H, from, to]);
 
   // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten – ohne laufende Termine abzuschneiden.
   // Termine kommen oft erst nach dem Oeffnen: bis zum ersten eigenen Scrollen/Tippen wird nachgezogen.
@@ -79,7 +81,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
             </div>
             {days.map((d, i) => (
               <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={(e) => newAt(d, e)}>
-                {(() => { const { single, crowds: many } = crowds(layoutDay(events, d, H, from, to)); return <>
+                {(() => { const { single, crowds: many } = placed[i]!; return <>
                 {many.map((c) => <CrowdBlock key={c.items[0]!.e.id + dayKey(d)} c={c} members={members} onOpen={openEvent} />)}
                 {single.map((p) => (
                   <TimeBlock key={p.e.id + dayKey(d)} p={p} day={{ start: +startOfDay(d), end: +addDays(startOfDay(d), 1) }} members={members} hourPx={H} col={i} cols={n}

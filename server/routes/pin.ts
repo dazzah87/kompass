@@ -42,8 +42,10 @@ export const pinRoutes = new Hono<Env>()
     if (!r.ok) return r.retryAfter ? c.json({ error: `Zu viele Versuche – bitte in ${Math.ceil(r.retryAfter / 60)} Min. erneut`, retryAfter: r.retryAfter }, 429) : c.json({ error: 'PIN falsch' }, 401);
     // Alter, schwächerer Hash ⇒ mit heutigen Werten neu (nur, wenn die PIN nicht inzwischen geändert wurde)
     if (needsRehash(hash)) {
-      const next = await hashPassword(c.req.valid('json').pin ?? '');
-      if (getDb().parentPin === hash) { getDb().parentPin = next; save(); }
+      try {
+        const next = await hashPassword(c.req.valid('json').pin ?? '');
+        if (getDb().parentPin === hash) { getDb().parentPin = next; save(); }
+      } catch (e) { console.error('PIN-Hash erneuern fehlgeschlagen (alter gilt weiter):', (e as Error).message); }
     }
     return c.json({ left: elevate(c.get('session').id) - Date.now() }, 200);
   })

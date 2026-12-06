@@ -15,6 +15,8 @@ const { createApp } = await import('./app.ts');
 const { APP_NAME, APP_VERSION } = await import('../shared/app.ts');
 
 initStore();
+// Vergleichs-Hash für unbekannte Benutzer gleich vorrechnen (sonst dauert der erste Fehlversuch doppelt so lange)
+void (await import('./passwords.ts')).dummyHash();
 const app = createApp();
 const { startPolling } = await import('./sync/service.ts');
 startPolling();

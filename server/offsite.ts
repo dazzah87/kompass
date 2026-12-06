@@ -18,13 +18,16 @@ type Cost = { N: number; r: number; p: number };
 export const KDF: Cost = { N: 2 ** 17, r: 8, p: 1 };
 let cost = KDF;
 /** Nur für Tests (server/test-setup.ts): kleinere Werte, damit viele Sicherungen in Tests schnell gehen */
-export const setOffsiteTestCost = (c: Cost | null = null) => { cost = c ?? KDF; };
+export const setOffsiteTestCost = (c: Cost | null = null) => {
+  if (process.env.NODE_ENV !== 'test') throw new Error('Nur in Tests');
+  cost = c ?? KDF;
+};
 /** Format 1 (bis 0.2): feste, schwächere Werte – nur noch zum Lesen */
 const V1 = { magic: Buffer.from('KOMPASS1'), cost: { N: 2 ** 15, r: 8, p: 1 } };
 /** Format 2: Werte stehen in der Datei (und sind über den Prüfwert gegen Ändern geschützt) – später erhöhbar */
 const V2 = Buffer.from('KOMPASS2');
 /** Obergrenze beim Lesen: eine manipulierte Datei soll nicht Gigabytes Speicher anfordern */
-const MAX_LOG_N = 20;
+const MAX_LOG_N = 18;
 const opts = (c: Cost) => ({ ...c, maxmem: 2 * 128 * c.N * c.r + 1024 * 1024 }); // scrypt braucht ~128·N·r Byte
 const key = (password: string, salt: Buffer, c: Cost) => scryptSync(password, salt, 32, opts(c));
 /** Schlüssel im Hintergrund ableiten (~0,3 s) – der Server bleibt dabei ansprechbar */
@@ -49,7 +52,7 @@ function header(blob: Buffer): { cost: Cost; at: number; aad: Buffer | null } {
   if (blob.length >= 52 && magic.equals(V1.magic)) return { cost: V1.cost, at: 8, aad: null };
   if (blob.length >= 55 && magic.equals(V2)) {
     const [logN, r, p] = blob.subarray(8, 11);
-    if (logN! < 10 || logN! > MAX_LOG_N || r! < 1 || r! > 16 || p! < 1 || p! > 16) throw new Error('Unbekannte Schlüssel-Einstellungen in der Sicherung');
+    if (logN! < 10 || logN! > MAX_LOG_N || r! < 1 || r! > 16 || p! < 1 || p! > 4) throw new Error('Unbekannte Schlüssel-Einstellungen in der Sicherung');
     return { cost: { N: 2 ** logN!, r: r!, p: p! }, at: 11, aad: blob.subarray(0, 11) };
   }
   throw new Error('Das ist keine verschlüsselte Kompass-Sicherung');

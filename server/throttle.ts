@@ -110,8 +110,10 @@ export async function checkLogin(c: Context, username: string, password: string)
 async function upgradeHash(user: UserPrivate, password: string) {
   const old = user.passwordHash;
   if (!needsRehash(old)) return;
-  const next = await hashPassword(password);
-  if (user.passwordHash === old) user.passwordHash = next;
+  try {
+    const next = await hashPassword(password);
+    if (user.passwordHash === old) user.passwordHash = next;
+  } catch (e) { console.error('Passwort-Hash erneuern fehlgeschlagen (alter gilt weiter):', (e as Error).message); }
 }
 
 /** Aktuelles Passwort bestätigen (z. B. vor dem Ändern) – gebremst wie der Login, damit ein entsperrtes Gerät

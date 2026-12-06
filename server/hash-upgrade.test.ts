@@ -2,7 +2,7 @@
 // erfolgreichen Login bzw. Entsperren still erneuert. Falsche Eingaben erneuern nichts.
 import { randomBytes, scryptSync } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { hashPassword, needsRehash, setHashTestCost, verifyPassword } from './passwords.ts';
+import { hashPassword, hashQueue, needsRehash, setHashTestCost, verifyPassword } from './passwords.ts';
 import { resetLoginThrottle } from './auth.ts';
 import { getDb } from './store.ts';
 import { ADMIN, testApp } from './test-utils.ts';
@@ -38,6 +38,15 @@ describe('Passwort-Hashes nach OWASP', () => {
     for (const N of [2 ** 24, 30000, 0, -1, 'abc']) expect(await verifyPassword('x', ['scrypt', N, r, p, s, k].join('$'))).toBe(false);
     expect(await verifyPassword('x', ['scrypt', 2 ** 15, 99, p, s, k].join('$'))).toBe(false);
     expect(await verifyPassword('x', ['scrypt', 2 ** 15, r, p, s, ''].join('$'))).toBe(false);
+  });
+});
+
+describe('viele Versuche gleichzeitig', () => {
+  it('höchstens 2 Berechnungen (je 128 MiB) gleichzeitig, der Rest wartet – und alle kommen dran', async () => {
+    const all = Promise.all(Array.from({ length: 5 }, (_, i) => hashPassword(`passwort-${i}-xyz`)));
+    expect(hashQueue()).toEqual({ running: 2, waiting: 3 });
+    expect(await all).toHaveLength(5);
+    expect(hashQueue()).toEqual({ running: 0, waiting: 0 });
   });
 });
 

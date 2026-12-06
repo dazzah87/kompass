@@ -8,14 +8,29 @@ const OWASP: Cost = { N: 2 ** 17, r: 8, p: 1 };
 let SCRYPT: Cost = OWASP;
 /** Nur für Tests (server/test-setup.ts): kleinere Werte, damit hunderte Logins in Tests nicht Minuten dauern.
  *  Ohne Argument wieder die echten Werte. */
-export const setHashTestCost = (c: Cost | null = null) => { SCRYPT = c ?? OWASP; dummy = null; };
+export const setHashTestCost = (c: Cost | null = null) => {
+  if (process.env.NODE_ENV !== 'test') throw new Error('Nur in Tests');
+  SCRYPT = c ?? OWASP; dummy = null;
+};
 /** Obergrenze beim Pruefen: ein manipulierter Hash soll den Server nicht mit Riesenwerten lahmlegen */
-const MAX = { N: 2 ** 20, r: 16, p: 16 };
+const MAX = { N: 2 ** 18, r: 16, p: 4 };
+/** Hoechstens so viele Berechnungen gleichzeitig (je 128 MiB) – viele Login-Versuche auf einmal stauen sich,
+ *  statt Speicher und Rechen-Threads (auch fuer Dateien) zu belegen */
+const PARALLEL = 2;
+let running = 0;
+const waiting: (() => void)[] = [];
+/** Für Tests: laufende und wartende Berechnungen */
+export const hashQueue = () => ({ running, waiting: waiting.length });
+async function limited<T>(job: () => Promise<T>): Promise<T> {
+  if (running >= PARALLEL) await new Promise<void>((go) => waiting.push(go));
+  running++;
+  try { return await job(); } finally { running--; waiting.shift()?.(); }
+}
 
 function derive(pw: string, salt: Buffer, o: Cost): Promise<Buffer> {
   const maxmem = 2 * 128 * o.N * o.r + 1024 * 1024; // scrypt braucht ~128·N·r Byte
-  return new Promise((res, rej) =>
-    scrypt(pw.normalize('NFKC'), salt, 64, { ...o, maxmem }, (e, k) => (e ? rej(e) : res(k))));
+  return limited(() => new Promise((res, rej) =>
+    scrypt(pw.normalize('NFKC'), salt, 64, { ...o, maxmem }, (e, k) => (e ? rej(e) : res(k)))));
 }
 
 function parse(stored: string): (Cost & { salt: Buffer; hash: Buffer }) | null {
@@ -46,7 +61,8 @@ export function needsRehash(stored: string): boolean {
   return !h || h.N < SCRYPT.N || h.r < SCRYPT.r || h.p < SCRYPT.p || h.salt.length < 16;
 }
 
-/** Damit "Benutzer gibt es nicht" genauso lange dauert wie "Passwort falsch" (einmal berechnet, beim ersten Bedarf). */
+/** Damit "Benutzer gibt es nicht" genauso lange dauert wie "Passwort falsch" (einmal berechnet; der Server
+ *  stoesst das beim Start an, damit schon der erste Versuch nicht doppelt so lange dauert). */
 let dummy: Promise<string> | null = null;
 export const dummyHash = () => (dummy ??= hashPassword(randomBytes(12).toString('hex')));
 

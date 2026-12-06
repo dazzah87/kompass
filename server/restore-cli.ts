@@ -25,6 +25,7 @@ try {
   } else {
     console.log(`✔ Zurückgespielt: ${what}.`);
     if (r.savedCurrentAs) console.log(`  Der bisherige Stand liegt in ${r.savedCurrentAs}`);
+    if (r.savedPhotosAs) console.log(`  Die bisherigen Fotos liegen in ${r.savedPhotosAs}`);
     console.log('  Jetzt starten: npm run service:start');
   }
 } catch (e) {

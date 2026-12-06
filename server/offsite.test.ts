@@ -131,6 +131,18 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
     expect(getDb().members.map((m) => m.name)).toContain('Nutzer 7');
     expect(getDb().events.map((e) => e.title)).toContain('Zahnarzt');
   });
+  it('Sicherung mit Fotos: bisherige Fotos werden beiseitegelegt, kein altes Foto bleibt daneben liegen', async () => {
+    const dir = tmp('daten');
+    initStore(dir); flush();
+    mkdirSync(join(dir, 'photos'));
+    writeFileSync(join(dir, 'photos', 'm-x.png'), 'altes-png');
+    const backup = join(tmp('quelle'), 'kompass-2026-12-05.json.enc');
+    const bundle = JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: JSON.stringify(seed()), photos: { 'm-x.jpg': Buffer.from('neues-jpg').toString('base64') } });
+    writeFileSync(backup, await encrypt(Buffer.from(bundle), PW));
+    const r = restoreBackup(backup, dir, PW);
+    expect(readdirSync(join(dir, 'photos'))).toEqual(['m-x.jpg']);
+    expect(readFileSync(join(r.savedPhotosAs!, 'm-x.png'), 'utf8')).toBe('altes-png');
+  });
   it('alter Datenstand wird beim Laden angehoben; bisheriger Stand wird vorher beiseitegelegt', async () => {
     const dir = tmp('daten');
     initStore(dir); flush();

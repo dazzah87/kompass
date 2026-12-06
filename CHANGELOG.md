@@ -37,6 +37,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.
 
 ### Behoben
+- **Speichern bei fast voller Platte:** `db.json` wird immer vollständig geschrieben – vorher konnte sie in diesem Fall still abgeschnitten werden.
+- **Nach einem Update:** Öffnet man Einstellungen, „Mein Tag“, Stundenplan oder Suche, bevor die Seite neu geladen hat, lädt sie jetzt sofort neu statt „Hier hat etwas nicht geklappt“ zu zeigen.
+- **Zurückspielen mit Fotos:** Die bisherigen Fotos werden vorher nach `data/backups/vor-wiederherstellung-…-fotos` gelegt; kein altes Foto bleibt neben dem zurückgespielten liegen.
 - **Sicherung stört Laden und Speichern nicht mehr:** Schlug beim Start die tägliche Sicherung fehl (Platte voll, Ordner gesperrt), wurde die heile `db.json` als „defekt“ beiseitegelegt und eine ältere Sicherung geladen. Jetzt landet der Fehler nur im Log.
 - **Speicherfehler beenden den Dienst nicht mehr:** statt Absturz (und ggf. Neustart-Schleife) ein Eintrag im Log und ein neuer Versuch nach 30 Sekunden. `db.json` wird vor dem Ersetzen fest auf die Platte geschrieben (Strom weg ⇒ alte Datei bleibt heil).
 - **Defekte `db.json` ohne Sicherung:** Kompass startet nicht mehr mit leerer Familie (die sonst auch die Kopie am zweiten Ort überschrieben hätte), sondern meldet den Fehler und nennt `npm run restore`.

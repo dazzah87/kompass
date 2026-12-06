@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE_BEFORE_RELOAD_MS, isNetworkError, JUST_LOADED_MS, reloadNow } from './swUpdate';
+import { CHUNK_RELOAD_GAP_MS, IDLE_BEFORE_RELOAD_MS, isNetworkError, JUST_LOADED_MS, reloadAfterChunkError, reloadNow } from './swUpdate';
 
 describe('neue Version am Wand-iPad', () => {
   it('lädt erst nach einer Ruhepause und nie mitten in einem Fenster neu', () => {
@@ -21,5 +21,13 @@ describe('Fehlermeldungen aus dem Browser', () => {
     expect(isNetworkError(new TypeError("undefined is not an object (evaluating 'e.start')"))).toBe(false);
     expect(isNetworkError(new TypeError('x is not a function'))).toBe(false);
     expect(isNetworkError(new Error('Failed to fetch'))).toBe(false);
+  });
+});
+
+describe('fehlende Programmteile nach einem Update', () => {
+  it('lädt sofort neu, aber nicht in einer Schleife', () => {
+    expect(reloadAfterChunkError(1_000, null)).toBe(true); // erstes Mal
+    expect(reloadAfterChunkError(1_000 + CHUNK_RELOAD_GAP_MS - 1, 1_000)).toBe(false); // gerade erst neu geladen ⇒ Fehler zeigen
+    expect(reloadAfterChunkError(1_000 + CHUNK_RELOAD_GAP_MS, 1_000)).toBe(true); // später wieder
   });
 });

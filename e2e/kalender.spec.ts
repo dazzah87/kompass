@@ -88,23 +88,30 @@ test.describe('Kalender', () => {
     await expect(page.locator('.pills .pill.on')).not.toContainText('KW');
   });
 
-  test('Tag (heute) am iPad: daneben „Jetzt & gleich“ – was läuft, was heute noch kommt', async ({ page }) => {
+  test('Tag am iPad: nur „Jetzt & gleich“ – große Karte für Laufendes, farbige Karten für später; anderer Tag: Termine als Karten', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    await addEventToday(page, 'Läuft-Test', 11, 30, 90);
+    await addEventToday(page, 'Läuft-Test', 11, 30, 90, ['m-2']);
     await addEventToday(page, 'Gleich-Test', 12, 20, 30);
     await chooseView(page, 'Tag');
-    const panel = page.getByRole('complementary', { name: 'Jetzt und gleich' });
-    await expect(panel.locator('.now-item.live', { hasText: 'Läuft-Test' })).toContainText('Läuft · noch 1 Std.');
-    await expect(panel.locator('.now-item:not(.live)', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
-    await panel.locator('.now-item', { hasText: 'Gleich-Test' }).click();
+    await expect(page.locator('.tg')).toHaveCount(0); // kein Zeitraster
+    const jetzt = page.getByRole('region', { name: 'Jetzt' });
+    const gleich = page.getByRole('region', { name: 'Gleich' });
+    await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText('noch');
+    await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
+    // Karte in der Farbe des Termins (Person m-2), nicht grau
+    const bg = await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    // Jetzt links, Gleich rechts
+    const [l, r] = [await jetzt.boundingBox(), await gleich.boundingBox()];
+    expect(l!.x + l!.width).toBeLessThanOrEqual(r!.x);
+    await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
-    // anderer Tag oder Woche: kein Seitenteil
+    // anderer Tag: keine „Jetzt“-Spalte, die Termine des Tages als Karten
     await page.getByLabel('Weiter').click();
-    await expect(panel).toHaveCount(0);
-    await chooseView(page, 'Woche');
-    await expect(panel).toHaveCount(0);
+    await expect(jetzt).toHaveCount(0);
+    await expect(page.locator('.dn-other')).toBeVisible();
   });
 
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
@@ -122,11 +129,11 @@ test.describe('Kalender', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
 
-  test('Tagesansicht: ein Tag im Zeitraster, Pfeile blättern tageweise', async ({ page }) => {
+  test('Tagesansicht: Pfeile blättern tageweise', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await chooseView(page, 'Tag');
-    await expect(page.locator('.dayhead')).toHaveCount(1);
+    await expect(page.getByRole('region', { name: 'Jetzt' })).toBeVisible();
     const pill = page.locator('.pills .pill');
     const today = await pill.innerText();
     expect(today).toMatch(/(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), \d+\. /);
@@ -250,7 +257,7 @@ test.describe('Kalender', () => {
       return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Termin', start: s.toISOString(), end: new Date(+s + 3_600_000).toISOString(), allDay: false, memberIds: [] }) });
     });
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await page.locator('.blk', { hasText: 'Undo-Termin' }).first().click();
     await page.getByRole('button', { name: 'Löschen' }).click();
     await expect(page.locator('.modal')).toHaveCount(0);
@@ -260,7 +267,7 @@ test.describe('Kalender', () => {
     await expect(blk).toHaveCount(1);
     await page.waitForTimeout(6500); // Rückgängig: nichts gelöscht
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await expect(blk).toHaveCount(1);
     // ohne Rückgängig, App in den Hintergrund (iPhone: App wechseln): Löschen geht sofort ab, nicht erst nach 6 s
     await blk.click();
@@ -272,7 +279,7 @@ test.describe('Kalender', () => {
     });
     expect((await sent).ok()).toBe(true);
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await expect(page.locator('.blk', { hasText: 'Undo-Termin' })).toHaveCount(0);
   });
 
@@ -303,10 +310,10 @@ test.describe('Kalender', () => {
     await addEventToday(page, 'Yoga', 6, 0, 60, [id]);
     await addEventToday(page, 'Elternabend', 6, 30, 60, [id]);
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await expect(page.locator('.blk.clash', { hasText: 'Yoga' })).toHaveCount(1);
     await expect(page.locator('.blk.clash', { hasText: 'Elternabend' })).toHaveCount(1);
-    await page.locator('.blk', { hasText: 'Yoga' }).click();
+    await page.locator('.blk.clash', { hasText: 'Yoga' }).click();
     await expect(page.getByTestId('clash')).toContainText('„Elternabend“');
     await page.getByRole('button', { name: 'Abbrechen' }).click();
   });
@@ -316,7 +323,7 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     await addEventToday(page, 'Zieh-Test', 8, 0, 60);
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     const blk = page.locator('.blk', { hasText: 'Zieh-Test' });
     await blk.scrollIntoViewIfNeeded();
     const box = (await blk.boundingBox())!;
@@ -338,7 +345,7 @@ test.describe('Kalender', () => {
     await page.waitForTimeout(300);
     await expect(page.locator('.toast')).toHaveCount(0);
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche');
     await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
     // Rückgängig nach erneutem Ziehen
     await blk.scrollIntoViewIfNeeded();
@@ -351,7 +358,7 @@ test.describe('Kalender', () => {
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await page.waitForTimeout(500);
     await page.reload();
-    await chooseView(page, 'Tag');
+    await chooseView(page, 'Woche');
     await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
   });
 
@@ -380,10 +387,11 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     await addEventToday(page, 'Nachtfahrt', 22, 0, 180);
     await page.reload();
-    await chooseView(page, 'Tag');
-    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('ab 22:00');
-    await page.getByLabel('Weiter').click();
-    await expect(page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm')).toHaveText('bis 01:00');
+    await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
+    const segs = page.locator('.blk', { hasText: 'Nachtfahrt' }).locator('.bm');
+    await expect(segs.first()).toHaveText('ab 22:00');
+    if (await segs.count() < 2) await page.getByLabel('Weiter').click(); // heute Sonntag ⇒ Rest in der nächsten Woche
+    await expect(segs.last()).toHaveText('bis 01:00');
     // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es
     await page.getByLabel('Heute').click();
     await chooseView(page, 'Woche');

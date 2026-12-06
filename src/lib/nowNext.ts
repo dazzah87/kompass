@@ -24,8 +24,17 @@ const span = (min: number) => {
 /** „noch 25 Min.“ / „noch 1 Std. 20 Min.“ */
 export const leftText = (e: Ev, now: Date) => `noch ${span(Math.max(1, Math.ceil((Date.parse(e.end) - now.getTime()) / MIN)))}`;
 
-/** „in 5 Min.“ / „in 1 Std. 10 Min.“ – ab 3 Stunden genügt die Uhrzeit (steht schon daneben) */
+/** „in 5 Min.“ / „in 1 Std. 10 Min.“ – ab 3 Stunden auf halbe Stunden: „in 5½ Std.“ */
 export function soonText(e: Ev, now: Date): string {
   const min = Math.max(1, Math.ceil((Date.parse(e.start) - now.getTime()) / MIN));
-  return min < 180 ? `in ${span(min)}` : '';
+  if (min < 180) return `in ${span(min)}`;
+  const halves = Math.floor(min / 30);
+  return `in ${Math.floor(halves / 2)}${halves % 2 ? '½' : ''} Std.`;
+}
+
+/** Wie weit ein laufender Termin ist (0…1) – für den Balken */
+export function progress(e: Ev, now: Date): number {
+  const s = Date.parse(e.start);
+  const len = Date.parse(e.end) - s;
+  return len > 0 ? Math.min(1, Math.max(0, (now.getTime() - s) / len)) : 1;
 }

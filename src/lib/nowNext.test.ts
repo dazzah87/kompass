@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leftText, nowAndNext, soonText } from './nowNext';
+import { leftText, nowAndNext, progress, soonText } from './nowNext';
 
 const at = (h: number, m = 0, day = 5) => new Date(2026, 11, day, h, m).toISOString();
 const ev = (id: string, s: string, e: string, allDay = false) => ({ id, start: s, end: e, allDay });
@@ -29,6 +29,13 @@ describe('Jetzt & gleich', () => {
     expect(leftText(ev('a', at(11), at(12, 25)), now)).toBe('noch 25 Min.');
     expect(soonText(ev('a', at(12, 5), at(13)), now)).toBe('in 5 Min.');
     expect(soonText(ev('a', at(14, 10), at(15)), now)).toBe('in 2 Std. 10 Min.');
-    expect(soonText(ev('a', at(19), at(20)), now)).toBe('');
+    expect(soonText(ev('a', at(17, 30), at(18)), now)).toBe('in 5½ Std.');
+    expect(soonText(ev('a', at(19, 10), at(20)), now)).toBe('in 7 Std.');
+  });
+  it('Fortschritt eines laufenden Termins für den Balken', () => {
+    expect(progress(ev('a', at(11), at(13)), now)).toBe(0.5);
+    expect(progress(ev('a', at(12), at(13)), now)).toBe(0);
+    expect(progress(ev('a', at(9), at(10)), now)).toBe(1);
+    expect(progress(ev('a', at(12), at(12)), now)).toBe(1);
   });
 });

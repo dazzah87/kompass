@@ -7,6 +7,10 @@ import type { DevicePrefs } from './prefs';
 export const inQuiet = (hour: number, q: { from: number; to: number }) =>
   q.from === q.to ? false : q.from > q.to ? hour >= q.from || hour < q.to : hour >= q.from && hour < q.to;
 
+/** Display wach halten? Nicht im Ruhemodus: dann darf die automatische Sperre des iPads den Bildschirm wirklich
+ *  ausschalten – ein schwarzes Bild allein laesst die Beleuchtung (LCD) an und kostet Akku. */
+export const holdAwake = (want: boolean, resting: boolean) => want && !resting;
+
 /** auto: nur am Wand-Display (Login-Rolle), an Eltern-Handys nie von selbst */
 export const quietEnabled = (pref: DevicePrefs['quiet'], role: string) => (pref === 'auto' ? role === 'display' : pref === 'on');
 

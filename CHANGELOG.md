@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Wand-iPad spart Akku:** Im Ruhemodus (nachts) hält Kompass den Bildschirm nicht mehr wach – mit „Automatische Sperre → 2 Minuten“ geht er dann wirklich aus, statt schwarz, aber beleuchtet weiterzulaufen. Tippen weckt ihn. Außerdem tickt die Uhr oben ohne Sekunden nur noch einmal pro Minute und der gesperrte Eltern-Knopf gar nicht mehr.
 - **Kein doppelter Termin mehr aus zwei Kalendern:** Steht derselbe Termin (gleicher Titel, Beginn und Ende) in zwei verbundenen Kalendern – z. B. „Training“ im Vereinskalender und im eigenen Google-Kalender –, zeigt Kompass ihn einmal, mit den Personen beider Kalender. Ist einer davon bearbeitbar (Google/Outlook/iCloud), wird dieser gezeigt. Eigene Termine, Feiertage und Geburtstage bleiben unberührt.
 - **Fotos in der Sicherung am zweiten Ort:** Die verschlüsselte Tageskopie enthält jetzt auch die Personenfotos; `npm run restore` spielt sie mit zurück. Ältere Sicherungen (nur Daten) lassen sich weiter zurückspielen.
 - **Probelauf fürs Zurückspielen:** `npm run restore -- --probe <datei>` prüft, ob sich eine Sicherung öffnen und zurückspielen ließe, und ändert nichts (Kompass darf dabei laufen).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { inQuiet, nextUp, quietEnabled } from './quiet';
+import { holdAwake, inQuiet, nextUp, quietEnabled } from './quiet';
 
 const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
@@ -19,6 +19,15 @@ describe('quietEnabled', () => {
     expect(quietEnabled('auto', 'member')).toBe(false);
     expect(quietEnabled('on', 'member')).toBe(true);
     expect(quietEnabled('off', 'display')).toBe(false);
+  });
+});
+
+describe('holdAwake', () => {
+  it('im Ruhemodus nie wach halten, sonst nach Geräte-Einstellung', () => {
+    expect(holdAwake(true, false)).toBe(true);
+    expect(holdAwake(true, true)).toBe(false); // nachts: automatische Sperre darf greifen
+    expect(holdAwake(false, false)).toBe(false);
+    expect(holdAwake(false, true)).toBe(false);
   });
 });
 

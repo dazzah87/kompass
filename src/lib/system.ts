@@ -1,4 +1,5 @@
 // Vollbild und Display-Wachhaltung (Safari/iPadOS-tauglich, mit Fallbacks)
+import { holdAwake } from './quiet';
 
 type FsDoc = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
@@ -36,13 +37,22 @@ export async function keepAwake(): Promise<boolean> {
 
 export const isAwake = () => lock !== null;
 
-// Nach App-Wechsel (Tab wieder sichtbar) Sperre erneut anfordern.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && wantAwake) void keepAwake();
-});
 let wantAwake = false;
+let resting = false;
+const apply = () => {
+  if (holdAwake(wantAwake, resting)) { if (!lock) void keepAwake(); } else void lock?.release();
+};
+// Nach App-Wechsel bzw. Aufwachen (Tab wieder sichtbar) Sperre erneut anfordern.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && holdAwake(wantAwake, resting)) void keepAwake();
+});
 export function setWantAwake(v: boolean) {
   wantAwake = v;
-  if (v) void keepAwake();
-  else void lock?.release();
+  apply();
+}
+/** Ruhemodus an/aus: an = Wachhaltung freigeben, aus = wieder anfordern (wenn gewuenscht). */
+export function setResting(v: boolean) {
+  if (resting === v) return;
+  resting = v;
+  apply();
 }

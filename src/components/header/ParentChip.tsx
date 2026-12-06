@@ -6,12 +6,17 @@ import { useNow, useParentMode } from '../../hooks';
 import { askPin, setUnlockedUntil } from '../../lib/pinGate';
 
 export function ParentChip() {
-  const qc = useQueryClient();
   const { until, unlocked } = useParentMode(true);
-  const now = useNow(1000);
   if (!unlocked || !until) {
     return <button className="parent-chip press" onClick={() => void askPin()} aria-label="Eltern-Modus (PIN)" title="Eltern-Modus"><Lock size={18} /><span className="hide-compact">Eltern</span></button>;
   }
+  return <Unlocked until={until} />;
+}
+
+/** Entsperrt: Restzeit sekundengenau. Nur hier tickt es jede Sekunde – gesperrt schlaeft der Knopf (spart Akku). */
+function Unlocked({ until }: { until: number }) {
+  const qc = useQueryClient();
+  const now = useNow(1000);
   const left = Math.max(0, Math.round((until - now.getTime()) / 1000));
   const lock = async () => {
     await familyApi.lock().catch(() => undefined);

@@ -20,7 +20,8 @@ export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): 
 }
 
 /** Grenzen je Feed und Abruf: ein fremder Feed darf den Server nicht lahmlegen (Serien, Masse, Rechenzeit). */
-export const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 1500 };
+// events zählt nur Serien und Termine im Zeitraum (alte Einzeltermine kosten nichts); ms ist nur das letzte Sicherheitsnetz
+export const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 3000 };
 export const FEED_TRUNCATED = 'Kalender zu groß – nicht alle Termine werden angezeigt';
 
 const validDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
@@ -37,10 +38,18 @@ export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from
   let seen = 0;
   for (const comp of Object.values(entry.data)) {
     if (!comp || comp.type !== 'VEVENT') continue;
+    if (outside(comp as VEvent, from, to)) continue;
     if (++seen > limits.events || events.length >= limits.instances || Date.now() > until) return { events, problem: FEED_TRUNCATED };
     try { addInstances(events, src, comp as VEvent, from, to, limits); } catch { /* einzelner kaputter Termin: überspringen */ }
   }
   return { events, problem: null };
+}
+
+/** Einzeltermin klar außerhalb des Zeitraums (billig zu prüfen, zählt nicht gegen die Grenze) */
+function outside(ev: VEvent, from: Date, to: Date): boolean {
+  if (ev.rrule || !validDate(ev.start)) return false;
+  const end = validDate(ev.end) ? ev.end : ev.start;
+  return end.getTime() + 86400_000 < from.getTime() || ev.start.getTime() > to.getTime();
 }
 
 function addInstances(events: CalendarEvent[], src: SrcInfo, ev: VEvent, from: Date, to: Date, limits: typeof FEED_LIMITS) {

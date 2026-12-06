@@ -43,13 +43,15 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
     try {
       const data = parseIcs(await fetchIcs(src.url));
       const entry: CacheEntry = { at: Date.now(), url: src.url, data };
+      if (inflight.get(src.id) !== run.p) return entry; // inzwischen „neu laden“ gedrückt: älteres Ergebnis nicht speichern
       cache.set(src.id, entry);
-      setStatus(src, src.lastError === FEED_TRUNCATED ? FEED_TRUNCATED : null); // „zu groß“ bleibt, bis es nicht mehr stimmt
+      setStatus(src, src.lastError === FEED_TRUNCATED ? FEED_TRUNCATED : null); // „zu groß“ prüft getEvents beim Lesen
       return entry;
     } catch (e) {
       const msg = cleanText((e as Error).message, 300);
       // Fremder Text (Fehlermeldung des Parsers) ohne Steuerzeichen ins Protokoll – kein Terminal-Trick
       console.warn(`[calendar] ${cleanText(src.name, 60)}: ${msg}`);
+      if (inflight.get(src.id) !== run.p) return hit;
       setStatus(src, msg);
       if (hit && hit.url === src.url) { hit.at = Date.now() - TTL_MS + 60_000; return hit; }
       return undefined;
@@ -86,6 +88,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       if (!entry) return [];
       const { events, problem } = feedEventsChecked(src, entry, from, to);
       if (problem && src.lastError !== problem) setStatus(src, problem);
+      else if (!problem && src.lastError === FEED_TRUNCATED) setStatus(src, null);
       return events;
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen

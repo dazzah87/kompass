@@ -126,5 +126,17 @@ describe('Kalender-Links', () => {
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
     expect(ev.length).toBeLessThanOrEqual(10_000);
     expect(getDb().calendars[0]!.lastError).toMatch(/zu groß/);
+    body = null; // Feed wieder normal ⇒ Hinweis verschwindet
+    invalidate('f1');
+    await getEvents(from, to);
+    expect(getDb().calendars[0]!.lastError).toBeNull();
+  });
+
+  it('alte Einzeltermine zählen nicht gegen die Grenze: aktuelle Termine eines langen Feeds bleiben', async () => {
+    const old = (i: number) => `BEGIN:VEVENT\r\nUID:alt${i}\r\nDTSTART:20200101T090000Z\r\nSUMMARY:Alt\r\nEND:VEVENT\r\n`;
+    body = ICS('Training').replace('BEGIN:VEVENT', `${Array.from({ length: 8000 }, (_, i) => old(i)).join('')}BEGIN:VEVENT`);
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    expect(ev.map((e) => e.title)).toContain('Training');
+    expect(getDb().calendars[0]!.lastError).toBeNull();
   });
 });

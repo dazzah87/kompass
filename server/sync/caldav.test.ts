@@ -94,7 +94,7 @@ describe('CalDAV / iCloud', () => {
   });
 
   it('löscht nie den ganzen Kalender: Verweis auf den Kalender selbst oder Unterordner wird abgelehnt', async () => {
-    for (const href of ['', '.', CAL, CAL.slice(0, -1), `${CAL}sub/x.ics`, `${CAL}../other/x.ics`]) {
+    for (const href of ['', '.', '?x', '#x', 'x.ics?y', CAL, CAL.slice(0, -1), `${CAL}?x`, `${CAL}sub/x.ics`, `${CAL}../other/x.ics`, `${CAL}%2F`]) {
       const t = { id: 'x', href, recurring: false, start: '', allDay: false };
       await expect(caldav.remove(acc(), CAL, t, 'one')).rejects.toThrow(/Ungültiger/);
     }

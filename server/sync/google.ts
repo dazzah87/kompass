@@ -1,5 +1,5 @@
 // Google Calendar API v3
-import { TZ } from '../store.ts';
+import { TZ } from '../config.ts';
 import { api, SyncError, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { toRRule } from './rrule.ts';
 

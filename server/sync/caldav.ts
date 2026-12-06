@@ -1,9 +1,9 @@
 // CalDAV (iCloud, Nextcloud, Fastmail, …) mit Benutzername + (App-)Passwort.
 import { randomUUID } from 'node:crypto';
 import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
-import { eventsFromIcs } from '../calendar.ts';
+import { eventsFromIcs } from '../ical.ts';
 import { request, type RawResponse } from '../net.ts';
-import { TZ } from '../store.ts';
+import { TZ } from '../config.ts';
 import { SyncError, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
 import { addExdate, buildIcs } from './ics.ts';
 import { decode, first, has, responses } from './xml.ts';

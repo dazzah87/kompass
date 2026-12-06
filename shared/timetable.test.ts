@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
-import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, mondayOf, weekLetter } from './timetable';
+import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, weekLetter } from './timetable';
+import { mondayKey } from './zone';
 
 describe('Stundenplan', () => {
   it('übernimmt gültige Stunden und Fächer, entfernt Leeres und Ungültiges', () => {
@@ -74,7 +75,7 @@ describe('A/B-Wochen', () => {
     expect(cellsFor({ cells: cellsA }, '2026-12-15')).toBe(cellsA);
   });
   it('„Diese Woche ist …“ ⇒ passende Startwoche; Montag-Rundung', () => {
-    expect(mondayOf('2026-12-10')).toBe('2026-12-07');
+    expect(mondayKey('2026-12-10')).toBe('2026-12-07');
     expect(weekLetter({ ...plan, abStart: abStartFor('2026-12-10', 'B') }, '2026-12-10')).toBe('B');
     expect(weekLetter({ ...plan, abStart: abStartFor('2026-12-10', 'A') }, '2026-12-10')).toBe('A');
   });

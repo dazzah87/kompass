@@ -5,7 +5,7 @@ import type { Member, Period, Timetable, TimetableCell } from './types.ts';
 import { ageOn } from './birthdays.ts';
 import { isDateKey } from './dates.ts';
 import { cleanText } from './text.ts';
-import { addDay, weekday } from './zone.ts';
+import { addDay, mondayKey } from './zone.ts';
 
 export const SCHOOL_DAYS = [1, 2, 3, 4, 5] as const;
 export const MAX_PERIODS = 12;
@@ -52,7 +52,7 @@ export function parseTimetable(input: unknown): TimetableResult {
   const ab = (input as { cellsB?: unknown; abStart?: unknown }) ?? {};
   if (ab.cellsB === undefined || ab.cellsB === null) return { ok: true, v: { validFrom, periods, cells } };
   if (!isDateKey(ab.abStart)) return { ok: false, error: 'A/B-Wochen: angeben, welche Woche die A-Woche ist' };
-  return { ok: true, v: { validFrom, periods, cells, cellsB: parseCells(ab.cellsB, periods.length), abStart: mondayOf(ab.abStart) } };
+  return { ok: true, v: { validFrom, periods, cells, cellsB: parseCells(ab.cellsB, periods.length), abStart: mondayKey(ab.abStart) } };
 }
 
 function parseCells(v: unknown, periods: number): Record<string, TimetableCell> {
@@ -71,12 +71,11 @@ function parseCells(v: unknown, periods: number): Record<string, TimetableCell> 
 // ---------- A/B-Wochen ----------
 
 /** Montag der Woche (YYYY-MM-DD) */
-export const mondayOf = (day: string) => addDay(day, 1 - weekday(day));
 
 /** Welche Woche ist am Tag `day`? null = keine A/B-Wochen. Wechsel jede Woche ab `abStart` (auch über Ferien hinweg). */
 export function weekLetter(plan: Pick<Timetable, 'cellsB' | 'abStart'>, day: string): 'A' | 'B' | null {
   if (!plan.cellsB || !plan.abStart) return null;
-  const weeks = Math.round((Date.parse(mondayOf(day)) - Date.parse(mondayOf(plan.abStart))) / (7 * 86400_000));
+  const weeks = Math.round((Date.parse(mondayKey(day)) - Date.parse(mondayKey(plan.abStart))) / (7 * 86400_000));
   return ((weeks % 2) + 2) % 2 === 0 ? 'A' : 'B';
 }
 
@@ -85,7 +84,7 @@ export const cellsFor = (plan: Pick<Timetable, 'cells' | 'cellsB' | 'abStart'>, 
   weekLetter(plan, day) === 'B' ? plan.cellsB! : plan.cells;
 
 /** Startwoche so wählen, dass die Woche von `day` die Woche `letter` ist („Diese Woche ist eine B-Woche“) */
-export const abStartFor = (day: string, letter: 'A' | 'B') => (letter === 'A' ? mondayOf(day) : addDay(mondayOf(day), -7));
+export const abStartFor = (day: string, letter: 'A' | 'B') => (letter === 'A' ? mondayKey(day) : addDay(mondayKey(day), -7));
 
 // ---------- Welcher Plan gilt wann? (mehrere Plaene pro Person, z. B. ab Einschulung / neuem Schuljahr) ----------
 

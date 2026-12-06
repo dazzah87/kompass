@@ -6,6 +6,9 @@ import { serve } from '@hono/node-server';
 // versteht Anfuehrungszeichen und Kommentare; bereits gesetzte Variablen haben Vorrang.
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+// Zeitzone zuerst festlegen (TZ aus .env, sonst Europe/Berlin): alles danach rechnet in derselben Ortszeit
+await import('./config.ts');
+
 const { stampConsole } = await import('./logTime.ts');
 stampConsole(console);
 

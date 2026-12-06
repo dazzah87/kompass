@@ -1,9 +1,10 @@
 // Feiertage + Schulferien aus der OpenHolidays API (openholidaysapi.org, Open Data, ohne Schluessel).
 // Zwischenspeicher in der Datenbank: taeglich erneuert, bei Netzausfall bleiben die letzten Daten.
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
-import { publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
+import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { isDateKey } from '../shared/dates.ts';
 import type { CalendarEvent } from '../shared/types.ts';
+import { today } from './config.ts';
 import { request } from './net.ts';
 import { getDb, nowIso, save } from './store.ts';
 import { cleanText } from '../shared/text.ts';
@@ -106,10 +107,11 @@ export function refreshHolidays(force = false): Promise<boolean> {
 export function holidayItems(from: Date, to: Date): HolidayItem[] {
   const s = getDb().settings.holidays;
   const c = getDb().holidayCache;
-  const f = from.toISOString().slice(0, 10), t = to.toISOString().slice(0, 10);
+  // Ortsdatum im Haushalt: UTC-Tag wäre z. B. für Mitternacht in Berlin noch der Vortag
+  const f = today(from), t = today(to);
   const pub = c && c.publicRegion === s.region && f >= c.from && t <= c.to
     ? c.items.filter((i) => i.kind === 'public')
-    : [...new Set([from.getUTCFullYear(), to.getUTCFullYear()])].flatMap((y) => publicHolidays(y, s.region));
+    : [...new Set([Number(f.slice(0, 4)), Number(t.slice(0, 4))])].flatMap((y) => publicHolidays(y, s.region));
   const school = (c?.items ?? []).filter((i) => i.kind === 'school').flatMap((i) => {
     const regions = (i.regions ?? []).filter((r) => s.schoolRegions.includes(r));
     return regions.length ? [{ ...i, regions }] : [];
@@ -128,7 +130,7 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
     return {
       id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`, title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
       start: i.start, end: nextDay(i.end), allDay: true, memberIds: [], origin: 'holiday', calendarId: null,
-      calendarName: i.kind === 'school' ? 'Schulferien' : 'Gesetzlicher Feiertag',
+      calendarName: i.kind === 'school' ? SCHOOL_HOLIDAYS : PUBLIC_HOLIDAY,
     };
   });
 }

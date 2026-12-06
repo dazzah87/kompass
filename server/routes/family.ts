@@ -5,7 +5,8 @@ import { parseBirthday } from '../../shared/birthdays.ts';
 import { mergeSettings } from '../../shared/settings.ts';
 import type { SettingsPatch } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
-import { createMember, dateKey, getDb, save } from '../store.ts';
+import { today } from '../config.ts';
+import { createMember, getDb, save } from '../store.ts';
 import { f, json, whole } from '../validate.ts';
 import { removePhoto } from './photos.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
@@ -48,7 +49,7 @@ export const familyRoutes = new Hono<Env>()
     if (isColor(b.color)) m.color = b.color.toLowerCase();
     if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
     if (b.birthday !== undefined) {
-      const bd = parseBirthday(b.birthday, dateKey(new Date()));
+      const bd = parseBirthday(b.birthday, today());
       if (!bd.ok) return bad(c, 'Geburtsdatum ungültig (nicht in der Zukunft)');
       if (bd.v) m.birthday = bd.v; else delete m.birthday;
     }

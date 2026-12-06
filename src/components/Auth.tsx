@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CompassMark } from './CompassMark';
 import { ApiError, api } from '../api';
+import { Field } from './ui';
 
 const msg = (e: unknown) => {
   if (!(e instanceof ApiError)) return 'Server nicht erreichbar';
@@ -43,11 +44,11 @@ export function SetupScreen() {
         <div className="logo"><CompassMark size={56} /></div>
         <h1>Willkommen 👋</h1>
         <p className="hint" style={{ marginTop: 0 }}>Lege das <b>Verwalter-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Docker-Log).</p>
-        <div className="field"><label>Einrichtungscode</label><input value={f.setupCode} onChange={(e) => set({ setupCode: e.target.value })} autoCapitalize="characters" autoCorrect="off" /></div>
-        <div className="field"><label>Benutzername</label><input value={f.username} onChange={(e) => set({ username: e.target.value.toLowerCase() })} autoCapitalize="none" autoComplete="username" /></div>
-        <div className="field"><label>Anzeigename</label><input value={f.displayName} onChange={(e) => set({ displayName: e.target.value })} placeholder="z. B. Admin" /></div>
-        <div className="field"><label>Passwort (min. 10 Zeichen)</label><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => set({ password: e.target.value })} /></div>
-        <div className="field"><label>Passwort wiederholen</label><input type="password" autoComplete="new-password" value={f.repeat} onChange={(e) => set({ repeat: e.target.value })} /></div>
+        <Field label="Einrichtungscode"><input value={f.setupCode} onChange={(e) => set({ setupCode: e.target.value })} autoCapitalize="characters" autoCorrect="off" /></Field>
+        <Field label="Benutzername"><input value={f.username} onChange={(e) => set({ username: e.target.value.toLowerCase() })} autoCapitalize="none" autoComplete="username" /></Field>
+        <Field label="Anzeigename"><input value={f.displayName} onChange={(e) => set({ displayName: e.target.value })} placeholder="z. B. Admin" /></Field>
+        <Field label="Passwort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => set({ password: e.target.value })} /></Field>
+        <Field label="Passwort wiederholen"><input type="password" autoComplete="new-password" value={f.repeat} onChange={(e) => set({ repeat: e.target.value })} /></Field>
         {mismatch && <div className="note err">Passwörter stimmen nicht überein</div>}
         {setup.isError && <div className="note err">{msg(setup.error)}</div>}
         <button className="btn" style={{ width: '100%' }} type="submit" disabled={!f.setupCode || f.password.length < 10 || mismatch || setup.isPending}>Konto anlegen</button>

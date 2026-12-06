@@ -11,10 +11,11 @@ import { countdownText, type Countdown } from '../../../shared/countdown';
 import { dayKey } from '../../lib/date';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useEscape, useStars, useTapGuard, useTodoMutations, useTodos } from '../../hooks';
+import { useDialog, useStars, useTapGuard, useTodoMutations, useTodos } from '../../hooks';
+import { createPortal } from 'react-dom';
 import { KidRank } from './KidRank';
 import { TemplatePicker } from './TemplatePicker';
-import { cssVars, Face, overlay } from '../ui';
+import { cssVars, Face } from '../ui';
 
 /** soon = Countdown für Vorfreude (leer = aus) */
 export function KidDay({ member, todos, soon = [], onClose }: { member: Member; todos: Todo[]; soon?: Countdown[]; onClose: () => void }) {
@@ -23,7 +24,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
   const [shop, setShop] = useState(false);
-  useEscape(onClose); // Vorlagen-Fenster liegt darueber und faengt Escape zuerst ab
+  const ref = useDialog(onClose); // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
   const count = useStars().data?.[member.id];
   const ranks = settings.todos.ranks;
   const big = ranks ? count?.total ?? 0 : count?.week ?? 0;
@@ -42,8 +43,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
       onError: () => { setBurst(null); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
     });
   };
-  return overlay(
-    <div className="kidday" style={cssVars({ '--c': member.color })} role="dialog" aria-label={`Mein Tag – ${member.name}`}>
+  return createPortal(
+    <dialog ref={ref} className="kidday" style={cssVars({ '--c': member.color })} aria-label={`Mein Tag – ${member.name}`}>
       <header className="kid-head">
         <span className="kid-face"><Face member={member} /></span>
         <div className="grow">
@@ -88,6 +89,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
       </div>
       {shop && <RewardShop member={member} spendable={count?.spendable ?? 0} onClose={() => setShop(false)} />}
       {tpl && <TemplatePicker member={member} kid todos={all.filter((t) => t.list === 'chores')} onClose={() => setTpl(false)} />}
-    </div>,
+    </dialog>,
+    document.body,
   );
 }

@@ -28,7 +28,7 @@ export function PhoneSetup() {
             <path d={qr.d} fill="#000" shapeRendering="crispEdges" />
           </svg>
         )}
-        <ol className="steps">
+        <ol className="num-steps">
           {(onPhone ? STEPS : [SCAN, ...STEPS]).map((text, i) => <li key={i}><span className="n">{i + 1}</span><span>{text}</span></li>)}
         </ol>
       </div>

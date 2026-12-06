@@ -33,7 +33,7 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst; Befehl
 | Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk}.ts`, `shared/{problems,sleep}.ts`, `server/macSleep.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Einstellungen, Kopfzeile, Leiste | `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
-| Styles | `src/styles/*.css` |
+| Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css` |
 | Sicherung, Wiederherstellen | `server/{backup,offsite,bundle,restore,restore-cli}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
 | Name, Version | `shared/app.ts` + `package.json`, `server/git.ts` |
 

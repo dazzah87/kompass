@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { REPEATS, REPEAT_LABEL } from '../../../shared/recurrence';
 import { moreSummary, type EventForm } from '../../lib/eventForm';
 import type { TargetOption } from '../../lib/targets';
-import { Switch } from '../ui';
+import { Switch, Field } from '../ui';
 import { TargetPicker } from './TargetPicker';
 
 export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, schoolHolidays, vacations, joy, targets }: {
@@ -31,12 +31,12 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
       {open && (
         <div className="more-body">
           {!isRemote && <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <div className="field"><label>Wiederholen</label>
+            <Field label="Wiederholen">
               <select value={f.repeat} onChange={(e) => set({ repeat: e.target.value as EventForm['repeat'] })}>
                 {REPEATS.map((r) => <option key={r} value={r}>{REPEAT_LABEL[r]}</option>)}
               </select>
-            </div>
-            {f.repeat !== 'none' && <div className="field"><label>bis (optional)</label><input type="date" value={f.repeatUntil} min={f.date} onChange={(e) => set({ repeatUntil: e.target.value })} /></div>}
+            </Field>
+            {f.repeat !== 'none' && <Field label="bis (optional)"><input type="date" value={f.repeatUntil} min={f.date} onChange={(e) => set({ repeatUntil: e.target.value })} /></Field>}
           </div>}
           {!toRemote && f.repeat !== 'none' && (
             <label className="row pause-row">

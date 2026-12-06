@@ -34,10 +34,10 @@ test.describe('App', () => {
     await people.nth(0).click();
     await expect(alle).toHaveAttribute('aria-pressed', 'false');
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(n - 1); // übrige grau
-    await expect(bar.locator('.pick')).toHaveCount(1); // gewählte mit Haken
+    await expect(bar.locator('.ring-badge')).toHaveCount(1); // gewählte mit Haken
     for (let i = 1; i < n; i++) await bar.locator('.ring-btn').nth(i + 1).click();
     await expect(alle).toHaveAttribute('aria-pressed', 'true');
-    await expect(bar.locator('.pick')).toHaveCount(0);
+    await expect(bar.locator('.ring-badge')).toHaveCount(0);
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(0);
   });
 

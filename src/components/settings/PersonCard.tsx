@@ -10,7 +10,7 @@ import { useApp } from '../../ctx';
 import { useCalendars, useSyncAccounts, useTimetables } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { schoolEditLink } from '../../lib/schoolLink';
-import { Face, cssVars } from '../ui';
+import { Face, cssVars, Field, FieldGroup } from '../ui';
 import { CalendarAccounts } from './CalendarAccounts';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
@@ -45,15 +45,15 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
       </button>
       {open && (
         <div style={{ marginTop: 14 }}>
-          <div className="field"><label>Kalender (Gmail, Outlook/Hotmail, iCloud – Termine erscheinen in dieser Farbe)</label><CalendarAccounts memberId={m.id} /></div>
-          <div className="field"><label>Name</label>
-            <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></div>
-          <div className="field"><label>Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)</label>
+          <FieldGroup label="Kalender (Gmail, Outlook/Hotmail, iCloud – Termine erscheinen in dieser Farbe)"><CalendarAccounts memberId={m.id} /></FieldGroup>
+          <Field label="Name">
+            <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></Field>
+          <Field label="Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)">
             <input type="date" key={m.birthday ?? ''} defaultValue={m.birthday ?? ''} max={dayKey(new Date())} aria-label="Geburtstag"
-              onBlur={(e) => e.target.value !== (m.birthday ?? '') && upd.mutate({ birthday: e.target.value || null })} /></div>
-          <div className="field"><label>Foto</label><PhotoPicker member={m} /></div>
-          <div className="field"><label>Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)</label><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></div>
-          <div className="field"><label>Lieblingsfarbe</label><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></div>
+              onBlur={(e) => e.target.value !== (m.birthday ?? '') && upd.mutate({ birthday: e.target.value || null })} /></Field>
+          <FieldGroup label="Foto"><PhotoPicker member={m} /></FieldGroup>
+          <FieldGroup label="Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)"><EmojiPicker value={m.emoji} onChange={(emoji) => upd.mutate({ emoji })} /></FieldGroup>
+          <FieldGroup label="Lieblingsfarbe"><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></FieldGroup>
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             {canManage && (hasPlan || canHaveTimetable(m, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}

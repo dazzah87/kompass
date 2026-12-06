@@ -20,7 +20,20 @@
   --side-w: 96px;
   --hour: 58px;
   --gut: 46px;
-  --r: 14px;
+  /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
+  /* Abstand: Stufe × 2 px */
+  --space-1: 2px; --space-2: 4px; --space-3: 6px; --space-4: 8px; --space-5: 10px; --space-6: 12px; --space-7: 14px;
+  --space-8: 16px; --space-9: 18px; --space-10: 20px; --space-11: 22px; --space-12: 24px; --space-13: 26px; --space-14: 28px;
+  /* Rundung */
+  --radius-xs: 4px; --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px;
+  --radius-2xl: 18px; --radius-3xl: 24px; --radius-4xl: 28px;
+  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen) */
+  --fs-3xs: 10px; --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 16px;
+  --fs-xl: 17px; --fs-2xl: 18px; --fs-3xl: 20px; --fs-4xl: 22px; --fs-5xl: 28px; --fs-6xl: 32px;
+  /* Schriftstärke */
+  --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
+  /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */
+  --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
   --family: #d9e1de;
   --brass: #d4a64a;
   --needle: #d2483b;
@@ -65,13 +78,13 @@ body {
   overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; touch-action: manipulation; -webkit-font-smoothing: antialiased;
 }
-input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: 17px; }
+input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: var(--fs-xl); }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 button:disabled { cursor: default; }
 ::-webkit-scrollbar { display: none; }
 .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .muted { color: var(--muted); }
 .grow { flex: 1; min-width: 0; }
-.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
 .row.sp { justify-content: space-between; }
 .press:active, .btn:active { transform: scale(0.95); }

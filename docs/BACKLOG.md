@@ -37,7 +37,7 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
-- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px.
+- **Schriftskala** (5 Größen) statt 13 Stufen: Die Stufen `--fs-*` in `src/styles/theme.css` gibt es schon – zusammenlegen geht dort zentral; am Wand-iPad mindestens 14 px.
 
 ### 2. Verlässlichkeit im Alltag
 - **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
@@ -59,8 +59,7 @@ Beim Umstellen (Settings → General → Change visibility):
 
 ### 5. Technik (erst bei Bedarf)
 - **Feste Server-Zeit für Browser-Tests** (Umgebungsvariable): heute hängen Tests am echten Datum – rot nach Mitternacht oder sonntags.
-- **Automatische Barrierefreiheits-Prüfung** im Browser-Test: jeder Knopf mit Namen, jede Tippfläche ≥ 44 px, alle Ansichten.
-- **CSS aufteilen**: `components.css` (316 Zeilen) je Bereich; Werte für Schrift, Abstand, Rundung.
+- **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
 - **Bildvergleich „Monat am iPad“ wackelt in GitHub Actions** (6.12.2026 zweimal rot, beim Wiederholen grün; lokal nie): Verdacht „+N“-Berechnung misst, bevor die Schrift geladen ist. Fehlerbilder ansehen (Artefakt `playwright-ergebnisse`), dann vor dem Bild auf `document.fonts.ready` warten oder die Messung nach dem Laden der Schrift wiederholen.
 - **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage z. B. für „Jetzt & gleich“ und Erinnerungen.

@@ -6,6 +6,7 @@ import type { CalendarProvider } from '../../../shared/types';
 import { api } from '../../api';
 import { linkify } from '../../lib/linkify';
 import { errMsg } from './common';
+import { Field } from '../ui';
 
 export type Real = Exclude<CalendarProvider, 'demo'>;
 const CHOICES: Real[] = ['google', 'outlook', 'icloud', 'ics'];
@@ -34,16 +35,16 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
 
   return (
     <div className="note form-box">
-      <div className="field"><label>Name oder E-Mail (zur Erkennung)</label>
+      <Field label="Name oder E-Mail (zur Erkennung)">
         <input value={account} onChange={(e) => onEmail(e.target.value)} placeholder="z. B. nutzer1@gmail.com oder Schulferien" autoCapitalize="none" autoCorrect="off" maxLength={80} />
-      </div>
+      </Field>
       <div className="seg" style={{ marginBottom: 8 }}>
         {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
       </div>
       <p className="hint">{linkify(PROVIDER_HELP[provider]).map((p, i) => (p.href ? <a key={i} href={p.href} target="_blank" rel="noreferrer">{p.text}</a> : p.text))}</p>
-      <div className="field"><label>Kalender-Link einfügen</label>
+      <Field label="Kalender-Link einfügen">
         <input value={url} onChange={(e) => onUrl(e.target.value)} placeholder="https://… oder webcal://…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-      </div>
+      </Field>
       {problem && <div className="note err">{problem}</div>}
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
       <div className="row">

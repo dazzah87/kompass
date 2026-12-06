@@ -5,7 +5,7 @@ import type { SyncAccount } from '../../../shared/types';
 import { api } from '../../api';
 import { fmt } from '../../lib/date';
 import { PROVIDER_NAME } from '../../lib/targets';
-import { Switch } from '../ui';
+import { Switch, Field } from '../ui';
 import { errMsg } from './common';
 import { useUndo } from '../../useUndo';
 
@@ -46,11 +46,11 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
             </label>
           ))}
           {writable.length > 1 && (
-            <div className="field"><label>Neue Termine speichern in</label>
+            <Field label="Neue Termine speichern in">
               <select value={a.defaultCalendarId ?? writable[0]?.id ?? ''} onChange={(e) => upd.mutate({ defaultCalendarId: e.target.value })}>
                 {writable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
-            </div>
+            </Field>
           )}
           <div className="row">
             <button className="btn ghost sm" onClick={() => reload.mutate()}><RefreshCw size={15} className={reload.isPending ? 'spin' : ''} /> Kalender neu laden</button>

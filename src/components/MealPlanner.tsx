@@ -78,7 +78,7 @@ function Planner() {
       {edit && (
         <Modal title={`${edit.label} · ${fmt(new Date(edit.date + 'T12:00'), 'EEEE, d. MMMM')}`} onClose={() => setEdit(null)}>
           <form onSubmit={(e) => { e.preventDefault(); set.mutate(edit); setEdit(null); }}>
-            <div className="field"><input autoFocus value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="Was gibt es?" maxLength={120} /></div>
+            <div className="field"><input autoFocus value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} placeholder="Was gibt es?" aria-label="Gericht" maxLength={120} /></div>
             <div className="row sp">
               <button type="button" className="btn danger" onClick={() => { set.mutate({ ...edit, title: '' }); setEdit(null); }}>Leeren</button>
               <button className="btn" type="submit">Speichern</button>

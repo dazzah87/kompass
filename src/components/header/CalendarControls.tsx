@@ -26,12 +26,12 @@ export function CalendarControls() {
       {!cal.school && !compact && (
         <div className="seg" role="tablist" aria-label="Ansicht">
           {VIEWS.map((m) => (
-            <button key={m} role="tab" aria-selected={cal.mode === m} className="seg-btn press" onClick={() => setCal({ mode: m })}>{VIEW_LABEL[m]}</button>
+            <button key={m} role="tab" aria-selected={cal.mode === m} className="press" onClick={() => setCal({ mode: m })}>{VIEW_LABEL[m]}</button>
           ))}
         </div>
       )}
       {!cal.school && compact && (
-        <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht">
+        <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht" aria-haspopup="menu">
           <CalendarRange size={18} /><ChevronDown size={14} />
         </button>
       )}
@@ -44,9 +44,11 @@ export function CalendarControls() {
       </div>
       {menu && (
         <Popover anchor={menu} onClose={() => setMenu(null)}>
-          {VIEWS.map((m) => (
-            <button key={m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); setMenu(null); }}>{VIEW_LABEL[m]}</button>
-          ))}
+          <div role="menu" aria-label="Ansicht wählen">
+            {VIEWS.map((m) => (
+              <button key={m} role="menuitemradio" aria-checked={cal.mode === m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); setMenu(null); }}>{VIEW_LABEL[m]}</button>
+            ))}
+          </div>
         </Popover>
       )}
     </div>

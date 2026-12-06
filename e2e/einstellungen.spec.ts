@@ -350,7 +350,7 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Konto' }).click();
     const card = page.locator('.card', { hasText: 'Kompass aufs Handy' });
     await expect(card.getByTestId('qr')).toBeVisible();
-    await expect(card.locator('.steps li')).toHaveCount(4);
+    await expect(card.locator('.num-steps li')).toHaveCount(4);
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'test-results/handy-ipad.png' });
   });

@@ -1,15 +1,18 @@
 import { initialOf, initialsOf } from '../../shared/initial';
-import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { cloneElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { Ctx } from '../ctx';
 import { createPortal } from 'react-dom';
 import { useEscape } from '../hooks/keys';
+import { useDialog, useTopLayerHost } from '../hooks/dialog';
 
-/** Ueberlagerungen (Fenster, Menues, Meldungen) immer direkt in <body>: so bleiben sie bildschirmfuellend,
- *  auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …). */
-export const overlay = (node: ReactNode) => createPortal(node, document.body);
+/** Ueberlagerungen (Menues, Meldungen, Ruhebild) direkt in <body> bzw. ins oberste offene Fenster: so bleiben sie
+ *  bildschirmfuellend, auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …),
+ *  und liegen nicht unter einem Fenster (<dialog> macht alles außerhalb unerreichbar). */
+export const overlay = (node: ReactNode) => <Overlay>{node}</Overlay>;
+function Overlay({ children }: { children: ReactNode }) { return createPortal(children, useTopLayerHost()); }
 
 export const cssVars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
@@ -61,24 +64,26 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
       </svg>
       <span className="face" style={cssVars({ '--c': color })}>{children}</span>
       {tag && <span className="tag">{tag}</span>}
-      {picked && <span className="pick" aria-hidden><Check size={12} strokeWidth={3.5} /></span>}
+      {picked && <span className="ring-badge" aria-hidden><Check size={12} strokeWidth={3.5} /></span>}
     </button>
   );
 }
 
+/** Fenster: natives <dialog> über der ganzen Seite (Hintergrund abgedunkelt; daneben tippen oder Escape schließt) */
 export function Modal({ title, onClose, children, color }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string }) {
-  useEscape(onClose);
+  const ref = useDialog(onClose);
   const id = useId(); // Überschrift = Name des Fensters (VoiceOver, Tests)
-  return overlay(
-    <div className="modal-bg" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={id} style={color ? { borderTop: `6px solid ${color}` } : undefined}>
+  return createPortal(
+    <dialog ref={ref} className="modal-bg" aria-labelledby={id} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal" style={color ? { borderTop: `6px solid ${color}` } : undefined}>
         <div className="row sp" style={{ marginBottom: 16, flexWrap: 'nowrap' }}>
           <h3 id={id}>{title}</h3>
           <button className="btn ghost icon" style={{ width: 44, height: 44 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         {children}
       </div>
-    </div>
+    </dialog>,
+    document.body,
   );
 }
 
@@ -97,10 +102,15 @@ export function Popover({ anchor, onClose, children, className, up }: {
     const top = up ? Math.max(8, a.top - p.height - 8) : Math.min(a.bottom + 8, window.innerHeight - p.height - 8);
     setPos({ left, top });
   }, [anchor, up]);
+  // Tastatur/VoiceOver: Fokus ins Menü, beim Schließen zurück zum Knopf
+  useLayoutEffect(() => {
+    ref.current?.querySelector<HTMLElement>('button, a[href], input')?.focus({ preventScroll: true });
+    return () => { if (anchor?.isConnected) anchor.focus({ preventScroll: true }); };
+  }, [anchor]);
   return overlay(
     <>
       <div className="popover-bg" onClick={onClose} />
-      <div ref={ref} className={`popover ${className ?? ''}`} style={pos} role="menu">{children}</div>
+      <div ref={ref} className={`popover ${className ?? ''}`} style={pos}>{children}</div>
     </>,
   );
 }
@@ -110,11 +120,11 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
 }
 
 /** Auswahl: Familie (null) oder ein Mitglied */
-export function MemberPicker({ members, value, onChange, size = 40 }: {
+export function MemberPicker({ members, value, onChange, size = 44 }: {
   members: Member[]; value: string | null; onChange: (v: string | null) => void; size?: number;
 }) {
   return (
-    <div className="pick">
+    <div className="member-pick">
       <Avatar size={size} on={value === null} onClick={() => onChange(null)} label="Alle" />
       {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value === m.id} onClick={() => onChange(m.id)} />)}
     </div>
@@ -122,12 +132,12 @@ export function MemberPicker({ members, value, onChange, size = 40 }: {
 }
 
 /** Mehrfachauswahl von Personen; keine Auswahl = ganze Familie („Alle“ ausblendbar, wo es keine Familie gibt) */
-export function MultiMemberPicker({ members, value, onChange, size = 40, all = true }: {
+export function MultiMemberPicker({ members, value, onChange, size = 44, all = true }: {
   members: Member[]; value: string[]; onChange: (v: string[]) => void; size?: number; all?: boolean;
 }) {
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
-    <div className="pick">
+    <div className="member-pick">
       {all && <Avatar size={size} on={value.length === 0} onClick={() => onChange([])} label="Alle" />}
       {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value.includes(m.id)} onClick={() => toggle(m.id)} />)}
     </div>
@@ -142,4 +152,17 @@ export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () 
       {onUndo && <button className="btn sm" onClick={() => { onUndo(); onClose(); }}>Rückgängig</button>}
     </div>
   );
+}
+
+/** Beschriftetes Eingabefeld: <label> per id mit dem Feld verbunden – VoiceOver liest den Namen vor, Antippen der
+ *  Beschriftung setzt den Cursor ins Feld. Genau ein Kind (input, select, textarea). */
+export function Field({ label, children }: { label: ReactNode; children: ReactElement<{ id?: string }> }) {
+  const id = useId();
+  return <div className="field"><label htmlFor={id}>{label}</label>{cloneElement(children, { id })}</div>;
+}
+
+/** Beschriftete Gruppe ohne einzelnes Feld (Personenauswahl, Farben, Umschalter …): Name für die ganze Gruppe */
+export function FieldGroup({ label, children }: { label: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return <div className="field" role="group" aria-labelledby={id}><span className="field-label" id={id}>{label}</span>{children}</div>;
 }

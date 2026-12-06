@@ -4,7 +4,8 @@ import { CircleCheckBig, ClipboardList, ShoppingBasket, Utensils, X, Search } fr
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api } from '../api';
-import { useEscape } from '../hooks/keys';
+import { createPortal } from 'react-dom';
+import { useDialog } from '../hooks/dialog';
 import { useApp } from '../ctx';
 import { eventColor, fmt, multiDay, timeRange } from '../lib/date';
 import { cssVars } from './ui';
@@ -14,7 +15,7 @@ const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: Shopp
 /** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben, Listen und Essensplan */
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const { members, go, setCal, openEvent, settings } = useApp();
-  useEscape(onClose);
+  const ref = useDialog(onClose);
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
   useEffect(() => { const t = setTimeout(() => setQ(input.trim()), 250); return () => clearTimeout(t); }, [input]);
@@ -25,9 +26,9 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const d = res.data;
   const empty = d && d.events.length + d.todos.length + d.meals.length === 0;
 
-  return (
-    <div className="modal-bg" onClick={onClose}>
-      <div className="modal" style={{ width: 'min(680px, 100%)' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Suche">
+  return createPortal(
+    <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal" style={{ width: 'min(680px, 100%)' }}>
         <div className="search-box">
           <Search size={22} color="var(--muted)" />
           <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
@@ -64,6 +65,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </div>
-    </div>
+    </dialog>,
+    document.body,
   );
 }

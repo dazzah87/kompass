@@ -25,6 +25,8 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Touch-first: Ziele ≥ 44 px, `.press` für Feedback, keine Hover-Abhängigkeit. Testen in iPad-Größe (1180×820, hochkant 820×1180) und iPhone (390×844).
 - Löschen mit „Rückgängig“ (Toast) statt Bestätigungsfenster – überall derselbe Ablauf: `useUndo()` in `src/useUndo.ts` (Logik `src/lib/undo.ts`). `later(key, text, commit)` blendet aus und führt nach 6 s aus (beim Verlassen der Seite sofort); `after(text, revert)` für schon Geschehenes (z. B. Verschieben). Gelöschte Termine/Aufgaben blenden `useEvents`/`useTodos` selbst aus.
 - Farben nur über CSS-Variablen; Personenfarbe als `--c`, kräftige Variante automatisch `--cs`.
+- Design-Werte aus `src/styles/theme.css` statt fester Zahlen: Abstand `--space-N` (N × 2 px), Rundung `--radius-xs … 4xl`, Schrift `--fs-3xs … 6xl` (Text; Symbole/Emojis dürfen eigene Größen haben), Stärke `--fw-medium/semibold/bold/heavy/black`, Ebenen `--z-…`.
+- Tippflächen unter 44 px: in `src/styles/touch.css` in die `:is(…)`-Liste aufnehmen (unsichtbarer Rand), Fokus-Ring nicht mit `outline: none` abschalten. Fenster immer über `Modal` aus `src/components/ui.tsx` (natives `<dialog>`), Eingabefelder mit `Field`/`FieldGroup` beschriften. `e2e/barrierefrei.spec.ts` prüft das.
 - Barrierearm: Buttons mit `aria-label`, wenn nur ein Icon sichtbar ist.
 
 ## Tests & Abschluss

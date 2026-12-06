@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { errMsg } from './common';
+import { Field } from '../ui';
 
 /** iCloud (oder anderer CalDAV-Server): Apple-ID + app-spezifisches Passwort */
 export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | null; icloud: boolean; onDone: () => void }) {
@@ -23,16 +24,16 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
           Anmelden und Sicherheit → App-spezifische Passwörter → „+“ → Name „Kompass“ → Passwort kopieren.
         </p>
       ) : (
-        <div className="field"><label>CalDAV-Server</label>
+        <Field label="CalDAV-Server">
           <input value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} placeholder="https://cloud.example.org/remote.php/dav" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-        </div>
+        </Field>
       )}
-      <div className="field"><label>{icloud ? 'Apple-ID (E-Mail)' : 'Benutzername / E-Mail'}</label>
+      <Field label={icloud ? 'Apple-ID (E-Mail)' : 'Benutzername / E-Mail'}>
         <input value={email} onChange={(e) => setEmail(e.target.value)} autoCapitalize="none" autoCorrect="off" inputMode="email" maxLength={120} autoComplete="off" />
-      </div>
-      <div className="field"><label>{icloud ? 'App-spezifisches Passwort' : 'Passwort / App-Passwort'}</label>
+      </Field>
+      <Field label={icloud ? 'App-spezifisches Passwort' : 'Passwort / App-Passwort'}>
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={icloud ? 'xxxx-xxxx-xxxx-xxxx' : ''} autoComplete="new-password" maxLength={200} />
-      </div>
+      </Field>
       {add.error && <div className="note err">{errMsg(add.error)}</div>}
       <div className="row">
         <button className="btn sm" type="submit" disabled={!ready || add.isPending}>{add.isPending ? 'Verbinde …' : 'Verbinden'}</button>

@@ -38,7 +38,7 @@ export function GeneralSettings() {
         <SetRow title="Einheit"><Seg value={s.tempUnit} onChange={(v) => save.mutate({ tempUnit: v })} options={[['c', '°C'], ['f', '°F']]} /></SetRow>
         <p style={{ margin: '10px 0' }}><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>
         <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) places.mutate(); }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" aria-label="Wetter-Ort suchen" />
           <button className="btn" type="submit">Suchen</button>
         </form>
         {places.isError && <div className="note err">Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.</div>}

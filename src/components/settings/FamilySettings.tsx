@@ -25,7 +25,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
       {members.map((m) => <PersonCard key={m.id} m={m} login={loginOf(m.id)} onCreateLogin={() => onCreateLogin(m.id)} />)}
       {members.length < 10 && (
         <form className="addbar" onSubmit={(e) => { e.preventDefault(); if (name.trim()) add.mutate(); }}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Person hinzufügen, z. B. ein Kind ohne E-Mail …" maxLength={30} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Person hinzufügen, z. B. ein Kind ohne E-Mail …" aria-label="Name der neuen Person" maxLength={30} />
           <button className="btn icon" type="submit" aria-label="Hinzufügen"><Plus size={20} /></button>
         </form>
       )}

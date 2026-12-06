@@ -8,6 +8,7 @@ import { Card, ROLE_LABEL, errMsg } from './common';
 import { PersonCard } from './PersonCard';
 import { PhoneSetup } from './PhoneSetup';
 import { ReminderSettings } from './ReminderSettings';
+import { Field } from '../ui';
 
 /** Reihenfolge: wer bin ich → Profil → Erinnerungen → Sicherheit → Abmelden (zerstoererisch, daher zuletzt) */
 export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
@@ -45,8 +46,8 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
       {canEdit && (
         <Card title="Passwort ändern">
           <form onSubmit={(e) => { e.preventDefault(); pw.mutate(); }}>
-            <div className="field"><label>Aktuelles Passwort</label><input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></div>
-            <div className="field"><label>Neues Passwort (min. 10 Zeichen)</label><input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></div>
+            <Field label="Aktuelles Passwort"><input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
+            <Field label="Neues Passwort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></Field>
             {pwMsg && <div className={`note ${pwMsg.ok ? 'ok' : 'err'}`}>{pwMsg.text}</div>}
             <button className="btn" type="submit" disabled={!cur || next.length < 10}>Ändern</button>
           </form>
@@ -66,7 +67,7 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
           <>
             <div className="sep">Neuer API-Schlüssel (iOS-App, Kurzbefehle)</div>
             <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
-              <input value={tokName} onChange={(e) => setTokName(e.target.value)} placeholder="Name, z. B. Kurzbefehle iPhone" maxLength={60} />
+              <input value={tokName} onChange={(e) => setTokName(e.target.value)} placeholder="Name, z. B. Kurzbefehle iPhone" aria-label="Name des Schlüssels" maxLength={60} />
               <button className="btn" type="submit"><KeyRound size={18} /> Erzeugen</button>
             </form>
             {newToken && (

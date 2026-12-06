@@ -1,47 +1,46 @@
 /* ===== Stundenplan =================================================== */
-.tt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.tt-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tt-name { font-size: 18px; }
-.tt-from { gap: 8px; font-weight: 650; font-size: 14px; color: var(--muted); }
-.tt-from input { height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--soft); padding: 0 12px; outline: none; color: inherit; font: inherit; }
-.tt-kid { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 8px; }
+.tt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.tt-top { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.tt-name { font-size: var(--fs-2xl); }
+.tt-from { gap: var(--space-4); font-weight: var(--fw-semibold); font-size: var(--fs-md); color: var(--muted); }
+.tt-from input { height: 44px; border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--soft); padding: 0 var(--space-6); color: inherit; font: inherit; }
+.tt-kid { height: 44px; display: inline-flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-7) 0 var(--space-4); }
 .tt-grid {
-  flex: 1; min-height: 0; display: grid; gap: 6px;
+  flex: 1; min-height: 0; display: grid; gap: var(--space-3);
   grid-template-columns: 86px repeat(5, minmax(96px, 1fr));
   /* wenige Stunden: Zeilen nicht riesig ziehen, viele: bis 58 px zusammenruecken */
   grid-template-rows: auto repeat(var(--rows), minmax(58px, 112px)); align-content: start;
 }
 .tt-row { display: contents; }
-.tt-day { grid-row: 1; font-weight: 700; font-size: 17px; padding: 4px 8px; display: flex; flex-direction: column; }
-.tt-day small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.tt-day { grid-row: 1; font-weight: var(--fw-bold); font-size: var(--fs-xl); padding: var(--space-2) var(--space-4); display: flex; flex-direction: column; }
+.tt-day small { font-weight: var(--fw-medium); color: var(--muted); font-size: var(--fs-sm); }
 .tt-day.today { color: var(--accent); }
-.tt-time { grid-column: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 6px; font-variant-numeric: tabular-nums; }
-.tt-time b { font-size: 17px; }
-.tt-time small { font-size: 12px; color: var(--muted); }
+.tt-time { grid-column: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding-right: var(--space-3); font-variant-numeric: tabular-nums; }
+.tt-time b { font-size: var(--fs-xl); }
+.tt-time small { font-size: var(--fs-xs); color: var(--muted); }
 .tt-cell {
-  border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; justify-content: center; min-width: 0;
   background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); color: var(--evtext);
   border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
 }
-.tt-cell b { font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; }
-.tt-cell small { font-size: 13px; opacity: .7; font-weight: 600; }
+.tt-cell b { font-size: var(--fs-3xl); line-height: 1.15; overflow-wrap: anywhere; }
+.tt-cell small { font-size: var(--fs-sm); opacity: .7; font-weight: var(--fw-semibold); }
 .tt-cell.empty-cell { background: transparent; border: 1.5px dashed var(--line-2); }
 .tt-free {
-  border-radius: 12px; display: grid; place-content: center; text-align: center; gap: 4px; font-weight: 700; font-size: 18px; padding: 10px;
+  border-radius: var(--radius-lg); display: grid; place-content: center; text-align: center; gap: var(--space-2); font-weight: var(--fw-bold); font-size: var(--fs-2xl); padding: var(--space-5);
   background: repeating-linear-gradient(135deg, var(--soft) 0 12px, var(--app) 12px 24px); border: 1.5px solid var(--line-2);
 }
-.tt-free small { font-weight: 600; color: var(--muted); font-size: 13px; }
-.tt-empty { display: grid; gap: 12px; justify-items: center; }
-.tt.editing .tt-time input { height: 32px; font-size: 14px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--app); width: 100%; }
-.tt-cell.edit { padding: 6px; gap: 4px; }
-.tt-cell.edit input { border: 0; background: color-mix(in srgb, var(--app) 70%, transparent); border-radius: 8px; height: 32px; padding: 0 8px; font-weight: 700; width: 100%; min-width: 0; }
-.tt-cell.edit input.room { height: 26px; font-size: 13px; font-weight: 500; }
-.tt-line { flex-direction: row; align-items: baseline; gap: 10px; margin-bottom: 6px; padding: 12px 14px; }
-.tt-line b { font-size: 18px; flex: 1; }
-.tt-line .tt-n { font-weight: 700; opacity: .6; width: 22px; }
+.tt-free small { font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-sm); }
+.tt-empty { display: grid; gap: var(--space-6); justify-items: center; }
+.tt.editing .tt-time input { height: 44px; font-size: var(--fs-md); padding: 0 var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--app); width: 100%; }
+.tt-cell.edit { padding: var(--space-3); gap: var(--space-2); }
+.tt-cell.edit input { border: 0; background: color-mix(in srgb, var(--app) 70%, transparent); border-radius: var(--radius-sm); height: 44px; padding: 0 var(--space-4); font-weight: var(--fw-bold); width: 100%; min-width: 0; }
+.tt-cell.edit input.room { height: 44px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.tt-line { flex-direction: row; align-items: baseline; gap: var(--space-5); margin-bottom: var(--space-3); padding: var(--space-6) var(--space-7); }
+.tt-line b { font-size: var(--fs-2xl); flex: 1; }
+.tt-line .tt-n { font-weight: var(--fw-bold); opacity: .6; width: 22px; }
 .tt-line .t { font-variant-numeric: tabular-nums; }
-.tt-free-row { padding: 16px; margin-bottom: 6px; }
+.tt-free-row { padding: var(--space-8); margin-bottom: var(--space-3); }
 /* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */
-.tt-week { padding: 4px 10px; border-radius: 10px; background: var(--pill); color: var(--pill-text); font-weight: 750; font-size: 14px; }
-.tt-ab { flex-wrap: wrap; gap: 10px; margin: 4px 0 10px; }
-.tt-ab .seg button { min-height: 44px; }
+.tt-week { padding: var(--space-2) var(--space-5); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.tt-ab { flex-wrap: wrap; gap: var(--space-5); margin: var(--space-2) 0 var(--space-5); }

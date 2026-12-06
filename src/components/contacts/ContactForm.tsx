@@ -5,7 +5,7 @@ import { CONTACT_ICONS, CONTACT_KINDS, CONTACT_LABEL, contactIcon, parseContact,
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useFamilyMutation } from '../../hooks';
-import { Modal, MultiMemberPicker } from '../ui';
+import { Modal, MultiMemberPicker, FieldGroup } from '../ui';
 import { errMsg, Seg } from '../settings/common';
 
 type Form = Omit<Contact, 'id'>;
@@ -35,9 +35,9 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
   return (
     <Modal title={contact ? 'Nummer ändern' : 'Nummer eintragen'} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="field"><label>Art</label>
+        <FieldGroup label="Art">
           <Seg value={f.kind} options={CONTACT_KINDS.map((k) => [k, CONTACT_LABEL[k]] as [ContactKind, string])} onChange={(kind) => set({ kind })} />
-        </div>
+        </FieldGroup>
         <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, z. B. Kinderarzt Dr. Muster" maxLength={80} aria-label="Name" /></div>
         <div className="field"><input value={f.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="Telefon, z. B. 030 123 456" inputMode="tel" maxLength={30} aria-label="Telefon" /></div>
         <div className="field"><label htmlFor="ct-hours">Sprechzeiten (optional)</label>
@@ -45,15 +45,15 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
         <div className="field"><label htmlFor="ct-address">Adresse (optional)</label>
           <textarea id="ct-address" rows={2} value={f.address} onChange={(e) => set({ address: e.target.value })} placeholder={'z. B. Musterstraße 1\n12345 Musterstadt'} maxLength={160} /></div>
         <div className="field"><input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Notiz, z. B. Sekretariat, Vertretung" maxLength={160} aria-label="Notiz" /></div>
-        <div className="field"><label>Symbol</label>
+        <FieldGroup label="Symbol">
           <div className="icon-pick" role="radiogroup" aria-label="Symbol">
             <button type="button" role="radio" aria-checked={!f.icon} className={`chip-btn${!f.icon ? ' on' : ''}`} onClick={() => set({ icon: '' })}>Auto {auto}</button>
             {CONTACT_ICONS.map((i) => (
               <button key={i} type="button" role="radio" aria-checked={f.icon === i} aria-label={`Symbol ${i}`} className={`chip-btn emoji${f.icon === i ? ' on' : ''}`} onClick={() => set({ icon: i })}>{i}</button>
             ))}
           </div>
-        </div>
-        <div className="field"><label>Für wen? (optional)</label><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => set({ memberIds })} /></div>
+        </FieldGroup>
+        <FieldGroup label="Für wen? (optional)"><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => set({ memberIds })} /></FieldGroup>
         {err && <div className="note err">{err}</div>}
         <div className="row sp">
           {contact

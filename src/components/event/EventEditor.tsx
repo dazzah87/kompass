@@ -8,7 +8,7 @@ import { useSyncAccounts } from '../../hooks';
 import { eventColor } from '../../lib/date';
 import { formToInput, initialForm, isMultiDay, type EventForm } from '../../lib/eventForm';
 import { preselect, targetOptions } from '../../lib/targets';
-import { Modal, MultiMemberPicker } from '../ui';
+import { Modal, MultiMemberPicker, FieldGroup } from '../ui';
 import { ClashNote } from './ClashNote';
 import { EventMore } from './EventMore';
 import { EventWhen } from './EventWhen';
@@ -55,7 +55,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
           <input autoFocus={!editing} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
         </div>
         {mustChoose && <TargetPicker {...targets} />}
-        {!toRemote && <div className="field"><label>Für wen?</label><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></div>}
+        {!toRemote && <FieldGroup label="Für wen?"><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></FieldGroup>}
         <EventWhen f={f} setF={setF} multi={multi} />
         <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}

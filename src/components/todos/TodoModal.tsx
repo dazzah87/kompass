@@ -6,7 +6,7 @@ import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTodoMutations } from '../../hooks';
 import { dayKey } from '../../lib/date';
-import { MemberPicker, Modal } from '../ui';
+import { MemberPicker, Modal, FieldGroup } from '../ui';
 import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
@@ -38,13 +38,13 @@ export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
     <Modal title={todo ? 'Bearbeiten' : LIST_TITLE[list]} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <div className="field"><input autoFocus={!todo} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel" maxLength={120} aria-label="Titel" /></div>
-        {list !== 'shopping' && <div className="field"><label>Für wen?</label><MemberPicker members={members} value={memberId} onChange={setMemberId} /></div>}
+        {list !== 'shopping' && <FieldGroup label="Für wen?"><MemberPicker members={members} value={memberId} onChange={setMemberId} /></FieldGroup>}
         {list === 'chores' && (
-          <div className="field"><label>Wiederholen</label>
+          <FieldGroup label="Wiederholen">
             <div className="row">{TODO_REPEATS.map((r) => (
               <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
             ))}</div>
-          </div>
+          </FieldGroup>
         )}
         {list !== 'shopping' && canManage && <RemindPicker repeat={repeat} value={remind} onChange={setRemind} />}
         <div className="row sp">{todo && onDelete && canManage ? <button type="button" className="btn danger" onClick={() => { onClose(); onDelete(); }}>Löschen</button> : <span />}<button className="btn" type="submit" disabled={!title.trim()}>{todo ? 'Speichern' : 'Hinzufügen'}</button></div>

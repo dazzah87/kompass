@@ -1,0 +1,21 @@
+/* ===== Tippflächen und Fokus (zuletzt geladen, gilt für alle Bereiche) ===== */
+/* Schalter: 32 px sichtbar, aber 44 px Tippflaeche (Touch-first) */
+.switch::before { content: ''; position: absolute; inset: -6px -4px; }
+/* Kleine Knöpfe (Termin „+“, Papierkorb, Auswahl-Chips, kleine Knöpfe, Abhaken): Aussehen bleibt, Tippfläche mind. 44 px.
+   Prozentwerte: oben/unten von der Höhe, links/rechts von der Breite – größere Knöpfe bekommen keinen Rand. */
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear) { position: relative; }
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear)::before { content: ''; position: absolute; inset: min(0px, calc(50% - 22px)); }
+/* Aufgabentext (antippen = bearbeiten): nur nach oben/unten bis 44 px – seitlich liegen Haken und Papierkorb */
+.item .txt.editable { position: relative; }
+.item .txt.editable::before { content: ''; position: absolute; inset: min(0px, calc(50% - 22px)) 0; }
+/* Ausgenommen: Termine im Raster, im Monat und Ganztags-Balken – so groß wie ihre Dauer bzw. 28 px (überlaufend
+   abgeschnitten, ein Rand ginge verloren); dort öffnet auch Tippen auf den Tag. */
+
+/* Fokus sichtbar (iPad mit Tastatur, Mac): überall derselbe Ring; Tippen mit dem Finger zeigt ihn bei Knöpfen nicht */
+:focus-visible { outline: 3px solid var(--pill); outline-offset: 2px; }
+:is(input, select, textarea):focus-visible { outline-offset: 0; }
+/* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */
+.search-box input:focus-visible { outline: none; }
+.search-box:has(input:focus-visible) { outline: 3px solid var(--pill); }
+/* Fenster selbst nie umranden (bekommt den Fokus nur, wenn darin nichts antippbar ist) */
+dialog:focus-visible { outline: none; }

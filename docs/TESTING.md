@@ -59,7 +59,7 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall); Bildvergleich in `e2e/visual.spec.ts`.
+`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster); Bildvergleich in `e2e/visual.spec.ts`.
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
 Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.

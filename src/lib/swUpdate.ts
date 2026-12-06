@@ -22,7 +22,7 @@ export function checkForUpdate() {
 
 /** Gerade offen: ein Fenster (Termin, „Mein Tag“, Suche …) oder ein Eingabefeld mit Cursor */
 export function isBusy(doc: Document): boolean {
-  if (doc.querySelector('[role="dialog"]')) return true;
+  if (doc.querySelector('dialog[open], [role="dialog"]')) return true;
   const a = doc.activeElement;
   return !!a && (a.matches('input, textarea, select') || (a as HTMLElement).isContentEditable);
 }

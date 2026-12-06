@@ -6,7 +6,7 @@ import type { Role, User } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
-import { Modal } from '../ui';
+import { Modal, Field } from '../ui';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { useUndo } from '../../useUndo';
 
@@ -69,8 +69,8 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
       {pwFor && (
         <Modal title={`Neues Passwort für ${pwFor.displayName}`} onClose={() => { setPwFor(null); setNewPw(''); }}>
           <form onSubmit={(e) => { e.preventDefault(); resetPw(); }}>
-            <div className="field"><label>Neues Passwort (min. 10 Zeichen)</label>
-              <input type="password" autoComplete="new-password" autoFocus value={newPw} onChange={(e) => setNewPw(e.target.value)} /></div>
+            <Field label="Neues Passwort (min. 10 Zeichen)">
+              <input type="password" autoComplete="new-password" autoFocus value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
             <div className="row sp"><span className="hint">Alle Geräte dieses Logins werden abgemeldet.</span>
               <button className="btn" type="submit" disabled={newPw.length < 10}>Setzen</button></div>
           </form>
@@ -79,23 +79,23 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
       <Card title="Neues Login" hint={<>Rolle <b>Elternteil</b> für Eltern, <b>Wand-iPad</b> fürs iPad an der Wand (Kinder dürfen abhaken und „Mein Tag“ benutzen, alles andere nach Eltern-PIN – Reiter „Kinder“).</>}>
         <form onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
           <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <div className="field"><label>Benutzername</label><input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase() })} autoCapitalize="none" autoCorrect="off" placeholder="z. B. nutzer1" /></div>
-            <div className="field"><label>Anzeigename</label><input value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} placeholder="z. B. Nutzer 1" /></div>
+            <Field label="Benutzername"><input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase() })} autoCapitalize="none" autoCorrect="off" placeholder="z. B. nutzer1" /></Field>
+            <Field label="Anzeigename"><input value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} placeholder="z. B. Nutzer 1" /></Field>
           </div>
           <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <div className="field"><label>Rolle</label>
+            <Field label="Rolle">
               <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}>
                 {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
               </select>
-            </div>
-            <div className="field"><label>Person</label>
+            </Field>
+            <Field label="Person">
               <select value={f.memberId} onChange={(e) => setF({ ...f, memberId: e.target.value })} disabled={f.role === 'display'}>
                 <option value="">Neue Person anlegen</option>
                 {withoutLogin.map((m) => <option key={m.id} value={m.id}>{memberLabel(m)}</option>)}
               </select>
-            </div>
+            </Field>
           </div>
-          <div className="field"><label>Startpasswort (min. 10 Zeichen)</label><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+          <Field label="Startpasswort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
           <button className="btn" type="submit" disabled={!f.username || f.password.length < 10 || add.isPending}>Login anlegen</button>
         </form>
       </Card>

@@ -1,0 +1,65 @@
+/* ===== „Mein Tag“ (Kinder) =========================================== */
+/* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
+.kidday { position: fixed; inset: 0; background: color-mix(in srgb, var(--c) 22%, var(--app)); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px 20px; overflow-y: auto; }
+.kid-head { display: flex; align-items: center; gap: var(--space-7); margin-bottom: var(--space-6); }
+.kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
+.kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
+.kid-head h2 { margin: 0; font-size: var(--fs-5xl); }
+.kid-stars { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-5xl); font-weight: var(--fw-heavy); line-height: 1; }
+.kid-stars small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-2); }
+.kidday h3 { margin: var(--space-7) var(--space-2) var(--space-4); font-size: var(--fs-2xl); color: var(--muted); }
+.kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 44vw), 1fr)); gap: var(--space-7); }
+.kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); min-height: 170px; padding: var(--space-7) var(--space-5); border-radius: var(--radius-3xl);
+  background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent); text-align: center; }
+.kid-card .pic { font-size: 72px; line-height: 1; }
+.kid-card .label { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
+.kid-card .for-all { position: absolute; top: 12px; left: 14px; color: var(--muted); }
+.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-base); letter-spacing: -2px; white-space: nowrap; }
+.kid-week small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
+.kid-week b { font-size: var(--fs-md); letter-spacing: 0; }
+.kid-card.done { background: color-mix(in srgb, var(--ok) 14%, var(--app)); box-shadow: inset 0 0 0 3px var(--ok); }
+.kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
+.kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 14px; font-size: var(--fs-6xl); font-weight: var(--fw-black); color: var(--ok); }
+.kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
+@keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
+.kid-open { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); }
+.col-foot { display: flex; gap: var(--space-4); margin-top: var(--space-5); }
+.add-todo { flex: 1; min-height: 48px; justify-content: center; }
+.kid-face.sm { width: 40px; height: 40px; font-size: var(--fs-4xl); --c: var(--soft-2); }
+/* Vorlagen (Aufgaben, „Mein Tag“) */
+.tpl h4 { margin: var(--space-2) var(--space-1) var(--space-4); font-size: var(--fs-md); color: var(--muted); }
+.tpl section + section { margin-top: var(--space-7); }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-4); }
+.tpl-item { display: flex; align-items: center; gap: var(--space-5); min-height: 52px; padding: var(--space-3) var(--space-6); border-radius: var(--radius-xl); background: var(--soft); text-align: left; color: var(--text); }
+.tpl-item .pic { font-size: var(--fs-5xl); flex: none; }
+.tpl-item b { display: block; font-size: var(--fs-base); font-weight: var(--fw-semibold); line-height: 1.2; }
+.tpl-item small { color: var(--muted); font-size: var(--fs-xs); }
+.tpl-item svg { flex: none; color: var(--pill); }
+.tpl-item.has { opacity: 0.55; }
+.tpl-item.has svg { color: var(--ok); }
+/* „Mein Tag“: Stufe (befördert nach Sternen) */
+.kid-rank { display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-8); margin-bottom: var(--space-3); border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--app) 70%, transparent); }
+.kid-rank .pic { font-size: 40px; line-height: 1; }
+.kid-rank b { font-size: var(--fs-3xl); }
+.kid-rank small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
+.kid-rank .bar { height: 10px; margin: 5px 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px; }
+.kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--ok); transition: width 0.4s ease-out; }
+.kid-more { margin: var(--space-9) auto var(--space-2); display: flex; min-height: 52px; font-size: var(--fs-xl); }
+.kid-party { position: fixed; inset: 0; z-index: var(--z-party); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); color: var(--text);
+  background: color-mix(in srgb, var(--c) 35%, var(--app)); animation: party-in 0.35s ease-out; }
+.kid-party .pic { font-size: 140px; line-height: 1; animation: party-pop 0.7s ease-out; }
+.kid-party b { font-size: 44px; }
+.kid-party span { font-size: var(--fs-4xl); }
+.kid-party small { margin-top: var(--space-9); color: var(--muted); font-size: var(--fs-base); }
+@keyframes party-in { from { opacity: 0; } }
+@keyframes party-pop { 0% { transform: scale(0.3) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .kid-party, .kid-party .pic { animation: none; } .kid-rank .bar i { transition: none; } }
+.tpl-open { width: 100%; min-height: 44px; margin-top: var(--space-3); justify-content: center; color: var(--muted); border: 1.5px dashed var(--line-2); }
+/* Leiste am Wand-iPad: „Mein Tag“ – Kind wählen (Gesichter, groß genug für Kinderhände) */
+.kid-pick { display: flex; gap: var(--space-5); padding: var(--space-3); }
+.kid-pick-btn { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 84px; padding: var(--space-4); border-radius: var(--radius-xl); font-weight: var(--fw-bold); }
+.kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
+  background: color-mix(in srgb, var(--c) 60%, var(--app)); }
+.kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }

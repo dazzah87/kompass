@@ -1,0 +1,81 @@
+/* ===== Einstellungen ================================================= */
+.settings { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-9); }
+.tabs { display: flex; flex-direction: column; gap: var(--space-2); }
+.tab { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-6) var(--space-7); border-radius: var(--radius-xl); font-weight: var(--fw-semibold); color: var(--muted); text-align: left; }
+.tab.on { background: var(--pill); color: var(--pill-text); }
+.pane { min-height: 0; overflow-y: auto; padding-right: var(--space-2); }
+.pane .card { margin-bottom: var(--space-7); }
+.version-info { display: flex; flex-direction: column; gap: var(--space-4); align-items: center; text-align: center; padding: var(--space-2) 0 var(--space-9); font-size: var(--fs-sm); }
+.version-info .note { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
+.list-item { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-5) 0; border-bottom: 1px solid var(--line-2); }
+.list-item:last-child { border-bottom: 0; }
+.list-item b { display: block; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+.tile { border-radius: var(--radius-xl); padding: var(--space-6) var(--space-3); text-align: center; font-weight: var(--fw-semibold); border: 3px solid transparent; background: var(--app); font-size: var(--fs-md); }
+.tile.on { border-color: var(--pill); }
+.tile i { display: block; height: 34px; border-radius: var(--radius-md); margin-bottom: var(--space-4); box-shadow: inset 0 0 0 1px var(--line-2); }
+.inline-input { height: 44px; border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-6); }
+.role { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: 3px var(--space-4); border-radius: var(--radius-sm); background: var(--pill); color: var(--pill-text); }
+
+.colors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+.color-opt { position: relative; height: 54px; border-radius: var(--radius-xl); background: var(--c); border: 3px solid transparent; display: grid; place-items: end start; padding: var(--space-2) var(--space-4); font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: #3a3f4a; }
+.color-opt.on { border-color: var(--cs); box-shadow: 0 0 0 2px var(--app) inset; }
+.color-opt .taken { position: absolute; top: 4px; right: 6px; font-size: var(--fs-md); }
+.person { background: var(--app); border-radius: var(--radius-2xl); padding: var(--space-7); margin-bottom: var(--space-6); border-left: 8px solid var(--c); box-shadow: var(--shadow-sm); }
+.person-head { display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; }
+.cal-acc { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--soft); margin-bottom: var(--space-3); }
+.cal-acc-box { margin-bottom: var(--space-3); }
+.cal-acc.joined { margin-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.cal-who { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-5) 52px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--soft); }
+.cal-who > .hint { margin: 0; }
+.prov { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: var(--fw-heavy); color: #fff; flex: none; font-size: var(--fs-md); }
+.prov.google { background: #4285f4; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #5ac8fa, #007aff); } .prov.ics { background: #8d93a0; } .prov.demo { background: #c9c6f5; color: #3a3f4a; }
+.adv-toggle { margin-top: auto; padding: var(--space-6) var(--space-7); display: flex; align-items: center; gap: var(--space-5); font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-semibold); }
+@media (max-width: 760px) { .colors { grid-template-columns: repeat(5, minmax(0, 1fr)); } .color-opt { height: 44px; font-size: 0; } }
+.connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; }
+.btn.connect { justify-content: flex-start; min-height: 52px; gap: var(--space-5); }
+.btn.connect .ro { display: block; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
+.sync-cals { padding: var(--space-2) 0 var(--space-6) 52px; display: grid; gap: var(--space-4); }
+.sync-cals > label { min-height: 44px; gap: var(--space-5); }
+.region-chips { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-2) 0 var(--space-4); }
+.region-chips .chip-btn { height: 44px; }
+/* Einstellungen: Zeilen passen sich der Breite an. Schmal (iPhone) steht eine Auswahl unter dem Titel
+   und nutzt die volle Breite mit gleich breiten Knoepfen – statt in zwei Reihen umzubrechen. */
+.pane .card { container-type: inline-size; }
+.set-row > .grow { flex: 1 1 160px; min-width: 0; }
+.set-row > .seg { flex-wrap: nowrap; }
+.hour-range { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.hour-range .num-input { width: 60px; color: var(--text); }
+@container (max-width: 560px) {
+  .set-row:has(> .seg > button:nth-child(4)) { flex-direction: column; align-items: stretch; gap: var(--space-4); }
+  .set-row:has(> .seg > button:nth-child(4)) > .grow { flex: none; }
+  .set-row > .seg:has(> button:nth-child(4)) { display: flex; }
+  .set-row > .seg:has(> button:nth-child(4)) button { flex: 1 1 0; min-width: 0; padding: var(--space-5) var(--space-1); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set-row:has(> .hour-range) > .hour-range { margin-left: auto; }
+}
+.btn.logout { display: flex; width: 100%; max-width: 320px; margin: var(--space-2) auto var(--space-7); } /* zerstoererisch: zuletzt, nicht bildschirmbreit */
+.card.problems { background: color-mix(in srgb, var(--brass) 16%, var(--app)); gap: var(--space-5); margin-bottom: var(--space-7); }
+.problem { display: flex; align-items: center; gap: var(--space-6); }
+.problem .grow { display: flex; flex-direction: column; min-width: 0; }
+/* Kompass aufs Handy: QR-Code + nummerierte Schritte (echte Reihenfolge) */
+.phone-setup { display: flex; gap: var(--space-10); align-items: center; flex-wrap: wrap; }
+.phone-setup .qr { width: 168px; height: 168px; flex: none; border-radius: var(--radius-lg); }
+.num-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); flex: 1 1 240px; }
+.num-steps li { display: flex; gap: var(--space-5); align-items: center; font-size: var(--fs-base); }
+.num-steps .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.backup-status { display: flex; gap: var(--space-5); align-items: flex-start; }
+.backup-status .hint { display: block; margin-top: var(--space-1); overflow-wrap: anywhere; }
+.ok-ico { color: var(--ok); flex: none; margin-top: var(--space-1); }
+/* Anleitung „Wand-iPad einrichten“ */
+.kiosk-steps { margin: 0 0 var(--space-8); padding-left: var(--space-11); display: flex; flex-direction: column; gap: var(--space-6); }
+.kiosk-steps li { padding-left: var(--space-2); }
+.kiosk-steps b { display: block; font-size: var(--fs-xl); }
+.kiosk-steps .hint { display: block; margin-top: var(--space-1); }
+/* Foto zuschneiden: Quadrat mit Kreis-Maske (so sieht das Gesicht später aus) */
+.crop-stage { position: relative; width: min(320px, 100%); aspect-ratio: 1; margin: 0 auto var(--space-7); overflow: hidden; border-radius: var(--radius-xl); background: var(--soft-2); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage img { position: absolute; max-width: none; height: auto; pointer-events: none; }
+.crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(15, 18, 25, 0.5); outline: 2px solid rgba(255, 255, 255, 0.85); pointer-events: none; }
+.crop-stage:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.crop-zoom { flex-wrap: nowrap; margin-bottom: var(--space-7); color: var(--muted); }
+.crop-zoom input { min-height: 44px; accent-color: var(--pill); }

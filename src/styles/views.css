@@ -1,0 +1,37 @@
+/* ===== Einzelne Ansichten: Essensplan, Login, Ersteinrichtung, Karte, Fehlergrenze ===== */
+/* ===== Essensplan ==================================================== */
+.meal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.meal-grid .h { text-align: center; font-weight: var(--fw-semibold); padding: var(--space-3) 0; font-size: var(--fs-xl); }
+.meal-grid .h.today .n { background: var(--accent); color: var(--on-accent); border-radius: var(--radius-xl); padding: 0 var(--space-4); }
+.meal-grid .rowlabel { display: grid; place-items: center; color: var(--muted); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.meal { background: var(--soft); border-radius: var(--radius-xl); padding: var(--space-5); font-weight: var(--fw-semibold); text-align: left; line-height: 1.25; overflow: hidden; font-size: var(--fs-base); }
+.meal.empty-cell { color: var(--muted); display: grid; place-items: center; background: transparent; border: 2px dashed var(--line-2); }
+.locked { margin: auto; text-align: center; max-width: 480px; display: grid; gap: var(--space-7); justify-items: center; }
+.locked h2 { margin: 0; font-size: var(--fs-5xl); }
+
+/* ===== Login ========================================================= */
+.auth { height: 100dvh; display: grid; place-items: center; padding: var(--space-12); background: var(--page); overflow-y: auto; }
+.auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-4xl); padding: 30px; box-shadow: var(--shadow); }
+.auth h1 { margin: var(--space-7) 0 var(--space-2); font-size: var(--fs-5xl); }
+.auth .logo { margin: 0; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress-steps { display: flex; gap: var(--space-3); margin-bottom: var(--space-7); }
+.progress-steps i { flex: 1; height: 5px; border-radius: var(--radius-xs); background: var(--line-2); }
+.progress-steps i.on { background: var(--pill); }
+.auth .compass-mark { --needle-s: #c3cfcb; }
+/* Karte im Termin (Kacheln von OpenStreetMap über den eigenen Server) */
+.evmap { position: relative; height: 170px; margin: var(--space-2) 0 var(--space-7); border-radius: var(--radius-xl); overflow: hidden; background: var(--soft-2); border: 1px solid var(--line-2); }
+.evmap-in { position: absolute; left: 50%; top: 0; }
+.evmap-in img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; -webkit-user-drag: none; }
+[data-theme='dark'] .evmap-in img { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+.evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; margin: -33px 0 0 -13px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
+.evmap-pin path { fill: var(--cs, var(--pill)); stroke: #fff; stroke-width: 1.5; }
+.evmap-pin circle { fill: #fff; }
+.evmap-osm { position: absolute; right: 0; bottom: 0; padding: var(--space-1) var(--space-3); font-size: var(--fs-3xs); color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: var(--radius-sm); pointer-events: none; }
+/* Fehlergrenze (src/components/ErrorBoundary.tsx): ruhiger Hinweis statt weißer Seite */
+.crash { margin: 40px auto; max-width: 520px; padding: var(--space-14); border-radius: var(--radius-2xl); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-5); font-size: var(--fs-2xl); }
+.crash .row { margin-top: var(--space-4); }
+/* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
+.ev-link { display: flex; justify-content: center; gap: var(--space-4); margin: var(--space-6) 0 var(--space-2); min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }

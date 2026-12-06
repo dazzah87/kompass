@@ -10,11 +10,16 @@ import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS } f
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
 import './styles/theme.css';
 import './styles/components.css';
+import './styles/forms.css';
+import './styles/settings.css';
+import './styles/kidday.css';
+import './styles/views.css';
 import './styles/calendar.css';
 import './styles/layout.css';
 import './styles/school.css';
 import './styles/vacation.css';
 import './styles/family.css';
+import './styles/touch.css'; // zuletzt: Tippflächen-Regeln gelten für alle Bereiche
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

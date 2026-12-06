@@ -80,7 +80,7 @@ test.describe('Urlaubsansicht', () => {
     await page.goto('/#/vacation');
     await page.locator('[data-day="2027-09-13"]').click();
     await page.locator('[data-day="2027-09-17"]').click();
-    await page.locator('.modal .pick').getByRole('button', { name: 'Nutzer 1' }).click(); // für sich selbst
+    await page.locator('.modal .member-pick').getByRole('button', { name: 'Nutzer 1' }).click(); // für sich selbst
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByText('Zum vorhandenen Urlaub dazugelegt – jetzt „Urlaub gemeinsam“')).toBeVisible();
     const evs = await adminApi('/events?from=2027-09-01T00:00:00Z&to=2027-09-30T00:00:00Z', undefined, 'GET') as { title: string; memberIds: string[]; local?: { vacation?: boolean } }[];

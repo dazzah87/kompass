@@ -9,7 +9,8 @@ import { canHaveTimetable } from '../../shared/timetable.ts';
 import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
 import { isFreeDay } from '../holidays.ts';
-import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
+import { TZ } from '../config.ts';
+import { getDb, nowIso, save, saveLater, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
 import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
 import { missedWindow, type Pause } from '../../shared/sleep.ts';
@@ -48,7 +49,7 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   const db = getDb();
   // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
   if (status === 404 || status === 410) { db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
-  if (status >= 200 && status < 300) { sub.lastOkAt = nowIso(); save(); return 'ok'; }
+  if (status >= 200 && status < 300) { sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
   console.warn(`Erinnerung an ${sub.device}: Push-Dienst antwortet ${status}`);
   return 'failed';
 }
@@ -88,7 +89,8 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   db.remindersCheckedAt = new Date(now).toISOString();
   const userIds = new Set(pruneDevices().map((s) => s.userId));
   if (!userIds.size || now <= last) return 0;
-  save();
+  // Prüfzeit nur später auf die Platte; wurde etwas verschickt, gleich mit dem nächsten Speichern (sonst käme es nach einem Absturz doppelt)
+  saveLater();
   const users = db.users.filter((u) => userIds.has(u.id));
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
   const { from, to } = eventWindow(last, now);
@@ -109,6 +111,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
     sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids))));
   }
+  if (sends.length) save();
   await Promise.all(sends);
   return sends.length;
 }

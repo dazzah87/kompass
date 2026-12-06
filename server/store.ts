@@ -1,23 +1,23 @@
-// Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
+// Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern.
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { dateParts } from '../shared/dates.ts';
 import { nextFreePastel } from '../shared/palette.ts';
 import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
 import { offsiteBackup } from './offsite.ts';
 import { DB_VERSION, migrate, seed, uid, type Db } from './schema.ts';
-import { reopens } from '../shared/todos.ts';
+import { maintainTodoData } from './todoMaintenance.ts';
 
 export { DB_VERSION, migrate, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
 
-export const TZ = process.env.TZ || 'Europe/Berlin';
 export const publicUser = ({ passwordHash: _p, ...u }: UserPrivate): User => u;
 
 let db: Db;
 let dbFile = '';
 let timer: NodeJS.Timeout | null = null;
+/** Später-Speichern für reine Statusfelder (lastSync, lastOkAt, remindersCheckedAt) */
+let lazyTimer: NodeJS.Timeout | null = null;
 export let DATA_DIR = '';
 
 /** Laedt (oder erzeugt) die Datenbank. Tests uebergeben ein eigenes Verzeichnis. */
@@ -94,6 +94,7 @@ function backupQuietly() {
 
 /** Speichert sofort. Ein Fehler beendet den Dienst nicht: Meldung ins Log, neuer Versuch nach RETRY_SAVE_MS. */
 function persistNow(): boolean {
+  if (lazyTimer) { clearTimeout(lazyTimer); lazyTimer = null; } // dieser Schreibvorgang nimmt den Status mit
   try {
     writeAtomic(dbFile, JSON.stringify(db, null, 2));
   } catch (e) {
@@ -117,6 +118,15 @@ export function save(...topics: Topic[]) {
   timer = setTimeout(() => { timer = null; persistNow(); }, 300);
 }
 
+/** Statusfelder fallen bei jedem Abgleich an (Kalender minütlich, Erinnerungen): nicht jedes Mal db.json neu
+ *  schreiben, sondern höchstens alle LAZY_SAVE_MS – oder mit dem nächsten echten Speichern bzw. beim Beenden (flush). */
+export const LAZY_SAVE_MS = 10 * 60_000;
+export function saveLater() {
+  if (timer || lazyTimer) return;
+  lazyTimer = setTimeout(() => { lazyTimer = null; persistNow(); }, LAZY_SAVE_MS);
+  lazyTimer.unref();
+}
+
 /** Ganzen Datenstand ersetzen (nur Testbetrieb, routes/testing.ts) – dasselbe Objekt bleibt, nur der Inhalt wechselt */
 export function replaceData(next: Db) {
   for (const k of Object.keys(db)) delete (db as unknown as Record<string, unknown>)[k];
@@ -127,6 +137,8 @@ export function replaceData(next: Db) {
 export function flush(): boolean {
   if (timer) clearTimeout(timer);
   timer = null;
+  if (lazyTimer) clearTimeout(lazyTimer);
+  lazyTimer = null;
   return db ? persistNow() : true;
 }
 
@@ -137,41 +149,7 @@ export function createMember(name: string, emoji = ''): Member {
   return m;
 }
 
-// ---------- Datumshilfen (Zeitzone des Haushalts) ----------
-
-export function dateKey(d: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-}
-
-export function weekStartKey(d: Date): string {
-  const [y, m, day] = dateParts(dateKey(d));
-  const utc = new Date(Date.UTC(y, m - 1, day));
-  utc.setUTCDate(utc.getUTCDate() - ((utc.getUTCDay() + 6) % 7));
-  return utc.toISOString().slice(0, 10);
-}
-
-/** Wiederkehrende Aufgaben zuruecksetzen, alte erledigte Einmal-Aufgaben entfernen. */
+/** Aufgaben pflegen (server/todoMaintenance.ts) und bei Änderung speichern. */
 export function maintainTodos(now = new Date()) {
-  const today = dateKey(now);
-  const weekStart = weekStartKey(now);
-  let changed = false;
-  for (const t of db.todos) {
-    if (!t.done || !t.doneAt) continue;
-    const doneDay = dateKey(new Date(t.doneAt));
-    if (reopens(t.repeat, doneDay, today, weekStart)) {
-      t.done = false;
-      t.doneAt = null;
-      changed = true;
-    }
-  }
-  const cutoff = dateKey(new Date(now.getTime() - db.settings.todos.keepDoneDays * 86400_000));
-  const before = db.todos.length;
-  db.todos = db.todos.filter((t) => !(t.done && t.repeat === 'none' && t.doneAt && dateKey(new Date(t.doneAt)) < cutoff));
-  if (db.todos.length !== before) changed = true;
-  // Sterne-Protokoll: aelter als 5 Wochen wird nicht mehr gebraucht
-  const keepFrom = dateKey(new Date(now.getTime() - 35 * 86400_000));
-  const logBefore = db.todoLog.length;
-  db.todoLog = db.todoLog.filter((l) => l.day >= keepFrom);
-  if (db.todoLog.length !== logBefore) changed = true;
-  if (changed) save('todos');
+  if (maintainTodoData(db, now)) save('todos');
 }

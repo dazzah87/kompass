@@ -1,10 +1,9 @@
-import { addDays, addMonths, endOfMonth, format, isSameDay, parseISO, startOfDay, startOfMonth } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { addDays, addMonths, endOfMonth, isSameDay, parseISO, startOfDay, startOfMonth } from 'date-fns';
 import type { CalView, CalendarEvent, Member } from '../../shared/types';
 import { ends } from '../../shared/arrays';
+import { dayKey, fmt } from './fmt';
 
-export const dayKey = (d: Date) => format(d, 'yyyy-MM-dd');
-export const fmt = (d: Date, f: string) => format(d, f, { locale: de });
+export { dayKey, fmt };
 export const parseKey = (k: string) => parseISO(k); // 'YYYY-MM-DD' -> lokale Mitternacht
 
 export const evStart = (e: CalendarEvent) => parseISO(e.start);

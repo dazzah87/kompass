@@ -1,7 +1,8 @@
 // Beispieltermine, damit das Dashboard vor dem Verbinden echter Kalender nicht leer ist.
 import type { CalendarEvent } from '../shared/types.ts';
 import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
-import { TZ, getDb } from './store.ts';
+import { TZ } from './config.ts';
+import { getDb } from './store.ts';
 
 
 export function demoEvents(from: Date, to: Date): CalendarEvent[] {

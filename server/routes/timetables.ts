@@ -3,7 +3,8 @@ import { Hono } from 'hono';
 import { MAX_PLANS_PER_MEMBER, canHaveTimetable, parseTimetable, samePlan } from '../../shared/timetable.ts';
 import type { Timetable, TimetableInput } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
-import { dateKey, getDb, save } from '../store.ts';
+import { today } from '../config.ts';
+import { getDb, save } from '../store.ts';
 import { f, query, whole } from '../validate.ts';
 import { hasParentLogin } from './family.ts';
 import { bad, isDateKey, manage, notFound, ok } from './util.ts';
@@ -19,7 +20,7 @@ export const timetableRoutes = new Hono<Env>()
     const memberId = c.req.param('memberId');
     const member = getDb().members.find((m) => m.id === memberId);
     if (!member) return notFound(c);
-    if (!canHaveTimetable({ ...member, parent: hasParentLogin(memberId) }, dateKey(new Date()))) return bad(c, 'Stundenpläne gibt es nur für Kinder (nicht für Eltern oder Erwachsene)');
+    if (!canHaveTimetable({ ...member, parent: hasParentLogin(memberId) }, today())) return bad(c, 'Stundenpläne gibt es nur für Kinder (nicht für Eltern oder Erwachsene)');
     const b = c.req.valid('json');
     const r = parseTimetable(b);
     if (!r.ok) return bad(c, r.error);

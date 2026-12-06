@@ -1,6 +1,7 @@
 // Gesetzliche Feiertage je Bundesland – rein, ohne Netz.
 // Dient als Rueckfall, wenn die Online-Quelle (OpenHolidays) nicht erreichbar ist.
 // Einmalige Sonder-Feiertage (z. B. Berlin 8.5.2025) kennt nur die Online-Quelle.
+import type { CalendarEvent } from './types.ts';
 
 export const REGIONS = {
   BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg',
@@ -12,6 +13,17 @@ export const isRegion = (v: unknown): v is Region => typeof v === 'string' && v 
 
 /** Ein freier Tag oder Zeitraum; end inklusive (YYYY-MM-DD) */
 export interface HolidayItem { start: string; end: string; name: string; kind: 'public' | 'school'; /** Schulferien: fuer welche Bundeslaender */ regions?: Region[] }
+
+/** Kalendername der Einträge – daran erkennen alle Ansichten die Art (Server setzt ihn in server/holidays.ts) */
+export const SCHOOL_HOLIDAYS = 'Schulferien';
+export const PUBLIC_HOLIDAY = 'Gesetzlicher Feiertag';
+
+type HolidayLike = Pick<CalendarEvent, 'origin' | 'start' | 'end' | 'calendarName'>;
+/** Schulferien-Eintrag im Kalender? */
+export const isSchoolHoliday = (e: Pick<CalendarEvent, 'origin' | 'calendarName'>) => e.origin === 'holiday' && e.calendarName === SCHOOL_HOLIDAYS;
+/** Feiertage/Schulferien an einem Tag (Ganztags-Einträge, Ende ausschließlich); gesetzlicher Feiertag zuerst */
+export const holidaysOn = <T extends HolidayLike>(events: T[], day: string): T[] =>
+  events.filter((e) => e.origin === 'holiday' && e.start <= day && day < e.end).sort((a, b) => Number(isSchoolHoliday(a)) - Number(isSchoolHoliday(b)));
 
 const key = (d: Date) => d.toISOString().slice(0, 10);
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));

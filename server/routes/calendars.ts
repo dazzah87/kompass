@@ -26,6 +26,9 @@ const knownMembers = (ids: string[]) => {
 /** Eingaben eines Kalender-Links */
 const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), memberIds: f.strings(), enabled: f.boolean() };
 
+const REFRESH_GAP_MS = 30_000;
+let lastRefresh = 0;
+
 export const calendarRoutes = new Hono<Env>()
   .get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)))
 
@@ -74,7 +77,11 @@ export const calendarRoutes = new Hono<Env>()
 
   .post('/calendars/test', manage, json({ url: f.string() }), async (c) => c.json(await testFeed(str(c.req.valid('json').url, 2000))))
 
+  /** Alle dürfen (auch das Wand-iPad), aber höchstens alle 30 s – sonst holt jedes Antippen alle Kalender-Links
+   *  neu und der Anbieter drosselt sie. */
   .post('/calendars/refresh', (c) => {
+    if (Date.now() - lastRefresh < REFRESH_GAP_MS) return ok(c);
+    lastRefresh = Date.now();
     getDb().calendars.forEach((k) => invalidate(k.id));
     save('events');
     return ok(c);

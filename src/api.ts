@@ -125,7 +125,7 @@ export const api = {
   updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) => ok(client.sync.accounts[':id'].$patch({ param: { id }, json: b })),
   refreshSyncAccount: (id: string) => ok(client.sync.accounts[':id'].refresh.$post({ param: { id } })),
   deleteSyncAccount: (id: string) => ok(client.sync.accounts[':id'].$delete({ param: { id } })),
-  addRemoteEvent: (t: WriteTarget, e: EventInput) => ok(client.sync.events.$post({ json: { ...t, ...e } })),
+  addRemoteEvent: (t: WriteTarget, e: EventInput, writeId?: string) => ok(client.sync.events.$post({ json: { ...t, ...e, writeId } })),
   updateRemoteEvent: (ref: RemoteRef, e: EventInput) => ok(client.sync.events.$patch({ json: { ...e, ref } })),
   deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 

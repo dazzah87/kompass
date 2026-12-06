@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetElevation } from './elevation';
 import { getDb } from './store';
 import { testApp } from './test-utils';
-import { resetLoginThrottle } from './auth';
+import { pruneThrottle, resetLoginThrottle } from './auth';
+import { fillThrottleForTest } from './throttle';
 
 let t: ReturnType<typeof testApp>;
 let admin = '', wall = '';
@@ -78,6 +79,34 @@ describe('Eltern-PIN', () => {
     const blocked = await unlock('4711'); // selbst die richtige nicht sofort
     expect(blocked.status).toBe(429);
     expect(blocked.json.retryAfter).toBeGreaterThan(0);
+  });
+
+  it('Fehlversuche verfallen nicht nach kurzer Pause – kein Neustart bei null nach jeder Sperre', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    for (let i = 0; i < 5; i++) await unlock(String(1000 + i));
+    const later = Date.now() + 2 * 3600_000; // Sperre (1 Min.) längst vorbei, Aufräumen lief
+    pruneThrottle(later);
+    vi.useFakeTimers({ now: later, toFake: ['Date'] });
+    expect((await unlock('1005')).status).toBe(401);
+    expect((await unlock('4711')).status).toBe(429); // 6. Fehlversuch ⇒ sofort wieder gesperrt
+    pruneThrottle(later + 25 * 3600_000); // nach einem Tag ohne Versuch ist der Zähler weg
+    vi.setSystemTime(later + 25 * 3600_000);
+    expect((await unlock('4711')).status).toBe(200);
+  });
+
+  it('viele gleichzeitige Versuche kommen nicht an der Bremse vorbei', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const all = await Promise.all(Array.from({ length: 20 }, (_, i) => unlock(String(2000 + i))));
+    expect(all.filter((r) => r.status === 401)).toHaveLength(5); // nur 5 wirklich geprüft, der Rest gesperrt
+    expect(all.filter((r) => r.status === 429)).toHaveLength(15);
+  });
+
+  it('eine Flut von Fehlversuchen unter Zufallsnamen spült die PIN-Sperre nicht weg', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    for (let i = 0; i < 5; i++) await unlock(String(1000 + i));
+    fillThrottleForTest(Array.from({ length: 10_050 }, (_, i) => `u:zufall-${i}`)); // wie viele Logins mit Zufallsnamen
+    pruneThrottle();
+    expect((await unlock('4711')).status).toBe(429);
   });
 
   it('Schalter „Kinder dürfen anlegen“: Anlegen ohne PIN, Ändern/Löschen weiter nur mit PIN', async () => {

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
+import { createApp } from './app';
 import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, save, saveStatus, seed, writeAtomic } from './store';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
@@ -85,7 +86,7 @@ describe('automatische Sicherungen', () => {
 describe('Speichern mit Fehler', () => {
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
-  it('beendet den Dienst nicht, meldet den Fehler und speichert beim nächsten Versuch', () => {
+  it('beendet den Dienst nicht, meldet den Fehler und speichert beim nächsten Versuch', async () => {
     const dir = tmp();
     initStore(dir);
     const file = join(dir, 'db.json');
@@ -94,12 +95,14 @@ describe('Speichern mit Fehler', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.useFakeTimers();
     getDb().settings.familyName = 'Familie Nutzer 2';
-    expect(() => flush()).not.toThrow();
+    expect(flush()).toBe(false); // beim Beenden: Fehlercode statt still „ok“
     expect(saveStatus()).toBeTruthy();
+    expect((await createApp().request('/api/health')).status).toBe(503); // Docker/Dienst-Prüfung sieht den Fehler
     rmSync(file, { recursive: true }); // Ursache behoben
     save();
     vi.advanceTimersByTime(RETRY_SAVE_MS);
     expect(saveStatus()).toBeNull();
+    expect((await createApp().request('/api/health')).status).toBe(200);
     expect(JSON.parse(readFileSync(file, 'utf8')).settings.familyName).toBe('Familie Nutzer 2');
   });
   it('schreibt die Datei vollständig (auch groß und mit Umlauten) und lässt keine Zwischendatei liegen', () => {

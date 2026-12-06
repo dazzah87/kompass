@@ -42,7 +42,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/sync/oauth/:google\|microsoft/start?memberId=` | Eltern | Anmeldung beim Anbieter (Seitenwechsel, zurück auf `#/settings?sync=ok`) |
 | POST | `/sync/caldav` `{memberId, email, password, serverUrl?}` | Eltern | iCloud/CalDAV verbinden |
 | PATCH/DELETE · POST `…/refresh` | `/sync/accounts/:id` `{enabled:{calId:bool}, defaultCalendarId}` | Eltern | Konto verwalten |
-| POST | `/sync/events` `{accountId, calendarId, …Termin}` | Eltern | Termin im Online-Kalender anlegen |
+| POST | `/sync/events` `{accountId, calendarId, writeId?, …Termin}` | Eltern | Termin im Online-Kalender anlegen (`writeId` je Formular: erneutes Senden legt nichts doppelt an) |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 400 Tage – die Urlaubsansicht fragt ein Jahr ab) |
 

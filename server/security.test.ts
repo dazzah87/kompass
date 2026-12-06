@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { pickForwardedIp, pruneThrottle, sessionAlive, setupCode } from './auth';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as calendar from './calendar';
+import { pickForwardedIp, pruneThrottle, resetLoginThrottle, sessionAlive, setupCode } from './auth';
 import { fetchIcs, guardedLookup } from './net';
 import { getDb } from './store';
 import { ADMIN, testApp } from './test-utils';
@@ -42,6 +43,27 @@ describe('Login-Bremse', () => {
     expect(pickForwardedIp('6.6.6.6, 100.64.1.2')).toBe('100.64.1.2');
     expect(pickForwardedIp('100.64.1.2')).toBe('100.64.1.2');
     expect(pickForwardedIp(undefined)).toBeUndefined();
+  });
+
+  it('Passwort ändern: aktuelles Passwort lässt sich nicht beliebig oft raten', async () => {
+    resetLoginThrottle();
+    const admin = await t.setupAdmin();
+    const { cookie } = await t.userCookie(admin, 'rater', 'member');
+    const change = (current: string) => t.call('PUT', '/me/password', { cookie, body: { current, next: 'rater-passwort-2' } });
+    for (let i = 0; i < 5; i++) expect((await change(`falsch-${i}-xxxxx`)).status).toBe(403);
+    expect((await change('rater-passwort-1')).status).toBe(429); // selbst das richtige erst nach der Pause
+  });
+
+  it('„Neu laden“ der Kalender-Links höchstens alle 30 s', async () => {
+    const admin = await t.setupAdmin();
+    getDb().calendars.push({ id: 'k1', name: 'Schule', url: 'https://example.org/a.ics', color: '#cccccc', enabled: true, memberIds: [] } as never);
+    const spy = vi.spyOn(calendar, 'invalidate');
+    expect((await t.call('POST', '/calendars/refresh', { cookie: admin })).status).toBe(200);
+    const first = spy.mock.calls.length;
+    expect(first).toBeGreaterThan(0);
+    expect((await t.call('POST', '/calendars/refresh', { cookie: admin })).status).toBe(200);
+    expect(spy).toHaveBeenCalledTimes(first); // zweites Antippen gleich danach: nichts neu holen
+    spy.mockRestore();
   });
 
   it('räumt alte Zähler auf', async () => {

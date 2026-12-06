@@ -86,6 +86,19 @@ describe('Eltern-PIN', () => {
     expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
   });
 
+  it('Abhaken der Kinder verlängert den Eltern-Modus nicht (Eltern gehen weg ⇒ er läuft ab)', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId: null } })).json.id as string;
+    const start = Date.now();
+    await unlock('4711');
+    vi.useFakeTimers({ now: start + 90_000, toFake: ['Date'] });
+    const r = await t.call('PATCH', `/todos/${todo}`, { cookie: wall, body: { done: true } });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('x-parent-left')).toBeNull();
+    vi.setSystemTime(start + 2 * 60_000 + 1000); // 2 Min. nach der PIN ⇒ gesperrt, trotz Abhaken
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+  });
+
   it('Eltern-Logins bekommen keine Restzeit-Kopfzeile', async () => {
     const r = await t.call('POST', '/events', { cookie: admin, body: ev });
     expect(r.headers.get('x-parent-left')).toBeNull();

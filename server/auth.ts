@@ -6,7 +6,8 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { Role, UserPrivate } from '../shared/types.ts';
 import { getDb, nowIso, save, uid, type Session } from './store.ts';
 
-export type Env = { Variables: { user: UserPrivate; session: Session } };
+/** parentAct: Wand-iPad hat gerade etwas getan, das den Eltern-Modus braucht (nur das verlängert ihn) */
+export type Env = { Variables: { user: UserPrivate; session: Session; parentAct?: boolean } };
 
 const COOKIE = 'pk_sid';
 const DAY = 86400_000;
@@ -111,8 +112,9 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   c.set('user', r.user);
   c.set('session', r.session);
   await next();
-  // Wand-iPad im Eltern-Modus hat etwas geändert ⇒ Eltern-Modus verlängern und der App die neue Restzeit sagen
-  if (r.user.role === 'display' && c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.res.ok) {
+  // Wand-iPad hat im Eltern-Modus etwas Eltern-Pflichtiges geändert ⇒ verlängern und der App die neue Restzeit sagen.
+  // Abhaken oder Einlösen der Kinder verlängert nicht – sonst bliebe er offen, wenn die Eltern weggehen.
+  if (r.user.role === 'display' && c.get('parentAct') && c.res.ok) {
     const until = touchElevation(r.session.id);
     if (until !== null) c.res.headers.set('X-Parent-Left', String(until - Date.now()));
   }

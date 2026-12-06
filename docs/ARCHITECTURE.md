@@ -13,7 +13,7 @@
 | Ordner | Inhalt | Regeln |
 |---|---|---|
 | `shared/` | Typen, Einstellungs-Schema, Farbpalette | rein, keine Abhängigkeiten zu Node/DOM |
-| `server/` | `app.ts` (App-Fabrik), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau + Migration), `calendar.ts`, `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
+| `server/` | `app.ts` (App-Fabrik), `config.ts` (Zeitzone), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau + Migration), `todoMaintenance.ts` (Aufgaben-Pflege), `calendar.ts` (alle Quellen zusammen), `ical.ts` (iCal lesen), `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
 | `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks/` (Datenabruf, Live-Sync, Änderungen), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
 
 ## Datenmodell (`shared/types.ts`)
@@ -43,6 +43,9 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - **Node 26 LTS** (mind. 22.18). Der Server ist TypeScript und läuft **ohne Build-Schritt und ohne Zusatzpaket**: Node entfernt die Typen selbst (`node server/index.ts`). Dafür: relative Imports mit `.ts`, nur löschbare Syntax (`erasableSyntaxOnly`), `import type` (`verbatimModuleSyntax`).
 - Server-Abhängigkeiten nur `hono`, `@hono/node-server`, `node-ical`, `date-fns`; React & Co. sind Build-Werkzeuge (devDependencies), die Oberfläche wird von Vite gebündelt.
 - `.env` liest Node selbst (`process.loadEnvFile`); gesetzte Umgebungsvariablen haben Vorrang.
+- **Eine Zeitzone:** `server/config.ts` liest `TZ` (Standard `Europe/Berlin`, unbekannte Zone ⇒ Hinweis + Berlin) und stellt den ganzen Server-Prozess darauf ein – auch wenn der Mac eine andere Systemzeit hat. Ortsdaten rechnen Server und `shared/` als Text `YYYY-MM-DD` über `shared/zone.ts` (`localDay`, `mondayKey`, `addDay`; „heute“ = `today()` aus `config.ts`), nie über `toISOString()` (= UTC-Tag). Die App rechnet in der Zeit des Geräts.
+- **Termine für alle Ansichten** kommen über einen Weg: Server `getEvents` (`server/calendar.ts`: Links, Sync, eigene Termine, Feiertage, Geburtstage) – genutzt von `/api/events`, Suche, Erinnerungen und Wochenvorschau. Feiertage/Schulferien an einem Tag erkennen alle über `holidaysOn`/`isSchoolHoliday` (`shared/holidays.ts`).
+- **Schreiben:** Änderungen speichert `save()` gebündelt nach 300 ms. Reine Statusfelder (zuletzt abgeglichen, Push zugestellt, Erinnerungen geprüft) nur über `saveLater()` – höchstens alle 10 Min., beim nächsten echten Speichern oder beim Beenden.
 - **Zustand:** `GET /api/health` → `{ok, startedAt}` (angemeldet zusätzlich Version und Git-Stand; Docker-HEALTHCHECK, `npm run service:status`, `scripts/update.sh`).
 - **Sicherungen** (`server/backup.ts`): täglich eine Kopie von `db.json` in `data/backups/` (14 bleiben), vor jedem Datenstand-Update zusätzlich `vor-update-v<N>-….json`. Ist `db.json` defekt, wird sie beiseitegelegt und die neueste lesbare Sicherung geladen.
 - **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist.

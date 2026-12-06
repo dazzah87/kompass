@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Kein doppelter Termin mehr aus zwei Kalendern:** Steht derselbe Termin (gleicher Titel, Beginn und Ende) in zwei verbundenen Kalendern – z. B. „Training“ im Vereinskalender und im eigenen Google-Kalender –, zeigt Kompass ihn einmal, mit den Personen beider Kalender. Ist einer davon bearbeitbar (Google/Outlook/iCloud), wird dieser gezeigt. Eigene Termine, Feiertage und Geburtstage bleiben unberührt.
 - **Fotos in der Sicherung am zweiten Ort:** Die verschlüsselte Tageskopie enthält jetzt auch die Personenfotos; `npm run restore` spielt sie mit zurück. Ältere Sicherungen (nur Daten) lassen sich weiter zurückspielen.
 - **Probelauf fürs Zurückspielen:** `npm run restore -- --probe <datei>` prüft, ob sich eine Sicherung öffnen und zurückspielen ließe, und ändert nichts (Kompass darf dabei laufen).
 - **Wand-iPad holt neue Versionen selbst:** Die App fragt stündlich nach einer neuen Version und lädt neu, sobald 2 Minuten niemand getippt hat und kein Fenster offen ist.

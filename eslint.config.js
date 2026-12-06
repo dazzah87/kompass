@@ -4,7 +4,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'data', 'dev-dist', 'coverage'] },
+  // .claude/ und .github/{skills,agents,hooks}: lokale Werkzeug-Dateien (fremdes JS), nicht Teil der App
+  { ignores: ['dist', 'node_modules', 'data', 'dev-dist', 'coverage', '.claude', '.github/skills', '.github/agents', '.github/hooks'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   // Service-Worker-Zusatz (reines JS, laeuft im Service Worker)

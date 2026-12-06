@@ -15,7 +15,7 @@ export function DataSettings() {
         <p className="hint">Automatisch: Kompass legt täglich eine Sicherung in <code>data/backups/</code> ab (die letzten 14 Tage) und zusätzlich, bevor ein Update die Datenablage umstellt.</p>
         <p className="hint" style={{ marginBottom: 0 }}>Vollständige Sicherung inkl. Logins: den Ordner <code>data/</code> kopieren (z. B. per Time Machine).</p>
       </Card>
-      <Card title="Sicherung am zweiten Ort" hint="Falls die Festplatte des Macs ausfällt: täglich eine verschlüsselte Kopie, z. B. in iCloud Drive oder auf einem USB-Stick (letzte 30 Tage).">
+      <Card title="Sicherung am zweiten Ort" hint="Falls die Festplatte des Macs ausfällt: täglich eine verschlüsselte Kopie der Daten und Fotos, z. B. in iCloud Drive oder auf einem USB-Stick (letzte 30 Tage).">
         {!backup?.configured ? (
           <p className="hint" style={{ margin: 0 }}>Noch nicht eingerichtet. In der Datei <code>.env</code> <code>BACKUP_DIR</code> (Ordner) und <code>BACKUP_PASSWORD</code> (mind. 12 Zeichen, gut aufheben!) eintragen, dann <code>npm run update</code>. Anleitung: docs/SETUP-macOS.md.</p>
         ) : (
@@ -23,7 +23,7 @@ export function DataSettings() {
             {problem ? <TriangleAlert size={18} className="clash-ico" /> : <CircleCheck size={18} className="ok-ico" />}
             <div className="grow">
               <b>{problem ? problem.detail : `Zuletzt gesichert: ${fmt(new Date(backup.lastOkAt!), 'EEEE, d. MMMM, HH:mm')} Uhr`}</b>
-              <span className="hint">Ordner: <code>{backup.dir}</code> · Zurückspielen: <code>npm run restore -- &lt;datei&gt;</code></span>
+              <span className="hint">Ordner: <code>{backup.dir}</code> · Zurückspielen: <code>npm run restore -- &lt;datei&gt;</code> · Üben: <code>npm run restore -- --probe &lt;datei&gt;</code></span>
             </div>
           </div>
         )}

@@ -26,12 +26,17 @@ const reconnect = (msg: string) => /neu verbinden|neu anmelden|abgelaufen/i.test
 const since = (iso: string | null, now: number) => (iso ? now - Date.parse(iso) : Infinity);
 
 /** Sicherung am zweiten Ort (server/offsite.ts) */
-export interface BackupStatus { configured: boolean; dir: string | null; lastOkAt: string | null; lastError: string | null }
+export interface BackupStatus {
+  configured: boolean; dir: string | null; lastOkAt: string | null; lastError: string | null;
+  /** db.json ließ sich zuletzt nicht speichern (server/store.ts) – unabhängig vom zweiten Ort */
+  saveError?: string | null;
+}
 /** Länger als das ohne neue Sicherung ⇒ Hinweis (gesichert wird täglich) */
 export const BACKUP_STALE_MS = 2 * 86_400_000;
 
-/** Nur wenn eingerichtet: Fehler oder seit 2 Tagen keine neue Sicherung */
+/** Speichern klappt nicht (immer) – sonst nur wenn eingerichtet: Fehler oder seit 2 Tagen keine neue Sicherung */
 export function backupProblem(s: BackupStatus | undefined, now = Date.now()): Problem | null {
+  if (s?.saveError) return { id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern', detail: `Änderungen gehen beim Neustart des Macs verloren. Ursache: ${s.saveError}` };
   if (!s?.configured) return null;
   if (!s.lastError && since(s.lastOkAt, now) < BACKUP_STALE_MS) return null;
   return { id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' };

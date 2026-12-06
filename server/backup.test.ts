@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
-import { DB_VERSION, getDb, initStore, seed } from './store';
+import { DB_VERSION, flush, getDb, initStore, RETRY_SAVE_MS, save, saveStatus, seed } from './store';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
 
@@ -49,5 +49,38 @@ describe('automatische Sicherungen', () => {
     expect(getDb().version).toBe(DB_VERSION);
     expect(readdirSync(backupDir(dir)).some((f) => f.startsWith(`vor-update-v${DB_VERSION - 1}-`))).toBe(true);
     expect(existsSync(join(dir, 'db.json'))).toBe(true);
+  });
+
+  it('Sicherung schlägt beim Start fehl: die heile db.json bleibt in Gebrauch und wird nicht beiseitegelegt', () => {
+    const dir = tmp();
+    writeFileSync(join(dir, 'db.json'), JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }));
+    writeFileSync(backupDir(dir), 'kein Ordner'); // backups/ ist eine Datei ⇒ Sichern wirft
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    initStore(dir);
+    expect(getDb().settings.familyName).toBe('Familie Nutzer 1');
+    expect(readdirSync(dir).some((f) => f.includes('broken'))).toBe(false);
+    expect(err).toHaveBeenCalledWith('Tägliche Sicherung fehlgeschlagen:', expect.anything());
+  });
+});
+
+describe('Speichern mit Fehler', () => {
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it('beendet den Dienst nicht, meldet den Fehler und speichert beim nächsten Versuch', () => {
+    const dir = tmp();
+    initStore(dir);
+    const file = join(dir, 'db.json');
+    rmSync(file);
+    mkdirSync(join(file, 'blockiert'), { recursive: true }); // db.json ist ein Ordner ⇒ Umbenennen scheitert
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    getDb().settings.familyName = 'Familie Nutzer 2';
+    expect(() => flush()).not.toThrow();
+    expect(saveStatus()).toBeTruthy();
+    rmSync(file, { recursive: true }); // Ursache behoben
+    save();
+    vi.advanceTimersByTime(RETRY_SAVE_MS);
+    expect(saveStatus()).toBeNull();
+    expect(JSON.parse(readFileSync(file, 'utf8')).settings.familyName).toBe('Familie Nutzer 2');
   });
 });

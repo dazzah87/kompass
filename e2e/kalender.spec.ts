@@ -150,7 +150,7 @@ test.describe('Kalender', () => {
 
   test('Termin aus einem Abo mit Link: Knopf „Zu-/Absage in SpielerPlus“ öffnet das Original in neuem Tab', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const start = new Date(); start.setHours(19, 0, 0, 0);
+    const start = new Date(); start.setHours(20, 15, 0, 0); // nicht in der Sammelkarte des Tests davor (19 Uhr)
     await page.route(/\/api\/events\?/, async (r) => {
       const res = await r.fetch();
       const list = await res.json() as unknown[];

@@ -54,7 +54,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste. Nur Dateien aus der Karte lesen, die die Aufgabe braucht.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad/iPhone ansehen + e2e-Test.
 3. `npm run check` grün (bei UI-Änderung zusätzlich `npm run e2e` lokal grün) ⇒ Commit (Präfix, Attribution) ⇒ `git push`.
-   **Gewollt geänderte Optik (Bildvergleich):** nicht direkt auf `main`, sondern auf Zweig `claude/<thema>` pushen ⇒ dort „Referenzbilder“ starten (`gh api -X POST repos/dazzah87/kompass/actions/workflows/bilder.yml/dispatches -f ref=<zweig>`; legt die `*-ci.png` ab und startet danach selbst „Check“) ⇒ Check grün ⇒ `main` per Vorspulen nachziehen (`gh api -X PATCH repos/dazzah87/kompass/git/refs/heads/main -f sha=<commit>`). So ist `main` immer grün. Details: `docs/TESTING.md` → Bildvergleich.
+   **Gewollt geänderte Optik (Bildvergleich):** nicht direkt auf `main`, sondern auf Zweig `claude/<thema>` pushen ⇒ dort „Referenzbilder“ starten (`gh api -X POST repos/dazzah87/kompass/actions/workflows/bilder.yml/dispatches -f ref=<zweig>`; legt die `*-ci.png` ab und startet danach selbst „Check“) ⇒ Check grün ⇒ `main` per Vorspulen nachziehen (`git push origin <zweig>:main` – lehnt ab, wenn kein reines Vorspulen; Zweig danach löschen). So ist `main` immer grün. Details: `docs/TESTING.md` → Bildvergleich.
 4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
 
 ## Plugins (vom Nutzer installiert – passend einsetzen, im Bericht nennen)

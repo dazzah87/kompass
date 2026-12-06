@@ -75,6 +75,8 @@ Bitte **keinen** Port im Router freigeben.
 
 ## 5. iPad als Wand-Display
 
+Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und iPad Pro 13" ab M4). Ältere Versionen testet Kompass nicht.
+
 1. Safari → Adresse öffnen → mit dem **Wand-Display**-Login anmelden (bleibt ein Jahr angemeldet).
 2. Teilen → **Zum Home-Bildschirm** → App von dort starten (Vollbild ohne Browserleiste).
 3. iPad: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → **2 Minuten** (Kompass hält den Bildschirm tagsüber selbst wach und lässt ihn nachts im Ruhemodus ausgehen – spart Akku; braucht die https-Adresse, sonst **Nie**); Netzteil anschließen.

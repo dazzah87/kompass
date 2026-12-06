@@ -10,7 +10,7 @@ const nights = (from: string, to: string) => Math.round((Date.parse(to) - Date.p
 const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '').replace(/\s*\([A-Z, ]+\)$/, '');
 
 /** Worauf sich das Kind freuen kann (ab heute, höchstens `horizon` Tage voraus): eigener oder Familien-Urlaub,
- *  Geburtstage der Familie (eigener zuerst benannt), Beginn der Schulferien. Nächstes zuerst, höchstens `max`. */
+ *  Geburtstage der Familie (eigener zuerst benannt), Beginn der Schulferien, Termine mit „Vorfreude“ (Oma kommt, Weihnachten). Nächstes zuerst, höchstens `max`. */
 export function countdowns(events: Ev[], memberId: string, today: string, max = 3, horizon = 100): Countdown[] {
   const out: Countdown[] = [];
   for (const e of events) {
@@ -20,15 +20,20 @@ export function countdowns(events: Ev[], memberId: string, today: string, max = 
     if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🏖️', day, sleeps });
     else if (e.origin === 'birthday') out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
     else if (e.origin === 'holiday' && e.calendarName === 'Schulferien') out.push({ title: strip(e.title), icon: '🌞', day, sleeps });
+    else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🎉', day, sleeps });
   }
   const seen = new Set<string>();
   return out.sort((a, b) => a.sleeps - b.sleeps || a.title.localeCompare(b.title))
     .filter((c) => !seen.has(c.title + c.day) && seen.add(c.title + c.day)).slice(0, max);
 }
 
-/** Kindgerecht: „heute!“, „morgen!“, „noch 3-mal schlafen“ */
-export const sleepsLabel = (n: number) => (n === 0 ? 'heute!' : n === 1 ? 'morgen!' : `noch ${n}-mal schlafen`);
+/** Kindgerecht: „heute!“, „morgen!“, „übermorgen!“, „noch 3-mal schlafen“ („übermorgen“ verstehen Kinder ab etwa 5) */
+export const sleepsLabel = (n: number) => (n === 0 ? 'heute!' : n === 1 ? 'morgen!' : n === 2 ? 'übermorgen!' : `noch ${n}-mal schlafen`);
+
+/** Bis zu zwei Wochen ein Mond je Nacht zum Abzählen (Abstände schätzen Kinder erst ab etwa 7 Jahren sicher) */
+export const MOONS_UP_TO = 14;
 
 /** Zum Vorlesen: „Noch 3-mal schlafen bis Urlaub Ostsee.“ */
 export const countdownText = (list: Countdown[]) =>
-  list.map((c) => (c.sleeps === 0 ? `Heute: ${c.title}!` : c.sleeps === 1 ? `Morgen: ${c.title}!` : `Noch ${c.sleeps}-mal schlafen bis ${c.title}.`)).join(' ');
+  list.map((c) => (c.sleeps === 0 ? `Heute: ${c.title}!` : c.sleeps === 1 ? `Morgen: ${c.title}!` : c.sleeps === 2 ? `Übermorgen: ${c.title}!`
+    : `Noch ${c.sleeps}-mal schlafen bis ${c.title}.`)).join(' ');

@@ -180,6 +180,19 @@ test.describe('Kalender', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
 
+  test('„Vorfreude“: Schalter unter „Mehr“, steht danach in der Kurzfassung', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByLabel('Neu', { exact: true }).click();
+    await page.locator('.menu-item').first().click();
+    await page.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    const joy = page.getByRole('switch', { name: 'Vorfreude' });
+    await expect(joy).not.toBeChecked();
+    await joy.click();
+    await expect(joy).toBeChecked();
+    await expect(page.locator('.more-toggle')).toContainText('Vorfreude'); // Kurzfassung nennt es
+  });
+
   test('Tagesansicht: Pfeile blättern tageweise', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

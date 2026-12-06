@@ -101,6 +101,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   28: (db) => {
     for (const c of db.calendars ?? []) c.memberIds ??= c.memberId ? [c.memberId] : [];
   },
+  // Vorfreude-Schalter am Termin (LocalEvent.countdown, optional): nichts umzustellen – die höhere Version schützt
+  // den Rückweg beim Update (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
+  29: () => {},
 };
 
 export function migrate(raw: Old): Db {

@@ -48,4 +48,12 @@ describe('parseEvent', () => {
     expect(parseEvent({ title: 'Ostsee' }, prev)).toMatchObject({ v: { vacation: true } });
     expect(parseEvent({ vacation: false }, prev)).toMatchObject({ v: { vacation: undefined } });
   });
+
+  it('Vorfreude: Schalter wird gespeichert, bleibt beim Bearbeiten, lässt sich abwählen', () => {
+    expect(parseEvent({ ...timed, countdown: true })).toMatchObject({ ok: true, v: { countdown: true } });
+    expect(parseEvent({ ...timed, countdown: 'ja' })).toMatchObject({ ok: true, v: { countdown: undefined } });
+    const prev = { id: 'e', ...timed, allDay: false, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], countdown: true, createdBy: null, updatedAt: '' };
+    expect(parseEvent({ title: 'Oma kommt' }, prev)).toMatchObject({ v: { countdown: true } });
+    expect(parseEvent({ countdown: false }, prev)).toMatchObject({ v: { countdown: undefined } });
+  });
 });

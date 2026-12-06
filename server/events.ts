@@ -57,6 +57,7 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       skip: prev && prev.start === start && prev.repeat === repeat ? prev.skip : [],
       pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
       vacation: (typeof b.vacation === 'boolean' ? b.vacation : prev?.vacation ?? false) ? true : undefined,
+      countdown: (typeof b.countdown === 'boolean' ? b.countdown : prev?.countdown ?? false) ? true : undefined,
     },
   };
 }

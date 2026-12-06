@@ -119,7 +119,7 @@ test.describe('Wand-Display (Kinder)', () => {
     // noch zu teuer: Antippen sagt (vorgelesen), wie viele Sterne fehlen – ohne einzulösen
     const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
     await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
-    await tooMuch.click();
+    await tooMuch.click({ force: true }); // aria-disabled: Playwright würde sonst ewig warten – echte Tipps kommen an
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch \d+ Sterne\.$/);
     expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
@@ -178,9 +178,10 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByText('Nur mit Eltern-PIN')).toBeVisible();
   });
 
-  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; wird vorgelesen', async ({ page }) => {
+  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
     const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
+    await adminApi('/events', { title: 'Oma kommt', start: day(2), end: day(3), allDay: true, memberIds: [], countdown: true }); // Schalter „Vorfreude“
     await page.addInitScript(() => {
       (window as unknown as { spoken: string[] }).spoken = [];
       speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
@@ -193,8 +194,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(card).toContainText('noch 3-mal schlafen');
     await expect(card.locator('.moons')).toHaveText('🌙🌙🌙');
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
+    await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Noch 3-mal schlafen bis Urlaub Ostsee.');
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch 3-mal schlafen bis Urlaub Ostsee.');
   });
 
   test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {

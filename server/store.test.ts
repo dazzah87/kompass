@@ -285,14 +285,14 @@ describe('migrate v20 -> v21', () => {
   it('v26 → 27: Nummern bekommen leere Sprechzeiten, Adresse und Symbol (automatisch); Rest bleibt', () => {
     const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(29);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '' }]);
   });
 
   it('v27 → 28: Platzhalter 🙂 wird zu „kein Symbol“ (Anfangsbuchstabe); gewählte Symbole bleiben', () => {
     const old = { ...seed(), version: 27, members: [{ id: 'm-1', name: 'A', color: '#b8d8f8', emoji: '🙂' }, { id: 'm-2', name: 'B', color: '#f8c4c1', emoji: '🦊' }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(29);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.members.map((m) => m.emoji)).toEqual(['', '🦊']);
   });
 
@@ -300,8 +300,16 @@ describe('migrate v20 -> v21', () => {
     const cal = { name: 'X', account: '', provider: 'ics', enabled: true, url: 'https://x.example/a.ics', lastSync: null, lastError: null };
     const old = { ...seed(), version: 28, calendars: [{ ...cal, id: 'a', memberId: 'm-1' }, { ...cal, id: 'b', memberId: null }] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.version).toBe(29);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.calendars.map((c) => [c.memberId, c.memberIds])).toEqual([['m-1', ['m-1']], [null, []]]);
+  });
+
+  it('v29 → 30: Termine mit „Vorfreude“ – bestehende Termine bleiben unverändert', () => {
+    const e = { id: 'e1', title: 'Oma kommt', start: '2026-12-24', end: '2026-12-25', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const old = { ...seed(), version: 29, events: [e] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.events).toEqual([e]);
   });
 
   it('neue Einrichtung: Wetter aus', () => {

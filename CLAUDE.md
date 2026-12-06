@@ -15,7 +15,7 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst; Befehl
 | Thema | Dateien |
 |---|---|
 | Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts`; `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`), `server/store.ts` |
-| Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts`; Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
+| Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
 | Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `write.ts` schreiben), `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` |
 | Stundenplan | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |
@@ -25,10 +25,10 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst; Befehl
 | API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts` |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
-| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,ranks,choreTemplates,countdown,rewards}.ts` |
+| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,ranks,choreTemplates,countdown,rewards}.ts`, Pflege `server/todoMaintenance.ts` |
 | Urlaub, Nummern | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
-| Ortszeit | `shared/zone.ts` |
+| Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
 | Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk}.ts`, `shared/{problems,sleep}.ts`, `server/macSleep.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |

@@ -1,6 +1,6 @@
 // Kalender: Ansichten (Tag, Woche, 2 Wochen, Monat, iPhone-Liste), Termine anlegen/ziehen/wischen, Überschneidungen, Karte.
 import { join } from 'node:path';
-import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, expectTidyHeader, freshData } from './helpers.ts';
+import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, expectTidyHeader, freshData, noon } from './helpers.ts';
 
 freshData();
 
@@ -15,6 +15,17 @@ test.describe('Kalender', () => {
     await expectTidyHeader(page);
     await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
     await expectTidyHeader(page);
+  });
+
+  test('iPhone: Tagesliste bleibt beim Minutentakt, wo man hingescrollt hat', async ({ page }) => {
+    await page.clock.install({ time: noon() });
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    const list = page.locator('.agenda');
+    await expect(list.locator('.ag-head.today')).toBeVisible();
+    await list.evaluate((el) => { el.scrollTop = 0; });
+    await page.clock.runFor(2 * 60_000);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
   });
 
   test('Woche Mo–So ist die Startansicht', async ({ page }) => {

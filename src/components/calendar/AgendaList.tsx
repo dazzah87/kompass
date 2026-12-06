@@ -1,5 +1,6 @@
 import { addDays, isSameDay, startOfDay } from 'date-fns';
 import { MapPin, Plus, Repeat } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
@@ -13,13 +14,17 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
   const today = startOfDay(now);
   const groups = days.map((d) => ({ d, ev: eventsOn(events, d) }));
   const label = (d: Date) => (isSameDay(d, today) ? 'Heute' : isSameDay(d, addDays(today, 1)) ? 'Morgen' : fmt(d, 'EEEE'));
-  // Heutigen Tag in der Liste anspringen
-  const ref = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'start' });
+  // Heutigen Tag anspringen – nur beim Öffnen, Blättern oder Tagwechsel, nicht bei jedem Minutentakt
+  // (eine neue Ref-Funktion je Zeichnen sprang sonst jede Minute zurück zu „Heute“)
+  const todayRef = useRef<HTMLElement>(null);
+  const todayKey = dayKey(today);
+  const firstKey = days.length ? dayKey(days[0]) : '';
+  useEffect(() => { todayRef.current?.scrollIntoView({ block: 'start' }); }, [todayKey, firstKey]);
 
   return (
     <div className="agenda scroll">
       {groups.map(({ d, ev }) => (
-        <section key={dayKey(d)} className="ag-day" ref={isSameDay(d, today) ? ref : undefined}>
+        <section key={dayKey(d)} className="ag-day" ref={isSameDay(d, today) ? todayRef : undefined}>
           <div className={`ag-head${isSameDay(d, today) ? ' today' : ''}`}>
             <b>{label(d)}</b> <span>{fmt(d, 'd. MMMM')}</span>
             <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>

@@ -86,3 +86,15 @@ describe('Feiertage/Ferien an einem Tag (ein Weg für Stundenplan, Mein Tag, Url
     expect(isSchoolHoliday({ origin: 'local', calendarName: SCHOOL_HOLIDAYS })).toBe(false);
   });
 });
+
+describe('unglaubwürdige Ferien aus dem Netz', () => {
+  it('Zeiträume über 120 Tage werden verworfen statt tageweise über Jahrtausende zu laufen', () => {
+    const t0 = performance.now();
+    const out = segmentSchool([
+      { start: '0001-01-01', end: '9999-12-31', name: 'Kaputt', kind: 'school', regions: ['BE'] },
+      { start: '2026-07-09', end: '2026-08-22', name: 'Sommerferien', kind: 'school', regions: ['BE'] },
+    ]);
+    expect(out.map((i) => i.name)).toEqual(['Sommerferien']);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetElevation } from './elevation';
 import { getDb } from './store';
+import { MAX_WALL_EVENTS } from '../shared/types';
 import { testApp } from './test-utils';
 import { pruneThrottle, resetLoginThrottle } from './auth';
 import { fillThrottleForTest } from './throttle';
@@ -127,11 +128,29 @@ describe('Eltern-PIN', () => {
     expect((await unlock('4711')).status).toBe(200);
   });
 
+  it('richtige Eltern-PIN löscht die Fehlversuche des Kindes nicht', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    for (let i = 0; i < 4; i++) await unlock(String(1000 + i));
+    const now = Date.now();
+    vi.useFakeTimers({ now, toFake: ['Date'] });
+    try {
+      for (let i = 0; i < 2; i++) {
+        vi.setSystemTime(now + (i + 1) * 3600_000);
+        expect((await unlock('4711')).status).toBe(200); // Eltern entsperren
+        expect((await unlock('1234')).status).toBe(401);
+      }
+      for (let i = 0; i < 3; i++) await unlock(String(2000 + i));
+      expect((await unlock('4711')).status).toBe(429); // ohne Zurücksetzen längst über 5
+    } finally { vi.useRealTimers(); }
+  });
+
   it('viele gleichzeitige Versuche kommen nicht an der Bremse vorbei', async () => {
     await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
     const all = await Promise.all(Array.from({ length: 20 }, (_, i) => unlock(String(2000 + i))));
-    expect(all.filter((r) => r.status === 401)).toHaveLength(5); // nur 5 wirklich geprüft, der Rest gesperrt
-    expect(all.filter((r) => r.status === 429)).toHaveLength(15);
+    const checked = all.filter((r) => r.status === 401).length;
+    expect(checked).toBeGreaterThan(0);
+    expect(checked).toBeLessThanOrEqual(5); // höchstens 5 wirklich geprüft, der Rest gesperrt oder „gerade belegt“
+    expect(all.filter((r) => r.status === 429)).toHaveLength(20 - checked);
   });
 
   it('eine Flut von Fehlversuchen unter Zufallsnamen spült die PIN-Sperre nicht weg', async () => {
@@ -140,6 +159,27 @@ describe('Eltern-PIN', () => {
     fillThrottleForTest(Array.from({ length: 10_050 }, (_, i) => `u:zufall-${i}`)); // wie viele Logins mit Zufallsnamen
     pruneThrottle();
     expect((await unlock('4711')).status).toBe(429);
+  });
+
+  it('Kinder dürfen anlegen: ein vorhandener Urlaub wird ohne PIN nicht verändert, sondern ein eigener angelegt', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
+    const vac = (memberIds: string[], title = 'Urlaub') => ({ title, allDay: true, start: '2026-12-22', end: '2026-12-23', memberIds, vacation: true });
+    const first = (await t.call('POST', '/events', { cookie: admin, body: vac(['m-1']) })).json;
+    const r = await t.call('POST', '/events', { cookie: wall, body: vac([], 'Freizeitpark') });
+    expect(r.status).toBe(201);
+    expect(getDb().events.find((e) => e.id === first.id)).toMatchObject({ title: 'Urlaub', memberIds: ['m-1'] });
+  });
+
+  it('Wand-iPad ohne PIN kann nicht beliebig viele Termine anlegen', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
+    const me = getDb().users.find((u) => u.role === 'display')!.id;
+    const old = { ...ev, start: '2020-01-01', end: '2020-01-02' };
+    getDb().events.push(...Array.from({ length: MAX_WALL_EVENTS }, (_, i) => ({ ...old, id: `a${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never));
+    expect((await t.call('POST', '/events', { cookie: wall, body: ev })).status).toBe(201); // Vergangenes zählt nicht
+    const soon = { ...ev, start: '2099-01-01', end: '2099-01-02' };
+    getDb().events.push(...Array.from({ length: MAX_WALL_EVENTS }, (_, i) => ({ ...soon, id: `w${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never));
+    expect((await t.call('POST', '/events', { cookie: wall, body: ev })).status).toBe(400);
+    expect((await t.call('POST', '/events', { cookie: admin, body: ev })).status).toBe(201); // Eltern weiter
   });
 
   it('Schalter „Kinder dürfen anlegen“: Anlegen ohne PIN, Ändern/Löschen weiter nur mit PIN', async () => {

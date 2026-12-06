@@ -15,11 +15,14 @@ describe('Ersteinrichtung', () => {
     expect(r.status).toBe(200);
   });
 
-  it('bremst Raten des Codes', async () => {
+  it('bremst Raten des Codes je Gerät – ein Fremder sperrt die Einrichtung nicht für den Besitzer', async () => {
+    const fremd = { 'x-forwarded-for': '192.168.1.66' }; // über den Proxy auf localhost, z. B. tailscale serve
     const statuses: number[] = [];
-    for (let i = 0; i < 11; i++) statuses.push((await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN } })).status);
-    expect(statuses.slice(0, 10).every((s) => s === 403)).toBe(true);
-    expect(statuses[10]).toBe(429);
+    for (let i = 0; i < 6; i++) statuses.push((await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN }, headers: fremd })).status);
+    expect(statuses.slice(0, 5).every((s) => s === 403)).toBe(true);
+    expect(statuses[5]).toBe(429);
+    for (let i = 0; i < 12; i++) await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN }, headers: { 'x-forwarded-for': `192.168.1.${100 + i}` } });
+    expect((await t.call('POST', '/auth/setup', { body: { setupCode, ...ADMIN } })).status).toBe(200); // Besitzer am Mac
   });
 
   it('legt bei gleichzeitigen Anfragen nur EINEN Admin an', async () => {
@@ -69,7 +72,7 @@ describe('Login-Bremse', () => {
   it('räumt alte Zähler auf', async () => {
     for (let i = 0; i < 3; i++) await t.call('POST', '/auth/login', { body: { username: `zufall${i}`, password: 'x' } });
     expect(pruneThrottle(Date.now())).toBeGreaterThan(0);
-    expect(pruneThrottle(Date.now() + 60 * 60_000)).toBe(0);
+    expect(pruneThrottle(Date.now() + 60 * 60_000)).toBe(0); // Zufallsnamen: nach 15 Min. weg (echte Konten: ein Tag)
   });
 });
 

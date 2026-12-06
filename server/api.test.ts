@@ -48,6 +48,15 @@ describe('Anmeldung & Rollen', () => {
     expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch' } })).status).toBe(201);
   });
 
+  it('Foto-Grenze (2 MB) nur für das echte Foto-Hochladen und erst nach der Anmeldung', async () => {
+    const mb = 'x'.repeat(1024 * 1024);
+    const send = (path: string, method: string, cookie?: string) =>
+      t.app.request(`/api${path}`, { method, body: mb, headers: { 'content-type': 'image/jpeg', ...(cookie ? { cookie } : {}) } });
+    expect((await send('/irgendwas/photo', 'POST')).status).toBe(413); // ohne Login: kleine Grenze
+    expect((await send('/members/m-1/photo', 'PUT')).status).toBe(401); // ohne Login: gar nicht erst lesen
+    expect((await send('/members/m-1/photo', 'PUT', admin)).status).not.toBe(413);
+  });
+
   it('Zustand ist ohne Login abrufbar und verrät nichts – Version und Git-Stand nur angemeldet', async () => {
     const r = await t.app.request('/api/health');
     expect(r.status).toBe(200);

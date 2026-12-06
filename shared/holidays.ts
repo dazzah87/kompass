@@ -74,6 +74,12 @@ export function publicHolidays(year: number, region: Region): HolidayItem[] {
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 
+/** Längste glaubhafte Ferien (Sommerferien ~6–7 Wochen). Längeres aus dem Netz wird verworfen – sonst
+ *  liefe die tageweise Zusammenfassung über Jahrtausende. */
+export const MAX_HOLIDAY_DAYS = 120;
+export const plausibleSpan = (start: string, end: string) =>
+  end >= start && Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`) <= MAX_HOLIDAY_DAYS * 86400_000;
+
 /**
  * Schulferien mehrerer Laender fuer die Anzeige zusammenfassen: gleichnamige Ferien werden tageweise
  * zu Abschnitten mit derselben Laender-Menge. Beispiel: BE 19.–31.10., BB/HH 20.–30.10.
@@ -82,7 +88,7 @@ export function publicHolidays(year: number, region: Region): HolidayItem[] {
 export function segmentSchool(items: HolidayItem[]): HolidayItem[] {
   const byName = new Map<string, Map<string, Set<Region>>>();
   for (const i of items) {
-    if (i.kind !== 'school') continue;
+    if (i.kind !== 'school' || !plausibleSpan(i.start, i.end)) continue;
     const days = byName.get(i.name) ?? new Map<string, Set<Region>>();
     byName.set(i.name, days);
     for (let d = new Date(`${i.start}T00:00:00Z`); key(d) <= i.end; d = plus(d, 1)) {

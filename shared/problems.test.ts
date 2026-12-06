@@ -38,5 +38,6 @@ describe('backupProblem', () => {
   it('Speichern klappt nicht: Hinweis auch ohne zweiten Ort', () => {
     expect(backupProblem({ ...off, saveError: 'ENOSPC: no space left on device' })).toMatchObject({ id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern' });
     expect(backupProblem({ ...off, saveError: null })).toBeNull();
+    expect(backupProblem({ ...off, restoredFrom: 'db-2026-12-02.json' })?.detail).toMatch(/db-2026-12-02\.json/);
   });
 });

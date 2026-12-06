@@ -125,7 +125,7 @@ Bricht es ab, steht der Grund dabei. Die häufigsten:
 - **„↩ zurück zu …“** – die neue Version ließ sich nicht installieren, bauen oder starten. Das Update geht dann **automatisch zur vorherigen Version zurück** und startet sie wieder; Kompass läuft weiter wie vorher. Hatte die neue Version den Datenstand schon umgestellt, legt es dafür die Kopie von vor dem Update zurück (der kurze Stand danach bleibt als Sicherung in `data/backups/`). Die Zeilen darüber zeigen den Grund – bitte weitergeben. Das nächste `npm run update` versucht es erneut.
 - **Protokoll**: wird beim Neustart des Dienstes (also bei jedem Update) auf 5 MB begrenzt; Älteres steht in `server.log.1`.
 
-Zeigt der Browser danach noch die alte Ansicht: einmal neu laden (⌘ + Shift + R).
+Offene Geräte (Wand-iPad, iPhones, Browser am Mac) holen sich die neue Version danach selbst: beim Öffnen oder Neuladen sofort, sonst in der nächsten Ruhepause (2 Minuten ohne Tippen). Grafiken und Seite fragt der Browser bei jedem Laden neu an. Nur das Symbol auf dem Home-Bildschirm übernimmt iOS erst, wenn man Kompass dort entfernt und neu hinzufügt.
 
 ## Sicherung
 

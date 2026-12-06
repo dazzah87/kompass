@@ -62,6 +62,17 @@ export function offsiteBackup(dbFile: string, now = new Date()): Promise<string 
   return busy;
 }
 
+let later: NodeJS.Timeout | null = null;
+/** Einmal nachholen (höchstens ein Zeitgeber gleichzeitig; hält den Prozess nicht am Leben) */
+function refreshLater(dbFile: string, ms: number) {
+  if (later) return;
+  later = setTimeout(() => { later = null; void offsiteBackup(dbFile); }, ms + 1000);
+  later.unref();
+}
+
+/** Für Tests: geplantes Nachholen verwerfen */
+export const cancelRefresh = () => { if (later) clearTimeout(later); later = null; };
+
 /** Für Tests: auf eine laufende Sicherung warten */
 export const offsiteSettled = () => busy ?? Promise.resolve(null);
 
@@ -73,7 +84,11 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     // Den Ordner selbst nicht anlegen: fehlt er (z. B. USB-Stick abgezogen), soll das auffallen
     if (!existsSync(cfg.dir)) throw new Error(`Ordner für die Sicherung fehlt: ${cfg.dir}`);
     const file = join(cfg.dir, `kompass-${today(now)}.json.enc`);
-    if (existsSync(file) && now.getTime() - (await stat(file)).mtimeMs < REFRESH_MS) { lastError = null; return null; }
+    if (existsSync(file)) {
+      const age = now.getTime() - (await stat(file)).mtimeMs;
+      // Noch frisch: nicht jetzt, aber sobald die Stunde um ist – sonst fehlen die letzten Änderungen des Tages
+      if (age < REFRESH_MS) { lastError = null; refreshLater(dbFile, REFRESH_MS - age); return null; }
+    }
     // Erst vollständig in eine Zwischendatei, dann in einem Schritt umbenennen: bricht das Schreiben ab
     // (Strom weg, Absturz), bleibt die bisherige Tageskopie heil
     const tmp = `${file}.tmp`;

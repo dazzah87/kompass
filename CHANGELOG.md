@@ -8,6 +8,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Fotos in der Sicherung am zweiten Ort:** Die verschlüsselte Tageskopie enthält jetzt auch die Personenfotos; `npm run restore` spielt sie mit zurück. Ältere Sicherungen (nur Daten) lassen sich weiter zurückspielen.
 - **Probelauf fürs Zurückspielen:** `npm run restore -- --probe <datei>` prüft, ob sich eine Sicherung öffnen und zurückspielen ließe, und ändert nichts (Kompass darf dabei laufen).
 - **Wand-iPad holt neue Versionen selbst:** Die App fragt stündlich nach einer neuen Version und lädt neu, sobald 2 Minuten niemand getippt hat und kein Fenster offen ist.
+- **Nach `npm run update` keine alten Grafiken mehr:** Seite, Icons und Manifest fragt der Browser bei jedem Laden neu an (nur Dateien mit Prüfwert im Namen bleiben gespeichert). Offene Geräte merken den Neustart des Kompass-Rechners und holen die neue Version sofort; wer gerade die Seite öffnet oder neu lädt, sieht sie direkt.
+- **Sicherung am zweiten Ort holt nach:** Änderungen kurz nach der letzten stündlichen Kopie landen nach Ablauf der Stunde auch ohne weiteres Speichern dort.
+- **Hinweis „Daten aus einer Sicherung geladen“**, wenn `db.json` beim Start defekt war.
 - **Hinweis „Kompass kann gerade nicht speichern“** oben in den Einstellungen, wenn `db.json` sich nicht schreiben lässt (z. B. Platte voll).
 - **Kalender-Link für mehrere Personen:** Unter jedem Link-Kalender steht „Für wen?“ mit allen Personen zum Antippen – z. B. Vater und Sohn für den Vereinskalender. Die Termine gehören dann beiden (Farbe der ersten Person, Filter je Person findet sie); sehen können sie alle. Keine Auswahl = ganze Familie (grau). Behoben: Wer bisher im Auswahlfeld eine Person wählte, schob den Kalender in deren Karte – er verschwand aus der Liste „Kalender für die ganze Familie“. Jetzt bleibt er, wo er verbunden wurde. Datenstand 29.
 - **Link zum Original bei Kalender-Abos:** Bringt ein Abo-Termin einen Link mit (iCal-Feld URL), steht im Termin ein Knopf dazu – bei SpielerPlus „Zu-/Absage in SpielerPlus“. Nur https-Links; am Wand-iPad ausgeblendet (würde Kompass verlassen).
@@ -35,6 +38,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Behoben
 - **Sicherung stört Laden und Speichern nicht mehr:** Schlug beim Start die tägliche Sicherung fehl (Platte voll, Ordner gesperrt), wurde die heile `db.json` als „defekt“ beiseitegelegt und eine ältere Sicherung geladen. Jetzt landet der Fehler nur im Log.
 - **Speicherfehler beenden den Dienst nicht mehr:** statt Absturz (und ggf. Neustart-Schleife) ein Eintrag im Log und ein neuer Versuch nach 30 Sekunden. `db.json` wird vor dem Ersetzen fest auf die Platte geschrieben (Strom weg ⇒ alte Datei bleibt heil).
+- **Defekte `db.json` ohne Sicherung:** Kompass startet nicht mehr mit leerer Familie (die sonst auch die Kopie am zweiten Ort überschrieben hätte), sondern meldet den Fehler und nennt `npm run restore`.
+- **Tagessicherung** wird erst vollständig in eine Zwischendatei kopiert – ein Abbruch (Platte voll) hinterlässt keine halbe Datei mehr, die den Tag als gesichert markiert.
 - **Zurückspielen:** lehnt Sicherungen aus einer neueren Kompass-Version ab (Kompass würde sonst nicht mehr starten) und ersetzt `db.json` in einem Schritt.
 - **Programmfehler im Browser** (z. B. „undefined is not an object“) werden wieder ans Server-Log gemeldet; nur Netzfehler bleiben außen vor.
 

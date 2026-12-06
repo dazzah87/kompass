@@ -1,4 +1,4 @@
-// Neue Kompass-Version auf Geräten, die nie neu laden (Wand-iPad): stündlich nachsehen,
+// Neue Kompass-Version auf allen Geräten: nach einem Neustart des Kompass-Rechners (npm run update) und stündlich nachsehen,
 // dann neu laden – aber erst, wenn gerade niemand tippt oder ein Fenster offen hat.
 
 /** So oft fragt die App beim Kompass-Rechner nach einer neuen Version */
@@ -8,8 +8,17 @@ export const IDLE_BEFORE_RELOAD_MS = 2 * 60_000;
 /** Noch beschäftigt? Dann so viel später erneut versuchen */
 export const RELOAD_RETRY_MS = 30_000;
 
-/** Jetzt neu laden? Nur ohne offenes Fenster/Eingabefeld und nach einer Ruhepause. */
-export const reloadNow = (now: number, lastInput: number, busy: boolean) => !busy && now - lastInput >= IDLE_BEFORE_RELOAD_MS;
+/** Seite gerade erst (neu) geladen: dann sofort die neue Version zeigen statt erst die alte */
+export const JUST_LOADED_MS = 15_000;
+
+/** Jetzt neu laden? Nur ohne offenes Fenster/Eingabefeld – direkt nach dem Öffnen sofort, sonst nach einer Ruhepause. */
+export const reloadNow = (now: number, lastInput: number, busy: boolean, loadedAt = -Infinity) =>
+  !busy && (now - loadedAt < JUST_LOADED_MS || now - lastInput >= IDLE_BEFORE_RELOAD_MS);
+
+/** Sofort beim Kompass-Rechner nach einer neuen Version fragen (z. B. nachdem er nach „npm run update“ wieder da ist) */
+export function checkForUpdate() {
+  navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => undefined);
+}
 
 /** Gerade offen: ein Fenster (Termin, „Mein Tag“, Suche …) oder ein Eingabefeld mit Cursor */
 export function isBusy(doc: Document): boolean {

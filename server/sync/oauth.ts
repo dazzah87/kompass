@@ -30,17 +30,19 @@ export const isOAuthProvider = (p: string): p is OAuthProvider => p === 'google'
 /** Diese Adresse muss bei Google/Microsoft exakt so eingetragen sein. PUBLIC_URL (z. B. Tailscale-Adresse) hat Vorrang. */
 export const redirectUri = (p: OAuthProvider, origin: string) => `${(process.env.PUBLIC_URL || origin).replace(/\/$/, '')}/api/sync/oauth/${p}/callback`;
 
-interface Pending { provider: OAuthProvider; memberId: string | null; verifier: string; redirect: string; at: number }
+/** `sessionId`: nur die Sitzung, die das Verbinden gestartet hat, darf es abschließen (sonst ließe sich ein fremdes
+ *  Konto per weitergeleitetem Rückkehr-Link unterschieben). */
+interface Pending { provider: OAuthProvider; memberId: string | null; sessionId: string; verifier: string; redirect: string; at: number }
 const pending = new Map<string, Pending>();
 const b64url = (b: Buffer) => b.toString('base64url');
 
 /** Anmelde-Adresse beim Anbieter; merkt sich state + PKCE-Verifier fuer 10 Minuten. */
-export function startUrl(p: OAuthProvider, origin: string, memberId: string | null): string {
+export function startUrl(p: OAuthProvider, origin: string, memberId: string | null, sessionId: string): string {
   for (const [k, v] of pending) if (Date.now() - v.at > 10 * 60_000) pending.delete(k);
   const state = b64url(randomBytes(24));
   const verifier = b64url(randomBytes(48));
   const redirect = redirectUri(p, origin);
-  pending.set(state, { provider: p, memberId, verifier, redirect, at: Date.now() });
+  pending.set(state, { provider: p, memberId, sessionId, verifier, redirect, at: Date.now() });
   const q = new URLSearchParams({
     client_id: creds(p).id, redirect_uri: redirect, response_type: 'code', scope: CFG[p].scope, state,
     code_challenge: b64url(createHash('sha256').update(verifier).digest()), code_challenge_method: 'S256', ...CFG[p].extra,
@@ -75,10 +77,10 @@ export function emailFromIdToken(idToken?: string): string {
 }
 
 /** Rueckkehr vom Anbieter: state pruefen, Code gegen Tokens tauschen. */
-export async function finish(p: OAuthProvider, code: string, state: string) {
+export async function finish(p: OAuthProvider, code: string, state: string, sessionId: string) {
   const s = pending.get(state);
   pending.delete(state);
-  if (!s || s.provider !== p || Date.now() - s.at > 10 * 60_000) throw new SyncError('Anmeldung abgelaufen – bitte erneut versuchen');
+  if (!s || s.provider !== p || s.sessionId !== sessionId || Date.now() - s.at > 10 * 60_000) throw new SyncError('Anmeldung abgelaufen – bitte erneut versuchen');
   const t = await tokenRequest(p, { grant_type: 'authorization_code', code, redirect_uri: s.redirect, code_verifier: s.verifier });
   return {
     memberId: s.memberId,

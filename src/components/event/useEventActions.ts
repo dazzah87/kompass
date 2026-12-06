@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { ensureParent } from '../../lib/pinGate';
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, WriteTarget } from '../../../shared/types';
@@ -28,11 +29,14 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const day = existing ? dayKey(parseISO(existing.start)) : '';
   const dayLabel = day ? fmt(parseISO(day), 'd. MMMM') : '';
 
+  // Ein Schlüssel je geöffnetem Formular: nochmal „Speichern“ nach Zeitüberschreitung legt keinen zweiten Termin an.
+  // getRandomValues statt randomUUID – geht auch ohne https (Wand-iPad im Heimnetz).
+  const [writeId] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
   const save = useMutation({
     mutationFn: ({ v, target }: { v: EventInput; target: WriteTarget | null }): Promise<unknown> =>
       local ? api.updateEvent(local.id, v)
         : remote ? api.updateRemoteEvent(remote, v)
-          : target ? api.addRemoteEvent(target, v) : api.addEvent(v),
+          : target ? api.addRemoteEvent(target, v, writeId) : api.addEvent(v),
     onSuccess: (r) => {
       // Server hat den Urlaub mit einem vorhandenen über dieselben Tage zusammengelegt
       const j = r as { joined?: boolean; title?: string } | null;

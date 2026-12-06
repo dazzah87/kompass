@@ -1,6 +1,6 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
 import { TZ } from '../store.ts';
-import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { wallTime } from './ics.ts';
 
 const BASE = 'https://graph.microsoft.com/v1.0';
@@ -88,8 +88,11 @@ export const microsoft: Adapter = {
     return out;
   },
 
-  async create(acc, cal, ev) {
-    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: toGraph(ev, true) });
+  // transactionId: Outlook legt bei wiederholtem Senden desselben Schlüssels keinen zweiten Termin an
+  // (https://learn.microsoft.com/en-us/graph/api/calendar-post-events, Eigenschaft „transactionId“)
+  async create(acc, cal, ev, writeId) {
+    const body = writeId ? { ...toGraph(ev, true), transactionId: writeId } : toGraph(ev, true);
+    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body });
   },
 
   async update(acc, _cal, t, ev) {
@@ -98,6 +101,10 @@ export const microsoft: Adapter = {
 
   async remove(acc, _cal, t, scope) {
     const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
-    await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    try {
+      await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    } catch (e) {
+      if (!(e instanceof SyncError && e.status === 404)) throw e; // schon gelöscht (z. B. zweites Antippen) = erledigt
+    }
   },
 };

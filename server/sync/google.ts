@@ -1,6 +1,6 @@
 // Google Calendar API v3
 import { TZ } from '../store.ts';
-import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { api, SyncError, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { toRRule } from './rrule.ts';
 
 const BASE = 'https://www.googleapis.com/calendar/v3';
@@ -53,8 +53,17 @@ export const google: Adapter = {
     return out;
   },
 
-  async create(acc, cal, ev) {
-    await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: toGoogle(ev, true) });
+  // Eigene Termin-ID aus dem Schlüssel: ein zweites Anlegen mit derselben ID lehnt Google mit 409 ab – der Termin
+  // steht dann schon da (https://developers.google.com/calendar/v3/reference/events/insert, Feld „id“)
+  async create(acc, cal, ev, writeId) {
+    const id = writeId ? writeKey(writeId) : undefined;
+    try {
+      await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: { ...toGoogle(ev, true), id } });
+    } catch (e) {
+      if (!(id && e instanceof SyncError && e.status === 409)) throw e;
+      // steht schon da (erster Versuch kam an) – auf den Stand dieses Formulars bringen, falls inzwischen geändert
+      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGoogle(ev, true) });
+    }
   },
 
   async update(acc, cal, t, ev) {
@@ -64,6 +73,10 @@ export const google: Adapter = {
   async remove(acc, cal, t, scope) {
     // Ein Vorkommen loeschen = diese Instanz absagen; ganze Serie = Haupttermin loeschen
     const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
-    await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    try {
+      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    } catch (e) {
+      if (!(e instanceof SyncError && e.status === 410)) throw e; // schon gelöscht (z. B. zweites Antippen) = erledigt
+    }
   },
 };

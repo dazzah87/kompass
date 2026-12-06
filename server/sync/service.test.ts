@@ -65,6 +65,41 @@ describe('Sync mit Google (simuliert)', () => {
     expect(post?.body).toMatchObject({ summary: 'Training', recurrence: ['RRULE:FREQ=WEEKLY'] });
   });
 
+  it('nochmal Speichern nach Zeitüberschreitung legt keinen zweiten Termin an (Google)', async () => {
+    const ids = new Set<string>();
+    let slow = true;
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST' && String(input).includes('/calendars/primary/events')) {
+        const id = JSON.parse(String(init.body)).id as string;
+        const dup = ids.has(id);
+        ids.add(id); // Google legt an – die Antwort geht aber beim ersten Mal unterwegs verloren
+        if (slow) { slow = false; return Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); }
+        if (dup) return Promise.resolve(new Response(JSON.stringify({ error: { message: 'The requested identifier already exists.' } }), { status: 409 }));
+      }
+      if (init?.method === 'PATCH' && [...ids].some((id) => String(input).endsWith(`/events/${id}`))) {
+        calls.push({ method: 'PATCH', url: String(input), body: JSON.parse(String(init.body)) });
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      }
+      return fakeGoogle(input, init);
+    }));
+    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z', writeId: 'formular-1234567890ab' };
+    const first = await t.call('POST', '/sync/events', { cookie: admin, body });
+    expect(first.status).toBe(502);
+    expect(first.json.error).toMatch(/noch einmal speichern/);
+    expect((await t.call('POST', '/sync/events', { cookie: admin, body })).status).toBe(201);
+    expect(ids.size).toBe(1); // ein Termin, nicht zwei
+    expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ summary: 'Training' }); // auf den Stand des Formulars gebracht
+    expect([...ids][0]).toMatch(/^[0-9a-f]{64}$/); // Googles erlaubte Zeichen (base32hex)
+  });
+
+  it('zweites Löschen eines schon gelöschten Google-Termins (410) gilt als erledigt', async () => {
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => init?.method === 'DELETE'
+      ? Promise.resolve(new Response(JSON.stringify({ error: { message: 'Resource has been deleted' } }), { status: 410 }))
+      : fakeGoogle(input, init)));
+    const ref = { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false };
+    expect((await t.call('POST', '/sync/events/delete', { cookie: admin, body: { ref, scope: 'one', start: '2026-12-04T09:00:00Z' } })).status).toBe(200);
+  });
+
   it('nur Eltern dürfen Online-Kalender ändern, das Wand-Display nicht', async () => {
     const { cookie: wall } = await t.userCookie(admin, 'wand', 'display');
     const ev = { title: 'x', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z' };
@@ -145,6 +180,18 @@ describe('Sync mit Google (simuliert)', () => {
     expect(broken.lastError).toBeNull();
     // Termin aus einem Neben-Kalender: „Konto · Kalender“, ohne Person
     expect(again.find((e) => e.calendarId === 'k')).toMatchObject({ calendarName: 'kaputt@gmail.com · Schule', memberIds: [] });
+  });
+
+  it('ein kaputter und ein guter Kalender im selben Konto: Fehler bleibt stehen, statt bei jedem Abgleich zu flackern', async () => {
+    const acc = getDb().accounts[0]!;
+    acc.calendars = [{ id: 'k', name: 'Schule', enabled: true, writable: true }, { id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }];
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes('/calendars/k/') ? Promise.resolve(new Response('{}', { status: 500 })) : fakeGoogle(input, init)));
+    await pollOnce();
+    expect(acc.lastError).toBeTruthy();
+    const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(ev.map((e) => e.title)).toContain('Zahnarzt'); // der gute Kalender kommt trotzdem
+    expect(acc.lastError).toBeTruthy();
   });
 
   it('zwischengespeichert: zweiter Abruf im selben Zeitraum fragt Google nicht erneut', async () => {

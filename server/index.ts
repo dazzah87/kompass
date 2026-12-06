@@ -6,6 +6,9 @@ import { serve } from '@hono/node-server';
 // versteht Anfuehrungszeichen und Kommentare; bereits gesetzte Variablen haben Vorrang.
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+const { stampConsole } = await import('./logTime.ts');
+stampConsole(console);
+
 const { initStore, flush } = await import('./store.ts');
 const { setupCode, setupRequired } = await import('./auth.ts');
 const { createApp } = await import('./app.ts');
@@ -24,6 +27,13 @@ const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.
   if (setupRequired()) console.log(`\n  ► Ersteinrichtung – Einrichtungscode: ${setupCode}\n`);
 });
 
-for (const sig of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(sig, () => { flush(); server.close(); process.exit(0); });
-}
+// Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
+const stop = (code: number) => {
+  const saved = flush();
+  if (!saved) console.error('Beim Beenden konnte db.json nicht gespeichert werden – Änderungen seit dem letzten Speichern fehlen.');
+  server.close();
+  process.exit(saved ? code : 1);
+};
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => stop(0));
+// Unerwarteter Absturz: erst noch speichern, dann mit Fehlercode enden (launchd startet neu)
+process.on('uncaughtException', (e) => { console.error('Unerwarteter Fehler:', e); stop(1); });

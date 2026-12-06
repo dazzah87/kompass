@@ -54,6 +54,7 @@ export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>)
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const msg = error ? errorText(error) : null;
   const changed = acc.lastError !== msg;
+  if (changed && msg) console.warn(`[sync] ${acc.provider}: ${msg}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;
   if (!msg) acc.lastSync = nowIso();
   save(...(changed ? (['calendars'] as const) : []));
@@ -82,17 +83,23 @@ function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent)
 
 /** Alle synchronisierten Termine im Zeitraum. Fehler eines Kontos blockieren die anderen nicht. */
 export async function remoteEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
-  const jobs = getDb().accounts.flatMap((acc) => acc.calendars.filter((c) => c.enabled).map(async (cal) => {
-    try {
-      const entry = await load(acc, cal.id, from, to);
-      if (acc.lastError) setStatus(acc, null);
-      return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
-    } catch (e) {
-      setStatus(acc, e);
-      return [];
-    }
+  // Status je Konto erst nach allen Kalendern setzen: sonst wechselt ein Konto mit einem kaputten und einem guten
+  // Kalender bei jedem Abruf zwischen „Fehler“ und „ok“ – und jede Änderung lädt alle Geräte neu.
+  const out = await Promise.all(getDb().accounts.map(async (acc) => {
+    let error: unknown = null;
+    const lists = await Promise.all(acc.calendars.filter((c) => c.enabled).map(async (cal) => {
+      try {
+        const entry = await load(acc, cal.id, from, to);
+        return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
+      } catch (e) {
+        error ??= e;
+        return [];
+      }
+    }));
+    if (error || acc.lastError) setStatus(acc, error);
+    return lists.flat();
   }));
-  return (await Promise.all(jobs)).flat();
+  return out.flat();
 }
 
 /** Kalenderliste eines Kontos (neu) laden; Auswahl bleibt erhalten. */
@@ -108,6 +115,7 @@ export async function pollOnce(): Promise<boolean> {
   const { from, to } = windowNow();
   let changed = false;
   for (const acc of getDb().accounts) {
+    let error: unknown = null;
     for (const cal of acc.calendars.filter((c) => c.enabled)) {
       const k = key(acc.id, cal.id);
       const before = pollHash.get(k);
@@ -118,11 +126,11 @@ export async function pollOnce(): Promise<boolean> {
           changed = true;
           cache.set(k, entry); // ein größeres, älteres Fenster ist jetzt veraltet ⇒ beim nächsten Abruf neu laden
         }
-        setStatus(acc, null);
       } catch (e) {
-        setStatus(acc, e);
+        error ??= e;
       }
     }
+    setStatus(acc, error); // einmal je Konto (erster Fehler zählt), siehe remoteEvents
   }
   if (changed) notify('events');
   return changed;

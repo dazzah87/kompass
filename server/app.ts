@@ -11,6 +11,7 @@ import { MAX_PHOTO_BYTES } from '../shared/image.ts';
 import { authenticate, isHttps, resolve, type Env } from './auth.ts';
 import { apiRoutes } from './routes/index.ts';
 import { testingRoutes } from './routes/testing.ts';
+import { saveStatus } from './store.ts';
 
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
@@ -50,7 +51,11 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
 
   // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
   // Version und Git-Stand nur für Angemeldete (verrät sonst Fremden, welcher Stand läuft)
-  app.get('/api/health', (c) => c.json(resolve(c) ? { ok: true, startedAt: STARTED_AT, version: APP_VERSION, ...GIT } : { ok: true, startedAt: STARTED_AT }));
+  // ok = Daten lassen sich speichern; sonst 503, damit Docker und Dienst-Prüfung „krank“ sehen statt still Daten zu verlieren
+  app.get('/api/health', (c) => {
+    const ok = saveStatus() === null;
+    return c.json(resolve(c) ? { ok, startedAt: STARTED_AT, version: APP_VERSION, ...GIT } : { ok, startedAt: STARTED_AT }, ok ? 200 : 503);
+  });
 
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));

@@ -4,7 +4,7 @@ import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
 import { eventsFromIcs } from '../calendar.ts';
 import { request, type RawResponse } from '../net.ts';
 import { TZ } from '../store.ts';
-import { SyncError, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
+import { SyncError, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
 import { addExdate, buildIcs } from './ics.ts';
 import { decode, first, has, responses } from './xml.ts';
 
@@ -94,9 +94,16 @@ export const caldav: Adapter = {
     });
   },
 
-  async create(acc, cal, ev) {
-    const uid = `${randomUUID()}@kompass`;
-    await dav(acc, new URL(`${uid}.ics`, cal.endsWith('/') ? cal : `${cal}/`).toString(), 'PUT', buildIcs(uid, ev, TZ), { 'If-None-Match': '*' });
+  // UID aus dem Schlüssel + „If-None-Match: *“: ein zweites Anlegen trifft dieselbe Datei und wird mit 412 abgelehnt
+  async create(acc, cal, ev, writeId) {
+    const uid = `${writeId ? writeKey(writeId).slice(0, 32) : randomUUID()}@kompass`;
+    const url = new URL(`${uid}.ics`, cal.endsWith('/') ? cal : `${cal}/`).toString();
+    try {
+      await dav(acc, url, 'PUT', buildIcs(uid, ev, TZ), { 'If-None-Match': '*' });
+    } catch (e) {
+      if (!(writeId && e instanceof SyncError && e.status === 412)) throw e;
+      await dav(acc, url, 'PUT', buildIcs(uid, ev, TZ)); // steht schon da (eigene UID) – auf den Stand dieses Formulars bringen
+    }
   },
 
   async update(acc, cal, t: RemoteHandle, ev) {
@@ -111,6 +118,10 @@ export const caldav: Adapter = {
       await dav(acc, url, 'PUT', addExdate(cur.body, t.start, t.allDay), cur.etag ? { 'If-Match': cur.etag } : {});
       return;
     }
-    await dav(acc, url, 'DELETE', undefined, t.etag ? { 'If-Match': t.etag } : {});
+    try {
+      await dav(acc, url, 'DELETE', undefined, t.etag ? { 'If-Match': t.etag } : {});
+    } catch (e) {
+      if (!(e instanceof SyncError && e.status === 404)) throw e; // schon gelöscht = erledigt
+    }
   },
 };

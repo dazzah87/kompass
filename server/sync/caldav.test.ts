@@ -62,6 +62,17 @@ describe('CalDAV / iCloud', () => {
     expect(sent[1]).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
   });
 
+  it('mit Schlüssel gegen Doppelanlage: gleiche Datei, zweites Anlegen (412) gilt als erledigt', async () => {
+    const ev = { title: 'Neu', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z', allDay: false, repeat: 'none' as const, repeatUntil: null };
+    await caldav.create(acc(), CAL, ev, 'formular-1234567890ab');
+    let once = true;
+    override = () => (once ? ((once = false), { status: 412, body: '' }) : undefined);
+    await caldav.create(acc(), CAL, ev, 'formular-1234567890ab');
+    expect(sent[1]!.url).toBe(sent[0]!.url);
+    expect(sent[2]).toMatchObject({ method: 'PUT', url: sent[0]!.url }); // ohne Bedingung: auf den Stand des Formulars bringen
+    expect(sent[2]!.headers['If-None-Match']).toBeUndefined();
+  });
+
   it('Passwort nur an die eigene Domain (iCloud-Unterserver ja, fremde nein)', () => {
     expect(sameSite(new URL('https://p42-caldav.icloud.com/x'), 'https://caldav.icloud.com')).toBe(true);
     expect(sameSite(new URL('https://caldav.icloud.com.evil.example/x'), 'https://caldav.icloud.com')).toBe(false);

@@ -1,5 +1,5 @@
 // API: Familien-Einstellungen (Wand-Display: nur Design) und Personen.
-import { lockedWall } from '../elevation.ts';
+import { lockedWall, parentUse } from '../elevation.ts';
 import { Hono } from 'hono';
 import { parseBirthday } from '../../shared/birthdays.ts';
 import { mergeSettings } from '../../shared/settings.ts';
@@ -20,6 +20,7 @@ export const familyRoutes = new Hono<Env>()
   .get('/settings', (c) => c.json(getDb().settings))
   // Ausführliche Prüfung in mergeSettings; das Wand-Display darf nur das Design umschalten
   .put('/settings', whole<SettingsPatch>(), (c) => {
+    parentUse(c);
     getDb().settings = mergeSettings(getDb().settings, c.req.valid('json'), lockedWall(c.get('user'), c.get('session'))); // Wand-iPad: nur Design, außer im Eltern-Modus
     save('settings');
     return c.json(getDb().settings);

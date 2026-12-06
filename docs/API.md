@@ -17,6 +17,8 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 
 ## Endpunkte
 
+> **Wand-iPad (Kinder):** Termine anlegen/ändern/löschen, Aufgaben ändern, Essensplan, Aufräumen und Eltern-Bereiche antworten ohne Eltern-Modus mit `403 {error, pin: true}` – die App fragt dann nach der Eltern-PIN (`POST /pin/unlock`) und wiederholt die Aktion. Jede erfolgreiche Änderung im Eltern-Modus verlängert ihn wieder auf 2 Minuten; die Antwort trägt dann den Kopf `X-Parent-Left` (Restzeit in ms), damit die App die Anzeige nachzieht.
+
 | Methode | Pfad | Rolle | Zweck |
 |---|---|---|---|
 | GET | `/auth/status` | – | `{setupRequired, user}` |
@@ -45,15 +47,13 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/sync/events` `{accountId, calendarId, writeId?, …Termin}` | Eltern | Termin im Online-Kalender anlegen (`writeId` je Formular: erneutes Senden legt nichts doppelt an) |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 400 Tage – die Urlaubsansicht fragt ein Jahr ab) |
-
-> **Wand-iPad (Kinder):** Termine anlegen/ändern/löschen, Aufgaben ändern, Essensplan, Aufräumen und Eltern-Bereiche antworten ohne Eltern-Modus mit `403 {error, pin: true}` – die App fragt dann nach der Eltern-PIN (`POST /pin/unlock`) und wiederholt die Aktion.
-
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` – Urlaub (`vacation`) über genau dieselben Tage wie ein vorhandener wird mit ihm zusammengelegt („Urlaub gemeinsam“, Antwort 200 mit `joined: true`) |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |
 | GET · PUT/DELETE | `/timetables` · `/timetables/:memberId` `{validFrom, periods:[{start,end}], cells:{"1-0":{subject, room?}}, cellsB?, abStart?, previousValidFrom?}` | alle · Eltern | Stundenplan (Tag 1–5 = Mo–Fr, Stunde ab 0). A/B-Wochen: `cellsB` = B-Woche, `abStart` = Montag einer A-Woche (Pflicht mit `cellsB`, wird auf Montag gerundet). Bis 3 Pläne pro Person, je `validFrom` (`YYYY-MM-DD` oder `null` = ohne Startdatum); PUT ersetzt den Plan mit gleichem Datum, `previousValidFrom` = beim Bearbeiten das alte Datum. DELETE `?validFrom=` löscht nur diesen Plan, ohne Angabe alle |
 | GET/POST/PATCH/DELETE | `/todos[/:id]` | alle (Löschen: Eltern; Wand-iPad: nur abhaken, Anlegen/Ändern mit Eltern-PIN oder Schalter `wall.kidsCreate`) | `list`: `chores`/`todo`/`shopping`; `repeat`: `none`/`daily`/`school` (an Schultagen: Mo–Fr ohne Feiertage/Schulferien)/`weekly`/`monthly`; `{done:true}` hakt ab (Aufgabe für alle: `{done:true, by:memberId}` ⇒ Stern an dieses Kind; am Wand-iPad heute angelegte Aufgaben geben erst ab morgen Sterne). Einkauf: steht der Artikel schon offen auf der Liste, kommt er mit `duplicate: true` zurück (200) statt doppelt. `remind` (nur Eltern): `{time:'HH:MM'}` + je nach `repeat` `date` (einmalig), `weekday` 1–7 (wöchentlich) oder `monthDay` 1–28 (monatlich); Unpassendes ⇒ `null`. Push, solange offen |
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen |
 | GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total, spendable}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer); `seen` = höchste schon gefeierte Stufe (−1 = keine) |
+| POST | `/todos/stars/:memberId/seen` `{index}` | alle | Beförderung gefeiert ⇒ auf keinem Gerät noch einmal (nur höher, nie zurück); Index ab der letzten Stufe endlos weiter („Weltentdecker 2“ …) |
 | GET | `/rewards` | alle | `{rewards, redemptions}` – Belohnungen und Eingelöstes (offen + letzte 60 Tage) |
 | POST/PATCH/DELETE | `/rewards[/:id]` | Eltern | Belohnung `{title, icon, cost}` (1–2000 Sterne, max. 30) |
 | POST | `/rewards/:id/redeem` `{memberId}` | alle | einlösen – nur wenn eingeschaltet (`todos.rewards`) und genug Sterne zum Einlösen (`spendable` bei `/todos/stars`) |
@@ -65,7 +65,6 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS` |
-| POST | `/todos/stars/:memberId/seen` `{index}` | alle | Beförderung gefeiert ⇒ auf keinem Gerät noch einmal (nur höher, nie zurück); Index ab der letzten Stufe endlos weiter („Weltentdecker 2“ …) |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |
 | GET | `/stream` | alle | Server-Sent Events: `change` mit Bereich (`todos`, `events`, …) |

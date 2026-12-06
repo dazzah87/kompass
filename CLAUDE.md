@@ -5,7 +5,7 @@ Nutzer: **macOS** (zsh, Homebrew), Projekt unter `~/Developer/Kompass`, läuft a
 UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer: Deutsch, knapp, ohne Fachjargon.
 
 ## Befehle
-- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest → build → smoke-test
+- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest mit Abdeckungs-Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen (schneller als alles)
 - `npm run e2e` – Oberflächen-Tests im Browser (`e2e/*.spec.ts` je Bereich, Hilfen in `e2e/helpers.ts`, iPad/iPhone); läuft auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173
@@ -71,7 +71,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 - Online-Kalender ändern nur Eltern; Wand-Display (Kinder) darf ohne PIN nur abhaken, „Mein Tag“ und Belohnungen einlösen. **Eltern-PIN** (Einstellungen → Kinder, nur am Eltern-Gerät festzulegen): Löschen, Ändern, Anlegen und Einstellungen am Wand-iPad nur nach PIN ⇒ 2 Min. Eltern-Modus (`server/elevation.ts`, Wächter `wallPin`/`wallCreate` in `routes/util.ts`; App fragt zentral über `src/lib/pinGate.ts`). Schalter `wall.kidsCreate` erlaubt Kindern das Anlegen (für später, wenn sie lesen). Keine Termine ziehen am Wand-iPad.
 - Aufgaben „an Schultagen“: Mo–Fr ohne Feiertage/Schulferien (`isSchoolDay` in `shared/todos.ts`; Server `isFreeDay`, App über Ferien-Einträge im Kalender).
 - Sterne: am Wand-iPad selbst angelegte Aufgaben erst ab dem nächsten Tag; Aufgaben „für alle“ in „Mein Tag“ geben dem Kind den Stern. Stufen reichen über gut ein Jahr, danach endlos. **Belohnungen** (Reiter Kinder, anfangs aus): Eltern legen fest, Kinder lösen in „Mein Tag“ ein (verbraucht nur Sterne zum Einlösen, nie die Stufe); Wand-iPad nimmt nur in den ersten 10 Min. zurück.
-- „Mein Tag“ ist der Bereich der Kinder (keine eigene Kinder-App): „Vorlesen“ (eingebaute Sprachausgabe, lokal), Countdown für Vorfreude (`shared/countdown.ts`, `todos/KidCountdown.tsx`; Urlaub, Geburtstage, Ferienbeginn, „noch N-mal schlafen“, Schalter `todos.countdown`, anfangs an).
+- „Mein Tag“ ist der Bereich der Kinder (keine eigene Kinder-App): „Vorlesen“ (eingebaute Sprachausgabe, lokal), Countdown für Vorfreude (`shared/countdown.ts`, `todos/KidCountdown.tsx`; Urlaub, Geburtstage, Ferienbeginn und Termine mit Schalter „Vorfreude“ (`LocalEvent.countdown`), „übermorgen“, „noch N-mal schlafen“, Schalter `todos.countdown`, anfangs an).
 - Stundenplan mit A/B-Wochen (im Wechsel, „Diese Woche ist A/B“ legt die Startwoche fest). Urlaubstage je Elternteil (= Person mit eigenem Login) in der Urlaubsansicht.
 - Wichtige Nummern: mit Sprechzeiten und Adresse (mehrzeilig), **kein Anruf-Knopf**; Symbol automatisch aus dem Namen (Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑 …) oder selbst gewählt.
 - Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
@@ -94,7 +94,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 3. **Jede Änderung beweisen**: Logik ⇒ Test, der vorher fehlschlägt bzw. die Lücke zeigt (Gegenprobe: Fix entfernen ⇒ Test rot); UI ⇒ Screenshot ansehen (iPad 1180×820 und iPhone 390×844) und Wichtiges als Test in der passenden `e2e/<bereich>.spec.ts`; Bugfix ⇒ Ursache benennen.
 4. **Nichts als erledigt melden, was nicht gelaufen ist**: Ausgaben von Tests/Check wirklich lesen; Zahlen (Tests, Dateien) nur aus echter Ausgabe.
 5. **Abschlussbericht trennt**: *geprüft* (wie) · *nicht prüfbar* (z. B. echte Google-Konten, Netz in der Sandbox) · *offen*. Fehlendes in Screenshots erklären (z. B. kein Netz ⇒ kein Wetter), nicht übergehen.
-6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade in CLAUDE.md/docs existieren, jede Route in `docs/API.md` steht und `.env.example` zum Code passt. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
+6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade ab `src/`, `server/`, `shared/`, `docs/`, `scripts/` in CLAUDE.md/README/CONTRIBUTING/SECURITY/docs existieren, genannte `npm run …` in `package.json` stehen, jede Route (Anfang) in `docs/API.md` steht, deren Tabelle am Stück ist und `.env.example` zum Code passt. Kurzpfade (`settings/…`) prüft er nicht. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
 
 ## Stolperstellen
 - Sandbox ohne Internet zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: dort mit simulierten Antworten testen und im Bericht als *nicht prüfbar* nennen.

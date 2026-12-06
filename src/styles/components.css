@@ -28,7 +28,7 @@
 .item-wrap > .item.swiping { transition: none; }
 .item-del { position: absolute; inset: 0; border-radius: 14px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 18px;
   font-weight: 700; color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--app)); }
-.item-wrap.armed .item-del { background: var(--danger); color: #fff; }
+.item-wrap.armed .item-del { background: var(--danger); color: var(--on-danger); }
 .sep { font-size: 12px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 14px 4px 8px; }
 .addbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .addbar input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--app); padding: 0 14px; outline: none; }

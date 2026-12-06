@@ -42,7 +42,8 @@ export function Sidebar() {
       <MoreButton extra={extra} dot={problems.length > 0} />
       <div className="spacer" />
       <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
-      <button className={`fab press${view === 'settings' ? ' hide-on-settings' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu"><Plus size={30} strokeWidth={2.6} /></button>
+      {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
+      <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu"><Plus size={30} strokeWidth={2.6} /></button>
       {fab && (
         <Popover anchor={fab} onClose={() => setFab(null)} up>
           <button className="menu-item" onClick={() => pick(() => openEvent({ start: new Date() }))}><CalendarPlus size={20} /> Termin</button>

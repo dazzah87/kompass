@@ -111,15 +111,20 @@ test.describe('Wand-Display (Kinder)', () => {
     // zweiter Stern, falls noch eine Karte offen ist (im Gesamtlauf haben frühere Tests schon Sterne gesammelt)
     const second = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') });
     if (await second.count()) await second.first().click();
-    await expect(day.getByRole('button', { name: /Belohnungen · ⭐ [1-9]/ })).toBeVisible();
-    await day.getByRole('button', { name: /Belohnungen/ }).click();
+    await expect(day.locator('.kid-stars')).toHaveText(/⭐ [1-9]/);
+    await day.getByRole('button', { name: 'Belohnungen' }).click(); // eine Sternzahl oben, keine zweite am Knopf
     const balance = page.locator('.reward-balance');
     await expect(balance).toHaveText(/⭐ [1-9]/);
     const have = Number((await balance.textContent())!.replace(/\D/g, ''));
-    await expect(page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ })).toBeDisabled();
+    // noch zu teuer: Antippen sagt (vorgelesen), wie viele Sterne fehlen – ohne einzulösen
+    const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
+    await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
+    await tooMuch.click({ force: true }); // aria-disabled: Playwright würde sonst ewig warten – echte Tipps kommen an
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch \d+ Sterne\.$/);
     expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
     await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe('Eis essen eingelöst. Sag den Eltern Bescheid!');
     await page.waitForTimeout(600);
     await expect(balance).toHaveText(`⭐ ${have - 1}`);
     await expect(page.locator('.reward-pending .note')).toHaveCount(1);
@@ -173,9 +178,10 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByText('Nur mit Eltern-PIN')).toBeVisible();
   });
 
-  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; wird vorgelesen', async ({ page }) => {
+  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
     const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
+    await adminApi('/events', { title: 'Oma kommt', start: day(2), end: day(3), allDay: true, memberIds: [], countdown: true }); // Schalter „Vorfreude“
     await page.addInitScript(() => {
       (window as unknown as { spoken: string[] }).spoken = [];
       speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
@@ -188,8 +194,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(card).toContainText('noch 3-mal schlafen');
     await expect(card.locator('.moons')).toHaveText('🌙🌙🌙');
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
+    await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Noch 3-mal schlafen bis Urlaub Ostsee.');
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch 3-mal schlafen bis Urlaub Ostsee.');
   });
 
   test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {

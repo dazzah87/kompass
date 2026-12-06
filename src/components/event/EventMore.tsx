@@ -7,11 +7,13 @@ import type { TargetOption } from '../../lib/targets';
 import { Switch } from '../ui';
 import { TargetPicker } from './TargetPicker';
 
-export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, schoolHolidays, vacations, targets }: {
+export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, schoolHolidays, vacations, joy, targets }: {
   f: EventForm; setF: (f: EventForm) => void; multi: boolean; setMulti: (v: boolean) => void;
   isRemote: boolean; toRemote: boolean; schoolHolidays: boolean;
   /** Urlaubsansicht eingeschaltet ⇒ Schalter „Urlaub“ anbieten (nur eigene Termine; Online-Termine: „Urlaub“ im Titel) */
   vacations: boolean;
+  /** Countdown in „Mein Tag“ eingeschaltet ⇒ Schalter „Vorfreude“ anbieten (nur eigene Termine) */
+  joy: boolean;
   /** Kalender-Auswahl, wenn sie vorbelegt ist (sonst steht sie oben, weil gewaehlt werden muss) */
   targets?: { options: TargetOption[]; value: string | null; onChange: (k: string) => void };
 }) {
@@ -46,6 +48,12 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
             <label className="row pause-row">
               <span className="grow">Urlaub<small className="hint"> – erscheint in der Urlaubsansicht</small></span>
               <Switch on={f.vacation} onChange={(vacation) => set({ vacation })} label="Urlaub" />
+            </label>
+          )}
+          {joy && !toRemote && !isRemote && (
+            <label className="row pause-row">
+              <span className="grow">Vorfreude<small className="hint"> – Countdown für die Kinder in „Mein Tag“</small></span>
+              <Switch on={f.countdown} onChange={(countdown) => set({ countdown })} label="Vorfreude" />
             </label>
           )}
           <div className="field"><input value={f.location} onChange={(e) => set({ location: e.target.value })} placeholder="Ort" maxLength={120} aria-label="Ort" /></div>

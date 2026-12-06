@@ -5,6 +5,8 @@ import { weekRow } from '../../../shared/kidday';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { api } from '../../api';
 import { cssVars } from '../ui';
+import { promotedText } from '../../../shared/kidSay';
+import { canSpeak, speak } from '../../lib/speak';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
 /** week = Sterne dieser Woche, als kleine Reihe (die große Zahl oben zeigt alle Sterne) */
@@ -19,6 +21,7 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
       const p = promotion(prev.current, total, seen);
       if (p) {
         setParty(p);
+        if (canSpeak()) speak(promotedText(p.name)); // auch ohne Lesen: neue Stufe hören
         // sofort hier merken (kein zweites Mal, falls die Antwort dauert), dann am Server fuer alle Geraete
         qc.setQueryData<Record<string, { seen: number }>>(['stars'], (o) => o && { ...o, [memberId]: { ...o[memberId], seen: rankFor(total).index } });
         api.rankSeen(memberId, rankFor(total).index).finally(() => qc.invalidateQueries({ queryKey: ['stars'] }));

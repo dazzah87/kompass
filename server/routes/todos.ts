@@ -1,6 +1,6 @@
 // API: Aufgaben, Listen (Einkauf ohne Doppelte) und Essensplan.
 import { kidTodoPatch } from '../../shared/pin.ts';
-import { lockedWall, pinRequired } from '../elevation.ts';
+import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { spendable } from '../../shared/rewards.ts';
 import { Hono } from 'hono';
 import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
@@ -74,6 +74,7 @@ export const todoRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     // Wand-iPad (Kinder): abhaken ja – umbenennen, anderen zuweisen usw. nur mit Eltern-PIN
     if (!kidTodoPatch(b) && lockedWall(c.get('user'), c.get('session'))) return pinRequired(c);
+    if (!kidTodoPatch(b)) parentUse(c);
     if (b.done !== undefined && b.done !== t.done) {
       t.done = b.done;
       t.doneAt = b.done ? nowIso() : null;

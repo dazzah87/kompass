@@ -19,7 +19,7 @@ export function LoginScreen() {
       <form onSubmit={(e) => { e.preventDefault(); login.mutate(); }}>
         <div className="logo"><CompassMark size={56} /></div>
         <h1>Anmelden</h1>
-        <p className="hint" style={{ marginTop: 0 }}>Familien-Dashboard</p>
+        <p className="hint" style={{ marginTop: 0 }}>Familienkalender</p>
         <div className="field"><label htmlFor="u">Benutzername</label>
           <input id="u" autoComplete="username" autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} /></div>
         <div className="field"><label htmlFor="p">Passwort</label>
@@ -42,7 +42,7 @@ export function SetupScreen() {
       <form onSubmit={(e) => { e.preventDefault(); if (!mismatch) setup.mutate(); }}>
         <div className="logo"><CompassMark size={56} /></div>
         <h1>Willkommen 👋</h1>
-        <p className="hint" style={{ marginTop: 0 }}>Lege das <b>Superadmin-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Docker-Log).</p>
+        <p className="hint" style={{ marginTop: 0 }}>Lege das <b>Verwalter-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Docker-Log).</p>
         <div className="field"><label>Einrichtungscode</label><input value={f.setupCode} onChange={(e) => set({ setupCode: e.target.value })} autoCapitalize="characters" autoCorrect="off" /></div>
         <div className="field"><label>Benutzername</label><input value={f.username} onChange={(e) => set({ username: e.target.value.toLowerCase() })} autoCapitalize="none" autoComplete="username" /></div>
         <div className="field"><label>Anzeigename</label><input value={f.displayName} onChange={(e) => set({ displayName: e.target.value })} placeholder="z. B. Admin" /></div>

@@ -3,7 +3,7 @@
 ## Prüfskript
 
 ```bash
-npm run check      # tsc → eslint (0 Warnungen) → vitest + Abdeckung → vite build → smoke-test
+npm run check      # tsc → eslint (0 Warnungen) → vitest + Abdeckungs-Schwellen → vite build → Startpaket-Größe (Grenze in scripts/check.sh; sonst über src/components/lazy.tsx nachladen) → smoke-test
 ```
 
 Nur wenn alles grün ist, gilt eine Änderung als fertig.
@@ -17,7 +17,7 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `shared/settings.test.ts`, `shared/palette.test.ts` | Einstellungs-Validierung, Migration alter Einstellungen, Farben |
 | `server/auth.test.ts` | Passwort-Hashing, Regeln |
 | `server/calendar.test.ts` | iCal: Wiederholungen, Zeitzonen, Ganztägiges, Abgesagtes, URL-Prüfung |
-| `server/store.test.ts`, `server/backup.test.ts` | Datei-Migration v1→v10, Rücksetzen wiederkehrender Aufgaben; tägliche Sicherung, Wiederherstellung bei defekter Datei, Downgrade-Schutz |
+| `server/store.test.ts`, `server/backup.test.ts` | Datei-Migration von v1 bis zur aktuellen `DB_VERSION` (`server/schema.ts`), Rücksetzen wiederkehrender Aufgaben; tägliche Sicherung, Wiederherstellung bei defekter Datei, Downgrade-Schutz |
 | `server/permissions.test.ts` | **Rechte-Matrix:** jede API-Route × jede Rolle (ohne Login, Wand-Display, Eltern, Admin). Neue Route ohne Eintrag ⇒ Test rot |
 | `server/robustness.test.ts` | kaputte/feindliche Eingaben an **jede** Schreib-Route: nie 500, keine Prototyp-Verschmutzung, Datei bleibt gültig |
 | `server/net.test.ts` | SSRF-Schutz: private Adressen in jeder Schreibweise (IPv4-in-IPv6, NAT64, 6to4, Teredo), Weiterleitungen, Größenlimit |
@@ -59,10 +59,10 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/kalender.spec.ts`, `e2e/aufgaben.spec.ts`, `e2e/einstellungen.spec.ts`, `e2e/stundenplan.spec.ts`, `e2e/app.spec.ts`, `e2e/wand.spec.ts` (Wand-Display: abhaken ja, löschen und ziehen nein, „Mein Tag“), `e2e/urlaub.spec.ts` (Urlaubsansicht), `e2e/visual.spec.ts` (Bildvergleich).
+`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall); Bildvergleich in `e2e/visual.spec.ts`.
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
-Das Zurücksetzen (`POST /api/test/reset`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
+Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
 Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
 
 ### Bildvergleich

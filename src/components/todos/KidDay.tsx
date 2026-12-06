@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak } from '../../lib/speak';
+import { KID_RETRY } from '../../../shared/kidSay';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
 import { countdownText, type Countdown } from '../../../shared/countdown';
@@ -18,7 +19,7 @@ import { cssVars, Face, overlay } from '../ui';
 /** soon = Countdown für Vorfreude (leer = aus) */
 export function KidDay({ member, todos, soon = [], onClose }: { member: Member; todos: Todo[]; soon?: Countdown[]; onClose: () => void }) {
   const { toggle } = useTodoMutations();
-  const { settings, me } = useApp();
+  const { settings, me, toast } = useApp();
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
   const [shop, setShop] = useState(false);
@@ -36,7 +37,10 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const tap = (t: Todo) => {
     if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t)) { setBurst(t.id); window.setTimeout(() => setBurst(null), 900); }
-    toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) });
+    toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) }, {
+      // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
+      onError: () => { setBurst(null); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
+    });
   };
   return overlay(
     <div className="kidday" style={cssVars({ '--c': member.color })} role="dialog" aria-label={`Mein Tag – ${member.name}`}>
@@ -78,7 +82,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           );
         })}
         <div className="kid-actions">
-          {settings.todos.rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={22} /> Belohnungen · ⭐ {count?.spendable ?? 0}</button>}
+          {settings.todos.rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={22} /> Belohnungen</button>}
           {settings.todos.templates && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
         </div>
       </div>

@@ -1,6 +1,7 @@
 // Eltern-Modus am Wand-iPad: nach richtiger Eltern-PIN darf diese Sitzung kurz wie ein Elternteil handeln.
 // Nur im Speicher (nach Neustart wieder gesperrt), je Sitzung, läuft von selbst ab.
 import type { Context } from 'hono';
+import type { Env } from './auth.ts';
 import { ELEVATION_MS } from '../shared/pin.ts';
 import { getDb } from './store.ts';
 
@@ -15,6 +16,11 @@ export function elevatedUntil(sessionId: string, now = Date.now()): number | nul
   if (u <= now) { until.delete(sessionId); return null; }
   return u;
 }
+/** Eltern-Modus gleitend: wer im Eltern-Modus etwas ändert, bekommt wieder die volle Zeit (sonst endet er mitten im
+ *  Tippen). Gibt das neue Ende zurück – oder null, wenn die Sitzung nicht entsperrt ist. */
+export function touchElevation(sessionId: string, now = Date.now()): number | null {
+  return elevatedUntil(sessionId, now) === null ? null : elevate(sessionId, now);
+}
 /** Nur für Tests */
 export const resetElevation = () => until.clear();
 
@@ -22,4 +28,11 @@ export const resetElevation = () => until.clear();
 export const lockedWall = (user: { role: string }, session: { id: string }) => user.role === 'display' && elevatedUntil(session.id) === null;
 /** Kinder dürfen am Wand-iPad anlegen (Einstellung) – sonst nur im Eltern-Modus */
 export const kidsMayCreate = () => getDb().settings.wall.kidsCreate;
+/** Eltern-Modus wird für diese Anfrage gebraucht und ist an ⇒ merken (verlängert ihn danach, `auth.ts`). Wahr, wenn so. */
+export function parentUse(c: Context<Env>): boolean {
+  const { user, session } = c.var;
+  if (user.role !== 'display' || lockedWall(user, session)) return false;
+  c.set('parentAct', true);
+  return true;
+}
 export const pinRequired = (c: Context) => c.json({ error: 'Nur mit Eltern-PIN', pin: true as const }, 403);

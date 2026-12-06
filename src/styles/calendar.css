@@ -7,7 +7,7 @@
 .dayhead .num { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border-radius: 16px; font-size: 20px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
 /* Heute (Rot nur für Heute/Jetzt): „Sa., (5) Heute“ – Ziffer weiß auf roter Pille */
 .dayhead.today .dh-wd, .dayhead .dh-today { color: var(--accent); }
-.dayhead.today .num { background: var(--accent); color: #fff; }
+.dayhead.today .num { background: var(--accent); color: var(--on-accent); }
 .dayhead .dh-today { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .dayhead.weekend:not(.today) .num { color: var(--muted); }
 .dayhead .add { margin-left: auto; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
@@ -44,7 +44,8 @@
 .blk.short .bm { order: -1; flex-wrap: nowrap; margin: 0; flex: none; }
 /* Sehr schmale Spalten (mehrere Termine gleichzeitig): nur der Titel, keine halben Uhrzeiten */
 .blk { container-type: inline-size; }
-@container (max-width: 64px) { .blk .bm { display: none; } .blk .bt { font-size: 12.5px; } }
+/* … kleiner und mit weniger Rand, damit kurze Wörter („Brunch“) nicht mitten im Wort umbrechen */
+@container (max-width: 64px) { .blk .bm { display: none; } .blk .bt { font-size: 12px; margin-inline: -4px; } }
 .badge {
   position: absolute; right: 4px; bottom: 4px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; font-size: 10px; font-weight: 700;
   display: grid; place-items: center; background: var(--cs); color: #fff; opacity: 0.85;
@@ -146,7 +147,9 @@
 @container (max-width: 80px) { .mkw-l { display: none; } }
 @container (max-width: 125px) {
   .mchip { flex-direction: column; align-items: stretch; gap: 0; }
+  .mchip .mtt { hyphens: manual; -webkit-hyphens: manual; } /* „Yoga…“ statt „Yog-…“ */
 }
+.mchip .mwhen:empty { display: none; } /* ganztägig: keine Zeile für die Uhrzeit */
 
 /* Ziehen: lange halten, dann verschieben; Griff unten = Dauer ändern */
 .blk.can-drag { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

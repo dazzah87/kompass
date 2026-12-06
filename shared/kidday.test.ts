@@ -114,7 +114,7 @@ describe('Vorlesen', () => {
     expect(readAloud('Nutzer 1', [t('🦷 Zähne putzen', false, '19:30'), t('Bett machen'), t('Lesen', true)]))
       .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um 19 Uhr 30. Bett machen.');
     expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe('Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um 18 Uhr.');
-    expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Super, Nutzer 1! Du hast alles geschafft.');
+    expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Geschafft, Nutzer 1! Du hast heute an alles gedacht.');
     expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });
 });

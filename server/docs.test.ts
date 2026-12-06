@@ -7,7 +7,7 @@ import { testApp } from './test-utils';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
-const DOCS = ['CLAUDE.md', 'README.md', ...readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+const DOCS = ['CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', ...readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
 const walk = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') || e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : []));
 const CODE = ['server', 'shared', 'src'].flatMap(walk).filter((f) => !f.endsWith('.test.ts'));
@@ -27,6 +27,26 @@ describe('Doku verweist nur auf echte Dateien', () => {
       expect(missing, `${doc} nennt Dateien, die es nicht gibt`).toEqual([]);
     });
   }
+});
+
+describe('Doku nennt nur echte npm-Befehle', () => {
+  const scripts = Object.keys((JSON.parse(read('package.json')) as { scripts: Record<string, string> }).scripts);
+  for (const doc of DOCS) {
+    it(doc, () => {
+      const named = [...read(doc).matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1] ?? '');
+      expect(named.filter((n) => !scripts.includes(n)), `${doc} nennt npm-Befehle, die es nicht gibt`).toEqual([]);
+    });
+  }
+});
+
+describe('docs/API.md: Tabelle am Stück', () => {
+  it('nach der Kopfzeile keine Unterbrechung (sonst zeigt GitHub den Rest als Text)', () => {
+    const lines = read('docs/API.md').split('\n');
+    const head = lines.findIndex((l) => l.startsWith('| Methode |'));
+    const end = lines.findIndex((l, i) => i > head && !l.startsWith('|'));
+    const rest = lines.slice(end).filter((l) => l.startsWith('| ') && /`\//.test(l));
+    expect(rest, 'Tabellenzeilen nach einer Unterbrechung').toEqual([]);
+  });
 });
 
 describe('docs/API.md passt zu den Routen', () => {

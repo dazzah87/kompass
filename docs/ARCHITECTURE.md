@@ -36,7 +36,7 @@
 - **contacts** = Wichtige Nummern (`shared/contacts.ts`), Nummer nur Ziffern/Leerzeichen/`+ / - ( )`; Sprechzeiten `hours` und Adresse `address` (mehrzeiliger Text), Symbol `icon` (`''` = automatisch per `contactIcon`). Kein Anruf-Link.
 - **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 → … → v27), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 bis `DB_VERSION` in `server/schema.ts`), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

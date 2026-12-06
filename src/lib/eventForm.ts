@@ -19,6 +19,8 @@ export interface EventForm {
   pauseInHolidays: boolean;
   /** Urlaub (Urlaubsansicht) */
   vacation: boolean;
+  /** Vorfreude: im Countdown in „Mein Tag“ */
+  countdown: boolean;
   location: string;
   notes: string;
 }
@@ -32,7 +34,7 @@ function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'm
   const base = {
     title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
     repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '', pauseInHolidays: e.pauseInHolidays ?? false,
-    vacation: e.vacation ?? false,
+    vacation: e.vacation ?? false, countdown: e.countdown ?? false,
   };
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
   const s = new Date(e.start);
@@ -46,7 +48,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   if (src.vacation) {
     const date = dayKey(src.start);
     return { title: 'Urlaub', allDay: true, date, endDate: dayKey(src.end ?? addDays(src.start, 6)), from: '09:00', to: '10:00',
-      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, location: '', notes: '' };
+      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, countdown: false, location: '', notes: '' };
   }
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;
@@ -54,7 +56,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   const end = addHours(start, 1);
   return {
     title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: format(start, 'HH:mm'), to: format(end, 'HH:mm'),
-    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, location: '', notes: '',
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, countdown: false, location: '', notes: '',
   };
 }
 
@@ -67,6 +69,7 @@ export function formToInput(f: EventForm): EventInput | string {
     repeat: f.repeat, repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
     pauseInHolidays: f.repeat !== 'none' && f.pauseInHolidays,
     vacation: f.vacation,
+    countdown: f.countdown,
   };
   if (f.allDay) {
     const last = f.endDate < f.date ? f.date : f.endDate;
@@ -113,6 +116,7 @@ export const isMultiDay = (f: EventForm) => f.endDate !== f.date;
 export function moreSummary(f: EventForm, repeatLabel: (r: EventRepeat) => string, calendar?: string): string {
   return [
     f.vacation && 'Urlaub',
+    f.countdown && 'Vorfreude',
     f.repeat !== 'none' && repeatLabel(f.repeat) + (f.pauseInHolidays ? ', nicht in den Ferien' : ''),
     f.location.trim(),
     f.notes.trim() && 'Notiz',

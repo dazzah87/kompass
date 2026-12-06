@@ -42,6 +42,23 @@ describe('Erinnerungen', () => {
     expect((await t.call('GET', '/push/subscriptions', { cookie: admin })).json).toEqual([]);
   });
 
+  it('Kind löst am Wand-iPad eine Belohnung ein ⇒ Eltern-Handys bekommen Bescheid (das Wand-iPad nicht)', async () => {
+    getDb().pushSubs = [];
+    const p = phone();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub });
+    const wall = (await t.userCookie(admin, 'wand-belohnung', 'display')).cookie;
+    await t.call('PUT', '/settings', { cookie: admin, body: { todos: { rewards: true } } });
+    const kid = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 3' } })).json.id as string;
+    getDb().starTotals[kid] = 30;
+    const eis = (await t.call('POST', '/rewards', { cookie: admin, body: { title: 'Eis essen', icon: '🍦', cost: 20 } })).json.id as string;
+    sent.length = 0;
+    expect((await t.call('POST', `/rewards/${eis}/redeem`, { cookie: wall, body: { memberId: kid } })).status).toBe(201);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    const msg = decrypt(sent[0]!.body, p);
+    expect(msg.title).toBe('🍦 Nutzer 3 hat eine Belohnung eingelöst');
+    expect(msg.body).toMatch(/^„Eis essen“/);
+  });
+
   it('lehnt fremde Adressen und kaputte Schluessel ab', async () => {
     const p = phone();
     for (const body of [

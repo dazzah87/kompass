@@ -41,8 +41,8 @@ export function GeneralSettings() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" />
           <button className="btn" type="submit">Suchen</button>
         </form>
-        {places.isError && <div className="note err">Suche fehlgeschlagen</div>}
-        {places.data?.length === 0 && <div className="note">Nichts gefunden</div>}
+        {places.isError && <div className="note err">Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.</div>}
+        {places.data?.length === 0 && <div className="note">Kein Ort „{q.trim()}“ gefunden. Mit Postleitzahl versuchen?</div>}
         {places.data?.map((g) => (
           <button key={`${g.lat},${g.lon}`} className="list-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => pick(g)}>
             <div className="grow"><b>{g.name}</b><span className="hint">{g.detail}</span></div>

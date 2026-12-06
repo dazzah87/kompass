@@ -15,6 +15,8 @@ import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
 import { CrowdBlock } from './CrowdBlock';
 import { crowds } from '../../lib/crowd';
+import { gridStartHour, timedSpans } from '../../lib/gridScroll';
+
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
@@ -28,12 +30,19 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const bars = useMemo(() => allDayBars(events, days), [events, days]);
   const clashes = useMemo(() => conflictIds(events), [events]);
 
-  // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten
+  // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten – ohne laufende Termine abzuschneiden.
+  // Termine kommen oft erst nach dem Oeffnen: bis zum ersten eigenen Scrollen/Tippen wird nachgezogen.
   const firstKey = dayKey(days[0] ?? now);
+  const spans = useMemo(() => timedSpans(events, days), [events, days]);
+  const touched = useRef(false);
+  useLayoutEffect(() => { touched.current = false; }, [firstKey, n]);
   useLayoutEffect(() => {
-    if (body.current) body.current.scrollTop = Math.max(0, now.getHours() - 2 - from) * H;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Blaettern/Ansichtswechsel scrollen
-  }, [firstKey, n, H]);
+    const el = body.current;
+    if (!el || touched.current) return;
+    el.scrollTop = (gridStartHour(now.getHours() + now.getMinutes() / 60, from, spans, el.clientHeight / H) - from) * H;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Uhrzeit nur beim Blaettern/neuen Terminen neu bewerten
+  }, [firstKey, n, H, spans, from]);
+  const touch = () => { touched.current = true; };
 
   const newAt = (day: Date, e: React.MouseEvent<HTMLDivElement>) => {
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
@@ -62,7 +71,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
           ))}
         </div>
       </div>
-      <div className="tg-body" ref={body}>
+      <div className="tg-body" ref={body} onPointerDown={touch} onTouchStart={touch} onWheel={touch} onKeyDown={touch}>
         <div className="tg-inner">
           <div className="tg-cols">
             <div className="hours">

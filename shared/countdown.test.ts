@@ -25,9 +25,21 @@ describe('Countdown für Vorfreude', () => {
     expect(countdowns(events, 'kind', '2026-12-05', 9, 10).map((c) => c.title)).toEqual(['Nutzer 2 wird 9', 'Mein Geburtstag']); // Horizont
   });
   it('kindgerecht: heute / morgen / noch N-mal schlafen; vorlesbar', () => {
-    expect([0, 1, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'noch 4-mal schlafen']);
-    expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }]))
-      .toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag!');
+    expect([0, 1, 2, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'übermorgen!', 'noch 4-mal schlafen']);
+    expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }, { title: 'Oma kommt', icon: '🎉', day: '', sleeps: 2 }]))
+      .toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag! Übermorgen: Oma kommt!');
+  });
+  it('Termine mit „Vorfreude“: für mich oder die ganze Familie, nicht für andere', () => {
+    const joy = [
+      ev({ title: 'Oma kommt', start: '2026-12-09', local: { countdown: true } as never }),
+      ev({ title: 'Weihnachten', start: '2026-12-24', memberIds: ['kind'], local: { countdown: true } as never }),
+      ev({ title: 'Papas Messe', start: '2026-12-08', memberIds: ['papa'], local: { countdown: true } as never }),
+      ev({ title: 'Ohne Schalter', start: '2026-12-07' }),
+    ];
+    expect(countdowns(joy, 'kind', '2026-12-05')).toEqual([
+      { title: 'Oma kommt', icon: '🎉', day: '2026-12-09', sleeps: 4 },
+      { title: 'Weihnachten', icon: '🎉', day: '2026-12-24', sleeps: 19 },
+    ]);
   });
   it('Termin mit Uhrzeit: zählt der Ortstag (nicht der Tag in Weltzeit)', () => {
     const flight = { title: 'Flug', start: '2027-07-09T22:30:00Z', end: '2027-07-10T03:00:00Z', allDay: false, origin: 'local' as const, memberIds: [], local: { vacation: true } as never, calendarName: '' };

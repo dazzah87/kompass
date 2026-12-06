@@ -70,7 +70,7 @@ export function DisplaySettings() {
         <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
           <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
         </SetRow>
-        <SetRow title="Ruhemodus nachts" hint={`${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-Display`}>
+        <SetRow title="Ruhemodus nachts" hint={`${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-iPad`}>
           <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
         </SetRow>
         {fullscreenSupported() && !isStandalone() && (

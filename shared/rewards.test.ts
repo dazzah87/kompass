@@ -17,6 +17,10 @@ describe('Belohnungen', () => {
     const costs = REWARD_PRESETS.map((p) => p.cost);
     expect(costs).toEqual([...costs].sort((a, b) => a - b));
   });
+  it('Vorgaben ohne Bildschirmzeit und ohne kürzeren Schlaf (Leitlinie: Medien nicht als Belohnung)', () => {
+    const all = REWARD_PRESETS.map((p) => `${p.icon} ${p.title}`).join(' ');
+    expect(all).not.toMatch(/Spielzeit|Tablet|Handy|Fernseh|Zocken|🎮|📱|aufbleiben/i);
+  });
   it('einlösbar = gesammelt minus eingelöst (nie unter 0), je Kind', () => {
     const log = [{ memberId: 'a', cost: 20 }, { memberId: 'a', cost: 15 }, { memberId: 'b', cost: 50 }];
     expect(spendable(100, log, 'a')).toBe(65);

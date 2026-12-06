@@ -1,0 +1,35 @@
+// Zeitraster (Tag/Woche): wo das Raster beim Öffnen beginnt.
+// Etwa 2 Stunden vor „jetzt“ – aber nie mitten in einem Termin: läuft dort einer, beginnt das Raster mit ihm
+// (nur so weit früher, dass die Jetzt-Linie noch auf den Bildschirm passt).
+import { addDays, startOfDay } from 'date-fns';
+import type { CalendarEvent } from '../../shared/types';
+
+/** Startstunde (ganze Stunde) für das Raster. spans = [Beginn, Ende] der sichtbaren Termine in Stunden (z. B. 9.5 = 9:30);
+ *  shown = wie viele Stunden auf den Bildschirm passen. */
+export function gridStartHour(nowHour: number, from: number, spans: readonly (readonly [number, number])[], shown = 5): number {
+  const aim = Math.max(from, nowHour - 2);
+  const floor = Math.min(aim, nowHour - shown + 1);
+  let t = aim;
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [s, e] of spans) {
+      if (s < t && e > t && s >= floor) { t = s; changed = true; }
+    }
+  }
+  return Math.max(from, Math.floor(t));
+}
+
+/** Beginn/Ende (Stunden) aller Termine mit Uhrzeit an den gezeigten Tagen */
+export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>[], days: Date[]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const e of events) {
+    if (e.allDay) continue;
+    const s = new Date(e.start), t = new Date(e.end);
+    for (const d of days) {
+      const d0 = startOfDay(d).getTime(), d1 = addDays(startOfDay(d), 1).getTime();
+      if (s.getTime() >= d1 || t.getTime() <= d0) continue;
+      out.push([s.getTime() <= d0 ? 0 : (s.getTime() - d0) / 3_600_000, t.getTime() >= d1 ? 24 : (t.getTime() - d0) / 3_600_000]);
+    }
+  }
+  return out;
+}

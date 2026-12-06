@@ -23,7 +23,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
   const onUrl = (v: string) => { setUrl(v); setMsg(null); const p = providerFromUrl(v); if (p) setProvider(p); };
   const test = useMutation({
     mutationFn: () => api.testCalendar(url),
-    onSuccess: (r) => setMsg(r.ok ? { ok: true, text: `Verbindung ok · ${r.events} Termine gefunden` } : { ok: false, text: r.error ?? 'Fehler' }),
+    onSuccess: (r) => setMsg(r.ok ? { ok: true, text: `Verbindung ok · ${r.events} Termine gefunden` } : { ok: false, text: r.error ?? 'Kalender-Link funktioniert nicht. Bitte den ganzen Link aus Google/Outlook/iCloud kopieren.' }),
     onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
   });
   const add = useMutation({

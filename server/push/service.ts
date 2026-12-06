@@ -69,6 +69,14 @@ export async function sendToUser(userId: string, msg: PushMessage): Promise<numb
   return results.filter((r) => r === 'ok').length;
 }
 
+/** An alle Eltern-Logins mit eingeschalteten Geräten (z. B. Belohnung eingelöst). Fehler nur im Protokoll. */
+export async function sendToParents(msg: PushMessage): Promise<number> {
+  const parents = new Set(getDb().users.filter((u) => u.role !== 'display').map((u) => u.id));
+  const subs = pruneDevices().filter((s) => parents.has(s.userId));
+  const results = await Promise.all(subs.map((s) => sendTo(s, msg)));
+  return results.filter((r) => r === 'ok').length;
+}
+
 /** Kinder = Personen ohne Eltern-Login und unter 18 (wie beim Stundenplan) */
 const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, localDay(Date.now(), TZ))).map((m) => m.id));
 

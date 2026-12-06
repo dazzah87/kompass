@@ -29,7 +29,7 @@
   background: var(--soft); text-align: center; font-weight: 700; min-height: 130px; justify-content: center; }
 .reward-card .pic { font-size: 40px; line-height: 1.1; }
 .reward-card .cost { font-size: 15px; color: var(--muted); }
-.reward-card:disabled { opacity: 0.45; }
+.reward-card:disabled, .reward-card[aria-disabled="true"] { opacity: 0.45; }
 .reward-card .need { font-size: 12px; font-weight: 650; color: var(--muted); }
 .reward-pending { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
 .reward-pending .note { margin: 0; display: flex; align-items: center; gap: 8px; }

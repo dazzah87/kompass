@@ -22,7 +22,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend ein
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
 ## Repository öffentlich machen (wenn gewünscht)
-Vorbereitet: keine echten Namen oder Geheimnisse im Git-Verlauf (geprüft 4.12.2026), README/SECURITY/CONTRIBUTING für beide Fälle formuliert.
+Vorbereitet: README/SECURITY/CONTRIBUTING für beide Fälle formuliert. Git-Verlauf am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ vor dem Umstellen den GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“).
 Beim Umstellen (Settings → General → Change visibility):
 - Verlauf noch einmal prüfen (echte Namen, Adressen, Kalender-Links, Tokens) – notfalls neues Repository mit sauberem Stand.
 - Settings → Security: **Private vulnerability reporting**, **Secret scanning** und **Dependabot security updates** einschalten.
@@ -37,17 +37,15 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
-- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px; ohne Foto Initiale statt 🙂.
+- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px.
 
 ### 2. Verlässlichkeit im Alltag
-- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen); „Neue Version – tippen zum Laden“, Wand-iPad lädt nachts selbst.
-- **Wiederherstellen üben**: jährlicher Probelauf, der eine Sicherung prüft, ohne echte Daten anzufassen.
+- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 - **Zoom erlauben** (`user-scalable=no` entfernen) und iOS-Textgröße übernehmen.
 
 ### 3. Schneller eintragen
 - **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
-
 - **Siri und Teilen** über iOS-Kurzbefehle und den vorhandenen API-Schlüssel („Hey Siri, trag Zahnarzt ein“).
 
 ### 4. Familienorganisation

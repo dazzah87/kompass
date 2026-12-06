@@ -134,6 +134,8 @@ export interface LocalEvent {
   pauseInHolidays?: boolean;
   /** Urlaub: erscheint in der Urlaubsansicht (Jahresüberblick zum Planen) */
   vacation?: boolean;
+  /** Vorfreude: erscheint im Countdown in „Mein Tag“ („noch 3-mal schlafen bis Oma kommt“) */
+  countdown?: boolean;
   createdBy: string | null;
   updatedAt: string;
 }

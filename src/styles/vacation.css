@@ -19,7 +19,7 @@
 .yd.sc { background: color-mix(in srgb, #3a8fb7 26%, transparent); }
 .yd.ho { background: color-mix(in srgb, var(--brass) 60%, var(--app)); color: var(--text); font-weight: 750; }
 .yd.vp { box-shadow: inset 0 0 0 2px var(--ok); font-weight: 750; }
-.yd.va { background: var(--ok); color: #fff; font-weight: 750; }
+.yd.va { background: var(--ok); color: var(--on-ok); font-weight: 750; }
 .yd.bd::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--text); }
 .yd.va.bd::after { background: #fff; }
 .yd.today { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -55,6 +55,6 @@
 }
 /* Urlaub direkt im Jahr eintragen */
 .year-grid.pickable .yd[data-day] { cursor: pointer; }
-.yd.picked { background: var(--ok); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
+.yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
 .vac-pick { font-size: 13.5px; color: var(--muted); font-weight: 650; display: flex; align-items: center; gap: 10px; min-height: 32px; }
 .vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: 12px; padding: 4px 4px 4px 12px; }

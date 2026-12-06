@@ -61,6 +61,8 @@ describe('Anmeldung & Rollen', () => {
   it('setzt Sicherheits-Header, HSTS nur bei HTTPS', async () => {
     const http = await t.app.request('/api/auth/status');
     expect(http.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    // Foto-Vorschau beim Zuschneiden nutzt eine lokale blob:-Adresse – ohne blob: scheitert jedes Foto
+    expect(http.headers.get('content-security-policy')).toMatch(/img-src [^;]*blob:/);
     expect(http.headers.get('strict-transport-security')).toBeNull();
     const https = await t.app.request('/api/auth/status', { headers: { 'x-forwarded-proto': 'https' } });
     expect(https.headers.get('strict-transport-security')).toMatch(/max-age=\d+/);

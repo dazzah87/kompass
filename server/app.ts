@@ -13,8 +13,9 @@ import { apiRoutes } from './routes/index.ts';
 import { testingRoutes } from './routes/testing.ts';
 import { saveStatus } from './store.ts';
 
+// img-src blob:: Foto-Vorschau beim Zuschneiden (lokale blob:-Adresse, nur aus eigenem Skript erzeugbar)
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
   "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
   "worker-src 'self'", "manifest-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'",
 ].join('; ');

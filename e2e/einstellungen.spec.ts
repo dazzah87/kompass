@@ -392,4 +392,49 @@ test.describe('Einstellungen', () => {
     const members = await page.request.get('/api/members').then((r) => r.json());
     expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
   });
+
+  test('Großes Handyfoto (über 2 MB): Ausschnitt wählen, verkleinert hochladen; kaputte Datei ⇒ klarer Hinweis', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.getByRole('button', { name: /Nutzer 2/ }).click();
+    // Querformat 3000×2000 mit Rauschen ⇒ JPG mit ca. 3 MB (wie ein Handyfoto, größer als das Server-Limit)
+    const b64 = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 3000; c.height = 2000;
+      const x = c.getContext('2d')!; const d = x.createImageData(3000, 2000);
+      for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : Math.random() * 255;
+      x.putImageData(d, 0, 0);
+      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.7));
+      return new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1] ?? ''); f.readAsDataURL(blob); });
+    });
+    const big = Buffer.from(b64, 'base64');
+    expect(big.length).toBeGreaterThan(2 * 1024 * 1024);
+    const file = page.locator('.person input[type=file]');
+    await file.setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: big });
+    const dlg = page.getByRole('dialog', { name: 'Foto zuschneiden' });
+    await expect(dlg).toBeVisible();
+    await dlg.getByLabel('Vergrößern').fill('2');
+    const stage = dlg.locator('.crop-stage');
+    const box = (await stage.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    const put = page.waitForResponse((r) => r.url().includes('/photo') && r.request().method() === 'PUT');
+    await dlg.getByRole('button', { name: 'Übernehmen' }).click();
+    const res = await put;
+    expect(res.status()).toBe(200);
+    expect(Number(res.request().headers()['content-length'] ?? (await res.request().postDataBuffer())?.length)).toBeLessThan(200_000);
+    await expect(dlg).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Foto ändern' })).toBeVisible();
+    expect(errors.filter((e) => /Content Security Policy/.test(e))).toEqual([]);
+
+    // Keine Bilddatei ⇒ verständlicher Hinweis statt „hat nicht geklappt“
+    await file.setInputFiles({ name: 'kaputt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('kein Bild') });
+    await expect(page.getByRole('alert')).toHaveText(/lässt sich nicht öffnen/);
+    await page.getByRole('button', { name: 'Entfernen', exact: true }).and(page.getByText('Entfernen', { exact: true })).click();
+    await expect(page.getByRole('button', { name: 'Foto wählen' })).toBeVisible();
+  });
 });

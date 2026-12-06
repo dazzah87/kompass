@@ -337,3 +337,11 @@ a.btn { text-decoration: none; }
 .emojis .initial-opt { font-weight: 800; font-size: 16px; }
 /* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
 .ev-link { display: flex; justify-content: center; gap: 8px; margin: 12px 0 4px; min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }
+/* Foto zuschneiden: Quadrat mit Kreis-Maske (so sieht das Gesicht später aus) */
+.crop-stage { position: relative; width: min(320px, 100%); aspect-ratio: 1; margin: 0 auto 14px; overflow: hidden; border-radius: var(--r); background: var(--soft-2); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage img { position: absolute; max-width: none; height: auto; pointer-events: none; }
+.crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(15, 18, 25, 0.5); outline: 2px solid rgba(255, 255, 255, 0.85); pointer-events: none; }
+.crop-stage:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+.crop-zoom { flex-wrap: nowrap; margin-bottom: 14px; color: var(--muted); }
+.crop-zoom input { min-height: 44px; accent-color: var(--pill); }

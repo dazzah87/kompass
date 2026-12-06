@@ -13,8 +13,22 @@ export function imageType(b: Uint8Array): ImageType | null {
   return null;
 }
 
-/** Quadratischer Ausschnitt aus der Bildmitte (fuer runde Avatare) */
-export function squareCrop(width: number, height: number): { sx: number; sy: number; size: number } {
-  const size = Math.min(width, height);
-  return { sx: Math.round((width - size) / 2), sy: Math.round((height - size) / 2), size };
+/** Ausschnitt beim Zuschneiden: Mittelpunkt (in Bildpixeln) und Vergroesserung (1 = groesstes Quadrat) */
+export type Crop = { cx: number; cy: number; zoom: number };
+export const MAX_ZOOM = 4;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+
+/** Haelt den Ausschnitt im Bild: Zoom 1…MAX_ZOOM, Quadrat ragt nie ueber den Rand. */
+export function clampCrop(width: number, height: number, c: Crop): Crop {
+  const zoom = clamp(Number.isFinite(c.zoom) ? c.zoom : 1, 1, MAX_ZOOM);
+  const half = Math.min(width, height) / zoom / 2;
+  return { zoom, cx: clamp(c.cx, half, width - half), cy: clamp(c.cy, half, height - half) };
+}
+
+/** Quadratischer Ausschnitt (fuer runde Avatare); ohne Angabe aus der Bildmitte */
+export function squareCrop(width: number, height: number, crop: Crop = { cx: width / 2, cy: height / 2, zoom: 1 }): { sx: number; sy: number; size: number } {
+  const { cx, cy, zoom } = clampCrop(width, height, crop);
+  const size = Math.min(width, height) / zoom;
+  return { sx: Math.round(cx - size / 2), sy: Math.round(cy - size / 2), size: Math.round(size) };
 }

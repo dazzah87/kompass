@@ -97,6 +97,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   27: (db) => {
     for (const m of db.members ?? []) if (m.emoji === '🙂') m.emoji = '';
   },
+  // Kalender-Links für mehrere Personen: „für wen“ (memberIds) getrennt von „wo eingeordnet“ (memberId)
+  28: (db) => {
+    for (const c of db.calendars ?? []) c.memberIds ??= c.memberId ? [c.memberId] : [];
+  },
 };
 
 export function migrate(raw: Old): Db {

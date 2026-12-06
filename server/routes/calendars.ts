@@ -17,8 +17,14 @@ const publicSource = ({ url: _u, ...rest }: CalendarSourcePrivate): CalendarSour
 const countFor = (memberId: string | null) =>
   getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length + getDb().accounts.filter((a) => a.memberId === memberId).length;
 
+/** Nur existierende Personen, ohne Doppelte, Reihenfolge bleibt (erste = Farbe) */
+const knownMembers = (ids: string[]) => {
+  const known = new Set(getDb().members.map((m) => m.id));
+  return [...new Set(ids.filter((id) => known.has(id)))];
+};
+
 /** Eingaben eines Kalender-Links */
-const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), enabled: f.boolean() };
+const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), memberIds: f.strings(), enabled: f.boolean() };
 
 export const calendarRoutes = new Hono<Env>()
   .get('/calendars', (c) => c.json(getDb().calendars.map(publicSource)))
@@ -34,7 +40,7 @@ export const calendarRoutes = new Hono<Env>()
     try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
     const account = str(b.account, 80);
     const name = str(b.name, 40) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
-    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, enabled: true, url, lastSync: null, lastError: null };
+    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, memberIds: memberId ? [memberId] : [], enabled: true, url, lastSync: null, lastError: null };
     getDb().calendars.push(src);
     save('calendars', 'events');
     return c.json(publicSource(src), 201);
@@ -52,6 +58,8 @@ export const calendarRoutes = new Hono<Env>()
       if (target !== src.memberId && countFor(target) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
       src.memberId = target;
     }
+    // Für wen – ändert nicht, wo der Kalender eingeordnet ist (er bleibt in seiner Liste sichtbar)
+    if (b.memberIds) src.memberIds = knownMembers(b.memberIds);
     save('calendars', 'events');
     return c.json(publicSource(src), 200);
   })

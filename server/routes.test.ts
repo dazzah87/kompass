@@ -54,6 +54,19 @@ describe('Kalender-Konten', () => {
     await send('DELETE', `/calendars/${other.id}`);
     expect(getDb().calendars.some((c) => c.id === other.id)).toBe(false);
   });
+
+  it('mehreren Personen zuordnen: Kalender bleibt, wo er verbunden wurde; Unbekannte fallen weg; gelöschte Person verschwindet', async () => {
+    const cal = (await send('POST', '/calendars', { provider: 'ics', url: 'https://verein.example/a.ics', memberId: null })).json;
+    expect(cal).toMatchObject({ memberId: null, memberIds: [] });
+    const r = await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1', 'm-2', 'm-1', 'gibts-nicht'] });
+    expect(r.json).toMatchObject({ memberId: null, memberIds: ['m-1', 'm-2'] });
+    expect((await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1'] })).json).toMatchObject({ memberId: null, memberIds: ['m-1'] });
+    await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1', 'm-2'] });
+    await send('DELETE', '/members/m-1');
+    expect(getDb().calendars.find((c) => c.id === cal.id)?.memberIds).toEqual(['m-2']);
+    const own = (await send('POST', '/calendars', { provider: 'ics', url: 'https://verein.example/b.ics', memberId: 'm-2' })).json;
+    expect(own.memberIds).toEqual(['m-2']);
+  });
 });
 
 describe('Termine', () => {

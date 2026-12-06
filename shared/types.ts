@@ -73,7 +73,10 @@ export interface CalendarSource {
   /** Anzeige, z. B. die E-Mail-Adresse des Kontos */
   account: string;
   provider: CalendarProvider;
+  /** Bei wem der Kalender eingeordnet ist (Einstellungen → Familie; null = „ganze Familie“), zählt zum Limit */
   memberId: string | null;
+  /** Für wen die Termine sind; leer = ganze Familie. Die erste Person bestimmt die Farbe. */
+  memberIds: string[];
   enabled: boolean;
   lastSync: string | null;
   lastError: string | null;

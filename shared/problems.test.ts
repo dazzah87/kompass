@@ -4,7 +4,7 @@ import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
 const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
-const cal = (p: Partial<CalendarSource>): CalendarSource => ({ id: 'c1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, enabled: true, lastSync: iso(60_000), lastError: null, ...p });
+const cal = (p: Partial<CalendarSource>): CalendarSource => ({ id: 'c1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true, lastSync: iso(60_000), lastError: null, ...p });
 const acc = (p: Partial<SyncAccount>): SyncAccount => ({ id: 'a1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: iso(60_000), lastError: null, ...p });
 
 describe('findProblems', () => {

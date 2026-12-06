@@ -77,6 +77,7 @@ export const familyRoutes = new Hono<Env>()
     db.todoLog = db.todoLog.filter((l) => l.memberId !== id);
     db.redemptions = db.redemptions.filter((r) => r.memberId !== id);
     db.contacts.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
+    db.calendars.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
     delete db.starTotals[id];
     delete db.rankSeen[id];
     save('members', 'todos', 'events', 'calendars', 'users', 'timetables', 'rewards', 'contacts');

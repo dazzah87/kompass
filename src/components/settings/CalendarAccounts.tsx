@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link2, Plus } from 'lucide-react';
 import { MAX_CALENDARS_PER_MEMBER } from '../../../shared/types';
 import { REPO_URL } from '../../../shared/app';
@@ -7,10 +6,10 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useCalendars, useSyncAccounts, useSyncStatus } from '../../hooks';
 import { CalendarRow } from './CalendarRow';
+import { CalendarWho } from './CalendarWho';
 import { CaldavForm } from './CaldavForm';
 import { IcsForm, type Real } from './IcsForm';
 import { SyncAccountRow } from './SyncAccountRow';
-import { errMsg } from './common';
 
 type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
 
@@ -20,14 +19,7 @@ type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
  * iCal-Link: nur lesen.
  */
 export function CalendarAccounts({ memberId, startOpen = false }: { memberId: string | null; startOpen?: boolean }) {
-  const { isAdmin, members, toast } = useApp();
-  const qc = useQueryClient();
-  // Link-Kalender einer anderen Person zuordnen
-  const move = useMutation({
-    mutationFn: (v: { id: string; memberId: string | null }) => api.updateCalendar(v.id, { memberId: v.memberId }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] })),
-    onError: (e) => toast({ text: errMsg(e) }),
-  });
+  const { isAdmin } = useApp();
   const cals = useCalendars();
   const accs = useSyncAccounts();
   const status = useSyncStatus();
@@ -44,12 +36,7 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
   return (
     <div>
       {synced.map((a) => <SyncAccountRow key={a.id} a={a} />)}
-      {links.map((c) => <CalendarRow key={c.id} c={c} extra={(
-        <select className="inline-input" aria-label="Gehört zu" value={c.memberId ?? ''} style={{ maxWidth: 130 }} onChange={(e) => move.mutate({ id: c.id, memberId: e.target.value || null })}>
-          <option value="">Familie</option>
-          {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
-      )} />)}
+      {links.map((c) => <CalendarRow key={c.id} c={c} below={<CalendarWho c={c} />} />)}
       {used === 0 && !mode && <p className="hint">Noch kein Kalender verbunden – Termine können trotzdem im Dashboard eingetragen werden.</p>}
       {!mode && !full && <button className="btn ghost sm" onClick={() => setMode('choose')}><Plus size={16} /> Kalender verbinden ({used}/{MAX_CALENDARS_PER_MEMBER})</button>}
       {full && <p className="hint">Maximal {MAX_CALENDARS_PER_MEMBER} Konten pro Person erreicht.</p>}

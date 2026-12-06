@@ -1,5 +1,5 @@
 // Anmeldung: Sitzungen und API-Tokens (nur Hash gespeichert), Cookies, CSRF-Schutz und Rollenpruefung.
-import { elevatedUntil, pinRequired } from './elevation.ts';
+import { elevatedUntil, pinRequired, touchElevation } from './elevation.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -111,6 +111,11 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   c.set('user', r.user);
   c.set('session', r.session);
   await next();
+  // Wand-iPad im Eltern-Modus hat etwas geändert ⇒ Eltern-Modus verlängern und der App die neue Restzeit sagen
+  if (r.user.role === 'display' && c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.res.ok) {
+    const until = touchElevation(r.session.id);
+    if (until !== null) c.res.headers.set('X-Parent-Left', String(until - Date.now()));
+  }
 };
 
 export const requireRole = (...roles: Role[]): MiddlewareHandler<Env> => async (c, next) => {

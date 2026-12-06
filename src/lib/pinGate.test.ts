@@ -1,12 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { askPin, ensureParent, setPinAsker, setUnlockedUntil, withPin } from './pinGate';
+import { askPin, ensureParent, onUnlockExtended, setPinAsker, setUnlockedUntil, withPin } from './pinGate';
 
 const pinNeeded = () => new Response(JSON.stringify({ error: 'Nur mit Eltern-PIN', pin: true }), { status: 403 });
 const okRes = () => new Response('{"ok":true}', { status: 200 });
 
-afterEach(() => { setPinAsker(null); setUnlockedUntil(null); });
+afterEach(() => { setPinAsker(null); setUnlockedUntil(null); onUnlockExtended(null); });
 
 describe('Eltern-PIN in der App', () => {
+  it('Server verlängert den Eltern-Modus ⇒ App kennt die neue Restzeit (kein erneutes Fragen)', async () => {
+    const heard = vi.fn();
+    onUnlockExtended(heard);
+    const asker = vi.fn(async () => true);
+    setPinAsker(asker);
+    await withPin(async () => new Response('{}', { status: 200, headers: { 'X-Parent-Left': '120000' } }));
+    expect(heard).toHaveBeenCalledWith(expect.any(Number));
+    expect(heard.mock.calls[0]![0]).toBeGreaterThan(Date.now() + 110_000);
+    expect(await ensureParent(true)).toBe(true);
+    expect(asker).not.toHaveBeenCalled();
+    await withPin(async () => okRes()); // ohne Kopfzeile: nichts
+    expect(heard).toHaveBeenCalledOnce();
+  });
   it('„PIN nötig“ ⇒ fragen, dann einmal wiederholen', async () => {
     const asker = vi.fn(async () => true);
     setPinAsker(asker);

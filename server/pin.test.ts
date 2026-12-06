@@ -71,6 +71,26 @@ describe('Eltern-PIN', () => {
     expect((await t.call('DELETE', `/events/${id}`, { cookie: wall })).status).toBe(403);
   });
 
+  it('Eltern-Modus verlängert sich beim Benutzen – endet nicht mitten im Tippen', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const id = (await t.call('POST', '/events', { cookie: admin, body: ev })).json.id as string;
+    const start = Date.now();
+    await unlock('4711');
+    vi.useFakeTimers({ now: start + 90_000, toFake: ['Date'] }); // nach 1,5 Min. noch etwas ändern
+    const r = await t.call('PATCH', `/events/${id}`, { cookie: wall, body: { title: 'Fußball' } });
+    expect(r.status).toBe(200);
+    expect(Number(r.headers.get('x-parent-left'))).toBeGreaterThan(119_000); // App erfährt die neue Restzeit
+    vi.setSystemTime(start + 3 * 60_000); // ohne Verlängerung wäre jetzt gesperrt
+    expect((await t.call('DELETE', `/events/${id}`, { cookie: wall })).status).toBe(200);
+    vi.setSystemTime(start + 6 * 60_000); // 2 Min. nichts getan ⇒ gesperrt
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+  });
+
+  it('Eltern-Logins bekommen keine Restzeit-Kopfzeile', async () => {
+    const r = await t.call('POST', '/events', { cookie: admin, body: ev });
+    expect(r.headers.get('x-parent-left')).toBeNull();
+  });
+
   it('Durchprobieren wird gebremst; ohne festgelegte PIN klare Meldung', async () => {
     expect((await unlock('1234')).json.error).toMatch(/Noch keine Eltern-PIN/);
     await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });

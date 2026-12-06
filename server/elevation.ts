@@ -15,6 +15,11 @@ export function elevatedUntil(sessionId: string, now = Date.now()): number | nul
   if (u <= now) { until.delete(sessionId); return null; }
   return u;
 }
+/** Eltern-Modus gleitend: wer im Eltern-Modus etwas ändert, bekommt wieder die volle Zeit (sonst endet er mitten im
+ *  Tippen). Gibt das neue Ende zurück – oder null, wenn die Sitzung nicht entsperrt ist. */
+export function touchElevation(sessionId: string, now = Date.now()): number | null {
+  return elevatedUntil(sessionId, now) === null ? null : elevate(sessionId, now);
+}
 /** Nur für Tests */
 export const resetElevation = () => until.clear();
 

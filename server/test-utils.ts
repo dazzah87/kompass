@@ -25,7 +25,7 @@ export function testApp() {
     const setCookie = res.headers.get('set-cookie')?.split(';')[0];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const json: any = await res.json().catch(() => null);
-    return { status: res.status, json, cookie: setCookie };
+    return { status: res.status, json, cookie: setCookie, headers: res.headers };
   }
 
   /** Superadmin anlegen und dessen Cookie zurueckgeben */

@@ -65,6 +65,7 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Automatische Barrierefreiheits-Prüfung** im Browser-Test: jeder Knopf mit Namen, jede Tippfläche ≥ 44 px, alle Ansichten.
 - **CSS aufteilen**: `components.css` (316 Zeilen) je Bereich; Werte für Schrift, Abstand, Rundung.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
+- **Bildvergleich „Monat am iPad“ wackelt in GitHub Actions** (6.12.2026 zweimal rot, beim Wiederholen grün; lokal nie): Verdacht „+N“-Berechnung misst, bevor die Schrift geladen ist. Fehlerbilder ansehen (Artefakt `playwright-ergebnisse`), dann vor dem Bild auf `document.fonts.ready` warten oder die Messung nach dem Laden der Schrift wiederholen.
 - **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage z. B. für „Jetzt & gleich“ und Erinnerungen.
 - **Essensplaner** weiterentwickeln: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Die Einkaufsliste ist inzwischen eigenständig schaltbar.
 

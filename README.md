@@ -8,11 +8,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 
 ![Wochenansicht am iPad](docs/img/woche.png)
 
-| Monat | Stundenplan | iPhone |
-|---|---|---|
-| ![Monatsansicht](docs/img/monat.png) | ![Stundenplan](docs/img/stundenplan.png) | ![iPhone](docs/img/iphone.png) |
-
-<sub>Screenshots mit Beispieldaten.</sub>
+<sub>Screenshot mit Beispieldaten (Version 0.3.0).</sub>
 
 ## Funktionen
 

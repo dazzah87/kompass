@@ -178,7 +178,7 @@ test.describe('Gesichter', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const face = page.getByRole('button', { name: /Nutzer 1/ }).first().locator('.initial');
-    await expect(face).toHaveText('N');
+    await expect(face).toHaveText('N1'); // „Nutzer 1/2/3“ beginnen gleich ⇒ der Buchstabe, der unterscheidet
     expect(await face.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('800');
   });
 });

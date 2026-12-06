@@ -1,4 +1,4 @@
-import { memberMark } from '../../../shared/initial';
+import { initialsOf } from '../../../shared/initial';
 import { PASTELS, type Member } from '../../../shared/types';
 import { cssVars } from '../ui';
 
@@ -13,7 +13,7 @@ export function ColorPicker({ value, onChange, members, selfId }: { value: strin
             className={`color-opt press${value.toLowerCase() === p.hex ? ' on' : ''}`} style={cssVars({ '--c': p.hex })} onClick={() => onChange(p.hex)}
             title={owner ? `${p.name} – schon bei ${owner.name}` : p.name}>
             {p.name}
-            {owner && <span className="taken">{memberMark(owner)}</span>}
+            {owner && <span className="taken">{owner.emoji || initialsOf(members).get(owner.id)}</span>}
           </button>
         );
       })}

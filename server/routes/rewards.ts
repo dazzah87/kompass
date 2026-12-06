@@ -3,7 +3,8 @@
 import { lockedWall, pinRequired } from '../elevation.ts';
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
-import { MAX_REWARDS, mayUndo, parseReward, spendable, type Redemption, type Reward } from '../../shared/rewards.ts';
+import { MAX_REWARDS, mayUndo, parseReward, redeemMessage, spendable, type Redemption, type Reward } from '../../shared/rewards.ts';
+import { sendToParents } from '../push/service.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
@@ -58,6 +59,8 @@ export const rewardRoutes = new Hono<Env>()
     const r: Redemption = { id: `rd-${uid()}`, memberId, rewardId: reward.id, title: reward.title, icon: reward.icon, cost: reward.cost, at: nowIso(), doneAt: null };
     db.redemptions.push(r);
     save('rewards');
+    const kid = db.members.find((m) => m.id === memberId)?.name ?? 'Ein Kind';
+    void sendToParents(redeemMessage(r, kid)).catch((e) => console.warn(`Belohnung: Meldung an Eltern nicht verschickt: ${(e as Error).message}`));
     return c.json(r, 201);
   })
 

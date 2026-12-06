@@ -34,6 +34,10 @@ export function parseReward(v: { title?: unknown; icon?: unknown; cost?: unknown
   return { title, icon: icon || '🎁', cost };
 }
 
+/** Nachricht an die Eltern-Handys, wenn ein Kind am Wand-iPad einlöst (sonst erfährt es niemand) */
+export const redeemMessage = (r: Pick<Redemption, 'id' | 'icon' | 'title'>, kid: string) =>
+  ({ title: `${r.icon} ${kid} hat eine Belohnung eingelöst`, body: `„${r.title}“ – in Einstellungen → Kinder abhaken, wenn erledigt`, url: '/#/settings', tag: `redeem-${r.id}` });
+
 /** Sterne zum Einlösen = alle je gesammelten minus schon eingelöste */
 export const spendable = (total: number, redemptions: Pick<Redemption, 'memberId' | 'cost'>[], memberId: string) =>
   Math.max(0, total - redemptions.filter((r) => r.memberId === memberId).reduce((a, r) => a + r.cost, 0));

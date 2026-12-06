@@ -13,6 +13,8 @@ import { Badges } from './Badges';
 import { TimeBlock } from './TimeBlock';
 import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
+import { CrowdBlock } from './CrowdBlock';
+import { crowds } from '../../lib/crowd';
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
@@ -67,11 +69,14 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
             </div>
             {days.map((d, i) => (
               <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={(e) => newAt(d, e)}>
-                {layoutDay(events, d, H, from, to).map((p) => (
+                {(() => { const { single, crowds: many } = crowds(layoutDay(events, d, H, from, to)); return <>
+                {many.map((c) => <CrowdBlock key={c.items[0]!.e.id + dayKey(d)} c={c} members={members} onOpen={openEvent} />)}
+                {single.map((p) => (
                   <TimeBlock key={p.e.id + dayKey(d)} p={p} day={{ start: +startOfDay(d), end: +addDays(startOfDay(d), 1) }} members={members} hourPx={H} col={i} cols={n}
                     past={dimPast && p.endMs < +now} clash={clashes.has(p.e.id)} draggable={canDrag(p.e, canManage)}
                     onOpen={openEvent} onDrop={(e, s0, e0) => void move(e, s0, e0)} />
                 ))}
+                </>; })()}
                 {isSameDay(d, now) && now.getHours() >= from && now.getHours() < to && (
                   <div className="nowline" style={{ top: ((+now - +startOfDay(now)) / 3600_000 - from) * H }} />
                 )}

@@ -148,7 +148,8 @@
 
 /* Ziehen: lange halten, dann verschieben; Griff unten = Dauer ändern */
 .blk.can-drag { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.blk.can-drag:not(.short)::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; border-radius: 2px; background: var(--evtext); opacity: 0.22; transform: translateX(-50%); }
+/* Griff nur beim Ziehen (vorher störte er Text und Ruhe) */
+.blk.can-drag.dragging:not(.short)::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; border-radius: 2px; background: var(--evtext); opacity: 0.22; transform: translateX(-50%); }
 .blk.dragging { z-index: 6; box-shadow: var(--shadow); opacity: 0.96; transition: none; outline: 2px solid var(--c); }
 .blk.dragging .bm { color: var(--evtext); font-weight: 700; display: flex; }
 /* Überschneidung derselben Person: Messing-Rand + kleines Warnzeichen (Rot bleibt Heute/Jetzt vorbehalten) */
@@ -192,3 +193,11 @@
 .dn-free { display: flex; flex-direction: column; gap: 8px; padding: 28px; border-radius: 22px; background: var(--soft); }
 .dn-free b { font-size: 34px; }
 .dn-free span, .dn-empty { color: var(--muted); font-size: 17px; margin: 0; }
+
+/* Sammelkarte bei 3+ gleichzeitigen Terminen (src/lib/crowd.ts) */
+.blk.crowd { gap: 4px; }
+.blk.crowd .bm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crowd-dots { display: flex; gap: 3px; }
+.crowd-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--app); }
+.crowd-item { display: flex; gap: 10px; align-items: center; border-left: 6px solid var(--c); }
+.crowd-item .tm { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }

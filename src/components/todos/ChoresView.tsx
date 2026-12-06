@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { ListPlus, Sparkles, Users } from 'lucide-react';
+import { ListPlus, Plus, Sparkles, Users } from 'lucide-react';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
 import { useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
 import { Face, RingAvatar } from '../ui';
-import { InlineAdd } from './InlineAdd';
+import { TodoModal } from './TodoModal';
 import { TodoRow, sortTodos } from './TodoRow';
 import { TemplatePicker } from './TemplatePicker';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
-  const { members, filter, settings, openKidDay } = useApp();
+  const { members, filter, settings, openKidDay, canManage, me } = useApp();
   const todos = useTodos();
   // Vorlagen-Fenster: fuer welche Spalte (undefined = zu; null = „Alle“)
   const [tplFor, setTplFor] = useState<string | null | undefined>(undefined);
+  // „+ Aufgabe“: Formular für diese Spalte (undefined = zu)
+  const [addFor, setAddFor] = useState<string | null | undefined>(undefined);
+  // Wand-iPad: Kinder dürfen nur anlegen, wenn eingeschaltet (sonst fragt der Server nach der Eltern-PIN)
+  const mayAdd = canManage || me.role === 'display';
   const today = dayKey(new Date());
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
@@ -34,18 +38,23 @@ export function ChoresView() {
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
               <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
-              {/* Kinder: grosse Bildkarten zum Abhaken */}
-              {settings.todos.kidDay && member && canHaveTimetable(member, today) && <button className="btn sm kid-open" onClick={() => openKidDay(member.id)}><Sparkles size={16} /> Mein Tag</button>}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Keine Aufgaben'}</div>}
               {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={false} />)}
               {settings.todos.templates && <button className="btn ghost tpl-open" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
             </div>
-            <InlineAdd list="chores" memberId={col.id} placeholder="Neu …" withRepeat />
+            <div className="col-foot">
+              {mayAdd && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
+              {/* Kinder: große Bildkarten zum Abhaken – als Symbol, damit der Name oben Platz hat */}
+              {settings.todos.kidDay && member && canHaveTimetable(member, today) && (
+                <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label="Mein Tag" title={`Mein Tag – ${member.name}`}><Sparkles size={22} /></button>
+              )}
+            </div>
           </section>
         );
       })}
+      {addFor !== undefined && <TodoModal list="chores" memberId={addFor} onClose={() => setAddFor(undefined)} />}
       {tplFor !== undefined && (() => {
         const m = members.find((x) => x.id === tplFor) ?? null;
         return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} onClose={() => setTplFor(undefined)} />;

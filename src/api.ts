@@ -67,6 +67,7 @@ export const api = {
   // Eigenes Konto
   saveProfile: (p: { name?: string; emoji?: string; color?: string }) => ok(client.me.profile.$put({ json: p })),
   finishOnboarding: () => ok(client.me.onboarded.$post()),
+  clientError: (r: { message: string; stack: string; view: string; version: string }) => ok(client['client-error'].$post({ json: r })),
   changePassword: (current: string, next: string) => ok(client.me.password.$put({ json: { current, next } })),
   sessions: () => ok(client.me.sessions.$get()),
   revokeSession: (id: string) => ok(client.me.sessions[':id'].$delete({ param: { id } })),
@@ -76,6 +77,7 @@ export const api = {
   saveReminders: (r: ReminderPrefs) => ok(client.me.reminders.$put({ json: r })),
   pushKey: () => ok(client.push.key.$get()),
   pushDevices: () => ok(client.push.subscriptions.$get()),
+  pushHealth: () => ok(client.push.health.$get()),
   addPushDevice: (sub: PushSubscriptionJSON) => ok(client.push.subscriptions.$post({ json: { endpoint: sub.endpoint, keys: sub.keys } })),
   removePushDevice: (id: string) => ok(client.push.subscriptions[':id'].$delete({ param: { id } })),
   testPush: () => ok(client.push.test.$post()),

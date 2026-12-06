@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetReports } from './clientErrors.ts';
 import { MAX_CALENDARS_PER_MEMBER } from '../shared/types';
 import { getDb } from './store.ts';
 import { testApp } from './test-utils';
@@ -162,5 +163,20 @@ describe('Sicherung', () => {
     expect(text).not.toContain('scrypt$');
     expect(r.json.sessions).toBeUndefined();
     expect(r.json.users[0].username).toBe('admin');
+  });
+});
+
+describe('Absturz-Meldung aus der App', () => {
+  it('schreibt eine Zeile ins Server-Log; nach 10 Meldungen je Sitzung wird gebremst', async () => {
+    resetReports();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const r = await t.call('POST', '/client-error', { cookie: admin, body: { message: 'Boom', view: 'calendar', version: '0.2.0', extra: 'weg' } });
+    expect(r.status).toBe(200);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toMatch(/^\[app-fehler\] .* · calendar · v0\.2\.0 · Boom$/);
+    for (let i = 0; i < 15; i++) await t.call('POST', '/client-error', { cookie: admin, body: { message: 'Schleife' } });
+    expect(warn).toHaveBeenCalledTimes(10);
+    expect((await t.call('POST', '/client-error', { body: { message: 'x' } })).status).toBe(401); // nur angemeldet
+    warn.mockRestore();
   });
 });

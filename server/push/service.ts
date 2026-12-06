@@ -12,6 +12,7 @@ import { isFreeDay } from '../holidays.ts';
 import { getDb, nowIso, save, TZ, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
 import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
+import { missedWindow, type Pause } from '../../shared/sleep.ts';
 
 /** Kontakt fuer die Push-Dienste (Pflichtangabe bei Apple) */
 const SUBJECT = REPO_URL;
@@ -85,6 +86,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const { from, to } = eventWindow(last, now);
   const events = await getEvents(from, to);
   const kids = kidIds();
+  await notePause(users, last, now, kids);
   const due = dueReminders(events, users, last, now, kids);
   const todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, isFreeDay);
   const sends = [
@@ -101,6 +103,23 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   }
   await Promise.all(sends);
   return sends.length;
+}
+
+/** Zuletzt bemerkte Pause (Mac schlief, Dienst aus) – nur im Speicher; für den Hinweis in den Einstellungen */
+let lastPause: Pause | null = null;
+export const getLastPause = () => lastPause;
+export const resetPause = () => { lastPause = null; };
+
+/** Lag zwischen zwei Prüfungen mehr als 15 Min.: zählen, welche Erinnerungen nicht mehr nachgeholt werden */
+async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>) {
+  const gap = missedWindow(last, now);
+  if (!gap) return;
+  const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + 3 * 3600_000));
+  let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity).length;
+  // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
+  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(getDb().todos, users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, isFreeDay, Infinity).length;
+  lastPause = { from: new Date(last).toISOString(), to: new Date(now).toISOString(), missed };
+  console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }
 
 let timer: NodeJS.Timeout | null = null;

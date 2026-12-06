@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
 import { backupProblem, findProblems } from '../../shared/problems';
+import { sleepProblems } from '../../shared/sleep';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api, ApiError } from '../api';
 import { coveredEvents, type Range } from '../lib/eventCache';
@@ -23,11 +24,13 @@ export function useProblems(enabled: boolean, admin = false) {
   const accs = useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts, enabled, refetchInterval: 10 * MIN });
   // Sicherung: nur Admins (nur sie kommen an den Mac bzw. die .env)
   const backup = useBackupStatus(enabled && admin);
+  // Erinnerungen: Mac schlief (verpasste) oder schläft von selbst ein
+  const push = useQuery({ queryKey: ['push-health'], queryFn: api.pushHealth, enabled, refetchInterval: 10 * MIN });
   return useMemo(() => {
     if (!enabled) return [];
     const b = backupProblem(backup.data);
-    return [...(b ? [b] : []), ...findProblems(cals.data ?? [], accs.data ?? [])];
-  }, [enabled, cals.data, accs.data, backup.data]);
+    return [...(b ? [b] : []), ...sleepProblems(push.data), ...findProblems(cals.data ?? [], accs.data ?? [])];
+  }, [enabled, cals.data, accs.data, backup.data, push.data]);
 }
 export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });

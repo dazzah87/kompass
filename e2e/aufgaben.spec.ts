@@ -1,5 +1,5 @@
 // Aufgaben & Listen: Spalten je Person, Rückgängig, „Mein Tag“, Vorlagen, Stufen.
-import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+import { swipeLeft, test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 
@@ -41,6 +41,25 @@ test.describe('Aufgaben & Listen', () => {
     expect(sw).toBeLessThanOrEqual(cw);
   });
 
+  test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ als Symbol, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    await expect(page.locator('.item').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /löschen$/ })).toHaveCount(0);
+    const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
+    const kid = await kidCol.locator('h2').innerText();
+    const icon = kidCol.getByRole('button', { name: 'Mein Tag' });
+    await expect(icon).not.toContainText('Mein Tag'); // nur Symbol
+    const box = (await icon.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    await kidCol.getByRole('button', { name: 'Aufgabe' }).click();
+    const dlg = page.getByRole('dialog');
+    await expect(dlg.getByRole('button', { name: kid, pressed: true })).toBeVisible(); // Person der Spalte vorgewählt
+    await dlg.getByLabel('Titel').fill('Plus-Test');
+    await dlg.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(kidCol.locator('.item', { hasText: 'Plus-Test' })).toBeVisible();
+  });
+
   test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
@@ -49,12 +68,14 @@ test.describe('Aufgaben & Listen', () => {
     const row = page.locator('.item', { hasText: 'Undo-Test' });
     await row.getByRole('button', { name: 'Erledigt' }).click();
     await expect(row).toHaveClass(/done/);
-    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    await swipeLeft(page, row); // nach links wischen = löschen
     await expect(row).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
     const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
-    await row.getByRole('button', { name: '„Undo-Test“ löschen' }).click();
+    // auch im Bearbeiten-Fenster: „Löschen“
+    await row.getByRole('button', { name: '„Undo-Test“ bearbeiten' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
     expect((await gone).ok()).toBe(true);
     await page.reload();
     await expect(page.locator('.item', { hasText: 'Undo-Test' })).toHaveCount(0);
@@ -211,7 +232,7 @@ test.describe('Aufgaben & Listen', () => {
     await page.reload();
     const row = page.locator('.item', { hasText: 'Spät-Undo' });
     await row.getByRole('button', { name: 'Erledigt' }).click();
-    await row.getByRole('button', { name: '„Spät-Undo“ löschen' }).click();
+    await swipeLeft(page, row);
     const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'));
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });

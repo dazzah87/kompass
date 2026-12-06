@@ -11,11 +11,14 @@ import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
 
-export function TodoModal({ list, todo, onClose }: { list: TodoList; todo?: Todo; onClose: () => void }) {
+/** Anlegen/Bearbeiten; `memberId` = vorgewählte Person (z. B. „+ Aufgabe“ in ihrer Spalte), `onDelete` = Löschen (mit Rückgängig) */
+export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
+  list: TodoList; todo?: Todo; onClose: () => void; memberId?: string | null; onDelete?: () => void;
+}) {
   const { members, me, toast, canManage } = useApp();
   const { add, update } = useTodoMutations();
   const [title, setTitle] = useState(todo?.title ?? '');
-  const [memberId, setMemberId] = useState<string | null>(todo ? todo.memberId : list === 'shopping' ? null : me.memberId);
+  const [memberId, setMemberId] = useState<string | null>(todo ? todo.memberId : preset !== undefined ? preset : list === 'shopping' ? null : me.memberId);
   const [repeat, setRepeatRaw] = useState<Repeat>(todo?.repeat ?? 'none');
   const [remind, setRemind] = useState<TodoRemind | null>(todo?.remind ?? null);
   // Wiederholung gewechselt: Erinnerung anpassen statt still verlieren (z. B. Wochentag statt Datum)
@@ -44,7 +47,7 @@ export function TodoModal({ list, todo, onClose }: { list: TodoList; todo?: Todo
           </div>
         )}
         {list !== 'shopping' && canManage && <RemindPicker repeat={repeat} value={remind} onChange={setRemind} />}
-        <div className="row sp"><span /><button className="btn" type="submit" disabled={!title.trim()}>{todo ? 'Speichern' : 'Hinzufügen'}</button></div>
+        <div className="row sp">{todo && onDelete && canManage ? <button type="button" className="btn danger" onClick={() => { onClose(); onDelete(); }}>Löschen</button> : <span />}<button className="btn" type="submit" disabled={!title.trim()}>{todo ? 'Speichern' : 'Hinzufügen'}</button></div>
       </form>
     </Modal>
   );

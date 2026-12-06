@@ -5,7 +5,9 @@ import type { PushDevice, ReminderPrefs } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, nowIso, publicUser, save, uid } from '../store.ts';
 import type { PushSub } from '../schema.ts';
-import { pruneDevices, sendToUser, testMessage, vapidKeys } from '../push/service.ts';
+import { getLastPause, pruneDevices, sendToUser, testMessage, vapidKeys } from '../push/service.ts';
+import { macSleepMinutes } from '../macSleep.ts';
+import type { ReminderHealth } from '../../shared/sleep.ts';
 import { f, json, whole } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
 
@@ -18,6 +20,8 @@ const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice 
 const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown; auth?: unknown }>() };
 
 export const pushRoutes = new Hono<Env>()
+  /** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins) */
+  .get('/push/health', manage, async (c) => c.json({ sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: pruneDevices().length } satisfies ReminderHealth))
   .get('/push/key', manage, (c) => c.json({ publicKey: vapidKeys().publicKey }))
 
   .get('/push/subscriptions', manage, (c) =>

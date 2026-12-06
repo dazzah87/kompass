@@ -7,6 +7,7 @@ import { useApp } from '../../ctx';
 import { useFamilyMutation, useParentMode, useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
 import { Card, errMsg, SetRow } from './common';
+import { KioskGuide } from '../KioskGuide';
 
 const PIN_KEYS = [['pin']];
 
@@ -16,6 +17,7 @@ export function WallSettings() {
   const { pinSet } = useParentMode(true);
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
+  const [guide, setGuide] = useState(false);
   const setP = useFamilyMutation(familyApi.setPin, PIN_KEYS);
   const remove = useFamilyMutation(familyApi.removePin, PIN_KEYS);
   const submit = () => {
@@ -36,6 +38,10 @@ export function WallSettings() {
       <SetRow title="Kinder dürfen anlegen" hint="Neue Termine und Aufgaben am Wand-iPad ohne PIN – für Kinder, die schon lesen und schreiben. Ändern und Löschen bleiben bei der PIN.">
         <Switch on={s.wall.kidsCreate} onChange={(v) => save.mutate({ wall: { kidsCreate: v } })} label="Kinder dürfen anlegen" />
       </SetRow>
+      <SetRow title="Wand-iPad einrichten" hint="Anleitung: vom Home-Bildschirm öffnen, Bildschirm bleibt an, Geführter Zugriff, Laden">
+        <button className="btn ghost sm" onClick={() => setGuide(true)}>Anleitung</button>
+      </SetRow>
+      {guide && <KioskGuide onClose={() => setGuide(false)} />}
     </Card>
   );
 }

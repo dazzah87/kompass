@@ -5,6 +5,7 @@ import { adminRoutes } from './admin.ts';
 import { authRoutes } from './auth.ts';
 import { calendarRoutes } from './calendars.ts';
 import { contactRoutes } from './contacts.ts';
+import { diagRoutes } from './diag.ts';
 import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
 import { geoRoutes } from './geo.ts';
@@ -21,6 +22,7 @@ import { todoRoutes } from './todos.ts';
 
 export const apiRoutes = new Hono<Env>()
   .route('/', authRoutes)
+  .route('/', diagRoutes)
   .route('/', adminRoutes)
   .route('/', familyRoutes)
   .route('/', photoRoutes)

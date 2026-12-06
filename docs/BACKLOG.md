@@ -36,16 +36,11 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
-
-- **Ruhigere Termine**: Zieh-Griffe nur, wo Ziehen erlaubt ist; ab 3 gleichzeitigen Terminen eine Sammelkarte; Wochenraster nach den Terminen der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
-- **Aufgaben aufgeräumt**: Löschen per Wischen statt Mülleimer je Zeile; „Mein Tag“ als Symbol am Spaltenkopf; ein „+ Aufgabe“ statt Eingabezeile mit drei Knöpfen.
+- **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
 - **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px; ohne Foto Initiale statt 🙂.
-- **Wand-Kiosk-Anleitung** in der Ersteinrichtung: Geführter Zugriff, Auto-Sperre nie, „Optimiertes Laden“.
 
 ### 2. Verlässlichkeit im Alltag
-- **Absturzschutz**: Fehlergrenze je Bereich mit „Neu laden“, Fehler lokal ins Server-Log (heute: weißer Bildschirm).
-- **Tagwechsel um Mitternacht**: Aufgaben/„Mein Tag“/Kalender sofort neu laden (heute bis zu 10 Min. Verzug).
-- **Zustandsseite**: Mac zuletzt wach, verpasste Erinnerungen, letzte Sicherung, Version je Gerät; „Neue Version – tippen zum Laden“, Wand-iPad lädt nachts selbst.
+- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen); „Neue Version – tippen zum Laden“, Wand-iPad lädt nachts selbst.
 - **Wiederherstellen üben**: jährlicher Probelauf, der eine Sicherung prüft, ohne echte Daten anzufassen.
 - **Zoom erlauben** (`user-scalable=no` entfernen) und iOS-Textgröße übernehmen.
 

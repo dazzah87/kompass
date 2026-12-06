@@ -269,6 +269,28 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/problem-ipad.png' });
   });
 
+  test('Mac schlief: verpasste Erinnerungen und Ruhezustand als Hinweis oben in den Einstellungen (ohne Knopf)', async ({ page }) => {
+    const to = new Date(+noon() - 3600_000).toISOString();
+    const from = new Date(+noon() - 10 * 3600_000).toISOString();
+    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: 10, pause: { from, to, missed: 3 }, devices: 1 } }));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
+    await page.goto('/#/settings');
+    const banner = page.getByTestId('problems');
+    await expect(banner).toContainText('3 Erinnerungen verpasst');
+    await expect(banner).toContainText('Kompass-Rechner schläft nach 10 Min. ein');
+    await expect(banner.getByRole('button')).toHaveCount(0);
+  });
+
+  test('Anleitung „Wand-iPad einrichten“ auch später unter Kinder → Wand-iPad', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Kinder' }).click();
+    await page.getByRole('button', { name: 'Anleitung' }).click();
+    await expect(page.getByRole('dialog', { name: 'Wand-iPad einrichten' })).toContainText('Geführter Zugriff');
+  });
+
   test('Kompass aufs Handy: QR-Code am iPad, am iPhone nur die Schritte', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

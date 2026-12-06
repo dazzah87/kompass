@@ -4,6 +4,7 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './api';
 import App from './App';
+import { ErrorBoundary, reportCrash } from './components/ErrorBoundary';
 import { keepOffline } from './lib/offline';
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
 import './styles/theme.css';
@@ -25,11 +26,16 @@ const qc: QueryClient = new QueryClient({
 registerSW({ immediate: true });
 // Letzter Stand: sofort zeigen (auch wenn der Kompass-Rechner gerade nicht erreichbar ist), dann neu laden
 keepOffline(qc);
+// Fehler außerhalb der Anzeige (z. B. in Zeitgebern) nur melden – die Fehlergrenze fängt die Anzeige ab
+window.addEventListener('error', (e) => reportCrash(e.error ?? e.message, 'global'));
+window.addEventListener('unhandledrejection', (e) => { if (!(e.reason instanceof ApiError) && !(e.reason instanceof TypeError)) reportCrash(e.reason, 'global'); });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={qc}>
-      <App />
+      <ErrorBoundary area="app">
+        <App />
+      </ErrorBoundary>
     </QueryClientProvider>
   </StrictMode>,
 );

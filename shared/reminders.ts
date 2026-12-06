@@ -33,9 +33,10 @@ export const concerns = (e: Pick<CalendarEvent, 'memberIds'>, u: ReminderUser, k
   u.reminders.scope === 'all' || !u.memberId || e.memberIds.length === 0 || e.memberIds.includes(u.memberId) || e.memberIds.some((m) => kids.has(m));
 const NO_KIDS: ReadonlySet<string> = new Set();
 
-/** Erinnerungen, deren Zeitpunkt (Beginn − Vorlauf) in (from, to] liegt. Ganztags, Feiertage und Geburtstage nicht. */
-export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>): DueReminder[] {
-  const start = Math.max(from, to - MAX_CATCH_UP_MS);
+/** Erinnerungen, deren Zeitpunkt (Beginn − Vorlauf) in (from, to] liegt – höchstens `catchUp` zurück.
+ *  Ganztags, Feiertage und Geburtstage nicht. */
+export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>, catchUp = MAX_CATCH_UP_MS): DueReminder[] {
+  const start = Math.max(from, to - catchUp);
   const out: DueReminder[] = [];
   const seen = new Set<string>();
   for (const e of events) {

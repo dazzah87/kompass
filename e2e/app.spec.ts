@@ -125,3 +125,49 @@ test.describe('App', () => {
     await adminApi('/settings', { features: { vacation: false, contacts: false, shopping: false } }, 'PUT');
   });
 });
+
+test.describe('Absturzschutz', () => {
+  test.use({ storageState: auth('admin') });
+  test('kaputte Daten: Hinweis mit „Neu laden“ statt weißer Seite, Meldung an den Rechner; Leiste bleibt bedienbar', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    // ein Termin mit kaputten Daten (z. B. nach einem Fehler auf dem Rechner): Personen fehlen ganz
+    await page.route(/\/api\/events\?/, async (r) => {
+      const res = await r.fetch();
+      const list = await res.json() as Record<string, unknown>[];
+      await r.fulfill({ response: res, json: [...list, { ...list[0], id: 'kaputt', memberIds: null }] });
+    });
+    const report = page.waitForRequest((q) => q.url().endsWith('/api/client-error') && q.method() === 'POST');
+    await page.goto('/#/calendar');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Hier hat etwas nicht geklappt.');
+    expect((await report).postDataJSON()).toMatchObject({ view: 'calendar' });
+    // andere Bereiche gehen weiter
+    await page.locator('nav').getByRole('button', { name: 'Aufgaben' }).click();
+    await expect(alert).toHaveCount(0);
+    await expect(page.locator('.board')).toBeVisible();
+    // Neu laden, wenn die Daten wieder stimmen
+    await page.unroute(/\/api\/events\?/);
+    await page.locator('nav').getByRole('button', { name: 'Kalender' }).click();
+    await expect(alert).toBeVisible();
+    await alert.getByRole('button', { name: 'Neu laden' }).click();
+    await expect(page.locator('.tg')).toBeVisible();
+  });
+});
+
+test.describe('Tagwechsel', () => {
+  test.use({ storageState: auth('admin') });
+  test('um Mitternacht: Kalender springt von „heute“ auf den neuen Tag, Aufgaben laden neu – ohne Neuladen der Seite', async ({ page }) => {
+    const late = new Date(); late.setHours(23, 59, 0, 0);
+    await page.clock.install({ time: late });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.getByRole('tablist', { name: 'Ansicht' }).getByRole('tab', { name: 'Tag', exact: true }).click();
+    const pill = page.locator('.pills .pill.on');
+    const today = await pill.innerText();
+    const reload = page.waitForRequest((r) => r.url().endsWith('/api/todos') && r.method() === 'GET');
+    await page.clock.runFor(2 * 60_000);
+    await reload;
+    await expect(pill).not.toHaveText(today);
+    await expect(page.getByRole('region', { name: 'Jetzt' })).toBeVisible(); // der neue Tag ist „heute“
+  });
+});

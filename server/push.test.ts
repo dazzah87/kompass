@@ -1,6 +1,6 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { checkReminders, setSender } from './push/service.ts';
+import { checkReminders, getLastPause, resetPause, setSender } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
@@ -76,6 +76,28 @@ describe('Erinnerungen', () => {
     expect(await checkReminders(at + 60_000)).toBe(0);
     expect(sent).toHaveLength(1);
     expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
+  });
+
+  it('Mac schlief: verpasste Erinnerungen werden gezählt und gemeldet (nur ältere als 15 Min., die nicht nachgeholt werden)', async () => {
+    getDb().pushSubs = [];
+    resetPause();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const base = Math.ceil(Date.now() / 60_000) * 60_000 + 30 * 86_400_000;
+    const mk = (title: string, h: number) => t.call('POST', '/events', { cookie: admin, body: { title, start: new Date(base + h * 3600_000).toISOString(), end: new Date(base + (h + 1) * 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    await mk('Verpasst 1', 2);
+    await mk('Verpasst 2', 4);
+    await mk('Nachgeholt', 8 + 0.2); // Erinnerung 7 Min. vor Ende der Pause ⇒ wird nachgeholt, nicht verpasst
+    // Mac schlief 8 Std. (Prüfung zuletzt um base, nächste um base + 8 Std.)
+    getDb().remindersCheckedAt = new Date(base).toISOString();
+    sent.length = 0;
+    expect(await checkReminders(base + 8 * 3600_000)).toBe(1); // nur „Nachgeholt“
+    expect(getLastPause()).toMatchObject({ missed: 2, from: new Date(base).toISOString(), to: new Date(base + 8 * 3600_000).toISOString() });
+    const h = await t.call('GET', '/push/health', { cookie: parent.cookie });
+    expect(h.json).toMatchObject({ pause: { missed: 2 }, devices: 1 });
+    expect(h.json.sleepMinutes).toBeNull(); // kein Mac in der Testumgebung
+    // kurze Lücke (normale Minute) ändert nichts
+    expect(await checkReminders(base + 8 * 3600_000 + 60_000)).toBe(0);
+    expect(getLastPause()!.missed).toBe(2);
   });
 
   it('Vorlauf und Umfang einstellbar; unbekannte Werte werden Standard', async () => {

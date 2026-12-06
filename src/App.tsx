@@ -4,19 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
 import { api } from './api';
 import { LoginScreen, SetupScreen } from './components/Auth';
-import { CalendarView } from './components/calendar';
 import { EventModal } from './components/event/EventModal';
 import { Header } from './components/header/Header';
-import { MealPlanner, Onboarding, SearchOverlay, SettingsView, VacationView, ContactsView } from './components/lazy';
+import { Onboarding, SearchOverlay, KioskGuide } from './components/lazy';
+import { kioskSeen, markKioskSeen } from './lib/kiosk';
 import { Sidebar } from './components/Sidebar';
-import { ChoresView } from './components/todos/ChoresView';
 import { KidDayHost } from './components/todos/KidDayHost';
-import { ListsView } from './components/todos/ListsView';
 import { TodoModal } from './components/todos/TodoModal';
 import { QuietScreen } from './components/QuietScreen';
 import { OfflineBar } from './components/OfflineBar';
+import { MainBody } from './components/MainBody';
 import { ToastBar } from './components/ui';
-import { useIdle, useSyncReturn, useToast } from './appHooks';
+import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
+import { rollAnchor } from './lib/dayChange';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
@@ -65,6 +65,8 @@ function Shell({ me }: { me: User }) {
   const [quick, setQuick] = useState<TodoList | null>(null);
   const [search, setSearch] = useState(false);
   const [kidDay, setKidDay] = useState<string | null>(null);
+  // Wand-iPad: beim ersten Start die Einrichtungs-Anleitung (Geführter Zugriff, Auto-Sperre, Laden)
+  const [kiosk, setKiosk] = useState(() => me.role === 'display' && !kioskSeen(localStorage));
   const { toast, show: showToast, hide: hideToast } = useToast();
   useSyncReturn(showToast);
 
@@ -93,6 +95,8 @@ function Shell({ me }: { me: User }) {
   }, [go]);
   const backHome = useCallback(() => { if (viewFromHash() !== 'settings') goHome(); }, [goHome]);
   useIdle(s?.display.idleMinutes ?? 5, backHome);
+  // Mitternacht: wer „heute“ ansah, sieht den neuen Tag; Aufgaben und Sterne laden neu
+  useDayChange(hourNow, useCallback((prev: string) => setCalState((c) => ({ ...c, anchor: rollAnchor(c.anchor, prev, new Date()) })), []));
 
   useEffect(() => {
     const onHash = () => setView(viewFromHash());
@@ -131,15 +135,7 @@ function Shell({ me }: { me: User }) {
         <main className="main">
           <Header online={online} />
           <OfflineBar online={online} />
-          <div className="main-body">
-            {(view === 'calendar' || view === 'school') && <CalendarView />}
-            {view === 'chores' && <ChoresView />}
-            {view === 'lists' && <ListsView />}
-            {view === 'meals' && (ctx.settings.features.mealPlanner ? <MealPlanner /> : <CalendarView />)}
-            {view === 'vacation' && (ctx.settings.features.vacation ? <VacationView /> : <CalendarView />)}
-            {view === 'contacts' && (ctx.settings.features.contacts ? <ContactsView /> : <CalendarView />)}
-            {view === 'settings' && <SettingsView />}
-          </div>
+          <MainBody />
         </main>
       </div>
       {eventSrc && <EventModal src={eventSrc} onClose={() => setEventSrc(null)} />}
@@ -150,6 +146,7 @@ function Shell({ me }: { me: User }) {
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
       <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}
+      {kiosk && <KioskGuide onClose={() => { markKioskSeen(localStorage); setKiosk(false); }} />}
     </Ctx.Provider>
   );
 }

@@ -114,6 +114,27 @@ test.describe('Kalender', () => {
     await expect(page.locator('.dn-other')).toBeVisible();
   });
 
+  test('Drei gleichzeitige Termine: eine Sammelkarte statt schmaler Streifen; antippen ⇒ Liste ⇒ Termin', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    for (const [t, m] of [['Sammel-A', 0], ['Sammel-B', 5], ['Sammel-C', 10]] as const) await addEventToday(page, t, 19, m, 40);
+    await page.reload();
+    const crowd = page.getByRole('button', { name: '3 Termine gleichzeitig' });
+    await expect(crowd).toBeVisible();
+    await expect(page.locator('.blk:not(.crowd)', { hasText: 'Sammel-A' })).toHaveCount(0);
+    expect((await crowd.boundingBox())!.width).toBeGreaterThan(100); // volle Spaltenbreite statt Streifen
+    // daneben tippen schließt nur die Liste (kein „Neuer Termin“)
+    await crowd.click();
+    await page.mouse.click(5, 5);
+    await expect(page.locator('.popover')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await crowd.click();
+    const items = page.locator('.popover .crowd-item');
+    await expect(items).toHaveText([/Sammel-A/, /Sammel-B/, /Sammel-C/]);
+    await items.nth(1).click();
+    await expect(page.getByRole('dialog').getByLabel('Titel')).toHaveValue('Sammel-B');
+  });
+
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');

@@ -1,5 +1,5 @@
 // Gemeinsames für alle Oberflächen-Tests: Anmeldung, Gerätegrößen, Schrift, frische Daten je Datei, kleine Helfer.
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_PORT } from '../playwright.config.ts';
@@ -21,6 +21,8 @@ export const test = base.extend<{ stable: void }>({
   stable: [async ({ page }, use) => {
     await page.clock.setSystemTime(noon());
     await page.route('https://api.open-meteo.com/**', (r) => r.abort());
+    // Wand-iPad-Anleitung gilt in den Tests als gesehen (eigener Test in wand.spec.ts zeigt sie)
+    await page.addInitScript(() => { try { localStorage.setItem('pk.kioskGuide', '1'); } catch { /* egal */ } });
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       const s = document.createElement('style');
       s.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
@@ -73,4 +75,14 @@ export async function adminApi(path: string, body?: unknown, method = 'POST') {
   });
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
   return r.json() as Promise<unknown>;
+}
+
+/** Zeile nach links wischen (Löschen bei Aufgaben/Listen) – mit der Maus wie mit dem Finger */
+export async function swipeLeft(page: Page, row: Locator) {
+  const b = (await row.boundingBox())!;
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + b.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.1, y, { steps: 8 });
+  await page.mouse.up();
 }

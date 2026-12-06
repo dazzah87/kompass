@@ -1,6 +1,9 @@
 // Kleine App-weite Hooks, ausgelagert aus App.tsx (Meldungen, Leerlauf, Rueckkehr von der Anmeldung).
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { Toast } from './ctx';
+import { dayKey } from './lib/date';
+import { DAY_QUERIES, dayChanged } from './lib/dayChange';
 
 /** Kurze Meldung unten (6 s), optional mit „Rueckgaengig“ */
 export function useToast() {
@@ -36,4 +39,18 @@ export function useSyncReturn(show: (t: Toast) => void) {
     show({ text: r === 'ok' ? '✓ Kalender verbunden' : `Verbindung fehlgeschlagen: ${r}` });
     history.replaceState(null, '', '#/settings');
   }, [show]);
+}
+
+/** Tagwechsel: `now` kommt minütlich (und beim Aufwachen des Geräts); ist ein neuer Tag da, werden Aufgaben, Sterne und
+ *  Termine neu geladen und `onNewDay(vorheriger Tag)` gerufen (z. B. Kalender von „gestern“ auf „heute“). */
+export function useDayChange(now: Date, onNewDay: (prevDay: string) => void) {
+  const qc = useQueryClient();
+  const day = useRef(dayKey(now));
+  useEffect(() => {
+    if (!dayChanged(day.current, now)) return;
+    const prev = day.current;
+    day.current = dayKey(now);
+    for (const key of DAY_QUERIES) void qc.invalidateQueries({ queryKey: [key] });
+    onNewDay(prev);
+  }, [now, qc, onNewDay]);
 }

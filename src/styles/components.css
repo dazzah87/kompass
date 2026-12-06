@@ -16,13 +16,19 @@
   color: #fff; transition: background 0.15s, transform 0.1s;
 }
 .item.done .check { background: var(--cs); }
-.item .txt { flex: 1; font-size: 17px; font-weight: 600; line-height: 1.25; min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.item .txt { flex: 1; font-size: 17px; font-weight: 600; line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
 .item.done .txt { text-decoration: line-through; color: var(--muted); }
 .item.done { opacity: 0.65; box-shadow: none; }
 .item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; color: var(--muted); font-weight: 650; margin-top: 2px; }
 /* Angaben als Ganzes umbrechen (schmale Spalten), nie mitten im Wort */
 .item .meta > span { white-space: nowrap; }
-.item .del { width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; flex: none; }
+/* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
+.item-wrap { position: relative; margin-bottom: 8px; }
+.item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform 0.2s ease; }
+.item-wrap > .item.swiping { transition: none; }
+.item-del { position: absolute; inset: 0; border-radius: 14px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 18px;
+  font-weight: 700; color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--app)); }
+.item-wrap.armed .item-del { background: var(--danger); color: #fff; }
 .sep { font-size: 12px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 14px 4px 8px; }
 .addbar { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .addbar input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--app); padding: 0 14px; outline: none; }
@@ -261,9 +267,9 @@ a.btn { text-decoration: none; }
 .kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
 @keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
-.kid-open { flex: none; }
-/* Schmale Spalte (z. B. vier Spalten am iPad): „Mein Tag“ eigene Zeile, Name und „x von y“ bleiben lesbar */
-@container (max-width: 320px) { .card-head .kid-open { flex-basis: 100%; justify-content: center; min-height: 44px; } }
+.kid-open { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); }
+.col-foot { display: flex; gap: 8px; margin-top: 10px; }
+.add-todo { flex: 1; min-height: 48px; justify-content: center; }
 .kid-face.sm { width: 40px; height: 40px; font-size: 22px; --c: var(--soft-2); }
 /* Vorlagen (Aufgaben, „Mein Tag“) */
 .kidday ~ .modal-bg { z-index: 75; } /* auch über „Mein Tag“ */
@@ -314,3 +320,11 @@ a.btn { text-decoration: none; }
 .kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
   background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }
+/* Fehlergrenze (src/components/ErrorBoundary.tsx): ruhiger Hinweis statt weißer Seite */
+.crash { margin: 40px auto; max-width: 520px; padding: 28px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; gap: 10px; font-size: 18px; }
+.crash .row { margin-top: 8px; }
+/* Anleitung „Wand-iPad einrichten“ */
+.kiosk-steps { margin: 0 0 16px; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.kiosk-steps li { padding-left: 4px; }
+.kiosk-steps b { display: block; font-size: 17px; }
+.kiosk-steps .hint { display: block; margin-top: 2px; }

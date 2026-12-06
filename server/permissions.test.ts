@@ -17,6 +17,8 @@ const ROUTES: Record<string, Level> = {
   'GET /api/me': 'any',
   'PUT /api/me/profile': 'manage',
   'POST /api/me/onboarded': 'any',
+  'POST /api/client-error': 'any',
+  'GET /api/push/health': 'manage', // Absturz melden (Wand-iPad auch), landet nur im Server-Log
   'PUT /api/me/password': 'manage',
   'GET /api/me/sessions': 'any',
   'DELETE /api/me/sessions/:id': 'any',

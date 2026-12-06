@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bell, Check, Repeat, Trash2 } from 'lucide-react';
+import { useSwipeRow } from './useSwipeRow';
 import { remindLabel } from '../../../shared/todoReminders';
 import { TODO_REPEAT_LABEL } from '../../../shared/todos';
 import type { Member, Todo } from '../../../shared/types';
@@ -13,39 +14,48 @@ import { TodoModal } from './TodoModal';
 
 export const sortTodos = (a: Todo, b: Todo) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt);
 
-/** Ein Eintrag: grosser Haken zum Abhaken; Loeschen ist rueckgaengig machbar (wichtig am Wand-Display). */
-export function TodoRow({ t, members, showMember = true }: { t: Todo; members: Member[]; showMember?: boolean }) {
+/** Löschen mit „Rückgängig“: erst nach 6 s wirklich löschen – Rückgängig behält Erledigt-Status und Reihenfolge */
+export function useTodoDelete(t: Todo) {
   const { toggle, remove, add } = useTodoMutations();
-  const { canManage } = useApp();
   const undo = useUndo();
-  const [edit, setEdit] = useState(false);
-  const m = memberOf(members, t.memberId);
-  // erst nach 6 s wirklich loeschen – Rueckgaengig behaelt Erledigt-Status und Reihenfolge
-  const del = () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id),
+  return () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id),
     // schon endgueltig geloescht (App kurz verlassen): neu anlegen, Erledigt-Status uebernehmen
     () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind })
       .then((n) => { if (t.done) toggle.mutate({ id: n.id, done: true }); }));
+}
+
+/** Ein Eintrag: grosser Haken zum Abhaken; Eltern wischen nach links zum Löschen (rückgängig machbar) oder tippen
+ *  auf den Text zum Bearbeiten (dort auch „Löschen“). Am Wand-Display (Kinder) nur abhaken. */
+export function TodoRow({ t, members, showMember = true }: { t: Todo; members: Member[]; showMember?: boolean }) {
+  const { toggle } = useTodoMutations();
+  const { canManage } = useApp();
+  const [edit, setEdit] = useState(false);
+  const del = useTodoDelete(t);
+  const swipe = useSwipeRow(canManage, del);
+  const m = memberOf(members, t.memberId);
   return (
-    <div className={`item${t.done ? ' done' : ''}`} style={cssVars({ '--c': colorOf(members, t.memberId) })}>
-      <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} aria-label={t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>
-        {t.done && <Check size={24} strokeWidth={3.5} />}
-      </button>
-      {/* Eltern: auf den Text tippen = bearbeiten (Titel, Person, Wiederholen, Erinnern) */}
-      <div className={`txt${canManage ? ' editable' : ''}`} onClick={canManage ? () => setEdit(true) : undefined}
-        role={canManage ? 'button' : undefined} tabIndex={canManage ? 0 : undefined} aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
-        onKeyDown={canManage ? (e) => { if (e.key === 'Enter') setEdit(true); } : undefined}>
-        {t.title}
-        {((showMember && m) || t.repeat !== 'none' || t.remind) && (
-          <div className="meta">
-            {showMember && m && <span>{m.emoji} {m.name}</span>}
-            {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
-            {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}
-          </div>
-        )}
+    <div className={`item-wrap${swipe.armed ? ' armed' : ''}`}>
+      {swipe.offset < 0 && <span className="item-del" aria-hidden><Trash2 size={20} /> Löschen</span>}
+      <div className={`item${t.done ? ' done' : ''}${swipe.offset < 0 ? ' swiping' : ''}`} {...swipe.handlers}
+        style={{ ...cssVars({ '--c': colorOf(members, t.memberId) }), ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : {}) }}>
+        <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} aria-label={t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>
+          {t.done && <Check size={24} strokeWidth={3.5} />}
+        </button>
+        {/* Eltern: auf den Text tippen = bearbeiten (Titel, Person, Wiederholen, Erinnern, Löschen) */}
+        <div className={`txt${canManage ? ' editable' : ''}`} onClick={canManage ? () => { if (!swipe.swiped.current) setEdit(true); } : undefined}
+          role={canManage ? 'button' : undefined} tabIndex={canManage ? 0 : undefined} aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
+          onKeyDown={canManage ? (e) => { if (e.key === 'Enter') setEdit(true); } : undefined}>
+          {t.title}
+          {((showMember && m) || t.repeat !== 'none' || t.remind) && (
+            <div className="meta">
+              {showMember && m && <span>{m.emoji} {m.name}</span>}
+              {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
+              {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}
+            </div>
+          )}
+        </div>
       </div>
-      {edit && <TodoModal list={t.list} todo={t} onClose={() => setEdit(false)} />}
-      {/* Am Wand-Display (Kinder) nur abhaken, nicht loeschen */}
-      {canManage && <button className="del press" onClick={del} aria-label={`„${t.title}“ löschen`}><Trash2 size={18} /></button>}
+      {edit && <TodoModal list={t.list} todo={t} onClose={() => setEdit(false)} onDelete={del} />}
     </div>
   );
 }

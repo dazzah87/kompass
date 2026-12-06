@@ -1,5 +1,5 @@
 // Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, swipeLeft } from './helpers.ts';
 
 /** Tag in Ortszeit wie im Browser (Europe/Berlin) – in UTC wäre es kurz nach Mitternacht noch der Vortag */
 const localDay = (n: number) => new Date(Date.now() + n * 86400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
@@ -15,7 +15,12 @@ test.describe('Wand-Display (Kinder)', () => {
     const check = page.getByRole('button', { name: 'Erledigt' }).first();
     await check.click();
     await expect(page.getByRole('button', { name: 'Wieder öffnen' }).first()).toBeVisible();
-    await expect(page.locator('.item .del')).toHaveCount(0);
+    // Wischen löscht am Wand-iPad nichts
+    const row = page.locator('.item').first();
+    const title = await row.innerText();
+    await swipeLeft(page, row);
+    await expect(page.locator('.item-del')).toHaveCount(0);
+    await expect(page.locator('.item', { hasText: title.split('\n')[0]! })).toHaveCount(1);
   });
 
   test('sieht den Stundenplan, kann ihn aber nicht bearbeiten', async ({ page }) => {
@@ -185,5 +190,19 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
     await page.getByRole('button', { name: 'Vorlesen' }).click();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Noch 3-mal schlafen bis Urlaub Ostsee.');
+  });
+
+  test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem('seen')) { localStorage.removeItem('pk.kioskGuide'); sessionStorage.setItem('seen', '1'); } });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const guide = page.getByRole('dialog', { name: 'Wand-iPad einrichten' });
+    for (const t of ['Geführter Zugriff', 'Automatische Sperre → Nie', '80 % Limit', 'Zum Home-Bildschirm']) await expect(guide).toContainText(t);
+    await page.screenshot({ path: 'test-results/kiosk-ipad.png' });
+    await guide.getByRole('button', { name: 'Fertig' }).click();
+    await expect(guide).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.tg')).toBeVisible();
+    await expect(guide).toHaveCount(0); // nur einmal
   });
 });

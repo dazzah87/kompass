@@ -34,8 +34,8 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string, free?
 export interface DueTodo { userId: string; todo: Todo; at: number }
 
 /** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“ */
-export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string) => boolean): DueTodo[] {
-  const start = Math.max(from, to - MAX_CATCH_UP_MS);
+export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string) => boolean, catchUp = MAX_CATCH_UP_MS): DueTodo[] {
+  const start = Math.max(from, to - catchUp);
   const days = [...new Set([localDay(start, tz), localDay(to, tz)])];
   const out: DueTodo[] = [];
   for (const t of todos) {

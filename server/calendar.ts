@@ -1,6 +1,7 @@
 // Kalender: iCal-Feeds lesen (mit Cache), eigene Termine/Serien aufloesen, alles zusammenfuehren.
 import { safeLink } from '../shared/eventLink.ts';
 import ical, { type VEvent } from 'node-ical';
+import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { birthdayEvents } from './birthdays.ts';
@@ -121,7 +122,8 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
   }));
   const remote = await remoteEvents(from, to);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
-  return [...holidayEvents(from, to), ...birthdayEvents(from, to), ...feeds.flat(), ...remote, ...localEvents(db.events, from, to, schoolHolidays)].sort((a, b) => a.start.localeCompare(b.start));
+  // Derselbe Termin aus mehreren Kalendern nur einmal (z. B. Vereinskalender als Link und im Google-Kalender abonniert)
+  return mergeDuplicates([...holidayEvents(from, to), ...birthdayEvents(from, to), ...remote, ...feeds.flat(), ...localEvents(db.events, from, to, schoolHolidays)]).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

@@ -59,15 +59,19 @@ test.describe('Einstellungen', () => {
         await who.getByRole('button', { name: 'Nutzer 3' }).click();
         await expect(who.getByRole('button', { name: 'Nutzer 3' })).toHaveAttribute('aria-pressed', 'true');
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'false');
-        const list = await page.request.get('/api/calendars').then((r) => r.json()) as { id: string; memberId: string | null; memberIds: string[] }[];
-        const mine = list.find((c) => c.id === cal.id)!;
-        expect(mine.memberId).toBeNull();
-        expect(mine.memberIds).toHaveLength(2);
+        // Speichern läuft im Hintergrund – warten, bis der Server beide Personen hat (sonst rot auf langsamen Rechnern)
+        const saved = async () => {
+          const list = await page.request.get('/api/calendars').then((r) => r.json()) as { id: string; memberId: string | null; memberIds: string[] }[];
+          const mine = list.find((c) => c.id === cal.id)!;
+          return { memberId: mine.memberId, count: mine.memberIds.length };
+        };
+        await expect.poll(saved).toEqual({ memberId: null, count: 2 });
         const box = (await page.locator('.cal-acc-box', { has: who }).boundingBox())!;
         expect(box.x + box.width, 'passt in die Breite').toBeLessThanOrEqual(size.width);
         await page.locator('.cal-acc-box', { has: who }).screenshot({ path: `test-results/kalender-fuer-wen-${size.width}.png` });
         await who.getByRole('button', { name: 'Familie' }).click();
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
+        await expect.poll(saved).toEqual({ memberId: null, count: 0 });
       }
     } finally {
       await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');

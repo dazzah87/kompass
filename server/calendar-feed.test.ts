@@ -72,6 +72,13 @@ describe('Kalender-Links', () => {
     expect(ev.every((e) => e.memberIds.join() === 'm-1,m-3')).toBe(true);
   });
 
+  it('derselbe Termin in zwei Kalendern (Familie + Person) erscheint einmal, bei der Person', async () => {
+    getDb().calendars = [feed({ id: 'fam', memberId: null, memberIds: [], url: 'https://a.example/a.ics' }), feed({ id: 'dad', memberIds: ['m-1'], url: 'https://b.example/b.ics' })];
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed' && e.title === 'Training');
+    expect(ev).toHaveLength(1);
+    expect(ev[0]!.memberIds).toEqual(['m-1']);
+  });
+
   it('ausgeschaltete Links und Beispieldaten (mit Person)', async () => {
     getDb().calendars = [feed({ enabled: false }), feed({ id: 'd', provider: 'demo', url: '', memberId: 'm-1', memberIds: ['m-1'] })];
     const ev = await getEvents(new Date(), new Date(Date.now() + 7 * 86400_000));

@@ -1,12 +1,10 @@
-/** Kompass-Logo: Messingring, Nadel nach Norden (rot) und Sueden (hell). */
+/** Kompass-Logo (schlicht, wie im Entwurf): dünner Messingring, Nadel nach Norden (rot) und Süden (hell). */
 export function CompassMark({ size = 44 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden className="compass-mark">
-      <circle cx="24" cy="24" r="21" fill="none" stroke="var(--brass)" strokeWidth="2.5" />
-      <path d="M24 5v4M24 39v4M5 24h4M39 24h4" stroke="var(--brass)" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M24 9 29 24H19z" fill="var(--needle)" />
-      <path d="M24 39 19 24h10z" fill="var(--needle-s)" />
-      <circle cx="24" cy="24" r="2.6" fill="var(--brass)" />
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="compass-mark">
+      <circle cx="20" cy="20" r="17" fill="none" stroke="var(--brass)" strokeWidth="2" />
+      <path d="M20 7 24 20H16z" fill="var(--needle)" />
+      <path d="M20 33 16 20h8z" fill="var(--needle-s)" />
     </svg>
   );
 }

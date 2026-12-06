@@ -5,6 +5,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Logo wie im Entwurf:** schlichter Messingring mit roter und heller Nadel – in der Leiste, beim Anmelden und als App-Symbol (Home-Bildschirm: Kompass einmal neu hinzufügen, damit iOS das neue Symbol übernimmt).
+- **Heute in der Woche:** „So., (6) Heute“ in einer Zeile – Ziffer weiß auf roter Pille. In schmalen Spalten weicht zuerst das „+“, sehr schmal auch das Wort.
 - **Absturzschutz:** Stürzt ein Bereich ab, steht dort „Hier hat etwas nicht geklappt“ mit „Neu laden“ und „Zur Startansicht“ – statt weißer Seite. Leiste und Kopfzeile bleiben bedienbar; nach 60 Sekunden lädt die Seite selbst neu (Wand-iPad heilt sich). Der Fehler steht als `[app-fehler] …` im Server-Log (bleibt auf dem Rechner).
 - **Tagwechsel um Mitternacht:** Aufgaben, „Mein Tag“, Sterne und Termine laden sofort neu; wer „heute“ ansah, sieht danach den neuen Tag – ohne Neuladen.
 - **Ruhigere Termine:** Der Zieh-Griff erscheint erst beim Ziehen. Ab drei gleichzeitigen Terminen eine Sammelkarte „3 Termine“ statt schmaler Streifen; antippen zeigt die Liste.

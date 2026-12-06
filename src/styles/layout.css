@@ -153,8 +153,8 @@
   .wx-chip { background: none; }
   .only-compact { display: grid !important; }
   .fab.hide-on-settings { display: none; }
-  .dayhead { font-size: 16px; padding-left: 8px; }
-  .dayhead .num { height: 30px; }
+  .dayhead { padding-left: 8px; }
+  .dayhead .num { height: 28px; min-width: 28px; font-size: 17px; }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }
   .board .card { min-height: auto; } /* nicht schrumpfen lassen: sonst ueberlappen die Spalten */
   .board .card .scroll { flex: none; } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */

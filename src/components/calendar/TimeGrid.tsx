@@ -46,7 +46,8 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         <div />
         {days.map((d) => (
           <div key={dayKey(d)} className={`dayhead${isSameDay(d, now) ? ' today' : ''}${isWeekend(d) ? ' weekend' : ''}`}>
-            <span>{fmt(d, 'EEE')},</span><span className="num">{fmt(d, 'd.')}</span>
+            <span className="dh-wd">{fmt(d, 'EEE')},</span><span className="num">{fmt(d, 'd')}</span>
+            {isSameDay(d, now) && <span className="dh-today">Heute</span>}
             <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>
           </div>
         ))}

@@ -135,6 +135,19 @@ test.describe('Kalender', () => {
     await expect(page.getByRole('dialog').getByLabel('Titel')).toHaveValue('Sammel-B');
   });
 
+  test('Woche: heutiger Tag als „So., (6) Heute“ – Ziffer weiß auf roter Pille, eine Zeile', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const today = page.locator('.dayhead.today');
+    await expect(today).toHaveCount(1);
+    await expect(today.locator('.dh-today')).toHaveText('Heute');
+    const num = today.locator('.num');
+    expect(await num.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+    expect(await num.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+    const [wd, n, word] = await Promise.all(['.dh-wd', '.num', '.dh-today'].map((c) => today.locator(c).boundingBox()));
+    for (const b of [n, word]) expect(Math.abs(b!.y + b!.height / 2 - (wd!.y + wd!.height / 2))).toBeLessThan(4); // eine Reihe
+  });
+
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');

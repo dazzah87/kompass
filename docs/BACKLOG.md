@@ -1,6 +1,6 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 5.12.2026.
+Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 6.12.2026 (unverändert: IServ ohne Export, workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.74 erlaubt TypeScript < 6.1).
 
 ## Wartet auf andere
 
@@ -36,10 +36,15 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
+- **Abendmodus**: ab etwa 19 Uhr gedimmt und warm, Uhrzeit einstellbar – Licht am Abend hemmt bei Kindern das Schlafhormon (Hartstein 2022, Audit B11). Baut auf dem Ruhemodus auf.
+- **Woche ruhiger**: „+“ an jedem Wochentag weglassen (Tippen in die Spalte reicht), getönte Karten, laufender Termin hervorgehoben, heutige Spalte leicht eingefärbt (Projektmanager-Review).
 - **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
 - **Schriftskala** (5 Größen) statt 13 Stufen: Die Stufen `--fs-*` in `src/styles/theme.css` gibt es schon – zusammenlegen geht dort zentral; am Wand-iPad mindestens 14 px.
 
 ### 2. Verlässlichkeit im Alltag
+- **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner oder auf einem zweiten Rechner zurückspielen (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.
+- **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
+- **Live-Verbindung mit Herzschlag**: Safari kann eine tote Verbindung behalten – das Wand-iPad wirkt „online“, aktualisiert aber nicht. Regelmäßiges Lebenszeichen, sonst neu verbinden.
 - **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 
 ### 3. Schneller eintragen
@@ -54,7 +59,11 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
 - **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
 - **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
-- **Wochenziel für ältere Kinder** statt einzelner Sterne, optional mit Taschengeld.
+- **Tageszeit und Erinnerung trennen** (Audit B1): Kinderaufgaben brauchen heute eine Uhrzeit, um in „Mein Tag“ unter Morgens/Abends zu stehen – dadurch bekommen beide Eltern täglich Erinnerungen. Eigenes Feld „Tageszeit“, Datenmodell-Änderung mit Migration.
+- **Krank oder schulfrei** (B7): Ganztags-Termin mit Schalter „schulfrei“ – „an Schultagen“ und Stundenplan setzen dann aus (auch für bewegliche Ferientage).
+- **Erinnerung je Termin** (B8): Vorlauf am Termin statt nur je Login, länger als 2 Std., „am Vorabend“, auch für ganztägige Termine.
+- **Personentyp „Verwandte“** (B9): Großeltern ohne Geburtsdatum gelten heute als Kind (erscheinen in „Mein Tag“, lösen Erinnerungen aus).
+- **Sterne mit Augenmaß** (B10): je Aufgabe „ohne Stern weiterführen“, sobald sie Gewohnheit ist; **Wochenziel für ältere Kinder** statt einzelner Sterne, optional mit Taschengeld; nie Ranglisten zwischen Geschwistern (Deci/Koestner/Ryan 1999).
 - **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)
@@ -62,8 +71,7 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
 - **Bildvergleich „Monat am iPad“ wackelt in GitHub Actions** (6.12.2026 zweimal rot, beim Wiederholen grün; lokal nie): Verdacht „+N“-Berechnung misst, bevor die Schrift geladen ist. Fehlerbilder ansehen (Artefakt `playwright-ergebnisse`), dann vor dem Bild auf `document.fonts.ready` warten oder die Messung nach dem Laden der Schrift wiederholen.
-- **Eine Datenschicht für alle Ansichten**: Kalender, Aufgaben, Erinnerungen, Wochenvorschau und Konflikte holen Termine über einen gemeinsamen Weg (heute leicht unterschiedlich) – Grundlage z. B. für „Jetzt & gleich“ und Erinnerungen.
-- **Essensplaner** weiterentwickeln: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Die Einkaufsliste ist inzwischen eigenständig schaltbar.
+- **Essensplaner fertig machen oder entfernen**: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Nach ein paar Wochen Alltag entscheiden; die Einkaufsliste ist eigenständig schaltbar und bleibt.
 
 ### 6. Umzug auf einen gemieteten Server (VPS)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn Dauerprogramme erlaubt sind.

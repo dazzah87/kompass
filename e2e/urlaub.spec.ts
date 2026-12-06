@@ -30,7 +30,7 @@ test.describe('Urlaubsansicht', () => {
     await page.locator('nav').getByRole('button', { name: 'Urlaub' }).click();
     await expect(page.locator('.ym')).toHaveCount(12);
     await expect(page.locator('.plan-item', { hasText: 'Urlaub Ostsee' })).toContainText('gemeinsam');
-    await expect(page.locator('.plan-list h3', { hasText: 'Urlaube' })).toContainText('15 Urlaubstage verplant'); // 5 + 10
+    await expect(page.locator('.plan-head', { hasText: 'Urlaube' })).toContainText('15 Urlaubstage verplant'); // 5 + 10
     await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('davon mit Urlaub');
     const bridge = page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' });
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
@@ -103,5 +103,21 @@ test.describe('Urlaubsansicht', () => {
     const y2027 = page.locator('.allowance', { hasText: '2027' }).first();
     await expect(y2027).toContainText(/von 30 Urlaubstagen verplant · noch \d+/);
     await page.locator('.plan-list').screenshot({ path: 'test-results/urlaubstage-ipad.png' });
+  });
+
+  test('Pfeile springen einen Monat; Abschnitte rechts mit Symbol, großem Titel und Anzahl', async ({ page }) => {
+    await prepare();
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    const first = page.locator('.ym h3').first();
+    const before = await first.innerText();
+    const second = await page.locator('.ym h3').nth(1).innerText();
+    await page.getByLabel('Einen Monat weiter').click();
+    await expect(first).toHaveText(second); // genau ein Monat weiter, nicht ein Jahr
+    await page.getByLabel('Einen Monat zurück').click();
+    await expect(first).toHaveText(before);
+    const head = page.locator('.plan-head', { hasText: 'Urlaube' });
+    await expect(head.locator('.plan-ico svg')).toBeVisible();
+    expect(await head.locator('h3').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17);
   });
 });

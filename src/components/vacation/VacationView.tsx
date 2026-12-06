@@ -39,9 +39,9 @@ export function VacationView() {
   return (
     <div className="vacation">
       <div className="vac-head">
-        <button className="btn ghost sm press" onClick={() => setShift(shift - 12)} aria-label="12 Monate zurück"><ChevronLeft size={20} /></button>
+        <button className="btn ghost sm press" onClick={() => setShift(shift - 1)} aria-label="Einen Monat zurück"><ChevronLeft size={20} /></button>
         <h2>{title}</h2>
-        <button className="btn ghost sm press" onClick={() => setShift(shift + 12)} aria-label="12 Monate weiter"><ChevronRight size={20} /></button>
+        <button className="btn ghost sm press" onClick={() => setShift(shift + 1)} aria-label="Einen Monat weiter"><ChevronRight size={20} /></button>
         {shift !== 0 && <button className="btn ghost sm" onClick={() => setShift(0)}>Ab heute</button>}
         <span className="grow" />
         {add && <button className="btn sm" onClick={() => add(today, addDay(today, 6))}><Plane size={16} /> Urlaub eintragen</button>}

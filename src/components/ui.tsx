@@ -1,8 +1,9 @@
-import { initialOf } from '../../shared/initial';
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { initialOf, initialsOf } from '../../shared/initial';
+import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
+import { Ctx } from '../ctx';
 import { createPortal } from 'react-dom';
 import { useEscape } from '../hooks/keys';
 
@@ -24,10 +25,21 @@ export function Avatar({ member, size = 32, onClick, on, label }: {
 }
 
 /** Foto der Person (falls vorhanden), sonst ihr Emoji */
+/** Kürzel einmal je Personenliste berechnen (Face steht oft dutzendfach auf dem Bildschirm) */
+const cache = new WeakMap<object, Map<string, string>>();
+function initials(members: Member[] | undefined): Map<string, string> {
+  if (!members) return new Map();
+  let m = cache.get(members);
+  if (!m) { m = initialsOf(members); cache.set(members, m); }
+  return m;
+}
+
 export function Face({ member }: { member: Member }) {
+  const all = useContext(Ctx)?.members;
   if (member.photo) return <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} />;
   // ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe
-  return member.emoji ? <>{member.emoji}</> : <span className="initial" aria-hidden>{initialOf(member.name)}</span>;
+  if (member.emoji) return <>{member.emoji}</>;
+  return <span className="initial" aria-hidden>{initials(all).get(member.id) ?? initialOf(member.name)}</span>;
 }
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute).

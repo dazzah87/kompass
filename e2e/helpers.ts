@@ -29,6 +29,8 @@ export const test = base.extend<{ stable: void }>({
       document.head.appendChild(s);
     }));
     await use();
+    // Umgeleitete Abrufe (page.route) können nach Testende noch laufen – sonst „Response has been disposed“ (wackelt in GitHub)
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   }, { auto: true }],
 });
 

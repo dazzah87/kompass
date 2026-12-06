@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write # nur um die Bilder auf den gewählten Zweig zu legen
+  actions: write # danach „Check“ für den neuen Stand starten
 
 jobs:
   bilder:
@@ -25,8 +26,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:bilder
       - name: Bilder auf den Zweig legen
+        id: push
         run: |
           git add e2e/visual.spec.ts-snapshots/*-ci.png
           if git diff --cached --quiet; then echo "Referenzbilder unverändert."; exit 0; fi
           git -c user.name=dazzah87 -c user.email=dazzah87@users.noreply.github.com commit -m "test: Referenzbilder (GitHub Actions) erneuert"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+      # Ein Push mit dem Actions-Token startet keinen Check – daher hier ausdrücklich, damit der neue Stand grün wird
+      - name: Check für den neuen Stand starten
+        if: steps.push.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run check.yml --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}"

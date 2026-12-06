@@ -53,7 +53,8 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste. Nur Dateien aus der Karte lesen, die die Aufgabe braucht.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad/iPhone ansehen + e2e-Test.
-3. `npm run check` grün ⇒ Commit (Präfix, Attribution) ⇒ `git push`.
+3. `npm run check` grün (bei UI-Änderung zusätzlich `npm run e2e` lokal grün) ⇒ Commit (Präfix, Attribution) ⇒ `git push`.
+   **Gewollt geänderte Optik (Bildvergleich):** nicht direkt auf `main`, sondern auf Zweig `claude/<thema>` pushen ⇒ dort „Referenzbilder“ starten (`gh api -X POST repos/dazzah87/kompass/actions/workflows/bilder.yml/dispatches -f ref=<zweig>`; legt die `*-ci.png` ab und startet danach selbst „Check“) ⇒ Check grün ⇒ `main` per Vorspulen nachziehen (`gh api -X PATCH repos/dazzah87/kompass/git/refs/heads/main -f sha=<commit>`). So ist `main` immer grün. Details: `docs/TESTING.md` → Bildvergleich.
 4. Bericht: was geändert, *geprüft / nicht prüfbar / offen*, ggf. Update-Befehl.
 
 ## Plugins (vom Nutzer installiert – passend einsetzen, im Bericht nennen)
@@ -99,6 +100,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 - Sandbox ohne Internet zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: dort mit simulierten Antworten testen und im Bericht als *nicht prüfbar* nennen.
 - e2e erzwingen die breite Schrift „DejaVu Sans“ (GitHub hat keine Apple-Schriften) – Layout muss auch damit passen; Texte in Leisten/Knöpfen dürfen schrumpfen (`…`), nie überlaufen.
 - e2e lokal mit vorinstalliertem Chromium: `E2E_CHROMIUM=<pfad> npx playwright test`. Testserver (Port 8790) startet `e2e/setup.ts` selbst.
+- e2e mit `page.route`: Umleitungen laufen evtl. nach Testende weiter – der Helfer in `e2e/helpers.ts` räumt sie auf (`unrouteAll`), nicht selbst wegnehmen.
 - Nie `npm run check | grep … && git commit` – die Pipe verschluckt den Fehlercode. Erst `npm run check > log; status=$?`, nur bei 0 committen.
 - Server läuft mit Nodes eingebautem TypeScript (ab 22.18, kein tsx): relative Imports **mit `.ts`-Endung**, nur „löschbare“ Syntax (`erasableSyntaxOnly`: keine `enum`, keine `constructor(public x)`), Typ-Importe mit `import type`.
 - Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

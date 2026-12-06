@@ -5,6 +5,8 @@ name: Check
 on:
   push:
   pull_request:
+  # Von Hand oder aus „Referenzbilder“ (Pushes mit dem Actions-Token starten sonst keinen neuen Check)
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,9 +40,14 @@ jobs:
       - run: npm run check
 
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
+  # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       TZ: Europe/Berlin
     steps:
@@ -53,11 +60,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-ergebnisse
+          name: playwright-ergebnisse-${{ matrix.shard }}
           path: test-results
           retention-days: 7
 

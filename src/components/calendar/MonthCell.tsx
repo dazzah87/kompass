@@ -34,8 +34,11 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
   useLayoutEffect(() => {
     const el = cell.current;
     if (shown !== null || !el) return;
-    const top = el.getBoundingClientRect().top;
-    const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => c.getBoundingClientRect().bottom - top);
+    // Beim Wechsel Woche → Monat ist das Raster kurz vergrößert (Zoom-Übergang, calendar.css) – Bildschirm-Maße
+    // daher auf die echte Größe zurückrechnen, sonst passen scheinbar weniger Termine („+1“ obwohl Platz ist)
+    const box = el.getBoundingClientRect();
+    const k = box.height > 0 ? el.offsetHeight / box.height : 1;
+    const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => (c.getBoundingClientRect().bottom - box.top) * k);
     setShown(fitCount(bottoms, el.clientHeight - 4, MORE_H));
   }, [shown]);
   const visible = shown === null ? events : events.slice(0, shown);

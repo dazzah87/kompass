@@ -49,6 +49,8 @@ test.describe('Bildvergleich', () => {
     await page.goto('/#/calendar');
     await chooseView(page, 'Monat');
     await expect(page.locator('.mbar', { hasText: 'Wochenende am See' }).first()).toBeVisible();
+    // Beide Termine am 13. passen in die Kachel – auch direkt nach dem Zoom-Übergang Woche → Monat (kein falsches „+1“)
+    await expect(page.locator('.mchip', { hasText: 'Telefonat' })).toBeVisible();
     await expect(page).toHaveScreenshot('monat-ipad.png', same);
   });
 

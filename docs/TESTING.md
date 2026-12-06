@@ -76,7 +76,14 @@ Beschriftung fällt auf. Weil Chromium-Versionen Schrift minimal anders glätten
 
 Nach einer **gewollten** Design-Änderung die Bilder erneuern:
 - lokal: `E2E_CHROMIUM=<pfad> npm run e2e:bilder`
-- GitHub: Actions → „Referenzbilder“ → *Run workflow* auf dem eigenen Zweig (`.github/workflows/bilder.yml`) – erzeugt die `*-ci.png` und committet sie selbst auf diesen Zweig.
+- GitHub: Actions → „Referenzbilder“ → *Run workflow* auf dem eigenen Zweig (`.github/workflows/bilder.yml`) – erzeugt die `*-ci.png` und committet sie selbst auf diesen Zweig, danach startet er „Check“ für den neuen Stand (ein Push mit dem Actions-Token löst sonst keinen Check aus).
+
+**Ablauf, damit `main` immer grün bleibt:** Änderungen, die das Aussehen gewollt ändern, erst auf einen Zweig pushen,
+dort „Referenzbilder“ laufen lassen und `main` erst nachziehen, wenn „Check“ auf dem Zweig grün ist. Würde man direkt auf
+`main` pushen, ist der Check dort zwangsläufig rot, bis die neuen Bilder abgelegt sind.
+
+**Schneller:** In GitHub laufen die Oberflächen-Tests in zwei Teilen gleichzeitig (`--shard=1/2`, `2/2`, je mit eigenem Testserver);
+lokal geht dasselbe mit `npm run e2e -- --shard=1/2`.
 
 Schlägt der Vergleich fehl, liegen Ist-Bild, Soll-Bild und Unterschied im Artefakt `playwright-ergebnisse`.
 

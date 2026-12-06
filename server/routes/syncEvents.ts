@@ -22,7 +22,7 @@ const asRef = (v: unknown): RemoteRef | null => {
 /** Termin in einem Online-Kalender: Ziel (Konto + Kalender) bzw. Verweis auf den vorhandenen Termin */
 /** `writeId`: Schlüssel des Formulars gegen Doppelanlage (erneutes Speichern nach Zeitüberschreitung) */
 type NewRemote = EventInput & WriteTarget & { writeId?: string };
-const WRITE_ID = /^[a-z0-9-]{8,64}$/i;
+const WRITE_ID = /^[a-z0-9-]{16,64}$/i;
 type ChangeRemote = EventInput & { ref: RemoteRef };
 
 export const syncEventRoutes = new Hono<Env>()

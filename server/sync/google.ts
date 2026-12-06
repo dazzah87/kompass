@@ -56,11 +56,13 @@ export const google: Adapter = {
   // Eigene Termin-ID aus dem Schlüssel: ein zweites Anlegen mit derselben ID lehnt Google mit 409 ab – der Termin
   // steht dann schon da (https://developers.google.com/calendar/v3/reference/events/insert, Feld „id“)
   async create(acc, cal, ev, writeId) {
-    const body = writeId ? { ...toGoogle(ev, true), id: writeKey(writeId) } : toGoogle(ev, true);
+    const id = writeId ? writeKey(writeId) : undefined;
     try {
-      await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body });
+      await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: { ...toGoogle(ev, true), id } });
     } catch (e) {
-      if (!(writeId && e instanceof SyncError && e.status === 409)) throw e;
+      if (!(id && e instanceof SyncError && e.status === 409)) throw e;
+      // steht schon da (erster Versuch kam an) – auf den Stand dieses Formulars bringen, falls inzwischen geändert
+      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGoogle(ev, true) });
     }
   },
 

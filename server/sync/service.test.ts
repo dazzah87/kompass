@@ -76,14 +76,19 @@ describe('Sync mit Google (simuliert)', () => {
         if (slow) { slow = false; return Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); }
         if (dup) return Promise.resolve(new Response(JSON.stringify({ error: { message: 'The requested identifier already exists.' } }), { status: 409 }));
       }
+      if (init?.method === 'PATCH' && [...ids].some((id) => String(input).endsWith(`/events/${id}`))) {
+        calls.push({ method: 'PATCH', url: String(input), body: JSON.parse(String(init.body)) });
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      }
       return fakeGoogle(input, init);
     }));
-    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z', writeId: 'formular-1234' };
+    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z', writeId: 'formular-1234567890ab' };
     const first = await t.call('POST', '/sync/events', { cookie: admin, body });
     expect(first.status).toBe(502);
     expect(first.json.error).toMatch(/noch einmal speichern/);
     expect((await t.call('POST', '/sync/events', { cookie: admin, body })).status).toBe(201);
     expect(ids.size).toBe(1); // ein Termin, nicht zwei
+    expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ summary: 'Training' }); // auf den Stand des Formulars gebracht
     expect([...ids][0]).toMatch(/^[0-9a-f]{64}$/); // Googles erlaubte Zeichen (base32hex)
   });
 

@@ -1,6 +1,6 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
 import { TZ } from '../store.ts';
-import { api, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { wallTime } from './ics.ts';
 
 const BASE = 'https://graph.microsoft.com/v1.0';
@@ -101,6 +101,10 @@ export const microsoft: Adapter = {
 
   async remove(acc, _cal, t, scope) {
     const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
-    await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    try {
+      await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+    } catch (e) {
+      if (!(e instanceof SyncError && e.status === 404)) throw e; // schon gelöscht (z. B. zweites Antippen) = erledigt
+    }
   },
 };

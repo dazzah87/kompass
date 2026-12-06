@@ -24,12 +24,18 @@ const staleAfter = (key: string) => (key === 'pin' || key.startsWith('pin-ip:') 
 
 /** Nur fuer Tests */
 export const resetLoginThrottle = () => buckets.clear();
+/** Nur fuer Tests: viele (abgelaufene) Fehlversuche auf einmal eintragen */
+export const fillThrottleForTest = (keys: string[]) => keys.forEach((k) => buckets.set(k, { n: 1, until: 0, last: Date.now() }));
 
 /** Alte Eintraege entfernen, damit zufaellige Benutzernamen den Speicher nicht fuellen. */
 export function pruneThrottle(now = Date.now()) {
   for (const [k, b] of buckets) if (b.until < now && now - b.last > staleAfter(k)) buckets.delete(k);
-  // Notbremse bei Flut: aelteste Eintraege verwerfen
-  if (buckets.size > MAX_BUCKETS) [...buckets.keys()].slice(0, buckets.size - MAX_BUCKETS).forEach((k) => buckets.delete(k));
+  // Notbremse bei Flut: aelteste Eintraege verwerfen – aber nie die Familien-PIN, die Ersteinrichtung oder laufende Sperren
+  // (sonst ließe sich eine Sperre mit 10 000 Fehlversuchen unter Zufallsnamen wegspülen)
+  for (const [k, b] of buckets) {
+    if (buckets.size <= MAX_BUCKETS) break;
+    if (k !== 'pin' && k !== 'setup' && b.until < now) buckets.delete(k);
+  }
   return buckets.size;
 }
 setInterval(() => pruneThrottle(), 5 * 60_000).unref();
@@ -67,6 +73,14 @@ function waitMs(keys: Key[]): number {
   return Math.max(0, ...keys.map(({ key }) => (buckets.get(key)?.until ?? 0) - now));
 }
 
+/** Zählt den Versuch, BEVOR das (langsame) Passwort-Prüfen beginnt – sonst kämen viele gleichzeitige Anfragen alle
+ *  an der Sperre vorbei, bevor der erste Fehlversuch gezählt ist. Bei Erfolg setzt der Aufrufer den Zähler zurück. */
+function reserve(keys: Key[]): number {
+  const wait = waitMs(keys);
+  if (wait === 0) registerFail(keys);
+  return wait;
+}
+
 function registerFail(keys: Key[]) {
   const now = Date.now();
   for (const { key, limit } of keys) {
@@ -79,14 +93,11 @@ function registerFail(keys: Key[]) {
 export async function checkLogin(c: Context, username: string, password: string):
   Promise<{ ok: true; user: UserPrivate } | { ok: false; retryAfter?: number }> {
   const keys = throttleKeys(c, 'login', username);
-  const wait = waitMs(keys);
+  const wait = reserve(keys);
   if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
   const user = getDb().users.find((u) => u.username === username);
   const ok = await verifyPassword(password, user?.passwordHash ?? dummyHash);
-  if (!user || !ok) {
-    registerFail(keys);
-    return { ok: false };
-  }
+  if (!user || !ok) return { ok: false };
   keys.forEach(({ key }) => buckets.delete(key));
   user.lastLoginAt = nowIso();
   return { ok: true, user };
@@ -96,24 +107,19 @@ export async function checkLogin(c: Context, username: string, password: string)
  *  nicht zum Durchprobieren reicht. */
 export async function checkCurrentPassword(c: Context, user: UserPrivate, password: string): Promise<{ ok: true } | { ok: false; retryAfter?: number }> {
   const keys = throttleKeys(c, 'login', user.username);
-  const wait = waitMs(keys);
+  const wait = reserve(keys);
   if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
-  if (!(await verifyPassword(password, user.passwordHash))) {
-    registerFail(keys);
-    return { ok: false };
-  }
+  if (!(await verifyPassword(password, user.passwordHash))) return { ok: false };
+  keys.forEach(({ key }) => buckets.delete(key));
   return { ok: true };
 }
 
 /** Eltern-PIN prüfen – gebremst wie der Login (5 Fehlversuche ⇒ Pause 1, 2, 4 … Minuten). */
 export async function checkPin(c: Context, pin: string, hash: string): Promise<{ ok: true } | { ok: false; retryAfter?: number }> {
   const keys = throttleKeys(c, 'pin');
-  const wait = waitMs(keys);
+  const wait = reserve(keys);
   if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
-  if (!(await verifyPassword(pin, hash))) {
-    registerFail(keys);
-    return { ok: false };
-  }
+  if (!(await verifyPassword(pin, hash))) return { ok: false };
   keys.forEach(({ key }) => buckets.delete(key));
   return { ok: true };
 }

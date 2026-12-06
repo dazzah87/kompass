@@ -23,7 +23,12 @@ async function writing<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (e) {
-    if (isNetworkError(e)) throw new SyncError('Anbieter antwortet gerade nicht – bitte gleich noch einmal speichern', 503);
+    if (isNetworkError(e)) {
+      // Original ins Protokoll (TypeError trifft z. B. auch eine kaputte Adresse – das soll man dort sehen können)
+      const err = e as Error & { cause?: { code?: string } };
+      console.warn('[sync] Schreiben:', err.name, err.message, err.cause?.code ?? '');
+      throw new SyncError('Anbieter antwortet gerade nicht – bitte gleich noch einmal speichern', 503);
+    }
     throw e;
   }
 }

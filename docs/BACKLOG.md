@@ -37,17 +37,15 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
-- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px; ohne Foto Initiale statt 🙂.
+- **Schriftskala** (5 Größen als CSS-Werte) statt 84 Stellen mit freier Schrift unter 16 px.
 
 ### 2. Verlässlichkeit im Alltag
-- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen); „Neue Version – tippen zum Laden“, Wand-iPad lädt nachts selbst.
-- **Wiederherstellen üben**: jährlicher Probelauf, der eine Sicherung prüft, ohne echte Daten anzufassen.
+- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 - **Zoom erlauben** (`user-scalable=no` entfernen) und iOS-Textgröße übernehmen.
 
 ### 3. Schneller eintragen
 - **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
-
 - **Siri und Teilen** über iOS-Kurzbefehle und den vorhandenen API-Schlüssel („Hey Siri, trag Zahnarzt ein“).
 
 ### 4. Familienorganisation

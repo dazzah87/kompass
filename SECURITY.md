@@ -7,7 +7,7 @@ Kompass speichert Familiendaten (Termine, Fotos, Passwort-Hashes, Kalender-Zugä
 - **Sobald es öffentlich ist:** bitte **nicht** als öffentliches Issue, sondern privat über GitHub: **Security → Report a vulnerability**
   („Private vulnerability reporting“, wird beim Veröffentlichen eingeschaltet – siehe [docs/BACKLOG.md](docs/BACKLOG.md)).
 
-Hilfreich: betroffene Version (steht unter Einstellungen, z. B. „Version 0.1 (abc1234)“), Schritte zum Nachstellen, mögliche Auswirkung.
+Hilfreich: betroffene Version (steht unter Einstellungen, z. B. „Version 0.2.0 (abc1234)“), Schritte zum Nachstellen, mögliche Auswirkung.
 Keine echten Namen, Termine, Kalender-Links oder Tokens mitschicken. Wir antworten so bald wie möglich und nennen dich auf Wunsch nach der Behebung.
 
 ## Unterstützte Version

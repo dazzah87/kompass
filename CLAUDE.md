@@ -5,7 +5,7 @@ Nutzer: **macOS** (zsh, Homebrew), Projekt unter `~/Developer/Kompass`, läuft a
 UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten an den Nutzer: Deutsch, knapp, ohne Fachjargon.
 
 ## Befehle
-- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest → build → smoke-test
+- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest mit Abdeckungs-Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen (schneller als alles)
 - `npm run e2e` – Oberflächen-Tests im Browser (`e2e/*.spec.ts` je Bereich, Hilfen in `e2e/helpers.ts`, iPad/iPhone); läuft auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173
@@ -94,7 +94,7 @@ Details nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.
 3. **Jede Änderung beweisen**: Logik ⇒ Test, der vorher fehlschlägt bzw. die Lücke zeigt (Gegenprobe: Fix entfernen ⇒ Test rot); UI ⇒ Screenshot ansehen (iPad 1180×820 und iPhone 390×844) und Wichtiges als Test in der passenden `e2e/<bereich>.spec.ts`; Bugfix ⇒ Ursache benennen.
 4. **Nichts als erledigt melden, was nicht gelaufen ist**: Ausgaben von Tests/Check wirklich lesen; Zahlen (Tests, Dateien) nur aus echter Ausgabe.
 5. **Abschlussbericht trennt**: *geprüft* (wie) · *nicht prüfbar* (z. B. echte Google-Konten, Netz in der Sandbox) · *offen*. Fehlendes in Screenshots erklären (z. B. kein Netz ⇒ kein Wetter), nicht übergehen.
-6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade in CLAUDE.md/docs existieren, jede Route in `docs/API.md` steht und `.env.example` zum Code passt. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
+6. **Doku = Code**: `server/docs.test.ts` prüft, dass Pfade ab `src/`, `server/`, `shared/`, `docs/`, `scripts/` in CLAUDE.md/README/CONTRIBUTING/SECURITY/docs existieren, genannte `npm run …` in `package.json` stehen, jede Route (Anfang) in `docs/API.md` steht, deren Tabelle am Stück ist und `.env.example` zum Code passt. Kurzpfade (`settings/…`) prüft er nicht. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
 
 ## Stolperstellen
 - Sandbox ohne Internet zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: dort mit simulierten Antworten testen und im Bericht als *nicht prüfbar* nennen.

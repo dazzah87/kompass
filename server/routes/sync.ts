@@ -22,6 +22,7 @@ const slots = (memberId: string | null) =>
 /** Fehler eines Anbieters -> verstaendliche Antwort mit passendem Status */
 export const fail = (c: Context, e: unknown) => {
   const status = e instanceof SyncError && [400, 401, 403, 404, 409, 412].includes(e.status) ? e.status : 502;
+  if (status === 502) console.warn('[sync] Schreiben fehlgeschlagen:', errorText(e)); // nur der Text, keine Zugangsdaten
   return c.json({ error: errorText(e), reconnect: e instanceof SyncError && e.reconnect }, status as 400);
 };
 

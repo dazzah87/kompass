@@ -100,6 +100,7 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     lastError = null;
     return file;
   } catch (e) {
+    if (lastError !== (e as Error).message) console.error('Sicherung am zweiten Ort fehlgeschlagen:', (e as Error).message);
     lastError = (e as Error).message;
     return null;
   }

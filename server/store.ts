@@ -123,10 +123,11 @@ export function replaceData(next: Db) {
   Object.assign(db, next);
 }
 
-export function flush() {
+/** Sofort speichern (beim Beenden). false = konnte nicht speichern – Änderungen seit dem letzten Erfolg gehen verloren. */
+export function flush(): boolean {
   if (timer) clearTimeout(timer);
   timer = null;
-  if (db) persistNow();
+  return db ? persistNow() : true;
 }
 
 /** Legt eine Person mit der naechsten freien Pastellfarbe an. */

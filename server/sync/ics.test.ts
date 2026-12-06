@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventsFromIcs } from '../calendar';
+import { eventsFromIcs } from '../ical';
 import { addExdate, buildIcs, fold, icsText, wallTime } from './ics';
 import { toRRule } from './rrule';
 

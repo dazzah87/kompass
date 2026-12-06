@@ -352,3 +352,10 @@ describe('Migrationsschritte', () => {
     expect(have).toEqual(Array.from({ length: DB_VERSION - 1 }, (_, i) => i + 1));
   });
 });
+
+describe('seed', () => {
+  it('neue Familie: Startfarben ohne Rotton (Rot heißt „Heute“)', () => {
+    const reds = ['#f8c4c1', '#f6c6dc']; // Koralle, Rosé
+    for (const m of seed().members) expect(reds).not.toContain(m.color);
+  });
+});

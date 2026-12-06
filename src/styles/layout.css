@@ -17,10 +17,10 @@
 }
 .nav-btn.active { color: var(--side-active); }
 .nav-label .short { display: none; }
-/* Nadel: markiert die aktive Seite am Leistenrand */
+/* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
 .nav-btn.active::after {
   content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 0; height: 0;
-  border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 10px solid var(--needle);
+  border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 10px solid var(--brass);
 }
 .side .spacer { flex: 1; }
 .side-tool { width: 48px; height: 48px; margin: 0 auto 12px; display: grid; place-items: center; color: var(--side-text); border-radius: 12px; }
@@ -130,7 +130,7 @@
   .nav-extra { display: none; }
   .nav-label .long { display: none; }
   .nav-label .short { display: inline; }
-  .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--needle); border-bottom: 0; }
+  .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--brass); border-bottom: 0; }
   .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; }
   .hdr { flex-wrap: wrap; gap: 8px; }
   .hdr-title { font-size: 22px; }

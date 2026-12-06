@@ -7,7 +7,7 @@
 .dayhead .num { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border-radius: 16px; font-size: 20px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
 /* Heute (Rot nur für Heute/Jetzt): „Sa., (5) Heute“ – Ziffer weiß auf roter Pille */
 .dayhead.today .dh-wd, .dayhead .dh-today { color: var(--accent); }
-.dayhead.today .num { background: var(--accent); color: #fff; }
+.dayhead.today .num { background: var(--accent); color: var(--on-accent); }
 .dayhead .dh-today { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .dayhead.weekend:not(.today) .num { color: var(--muted); }
 .dayhead .add { margin-left: auto; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }

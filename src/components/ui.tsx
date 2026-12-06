@@ -121,14 +121,14 @@ export function MemberPicker({ members, value, onChange, size = 40 }: {
   );
 }
 
-/** Mehrfachauswahl von Personen; keine Auswahl = ganze Familie */
-export function MultiMemberPicker({ members, value, onChange, size = 40 }: {
-  members: Member[]; value: string[]; onChange: (v: string[]) => void; size?: number;
+/** Mehrfachauswahl von Personen; keine Auswahl = ganze Familie („Alle“ ausblendbar, wo es keine Familie gibt) */
+export function MultiMemberPicker({ members, value, onChange, size = 40, all = true }: {
+  members: Member[]; value: string[]; onChange: (v: string[]) => void; size?: number; all?: boolean;
 }) {
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
     <div className="pick">
-      <Avatar size={size} on={value.length === 0} onClick={() => onChange([])} label="Alle" />
+      {all && <Avatar size={size} on={value.length === 0} onClick={() => onChange([])} label="Alle" />}
       {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value.includes(m.id)} onClick={() => toggle(m.id)} />)}
     </div>
   );

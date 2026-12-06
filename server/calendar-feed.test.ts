@@ -79,6 +79,13 @@ describe('Kalender-Links', () => {
     expect(ev[0]!.memberIds).toEqual(['m-1']);
   });
 
+  it('Link in einer Personenkarte ohne Auswahl („für wen“ leer) gehört dieser Person', async () => {
+    getDb().calendars = [feed({ memberId: 'm-3', memberIds: [] })];
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    expect(ev.length).toBeGreaterThan(0);
+    expect(ev.every((e) => e.memberIds.join() === 'm-3')).toBe(true);
+  });
+
   it('ausgeschaltete Links und Beispieldaten (mit Person)', async () => {
     getDb().calendars = [feed({ enabled: false }), feed({ id: 'd', provider: 'demo', url: '', memberId: 'm-1', memberIds: ['m-1'] })];
     const ev = await getEvents(new Date(), new Date(Date.now() + 7 * 86400_000));

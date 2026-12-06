@@ -78,6 +78,25 @@ test.describe('Einstellungen', () => {
     }
   });
 
+  test('Kalender in einer Personenkarte gehört ohne Auswahl dieser Person – kein „Alle“', async ({ page }) => {
+    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    const owner = members.find((m) => m.name === 'Nutzer 1')!;
+    const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/eigen.ics', account: 'Eigener', memberId: owner.id }) as { id: string };
+    await adminApi(`/calendars/${cal.id}`, { memberIds: [] }, 'PATCH'); // Zustand wie bei alten Einträgen: nichts gewählt
+    try {
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Familie' }).click();
+      await page.getByRole('button', { name: /Nutzer 1/ }).first().click();
+      const who = page.getByRole('group', { name: 'Für wen: Eigener' });
+      await expect(who.getByRole('button', { name: 'Nutzer 1' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(who.getByRole('button', { name: 'Familie' })).toHaveCount(0);
+      await page.locator('.cal-acc-box', { has: who }).screenshot({ path: 'test-results/kalender-person-ipad.png' });
+    } finally {
+      await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');
+    }
+  });
+
   test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

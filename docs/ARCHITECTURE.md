@@ -57,11 +57,11 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 
 ## Sicherheit
 
-- Passwörter: scrypt (N=32768), min. 10 Zeichen. Sitzungen serverseitig (sha256 des Tokens gespeichert), widerrufbar, gleitende Laufzeit; auch API-Tokens verfallen (1 Jahr ohne Benutzung).
+- Passwörter: scrypt nach OWASP (N=2^17, r=8, p=1), min. 10 Zeichen; ältere Hashes (N=2^15) gelten weiter und werden beim nächsten Login still erneuert (`needsRehash` in `server/passwords.ts`). Sitzungen serverseitig (sha256 des Tokens gespeichert), widerrufbar, gleitende Laufzeit; auch API-Tokens verfallen (1 Jahr ohne Benutzung).
 - Eingaben: Form je Route zentral (`server/validate.ts`, nur beschriebene Felder), Inhalt in der Route; Fehler immer als `{error}` (`app.onError`), Unerwartetes nur ins Protokoll.
 - `/api/health` ohne Anmeldung nur `{ok, startedAt}`; Version/Git-Stand nur angemeldet.
-- Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD`, eigener Salt/IV je Datei; Rechnen im Hintergrund.
-- Eltern-PIN fürs Wand-iPad: scrypt wie Passwörter, nicht im Export; Entsperren gebremst wie der Login (5 Fehlversuche ⇒ 1, 2, 4 … Min.); Eltern-Modus nur im Speicher je Sitzung, 2 Min., Server prüft jede geschützte Route (403 `{pin: true}`); Tastenfeld jedes Mal gemischt.
+- Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD` (OWASP-Werte, stehen im Dateikopf `KOMPASS2` und sind über den Prüfwert geschützt; alte `KOMPASS1`-Dateien bleiben lesbar), eigener Salt/IV je Datei; Rechnen im Hintergrund.
+- Eltern-PIN fürs Wand-iPad: scrypt wie Passwörter (alter Hash wird beim nächsten Entsperren erneuert), nicht im Export; Entsperren gebremst wie der Login (5 Fehlversuche ⇒ 1, 2, 4 … Min.); Eltern-Modus nur im Speicher je Sitzung, 2 Min., Server prüft jede geschützte Route (403 `{pin: true}`); Tastenfeld jedes Mal gemischt.
 - Testbetrieb (`KOMPASS_E2E=1`): Routen zum Zurücksetzen gibt es nur dann und nur für Admins.
 - Cookies: HttpOnly, SameSite=Lax, Secure unter HTTPS. CSRF: `Sec-Fetch-Site`/Origin-Prüfung bei Cookie-Schreibzugriffen.
 - Login-Bremse: 5 Fehlversuche pro Benutzer, 20 pro IP (nicht für localhost, damit hinter `tailscale serve` kein Vertipper alle aussperrt). Hinter Proxy (`TRUST_PROXY=1`) zählt der **letzte** `X-Forwarded-For`-Eintrag.

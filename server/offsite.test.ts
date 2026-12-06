@@ -1,10 +1,11 @@
 // Sicherung am zweiten Ort (verschlüsselt) und Zurückspielen – inkl. vollständigem Rückspiel-Test.
+import { createCipheriv, randomBytes, scryptSync } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backupProblem } from '../shared/problems.ts';
-import { cancelRefresh, decrypt, encrypt, KEEP_OFFSITE, offsiteBackup, offsiteSettled, offsiteStatus, REFRESH_MS } from './offsite.ts';
+import { cancelRefresh, decrypt, encrypt, KDF, KEEP_OFFSITE, offsiteBackup, offsiteSettled, offsiteStatus, REFRESH_MS } from './offsite.ts';
 import { unpack } from './bundle.ts';
 import { restoreBackup } from './restore.ts';
 import { seed } from './schema.ts';
@@ -16,7 +17,34 @@ let target = '';
 beforeEach(() => { target = tmp('icloud'); process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = PW; });
 afterEach(() => { delete process.env.BACKUP_DIR; delete process.env.BACKUP_PASSWORD; });
 
+/** So hat Kompass bis 0.2 verschlüsselt: KOMPASS1, feste Werte N=2^15 */
+function encryptV1(plain: Buffer, password: string) {
+  const salt = randomBytes(16), iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }), iv);
+  const body = Buffer.concat([c.update(plain), c.final()]);
+  return Buffer.concat([Buffer.from('KOMPASS1'), salt, iv, c.getAuthTag(), body]);
+}
+
 describe('Verschlüsselung', () => {
+  it('neu mit OWASP-Werten (N=2^17) im Kopf; alte Sicherungen (KOMPASS1) bleiben lesbar', async () => {
+    const blob = await encrypt(Buffer.from('neu'), PW, KDF);
+    expect([...blob.subarray(0, 11)]).toEqual([...Buffer.from('KOMPASS2'), 17, 8, 1]);
+    expect(KDF).toEqual({ N: 2 ** 17, r: 8, p: 1 });
+    expect(decrypt(blob, PW).toString()).toBe('neu');
+    expect(decrypt(encryptV1(Buffer.from('alt'), PW), PW).toString()).toBe('alt');
+    expect(() => decrypt(encryptV1(Buffer.from('alt'), PW), 'falsches-passwort-123')).toThrow('Falsches Passwort');
+  });
+
+  it('Kopf geschützt: geänderte Werte ⇒ abgelehnt; unsinnig große Werte gar nicht erst berechnet', async () => {
+    const blob = await encrypt(Buffer.from('x'), PW, { N: 2 ** 12, r: 8, p: 1 });
+    expect(decrypt(blob, PW).toString()).toBe('x');
+    const p2 = Buffer.from(blob); p2[10] = 2; // p=2: anderer Schlüssel, und der Kopf ist im Prüfwert
+    expect(() => decrypt(p2, PW)).toThrow('beschädigte Datei');
+    const huge = Buffer.from(blob); huge[8] = 30;
+    expect(() => decrypt(huge, PW)).toThrow('Unbekannte Schlüssel-Einstellungen');
+  });
+
+
   it('hin und zurück; falsches Passwort und fremde Dateien klar abgelehnt', async () => {
     const blob = await encrypt(Buffer.from('{"familie":"Nutzer 1"}'), PW);
     expect(blob.includes(Buffer.from('Nutzer 1'))).toBe(false);
@@ -39,7 +67,7 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     utimesSync(first, hoursAgo, hoursAgo);
     expect(await offsiteBackup(f)).toBe(first); // nach über einer Stunde: dieselbe Tagesdatei aufgefrischt
     const file = join(target, readdirSync(target)[0] ?? '');
-    expect(readFileSync(file).subarray(0, 8).toString()).toBe('KOMPASS1');
+    expect(readFileSync(file).subarray(0, 8).toString()).toBe('KOMPASS2');
     for (let d = 1; d <= 40; d++) await offsiteBackup(f, new Date(2027, 0, d, 12));
     expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);
     expect(offsiteStatus()).toMatchObject({ configured: true, lastError: null });

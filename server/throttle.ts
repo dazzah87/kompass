@@ -3,7 +3,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Context } from 'hono';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { UserPrivate } from '../shared/types.ts';
-import { dummyHash, verifyPassword } from './passwords.ts';
+import { dummyHash, hashPassword, needsRehash, verifyPassword } from './passwords.ts';
 import { getDb, nowIso } from './store.ts';
 
 // ---------- Brute-Force-Bremse ----------
@@ -96,11 +96,22 @@ export async function checkLogin(c: Context, username: string, password: string)
   const wait = reserve(keys);
   if (wait > 0) return { ok: false, retryAfter: Math.ceil(wait / 1000) };
   const user = getDb().users.find((u) => u.username === username);
-  const ok = await verifyPassword(password, user?.passwordHash ?? dummyHash);
+  const ok = await verifyPassword(password, user?.passwordHash ?? await dummyHash());
   if (!user || !ok) return { ok: false };
   keys.forEach(({ key }) => buckets.delete(key));
+  await upgradeHash(user, password);
   user.lastLoginAt = nowIso();
   return { ok: true, user };
+}
+
+/** Alter, schwächerer Hash ⇒ jetzt (Passwort gerade richtig eingegeben) mit heutigen Werten neu berechnen.
+ *  Gespeichert wird mit der Sitzung, die der Login gleich anlegt. Hat sich der Hash inzwischen geändert
+ *  (Passwort parallel neu gesetzt), bleibt der neue. */
+async function upgradeHash(user: UserPrivate, password: string) {
+  const old = user.passwordHash;
+  if (!needsRehash(old)) return;
+  const next = await hashPassword(password);
+  if (user.passwordHash === old) user.passwordHash = next;
 }
 
 /** Aktuelles Passwort bestätigen (z. B. vor dem Ändern) – gebremst wie der Login, damit ein entsperrtes Gerät

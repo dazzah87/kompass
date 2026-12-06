@@ -51,6 +51,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Programmfehler im Browser** (z. B. „undefined is not an object“) werden wieder ans Server-Log gemeldet; nur Netzfehler bleiben außen vor.
 
 ### Geändert
+- **Stärkere Schlüssel für Passwörter, Eltern-PIN und die Sicherung am zweiten Ort** (Werte nach OWASP: scrypt N=2^17, r=8, p=1 – viermal so aufwendig zu erraten wie bisher). Nichts zu tun: Bestehende Passwörter und die PIN gelten weiter und werden beim nächsten Anmelden bzw. Entsperren still umgestellt; neue Sicherungen nutzen sofort die stärkeren Werte, ältere lassen sich weiter mit `npm run restore` zurückspielen. Anmelden dauert dadurch einen kaum spürbaren Bruchteil einer Sekunde länger.
 - **Kein Anruf-Knopf** mehr bei den Nummern (die Nummer steht groß da).
 - **Einstellungen aufgeräumt** – weniger Reiter, Zusammengehöriges an einem Ort:
   - neuer Reiter **Kinder**: „Mein Tag“ (Stufen, Countdown, Belohnungen erscheinen nur, wenn „Mein Tag“ an ist), Belohnungen, Wand-iPad mit Eltern-PIN, Stundenpläne;

@@ -1,5 +1,5 @@
 // Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): db.json + Fotos, je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
-// aus BACKUP_PASSWORD). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
+// aus BACKUP_PASSWORD, Werte nach OWASP; ältere Dateien mit schwächeren Werten bleiben lesbar). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
 import { createCipheriv, createDecipheriv, randomBytes, scrypt, scryptSync, type BinaryLike } from 'node:crypto';
 import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
@@ -8,34 +8,61 @@ import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
-const MAGIC = Buffer.from('KOMPASS1');
 export const KEEP_OFFSITE = 30;
 export const MIN_PASSWORD = 12;
 /** Die Tageskopie wird höchstens so oft aufgefrischt (nicht bei jedem Speichern – schont iCloud & Co.) */
 export const REFRESH_MS = 3600_000;
 const NAME = /^kompass-\d{4}-\d{2}-\d{2}\.json\.enc$/;
-const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-const key = (password: string, salt: Buffer) => scryptSync(password, salt, 32, SCRYPT);
-/** Schlüssel im Hintergrund ableiten (~80 ms) – der Server bleibt dabei ansprechbar */
-const keyAsync = (password: BinaryLike, salt: Buffer) =>
-  new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, SCRYPT, (err, k) => (err ? fail(err) : ok(k))));
+type Cost = { N: number; r: number; p: number };
+/** OWASP (Password Storage Cheat Sheet): N=2^17 (128 MiB), r=8, p=1 */
+export const KDF: Cost = { N: 2 ** 17, r: 8, p: 1 };
+let cost = KDF;
+/** Nur für Tests (server/test-setup.ts): kleinere Werte, damit viele Sicherungen in Tests schnell gehen */
+export const setOffsiteTestCost = (c: Cost | null = null) => { cost = c ?? KDF; };
+/** Format 1 (bis 0.2): feste, schwächere Werte – nur noch zum Lesen */
+const V1 = { magic: Buffer.from('KOMPASS1'), cost: { N: 2 ** 15, r: 8, p: 1 } };
+/** Format 2: Werte stehen in der Datei (und sind über den Prüfwert gegen Ändern geschützt) – später erhöhbar */
+const V2 = Buffer.from('KOMPASS2');
+/** Obergrenze beim Lesen: eine manipulierte Datei soll nicht Gigabytes Speicher anfordern */
+const MAX_LOG_N = 20;
+const opts = (c: Cost) => ({ ...c, maxmem: 2 * 128 * c.N * c.r + 1024 * 1024 }); // scrypt braucht ~128·N·r Byte
+const key = (password: string, salt: Buffer, c: Cost) => scryptSync(password, salt, 32, opts(c));
+/** Schlüssel im Hintergrund ableiten (~0,3 s) – der Server bleibt dabei ansprechbar */
+const keyAsync = (password: BinaryLike, salt: Buffer, c: Cost) =>
+  new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, opts(c), (err, k) => (err ? fail(err) : ok(k))));
 
-/** Aufbau: KOMPASS1 | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten */
-export async function encrypt(plain: Buffer, password: string): Promise<Buffer> {
+/** Aufbau: KOMPASS2 | log2(N), r, p (je 1 Byte) | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten.
+ *  Kopf (Kennung + Werte) ist als „zusätzliche Daten“ im Prüfwert enthalten. */
+export async function encrypt(plain: Buffer, password: string, c: Cost = cost): Promise<Buffer> {
+  const head = Buffer.concat([V2, Buffer.from([Math.log2(c.N), c.r, c.p])]);
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const c = createCipheriv('aes-256-gcm', await keyAsync(password, salt), iv);
-  const body = Buffer.concat([c.update(plain), c.final()]);
-  return Buffer.concat([MAGIC, salt, iv, c.getAuthTag(), body]);
+  const cipher = createCipheriv('aes-256-gcm', await keyAsync(password, salt, c), iv);
+  cipher.setAAD(head);
+  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return Buffer.concat([head, salt, iv, cipher.getAuthTag(), body]);
+}
+
+/** Kopf lesen: Format 1 (alt, feste Werte) oder 2 (Werte in der Datei) */
+function header(blob: Buffer): { cost: Cost; at: number; aad: Buffer | null } {
+  const magic = blob.subarray(0, 8);
+  if (blob.length >= 52 && magic.equals(V1.magic)) return { cost: V1.cost, at: 8, aad: null };
+  if (blob.length >= 55 && magic.equals(V2)) {
+    const [logN, r, p] = blob.subarray(8, 11);
+    if (logN! < 10 || logN! > MAX_LOG_N || r! < 1 || r! > 16 || p! < 1 || p! > 16) throw new Error('Unbekannte Schlüssel-Einstellungen in der Sicherung');
+    return { cost: { N: 2 ** logN!, r: r!, p: p! }, at: 11, aad: blob.subarray(0, 11) };
+  }
+  throw new Error('Das ist keine verschlüsselte Kompass-Sicherung');
 }
 
 export function decrypt(blob: Buffer, password: string): Buffer {
-  if (blob.length < 52 || !blob.subarray(0, 8).equals(MAGIC)) throw new Error('Das ist keine verschlüsselte Kompass-Sicherung');
-  const salt = blob.subarray(8, 24), iv = blob.subarray(24, 36), tag = blob.subarray(36, 52);
+  const { cost, at, aad } = header(blob);
+  const salt = blob.subarray(at, at + 16), iv = blob.subarray(at + 16, at + 28), tag = blob.subarray(at + 28, at + 44);
   try {
-    const d = createDecipheriv('aes-256-gcm', key(password, salt), iv);
+    const d = createDecipheriv('aes-256-gcm', key(password, salt, cost), iv);
+    if (aad) d.setAAD(aad);
     d.setAuthTag(tag);
-    return Buffer.concat([d.update(blob.subarray(52)), d.final()]);
+    return Buffer.concat([d.update(blob.subarray(at + 44)), d.final()]);
   } catch {
     throw new Error('Falsches Passwort oder beschädigte Datei');
   }

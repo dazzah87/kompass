@@ -1,29 +1,54 @@
-// Passwoerter: scrypt (Node-Bordmittel), Regeln fuer Passwort und Benutzername.
+// Passwoerter und Eltern-PIN: scrypt (Node-Bordmittel) nach OWASP (Password Storage Cheat Sheet: N=2^17, r=8, p=1),
+// Regeln fuer Passwort und Benutzername. Aeltere, schwaechere Hashes bleiben gueltig und werden beim naechsten
+// erfolgreichen Login bzw. Entsperren still neu berechnet (needsRehash).
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
-const SCRYPT = { N: 32768, r: 8, p: 1 };
-function derive(pw: string, salt: Buffer, o = SCRYPT): Promise<Buffer> {
+type Cost = { N: number; r: number; p: number };
+const OWASP: Cost = { N: 2 ** 17, r: 8, p: 1 };
+let SCRYPT: Cost = OWASP;
+/** Nur für Tests (server/test-setup.ts): kleinere Werte, damit hunderte Logins in Tests nicht Minuten dauern.
+ *  Ohne Argument wieder die echten Werte. */
+export const setHashTestCost = (c: Cost | null = null) => { SCRYPT = c ?? OWASP; dummy = null; };
+/** Obergrenze beim Pruefen: ein manipulierter Hash soll den Server nicht mit Riesenwerten lahmlegen */
+const MAX = { N: 2 ** 20, r: 16, p: 16 };
+
+function derive(pw: string, salt: Buffer, o: Cost): Promise<Buffer> {
+  const maxmem = 2 * 128 * o.N * o.r + 1024 * 1024; // scrypt braucht ~128·N·r Byte
   return new Promise((res, rej) =>
-    scrypt(pw.normalize('NFKC'), salt, 64, { ...o, maxmem: 128 * 1024 * 1024 }, (e, k) => (e ? rej(e) : res(k))));
+    scrypt(pw.normalize('NFKC'), salt, 64, { ...o, maxmem }, (e, k) => (e ? rej(e) : res(k))));
+}
+
+function parse(stored: string): (Cost & { salt: Buffer; hash: Buffer }) | null {
+  const [alg, N, r, p, s, h, extra] = stored.split('$');
+  if (alg !== 'scrypt' || !s || !h || extra !== undefined) return null; // unvollstaendig/kaputt ⇒ nie gueltig
+  const cost = { N: Number(N), r: Number(r), p: Number(p) };
+  const ok = Number.isInteger(cost.N) && cost.N >= 2 && (cost.N & (cost.N - 1)) === 0 && cost.N <= MAX.N
+    && Number.isInteger(cost.r) && cost.r >= 1 && cost.r <= MAX.r && Number.isInteger(cost.p) && cost.p >= 1 && cost.p <= MAX.p;
+  return ok ? { ...cost, salt: Buffer.from(s, 'base64'), hash: Buffer.from(h, 'base64') } : null;
 }
 
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16);
-  const key = await derive(pw, salt);
+  const key = await derive(pw, salt, SCRYPT);
   return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('base64'), key.toString('base64')].join('$');
 }
 
 export async function verifyPassword(pw: string, stored: string): Promise<boolean> {
-  const [alg, N, r, p, s, h] = stored.split('$');
-  if (alg !== 'scrypt' || !N || !r || !p || !s || !h) return false; // unvollstaendig/kaputt ⇒ nie gueltig
-  const key = await derive(pw, Buffer.from(s, 'base64'), { N: +N, r: +r, p: +p });
-  const want = Buffer.from(h, 'base64');
-  return want.length === key.length && timingSafeEqual(want, key);
+  const h = parse(stored);
+  if (!h || h.hash.length === 0) return false;
+  const key = await derive(pw, h.salt, h);
+  return h.hash.length === key.length && timingSafeEqual(h.hash, key);
 }
 
-/** Damit "Benutzer gibt es nicht" genauso lange dauert wie "Passwort falsch". */
-export let dummyHash = '';
-void hashPassword(randomBytes(12).toString('hex')).then((h) => { dummyHash = h; });
+/** Schwaecher als heute empfohlen? Dann nach erfolgreicher Pruefung neu hashen (Klartext ist nur dann bekannt). */
+export function needsRehash(stored: string): boolean {
+  const h = parse(stored);
+  return !h || h.N < SCRYPT.N || h.r < SCRYPT.r || h.p < SCRYPT.p || h.salt.length < 16;
+}
+
+/** Damit "Benutzer gibt es nicht" genauso lange dauert wie "Passwort falsch" (einmal berechnet, beim ersten Bedarf). */
+let dummy: Promise<string> | null = null;
+export const dummyHash = () => (dummy ??= hashPassword(randomBytes(12).toString('hex')));
 
 export function passwordProblem(pw: unknown): string | null {
   if (typeof pw !== 'string' || pw.length < 10) return 'Passwort muss mindestens 10 Zeichen haben';

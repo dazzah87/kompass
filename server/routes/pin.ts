@@ -1,7 +1,7 @@
 // Eltern-PIN fürs Wand-iPad: Eltern legen sie fest; am Wand-iPad entsperrt sie kurz den Eltern-Modus.
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
-import { hashPassword } from '../passwords.ts';
+import { hashPassword, needsRehash } from '../passwords.ts';
 import { checkPin } from '../throttle.ts';
 import { isPin } from '../../shared/pin.ts';
 import { elevate, elevatedUntil, lockElevation } from '../elevation.ts';
@@ -40,6 +40,11 @@ export const pinRoutes = new Hono<Env>()
     if (!hash) return bad(c, 'Noch keine Eltern-PIN – Eltern legen sie am eigenen Gerät fest (Einstellungen → Kinder)');
     const r = await checkPin(c, c.req.valid('json').pin ?? '', hash);
     if (!r.ok) return r.retryAfter ? c.json({ error: `Zu viele Versuche – bitte in ${Math.ceil(r.retryAfter / 60)} Min. erneut`, retryAfter: r.retryAfter }, 429) : c.json({ error: 'PIN falsch' }, 401);
+    // Alter, schwächerer Hash ⇒ mit heutigen Werten neu (nur, wenn die PIN nicht inzwischen geändert wurde)
+    if (needsRehash(hash)) {
+      const next = await hashPassword(c.req.valid('json').pin ?? '');
+      if (getDb().parentPin === hash) { getDb().parentPin = next; save(); }
+    }
     return c.json({ left: elevate(c.get('session').id) - Date.now() }, 200);
   })
 

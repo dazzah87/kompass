@@ -89,7 +89,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   db.remindersCheckedAt = new Date(now).toISOString();
   const userIds = new Set(pruneDevices().map((s) => s.userId));
   if (!userIds.size || now <= last) return 0;
-  // Prüfzeit nur später auf die Platte; wurde etwas verschickt, sofort (sonst käme es nach einem Absturz doppelt)
+  // Prüfzeit nur später auf die Platte; wurde etwas verschickt, gleich mit dem nächsten Speichern (sonst käme es nach einem Absturz doppelt)
   saveLater();
   const users = db.users.filter((u) => userIds.has(u.id));
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)

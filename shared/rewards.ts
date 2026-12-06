@@ -11,11 +11,13 @@ export const MAX_COST = 2000;
 /** So lange darf das Wand-iPad ein Einlösen selbst zurücknehmen (Vertippt) – danach nur Eltern */
 export const UNDO_MS = 10 * 60_000;
 
-/** Vorgaben zum schnellen Übernehmen (Preise grob: ein Kind sammelt 2–4 Sterne am Tag) */
+/** Vorgaben zum schnellen Übernehmen (Preise grob: ein Kind sammelt 2–4 Sterne am Tag).
+ *  Bewusst keine Bildschirmzeit als Belohnung (S2k-Leitlinie AWMF 027-075, DGKJ) und nichts, was Schlaf kürzt –
+ *  lieber gemeinsame Zeit. */
 export const REWARD_PRESETS: Omit<Reward, 'id'>[] = [
-  { title: '15 Min. länger aufbleiben', icon: '🌙', cost: 15 },
+  { title: 'Extra-Gutenachtgeschichte', icon: '📖', cost: 15 },
   { title: 'Eis essen', icon: '🍦', cost: 20 },
-  { title: '30 Min. Spielzeit extra', icon: '🎮', cost: 25 },
+  { title: 'Gemeinsames Spiel nach Wahl', icon: '🎲', cost: 25 },
   { title: 'Lieblingsessen wünschen', icon: '🍕', cost: 40 },
   { title: 'Filmabend mit Popcorn', icon: '🎬', cost: 50 },
   { title: 'Freund/in übernachtet', icon: '⛺', cost: 80 },

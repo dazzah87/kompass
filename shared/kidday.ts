@@ -74,7 +74,7 @@ export const freeByEvents = (events: Pick<CalendarEvent, 'origin' | 'start' | 'e
 export function readAloud(name: string, todos: Pick<Todo, 'title' | 'done' | 'remind'>[]): string {
   const open = todos.filter((t) => !t.done);
   if (!todos.length) return `Hallo ${name}! Heute hast du nichts zu tun.`;
-  if (!open.length) return `Super, ${name}! Du hast alles geschafft.`;
+  if (!open.length) return `Geschafft, ${name}! Du hast heute an alles gedacht.`;
   const items = open.map((t) => {
     const title = choreIcon(t.title).text;
     if (!t.remind?.time) return title;

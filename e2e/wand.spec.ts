@@ -111,15 +111,20 @@ test.describe('Wand-Display (Kinder)', () => {
     // zweiter Stern, falls noch eine Karte offen ist (im Gesamtlauf haben frühere Tests schon Sterne gesammelt)
     const second = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') });
     if (await second.count()) await second.first().click();
-    await expect(day.getByRole('button', { name: /Belohnungen · ⭐ [1-9]/ })).toBeVisible();
-    await day.getByRole('button', { name: /Belohnungen/ }).click();
+    await expect(day.locator('.kid-stars')).toHaveText(/⭐ [1-9]/);
+    await day.getByRole('button', { name: 'Belohnungen' }).click(); // eine Sternzahl oben, keine zweite am Knopf
     const balance = page.locator('.reward-balance');
     await expect(balance).toHaveText(/⭐ [1-9]/);
     const have = Number((await balance.textContent())!.replace(/\D/g, ''));
-    await expect(page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ })).toBeDisabled();
+    // noch zu teuer: Antippen sagt (vorgelesen), wie viele Sterne fehlen – ohne einzulösen
+    const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
+    await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
+    await tooMuch.click();
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch \d+ Sterne\.$/);
     expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
     await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe('Eis essen eingelöst. Sag den Eltern Bescheid!');
     await page.waitForTimeout(600);
     await expect(balance).toHaveText(`⭐ ${have - 1}`);
     await expect(page.locator('.reward-pending .note')).toHaveCount(1);

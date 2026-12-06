@@ -134,7 +134,7 @@ Kompass legt außerdem **jeden Tag selbst eine Sicherung** an: `data/backups/db-
 Ist die Datei einmal beschädigt, lädt Kompass beim Start automatisch die neueste lesbare Sicherung.
 ### Zweiter Ort (empfohlen): falls die Festplatte des Macs ausfällt
 
-Kompass legt dann zusätzlich jeden Tag eine **verschlüsselte** Kopie an einem zweiten Ort ab (stündlich aufgefrischt, letzte 30 Tage), z. B. in iCloud Drive oder auf einem USB-Stick. In `.env`:
+Kompass legt dann zusätzlich jeden Tag eine **verschlüsselte** Kopie (Daten und Personenfotos) an einem zweiten Ort ab (stündlich aufgefrischt, letzte 30 Tage), z. B. in iCloud Drive oder auf einem USB-Stick. In `.env`:
 
 ```bash
 BACKUP_DIR="/Users/<name>/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung"   # Ordner vorher anlegen
@@ -152,5 +152,13 @@ npm run restore -- "<Pfad zur Sicherung>"   # data/backups/db-….json oder komp
 npm run service:start
 ```
 
-Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
+Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Fotos aus der Sicherung am zweiten Ort kommen mit zurück.
+
+**Einmal im Jahr üben (Probelauf):** prüft, ob sich die Sicherung öffnen und zurückspielen ließe, und verändert nichts. Kompass darf dabei weiterlaufen.
+
+```bash
+cd ~/Developer/Kompass && npm run restore -- --probe "<Pfad zur neuesten kompass-….json.enc>"
+```
+
+Kommt „✔ Probelauf geklappt“ mit der richtigen Zahl an Personen und Fotos, ist die Sicherung in Ordnung. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
 Zusätzlich: Einstellungen → Erweitert → **Daten** → JSON-Sicherung herunterladen.

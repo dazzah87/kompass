@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Fotos in der Sicherung am zweiten Ort:** Die verschlüsselte Tageskopie enthält jetzt auch die Personenfotos; `npm run restore` spielt sie mit zurück. Ältere Sicherungen (nur Daten) lassen sich weiter zurückspielen.
+- **Probelauf fürs Zurückspielen:** `npm run restore -- --probe <datei>` prüft, ob sich eine Sicherung öffnen und zurückspielen ließe, und ändert nichts (Kompass darf dabei laufen).
+- **Wand-iPad holt neue Versionen selbst:** Die App fragt stündlich nach einer neuen Version und lädt neu, sobald 2 Minuten niemand getippt hat und kein Fenster offen ist.
+- **Hinweis „Kompass kann gerade nicht speichern“** oben in den Einstellungen, wenn `db.json` sich nicht schreiben lässt (z. B. Platte voll).
 - **Link zum Original bei Kalender-Abos:** Bringt ein Abo-Termin einen Link mit (iCal-Feld URL), steht im Termin ein Knopf dazu – bei SpielerPlus „Zu-/Absage in SpielerPlus“. Nur https-Links; am Wand-iPad ausgeblendet (würde Kompass verlassen).
 - **Urlaubsansicht:** Die Pfeile springen einen Monat statt ein Jahr. Rechts haben Urlaube, Brückentage, Schulferien und Geburtstage einen eigenen Kopf mit Symbol in der Legenden-Farbe, großem Titel, Anzahl und einer Zeile Zusammenfassung; bei Urlauben stehen die Namen statt Symbolen.
 - **Anfangsbuchstabe statt 🙂:** Personen ohne Foto und ohne gewähltes Symbol zeigen ihren Anfangsbuchstaben auf der Personenfarbe (Kopfzeile, Aufgaben, Termine). Beginnen zwei Namen gleich, kommt der Buchstabe dazu, der sie unterscheidet (Daryl/Damian ⇒ „Dr“/„Dm“). Beim Symbol gibt es dafür „Aa“. Bestehende Platzhalter 🙂 werden beim Update umgestellt (Datenstand 28); selbst gewählte Symbole bleiben.
@@ -26,6 +30,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Wichtige Nummern direkt bearbeiten:** Eltern tippen unter „Nummern“ einen Eintrag an – ändern oder löschen (mit Rückgängig). „Nummer eintragen“ und die Vorschläge (112, 110, 116 117) stehen oben. Der eigene Reiter in den Einstellungen entfällt.
 - Nummern mit **Sprechzeiten** und **Adresse** (mehrzeilig).
 - **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.
+
+### Behoben
+- **Sicherung stört Laden und Speichern nicht mehr:** Schlug beim Start die tägliche Sicherung fehl (Platte voll, Ordner gesperrt), wurde die heile `db.json` als „defekt“ beiseitegelegt und eine ältere Sicherung geladen. Jetzt landet der Fehler nur im Log.
+- **Speicherfehler beenden den Dienst nicht mehr:** statt Absturz (und ggf. Neustart-Schleife) ein Eintrag im Log und ein neuer Versuch nach 30 Sekunden. `db.json` wird vor dem Ersetzen fest auf die Platte geschrieben (Strom weg ⇒ alte Datei bleibt heil).
+- **Zurückspielen:** lehnt Sicherungen aus einer neueren Kompass-Version ab (Kompass würde sonst nicht mehr starten) und ersetzt `db.json` in einem Schritt.
+- **Programmfehler im Browser** (z. B. „undefined is not an object“) werden wieder ans Server-Log gemeldet; nur Netzfehler bleiben außen vor.
 
 ### Geändert
 - **Kein Anruf-Knopf** mehr bei den Nummern (die Nummer steht groß da).

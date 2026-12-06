@@ -7,7 +7,7 @@ import { backupProblem } from '../shared/problems.ts';
 import { decrypt, encrypt, KEEP_OFFSITE, offsiteBackup, offsiteSettled, offsiteStatus } from './offsite.ts';
 import { restoreBackup } from './restore.ts';
 import { seed } from './schema.ts';
-import { flush, getDb, initStore } from './store.ts';
+import { DB_VERSION, flush, getDb, initStore } from './store.ts';
 
 const PW = 'richtig-langes-passwort';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
@@ -94,14 +94,20 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
     initStore(home);
     getDb().members.push({ id: 'm-x', name: 'Nutzer 7', emoji: '🙂', color: '#a3c4f3' } as never);
     getDb().events.push({ id: 'e-x', title: 'Zahnarzt', start: '2026-12-07T10:00:00.000Z', end: '2026-12-07T11:00:00.000Z', allDay: false, memberIds: ['m-x'] } as never);
+    const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]); // JPEG-Anfang
+    mkdirSync(join(home, 'photos')); writeFileSync(join(home, 'photos', 'm-x.jpg'), photo);
     await offsiteSettled(); // Sicherung beim Start abwarten
     for (const f of readdirSync(target)) rmSync(join(target, f)); // wie „über eine Stunde später“
     flush(); // speichert ⇒ zweite Sicherung mit aktuellem Stand (im Hintergrund)
     await offsiteSettled();
     const enc = readdirSync(target).find((f) => f.endsWith('.enc'))!;
     const fresh = tmp('neu');
+    const probe = restoreBackup(join(target, enc), fresh, PW, { probe: true });
+    expect(probe).toMatchObject({ photos: 1 });
+    expect(readdirSync(fresh)).toEqual([]); // Probelauf schreibt nichts
     const r = restoreBackup(join(target, enc), fresh, PW);
     expect(r.savedCurrentAs).toBeNull();
+    expect(readFileSync(join(fresh, 'photos', 'm-x.jpg')).equals(photo)).toBe(true); // Fotos sind mit zurück
     initStore(fresh);
     expect(getDb().members.map((m) => m.name)).toContain('Nutzer 7');
     expect(getDb().events.map((e) => e.title)).toContain('Zahnarzt');
@@ -122,6 +128,14 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
     expect(() => restoreBackup(join(target, 'kompass-2026-12-04.json.enc'), dir, 'falsch-falsch-falsch')).toThrow('Falsches Passwort');
     const junk = join(target, 'quatsch.json'); writeFileSync(junk, '{"x":1}');
     expect(() => restoreBackup(junk, dir)).toThrow('keine gültige Kompass-Datei');
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"bleibt":true}');
+  });
+  it('Sicherung aus einer neueren Kompass-Version ⇒ abgelehnt, nichts überschrieben', () => {
+    const dir = tmp('daten'); mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'db.json'), '{"bleibt":true}');
+    const newer = join(tmp('quelle'), 'db-2027-01-01.json');
+    writeFileSync(newer, JSON.stringify({ ...seed(), version: DB_VERSION + 1 }));
+    expect(() => restoreBackup(newer, dir)).toThrow(/neueren Kompass-Version/);
     expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"bleibt":true}');
   });
 });

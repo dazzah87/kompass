@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findProblems, plain, STALE_MS } from './problems.ts';
+import { backupProblem, findProblems, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
@@ -30,5 +30,13 @@ describe('plain', () => {
     expect(plain('HTTP 403 Forbidden')).toMatch(/^Zugriff verweigert/);
     expect(plain('fetch failed')).toMatch(/^Server nicht erreichbar/);
     expect(plain('Zugang abgelaufen – bitte Konto neu verbinden')).toBe('Zugang abgelaufen – bitte Konto neu verbinden');
+  });
+});
+
+describe('backupProblem', () => {
+  const off = { configured: false, dir: null, lastOkAt: null, lastError: null };
+  it('Speichern klappt nicht: Hinweis auch ohne zweiten Ort', () => {
+    expect(backupProblem({ ...off, saveError: 'ENOSPC: no space left on device' })).toMatchObject({ id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern' });
+    expect(backupProblem({ ...off, saveError: null })).toBeNull();
   });
 });

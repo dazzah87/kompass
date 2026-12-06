@@ -1,5 +1,5 @@
 // Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern; Aufgaben-Pflege.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { dateParts } from '../shared/dates.ts';
 import { nextFreePastel } from '../shared/palette.ts';
@@ -29,8 +29,6 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
     let raw: unknown;
     try {
       raw = JSON.parse(readFileSync(dbFile, 'utf8'));
-      dailyBackup(DATA_DIR, dbFile); // Stand vor einer eventuellen Migration
-      void offsiteBackup(dbFile);
     } catch (e) {
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
       console.error('db.json war defekt und wurde beiseitegelegt:', e);
@@ -38,6 +36,8 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       if (b) console.error(`Stelle die letzte Sicherung wieder her: ${b.file}`);
       raw = b?.data;
     }
+    // Erst NACH dem Lesen sichern: ein Fehler beim Sichern (Platte voll, Ordner gesperrt) darf die heile Datei nie beiseitelegen
+    if (raw !== undefined && existsSync(dbFile)) backupQuietly(); // Stand vor einer eventuellen Migration
     if (raw !== undefined) {
       assertNotNewer(raw);
       const v = (raw as { version?: number }).version ?? 0;
@@ -62,12 +62,43 @@ export function assertNotNewer(raw: unknown) {
 
 export const getDb = () => db;
 
-function persistNow() {
-  const tmp = `${dbFile}.tmp`;
-  writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 }); // enthaelt Passwort-Hashes
-  renameSync(tmp, dbFile); // atomar
-  dailyBackup(DATA_DIR, dbFile);
+/** Nach einem Fehler beim Speichern: so lange warten, dann erneut (Daten bleiben solange im Speicher) */
+export const RETRY_SAVE_MS = 30_000;
+let saveError: string | null = null;
+/** Letzter Fehler beim Speichern von db.json (null = zuletzt geklappt) – für den Hinweis in den Einstellungen */
+export const saveStatus = () => saveError;
+
+/** Schreibt erst eine Zwischendatei, zwingt sie auf die Platte (fsync) und ersetzt dann in einem Schritt:
+ *  Strom weg oder Absturz mitten im Schreiben lässt die bisherige db.json heil. */
+function writeAtomic(file: string, text: string) {
+  const tmp = `${file}.tmp`;
+  const fd = openSync(tmp, 'w', 0o600); // enthaelt Passwort-Hashes
+  try { writeSync(fd, text); fsyncSync(fd); } finally { closeSync(fd); }
+  renameSync(tmp, file);
+}
+
+/** Sicherungen laufen nebenher: ihre Fehler landen nur im Log und stören Laden und Speichern nie */
+function backupQuietly() {
+  try { dailyBackup(DATA_DIR, dbFile); } catch (e) { console.error('Tägliche Sicherung fehlgeschlagen:', e); }
   void offsiteBackup(dbFile); // zweiter Ort, verschlüsselt, im Hintergrund (wenn BACKUP_DIR gesetzt) – Fehler nur im Status
+}
+
+/** Speichert sofort. Ein Fehler beendet den Dienst nicht: Meldung ins Log, neuer Versuch nach RETRY_SAVE_MS. */
+function persistNow(): boolean {
+  try {
+    writeAtomic(dbFile, JSON.stringify(db, null, 2));
+  } catch (e) {
+    saveError = (e as Error).message;
+    console.error(`Speichern von db.json fehlgeschlagen, neuer Versuch in ${RETRY_SAVE_MS / 1000} s:`, e);
+    if (!timer) {
+      timer = setTimeout(() => { timer = null; persistNow(); }, RETRY_SAVE_MS);
+      timer.unref(); // hält den Prozess beim Beenden nicht auf
+    }
+    return false;
+  }
+  saveError = null;
+  backupQuietly();
+  return true;
 }
 
 /** Speichert gebuendelt. Mit Topics werden alle Geraete live informiert. */

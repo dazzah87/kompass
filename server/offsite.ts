@@ -1,10 +1,11 @@
-// Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
+// Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): db.json + Fotos, je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
 // aus BACKUP_PASSWORD). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
 import { createCipheriv, createDecipheriv, randomBytes, scrypt, scryptSync, type BinaryLike } from 'node:crypto';
 import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { pack } from './bundle.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
 const MAGIC = Buffer.from('KOMPASS1');
@@ -76,7 +77,9 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     // Erst vollständig in eine Zwischendatei, dann in einem Schritt umbenennen: bricht das Schreiben ab
     // (Strom weg, Absturz), bleibt die bisherige Tageskopie heil
     const tmp = `${file}.tmp`;
-    await writeFile(tmp, await encrypt(await readFile(dbFile), cfg.password), { mode: 0o600 });
+    // Mit den Personenfotos (data/photos/ neben db.json) – sonst wären sie bei einem Plattenschaden weg
+    const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos')));
+    await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
     await rename(tmp, file);
     for (const old of listOffsite(cfg.dir).slice(KEEP_OFFSITE)) await unlink(join(cfg.dir, old));
     lastError = null;

@@ -93,6 +93,14 @@ describe('CalDAV / iCloud', () => {
     expect(sent).toHaveLength(0);
   });
 
+  it('löscht nie den ganzen Kalender: Verweis auf den Kalender selbst oder Unterordner wird abgelehnt', async () => {
+    for (const href of ['', '.', '?x', '#x', 'x.ics?y', CAL, CAL.slice(0, -1), `${CAL}?x`, `${CAL}sub/x.ics`, `${CAL}../other/x.ics`, `${CAL}%2F`]) {
+      const t = { id: 'x', href, recurring: false, start: '', allDay: false };
+      await expect(caldav.remove(acc(), CAL, t, 'one')).rejects.toThrow(/Ungültiger/);
+    }
+    expect(sent).toHaveLength(0);
+  });
+
   it('Serie: einzelnes Vorkommen löschen = Ausnahme eintragen (mit Version), ganze Serie = löschen', async () => {
     const SERIES = ICS.replace('SUMMARY:Elternabend', 'SUMMARY:Training\r\nRRULE:FREQ=WEEKLY');
     override = (_u, o) => (o.method === 'GET' ? { status: 200, body: SERIES, etag: '"s1"' } : undefined);

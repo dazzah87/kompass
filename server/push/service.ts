@@ -31,9 +31,10 @@ export const setSender = (s: Sender) => { sender = s; };
 
 /** Schickt eine Nachricht an ein Geraet. gone = Abo ist abgelaufen und wurde entfernt. */
 export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | 'failed'> {
-  const body = encrypt(Buffer.from(JSON.stringify(msg)), fromB64u(sub.p256dh), fromB64u(sub.auth));
   let status: number;
   try {
+    // Verschlüsseln im try: ein unbrauchbarer Geräteschlüssel ist ein fehlgeschlagener Versand, kein Absturz
+    const body = encrypt(Buffer.from(JSON.stringify(msg)), fromB64u(sub.p256dh), fromB64u(sub.auth));
     ({ status } = await sender(sub.endpoint, {
       method: 'POST', body: new Uint8Array(body),
       headers: {
@@ -112,7 +113,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids))));
   }
   if (sends.length) save();
-  await Promise.all(sends);
+  await Promise.allSettled(sends);
   return sends.length;
 }
 

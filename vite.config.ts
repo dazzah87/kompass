@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { resolve, sep } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME, APP_VERSION } from './shared/app.ts';
@@ -9,9 +10,30 @@ process.env.VITE_APP_NAME = APP_NAME;
 
 const API_PORT = process.env.PORT ?? '8787';
 
+/** Entwicklungs-Server: echte Familiendaten (data/), Zugänge (.env, e2e/.auth) nie ausliefern – auch nicht über /@fs/ */
+function guardPrivate(): Plugin {
+  const root = process.cwd();
+  // Vergleich ohne Groß/Klein: macOS-Dateisysteme liefern /DATA/ genauso aus wie /data/
+  const blocked = [resolve(root, 'data'), resolve(root, 'e2e/.auth')].map((b) => b.toLowerCase());
+  return {
+    name: 'kompass-guard-private',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        let path: string;
+        try { path = decodeURIComponent((req.url ?? '').split('?')[0]!); } catch { path = req.url ?? ''; }
+        const file = (path.startsWith('/@fs/') ? resolve(path.slice(4)) : resolve(root, `.${path}`)).toLowerCase();
+        const name = file.slice(file.lastIndexOf(sep) + 1);
+        if (blocked.some((b) => file === b || file.startsWith(b + sep)) || name.startsWith('.env')) { res.statusCode = 403; res.end(); return; }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(APP_VERSION), __APP_GIT__: JSON.stringify(gitInfo()) },
   plugins: [
+    guardPrivate(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -41,7 +63,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    host: true,
+    // Nur auf diesem Rechner erreichbar (kein host: true); data/ und .env sperrt guardPrivate()
     port: 5173,
     proxy: { '/api': `http://localhost:${API_PORT}` },
   },

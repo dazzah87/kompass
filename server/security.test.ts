@@ -82,6 +82,17 @@ describe('Sitzungen', () => {
     expect((await t.call('GET', '/me', { cookie: admin })).cookie).toBeUndefined(); // nicht bei jedem Aufruf
   });
 
+  it('fremde Seiten können niemanden abmelden (CSRF): Cookie und Sitzung bleiben', async () => {
+    const admin = await t.setupAdmin();
+    const id = getDb().sessions[0]!.id;
+    const r = await t.call('POST', '/auth/logout', { cookie: admin, headers: { 'sec-fetch-site': 'cross-site' } });
+    expect(r.status).toBe(403);
+    expect(r.cookie).toBeUndefined();
+    expect(sessionAlive(id)).toBe(true);
+    expect((await t.call('POST', '/auth/logout', { cookie: admin, headers: { 'sec-fetch-site': 'same-origin' } })).status).toBe(200);
+    expect(sessionAlive(id)).toBe(false);
+  });
+
   it('widerrufene Sitzung gilt sofort als beendet (Live-Verbindung schließt)', async () => {
     const admin = await t.setupAdmin();
     const id = getDb().sessions[0]!.id;

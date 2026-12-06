@@ -16,9 +16,37 @@ export function decode(raw: string): string {
 }
 
 /** Alle Elemente mit lokalem Namen `name` (beliebiges Praefix); liefert ihren inneren Inhalt (roh) */
+/** Lineare Suche statt eines Regex über den ganzen Text: ein feindlicher Server mit vielen offenen Tags ohne Ende
+ *  würde einen Regex quadratisch suchen lassen und den Server blockieren. Wie zuvor: erstes passendes Ende, keine Verschachtelung. */
 export function elements(xml: string, name: string): string[] {
-  const re = new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>)`, 'gi');
-  return [...xml.matchAll(re)].map((m) => m[1] ?? '');
+  const want = name.toLowerCase();
+  const opens: { at: number; body: number; self: boolean }[] = [];
+  const closes: { at: number; end: number }[] = [];
+  const tag = /<(\/?)(?:[\w-]+:)?([\w-]+)/g;
+  let gt = -1; // nächstes '>' – wandert nur vorwärts
+  for (let m = tag.exec(xml); m; m = tag.exec(xml)) {
+    if (m[2]!.toLowerCase() !== want) continue;
+    const after = m.index + m[0].length;
+    const next = xml.charAt(after);
+    if (m[1]) { if (next === '>') closes.push({ at: m.index, end: after + 1 }); continue; }
+    if (next !== '>' && next !== '/' && !/\s/.test(next)) continue;
+    if (gt < after) gt = xml.indexOf('>', after);
+    if (gt < 0) break; // kein '>' mehr: kein weiteres Element
+    opens.push({ at: m.index, body: gt + 1, self: xml.charAt(gt - 1) === '/' && gt - 1 >= after });
+  }
+  const out: string[] = [];
+  let ci = 0;
+  let used = 0;
+  for (const o of opens) {
+    if (o.at < used) continue;
+    if (o.self) { out.push(''); used = o.body; continue; }
+    while (ci < closes.length && closes[ci]!.at < o.body) ci++;
+    const c = closes[ci];
+    if (!c) continue;
+    out.push(xml.slice(o.body, c.at));
+    used = c.end;
+  }
+  return out;
 }
 
 export const first = (xml: string, name: string): string | undefined => elements(xml, name)[0];

@@ -47,10 +47,17 @@ const PROPFIND = (props: string) =>
 
 const abs = (href: string, base: string) => new URL(href, base).toString();
 
-/** Ressource gehoert zu diesem Kalender? Verhindert, dass Zugangsdaten an fremde Adressen gehen. */
+/** Ressource gehoert zu diesem Kalender (Zugangsdaten nie an fremde Adressen) und ist eine Datei darin –
+ *  nie der Kalender selbst: DELETE darauf löscht alles. */
 function inside(href: string, calendarUrl: string): string {
   const u = abs(href, calendarUrl);
-  if (!u.startsWith(calendarUrl)) throw new SyncError('Ungültiger Termin-Verweis');
+  const base = calendarUrl.endsWith('/') ? calendarUrl : `${calendarUrl}/`;
+  const rest = u.startsWith(base) ? u.slice(base.length) : '';
+  const parsed = new URL(u);
+  // nur ein Dateiname: kein Unterordner, kein ?… oder #… (das träfe wieder den Kalender selbst)
+  let name: string;
+  try { name = decodeURIComponent(rest); } catch { name = ''; }
+  if (!name || name === '.' || name === '..' || /[/?#\\]/.test(name) || parsed.search || parsed.hash) throw new SyncError('Ungültiger Termin-Verweis');
   return u;
 }
 

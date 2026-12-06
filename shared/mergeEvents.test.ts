@@ -37,4 +37,17 @@ describe('mergeDuplicates', () => {
     ];
     expect(mergeDuplicates(list).map((e) => e.id)).toEqual(['1', '2', '3', '4', '5', '6']);
   });
+
+  it('mehrfach im selben Kalender + einmal im anderen ⇒ der andere wird mit dem ersten zusammengelegt', () => {
+    const out = mergeDuplicates([ev({ id: '1' }), ev({ id: '2' }), ev({ id: '3' }), ev({ id: '4', calendarId: 'b', memberIds: ['m-1'] }), ev({ id: '5', calendarId: 'b' })]);
+    expect(out.map((e) => e.id)).toEqual(['1', '2', '3']);
+    expect(out[0]!.memberIds).toEqual(['m-1']);
+  });
+
+  it('sehr viele gleiche Termine aus einem Feed bleiben schnell (kein quadratischer Aufwand)', () => {
+    const many = Array.from({ length: 50_000 }, (_, i) => ev({ id: String(i) }));
+    const t = performance.now();
+    expect(mergeDuplicates(many)).toHaveLength(50_000);
+    expect(performance.now() - t).toBeLessThan(1000);
+  });
 });

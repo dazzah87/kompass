@@ -11,22 +11,25 @@ const keyOf = (e: CalendarEvent) => `${e.title.trim().toLowerCase()}|${e.allDay 
  *  schlägt nur lesbar; Personen werden zusammengelegt (ohne Person = Familie zählt nicht); Ort/Link ergänzt. */
 export function mergeDuplicates(events: CalendarEvent[]): CalendarEvent[] {
   const out: CalendarEvent[] = [];
-  const groups = new Map<string, { at: number; calendars: Set<string | null> }[]>();
+  // Je Schlüssel: Gruppen in Reihenfolge + wie viele davon jeder Kalender schon belegt. Ein Kalender belegt immer die
+  // ersten n Gruppen, sein nächster Treffer gehört also in Gruppe n – ohne Suche (sonst quadratisch bei vielen Doppelten).
+  const groups = new Map<string, { at: number[]; used: Map<string | null, number> }>();
   for (const e of events) {
     if (!MERGEABLE.has(e.origin)) { out.push(e); continue; }
     const key = keyOf(e);
-    const list = groups.get(key) ?? [];
-    const g = list.find((x) => !x.calendars.has(e.calendarId));
-    if (!g) {
-      list.push({ at: out.length, calendars: new Set([e.calendarId]) });
-      groups.set(key, list);
+    let g = groups.get(key);
+    if (!g) { g = { at: [], used: new Map() }; groups.set(key, g); }
+    const n = g.used.get(e.calendarId) ?? 0;
+    g.used.set(e.calendarId, n + 1);
+    const at = g.at[n];
+    if (at === undefined) {
+      g.at.push(out.length);
       out.push(e);
       continue;
     }
-    g.calendars.add(e.calendarId);
-    const prev = out[g.at]!;
+    const prev = out[at]!;
     const [keep, other] = e.origin === 'remote' && prev.origin !== 'remote' ? [e, prev] : [prev, e];
-    out[g.at] = {
+    out[at] = {
       ...keep,
       memberIds: [...new Set([...prev.memberIds, ...e.memberIds])],
       location: keep.location ?? other.location,

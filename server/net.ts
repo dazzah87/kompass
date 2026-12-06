@@ -11,6 +11,8 @@ export { isPrivateIp };
 const ALLOW_PRIVATE = () => process.env.ALLOW_PRIVATE_FEEDS === '1';
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
+/** Gesamtdauer einer Anfrage: auch ein Server, der Byte für Byte tröpfelt, wird abgebrochen */
+const DEADLINE_MS = 30_000;
 const PRIVATE_MSG = 'Feed-Adresse zeigt auf ein privates Netz';
 
 // ---------- SSRF-Schutz: Feeds duerfen nicht ins Heimnetz oder auf localhost zeigen (Pruefung: ip.ts) ----------
@@ -46,7 +48,7 @@ export function normalizeFeedUrl(raw: string): URL {
 
 /** data = Rohbytes (z. B. Kartenbilder); body = dieselben Bytes als Text */
 export interface RawResponse { status: number; location?: string; etag?: string; body: string; data?: Buffer; type?: string }
-export interface RequestOptions { method?: string; headers?: Record<string, string>; body?: string }
+export interface RequestOptions { method?: string; headers?: Record<string, string>; body?: string; /** Gesamtdauer (Tests) */ deadlineMs?: number }
 
 /**
  * Eine HTTP-Anfrage mit Zeit- und Groessenlimit; IP-Pruefung beim Verbinden (guardedLookup).
@@ -58,11 +60,12 @@ export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse>
   if (isIP(host) && isPrivateIp(host) && !ALLOW_PRIVATE()) return Promise.reject(new Error(PRIVATE_MSG));
   const mod = u.protocol === 'https:' ? https : http;
   const headers = { Accept: 'text/calendar, text/plain, */*', 'User-Agent': `${APP_NAME}/${APP_VERSION} (+${REPO_URL})`, ...opts.headers };
-  return new Promise((resolve, reject) => {
+  return new Promise<RawResponse>((resolve, reject) => {
     const req = mod.request(u, { method: opts.method ?? 'GET', lookup: guardedLookup as never, timeout: TIMEOUT_MS, headers }, (res) => {
       const status = res.statusCode ?? 0;
       if (status >= 300 && status < 400 && res.headers.location) {
         res.resume();
+        clearTimeout(deadline);
         return resolve({ status, location: res.headers.location, body: '' });
       }
       const chunks: Buffer[] = [];
@@ -72,11 +75,13 @@ export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse>
         if (size > MAX_BYTES) req.destroy(new Error('Antwort ist zu groß'));
         else chunks.push(chunk);
       });
-      res.on('end', () => { const data = Buffer.concat(chunks); resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] }); });
-      res.on('error', reject);
+      res.on('end', () => { clearTimeout(deadline); const data = Buffer.concat(chunks); resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] }); });
+      res.on('error', (e) => { clearTimeout(deadline); reject(e); });
     });
+    const deadline = setTimeout(() => req.destroy(new Error('Zeitüberschreitung beim Abruf')), opts.deadlineMs ?? DEADLINE_MS);
+    deadline.unref();
     req.on('timeout', () => req.destroy(new Error('Zeitüberschreitung beim Abruf')));
-    req.on('error', reject);
+    req.on('error', (e) => { clearTimeout(deadline); reject(e); });
     req.end(opts.body);
   });
 }

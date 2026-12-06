@@ -69,7 +69,7 @@ export function buildIcs(uid: string, ev: EventWrite, tz: string, now = new Date
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kompass//Familien-Dashboard//DE', 'CALSCALE:GREGORIAN',
     ...(zoned ? vtimezone(tz, new Date(ev.start).getFullYear()) : []),
-    'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${utc(now.toISOString())}`, when('DTSTART', ev.start), when('DTEND', ev.end),
+    'BEGIN:VEVENT', `UID:${uid.replace(/[\r\n]/g, '')}`, `DTSTAMP:${utc(now.toISOString())}`, when('DTSTART', ev.start), when('DTEND', ev.end),
     `SUMMARY:${icsText(ev.title)}`,
     ...(ev.location ? [`LOCATION:${icsText(ev.location)}`] : []),
     ...(ev.notes ? [`DESCRIPTION:${icsText(ev.notes)}`] : []),

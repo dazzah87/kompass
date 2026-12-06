@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import type { SessionInfo } from '../../shared/types.ts';
 import {
-  checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve,
+  checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve, sameOrigin,
   revokeSessions, setSessionCookie, setupRequired, validUsername, checkCurrentPassword, type Env,
 } from '../auth.ts';
 import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
@@ -64,6 +64,8 @@ export const authRoutes = new Hono<Env>()
     return c.json({ token, id: session.id, user: publicUser(r.user) });
   })
   .post('/auth/logout', (c) => {
+    // Fremde Seiten dürfen niemanden abmelden (CSRF) – wie bei allen anderen schreibenden Anfragen mit Cookie
+    if (!sameOrigin(c)) return c.json({ error: 'Anfrage von fremder Seite blockiert' }, 403);
     const r = resolve(c);
     if (r) {
       getDb().sessions = getDb().sessions.filter((s) => s.id !== r.session.id);

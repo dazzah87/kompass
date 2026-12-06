@@ -4,6 +4,7 @@ import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../share
 import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
 import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
+import { cleanText } from '../../shared/text.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
@@ -54,7 +55,7 @@ export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>)
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const msg = error ? errorText(error) : null;
   const changed = acc.lastError !== msg;
-  if (changed && msg) console.warn(`[sync] ${acc.provider}: ${msg}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
+  if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;
   if (!msg) acc.lastSync = nowIso();
   // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; „zuletzt abgeglichen“ jede Minute nur später

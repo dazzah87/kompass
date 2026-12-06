@@ -70,7 +70,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - Login-Bremse: 5 Fehlversuche pro Benutzer, 20 pro IP (nicht für localhost, damit hinter `tailscale serve` kein Vertipper alle aussperrt). Hinter Proxy (`TRUST_PROXY=1`) zählt der **letzte** `X-Forwarded-For`-Eintrag.
 - Ersteinrichtung nur mit Einmal-Code (80 Bit) aus dem Server-Log, ebenfalls gebremst; gleichzeitige Anfragen erzeugen nur einen Admin.
 - Sitzungs-Cookies werden bei Nutzung verlängert; widerrufene Sitzungen beenden auch die Live-Verbindung.
-- Feeds: nur `https://`, keine privaten Adressen. Die IP wird **beim Verbindungsaufbau** geprüft (`guardedLookup`, schützt vor DNS-Rebinding), 10 MB-Limit, 15 s Timeout, Weiterleitungen geprüft.
+- Feeds: nur `https://`, keine privaten Adressen. Die IP wird **beim Verbindungsaufbau** geprüft (`guardedLookup`, schützt vor DNS-Rebinding), 10 MB-Limit, 15 s ohne Daten bzw. 30 s insgesamt, Weiterleitungen geprüft.
 - Push: Abo-Adressen nur bei den Push-Diensten von Apple, Google, Mozilla, Microsoft (`isPushEndpoint`, sonst könnte ein Abo den Server beliebige Adressen aufrufen lassen); Schlüssel und Abos nie im Export.
 - Strenge CSP und Security-Header (`server/app.ts`).
 - Größenlimit für Anfragen: 256 KB JSON, 2 MB Fotos – auch ohne Größenangabe (gestreamt), sonst 413.

@@ -1,4 +1,5 @@
 // Erinnerungen: Geraete an- und abmelden, Vorlauf/Umfang einstellen, Testnachricht. Nur Eltern/Admin (nicht das Wand-Display).
+import { createECDH } from 'node:crypto';
 import { Hono } from 'hono';
 import { deviceName, isPushEndpoint, normalizeReminders } from '../../shared/reminders.ts';
 import type { PushDevice, ReminderPrefs } from '../../shared/types.ts';
@@ -13,6 +14,12 @@ import { bad, manage, notFound, ok } from './util.ts';
 
 export const MAX_DEVICES_PER_USER = 10;
 
+/** Echter Punkt auf der Kurve P-256 (sonst scheitert später jedes Verschlüsseln für dieses Gerät) */
+const onCurve = (b64: string): boolean => {
+  const ecdh = createECDH('prime256v1');
+  ecdh.generateKeys();
+  try { ecdh.computeSecret(Buffer.from(b64, 'base64url')); return true; } catch { return false; }
+};
 const keyOk = (v: unknown, len: number): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(v) && Buffer.from(v, 'base64url').length === len;
 const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt });
 
@@ -32,7 +39,7 @@ export const pushRoutes = new Hono<Env>()
     const keys = b.keys && typeof b.keys === 'object' ? b.keys : {};
     if (!isPushEndpoint(b.endpoint)) return bad(c, 'Unbekannter Push-Dienst');
     const { p256dh, auth } = keys;
-    if (!keyOk(p256dh, 65) || Buffer.from(p256dh, 'base64url')[0] !== 4 || !keyOk(auth, 16)) return bad(c, 'Schlüssel ungültig');
+    if (!keyOk(p256dh, 65) || Buffer.from(p256dh, 'base64url')[0] !== 4 || !onCurve(p256dh) || !keyOk(auth, 16)) return bad(c, 'Schlüssel ungültig');
     const db = getDb();
     const user = c.get('user');
     // dasselbe Geraet meldet sich erneut an (z. B. neuer Schluessel) -> ersetzen statt doppeln

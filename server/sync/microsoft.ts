@@ -88,8 +88,11 @@ export const microsoft: Adapter = {
     return out;
   },
 
-  async create(acc, cal, ev) {
-    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: toGraph(ev, true) });
+  // transactionId: Outlook legt bei wiederholtem Senden desselben Schlüssels keinen zweiten Termin an
+  // (https://learn.microsoft.com/en-us/graph/api/calendar-post-events, Eigenschaft „transactionId“)
+  async create(acc, cal, ev, writeId) {
+    const body = writeId ? { ...toGraph(ev, true), transactionId: writeId } : toGraph(ev, true);
+    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body });
   },
 
   async update(acc, _cal, t, ev) {

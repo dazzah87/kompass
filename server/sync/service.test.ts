@@ -65,6 +65,36 @@ describe('Sync mit Google (simuliert)', () => {
     expect(post?.body).toMatchObject({ summary: 'Training', recurrence: ['RRULE:FREQ=WEEKLY'] });
   });
 
+  it('nochmal Speichern nach Zeitüberschreitung legt keinen zweiten Termin an (Google)', async () => {
+    const ids = new Set<string>();
+    let slow = true;
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST' && String(input).includes('/calendars/primary/events')) {
+        const id = JSON.parse(String(init.body)).id as string;
+        const dup = ids.has(id);
+        ids.add(id); // Google legt an – die Antwort geht aber beim ersten Mal unterwegs verloren
+        if (slow) { slow = false; return Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); }
+        if (dup) return Promise.resolve(new Response(JSON.stringify({ error: { message: 'The requested identifier already exists.' } }), { status: 409 }));
+      }
+      return fakeGoogle(input, init);
+    }));
+    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z', writeId: 'formular-1234' };
+    const first = await t.call('POST', '/sync/events', { cookie: admin, body });
+    expect(first.status).toBe(502);
+    expect(first.json.error).toMatch(/noch einmal speichern/);
+    expect((await t.call('POST', '/sync/events', { cookie: admin, body })).status).toBe(201);
+    expect(ids.size).toBe(1); // ein Termin, nicht zwei
+    expect([...ids][0]).toMatch(/^[0-9a-f]{64}$/); // Googles erlaubte Zeichen (base32hex)
+  });
+
+  it('zweites Löschen eines schon gelöschten Google-Termins (410) gilt als erledigt', async () => {
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => init?.method === 'DELETE'
+      ? Promise.resolve(new Response(JSON.stringify({ error: { message: 'Resource has been deleted' } }), { status: 410 }))
+      : fakeGoogle(input, init)));
+    const ref = { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false };
+    expect((await t.call('POST', '/sync/events/delete', { cookie: admin, body: { ref, scope: 'one', start: '2026-12-04T09:00:00Z' } })).status).toBe(200);
+  });
+
   it('nur Eltern dürfen Online-Kalender ändern, das Wand-Display nicht', async () => {
     const { cookie: wall } = await t.userCookie(admin, 'wand', 'display');
     const ev = { title: 'x', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z' };

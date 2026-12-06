@@ -1,4 +1,5 @@
 // Gemeinsame Schnittstelle aller Anbieter. Jeder Adapter uebersetzt nur – Cache, Tokens und Rechte liegen in service.ts.
+import { createHash } from 'node:crypto';
 import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
 import type { EventWrite } from './ics.ts';
 
@@ -24,7 +25,8 @@ export type RemoteHandle = Pick<RemoteEvent, 'id' | 'seriesId' | 'href' | 'etag'
 export interface Adapter {
   calendars(acc: SyncAccountPrivate): Promise<SyncCalendar[]>;
   list(acc: SyncAccountPrivate, calendarId: string, from: Date, to: Date): Promise<RemoteEvent[]>;
-  create(acc: SyncAccountPrivate, calendarId: string, ev: EventWrite): Promise<void>;
+  /** `writeId`: Schlüssel gegen Doppelanlage – derselbe Schlüssel zweimal ergibt nur einen Termin */
+  create(acc: SyncAccountPrivate, calendarId: string, ev: EventWrite, writeId?: string): Promise<void>;
   /** Aendert genau dieses Vorkommen bzw. diesen Termin */
   update(acc: SyncAccountPrivate, calendarId: string, target: RemoteHandle, ev: EventWrite): Promise<void>;
   remove(acc: SyncAccountPrivate, calendarId: string, target: RemoteHandle, scope: 'one' | 'series'): Promise<void>;
@@ -40,13 +42,18 @@ export class SyncError extends Error {
   }
 }
 
-/** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. */
+/** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …) */
+export const isNetworkError = (e: unknown) =>
+  e instanceof TypeError || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
+
+/** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt (Abgleich: wiederholt sich jede Minute). */
 export function errorText(e: unknown): string {
-  // fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code (ENOTFOUND, ECONNRESET, …)
-  const network = e instanceof TypeError || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
-  if (e instanceof Error && !network) return e.message;
+  if (e instanceof Error && !isNetworkError(e)) return e.message;
   return 'Anbieter gerade nicht erreichbar – neuer Versuch in 1 Minute';
 }
+
+/** Stabile Kennung aus dem Schlüssel gegen Doppelanlage: nur 0–9 und a–f (passt zu Googles „base32hex“ und als iCal-UID) */
+export const writeKey = (writeId: string) => createHash('sha256').update(writeId).digest('hex');
 
 /** JSON-Aufruf an Google/Microsoft (feste, oeffentliche Hosts). Fehler werden verstaendlich uebersetzt. */
 export async function api<T>(url: string, token: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<T> {

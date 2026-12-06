@@ -4,7 +4,7 @@ import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
 import { eventsFromIcs } from '../calendar.ts';
 import { request, type RawResponse } from '../net.ts';
 import { TZ } from '../store.ts';
-import { SyncError, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
+import { SyncError, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
 import { addExdate, buildIcs } from './ics.ts';
 import { decode, first, has, responses } from './xml.ts';
 
@@ -94,9 +94,14 @@ export const caldav: Adapter = {
     });
   },
 
-  async create(acc, cal, ev) {
-    const uid = `${randomUUID()}@kompass`;
-    await dav(acc, new URL(`${uid}.ics`, cal.endsWith('/') ? cal : `${cal}/`).toString(), 'PUT', buildIcs(uid, ev, TZ), { 'If-None-Match': '*' });
+  // UID aus dem Schlüssel + „If-None-Match: *“: ein zweites Anlegen trifft dieselbe Datei und wird mit 412 abgelehnt
+  async create(acc, cal, ev, writeId) {
+    const uid = `${writeId ? writeKey(writeId).slice(0, 32) : randomUUID()}@kompass`;
+    try {
+      await dav(acc, new URL(`${uid}.ics`, cal.endsWith('/') ? cal : `${cal}/`).toString(), 'PUT', buildIcs(uid, ev, TZ), { 'If-None-Match': '*' });
+    } catch (e) {
+      if (!(writeId && e instanceof SyncError && e.status === 412)) throw e; // steht schon da
+    }
   },
 
   async update(acc, cal, t: RemoteHandle, ev) {

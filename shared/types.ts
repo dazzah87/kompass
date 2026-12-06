@@ -10,6 +10,9 @@ import type { RemoteRef } from './sync-types.ts';
 
 /** Pro Person koennen bis zu so viele Kalender-Konten (Gmail, Hotmail, …) verknuepft werden. */
 export const MAX_CALENDARS_PER_MEMBER = 5;
+/** Eigene Termine (inkl. Serien) insgesamt bzw. vom Wand-iPad ohne Eltern-PIN – jede Serie kostet bei jedem Laden Rechenzeit */
+export const MAX_EVENTS = 3000;
+export const MAX_WALL_EVENTS = 200;
 
 /** admin = Superadmin, member = Elternteil, display = Wand-iPad (Kinder: abhaken, „Mein Tag“; Ändern und Einstellungen nur nach Eltern-PIN) */
 export type Role = 'admin' | 'member' | 'display';

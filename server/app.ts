@@ -23,6 +23,8 @@ const CSP = [
 /** Groesste erlaubte Anfrage: Fotos bis 2 MB, alles andere ist kleines JSON. Schuetzt den Speicher. */
 export const MAX_JSON_BYTES = 256 * 1024;
 const tooLarge = bodyLimit({ maxSize: MAX_JSON_BYTES, onError: (c) => c.json({ error: 'Anfrage zu groß' }, 413) });
+/** Einzige Route mit großem Inhalt: PUT /api/members/:id/photo */
+export const isPhotoUpload = (method: string, path: string) => method === 'PUT' && /^\/api\/members\/[^/]+\/photo$/.test(path);
 const photoLimit = bodyLimit({ maxSize: MAX_PHOTO_BYTES + 64 * 1024, onError: (c) => c.json({ error: 'Foto ist zu groß (max. 2 MB)' }, 413) });
 
 /** Startzeit des Servers (zeigt nach einem Update, dass wirklich neu gestartet wurde) */
@@ -48,7 +50,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
     c.header('Cache-Control', c.req.path.startsWith('/api/') ? 'no-store' : staticCacheControl(c.req.path));
   });
 
-  app.use('/api/*', (c, next) => (c.req.path.endsWith('/photo') ? photoLimit(c, next) : tooLarge(c, next)));
+  // Größere Grenze nur für das Foto-Hochladen – und erst NACH der Anmeldung (sonst hielte jeder Fremde 2 MB im Speicher)
+  app.use('/api/*', (c, next) => (isPhotoUpload(c.req.method, c.req.path) ? next() : tooLarge(c, next)));
 
   // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
   // Version und Git-Stand nur für Angemeldete (verrät sonst Fremden, welcher Stand läuft)
@@ -61,6 +64,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung
   app.use('/api/*', (c, next) => (c.req.path.startsWith('/api/auth/') || c.req.path === '/api/health' ? next() : authenticate(c, next)));
 
+  app.use('/api/*', (c, next) => (isPhotoUpload(c.req.method, c.req.path) ? photoLimit(c, next) : next()));
   app.route('/api', apiRoutes);
   // Nur Oberflächen-Tests: Datenstand zurücksetzen (gibt es im echten Betrieb nicht)
   if (process.env.KOMPASS_E2E === '1') app.route('/api', testingRoutes);

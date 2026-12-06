@@ -1,7 +1,7 @@
 // Feiertage + Schulferien aus der OpenHolidays API (openholidaysapi.org, Open Data, ohne Schluessel).
 // Zwischenspeicher in der Datenbank: taeglich erneuert, bei Netzausfall bleiben die letzten Daten.
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
-import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
+import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, plausibleSpan, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { isDateKey } from '../shared/dates.ts';
 import type { CalendarEvent } from '../shared/types.ts';
 import { today } from './config.ts';
@@ -22,7 +22,7 @@ interface ApiHoliday {
 export function parseOpenHolidays(json: unknown, kind: HolidayItem['kind'], region: Region): HolidayItem[] {
   if (!Array.isArray(json)) throw new Error('OpenHolidays: unerwartete Antwort');
   return (json as ApiHoliday[]).flatMap((h) => {
-    if (!isDateKey(h.startDate) || !isDateKey(h.endDate) || h.endDate < h.startDate) return [];
+    if (!isDateKey(h.startDate) || !isDateKey(h.endDate) || !plausibleSpan(h.startDate, h.endDate)) return [];
     // Nur was im ganzen Bundesland gilt (nicht z. B. ein Feiertag einzelner Gemeinden)
     const here = h.nationwide || (h.subdivisions ?? []).some((s) => s.code === `DE-${region}`);
     if (!here || h.regionalScope === 'Local') return [];

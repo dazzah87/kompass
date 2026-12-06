@@ -31,6 +31,8 @@ const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.
   console.log(`${APP_NAME} ${APP_VERSION} läuft auf http://localhost:${i.port}`);
   if (setupRequired()) console.log(`\n  ► Ersteinrichtung – Einrichtungscode: ${setupCode}\n`);
 });
+// Eine Anfrage darf höchstens 2 Min. dauern (Standard 5 Min.): halb gesendete Anfragen belegen sonst lange Speicher
+(server as { requestTimeout?: number }).requestTimeout = 120_000;
 
 // Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
 const stop = (code: number) => {

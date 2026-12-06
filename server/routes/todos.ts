@@ -28,17 +28,21 @@ const TodoIn = {
 
 /** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg.
  *  Zweimal abhaken = ein Stern. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen. */
-function logDone(t: Todo, done: boolean, by: string | null | undefined) {
+/** `doneAt`: wann die Aufgabe zuletzt abgehakt wurde – beim Öffnen wird der Stern DIESES Abhakens zurückgenommen,
+ *  auch von einem früheren Tag (sonst gäbe Öffnen + Abhaken an jedem neuen Tag einen weiteren Stern). */
+function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: string | null) {
   if (t.list !== 'chores') return;
   const db = getDb();
   const day = today();
-  const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
   if (!done) {
-    if (!prev) return;
-    db.todoLog = db.todoLog.filter((l) => l !== prev);
-    db.starTotals[prev.memberId] = Math.max(0, (db.starTotals[prev.memberId] ?? 0) - 1);
+    const doneDay = doneAt ? today(Date.parse(doneAt)) : day;
+    const given = db.todoLog.find((l) => l.todoId === t.id && l.day === doneDay);
+    if (!given) return;
+    db.todoLog = db.todoLog.filter((l) => l !== given);
+    db.starTotals[given.memberId] = Math.max(0, (db.starTotals[given.memberId] ?? 0) - 1);
     return;
   }
+  const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
   const who = starFor(t, by);
   if (prev || !who || !db.members.some((m) => m.id === who)) return;
   const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
@@ -78,9 +82,10 @@ export const todoRoutes = new Hono<Env>()
     if (!kidTodoPatch(b) && lockedWall(c.get('user'), c.get('session'))) return pinRequired(c);
     if (!kidTodoPatch(b)) parentUse(c);
     if (b.done !== undefined && b.done !== t.done) {
+      const doneAt = t.doneAt;
       t.done = b.done;
       t.doneAt = b.done ? nowIso() : null;
-      logDone(t, b.done, b.by);
+      logDone(t, b.done, b.by, doneAt);
     }
     if (str(b.title, 120)) t.title = str(b.title, 120);
     if ('memberId' in b) t.memberId = memberRef(b.memberId);

@@ -101,7 +101,7 @@ cd ~/Developer/Kompass && npm run update
 | `npm run service:install` | als macOS-Dienst starten (Autostart, Neustart nach Absturz) |
 | `npm run service:status` / `service:stop` / `service:start` | prüfen, anhalten, wieder starten |
 | `npm run service:remove` | Autostart ganz entfernen |
-| `npm run reset-password -- admin "neues-passwort"` | ausgesperrt? (Dienst vorher anhalten) |
+| `npm run reset-password -- admin` | ausgesperrt? Fragt das neue Passwort verdeckt ab (Dienst vorher anhalten) |
 | `npm run dev` | Entwicklung mit Hot-Reload (http://localhost:5173) |
 | `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – muss grün sein |
 | `npm run e2e` | Oberflächen-Tests im Browser (iPad/iPhone) |

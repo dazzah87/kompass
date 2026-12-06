@@ -43,6 +43,11 @@ describe('Feiertage & Schulferien', () => {
     expect(() => parseOpenHolidays({ error: 1 }, 'public', 'BE')).toThrow();
   });
 
+  it('verwirft unglaubwürdig lange Zeiträume aus der Antwort', () => {
+    const item = (startDate: string, endDate: string) => ({ startDate, endDate, nationwide: true, name: [{ language: 'DE', text: 'X' }] });
+    expect(parseOpenHolidays([item('0001-01-01', '9999-12-31'), item('2026-07-09', '2026-08-22')], 'school', 'BE')).toHaveLength(1);
+  });
+
   it('fragt Schulferien fürs gewählte Land ab und speichert sie zwischen', async () => {
     expect(await refreshHolidays()).toBe(true);
     expect(calls.some((c) => c.includes('subdivisionCode=DE-BE') && c.includes('/SchoolHolidays'))).toBe(true);

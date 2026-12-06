@@ -1,7 +1,7 @@
 // API: eigene Termine und Serien (anlegen, aendern, einzelne Termine auslassen, loeschen).
 import { Hono } from 'hono';
 import { isDateKey } from '../../shared/dates.ts';
-import type { EventInput, LocalEvent } from '../../shared/types.ts';
+import { MAX_EVENTS, MAX_WALL_EVENTS, type EventInput, type LocalEvent } from '../../shared/types.ts';
 import { joinVacation, vacationToJoin } from '../../shared/vacationJoin.ts';
 import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
@@ -9,6 +9,8 @@ import { parseEvent } from '../events.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { f, json, whole } from '../validate.ts';
 import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
+import { lockedWall } from '../elevation.ts';
+import { today } from '../config.ts';
 
 const find = (id: string) => getDb().events.find((e) => e.id === id);
 
@@ -29,15 +31,23 @@ export const eventRoutes = new Hono<Env>()
   .post('/events', wallCreate, whole<EventInput>(), (c) => {
     const r = parseEvent(c.req.valid('json'));
     if (!r.ok) return bad(c, r.error);
-    // Urlaub über dieselben Tage wie ein schon eingetragener ⇒ „Urlaub gemeinsam“ statt zwei Einträgen
-    const same = vacationToJoin(getDb().events, r.v);
+    const db = getDb();
+    const kidsOnWall = lockedWall(c.get('user'), c.get('session'));
+    if (db.events.length >= MAX_EVENTS) return bad(c, `Höchstens ${MAX_EVENTS} eigene Termine`);
+    // Nur anstehende zählen: Vergangenes vom Wand-iPad (auch im Eltern-Modus angelegt) sperrt die Kinder nicht dauerhaft
+    const day = today();
+    const upcoming = (e: LocalEvent) => e.end.slice(0, 10) >= day || (e.repeat !== 'none' && (!e.repeatUntil || e.repeatUntil >= day));
+    if (kidsOnWall && db.events.filter((e) => e.createdBy === c.get('user').id && upcoming(e)).length >= MAX_WALL_EVENTS) return bad(c, 'Zu viele Termine vom Wand-iPad – bitte Eltern fragen');
+    // Urlaub über dieselben Tage wie ein schon eingetragener ⇒ „Urlaub gemeinsam“ statt zwei Einträgen.
+    // Nicht ohne Eltern-PIN am Wand-iPad: das wäre ein Ändern des vorhandenen Termins.
+    const same = kidsOnWall ? undefined : vacationToJoin(db.events, r.v);
     if (same) {
       Object.assign(same, joinVacation(same, r.v), { updatedAt: nowIso() });
       save('events');
       return c.json({ ...same, joined: true }, 200);
     }
     const ev: LocalEvent = { id: `ev-${uid()}`, ...r.v, createdBy: c.get('user').id, updatedAt: nowIso() };
-    getDb().events.push(ev);
+    db.events.push(ev);
     save('events');
     return c.json(ev, 201);
   })

@@ -1,6 +1,7 @@
 // „Mein Tag“: Sterne zählen erledigte Kinder-Aufgaben der Woche – am Wand-Display abhakbar.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getDb, maintainTodos } from './store.ts';
+import { today } from './config.ts';
 import { testApp } from './test-utils';
 
 const t = testApp();
@@ -29,6 +30,23 @@ describe('Sterne', () => {
     await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true } });
     expect(await stars()).toBe(1);
     expect(getDb().todoLog).toHaveLength(1);
+  });
+
+  it('Öffnen und wieder Abhaken an einem späteren Tag gibt keinen zweiten Stern für dieselbe Erledigung', async () => {
+    const kid = getDb().members[2]!.id;
+    const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
+    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zimmer aufräumen', list: 'chores', memberId: kid, repeat: 'none' } })).json.id as string;
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
+    const after = await total();
+    // wie an einem früheren Tag abgehakt
+    const yesterday = new Date(Date.now() - 86400_000);
+    const todo = getDb().todos.find((x) => x.id === id)!;
+    todo.doneAt = yesterday.toISOString();
+    const log = getDb().todoLog.find((l) => l.todoId === id)!;
+    log.day = today(yesterday.getTime());
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: false } });
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
+    expect(await total()).toBe(after);
   });
 
   it('Gesamt-Sterne für die Stufen: zählen mit, bleiben nach dem Aufräumen des Protokolls', async () => {

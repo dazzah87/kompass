@@ -59,5 +59,5 @@ export const PROVIDER_HELP: Record<Real, string> = {
   google: 'calendar.google.com im Browser öffnen → ⚙️ Einstellungen → links den Kalender wählen → „Kalender integrieren“ → „Geheime Adresse im iCal-Format“ kopieren.',
   outlook: 'outlook.live.com (bzw. Outlook im Web für Microsoft 365) öffnen → ⚙️ Einstellungen → Kalender → Freigegebene Kalender → „Kalender veröffentlichen“ → Kalender + „Alle Details anzeigen“ → Veröffentlichen → ICS-Link kopieren.',
   icloud: 'In der Kalender-App (iPhone oder Mac) beim Kalender auf ⓘ tippen → „Öffentlicher Kalender“ einschalten → „Link teilen“ → Link kopieren (beginnt mit webcal://).',
-  ics: 'Jeder Kalender mit https://- oder webcal://-Link (.ics), z. B. Yahoo, Proton, Nextcloud, Schulferien oder Vereinskalender.',
+  ics: 'Jeder Kalender mit https://- oder webcal://-Link (.ics), z. B. Yahoo, Proton, Nextcloud, Schulferien oder Vereinskalender wie SpielerPlus (dort beim Kalender-Abo den ganzen Link aus dem Textfeld kopieren).',
 };

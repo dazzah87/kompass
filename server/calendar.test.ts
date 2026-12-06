@@ -135,3 +135,18 @@ describe('normalizeFeedUrl', () => {
     expect(() => normalizeFeedUrl('file:///etc/passwd')).toThrow();
   });
 });
+
+describe('Kalender-Abo mit Link zum Termin (z. B. SpielerPlus)', () => {
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0',
+    'BEGIN:VEVENT', 'UID:training.1', 'DTSTAMP:20261206T092650Z', 'SUMMARY:Training',
+    'DESCRIPTION:https://www.spielerplus.de/training/view?id=1', 'URL:https://www.spielerplus.de/training/view?id=1',
+    'DTSTART;TZID=Europe/Berlin:20261207T163000', 'DTEND;TZID=Europe/Berlin:20261207T174500', 'STATUS:CONFIRMED', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:x.2', 'DTSTAMP:20261206T092650Z', 'SUMMARY:Böser Link', 'URL:javascript:alert(1)',
+    'DTSTART;TZID=Europe/Berlin:20261208T100000', 'DTEND;TZID=Europe/Berlin:20261208T110000', 'END:VEVENT',
+    'END:VCALENDAR'].join('\r\n');
+  it('übernimmt den https-Link; anderes fällt weg; Ortszeit stimmt', () => {
+    const [a, b] = eventsFromIcs(ics, { id: 'c-sp', name: 'Verein', memberId: null }, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z'));
+    expect(a).toMatchObject({ title: 'Training', link: 'https://www.spielerplus.de/training/view?id=1', start: '2026-12-07T15:30:00.000Z' });
+    expect(b!.link).toBeUndefined();
+  });
+});

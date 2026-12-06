@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Link zum Original bei Kalender-Abos:** Bringt ein Abo-Termin einen Link mit (iCal-Feld URL), steht im Termin ein Knopf dazu – bei SpielerPlus „Zu-/Absage in SpielerPlus“. Nur https-Links; am Wand-iPad ausgeblendet (würde Kompass verlassen).
 - **Urlaubsansicht:** Die Pfeile springen einen Monat statt ein Jahr. Rechts haben Urlaube, Brückentage, Schulferien und Geburtstage einen eigenen Kopf mit Symbol in der Legenden-Farbe, großem Titel, Anzahl und einer Zeile Zusammenfassung; bei Urlauben stehen die Namen statt Symbolen.
 - **Anfangsbuchstabe statt 🙂:** Personen ohne Foto und ohne gewähltes Symbol zeigen ihren Anfangsbuchstaben auf der Personenfarbe (Kopfzeile, Aufgaben, Termine). Beginnen zwei Namen gleich, kommt der Buchstabe dazu, der sie unterscheidet (Daryl/Damian ⇒ „Dr“/„Dm“). Beim Symbol gibt es dafür „Aa“. Bestehende Platzhalter 🙂 werden beim Update umgestellt (Datenstand 28); selbst gewählte Symbole bleiben.
 - **Logo wie im Entwurf:** schlichter Messingring mit roter und heller Nadel – in der Leiste, beim Anmelden und als App-Symbol (Home-Bildschirm: Kompass einmal neu hinzufügen, damit iOS das neue Symbol übernimmt).

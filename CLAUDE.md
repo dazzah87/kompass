@@ -50,6 +50,10 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 - **Server** (Speichern, Sicherung, Login/PIN, Routen): `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
 - **UI**: `design:design-critique` (Screenshots), `design:accessibility-review` (Farben, Schrift, Tippflächen), `design:design-system` (Skala statt fester Zahlen), `frontend-design` für Neues.
 - **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; `code-review`/`engineering`; CLAUDE.md: `claude-md-management`.
+- **Sicherheit**: `/claude-security` (Scan des Repos oder eines Zweigs, Fix-Vorschläge als Patch) vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
+- **Browser**: Playwright-MCP (`browser_*`) für schnelles Ansehen/Klicken in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.
+- **Code-Navigation**: `typescript-lsp` (Definition, Verweise, Typfehler) vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
+- **Produkt**: `product-management` (`write-spec`, `roadmap-update`, `product-brainstorming`) für Specs, Roadmap und Ideen; Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`.
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
 
 ## Regeln

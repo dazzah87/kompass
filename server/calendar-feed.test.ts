@@ -20,7 +20,7 @@ const { getDb } = await import('./store');
 const { testApp } = await import('./test-utils');
 
 const feed = (over: Partial<CalendarSourcePrivate> = {}): CalendarSourcePrivate => ({
-  id: 'f1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: 'm-3', enabled: true,
+  id: 'f1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: 'm-3', memberIds: ['m-3'], enabled: true,
   url: 'https://schule.example/kalender.ics', lastSync: null, lastError: null, ...over,
 });
 const from = new Date('2026-12-01T00:00:00Z');
@@ -65,8 +65,15 @@ describe('Kalender-Links', () => {
     expect((await getEvents(from, to)).filter((e) => e.origin === 'feed')).toEqual([]);
   });
 
+  it('Link für mehrere Personen: jeder Termin gehört allen (erste bestimmt die Farbe)', async () => {
+    getDb().calendars = [feed({ memberId: null, memberIds: ['m-1', 'm-3'] })];
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    expect(ev.length).toBeGreaterThan(0);
+    expect(ev.every((e) => e.memberIds.join() === 'm-1,m-3')).toBe(true);
+  });
+
   it('ausgeschaltete Links und Beispieldaten (mit Person)', async () => {
-    getDb().calendars = [feed({ enabled: false }), feed({ id: 'd', provider: 'demo', url: '', memberId: 'm-1' })];
+    getDb().calendars = [feed({ enabled: false }), feed({ id: 'd', provider: 'demo', url: '', memberId: 'm-1', memberIds: ['m-1'] })];
     const ev = await getEvents(new Date(), new Date(Date.now() + 7 * 86400_000));
     expect(ev.some((e) => e.origin === 'feed')).toBe(false);
     const demo = ev.filter((e) => e.origin === 'demo');

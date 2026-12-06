@@ -4,7 +4,7 @@ import { addExdate, buildIcs, fold, icsText, wallTime } from './ics';
 import { toRRule } from './rrule';
 
 const TZ = 'Europe/Berlin';
-const src = { id: 'c', name: 'Test', memberId: null };
+const src = { id: 'c', name: 'Test', memberIds: [] };
 const range = [new Date('2026-12-01T00:00:00Z'), new Date('2027-01-31T00:00:00Z')] as const;
 
 describe('RRULE', () => {

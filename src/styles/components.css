@@ -131,6 +131,10 @@
 .person { background: var(--app); border-radius: 18px; padding: 14px; margin-bottom: 12px; border-left: 8px solid var(--c); box-shadow: var(--shadow-sm); }
 .person-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .cal-acc { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--soft); margin-bottom: 6px; }
+.cal-acc-box { margin-bottom: 6px; }
+.cal-acc.joined { margin-bottom: 0; border-radius: 12px 12px 0 0; }
+.cal-who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 10px 10px 52px; border-radius: 0 0 12px 12px; background: var(--soft); }
+.cal-who > .hint { margin: 0; }
 .prov { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; color: #fff; flex: none; font-size: 14px; }
 .prov.google { background: #4285f4; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #5ac8fa, #007aff); } .prov.ics { background: #8d93a0; } .prov.demo { background: #c9c6f5; color: #3a3f4a; }
 .steps { display: flex; gap: 6px; margin-bottom: 14px; }

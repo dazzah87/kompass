@@ -35,7 +35,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/admin/backup` | Admin | Sicherung am zweiten Ort: `{configured, dir, lastOkAt, lastError, saveError}` (`saveError` = db.json ließ sich zuletzt nicht speichern; eingerichtet über `BACKUP_DIR`/`BACKUP_PASSWORD` in `.env`) |
 | GET/PUT | `/settings` | alle (Display: nur `theme`) | Familien-Einstellungen |
 | GET/POST/PATCH/DELETE | `/members[/:id]` | Eltern | Personen `{name, emoji, color, birthday?, vacationDays?}` (`vacationDays` = Urlaubstage im Jahr 1–100, `0` = nicht verfolgen); `birthday` = `YYYY-MM-DD` (nicht in der Zukunft, `""` löscht) ⇒ Geburtstage erscheinen jährlich als Termine (`origin: "birthday"`, „🎂 Name wird N“) |
-| GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId}` (max. 5/Person) |
+| GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId, memberIds}` (max. 5/Person; `memberId` = wo eingeordnet, `memberIds` = für wen die Termine sind, leer = Familie) |
 | POST | `/calendars/test` · `/calendars/refresh` | Eltern / alle | Link prüfen, neu abgleichen |
 | GET/PUT/DELETE | `/members/:id/photo` | alle / Eltern | Foto (JPEG/PNG/WebP, max. 2 MB, Rohdaten mit `Content-Type`) |
 | GET | `/sync/status` · `/sync/accounts` | alle | eingerichtete Anbieter + Weiterleitungs-Adressen · verbundene Konten (ohne Zugangsdaten) |

@@ -7,7 +7,7 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 28;
+export const DB_VERSION = 29;
 
 export interface Session {
   id: string;
@@ -86,7 +86,7 @@ export function seed(): Db {
     users: [],
     sessions: [],
     calendars: [
-      { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, enabled: true, url: 'demo:', lastSync: null, lastError: null },
+      { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, memberIds: [], enabled: true, url: 'demo:', lastSync: null, lastError: null },
     ],
     accounts: [],
     timetables: [],

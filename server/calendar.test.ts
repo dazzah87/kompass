@@ -31,7 +31,7 @@ SUMMARY:Abgesagt
 END:VEVENT
 END:VCALENDAR`;
 
-const src = { id: 'c1', name: 'Gmail Nutzer 2', memberId: 'm-2' };
+const src = { id: 'c1', name: 'Gmail Nutzer 2', memberIds: ['m-2'] };
 
 describe('eventsFromIcs', () => {
   const events = eventsFromIcs(ICS, src, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-08T00:00:00Z'));
@@ -145,7 +145,7 @@ describe('Kalender-Abo mit Link zum Termin (z. B. SpielerPlus)', () => {
     'DTSTART;TZID=Europe/Berlin:20261208T100000', 'DTEND;TZID=Europe/Berlin:20261208T110000', 'END:VEVENT',
     'END:VCALENDAR'].join('\r\n');
   it('übernimmt den https-Link; anderes fällt weg; Ortszeit stimmt', () => {
-    const [a, b] = eventsFromIcs(ics, { id: 'c-sp', name: 'Verein', memberId: null }, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z'));
+    const [a, b] = eventsFromIcs(ics, { id: 'c-sp', name: 'Verein', memberIds: [] }, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z'));
     expect(a).toMatchObject({ title: 'Training', link: 'https://www.spielerplus.de/training/view?id=1', start: '2026-12-07T15:30:00.000Z' });
     expect(b!.link).toBeUndefined();
   });

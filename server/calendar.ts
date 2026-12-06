@@ -59,7 +59,7 @@ const text = (v: unknown): string => (typeof v === 'string' ? v : (v as { val?: 
 
 // ---------- Oeffentliche API ----------
 
-type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberId'>;
+type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberIds'>;
 
 /** Rein: iCal-Text -> Termine im Zeitraum (Wiederholungen aufgeloest). Gut testbar. */
 export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): CalendarEvent[] {
@@ -90,7 +90,7 @@ function feedEvents(src: SrcInfo, entry: Pick<CacheEntry, 'data'>, from: Date, t
         allDay: isAllDay,
         location: text(src2.location) || undefined,
         link: safeLink(text((src2 as { url?: unknown }).url)),
-        memberIds: src.memberId ? [src.memberId] : [],
+        memberIds: src.memberIds,
         origin: 'feed',
         calendarId: src.id,
         calendarName: src.name,
@@ -115,7 +115,7 @@ export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: 
 export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
   const db = getDb();
   const feeds = await Promise.all(db.calendars.filter((c) => c.enabled).map(async (src): Promise<CalendarEvent[]> => {
-    if (src.provider === 'demo') return demoEvents(from, to).map((e) => (src.memberId ? { ...e, memberIds: [src.memberId] } : e));
+    if (src.provider === 'demo') return demoEvents(from, to).map((e) => (src.memberIds.length ? { ...e, memberIds: src.memberIds } : e));
     const entry = await load(src);
     return entry ? feedEvents(src, entry, from, to) : [];
   }));

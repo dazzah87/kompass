@@ -86,7 +86,7 @@ export const caldav: Adapter = {
       if (!ics) return [];
       const recurring = /^RRULE:/m.test(ics);
       const uid = /^UID:(.+)$/m.exec(ics.replace(/\r?\n[ \t]/g, ''))?.[1]?.trim() ?? r.href;
-      return eventsFromIcs(ics, { id: 'caldav', name: '', memberId: null }, from, to).map((e): RemoteEvent => ({
+      return eventsFromIcs(ics, { id: 'caldav', name: '', memberIds: [] }, from, to).map((e): RemoteEvent => ({
         id: recurring ? `${uid}@${e.start}` : uid, seriesId: recurring ? uid : undefined, recurring,
         title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location,
         href: abs(r.href, cal), etag: decode(r.props.getetag) || undefined,

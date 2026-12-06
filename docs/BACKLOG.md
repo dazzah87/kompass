@@ -41,7 +41,6 @@ Beim Umstellen (Settings → General → Change visibility):
 
 ### 2. Verlässlichkeit im Alltag
 - **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
-- **Zoom erlauben** (`user-scalable=no` entfernen) und iOS-Textgröße übernehmen.
 
 ### 3. Schneller eintragen
 - **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.

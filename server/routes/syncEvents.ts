@@ -12,10 +12,16 @@ import { bad, manage, ok, str } from './util.ts';
 
 // ---------- Termine schreiben: nur Eltern (das Wand-Display darf Online-Kalender nicht aendern) ----------
 
+// Kennungen vom Gerät landen in Adressen und im iCal-Text (UID): nur kurze Zeichenfolgen ohne Steuerzeichen/Zeilenumbruch
+// eslint-disable-next-line no-control-regex
+const SAFE_ID = /^[^\u0000-\u001f\u007f]{1,1024}$/;
+const id = (v: unknown): v is string => typeof v === 'string' && SAFE_ID.test(v);
+const optId = (v: unknown): v is string | undefined => v === undefined || v === null || id(v);
+
 const asRef = (v: unknown): RemoteRef | null => {
   const r = v as Partial<RemoteRef> | null;
-  return r && typeof r.accountId === 'string' && typeof r.calendarId === 'string' && typeof r.eventId === 'string'
-    ? { accountId: r.accountId, calendarId: r.calendarId, eventId: r.eventId, seriesId: r.seriesId, href: r.href, etag: r.etag, recurring: Boolean(r.recurring) }
+  return r && id(r.accountId) && id(r.calendarId) && id(r.eventId) && optId(r.seriesId) && optId(r.href) && optId(r.etag)
+    ? { accountId: r.accountId, calendarId: r.calendarId, eventId: r.eventId, seriesId: r.seriesId ?? undefined, href: r.href ?? undefined, etag: r.etag ?? undefined, recurring: Boolean(r.recurring) }
     : null;
 };
 

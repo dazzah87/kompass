@@ -6,13 +6,15 @@ let fail = false;
 let calls = 0;
 const ICS = (title: string) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261204T090000Z\r\nDTEND:20261204T100000Z\r\nSUMMARY:${title}\r\nLOCATION:Halle\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Ohne Ende\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:c@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261206T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR`;
 let title = 'Training';
+let body: string | null = null; // eigener Feed-Inhalt (sonst ICS(title))
+let delay = 5;
 vi.mock('./net.js', async (orig) => ({
   ...(await orig<typeof import('./net.ts')>()),
   fetchIcs: vi.fn(async () => {
     calls++;
-    await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, delay));
     if (fail) throw new Error('HTTP 404');
-    return ICS(title);
+    return body ?? ICS(title);
   }),
 }));
 const { getEvents, invalidate, testFeed } = await import('./calendar');
@@ -30,7 +32,7 @@ beforeEach(() => {
   testApp();
   getDb().calendars = [feed()];
   invalidate('f1');
-  fail = false; calls = 0; title = 'Training';
+  fail = false; calls = 0; title = 'Training'; body = null; delay = 5;
 });
 
 describe('Kalender-Links', () => {
@@ -58,9 +60,9 @@ describe('Kalender-Links', () => {
     // Zwischenspeicher künstlich veralten lassen
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3600_000);
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
-    vi.restoreAllMocks();
     expect(ev.map((e) => e.title)).toContain('Training');
-    expect(getDb().calendars[0]!.lastError).toBe('HTTP 404');
+    await vi.waitFor(() => expect(getDb().calendars[0]!.lastError).toBe('HTTP 404')); // neu geladen wird im Hintergrund
+    vi.restoreAllMocks();
     invalidate('f1');
     expect((await getEvents(from, to)).filter((e) => e.origin === 'feed')).toEqual([]);
   });
@@ -99,5 +101,30 @@ describe('Kalender-Links', () => {
     expect(await testFeed('https://schule.example/kalender.ics')).toEqual({ ok: true, events: 3 });
     fail = true;
     expect(await testFeed('https://schule.example/kalender.ics')).toEqual({ ok: false, error: 'HTTP 404' });
+  });
+
+  it('veralteter Stand wird sofort gezeigt – ein langsamer Kalender-Server hält niemanden auf', async () => {
+    await getEvents(from, to);
+    delay = 60_000; // Server antwortet „nie“
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3600_000);
+    const t0 = performance.now();
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    vi.restoreAllMocks();
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(ev.map((e) => e.title)).toContain('Training');
+  });
+
+  it('kaputter Termin im Feed (ohne Beginn) reißt nichts mit: eigene Termine und übrige Einträge bleiben', async () => {
+    body = ICS('Training').replace('END:VCALENDAR', 'BEGIN:VEVENT\r\nUID:kaputt\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:k2\r\nDTSTART:20261204T090000Z\r\nRRULE:FREQ=SECONDLY;COUNT=999999\r\nSUMMARY:y\r\nEND:VEVENT\r\nEND:VCALENDAR');
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    expect(ev.map((e) => e.title)).toContain('Training');
+  });
+
+  it('riesiger Feed wird begrenzt und als Fehler sichtbar, statt den Server zu blockieren', async () => {
+    const one = (i: number) => `BEGIN:VEVENT\r\nUID:u${i}\r\nDTSTART:20261204T090000Z\r\nSUMMARY:Masse\r\nEND:VEVENT\r\n`;
+    body = `BEGIN:VCALENDAR\r\n${Array.from({ length: 20_000 }, (_, i) => one(i)).join('')}END:VCALENDAR`;
+    const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    expect(ev.length).toBeLessThanOrEqual(10_000);
+    expect(getDb().calendars[0]!.lastError).toMatch(/zu groß/);
   });
 });

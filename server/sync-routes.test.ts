@@ -88,3 +88,18 @@ describe('Konten verwalten', () => {
     expect((await t.call('PATCH', '/sync/accounts/wandert', { cookie: admin, body: { defaultCalendarId: 'nur-lesen' } })).json.error).toMatch(/nicht beschreibbar/);
   });
 });
+
+describe('Termine in Online-Kalendern ändern', () => {
+  it('Verweise mit Zeilenumbruch/Steuerzeichen werden abgelehnt (kein Einschleusen in den iCal-Text)', async () => {
+    const ev = { title: 'X', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z', allDay: false, memberIds: [] };
+    for (const ref of [
+      { accountId: 'a', calendarId: 'c', eventId: 'x\r\nATTENDEE:mailto:fremd@example.org' },
+      { accountId: 'a', calendarId: 'c', eventId: 'x', href: 'x.ics\n' },
+      { accountId: 'a', calendarId: 'c', eventId: 'x', etag: 1 },
+    ]) {
+      const r = await t.call('PATCH', '/sync/events', { cookie: admin, body: { ...ev, ref } });
+      expect(r.status).toBe(400);
+      expect(r.json.error).toBe('Verweis fehlt');
+    }
+  });
+});

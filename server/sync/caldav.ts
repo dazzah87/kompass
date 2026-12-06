@@ -48,9 +48,12 @@ const PROPFIND = (props: string) =>
 const abs = (href: string, base: string) => new URL(href, base).toString();
 
 /** Ressource gehoert zu diesem Kalender? Verhindert, dass Zugangsdaten an fremde Adressen gehen. */
+/** Termin-Adresse muss eine Datei IM Kalender sein – nie der Kalender selbst (DELETE darauf löscht alles) */
 function inside(href: string, calendarUrl: string): string {
   const u = abs(href, calendarUrl);
-  if (!u.startsWith(calendarUrl)) throw new SyncError('Ungültiger Termin-Verweis');
+  const base = calendarUrl.endsWith('/') ? calendarUrl : `${calendarUrl}/`;
+  const rest = u.startsWith(base) ? u.slice(base.length) : '';
+  if (!rest || rest.includes('/')) throw new SyncError('Ungültiger Termin-Verweis');
   return u;
 }
 

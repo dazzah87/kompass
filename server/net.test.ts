@@ -57,6 +57,7 @@ describe('Abruf (lokaler Testserver)', () => {
       if (u === '/to-ok') return res.writeHead(301, { location: '/ok.ics' }).end();
       if (u === '/html') return res.end('<html>Anmeldung</html>');
       if (u === '/404') return res.writeHead(404).end();
+      if (u === '/drip') { res.writeHead(200); const t = setInterval(() => res.write('x'), 50); res.on('close', () => clearInterval(t)); return; }
       if (u === '/big') { res.write(ICS); const chunk = Buffer.alloc(1024 * 1024, 'x'); for (let i = 0; i < 11; i++) res.write(chunk); return res.end(); }
       res.writeHead(500).end();
     });
@@ -73,5 +74,10 @@ describe('Abruf (lokaler Testserver)', () => {
     await expect(fetchIcs(`${base}/html`)).rejects.toThrow(/kein gültiger iCal/);
     await expect(fetchIcs(`${base}/404`)).rejects.toThrow(/HTTP 404/);
     await expect(fetchIcs(`${base}/big`)).rejects.toThrow(/zu groß/);
+  });
+  it('bricht einen Server ab, der Byte für Byte tröpfelt (Gesamtzeit, nicht nur Pausen)', async () => {
+    const t0 = Date.now();
+    await expect(request(new URL(`${base}/drip`), { deadlineMs: 400 })).rejects.toThrow(/Zeitüberschreitung/);
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
 });

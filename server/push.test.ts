@@ -1,6 +1,6 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { checkReminders, getLastPause, resetPause, setSender } from './push/service.ts';
+import { checkReminders, getLastPause, resetPause, sendTo, setSender } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
@@ -66,8 +66,16 @@ describe('Erinnerungen', () => {
       { ...p.sub, endpoint: 'http://web.push.apple.com/x' },
       { ...p.sub, keys: { ...p.sub.keys, auth: 'AAAA' } },
       { ...p.sub, keys: { ...p.sub.keys, p256dh: Buffer.alloc(65, 3).toString('base64url') } },
+      { ...p.sub, keys: { ...p.sub.keys, p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url') } }, // nicht auf der Kurve
       { endpoint: p.sub.endpoint },
     ]) expect((await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body })).status).toBe(400);
+  });
+
+  it('ein unbrauchbarer Geräteschlüssel lässt den Versand scheitern, aber nichts abstürzen', async () => {
+    const p = phone();
+    const bad = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url');
+    const sub = { id: 'kaputt', userId: parent.user.id, sessionId: '', endpoint: p.sub.endpoint, p256dh: bad, auth: p.sub.keys.auth, device: 'iPhone', createdAt: '', lastOkAt: null };
+    await expect(sendTo(sub, { title: 't', body: 'b', tag: 't' } as never)).resolves.toBe('failed');
   });
 
   it('erinnert 15 Min. vorher – nur eigene/Familien-Termine – und die Nachricht laesst sich entschluesseln', async () => {

@@ -65,7 +65,7 @@ main() {
     return 0
   fi
 
-  echo "Letzte Zeilen aus dem Server-Protokoll:"; tail -15 "$log" 2>/dev/null || true
+  echo "Letzte Zeilen aus dem Server-Protokoll:"; tail -15 "$log" 2>/dev/null | LC_ALL=C tr -d '\000-\010\013-\037\177' || true
   [ "$before" = "$after" ] && fail "Kompass läuft nicht richtig – es gab keine neue Version, zu der man zurückkehren könnte. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
 
   # Rueckweg: die vorherige, funktionierende Version wieder herstellen (data/ und .env bleiben unberuehrt)

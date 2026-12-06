@@ -8,7 +8,8 @@ import { birthdayEvents } from './birthdays.ts';
 import { demoEvents } from './demo.ts';
 import { holidayEvents, holidayItems } from './holidays.ts';
 import { remoteEvents } from './sync/service.ts';
-import { feedEvents, parseIcs, type ParsedIcs } from './ical.ts';
+import { FEED_TRUNCATED, feedEventsChecked, parseIcs, type ParsedIcs } from './ical.ts';
+import { cleanText } from '../shared/text.ts';
 import { fetchIcs } from './net.ts';
 import { getDb, nowIso, save, saveLater } from './store.ts';
 
@@ -31,30 +32,38 @@ function setStatus(src: CalendarSourcePrivate, error: string | null) {
 async function load(src: CalendarSourcePrivate): Promise<CacheEntry | undefined> {
   const hit = cache.get(src.id);
   if (hit && hit.url === src.url && Date.now() - hit.at < TTL_MS) return hit;
-  const running = inflight.get(src.id);
-  if (running) return running;
+  const running = inflight.get(src.id) ?? refresh(src, hit);
+  // Veralteter Stand vorhanden: sofort zeigen, neu laden im Hintergrund (ein langsamer Server hält niemanden auf)
+  return hit && hit.url === src.url ? hit : running;
+}
+
+function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promise<CacheEntry | undefined> {
+  const run = { p: undefined as Promise<CacheEntry | undefined> | undefined };
   const p = (async () => {
     try {
       const data = parseIcs(await fetchIcs(src.url));
       const entry: CacheEntry = { at: Date.now(), url: src.url, data };
       cache.set(src.id, entry);
-      setStatus(src, null);
+      setStatus(src, src.lastError === FEED_TRUNCATED ? FEED_TRUNCATED : null); // „zu groß“ bleibt, bis es nicht mehr stimmt
       return entry;
     } catch (e) {
-      const msg = (e as Error).message;
-      console.warn(`[calendar] ${src.name}: ${msg}`);
+      const msg = cleanText((e as Error).message, 300);
+      // Fremder Text (Fehlermeldung des Parsers) ohne Steuerzeichen ins Protokoll – kein Terminal-Trick
+      console.warn(`[calendar] ${cleanText(src.name, 60)}: ${msg}`);
       setStatus(src, msg);
       if (hit && hit.url === src.url) { hit.at = Date.now() - TTL_MS + 60_000; return hit; }
       return undefined;
     } finally {
-      inflight.delete(src.id);
+      if (inflight.get(src.id) === run.p) inflight.delete(src.id); // nur den eigenen Abruf austragen
     }
   })();
+  run.p = p;
   inflight.set(src.id, p);
   return p;
 }
 
-export const invalidate = (id: string) => cache.delete(id);
+/** „Neu laden“: Zwischenstand und einen evtl. hängenden Abruf vergessen */
+export const invalidate = (id: string) => { cache.delete(id); inflight.delete(id); };
 
 /** Eigene Termine (inkl. Serien) als Vorkommen im Zeitraum */
 /** Eigene Termine im Zeitraum; Serien mit „in den Ferien pausieren“ entfallen in `pauses` (Schulferien). */
@@ -72,8 +81,17 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
   const db = getDb();
   const feeds = await Promise.all(db.calendars.filter((c) => c.enabled).map(async (src): Promise<CalendarEvent[]> => {
     if (src.provider === 'demo') return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
-    const entry = await load(src);
-    return entry ? feedEvents(src, entry, from, to) : [];
+    try {
+      const entry = await load(src);
+      if (!entry) return [];
+      const { events, problem } = feedEventsChecked(src, entry, from, to);
+      if (problem && src.lastError !== problem) setStatus(src, problem);
+      return events;
+    } catch (e) {
+      // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
+      setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden');
+      return [];
+    }
   }));
   const remote = await remoteEvents(from, to);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');

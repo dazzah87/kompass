@@ -19,37 +19,56 @@ export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): 
   return feedEvents(src, { data: parseIcs(ics) }, from, to);
 }
 
-/** Termine eines schon gelesenen Feeds im Zeitraum (Serien aufgeloest) */
+/** Grenzen je Feed und Abruf: ein fremder Feed darf den Server nicht lahmlegen (Serien, Masse, Rechenzeit). */
+export const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 1500 };
+export const FEED_TRUNCATED = 'Kalender zu groß – nicht alle Termine werden angezeigt';
+
+const validDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
+
+/** Termine eines schon gelesenen Feeds im Zeitraum (Serien aufgeloest). Kaputte Einträge werden übersprungen. */
 export function feedEvents(src: SrcInfo, entry: { data: ParsedIcs }, from: Date, to: Date): CalendarEvent[] {
+  return feedEventsChecked(src, entry, from, to).events;
+}
+
+/** Wie feedEvents, meldet zusätzlich, ob eine Grenze erreicht wurde (`problem`) */
+export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from: Date, to: Date, limits = FEED_LIMITS): { events: CalendarEvent[]; problem: string | null } {
   const events: CalendarEvent[] = [];
+  const until = Date.now() + limits.ms;
+  let seen = 0;
   for (const comp of Object.values(entry.data)) {
     if (!comp || comp.type !== 'VEVENT') continue;
-    const ev = comp as VEvent;
-    if (ev.status === 'CANCELLED') continue;
-    const instances = ev.rrule
-      ? ical.expandRecurringEvent(ev, { from, to, expandOngoing: true })
-      : [{ start: ev.start, end: ev.end ?? ev.start, summary: ev.summary, event: ev, isFullDay: ev.datetype === 'date' }];
-    for (const inst of instances) {
-      const start = inst.start as Date;
-      const isAllDay = Boolean(inst.isFullDay);
-      let end = (inst.end as Date | undefined) ?? start;
-      if (isAllDay && end <= start) end = new Date(start.getTime() + 86400_000);
-      if (end < from || start > to) continue;
-      const src2 = (inst.event ?? ev) as VEvent;
-      events.push({
-        id: `${src.id}:${ev.uid}:${start.getTime()}`,
-        title: text(inst.summary ?? src2.summary) || '(ohne Titel)',
-        start: isAllDay ? localKey(start) : start.toISOString(),
-        end: isAllDay ? localKey(end) : end.toISOString(),
-        allDay: isAllDay,
-        location: text(src2.location) || undefined,
-        link: safeLink(text((src2 as { url?: unknown }).url)),
-        memberIds: calendarMembers(src),
-        origin: 'feed',
-        calendarId: src.id,
-        calendarName: src.name,
-      });
-    }
+    if (++seen > limits.events || events.length >= limits.instances || Date.now() > until) return { events, problem: FEED_TRUNCATED };
+    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch { /* einzelner kaputter Termin: überspringen */ }
   }
-  return events;
+  return { events, problem: null };
+}
+
+function addInstances(events: CalendarEvent[], src: SrcInfo, ev: VEvent, from: Date, to: Date, limits: typeof FEED_LIMITS) {
+  if (ev.status === 'CANCELLED' || !validDate(ev.start)) return;
+  const instances = ev.rrule
+    ? ical.expandRecurringEvent(ev, { from, to, expandOngoing: true, maxIterations: limits.iterations })
+    : [{ start: ev.start, end: ev.end ?? ev.start, summary: ev.summary, event: ev, isFullDay: ev.datetype === 'date' }];
+  for (const inst of instances) {
+    if (events.length >= limits.instances) return;
+    const start = inst.start as Date;
+    if (!validDate(start)) continue;
+    const isAllDay = Boolean(inst.isFullDay);
+    let end = validDate(inst.end) ? inst.end : start;
+    if (isAllDay && end <= start) end = new Date(start.getTime() + 86400_000);
+    if (end < from || start > to) continue;
+    const src2 = (inst.event ?? ev) as VEvent;
+    events.push({
+      id: `${src.id}:${ev.uid}:${start.getTime()}`,
+      title: text(inst.summary ?? src2.summary) || '(ohne Titel)',
+      start: isAllDay ? localKey(start) : start.toISOString(),
+      end: isAllDay ? localKey(end) : end.toISOString(),
+      allDay: isAllDay,
+      location: text(src2.location) || undefined,
+      link: safeLink(text((src2 as { url?: unknown }).url)),
+      memberIds: calendarMembers(src),
+      origin: 'feed',
+      calendarId: src.id,
+      calendarName: src.name,
+    });
+  }
 }

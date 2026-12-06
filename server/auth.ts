@@ -92,7 +92,7 @@ export function resolve(c: Context): { user: UserPrivate; session: Session; viaC
 }
 
 /** CSRF-Schutz fuer Cookie-Anfragen: nur Anfragen von der eigenen Seite duerfen schreiben. */
-function sameOrigin(c: Context): boolean {
+export function sameOrigin(c: Context): boolean {
   const site = c.req.header('sec-fetch-site');
   if (site) return site === 'same-origin' || site === 'none';
   const origin = c.req.header('origin');

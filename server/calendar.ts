@@ -1,4 +1,5 @@
 // Kalender: iCal-Feeds lesen (mit Cache), eigene Termine/Serien aufloesen, alles zusammenfuehren.
+import { safeLink } from '../shared/eventLink.ts';
 import ical, { type VEvent } from 'node-ical';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
@@ -88,6 +89,7 @@ function feedEvents(src: SrcInfo, entry: Pick<CacheEntry, 'data'>, from: Date, t
         end: isAllDay ? localKey(end) : end.toISOString(),
         allDay: isAllDay,
         location: text(src2.location) || undefined,
+        link: safeLink(text((src2 as { url?: unknown }).url)),
         memberIds: src.memberId ? [src.memberId] : [],
         origin: 'feed',
         calendarId: src.id,

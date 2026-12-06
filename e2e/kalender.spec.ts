@@ -148,6 +148,23 @@ test.describe('Kalender', () => {
     for (const b of [n, word]) expect(Math.abs(b!.y + b!.height / 2 - (wd!.y + wd!.height / 2))).toBeLessThan(4); // eine Reihe
   });
 
+  test('Termin aus einem Abo mit Link: Knopf „Zu-/Absage in SpielerPlus“ öffnet das Original in neuem Tab', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const start = new Date(); start.setHours(19, 0, 0, 0);
+    await page.route(/\/api\/events\?/, async (r) => {
+      const res = await r.fetch();
+      const list = await res.json() as unknown[];
+      await r.fulfill({ response: res, json: [...list, { id: 'c-sp:training.1:1', title: 'Training', start: start.toISOString(), end: new Date(+start + 75 * 60_000).toISOString(),
+        allDay: false, memberIds: [], origin: 'feed', calendarId: 'c-sp', calendarName: 'Verein', link: 'https://www.spielerplus.de/training/view?id=1' }] });
+    });
+    await page.goto('/#/calendar');
+    await page.locator('.blk', { hasText: 'Training' }).first().click();
+    const btn = page.getByRole('dialog').getByRole('link', { name: 'Zu-/Absage in SpielerPlus' });
+    await expect(btn).toHaveAttribute('href', 'https://www.spielerplus.de/training/view?id=1');
+    await expect(btn).toHaveAttribute('target', '_blank');
+    await expect(btn).toHaveAttribute('rel', /noopener/);
+  });
+
   test('Serie: Schalter „In den Schulferien pausieren“ erst bei Wiederholung', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');

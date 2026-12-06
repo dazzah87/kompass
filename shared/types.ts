@@ -106,6 +106,8 @@ export interface CalendarEvent {
   local?: LocalEvent;
   /** Nur bei synchronisierten Terminen (Google/Microsoft/iCloud): Verweis zum Bearbeiten */
   remote?: RemoteRef;
+  /** Kalender-Abo: Link zum Termin im Original (iCal URL, nur https) – z. B. SpielerPlus zum Zu-/Absagen */
+  link?: string;
 }
 
 export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';

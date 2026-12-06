@@ -1,6 +1,7 @@
 import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
-import { Lock, MapPin } from 'lucide-react';
+import { ExternalLink, Lock, MapPin } from 'lucide-react';
+import { linkLabel } from '../../../shared/eventLink';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
@@ -10,7 +11,7 @@ import { EventMap } from './EventMap';
 
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
-  const { members } = useApp();
+  const { members, me } = useApp();
   const who = e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m) => memberLabel(m!)).join(', ') || 'Familie';
   return (
     <Modal title="Termin" onClose={onClose}>
@@ -20,6 +21,10 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
         {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
         <div className="hint" style={{ marginTop: 6 }}>{who}</div>
       </div>
+      {/* Link zum Original (z. B. SpielerPlus: zu-/absagen) – nicht am Wand-iPad, dort würde Safari die App verlassen */}
+      {e.link && me.role !== 'display' && (
+        <a className="btn ev-link" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} /> {linkLabel(e.link)}</a>
+      )}
       <EventMap place={e.location} color={eventColor(members, e)} />
       <ClashNote slot={e} ignore={{ id: e.id }} />
       <div className="note"><Lock size={14} /> {note ?? `Aus „${e.calendarName}“ – bitte dort bearbeiten. Änderungen erscheinen hier nach wenigen Minuten.`}</div>

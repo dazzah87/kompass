@@ -331,3 +331,5 @@ a.btn { text-decoration: none; }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
 .initial { font-weight: 800; font-size: 0.78em; line-height: 1; color: #20363b; font-family: inherit; letter-spacing: -0.01em; }
 .emojis .initial-opt { font-weight: 800; font-size: 16px; }
+/* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
+.ev-link { display: flex; justify-content: center; gap: 8px; margin: 12px 0 4px; min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }

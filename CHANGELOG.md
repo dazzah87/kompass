@@ -4,6 +4,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+## 0.3.0 – 2026-12-06
+
+Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesserungen fürs Wand-iPad.
+
 ### Neu
 - **Besser bedienbar mit VoiceOver und Tastatur:** Fenster („Neuer Termin“, Suche, „Mein Tag“ …) sind jetzt echte Fenster des Browsers: Die Seite dahinter ist für VoiceOver und die Tab-Taste unerreichbar, Escape schließt, danach steht der Fokus wieder auf dem Knopf, der das Fenster geöffnet hat. Eingabefelder sind mit ihrer Beschriftung verbunden (VoiceOver liest „Benutzername“ statt nur „Textfeld“; Antippen der Beschriftung setzt den Cursor ins Feld). Mit Tastatur zeigt ein deutlicher Ring, wo man gerade ist. Zu kleine Tippflächen sind jetzt mind. 44 px groß (Zahlenfelder, Suche am iPhone, Personenwahl, Stundenplan bearbeiten, Wetter, Aufgabentexte); Termine im Kalender bleiben so groß wie ihre Dauer.
 - **Design-Werte statt fester Zahlen:** Abstände, Rundungen, Schriftgrößen und -stärken kommen aus wenigen Stufen in `src/styles/theme.css` (vorher 33 Schriftgrößen, 22 Rundungen). Kaum sichtbar: Halbe Pixel und Zwischenwerte rücken auf die nächste Stufe. Doppelt vergebene Klassen sind aufgelöst (Umschalter in Kopfzeile und Einstellungen sind jetzt eine Klasse; die Fortschrittsleiste der Ersteinrichtung steht wieder nebeneinander statt untereinander).
@@ -42,6 +46,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.
 
 ### Behoben
+- **Personenfoto hochladen** klappte nicht (der Browser blockierte es); jetzt geht es wieder, und Fotos lassen sich vorher zuschneiden.
 - **Speichern bei fast voller Platte:** `db.json` wird immer vollständig geschrieben – vorher konnte sie in diesem Fall still abgeschnitten werden.
 - **Nach einem Update:** Öffnet man Einstellungen, „Mein Tag“, Stundenplan oder Suche, bevor die Seite neu geladen hat, lädt sie jetzt sofort neu statt „Hier hat etwas nicht geklappt“ zu zeigen.
 - **Zurückspielen mit Fotos:** Die bisherigen Fotos werden vorher nach `data/backups/vor-wiederherstellung-…-fotos` gelegt; kein altes Foto bleibt neben dem zurückgespielten liegen.
@@ -51,8 +56,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Tagessicherung** wird erst vollständig in eine Zwischendatei kopiert – ein Abbruch (Platte voll) hinterlässt keine halbe Datei mehr, die den Tag als gesichert markiert.
 - **Zurückspielen:** lehnt Sicherungen aus einer neueren Kompass-Version ab (Kompass würde sonst nicht mehr starten) und ersetzt `db.json` in einem Schritt.
 - **Programmfehler im Browser** (z. B. „undefined is not an object“) werden wieder ans Server-Log gemeldet; nur Netzfehler bleiben außen vor.
+- „Mein Tag“: ein Doppel-Tipp auf eine Aufgabenkarte hakte ab und gleich wieder auf – der Stern war weg. Jetzt zählt nur der erste Tipp (bewusst wieder aufhaken geht weiter).
+- Belohnungen: ein Doppel-Tipp konnte zweimal einlösen (wenn die Sterne reichten).
+- „Mein Tag“: „Klavier üben“, „Flöte üben“ usw. zeigen die Note 🎵 statt des Stifts ✏️.
+- Einstellungen: Hinweistexte beginnen jetzt groß („Eigene Liste …“, „Oben neben der Uhr …“ usw.); eine Prüfung achtet darauf.
+- Nummern: ein schneller Doppel-Tipp auf einen Vorschlag (z. B. „Polizei“) legte die Nummer doppelt an.
+- Ein Zwischenstand der Prüfwerkzeuge war versehentlich im Projekt gelandet; eine Prüfung verhindert das jetzt.
 
 ### Geändert
+- **Eine Zeitzone überall:** Der Server rechnet Termine, Erinnerungen und Tagwechsel durchgehend in der eingestellten Zeitzone (`TZ`) – auch wenn der Rechner anders eingestellt ist.
+- **Kompass arbeitet sparsamer:** Der Kalender-Abruf schreibt `db.json` höchstens alle 10 Minuten statt bei jedem Abruf; die App zeichnet nicht mehr minütlich alles neu. Startpaket kleiner (134 → 128 KB), Datumstexte über die eingebauten Browser-Werkzeuge.
+- **Mindestversion iPadOS 27** fürs Wand-iPad (siehe Anleitung „iPad als Wand-Display“). Zoom bleibt bewusst gesperrt.
 - **Stärkere Schlüssel für Passwörter, Eltern-PIN und die Sicherung am zweiten Ort** (Werte nach OWASP: scrypt N=2^17, r=8, p=1 – viermal so aufwendig zu erraten wie bisher). Nichts zu tun: Bestehende Passwörter und die PIN gelten weiter und werden beim nächsten Anmelden bzw. Entsperren still umgestellt; neue Sicherungen nutzen sofort die stärkeren Werte, ältere lassen sich weiter mit `npm run restore` zurückspielen. Anmelden dauert dadurch einen kaum spürbaren Bruchteil einer Sekunde länger.
 - **Kein Anruf-Knopf** mehr bei den Nummern (die Nummer steht groß da).
 - **Einstellungen aufgeräumt** – weniger Reiter, Zusammengehöriges an einem Ort:
@@ -63,14 +77,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
   - **Verwaltung** (bei „Erweitert“) fasst Logins und Daten & Sicherung zusammen.
   - Aus Stundenplan, Nummern, Logins und Daten werden so 2 Reiter; ein gemerkter alter Reiter öffnet den neuen.
 - Datenstand 27 (Nummern bekommen leere Sprechzeiten/Adresse; wird beim Update automatisch umgestellt).
-
-### Fehler behoben
-- „Mein Tag“: ein Doppel-Tipp auf eine Aufgabenkarte hakte ab und gleich wieder auf – der Stern war weg. Jetzt zählt nur der erste Tipp (bewusst wieder aufhaken geht weiter).
-- Belohnungen: ein Doppel-Tipp konnte zweimal einlösen (wenn die Sterne reichten).
-- „Mein Tag“: „Klavier üben“, „Flöte üben“ usw. zeigen die Note 🎵 statt des Stifts ✏️.
-- Einstellungen: Hinweistexte beginnen jetzt groß („Eigene Liste …“, „Oben neben der Uhr …“ usw.); eine Prüfung achtet darauf.
-- Nummern: ein schneller Doppel-Tipp auf einen Vorschlag (z. B. „Polizei“) legte die Nummer doppelt an.
-- Ein Zwischenstand der Prüfwerkzeuge war versehentlich im Projekt gelandet; eine Prüfung verhindert das jetzt.
 
 ## 0.2.0 – 2026-12-05
 

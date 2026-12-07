@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { Info, RefreshCw } from 'lucide-react';
 import { PROVIDER_HELP, PROVIDER_INFO, feedUrlProblem, providerFromEmail, providerFromUrl } from '../../../shared/providers';
 import type { CalendarProvider } from '../../../shared/types';
 import { api } from '../../api';
@@ -41,7 +41,13 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
       <div className="seg" style={{ marginBottom: 8 }}>
         {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
       </div>
-      <p className="hint">{linkify(PROVIDER_HELP[provider]).map((p, i) => (p.href ? <a key={i} href={p.href} target="_blank" rel="noreferrer">{p.text}</a> : p.text))}</p>
+      <div className="how-to" role="note" aria-label="So findest du den Link">
+        <Info size={20} aria-hidden="true" />
+        <div>
+          <b>So findest du den Link</b>
+          <p>{linkify(PROVIDER_HELP[provider]).map((p, i) => (p.href ? <a key={i} href={p.href} target="_blank" rel="noreferrer">{p.text}</a> : p.text))}</p>
+        </div>
+      </div>
       <Field label="Kalender-Link einfügen">
         <input value={url} onChange={(e) => onUrl(e.target.value)} placeholder="https://… oder webcal://…" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </Field>

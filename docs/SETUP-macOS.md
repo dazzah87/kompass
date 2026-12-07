@@ -109,7 +109,7 @@ dann im echten Kalender, Änderungen vom Handy sind nach spätestens 1 Minute si
 **Alternative – nur lesen** („Nur lesen per Link“). Die Links holst du am besten **am Mac im Browser**:
 
 - **Gmail**: calendar.google.com → ⚙️ Einstellungen → links den Kalender wählen → „Kalender integrieren“ → **Geheime Adresse im iCal-Format** kopieren.
-- **Hotmail/Outlook.com**: outlook.live.com → ⚙️ Einstellungen → Kalender → Freigegebene Kalender → **Kalender veröffentlichen** → „Alle Details anzeigen“ → Veröffentlichen → **ICS-Link** kopieren.
+- **Hotmail/Outlook.com**: outlook.live.com → ⚙️ Einstellungen → Kalender → Geteilte Kalender → **Kalender veröffentlichen** → „Alle Details anzeigen“ → Veröffentlichen → **ICS-Link** kopieren.
 
 Mit „Testen“ siehst du sofort, ob der Link funktioniert. Termine über Links sind im Dashboard **nur lesbar** und werden alle 5 Minuten abgeglichen.
 Wie schnell Google bzw. Microsoft Änderungen in diesen Link übernehmen, bestimmen die Anbieter.

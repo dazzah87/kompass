@@ -10,6 +10,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien:** Bundesländer als offizielle Kürzel (BW, BY, BE …) in zwei gleichmäßigen Reihen.
 
 ### Fehler behoben
+- **Bildschirm wachhalten am Wand-iPad:** Gibt das iPad die Wachhaltung frei (kurz gesperrt, App-Wechsel, nach dem Ruhemodus), holt Kompass sie beim nächsten Tippen zurück. Bisher klappte das nur beim allerersten Tippen nach dem Start – danach wurde der Bildschirm trotz https nach der „Automatischen Sperre“ dunkel. Die Einstellung zeigt jetzt, ob die Wachhaltung gerade aktiv ist.
 - **Google/Outlook/iCloud kurz gestört:** Die Termine verschwinden nicht mehr vom Wand-iPad (samt Erinnerungen) – Kompass zeigt den letzten guten Stand, der Fehler steht trotzdem am Konto.
 - **Outlook-Kalenderliste neu laden** während einer Störung ersetzt die Liste nicht mehr stillschweigend durch den Hauptkalender.
 - **Erinnerungen:** Ist der Push-Dienst von Apple/Google kurz gestört, versucht Kompass es nach 15 s und 1 Min. erneut. Scheitert eine Prüfung, holt die nächste Minute sie nach. Tägliche Aufgaben öffnen sich morgens auch dann wieder (und erinnern), wenn nachts kein Gerät die Aufgaben geladen hat.

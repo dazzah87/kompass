@@ -224,6 +224,32 @@ test.describe('Einstellungen', () => {
     expect((await wl()).requests).toBe(0);
   });
 
+  test('Bildschirm wachhalten: gibt das iPad die Sperre frei, holt das nächste Tippen sie zurück', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __wl: { requests: number; drop?: () => void } };
+      w.__wl = { requests: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+        w.__wl.requests++;
+        const listeners: (() => void)[] = [];
+        const drop = () => listeners.forEach((f) => f());
+        w.__wl.drop = drop;
+        return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => drop() };
+      } } });
+    });
+    const wl = () => page.evaluate(() => (window as unknown as { __wl: { requests: number } }).__wl.requests);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const row = page.locator('.set-row', { hasText: 'Bildschirm wachhalten' });
+    await expect(row).toContainText('An – der Bildschirm bleibt hell');
+    await page.evaluate(() => (window as unknown as { __wl: { drop: () => void } }).__wl.drop()); // System gibt frei
+    await expect(row).toContainText('Wird beim nächsten Tippen aktiv');
+    const before = await wl();
+    await page.mouse.click(700, 60);
+    await expect.poll(wl).toBe(before + 1);
+    await expect(row).toContainText('An – der Bildschirm bleibt hell');
+  });
+
   test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }));
     await page.setViewportSize(IPHONE);

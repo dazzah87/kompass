@@ -1,8 +1,8 @@
 // Reiter „Anzeige“, untere Karten: „Nachts“ (Ruhemodus + Uhrzeit) und „Bildschirm“ (wachhalten, Vollbild, Uhr, Rueckkehr).
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
-import { fullscreenSupported, isAwake, isFullscreen, isStandalone, toggleFullscreen } from '../../lib/system';
+import { fullscreenSupported, isAwake, isFullscreen, isStandalone, subscribeAwake, toggleFullscreen, wakeSupported } from '../../lib/system';
 import { Switch } from '../ui';
 import { Card, HourRange, NumberInput, Seg, SetRow } from './common';
 
@@ -22,7 +22,11 @@ export function ScreenSettings() {
   const { settings: s, prefs, setPrefs, canManage } = useApp();
   const save = useSaveSettings();
   const [fs, toggleFs] = useFullscreen();
+  const awake = useSyncExternalStore(subscribeAwake, isAwake);
   const q = s.display.quiet;
+  const awakeHint = !prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt'
+    : !wakeSupported() ? 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'
+    : awake ? 'An – der Bildschirm bleibt hell' : 'Wird beim nächsten Tippen aktiv';
   return (
     <>
       <Card title="Nachts" hint="Ruhemodus: große, gedimmte Uhr und der nächste Termin.">
@@ -37,7 +41,7 @@ export function ScreenSettings() {
         )}
       </Card>
       <Card title="Bildschirm">
-        <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
+        <SetRow title="Bildschirm wachhalten" hint={awakeHint}>
           <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
         </SetRow>
         {fullscreenSupported() && !isStandalone() && (

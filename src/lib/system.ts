@@ -1,5 +1,5 @@
 // Vollbild und Display-Wachhaltung (Safari/iPadOS-tauglich, mit Fallbacks)
-import { holdAwake } from './quiet';
+import { createWakeKeeper } from './wakeLock';
 
 type FsDoc = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
@@ -21,38 +21,16 @@ export async function toggleFullscreen() {
   return (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
 }
 
-let lock: WakeLockSentinel | null = null;
+// Wachhalten: Logik in wakeLock.ts. Safari erlaubt das Anfordern nur direkt nach einem Tippen –
+// darum bei jedem Tippen/jeder Taste nachfassen (Capture: auch wenn ein Knopf das Ereignis stoppt).
+const keeper = createWakeKeeper('wakeLock' in navigator ? navigator.wakeLock : undefined);
+for (const t of ['pointerdown', 'click', 'keydown'] as const) document.addEventListener(t, keeper.poke, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keeper.poke(); });
 
-/** Haelt das Display an. Benoetigt HTTPS (oder localhost) und ein Nutzer-Tippen. */
-export async function keepAwake(): Promise<boolean> {
-  try {
-    if (!('wakeLock' in navigator)) return false;
-    lock = await navigator.wakeLock.request('screen');
-    lock.addEventListener('release', () => { lock = null; });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const isAwake = () => lock !== null;
-
-let wantAwake = false;
-let resting = false;
-const apply = () => {
-  if (holdAwake(wantAwake, resting)) { if (!lock) void keepAwake(); } else void lock?.release();
-};
-// Nach App-Wechsel bzw. Aufwachen (Tab wieder sichtbar) Sperre erneut anfordern.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && holdAwake(wantAwake, resting)) void keepAwake();
-});
-export function setWantAwake(v: boolean) {
-  wantAwake = v;
-  apply();
-}
+/** Kann dieser Browser den Bildschirm wachhalten? (braucht https:// bzw. localhost) */
+export const wakeSupported = () => window.isSecureContext && 'wakeLock' in navigator;
+export const isAwake = keeper.isAwake;
+export const subscribeAwake = keeper.subscribe;
+export const setWantAwake = keeper.setWant;
 /** Ruhemodus an/aus: an = Wachhaltung freigeben, aus = wieder anfordern (wenn gewuenscht). */
-export function setResting(v: boolean) {
-  if (resting === v) return;
-  resting = v;
-  apply();
-}
+export const setResting = keeper.setResting;

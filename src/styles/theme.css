@@ -70,9 +70,9 @@
 }
 
 /* ===== Basis: Touch & Kiosk ========================================== */
-/* --c = Personenfarbe (Pastell), --cs = kraeftigere Variante fuer Linien/Ringe/Haken */
+/* --c = Personenfarbe (aus Einstellungen → Familie), --cs = kraeftigere Variante fuer Linien/Ringe/Haken */
 *, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); }
-/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell (theme.test.ts) */
+/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche */
 @supports (color: oklch(from red l c h)) {
   *, *::before, *::after { --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h); }
 }

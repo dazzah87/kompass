@@ -28,3 +28,11 @@ it('Kleines Kindergesicht (Schule) überschreibt die Personenfarbe nicht', () =>
 it('Profilring in der Kopfzeile 3 px breit (vorher 1,5 px) in der Personenfarbe', () => {
   expect(rule(read('layout.css'), '.ring-btn.plain .face')).toMatch(/outline: 3px solid var\(--cs\); outline-offset: -3px/);
 });
+
+it('Kräftiger Ring begrenzt die Sättigung (Gelb kippt sonst ins Rötliche)', () => {
+  expect(read('theme.css')).toMatch(/--cs: oklch\(from var\(--c[^)]*\) 0\.52 min\(calc\(c \* 2\.6\), 0\.18\) h\)/);
+});
+
+it('Namen im farbigen Termin (Liste) in Terminschrift statt Grau', () => {
+  expect(rule(read('calendar.css'), '.ag-item .hint')).toContain('var(--evtext)');
+});

@@ -2,6 +2,7 @@
 // Neuer Schritt: Eintrag `[alteVersion]: (db) => …` unten anfuegen, DB_VERSION (schema.ts) erhoehen, Test in store.test.ts.
 import { normalizeReminders } from '../shared/reminders.ts';
 import { normalizeSettings } from '../shared/settings.ts';
+import { SOFT_TO_STRONG } from '../shared/palette.ts';
 import type { Db } from './schema.ts';
 
 /** Kraeftige Farben aus v1/v2 auf die neuen Pastelltoene abbilden */
@@ -117,6 +118,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Routinen (settings.todos.routines, normalizeSettings legt Morgen-/Abendroutine an) und Todo.routine (optional):
   // nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Routine still verwerfen).
   33: () => {},
+  // Personenfarben etwas kräftiger: frühere Pastelltöne auf die neue Farbe gleichen Namens; eigene Farben bleiben
+  34: (db) => {
+    db.members = db.members.map((m) => ({ ...m, color: SOFT_TO_STRONG[m.color.toLowerCase()] ?? m.color }));
+  },
 };
 
 export function migrate(raw: Old): Db {

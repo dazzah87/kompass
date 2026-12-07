@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { askPin, ensureParent, onUnlockExtended, setPinAsker, setUnlockedUntil, withPin } from './pinGate';
+import { askPin, ensureParent, mayCreate, onUnlockExtended, setPinAsker, setUnlockedUntil, withPin } from './pinGate';
 
 const pinNeeded = () => new Response(JSON.stringify({ error: 'Nur mit Eltern-PIN', pin: true }), { status: 403 });
 const okRes = () => new Response('{"ok":true}', { status: 200 });
@@ -55,5 +55,10 @@ describe('Eltern-PIN in der App', () => {
     setUnlockedUntil(Date.now() - 1);
     expect(await ensureParent(true)).toBe(true);
     expect(asker).toHaveBeenCalledOnce();
+  });
+  it('Anlege-Knöpfe: Wand-iPad nur im Eltern-Modus oder mit „Kinder dürfen anlegen“', () => {
+    expect(mayCreate(false, false)).toBe(false); // Wand-iPad, gesperrt
+    expect(mayCreate(true, false)).toBe(true); // Eltern-Gerät oder nach Eltern-PIN
+    expect(mayCreate(false, true)).toBe(true); // Kinder dürfen anlegen
   });
 });

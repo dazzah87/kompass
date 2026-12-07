@@ -21,7 +21,7 @@ import { gridStartHour, timedSpans } from '../../lib/gridScroll';
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { members, openEvent, settings, prefs, canManage } = useApp();
+  const { members, openEvent, settings, prefs, canManage, canCreate } = useApp();
   const move = useMoveEvent();
   const now = useNow(60_000);
   const body = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
           <div key={dayKey(d)} className={`dayhead${isSameDay(d, now) ? ' today' : ''}${isWeekend(d) ? ' weekend' : ''}`}>
             <span className="dh-wd">{fmt(d, 'EEE')},</span><span className="num">{fmt(d, 'd')}</span>
             {isSameDay(d, now) && <span className="dh-today">Heute</span>}
-            <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>
+            {canCreate && <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>}
           </div>
         ))}
       </div>
@@ -97,7 +97,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
               {Array.from({ length: to - from - 1 }, (_, i) => from + i + 1).map((h) => <span key={h} style={{ top: (h - from) * H }}>{h}</span>)}
             </div>
             {days.map((d, i) => (
-              <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={(e) => newAt(d, e)}>
+              <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={canCreate ? (e) => newAt(d, e) : undefined}>
                 {(() => { const { single, crowds: many } = placed[i]!; return <>
                 {many.map((c) => <CrowdBlock key={c.items[0]!.e.id + dayKey(d)} c={c} members={members} onOpen={openEvent} />)}
                 {single.map((p) => (

@@ -9,7 +9,7 @@ export function FamilyBar() {
   const { members, filter, toggleFilter, clearFilter, settings } = useApp();
   const all = filter.length === 0;
   return (
-    <div className="family-bar" role="group" aria-label="Wessen Termine anzeigen">
+    <div className={`family-bar${settings.familyColor ? ' fam-color' : ''}`} role="group" aria-label="Wessen Termine anzeigen">
       <RingAvatar color={settings.familyColor || 'var(--line-2)'} progress={0} ring={false} onClick={clearFilter} active={all} pressed={all} label="Alle anzeigen">
         <Users size={24} strokeWidth={2} />
       </RingAvatar>

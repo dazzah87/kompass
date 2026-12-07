@@ -99,8 +99,9 @@
 /* Kopfzeile: Personen ohne Ring, genau so groß wie Lupe und Zahnrad (.gear) */
 .ring-btn.plain { width: 48px; height: 48px; }
 .ring-btn.plain .face { width: 48px; height: 48px; border: 0; outline: 3px solid var(--cr); outline-offset: -3px; } /* Ring in der Personenfarbe */
-/* „Alle“ ist keine Person: ohne farbigen Ring (hervorgehoben dunkel, sonst grau wie Lupe/Zahnrad) */
-.family-bar > .ring-btn:first-child .face { outline-color: transparent; }
+/* „Alle“ ist keine Person: ohne farbigen Ring (hervorgehoben dunkel, sonst grau wie Lupe/Zahnrad) –
+   mit eigener Farbe für „Alle“ (Einstellungen → Familie) aber mit Ring in dieser Farbe wie die Personen */
+.family-bar:not(.fam-color) > .ring-btn:first-child .face { outline-color: transparent; }
 /* Personen-Filter: „Alle“ hervorgehoben, Gewählte mit Haken, Ausgeblendete grau und kleiner */
 .family-bar { display: flex; align-items: center; gap: var(--space-3); }
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }

@@ -20,7 +20,7 @@ import { cssVars, Face } from '../ui';
 /** soon = Countdown für Vorfreude (leer = aus) */
 export function KidDay({ member, todos, soon = [], onClose }: { member: Member; todos: Todo[]; soon?: Countdown[]; onClose: () => void }) {
   const { toggle } = useTodoMutations();
-  const { settings, me, toast } = useApp();
+  const { settings, me, toast, canCreate } = useApp();
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
   const [shop, setShop] = useState(false);
@@ -89,7 +89,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         })}
         <div className="kid-actions">
           {settings.todos.rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={22} /> Belohnungen</button>}
-          {settings.todos.templates && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
+          {settings.todos.templates && canCreate && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
         </div>
       </div>
       {shop && <RewardShop member={member} spendable={count?.spendable ?? 0} onClose={() => setShop(false)} />}

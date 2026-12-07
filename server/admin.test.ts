@@ -36,6 +36,17 @@ describe('Logins verwalten', () => {
     expect(await me(again.cookie!)).toBe(401);
   });
 
+  it('„Abmelden“ beim eigenen Login meldet alle Geräte ab, auch dieses', async () => {
+    const { cookie, user } = await t.userCookie(admin, 'nutzer8', 'admin');
+    const other = await t.call('POST', '/auth/login', { body: { username: 'nutzer8', password: 'nutzer8-passwort-1' } });
+    expect(await me(other.cookie!)).toBe(200);
+    const r = await t.call('POST', `/users/${user.id}/revoke`, { cookie });
+    expect(r.status).toBe(200);
+    expect(await me(other.cookie!)).toBe(401);
+    expect(await me(cookie)).toBe(401);
+    expect(await me(admin)).toBe(200); // andere Logins bleiben angemeldet
+  });
+
   it('Fehler beim Ändern: nichts wird übernommen (Rolle, Name und Geräte bleiben)', async () => {
     const { user } = await t.userCookie(admin, 'nutzer6', 'member');
     const r = await t.call('PATCH', `/users/${user.id}`, { cookie: admin, body: { displayName: 'Anders', role: 'display', password: 'kurz' } });

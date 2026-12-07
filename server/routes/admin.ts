@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { offsiteStatus } from '../offsite.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
-import { hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
+import { clearSessionCookie, hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
 import { DB_VERSION, createMember, getDb, nowIso, publicUser, localBackupStatus, restoredStatus, save, saveStatus, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { adminOnly, bad, memberRef, notFound, ok, str } from './util.ts';
@@ -84,8 +84,10 @@ export const adminRoutes = new Hono<Env>()
     return ok(c);
   })
   .post('/users/:id/revoke', adminOnly, (c) => {
+    // „Abmelden“ meldet alle Geräte des Logins ab – beim eigenen Login auch dieses (sonst geschieht sichtbar nichts)
     const id = c.req.param('id');
-    revokeSessions(id, id === c.get('user').id ? c.get('session').id : undefined);
+    revokeSessions(id);
+    if (id === c.get('user').id) clearSessionCookie(c);
     return ok(c);
   })
   /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Verwaltung) */

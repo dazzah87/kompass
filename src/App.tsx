@@ -18,6 +18,7 @@ import { ToastBar } from './components/ui';
 import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
+import { mayCreate } from './lib/pinGate';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
@@ -122,7 +123,7 @@ function Shell({ me }: { me: User }) {
   const parent = useParentMode(me.role === 'display');
   const ctx = useMemo<AppCtx | null>(() => (s && members.data ? {
     me, members: members.data, settings: s, prefs, setPrefs,
-    canManage: me.role !== 'display' || parent.unlocked, isAdmin: me.role === 'admin', compact,
+    canManage: me.role !== 'display' || parent.unlocked, canCreate: mayCreate(me.role !== 'display' || parent.unlocked, s.wall.kidsCreate), isAdmin: me.role === 'admin', compact,
     filter,
     toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),

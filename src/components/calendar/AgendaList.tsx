@@ -9,7 +9,7 @@ import { Face, cssVars } from '../ui';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
 export function AgendaList({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { members, openEvent } = useApp();
+  const { members, openEvent, canCreate } = useApp();
   const now = useNow(60_000);
   const today = startOfDay(now);
   const groups = days.map((d) => ({ d, ev: eventsOn(events, d) }));
@@ -30,7 +30,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
         <section key={dayKey(d)} className="ag-day" ref={isSameDay(d, today) ? todayRef : undefined}>
           <div className={`ag-head${isSameDay(d, today) ? ' today' : ''}`}>
             <b>{label(d)}</b> <span>{fmt(d, 'd. MMMM')}</span>
-            <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>
+            {canCreate && <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>}
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
           {ev.map((e) => { const [time, sub] = dayTime(e, d); return (

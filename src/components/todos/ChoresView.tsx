@@ -13,14 +13,12 @@ import { TemplatePicker } from './TemplatePicker';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
-  const { members, filter, settings, openKidDay, canManage, me } = useApp();
+  const { members, filter, settings, openKidDay, canCreate } = useApp();
   const todos = useTodos();
   // Vorlagen-Fenster: fuer welche Spalte (undefined = zu; null = „Alle“)
   const [tplFor, setTplFor] = useState<string | null | undefined>(undefined);
   // „+ Aufgabe“: Formular für diese Spalte (undefined = zu)
   const [addFor, setAddFor] = useState<string | null | undefined>(undefined);
-  // Wand-iPad: Kinder dürfen nur anlegen, wenn eingeschaltet (sonst fragt der Server nach der Eltern-PIN)
-  const mayAdd = canManage || me.role === 'display';
   // jede Minute: Routinen erscheinen in ihrem Zeitfenster (Morgenroutine 05:00–18:00, Abendroutine 18:00–05:00)
   const { now, time } = useRoutineClock(settings.todos.routines);
   const today = dayKey(now);
@@ -57,10 +55,10 @@ export function ChoresView() {
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}
               {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={false} later={!due(t)} />)}
               <RoutineLater items={later} onPick={setPick} />
-              {settings.todos.templates && <button className="btn ghost tpl-open" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
+              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
             </div>
             <div className="col-foot">
-              {mayAdd && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
+              {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
               {/* Kinder: große Bildkarten zum Abhaken – als Symbol, damit der Name oben Platz hat */}
               {settings.todos.kidDay && member && canHaveTimetable(member, today) && (
                 <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label="Mein Tag" title={`Mein Tag – ${member.name}`}><Sparkles size={22} /></button>

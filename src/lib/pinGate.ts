@@ -28,6 +28,9 @@ export function askPin(): Promise<boolean> {
   return pending;
 }
 
+/** Anlege-Knöpfe zeigen? Eltern-Geräte immer; Wand-iPad nur im Eltern-Modus oder wenn Kinder anlegen dürfen (`wall.kidsCreate`) */
+export const mayCreate = (canManage: boolean, kidsCreate: boolean) => canManage || kidsCreate;
+
 /** Vor Aktionen, die erst später beim Server ankommen (Löschen mit „Rückgängig“): jetzt schon sicherstellen */
 export const ensureParent = (isWall: boolean, now = Date.now()) => (!isWall || unlockedUntil > now ? Promise.resolve(true) : askPin());
 

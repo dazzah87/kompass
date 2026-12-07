@@ -165,27 +165,48 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByRole('button', { name: 'Eltern-Modus (PIN)' })).toBeVisible();
   });
 
-  test('Eltern-PIN: neuer Termin ohne PIN wird abgelehnt (Abbrechen ⇒ Hinweis), Tastenfeld jedes Mal anders', async ({ page }) => {
+  test('Eltern-PIN: Anlege-Knöpfe erst nach PIN (oder mit „Kinder dürfen anlegen“), Tastenfeld jedes Mal anders', async ({ page }) => {
     await adminApi('/pin', { pin: '4711' }, 'PUT');
     await adminApi('/settings', { wall: { kidsCreate: false } }, 'PUT');
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.evaluate(() => fetch('/api/pin/lock', { method: 'POST' })); // Eltern-Modus aus dem vorigen Test beenden
     await page.reload();
+    const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
     const order = async () => {
       await page.getByRole('button', { name: 'Eltern-Modus (PIN)' }).click();
-      const keys = await page.getByRole('dialog', { name: 'Eltern-PIN' }).locator('.pin-pad button').allTextContents();
-      await page.getByRole('dialog', { name: 'Eltern-PIN' }).getByRole('button', { name: 'Schließen' }).click();
+      const keys = await pin.locator('.pin-pad button').allTextContents();
+      await pin.getByRole('button', { name: 'Schließen' }).click();
       return keys.join('');
     };
     const seen = new Set([await order(), await order(), await order()]);
     expect(seen.size).toBeGreaterThan(1);
-    await page.getByRole('button', { name: 'Neu' }).click();
-    await page.locator('.menu-item', { hasText: 'Termin' }).click();
-    await page.getByLabel('Titel').fill('Training');
-    await page.getByRole('button', { name: 'Speichern' }).click();
-    await page.getByRole('dialog', { name: 'Eltern-PIN' }).getByRole('button', { name: 'Schließen' }).click();
-    await expect(page.getByText('Nur mit Eltern-PIN')).toBeVisible();
+    // gesperrt: kein „+“ (Leiste, Tage), keine Vorlagen, kein „+ Aufgabe“ – sie führten Kinder nur zur PIN
+    await expect(page.locator('.tg')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Neu' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Termin am / })).toHaveCount(0);
+    await page.locator('.tcol').last().click({ position: { x: 20, y: 200 } }); // leere Stelle im Raster legt nichts an
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.goto('/#/chores');
+    await expect(page.locator('.board .card').first()).toBeVisible();
+    await expect(page.locator('.add-todo')).toHaveCount(0);
+    await expect(page.locator('.tpl-open')).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/wand-gesperrt-ipad.png' });
+    // nach der Eltern-PIN wieder da
+    await page.getByRole('button', { name: 'Eltern-Modus (PIN)' }).click();
+    for (const d of '4711') await pin.getByRole('button', { name: d, exact: true }).click();
+    await pin.getByRole('button', { name: 'OK' }).click();
+    await expect(page.locator('.add-todo').first()).toBeVisible();
+    await expect(page.locator('.tpl-open').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Neu' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/wand-eltern-ipad.png' });
+    // gesperrt, aber Kinder dürfen anlegen ⇒ Knöpfe sichtbar
+    await page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' }).click();
+    await expect(page.locator('.add-todo')).toHaveCount(0);
+    await adminApi('/settings', { wall: { kidsCreate: true } }, 'PUT');
+    await page.reload();
+    await expect(page.locator('.add-todo').first()).toBeVisible();
+    await adminApi('/settings', { wall: { kidsCreate: false } }, 'PUT');
   });
 
   test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {

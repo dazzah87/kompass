@@ -20,6 +20,8 @@ setSender(async (url, init) => { sent.push({ url, headers: init.headers as Recor
 beforeAll(async () => {
   admin = await t.setupAdmin();
   parent = await t.userCookie(admin, 'eltern1', 'member');
+  // ohne Beispieltermine: sonst fällt z. B. „Englisch-Nachhilfe“ (Mo 17:15) je nach Uhrzeit des Testlaufs in die geprüfte Minute
+  for (const c of getDb().calendars) if (c.provider === 'demo') c.enabled = false;
 });
 
 describe('Erinnerungen', () => {

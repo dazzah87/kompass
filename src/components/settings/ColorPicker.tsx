@@ -1,8 +1,7 @@
-import { initialsOf } from '../../../shared/initial';
 import { PASTELS, type Member } from '../../../shared/types';
-import { cssVars } from '../ui';
+import { Avatar, cssVars } from '../ui';
 
-/** 10 Personenfarben; bereits vergebene Farben zeigen das Emoji der Person. */
+/** 10 Personenfarben; bereits vergebene Farben zeigen das Bild der Person (Foto, sonst Symbol/Anfangsbuchstabe). */
 export function ColorPicker({ value, onChange, members, selfId }: { value: string; onChange: (hex: string) => void; members: Member[]; selfId?: string | null }) {
   return (
     <div className="colors" role="radiogroup" aria-label="Farbe">
@@ -13,7 +12,7 @@ export function ColorPicker({ value, onChange, members, selfId }: { value: strin
             className={`color-opt press${value.toLowerCase() === p.hex ? ' on' : ''}`} style={cssVars({ '--c': p.hex })} onClick={() => onChange(p.hex)}
             title={owner ? `${p.name} – schon bei ${owner.name}` : p.name}>
             {p.name}
-            {owner && <span className="taken">{owner.emoji || initialsOf(members).get(owner.id)}</span>}
+            {owner && <span className="taken" aria-hidden><Avatar member={owner} size={24} /></span>}
           </button>
         );
       })}

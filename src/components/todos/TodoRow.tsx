@@ -1,4 +1,3 @@
-import { memberLabel } from '../../../shared/initial';
 import { useState } from 'react';
 import { Bell, Check, Clock, Repeat, Trash2 } from 'lucide-react';
 import { routineOf } from '../../../shared/routines';
@@ -10,7 +9,7 @@ import { useApp } from '../../ctx';
 import { useTodoMutations } from '../../hooks';
 import { useUndo } from '../../useUndo';
 import { colorOf, memberOf } from '../../lib/date';
-import { cssVars } from '../ui';
+import { Avatar, cssVars } from '../ui';
 import { TodoModal } from './TodoModal';
 
 
@@ -54,7 +53,7 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
           {t.title}
           {((showMember && m) || t.repeat !== 'none' || t.remind || routine) && (
             <div className="meta">
-              {showMember && m && <span>{memberLabel(m)}</span>}
+              {showMember && m && <span className="who"><Avatar member={m} size={18} /> {m.name}</span>}
               {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
               {routine && <span><Clock size={12} style={{ verticalAlign: -1 }} /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
               {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}

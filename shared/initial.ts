@@ -29,5 +29,5 @@ export function initialsOf(members: Pick<Member, 'id' | 'name' | 'emoji' | 'phot
   return out;
 }
 
-/** Kurzform für Texte („🦊 Nutzer 1“ bzw. ohne Symbol nur „Nutzer 1“) */
-export const memberLabel = (m: Pick<Member, 'emoji' | 'name'>) => (m.emoji ? `${m.emoji} ${m.name}` : m.name);
+/** Kurzform für Texte („🦊 Nutzer 1“ bzw. ohne Symbol nur „Nutzer 1“). Mit Foto nur der Name: das Symbol gilt dann nicht mehr. */
+export const memberLabel = (m: Pick<Member, 'emoji' | 'name'> & { photo?: Member['photo'] }) => (m.emoji && !m.photo ? `${m.emoji} ${m.name}` : m.name);

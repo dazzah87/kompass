@@ -1,5 +1,7 @@
 // Einstellungen: Reiter, Erinnerungen, Version, Sicherung, Hinweise, Personen.
 import { createECDH, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
@@ -591,5 +593,36 @@ test.describe('Einstellungen', () => {
     await page.getByRole('button', { name: 'Entfernen', exact: true }).and(page.getByText('Entfernen', { exact: true })).click();
     await expect(page.getByRole('button', { name: 'Foto wählen' })).toBeVisible();
     await expect(page.locator('.person .emojis .on')).toHaveCount(1); // ohne Foto wieder sichtbar gewählt
+  });
+
+  test('Person mit Foto: überall das Foto statt des alten Symbols (Farbauswahl, To-Do-Liste)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    const png = [...readFileSync(join(import.meta.dirname, 'fixtures', 'tile.png'))];
+    await page.evaluate(async (bytes) => {
+      await fetch('/api/members/m-2', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji: '🌸' }) });
+      await fetch('/api/members/m-2/photo', { method: 'PUT', headers: { 'Content-Type': 'image/png' }, body: new Uint8Array(bytes) });
+      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Fototest', list: 'todo', memberId: 'm-2', repeat: 'none' }) });
+    }, png);
+    try {
+      await page.reload();
+      const row = page.locator('.item', { hasText: 'Fototest' });
+      await expect(row.locator('.who img.photo')).toBeVisible();
+      await expect(row).not.toContainText('🌸');
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Familie' }).click();
+      await page.getByRole('button', { name: /Nutzer 1/ }).click();
+      const taken = page.locator('.person .color-opt .taken');
+      await expect(taken.locator('img.photo')).toHaveCount(1); // Farbe von Nutzer 2: Foto statt 🌸
+      await expect(page.locator('.person .colors')).not.toContainText('🌸');
+      await page.screenshot({ path: 'test-results/foto-statt-symbol-ipad.png' });
+    } finally {
+      await page.evaluate(async () => {
+        await fetch('/api/members/m-2/photo', { method: 'DELETE' });
+        await fetch('/api/members/m-2', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji: '' }) });
+        const ts = await fetch('/api/todos').then((r) => r.json()) as { id: string; title: string }[];
+        await Promise.all(ts.filter((t) => t.title === 'Fototest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })));
+      });
+    }
   });
 });

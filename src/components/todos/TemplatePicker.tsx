@@ -6,7 +6,7 @@ import { choreIcon } from '../../../shared/kidday';
 import { TODO_REPEATS, TODO_REPEAT_LABEL } from '../../../shared/todos';
 import type { Member, Todo } from '../../../shared/types';
 import { useTodoMutations } from '../../hooks';
-import { FieldGroup, Modal } from '../ui';
+import { cssVars, FieldGroup, Modal } from '../ui';
 
 export function TemplatePicker({ member, kid, todos, onClose }: { member: Member | null; kid: boolean; todos: Todo[]; onClose: () => void }) {
   const { add } = useTodoMutations();
@@ -26,7 +26,7 @@ export function TemplatePicker({ member, kid, todos, onClose }: { member: Member
           <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
         ))}</div>
       </FieldGroup>
-      <div className="tpl">
+      <div className="tpl" style={cssVars({ '--c': member?.color })}>
         {templateGroups(kid).map((g) => (
           <section key={g.title}>
             <h4>{g.title}</h4>

@@ -6,7 +6,7 @@ import { useApp } from '../../ctx';
 import { routineDue, routinesLater } from '../../../shared/routines';
 import { useRoutineClock, useTodos } from '../../hooks';
 import { RoutineBar, RoutineLater } from './RoutineBar';
-import { Face, RingAvatar } from '../ui';
+import { cssVars, Face, RingAvatar } from '../ui';
 import { TodoModal } from './TodoModal';
 import { TodoRow, sortTodos } from './TodoRow';
 import { TemplatePicker } from './TemplatePicker';
@@ -48,7 +48,7 @@ export function ChoresView() {
         const done = mine.filter((t) => t.done).length;
         const allDone = mine.length > 0 && done === mine.length;
         return (
-          <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'}>
+          <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'} style={cssVars({ '--c': col.color })}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
               <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>

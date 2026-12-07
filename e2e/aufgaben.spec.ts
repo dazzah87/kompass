@@ -322,4 +322,36 @@ test.describe('Aufgaben & Listen', () => {
     await page.goto('/#/chores');
     await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(1);
   });
+
+  test('Personenfarbe: Aufgabenring, Haken und „Alles erledigt“ einer Spalte in derselben Farbe, Profilring 3 px', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    // alle Aufgaben der ersten Person erledigt (eigene dazu, damit die Spalte nicht leer ist)
+    const name = await page.evaluate(async () => {
+      const [m] = await fetch('/api/members').then((r) => r.json()) as { id: string; name: string }[];
+      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Farbtest', list: 'chores', memberId: m!.id, repeat: 'none' }) });
+      const ts = await fetch('/api/todos').then((r) => r.json()) as { id: string; list: string; memberId: string | null; done: boolean }[];
+      await Promise.all(ts.filter((t) => t.list === 'chores' && t.memberId === m!.id && !t.done)
+        .map((t) => fetch(`/api/todos/${t.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ done: true }) })));
+      return m!.name;
+    });
+    await page.reload();
+    const card = page.locator('.board > .card', { has: page.locator('h2', { hasText: name }) });
+    await expect(card).toHaveClass(/all-done/);
+    const ring = await card.locator('.card-head svg.ring circle').nth(1).evaluate((e) => getComputedStyle(e).stroke);
+    const check = await card.locator('.item.done .check').first().evaluate((e) => getComputedStyle(e).borderTopColor);
+    const frame = await card.evaluate((e) => getComputedStyle(e).boxShadow);
+    const sub = await card.locator('.card-head .sub').evaluate((e) => getComputedStyle(e).color);
+    expect(check).toBe(ring);
+    expect(frame).toContain(ring);
+    expect(sub).toBe(ring);
+    // Profilring oben (Kopfzeile): 3 px in derselben Farbe
+    const face = page.locator('.family-bar .ring-btn:not(.active) .face').first();
+    expect(await face.evaluate((e) => getComputedStyle(e).outlineWidth)).toBe('3px');
+    await page.screenshot({ path: 'test-results/personenfarbe-ipad.png' });
+    await page.setViewportSize(IPHONE);
+    await page.screenshot({ path: 'test-results/personenfarbe-iphone.png' });
+    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
+      Promise.all(ts.filter((t) => t.title === 'Farbtest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+  });
 });

@@ -60,8 +60,9 @@
 .ring-btn .face { overflow: hidden; }
 a.btn { text-decoration: none; }
 .wx-chip.dim { opacity: .5; }
-.card.all-done { box-shadow: inset 0 0 0 2px var(--ok); }
-.card.all-done .card-head .sub { color: var(--ok); font-size: var(--fs-base); }
+/* Spalte fertig: Rahmen und Text in der Personenfarbe (--c setzt ChoresView je Spalte) */
+.card.all-done { box-shadow: inset 0 0 0 3px var(--cs); }
+.card.all-done .card-head .sub { color: var(--cs); font-size: var(--fs-base); }
 .accent-text { color: var(--pill); font-weight: var(--fw-bold); }
 /* Aufgaben-Spalten: in schmalen Spalten (4 Personen am iPad) etwas kompakter, damit Woerter seltener getrennt werden */
 .board > .card { container-type: inline-size; }

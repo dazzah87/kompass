@@ -109,4 +109,20 @@ test.describe('Für wen? bei Google-Terminen', () => {
     expect(sent.map((s) => [s.scope, s.series])).toEqual([['one', 'f1:training@test'], ['series', 'f1:training@test'], ['series', 'f1:training@test']]);
     expect(sent.map((s) => s.memberIds)).toEqual([['m-1'], ['m-1'], ['m-1', 'm-3']]);
   });
+
+  // Zuletzt für die ganze Serie gewählt ⇒ der Termin öffnet wieder mit „Ganze Serie“
+  test('Kalender-Link: Serie öffnet wieder mit „Ganze Serie“', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.route('**/api/events?*', async (r) => {
+      const res = await r.fetch();
+      const list = (await res.json()) as object[];
+      list.push({ id: `f1:training@test:${Date.parse(at(17, 0))}`, series: 'f1:training@test', peopleScope: 'series', title: 'Training im Verein', start: at(17, 0), end: at(18, 0), allDay: false, memberIds: ['m-1'], origin: 'feed', calendarId: 'f1', calendarName: 'Verein' });
+      return r.fulfill({ response: res, json: list });
+    });
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    await page.getByText('Training im Verein').first().click();
+    const who = page.locator('.modal').getByRole('group', { name: 'Für wen? (nur in Kompass)' });
+    await expect(who.getByRole('radio', { name: 'Ganze Serie' })).toHaveAttribute('aria-checked', 'true');
+  });
 });

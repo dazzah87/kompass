@@ -114,6 +114,8 @@ export interface CalendarEvent {
   remote?: RemoteRef;
   /** Nur bei Online-Terminen, die zu einer Serie gehören: Kennung der Serie für „Für wen?“ (shared/eventPeople.ts) */
   series?: string;
+  /** „series“: „Für wen?“ gilt gerade für die ganze Serie (beim Öffnen so vorgewählt) */
+  peopleScope?: 'series';
   /** Kalender-Abo: Link zum Termin im Original (iCal URL, nur https) – z. B. SpielerPlus zum Zu-/Absagen */
   link?: string;
 }

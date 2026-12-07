@@ -5,7 +5,7 @@ import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
 import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
-import { peopleOf } from '../../shared/eventPeople.ts';
+import { peopleOf, scopeOf } from '../../shared/eventPeople.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
@@ -85,7 +85,8 @@ function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent)
   return {
     id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
     // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
-    memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}), origin: 'remote', calendarId: calId,
+    memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}),
+    ...(scopeOf(getDb().eventPeople, id, series) === 'series' ? { peopleScope: 'series' as const } : {}), origin: 'remote', calendarId: calId,
     calendarName: cal && cal.name !== 'Hauptkalender' ? `${acc.email} · ${cal.name}` : acc.email,
     remote: { accountId: acc.id, calendarId: calId, eventId: e.id, seriesId: e.seriesId, href: e.href, etag: e.etag, recurring: e.recurring },
   };

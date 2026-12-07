@@ -59,7 +59,34 @@ describe('CalDAV / iCloud', () => {
     expect(sent[0]).toMatchObject({ method: 'PUT', headers: { 'If-None-Match': '*' } });
     expect(sent[0]!.url.startsWith(CAL)).toBe(true);
     await caldav.update(acc(), CAL, { id: 'ev1', href: `${CAL}ev1.ics`, etag: '"e1"', recurring: false, start: ev.start, allDay: false }, ev);
-    expect(sent[1]).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
+    expect(sent.map((x) => x.method)).toEqual(['PUT', 'GET', 'PUT']); // erst aktuellen Stand holen
+    expect(sent[2]).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
+  });
+
+  it('ändern behält Erinnerung, Teilnehmer und Link; liest die Notiz mit', async () => {
+    const FULL = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:ev1', 'SEQUENCE:2', 'DTSTAMP:20260101T000000Z',
+      'DTSTART;TZID=Europe/Berlin:20261204T100000', 'DTEND;TZID=Europe/Berlin:20261204T110000', 'SUMMARY:Zahnarzt',
+      'DESCRIPTION:Versichertenkarte\\nmitbringen', 'URL:https://praxis.example/termin', 'ATTENDEE:mailto:nutzer1@example.com',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Erinnerung', 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    override = (_u, o) => (o.method === 'REPORT' ? { status: 207, body: ms(`<d:response><d:href>/123/calendars/home/ev1.ics</d:href><d:propstat><d:prop><d:getetag>"e1"</d:getetag><c:calendar-data>${FULL}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`) }
+      : o.method === 'GET' ? { status: 200, body: FULL, etag: '"e1"' } : undefined);
+    const [e] = await caldav.list(acc(), CAL, new Date('2026-12-01'), new Date('2026-12-08'));
+    expect(e!.notes).toBe('Versichertenkarte\nmitbringen');
+    // verschieben: Notiz aus der Liste wird mitgegeben
+    await caldav.update(acc(), CAL, e!, { title: 'Zahnarzt', start: '2026-12-04T13:00:00.000Z', end: '2026-12-04T14:00:00.000Z', allDay: false, notes: e!.notes, repeat: 'none', repeatUntil: null });
+    const put = sent.at(-1)!;
+    expect(put).toMatchObject({ method: 'PUT', url: `${CAL}ev1.ics`, headers: { 'If-Match': '"e1"' } });
+    const body = put.body!.replace(/\r\n /g, '');
+    for (const keep of ['URL:https://praxis.example/termin', 'ATTENDEE:mailto:nutzer1@example.com', 'BEGIN:VALARM', 'DESCRIPTION:Erinnerung', 'TRIGGER:-PT30M', 'SEQUENCE:3']) expect(body).toContain(keep);
+    expect(body).toContain('DTSTART:20261204T130000Z');
+    expect(body).not.toContain('TZID=Europe/Berlin:20261204T100000');
+    expect(body.match(/^DESCRIPTION:Versichertenkarte\\nmitbringen$/gm)).toHaveLength(1);
+    expect(body.match(/^DTSTART/gm)).toHaveLength(1);
+    // Notiz geleert ⇒ nur die Notiz des Termins verschwindet, nicht die der Erinnerung
+    await caldav.update(acc(), CAL, e!, { title: 'Zahnarzt', start: '2026-12-04T13:00:00.000Z', end: '2026-12-04T14:00:00.000Z', allDay: false, notes: '', repeat: 'none', repeatUntil: null });
+    const cleared = sent.at(-1)!.body!;
+    expect(cleared).not.toContain('Versichertenkarte');
+    expect(cleared).toContain('DESCRIPTION:Erinnerung');
   });
 
   it('mit Schlüssel gegen Doppelanlage: gleiche Datei, zweites Anlegen (412) gilt als erledigt', async () => {

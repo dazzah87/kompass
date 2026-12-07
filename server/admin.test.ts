@@ -36,6 +36,27 @@ describe('Logins verwalten', () => {
     expect(await me(again.cookie!)).toBe(401);
   });
 
+  it('Fehler beim Ändern: nichts wird übernommen (Rolle, Name und Geräte bleiben)', async () => {
+    const { user } = await t.userCookie(admin, 'nutzer6', 'member');
+    const r = await t.call('PATCH', `/users/${user.id}`, { cookie: admin, body: { displayName: 'Anders', role: 'display', password: 'kurz' } });
+    expect(r.status).toBe(400);
+    const u = getDb().users.find((x) => x.id === user.id)!;
+    expect(u).toMatchObject({ role: 'member', displayName: user.displayName });
+  });
+
+  it('eigenes Profil legt keine 11. Person an', async () => {
+    const { cookie, user } = await t.userCookie(admin, 'nutzer7', 'member');
+    const db = getDb();
+    const before = db.members;
+    db.users.find((x) => x.id === user.id)!.memberId = null;
+    db.members = [...before, ...Array.from({ length: Math.max(0, 10 - before.length) }, (_, i) => ({ ...before[0]!, id: `voll-${i}` }))];
+    try {
+      const r = await t.call('PUT', '/me/profile', { cookie, body: { name: 'Nutzer 7' } });
+      expect(r.json.error).toMatch(/Maximal 10/);
+      expect(db.members).toHaveLength(10);
+    } finally { db.members = before; }
+  });
+
   it('eine Person kann nur ein Login haben', async () => {
     const m = getDb().members[1]!.id;
     await t.userCookie(admin, 'nutzer4', 'member', { memberId: m });

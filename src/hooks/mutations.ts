@@ -12,6 +12,13 @@ export function useSaveSettings() {
 }
 
 /** Aufgaben-Mutationen mit sofortiger (optimistischer) Anzeige – wichtig fuers Touch-Gefuehl. */
+/** Anlegen-Ergebnis melden. Über das Promise statt `mutate(…, { onSuccess })`: das feuert nicht mehr, wenn das
+ *  Fenster schon zu ist oder gleich der nächste Eintrag folgt – der Hinweis „steht schon drauf“ ginge verloren. */
+export function reportAdd(p: Promise<{ title: string }>, toast: (t: { text: string }) => void) {
+  void p.then((r) => { if ('duplicate' in r) toast({ text: `„${r.title}“ steht schon auf der Liste` }); },
+    (e: unknown) => toast({ text: `Nicht gespeichert – ${e instanceof Error ? e.message : 'bitte erneut versuchen'}` }));
+}
+
 export function useTodoMutations() {
   const qc = useQueryClient();
   const key = ['todos'];

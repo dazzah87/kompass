@@ -17,6 +17,15 @@ describe('layoutDay', () => {
     expect(by.a!.height).toBe(120);
   });
 
+  it('Tag der Zeitumstellung: 10 Uhr steht an der 10-Uhr-Linie (Uhrzeit, nicht vergangene Stunden)', () => {
+    for (const d of [new Date(2027, 2, 28), new Date(2027, 9, 31)]) {
+      const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 10).toISOString();
+      const e = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 11).toISOString();
+      const [p] = layoutDay([ev('x', s, e)], d, 60, 7, 20);
+      expect([p!.top, p!.height]).toEqual([180, 60]);
+    }
+  });
+
   it('später beginnender Termin legt sich in voller Breite darüber statt zu halbieren', () => {
     // langer Termin ab 15:00, Training 16:45 – vorher halbe Breite, Training kaum lesbar
     const p = layoutDay([ev('essen', at(15), at(23)), ev('training', at(16, 45), at(18, 15))], day, 60);

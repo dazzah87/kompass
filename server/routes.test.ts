@@ -134,6 +134,14 @@ describe('Aufgaben & Listen', () => {
     const ids = getDb().todos.map((x) => x.id);
     expect(ids).not.toContain(a.id);
     expect(ids).toContain(b.id); // andere Liste + wiederkehrend bleibt
+    // nur die sichtbaren (Personen-Filter): ausgeblendete Erledigte bleiben
+    const c1 = (await send('POST', '/todos', { title: 'Brot', list: 'shopping' })).json;
+    const c2 = (await send('POST', '/todos', { title: 'Käse', list: 'shopping' })).json;
+    await send('PATCH', `/todos/${c1.id}`, { done: true });
+    await send('PATCH', `/todos/${c2.id}`, { done: true });
+    await send('POST', '/todos/clear-done', { list: 'shopping', ids: [c1.id] });
+    expect(getDb().todos.map((x) => x.id)).toEqual(expect.arrayContaining([c2.id]));
+    expect(getDb().todos.map((x) => x.id)).not.toContain(c1.id);
     expect((await send('POST', '/todos', { title: ' ' })).status).toBe(400);
     expect((await send('POST', '/todos', { title: 'x', list: 'quatsch' })).json.list).toBe('todo');
   });

@@ -15,6 +15,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Monatsansicht:** misst nach dem Laden der Schrift neu (kein falsches „+1“).
 - **Wand-iPad:** Design umschalten oder Anlegen, das Kinder ohnehin dürfen, hält den Eltern-Modus nicht mehr offen. Im Eltern-Modus lassen sich keine API-Schlüssel anlegen und kein Passwort ändern. Tippen auf einer Tastatur zählt als Benutzung.
 - **iCloud:** Ändern ohne Termin-Verweis legt keinen Geistertermin mehr an. Logins anlegen hält die Grenze von 10 Personen ein.
+- **iCloud-Termin verschieben oder ändern** löscht nicht mehr Notiz, Erinnerungen, Teilnehmer und Links des Termins; die Notiz steht jetzt auch im Formular.
+- **Outlook-Termin verschieben** ersetzt den Inhalt (z. B. Teams-Link, lange Einladung) nicht mehr durch die gekürzte Vorschau.
+- **Serien in Google/iCloud** mit „Wiederholen bis“ enden am richtigen Tag (Termine kurz nach Mitternacht bekamen ein Vorkommen zu viel).
+- **Sterne:** Eine lange stehende erledigte Aufgabe öffnen und wieder abhaken gibt keinen zweiten Stern mehr.
+- **„Erledigte entfernen“** löscht nur, was gerade zu sehen ist – nicht auch die per Personen-Filter ausgeblendeten Einträge.
+- **Tag der Zeitumstellung:** Termine, Jetzt-Linie und Antippen im Zeitraster liegen nicht mehr eine Stunde daneben.
+- **Hinweise:** „steht schon auf der Liste“ erscheint auch beim Anlegen über das Fenster; „Rückgängig“ nach Ablauf der Frist zeigt seinen Hinweis wieder.
+- **Logins verwalten:** Eine abgelehnte Änderung (z. B. zu kurzes Passwort) übernimmt nichts mehr halb. Das eigene Profil legt keine 11. Person an.
 
 ## 0.3.0 – 2026-12-06
 

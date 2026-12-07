@@ -5,7 +5,7 @@ import { eventsFromIcs } from '../ical.ts';
 import { request, type RawResponse } from '../net.ts';
 import { TZ } from '../config.ts';
 import { SyncError, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
-import { addExdate, buildIcs } from './ics.ts';
+import { addExdate, buildIcs, icsNotes, patchIcs } from './ics.ts';
 import { decode, first, has, responses } from './xml.ts';
 
 export const ICLOUD_URL = 'https://caldav.icloud.com';
@@ -97,7 +97,7 @@ export const caldav: Adapter = {
       const uid = /^UID:(.+)$/m.exec(ics.replace(/\r?\n[ \t]/g, ''))?.[1]?.trim() ?? r.href;
       return eventsFromIcs(ics, { id: 'caldav', name: '', memberIds: [] }, from, to).map((e): RemoteEvent => ({
         id: recurring ? `${uid}@${e.start}` : uid, seriesId: recurring ? uid : undefined, recurring,
-        title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location,
+        title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: icsNotes(ics),
         href: abs(r.href, cal), etag: decode(r.props.getetag) || undefined,
       }));
     });
@@ -117,7 +117,12 @@ export const caldav: Adapter = {
 
   async update(acc, cal, t: RemoteHandle, ev) {
     if (t.recurring) throw new SyncError('Serientermine aus iCloud bitte in der Kalender-App ändern');
-    await dav(acc, inside(t.href, cal), 'PUT', buildIcs(t.id, ev, TZ), t.etag ? { 'If-Match': t.etag } : {});
+    const url = inside(t.href, cal);
+    // aktuellen Stand holen und nur die geänderten Felder ersetzen – sonst gingen Erinnerungen, Teilnehmer, Links … verloren
+    const cur = await dav(acc, url, 'GET');
+    const body = patchIcs(cur.body, ev) ?? buildIcs(t.id, ev, TZ);
+    const etag = t.etag ?? cur.etag;
+    await dav(acc, url, 'PUT', body, etag ? { 'If-Match': etag } : {});
   },
 
   async remove(acc, cal, t, scope) {

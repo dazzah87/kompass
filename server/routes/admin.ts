@@ -48,23 +48,27 @@ export const adminRoutes = new Hono<Env>()
     const user = getDb().users.find((u) => u.id === c.req.param('id'));
     if (!user) return notFound(c);
     const b = c.req.valid('json');
-    if (str(b.displayName, 40)) user.displayName = str(b.displayName, 40);
-    if ('memberId' in b) {
-      const target = memberRef(b.memberId);
-      if (target && getDb().users.some((u) => u.id !== user.id && u.memberId === target)) return bad(c, 'Diese Person hat schon ein Login');
-      user.memberId = target;
-    }
+    // erst alles prüfen, dann schreiben: sonst blieben Teil-Änderungen (z. B. Rolle) trotz Fehlermeldung im Speicher
+    const target = 'memberId' in b ? memberRef(b.memberId) : user.memberId;
+    if ('memberId' in b && target && getDb().users.some((u) => u.id !== user.id && u.memberId === target)) return bad(c, 'Diese Person hat schon ein Login');
     if (b.role !== undefined) {
       if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
       if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
-      user.role = b.role;
-      // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten
-      if (user.role === 'display') getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== user.id);
     }
     if (b.password !== undefined) {
       const pwErr = passwordProblem(b.password);
       if (pwErr || typeof b.password !== 'string') return bad(c, pwErr ?? 'Passwort fehlt');
-      user.passwordHash = await hashPassword(b.password);
+    }
+    const hash = typeof b.password === 'string' ? await hashPassword(b.password) : null;
+    if (str(b.displayName, 40)) user.displayName = str(b.displayName, 40);
+    user.memberId = target;
+    if (b.role !== undefined) {
+      user.role = b.role;
+      // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten
+      if (user.role === 'display') getDb().pushSubs = getDb().pushSubs.filter((s) => s.userId !== user.id);
+    }
+    if (hash) {
+      user.passwordHash = hash;
       revokeSessions(user.id, user.id === c.get('user').id ? c.get('session').id : undefined);
     }
     save('users');

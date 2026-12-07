@@ -214,7 +214,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const guide = page.getByRole('dialog', { name: 'Wand-iPad einrichten' });
-    for (const t of ['Geführter Zugriff', 'Automatische Sperre → 2 Minuten', '80 % Limit', 'Zum Home-Bildschirm']) await expect(guide).toContainText(t);
+    for (const t of ['Geführter Zugriff', '„Automatische Sperre“ → „Nie“', 'Automatische Sperre → 2 Minuten', '80 % Limit', 'Zum Home-Bildschirm']) await expect(guide).toContainText(t);
     await page.screenshot({ path: 'test-results/kiosk-ipad.png' });
     await guide.getByRole('button', { name: 'Fertig' }).click();
     await expect(guide).toHaveCount(0);

@@ -90,7 +90,7 @@ Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und
 1. Safari → Adresse öffnen → mit dem **Wand-Display**-Login anmelden (bleibt ein Jahr angemeldet).
 2. Teilen → **Zum Home-Bildschirm** → App von dort starten (Vollbild ohne Browserleiste).
 3. iPad: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → **2 Minuten** (Kompass hält den Bildschirm tagsüber selbst wach und lässt ihn nachts im Ruhemodus ausgehen – spart Akku; braucht die https-Adresse, sonst **Nie**); Netzteil anschließen.
-4. Optional **Geführter Zugriff** (Einstellungen → Bedienungshilfen), dann die Seitentaste 3× drücken: Das iPad bleibt in der App.
+4. Optional **Geführter Zugriff** (Einstellungen → Bedienungshilfen), dann die Seitentaste 3× drücken: Das iPad bleibt in der App. Dort unter **Automatische Sperre** → **Nie** wählen: Im Geführten Zugriff gilt diese eigene Sperrzeit statt der aus Schritt 3, und iPadOS schaltet den Bildschirm sonst trotz Kompass aus. Nachts dimmt der Ruhemodus dann nur.
 
 ## 6. iPhones
 

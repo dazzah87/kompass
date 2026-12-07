@@ -16,7 +16,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 
 **Kalender**
 - Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** – Änderungen vom Handy erscheinen nach spätestens einer Minute. Alternativ „nur lesen“ per Kalender-Link.
-- Bis zu 5 Konten pro Person; jede Person hat **ihre Pastellfarbe** und ein **Foto**.
+- Bis zu 5 Konten pro Person; jede Person hat **ihre eigene Farbe** und ein **Foto**.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
 - Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
 - Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste. Am iPad und Rechner zeigt **Tag** heute nur **„Jetzt & gleich“**: groß, was gerade läuft (mit Restzeit), daneben, was heute noch kommt – als farbige Karten.

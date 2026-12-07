@@ -165,6 +165,8 @@
 .targets .chip-btn { height: 44px; border-radius: var(--radius-3xl); display: inline-flex; align-items: center; gap: var(--space-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-time > small:only-child { font-size: var(--fs-xs); font-weight: var(--fw-bold); opacity: .8; }
 .ag-who { display: inline-flex; align-items: center; gap: 5px; }
+/* Namen im farbigen Termin: Terminschrift statt Grau – Grau wäre auf den Personenfarben zu blass */
+.ag-item .hint { color: color-mix(in srgb, var(--evtext) 85%, transparent); }
 .ag-who .avatar { font-size: var(--fs-xs); }
 /* Schmale Kachel (iPad hochkant): Uhrzeit ueber den Titel, damit der Titel die volle Breite hat */
 /* Schmale Kachel (iPhone): nur die Wochennummer, damit sie die Tageszahl nicht ueberdeckt */

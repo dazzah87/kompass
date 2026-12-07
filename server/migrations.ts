@@ -122,6 +122,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   34: (db) => {
     db.members = db.members.map((m) => ({ ...m, color: SOFT_TO_STRONG[m.color.toLowerCase()] ?? m.color }));
   },
+  // Eigene Farbe für „Alle“ (settings.familyColor, normalizeSettings, Standard '' = Grau wie bisher). Nichts umzustellen –
+  // die höhere Version schützt den Rückweg (eine ältere Version würde die Farbe beim nächsten Speichern still verwerfen).
+  35: () => {},
 };
 
 export function migrate(raw: Old): Db {

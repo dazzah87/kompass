@@ -91,6 +91,9 @@ function Shell({ me }: { me: User }) {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme] ?? THEME_META.light);
   }, [theme]);
+  // Farbe für „Alle“ (Einstellungen → Familie) ersetzt das Grau überall, wo var(--family) steht
+  const familyColor = s?.familyColor ?? '';
+  useEffect(() => { const st = document.documentElement.style; if (familyColor) st.setProperty('--family', familyColor); else st.removeProperty('--family'); }, [familyColor]);
 
   // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"
   // Startansicht: Kalender, heute, Familien-Ansicht (Logo-Knopf und Leerlauf)

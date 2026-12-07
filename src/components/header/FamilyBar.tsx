@@ -6,11 +6,11 @@ import { Face, RingAvatar } from '../ui';
 /** Personen rechts, so groß wie Lupe und Zahnrad (ohne Ring); Tippen filtert die Anzeige.
  *  „Alle“ hervorgehoben = niemand gefiltert. Sonst: Gewählte mit Haken, Ausgeblendete grau. */
 export function FamilyBar() {
-  const { members, filter, toggleFilter, clearFilter } = useApp();
+  const { members, filter, toggleFilter, clearFilter, settings } = useApp();
   const all = filter.length === 0;
   return (
     <div className="family-bar" role="group" aria-label="Wessen Termine anzeigen">
-      <RingAvatar color="var(--line-2)" progress={0} ring={false} onClick={clearFilter} active={all} pressed={all} label="Alle anzeigen">
+      <RingAvatar color={settings.familyColor || 'var(--line-2)'} progress={0} ring={false} onClick={clearFilter} active={all} pressed={all} label="Alle anzeigen">
         <Users size={24} strokeWidth={2} />
       </RingAvatar>
       {members.map((m) => {

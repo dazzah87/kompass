@@ -23,7 +23,7 @@ export function CalendarSources() {
           </section>
         ))}
       </Card>
-      <Card title="Kalender für die ganze Familie" hint="Zum Beispiel Schul- oder Vereinskalender. Alle sehen sie – grau oder, wenn du Personen wählst, in der Farbe der ersten.">
+      <Card title="Kalender für die ganze Familie" hint="Zum Beispiel Schul- oder Vereinskalender. Alle sehen sie – in der Farbe für „Alle“ (Reiter Familie) oder, wenn du Personen wählst, in der Farbe der ersten.">
         {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
         {(cals.data ?? []).filter((c) => c.provider === 'demo').map((c) => <CalendarRow key={c.id} c={c} />)}
         <CalendarAccounts memberId={null} />

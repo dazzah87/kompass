@@ -376,6 +376,16 @@ describe('Migrationsschritte', () => {
     expect(db.members.map((m) => m.color)).toEqual(['#94cafe', '#fbd46d', '#123456']);
   });
 
+  it('v35 → 36: Farbe für „Alle“ – alte Daten bleiben grau, eine gewählte Farbe bleibt erhalten', () => {
+    const old = { ...seed(), version: 35 } as Record<string, unknown>;
+    delete (old.settings as Record<string, unknown>).familyColor;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.familyColor).toBe('');
+    const kept = { ...seed(), version: 35, settings: { ...seed().settings, familyColor: '#80D6D0' } } as Record<string, unknown>;
+    expect(migrate(kept).settings.familyColor).toBe('#80d6d0');
+  });
+
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
     const now = PASTELS.map((p) => p.hex);
     for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);

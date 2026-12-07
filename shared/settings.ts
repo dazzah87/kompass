@@ -2,6 +2,7 @@
 import { isRegion, type Region } from './holidays.ts';
 import { cleanText } from './text.ts';
 import { DEFAULT_ROUTINES, normalizeRoutines, type Routine } from './routines.ts';
+import { PASTELS } from './palette.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
@@ -10,6 +11,8 @@ export const CAL_VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 
 export interface Settings {
   familyName: string;
+  /** Farbe für „Alle“ (Termine und Aufgaben ohne Person, Spalte „Alle“): eine der Personenfarben, '' = Grau (Standard) */
+  familyColor: string;
   theme: ThemeName;
   /** "Auto"-Design: dunkel ab `from` Uhr bis `to` Uhr */
   autoDark: { from: number; to: number };
@@ -52,6 +55,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   familyName: 'Familie',
+  familyColor: '',
   theme: 'auto', // neue Einrichtungen: nachts automatisch dunkel (autoDark); bestehende behalten ihr Design
   autoDark: { from: 20, to: 7 },
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
@@ -72,6 +76,10 @@ const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
 const pick = <T extends string>(v: unknown, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
 const or = <T>(v: T | undefined, fallback: T) => (v === undefined ? fallback : v);
 
+/** '' (Grau) oder eine Farbe der Auswahl (klein geschrieben); alles andere ungültig */
+const familyColor = (v: unknown): string | undefined =>
+  v === '' ? '' : typeof v === 'string' ? PASTELS.find((c) => c.hex === v.toLowerCase())?.hex : undefined;
+
 /**
  * Uebernimmt nur gueltige Felder aus `patch`. Unbekanntes/Ungueltiges wird ignoriert.
  * `themeOnly`: Wand-Display darf nur das Design aendern.
@@ -83,6 +91,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   if (themeOnly) return next;
 
   if (cleanText(p.familyName, 40)) next.familyName = cleanText(p.familyName, 40);
+  next.familyColor = or(familyColor(p.familyColor), cur.familyColor ?? DEFAULT_SETTINGS.familyColor);
   next.tempUnit = or(pick(p.tempUnit, ['c', 'f'] as const), cur.tempUnit);
 
   const ad = obj(p.autoDark);

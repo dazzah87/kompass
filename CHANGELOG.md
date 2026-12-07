@@ -10,6 +10,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Kalender verbinden unter „Kalender“:** Online-Kalender (je Person und für die ganze Familie) richtet ihr jetzt im Reiter „Kalender“ ein, ganz oben. „Familie“ zeigt nur noch die Personen.
 
 ### Neu
+- **Eigene Farbe für „Alle“:** Unter Einstellungen → Familie bekommen Termine und Aufgaben der ganzen Familie (ohne bestimmte Person), die Spalte „Alle“ und der Knopf „Alle“ oben eine der Personenfarben statt Grau. Anfangs bleibt alles grau.
 - **Mehr Vorlagen für Kinder:** Duschen, Hände waschen, Haare kämmen, Schlafanzug anziehen, Instrument üben, Spielzeug aufräumen, Schuhe wegräumen, Wäsche in den Korb und Tisch abräumen – jeweils mit eigenem Bild.
 - **Sterne auf 0 setzen:** Eltern beginnen unter Einstellungen → Kinder → „Sterne“ je Kind neu bei 0 (alle Sterne, Woche, Stufe und Eingelöstes), mit „Rückgängig“.
 - **Countdown nur für Nahes:** „Mein Tag“ zeigt Vorfreude nur noch bis höchstens drei Wochen voraus – nicht mehr „56-mal schlafen“.

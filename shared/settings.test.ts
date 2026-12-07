@@ -112,4 +112,16 @@ describe('Stundenplan', () => {
     expect(normalizeSettings(off).features.school).toBe(false);
     expect(mergeSettings(DEFAULT_SETTINGS, { features: { school: 'nein' } }).features.school).toBe(true);
   });
+  it('Farbe für „Alle“: anfangs Grau, nur Farben der Auswahl, \'\' setzt zurück', () => {
+    expect(DEFAULT_SETTINGS.familyColor).toBe('');
+    const teal = mergeSettings(DEFAULT_SETTINGS, { familyColor: '#80D6D0' });
+    expect(teal.familyColor).toBe('#80d6d0');
+    expect(mergeSettings(teal, { familyColor: '#123456' }).familyColor).toBe('#80d6d0'); // fremde Farbe ignoriert
+    expect(mergeSettings(teal, { familyColor: 'red' }).familyColor).toBe('#80d6d0');
+    expect(mergeSettings(teal, { familyColor: 7 }).familyColor).toBe('#80d6d0');
+    expect(mergeSettings(teal, { familyName: 'X' }).familyColor).toBe('#80d6d0'); // bleibt ohne Angabe
+    expect(mergeSettings(teal, { familyColor: '' }).familyColor).toBe('');
+    expect(mergeSettings(DEFAULT_SETTINGS, { familyColor: '#80d6d0' }, true).familyColor).toBe(''); // Wand-iPad: nur Design
+    expect(normalizeSettings({ familyName: 'Alt' }).familyColor).toBe('');
+  });
 });

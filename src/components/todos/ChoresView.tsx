@@ -34,7 +34,7 @@ export function ChoresView() {
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
     ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
     // Spalte „Alle“ (Aufgaben ohne Person) – abschaltbar unter Einstellungen → Aufgaben
-    ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: 'var(--muted)', face: <Users size={22} /> }] : []),
+    ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={22} /> }] : []),
   ];
   return (
     <>

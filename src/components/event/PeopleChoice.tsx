@@ -1,6 +1,6 @@
 // „Für wen?“ bei Terminen aus Kalender-Links/Online-Kalendern in der Ansicht: Antippen speichert sofort, nur in Kompass.
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
@@ -14,12 +14,22 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
   const { members, toast } = useApp();
   const qc = useQueryClient();
   const [value, setValue] = useState(e.memberIds);
+  // Schnelles Tippen: Antworten können in anderer Reihenfolge ankommen. Zurückgesetzt wird nur bei der
+  // letzten Anfrage, und zwar auf den zuletzt bestätigten Stand (nicht auf einen älteren Zwischenstand).
+  const saved = useRef({ n: 0, ids: e.memberIds });
+  const latest = useRef(0);
   const change = (next: string[]) => {
-    const before = value;
+    const n = ++latest.current;
     setValue(next);
     api.setRemotePeople(e.id, next, e.end)
-      .then(() => qc.invalidateQueries({ queryKey: ['events'] }))
-      .catch((err: unknown) => { setValue(before); toast({ text: `Nicht gespeichert – ${errMsg(err)}` }); });
+      .then(() => {
+        if (n > saved.current.n) saved.current = { n, ids: next };
+        return qc.invalidateQueries({ queryKey: ['events'] });
+      })
+      .catch((err: unknown) => {
+        if (n === latest.current) setValue(saved.current.ids);
+        toast({ text: `Nicht gespeichert – ${errMsg(err)}` });
+      });
   };
   return (
     <FieldGroup label="Für wen? (nur in Kompass)">

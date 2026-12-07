@@ -24,8 +24,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
   const [shop, setShop] = useState(false);
-  const ref = useDialog(onClose);
-  useEffect(() => () => stopSpeaking(), []); // geschlossen (X, Escape, Wechsel) ⇒ nicht weiter vorlesen // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
+  const ref = useDialog(onClose); // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
+  useEffect(() => () => stopSpeaking(), []); // geschlossen (X, Escape, Wechsel) ⇒ nicht weiter vorlesen
   const count = useStars().data?.[member.id];
   const ranks = settings.todos.ranks;
   const big = ranks ? count?.total ?? 0 : count?.week ?? 0;

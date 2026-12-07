@@ -81,7 +81,7 @@ function Shell({ me }: { me: User }) {
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
   // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
-  const lastView = useRef<View>(view === 'settings' ? 'settings' : view);
+  const lastView = useRef<View>(view);
   useEffect(() => { if (view !== 'settings') lastView.current = view; }, [view]);
   const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
 

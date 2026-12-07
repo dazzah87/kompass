@@ -24,6 +24,18 @@ describe('Termin-Formular', () => {
     expect(formToInput(f)).toBe('Das Ende muss nach dem Beginn liegen');
   });
 
+  it('gleiche Uhrzeit für Beginn und Ende ist ein Fehler, keine 24 Stunden', () => {
+    const f = { ...initialForm(ev({ start: local(2026, 12, 4, 10), end: local(2026, 12, 4, 11) }), null), to: '10:00' };
+    expect(formToInput(f)).toBe('Das Ende muss nach dem Beginn liegen');
+  });
+
+  it('leeres Datum oder leere Uhrzeit: Hinweis statt Absturz', () => {
+    const f = initialForm(ev({ start: local(2026, 12, 4, 10), end: local(2026, 12, 4, 11) }), null);
+    expect(formToInput({ ...f, from: '' })).toBe('Bitte eine Uhrzeit angeben');
+    expect(formToInput({ ...f, date: '' })).toBe('Bitte ein Datum angeben');
+    expect(formToInput({ ...f, allDay: true, endDate: '' })).toBe('Bitte ein Datum angeben');
+  });
+
   it('ganztägig: Ende exklusiv', () => {
     const f = initialForm(ev({ allDay: true, start: '2026-12-24', end: '2026-12-27' }), null);
     expect(f.endDate).toBe('2026-12-26');

@@ -71,14 +71,18 @@ export function formToInput(f: EventForm): EventInput | string {
     vacation: f.vacation,
     countdown: f.countdown,
   };
+  const badDay = (d: string) => Number.isNaN(parseISO(d).getTime());
+  // leeres Datums-/Zeitfeld (Auswahl gelöscht): Hinweis statt Absturz beim Umrechnen
+  if (badDay(f.date) || badDay(f.endDate)) return 'Bitte ein Datum angeben';
   if (f.allDay) {
     const last = f.endDate < f.date ? f.date : f.endDate;
     return { ...extra, allDay: true, start: f.date, end: dayKey(addDays(parseISO(last), 1)) };
   }
   const start = new Date(`${f.date}T${f.from}`);
   let end = new Date(`${f.endDate}T${f.to}`);
-  // Gleicher Tag, Ende vor Beginn (z. B. 22:00 – 01:00): gemeint ist der naechste Tag
-  if (end <= start && f.endDate === f.date) end = addDays(end, 1);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 'Bitte eine Uhrzeit angeben';
+  // Gleicher Tag, Ende vor Beginn (z. B. 22:00 – 01:00): gemeint ist der naechste Tag (gleiche Uhrzeit: Fehler, nicht 24 Std.)
+  if (end < start && f.endDate === f.date) end = addDays(end, 1);
   if (end <= start) return 'Das Ende muss nach dem Beginn liegen';
   return { ...extra, allDay: false, start: start.toISOString(), end: end.toISOString() };
 }

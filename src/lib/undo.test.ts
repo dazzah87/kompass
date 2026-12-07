@@ -23,6 +23,20 @@ describe('createUndoQueue', () => {
     expect(q.isPending('a')).toBe(false);
   });
 
+  it('bleibt ausgeblendet, bis die Anfrage fertig ist (kein kurzes Wiederauftauchen)', async () => {
+    const ft = fakeTimers();
+    const q = createUndoQueue(ft.timers);
+    let finish!: () => void;
+    q.defer('a', () => new Promise<void>((r) => { finish = r; }));
+    ft.fire();
+    await tick();
+    expect(q.isPending('a')).toBe(false);
+    expect(q.keys().has('a')).toBe(true);
+    finish();
+    await tick();
+    expect(q.keys().has('a')).toBe(false);
+  });
+
   it('Rückgängig nach dem Ausführen (App kurz verlassen): Ersatz statt stiller Nichtreaktion', async () => {
     const q = createUndoQueue(fakeTimers().timers);
     const late = vi.fn();

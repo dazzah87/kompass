@@ -10,20 +10,30 @@ const browserTimers: Timers = { set: (f, ms) => window.setTimeout(f, ms), clear:
 
 export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS) {
   const pending = new Map<string, { commit: () => unknown; timer: number; onError?: (e: unknown) => void }>();
+  // Frist vorbei, Anfrage läuft noch: weiter ausgeblendet – sonst taucht der Eintrag kurz wieder auf (Online-Kalender: Sekunden)
+  const committing = new Map<string, number>();
   const listeners = new Set<() => void>();
   let snapshot: ReadonlySet<string> = new Set();
-  const changed = () => { snapshot = new Set(pending.keys()); listeners.forEach((l) => l()); };
+  const changed = () => { snapshot = new Set([...pending.keys(), ...committing.keys()]); listeners.forEach((l) => l()); };
+  const settle = (key: string) => {
+    const n = (committing.get(key) ?? 1) - 1;
+    if (n > 0) committing.set(key, n); else committing.delete(key);
+    changed();
+  };
 
   const run = (key: string) => {
     const p = pending.get(key);
     if (!p) return;
     timers.clear(p.timer);
     pending.delete(key);
+    committing.set(key, (committing.get(key) ?? 0) + 1);
     changed();
     // sofort (synchron) starten: beim Verlassen der Seite muss die Anfrage noch im selben Moment abgehen
     // Fehler nie verschlucken: der Eintrag ist ja schon ausgeblendet – ohne Hinweis taucht er still wieder auf
     const fail = (e: unknown) => p.onError?.(e);
-    try { void Promise.resolve(p.commit()).catch(fail); } catch (e) { fail(e); }
+    let done: Promise<unknown>;
+    try { done = Promise.resolve(p.commit()).catch(fail); } catch (e) { fail(e); done = Promise.resolve(); }
+    void done.finally(() => settle(key));
   };
 
   return {

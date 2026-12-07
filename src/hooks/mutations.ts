@@ -5,7 +5,10 @@ import { api } from '../api';
 
 export function useSaveSettings() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: api.saveSettings, onSuccess: (s: Settings) => qc.setQueryData(['settings'], s) });
+  return useMutation({ mutationFn: api.saveSettings, onSuccess: (s: Settings) => {
+    qc.setQueryData(['settings'], s);
+    void qc.invalidateQueries({ queryKey: ['events'] }); // Feiertage/Schulferien hängen an den Einstellungen
+  } });
 }
 
 /** Aufgaben-Mutationen mit sofortiger (optimistischer) Anzeige – wichtig fuers Touch-Gefuehl. */

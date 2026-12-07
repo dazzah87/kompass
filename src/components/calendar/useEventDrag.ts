@@ -26,7 +26,9 @@ export function useEventDrag(opts: { enabled: boolean; start: Date; end: Date; h
     return () => {
       el.removeEventListener('touchmove', stop);
       el.removeEventListener('contextmenu', stop);
-      if (st.current?.on) active = false; // mitten im Ziehen verschwunden (z. B. neu geladen)
+      // mitten im Halten/Ziehen verschwunden (z. B. neu geladen): Zeitgeber stoppen, sonst bliebe „zieht gerade“
+      // stehen und Wischen zum Blättern ginge nicht mehr
+      if (st.current) { window.clearTimeout(st.current.timer); if (st.current.on) active = false; st.current = null; }
     };
   }, []);
 

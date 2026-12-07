@@ -6,7 +6,7 @@ import { checkForUpdate } from '../lib/swUpdate';
 
 // users -> auch members: ein geaenderter Login aendert das „Eltern“-Kennzeichen der Personen
 const AFFECTS: Record<Topic, string[]> = {
-  settings: ['settings'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events'],
+  settings: ['settings', 'events'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events'],
   events: ['events'], todos: ['todos', 'stars'], meals: ['meals'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
   rewards: ['rewards', 'stars'], contacts: ['contacts'],
 };

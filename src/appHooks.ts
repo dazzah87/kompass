@@ -26,8 +26,14 @@ export function useIdle(minutes: number, onIdle: () => void) {
       if (minutes) idle.current = window.setTimeout(onIdle, minutes * 60_000);
     };
     reset();
+    // auch Tippen auf einer Tastatur zählt (sonst schließt sich nach 5 Min. ein halb ausgefülltes Formular)
     window.addEventListener('pointerdown', reset, { passive: true });
-    return () => { window.removeEventListener('pointerdown', reset); window.clearTimeout(idle.current); };
+    window.addEventListener('keydown', reset, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', reset);
+      window.removeEventListener('keydown', reset, { capture: true });
+      window.clearTimeout(idle.current);
+    };
   }, [minutes, onIdle]);
 }
 

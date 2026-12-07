@@ -55,6 +55,23 @@ test.describe('Kalender', () => {
     });
   }
 
+  test('Monat (iPhone): Farbbalken statt winziger Titel, Tippen öffnet den Tag; iPad zeigt weiter Titel', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const today = page.locator('.mcell.today');
+    await expect(today.locator('.mline').first()).toBeVisible();
+    await expect(today.locator('button.mchip')).toHaveCount(0);
+    expect((await today.locator('.mline').first().boundingBox())!.height).toBeLessThanOrEqual(8);
+    await expect(today.locator('.sr-only')).toContainText('Termin 7 mit langem Titel'); // VoiceOver liest die Termine vor
+    await today.locator('.mline').first().click();
+    await expect(page.locator('.mcell')).toHaveCount(0); // Tagesansicht
+    await page.setViewportSize(IPAD);
+    await chooseView(page, 'Monat');
+    await expect(page.locator('.mcell.today button.mchip').first()).toBeVisible();
+    await expect(page.locator('.mline')).toHaveCount(0);
+  });
+
   test('gemeinsame Termine zeigen alle Beteiligten (Woche und 2 Wochen)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

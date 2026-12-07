@@ -8,13 +8,15 @@ import { Badges } from './Badges';
 
 const MORE_H = 16;
 
-/** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“. */
-export function MonthCell({ label, events, className, onOpenDay, bars = 0, style, week }: {
+/** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“.
+ *  `lines` (Monat am iPhone): nur Farbbalken je Termin – Titel wären dort unlesbar klein; Tippen öffnet den Tag. */
+export function MonthCell({ label, events, className, onOpenDay, bars = 0, style, week, lines = false }: {
   label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
   /** Platz fuer so viele Balken mehrtaegiger Termine (liegen ueber den Kacheln, siehe MonthGrid) */
   bars?: number; style?: CSSProperties;
   /** Kalenderwoche (nur im Montag jeder Zeile, wenn eingeschaltet) */
   week?: string;
+  lines?: boolean;
 }) {
   const { members, openEvent } = useApp();
   const cell = useRef<HTMLDivElement>(null);
@@ -53,7 +55,9 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
       <span className="d">{label}</span>
       {week && <span className="mkw" aria-label={`Kalenderwoche ${week}`}><span className="mkw-l">KW </span>{week}</span>}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
-      {visible.map((e) => (
+      {lines && visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
+      {lines && events.length > 0 && <span className="sr-only">{events.map((e) => (e.allDay ? e.title : `${fmt(new Date(e.start), 'HH:mm')} ${e.title}`)).join(', ')}</span>}
+      {!lines && visible.map((e) => (
         <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
           <span className="mwhen">
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}

@@ -2,6 +2,7 @@
 import { holidaysOn } from './holidays.ts';
 import type { CalendarEvent, Todo } from './types.ts';
 import { weekday } from './zone.ts';
+import { timeSay } from './kidSay.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
@@ -78,9 +79,7 @@ export function readAloud(name: string, todos: Pick<Todo, 'title' | 'done' | 're
   if (!open.length) return `Geschafft, ${name}! Du hast heute an alles gedacht.`;
   const items = open.map((t) => {
     const title = choreIcon(t.title).text;
-    if (!t.remind?.time) return title;
-    const [h, m] = t.remind.time.split(':').map(Number);
-    return `${title}, um ${h} Uhr${m ? ` ${m}` : ''}`;
+    return t.remind?.time ? `${title}, um ${timeSay(t.remind.time)}` : title;
   });
   return `Hallo ${name}! Noch ${open.length === 1 ? 'eine Aufgabe' : `${open.length} Aufgaben`}: ${items.join('. ')}.`;
 }

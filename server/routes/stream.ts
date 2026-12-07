@@ -1,6 +1,7 @@
 // API: Live-Aktualisierung per Server-Sent Events.
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
+import { LIVE_PING_MS } from '../../shared/live.ts';
 import type { Topic } from '../../shared/types.ts';
 import { sessionAlive, type Env } from '../auth.ts';
 import { bus } from '../bus.ts';
@@ -20,7 +21,7 @@ export const streamRoutes = new Hono<Env>()
       stream.onAbort(stop);
       await stream.writeSSE({ event: 'hello', data: 'ok' });
       while (open && !stream.aborted) {
-        await stream.sleep(25_000);
+        await stream.sleep(LIVE_PING_MS);
         if (!sessionAlive(sessionId)) break;
         if (open && !stream.aborted) await stream.writeSSE({ event: 'ping', data: '' });
       }

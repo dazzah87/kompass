@@ -1,6 +1,7 @@
 // Letzter Stand bei Ausfall: Kompass-Rechner nicht erreichbar ⇒ die App zeigt weiter den zuletzt geladenen Stand
 // (mit Hinweis „Stand von …“), Blättern geht im Vorrat; abgemeldet ⇒ nichts bleibt auf dem Gerät.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { LIVE_PING_MS, LIVE_STALE_MS } from '../shared/live.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
 
@@ -49,5 +50,20 @@ test.describe('Letzter Stand bei Ausfall', () => {
     await page.reload();
     await expect(page.getByRole('button', { name: /Anmelden/ })).toBeVisible();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot'))).toBeNull();
+  });
+});
+
+test.describe('Live-Verbindung mit Herzschlag', () => {
+  test.use({ storageState: auth('admin') });
+  test('bleibt der Herzschlag aus (Safari hält tote Verbindungen offen), verbindet die App sich selbst neu', async ({ page }) => {
+    await page.clock.install({ time: noon() });
+    let streams = 0;
+    page.on('request', (r) => { if (new URL(r.url()).pathname === '/api/stream') streams++; });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect.poll(() => streams).toBe(1);
+    // Uhr im Browser läuft 85 s vor, der Server pingt in Echtzeit ⇒ kein Lebenszeichen in dieser Zeit = tote Verbindung
+    await page.clock.runFor(LIVE_STALE_MS + LIVE_PING_MS);
+    await expect.poll(() => streams).toBe(2);
   });
 });

@@ -112,8 +112,8 @@ describe('Profil & Assistent', () => {
   it('Profil setzt Farbe der eigenen Person, Assistent wird abgeschlossen', async () => {
     const p = await t.userCookie(admin, 'nutzer2', 'member');
     expect((await t.call('GET', '/me', { cookie: p.cookie })).json.onboardedAt).toBeNull();
-    const r = await t.call('PUT', '/me/profile', { cookie: p.cookie, body: { name: 'Nutzer Zwei', color: '#F8C4C1', emoji: '🌸' } });
-    expect(r.json.member).toMatchObject({ name: 'Nutzer Zwei', color: '#f8c4c1', emoji: '🌸' });
+    const r = await t.call('PUT', '/me/profile', { cookie: p.cookie, body: { name: 'Nutzer Zwei', color: '#FFA8A4', emoji: '🌸' } });
+    expect(r.json.member).toMatchObject({ name: 'Nutzer Zwei', color: '#ffa8a4', emoji: '🌸' });
     expect((await t.call('POST', '/me/onboarded', { cookie: p.cookie })).json.onboardedAt).not.toBeNull();
   });
 });

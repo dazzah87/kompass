@@ -18,7 +18,7 @@
 
 ## Datenmodell (`shared/types.ts`)
 
-- **Member** = Person der Familie (Name, Emoji, Pastellfarbe). Kann ein Login haben oder nicht (Kinder).
+- **Member** = Person der Familie (Name, Emoji, Personenfarbe). Kann ein Login haben oder nicht (Kinder).
 - **User** = Login (Rolle `admin` | `member` | `display`), optional mit `memberId` verknüpft. `onboardedAt` steuert den Assistenten.
 - **CalendarSource** = verknüpftes Kalender-Konto (Google, Outlook/Microsoft 365, iCloud, beliebiger iCal-Link), gehört einer Person, **max. 5 pro Person**. Die geheime URL bleibt serverseitig. Anbieter-Erkennung: `shared/providers.ts`.
 - **SyncAccount** = per Anmeldung (Google/Microsoft, OAuth+PKCE) oder App-Passwort (iCloud/CalDAV) verbundenes Konto, lesen + schreiben, zählt zum 5er-Limit. Zugangsdaten nur in `SyncAccountPrivate.secret` (serverseitig). Adapter je Anbieter: `server/sync/*`. Termine daraus tragen `remote` (Verweis zum Bearbeiten).

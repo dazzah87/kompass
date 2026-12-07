@@ -1,7 +1,7 @@
 // Routinen (Morgen-/Abendroutine): Aufgaben merken sich ihre Routine; nur bestehende, nur bei Aufgaben, am Wand-iPad nur mit PIN.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetElevation } from './elevation';
-import { getDb, migrate, seed } from './store';
+import { DB_VERSION, getDb, migrate, seed } from './store';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
@@ -47,7 +47,7 @@ describe('Routinen', () => {
     const old = { ...seed(), version: 33, todos: [{ id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', remind: null, createdAt: '', createdBy: null }] };
     delete (old.settings.todos as Partial<typeof old.settings.todos>).routines;
     const db = migrate(old as never);
-    expect(db.version).toBe(34);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.settings.todos.routines.map((r) => r.id)).toEqual(['morning', 'evening']);
     expect(db.todos[0]!.routine).toBeUndefined();
   });

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DB_VERSION, getDb, initStore, maintainTodos, migrate, seed } from './store';
+import { PASTELS, SOFT_TO_STRONG } from '../shared/palette';
 
 describe('migrate', () => {
   it('hebt v1 auf die aktuelle Version (Listen, Farben, Einstellungen, GMX raus)', () => {
@@ -16,7 +17,7 @@ describe('migrate', () => {
     });
     expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0]!.list).toBe('chores');
-    expect(db.members[0]!.color).toBe('#b8d8f8');
+    expect(db.members[0]!.color).toBe('#94cafe');
     expect(db.calendars.map((c) => c.id)).toEqual(['o']);
     expect(db.calendars[0]!.account).toBe('');
     expect(db.settings.display.showSeconds).toBe(true);
@@ -366,6 +367,21 @@ describe('maintainTodos', () => {
 });
 
 describe('Migrationsschritte', () => {
+  it('v34 → 35: Personenfarben kräftiger – frühere Pastelltöne werden zur neuen Farbe gleichen Namens, eigene bleiben', () => {
+    const old = { ...seed(), version: 34, members: [
+      { id: 'm-1', name: 'A', color: '#B8D8F8', emoji: '' }, { id: 'm-2', name: 'B', color: '#fce7b2', emoji: '' }, { id: 'm-3', name: 'C', color: '#123456', emoji: '' },
+    ] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.members.map((m) => m.color)).toEqual(['#94cafe', '#fbd46d', '#123456']);
+  });
+
+  it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
+    const now = PASTELS.map((p) => p.hex);
+    for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);
+    expect(Object.keys(SOFT_TO_STRONG)).toHaveLength(PASTELS.length);
+  });
+
   it('lückenlos von Version 1 bis DB_VERSION – ein vergessener Schritt fällt hier auf', async () => {
     const { STEPS } = await import('./migrations.ts');
     const have = Object.keys(STEPS).map(Number).sort((a, b) => a - b);
@@ -375,7 +391,7 @@ describe('Migrationsschritte', () => {
 
 describe('seed', () => {
   it('neue Familie: Startfarben ohne Rotton (Rot heißt „Heute“)', () => {
-    const reds = ['#f8c4c1', '#f6c6dc']; // Koralle, Rosé
+    const reds = ['#ffa8a4', '#fca8d1']; // Koralle, Rosé
     for (const m of seed().members) expect(reds).not.toContain(m.color);
   });
 });

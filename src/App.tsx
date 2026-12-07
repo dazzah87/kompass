@@ -112,14 +112,8 @@ function Shell({ me }: { me: User }) {
   // Stundenplan abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen auf #/school landen im Kalender
   const schoolOff = s?.features.school === false;
   useEffect(() => { if (schoolOff && view === 'school') go('calendar'); }, [schoolOff, view, go]);
-  // Bildschirm wachhalten nach Geraete-Einstellung. Browser verlangen dafuer ein Tippen -> beim ersten Tippen anfordern.
-  useEffect(() => {
-    setWantAwake(prefs.awake);
-    if (!prefs.awake) return;
-    const first = () => setWantAwake(true);
-    window.addEventListener('pointerdown', first, { once: true });
-    return () => window.removeEventListener('pointerdown', first);
-  }, [prefs.awake]);
+  // Bildschirm wachhalten nach Geraete-Einstellung (angefordert wird beim naechsten Tippen, siehe lib/system.ts)
+  useEffect(() => { setWantAwake(prefs.awake); }, [prefs.awake]);
 
   // Wand-iPad: nach Eltern-PIN kurz Eltern-Rechte (Server prüft mit)
   const parent = useParentMode(me.role === 'display');

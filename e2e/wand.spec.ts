@@ -9,6 +9,16 @@ freshData();
 test.describe('Wand-Display (Kinder)', () => {
   test.use({ storageState: auth('wall') });
 
+  test('Kalender lässt sich nicht herunterziehen (kein Gummiband)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.tg-body, .month, .dn-col').first()).toBeVisible();
+    const modes = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.tg-body, .dn-col, .scroll')]
+      .map((el) => getComputedStyle(el).overscrollBehaviorY));
+    expect(modes.length).toBeGreaterThan(1);
+    for (const m of modes) expect(m).toBe('none');
+  });
+
   test('Aufgaben abhaken ja, löschen nein', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');

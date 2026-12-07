@@ -52,3 +52,9 @@ describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) 
     expect(ratio(mix(t['--evtext']!, bg, pct('--evmeta')), bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+it('Wand-iPad: nichts lässt sich herunterziehen – Seite und alle Scrollflächen ohne Gummiband', () => {
+  // body allein reicht nicht: Safari nimmt das Verhalten der Seite von html, Scrollflächen brauchen es selbst
+  const all = block('* { box-sizing');
+  expect(all).toContain('overscroll-behavior: none');
+});

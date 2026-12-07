@@ -142,7 +142,7 @@ export const api = {
   addTodo: (t: TodoInput & { title: string; list: TodoList }) => ok(client.todos.$post({ json: t })),
   updateTodo: (id: string, t: TodoInput) => ok(client.todos[':id'].$patch({ param: { id }, json: t })),
   deleteTodo: (id: string) => ok(client.todos[':id'].$delete({ param: { id } })),
-  clearDone: (list: TodoList) => ok(client.todos['clear-done'].$post({ json: { list } })),
+  clearDone: ({ list, ids }: { list: TodoList; ids: string[] }) => ok(client.todos['clear-done'].$post({ json: { list, ids } })),
   stars: () => ok(client.todos.stars.$get()),
   rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
 

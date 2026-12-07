@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { addDays, addMinutes, isSameDay, isWeekend, startOfDay } from 'date-fns';
+import { addDays, isSameDay, isWeekend, startOfDay } from 'date-fns';
 import { Plus } from 'lucide-react';
 import { conflictIds } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
@@ -48,7 +48,10 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
 
   const newAt = (day: Date, e: React.MouseEvent<HTMLDivElement>) => {
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
-    openEvent({ start: addMinutes(startOfDay(day), from * 60 + Math.floor((y / H) * 2) * 30) });
+    // Uhrzeit setzen statt Minuten addieren: am Tag der Zeitumstellung läge der Termin sonst 1 Std. daneben
+    const start = startOfDay(day);
+    start.setMinutes(from * 60 + Math.floor((y / H) * 2) * 30);
+    openEvent({ start });
   };
 
   return (
@@ -90,7 +93,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
                 ))}
                 </>; })()}
                 {isSameDay(d, now) && now.getHours() >= from && now.getHours() < to && (
-                  <div className="nowline" style={{ top: ((+now - +startOfDay(now)) / 3600_000 - from) * H }} />
+                  <div className="nowline" style={{ top: (now.getHours() + now.getMinutes() / 60 - from) * H }} />
                 )}
               </div>
             ))}

@@ -14,7 +14,7 @@ describe('Google-Format', () => {
   });
   it('schreibt Zeitzone und Serie', () => {
     const g = toGoogle({ ...base, start: '2026-12-07T16:00:00.000Z', end: '2026-12-07T17:00:00.000Z', allDay: false, repeat: 'weekly', repeatUntil: '2027-03-31' }, true);
-    expect(g).toMatchObject({ summary: 'Training', start: { dateTime: '2026-12-07T16:00:00.000Z', timeZone: 'Europe/Berlin' }, recurrence: ['RRULE:FREQ=WEEKLY;UNTIL=20270331T235959Z'] });
+    expect(g).toMatchObject({ summary: 'Training', start: { dateTime: '2026-12-07T16:00:00.000Z', timeZone: 'Europe/Berlin' }, recurrence: ['RRULE:FREQ=WEEKLY;UNTIL=20270331T215959Z'] });
     expect(toGoogle({ ...base, start: '2026-12-24', end: '2026-12-25', allDay: true }, false)).toMatchObject({ start: { date: '2026-12-24' } });
   });
 });

@@ -127,9 +127,11 @@ export const todoRoutes = new Hono<Env>()
     return ok(c);
   })
 
-  .post('/todos/clear-done', wallPin, json({ list: f.oneOf(LISTS) }), (c) => {
-    const { list } = c.req.valid('json');
-    getDb().todos = getDb().todos.filter((t) => !(t.done && t.list === list && t.repeat === 'none'));
+  // `ids`: nur diese (die gerade sichtbaren) – sonst verschwänden auch Erledigte, die der Personen-Filter ausblendet
+  .post('/todos/clear-done', wallPin, json({ list: f.oneOf(LISTS), ids: f.strings() }), (c) => {
+    const { list, ids } = c.req.valid('json');
+    const only = ids ? new Set(ids) : null;
+    getDb().todos = getDb().todos.filter((t) => !(t.done && t.list === list && t.repeat === 'none' && (!only || only.has(t.id))));
     save('todos');
     return ok(c);
   })

@@ -23,6 +23,12 @@ test.describe('Farbe für „Alle“', () => {
       await expect(card.getByRole('radio', { name: 'Meeresgrün' })).toHaveAttribute('aria-checked', 'true');
       await expect.poll(root).toBe('#80d6d0');
 
+      // Knopf „Alle“ oben: Ring in der Farbe (bei Grau ohne Ring)
+      const allBtn = page.getByRole('button', { name: 'Alle anzeigen' }).locator('.face');
+      if (name === 'iPad') {
+        await page.goto('/#/calendar');
+        await expect(allBtn).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+      }
       await page.goto('/#/chores');
       const col = page.locator('.board > section', { has: page.getByRole('heading', { name: 'Alle', exact: true }) });
       await expect(col).toHaveAttribute('style', /--c: ?#80d6d0/);
@@ -30,6 +36,10 @@ test.describe('Farbe für „Alle“', () => {
       await adminApi('/settings', { familyColor: '' }, 'PUT');
       await page.reload();
       await expect.poll(root).toBe('');
+      if (name === 'iPad') {
+        await page.goto('/#/calendar');
+        await expect(allBtn).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+      }
     });
   }
 });

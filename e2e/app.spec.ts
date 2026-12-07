@@ -164,7 +164,7 @@ test.describe('Absturzschutz', () => {
 
 test.describe('Tagwechsel', () => {
   test.use({ storageState: auth('admin') });
-  test('um Mitternacht: Kalender springt von „heute“ auf den neuen Tag, Aufgaben laden neu – ohne Neuladen der Seite', async ({ page }) => {
+  test('um Mitternacht: Kalender springt von „heute“ auf den neuen Tag, Termine laden neu – ohne Neuladen der Seite', async ({ page }) => {
     const late = new Date(); late.setHours(23, 59, 0, 0);
     await page.clock.install({ time: late });
     await page.setViewportSize(IPAD);
@@ -172,7 +172,8 @@ test.describe('Tagwechsel', () => {
     await page.getByRole('tablist', { name: 'Ansicht' }).getByRole('tab', { name: 'Tag', exact: true }).click();
     const pill = page.locator('.pills .pill.on');
     const today = await pill.innerText();
-    const reload = page.waitForRequest((r) => r.url().endsWith('/api/todos') && r.method() === 'GET');
+    // Kalender zeigt keine Aufgaben mehr (Personen oben ohne Ring) ⇒ die Termine sind die aktive Abfrage, die neu laden muss
+    const reload = page.waitForRequest((r) => new URL(r.url()).pathname === '/api/events' && r.method() === 'GET');
     await page.clock.runFor(2 * 60_000);
     await reload;
     await expect(pill).not.toHaveText(today);

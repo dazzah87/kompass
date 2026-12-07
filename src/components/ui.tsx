@@ -47,21 +47,21 @@ export function Face({ member }: { member: Member }) {
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute).
  *  Als Filter: `pressed` = an/aus für Vorleser, `active` = hervorgehoben („Alle“), `picked` = Haken-Abzeichen. */
-export function RingAvatar({ color, progress, children, onClick, dim, label, tag, pressed, active, picked }: {
-  color: string; progress: number; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
+export function RingAvatar({ color, progress, children, onClick, dim, label, tag, pressed, active, picked, ring = true }: {
+  color: string; progress: number; /** false = nur das Bild, ohne Fortschrittsring (Kopfzeile) */ ring?: boolean; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
   pressed?: boolean; active?: boolean; picked?: boolean;
 }) {
   const r = 28;
   const c = 2 * Math.PI * r;
   return (
-    <button type="button" className={`ring-btn press${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed}>
-      <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
+    <button type="button" className={`ring-btn press${ring ? '' : ' plain'}${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed}>
+      {ring && <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
         <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth="4" />
         {progress > 0 && (
           <circle cx="31" cy="31" r={r} fill="none" strokeWidth="4" strokeLinecap="round" style={{ stroke: `color-mix(in oklab, ${color} 68%, #000)` }}
             strokeDasharray={`${c * Math.min(1, progress)} ${c}`} />
         )}
-      </svg>
+      </svg>}
       <span className="face" style={cssVars({ '--c': color })}>{children}</span>
       {tag && <span className="tag">{tag}</span>}
       {picked && <span className="ring-badge" aria-hidden><Check size={12} strokeWidth={3.5} /></span>}

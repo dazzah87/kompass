@@ -72,7 +72,7 @@ export function periodLabel(view: CalView, anchor: Date, short = false): string 
 
 /** Beschriftung in der Kopfzeile: Zeitraum, bei Tag/Woche/2 Wochen auf Wunsch mit Kalenderwoche dahinter */
 export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo: boolean): string {
-  const kw = weekNo && view !== 'month' && !short ? ` · KW ${fmt(periodStart(view, anchor), 'I')}` : '';
+  const kw = weekNo && view !== 'month' ? ` · KW ${fmt(periodStart(view, anchor), 'I')}` : '';
   return periodLabel(view, anchor, short) + kw;
 }
 

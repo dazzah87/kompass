@@ -1,6 +1,8 @@
 /* ===== Rahmen: Petrol-Leiste (Kartenrand) + Kartenblatt ============== */
 .app {
-  height: 100dvh; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); background: var(--side);
+  /* fest an den Bildschirmrändern statt 100dvh: iPadOS rechnet die Höhe als Home-Bildschirm-App
+     ohne die Statusleiste – darunter blieb ein heller Streifen über die ganze Breite */
+  position: fixed; inset: 0; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); background: var(--side);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 [data-theme='wood'] .app {
@@ -71,7 +73,7 @@
 .period .pills { flex: 0 1 auto; }
 .period .pill.on { background: none; color: var(--text); font-size: var(--fs-xl); padding: 0 var(--space-3); }
 .period .kw { color: var(--muted); font-weight: var(--fw-medium); }
-/* iPad hochkant: etwas schmaler, KW weglassen – sonst passt der Zeitraum nicht ganz */
+/* iPad hochkant/kleineres iPad: Knöpfe etwas schmaler, Zeitraum kurz (s. CalendarControls) */
 @media (min-width: 761px) and (max-width: 1050px) {
   .ctl { padding: 0 var(--space-7); }
 }
@@ -88,6 +90,9 @@
   background: color-mix(in srgb, var(--c, var(--family)) 75%, var(--app)); color: var(--muted); border: 2px solid var(--app);
 }
 .ring-btn.dim { opacity: 0.38; }
+/* Kopfzeile: Personen ohne Ring, genau so groß wie Lupe und Zahnrad (.gear) */
+.ring-btn.plain { width: 48px; height: 48px; }
+.ring-btn.plain .face { width: 48px; height: 48px; border: 0; }
 /* Personen-Filter: „Alle“ hervorgehoben, Gewählte mit Haken, Ausgeblendete grau und kleiner */
 .family-bar { display: flex; align-items: center; gap: var(--space-3); }
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }

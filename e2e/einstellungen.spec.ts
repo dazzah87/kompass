@@ -18,6 +18,15 @@ test.describe('Einstellungen', () => {
     await expect(page).toHaveURL(/#\/chores$/);
   });
 
+  test('App füllt den Bildschirm bis ganz unten (kein heller Streifen am iPad)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const app = page.locator('.app');
+    await expect(app).toHaveCSS('position', 'fixed');
+    const box = await app.boundingBox();
+    expect(Math.round(box!.y + box!.height)).toBe(IPAD.height);
+  });
+
   test('Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche mittig', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

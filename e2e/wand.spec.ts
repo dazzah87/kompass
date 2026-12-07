@@ -51,7 +51,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const stars = async () => Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
     await page.waitForLoadState('networkidle'); // Sternzahl geladen (vorher kurz 0)
     const before = await stars();
-    const fam = day.locator('.kid-card', { has: page.getByLabel('Für alle') }).first();
+    const fam = day.locator('.kid-card', { has: page.locator('.for-all') }).first();
     await fam.click();
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
     await page.waitForTimeout(600); // bewusst wieder aufhaken (nicht als Doppel-Tipp)
@@ -112,14 +112,14 @@ test.describe('Wand-Display (Kinder)', () => {
     await day.getByRole('button', { name: 'Vorlesen' }).click();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch \d+ Aufgabe/);
     // Doppel-Tipp auf eine Karte (Kinderhände): bleibt abgehakt, der Stern bleibt
-    const card = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') }).first();
+    const card = day.locator('.kid-card:not(.done)', { hasNot: page.locator('.for-all') }).first();
     const title = (await card.locator('.label').textContent())!;
     await card.dblclick();
     const ticked = day.locator('.kid-card', { hasText: title }).first();
     await page.waitForTimeout(600);
     await expect(ticked).toHaveAttribute('aria-pressed', 'true');
     // zweiter Stern, falls noch eine Karte offen ist (im Gesamtlauf haben frühere Tests schon Sterne gesammelt)
-    const second = day.locator('.kid-card:not(.done)', { hasNot: page.getByLabel('Für alle') });
+    const second = day.locator('.kid-card:not(.done)', { hasNot: page.locator('.for-all') });
     if (await second.count()) await second.first().click();
     await expect(day.locator('.kid-stars')).toHaveText(/⭐ [1-9]/);
     await day.getByRole('button', { name: 'Belohnungen' }).click(); // eine Sternzahl oben, keine zweite am Knopf

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak } from '../../lib/speak';
-import { KID_RETRY } from '../../../shared/kidSay';
+import { cardSay, KID_RETRY, starsSay } from '../../../shared/kidSay';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
 import { countdownText, type Countdown } from '../../../shared/countdown';
@@ -49,9 +49,12 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         <span className="kid-face"><Face member={member} /></span>
         <div className="grow">
           <h2>Mein Tag</h2>
-          <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? 'Alles geschafft! 🎉' : `Noch ${open} von ${todos.length}`}</div>
+          <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? <>Alles geschafft! <span aria-hidden>🎉</span></> : `Noch ${open} von ${todos.length}`}</div>
         </div>
-        <div className="kid-stars" aria-label={`${big} Sterne${ranks ? '' : ' diese Woche'}`}>⭐ {big}{!ranks && <small>diese Woche</small>}</div>
+        <div className="kid-stars">
+          <span className="sr-only">{`Du hast ${starsSay(big, true)}${ranks ? '' : ' diese Woche'}.`}</span>
+          <span aria-hidden>⭐ {big}</span>{!ranks && <small aria-hidden>diese Woche</small>}
+        </div>
         {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${countdownText(soon)}`.trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
@@ -68,11 +71,12 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                 {list.map((t) => {
                   const { icon, text } = choreIcon(t.title);
                   return (
-                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}`} aria-pressed={t.done} onClick={() => tap(t)}>
+                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}`} aria-pressed={t.done} onClick={() => tap(t)}
+                      aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t) })}>
                       <span className="pic" aria-hidden>{icon}</span>
                       <span className="label">{text}</span>
                       {t.remind && <span className="when">{t.remind.time}</span>}
-                      {t.memberId === null && <span className="for-all" aria-label="Für alle"><Users size={16} /></span>}
+                      {t.memberId === null && <span className="for-all" aria-hidden><Users size={16} /></span>}
                       {later(t) && <span className="when">⭐ ab morgen</span>}
                       {burst === t.id && <span className="burst" aria-hidden>⭐</span>}
                     </button>

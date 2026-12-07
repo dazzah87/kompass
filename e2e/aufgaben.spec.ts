@@ -118,6 +118,10 @@ test.describe('Aufgaben & Listen', () => {
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await expect(day).toBeVisible();
     const before = Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
+    // VoiceOver: ganze Sätze, keine Zeichen wie „⭐“/„🎉“ (würden als „weißer mittelgroßer Stern“ vorgelesen)
+    const spoken = await day.ariaSnapshot();
+    expect(spoken).toContain(`Du hast ${before === 1 ? 'einen Stern' : `${before} Sterne`}`);
+    expect(spoken).not.toMatch(/⭐|🎉|🌙/);
     const card = day.locator('.kid-card:not(.done)').first();
     await card.click();
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
@@ -183,7 +187,7 @@ test.describe('Aufgaben & Listen', () => {
     await expect(page.locator('.kid-party')).toHaveCount(0); // Öffnen allein feiert nicht
     total = 10;
     await day.locator('.kid-card:not(.done)').first().click();
-    const party = page.getByRole('button', { name: /Befördert: Wanderer/ });
+    const party = page.getByRole('button', { name: /Du bist jetzt Wanderer/ });
     await expect(party).toBeVisible();
     await page.waitForTimeout(800);
     await page.screenshot({ path: 'test-results/befoerdert-ipad.png' });

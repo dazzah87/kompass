@@ -124,3 +124,12 @@ export function fitCount(bottoms: number[], limit: number, reserve: number): num
   if (lastBottom === undefined || lastBottom <= limit) return bottoms.length;
   return bottoms.filter((b) => b <= limit - reserve).length;
 }
+
+/** Ab dieser Hoehe (px) steht „von – bis“ in eigener Zeile ueber dem Titel; darunter nur der Beginn vor dem Titel. */
+export const TALL_PX = 80;
+
+/** Wie ein Termin im Zeitraster beschriftet wird: einzeilig („short“), Beginn vor dem Titel („inline“) oder Zeitspanne darueber („tall“). */
+export function blockMode(height: number): 'short' | 'inline' | 'tall' {
+  if (height < 44) return 'short';
+  return height < TALL_PX ? 'inline' : 'tall';
+}

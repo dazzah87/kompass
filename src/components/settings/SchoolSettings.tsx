@@ -5,7 +5,7 @@ import { useApp } from '../../ctx';
 import { useTimetables } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { schoolEditLink } from '../../lib/schoolLink';
-import { Face } from '../ui';
+import { cssVars, Face } from '../ui';
 import { Card } from './common';
 
 export function SchoolSettings() {
@@ -19,7 +19,7 @@ export function SchoolSettings() {
         const n = plans.filter((p) => p.memberId === m.id).length;
         return (
           <div key={m.id} className="list-item">
-            <span className="kid-face sm"><Face member={m} /></span>
+            <span className="kid-face sm" style={cssVars({ '--c': m.color })}><Face member={m} /></span>
             <div className="grow"><b>{m.name}</b><span className="hint">{n ? `${n} ${n === 1 ? 'Plan' : 'Pläne'}` : 'Noch kein Plan'}</span></div>
             <a className="btn ghost sm" href={n ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {n ? 'Ansehen' : 'Anlegen'}</a>
           </div>

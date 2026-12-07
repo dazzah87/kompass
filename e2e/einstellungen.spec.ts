@@ -147,6 +147,11 @@ test.describe('Einstellungen', () => {
     await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
     await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');
     await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
+    // Anleitung als gut sichtbarer Hinweis mit Info-Zeichen; Outlook nennt das Menü „Geteilte Kalender“
+    const howTo = page.getByRole('note', { name: 'So findest du den Link' });
+    await expect(howTo.locator('svg')).toBeVisible();
+    await page.locator('.seg button', { hasText: 'Outlook' }).click();
+    await expect(howTo).toContainText('Geteilte Kalender');
   });
 
   test('Geburtsdatum an der Person zeigt das Alter', async ({ page }) => {

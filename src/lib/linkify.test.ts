@@ -21,4 +21,8 @@ describe('linkify', () => {
     expect(links('outlook')).toEqual(['outlook.live.com']);
     expect(links('ics')).toEqual([]); // „https://- oder webcal://-Link“ ist keine Adresse
   });
+  it('Outlook-Anleitung nennt das Menü so, wie es in Outlook heißt', () => {
+    expect(PROVIDER_HELP.outlook).toContain('Geteilte Kalender');
+    expect(PROVIDER_HELP.outlook).not.toContain('Freigegebene');
+  });
 });

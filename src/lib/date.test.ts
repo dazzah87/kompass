@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clashLine, dayKey, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, headerLabel, segmentLabel, shiftPeriod, timeRange } from './date';
+import { clashLine, dayKey, dayTime, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, headerLabel, segmentLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
 
@@ -101,5 +101,18 @@ describe('timeRange über mehrere Tage', () => {
     expect(timeRange(e)).toBe('Do. 3.12., 15:00 – Fr. 4.12., 13:00 Uhr');
     expect(multiDay(e)).toBe(true);
     expect(multiDay({ ...e, end: new Date(2026, 11, 3, 16).toISOString() })).toBe(false);
+  });
+});
+
+describe('dayTime (Tagesliste am iPhone)', () => {
+  const ev = (start: Date, end: Date): CalendarEvent => ({ id: 'x', title: 'x', start: start.toISOString(), end: end.toISOString(), allDay: false, memberIds: [], origin: 'local', calendarId: null });
+  it('mehrtägig mit Uhrzeit: Beginn am ersten, Ende am letzten Tag, dazwischen ganztägig', () => {
+    const trip = ev(new Date(2027, 0, 13, 8), new Date(2027, 0, 15, 18));
+    expect(dayTime(trip, new Date(2027, 0, 13))).toEqual(['08:00', 'Beginn']);
+    expect(dayTime(trip, new Date(2027, 0, 14))).toEqual([null, 'ganztägig']);
+    expect(dayTime(trip, new Date(2027, 0, 15))).toEqual(['18:00', 'Ende']);
+  });
+  it('normaler Termin: von / bis', () => {
+    expect(dayTime(ev(new Date(2027, 0, 13, 8), new Date(2027, 0, 13, 9, 30)), new Date(2027, 0, 13))).toEqual(['08:00', '09:30']);
   });
 });

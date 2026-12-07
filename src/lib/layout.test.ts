@@ -75,6 +75,30 @@ describe('allDayBars', () => {
   });
 });
 
+describe('mehrtägige Termine mit Uhrzeit (ab 24 Std.) als Balken', () => {
+  const t = (d: number, h: number) => new Date(2026, 9, d, h).toISOString();
+  const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, 26 + i)); // Mo 26.10. – So 01.11.2026
+  const trip = ev('reise', t(28, 8), t(30, 18)); // Mi 8:00 – Fr 18:00
+
+  it('Monat/2 Wochen: durchgehender Balken Mi–Fr statt Eintrag je Tag', () => {
+    const { bars } = weekBars([trip], week);
+    expect(bars.map((b) => [b.e.id, b.col, b.span, b.cutStart, b.cutEnd])).toEqual([['reise', 3, 3, false, false]]);
+  });
+  it('Woche: steht oben bei den Ganztags-Terminen, nicht im Zeitraster', () => {
+    expect(allDayBars([trip], week).map((b) => [b.col, b.span])).toEqual([[3, 3]]);
+    expect(layoutDay([trip], new Date(2026, 9, 29), 60)).toEqual([]);
+  });
+  it('endet um 0:00 ⇒ der Folgetag gehört nicht mehr dazu', () => {
+    expect(allDayBars([ev('wochenende', t(31, 0), t(33, 0))], week).map((b) => [b.col, b.span])).toEqual([[6, 2]]);
+  });
+  it('kürzer als 24 Std. (z. B. über Nacht) bleibt im Zeitraster', () => {
+    const night = ev('nacht', t(28, 20), t(29, 9));
+    expect(weekBars([night], week).bars).toEqual([]);
+    expect(allDayBars([night], week)).toEqual([]);
+    expect(layoutDay([night], new Date(2026, 9, 28), 60)).toHaveLength(1);
+  });
+});
+
 describe('fitCount (Monats-Kachel)', () => {
   it('zeigt alle, wenn alles passt', () => {
     expect(fitCount([30, 60, 90], 100, 16)).toBe(3);

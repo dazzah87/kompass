@@ -36,7 +36,7 @@ test.describe('Wand-Display (Kinder)', () => {
   test('sieht den Stundenplan, kann ihn aber nicht bearbeiten', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
-    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
+    await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expect(page.locator('.tt-line', { hasText: 'Mathe' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
   });

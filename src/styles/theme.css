@@ -17,7 +17,7 @@
 }
 :root {
   --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --side-w: 90px;
+  --side-w: 82px;
   --hour: 58px;
   --gut: 46px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */

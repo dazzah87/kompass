@@ -12,13 +12,12 @@
   background-size: 900px 700px, auto;
 }
 .side { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-9) 0; gap: var(--space-3); min-height: 0; }
-.logo { display: grid; place-items: center; margin: 0 auto var(--space-11); width: 56px; height: 56px; border-radius: var(--radius-xl); }
+.logo { display: grid; place-items: center; margin: 0 auto var(--space-8); width: 56px; height: 56px; border-radius: var(--radius-xl); }
 .nav-btn {
-  display: grid; justify-items: center; gap: 5px; padding: var(--space-6) 0 var(--space-5); color: var(--side-text);
+  display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5) 0 var(--space-4); color: var(--side-text);
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.01em; position: relative;
 }
 .nav-btn.active { color: var(--side-active); }
-.nav-label .short { display: none; }
 /* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
 .nav-btn.active::after {
   content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 0; height: 0;
@@ -28,8 +27,10 @@
 .side-tool { width: 48px; height: 48px; margin: 0 auto var(--space-6); display: grid; place-items: center; color: var(--side-text); border-radius: var(--radius-lg); }
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */
-  width: 60px; height: 60px; border-radius: var(--radius-xl); margin: 0 auto; background: var(--brass); color: #1d1606;
-  display: grid; place-items: center; box-shadow: 0 8px 18px color-mix(in srgb, var(--brass) 35%, transparent);
+  /* rund mit weißem Rand, Haarlinie und Schatten: hebt sich ab und sieht drückbar aus (auch auf hellem Papier am iPhone) */
+  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto; background: var(--brass); color: #1d1606;
+  display: grid; place-items: center; border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 8px 20px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.16);
 }
 .main {
   background: var(--app); display: flex; flex-direction: column; min-width: 0; min-height: 0;
@@ -126,12 +127,10 @@
   .side { min-width: 0; overflow: hidden; }
   .nav-btn { border-radius: var(--radius-xl); padding: var(--space-4) var(--space-1) var(--space-3); flex: 1 1 0; min-width: 0; font-size: var(--fs-2xs); }
   .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü; kurze Namen (Stundenplan ⇒ Schule) */
+  /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
   .nav-extra { display: none; }
-  .nav-label .long { display: none; }
-  .nav-label .short { display: inline; }
   .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--brass); border-bottom: 0; }
-  .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-fab); width: 58px; height: 58px; }
+  .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-fab); width: 60px; height: 60px; }
   .hdr { flex-wrap: wrap; gap: var(--space-4); }
   .hdr-title { font-size: var(--fs-4xl); }
   .hdr-ctrl { margin-top: var(--space-3); gap: var(--space-3); }

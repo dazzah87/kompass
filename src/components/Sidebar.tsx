@@ -31,10 +31,10 @@ export function Sidebar() {
   return (
     <nav className="side" aria-label="Navigation">
       <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
-      {items.map(({ v, label, short, icon: Icon }, i) => (
+      {items.map(({ v, label, icon: Icon }, i) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`} onClick={() => go(v)}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
-          <span className="nav-label">{short ? <><span className="long">{label}</span><span className="short">{short}</span></> : label}</span>
+          <span className="nav-label">{label}</span>
         </button>
       ))}
       {/* Wand-iPad: „Mein Tag“ direkt, ohne Umweg über die Aufgaben */}

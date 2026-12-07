@@ -63,7 +63,7 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await page.route('**/api/events?*', async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as object[];
-      list.push({ id: 'f1:spiel@test:1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'feed', calendarId: 'f1', calendarName: 'Google' });
+      list.push({ id: 'f1:spiel@test:1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: 'Block C, Reihe 12<br>Ausweis mitbringen' });
       return r.fulfill({ response: res, json: list });
     });
     await page.goto('/#/calendar');
@@ -74,6 +74,10 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await who.getByRole('button', { name: /Nutzer 3/ }).click();
     await expect(who.getByRole('button', { name: /Nutzer 3/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.modal')).toContainText('bitte dort bearbeiten');
+    // Beschreibung aus dem Kalender ist als Notiz gekennzeichnet
+    const notes = page.locator('.modal .ev-notes');
+    await expect(notes.locator('.ev-notes-label')).toHaveText('Notiz');
+    await expect(notes.locator('p')).toHaveText('Block C, Reihe 12\nAusweis mitbringen');
     await page.screenshot({ path: 'test-results/fuer-wen-link-iPad.png' });
     expect(sent.map((s) => (s.body as { memberIds: string[] }).memberIds)).toEqual([['m-1'], ['m-1', 'm-3']]);
   });

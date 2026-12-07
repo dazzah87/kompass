@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
 import type { ThemeName } from '../../../shared/types';
+import { CAL_VIEWS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { VIEW_LABEL } from '../../lib/date';
-import { fullscreenSupported, isAwake, isFullscreen, isStandalone, toggleFullscreen } from '../../lib/system';
-import { Switch } from '../ui';
 import { Card, HourRange, Seg, SetRow } from './common';
+import { ScreenSettings } from './ScreenSettings';
 
 const THEMES: { id: ThemeName; label: string; bg: string }[] = [
   { id: 'light', label: 'Hell', bg: '#ffffff' },
@@ -13,71 +12,56 @@ const THEMES: { id: ThemeName; label: string; bg: string }[] = [
   { id: 'wood', label: 'Holz', bg: 'linear-gradient(135deg,#8d5d36,#5f3b20)' },
   { id: 'auto', label: 'Auto', bg: 'linear-gradient(90deg,#fff 50%,#181b22 50%)' },
 ];
+const THEME_BG = Object.fromEntries(THEMES.map((t) => [t.id, t.bg])) as Record<ThemeName, string>;
 const THEME_LABEL = Object.fromEntries(THEMES.map((t) => [t.id, t.label])) as Record<ThemeName, string>;
 
-/** Vollbild an/aus – folgt auch dem Verlassen per Wischgeste/Esc */
-function useFullscreen(): [boolean, () => void] {
-  const [on, setOn] = useState(isFullscreen);
-  useEffect(() => {
-    const f = () => setOn(isFullscreen());
-    document.addEventListener('fullscreenchange', f);
-    document.addEventListener('webkitfullscreenchange', f);
-    return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); };
-  }, []);
-  return [on, () => void toggleFullscreen()];
-}
-
-/** Reiter „Anzeige“: fuer alle Geraete (Design der Familie, Ruhezeit) und was nur dieses Geraet betrifft – gross und touch-freundlich. */
+/** Reiter „Anzeige“: nach Thema geordnet (Design, Kalender, Nachts, Bildschirm). In jeder Karte zuerst, was
+ *  dieses Geraet betrifft; darunter fuer Eltern die Vorgabe der Familie (Schild „Alle Geraete“). „Familie“ am
+ *  Geraet heisst: die Vorgabe der Familie uebernehmen. */
 export function DisplaySettings() {
   const { settings, prefs, setPrefs, canManage } = useApp();
   const save = useSaveSettings();
-  const [fs, toggleFs] = useFullscreen();
+  const usesAuto = settings.theme === 'auto' || prefs.theme === 'auto';
+  const tiles: { id: 'family' | ThemeName; label: string; bg: string }[] = [
+    { id: 'family', label: 'Familie', bg: THEME_BG[settings.theme] }, ...THEMES,
+  ];
   return (
     <>
-      <Card title="Für alle Geräte" hint="Design der Familie und Ruhezeit – jedes Gerät kann unten beim Design abweichen.">
-        <div className="tiles">
-          {THEMES.map((t) => (
-            <button key={t.id} className={`tile press${settings.theme === t.id ? ' on' : ''}`} aria-pressed={settings.theme === t.id} onClick={() => save.mutate({ theme: t.id })}>
+      <Card title="Design" hint={`Für dieses Gerät. „Familie“ übernimmt das Design der Familie (${THEME_LABEL[settings.theme]}).`}>
+        <div className="tiles five" role="radiogroup" aria-label="Design auf diesem Gerät">
+          {tiles.map((t) => (
+            <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`tile press${prefs.theme === t.id ? ' on' : ''}`} onClick={() => setPrefs({ theme: t.id })}>
               <i style={{ background: t.bg }} />{t.label}
             </button>
           ))}
         </div>
         {canManage && (
-          <SetRow title="Auto: dunkel" hint="Nachts dunkel, tagsüber hell">
+          <SetRow title="Design der Familie" family hint="Für alle Geräte, die „Familie“ gewählt haben">
+            <Seg value={settings.theme} onChange={(theme) => save.mutate({ theme })} options={THEMES.map((t) => [t.id, t.label])} />
+          </SetRow>
+        )}
+        {canManage && usesAuto && (
+          <SetRow title="Auto: dunkel" family hint="Nachts dunkel, tagsüber hell">
             <HourRange label="Dunkel" from={settings.autoDark.from} to={settings.autoDark.to}
               onFrom={(v) => save.mutate({ autoDark: { from: v } })} onTo={(v) => save.mutate({ autoDark: { to: v } })} />
           </SetRow>
         )}
-        {canManage && (
-          <SetRow title="Ruhezeit" hint="Nachts große gedimmte Uhr + nächster Termin (je Gerät unten an/aus)">
-            <HourRange label="Ruhemodus" from={settings.display.quiet.from} to={settings.display.quiet.to}
-              onFrom={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...settings.display.quiet, to: v } } })} />
-          </SetRow>
-        )}
       </Card>
-      <Card title="Nur dieses Gerät">
-        <SetRow title="Design" hint={`Familie: ${THEME_LABEL[settings.theme]}`}>
-          <Seg value={prefs.theme} onChange={(theme) => setPrefs({ theme })}
-            options={[['family', 'Familie'], ['light', 'Hell'], ['dark', 'Dunkel'], ['wood', 'Holz'], ['auto', 'Auto']]} />
-        </SetRow>
-        <SetRow title="Startansicht" hint={`Familie: ${VIEW_LABEL[settings.calendar.defaultView]}`}>
+      <Card title="Kalender">
+        <SetRow title="Startansicht" hint={`„Familie“ = ${VIEW_LABEL[settings.calendar.defaultView]}`}>
           <Seg value={prefs.view} onChange={(view) => setPrefs({ view })}
             options={[['family', 'Familie'], ['day', 'Tag'], ['week', 'Woche'], ['2week', '2 Wochen'], ['month', 'Monat']]} />
         </SetRow>
+        {canManage && (
+          <SetRow title="Startansicht der Familie" family hint="Für alle Geräte, die „Familie“ gewählt haben">
+            <Seg value={settings.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} />
+          </SetRow>
+        )}
         <SetRow title="Größe im Kalender" hint="Höhe einer Stunde">
           <Seg value={prefs.density} onChange={(density) => setPrefs({ density })} options={[['compact', 'Kompakt'], ['normal', 'Normal'], ['large', 'Groß']]} />
         </SetRow>
-        <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
-          <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
-        </SetRow>
-        <SetRow title="Ruhemodus nachts" hint={`${settings.display.quiet.from}–${settings.display.quiet.to} Uhr · Auto = nur am Wand-iPad`}>
-          <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
-        </SetRow>
-        {fullscreenSupported() && !isStandalone() && (
-          <SetRow title="Vollbild" hint="Ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
-        )}
-        <p className="hint" style={{ marginBottom: 0 }}>Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
       </Card>
+      <ScreenSettings />
     </>
   );
 }

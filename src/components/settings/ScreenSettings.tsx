@@ -1,0 +1,58 @@
+// Reiter „Anzeige“, untere Karten: „Nachts“ (Ruhemodus + Uhrzeit) und „Bildschirm“ (wachhalten, Vollbild, Uhr, Rueckkehr).
+import { useEffect, useState } from 'react';
+import { useApp } from '../../ctx';
+import { useSaveSettings } from '../../hooks';
+import { fullscreenSupported, isAwake, isFullscreen, isStandalone, toggleFullscreen } from '../../lib/system';
+import { Switch } from '../ui';
+import { Card, HourRange, NumberInput, Seg, SetRow } from './common';
+
+/** Vollbild an/aus – folgt auch dem Verlassen per Wischgeste/Esc */
+function useFullscreen(): [boolean, () => void] {
+  const [on, setOn] = useState(isFullscreen);
+  useEffect(() => {
+    const f = () => setOn(isFullscreen());
+    document.addEventListener('fullscreenchange', f);
+    document.addEventListener('webkitfullscreenchange', f);
+    return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); };
+  }, []);
+  return [on, () => void toggleFullscreen()];
+}
+
+export function ScreenSettings() {
+  const { settings: s, prefs, setPrefs, canManage } = useApp();
+  const save = useSaveSettings();
+  const [fs, toggleFs] = useFullscreen();
+  const q = s.display.quiet;
+  return (
+    <>
+      <Card title="Nachts" hint="Ruhemodus: große, gedimmte Uhr und der nächste Termin.">
+        <SetRow title="Ruhemodus" hint={`${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}>
+          <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
+        </SetRow>
+        {canManage && (
+          <SetRow title="Ruhezeit" family>
+            <HourRange label="Ruhemodus" from={q.from} to={q.to}
+              onFrom={(v) => save.mutate({ display: { quiet: { ...q, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...q, to: v } } })} />
+          </SetRow>
+        )}
+      </Card>
+      <Card title="Bildschirm">
+        <SetRow title="Bildschirm wachhalten" hint={!prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt' : isAwake() ? 'An' : 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'}>
+          <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
+        </SetRow>
+        {fullscreenSupported() && !isStandalone() && (
+          <SetRow title="Vollbild" hint="Ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
+        )}
+        {canManage && (
+          <SetRow title="Uhr mit Sekunden" family><Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" /></SetRow>
+        )}
+        {canManage && (
+          <SetRow title="Zurück zur Startansicht" family hint="Minuten ohne Berührung, danach „Kalender, heute“ (0 = nie)">
+            <NumberInput value={s.display.idleMinutes} min={0} max={120} label="Minuten" onChange={(v) => save.mutate({ display: { idleMinutes: v } })} />
+          </SetRow>
+        )}
+        <p className="hint" style={{ marginBottom: 0 }}>Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
+      </Card>
+    </>
+  );
+}

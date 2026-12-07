@@ -61,7 +61,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Familie) |
 | Kalender-Links (iCal) | der jeweilige Anbieter | Abruf des Links | nur eingetragene Links |
 | Feiertage & Schulferien | [OpenHolidays](https://www.openholidaysapi.org) (vom Server) | nur das Bundesland-Kürzel, z. B. „BE“ | Einstellungen → Kalender (Feiertage/Ferien aus) |
-| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Funktionen → „Wetter“ |
+| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Karte „Wetter“ |
 | Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
 | Erinnerungen aufs Handy (auch „Belohnung eingelöst“) | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
 | Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank und Personenfotos, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
@@ -79,7 +79,7 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
 Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
-Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Verwaltung** (bei „Erweitert“: Konten für alle und fürs iPad, Daten & Sicherung).
+Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Verwaltung** (nur Verwalter: Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
 
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.

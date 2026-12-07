@@ -65,7 +65,6 @@ test.describe('App', () => {
   test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click(); // anfangs aus
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await page.locator('.pane .card').getByRole('button', { name: 'Passwort' }).first().click();
     const bg = page.locator('.modal-bg');

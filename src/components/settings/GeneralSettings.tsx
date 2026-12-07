@@ -4,9 +4,9 @@ import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
-import { Card, NumberInput, Seg, SetRow } from './common';
+import { Card, Seg, SetRow } from './common';
 
-/** Reiter „Allgemein“: Familienname, Uhr, Rueckkehr zur Startansicht; welche Bereiche es gibt (Funktionen);
+/** Reiter „Allgemein“: Familienname; welche Bereiche es gibt (Funktionen); (Uhr, Rueckkehr: Reiter „Anzeige“)
  *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
  *  Jede Aenderung wird sofort gespeichert. */
 export function GeneralSettings() {
@@ -18,13 +18,9 @@ export function GeneralSettings() {
 
   return (
     <>
-      <Card title="Allgemein">
+      <Card title="Familienname">
         <div className="field"><label htmlFor="fn">Name der Familie (oben im Kalender)</label>
           <input id="fn" key={s.familyName} defaultValue={s.familyName} maxLength={40} onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })} /></div>
-        <SetRow title="Uhr mit Sekunden"><Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" /></SetRow>
-        <SetRow title="Zurück zur Startansicht" hint="Minuten ohne Berührung, danach „Kalender, heute“ (0 = nie)">
-          <NumberInput value={s.display.idleMinutes} min={0} max={120} label="Minuten" onChange={(v) => save.mutate({ display: { idleMinutes: v } })} />
-        </SetRow>
       </Card>
 
       <Card title="Funktionen" hint="Was es in Kompass gibt. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert.">

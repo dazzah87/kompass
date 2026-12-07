@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
@@ -10,8 +10,9 @@ import { PhoneSetup } from './PhoneSetup';
 import { ReminderSettings } from './ReminderSettings';
 import { Field } from '../ui';
 
-/** Reihenfolge: wer bin ich → Profil → Erinnerungen → Sicherheit → Abmelden (zerstoererisch, daher zuletzt) */
-export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
+/** Reiter „Konto“ – nur, was mich selbst betrifft. Reihenfolge: wer bin ich → Profil → Handy → Erinnerungen →
+ *  Sicherheit → Abmelden (zerstoererisch, daher zuletzt). API-Schluessel: Reiter „Verwaltung“. */
+export function AccountSettings() {
   const { me, members } = useApp();
   const qc = useQueryClient();
   const [cur, setCur] = useState('');
@@ -24,9 +25,6 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
   });
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: api.sessions });
   const revoke = useMutation({ mutationFn: api.revokeSession, onSuccess: () => qc.invalidateQueries({ queryKey: ['sessions'] }) });
-  const [tokName, setTokName] = useState('');
-  const [newToken, setNewToken] = useState<string | null>(null);
-  const tok = useMutation({ mutationFn: () => api.createToken(tokName || 'API-Token'), onSuccess: (r) => { setNewToken(r.token); setTokName(''); void qc.invalidateQueries({ queryKey: ['sessions'] }); } });
   const logout = useMutation({ mutationFn: api.logout, onSettled: () => qc.invalidateQueries() });
   const canEdit = me.role !== 'display';
   const myPerson = members.find((m) => m.id === me.memberId);
@@ -53,7 +51,7 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
           </form>
         </Card>
       )}
-      <Card title={advanced ? 'Angemeldete Geräte & App-Zugänge' : 'Angemeldete Geräte'}>
+      <Card title="Angemeldete Geräte">
         {(sessions.data ?? []).map((s) => (
           <div className="list-item" key={s.id}>
             <div className="grow">
@@ -63,22 +61,6 @@ export function AccountSettings({ advanced = false }: { advanced?: boolean }) {
             {!s.current && <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>Abmelden</button>}
           </div>
         ))}
-        {canEdit && advanced && (
-          <>
-            <div className="sep">Neuer API-Schlüssel (iOS-App, Kurzbefehle)</div>
-            <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
-              <input value={tokName} onChange={(e) => setTokName(e.target.value)} placeholder="Name, z. B. Kurzbefehle iPhone" aria-label="Name des Schlüssels" maxLength={60} />
-              <button className="btn" type="submit"><KeyRound size={18} /> Erzeugen</button>
-            </form>
-            {newToken && (
-              <div className="note">
-                <b>Nur jetzt sichtbar – bitte sicher speichern:</b>
-                <div className="secret" style={{ marginTop: 6 }}>{newToken}</div>
-                <p className="hint" style={{ margin: '6px 0 0' }}>Verwendung: <code>Authorization: Bearer …</code> – siehe docs/API.md</p>
-              </div>
-            )}
-          </>
-        )}
       </Card>
       <button className="btn danger logout" data-testid="logout" onClick={() => logout.mutate()}><LogOut size={18} /> Abmelden</button>
     </>

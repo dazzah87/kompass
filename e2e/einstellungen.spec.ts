@@ -154,7 +154,6 @@ test.describe('Einstellungen', () => {
   test('Sicherung am zweiten Ort: Stand unter „Verwaltung“, Hinweis bei Problem führt dorthin', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.getByRole('switch', { name: 'Erweiterte Einstellungen' }).click();
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
     // eingerichtet, aber Ordner fehlt (simuliert)
@@ -300,8 +299,8 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    for (const title of ['Design', 'Startansicht']) {
-      const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}$`) }) });
+    for (const title of ['Design der Familie', 'Startansicht']) {
+      const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
       expect(new Set(tops).size, `${title}: eine Reihe`).toBe(1);
       const [seg, card] = [await row.locator('.seg').boundingBox(), await page.locator('.card', { has: row }).boundingBox()];
@@ -318,7 +317,6 @@ test.describe('Einstellungen', () => {
     const u = await adminApi('/users', { username: 'nutzer9', displayName: 'Nutzer 9', role: 'admin', password: 'nutzer9-passwort-1', memberId: null, createPerson: false }) as { id: string };
     const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
-    await page.addInitScript(() => localStorage.setItem('pk.advanced', '1'));
     await page.goto('/');
     await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer9', password: 'nutzer9-passwort-1' }) }));
     await page.goto('/#/settings');
@@ -331,25 +329,65 @@ test.describe('Einstellungen', () => {
     await adminApi(`/users/${u.id}`, undefined, 'DELETE');
   });
 
-  test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel nur „Erweitert“', async ({ page }) => {
+  test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
-    const setAdv = async (on: boolean) => { if ((await adv.getAttribute('aria-checked')) !== String(on)) await adv.click(); };
-    await setAdv(false);
-    // je Bereich ein Reiter, für Eltern immer – auch ohne „Erweitert“; keine doppelten Schalter unter „Anzeige“
-    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/]);
+    // kein „Erweitert“-Schalter mehr: der Verwalter sieht „Verwaltung“ immer
+    await expect(page.getByRole('switch', { name: 'Erweiterte Einstellungen' })).toHaveCount(0);
+    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     await expect(page.getByRole('switch', { name: 'Essensplaner' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Konto' }).click();
-    await expect(page.getByText('Neuer API-Schlüssel')).toHaveCount(0);
+    await expect(page.getByText('API-Schlüssel')).toHaveCount(0);
     const logout = page.getByTestId('logout');
     const cards = await page.locator('.pane .card').evaluateAll((cs) => Math.max(...cs.map((c) => c.getBoundingClientRect().bottom)));
     expect((await logout.boundingBox())!.y).toBeGreaterThan(cards); // nach allen Karten
     expect((await logout.boundingBox())!.width).toBeLessThanOrEqual(320); // am iPad nicht bildschirmbreit
-    await setAdv(true);
-    await expect(page.getByText('Neuer API-Schlüssel')).toBeVisible();
-    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
+    await expect(page.locator('.card h2', { hasText: 'API-Schlüssel' })).toBeVisible();
+  });
+
+  test('Anzeige nach Themen: Gerät oben, Familie darunter mit Schild „Alle Geräte“; Design nur einmal', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await expect(page.locator('.pane .card h2')).toHaveText(['Design', 'Kalender', 'Nachts', 'Bildschirm']);
+    // jede Einstellung genau einmal (früher: Design und Ruhezeit je zweimal, in „Für alle Geräte“ und „Nur dieses Gerät“)
+    for (const t of ['Für alle Geräte', 'Nur dieses Gerät']) await expect(page.locator('.card h2', { hasText: t })).toHaveCount(0);
+    for (const t of ['Startansicht der Familie', 'Ruhezeit', 'Uhr mit Sekunden', 'Zurück zur Startansicht']) {
+      await expect(page.locator('.set-row', { hasText: t }).first().locator('.scope')).toHaveText('Alle Geräte');
+    }
+    for (const t of ['Größe im Kalender', 'Bildschirm wachhalten']) await expect(page.locator('.set-row', { hasText: t }).locator('.scope')).toHaveCount(0);
+    // Design dieses Geräts: Kachel wählen, „Familie“ übernimmt wieder
+    const tiles = page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' });
+    await tiles.getByRole('radio', { name: 'Holz' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'wood');
+    await tiles.getByRole('radio', { name: 'Familie' }).click();
+    await expect(tiles.getByRole('radio', { name: 'Familie' })).toHaveAttribute('aria-checked', 'true');
+    // „Uhr“ und „Zurück zur Startansicht“ stehen nicht mehr unter „Allgemein“, die Startansicht nicht mehr unter „Kalender“
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await expect(page.getByRole('switch', { name: 'Uhr mit Sekunden' })).toHaveCount(0);
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await expect(page.locator('.set-row', { hasText: 'Startansicht' })).toHaveCount(0);
+    await page.screenshot({ path: 'test-results/anzeige-themen-ipad.png' });
+  });
+
+  test('Schulferien: Bundesländer als offizielle Kürzel, voller Name für Vorlesen', async ({ page }) => {
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Kalender' }).click();
+      const sw = page.getByRole('switch', { name: 'Schulferien anzeigen' });
+      if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click();
+      const group = page.getByRole('group', { name: 'Schulferien-Bundesländer' });
+      await expect(group.locator('button')).toHaveCount(16);
+      await expect(group.locator('button').first()).toHaveText('BW');
+      await expect(group.getByRole('button', { name: 'Baden-Württemberg' })).toBeVisible();
+      const rows = await group.locator('button').evaluateAll((bs) => new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size);
+      expect(rows, 'gleichmäßige Reihen').toBe(size === IPAD ? 2 : 4);
+      const h = await group.locator('button').evaluateAll((bs) => Math.min(...bs.map((b) => b.getBoundingClientRect().height)));
+      expect(h).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
@@ -404,14 +442,10 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/handy-ipad.png' });
   });
 
-  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
+  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; alte Reiter werden umgelenkt', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
-    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
-    await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus, auch am großen Bildschirm
-    await expect(page.locator('.tab', { hasText: 'Verwaltung' })).toHaveCount(0);
-    await adv.click();
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     // zum Kalender und zurück: wieder „Verwaltung“ (auch nach Neuladen)
     await page.goto('/#/calendar');
@@ -419,14 +453,16 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
     await page.reload();
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
-    await adv.click(); // aus ⇒ Verwaltung verschwindet ⇒ Allgemein
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
-    await adv.click();
     // gemerkter Reiter aus früheren Versionen (z. B. „Stundenplan“) ⇒ der heutige („Kinder“)
     await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'school'));
     await page.reload();
     await expect(page.locator('.tab.on')).toHaveText(/Kinder/);
+    // unbekannter Reiter ⇒ wieder der erste
+    await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'gibtsnicht'));
+    await page.reload();
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
   });
+
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.setViewportSize(IPAD);

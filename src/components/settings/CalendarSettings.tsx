@@ -1,10 +1,8 @@
 // Reiter „Kalender“: wie der Kalender fuer alle aussieht + Feiertage und Schulferien.
-import { CAL_VIEWS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
-import { VIEW_LABEL } from '../../lib/date';
 import { Switch } from '../ui';
-import { Card, HourRange, Seg, SetRow } from './common';
+import { Card, HourRange, SetRow } from './common';
 import { HolidaySettings } from './HolidaySettings';
 
 export function CalendarSettings() {
@@ -12,8 +10,7 @@ export function CalendarSettings() {
   const save = useSaveSettings();
   return (
     <>
-      <Card title="Kalender" hint="Gilt für alle Geräte; Design und Größe je Gerät unter „Anzeige“.">
-        <SetRow title="Startansicht" hint="Für alle Geräte, die unter Anzeige „Familie“ haben"><Seg value={s.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} /></SetRow>
+      <Card title="Kalender" hint="Gilt für alle Geräte. Startansicht, Design und Größe stehen unter „Anzeige“.">
         <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
           <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
             onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />

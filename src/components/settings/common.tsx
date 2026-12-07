@@ -16,11 +16,12 @@ export function Card({ title, children, hint }: { title: string; children: React
   );
 }
 
-/** Eine Einstellungs-Zeile: Titel/Erklaerung links, Bedienelement rechts */
-export function SetRow({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+/** Eine Einstellungs-Zeile: Titel/Erklaerung links, Bedienelement rechts.
+ *  `family`: gilt fuer alle Geraete der Familie (sonst nur dieses Geraet) – kleines Schild am Titel. */
+export function SetRow({ title, hint, family, children }: { title: string; hint?: ReactNode; family?: boolean; children: ReactNode }) {
   return (
     <div className="set-row">
-      <div className="grow"><b>{title}</b>{hint && <span className="hint">{hint}</span>}</div>
+      <div className="grow"><b>{title}{family && <span className="scope">Alle Geräte</span>}</b>{hint && <span className="hint">{hint}</span>}</div>
       {children}
     </div>
   );

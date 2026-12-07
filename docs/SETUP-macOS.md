@@ -49,7 +49,7 @@ Alternativ im Terminal: `sudo pmset -c sleep 0` (nur am Netzteil).
 ## 3. Ersteinrichtung
 
 1. Im Browser am Mac `http://localhost:8787` öffnen, Einrichtungscode eingeben und den **Superadmin** anlegen.
-2. Einstellungen → Schalter **Erweitert** → **Logins**:
+2. Einstellungen → **Verwaltung** → **Logins**:
    - für dich und deine Frau je ein Login mit Rolle **Elternteil** (legt automatisch eure Person an),
    - für das iPad ein Login mit Rolle **Wand-Display**.
 3. Einstellungen → **Familie** → Person hinzufügen, z. B. ein Kind ohne eigene E-Mail (ohne Login). Seine Termine tragt ihr im Dashboard ein und wählt bei „Für wen?“ diese Person aus.
@@ -153,7 +153,7 @@ BACKUP_DIR="/Users/<name>/Library/Mobile Documents/com~apple~CloudDocs/Kompass-S
 BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
 ```
 
-Danach `npm run update`. Unter Einstellungen → Erweitert → **Daten** steht, wann zuletzt gesichert wurde. Klappt es nicht (Ordner fehlt, Stick abgezogen) oder kam 2 Tage nichts Neues, erscheint ein Hinweis am Zahnrad.
+Danach `npm run update`. Unter Einstellungen → **Verwaltung** → **Sicherung am zweiten Ort** steht, wann zuletzt gesichert wurde. Klappt es nicht (Ordner fehlt, Stick abgezogen) oder kam 2 Tage nichts Neues, erscheint ein Hinweis am Zahnrad.
 **Das Passwort gut aufheben** (z. B. im Passwort-Manager) – ohne lässt sich die Sicherung nicht öffnen.
 
 ### Zurückspielen
@@ -173,4 +173,4 @@ cd ~/Developer/Kompass && npm run restore -- --probe "<Pfad zur neuesten kompass
 ```
 
 Kommt „✔ Probelauf geklappt“ mit der richtigen Zahl an Personen und Fotos, ist die Sicherung in Ordnung. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
-Zusätzlich: Einstellungen → Erweitert → **Daten** → JSON-Sicherung herunterladen.
+Zusätzlich: Einstellungen → **Verwaltung** → **Daten & Sicherung** → JSON-Sicherung herunterladen.

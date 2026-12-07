@@ -14,6 +14,7 @@
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
 .tile { border-radius: var(--radius-xl); padding: var(--space-6) var(--space-3); text-align: center; font-weight: var(--fw-semibold); border: 3px solid transparent; background: var(--app); font-size: var(--fs-md); }
 .tile.on { border-color: var(--pill); }
+.tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: var(--space-3); }
 .tile i { display: block; height: 34px; border-radius: var(--radius-md); margin-bottom: var(--space-4); box-shadow: inset 0 0 0 1px var(--line-2); }
 .inline-input { height: 44px; border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-6); }
 .role { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: 3px var(--space-4); border-radius: var(--radius-sm); background: var(--pill); color: var(--pill-text); }
@@ -31,7 +32,6 @@
 .cal-who > .hint { margin: 0; }
 .prov { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: var(--fw-heavy); color: #fff; flex: none; font-size: var(--fs-md); }
 .prov.google { background: #4285f4; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #5ac8fa, #007aff); } .prov.ics { background: #8d93a0; } .prov.demo { background: #c9c6f5; color: #3a3f4a; }
-.adv-toggle { margin-top: auto; padding: var(--space-6) var(--space-7); display: flex; align-items: center; gap: var(--space-5); font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-semibold); }
 @media (max-width: 760px) { .colors { grid-template-columns: repeat(5, minmax(0, 1fr)); } .color-opt { height: 44px; font-size: 0; } }
 .connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; }
 .btn.connect { justify-content: flex-start; min-height: 52px; gap: var(--space-5); }
@@ -40,10 +40,14 @@
 .sync-cals > label { min-height: 44px; gap: var(--space-5); }
 .region-chips { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-2) 0 var(--space-4); }
 .region-chips .chip-btn { height: 44px; }
+.region-chips.codes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } /* 16 Kürzel (BW, BY …): zwei gleich breite Reihen */
+.region-chips.codes .chip-btn { justify-content: center; font-weight: var(--fw-bold); letter-spacing: .04em; }
 /* Einstellungen: Zeilen passen sich der Breite an. Schmal (iPhone) steht eine Auswahl unter dem Titel
    und nutzt die volle Breite mit gleich breiten Knoepfen – statt in zwei Reihen umzubrechen. */
 .pane .card { container-type: inline-size; }
 .set-row > .grow { flex: 1 1 160px; min-width: 0; }
+/* Schild „Alle Geräte“: diese Zeile gilt für die ganze Familie, alle anderen nur für dieses Gerät */
+.set-row .scope { display: inline-block; margin-left: var(--space-4); padding: 1px var(--space-4); border-radius: var(--radius-sm); background: var(--soft-2); color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); vertical-align: 2px; }
 .set-row > .seg { flex-wrap: nowrap; }
 .hour-range { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
 .hour-range .num-input { width: 60px; color: var(--text); }
@@ -53,6 +57,9 @@
   .set-row > .seg:has(> button:nth-child(4)) { display: flex; }
   .set-row > .seg:has(> button:nth-child(4)) button { flex: 1 1 0; min-width: 0; padding: var(--space-5) var(--space-1); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .set-row:has(> .hour-range) > .hour-range { margin-left: auto; }
+  .tiles.five { gap: var(--space-3); }
+  .region-chips.codes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tiles.five .tile { font-size: var(--fs-xs); padding: var(--space-5) var(--space-1); }
 }
 .btn.logout { display: flex; width: 100%; max-width: 320px; margin: var(--space-2) auto var(--space-7); } /* zerstoererisch: zuletzt, nicht bildschirmbreit */
 .card.problems { background: color-mix(in srgb, var(--brass) 16%, var(--app)); gap: var(--space-5); margin-bottom: var(--space-7); }

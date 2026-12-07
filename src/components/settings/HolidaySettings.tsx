@@ -21,13 +21,13 @@ export function HolidaySettings() {
         </select>
         <Switch on={h.public} onChange={(v) => save.mutate({ holidays: { public: v } })} label="Feiertage anzeigen" />
       </SetRow>
-      <SetRow title="Schulferien" hint="Ein oder mehrere Bundesländer – z. B. wenn Kinder in Berlin und Brandenburg zur Schule gehen">
+      <SetRow title="Schulferien" hint="Ein oder mehrere Bundesländer (offizielle Kürzel, z. B. BE und BB)">
         <Switch on={h.school} onChange={(v) => save.mutate({ holidays: { school: v } })} label="Schulferien anzeigen" />
       </SetRow>
       {h.school && (
-        <div className="region-chips" role="group" aria-label="Schulferien-Bundesländer">
+        <div className="region-chips codes" role="group" aria-label="Schulferien-Bundesländer">
           {(Object.entries(REGIONS) as [Region, string][]).map(([k, v]) => (
-            <button key={k} type="button" className={`chip-btn${h.schoolRegions.includes(k) ? ' on' : ''}`} aria-pressed={h.schoolRegions.includes(k)} onClick={() => toggleSchool(k)}>{v}</button>
+            <button key={k} type="button" className={`chip-btn${h.schoolRegions.includes(k) ? ' on' : ''}`} aria-pressed={h.schoolRegions.includes(k)} aria-label={v} title={v} onClick={() => toggleSchool(k)}>{k}</button>
           ))}
         </div>
       )}

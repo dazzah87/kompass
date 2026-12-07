@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarSourcePrivate } from '../shared/types';
 
-const ICS = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:spiel@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261205T183000Z\r\nDTEND:20261205T203000Z\r\nSUMMARY:Fußball\r\nEND:VEVENT\r\nEND:VCALENDAR';
+const ICS = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:spiel@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261205T183000Z\r\nDTEND:20261205T203000Z\r\nSUMMARY:Fußball\r\nEND:VEVENT\r\n'
+  + 'BEGIN:VEVENT\r\nUID:training@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261201T170000Z\r\nDTEND:20261201T180000Z\r\nRRULE:FREQ=DAILY;COUNT=5\r\nSUMMARY:Training\r\nEND:VEVENT\r\nEND:VCALENDAR';
 vi.mock('./net.js', async (orig) => ({ ...(await orig<typeof import('./net.ts')>()), fetchIcs: vi.fn(async () => ICS) }));
 const { invalidate } = await import('./calendar');
 const { getDb } = await import('./store');
@@ -25,7 +26,10 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers());
 
 const range = 'from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z';
-const game = async () => (await t.call('GET', `/events?${range}`, { cookie: admin })).json.find((x: { origin: string }) => x.origin === 'feed');
+type Ev = { id: string; origin: string; title: string; end: string; series?: string; memberIds: string[] };
+const all = async (): Promise<Ev[]> => (await t.call('GET', `/events?${range}`, { cookie: admin })).json;
+const game = async () => (await all()).find((x) => x.origin === 'feed' && x.title === 'Fußball')!;
+const trainings = async () => (await all()).filter((x) => x.title === 'Training');
 const put = (body: object, cookie = admin) => t.call('PUT', '/sync/events/people', { cookie, body });
 
 describe('Für wen? bei Kalender-Links', () => {
@@ -54,6 +58,28 @@ describe('Für wen? bei Kalender-Links', () => {
     expect((await put({ id: 'f2:x:1', memberIds: ['m-3'], end: e.end })).status).toBe(400);
     expect((await put({ id: 'f1:beliebig', memberIds: ['m-3'], end: e.end })).status).toBe(400); // keine Termin-Kennung
     expect((await t.call('DELETE', '/calendars/f1', { cookie: admin })).status).toBe(200);
+    expect(getDb().eventPeople).toEqual({});
+  });
+
+  it('Serie: nur dieser Termin oder ganze Serie', async () => {
+    const [a, b, c] = await trainings();
+    expect(a!.series).toBe('f1:training@test');
+    expect((await game()).series).toBeUndefined(); // Einzeltermin
+    expect((await put({ id: a!.id, series: a!.series, scope: 'series', memberIds: ['m-1', 'm-3'], end: a!.end })).status).toBe(200);
+    expect((await trainings()).map((x) => x.memberIds)).toEqual(Array(5).fill(['m-1', 'm-3']));
+    expect((await put({ id: b!.id, series: b!.series, scope: 'one', memberIds: ['m-2'], end: b!.end })).status).toBe(200);
+    expect((await trainings()).map((x) => x.memberIds[0])).toEqual(['m-1', 'm-2', 'm-1', 'm-1', 'm-1']);
+    // ganze Serie neu ⇒ auch der einzeln geänderte folgt
+    await put({ id: c!.id, series: c!.series, scope: 'series', memberIds: ['m-3'], end: c!.end });
+    expect((await trainings()).map((x) => x.memberIds)).toEqual(Array(5).fill(['m-3']));
+  });
+
+  it('Serie muss zum Termin gehören', async () => {
+    const [a] = await trainings();
+    for (const series of ['f1:anders@test', 'f1:', 'f2:training@test', 'f1']) {
+      expect((await put({ id: a!.id, series, scope: 'series', memberIds: ['m-3'], end: a!.end })).status).toBe(400);
+    }
+    expect((await put({ id: a!.id, scope: 'series', memberIds: ['m-3'], end: a!.end })).status).toBe(400);
     expect(getDb().eventPeople).toEqual({});
   });
 });

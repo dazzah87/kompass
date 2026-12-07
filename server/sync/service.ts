@@ -80,10 +80,12 @@ export const accountPeople = (acc: Pick<SyncAccount, 'memberId'>): string[] => (
 function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent): CalendarEvent {
   const cal = acc.calendars.find((c) => c.id === calId);
   const id = `${acc.id}:${e.id}`;
+  // Kennung der Serie für „Für wen?“ – „~“ trennt sie sicher von Termin-Kennungen
+  const series = e.seriesId ? `${acc.id}:~${e.seriesId}` : undefined;
   return {
     id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
     // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
-    memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc)), origin: 'remote', calendarId: calId,
+    memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}), origin: 'remote', calendarId: calId,
     calendarName: cal && cal.name !== 'Hauptkalender' ? `${acc.email} · ${cal.name}` : acc.email,
     remote: { accountId: acc.id, calendarId: calId, eventId: e.id, seriesId: e.seriesId, href: e.href, etag: e.etag, recurring: e.recurring },
   };

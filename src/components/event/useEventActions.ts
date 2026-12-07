@@ -10,14 +10,16 @@ import { useUndo } from '../../useUndo';
 import { dayKey, fmt } from '../../lib/date';
 import { errMsg } from '../settings/common';
 import { remoteChanges } from '../../lib/remoteSave';
+import type { PeopleScope } from '../../../shared/eventPeople';
 
 export type DeleteScope = 'one' | 'series';
 
 /** Online-Termin: nur Geändertes an den Anbieter, „Für wen?“ nur in Kompass */
-async function saveRemote(e: CalendarEvent, v: EventInput) {
+async function saveRemote(e: CalendarEvent, v: EventInput, scope: PeopleScope) {
   const todo = remoteChanges(e, v);
   if (todo.google) await api.updateRemoteEvent(e.remote!, v);
-  if (todo.people) await api.setRemotePeople(e.id, v.memberIds ?? [], v.end);
+  // „Ganze Serie“ gewählt: auch unveränderte Personen gelten danach für alle Termine der Serie
+  if (todo.people || (scope === 'series' && e.series)) await api.setRemotePeople(e.id, v.memberIds ?? [], v.end, e.series, scope);
 }
 
 /** Geloeschten Termin wieder in API-Daten umwandeln (Rueckgaengig, wenn schon endgueltig geloescht) */
@@ -43,9 +45,9 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   // getRandomValues statt randomUUID – geht auch ohne https (Wand-iPad im Heimnetz).
   const [writeId] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
   const save = useMutation({
-    mutationFn: ({ v, target }: { v: EventInput; target: WriteTarget | null }): Promise<unknown> =>
+    mutationFn: ({ v, target, scope = 'one' }: { v: EventInput; target: WriteTarget | null; scope?: PeopleScope }): Promise<unknown> =>
       local ? api.updateEvent(local.id, v)
-        : remote ? saveRemote(existing!, v)
+        : remote ? saveRemote(existing!, v, scope)
           : target ? api.addRemoteEvent(target, v, writeId) : api.addEvent(v),
     onSuccess: (r) => {
       // Server hat den Urlaub mit einem vorhandenen über dieselben Tage zusammengelegt

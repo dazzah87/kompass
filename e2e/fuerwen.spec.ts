@@ -77,4 +77,32 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await page.screenshot({ path: 'test-results/fuer-wen-link-iPad.png' });
     expect(sent.map((s) => (s.body as { memberIds: string[] }).memberIds)).toEqual([['m-1'], ['m-1', 'm-3']]);
   });
+
+  // Serie aus einem Kalender-Link: „Ganze Serie“ speichert die gezeigte Wahl für alle Termine
+  test('Kalender-Link: Serie – nur dieser Termin oder ganze Serie', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const sent: { memberIds: string[]; series?: string; scope?: string }[] = [];
+    await page.route('**/api/sync/events/people', (r) => {
+      sent.push(r.request().postDataJSON() as (typeof sent)[number]);
+      return r.fulfill({ json: { ok: true } });
+    });
+    await page.route('**/api/events?*', async (r) => {
+      const res = await r.fetch();
+      const list = (await res.json()) as object[];
+      list.push({ id: `f1:training@test:${Date.parse(at(17, 0))}`, series: 'f1:training@test', title: 'Training im Verein', start: at(17, 0), end: at(18, 0), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Verein' });
+      return r.fulfill({ response: res, json: list });
+    });
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    await page.getByText('Training im Verein').first().click();
+    const who = page.locator('.modal').getByRole('group', { name: 'Für wen? (nur in Kompass)' });
+    await expect(who.getByRole('radio', { name: 'Nur dieser Termin' })).toHaveAttribute('aria-checked', 'true');
+    await who.getByRole('button', { name: /Nutzer 1/ }).click();
+    await who.getByRole('radio', { name: 'Ganze Serie' }).click();
+    await who.getByRole('button', { name: /Nutzer 3/ }).click();
+    await expect.poll(() => sent.length).toBe(3);
+    await page.screenshot({ path: 'test-results/fuer-wen-serie-iPad.png' });
+    expect(sent.map((s) => [s.scope, s.series])).toEqual([['one', 'f1:training@test'], ['series', 'f1:training@test'], ['series', 'f1:training@test']]);
+    expect(sent.map((s) => s.memberIds)).toEqual([['m-1'], ['m-1'], ['m-1', 'm-3']]);
+  });
 });

@@ -91,7 +91,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       if (problem && src.lastError !== problem) setStatus(src, problem);
       else if (!problem && src.lastError === FEED_TRUNCATED) setStatus(src, null);
       // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
-      return events.map((e) => ({ ...e, memberIds: peopleOf(db.eventPeople, e.id, e.memberIds) }));
+      return events.map((e) => ({ ...e, memberIds: peopleOf(db.eventPeople, e.id, e.memberIds, e.series) }));
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
       setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden');

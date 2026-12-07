@@ -79,3 +79,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .remind-row .seg { display: flex; width: 100%; }
 .remind-row .seg button { flex: 1 1 0; padding: var(--space-4) 0; min-width: 0; }
 .emojis .initial-opt { font-weight: var(--fw-heavy); font-size: var(--fs-lg); }
+
+/* „Für wen?“ bei Serien: nur dieser Termin / ganze Serie (unter den Personen) */
+.series-scope { margin-top: var(--space-4); }
+.series-scope .seg { display: inline-flex; }

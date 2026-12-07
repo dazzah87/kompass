@@ -56,7 +56,8 @@ export const syncEventRoutes = new Hono<Env>()
   })
   // „Für wen?“ nur in Kompass: ändert nichts im Online-Kalender. id = Feld `id` aus `GET /events`
   // (Konto:Termin bzw. Kalender-Link:UID:Beginn). Wie eigene Termine: Wand-iPad nur mit Eltern-PIN.
-  .put('/sync/events/people', wallPin, json({ id: f.string(), memberIds: f.strings(), end: f.string() }), (c) => {
+  // series = Feld `series` aus `GET /events`, scope 'series' = für alle Termine der Serie (sonst nur dieser Termin)
+  .put('/sync/events/people', wallPin, json({ id: f.string(), memberIds: f.strings(), end: f.string(), series: f.string(), scope: f.oneOf(['one', 'series']) }), (c) => {
     const b = c.req.valid('json');
     const db = getDb();
     // Kennung beginnt mit Konto bzw. Kalender-Link (wie in GET /events); kurz halten, genau vergleichen
@@ -67,13 +68,19 @@ export const syncEventRoutes = new Hono<Env>()
     const feed = /:\d+$/.test(b.id ?? '') ? db.calendars.find((k) => k.id === owner && k.enabled && k.provider !== 'demo') : undefined;
     const fallback = acc ? accountPeople(acc) : feed ? calendarMembers(feed) : null;
     if (!fallback) return bad(c, 'Termin nicht gefunden');
+    // Serie gehört zum selben Konto/Link: Konto ⇒ Konto:~Serie, Link ⇒ Link:UID (die Termin-Kennung beginnt damit)
+    const series = b.series;
+    if (series !== undefined && !(id(series) && series.length <= 300 && (acc ? series.startsWith(`${owner}:~`) && series.length > owner.length + 2 : b.id!.startsWith(`${series}:`) && series.length > owner.length + 1))) {
+      return bad(c, 'Serie ungültig');
+    }
+    if (b.scope === 'series' && !series) return bad(c, 'Serie fehlt');
     if (!b.memberIds || b.memberIds.length > db.members.length) return bad(c, 'Personen ungültig');
     if (b.memberIds.some((m) => !db.members.some((x) => x.id === m))) return bad(c, 'Unbekannte Person');
     const end = str(b.end, 40);
     // Ende nur im Abgleich-Zeitraum: ein Ende weit in der Zukunft würde nie aufgeräumt und echte Einträge verdrängen
     const t = Date.parse(end);
     if (Number.isNaN(t) || Math.abs(t - Date.now()) > 2 * 365 * 86_400_000) return bad(c, 'Ende ungültig');
-    db.eventPeople = withPeople(db.eventPeople, b.id!, b.memberIds, end, fallback, new Date());
+    db.eventPeople = withPeople(db.eventPeople, { id: b.id!, series, scope: b.scope }, b.memberIds, end, fallback, new Date());
     save('events');
     return ok(c);
   })

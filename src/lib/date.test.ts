@@ -30,7 +30,7 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(headerLabel('week', thu, false, true)).toBe('30. Nov. – 6. Dez. · KW 49');
     expect(headerLabel('day', thu, false, true)).toBe('Donnerstag, 3. Dezember · KW 49');
     expect(headerLabel('month', thu, false, true)).toBe('Dezember 2026');
-    expect(headerLabel('week', thu, true, true)).toBe('30.11.–6.12.');
+    expect(headerLabel('week', thu, true, true)).toBe('30.11.–6.12. · KW 49'); // auch am kleineren iPad
     expect(headerLabel('week', thu, false, false)).toBe('30. Nov. – 6. Dez.');
   });
   it('Tagesansicht: ein Tag, blättert tageweise, auch über Monats- und Jahresgrenzen', () => {

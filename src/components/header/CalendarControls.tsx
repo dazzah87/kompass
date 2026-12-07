@@ -13,9 +13,9 @@ export function CalendarControls() {
   const { cal, setCal, compact, settings } = useApp();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
-  // iPad hochkant: kurzer Zeitraum (30.11.–6.12.), sonst passt die Zeile nicht
+  // iPad hochkant/kleineres iPad: kurzer Zeitraum (30.11.–6.12. · KW 49), sonst passt die Zeile nicht
   const narrow = useMedia('(max-width: 1050px)');
-  const label = headerLabel(cal.mode, cal.anchor, narrow, settings.calendar.showWeekNumbers);
+  const label = headerLabel(cal.mode, cal.anchor, narrow, settings.calendar.showWeekNumbers && !compact); // iPhone: kein Platz für die KW
   const [range, kw] = label.split(' · KW ');
   const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n) });
   return (

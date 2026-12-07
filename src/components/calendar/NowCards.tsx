@@ -4,6 +4,8 @@ import { eventColor, eventPeople, fmt } from '../../lib/date';
 import { Face, cssVars } from '../ui';
 
 const hm = (iso: string) => fmt(new Date(iso), 'HH:mm');
+/** „12:30 – 13:30 Uhr“ */
+const span = (e: Pick<CalendarEvent, 'start' | 'end'>) => `${hm(e.start)} – ${hm(e.end)} Uhr`;
 
 /** Personen eines Termins mit Gesicht; ohne Person = „ganze Familie“ */
 export function Who({ e, members }: { e: CalendarEvent; members: Member[] }) {
@@ -21,7 +23,7 @@ export function Who({ e, members }: { e: CalendarEvent; members: Member[] }) {
 /** Farbige Karte (Farbe wie im Kalender): Uhrzeit · Abstand, Titel, Personen. Antippen öffnet den Termin. */
 export function EventCard({ e, note }: { e: CalendarEvent; note?: string }) {
   const { members, openEvent } = useApp();
-  const time = e.allDay ? 'ganztägig' : `${hm(e.start)} – ${hm(e.end)}`;
+  const time = e.allDay ? 'ganztägig' : span(e);
   return (
     <button className="dn-card press" style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
       <span className="dn-meta">{time}{note && <> · <span className="dn-note">{note}</span></>}</span>
@@ -41,7 +43,7 @@ export function NowCard({ e, left, done }: { e: CalendarEvent; left: string; don
       {e.location && <span className="dn-place">{e.location}</span>}
       <span className="dn-left">{left}</span>
       <span className="dn-bar" aria-hidden><i /></span>
-      <span className="dn-ends"><span>{hm(e.start)}</span><span>{hm(e.end)}</span></span>
+      <span className="dn-ends">{span(e)}</span>
     </button>
   );
 }

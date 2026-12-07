@@ -132,6 +132,9 @@ test.describe('Kalender', () => {
     const gleich = page.getByRole('region', { name: 'Gleich' });
     await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText('noch');
     await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
+    // Uhrzeit lesbar: „12:30 – 13:30 Uhr“ (nicht „12:3013:30“)
+    await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
+    await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
     // Karte in der Farbe des Termins (Person m-2), nicht grau
     const bg = await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(bg).not.toBe('rgba(0, 0, 0, 0)');

@@ -19,7 +19,7 @@
   --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
   --side-w: 90px;
   --hour: 58px;
-  --gut: 46px;
+  --gut: 40px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
   /* Abstand: Stufe × 2 px */
   --space-1: 2px; --space-2: 4px; --space-3: 6px; --space-4: 8px; --space-5: 10px; --space-6: 12px; --space-7: 14px;

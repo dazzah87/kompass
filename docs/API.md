@@ -69,7 +69,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS` |
 | GET | `/search?q=…` | alle | `{events, todos, meals}` |
 | GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |
-| GET | `/stream` | alle | Server-Sent Events: `change` mit Bereich (`todos`, `events`, …) |
+| GET | `/stream` | alle | Server-Sent Events: `hello` beim Start, `change` mit Bereich (`todos`, `events`, …), `ping` alle 25 s (Herzschlag) |
 | GET/POST/PATCH/DELETE | `/users[/:id]`, POST `/users/:id/revoke` | Admin | Logins |
 | GET | `/admin/export` | Admin | JSON-Sicherung (ohne Passwörter) |
 

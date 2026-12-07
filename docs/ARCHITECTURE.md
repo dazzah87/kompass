@@ -90,3 +90,4 @@ verplante Urlaubstage. Oberfläche: `src/components/vacation/*` (nur geladen, we
 Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab (Schreiben: `server/sync/write.ts`); ändert sich etwas, folgt `notify('events')`.
 
 `save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks/live.ts → AFFECTS`).
+Herzschlag: Der Server schickt alle 25 s `ping`; bleibt jedes Lebenszeichen 60 s aus (z. B. Safari nach WLAN-Wechsel oder Ruhezustand, ohne Fehlermeldung), baut die App die Verbindung neu auf – auch sofort beim Aufwachen (`shared/live.ts`).

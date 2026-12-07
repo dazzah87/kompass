@@ -112,8 +112,8 @@ describe('Vorlesen', () => {
   it('offene Aufgaben mit Uhrzeit, ohne Bild-Zeichen; sonst Lob bzw. nichts zu tun', () => {
     const t = (title: string, done = false, time?: string) => ({ title, done, remind: time ? { time } : null });
     expect(readAloud('Nutzer 1', [t('🦷 Zähne putzen', false, '19:30'), t('Bett machen'), t('Lesen', true)]))
-      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um 19 Uhr 30. Bett machen.');
-    expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe('Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um 18 Uhr.');
+      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um neunzehn Uhr dreißig. Bett machen.');
+    expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe('Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um achtzehn Uhr.');
     expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Geschafft, Nutzer 1! Du hast heute an alles gedacht.');
     expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });

@@ -57,6 +57,11 @@ describe('Vorlesen', () => {
     vi.advanceTimersByTime(START_MS * 3);
     expect(said(synth).map((u) => u.text)).toEqual(['Alt', 'Neu']);
   });
+  it('liest Zahlen als Wörter (Apples deutsche Stimmen sagen sonst „Homograph“)', () => {
+    const synth = synthWith([anna]);
+    speak('Noch 3 Aufgaben: Zimmer aufräumen, um 7:30. Noch 5-mal schlafen bis Urlaub.', synth as never, U as never);
+    expect(said(synth)[0]!.text).toBe('Noch drei Aufgaben: Zimmer aufräumen, um sieben Uhr dreißig. Noch fünfmal schlafen bis Urlaub.');
+  });
   it('noch keine Stimmen geladen: liest trotzdem sofort vor (Gerät wählt)', () => {
     const synth = synthWith([]);
     speak('Hallo', synth as never, U as never);

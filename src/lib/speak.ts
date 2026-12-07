@@ -1,5 +1,6 @@
 // Vorlesen mit der eingebauten Sprachausgabe des Geräts (iPad/iPhone/Mac) – läuft lokal, nichts geht nach draußen.
 import { rankVoices } from './voice';
+import { spellNumbers } from '../../shared/numberWords';
 
 /** Gibt es eine Sprachausgabe? (sonst Knopf ausblenden) */
 export const canSpeak = (w: { speechSynthesis?: unknown } = globalThis as never) => typeof w.speechSynthesis === 'object' && w.speechSynthesis !== null;
@@ -18,7 +19,8 @@ let run = 0;
 /** Deutsch vorlesen; was gerade läuft, wird abgebrochen (zweimal tippen = neu anfangen). Beste deutsche Stimme, nie Spaßstimmen.
  *  Manche Stimmen stehen in Safaris Liste, bleiben aber stumm (z. B. noch nicht ganz geladen): dann die nächste,
  *  zuletzt ohne feste Stimme (Gerät wählt). Der erste Versuch läuft direkt im Tipp – das verlangt iPad-Safari. */
-export function speak(text: string, synth: SpeechSynthesis = speechSynthesis, Utterance: typeof SpeechSynthesisUtterance = SpeechSynthesisUtterance) {
+export function speak(said: string, synth: SpeechSynthesis = speechSynthesis, Utterance: typeof SpeechSynthesisUtterance = SpeechSynthesisUtterance) {
+  const text = spellNumbers(said); // Ziffern als Wörter – sonst sagen Apples deutsche Stimmen „Homograph“
   const id = ++run;
   if (synth.speaking || synth.pending) synth.cancel(); // cancel() direkt vor speak() schluckt in Safari sonst manchmal den Satz
   const tries: (SpeechSynthesisVoice | null)[] = [...rankVoices(synth.getVoices()), null];

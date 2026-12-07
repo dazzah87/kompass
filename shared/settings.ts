@@ -1,6 +1,7 @@
 // Familienweite Einstellungen: Typ, Standardwerte und Pruefung (rein, ohne Seiteneffekte -> gut testbar).
 import { isRegion, type Region } from './holidays.ts';
 import { cleanText } from './text.ts';
+import { DEFAULT_ROUTINES, normalizeRoutines, type Routine } from './routines.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
@@ -34,8 +35,9 @@ export interface Settings {
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
    *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) ·
    *  rewards = Belohnungen gegen Sterne (Eltern legen fest, Kinder loesen in „Mein Tag“ ein) ·
-   *  countdown = „noch N-mal schlafen“ bis Urlaub, Geburtstag, Ferien (in „Mein Tag“) */
-  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean };
+   *  countdown = „noch N-mal schlafen“ bis Urlaub, Geburtstag, Ferien (in „Mein Tag“) ·
+   *  routines = Gruppen wie Morgen-/Abendroutine, optional erst ab einer Uhrzeit sichtbar (shared/routines.ts) */
+  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean; routines: Routine[] };
   /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
    *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
   /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
@@ -56,7 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
-  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true },
+  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES },
   features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false, school: true },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },
@@ -121,6 +123,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     ranks: or(bool(td.ranks), ct.ranks),
     rewards: or(bool(td.rewards), ct.rewards),
     countdown: or(bool(td.countdown), ct.countdown),
+    routines: normalizeRoutines(td.routines) ?? structuredClone(ct.routines),
   };
   const pf = obj(p.features);
   next.features = {

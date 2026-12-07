@@ -14,6 +14,8 @@ export interface Todo {
   repeat: Repeat;
   /** Erinnerung per Push (nur solange offen); null = keine */
   remind: TodoRemind | null;
+  /** Routine (z. B. Morgen-/Abendroutine, id aus settings.todos.routines); fehlt/null = keine */
+  routine?: string | null;
   createdAt: string;
   createdBy: string | null;
 }

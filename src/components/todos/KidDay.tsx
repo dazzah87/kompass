@@ -63,7 +63,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
       {ranks && <KidRank memberId={member.id} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
       <div className="kid-body">
         {SLOTS.map((slot) => {
-          const list = todos.filter((t) => slotOf(t) === slot);
+          const list = todos.filter((t) => slotOf(t, settings.todos.routines) === slot);
           if (!list.length) return null;
           return (
             <section key={slot}>

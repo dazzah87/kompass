@@ -3,6 +3,7 @@ import { holidaysOn } from './holidays.ts';
 import type { CalendarEvent, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 import { timeSay } from './kidSay.ts';
+import { routineOf, type Routine } from './routines.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
@@ -24,9 +25,10 @@ export function choreIcon(title: string): { icon: string; text: string } {
 export type Slot = 'Morgens' | 'Mittags' | 'Abends' | 'Heute';
 export const SLOTS: Slot[] = ['Morgens', 'Mittags', 'Abends', 'Heute'];
 
-/** Nach Erinnerungs-Uhrzeit sortieren; ohne Uhrzeit: „Heute“ */
-export function slotOf(t: Pick<Todo, 'remind'>): Slot {
-  const h = t.remind ? Number(t.remind.time.slice(0, 2)) : NaN;
+/** Nach Erinnerungs-Uhrzeit sortieren, sonst nach der Uhrzeit der Routine (Morgenroutine ab 05:00 ⇒ „Morgens“); ohne Uhrzeit: „Heute“ */
+export function slotOf(t: Pick<Todo, 'remind' | 'routine'>, routines: Routine[] = []): Slot {
+  const time = t.remind?.time ?? routineOf(t, routines)?.from;
+  const h = time ? Number(time.slice(0, 2)) : NaN;
   if (Number.isNaN(h)) return 'Heute';
   return h < 11 ? 'Morgens' : h < 16 ? 'Mittags' : 'Abends';
 }

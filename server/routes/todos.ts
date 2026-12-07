@@ -18,10 +18,14 @@ import { bad, isDateKey, manage, memberRef, notFound, ok, str, wallCreate, wallP
 const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoList[];
 const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 
+/** Routine nur bei Aufgaben (chores) und nur, wenn es sie in den Einstellungen gibt – sonst keine */
+const routineRef = (v: unknown, list: TodoList) =>
+  list === 'chores' && getDb().settings.todos.routines.some((r) => r.id === v) ? (v as string) : null;
+
 /** Eingaben einer Aufgabe (zugleich Vertrag zur App) */
 const TodoIn = {
   title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
-  done: f.boolean(), remind: f.nested<Todo['remind']>(),
+  done: f.boolean(), remind: f.nested<Todo['remind']>(), routine: f.ref(),
   /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
   by: f.ref(),
 };
@@ -67,7 +71,7 @@ export const todoRoutes = new Hono<Env>()
     const t: Todo = {
       id: uid(), title, list, memberId: memberRef(b.memberId),
       done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
-      createdAt: nowIso(), createdBy: c.get('user').id,
+      routine: routineRef(b.routine, list), createdAt: nowIso(), createdBy: c.get('user').id,
     };
     getDb().todos.push(t);
     save('todos');
@@ -90,6 +94,7 @@ export const todoRoutes = new Hono<Env>()
     if (str(b.title, 120)) t.title = str(b.title, 120);
     if ('memberId' in b) t.memberId = memberRef(b.memberId);
     if (b.repeat) t.repeat = b.repeat;
+    if ('routine' in b) t.routine = routineRef(b.routine, t.list);
     // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
     const remind = c.get('user').role === 'display' ? undefined : b.remind;
     if (remind !== undefined || b.repeat) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);

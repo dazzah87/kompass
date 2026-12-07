@@ -5,6 +5,7 @@ import { Switch } from '../ui';
 import { AccountSettings } from './AccountSettings';
 import { CalendarSettings } from './CalendarSettings';
 import { ChoresSettings } from './ChoresSettings';
+import { RoutineSettings } from './RoutineSettings';
 import { KidsSettings } from './KidsSettings';
 import { DataSettings } from './DataSettings';
 import { DisplaySettings } from './DisplaySettings';
@@ -80,7 +81,7 @@ export function SettingsView() {
         {tab === 'account' && <AccountSettings />}
         {tab === 'general' && <GeneralSettings />}
         {tab === 'calendar' && <CalendarSettings />}
-        {tab === 'chores' && <ChoresSettings />}
+        {tab === 'chores' && <><ChoresSettings /><RoutineSettings /></>}
         {tab === 'kids' && <KidsSettings />}
         {tab === 'admin' && <><UsersSettings presetMember={presetMember} /><TokenSettings /><DataSettings /></>}
         <VersionInfo />

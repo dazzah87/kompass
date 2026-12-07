@@ -78,3 +78,14 @@ a.btn { text-decoration: none; }
 .inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--pill)); }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
 .initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: #20363b; font-family: inherit; letter-spacing: -0.01em; }
+
+/* Routinen (Morgen/Abend): Auswahl über der Tafel, noch nicht erschienene Aufgaben blass, Hinweis „ab 18:00“ */
+.routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-3); }
+.routine-bar button { white-space: nowrap; }
+.item.later { opacity: 0.55; }
+.routine-later { width: 100%; height: auto; min-height: 44px; padding: var(--space-3) var(--space-5); margin-top: var(--space-3); color: var(--muted); white-space: normal; text-align: left; }
+.routine-later > span { display: flex; flex-direction: column; min-width: 0; }
+.routine-later small { font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
+.routine-row { gap: var(--space-4); flex-wrap: wrap; }
+.routine-row > .field { min-width: 8em; margin: 0; }
+.routine-row input[type='time'] { min-height: 44px; }

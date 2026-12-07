@@ -13,6 +13,7 @@ DTEND;TZID=Europe/Berlin:20261201T190000
 RRULE:FREQ=DAILY;COUNT=10
 SUMMARY:Training
 LOCATION:Halle
+DESCRIPTION:Turnbeutel\\nTrinkflasche
 END:VEVENT
 BEGIN:VEVENT
 UID:allday@test
@@ -41,6 +42,7 @@ describe('eventsFromIcs', () => {
     expect(training).toHaveLength(7);
     expect(training[0]!.start).toBe('2026-12-01T17:00:00.000Z'); // 18:00 Berlin = 17:00 UTC
     expect(training[0]!.location).toBe('Halle');
+    expect(training[0]!.notes).toBe('Turnbeutel\nTrinkflasche'); // Notiz (DESCRIPTION) wird angezeigt
   });
 
   it('liefert Ganztägiges als Datum mit exklusivem Ende', () => {

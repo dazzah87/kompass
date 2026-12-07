@@ -54,11 +54,11 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
   const r = 28;
   const c = 2 * Math.PI * r;
   return (
-    <button type="button" className={`ring-btn press${ring ? '' : ' plain'}${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed}>
+    <button type="button" className={`ring-btn press${ring ? '' : ' plain'}${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed} style={cssVars({ '--c': color })}>
       {ring && <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
         <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth="4" />
         {progress > 0 && (
-          <circle cx="31" cy="31" r={r} fill="none" strokeWidth="4" strokeLinecap="round" style={{ stroke: `color-mix(in oklab, ${color} 68%, #000)` }}
+          <circle cx="31" cy="31" r={r} fill="none" strokeWidth="4" strokeLinecap="round" style={{ stroke: 'var(--cs)' }}
             strokeDasharray={`${c * Math.min(1, progress)} ${c}`} />
         )}
       </svg>}

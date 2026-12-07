@@ -32,7 +32,7 @@ export function timeRange(e: CalendarEvent): string {
   }
   const s = evStart(e);
   const en = evEnd(e);
-  return isSameDay(s, en) ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')}` : `${fmt(s, 'EEE d.M., HH:mm')} – ${fmt(en, 'EEE d.M., HH:mm')} Uhr`;
+  return isSameDay(s, en) ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')} Uhr` : `${fmt(s, 'EEE d.M., HH:mm')} – ${fmt(en, 'EEE d.M., HH:mm')} Uhr`;
 }
 
 /** Montag der Woche (Wochen beginnen immer am Montag) */

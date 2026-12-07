@@ -27,7 +27,7 @@ test.describe('Einstellungen', () => {
     expect(Math.round(box!.y + box!.height)).toBe(IPAD.height);
   });
 
-  test('Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche mittig', async ({ page }) => {
+  test('Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche und Termin-Fenster mittig', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     const pane = await page.locator('.pane').boundingBox();
@@ -36,6 +36,14 @@ test.describe('Einstellungen', () => {
     const box = await page.getByRole('dialog', { name: 'Suche' }).locator('.modal').boundingBox();
     const mid = box!.y + box!.height / 2;
     expect(Math.abs(mid - IPAD.height / 2)).toBeLessThan(4);
+    await page.keyboard.press('Escape');
+    // auch das Termin-Fenster steht mittig (alle Fenster wie die Suche)
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    const ev = await page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal').boundingBox();
+    if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);
+    else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)
   });
 
   test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({ page }) => {

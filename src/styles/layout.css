@@ -92,7 +92,7 @@
 .ring-btn.dim { opacity: 0.38; }
 /* Kopfzeile: Personen ohne Ring, genau so groß wie Lupe und Zahnrad (.gear) */
 .ring-btn.plain { width: 48px; height: 48px; }
-.ring-btn.plain .face { width: 48px; height: 48px; border: 0; }
+.ring-btn.plain .face { width: 48px; height: 48px; border: 0; outline: 1.5px solid var(--cs); outline-offset: -1.5px; } /* Haarlinie in der Personenfarbe */
 /* Personen-Filter: „Alle“ hervorgehoben, Gewählte mit Haken, Ausgeblendete grau und kleiner */
 .family-bar { display: flex; align-items: center; gap: var(--space-3); }
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }

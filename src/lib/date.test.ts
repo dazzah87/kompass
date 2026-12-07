@@ -48,7 +48,7 @@ describe('timeRange', () => {
   it('ganztägig, mehrtägig und mit Uhrzeit', () => {
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-06' }))).toBe('Ganztägig');
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-08' }))).toBe('5. Dez. – 7. Dez.');
-    expect(timeRange(ev({ start: '2026-12-03T17:00:00.000Z', end: '2026-12-03T18:30:00.000Z' }))).toBe('18:00 – 19:30');
+    expect(timeRange(ev({ start: '2026-12-03T17:00:00.000Z', end: '2026-12-03T18:30:00.000Z' }))).toBe('18:00 – 19:30 Uhr');
   });
 });
 

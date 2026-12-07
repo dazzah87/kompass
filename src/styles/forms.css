@@ -20,12 +20,12 @@
 dialog:is(.modal-bg, .kidday) { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--text); }
 dialog:is(.modal-bg, .kidday):not([open]) { display: none; }
 dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
-.modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: start center; padding: 8vh var(--space-8) var(--space-8); backdrop-filter: blur(3px); overflow-y: auto; }
-/* Suche: immer mittig auf dem Gerät (safe: wächst die Liste, bleibt der Anfang sichtbar) */
-.search-bg { place-items: safe center; padding-top: var(--space-8); }
+/* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
+.modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; padding: var(--space-8); backdrop-filter: blur(3px); overflow-y: auto; }
 .modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-3xl); padding: var(--space-11); box-shadow: var(--shadow); }
 .modal h3 { margin: 0; font-size: var(--fs-3xl); }
 .ev-detail { border-left: 5px solid var(--cs); padding: var(--space-2) 0 var(--space-2) var(--space-7); margin-bottom: var(--space-7); }
+.ev-notes { margin: 0 0 var(--space-7); white-space: pre-line; overflow-wrap: anywhere; font-size: var(--fs-lg); line-height: 1.45; -webkit-user-select: text; user-select: text; }
 .ev-detail .t { font-size: var(--fs-4xl); font-weight: var(--fw-bold); }
 .popover-bg { position: fixed; inset: 0; z-index: var(--z-popover); }
 .popover { position: fixed; z-index: var(--z-popover); background: var(--app); border-radius: var(--radius-2xl); box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: var(--space-4); min-width: 200px; }

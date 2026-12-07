@@ -73,6 +73,7 @@ function addInstances(events: CalendarEvent[], src: SrcInfo, ev: VEvent, from: D
       end: isAllDay ? localKey(end) : end.toISOString(),
       allDay: isAllDay,
       location: text(src2.location) || undefined,
+      notes: text(src2.description).slice(0, 4000) || undefined, // Anzeige kürzt und entfernt HTML (shared/eventNotes.ts)
       link: safeLink(text((src2 as { url?: unknown }).url)),
       memberIds: calendarMembers(src),
       origin: 'feed',

@@ -72,9 +72,18 @@
 /* ===== Basis: Touch & Kiosk ========================================== */
 /* --c = Personenfarbe (Pastell), --cs = kraeftigere Variante fuer Linien/Ringe/Haken */
 *, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); }
+/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell (theme.test.ts) */
+@supports (color: oklch(from red l c h)) {
+  *, *::before, *::after { --cs: oklch(from var(--c, #dcdfe6) 0.52 calc(c * 2.6) h); }
+}
 /* Kein Gummiband/Herunterziehen auf dem iPad: gilt für die Seite (html) und jede Scrollfläche */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 html, body, #root { height: 100%; margin: 0; }
+/* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
+   unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),
+   wächst die App kurz nach dem Start auf volle Höhe. Nur hier: im Browser wäre 100vh zu hoch.
+   Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap (WebKit-Fehler 254868) */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
 body {
   font-family: var(--font); color: var(--text); background: var(--page);
   overflow: hidden; -webkit-user-select: none; user-select: none;

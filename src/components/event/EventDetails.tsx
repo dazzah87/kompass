@@ -2,6 +2,7 @@ import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
 import { ExternalLink, Lock, MapPin } from 'lucide-react';
 import { linkLabel } from '../../../shared/eventLink';
+import { plainNotes } from '../../../shared/eventNotes';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
@@ -12,6 +13,7 @@ import { EventMap } from './EventMap';
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
   const { members, me } = useApp();
+  const notes = plainNotes(e.notes);
   const who = e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m) => memberLabel(m!)).join(', ') || 'Familie';
   return (
     <Modal title="Termin" onClose={onClose}>
@@ -21,6 +23,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
         {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
         <div className="hint" style={{ marginTop: 6 }}>{who}</div>
       </div>
+      {notes && <p className="ev-notes">{notes}</p>}
       {/* Link zum Original (z. B. SpielerPlus: zu-/absagen) – nicht am Wand-iPad, dort würde Safari die App verlassen */}
       {e.link && me.role !== 'display' && (
         <a className="btn ev-link" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} /> {linkLabel(e.link)}</a>

@@ -27,7 +27,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const empty = d && d.events.length + d.todos.length + d.meals.length === 0;
 
   return createPortal(
-    <dialog ref={ref} className="modal-bg search-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+    <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" style={{ width: 'min(680px, 100%)' }}>
         <div className="search-box">
           <Search size={22} color="var(--muted)" />

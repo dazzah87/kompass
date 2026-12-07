@@ -3,22 +3,29 @@ import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { hasTemplate, templateGroups } from '../../../shared/choreTemplates';
 import { choreIcon } from '../../../shared/kidday';
-import { TODO_REPEAT_LABEL } from '../../../shared/todos';
+import { TODO_REPEATS, TODO_REPEAT_LABEL } from '../../../shared/todos';
 import type { Member, Todo } from '../../../shared/types';
 import { useTodoMutations } from '../../hooks';
-import { Modal } from '../ui';
+import { FieldGroup, Modal } from '../ui';
 
 export function TemplatePicker({ member, kid, todos, onClose }: { member: Member | null; kid: boolean; todos: Todo[]; onClose: () => void }) {
   const { add } = useTodoMutations();
   const memberId = member?.id ?? null;
   // sofort als „schon da“ zeigen – sonst legt schnelles Doppeltippen (Kinder!) die Aufgabe zweimal an
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
-  const send = (title: string, repeat: Todo['repeat']) => {
+  // Wiederholung wählt die Person selbst – gilt für jede Vorlage, die sie danach antippt
+  const [repeat, setRepeat] = useState<Todo['repeat']>('daily');
+  const send = (title: string) => {
     setSent((s) => new Set(s).add(title));
     add.mutate({ title, list: 'chores', memberId, repeat }, { onError: () => setSent((s) => { const n = new Set(s); n.delete(title); return n; }) });
   };
   return (
-    <Modal title={`Vorlagen für ${member?.name ?? 'alle'}`} onClose={onClose} color={member?.color}>
+    <Modal title={`Vorlagen für ${member?.name ?? 'alle'}`} onClose={onClose} color={member?.color} wide>
+      <FieldGroup label="Wiederholen">
+        <div className="row">{TODO_REPEATS.map((r) => (
+          <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
+        ))}</div>
+      </FieldGroup>
       <div className="tpl">
         {templateGroups(kid).map((g) => (
           <section key={g.title}>
@@ -29,9 +36,9 @@ export function TemplatePicker({ member, kid, todos, onClose }: { member: Member
                 const { icon } = choreIcon(t.title);
                 return (
                   <button key={t.title} type="button" className={`tpl-item press${has ? ' has' : ''}`} disabled={has} aria-label={`${t.title}${has ? ' (schon da)' : ' hinzufügen'}`}
-                    onClick={() => { if (!has) send(t.title, t.repeat); }}>
+                    onClick={() => { if (!has) send(t.title); }}>
                     <span className="pic" aria-hidden>{icon}</span>
-                    <span className="grow"><b>{t.title}</b><small>{TODO_REPEAT_LABEL[t.repeat]}</small></span>
+                    <span className="grow"><b>{t.title}</b></span>
                     {has ? <Check size={20} aria-hidden /> : <Plus size={20} aria-hidden />}
                   </button>
                 );

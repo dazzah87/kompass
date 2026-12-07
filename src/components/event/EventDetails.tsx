@@ -1,6 +1,6 @@
 import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
-import { ExternalLink, Lock, MapPin } from 'lucide-react';
+import { ExternalLink, Lock, MapPin, StickyNote } from 'lucide-react';
 import { linkLabel } from '../../../shared/eventLink';
 import { plainNotes } from '../../../shared/eventNotes';
 import type { CalendarEvent } from '../../../shared/types';
@@ -26,7 +26,13 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
       </div>
       {/* Für wen: Eltern wählen hier (Wand-iPad fragt beim Antippen nach der Eltern-PIN) */}
       {choosable(e) && <PeopleChoice e={e} />}
-      {notes && <p className="ev-notes">{notes}</p>}
+      {/* Beschreibung aus dem Kalender: dezent als Notiz gekennzeichnet (z. B. Sitzplätze, „Zahnbürste mitbringen“) */}
+      {notes && (
+        <section className="ev-notes">
+          <div className="ev-notes-label"><StickyNote size={14} /> Notiz</div>
+          <p>{notes}</p>
+        </section>
+      )}
       {/* Link zum Original (z. B. SpielerPlus: zu-/absagen) – nicht am Wand-iPad, dort würde Safari die App verlassen */}
       {e.link && me.role !== 'display' && (
         <a className="btn ev-link" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} /> {linkLabel(e.link)}</a>

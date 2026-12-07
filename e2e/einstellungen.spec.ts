@@ -282,6 +282,23 @@ test.describe('Einstellungen', () => {
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
 
+  test('Verwaltung: „Abmelden“ beim eigenen Login meldet auch dieses Gerät ab', async ({ browser }) => {
+    const u = await adminApi('/users', { username: 'nutzer9', displayName: 'Nutzer 9', role: 'admin', password: 'nutzer9-passwort-1', memberId: null, createPerson: false }) as { id: string };
+    const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
+    const page = await ctx.newPage();
+    await page.addInitScript(() => localStorage.setItem('pk.advanced', '1'));
+    await page.goto('/');
+    await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer9', password: 'nutzer9-passwort-1' }) }));
+    await page.goto('/#/settings');
+    await page.reload(); // nur der Hash wechselt sonst – die App muss die neue Anmeldung lesen
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
+    await expect(page.locator('.list-item', { hasText: '(du)' })).toContainText('@nutzer9');
+    await page.locator('.list-item', { hasText: '(du)' }).getByRole('button', { name: 'Abmelden' }).click();
+    await expect(page.getByRole('button', { name: 'Anmelden' })).toBeVisible();
+    await ctx.close();
+    await adminApi(`/users/${u.id}`, undefined, 'DELETE');
+  });
+
   test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel nur „Erweitert“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

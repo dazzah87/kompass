@@ -21,7 +21,12 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
   const upd = useMutation({ mutationFn: (v: { id: string; p: Parameters<typeof api.updateUser>[1] }) => api.updateUser(v.id, v.p), onSuccess: () => void refresh(), onError });
   const undo = useUndo();
   const removeLater = (id: string, text: string) => undo.later(`user:${id}`, text, () => api.deleteUser(id).then(refresh, onError));
-  const revoke = useMutation({ mutationFn: api.revokeUser, onSuccess: () => setMsg({ ok: true, text: 'Alle Geräte dieses Kontos wurden abgemeldet.' }) });
+  const revoke = useMutation({
+    mutationFn: api.revokeUser,
+    // eigenes Login: auch dieses Gerät ist abgemeldet ⇒ alles neu laden, dann erscheint die Anmeldung
+    onSuccess: (_r, id) => (id === me.id ? void qc.invalidateQueries() : setMsg({ ok: true, text: 'Alle Geräte dieses Kontos wurden abgemeldet.' })),
+    onError,
+  });
   const empty = { username: '', displayName: '', role: 'member' as Role, password: '', memberId: '' };
   const [f, setF] = useState(empty);
   useEffect(() => {

@@ -36,7 +36,7 @@ export function testApp() {
   }
 
   /** Login als neuer Benutzer (vom Admin angelegt) */
-  async function userCookie(adminCookie: string, username: string, role: 'member' | 'display', extra: Record<string, unknown> = {}) {
+  async function userCookie(adminCookie: string, username: string, role: 'admin' | 'member' | 'display', extra: Record<string, unknown> = {}) {
     const password = `${username}-passwort-1`;
     const created = await call('POST', '/users', { cookie: adminCookie, body: { username, displayName: username, role, password, ...extra } });
     if (created.status !== 201) throw new Error(JSON.stringify(created.json));

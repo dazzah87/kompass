@@ -13,7 +13,7 @@ test.describe('Kalender', () => {
     await expectTidyHeader(page);
     await chooseView(page, '2 Wochen');
     await expectTidyHeader(page);
-    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
+    await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expectTidyHeader(page);
   });
 

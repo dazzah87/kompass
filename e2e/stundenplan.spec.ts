@@ -11,9 +11,9 @@ test.describe('Stundenplan', () => {
     await page.goto('/#/calendar');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
     const nav = (await page.locator('.nav-btn:visible').allInnerTexts()).map((t) => t.trim());
-    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Stundenplan', 'Aufgaben', 'Listen']);
+    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Schule', 'Aufgaben', 'Listen']);
     await expect(page.getByLabel('Ansicht', { exact: true })).toBeVisible();
-    await page.locator('.nav-btn', { hasText: 'Stundenplan' }).click();
+    await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible();
     await expect(page).toHaveURL(/#\/school$/);
@@ -29,7 +29,7 @@ test.describe('Stundenplan', () => {
     await sw.click();
     await expect(sw).not.toBeChecked();
     try {
-      await expect(page.locator('.nav-btn:visible', { hasText: 'Stundenplan' })).toHaveCount(0);
+      await expect(page.locator('.nav-btn:visible', { hasText: 'Schule' })).toHaveCount(0);
       await page.locator('.tab', { hasText: 'Kinder' }).click();
       await expect(page.locator('.card h2', { hasText: 'Stundenplan' })).toHaveCount(0);
       await page.goto('/#/school'); // alter Link landet im Kalender
@@ -39,7 +39,7 @@ test.describe('Stundenplan', () => {
       await page.locator('.tab', { hasText: 'Allgemein' }).click();
       await page.getByRole('switch', { name: 'Stundenplan' }).click();
     }
-    await expect(page.locator('.nav-btn:visible', { hasText: 'Stundenplan' })).toHaveCount(1);
+    await expect(page.locator('.nav-btn:visible', { hasText: 'Schule' })).toHaveCount(1);
     await page.goto('/#/school');
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible(); // Plan war nur ausgeblendet
   });

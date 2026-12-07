@@ -94,6 +94,14 @@ test.describe('Einstellungen', () => {
         await page.goto('/#/settings');
         await page.locator('.tab', { hasText: 'Kalender' }).click();
         const who = page.getByRole('group', { name: 'Für wen: Verein' });
+        // eingeklappt: nur der blaue Pfeil neben dem Status, Auswahl erst nach Antippen
+        const toggle = page.locator('.cal-acc', { hasText: 'Verein' }).getByRole('button', { name: /Für wen\?$/ });
+        await expect(who).toHaveCount(0);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect((await toggle.boundingBox())!.height, 'Tippfläche ≥ 44 px').toBeGreaterThanOrEqual(44);
+        await page.locator('.cal-acc-box', { has: toggle }).screenshot({ path: `test-results/kalender-fuer-wen-zu-${size.width}.png` });
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
         await who.getByRole('button', { name: 'Nutzer 1' }).click();
         // früher: Auswahl einer Person schob den Kalender zu ihr – er verschwand aus dieser Liste
@@ -114,6 +122,8 @@ test.describe('Einstellungen', () => {
         await who.getByRole('button', { name: 'Familie' }).click();
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
         await expect.poll(saved).toEqual({ memberId: null, count: 0 });
+        await toggle.click();
+        await expect(who).toHaveCount(0);
       }
     } finally {
       await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');
@@ -130,6 +140,7 @@ test.describe('Einstellungen', () => {
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Kalender' }).click();
       const person = page.getByRole('region', { name: 'Kalender von Nutzer 1' });
+      await person.getByRole('button', { name: /Für wen\?$/ }).click();
       const who = person.getByRole('group', { name: 'Für wen: Eigener' });
       await expect(who.getByRole('button', { name: 'Nutzer 1' })).toHaveAttribute('aria-pressed', 'true');
       await expect(who.getByRole('button', { name: 'Familie' })).toHaveCount(0);

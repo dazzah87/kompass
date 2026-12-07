@@ -10,7 +10,7 @@ import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '..
 import { clearCache, loadCalendars, publicAccount } from '../sync/service.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str } from './util.ts';
-import { withoutAccount } from '../../shared/eventPeople.ts';
+import { withoutSource } from '../../shared/eventPeople.ts';
 
 /** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV) und verwalten. Termine schreiben: syncEvents.ts */
 
@@ -115,7 +115,7 @@ export const syncRoutes = new Hono<Env>()
   .delete('/sync/accounts/:id', manage, (c) => {
     const db = getDb();
     db.accounts = db.accounts.filter((a) => a.id !== c.req.param('id'));
-    db.eventPeople = withoutAccount(db.eventPeople, c.req.param('id'));
+    db.eventPeople = withoutSource(db.eventPeople, c.req.param('id'));
     clearCache(c.req.param('id'));
     save('calendars', 'events');
     return ok(c);

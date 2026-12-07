@@ -9,6 +9,7 @@ import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
 import { Modal, cssVars } from '../ui';
 import { ClashNote } from './ClashNote';
 import { EventMap } from './EventMap';
+import { PeopleChoice, choosable } from './PeopleChoice';
 
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
@@ -21,8 +22,10 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
         <div className="t">{e.title}</div>
         <div className="muted" style={{ fontWeight: 600 }}>{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEEE, d. MMMM')} · ${timeRange(e)}`}</div>
         {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
-        <div className="hint" style={{ marginTop: 6 }}>{who}</div>
+        {!choosable(e) && <div className="hint" style={{ marginTop: 6 }}>{who}</div>}
       </div>
+      {/* Für wen: Eltern wählen hier (Wand-iPad fragt beim Antippen nach der Eltern-PIN) */}
+      {choosable(e) && <PeopleChoice e={e} />}
       {notes && <p className="ev-notes">{notes}</p>}
       {/* Link zum Original (z. B. SpielerPlus: zu-/absagen) – nicht am Wand-iPad, dort würde Safari die App verlassen */}
       {e.link && me.role !== 'display' && (

@@ -7,7 +7,8 @@ import type { HolidayItem, Region } from '../shared/holidays.ts';
 import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
-export const DB_VERSION = 31;
+import type { EventPeople } from '../shared/eventPeople.ts';
+export const DB_VERSION = 32;
 
 export interface Session {
   id: string;
@@ -30,6 +31,8 @@ export interface Db {
   calendars: CalendarSourcePrivate[];
   /** Zwei-Wege-Sync: verbundene Konten (Google, Microsoft, CalDAV) */
   accounts: SyncAccountPrivate[];
+  /** „Für wen?“ bei Terminen aus Online-Kalendern – nur in Kompass (shared/eventPeople.ts) */
+  eventPeople: EventPeople;
   events: LocalEvent[];
   todos: Todo[];
   meals: Meal[];
@@ -89,6 +92,7 @@ export function seed(): Db {
       { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, memberIds: [], enabled: true, url: 'demo:', lastSync: null, lastError: null },
     ],
     accounts: [],
+    eventPeople: {},
     timetables: [],
     holidayCache: null,
     vapid: null,

@@ -4,6 +4,9 @@ import type { EventInput, RemoteRef, WriteTarget } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { parseEvent } from '../events.ts';
 import { createRemote, removeRemote, updateRemote } from '../sync/write.ts';
+import { accountPeople } from '../sync/service.ts';
+import { withPeople } from '../../shared/eventPeople.ts';
+import { getDb, save } from '../store.ts';
 import { fail } from './sync.ts';
 import { f, json, whole } from '../validate.ts';
 import { bad, manage, ok, str } from './util.ts';
@@ -48,6 +51,24 @@ export const syncEventRoutes = new Hono<Env>()
     const r = parseEvent({ ...b, repeat: 'none' });
     if (!r.ok) return bad(c, r.error);
     try { await updateRemote(ref, r.v); } catch (e) { return fail(c, e); }
+    return ok(c);
+  })
+  // „Für wen?“ nur in Kompass: ändert nichts im Online-Kalender. id = Feld `id` aus `GET /events` (Konto:Termin)
+  .put('/sync/events/people', manage, json({ id: f.string(), memberIds: f.strings(), end: f.string() }), (c) => {
+    const b = c.req.valid('json');
+    const db = getDb();
+    // Kennung = Konto:Termin (wie in GET /events); kurz halten, Konto genau vergleichen
+    const cut = typeof b.id === 'string' && b.id.length <= 300 && id(b.id) ? b.id.indexOf(':') : -1;
+    const acc = cut > 0 && cut < b.id!.length - 1 ? db.accounts.find((a) => a.id === b.id!.slice(0, cut)) : undefined;
+    if (!acc) return bad(c, 'Termin nicht gefunden');
+    if (!b.memberIds || b.memberIds.length > db.members.length) return bad(c, 'Personen ungültig');
+    if (b.memberIds.some((m) => !db.members.some((x) => x.id === m))) return bad(c, 'Unbekannte Person');
+    const end = str(b.end, 40);
+    // Ende nur im Abgleich-Zeitraum: ein Ende weit in der Zukunft würde nie aufgeräumt und echte Einträge verdrängen
+    const t = Date.parse(end);
+    if (Number.isNaN(t) || Math.abs(t - Date.now()) > 2 * 365 * 86_400_000) return bad(c, 'Ende ungültig');
+    db.eventPeople = withPeople(db.eventPeople, b.id!, b.memberIds, end, accountPeople(acc), new Date());
+    save('events');
     return ok(c);
   })
   .post('/sync/events/delete', manage, json({ ref: f.nested<RemoteRef>(), scope: f.oneOf(['one', 'series']), start: f.string(), allDay: f.boolean() }), async (c) => {

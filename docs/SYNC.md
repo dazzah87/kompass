@@ -63,6 +63,9 @@ einzeln löschen; **ändern** bitte in der Kalender-App (Apple-Serien sind zu ko
 
 - Neuer Termin: Hat die angemeldete Person **ein** Konto, landet er dort. Bei **mehreren** fragt Kompass jedes Mal, wohin.
   „Nur in Kompass“ geht immer (z. B. für Kinder ohne Konto).
+- Für wen: Termine eines Kontos gehören der Person, unter der es verbunden ist. Im Termin lässt sich **„Für wen? (nur in Kompass)“**
+  ändern (z. B. Elternteil + Kind) – gespeichert nur in Kompass (`eventPeople`, `shared/eventPeople.ts`), der Online-Kalender bleibt unverändert.
+  Gilt je Termin (bei Serien je Vorkommen).
 - Pro Konto: Kalender ein-/ausblenden und „Neue Termine speichern in“ wählen (Pfeil am Konto).
 - Abgleich: alle 60 s für 1 Woche zurück bis 8 Wochen voraus; Änderungen werden per Live-Verbindung sofort an alle Geräte gemeldet.
 - Fehler (z. B. Passwort widerrufen) stehen rot am Konto; **Neu anmelden** behebt abgelaufene Google/Microsoft-Zugänge.

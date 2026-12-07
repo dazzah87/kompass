@@ -1,0 +1,52 @@
+// „Für wen?“ bei Google-Terminen: Auswahl im Termin-Fenster, gespeichert nur in Kompass (Google bekommt nichts).
+// Ohne echtes Google-Konto: Konto und Termin werden im Browser untergeschoben, der Server-Teil ist in server/sync/people.test.ts geprüft.
+import type { Page } from '@playwright/test';
+import { test, expect, auth, IPAD, IPHONE, chooseView, freshData } from './helpers.ts';
+
+freshData();
+
+const at = (h: number, m: number) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.toISOString(); };
+
+async function fakeGoogle(page: Page) {
+  const account = { id: 'acc1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }], defaultCalendarId: 'primary', lastSync: null, lastError: null };
+  let people = ['m-1'];
+  const sent: { method: string; url: string; body: unknown }[] = [];
+  await page.route('**/api/sync/accounts', (r) => r.fulfill({ json: [account] }));
+  await page.route('**/api/sync/events**', (r) => {
+    sent.push({ method: r.request().method(), url: r.request().url(), body: r.request().postDataJSON() });
+    if (r.request().url().endsWith('/people')) people = (r.request().postDataJSON() as { memberIds: string[] }).memberIds;
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.route('**/api/events?*', async (r) => {
+    const res = await r.fetch();
+    const list = (await res.json()) as object[];
+    list.push({ id: 'acc1:g1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'remote', calendarId: 'primary', calendarName: 'nutzer1@example.org', remote: { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false } });
+    return r.fulfill({ response: res, json: list });
+  });
+  return sent;
+}
+
+test.describe('Für wen? bei Google-Terminen', () => {
+  test.use({ storageState: auth('admin') });
+
+  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+    test(`${name}: Personen wählen, nur in Kompass gespeichert`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const sent = await fakeGoogle(page);
+      await page.goto('/#/calendar');
+      if (name === 'iPad') await chooseView(page, 'Woche');
+      await page.getByText('Fußball im Stadion').first().click();
+      const modal = page.locator('.modal');
+      const who = modal.getByRole('group', { name: 'Für wen? (nur in Kompass)' });
+      await expect(who).toBeVisible();
+      await page.screenshot({ path: `test-results/fuer-wen-${name}.png` });
+      await who.getByRole('button', { name: /Nutzer 3/ }).click();
+      await modal.getByRole('button', { name: 'Speichern' }).click();
+      await expect(modal).toHaveCount(0);
+      // Nur die Zuordnung, kein Ändern des Termins bei Google
+      expect(sent.map((s) => `${s.method} ${new URL(s.url).pathname}`)).toEqual(['PUT /api/sync/events/people']);
+      expect(sent[0]!.body).toMatchObject({ id: 'acc1:g1', end: at(20, 30) });
+      expect(new Set((sent[0]!.body as { memberIds: string[] }).memberIds)).toEqual(new Set(['m-1', 'm-3']));
+    });
+  }
+});

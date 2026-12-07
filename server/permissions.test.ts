@@ -67,6 +67,7 @@ const ROUTES: Record<string, Level> = {
   'POST /api/sync/events': 'manage', // Online-Kalender aendern nur Eltern
   'PATCH /api/sync/events': 'manage',
   'POST /api/sync/events/delete': 'manage',
+  'PUT /api/sync/events/people': 'manage', // „Für wen?“ bei Online-Terminen (nur in Kompass)
   'GET /api/timetables': 'any',
   'PUT /api/timetables/:memberId': 'manage',
   'DELETE /api/timetables/:memberId': 'manage',

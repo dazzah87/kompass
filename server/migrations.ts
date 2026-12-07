@@ -107,6 +107,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Stundenplan abschaltbar (settings.features.school, normalizeSettings, Standard an ⇒ bestehende sehen ihn weiter).
   // Nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
   30: () => {},
+  // „Für wen?“ bei Terminen aus Online-Kalendern (Google, Outlook, iCloud): neue, anfangs leere Zuordnung
+  31: (db) => {
+    db.eventPeople ??= {};
+  },
 };
 
 export function migrate(raw: Old): Db {
@@ -123,6 +127,7 @@ export function migrate(raw: Old): Db {
   db.starTotals ??= {};
   db.geoCache ??= {};
   db.rankSeen ??= {};
+  db.eventPeople ??= {};
   db.remindersCheckedAt ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

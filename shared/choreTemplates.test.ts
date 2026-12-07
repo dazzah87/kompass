@@ -15,6 +15,9 @@ describe('Vorlagen', () => {
     const all = TEMPLATE_GROUPS.flatMap((g) => g.items.map((t) => t.title.toLocaleLowerCase('de')));
     expect(new Set(all).size).toBe(all.length);
   });
+  it('Vorlagen geben keine Wiederholung vor – die wählt die Person', () => {
+    for (const t of TEMPLATE_GROUPS.flatMap((g) => g.items)) expect(Object.keys(t), t.title).toEqual(['title']);
+  });
   it('Kinder sehen ihre Vorlagen zuerst, Eltern den Haushalt', () => {
     expect(templateGroups(true)[0]!.kids).toBe(true);
     expect(templateGroups(false)[0]!.kids).toBe(false);

@@ -23,6 +23,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 /* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; padding: var(--space-8); backdrop-filter: blur(3px); overflow-y: auto; }
 .modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-3xl); padding: var(--space-11); box-shadow: var(--shadow); }
+.modal.wide { width: min(960px, 100%); }
 .modal h3 { margin: 0; font-size: var(--fs-3xl); }
 .ev-detail { border-left: 5px solid var(--cs); padding: var(--space-2) 0 var(--space-2) var(--space-7); margin-bottom: var(--space-7); }
 .ev-notes { margin: 0 0 var(--space-7); white-space: pre-line; overflow-wrap: anywhere; font-size: var(--fs-lg); line-height: 1.45; -webkit-user-select: text; user-select: text; }

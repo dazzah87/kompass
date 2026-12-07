@@ -1,45 +1,46 @@
 // Vorlagen für Aufgaben (rein): schnell Übliches hinzufügen. Titel passen zu den Bildern bei „Mein Tag“ (shared/kidday.ts).
-import type { Repeat, Todo } from './types.ts';
+import type { Todo } from './types.ts';
 
-export interface ChoreTemplate { title: string; repeat: Repeat }
+/** Ohne feste Wiederholung – die wählt die Person im Vorlagen-Fenster selbst */
+export interface ChoreTemplate { title: string }
 export interface TemplateGroup { title: string; kids: boolean; items: ChoreTemplate[] }
 
 export const TEMPLATE_GROUPS: TemplateGroup[] = [
   {
     title: 'Für Kinder', kids: true,
     items: [
-      { title: 'Zähne putzen morgens', repeat: 'daily' },
-      { title: 'Zähne putzen abends', repeat: 'daily' },
-      { title: 'Duschen', repeat: 'daily' },
-      { title: 'Hände waschen', repeat: 'daily' },
-      { title: 'Haare kämmen', repeat: 'daily' },
-      { title: 'Anziehen', repeat: 'daily' },
-      { title: 'Bett machen', repeat: 'daily' },
-      { title: 'Schlafanzug anziehen', repeat: 'daily' },
-      { title: 'Schulranzen packen', repeat: 'school' },
-      { title: 'Hausaufgaben', repeat: 'school' },
-      { title: 'Lesen', repeat: 'daily' },
-      { title: 'Instrument üben', repeat: 'daily' },
-      { title: 'Zimmer aufräumen', repeat: 'weekly' },
-      { title: 'Spielzeug aufräumen', repeat: 'daily' },
-      { title: 'Schuhe wegräumen', repeat: 'daily' },
-      { title: 'Wäsche in den Korb', repeat: 'daily' },
-      { title: 'Tisch decken', repeat: 'daily' },
-      { title: 'Tisch abräumen', repeat: 'daily' },
-      { title: 'Haustier füttern', repeat: 'daily' },
-      { title: 'Pflanzen gießen', repeat: 'weekly' },
+      { title: 'Zähne putzen morgens' },
+      { title: 'Zähne putzen abends' },
+      { title: 'Duschen' },
+      { title: 'Hände waschen' },
+      { title: 'Haare kämmen' },
+      { title: 'Anziehen' },
+      { title: 'Bett machen' },
+      { title: 'Schlafanzug anziehen' },
+      { title: 'Schulranzen packen' },
+      { title: 'Hausaufgaben' },
+      { title: 'Lesen' },
+      { title: 'Instrument üben' },
+      { title: 'Zimmer aufräumen' },
+      { title: 'Spielzeug aufräumen' },
+      { title: 'Schuhe wegräumen' },
+      { title: 'Wäsche in den Korb' },
+      { title: 'Tisch decken' },
+      { title: 'Tisch abräumen' },
+      { title: 'Haustier füttern' },
+      { title: 'Pflanzen gießen' },
     ],
   },
   {
     title: 'Haushalt', kids: false,
     items: [
-      { title: 'Müll rausbringen', repeat: 'weekly' },
-      { title: 'Spülmaschine ausräumen', repeat: 'daily' },
-      { title: 'Wäsche waschen', repeat: 'weekly' },
-      { title: 'Staubsaugen', repeat: 'weekly' },
-      { title: 'Bad putzen', repeat: 'weekly' },
-      { title: 'Bettwäsche wechseln', repeat: 'monthly' },
-      { title: 'Einkaufen', repeat: 'weekly' },
+      { title: 'Müll rausbringen' },
+      { title: 'Spülmaschine ausräumen' },
+      { title: 'Wäsche waschen' },
+      { title: 'Staubsaugen' },
+      { title: 'Bad putzen' },
+      { title: 'Bettwäsche wechseln' },
+      { title: 'Einkaufen' },
     ],
   },
 ];

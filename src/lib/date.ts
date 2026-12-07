@@ -21,6 +21,28 @@ export function eventsOn(events: CalendarEvent[], day: Date): CalendarEvent[] {
   return events.filter((e) => onDay(e, day)).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start));
 }
 
+/** Termin mit Uhrzeit ueber mind. 24 Std. (z. B. Reise Mi 8:00 – Fr 18:00): wird wie ein Ganztags-Termin als Balken gezeigt. */
+export const longTimed = (e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>) => !e.allDay && Date.parse(e.end) - Date.parse(e.start) >= 86400_000;
+
+/** Als Balken zeigen (oben bzw. ueber den Kacheln) statt im Zeitraster? */
+export const asBar = (e: CalendarEvent) => e.allDay || longTimed(e);
+
+/** Belegte Tage als Schluessel [erster, Tag nach dem letzten) – wie bei Ganztags-Terminen; endet ein Termin um 0:00, zaehlt der Tag nicht mehr. */
+export function dayRange(e: CalendarEvent): [string, string] {
+  if (e.allDay) return [e.start, e.end];
+  const en = evEnd(e);
+  return [dayKey(evStart(e)), dayKey(+startOfDay(en) === +en ? en : addDays(en, 1))];
+}
+
+/** Uhrzeit-Spalte der Tagesliste: [fett, klein darunter]; mehrtaegig mit Uhrzeit ⇒ Beginn/Ende nur am ersten/letzten Tag, dazwischen „ganztägig“. */
+export function dayTime(e: CalendarEvent, day: Date): [string | null, string] {
+  if (e.allDay) return [null, 'ganztägig'];
+  const s = evStart(e), en = evEnd(e);
+  if (!longTimed(e)) return [fmt(s, 'HH:mm'), fmt(en, 'HH:mm')];
+  if (isSameDay(s, day)) return [fmt(s, 'HH:mm'), 'Beginn'];
+  return isSameDay(en, day) && +startOfDay(en) !== +en ? [fmt(en, 'HH:mm'), 'Ende'] : [null, 'ganztägig'];
+}
+
 /** Ein oder mehrere Tage? (fuer Ueberschriften: Datum nicht doppelt nennen) */
 export const multiDay = (e: CalendarEvent) => (e.allDay ? !isSameDay(parseKey(e.start), addDays(parseKey(e.end), -1)) : !isSameDay(evStart(e), evEnd(e)));
 

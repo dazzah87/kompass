@@ -277,6 +277,23 @@ test.describe('Kalender', () => {
     await expect(page.getByRole('dialog').locator('input').first()).toHaveValue('Ferienlager');
   });
 
+  test('Mehrtägig mit Uhrzeit (z. B. Mi 8:00 – Fr 18:00): Balken wie ganztägig – 2 Wochen über den Kacheln, Woche oben', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Dienstreise', 8, 0, 58 * 60);
+    await page.reload();
+    await chooseView(page, '2 Wochen');
+    await expect(page.locator('.mbar', { hasText: 'Dienstreise' }).first()).toBeVisible();
+    await expect(page.locator('.mchip', { hasText: 'Dienstreise' })).toHaveCount(0);
+    await chooseView(page, 'Woche');
+    await expect(page.locator('.adbar', { hasText: 'Dienstreise' })).toHaveCount(1);
+    await expect(page.locator('.blk', { hasText: 'Dienstreise' })).toHaveCount(0);
+    // iPhone-Liste: am ersten Tag „08:00 Beginn“ statt „08:00 18:00“
+    await page.setViewportSize(IPHONE);
+    await expect(page.locator('.ag-item', { hasText: 'Dienstreise' }).first().locator('.ag-time')).toHaveText('08:00Beginn');
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('Kalender: später beginnender Termin liegt in voller Breite über dem laufenden statt ihn zu halbieren', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

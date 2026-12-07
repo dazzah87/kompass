@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, eventColor, eventsOn, fmt, memberOf } from '../../lib/date';
+import { dayKey, dayTime, eventColor, eventsOn, fmt, memberOf } from '../../lib/date';
 import { Face, cssVars } from '../ui';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
@@ -33,9 +33,9 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
             <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
-          {ev.map((e) => (
+          {ev.map((e) => { const [time, sub] = dayTime(e, d); return (
             <button key={e.id} className="ag-item press" style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
-              <span className="ag-time">{e.allDay ? <small>ganztägig</small> : <>{fmt(new Date(e.start), 'HH:mm')}<small>{fmt(new Date(e.end), 'HH:mm')}</small></>}</span>
+              <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">
                 <b>{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={13} className="rep" aria-label="Serie" />}</b>
                 <span className="hint">
@@ -46,7 +46,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
                 </span>
               </span>
             </button>
-          ))}
+          ); })}
         </section>
       ))}
     </div>

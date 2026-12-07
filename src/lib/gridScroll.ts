@@ -3,6 +3,7 @@
 // (nur so weit früher, dass die Jetzt-Linie noch auf den Bildschirm passt).
 import { addDays, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
+import { longTimed } from './date';
 
 /** Startstunde (ganze Stunde) für das Raster. spans = [Beginn, Ende] der sichtbaren Termine in Stunden (z. B. 9.5 = 9:30);
  *  shown = wie viele Stunden auf den Bildschirm passen. */
@@ -23,7 +24,7 @@ export function gridStartHour(nowHour: number, from: number, spans: readonly (re
 export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>[], days: Date[]): [number, number][] {
   const out: [number, number][] = [];
   for (const e of events) {
-    if (e.allDay) continue;
+    if (e.allDay || longTimed(e)) continue; // stehen oben als Balken
     const s = new Date(e.start), t = new Date(e.end);
     for (const d of days) {
       const d0 = startOfDay(d).getTime(), d1 = addDays(startOfDay(d), 1).getTime();

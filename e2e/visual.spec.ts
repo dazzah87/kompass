@@ -36,11 +36,14 @@ test.describe('Bildvergleich', () => {
 
   // Kleine Abweichungen (Kantenglättung je Chromium-Version) erlaubt, verrutschte Bereiche nicht
   const same = { maxDiffPixelRatio: 0.001, animations: 'disabled' as const };
+  // Erst vergleichen, wenn die Schrift (Nunito) geladen ist – sonst wackelt das Bild je nach Ladezeit (Ersatzschrift)
+  const fontsReady = (page: import('@playwright/test').Page) => page.evaluate(async () => { await document.fonts.ready; });
 
   test('Woche am iPad', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.blk', { hasText: 'Training' })).toBeVisible();
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('woche-ipad.png', same);
   });
 
@@ -51,6 +54,7 @@ test.describe('Bildvergleich', () => {
     await expect(page.locator('.mbar', { hasText: 'Wochenende am See' }).first()).toBeVisible();
     // Beide Termine am 13. passen in die Kachel – auch direkt nach dem Zoom-Übergang Woche → Monat (kein falsches „+1“)
     await expect(page.locator('.mchip', { hasText: 'Telefonat' })).toBeVisible();
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('monat-ipad.png', same);
   });
 
@@ -58,6 +62,7 @@ test.describe('Bildvergleich', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
     await expect(page.getByText('Elternabend').first()).toBeVisible();
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('liste-iphone.png', same);
   });
 
@@ -65,8 +70,10 @@ test.describe('Bildvergleich', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     await expect(page.getByText('Zähne putzen')).toBeVisible();
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('aufgaben-ipad.png', same);
     await page.setViewportSize(IPHONE);
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('aufgaben-iphone.png', same);
   });
 
@@ -75,6 +82,7 @@ test.describe('Bildvergleich', () => {
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     // Versionsstand ändert sich mit jedem Commit ⇒ abdecken
+    await fontsReady(page);
     await expect(page).toHaveScreenshot('einstellungen-ipad.png', { ...same, mask: [page.locator('.version-info, [data-testid="version"]')] });
   });
 });

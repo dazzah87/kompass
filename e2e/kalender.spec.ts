@@ -289,6 +289,9 @@ test.describe('Kalender', () => {
     const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendar: { map: on } }) }), v);
     // Ausgangslage: aus ⇒ keine Karte und KEINE Anfrage nach draußen
     await page.route('**/api/geo?*', (r) => { asked.push(new URL(r.request().url()).searchParams.get('q')!); return r.fulfill({ json: { lat: 52.5163, lon: 13.3777 } }); });
+    // Beispieldaten nur für diesen Test an (Termin mit Ort, nur lesbar ⇒ Ansicht mit Karte); sonst in den Tests aus
+    const demo = ((await adminApi('/calendars', undefined, 'GET')) as { id: string; provider: string }[]).find((c) => c.provider === 'demo')!;
+    await adminApi(`/calendars/${demo.id}`, { enabled: true }, 'PATCH');
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.locator('.blk', { hasText: 'Zahnarzt' }).first().click();
@@ -314,6 +317,7 @@ test.describe('Kalender', () => {
     }
     expect(asked[0]).toBe('Praxis Dr. Meyer');
     await set(false);
+    await adminApi(`/calendars/${demo.id}`, { enabled: false }, 'PATCH');
   });
 
   test('Monat zeigt Kalenderwochen (abschaltbar unter Allgemein)', async ({ page }) => {
@@ -502,7 +506,7 @@ test.describe('Kalender', () => {
   test('Kleine Knöpfe: sichtbar klein, aber mind. 44 px Tippfläche (Termin „+“ im Tageskopf)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    const add = page.locator('.dayhead .add').first();
+    const add = page.locator('.dayhead:not(.today) .add').first(); // in der schmalen Heute-Spalte ist „+“ ausgeblendet (montags die erste)
     const b = (await add.boundingBox())!;
     expect(b.width).toBeLessThan(44); // Aussehen unverändert
     // 3 px neben dem sichtbaren Knopf zählt noch als Tippen auf ihn

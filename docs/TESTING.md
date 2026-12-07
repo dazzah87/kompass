@@ -94,9 +94,14 @@ npm run e2e                        # baut die App und testet
 
 ## CI
 
-GitHub Actions führt zwei Jobs aus: `check` (wie oben) und `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt).
+GitHub Actions führt drei Jobs aus: `check` (wie oben, Node 22 und 26), `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt) und `docker`.
 
-`.github/workflows/check.yml` führt bei jedem Push und Pull Request `npm run check` auf GitHub aus (Ubuntu, Node aus `.nvmrc`). Dependabot schlägt wöchentlich Updates vor.
+Sparsam mit Actions-Minuten (`.github/workflows/check.yml`):
+- Push oder Pull Request, der **nur Doku** ändert (`*.md`, `docs/`), startet keinen Lauf.
+- Ein neuer Push bricht den noch laufenden Lauf desselben Zweigs ab.
+- **Browser-Tests (`e2e`) laufen nur auf `main`** sowie bei „Run workflow“/„Referenzbilder“. Auf einem Zweig daher vorher lokal `npm run e2e` (mit `TZ=Europe/Berlin`, wie in GitHub).
+
+Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine. Dependabot schlägt wöchentlich Updates vor.
 
 ## Smoke-Test
 

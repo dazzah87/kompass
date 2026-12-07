@@ -44,6 +44,11 @@ export default async function setup() {
     storeAuth('admin', admin.cookie);
     storeAuth('wall', wall.cookie);
 
+    // Beispieldaten aus: sie hängen am Wochentag (z. B. montags Ballett 6:30, Nachhilfe 17:15) und legten sich an
+    // manchen Tagen über die Termine der Tests – die waren dann nur an diesen Wochentagen rot
+    const cals = await fetch(`${BASE}/api/calendars`, { headers: { Cookie: admin.cookie } }).then((r) => r.json()) as { id: string; provider: string }[];
+    for (const c of cals.filter((x) => x.provider === 'demo')) await api(`/calendars/${c.id}`, { enabled: false }, admin.cookie, 'PATCH');
+
     // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
     const day = new Date();
     for (let h = 7; h < 19; h++) {

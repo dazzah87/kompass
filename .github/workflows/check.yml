@@ -3,8 +3,12 @@
 name: Check
 
 on:
+  # Nur Doku geändert ⇒ kein Lauf (spart Actions-Minuten). Achtung: server/docs.test.ts prüft Doku gegen Code –
+  # läuft dann beim nächsten Code-Push mit.
   push:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
   # Von Hand oder aus „Referenzbilder“ (Pushes mit dem Actions-Token starten sonst keinen neuen Check)
   workflow_dispatch:
 
@@ -44,8 +48,8 @@ jobs:
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
   # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
   e2e:
-    # Pull Request aus diesem Repository: der Push-Lauf prueft denselben Stand schon – nicht doppelt (spart Minuten)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    # Teuerster Teil: nur für main (und von Hand / nach „Referenzbilder“) – auf Zweigen vorher lokal: npm run e2e
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

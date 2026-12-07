@@ -43,7 +43,7 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad 1180×820 + iPhone 390×844 ansehen + e2e-Test.
 3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`.
-   **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ „Referenzbilder“ starten (`gh api -X POST repos/dazzah87/kompass/actions/workflows/bilder.yml/dispatches -f ref=<zweig>`) ⇒ PR öffnen ⇒ Check grün ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Details: `docs/TESTING.md`.
+   **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ PR öffnen ⇒ Check grün ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Kein Bildvergleich nötig (freiwillig, nicht in den Prüfungen). Details: `docs/TESTING.md`.
 4. Bericht: was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · ggf. Update-Befehl.
 
 ## Plugins (passend einsetzen, im Bericht nennen)

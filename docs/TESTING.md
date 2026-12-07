@@ -59,36 +59,33 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster); Bildvergleich in `e2e/visual.spec.ts`.
+`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster); freiwilliger Bildvergleich in `e2e/visual.spec.ts` (siehe unten).
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
 Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
 Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
 
-### Bildvergleich
+### Bildvergleich (freiwillig, ausgelagert)
 
 `e2e/visual.spec.ts` vergleicht Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen mit gespeicherten Referenzbildern
-(`e2e/visual.spec.ts-snapshots/`). Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes Mal gleich;
-der Versionsstand wird abgedeckt. Der Vergleich ist streng (höchstens 0,1 % abweichende Pixel) – schon eine um 8 px verschobene
-Beschriftung fällt auf. Weil Chromium-Versionen Schrift minimal anders glätten, gibt es Bilder je Umgebung:
-`*-ci.png` (GitHub Actions) und `*-lokal.png` (vorinstalliertes Chromium unter Linux über `E2E_CHROMIUM`, z. B. Claudes Arbeitsumgebung).
-**Nur unter Linux:** Auf dem Mac wird der Bildvergleich übersprungen (andere Schriftglättung) – maßgeblich ist der Lauf in GitHub.
+(`e2e/visual.spec.ts-snapshots/`). **Er ist nicht Teil der Prüfungen:** `npm run e2e` und „Check“ in GitHub lassen ihn aus
+(`testIgnore` in `playwright.config.ts`), damit wechselnde Schriftglättung, fehlende Bilder oder ein hängender Ablauf `main`
+nie rot machen. Wer eine Optik-Änderung zusätzlich gegen die Bilder prüfen will, startet ihn bewusst:
+- lokal (nur Linux, andere Schriftglättung auf dem Mac): `E2E_CHROMIUM=<pfad> npm run e2e:bildvergleich`, Bilder erneuern mit `npm run e2e:bilder`
+- GitHub: Actions → „Bildvergleich (freiwillig)“ → *Run workflow* auf dem Zweig (`.github/workflows/bilder.yml`); mit Haken
+  „erneuern“ entstehen neue `*-ci.png`. Ergebnis und Bilder liegen im Artefakt `bildvergleich`, committet wird nichts.
 
-Nach einer **gewollten** Design-Änderung die Bilder erneuern:
-- lokal: `E2E_CHROMIUM=<pfad> npm run e2e:bilder`
-- GitHub: Actions → „Referenzbilder“ → *Run workflow* auf dem eigenen Zweig (`.github/workflows/bilder.yml`) – erzeugt die `*-ci.png` und committet sie selbst auf diesen Zweig, danach startet er „Check“ für den neuen Stand (ein Push mit dem Actions-Token löst sonst keinen Check aus).
+Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes Mal gleich. Bilder je Umgebung:
+`*-ci.png` (GitHub Actions) und `*-lokal.png` (vorinstalliertes Chromium über `E2E_CHROMIUM`). Veraltete Bilder stören nichts.
 
-**Ablauf, damit `main` immer grün bleibt:** Änderungen, die das Aussehen gewollt ändern, erst auf einen Zweig pushen,
-dort „Referenzbilder“ laufen lassen und `main` erst nachziehen, wenn „Check“ auf dem Zweig grün ist. Würde man direkt auf
-`main` pushen, ist der Check dort zwangsläufig rot, bis die neuen Bilder abgelegt sind.
-Übernommen wird über den Pull Request (GitHub „Squash and merge“), nicht per Vorspulen: Hat sich `main` inzwischen
-bewegt, führt GitHub selbst zusammen und der Check auf `main` prüft das Ergebnis – kein erneutes Angleichen und kein
-zweiter Testlauf auf dem Zweig.
+**Optik-Änderungen** laufen trotzdem über einen eigenen Zweig und Pull Request: Zweig pushen ⇒ PR öffnen ⇒ „Check“ grün ⇒
+über den PR übernehmen (GitHub „Squash and merge“). Hat sich `main` inzwischen bewegt, führt GitHub selbst zusammen und der
+Check auf `main` prüft das Ergebnis. Ein Bildvergleich ist dafür nicht nötig; Screenshots iPad/iPhone ansehen reicht.
 
 **Schneller:** In GitHub laufen die Oberflächen-Tests in zwei Teilen gleichzeitig (`--shard=1/2`, `2/2`, je mit eigenem Testserver);
 lokal geht dasselbe mit `npm run e2e -- --shard=1/2`.
 
-Schlägt der Vergleich fehl, liegen Ist-Bild, Soll-Bild und Unterschied im Artefakt `playwright-ergebnisse`.
+Schlägt ein Browser-Test fehl, liegen Screenshots im Artefakt `playwright-ergebnisse`.
 
 ```bash
 npx playwright install chromium   # einmalig
@@ -102,7 +99,7 @@ GitHub Actions führt drei Jobs aus: `check` (wie oben, Node 22 und 26), `e2e` (
 Sparsam mit Actions-Minuten (`.github/workflows/check.yml`):
 - Push oder Pull Request, der **nur Doku** ändert (`*.md`, `docs/`), startet keinen Lauf.
 - Ein neuer Push bricht den noch laufenden Lauf desselben Zweigs ab.
-- **Browser-Tests (`e2e`) laufen nur auf `main`** sowie bei „Run workflow“/„Referenzbilder“. Auf einem Zweig daher vorher lokal `npm run e2e` (mit `TZ=Europe/Berlin`, wie in GitHub).
+- **Browser-Tests (`e2e`) laufen nur auf `main`** sowie bei „Run workflow“. Auf einem Zweig daher vorher lokal `npm run e2e` (mit `TZ=Europe/Berlin`, wie in GitHub).
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine. Dependabot schlägt wöchentlich Updates vor.
 

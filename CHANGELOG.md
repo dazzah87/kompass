@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Geändert
+- **Bildvergleich ausgelagert:** Der Vergleich mit Referenzbildern ist nicht mehr Teil der Prüfungen und macht `main` nicht mehr rot. Bei Bedarf freiwillig über `npm run e2e:bildvergleich` oder „Bildvergleich (freiwillig)“ in GitHub.
 - **Kalender verbinden unter „Kalender“:** Online-Kalender (je Person und für die ganze Familie) richtet ihr jetzt im Reiter „Kalender“ ein, ganz oben. „Familie“ zeigt nur noch die Personen.
 
 ### Neu

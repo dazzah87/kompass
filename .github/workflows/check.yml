@@ -9,7 +9,7 @@ on:
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
   pull_request:
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
-  # Von Hand oder aus „Referenzbilder“ (Pushes mit dem Actions-Token starten sonst keinen neuen Check)
+  # Von Hand (z. B. um die Browser-Tests auf einem Zweig laufen zu lassen)
   workflow_dispatch:
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
   # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
   e2e:
-    # Teuerster Teil: nur für main (und von Hand / nach „Referenzbilder“) – auf Zweigen vorher lokal: npm run e2e
+    # Teuerster Teil: nur für main (und von Hand) – auf Zweigen vorher lokal: npm run e2e. Ohne Bildvergleich (freiwillig, bilder.yml)
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15

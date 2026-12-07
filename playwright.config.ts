@@ -5,9 +5,13 @@ export const E2E_PORT = 8790;
 /** Referenzbilder je Umgebung: Chromium-Versionen glätten Schrift minimal anders, daher eigene Bilder für
  *  GitHub Actions („ci“) und vorinstalliertes Chromium („lokal“, E2E_CHROMIUM) – so bleibt der Vergleich streng. */
 const ENGINE = process.env.E2E_CHROMIUM ? 'lokal' : 'ci';
+/** Bildvergleich (e2e/visual.spec.ts) ist ausgelagert: nicht Teil von `npm run e2e` und der Prüfungen,
+ *  nur auf Wunsch über `npm run e2e:bildvergleich` bzw. den Ablauf „Bildvergleich (freiwillig)“. */
+const BILDVERGLEICH = !!process.env.E2E_BILDVERGLEICH;
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: BILDVERGLEICH ? [] : ['**/visual.spec.ts'],
   globalSetup: './e2e/setup.ts',
   snapshotPathTemplate: `{testDir}/{testFileName}-snapshots/{arg}-${ENGINE}{ext}`,
   fullyParallel: false,

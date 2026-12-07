@@ -11,7 +11,7 @@ Sicherheitslücken bitte **nicht** öffentlich, sondern wie in [SECURITY.md](SEC
 npm install
 npm run dev          # http://localhost:5173 (Server :8787)
 npm run check        # Typen, Lint, Tests, Build, Smoke-Test – muss grün sein
-npm run e2e          # Browser-Tests (einmalig: npx playwright install chromium); Bildvergleich nur unter Linux/GitHub
+npm run e2e          # Browser-Tests (einmalig: npx playwright install chromium); Bildvergleich freiwillig: npm run e2e:bildvergleich
 ```
 Regeln: [docs/GUIDELINES.md](docs/GUIDELINES.md). Kurz: Typen in `shared/`, reine Logik mit Test, Server prüft jede Eingabe und Rolle,
 Dateien unter ~150 Zeilen, Touch-first (≥ 44 px), UI-Texte auf Deutsch, Code auf Englisch, keine neuen Abhängigkeiten ohne Grund.

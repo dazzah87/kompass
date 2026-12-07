@@ -1,5 +1,5 @@
-// Bildvergleich: zentrale Ansichten werden mit gespeicherten Referenzbildern verglichen – verrutschte Layouts,
-// abgeschnittene Texte oder falsche Farben fallen so automatisch auf (auch in GitHub).
+// Bildvergleich (freiwillig, nicht Teil der Prüfungen): zentrale Ansichten werden mit gespeicherten Referenzbildern
+// verglichen – verrutschte Layouts, abgeschnittene Texte oder falsche Farben fallen so auf. Start: npm run e2e:bildvergleich
 // Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine in dieser Woche ⇒ jedes Bild ist jedes Mal gleich.
 // Referenzbilder erneuern (nach gewollten Änderungen): npm run e2e:bilder
 import { adminApi, chooseView, expect, freshData, IPAD, IPHONE, test, auth } from './helpers.ts';

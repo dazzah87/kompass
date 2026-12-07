@@ -6,6 +6,7 @@ import { Hono } from 'hono';
 import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
 import { MAX_RANK_INDEX } from '../../shared/ranks.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
+import { routineDay } from '../../shared/routines.ts';
 import { TODO_REPEATS } from '../../shared/todos.ts';
 import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
@@ -37,9 +38,11 @@ const TodoIn = {
 function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: string | null) {
   if (t.list !== 'chores') return;
   const db = getDb();
-  const day = today();
+  // Routine mit Uhrzeit: Stern für ihren Tag (Abendroutine nach Mitternacht zählt noch zum Vortag)
+  const dayOf = (ms: number) => routineDay(t, db.settings.todos.routines, ms, today);
+  const day = dayOf(Date.now());
   if (!done) {
-    const doneDay = doneAt ? today(Date.parse(doneAt)) : day;
+    const doneDay = doneAt ? dayOf(Date.parse(doneAt)) : day;
     const given = db.todoLog.find((l) => l.todoId === t.id && l.day === doneDay);
     if (!given) return;
     db.todoLog = db.todoLog.filter((l) => l !== given);
@@ -50,7 +53,7 @@ function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: 
   const who = starFor(t, by);
   if (prev || !who || !db.members.some((m) => m.id === who)) return;
   const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
-  if (starsFromTomorrow(today(Date.parse(t.createdAt)), onWall, day)) return;
+  if (starsFromTomorrow(today(Date.parse(t.createdAt)), onWall, today())) return;
   db.todoLog.push({ todoId: t.id, memberId: who, day });
   db.starTotals[who] = (db.starTotals[who] ?? 0) + 1;
 }

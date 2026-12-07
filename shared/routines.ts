@@ -73,12 +73,19 @@ export function routinesLater(todos: Pick<Todo, 'routine'>[], routines: Routine[
     .filter((x) => x.count > 0);
 }
 
-/** Neue Routine: freie id, Name „Routine N“, ohne Uhrzeit */
+/** Neue Routine: Name „Routine N“, ohne Uhrzeit. Die id ist zufällig und wird nie wiederverwendet –
+ *  sonst hingen Aufgaben einer gelöschten Routine plötzlich an der neuen. (getRandomValues geht auch ohne https.) */
 export function newRoutine(routines: Routine[]): Routine {
-  let n = routines.length + 1;
-  while (routines.some((r) => r.id === `r${n}`)) n++;
-  return { id: `r${n}`, name: `Routine ${n}`, from: null };
+  let id = '';
+  do id = `r-${Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+  while (routines.some((r) => r.id === id));
+  return { id, name: `Routine ${routines.length + 1}`, from: null };
 }
+
+/** Tag (YYYY-MM-DD), zu dem ein Zeitpunkt für diese Aufgabe gehört: bei Routinen mit Uhrzeit verschoben
+ *  (Abendroutine um 00:30 abgehakt ⇒ noch der Vortag, wie beim Wieder-Öffnen). dayOf = Tag eines Zeitpunkts in Ortszeit. */
+export const routineDay = (t: Pick<Todo, 'routine'>, routines: Routine[], ms: number, dayOf: (ms: number) => string) =>
+  dayOf(ms - routineDayOffset(t, routines) * 60_000);
 
 /** HH:MM aus einem Zeitpunkt (Ortszeit des Geräts) */
 export const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

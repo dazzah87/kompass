@@ -11,7 +11,7 @@ import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './ui';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd, canManage, isAdmin } = useApp();
+  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, isAdmin } = useApp();
   const problems = useProblems(canManage, isAdmin);
   const plans = useTimetables();
   const qc = useQueryClient();
@@ -43,7 +43,8 @@ export function Sidebar() {
       <div className="spacer" />
       <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
-      <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu" aria-haspopup="menu"><Plus size={30} strokeWidth={2.6} /></button>
+      {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}
+      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu" aria-haspopup="menu"><Plus size={30} strokeWidth={2.6} /></button>}
       {fab && (
         <Popover anchor={fab} onClose={() => setFab(null)} up>
           <div role="menu" aria-label="Neu anlegen">

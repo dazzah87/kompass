@@ -15,6 +15,8 @@ export interface AppCtx {
   setPrefs: (p: Partial<DevicePrefs>) => void;
   /** Darf Familie/Kalender/Einstellungen verwalten (Admin oder Elternteil) */
   canManage: boolean;
+  /** Anlege-Knöpfe zeigen (Wand-iPad: nur nach Eltern-PIN oder wenn Kinder anlegen dürfen) */
+  canCreate: boolean;
   isAdmin: boolean;
   /** Schmales Display (iPhone) */
   compact: boolean;

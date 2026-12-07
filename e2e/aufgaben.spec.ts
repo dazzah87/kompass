@@ -341,13 +341,12 @@ test.describe('Aufgaben & Listen', () => {
     const ring = await card.locator('.card-head svg.ring circle').nth(1).evaluate((e) => getComputedStyle(e).stroke);
     const check = await card.locator('.item.done .check').first().evaluate((e) => getComputedStyle(e).borderTopColor);
     const frame = await card.evaluate((e) => getComputedStyle(e).boxShadow);
-    const sub = await card.locator('.card-head .sub').evaluate((e) => getComputedStyle(e).color);
     expect(check).toBe(ring);
     expect(frame).toContain(ring);
-    expect(sub).toBe(ring);
     // Profilring oben (Kopfzeile): 3 px in derselben Farbe
     const face = page.locator('.family-bar .ring-btn:not(.active) .face').first();
     expect(await face.evaluate((e) => getComputedStyle(e).outlineWidth)).toBe('3px');
+    expect(await face.evaluate((e) => getComputedStyle(e).outlineColor)).toBe(ring); // Kopfzeile = Aufgabenring
     await page.screenshot({ path: 'test-results/personenfarbe-ipad.png' });
     await page.setViewportSize(IPHONE);
     await page.screenshot({ path: 'test-results/personenfarbe-iphone.png' });

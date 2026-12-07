@@ -22,7 +22,7 @@
 
 .colors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
 .color-opt { position: relative; height: 54px; border-radius: var(--radius-xl); background: var(--c); border: 3px solid transparent; display: grid; place-items: end start; padding: var(--space-2) var(--space-4); font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: #3a3f4a; }
-.color-opt.on { border-color: var(--cs); box-shadow: 0 0 0 2px var(--app) inset; }
+.color-opt.on { border-color: var(--pill); box-shadow: 0 0 0 2px var(--app) inset; }
 .color-opt .taken { position: absolute; top: 4px; right: 6px; font-size: var(--fs-md); }
 .person { background: var(--app); border-radius: var(--radius-2xl); padding: var(--space-7); margin-bottom: var(--space-6); border-left: 8px solid var(--c); box-shadow: var(--shadow-sm); }
 .person-head { display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; }

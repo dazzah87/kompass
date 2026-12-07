@@ -23,12 +23,14 @@ export function ColorPicker({ value, onChange, members, selfId }: { value: strin
 
 export const EMOJIS = ['🧔', '👨', '👩', '👩‍🦱', '🧑', '👧', '👦', '🧒', '👶', '👵', '👴', '🐻', '🦊', '🐱', '🌸', '⚽'];
 
-export function EmojiPicker({ value, onChange }: { value: string; onChange: (e: string) => void }) {
+/** `photo`: Person hat ein Foto ⇒ das Symbol wird nicht angezeigt, also auch nicht als gewählt umrandet (bleibt gespeichert) */
+export function EmojiPicker({ value, onChange, photo = false }: { value: string; onChange: (e: string) => void; photo?: boolean }) {
+  const on = (v: string) => !photo && value === v;
   return (
     <div className="emojis">
       {/* kein Symbol: Anfangsbuchstabe auf der Personenfarbe */}
-      <button type="button" className={`initial-opt${value === '' ? ' on' : ''}`} onClick={() => onChange('')} aria-label="Anfangsbuchstabe" title="Anfangsbuchstabe">Aa</button>
-      {EMOJIS.map((e) => <button key={e} type="button" className={value === e ? 'on' : ''} onClick={() => onChange(e)} aria-label={e}>{e}</button>)}
+      <button type="button" className={`initial-opt${on('') ? ' on' : ''}`} onClick={() => onChange('')} aria-label="Anfangsbuchstabe" title="Anfangsbuchstabe">Aa</button>
+      {EMOJIS.map((e) => <button key={e} type="button" className={on(e) ? 'on' : ''} onClick={() => onChange(e)} aria-label={e}>{e}</button>)}
     </div>
   );
 }

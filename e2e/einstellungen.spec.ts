@@ -582,6 +582,7 @@ test.describe('Einstellungen', () => {
     expect(Number(res.request().headers()['content-length'] ?? (await res.request().postDataBuffer())?.length)).toBeLessThan(200_000);
     await expect(dlg).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Foto ändern' })).toBeVisible();
+    await expect(page.locator('.person .emojis .on')).toHaveCount(0); // mit Foto: Symbol nicht als gewählt umrandet
     expect(errors.filter((e) => /Content Security Policy/.test(e))).toEqual([]);
 
     // Keine Bilddatei ⇒ verständlicher Hinweis statt „hat nicht geklappt“
@@ -589,5 +590,6 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('alert')).toHaveText(/lässt sich nicht öffnen/);
     await page.getByRole('button', { name: 'Entfernen', exact: true }).and(page.getByText('Entfernen', { exact: true })).click();
     await expect(page.getByRole('button', { name: 'Foto wählen' })).toBeVisible();
+    await expect(page.locator('.person .emojis .on')).toHaveCount(1); // ohne Foto wieder sichtbar gewählt
   });
 });

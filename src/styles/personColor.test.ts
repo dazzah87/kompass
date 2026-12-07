@@ -17,7 +17,7 @@ it.each([
   ['kidday.css', '.kid-rank .bar i'], ['kidday.css', '.tpl-item.has svg'],
 ])('%s %s in der Personenfarbe', (file, sel) => {
   const r = rule(read(file), sel);
-  expect(r).toContain('var(--cs)');
+  expect(r).toMatch(/var\(--c[rs]\)/); // Ringfarbe oder (bei Schrift) dunkle Variante der Personenfarbe
   expect(r).not.toContain('var(--ok)');
 });
 
@@ -26,7 +26,7 @@ it('Kleines Kindergesicht (Schule) überschreibt die Personenfarbe nicht', () =>
 });
 
 it('Profilring in der Kopfzeile 3 px breit (vorher 1,5 px) in der Personenfarbe', () => {
-  expect(rule(read('layout.css'), '.ring-btn.plain .face')).toMatch(/outline: 3px solid var\(--cs\); outline-offset: -3px/);
+  expect(rule(read('layout.css'), '.ring-btn.plain .face')).toMatch(/outline: 3px solid var\(--cr\); outline-offset: -3px/);
 });
 
 it('Kräftiger Ring begrenzt die Sättigung (Gelb kippt sonst ins Rötliche)', () => {

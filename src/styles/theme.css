@@ -70,11 +70,16 @@
 }
 
 /* ===== Basis: Touch & Kiosk ========================================== */
-/* --c = Personenfarbe (aus Einstellungen → Familie), --cs = kraeftigere Variante fuer Linien/Ringe/Haken */
-*, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); }
+/* --c = Personenfarbe (aus Einstellungen → Familie)
+   --cr = Ringfarbe: dieselbe Farbe kräftig und erkennbar (Ringe, Rahmen, Haken) – Vanille bleibt gelb, nicht braun
+   --cs = dunkle Variante nur für Schrift auf Hell (Kontrast ≥ 4,5:1); bei Gelb wirkt sie braun, daher nie für Ringe */
+*, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); --cr: color-mix(in oklab, var(--c, #dcdfe6) 85%, #000); }
 /* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche */
 @supports (color: oklch(from red l c h)) {
-  *, *::before, *::after { --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h); }
+  *, *::before, *::after {
+    --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
+    --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
+  }
 }
 /* Kein Gummiband/Herunterziehen auf dem iPad: gilt für die Seite (html) und jede Scrollfläche */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }

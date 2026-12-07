@@ -18,6 +18,20 @@ describe('Aufgaben-Pflege', () => {
     expect(db.todos[0]!.done).toBe(true);
   });
 
+  it('Routinen: Abendroutine öffnet sich erst um 18:00 wieder (nicht um Mitternacht), Morgenroutine um 05:00', () => {
+    const db = seed(); // Berlin = UTC+1 im Dezember
+    const run = (p: Partial<Todo>, at: string) => { db.todos = [todo(p)]; maintainTodoData(db, new Date(at), 'Europe/Berlin'); return db.todos[0]!.done; };
+    const evening = { routine: 'evening', doneAt: '2026-12-07T20:00:00Z' }; // 21:00 Berlin abgehakt
+    expect(run(evening, '2026-12-07T23:30:00Z')).toBe(true); // 00:30 – Abendroutine noch dran, bleibt erledigt
+    expect(run(evening, '2026-12-08T16:59:00Z')).toBe(true); // 17:59
+    expect(run(evening, '2026-12-08T17:00:00Z')).toBe(false); // 18:00 ⇒ wieder offen
+    const morning = { routine: 'morning', doneAt: '2026-12-07T06:00:00Z' }; // 07:00 Berlin
+    expect(run(morning, '2026-12-08T03:59:00Z')).toBe(true); // 04:59
+    expect(run(morning, '2026-12-08T04:00:00Z')).toBe(false); // 05:00
+    // Gegenprobe ohne Routine: um Mitternacht
+    expect(run({ doneAt: '2026-12-07T20:00:00Z' }, '2026-12-07T23:30:00Z')).toBe(false);
+  });
+
   it('wöchentliche Aufgaben öffnen sich am Montag (Ortszeit) wieder', () => {
     const db = seed();
     db.todos = [todo({ repeat: 'weekly', doneAt: '2026-12-05T10:00:00Z' })]; // Samstag

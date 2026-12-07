@@ -1,4 +1,4 @@
-// Routinen: Aufgaben der Abendroutine erscheinen erst ab 18:00; oben die Routine wählen zeigt sie vorher (blass).
+// Routinen: Aufgaben der Abendroutine stehen nur von 18:00 bis 05:00 da; oben die Routine wählen zeigt sie auch sonst (blass).
 import { test, expect, auth, IPAD, IPHONE, adminApi, freshData } from './helpers.ts';
 
 freshData();
@@ -14,7 +14,7 @@ test.describe('Routinen', () => {
   test.afterAll(async () => { await adminApi(`/todos/${id}`, undefined, 'DELETE'); });
 
   for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
-    test(`${name}: vor 18 Uhr nur Hinweis, Antippen zeigt die Abendroutine, ab 18 Uhr ist sie da`, async ({ page }, info) => {
+    test(`${name}: tagsüber nur Hinweis, Antippen zeigt die Abendroutine, ab 18 Uhr und nachts ist sie da`, async ({ page }, info) => {
       await page.setViewportSize(size);
       await page.clock.setFixedTime(at(10));
       await page.goto('/#/chores');
@@ -38,6 +38,12 @@ test.describe('Routinen', () => {
       await expect(item).toContainText('Abendroutine');
       await expect(hint).toHaveCount(0);
       await expect(page.getByRole('radiogroup', { name: 'Routine' })).toBeVisible();
+      // nachts (vor 05:00) noch die Abendroutine – sie endet erst, wenn die Morgenroutine beginnt
+      await page.clock.setFixedTime(at(2));
+      await page.reload();
+      await expect(item).toBeVisible();
+      await page.clock.setFixedTime(at(18, 30));
+      await page.reload();
       // Bearbeiten: Routine ist gewählt
       await item.getByRole('button', { name: `„${TITLE}“ bearbeiten` }).click();
       await expect(page.getByRole('button', { name: /^Abendroutine/ })).toHaveAttribute('aria-pressed', 'true');

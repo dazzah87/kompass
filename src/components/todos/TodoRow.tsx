@@ -28,7 +28,7 @@ export function useTodoDelete(t: Todo) {
 
 /** Ein Eintrag: grosser Haken zum Abhaken; Eltern wischen nach links zum Löschen (rückgängig machbar) oder tippen
  *  auf den Text zum Bearbeiten (dort auch „Löschen“). Am Wand-Display (Kinder) nur abhaken. */
-/** `later`: Routine noch nicht dran (nur sichtbar, wenn die Routine oben gewählt ist) – blass mit „ab 18:00“ */
+/** `later`: Routine gerade nicht dran (nur sichtbar, wenn die Routine oben gewählt ist) – blass mit „ab 18:00“ */
 export function TodoRow({ t, members, showMember = true, later = false }: { t: Todo; members: Member[]; showMember?: boolean; later?: boolean }) {
   const { toggle } = useTodoMutations();
   const { canManage, settings } = useApp();

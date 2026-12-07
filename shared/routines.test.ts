@@ -1,32 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUTINES, hhmm, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDue, routineOf, routinesLater } from './routines';
+import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow } from './routines';
 import { slotOf } from './kidday';
 import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
 
 const R = DEFAULT_ROUTINES; // Morgenroutine ab 05:00, Abendroutine ab 18:00
 
 describe('Routinen', () => {
-  it('Abendroutine erscheint erst ab 18:00, Morgenroutine ab 05:00 – ohne Routine immer', () => {
-    const evening = { routine: 'evening', done: false };
-    expect(routineDue(evening, R, '17:59')).toBe(false);
-    expect(routineDue(evening, R, '18:00')).toBe(true);
-    expect(routineDue({ routine: 'morning', done: false }, R, '04:30')).toBe(false);
-    expect(routineDue({ routine: 'morning', done: false }, R, '05:00')).toBe(true);
-    expect(routineDue({ routine: null, done: false }, R, '00:00')).toBe(true);
-    expect(routineDue({ done: false }, R, '00:00')).toBe(true);
+  it('jede Routine nur in ihrem Zeitfenster: Morgenroutine 05:00–17:59, Abendroutine 18:00–04:59', () => {
+    const evening = { routine: 'evening' }, morning = { routine: 'morning' };
+    for (const [time, m, e] of [['04:59', false, true], ['05:00', true, false], ['17:59', true, false], ['18:00', false, true], ['23:59', false, true], ['00:00', false, true]] as const) {
+      expect([time, routineDue(morning, R, time), routineDue(evening, R, time)]).toEqual([time, m, e]);
+    }
+    expect(routineDue({ routine: null }, R, '00:00')).toBe(true);
+    expect(routineDue({}, R, '12:00')).toBe(true);
   });
 
-  it('Erledigtes bleibt sichtbar; Routine ohne Uhrzeit oder gelöschte Routine: immer', () => {
-    expect(routineDue({ routine: 'evening', done: true }, R, '07:00')).toBe(true);
-    expect(routineDue({ routine: 'x', done: false }, [{ id: 'x', name: 'Mittag', from: null }], '00:00')).toBe(true);
-    expect(routineDue({ routine: 'weg', done: false }, R, '00:00')).toBe(true);
+  it('Fenster: bis zur nächsten Uhrzeit, ohne andere Uhrzeit bis Mitternacht; Routine ohne Uhrzeit oder gelöschte: immer', () => {
+    const three = [...R, { id: 'noon', name: 'Mittag', from: '12:00' }];
+    expect(routineWindow(three[0]!, three)).toEqual({ from: '05:00', end: '12:00' });
+    expect(routineWindow(three[1]!, three)).toEqual({ from: '18:00', end: '05:00' });
+    expect(routineWindow(R[1]!, [R[1]!])).toEqual({ from: '18:00', end: '24:00' });
+    expect(routineDue({ routine: 'evening' }, [R[1]!], '17:00')).toBe(false);
+    expect(routineDue({ routine: 'evening' }, [R[1]!], '23:00')).toBe(true);
+    expect(routineDue({ routine: 'x' }, [{ id: 'x', name: 'Mittag', from: null }], '00:00')).toBe(true);
+    expect(routineDue({ routine: 'weg' }, R, '00:00')).toBe(true);
     expect(routineOf({ routine: 'weg' }, R)).toBeUndefined();
+    expect(inWindow('10:00', { from: '18:00', end: '05:00' })).toBe(false);
   });
 
-  it('zählt, was später noch kommt', () => {
-    const todos = [{ routine: 'evening', done: false }, { routine: 'evening', done: true }, { routine: 'evening', done: false }, { routine: 'morning', done: false }];
+  it('Tag einer Routine beginnt zu ihrer Uhrzeit; wechselnde Routine erkennbar', () => {
+    expect(routineDayOffset({ routine: 'evening' }, R)).toBe(18 * 60);
+    expect(routineDayOffset({ routine: null }, R)).toBe(0);
+    expect(activeRoutines(R, '06:00')).toBe('morning');
+    expect(activeRoutines(R, '19:00')).toBe('evening');
+  });
+
+  it('zählt, was gerade nicht sichtbar ist', () => {
+    const todos = [{ routine: 'evening' }, { routine: 'evening' }, { routine: 'morning' }, { routine: null }];
     expect(routinesLater(todos, R, '10:00')).toEqual([{ routine: R[1], count: 2 }]);
-    expect(routinesLater(todos, R, '19:00')).toEqual([]);
+    expect(routinesLater(todos, R, '19:00')).toEqual([{ routine: R[0], count: 1 }]);
   });
 
   it('prüft Eingaben: Name Pflicht, id eindeutig, Uhrzeit gültig, höchstens sechs', () => {

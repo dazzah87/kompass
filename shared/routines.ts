@@ -32,16 +32,42 @@ export function normalizeRoutines(raw: unknown): Routine[] | undefined {
 export const routineOf = (t: Pick<Todo, 'routine'>, routines: Routine[]) =>
   t.routine ? routines.find((r) => r.id === t.routine) : undefined;
 
-/** Schon dran? Offene Aufgaben einer Routine mit Uhrzeit erscheinen erst ab dieser Uhrzeit (time = HH:MM jetzt).
- *  Erledigte bleiben sichtbar (Erfolg zeigen); wiederkehrende werden um Mitternacht wieder offen und warten dann. */
-export function routineDue(t: Pick<Todo, 'routine' | 'done'>, routines: Routine[], time: string): boolean {
-  if (t.done) return true;
-  const from = routineOf(t, routines)?.from;
-  return !from || time >= from;
+const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** Zeitfenster einer Routine mit Uhrzeit: von ihrer Uhrzeit bis zum Beginn der nächsten Routine mit Uhrzeit
+ *  (auch über Mitternacht: Abendroutine 18:00 bis 05:00). Gibt es keine andere Uhrzeit: bis Mitternacht. */
+export function routineWindow(r: Routine, routines: Routine[]): { from: string; end: string } | null {
+  if (!r.from) return null;
+  const starts = [...new Set(routines.map((x) => x.from).filter(isTime))].sort();
+  const next = starts.find((x) => x > r.from!) ?? starts.find((x) => x < r.from!);
+  return { from: r.from, end: next ?? '24:00' };
 }
 
-/** Noch nicht erschienene Aufgaben je Routine – für den Hinweis „Abendroutine ab 18:00 · 3“ */
-export function routinesLater(todos: Pick<Todo, 'routine' | 'done'>[], routines: Routine[], time: string) {
+/** Liegt die Uhrzeit (HH:MM) im Fenster? end < from ⇒ über Mitternacht */
+export const inWindow = (time: string, w: { from: string; end: string }) =>
+  w.end > w.from ? time >= w.from && time < w.end : time >= w.from || time < w.end;
+
+/** Gerade dran? Aufgaben einer Routine mit Uhrzeit erscheinen nur in deren Zeitfenster (offen wie erledigt):
+ *  ab 05:00 die Morgenroutine, ab 18:00 die Abendroutine – die jeweils andere verschwindet dann. */
+export function routineDue(t: Pick<Todo, 'routine'>, routines: Routine[], time: string): boolean {
+  const r = routineOf(t, routines);
+  const w = r && routineWindow(r, routines);
+  return !w || inWindow(time, w);
+}
+
+/** Minuten, um die der „Tag“ einer Aufgabe verschoben ist: Routinen beginnen ihren Tag zu ihrer Uhrzeit.
+ *  So wird die Abendroutine erst um 18:00 wieder offen – nicht schon um Mitternacht mitten in ihrem Fenster. */
+export function routineDayOffset(t: Pick<Todo, 'routine'>, routines: Routine[]): number {
+  const from = routineOf(t, routines)?.from;
+  return from ? minutes(from) : 0;
+}
+
+/** Wechselt gerade eine Routine? Schlüssel der sichtbaren Routinen – ändert er sich, Aufgaben neu laden */
+export const activeRoutines = (routines: Routine[], time: string) =>
+  routines.filter((r) => routineDue({ routine: r.id }, routines, time)).map((r) => r.id).join(',');
+
+/** Gerade nicht sichtbare Aufgaben je Routine – für den Hinweis „Abendroutine ab 18:00 · 3“ */
+export function routinesLater(todos: Pick<Todo, 'routine'>[], routines: Routine[], time: string) {
   return routines
     .map((r) => ({ routine: r, count: todos.filter((t) => t.routine === r.id && !routineDue(t, routines, time)).length }))
     .filter((x) => x.count > 0);

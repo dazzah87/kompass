@@ -5,7 +5,7 @@ import { weekRow } from '../../../shared/kidday';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { api } from '../../api';
 import { cssVars } from '../ui';
-import { promotedText } from '../../../shared/kidSay';
+import { promotedText, rankSay, starsSay } from '../../../shared/kidSay';
 import { canSpeak, speak } from '../../lib/speak';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
@@ -32,9 +32,10 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
   const s = rankFor(total ?? 0);
   return (
     <>
-      <div className="kid-rank" aria-label={`Stufe: ${s.rank.name}`}>
+      <div className="kid-rank">
+        <span className="sr-only">{rankSay(s.rank.name, s.toNext, s.next.name)}</span>
         <span className="pic" aria-hidden>{s.rank.icon}</span>
-        <div className="grow">
+        <div className="grow" aria-hidden>
           <b>{s.rank.name}</b>
           <div className="bar" style={cssVars({ '--p': s.progress })} aria-hidden><i /></div>
           <small>{`Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
@@ -42,7 +43,7 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
         <WeekRow week={week} />
       </div>
       {party && (
-        <button className="kid-party" onClick={() => setParty(null)} aria-label={`Befördert: ${party.name}. Antippen zum Schließen`}>
+        <button className="kid-party" onClick={() => setParty(null)} aria-label={`Neue Stufe! Du bist jetzt ${party.name}. Tippe, um weiterzumachen.`}>
           <span className="pic" aria-hidden>{party.icon}</span>
           <b>Befördert!</b>
           <span>Du bist jetzt <strong>{party.name}</strong></span>
@@ -57,8 +58,9 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
 function WeekRow({ week }: { week: number }) {
   const { stars, more } = weekRow(week);
   return (
-    <span className="kid-week" aria-label={`${week} Sterne diese Woche`}>
-      <small>Diese Woche</small>
+    <span className="kid-week">
+      <span className="sr-only">{`Diese Woche: ${starsSay(week)}.`}</span>
+      <small aria-hidden>Diese Woche</small>
       <span aria-hidden>{stars ? '⭐'.repeat(stars) : '·'}{more > 0 && <b> +{more}</b>}</span>
     </span>
   );

@@ -44,3 +44,9 @@ export function speak(said: string, synth: SpeechSynthesis = speechSynthesis, Ut
   };
   attempt(0);
 }
+
+/** Vorlesen sofort beenden (z. B. „Mein Tag“ geschlossen) – auch die Ersatzversuche mit anderer Stimme */
+export function stopSpeaking(synth: Pick<SpeechSynthesis, 'cancel'> | undefined = canSpeak() ? speechSynthesis : undefined) {
+  run++;
+  synth?.cancel();
+}

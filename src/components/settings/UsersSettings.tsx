@@ -6,7 +6,7 @@ import type { Role, User } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
-import { Modal, Field } from '../ui';
+import { Avatar, Modal, Field } from '../ui';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { useUndo } from '../../useUndo';
 
@@ -58,7 +58,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
           return (
             <div className="list-item" key={u.id} style={{ flexWrap: 'wrap' }}>
               <div className="grow" style={{ minWidth: 170 }}>
-                <b>{m?.emoji ? `${m.emoji} ` : ''}{u.displayName} {u.id === me.id && <span className="muted">(du)</span>}</b>
+                <b>{m && <><Avatar member={m} size={22} />{' '}</>}{u.displayName} {u.id === me.id && <span className="muted">(du)</span>}</b>
                 <span className="hint">@{u.username}{u.lastLoginAt ? ` · zuletzt ${fmt(new Date(u.lastLoginAt), 'd. MMM')}` : ' · noch nie angemeldet'}</span>
               </div>
               <select className="inline-input" value={u.role} aria-label="Rolle" onChange={(e) => upd.mutate({ id: u.id, p: { role: e.target.value as Role } })}>

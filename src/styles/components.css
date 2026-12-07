@@ -24,6 +24,8 @@
 .item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); margin-top: var(--space-1); }
 /* Angaben als Ganzes umbrechen (schmale Spalten), nie mitten im Wort */
 .item .meta > span { white-space: nowrap; }
+.item .meta .who { display: inline-flex; align-items: center; gap: var(--space-2); } /* Person: Bild (Foto, sonst Symbol) + Name */
+.item .meta .who .avatar { border-width: 1px; }
 /* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
 .item-wrap { position: relative; margin-bottom: var(--space-4); }
 .item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform 0.2s ease; }

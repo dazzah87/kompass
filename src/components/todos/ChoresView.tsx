@@ -3,8 +3,8 @@ import { ListPlus, Plus, Sparkles, Users } from 'lucide-react';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
 import { useApp } from '../../ctx';
-import { hhmm, routineDue, routinesLater } from '../../../shared/routines';
-import { useNow, useTodos } from '../../hooks';
+import { routineDue, routinesLater } from '../../../shared/routines';
+import { useRoutineClock, useTodos } from '../../hooks';
 import { RoutineBar, RoutineLater } from './RoutineBar';
 import { Face, RingAvatar } from '../ui';
 import { TodoModal } from './TodoModal';
@@ -21,11 +21,11 @@ export function ChoresView() {
   const [addFor, setAddFor] = useState<string | null | undefined>(undefined);
   // Wand-iPad: Kinder dürfen nur anlegen, wenn eingeschaltet (sonst fragt der Server nach der Eltern-PIN)
   const mayAdd = canManage || me.role === 'display';
-  const now = useNow(60_000); // jede Minute: Routinen erscheinen zu ihrer Uhrzeit (z. B. Abendroutine um 18:00)
+  // jede Minute: Routinen erscheinen in ihrem Zeitfenster (Morgenroutine 05:00–18:00, Abendroutine 18:00–05:00)
+  const { now, time } = useRoutineClock(settings.todos.routines);
   const today = dayKey(now);
-  const time = hhmm(now);
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');
-  // Routine oben gewählt ⇒ nur deren Aufgaben, auch die noch nicht erschienenen (blass); sonst nur, was schon dran ist
+  // Routine oben gewählt ⇒ nur deren Aufgaben, auch außerhalb ihres Zeitfensters (blass); sonst nur, was gerade dran ist
   const routines = settings.todos.routines;
   const used = routines.filter((r) => chores.some((t) => t.routine === r.id));
   const [pickRaw, setPick] = useState<string | null>(null);

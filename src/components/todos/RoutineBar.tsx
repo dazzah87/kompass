@@ -1,4 +1,4 @@
-// Aufgaben-Tafel: oben Routine wählen („Alle“, „Morgenroutine“ …) und Hinweis auf Routinen, die erst später erscheinen.
+// Aufgaben-Tafel: oben Routine wählen („Alle“, „Morgenroutine“ …) und Hinweis auf Routinen, die gerade nicht dran sind.
 import { Clock } from 'lucide-react';
 import type { Routine } from '../../../shared/routines';
 
@@ -15,7 +15,7 @@ export function RoutineBar({ routines, value, onChange }: { routines: Routine[];
   );
 }
 
-/** „Abendroutine ab 18:00 · 3 Aufgaben“ – antippen zeigt sie (blass) schon vorher */
+/** „Abendroutine ab 18:00 · 3 Aufgaben“ – antippen zeigt sie (blass) auch jetzt */
 export function RoutineLater({ items, onPick }: { items: { routine: Routine; count: number }[]; onPick: (id: string) => void }) {
   return items.map(({ routine: r, count }) => {
     const when = `ab ${r.from} · ${count === 1 ? '1 Aufgabe' : `${count} Aufgaben`}`;

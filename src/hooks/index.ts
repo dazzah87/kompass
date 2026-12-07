@@ -7,3 +7,4 @@ export * from './keys';
 export * from './dialog';
 export * from './family';
 export * from './taps';
+export * from './routines';

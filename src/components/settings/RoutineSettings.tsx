@@ -19,7 +19,7 @@ export function RoutineSettings() {
     undo.after(`„${r.name}“ gelöscht`, () => put(list));
   };
   return (
-    <Card title="Routinen" hint="Aufgaben zu Gruppen zusammenfassen, z. B. morgens und abends. Mit Uhrzeit erscheinen die Aufgaben einer Routine erst ab dann – jeden Tag neu.">
+    <Card title="Routinen" hint="Aufgaben zu Gruppen zusammenfassen, z. B. morgens und abends. Mit Uhrzeit erscheinen die Aufgaben einer Routine ab dann – bis die nächste Routine beginnt (z. B. Abendroutine 18:00 bis 05:00).">
       {list.map((r) => (
         <div className="set-row routine-row" key={r.id}>
           <div className="field grow">

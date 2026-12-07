@@ -142,6 +142,7 @@ test.describe('Aufgaben & Listen', () => {
     const pick = page.getByRole('dialog').filter({ hasText: 'Vorlagen für' });
     await expect(pick.locator('h4').first()).toHaveText('Für Kinder'); // Kind: Kinder-Vorlagen zuerst
     // Doppeltippen (Kinder!) legt nur eine Aufgabe an
+    await expect(pick.getByRole('button', { name: 'Duschen hinzufügen' })).toBeVisible(); // neue Vorlagen
     await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).dblclick();
     await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
     await expect.poll(() => page.evaluate(() => fetch('/api/todos').then((r) => r.json())
@@ -169,6 +170,35 @@ test.describe('Aufgaben & Listen', () => {
       await expect(page.locator('.board > .card').first()).toBeVisible();
       await expect(page.getByRole('button', { name: 'Vorlagen' })).toHaveCount(0);
     } finally { await set(true); }
+  });
+
+  test('Sterne auf 0: Eltern setzen in Einstellungen → Kinder neu an, mit Rückgängig', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    // einen Stern geben: Aufgabe „Duschen“ (neue Vorlage) für die erste Person anlegen und abhaken
+    const id = await page.evaluate(async () => {
+      const [m] = await fetch('/api/members').then((r) => r.json()) as { id: string }[];
+      const t = await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Duschen', list: 'chores', memberId: m!.id, repeat: 'daily' }) }).then((r) => r.json()) as { id: string };
+      await fetch(`/api/todos/${t.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ done: true }) });
+      return m!.id;
+    });
+    const total = () => page.evaluate((m) => fetch('/api/todos/stars').then((r) => r.json()).then((s: Record<string, { total: number }>) => s[m]!.total), id);
+    expect(await total()).toBeGreaterThan(0);
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Kinder' }).click();
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Sterne$/ }) });
+    await expect(card).toBeVisible();
+    await page.screenshot({ path: 'test-results/sterne-null-ipad.png' });
+    const reset = card.getByRole('button', { name: 'Auf 0 setzen' }).first();
+    await reset.click();
+    await page.getByRole('button', { name: 'Rückgängig' }).click();
+    await page.waitForTimeout(6500);
+    expect(await total()).toBeGreaterThan(0); // Rückgängig: nichts verloren
+    await reset.click();
+    await expect.poll(total, { timeout: 10_000 }).toBe(0);
+    await expect(card).toHaveCount(0); // ohne Sterne kein Eintrag mehr
+    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
+      Promise.all(ts.filter((t) => t.title === 'Duschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
   });
 
   test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung – einmal für alle Geräte', async ({ page, browser }) => {

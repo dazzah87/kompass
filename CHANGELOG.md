@@ -8,6 +8,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Kalender verbinden unter „Kalender“:** Online-Kalender (je Person und für die ganze Familie) richtet ihr jetzt im Reiter „Kalender“ ein, ganz oben. „Familie“ zeigt nur noch die Personen.
 
 ### Neu
+- **Mehr Vorlagen für Kinder:** Duschen, Hände waschen, Haare kämmen, Schlafanzug anziehen, Instrument üben, Spielzeug aufräumen, Schuhe wegräumen, Wäsche in den Korb und Tisch abräumen – jeweils mit eigenem Bild.
+- **Sterne auf 0 setzen:** Eltern beginnen unter Einstellungen → Kinder → „Sterne“ je Kind neu bei 0 (alle Sterne, Woche, Stufe und Eingelöstes), mit „Rückgängig“.
+- **Countdown nur für Nahes:** „Mein Tag“ zeigt Vorfreude nur noch bis höchstens drei Wochen voraus – nicht mehr „56-mal schlafen“.
 - **„Für wen?“ bei Serien:** wahlweise nur für diesen Termin oder für die ganze Serie (z. B. das wöchentliche Training von Vater und Sohn einmal zuordnen).
 - **„Für wen?“ bei Google-, Outlook- und iCloud-Terminen:** Eltern wählen im Termin, wen er betrifft (z. B. ein Elternteil und ein Kind). Die Wahl gilt nur in Kompass, der Online-Kalender bleibt unverändert.
 - **„Für wen?“ auch bei Kalender-Links** (z. B. Google als iCal-Link): direkt in der Termin-Ansicht antippen; am Wand-iPad nach Eltern-PIN.

@@ -120,6 +120,19 @@ export const todoRoutes = new Hono<Env>()
     return c.json({ seen }, 200);
   })
 
+  /** Eltern: Sterne eines Kindes neu bei 0 beginnen – alle Sterne, Woche, Stufe und Eingelöstes (zählt sonst gegen neue Sterne) */
+  .post('/todos/stars/:memberId/reset', manage, (c) => {
+    const db = getDb();
+    const id = c.req.param('memberId');
+    if (!db.members.some((m) => m.id === id)) return notFound(c);
+    db.starTotals[id] = 0;
+    db.todoLog = db.todoLog.filter((l) => l.memberId !== id);
+    db.redemptions = db.redemptions.filter((r) => r.memberId !== id);
+    delete db.rankSeen[id];
+    save('todos', 'rewards');
+    return ok(c);
+  })
+
   // Wand-Display (Kinder) darf abhaken, aber nicht loeschen – auch nicht am Server vorbei
   .delete('/todos/:id', manage, (c) => {
     getDb().todos = getDb().todos.filter((t) => t.id !== c.req.param('id'));

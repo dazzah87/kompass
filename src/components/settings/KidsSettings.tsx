@@ -6,6 +6,7 @@ import { Switch } from '../ui';
 import { Card, SetRow } from './common';
 import { RewardsSettings } from './RewardsSettings';
 import { SchoolSettings } from './SchoolSettings';
+import { StarsSettings } from './StarsSettings';
 import { WallSettings } from './WallSettings';
 
 export function KidsSettings() {
@@ -23,7 +24,7 @@ export function KidsSettings() {
             <SetRow title="Stufen" hint="Mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍">
               <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
             </SetRow>
-            <SetRow title="Countdown für Vorfreude" hint="Zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien – wird mit vorgelesen">
+            <SetRow title="Countdown für Vorfreude" hint="Zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien (höchstens 3 Wochen voraus) – wird mit vorgelesen">
               <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
             </SetRow>
             <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
@@ -33,6 +34,7 @@ export function KidsSettings() {
         )}
       </Card>
       {t.kidDay && t.rewards && <RewardsSettings />}
+      {t.kidDay && me.role !== 'display' && <StarsSettings />}
       {me.role !== 'display' && <WallSettings />}
       {s.features.school && <SchoolSettings />}
     </>

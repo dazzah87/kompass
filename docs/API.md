@@ -55,6 +55,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/todos/clear-done` | alle | erledigte einer Liste entfernen (`ids`: nur diese) |
 | GET | `/todos/stars` | alle | Sterne für „Mein Tag“: `{memberId: {week, total, spendable}}` – erledigte Aufgaben seit Montag bzw. insgesamt (für die Stufen; je Aufgabe und Tag einer); `seen` = höchste schon gefeierte Stufe (−1 = keine) |
 | POST | `/todos/stars/:memberId/seen` `{index}` | alle | Beförderung gefeiert ⇒ auf keinem Gerät noch einmal (nur höher, nie zurück); Index ab der letzten Stufe endlos weiter („Weltentdecker 2“ …) |
+| POST | `/todos/stars/:memberId/reset` | Eltern | Sterne eines Kindes neu bei 0: alle Sterne, Woche, Stufe und Eingelöstes |
 | GET | `/rewards` | alle | `{rewards, redemptions}` – Belohnungen und Eingelöstes (offen + letzte 60 Tage) |
 | POST/PATCH/DELETE | `/rewards[/:id]` | Eltern | Belohnung `{title, icon, cost}` (1–2000 Sterne, max. 30) |
 | POST | `/rewards/:id/redeem` `{memberId}` | alle | einlösen – nur wenn eingeschaltet (`todos.rewards`) und genug Sterne zum Einlösen (`spendable` bei `/todos/stars`) |

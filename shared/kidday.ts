@@ -11,7 +11,7 @@ const ICONS: [RegExp, string][] = [
   // Musik vor Lernen: „Klavier üben“ ⇒ 🎵, „Diktat üben“ ⇒ ✏️
   [/instrument|klavier|gitarre|flöte|geige|trompete|schlagzeug|cello|musik/i, '🎵'], [/hausaufgab|lern|üben/i, '✏️'], [/aufräum|zimmer|spielzeug/i, '🧸'], [/händ|wasch/i, '🧼'], [/tisch|geschirr|spülmasch/i, '🍽️'],
   [/müll|abfall|tonne/i, '🗑️'], [/pflanz|blume|gieß/i, '🪴'], [/hund|katze|füttern|tier/i, '🐾'], [/lesen|buch/i, '📖'],
-  [/dusch|bad|baden/i, '🛁'], [/frühstück|essen/i, '🥣'], [/schuh/i, '👟'],
+  [/dusch/i, '🚿'], [/bad|baden/i, '🛁'], [/haar|kämm/i, '🪮'], [/frühstück|essen/i, '🥣'], [/schuh/i, '👟'],
 ];
 const LEADING = /^(\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*)\s*/u;
 

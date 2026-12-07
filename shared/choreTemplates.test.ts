@@ -6,6 +6,14 @@ describe('Vorlagen', () => {
   it('jede Vorlage hat ein eigenes Bild (kein Ersatz-Stern)', () => {
     for (const t of TEMPLATE_GROUPS.flatMap((g) => g.items)) expect(choreIcon(t.title).icon, t.title).not.toBe('⭐');
     expect(choreIcon('Wäsche waschen').icon).toBe('🧺');
+    expect(choreIcon('Duschen').icon).toBe('🚿');
+    expect(choreIcon('Haare kämmen').icon).toBe('🪮');
+  });
+  it('Kinder haben Vorlagen für den ganzen Tag, ohne Doppelte (z. B. Duschen)', () => {
+    const kids = TEMPLATE_GROUPS.find((g) => g.kids)!.items.map((t) => t.title);
+    expect(kids).toEqual(expect.arrayContaining(['Duschen', 'Hände waschen', 'Haare kämmen', 'Schlafanzug anziehen', 'Tisch abräumen']));
+    const all = TEMPLATE_GROUPS.flatMap((g) => g.items.map((t) => t.title.toLocaleLowerCase('de')));
+    expect(new Set(all).size).toBe(all.length);
   });
   it('Kinder sehen ihre Vorlagen zuerst, Eltern den Haushalt', () => {
     expect(templateGroups(true)[0]!.kids).toBe(true);

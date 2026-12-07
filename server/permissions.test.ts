@@ -74,6 +74,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/todos': 'any',
   'GET /api/todos/stars': 'any', // Sterne fuer „Mein Tag“ – auch am Wand-Display
   'POST /api/todos/stars/:memberId/seen': 'any', // Feier am Wand-Display gesehen
+  'POST /api/todos/stars/:memberId/reset': 'manage', // Sterne auf 0 nur Eltern
   'POST /api/todos': 'wall',
   'PATCH /api/todos/:id': 'any', // abhaken
   'DELETE /api/todos/:id': 'manage', // Wand-Display darf abhaken, aber nicht loeschen

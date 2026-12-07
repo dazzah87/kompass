@@ -125,4 +125,23 @@ describe('Sterne', () => {
     expect(getDb().rankSeen[id]).toBeUndefined();
     expect(getDb().todoLog.some((l) => l.memberId === id)).toBe(false);
   });
+
+  it('Eltern setzen die Sterne eines Kindes auf 0 (alle, Woche, Stufe, Eingelöstes); Wand-iPad darf das nicht', async () => {
+    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 8', emoji: '🙂', color: '#a3c4f3' } })).json.id as string;
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Duschen', list: 'chores', memberId: id, repeat: 'daily' } })).json.id as string;
+    await t.call('PATCH', `/todos/${todo}`, { cookie: admin, body: { done: true } });
+    await t.call('POST', `/todos/stars/${id}/seen`, { cookie: admin, body: { index: 0 } });
+    getDb().redemptions.push({ id: 'rd-x', memberId: id, rewardId: 'rw-x', title: 'Eis', icon: '🍦', cost: 1, at: new Date().toISOString(), doneAt: null });
+    const count = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[id];
+    expect((await count()).total).toBe(1);
+    expect((await t.call('POST', `/todos/stars/${id}/reset`, { cookie: wall })).status).toBe(403);
+    expect((await t.call('POST', `/todos/stars/${id}/reset`, { cookie: admin })).status).toBe(200);
+    expect(await count()).toEqual({ week: 0, total: 0, seen: -1, spendable: 0 });
+    expect(getDb().redemptions.some((r) => r.memberId === id)).toBe(false);
+    expect((await t.call('POST', '/todos/stars/gibtsnicht/reset', { cookie: admin })).status).toBe(404);
+    // danach zählt es wieder ab 0 hoch
+    const next = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'none' } })).json.id as string;
+    await t.call('PATCH', `/todos/${next}`, { cookie: admin, body: { done: true } });
+    expect((await count()).total).toBe(1);
+  });
 });

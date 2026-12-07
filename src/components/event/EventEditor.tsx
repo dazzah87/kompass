@@ -13,6 +13,8 @@ import { ClashNote } from './ClashNote';
 import { EventMore } from './EventMore';
 import { EventWhen } from './EventWhen';
 import { TargetPicker } from './TargetPicker';
+import { SeriesScope } from './PeopleChoice';
+import type { PeopleScope } from '../../../shared/eventPeople';
 import { useEventActions } from './useEventActions';
 
 export function EventEditor({ existing, src, onClose }: { existing: CalendarEvent | null; src: CalendarEvent | EventDraft; onClose: () => void }) {
@@ -23,6 +25,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
   const multi = multiWanted || isMultiDay(f);
   const [askDelete, setAskDelete] = useState(false);
   const [err, setErr] = useState('');
+  const [peopleScope, setPeopleScope] = useState<PeopleScope>('one');
   const { save, remove, recurring, dayLabel, editing, isRemote } = useEventActions(existing, onClose, setErr);
 
   // Neuer Termin: in welches Konto? Bei mehreren muss gewaehlt werden – dann steht die Auswahl oben, sonst unter „Mehr“.
@@ -42,20 +45,23 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
     setErr('');
     if (typeof draft === 'string') return setErr(draft);
     if (!editing && !target) return setErr('Bitte auswählen, in welchem Kalender der Termin gespeichert wird');
-    save.mutate({ v: target?.memberId ? { ...draft, memberIds: [target.memberId] } : draft, target: target?.target ?? null });
+    save.mutate({ v: target?.memberId ? { ...draft, memberIds: [target.memberId] } : draft, target: target?.target ?? null, scope: peopleScope });
   };
 
   return (
     <Modal title={editing ? 'Termin bearbeiten' : 'Neuer Termin'} onClose={onClose} color={eventColor(members, f)}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         {recurring && !isRemote && <div className="note"><Repeat size={14} /> Serie ({REPEAT_LABEL[f.repeat]}) – Änderungen gelten für alle Termine.</div>}
-        {recurring && isRemote && <div className="note"><Repeat size={14} /> Teil einer Serie – Änderungen gelten nur für diesen Termin.</div>}
+        {recurring && isRemote && <div className="note"><Repeat size={14} /> Teil einer Serie – Änderungen gelten nur für diesen Termin, „Für wen?“ wahlweise für alle.</div>}
         {isRemote && <div className="note"><Cloud size={14} /> Aus „{existing!.calendarName}“ – Änderungen werden dort gespeichert.</div>}
         <div className="field">
           <input autoFocus={!editing} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
         </div>
         {mustChoose && <TargetPicker {...targets} />}
-        {(!toRemote || isRemote) && <FieldGroup label={isRemote ? 'Für wen? (nur in Kompass)' : 'Für wen?'}><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></FieldGroup>}
+        {(!toRemote || isRemote) && <FieldGroup label={isRemote ? 'Für wen? (nur in Kompass)' : 'Für wen?'}>
+          <MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} />
+          {isRemote && existing?.series && <SeriesScope value={peopleScope} onChange={setPeopleScope} />}
+        </FieldGroup>}
         <EventWhen f={f} setF={setF} multi={multi} />
         <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}

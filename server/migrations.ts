@@ -111,6 +111,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   31: (db) => {
     db.eventPeople ??= {};
   },
+  // „Für wen?“ für ganze Serien (PeopleChoice.series/of): nichts umzustellen – die höhere Version schützt den Rückweg
+  // (eine ältere Version würde Serien-Einträge nach Alter aufräumen).
+  32: () => {},
 };
 
 export function migrate(raw: Old): Db {

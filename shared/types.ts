@@ -112,6 +112,8 @@ export interface CalendarEvent {
   local?: LocalEvent;
   /** Nur bei synchronisierten Terminen (Google/Microsoft/iCloud): Verweis zum Bearbeiten */
   remote?: RemoteRef;
+  /** Nur bei Online-Terminen, die zu einer Serie gehören: Kennung der Serie für „Für wen?“ (shared/eventPeople.ts) */
+  series?: string;
   /** Kalender-Abo: Link zum Termin im Original (iCal URL, nur https) – z. B. SpielerPlus zum Zu-/Absagen */
   link?: string;
 }

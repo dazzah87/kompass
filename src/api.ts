@@ -6,6 +6,7 @@ import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
 import type { EventInput, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type { PeopleScope } from '../shared/eventPeople';
 
 export type { DeepPartial, EventInput } from '../shared/types';
 
@@ -128,7 +129,9 @@ export const api = {
   addRemoteEvent: (t: WriteTarget, e: EventInput, writeId?: string) => ok(client.sync.events.$post({ json: { ...t, ...e, writeId } })),
   updateRemoteEvent: (ref: RemoteRef, e: EventInput) => ok(client.sync.events.$patch({ json: { ...e, ref } })),
   /** „Für wen?“ bei einem Online-Termin – nur in Kompass (id = Feld `id` aus `GET /events`) */
-  setRemotePeople: (id: string, memberIds: string[], end: string) => ok(client.sync.events.people.$put({ json: { id, memberIds, end } })),
+  /** series = Feld `series` des Termins; scope 'series' = für alle Termine der Serie */
+  setRemotePeople: (id: string, memberIds: string[], end: string, series?: string, scope: PeopleScope = 'one') =>
+    ok(client.sync.events.people.$put({ json: { id, memberIds, end, series, scope } })),
   deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 
   // Stundenplan

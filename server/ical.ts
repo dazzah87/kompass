@@ -76,6 +76,7 @@ function addInstances(events: CalendarEvent[], src: SrcInfo, ev: VEvent, from: D
       notes: text(src2.description).slice(0, 4000) || undefined, // Anzeige kürzt und entfernt HTML (shared/eventNotes.ts)
       link: safeLink(text((src2 as { url?: unknown }).url)),
       memberIds: calendarMembers(src),
+      ...(ev.rrule ? { series: `${src.id}:${ev.uid}` } : {}), // „Für wen?“ für die ganze Serie
       origin: 'feed',
       calendarId: src.id,
       calendarName: src.name,

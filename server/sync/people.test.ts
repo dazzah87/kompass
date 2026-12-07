@@ -11,7 +11,8 @@ const calls: string[] = [];
 const fakeGoogle = (input: RequestInfo | URL, init?: RequestInit) => {
   calls.push(`${init?.method ?? 'GET'} ${String(input)}`);
   const items = String(input).includes('/events?')
-    ? [{ id: 'g1', summary: 'Fußball', start: { dateTime: '2026-12-05T18:30:00Z' }, end: { dateTime: '2026-12-05T20:30:00Z' } }] : [];
+    ? [{ id: 'g1', summary: 'Fußball', start: { dateTime: '2026-12-05T18:30:00Z' }, end: { dateTime: '2026-12-05T20:30:00Z' } },
+      ...[1, 2, 3].map((d) => ({ id: `t_${d}`, recurringEventId: 't', summary: 'Training', start: { dateTime: `2026-12-0${d}T17:00:00Z` }, end: { dateTime: `2026-12-0${d}T18:00:00Z` } }))] : [];
   return Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }));
 };
 const account: SyncAccountPrivate = {
@@ -33,7 +34,10 @@ beforeEach(async () => {
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 const range = 'from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z';
-const remote = async () => (await t.call('GET', `/events?${range}`, { cookie: admin })).json.find((x: { origin: string }) => x.origin === 'remote');
+type Ev = { id: string; origin: string; title: string; series?: string; memberIds: string[] };
+const list = async (): Promise<Ev[]> => (await t.call('GET', `/events?${range}`, { cookie: admin })).json;
+const remote = async () => (await list()).find((x) => x.origin === 'remote' && x.title === 'Fußball')!;
+const trainings = async () => (await list()).filter((x) => x.title === 'Training');
 const put = (body: object, cookie = admin) => t.call('PUT', '/sync/events/people', { cookie, body });
 
 describe('Für wen? bei Google-Terminen', () => {
@@ -73,5 +77,19 @@ describe('Für wen? bei Google-Terminen', () => {
     await put({ id: 'acc1:g1', memberIds: ['m-3'], end: '2026-12-05T20:30:00Z' });
     expect((await t.call('DELETE', '/sync/accounts/acc1', { cookie: admin })).status).toBe(200);
     expect(getDb().eventPeople).toEqual({});
+  });
+
+  it('Serie: ganze Serie oder nur ein Termin, ohne etwas an Google zu schicken', async () => {
+    const [a, b] = await trainings();
+    expect(a!.series).toBe('acc1:~t');
+    expect((await remote()).series).toBeUndefined();
+    expect((await put({ id: a!.id, series: 'acc1:~t', scope: 'series', memberIds: ['m-1', 'm-3'], end: '2026-12-01T18:00:00Z' })).status).toBe(200);
+    expect((await put({ id: b!.id, series: 'acc1:~t', scope: 'one', memberIds: ['m-1'], end: '2026-12-02T18:00:00Z' })).status).toBe(200);
+    expect((await trainings()).map((x) => x.memberIds)).toEqual([['m-1', 'm-3'], ['m-1'], ['m-1', 'm-3']]);
+    expect(calls.filter((c) => !c.startsWith('GET'))).toHaveLength(0);
+    // fremde oder falsch gebaute Serie abgelehnt
+    for (const series of ['acc2:~t', 'acc1:t', 'acc1:~']) {
+      expect((await put({ id: a!.id, series, scope: 'series', memberIds: ['m-3'], end: '2026-12-01T18:00:00Z' })).status).toBe(400);
+    }
   });
 });

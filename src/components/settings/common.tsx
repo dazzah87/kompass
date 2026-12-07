@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Role } from '../../../shared/types';
 import { ApiError } from '../../api';
+import { hourOptions } from '../../lib/hours';
 
 export const errMsg = (e: unknown) => (e instanceof ApiError ? e.message
   : e instanceof TypeError ? 'Der Kompass-Rechner antwortet nicht. Ist er an und im WLAN? Dann gleich noch einmal versuchen.' : 'Das hat nicht geklappt. Bitte noch einmal tippen.');
@@ -49,14 +50,23 @@ export function NumberInput({ value, min, max, onChange, label }: { value: numbe
   );
 }
 
-/** Zeitspanne „von 6 bis 22 Uhr“ – beschriftet statt zwei nackter Zahlenfelder */
+/** Stunde als Auswahl (am iPhone/iPad das Drehrad) statt Zahlenfeld mit Tastatur */
+export function HourSelect({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
+  return (
+    <select className="inline-input hour-select" value={value} aria-label={label} onChange={(e) => { const v = Number(e.target.value); if (v !== value) onChange(v); }}>
+      {hourOptions(min, max).map(([h, text]) => <option key={h} value={h}>{text}</option>)}
+    </select>
+  );
+}
+
+/** Zeitspanne „von 06:00 bis 22:00 Uhr“ – beschriftet statt zwei nackter Felder */
 export function HourRange({ from, to, min = [0, 0], max = [23, 23], onFrom, onTo, label }: {
   from: number; to: number; min?: [number, number]; max?: [number, number]; onFrom: (v: number) => void; onTo: (v: number) => void; label: string;
 }) {
   return (
     <span className="hour-range">
-      von <NumberInput value={from} min={min[0]} max={max[0]} label={`${label} von`} onChange={onFrom} />
-      bis <NumberInput value={to} min={min[1]} max={max[1]} label={`${label} bis`} onChange={onTo} /> Uhr
+      von <HourSelect value={from} min={min[0]} max={max[0]} label={`${label} von`} onChange={onFrom} />
+      bis <HourSelect value={to} min={min[1]} max={max[1]} label={`${label} bis`} onChange={onTo} /> Uhr
     </span>
   );
 }

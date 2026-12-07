@@ -63,6 +63,7 @@
 .set-row > .seg { flex-wrap: nowrap; }
 .hour-range { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
 .hour-range .num-input { width: 60px; color: var(--text); }
+.hour-range .hour-select { color: var(--text); padding: 0 var(--space-5); }
 @container (max-width: 560px) {
   .set-row:has(> .seg > button:nth-child(4)) { flex-direction: column; align-items: stretch; gap: var(--space-4); }
   .set-row:has(> .seg > button:nth-child(4)) > .grow { flex: none; }

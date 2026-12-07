@@ -438,6 +438,25 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/anzeige-themen-ipad.png' });
   });
 
+  test('Auto dunkel: Uhrzeit per Auswahl statt Tastatur, bleibt nach Neuladen', async ({ page }) => {
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Anzeige' }).click();
+      await page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' }).getByRole('radio', { name: 'Auto' }).click();
+      const row = page.locator('.set-row', { hasText: 'Auto: dunkel' });
+      await expect(row.getByRole('spinbutton')).toHaveCount(0); // kein Zahlenfeld mit iOS-Tastatur mehr
+      const from = row.getByRole('combobox', { name: 'Dunkel von' });
+      await expect(from.locator('option')).toHaveCount(24);
+      await from.selectOption({ label: '21:00' });
+      await page.screenshot({ path: `test-results/auto-dunkel-${size.width}.png` });
+    }
+    await page.reload();
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await expect(page.getByRole('combobox', { name: 'Dunkel von' })).toHaveValue('21');
+    await adminApi('/settings', { autoDark: { from: 20, to: 7 } }, 'PUT');
+  });
+
   test('Schulferien: Bundesländer als offizielle Kürzel, voller Name für Vorlesen', async ({ page }) => {
     for (const size of [IPAD, IPHONE]) {
       await page.setViewportSize(size);

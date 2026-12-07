@@ -14,6 +14,21 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
+  test('Logo behält die gewählte Kalenderansicht', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const ansicht = page.getByRole('tablist', { name: 'Ansicht' });
+    await ansicht.getByRole('tab', { name: 'Monat' }).click();
+    await page.getByLabel('Startansicht').click();
+    await expect(ansicht.getByRole('tab', { name: 'Monat' })).toHaveAttribute('aria-selected', 'true');
+    await ansicht.getByRole('tab', { name: 'Woche', exact: true }).click();
+    await page.goto('/#/chores');
+    await page.getByLabel('Startansicht').click();
+    await expect(page).toHaveURL(/#\/calendar$/);
+    await expect(ansicht.getByRole('tab', { name: 'Woche', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.dayhead')).toHaveCount(7);
+  });
+
   test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
     await page.goto('/#/calendar');
     await page.locator('.dayhead').first().waitFor();

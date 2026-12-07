@@ -18,6 +18,7 @@ import { ToastBar } from './components/ui';
 import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
+import { homeCal } from './lib/home';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
@@ -95,13 +96,14 @@ function Shell({ me }: { me: User }) {
   const familyColor = s?.familyColor ?? '';
   useEffect(() => { const st = document.documentElement.style; if (familyColor) st.setProperty('--family', familyColor); else st.removeProperty('--family'); }, [familyColor]);
 
-  // Wand-Display: nach X Min. ohne Beruehrung zurueck zu "Kalender, heute"
-  // Startansicht: Kalender, heute, Familien-Ansicht (Logo-Knopf und Leerlauf)
-  const goHome = useCallback(() => {
+  // Startansicht: Kalender, heute, Familien-Ansicht. Logo behält die gewählte Kalenderansicht,
+  // Wand-Display nach X Min. ohne Berührung zurück zur eingestellten Startansicht (src/lib/home.ts)
+  const home = useCallback((keepView: boolean) => {
     setEventSrc(null); setQuick(null); setSearch(false); setKidDay(null); setFilter([]);
-    go('calendar'); setCalState({ anchor: new Date(), mode: null });
+    go('calendar'); setCalState((c) => homeCal(c, new Date(), keepView));
   }, [go]);
-  const backHome = useCallback(() => { if (viewFromHash() !== 'settings') goHome(); }, [goHome]);
+  const goHome = useCallback(() => home(true), [home]);
+  const backHome = useCallback(() => { if (viewFromHash() !== 'settings') home(false); }, [home]);
   useIdle(s?.display.idleMinutes ?? 5, backHome);
   // Mitternacht: wer „heute“ ansah, sieht den neuen Tag; Aufgaben und Sterne laden neu
   useDayChange(hourNow, useCallback((prev: string) => setCalState((c) => ({ ...c, anchor: rollAnchor(c.anchor, prev, new Date()) })), []));

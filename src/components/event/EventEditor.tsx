@@ -55,7 +55,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
           <input autoFocus={!editing} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
         </div>
         {mustChoose && <TargetPicker {...targets} />}
-        {!toRemote && <FieldGroup label="Für wen?"><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></FieldGroup>}
+        {(!toRemote || isRemote) && <FieldGroup label={isRemote ? 'Für wen? (nur in Kompass)' : 'Für wen?'}><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => setF({ ...f, memberIds })} /></FieldGroup>}
         <EventWhen f={f} setF={setF} multi={multi} />
         <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}

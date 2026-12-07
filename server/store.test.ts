@@ -323,6 +323,15 @@ describe('migrate v20 -> v21', () => {
     expect(db.timetables).toEqual(before);
   });
 
+  it('v31 → 32: „Für wen?“ bei Online-Terminen – leere Zuordnung, Konten bleiben', () => {
+    const old = { ...seed(), version: 31 } as Record<string, unknown>;
+    delete old.eventPeople;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.eventPeople).toEqual({});
+    expect(seed().eventPeople).toEqual({});
+  });
+
   it('neue Einrichtung: Wetter aus', () => {
     expect(seed().settings.features.weather).toBe(false);
   });

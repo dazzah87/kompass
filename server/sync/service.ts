@@ -5,6 +5,7 @@ import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
 import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
+import { peopleOf } from '../../shared/eventPeople.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
@@ -73,11 +74,16 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
   return entry;
 }
 
+/** Für wen die Termine eines Kontos sind, solange nichts anderes gewählt ist */
+export const accountPeople = (acc: Pick<SyncAccount, 'memberId'>): string[] => (acc.memberId ? [acc.memberId] : []);
+
 function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent): CalendarEvent {
   const cal = acc.calendars.find((c) => c.id === calId);
+  const id = `${acc.id}:${e.id}`;
   return {
-    id: `${acc.id}:${e.id}`, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
-    memberIds: acc.memberId ? [acc.memberId] : [], origin: 'remote', calendarId: calId,
+    id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
+    // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
+    memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc)), origin: 'remote', calendarId: calId,
     calendarName: cal && cal.name !== 'Hauptkalender' ? `${acc.email} · ${cal.name}` : acc.email,
     remote: { accountId: acc.id, calendarId: calId, eventId: e.id, seriesId: e.seriesId, href: e.href, etag: e.etag, recurring: e.recurring },
   };

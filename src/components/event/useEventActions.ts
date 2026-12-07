@@ -9,8 +9,16 @@ import { eventKeys } from '../../lib/undo';
 import { useUndo } from '../../useUndo';
 import { dayKey, fmt } from '../../lib/date';
 import { errMsg } from '../settings/common';
+import { remoteChanges } from '../../lib/remoteSave';
 
 export type DeleteScope = 'one' | 'series';
+
+/** Online-Termin: nur Geändertes an den Anbieter, „Für wen?“ nur in Kompass */
+async function saveRemote(e: CalendarEvent, v: EventInput) {
+  const todo = remoteChanges(e, v);
+  if (todo.google) await api.updateRemoteEvent(e.remote!, v);
+  if (todo.people) await api.setRemotePeople(e.id, v.memberIds ?? [], v.end);
+}
 
 /** Geloeschten Termin wieder in API-Daten umwandeln (Rueckgaengig, wenn schon endgueltig geloescht) */
 const toInput = (e: CalendarEvent | NonNullable<CalendarEvent['local']>): EventInput => ({
@@ -37,7 +45,7 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const save = useMutation({
     mutationFn: ({ v, target }: { v: EventInput; target: WriteTarget | null }): Promise<unknown> =>
       local ? api.updateEvent(local.id, v)
-        : remote ? api.updateRemoteEvent(remote, v)
+        : remote ? saveRemote(existing!, v)
           : target ? api.addRemoteEvent(target, v, writeId) : api.addEvent(v),
     onSuccess: (r) => {
       // Server hat den Urlaub mit einem vorhandenen über dieselben Tage zusammengelegt

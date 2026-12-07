@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Neu
+- **„Für wen?“ bei Google-, Outlook- und iCloud-Terminen:** Eltern wählen im Termin, wen er betrifft (z. B. ein Elternteil und ein Kind). Die Wahl gilt nur in Kompass, der Online-Kalender bleibt unverändert.
+
 ### Geändert
 - **Kalender-Woche lesbarer:** Die Uhrzeit steht fett vor dem Titel („16:45 Fussballtraining“), bei längeren Terminen „von – bis“ darüber – einstündige Termine schneiden die Uhrzeit nicht mehr ab. Titel eine Stufe kleiner, damit er meist ganz passt. Halbe Stunden als gepunktete Linie (wie in Outlook).
 - **Einstellungen übersichtlicher:** „Anzeige“ ist nach Themen geordnet (Design, Kalender, Nachts, Bildschirm) statt in „Für alle Geräte“ und „Nur dieses Gerät“ geteilt – Design und Ruhezeit stehen nur noch einmal. Was für alle Geräte gilt, trägt das Schild „Alle Geräte“. „Uhr mit Sekunden“, „Zurück zur Startansicht“ und die Startansicht der Familie sind dorthin umgezogen.

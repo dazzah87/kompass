@@ -127,6 +127,8 @@ export const api = {
   deleteSyncAccount: (id: string) => ok(client.sync.accounts[':id'].$delete({ param: { id } })),
   addRemoteEvent: (t: WriteTarget, e: EventInput, writeId?: string) => ok(client.sync.events.$post({ json: { ...t, ...e, writeId } })),
   updateRemoteEvent: (ref: RemoteRef, e: EventInput) => ok(client.sync.events.$patch({ json: { ...e, ref } })),
+  /** „Für wen?“ bei einem Online-Termin – nur in Kompass (id = Feld `id` aus `GET /events`) */
+  setRemotePeople: (id: string, memberIds: string[], end: string) => ok(client.sync.events.people.$put({ json: { id, memberIds, end } })),
   deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 
   // Stundenplan

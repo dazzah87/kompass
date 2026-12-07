@@ -67,6 +67,8 @@ test.describe('Kalender', () => {
     await today.locator('.mline').first().click();
     await expect(page.locator('.mcell')).toHaveCount(0); // Tagesansicht
     await page.setViewportSize(IPAD);
+    // Erst warten, bis die App auf iPad umgestellt hat (Umschalter statt Menü) – sonst greift chooseView noch den iPhone-Weg
+    await expect(page.getByRole('tablist', { name: 'Ansicht' })).toBeVisible();
     await chooseView(page, 'Monat');
     await expect(page.locator('.mcell.today button.mchip').first()).toBeVisible();
     await expect(page.locator('.mline')).toHaveCount(0);

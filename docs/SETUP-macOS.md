@@ -77,6 +77,16 @@ Bitte **keinen** Port im Router freigeben.
 
 Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und iPad Pro 13" ab M4). Ältere Versionen testet Kompass nicht.
 
+**Älteres iPad (ab iPadOS 16.4):** Die App wird so gebaut, dass sie auch mit Safari 16.4 läuft (z. B. iPadOS 16.7). Getestet wird das nicht; fehlt etwas, bitte melden.
+
+**Im Heimnetz ohne Tailscale:** `localhost` meint am iPad das iPad selbst. Stattdessen die Adresse des Macs nehmen:
+
+- Mac-Adresse anzeigen: `ipconfig getifaddr en0` (leer? dann `en1`) – ergibt z. B. `192.168.1.20`.
+- Am iPad öffnen: `http://192.168.1.20:8787` (oder `http://<Mac-Name>.local:8787`; den Namen zeigt `scutil --get LocalHostName`).
+- Der Server hört dafür auf allen Netzwerkkarten (`HOST=0.0.0.0` in `.env`, Standard). Fragt macOS beim Start „eingehende Verbindungen erlauben?“, mit **Erlauben** antworten.
+- Ohne https fehlen: Offline-Start, Erinnerungen und Bildschirm wachhalten (dann Automatische Sperre **Nie**). Für alles: Tailscale (Schritt 4).
+- `npm run dev` (Port 5173) ist absichtlich nur am Mac erreichbar; fürs iPad immer den Dienst auf Port 8787 nutzen.
+
 1. Safari → Adresse öffnen → mit dem **Wand-Display**-Login anmelden (bleibt ein Jahr angemeldet).
 2. Teilen → **Zum Home-Bildschirm** → App von dort starten (Vollbild ohne Browserleiste).
 3. iPad: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → **2 Minuten** (Kompass hält den Bildschirm tagsüber selbst wach und lässt ihn nachts im Ruhemodus ausgehen – spart Akku; braucht die https-Adresse, sonst **Nie**); Netzteil anschließen.

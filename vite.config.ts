@@ -10,6 +10,9 @@ process.env.VITE_APP_NAME = APP_NAME;
 
 const API_PORT = process.env.PORT ?? '8787';
 
+/** Ältester unterstützter Browser fürs Bauen (JS und CSS) */
+export const LEGACY_SAFARI_TARGET = ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'];
+
 /** Entwicklungs-Server: echte Familiendaten (data/), Zugänge (.env, e2e/.auth) nie ausliefern – auch nicht über /@fs/ */
 function guardPrivate(): Plugin {
   const root = process.cwd();
@@ -67,5 +70,7 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': `http://localhost:${API_PORT}` },
   },
-  build: { outDir: 'dist', sourcemap: true },
+  // Ausdrücklich Safari 16.4+: läuft so auch auf älteren iPads (iPadOS 16.7 = Safari 16.6).
+  // Gleich dem Vite-8-Standard; festgeschrieben, damit ein Vite-Update das nicht still anhebt.
+  build: { outDir: 'dist', sourcemap: true, target: LEGACY_SAFARI_TARGET },
 });

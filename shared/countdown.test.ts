@@ -24,6 +24,10 @@ describe('Countdown für Vorfreude', () => {
     expect(countdowns(events, 'kind', '2026-12-05', 5).map((c) => c.title)).toContain('Weihnachtsferien');
     expect(countdowns(events, 'kind', '2026-12-05', 9, 10).map((c) => c.title)).toEqual(['Nutzer 2 wird 9', 'Mein Geburtstag']); // Horizont
   });
+  it('höchstens drei Wochen voraus: 21-mal schlafen ja, 22 oder 56 nicht', () => {
+    const far = [['2027-01-22', 21], ['2027-01-23', 22], ['2027-02-26', 56]].map(([start, n]) => ev({ title: `Ferien ${n}`, start: String(start), local: { countdown: true } as never }));
+    expect(countdowns(far, 'kind', '2027-01-01').map((c) => c.sleeps)).toEqual([21]);
+  });
   it('kindgerecht: heute / morgen / noch N-mal schlafen; vorlesbar', () => {
     expect([0, 1, 2, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'übermorgen!', 'noch 4-mal schlafen']);
     expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }, { title: 'Oma kommt', icon: '🎉', day: '', sleeps: 2 }]))

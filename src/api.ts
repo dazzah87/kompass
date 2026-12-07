@@ -150,6 +150,7 @@ export const api = {
   clearDone: ({ list, ids }: { list: TodoList; ids: string[] }) => ok(client.todos['clear-done'].$post({ json: { list, ids } })),
   stars: () => ok(client.todos.stars.$get()),
   rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
+  resetStars: (memberId: string) => ok(client.todos.stars[':memberId'].reset.$post({ param: { memberId } })),
 
   // Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus); Sicherung; Suche
   geo: (q: string) => ok(client.geo.$get({ query: { q } })),

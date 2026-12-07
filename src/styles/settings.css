@@ -27,6 +27,9 @@
 .person { background: var(--app); border-radius: var(--radius-2xl); padding: var(--space-7); margin-bottom: var(--space-6); border-left: 8px solid var(--c); box-shadow: var(--shadow-sm); }
 .person-head { display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; }
 .cal-acc { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--soft); margin-bottom: var(--space-3); }
+.cal-person { padding: var(--space-6) 0; border-bottom: 1px solid var(--line-2); }
+.cal-person:last-child { border-bottom: 0; padding-bottom: 0; }
+.cal-person h3 { display: flex; align-items: center; gap: var(--space-5); margin: 0 0 var(--space-5); font-size: var(--fs-lg); }
 .cal-acc-box { margin-bottom: var(--space-3); }
 .cal-acc.joined { margin-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .cal-who { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-5) 52px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--soft); }

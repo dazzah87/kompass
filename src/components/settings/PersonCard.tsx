@@ -11,12 +11,11 @@ import { useCalendars, useSyncAccounts, useTimetables } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { schoolEditLink } from '../../lib/schoolLink';
 import { Face, cssVars, Field, FieldGroup } from '../ui';
-import { CalendarAccounts } from './CalendarAccounts';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
 import { useUndo } from '../../useUndo';
 
-/** Eine Person: Name, Emoji, Lieblingsfarbe, verknuepfte Kalender, Login-Status */
+/** Eine Person: Name, Emoji, Lieblingsfarbe, Login-Status; Anzahl verbundener Kalender (verbinden: Reiter „Kalender“) */
 export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
   const { members, isAdmin, canManage, settings } = useApp();
   const plans = useTimetables();
@@ -45,7 +44,6 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
       </button>
       {open && (
         <div style={{ marginTop: 14 }}>
-          <FieldGroup label="Kalender (Gmail, Outlook/Hotmail, iCloud – Termine erscheinen in dieser Farbe)"><CalendarAccounts memberId={m.id} /></FieldGroup>
           <Field label="Name">
             <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></Field>
           <Field label="Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)">

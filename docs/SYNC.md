@@ -23,7 +23,7 @@ Google/Microsoft schicken dich nach der Anmeldung an eine **feste Adresse** zur�
 - **Von überall (iPad/iPhone):** in `.env` `PUBLIC_URL=https://mac-mini.tailxxxx.ts.net` setzen (Adresse aus `tailscale serve status`).
   Dann gilt `https://mac-mini.tailxxxx.ts.net/api/sync/oauth/google/callback` usw.
 
-Die genauen Adressen zeigt Kompass als Admin unter Einstellungen → **Familie** → Person → **Kalender verbinden**.
+Die genauen Adressen zeigt Kompass als Admin unter Einstellungen → **Kalender** → bei der Person **Kalender verbinden**.
 
 ## 1. Google
 

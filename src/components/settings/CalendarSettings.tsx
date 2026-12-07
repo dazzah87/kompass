@@ -1,8 +1,9 @@
-// Reiter „Kalender“: wie der Kalender fuer alle aussieht + Feiertage und Schulferien.
+// Reiter „Kalender“: Kalender verbinden (je Person + Familie), wie der Kalender fuer alle aussieht, Feiertage und Schulferien.
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
 import { Card, HourRange, SetRow } from './common';
+import { CalendarSources } from './CalendarSources';
 import { HolidaySettings } from './HolidaySettings';
 
 export function CalendarSettings() {
@@ -10,7 +11,8 @@ export function CalendarSettings() {
   const save = useSaveSettings();
   return (
     <>
-      <Card title="Kalender" hint="Gilt für alle Geräte. Startansicht, Design und Größe stehen unter „Anzeige“.">
+      <CalendarSources />
+      <Card title="Darstellung" hint="Gilt für alle Geräte. Startansicht, Design und Größe stehen unter „Anzeige“.">
         <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
           <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
             onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />

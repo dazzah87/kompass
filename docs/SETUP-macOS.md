@@ -53,7 +53,7 @@ Alternativ im Terminal: `sudo pmset -c sleep 0` (nur am Netzteil).
    - für dich und deine Frau je ein Login mit Rolle **Elternteil** (legt automatisch eure Person an),
    - für das iPad ein Login mit Rolle **Wand-Display**.
 3. Einstellungen → **Familie** → Person hinzufügen, z. B. ein Kind ohne eigene E-Mail (ohne Login). Seine Termine tragt ihr im Dashboard ein und wählt bei „Für wen?“ diese Person aus.
-4. Die Beispieldaten unter Einstellungen → **Familie** → „Kalender für die ganze Familie“ ausschalten, sobald echte Kalender verbunden sind.
+4. Die Beispieldaten unter Einstellungen → **Kalender** → „Kalender für die ganze Familie“ ausschalten, sobald echte Kalender verbunden sind.
 
 ## 4. Von überall erreichbar – sicher mit Tailscale
 
@@ -101,7 +101,7 @@ Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kale
 
 ## 7. Kalender verbinden (bis zu 5 pro Person)
 
-Einstellungen → **Familie** → Person antippen → **Kalender verbinden**.
+Einstellungen → **Kalender** → bei der Person **Kalender verbinden**.
 
 **Empfohlen – lesen und schreiben:** Google, Outlook/Hotmail und iCloud direkt verbinden. Termine aus Kompass landen
 dann im echten Kalender, Änderungen vom Handy sind nach spätestens 1 Minute sichtbar. Einrichtung: [SYNC.md](SYNC.md).

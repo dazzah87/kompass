@@ -58,7 +58,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 
 | Was | An wen | Was genau | Wann / abschalten |
 |---|---|---|---|
-| Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Familie) |
+| Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Kalender) |
 | Kalender-Links (iCal) | der jeweilige Anbieter | Abruf des Links | nur eingetragene Links |
 | Feiertage & Schulferien | [OpenHolidays](https://www.openholidaysapi.org) (vom Server) | nur das Bundesland-Kürzel, z. B. „BE“ | Einstellungen → Kalender (Feiertage/Ferien aus) |
 | Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Karte „Wetter“ |

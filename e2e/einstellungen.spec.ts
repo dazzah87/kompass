@@ -54,10 +54,12 @@ test.describe('Einstellungen', () => {
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
     expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Kinder']));
     for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
+    // Kalender verbinden unter „Kalender“ (nicht mehr unter „Familie“)
     await page.locator('.tab', { hasText: 'Familie' }).click();
-    await expect(page.locator('.card h2', { hasText: 'Kalender für die ganze Familie' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Kalender verbinden/ })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
-    await expect(page.locator('.card h2', { hasText: 'Feiertage & Schulferien' })).toBeVisible();
+    await expect(page.locator('.pane .card h2')).toHaveText(['Kalender verbinden', 'Kalender für die ganze Familie', 'Darstellung', 'Feiertage & Schulferien']);
+    await expect(page.getByRole('region', { name: 'Kalender von Nutzer 1' }).getByRole('button', { name: /Kalender verbinden/ })).toBeVisible();
     // „Kinder“: Mein Tag (Unteroptionen nur, wenn an), Wand-iPad mit PIN, Stundenpläne – an einem Ort
     await page.locator('.tab', { hasText: 'Kinder' }).click();
     for (const h of ['„Mein Tag“', 'Wand-iPad (Kinder)', 'Stundenplan']) await expect(page.locator('.card h2', { hasText: h })).toBeVisible();
@@ -76,10 +78,10 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/einstellungen-kinder-ipad.png' });
   });
 
-  test('Beispieldaten lassen sich unter „Familie“ ausschalten', async ({ page }) => {
+  test('Beispieldaten lassen sich unter „Kalender“ ausschalten', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Familie' }).click();
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
     const demo = page.locator('.cal-acc', { hasText: 'Beispieldaten' });
     await expect(demo.getByRole('switch')).toBeVisible();
   });
@@ -90,7 +92,7 @@ test.describe('Einstellungen', () => {
       for (const size of [IPAD, IPHONE]) {
         await page.setViewportSize(size);
         await page.goto('/#/settings');
-        await page.locator('.tab', { hasText: 'Familie' }).click();
+        await page.locator('.tab', { hasText: 'Kalender' }).click();
         const who = page.getByRole('group', { name: 'Für wen: Verein' });
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
         await who.getByRole('button', { name: 'Nutzer 1' }).click();
@@ -118,7 +120,7 @@ test.describe('Einstellungen', () => {
     }
   });
 
-  test('Kalender in einer Personenkarte gehört ohne Auswahl dieser Person – kein „Alle“', async ({ page }) => {
+  test('Kalender einer Person gehört ohne Auswahl dieser Person – kein „Alle“', async ({ page }) => {
     const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
     const owner = members.find((m) => m.name === 'Nutzer 1')!;
     const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/eigen.ics', account: 'Eigener', memberId: owner.id }) as { id: string };
@@ -126,12 +128,12 @@ test.describe('Einstellungen', () => {
     try {
       await page.setViewportSize(IPAD);
       await page.goto('/#/settings');
-      await page.locator('.tab', { hasText: 'Familie' }).click();
-      await page.getByRole('button', { name: /Nutzer 1/ }).first().click();
-      const who = page.getByRole('group', { name: 'Für wen: Eigener' });
+      await page.locator('.tab', { hasText: 'Kalender' }).click();
+      const person = page.getByRole('region', { name: 'Kalender von Nutzer 1' });
+      const who = person.getByRole('group', { name: 'Für wen: Eigener' });
       await expect(who.getByRole('button', { name: 'Nutzer 1' })).toHaveAttribute('aria-pressed', 'true');
       await expect(who.getByRole('button', { name: 'Familie' })).toHaveCount(0);
-      await page.locator('.cal-acc-box', { has: who }).screenshot({ path: 'test-results/kalender-person-ipad.png' });
+      await person.screenshot({ path: 'test-results/kalender-person-ipad.png' });
     } finally {
       await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');
     }
@@ -140,9 +142,8 @@ test.describe('Einstellungen', () => {
   test('Gmail ohne Server-Zugang: direkt zum Google-Link (nur lesen), Anleitung klickbar', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Familie' }).click();
-    await page.getByRole('button', { name: /Nutzer 1/ }).click();
-    await page.getByRole('button', { name: /Kalender verbinden/ }).first().click();
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    await page.getByRole('region', { name: 'Kalender von Nutzer 1' }).getByRole('button', { name: /Kalender verbinden/ }).click();
     await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
     await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');
     await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
@@ -452,7 +453,7 @@ test.describe('Einstellungen', () => {
     const banner = page.getByTestId('problems');
     await expect(banner).toContainText('„schule.ics“ lädt nicht');
     await banner.getByRole('button', { name: 'Ansehen' }).click();
-    await expect(page.locator('.tab.on')).toHaveText(/Familie/);
+    await expect(page.locator('.tab.on')).toHaveText(/Kalender/);
     await page.screenshot({ path: 'test-results/problem-ipad.png' });
   });
 

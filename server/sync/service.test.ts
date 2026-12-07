@@ -194,6 +194,19 @@ describe('Sync mit Google (simuliert)', () => {
     expect(acc.lastError).toBeTruthy();
   });
 
+  it('Anbieter kurz gestört: letzter guter Stand bleibt sichtbar, Fehler steht am Konto', async () => {
+    const acc = getDb().accounts[0]!;
+    await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 503 }))));
+    const later = Date.now() + 10 * 60_000; // Zwischenspeicher abgelaufen ⇒ es wird neu gefragt
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    try {
+      const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+      expect(ev.map((e) => e.title)).toContain('Zahnarzt');
+      expect(acc.lastError).toBeTruthy();
+    } finally { vi.restoreAllMocks(); }
+  });
+
   it('zwischengespeichert: zweiter Abruf im selben Zeitraum fragt Google nicht erneut', async () => {
     await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
     const n = calls.length;

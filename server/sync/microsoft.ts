@@ -67,8 +67,11 @@ export const microsoft: Adapter = {
     try {
       const r = await api<{ value: { id: string; name: string; canEdit: boolean; isDefaultCalendar?: boolean }[] }>(`${BASE}/me/calendars?$select=id,name,canEdit,isDefaultCalendar`, acc.secret.accessToken!);
       return r.value.map((c) => ({ id: c.id, name: c.isDefaultCalendar ? 'Hauptkalender' : c.name, writable: c.canEdit, enabled: Boolean(c.isDefaultCalendar) || c.canEdit }));
-    } catch {
-      // Bei manchen privaten Konten schlaegt die Kalenderliste fehl -> Standardkalender verwenden
+    } catch (e) {
+      // Bei manchen privaten Konten verweigert Microsoft die Kalenderliste (403/404) -> Standardkalender verwenden.
+      // Andere Fehler (Störung, 429, Zeitüberschreitung) weiterreichen: sonst ersetzt „Neu laden“ die Liste
+      // stillschweigend durch den Hauptkalender und die übrigen Kalender samt Auswahl wären weg.
+      if (!(e instanceof SyncError) || (e.status !== 403 && e.status !== 404)) throw e;
       const c = await api<{ id: string }>(`${BASE}/me/calendar?$select=id`, acc.secret.accessToken!);
       return [{ id: c.id, name: 'Hauptkalender', writable: true, enabled: true }];
     }

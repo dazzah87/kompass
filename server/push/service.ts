@@ -64,10 +64,27 @@ export function pruneDevices(): PushSub[] {
   return keep;
 }
 
-/** Alle Geraete einer Person; liefert, wie viele erreicht wurden */
-export async function sendToUser(userId: string, msg: PushMessage): Promise<number> {
+/** Wartezeiten für neue Versuche, wenn der Push-Dienst kurz gestört ist (Netz weg, 429/5xx) – nur bei Erinnerungen */
+let retryDelays = [15_000, 60_000];
+/** Für Tests: Wartezeiten ersetzen */
+export const setRetryDelays = (d: number[]) => { retryDelays = d; };
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Eine Erinnerung an ein Gerät, bei vorübergehender Störung noch zweimal versuchen (sonst wäre sie still verloren) */
+async function sendWithRetry(sub: PushSub, msg: PushMessage): Promise<'ok' | 'gone' | 'failed'> {
+  let r = await sendTo(sub, msg);
+  for (const ms of retryDelays) {
+    if (r !== 'failed') break;
+    await wait(ms);
+    r = await sendTo(sub, msg);
+  }
+  return r;
+}
+
+/** Alle Geraete einer Person; liefert, wie viele erreicht wurden. `retry`: bei Störung nach kurzer Pause erneut */
+export async function sendToUser(userId: string, msg: PushMessage, retry = false): Promise<number> {
   const subs = pruneDevices().filter((s) => s.userId === userId);
-  const results = await Promise.all(subs.map((s) => sendTo(s, msg)));
+  const results = await Promise.all(subs.map((s) => (retry ? sendWithRetry(s, msg) : sendTo(s, msg))));
   return results.filter((r) => r === 'ok').length;
 }
 
@@ -95,14 +112,21 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const users = db.users.filter((u) => userIds.has(u.id));
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
   const { from, to } = eventWindow(last, now);
-  const events = await getEvents(from, to);
+  let events: Awaited<ReturnType<typeof getEvents>>, due: ReturnType<typeof dueReminders>, todos: ReturnType<typeof dueTodoReminders>;
   const kids = kidIds();
-  await notePause(users, last, now, kids);
-  const due = dueReminders(events, users, last, now, kids);
-  const todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, isFreeDay);
+  try {
+    events = await getEvents(from, to);
+    await notePause(users, last, now, kids);
+    due = dueReminders(events, users, last, now, kids);
+    todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, isFreeDay);
+  } catch (e) {
+    // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
+    if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
+    throw e;
+  }
   const sends = [
-    ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ))),
-    ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo))),
+    ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ), true)),
+    ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo), true)),
   ];
   // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar
   const weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
@@ -110,7 +134,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   const monday = firstWeekly ? previewDue(last, now, TZ, firstWeekly.reminders.weeklyAt) : null;
   if (monday) {
     const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
-    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids))));
+    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
   }
   if (sends.length) save();
   await Promise.allSettled(sends);

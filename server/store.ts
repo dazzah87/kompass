@@ -75,6 +75,9 @@ let restoredFrom: string | null = null;
 export const restoredStatus = () => restoredFrom;
 /** Letzter Fehler beim Speichern von db.json (null = zuletzt geklappt) – für den Hinweis in den Einstellungen */
 export const saveStatus = () => saveError;
+/** Tägliche Sicherung in data/backups schlug zuletzt fehl (null = klappte) – für den Hinweis in den Einstellungen */
+let localBackupError: string | null = null;
+export const localBackupStatus = () => localBackupError;
 
 /** Schreibt erst eine Zwischendatei, zwingt sie auf die Platte (fsync) und ersetzt dann in einem Schritt:
  *  Strom weg oder Absturz mitten im Schreiben lässt die bisherige db.json heil. */
@@ -88,7 +91,10 @@ export function writeAtomic(file: string, text: string) {
 
 /** Sicherungen laufen nebenher: ihre Fehler landen nur im Log und stören Laden und Speichern nie */
 function backupQuietly() {
-  try { dailyBackup(DATA_DIR, dbFile); } catch (e) { console.error('Tägliche Sicherung fehlgeschlagen:', e); }
+  try { dailyBackup(DATA_DIR, dbFile); localBackupError = null; } catch (e) {
+    console.error('Tägliche Sicherung fehlgeschlagen:', e);
+    localBackupError = (e as Error).message;
+  }
   void offsiteBackup(dbFile); // zweiter Ort, verschlüsselt, im Hintergrund (wenn BACKUP_DIR gesetzt) – Fehler nur im Status
 }
 

@@ -81,6 +81,17 @@ describe('createUndoQueue', () => {
     await tick();
   });
 
+  it('Fehler beim Ausführen werden gemeldet statt verschluckt', async () => {
+    const q = createUndoQueue(fakeTimers().timers);
+    const onError = vi.fn();
+    q.defer('a', () => Promise.reject(new Error('offline')), undefined, onError);
+    q.defer('b', () => { throw new Error('kaputt'); }, undefined, onError);
+    q.defer('c', () => Promise.resolve(), undefined, onError);
+    q.flush();
+    await tick();
+    expect(onError.mock.calls.map(([e]) => (e as Error).message).sort()).toEqual(['kaputt', 'offline']);
+  });
+
   it('beim Verlassen startet die Anfrage noch im selben Moment (synchron)', () => {
     const q = createUndoQueue(fakeTimers().timers);
     const commit = vi.fn();

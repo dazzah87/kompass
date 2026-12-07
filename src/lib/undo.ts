@@ -9,7 +9,7 @@ type Timers = { set: (f: () => void, ms: number) => number; clear: (id: number) 
 const browserTimers: Timers = { set: (f, ms) => window.setTimeout(f, ms), clear: (id) => window.clearTimeout(id) };
 
 export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS) {
-  const pending = new Map<string, { commit: () => unknown; timer: number }>();
+  const pending = new Map<string, { commit: () => unknown; timer: number; onError?: (e: unknown) => void }>();
   const listeners = new Set<() => void>();
   let snapshot: ReadonlySet<string> = new Set();
   const changed = () => { snapshot = new Set(pending.keys()); listeners.forEach((l) => l()); };
@@ -21,15 +21,18 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
     pending.delete(key);
     changed();
     // sofort (synchron) starten: beim Verlassen der Seite muss die Anfrage noch im selben Moment abgehen
-    try { void Promise.resolve(p.commit()).catch(() => undefined); } catch { /* Fehler meldet commit selbst */ }
+    // Fehler nie verschlucken: der Eintrag ist ja schon ausgeblendet – ohne Hinweis taucht er still wieder auf
+    const fail = (e: unknown) => p.onError?.(e);
+    try { void Promise.resolve(p.commit()).catch(fail); } catch (e) { fail(e); }
   };
 
   return {
     /** Ausblenden und spaeter ausfuehren; liefert „Rueckgaengig“. Gleicher Schluessel erneut ⇒ alter wird sofort ausgefuehrt.
-     *  `late`: Rueckgaengig, nachdem schon ausgefuehrt wurde (App kurz verlassen) – z. B. neu anlegen oder Hinweis. */
-    defer(key: string, commit: () => unknown, late?: () => void): () => void {
+     *  `late`: Rueckgaengig, nachdem schon ausgefuehrt wurde (App kurz verlassen) – z. B. neu anlegen oder Hinweis.
+     *  `onError`: Ausfuehren schlug fehl (z. B. Server nicht erreichbar) – Hinweis zeigen. */
+    defer(key: string, commit: () => unknown, late?: () => void, onError?: (e: unknown) => void): () => void {
       run(key);
-      const entry = { commit, timer: 0 };
+      const entry = { commit, timer: 0, onError };
       entry.timer = timers.set(() => run(key), delay);
       pending.set(key, entry);
       changed();

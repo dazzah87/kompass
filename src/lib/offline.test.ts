@@ -79,4 +79,16 @@ describe('Letzter Stand auf dem Gerät', () => {
     qc.setQueryData(['auth'], auth('u1'));
     expect(() => vi.advanceTimersByTime(2000)).not.toThrow();
   });
+
+  it('Speicher voll: alter Stand wird gelöscht, statt später als aktuell zu erscheinen', () => {
+    const qc = new QueryClient();
+    keepOffline(qc);
+    qc.setQueryData(['auth'], auth('u1'));
+    vi.advanceTimersByTime(2000);
+    expect(saved()).toBeDefined();
+    vi.stubGlobal('localStorage', { ...fakeStorage, setItem: () => { throw new Error('voll'); } });
+    qc.setQueryData(['members'], [{ id: 'm1', name: 'Nutzer 1' }]);
+    vi.advanceTimersByTime(2000);
+    expect(saved()).toBeUndefined();
+  });
 });

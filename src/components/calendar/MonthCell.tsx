@@ -28,7 +28,12 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
     if (!el) return;
     const ro = new ResizeObserver(() => setShown(null));
     ro.observe(el);
-    return () => ro.disconnect();
+    // Schrift (Nunito) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
+    // (kein ResizeObserver-Signal) – sonst bleibt ein falsches „+N“ bzw. ein abgeschnittener Termin stehen
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    const remeasure = () => setShown(null);
+    fonts?.addEventListener?.('loadingdone', remeasure);
+    return () => { ro.disconnect(); fonts?.removeEventListener?.('loadingdone', remeasure); };
   }, []);
   // Messen, solange alle sichtbar sind (vor dem Zeichnen -> kein Flackern)
   useLayoutEffect(() => {

@@ -30,6 +30,8 @@ export interface BackupStatus {
   configured: boolean; dir: string | null; lastOkAt: string | null; lastError: string | null;
   /** db.json ließ sich zuletzt nicht speichern (server/store.ts) – unabhängig vom zweiten Ort */
   saveError?: string | null;
+  /** Tägliche Sicherung in data/backups schlug zuletzt fehl (server/store.ts) */
+  localError?: string | null;
   /** Beim Start war db.json defekt – Kompass hat diese Sicherung geladen (Änderungen seitdem fehlen evtl.) */
   restoredFrom?: string | null;
 }
@@ -40,6 +42,7 @@ export const BACKUP_STALE_MS = 2 * 86_400_000;
 export function backupProblem(s: BackupStatus | undefined, now = Date.now()): Problem | null {
   if (s?.saveError) return { id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern', detail: `Änderungen gehen beim Neustart des Macs verloren. Ursache: ${s.saveError}` };
   if (s?.restoredFrom) return { id: 'restored', action: 'data', title: 'Daten aus einer Sicherung geladen', detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.` };
+  if (s?.localError) return { id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht', detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}` };
   if (!s?.configured) return null;
   if (!s.lastError && since(s.lastOkAt, now) < BACKUP_STALE_MS) return null;
   return { id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' };

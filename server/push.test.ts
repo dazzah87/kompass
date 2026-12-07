@@ -1,6 +1,6 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { checkReminders, getLastPause, resetPause, sendTo, setSender } from './push/service.ts';
+import { checkReminders, getLastPause, resetPause, sendTo, setRetryDelays, setSender } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';
@@ -104,6 +104,41 @@ describe('Erinnerungen', () => {
     expect(await checkReminders(at + 60_000)).toBe(0);
     expect(sent).toHaveLength(1);
     expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
+  });
+
+  it('Prüfung scheitert (z. B. kaputte Daten): die Minute wird in der nächsten Runde nachgeholt statt übersprungen', async () => {
+    getDb().pushSubs = [];
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 5 * 3600_000);
+    const at = start.getTime() - 15 * 60_000;
+    await t.call('POST', '/events', { cookie: admin, body: { title: 'Nachholen', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    const todos = getDb().todos;
+    (getDb() as { todos: unknown }).todos = null; // lässt die Aufgaben-Erinnerungen werfen
+    sent.length = 0;
+    try { await expect(checkReminders(at)).rejects.toThrow(); } finally { getDb().todos = todos; }
+    expect(getDb().remindersCheckedAt).toBe(new Date(at - 60_000).toISOString());
+    expect(await checkReminders(at + 60_000)).toBe(1);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('Push-Dienst kurz gestört: die Erinnerung wird erneut versucht statt still verloren', async () => {
+    getDb().pushSubs = [];
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 7 * 3600_000);
+    const at = start.getTime() - 15 * 60_000;
+    await t.call('POST', '/events', { cookie: admin, body: { title: 'Erneut', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    const tries: number[] = [];
+    setRetryDelays([0, 0]);
+    setSender(async () => { tries.push(1); return { status: tries.length < 3 ? 503 : 201 }; });
+    try {
+      expect(await checkReminders(at)).toBe(1);
+      expect(tries).toHaveLength(3);
+      expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
+    } finally {
+      setSender(async (url, init) => { sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) }); return { status }; });
+    }
   });
 
   it('Mac schlief: verpasste Erinnerungen werden gezählt und gemeldet (nur ältere als 15 Min., die nicht nachgeholt werden)', async () => {

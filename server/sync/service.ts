@@ -95,7 +95,10 @@ export async function remoteEvents(from: Date, to: Date): Promise<CalendarEvent[
         return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
       } catch (e) {
         error ??= e;
-        return [];
+        // Kurzer Aussetzer beim Anbieter: letzten guten Stand zeigen statt alle Termine (und ihre Erinnerungen)
+        // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
+        const old = cache.get(key(acc.id, cal.id));
+        return old ? old.events.filter((x) => Date.parse(x.end) >= +from && Date.parse(x.start) <= +to).map((x) => toCalendarEvent(acc, cal.id, x)) : [];
       }
     }));
     if (error || acc.lastError) setStatus(acc, error);

@@ -6,7 +6,9 @@ import { makeSnapshot, readSnapshot, SNAPSHOT_KEY, userOf, type Entry } from './
 
 const store = {
   get: () => { try { return localStorage.getItem(SNAPSHOT_KEY); } catch { return null; } },
-  set: (v: string) => { try { localStorage.setItem(SNAPSHOT_KEY, v); } catch { /* voll oder privater Modus: dann eben ohne */ } },
+  // voll oder privater Modus: dann eben ohne – aber den alten Stand löschen, sonst zeigt das Gerät beim nächsten
+  // Ausfall wochenalte Termine, als wären sie aktuell
+  set: (v: string) => { try { localStorage.setItem(SNAPSHOT_KEY, v); } catch { store.drop(); } },
   drop: () => { try { localStorage.removeItem(SNAPSHOT_KEY); } catch { /* egal */ } },
 };
 

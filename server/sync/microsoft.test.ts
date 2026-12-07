@@ -42,6 +42,11 @@ describe('Outlook: Kalenderliste', () => {
     expect(await microsoft.calendars(acc)).toEqual([{ id: 'std', name: 'Hauptkalender', writable: true, enabled: true }]);
     expect(calls.map((c) => new URL(c.url).pathname)).toEqual(['/v1.0/me/calendars', '/v1.0/me/calendar']);
   });
+
+  it('Kalenderliste bei Störung (503): Fehler statt stiller Ersatz durch den Hauptkalender', async () => {
+    fakeGraph((url) => (url.includes('/me/calendars?') ? json({ error: { message: 'Störung' } }, 503) : json({ id: 'std' })));
+    await expect(microsoft.calendars(acc)).rejects.toThrow('Störung');
+  });
 });
 
 describe('Outlook: Termine lesen', () => {

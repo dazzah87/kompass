@@ -21,3 +21,4 @@ Dateien unter ~150 Zeilen, Touch-first (≥ 44 px), UI-Texte auf Deutsch, Code a
 - Neues Verhalten ⇒ Test; Bugfix ⇒ Test, der ohne den Fix fehlschlägt; Oberfläche ⇒ Screenshot iPad + iPhone im PR.
 - Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `STEPS` (`server/migrations.ts`) + Test (`server/store.test.ts`).
 - GitHub Actions (`check` und `e2e`) müssen grün sein.
+- Mit KI geschrieben (z. B. Claude, Copilot)? Gern – bitte im PR kurz angeben. Es gelten dieselben Regeln und Prüfungen; Kompass selbst wird größtenteils mit Claude entwickelt (siehe [README → KI-Hinweis](README.md#ki-hinweis)).

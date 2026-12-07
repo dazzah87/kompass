@@ -6,6 +6,8 @@
 Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones.
 Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht und was nicht, steht unter [Datenschutz](#datenschutz-was-verlässt-das-haus).
 
+> 🤖 **Mit KI entwickelt:** Code, Tests und Doku entstehen größtenteils mit dem KI-Assistenten Claude (Anthropic). Die App selbst nutzt keine KI und schickt nichts an KI-Dienste – mehr unter [KI-Hinweis](#ki-hinweis).
+
 ![Wochenansicht am iPad](docs/img/woche.png)
 
 <sub>Screenshot mit Beispieldaten (Version 0.3.0).</sub>
@@ -114,12 +116,25 @@ cd ~/Developer/Kompass && npm run update
 | [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Verschobene Ideen (z. B. IServ-Anbindung) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | Mitmachen · Sicherheitslücken melden |
-| [CLAUDE.md](CLAUDE.md) | Arbeitsanweisung für Claude (KI-Assistent) |
+| [CLAUDE.md](CLAUDE.md) | Arbeitsanweisung für Claude (KI-Assistent, mit dem Kompass entwickelt wird – siehe [KI-Hinweis](#ki-hinweis)) |
 
 ## Technik
 
 TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
 Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 600 Unit-/API-Tests und Browser-Tests (iPad/iPhone, Bildvergleich) in GitHub Actions.
+
+## KI-Hinweis
+
+Kompass wird **größtenteils mit KI entwickelt**: Der Maintainer gibt vor, was gebaut wird, und prüft das Ergebnis;
+geschrieben werden Code, Tests, Doku und Commit-Texte überwiegend von **Claude** (KI-Assistent von Anthropic, über Claude Code).
+Die Arbeitsanweisung dafür steht offen in [CLAUDE.md](CLAUDE.md). Commits und Pull Requests aus diesen Sitzungen laufen
+unter dem Konto des Maintainers; einige tragen zusätzlich „Claude“ als Committer oder einen Hinweis im Text.
+
+- **Wie geprüft wird:** Jede Änderung muss `npm run check` (Typen, Lint ohne Warnungen, Unit-/API-Tests mit Mindestabdeckung, Build, Smoke-Test)
+  und die Browser-Tests in GitHub Actions bestehen; dazu Sicherheits-Reviews und -Scans des Servers. Das senkt das Risiko, ersetzt aber keine
+  vollständige menschliche Prüfung jeder Zeile – Fehler sind möglich. Fundstellen bitte wie in [SECURITY.md](SECURITY.md) melden.
+- **Keine KI im Betrieb:** Die laufende App enthält keine KI-Funktionen und schickt keine Familiendaten an KI-Dienste (siehe [Datenschutz](#datenschutz-was-verlässt-das-haus)).
+- **Bilder:** Die Screenshots zeigen erfundene Beispieldaten, keine echte Familie.
 
 ## Lizenz
 

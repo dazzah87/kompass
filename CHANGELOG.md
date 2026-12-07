@@ -6,6 +6,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ### Neu
 - **„Für wen?“ bei Google-, Outlook- und iCloud-Terminen:** Eltern wählen im Termin, wen er betrifft (z. B. ein Elternteil und ein Kind). Die Wahl gilt nur in Kompass, der Online-Kalender bleibt unverändert.
+- **„Für wen?“ auch bei Kalender-Links** (z. B. Google als iCal-Link): direkt in der Termin-Ansicht antippen; am Wand-iPad nach Eltern-PIN.
 
 ### Geändert
 - **Kalender-Woche lesbarer:** Die Uhrzeit steht fett vor dem Titel („16:45 Fussballtraining“), bei längeren Terminen „von – bis“ darüber – einstündige Termine schneiden die Uhrzeit nicht mehr ab. Titel eine Stufe kleiner, damit er meist ganz passt. Halbe Stunden als gepunktete Linie (wie in Outlook).

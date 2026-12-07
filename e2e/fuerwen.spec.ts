@@ -49,4 +49,32 @@ test.describe('Für wen? bei Google-Terminen', () => {
       expect(new Set((sent[0]!.body as { memberIds: string[] }).memberIds)).toEqual(new Set(['m-1', 'm-3']));
     });
   }
+
+  // Google als Kalender-Link (iCal): Termin-Ansicht statt Formular, Antippen speichert sofort
+  test('Kalender-Link: „Für wen?“ in der Ansicht, speichert beim Antippen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const sent: { url: string; body: unknown }[] = [];
+    let people: string[] = [];
+    await page.route('**/api/sync/events/people', (r) => {
+      sent.push({ url: r.request().url(), body: r.request().postDataJSON() });
+      people = (r.request().postDataJSON() as { memberIds: string[] }).memberIds;
+      return r.fulfill({ json: { ok: true } });
+    });
+    await page.route('**/api/events?*', async (r) => {
+      const res = await r.fetch();
+      const list = (await res.json()) as object[];
+      list.push({ id: 'f1:spiel@test:1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'feed', calendarId: 'f1', calendarName: 'Google' });
+      return r.fulfill({ response: res, json: list });
+    });
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    await page.getByText('Fußball im Stadion').first().click();
+    const who = page.locator('.modal').getByRole('group', { name: 'Für wen? (nur in Kompass)' });
+    await who.getByRole('button', { name: /Nutzer 1/ }).click();
+    await who.getByRole('button', { name: /Nutzer 3/ }).click();
+    await expect(who.getByRole('button', { name: /Nutzer 3/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.modal')).toContainText('bitte dort bearbeiten');
+    await page.screenshot({ path: 'test-results/fuer-wen-link-iPad.png' });
+    expect(sent.map((s) => (s.body as { memberIds: string[] }).memberIds)).toEqual([['m-1'], ['m-1', 'm-3']]);
+  });
 });

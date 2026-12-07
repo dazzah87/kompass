@@ -1,4 +1,4 @@
-// Rein: „Für wen?“ bei Terminen aus Online-Kalendern (Google, Outlook, iCloud) – gilt nur in Kompass.
+// Rein: „Für wen?“ bei Terminen aus Online-Kalendern (verbundene Konten und Kalender-Links) – gilt nur in Kompass.
 // Ohne Eintrag gehört ein Termin der Person, unter der das Konto verbunden ist (oder der ganzen Familie).
 
 /** Gewählte Personen eines Termins; `end` = Ende des Termins (alte Einträge werden aufgeräumt) */
@@ -30,6 +30,6 @@ export function withPeople(map: EventPeople, id: string, memberIds: string[], en
   return out;
 }
 
-/** Alle Einträge eines Kontos entfernen (Konto getrennt) */
-export const withoutAccount = (map: EventPeople, accountId: string): EventPeople =>
+/** Alle Einträge eines Kontos bzw. Kalender-Links entfernen (getrennt/gelöscht) */
+export const withoutSource = (map: EventPeople, accountId: string): EventPeople =>
   Object.fromEntries(Object.entries(map).filter(([k]) => !k.startsWith(`${accountId}:`)));

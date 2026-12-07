@@ -8,6 +8,7 @@ import { normalizeFeedUrl } from '../net.ts';
 import { getDb, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str } from './util.ts';
+import { withoutSource } from '../../shared/eventPeople.ts';
 
 // ---------- Kalender-Konten (Feed-URLs verlassen den Server nie) ----------
 
@@ -70,6 +71,7 @@ export const calendarRoutes = new Hono<Env>()
   .delete('/calendars/:id', manage, (c) => {
     const id = c.req.param('id');
     getDb().calendars = getDb().calendars.filter((k) => k.id !== id);
+    getDb().eventPeople = withoutSource(getDb().eventPeople, id);
     invalidate(id);
     save('calendars', 'events');
     return ok(c);

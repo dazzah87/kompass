@@ -46,7 +46,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | PATCH/DELETE · POST `…/refresh` | `/sync/accounts/:id` `{enabled:{calId:bool}, defaultCalendarId}` | Eltern | Konto verwalten |
 | POST | `/sync/events` `{accountId, calendarId, writeId?, …Termin}` | Eltern | Termin im Online-Kalender anlegen (`writeId` je Formular: erneutes Senden legt nichts doppelt an) |
 | PATCH · POST `/sync/events/delete` | `/sync/events` `{ref, …}` · `{ref, scope:'one'\|'series', start, allDay}` | Eltern | ändern / löschen (`ref` = Feld `remote` aus `GET /events`) |
-| PUT | `/sync/events/people` `{id, memberIds, end}` | Eltern | „Für wen?“ bei einem Online-Termin, nur in Kompass (`id` aus `GET /events`; gleich wie beim Konto ⇒ Wahl entfernt) |
+| PUT | `/sync/events/people` `{id, memberIds, end}` | alle (Wand-iPad mit Eltern-PIN) | „Für wen?“ bei einem Termin aus Konto oder Kalender-Link, nur in Kompass (`id` aus `GET /events`; gleich wie beim Konto/Link ⇒ Wahl entfernt) |
 | GET | `/events?from=ISO&to=ISO` | alle | alle Termine (max. 400 Tage – die Urlaubsansicht fragt ein Jahr ab) |
 | POST/PATCH/DELETE | `/events[/:id]` | alle | eigene Termine `{title, start, end, allDay, memberIds[], repeat, repeatUntil, pauseInHolidays, location, notes}` – Urlaub (`vacation`) über genau dieselben Tage wie ein vorhandener wird mit ihm zusammengelegt („Urlaub gemeinsam“, Antwort 200 mit `joined: true`) |
 | POST / DELETE | `/events/:id/skip` `{date}` · `/events/:id/skip/:date` | alle | ein Vorkommen einer Serie auslassen / wiederherstellen |

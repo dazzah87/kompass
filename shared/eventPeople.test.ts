@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHOICES, peopleOf, withPeople, withoutAccount, type EventPeople } from './eventPeople.ts';
+import { MAX_CHOICES, peopleOf, withPeople, withoutSource, type EventPeople } from './eventPeople.ts';
 
 const now = new Date('2026-12-07T12:00:00Z');
 const end = '2026-12-12T20:30:00Z';
@@ -38,6 +38,6 @@ describe('Für wen bei Online-Terminen', () => {
 
   it('Konto getrennt ⇒ seine Einträge weg, andere bleiben', () => {
     const map: EventPeople = { 'a:1': { memberIds: [], end }, 'ab:1': { memberIds: [], end }, 'b:1': { memberIds: [], end } };
-    expect(Object.keys(withoutAccount(map, 'a'))).toEqual(['ab:1', 'b:1']);
+    expect(Object.keys(withoutSource(map, 'a'))).toEqual(['ab:1', 'b:1']);
   });
 });

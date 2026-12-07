@@ -1,5 +1,5 @@
 // API: Status, Ersteinrichtung, Login/Logout, Tokens; eigenes Konto (Profil, Passwort, Sitzungen).
-import { Hono } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import type { SessionInfo } from '../../shared/types.ts';
 import {
   checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve, sameOrigin,
@@ -14,6 +14,10 @@ import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 const LoginIn = { username: f.string(), password: f.nested<string>(), name: f.string() };
 const SetupIn = { setupCode: f.string(), username: f.string(), displayName: f.string(), password: f.nested<string>() };
 const pw = (v: unknown) => (typeof v === 'string' ? v : '');
+
+/** Nur echte Eltern-Logins: das Wand-iPad im Eltern-Modus (2 Min. PIN) darf keinen Jahres-Token anlegen
+ *  und nicht das Passwort des Wand-Logins ändern – beides überdauert den Eltern-Modus */
+const notWall: MiddlewareHandler<Env> = async (c, next) => (c.get('user').role === 'display' ? c.json({ error: 'Keine Berechtigung' }, 403) : next());
 
 export const authRoutes = new Hono<Env>()
   // ---------- Oeffentlich: Status, Ersteinrichtung, Login ----------
@@ -98,7 +102,7 @@ export const authRoutes = new Hono<Env>()
     save('users');
     return c.json(publicUser(c.get('user')));
   })
-  .put('/me/password', requireRole('admin', 'member'), json({ current: f.nested<string>(), next: f.nested<string>() }), async (c) => {
+  .put('/me/password', requireRole('admin', 'member'), notWall, json({ current: f.nested<string>(), next: f.nested<string>() }), async (c) => {
     const b = c.req.valid('json');
     const user = c.get('user');
     const check = await checkCurrentPassword(c, user, pw(b.current));
@@ -128,7 +132,7 @@ export const authRoutes = new Hono<Env>()
     save();
     return ok(c);
   })
-  .post('/me/tokens', requireRole('admin', 'member'), json({ name: f.string() }), (c) => {
+  .post('/me/tokens', requireRole('admin', 'member'), notWall, json({ name: f.string() }), (c) => {
     const b = c.req.valid('json');
     const { token, session } = createSession(c.get('user'), 'token', str(b.name, 60) || 'API-Token');
     return c.json({ token, id: session.id }, 201);

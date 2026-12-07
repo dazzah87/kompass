@@ -21,8 +21,10 @@ export const familyRoutes = new Hono<Env>()
   .get('/settings', (c) => c.json(getDb().settings))
   // Ausführliche Prüfung in mergeSettings; das Wand-Display darf nur das Design umschalten
   .put('/settings', whole<SettingsPatch>(), (c) => {
-    parentUse(c);
-    getDb().settings = mergeSettings(getDb().settings, c.req.valid('json'), lockedWall(c.get('user'), c.get('session'))); // Wand-iPad: nur Design, außer im Eltern-Modus
+    const patch = c.req.valid('json');
+    // nur das Design umschalten dürfen auch Kinder – das verlängert den Eltern-Modus nicht
+    if (Object.keys(patch).some((k) => k !== 'theme')) parentUse(c);
+    getDb().settings = mergeSettings(getDb().settings, patch, lockedWall(c.get('user'), c.get('session'))); // Wand-iPad: nur Design, außer im Eltern-Modus
     save('settings');
     return c.json(getDb().settings);
   })

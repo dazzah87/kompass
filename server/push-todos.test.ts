@@ -56,6 +56,17 @@ describe('Aufgaben mit Erinnerung', () => {
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(0); // erledigt ⇒ keine Erinnerung
   });
+
+  it('gestern erledigt, heute kein Gerät offen: die tägliche Aufgabe öffnet sich trotzdem und erinnert', async () => {
+    getDb().todos = [];
+    const day = localDay(Date.now() + 2 * 86_400_000, TZ);
+    const at = zonedTime(day, '07:30', TZ);
+    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Zähne putzen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '07:30' } } });
+    Object.assign(getDb().todos[0]!, { done: true, doneAt: new Date(zonedTime(addDay(day, -1), '19:00', TZ)).toISOString() });
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    expect(await checkReminders(at)).toBe(1);
+  });
 });
 
 describe('Kinder-Aufgaben', () => {

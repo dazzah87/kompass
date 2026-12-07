@@ -32,7 +32,10 @@ export const adminRoutes = new Hono<Env>()
     const displayName = str(b.displayName, 40) || username;
     let memberId = memberRef(b.memberId);
     if (memberId && getDb().users.some((u) => u.memberId === memberId)) return bad(c, 'Diese Person hat schon ein Login');
-    if (!memberId && b.role !== 'display' && b.createPerson !== false) memberId = createMember(displayName).id;
+    if (!memberId && b.role !== 'display' && b.createPerson !== false) {
+      if (getDb().members.length >= 10) return bad(c, 'Maximal 10 Personen'); // wie POST /members
+      memberId = createMember(displayName).id;
+    }
     const user = {
       id: uid(), username, displayName, role: b.role, memberId,
       createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },

@@ -4,6 +4,8 @@ import { REPEATS } from '../shared/recurrence.ts';
 import type { EventRepeat, LocalEvent } from '../shared/types.ts';
 import { getDb } from './store.ts';
 import { cleanText } from '../shared/text.ts';
+import { localDay } from '../shared/zone.ts';
+import { TZ } from './config.ts';
 
 export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };
@@ -40,7 +42,9 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
   const repeat = (b.repeat !== undefined ? b.repeat : prev?.repeat ?? 'none') as EventRepeat;
   if (!REPEATS.includes(repeat)) return { ok: false, error: 'Wiederholung ungültig' };
   const until = b.repeatUntil !== undefined ? b.repeatUntil : prev?.repeatUntil ?? null;
-  if (until !== null && (!isKey(until) || until < String(start).slice(0, 10))) return { ok: false, error: '„Wiederholen bis“ muss nach dem Beginn liegen' };
+  // Beginn-Tag in Ortszeit: die ISO-Zeit steht in UTC (Mo 00:30 in Berlin = So 23:30Z)
+  const startDay = allDay ? String(start).slice(0, 10) : localDay(Date.parse(String(start)), TZ);
+  if (until !== null && (!isKey(until) || until < startDay)) return { ok: false, error: '„Wiederholen bis“ muss nach dem Beginn liegen' };
 
   return {
     ok: true,

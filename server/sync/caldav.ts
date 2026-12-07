@@ -49,7 +49,9 @@ const abs = (href: string, base: string) => new URL(href, base).toString();
 
 /** Ressource gehoert zu diesem Kalender (Zugangsdaten nie an fremde Adressen) und ist eine Datei darin –
  *  nie der Kalender selbst: DELETE darauf löscht alles. */
-function inside(href: string, calendarUrl: string): string {
+function inside(href: string | undefined, calendarUrl: string): string {
+  // ohne Verweis zeigte new URL(undefined, …) auf „<Kalender>/undefined“ – PUT legte dort einen Geistertermin an
+  if (!href) throw new SyncError('Ungültiger Termin-Verweis');
   const u = abs(href, calendarUrl);
   const base = calendarUrl.endsWith('/') ? calendarUrl : `${calendarUrl}/`;
   const rest = u.startsWith(base) ? u.slice(base.length) : '';
@@ -115,11 +117,11 @@ export const caldav: Adapter = {
 
   async update(acc, cal, t: RemoteHandle, ev) {
     if (t.recurring) throw new SyncError('Serientermine aus iCloud bitte in der Kalender-App ändern');
-    await dav(acc, inside(t.href!, cal), 'PUT', buildIcs(t.id, ev, TZ), t.etag ? { 'If-Match': t.etag } : {});
+    await dav(acc, inside(t.href, cal), 'PUT', buildIcs(t.id, ev, TZ), t.etag ? { 'If-Match': t.etag } : {});
   },
 
   async remove(acc, cal, t, scope) {
-    const url = inside(t.href!, cal);
+    const url = inside(t.href, cal);
     if (t.recurring && scope === 'one') {
       const cur = await dav(acc, url, 'GET');
       await dav(acc, url, 'PUT', addExdate(cur.body, t.start, t.allDay), cur.etag ? { 'If-Match': cur.etag } : {});

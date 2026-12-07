@@ -10,7 +10,7 @@ import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
 import { isFreeDay } from '../holidays.ts';
 import { TZ } from '../config.ts';
-import { getDb, nowIso, save, saveLater, type Db } from '../store.ts';
+import { getDb, maintainTodos, nowIso, save, saveLater, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
 import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
 import { missedWindow, type Pause } from '../../shared/sleep.ts';
@@ -115,6 +115,9 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   let events: Awaited<ReturnType<typeof getEvents>>, due: ReturnType<typeof dueReminders>, todos: ReturnType<typeof dueTodoReminders>;
   const kids = kidIds();
   try {
+    // erledigte Wiederkehr-Aufgaben erst wieder öffnen – sonst fehlt morgens die Erinnerung, wenn kein Gerät
+    // nach Mitternacht die Aufgaben geladen hat (Wand-iPad im Ruhemodus, Handys zu)
+    maintainTodos(new Date(now));
     events = await getEvents(from, to);
     await notePause(users, last, now, kids);
     due = dueReminders(events, users, last, now, kids);

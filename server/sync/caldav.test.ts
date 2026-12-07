@@ -98,6 +98,8 @@ describe('CalDAV / iCloud', () => {
       const t = { id: 'x', href, recurring: false, start: '', allDay: false };
       await expect(caldav.remove(acc(), CAL, t, 'one')).rejects.toThrow(/Ungültiger/);
     }
+    // ganz ohne Verweis: kein Geistertermin „<Kalender>/undefined“
+    await expect(caldav.update(acc(), CAL, { id: 'x', recurring: false, start: '', allDay: false }, { title: 'x', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z', allDay: false, repeat: 'none', repeatUntil: null })).rejects.toThrow(/Ungültiger/);
     expect(sent).toHaveLength(0);
   });
 

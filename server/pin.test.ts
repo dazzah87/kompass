@@ -101,6 +101,16 @@ describe('Eltern-PIN', () => {
     expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
   });
 
+  it('Design umschalten verlängert den Eltern-Modus nicht (Kinder können ihn so nicht offen halten)', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const start = Date.now();
+    await unlock('4711');
+    vi.useFakeTimers({ now: start + 90_000, toFake: ['Date'] });
+    const r = await t.call('PUT', '/settings', { cookie: wall, body: { theme: 'dark' } });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('x-parent-left')).toBeNull();
+  });
+
   it('Eltern-Logins bekommen keine Restzeit-Kopfzeile', async () => {
     const r = await t.call('POST', '/events', { cookie: admin, body: ev });
     expect(r.headers.get('x-parent-left')).toBeNull();

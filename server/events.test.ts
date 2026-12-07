@@ -9,6 +9,12 @@ beforeAll(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-ev-'))); });
 const timed = { title: 'Arzt', start: '2026-12-04T09:00:00Z', end: '2026-12-04T10:00:00Z' };
 
 describe('parseEvent', () => {
+  it('„Wiederholen bis“ zählt den Beginn-Tag in Ortszeit (Mo 00:30 in Berlin = So 23:30 UTC)', () => {
+    const mon = { title: 'Früh', start: '2026-12-06T23:30:00Z', end: '2026-12-07T00:30:00Z', repeat: 'weekly' };
+    expect(parseEvent({ ...mon, repeatUntil: '2026-12-06' })).toMatchObject({ ok: false });
+    expect(parseEvent({ ...mon, repeatUntil: '2026-12-07' })).toMatchObject({ ok: true });
+  });
+
   it('normalisiert Zeiten und übernimmt nur bekannte Personen (ohne Doppelte)', () => {
     const r = parseEvent({ ...timed, start: '2026-12-04T10:00:00+01:00', memberIds: ['m-1', 'm-1', 'gibt-es-nicht', 'm-2'] });
     expect(r).toMatchObject({ ok: true, v: { start: '2026-12-04T09:00:00.000Z', memberIds: ['m-1', 'm-2'], repeat: 'none' } });

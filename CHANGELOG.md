@@ -4,6 +4,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Fehler behoben
+- **Google/Outlook/iCloud kurz gestört:** Die Termine verschwinden nicht mehr vom Wand-iPad (samt Erinnerungen) – Kompass zeigt den letzten guten Stand, der Fehler steht trotzdem am Konto.
+- **Outlook-Kalenderliste neu laden** während einer Störung ersetzt die Liste nicht mehr stillschweigend durch den Hauptkalender.
+- **Erinnerungen:** Ist der Push-Dienst von Apple/Google kurz gestört, versucht Kompass es nach 15 s und 1 Min. erneut. Scheitert eine Prüfung, holt die nächste Minute sie nach. Tägliche Aufgaben öffnen sich morgens auch dann wieder (und erinnern), wenn nachts kein Gerät die Aufgaben geladen hat.
+- **Löschen mit „Rückgängig“:** Scheitert das endgültige Löschen (Rechner nicht erreichbar), erscheint ein Hinweis, statt dass der Eintrag still wieder auftaucht. Gelöschtes blinkt nach Ablauf der Frist nicht mehr kurz auf. Ein nach der Frist wiederhergestellter Urlaub/Vorfreude-Termin behält seine Art.
+- **Hinweis „Tägliche Sicherung klappt nicht“** oben in den Einstellungen, wenn `data/backups` nicht beschreibbar ist.
+- **Einstellungen gespeichert** (z. B. Bundesland, Schulferien): der Kalender zeigt die Änderung sofort, nicht erst nach 5 Minuten.
+- **Termin-Formular:** gleiche Uhrzeit für Beginn und Ende ergibt einen Hinweis statt eines 24-Stunden-Termins; ein geleertes Datumsfeld führt nicht mehr zum Absturz. „Wiederholen bis“ rechnet mit dem Beginn-Tag in Ortszeit (Termine kurz nach Mitternacht).
+- **Monatsansicht:** misst nach dem Laden der Schrift neu (kein falsches „+1“).
+- **Wand-iPad:** Design umschalten oder Anlegen, das Kinder ohnehin dürfen, hält den Eltern-Modus nicht mehr offen. Im Eltern-Modus lassen sich keine API-Schlüssel anlegen und kein Passwort ändern. Tippen auf einer Tastatur zählt als Benutzung.
+- **iCloud:** Ändern ohne Termin-Verweis legt keinen Geistertermin mehr an. Logins anlegen hält die Grenze von 10 Personen ein.
+
 ## 0.3.0 – 2026-12-06
 
 Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesserungen fürs Wand-iPad.

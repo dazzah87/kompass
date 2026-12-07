@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canSpeak, speak, START_MS } from './speak';
+import { canSpeak, speak, START_MS, stopSpeaking } from './speak';
 
 type Utt = { text: string; lang: string; rate: number; voice: unknown; onstart?: () => void; onerror?: (e: { error: string }) => void };
 class U { lang = ''; rate = 1; voice: unknown = null; text: string; constructor(text: string) { this.text = text; } }
@@ -61,6 +61,15 @@ describe('Vorlesen', () => {
     const synth = synthWith([anna]);
     speak('Noch 3 Aufgaben: Zimmer aufräumen, um 7:30. Noch 5-mal schlafen bis Urlaub.', synth as never, U as never);
     expect(said(synth)[0]!.text).toBe('Noch drei Aufgaben: Zimmer aufräumen, um sieben Uhr dreißig. Noch fünfmal schlafen bis Urlaub.');
+  });
+  it('stoppen: bricht ab und keine Ersatzstimme mehr hinterher', () => {
+    vi.useFakeTimers();
+    const synth = synthWith([anna, petra]);
+    speak('Hallo', synth as never, U as never);
+    stopSpeaking(synth as never);
+    expect(synth.cancel).toHaveBeenCalled();
+    vi.advanceTimersByTime(START_MS * 3);
+    expect(synth.speak).toHaveBeenCalledTimes(1);
   });
   it('noch keine Stimmen geladen: liest trotzdem sofort vor (Gerät wählt)', () => {
     const synth = synthWith([]);

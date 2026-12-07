@@ -1,9 +1,9 @@
 // „Mein Tag“ fürs Kind: große Bildkarten zum Abhaken, nach Tageszeit. Ganzer Bildschirm, für Kinderhände.
 // Oben eine große Zahl: alle Sterne (mit Stufen) bzw. Sterne der Woche (ohne Stufen); die Woche sonst als kleine Sterne-Reihe.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
-import { canSpeak, speak } from '../../lib/speak';
+import { canSpeak, speak, stopSpeaking } from '../../lib/speak';
 import { cardSay, KID_RETRY, starsSay } from '../../../shared/kidSay';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
@@ -24,7 +24,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const all = useTodos().data ?? [];
   const [tpl, setTpl] = useState(false);
   const [shop, setShop] = useState(false);
-  const ref = useDialog(onClose); // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
+  const ref = useDialog(onClose);
+  useEffect(() => () => stopSpeaking(), []); // geschlossen (X, Escape, Wechsel) ⇒ nicht weiter vorlesen // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
   const count = useStars().data?.[member.id];
   const ranks = settings.todos.ranks;
   const big = ranks ? count?.total ?? 0 : count?.week ?? 0;

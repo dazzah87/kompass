@@ -207,6 +207,10 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch dreimal schlafen bis Urlaub Ostsee.');
+    // X schließt „Mein Tag“ ⇒ Vorlesen hört sofort auf
+    await page.evaluate(() => { const w = window as unknown as { stopped: number }; w.stopped = 0; speechSynthesis.cancel = () => { w.stopped++; }; });
+    await page.getByRole('dialog', { name: /Mein Tag/ }).getByRole('button', { name: 'Schließen' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { stopped: number }).stopped)).toBeGreaterThan(0);
   });
 
   test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {

@@ -79,7 +79,7 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
 Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
-Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → **Verwaltung** (nur Verwalter: Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
+Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
 
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.

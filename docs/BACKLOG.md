@@ -1,6 +1,6 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 7.12.2026 (unverändert: IServ ohne Export, workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.74 erlaubt TypeScript < 6.1).
+Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: Version 0.3.0 (6.12.2026) plus alles unter „Unveröffentlicht“ im CHANGELOG. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 7.12.2026 (unverändert: IServ ohne Export, workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.74 erlaubt TypeScript < 6.1).
 
 ## Wartet auf andere
 
@@ -60,7 +60,6 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
 - **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
 - **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
-- **Tageszeit und Erinnerung trennen** (Audit B1): Kinderaufgaben brauchen heute eine Uhrzeit, um in „Mein Tag“ unter Morgens/Abends zu stehen – dadurch bekommen beide Eltern täglich Erinnerungen. Eigenes Feld „Tageszeit“, Datenmodell-Änderung mit Migration.
 - **Krank oder schulfrei** (B7): Ganztags-Termin mit Schalter „schulfrei“ – „an Schultagen“ und Stundenplan setzen dann aus (auch für bewegliche Ferientage).
 - **Erinnerung je Termin** (B8): Vorlauf am Termin statt nur je Login, länger als 2 Std., „am Vorabend“, auch für ganztägige Termine.
 - **Personentyp „Verwandte“** (B9): Großeltern ohne Geburtsdatum gelten heute als Kind (erscheinen in „Mein Tag“, lösen Erinnerungen aus).

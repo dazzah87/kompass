@@ -5,12 +5,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Geändert
+- **Kalender nutzt die Breite**, Seitenleiste schmaler, „Stundenplan“ heißt in der Leiste „Schule“, der Neu-Knopf ist rund mit weißem Rand.
 - **Kräftigere Personenfarben:** Die 10 Farben unter Einstellungen → Familie sind etwas satter, Schrift darauf bleibt gut lesbar. Gewählte Farben werden beim Update automatisch auf den neuen Ton gleichen Namens umgestellt. Ringe und Haken nutzen überall die Farbe der Person, auch „Alles erledigt“ und „Mein Tag“; der Profilring ist etwas dicker.
 - **Bildvergleich ausgelagert:** Der Vergleich mit Referenzbildern ist nicht mehr Teil der Prüfungen und macht `main` nicht mehr rot. Bei Bedarf freiwillig über `npm run e2e:bildvergleich` oder „Bildvergleich (freiwillig)“ in GitHub.
 - **Kalender verbinden unter „Kalender“:** Online-Kalender (je Person und für die ganze Familie) richtet ihr jetzt im Reiter „Kalender“ ein, ganz oben. „Familie“ zeigt nur noch die Personen.
 
 ### Neu
 - **Eigene Farbe für „Alle“:** Unter Einstellungen → Familie bekommen Termine und Aufgaben der ganzen Familie (ohne bestimmte Person), die Spalte „Alle“ und der Knopf „Alle“ oben eine der Personenfarben statt Grau. Anfangs bleibt alles grau.
+- **Routinen für Aufgaben:** Aufgaben lassen sich einer Morgen- oder Abendroutine zuordnen. Eine Routine erscheint erst ab ihrer Uhrzeit und nur bis zur nächsten (Abendroutine ab 18:00 bis zur Morgenroutine). Kinderaufgaben brauchen dafür keine eigene Uhrzeit mehr.
+- **Mehrtägige Termine mit Uhrzeit** stehen als durchgehender Balken über die Tage.
+- **Ganztags-Zeile mit „+N weitere“** statt abgeschnittener Balken; Ganztägiges etwas kleiner.
+- **Termin-Notizen** sind im Termin-Fenster dezent als Notiz gekennzeichnet.
 - **Mehr Vorlagen für Kinder:** Duschen, Hände waschen, Haare kämmen, Schlafanzug anziehen, Instrument üben, Spielzeug aufräumen, Schuhe wegräumen, Wäsche in den Korb und Tisch abräumen – jeweils mit eigenem Bild.
 - **Sterne auf 0 setzen:** Eltern beginnen unter Einstellungen → Kinder → „Sterne“ je Kind neu bei 0 (alle Sterne, Woche, Stufe und Eingelöstes), mit „Rückgängig“.
 - **Countdown nur für Nahes:** „Mein Tag“ zeigt Vorfreude nur noch bis höchstens drei Wochen voraus – nicht mehr „56-mal schlafen“.

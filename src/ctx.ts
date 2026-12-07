@@ -24,6 +24,8 @@ export interface AppCtx {
   clearFilter: () => void;
   view: View;
   go: (view: View) => void;
+  /** Zahnrad: Einstellungen öffnen bzw. zurück zur vorherigen Ansicht */
+  toggleSettings: () => void;
   /** Zur Startansicht: Kalender, heute, alle Personen */
   goHome: () => void;
   /** school = Ansicht „Stundenplan“ (blaettert wochenweise wie der Kalender) */

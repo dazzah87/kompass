@@ -7,6 +7,28 @@ freshData();
 test.describe('Einstellungen', () => {
   test.use({ storageState: auth('admin') });
 
+  test('Zahnrad: erstes Tippen öffnet die Einstellungen, zweites führt zurück', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const gear = page.locator('.hdr-right button[aria-label^="Einstellungen"]');
+    await gear.click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(gear).toHaveAttribute('aria-pressed', 'true');
+    await gear.click();
+    await expect(page).toHaveURL(/#\/chores$/);
+  });
+
+  test('Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche mittig', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const pane = await page.locator('.pane').boundingBox();
+    expect(Math.round(pane!.y + pane!.height)).toBe(IPAD.height);
+    await page.getByRole('button', { name: 'Suche' }).click();
+    const box = await page.getByRole('dialog', { name: 'Suche' }).locator('.modal').boundingBox();
+    const mid = box!.y + box!.height / 2;
+    expect(Math.abs(mid - IPAD.height / 2)).toBeLessThan(4);
+  });
+
   test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

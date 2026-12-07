@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PinHost } from './components/PinHost';
 import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
@@ -17,6 +17,7 @@ import { MainBody } from './components/MainBody';
 import { ToastBar } from './components/ui';
 import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
+import { gearTarget } from './lib/gear';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
@@ -79,6 +80,9 @@ function Shell({ me }: { me: User }) {
   const mode = school ? 'week' : cal.mode ?? startView;
 
   const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
+  // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
+  const lastView = useRef<View>(view === 'settings' ? 'settings' : view);
+  useEffect(() => { if (view !== 'settings') lastView.current = view; }, [view]);
   const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
@@ -125,7 +129,7 @@ function Shell({ me }: { me: User }) {
     filter,
     toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),
-    view, go, goHome, cal: { anchor: cal.anchor, mode, school }, setCal,
+    view, go, goHome, toggleSettings: () => go(gearTarget(view, lastView.current)), cal: { anchor: cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
   } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
 

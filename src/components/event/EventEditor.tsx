@@ -25,7 +25,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
   const multi = multiWanted || isMultiDay(f);
   const [askDelete, setAskDelete] = useState(false);
   const [err, setErr] = useState('');
-  const [peopleScope, setPeopleScope] = useState<PeopleScope>('one');
+  const [peopleScope, setPeopleScope] = useState<PeopleScope>(existing?.peopleScope ?? 'one');
   const { save, remove, recurring, dayLabel, editing, isRemote } = useEventActions(existing, onClose, setErr);
 
   // Neuer Termin: in welches Konto? Bei mehreren muss gewaehlt werden – dann steht die Auswahl oben, sonst unter „Mehr“.

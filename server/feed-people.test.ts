@@ -26,7 +26,7 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers());
 
 const range = 'from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z';
-type Ev = { id: string; origin: string; title: string; end: string; series?: string; memberIds: string[] };
+type Ev = { id: string; origin: string; title: string; end: string; series?: string; peopleScope?: string; memberIds: string[] };
 const all = async (): Promise<Ev[]> => (await t.call('GET', `/events?${range}`, { cookie: admin })).json;
 const game = async () => (await all()).find((x) => x.origin === 'feed' && x.title === 'Fußball')!;
 const trainings = async () => (await all()).filter((x) => x.title === 'Training');
@@ -67,8 +67,10 @@ describe('Für wen? bei Kalender-Links', () => {
     expect((await game()).series).toBeUndefined(); // Einzeltermin
     expect((await put({ id: a!.id, series: a!.series, scope: 'series', memberIds: ['m-1', 'm-3'], end: a!.end })).status).toBe(200);
     expect((await trainings()).map((x) => x.memberIds)).toEqual(Array(5).fill(['m-1', 'm-3']));
+    expect((await trainings()).every((x) => x.peopleScope === 'series')).toBe(true); // öffnet wieder mit „Ganze Serie“
     expect((await put({ id: b!.id, series: b!.series, scope: 'one', memberIds: ['m-2'], end: b!.end })).status).toBe(200);
     expect((await trainings()).map((x) => x.memberIds[0])).toEqual(['m-1', 'm-2', 'm-1', 'm-1', 'm-1']);
+    expect((await trainings()).map((x) => x.peopleScope)).toEqual(['series', undefined, 'series', 'series', 'series']);
     // ganze Serie neu ⇒ auch der einzeln geänderte folgt
     await put({ id: c!.id, series: c!.series, scope: 'series', memberIds: ['m-3'], end: c!.end });
     expect((await trainings()).map((x) => x.memberIds)).toEqual(Array(5).fill(['m-3']));
@@ -81,5 +83,12 @@ describe('Für wen? bei Kalender-Links', () => {
     }
     expect((await put({ id: a!.id, scope: 'series', memberIds: ['m-3'], end: a!.end })).status).toBe(400);
     expect(getDb().eventPeople).toEqual({});
+  });
+
+  it('„Ganze Serie“ ohne andere Personen bleibt gewählt (öffnet nicht wieder mit „Nur dieser Termin“)', async () => {
+    const [a] = await trainings();
+    expect(a!.peopleScope).toBeUndefined();
+    expect((await put({ id: a!.id, series: a!.series, scope: 'series', memberIds: [], end: a!.end })).status).toBe(200);
+    expect((await trainings()).map((x) => x.peopleScope)).toEqual(Array(5).fill('series'));
   });
 });

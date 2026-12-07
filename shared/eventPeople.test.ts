@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHOICES, peopleOf, withPeople, withoutSource, type EventPeople } from './eventPeople.ts';
+import { MAX_CHOICES, peopleOf, scopeOf, withPeople, withoutSource, type EventPeople } from './eventPeople.ts';
 
 const now = new Date('2026-12-07T12:00:00Z');
 const end = '2026-12-12T20:30:00Z';
@@ -67,8 +67,8 @@ describe('Für wen bei Online-Terminen', () => {
       map = withPeople(map, { id: 'acc:y' }, ['m-2'], end, ['m-1'], now);
       map = withPeople(map, all, ['m-3'], end, ['m-1'], now);
       expect(Object.keys(map).sort()).toEqual(['acc:y', 'acc:~s1']);
-      // zurück auf die Person des Kontos ⇒ Serien-Eintrag weg
-      expect(Object.keys(withPeople(map, all, ['m-1'], end, ['m-1'], now))).toEqual(['acc:y']);
+      // auch gleich wie das Konto bleibt die Serien-Wahl stehen (öffnet wieder mit „Ganze Serie“)
+      expect(withPeople(map, all, ['m-1'], end, ['m-1'], now)['acc:~s1']).toEqual({ memberIds: ['m-1'], end, series: true });
     });
 
     it('Serien-Wahl bleibt, auch wenn der gewählte Termin lange vorbei ist', () => {
@@ -78,6 +78,16 @@ describe('Für wen bei Online-Terminen', () => {
 
     it('scope „series“ ohne Serie ⇒ nur dieser Termin', () => {
       expect(Object.keys(withPeople({}, { id: 'acc:1', scope: 'series' }, ['m-3'], end, ['m-1'], now))).toEqual(['acc:1']);
+    });
+
+    it('öffnet wieder mit der zuletzt gewählten Reichweite', () => {
+      let map = withPeople({}, all, ['m-1'], end, ['m-1'], now); // „Ganze Serie“ ohne andere Personen
+      expect(scopeOf(map, 'acc:i2', 'acc:~s1')).toBe('series');
+      map = withPeople(map, one('acc:i2'), ['m-3'], end, ['m-1'], now);
+      expect(scopeOf(map, 'acc:i2', 'acc:~s1')).toBe('one'); // eigener Eintrag
+      expect(scopeOf(map, 'acc:i3', 'acc:~s1')).toBe('series');
+      expect(scopeOf(map, 'acc:x', undefined)).toBe('one');
+      expect(scopeOf({}, 'acc:i2', 'acc:~s1')).toBe('one');
     });
   });
 });

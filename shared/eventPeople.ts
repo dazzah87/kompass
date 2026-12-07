@@ -22,8 +22,14 @@ const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) 
 export const peopleOf = (map: EventPeople, id: string, fallback: string[], series?: string): string[] =>
   map[id]?.memberIds ?? (series ? map[series]?.memberIds : undefined) ?? fallback;
 
+/** Wofür die gezeigte Wahl gilt: „series“, wenn sie von der Serie kommt (kein eigener Eintrag für diesen Termin).
+ *  So öffnet der Termin wieder mit „Ganze Serie“, wenn sie zuletzt für die ganze Serie gewählt wurde. */
+export const scopeOf = (map: EventPeople, id: string, series?: string): PeopleScope =>
+  !map[id] && series && map[series] ? 'series' : 'one';
+
 /** Wahl speichern (neues Objekt). Gleich wie ohne Eintrag ⇒ Eintrag weg. Ganze Serie ⇒ Einzelwahlen der Serie fallen weg
- *  (wie „Alle Termine“ in Kalender-Apps). Räumt Einträge vergangener Termine auf. */
+ *  (wie „Alle Termine“ in Kalender-Apps). Die Wahl für eine Serie bleibt immer gespeichert – auch gleich wie das Konto –,
+ *  damit der Termin mit „Ganze Serie“ wieder öffnet. Räumt Einträge vergangener Termine auf. */
 export function withPeople(map: EventPeople, target: PeopleTarget, memberIds: string[], end: string, fallback: string[], now: Date): EventPeople {
   const whole = target.scope === 'series' && Boolean(target.series);
   const key = whole ? target.series! : target.id;
@@ -36,7 +42,7 @@ export function withPeople(map: EventPeople, target: PeopleTarget, memberIds: st
   const ids = [...new Set(memberIds)];
   // Ohne eigenen Eintrag gälte: beim Einzeltermin die Wahl der Serie, sonst die Person des Kontos
   const base = whole ? fallback : peopleOf(out, '', fallback, target.series);
-  if (!same(ids, base)) out[key] = whole ? { memberIds: ids, end, series: true } : target.series ? { memberIds: ids, end, of: target.series } : { memberIds: ids, end };
+  if (whole || !same(ids, base)) out[key] = whole ? { memberIds: ids, end, series: true } : target.series ? { memberIds: ids, end, of: target.series } : { memberIds: ids, end };
   const keys = Object.keys(out);
   if (keys.length <= MAX_CHOICES) return out;
   // Zu viele: die mit dem frühesten Ende fallen weg (Serien zuletzt)

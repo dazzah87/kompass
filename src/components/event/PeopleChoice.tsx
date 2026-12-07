@@ -20,7 +20,7 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
   // letzten Anfrage, und zwar auf den zuletzt bestätigten Stand (nicht auf einen älteren Zwischenstand).
   const saved = useRef({ n: 0, ids: e.memberIds });
   const latest = useRef(0);
-  const [scope, setScope] = useState<PeopleScope>('one');
+  const [scope, setScope] = useState<PeopleScope>(e.peopleScope ?? 'one');
   const change = (next: string[], to = scope) => {
     const n = ++latest.current;
     setValue(next);

@@ -1,6 +1,6 @@
 // Einstellungen: Reiter, Erinnerungen, Version, Sicherung, Hinweise, Personen.
 import { createECDH, randomBytes } from 'node:crypto';
-import { test, expect, adminApi, auth, IPAD, IPHONE, freshData, noon } from './helpers.ts';
+import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
 
@@ -160,6 +160,7 @@ test.describe('Einstellungen', () => {
   });
 
   test('Sicherung am zweiten Ort: Stand unter „Verwaltung“, Hinweis bei Problem führt dorthin', async ({ page }) => {
+    await erweitert(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
@@ -251,6 +252,7 @@ test.describe('Einstellungen', () => {
   });
 
   test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
+    await erweitert(page);
     await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }));
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
@@ -262,6 +264,7 @@ test.describe('Einstellungen', () => {
   });
 
   test('Erinnerungen ein- und ausschalten, Vorlauf wählen', async ({ page }) => {
+    await erweitert(page);
     const ecdh = createECDH('prime256v1');
     ecdh.generateKeys();
     const keys = { p256dh: ecdh.getPublicKey().toString('base64url'), auth: randomBytes(16).toString('base64url') };
@@ -351,6 +354,7 @@ test.describe('Einstellungen', () => {
     const u = await adminApi('/users', { username: 'nutzer9', displayName: 'Nutzer 9', role: 'admin', password: 'nutzer9-passwort-1', memberId: null, createPerson: false }) as { id: string };
     const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
+    await erweitert(page);
     await page.goto('/');
     await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer9', password: 'nutzer9-passwort-1' }) }));
     await page.goto('/#/settings');
@@ -363,12 +367,20 @@ test.describe('Einstellungen', () => {
     await adminApi(`/users/${u.id}`, undefined, 'DELETE');
   });
 
-  test('Einstellungen: keine doppelten Schalter; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
+  test('Einstellungen: „Erweitert“ zeigt Konto und Verwaltung; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+      await expect(adv).toBeVisible(); // auch am iPhone erreichbar
+      if ((await adv.getAttribute('aria-checked')) === 'true') await adv.click();
+      // ohne „Erweitert“: nur die Familien-Reiter, kein Konto, keine Verwaltung
+      await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/]);
+      await adv.click();
+      await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
+      if (size === IPHONE) await page.screenshot({ path: 'test-results/erweitert-iphone.png' });
+    }
     await page.setViewportSize(IPAD);
-    await page.goto('/#/settings');
-    // kein „Erweitert“-Schalter mehr: der Verwalter sieht „Verwaltung“ immer
-    await expect(page.getByRole('switch', { name: 'Erweiterte Einstellungen' })).toHaveCount(0);
-    await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     await expect(page.getByRole('switch', { name: 'Essensplaner' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Konto' }).click();
@@ -380,6 +392,7 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await expect(page.locator('.card h2', { hasText: 'API-Schlüssel' })).toBeVisible();
   });
+
 
   test('Anzeige nach Themen: Gerät oben, Familie darunter mit Schild „Alle Geräte“; Design nur einmal', async ({ page }) => {
     await page.setViewportSize(IPAD);
@@ -466,6 +479,7 @@ test.describe('Einstellungen', () => {
   });
 
   test('Kompass aufs Handy: QR-Code am iPad, am iPhone nur die Schritte', async ({ page }) => {
+    await erweitert(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
@@ -476,10 +490,14 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/handy-ipad.png' });
   });
 
-  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; alte Reiter werden umgelenkt', async ({ page }) => {
+  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
+    await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus
+    await expect(page.locator('.tab', { hasText: 'Verwaltung' })).toHaveCount(0);
+    await adv.click();
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     // zum Kalender und zurück: wieder „Verwaltung“ (auch nach Neuladen)
     await page.goto('/#/calendar');
@@ -487,15 +505,14 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
     await page.reload();
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
+    await adv.click(); // aus ⇒ Verwaltung verschwindet ⇒ Allgemein
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     // gemerkter Reiter aus früheren Versionen (z. B. „Stundenplan“) ⇒ der heutige („Kinder“)
     await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'school'));
     await page.reload();
     await expect(page.locator('.tab.on')).toHaveText(/Kinder/);
-    // unbekannter Reiter ⇒ wieder der erste
-    await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'gibtsnicht'));
-    await page.reload();
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
   });
+
 
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {

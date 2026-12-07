@@ -1,7 +1,7 @@
 // Barrierefreiheit: Tippflächen mind. 44 px, Felder mit verknüpfter Beschriftung, sichtbarer Fokus,
 // Fenster als natives <dialog> (Hintergrund unerreichbar, Escape schließt, Fokus kehrt zurück).
 import type { Page } from '@playwright/test';
-import { auth, chooseView, expect, freshData, IPAD, IPHONE, test } from './helpers.ts';
+import { auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test } from './helpers.ts';
 
 freshData();
 
@@ -48,6 +48,7 @@ test.describe('Barrierefreiheit', () => {
 
   for (const [name, vp] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
     test(`Tippflächen mind. 44 px (${name}): Kalender, Aufgaben, Listen, Einstellungen`, async ({ page }) => {
+      await erweitert(page);
       await page.setViewportSize(vp);
       await page.emulateMedia({ reducedMotion: 'reduce' }); // sonst misst man mitten im Zoom-Übergang (verkleinert)
       await page.goto('/#/calendar');
@@ -61,7 +62,7 @@ test.describe('Barrierefreiheit', () => {
         expect(await tooSmall(page), v).toEqual([]);
       }
       await page.goto('/#/settings');
-      for (const tab of ['Allgemein', 'Anzeige', 'Aufgaben', 'Kalender', 'Kinder', 'Konto']) {
+      for (const tab of ['Allgemein', 'Anzeige', 'Aufgaben', 'Kalender', 'Kinder', 'Konto', 'Verwaltung']) {
         await page.locator('.tab', { hasText: tab }).click();
         await expect(page.locator('.pane .card').first()).toBeVisible();
         expect(await tooSmall(page), `Einstellungen ${tab}`).toEqual([]);
@@ -70,6 +71,7 @@ test.describe('Barrierefreiheit', () => {
   }
 
   test('Felder haben verknüpfte Beschriftungen (VoiceOver liest den Namen)', async ({ page }) => {
+    await erweitert(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();

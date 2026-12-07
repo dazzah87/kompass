@@ -1,5 +1,5 @@
 // Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, erweitert, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 
@@ -63,6 +63,7 @@ test.describe('App', () => {
   });
 
   test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
+    await erweitert(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();

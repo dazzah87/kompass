@@ -163,6 +163,7 @@
   .settings { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .tabs { flex-direction: row; overflow-x: auto; }
   .tab { white-space: nowrap; padding: var(--space-5) var(--space-6); }
+  .adv-toggle { margin-top: 0; padding: 0 var(--space-5); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
   .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }

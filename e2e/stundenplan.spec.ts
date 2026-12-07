@@ -20,6 +20,30 @@ test.describe('Stundenplan', () => {
     await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
   });
 
+  test('Stundenplan lässt sich unter Allgemein → Funktionen abschalten: weg aus Leiste und Einstellungen, Plan bleibt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    const sw = page.getByRole('switch', { name: 'Stundenplan' });
+    await expect(sw).toBeChecked();
+    await sw.click();
+    await expect(sw).not.toBeChecked();
+    try {
+      await expect(page.locator('.nav-btn:visible', { hasText: 'Stundenplan' })).toHaveCount(0);
+      await page.locator('.tab', { hasText: 'Kinder' }).click();
+      await expect(page.locator('.card h2', { hasText: 'Stundenplan' })).toHaveCount(0);
+      await page.goto('/#/school'); // alter Link landet im Kalender
+      await expect(page).toHaveURL(/#\/calendar$/);
+    } finally {
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Allgemein' }).click();
+      await page.getByRole('switch', { name: 'Stundenplan' }).click();
+    }
+    await expect(page.locator('.nav-btn:visible', { hasText: 'Stundenplan' })).toHaveCount(1);
+    await page.goto('/#/school');
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible(); // Plan war nur ausgeblendet
+  });
+
   test('Stundenplan: kein „Weiteres Kind“; neuen Plan legt man bei der Person an', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/school');

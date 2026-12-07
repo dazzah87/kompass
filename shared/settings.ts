@@ -38,8 +38,9 @@ export interface Settings {
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean };
   /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
    *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
-  /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) */
-  features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean };
+  /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
+   *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) */
+  features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
   /** Wand-iPad (Kinder): kidsCreate = Termine/Aufgaben ohne Eltern-PIN anlegen (für Kinder, die schon lesen und schreiben) */
   wall: { kidsCreate: boolean };
   /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
@@ -56,7 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true },
-  features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false },
+  features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false, school: true },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },
 };
@@ -128,6 +129,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     vacation: or(bool(pf.vacation), cur.features.vacation ?? DEFAULT_SETTINGS.features.vacation),
     shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),
     contacts: or(bool(pf.contacts), cur.features.contacts ?? DEFAULT_SETTINGS.features.contacts),
+    school: or(bool(pf.school), cur.features.school ?? DEFAULT_SETTINGS.features.school),
   };
   next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };
   const h = obj(p.holidays);

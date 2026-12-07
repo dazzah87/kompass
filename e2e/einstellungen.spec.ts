@@ -27,10 +27,11 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('switch', { name: 'Stufen' })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Mein Tag' }).click();
     await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
-    // „Allgemein“: Wetter-Ort erst, wenn Wetter an ist
+    // „Allgemein“: Wetter-Schalter in der Karte „Wetter“ (nicht unter Funktionen), Ort erst, wenn an
     await page.locator('.tab', { hasText: 'Allgemein' }).click();
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toHaveCount(0);
-    await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
+    await expect(page.locator('.card', { hasText: 'Funktionen' }).getByRole('switch', { name: 'Wetter anzeigen' })).toHaveCount(0);
+    await page.locator('.card', { has: page.locator('h2', { hasText: /^Wetter$/ }) }).getByRole('switch', { name: 'Wetter anzeigen' }).click();
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toBeVisible();
     await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
     await page.screenshot({ path: 'test-results/einstellungen-kinder-ipad.png' });

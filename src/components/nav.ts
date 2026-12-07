@@ -12,8 +12,8 @@ export function navItems(settings: Settings, showSchool: boolean): NavItem[] {
   return [
     // Reihenfolge: erst Geplantes (Kalender = Startansicht, Stundenplan), dann Erledigen (Aufgaben, Listen)
     { v: 'calendar', label: 'Kalender', icon: CalendarDays },
-    // Stundenplan: sichtbar, sobald einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen)
-    ...(showSchool ? [{ v: 'school' as View, label: 'Stundenplan', short: 'Schule', icon: Backpack }] : []),
+    // Stundenplan: sichtbar, sobald einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen) – außer abgeschaltet
+    ...(showSchool && settings.features.school ? [{ v: 'school' as View, label: 'Stundenplan', short: 'Schule', icon: Backpack }] : []),
     { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
     { v: 'lists', label: 'Listen', icon: ClipboardList },
     // Einschaltbares (Einstellungen → Allgemein) – Code bleibt, auch wenn aus

@@ -18,7 +18,7 @@ import { useUndo } from '../../useUndo';
 
 /** Eine Person: Name, Emoji, Lieblingsfarbe, verknuepfte Kalender, Login-Status */
 export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
-  const { members, isAdmin, canManage } = useApp();
+  const { members, isAdmin, canManage, settings } = useApp();
   const plans = useTimetables();
   const hasPlan = (plans.data ?? []).some((p) => p.memberId === m.id);
   const qc = useQueryClient();
@@ -56,7 +56,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <FieldGroup label="Lieblingsfarbe"><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></FieldGroup>
           <div className="row" style={{ marginTop: 8 }}>
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
-            {canManage && (hasPlan || canHaveTimetable(m, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
+            {canManage && settings.features.school && (hasPlan || canHaveTimetable(m, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
             <span className="grow" />
             <button className="btn danger sm" onClick={remove}>
               <Trash2 size={15} /> Person entfernen

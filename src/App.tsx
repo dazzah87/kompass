@@ -105,6 +105,9 @@ function Shell({ me }: { me: User }) {
     const stopPush = listenForPushNavigation();
     return () => { window.removeEventListener('hashchange', onHash); stopPush(); };
   }, []);
+  // Stundenplan abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen auf #/school landen im Kalender
+  const schoolOff = s?.features.school === false;
+  useEffect(() => { if (schoolOff && view === 'school') go('calendar'); }, [schoolOff, view, go]);
   // Bildschirm wachhalten nach Geraete-Einstellung. Browser verlangen dafuer ein Tippen -> beim ersten Tippen anfordern.
   useEffect(() => {
     setWantAwake(prefs.awake);

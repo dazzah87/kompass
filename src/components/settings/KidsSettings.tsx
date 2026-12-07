@@ -1,5 +1,5 @@
 // Reiter „Kinder“: alles, was die Kinder betrifft, an einem Ort – Wand-iPad (Eltern-PIN), „Mein Tag“ mit Stufen,
-// Countdown und Belohnungen, Stundenpläne. Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist.
+// Countdown und Belohnungen, Stundenpläne (nur, wenn unter Allgemein → Funktionen an). Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist.
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
@@ -34,7 +34,7 @@ export function KidsSettings() {
       </Card>
       {t.kidDay && t.rewards && <RewardsSettings />}
       {me.role !== 'display' && <WallSettings />}
-      <SchoolSettings />
+      {s.features.school && <SchoolSettings />}
     </>
   );
 }

@@ -68,8 +68,8 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false, shopping: false, contacts: false });
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false, shopping: true, contacts: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false, shopping: false, contacts: false, school: true });
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false, shopping: true, contacts: false, school: true });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { mealPlanner: true } }).features.weather).toBe(true);
@@ -100,3 +100,15 @@ describe('Einkaufsliste, Nummern, Belohnungen', () => {
   });
 });
 
+
+describe('Stundenplan', () => {
+  it('anfangs an (wie bisher), abschaltbar, alte Einstellungen ohne Schalter bleiben an', () => {
+    expect(DEFAULT_SETTINGS.features.school).toBe(true);
+    const off = mergeSettings(DEFAULT_SETTINGS, { features: { school: false } });
+    expect(off.features.school).toBe(false);
+    expect(mergeSettings(off, { features: { weather: true } }).features.school).toBe(false);
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features.school).toBe(true);
+    expect(normalizeSettings(off).features.school).toBe(false);
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { school: 'nein' } }).features.school).toBe(true);
+  });
+});

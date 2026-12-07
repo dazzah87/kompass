@@ -6,7 +6,8 @@ import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
 import { Card, NumberInput, Seg, SetRow } from './common';
 
-/** Reiter „Allgemein“: Familienname, Uhr, Rueckkehr zur Startansicht; welche Bereiche es gibt (Funktionen); Wetter-Ort nur, wenn Wetter an.
+/** Reiter „Allgemein“: Familienname, Uhr, Rueckkehr zur Startansicht; welche Bereiche es gibt (Funktionen);
+ *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
  *  Jede Aenderung wird sofort gespeichert. */
 export function GeneralSettings() {
   const { settings: s } = useApp();
@@ -29,12 +30,14 @@ export function GeneralSettings() {
       <Card title="Funktionen" hint="Was es in Kompass gibt. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert.">
         <SetRow title="Einkaufsliste" hint="Eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf"><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
         <SetRow title="Essensplaner" hint="Wochenplan fürs Essen"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
+        <SetRow title="Stundenplan" hint="Schulstunden der Kinder als eigener Bereich in der Leiste"><Switch on={s.features.school} onChange={(v) => save.mutate({ features: { school: v } })} label="Stundenplan" /></SetRow>
         <SetRow title="Wichtige Nummern" hint="Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort"><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
         <SetRow title="Urlaubsansicht" hint="Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen"><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
-        <SetRow title="Wetter" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
       </Card>
 
-      {s.features.weather && <Card title="Wetter" hint="Ort für die Vorhersage">
+      <Card title="Wetter">
+        <SetRow title="Wetter anzeigen" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
+        {s.features.weather && <>
         <SetRow title="Einheit"><Seg value={s.tempUnit} onChange={(v) => save.mutate({ tempUnit: v })} options={[['c', '°C'], ['f', '°F']]} /></SetRow>
         <p style={{ margin: '10px 0' }}><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>
         <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) places.mutate(); }}>
@@ -48,7 +51,8 @@ export function GeneralSettings() {
             <div className="grow"><b>{g.name}</b><span className="hint">{g.detail}</span></div>
           </button>
         ))}
-      </Card>}
+        </>}
+      </Card>
     </>
   );
 }

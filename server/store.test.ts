@@ -312,6 +312,17 @@ describe('migrate v20 -> v21', () => {
     expect(db.events).toEqual([e]);
   });
 
+  it('v30 → 31: Stundenplan-Schalter – bestehende Einrichtungen behalten den Stundenplan (an), Pläne bleiben', () => {
+    const old = { ...seed(), version: 30 } as Record<string, unknown>;
+    const st = old.settings as { features: Record<string, unknown> };
+    delete st.features.school;
+    const before = structuredClone(old.timetables);
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.features.school).toBe(true);
+    expect(db.timetables).toEqual(before);
+  });
+
   it('neue Einrichtung: Wetter aus', () => {
     expect(seed().settings.features.weather).toBe(false);
   });

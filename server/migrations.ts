@@ -104,6 +104,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Vorfreude-Schalter am Termin (LocalEvent.countdown, optional): nichts umzustellen – die höhere Version schützt
   // den Rückweg beim Update (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
   29: () => {},
+  // Stundenplan abschaltbar (settings.features.school, normalizeSettings, Standard an ⇒ bestehende sehen ihn weiter).
+  // Nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
+  30: () => {},
 };
 
 export function migrate(raw: Old): Db {

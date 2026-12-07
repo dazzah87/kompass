@@ -24,6 +24,7 @@ describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
     ['--muted', '--app'], ['--muted', '--soft'], ['--muted', '--soft-2'],
     ['--accent', '--app'], ['--on-accent', '--accent'],
     ['--ok', '--app'], ['--on-ok', '--ok'], ['--on-danger', '--danger'], ['--danger', '--app'],
+    ['--info', '--soft'], ['--info', '--app'],
   ];
   it.each(pairs)('%s auf %s ≥ 4,5:1', (fg, bg) => {
     expect(t[fg], `${fg} fehlt`).toBeDefined();

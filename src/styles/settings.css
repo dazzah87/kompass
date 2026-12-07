@@ -34,6 +34,13 @@
 .cal-acc.joined { margin-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .cal-who { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-5) 52px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--soft); }
 .cal-who > .hint { margin: 0; }
+.cal-acc-box > .cal-acc:last-child { margin-bottom: 0; }
+/* „aktualisiert 21:18 ⌄“: ganze Zeile tippbar (≥ 44 px, ohne die Karte höher zu machen), blauer Pfeil = ausklappbar */
+.cal-more { display: block; width: 100%; padding: var(--space-6) 0; margin: calc(-1 * var(--space-6)) 0; text-align: left; }
+.cal-more-end { white-space: nowrap; }
+.cal-more-ico { display: inline-block; vertical-align: -4px; margin-left: var(--space-2); color: var(--info); transition: transform 0.2s ease; }
+.cal-more-ico.open { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .cal-more-ico { transition: none; } }
 .prov { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: var(--fw-heavy); color: #fff; flex: none; font-size: var(--fs-md); }
 .prov.google { background: #4285f4; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #5ac8fa, #007aff); } .prov.ics { background: #8d93a0; } .prov.demo { background: #c9c6f5; color: #3a3f4a; }
 @media (max-width: 760px) { .colors { grid-template-columns: repeat(5, minmax(0, 1fr)); } .color-opt { height: 44px; font-size: 0; } }

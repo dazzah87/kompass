@@ -58,3 +58,17 @@ it('Wand-iPad: nichts lässt sich herunterziehen – Seite und alle Scrollfläch
   const all = block('* { box-sizing');
   expect(all).toContain('overscroll-behavior: none');
 });
+
+it('Logo bleibt in jedem Thema gleich: Nadelfarben nur in :root', () => {
+  for (const theme of ['light', 'dark', 'wood']) expect(block(`[data-theme='${theme}']`)).not.toMatch(/--needle/);
+});
+
+// Leiste und Kartenblatt: deutlich getrennt, Leistenschrift lesbar (Holz hat keine eigene Leistenfarbe)
+describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
+  const t = tokens(theme);
+  it('hebt sich vom Kartenblatt ab', () => expect(ratio(t['--side']!, t['--app']!)).toBeGreaterThanOrEqual(1.4));
+  it('Leistenschrift ≥ 4,5:1', () => {
+    expect(ratio(t['--side-text']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t['--side-active']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
+  });
+});

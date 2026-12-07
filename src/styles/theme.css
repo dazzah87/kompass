@@ -36,6 +36,7 @@
   --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
   --family: #d9e1de;
   --brass: #d4a64a;
+  /* Logo-Farben gelten in jedem Thema gleich (nie in [data-theme] ueberschreiben) */
   --needle: #d2483b;
   --needle-s: #eef3f1;
 }
@@ -51,10 +52,10 @@
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --page: #0c171a; --side: #0f2428; --app: #13232a; --soft: #1a2d33; --soft-2: #213840;
+  --page: #0c171a; --side: #17414a; /* Petrol wie im hellen Thema: Leiste hebt sich klar vom Kartenblatt ab */ --app: #13232a; --soft: #1a2d33; --soft-2: #213840;
   --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #e6eeec; --muted: #8ba1a4;
-  --accent: #ff6b5e; --on-accent: #1d1606; --pill: #e3b25a; --pill-text: #1d1606; --needle: #e3b25a;
-  --side-text: #6e8e92; --side-active: #e6eeec; --evmix: 36%; --evtext: #f1f6f4; --evmeta: 100%;
+  --accent: #ff6b5e; --on-accent: #1d1606; --pill: #e3b25a; --pill-text: #1d1606;
+  --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 36%; --evtext: #f1f6f4; --evmeta: 100%;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --danger: #ff7a6e; --ok: #5fd39a; --on-danger: #1d1606; --on-ok: #0c171a;
 }

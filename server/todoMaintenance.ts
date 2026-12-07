@@ -6,8 +6,10 @@ import { TZ } from './config.ts';
 import type { Db } from './schema.ts';
 
 const DAY_MS = 86400_000;
-/** Sterne-Protokoll: älter als 5 Wochen braucht niemand mehr (Wochen-Sterne, Stufen rechnen mit starTotals) */
-export const KEEP_LOG_DAYS = 35;
+/** Sterne-Protokoll: Wochen-Sterne brauchen 5 Wochen, Stufen rechnen mit starTotals. Aber länger als erledigte
+ *  Einmal-Aufgaben stehen bleiben (keepDoneDays bis 60): sonst nimmt Öffnen den Stern nicht zurück und
+ *  erneutes Abhaken gibt einen zweiten. */
+export const KEEP_LOG_DAYS = 61;
 
 export function maintainTodoData(db: Pick<Db, 'todos' | 'todoLog' | 'settings'>, now: Date, tz = TZ): boolean {
   const day = (ms: number) => localDay(ms, tz);

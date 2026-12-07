@@ -9,9 +9,9 @@ const range = [new Date('2026-12-01T00:00:00Z'), new Date('2027-01-31T00:00:00Z'
 
 describe('RRULE', () => {
   it.each([
-    ['none', null, false, null], ['weekly', null, false, 'FREQ=WEEKLY'], ['biweekly', '2027-03-31', false, 'FREQ=WEEKLY;INTERVAL=2;UNTIL=20270331T235959Z'],
+    ['none', null, false, null], ['weekly', null, false, 'FREQ=WEEKLY'], ['biweekly', '2027-03-31', false, 'FREQ=WEEKLY;INTERVAL=2;UNTIL=20270331T215959Z'], ['weekly', '2026-12-06', false, 'FREQ=WEEKLY;UNTIL=20261206T225959Z'],
     ['yearly', '2030-01-01', true, 'FREQ=YEARLY;UNTIL=20300101'], ['monthly', null, true, 'FREQ=MONTHLY'], ['daily', null, false, 'FREQ=DAILY'],
-  ] as const)('%s bis %s', (repeat, until, allDay, out) => expect(toRRule(repeat, until, allDay)).toBe(out));
+  ] as const)('%s bis %s', (repeat, until, allDay, out) => expect(toRRule(repeat, until, allDay, TZ)).toBe(out));
 });
 
 describe('iCal schreiben', () => {

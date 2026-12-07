@@ -84,9 +84,22 @@ describe('Outlook: schreiben', () => {
   it('ändern schickt PATCH ohne Serienregel (nur dieses Vorkommen)', async () => {
     const calls = fakeGraph(() => json({}));
     await microsoft.update(acc, 'c1', handle(), { ...write, title: 'Fußball (Halle)' });
-    expect(calls[0]).toMatchObject({ method: 'PATCH', url: 'https://graph.microsoft.com/v1.0/me/events/occ1' });
-    expect(calls[0]!.body).not.toHaveProperty('recurrence');
-    expect(calls[0]!.body).toMatchObject({ subject: 'Fußball (Halle)' });
+    const patch = calls.find((c) => c.method === 'PATCH')!;
+    expect(patch).toMatchObject({ url: 'https://graph.microsoft.com/v1.0/me/events/occ1' });
+    expect(patch.body).not.toHaveProperty('recurrence');
+    expect(patch.body).toMatchObject({ subject: 'Fußball (Halle)' });
+  });
+
+  it('ändern ohne geänderte Notiz lässt den Inhalt stehen (Vorschau ist gekürzt, Teams-Link läge dahinter)', async () => {
+    const preview = 'Einladung zum Elternabend … '.repeat(9).slice(0, 255);
+    const calls = fakeGraph((_u, m) => json(m === 'GET' ? { bodyPreview: preview } : {}));
+    await microsoft.update(acc, 'c1', handle(), { ...write, notes: preview });
+    expect(calls.map((c) => c.method)).toEqual(['GET', 'PATCH']);
+    expect(calls[1]!.body).not.toHaveProperty('body');
+    // Gegenprobe: Notiz wirklich geändert ⇒ wird geschrieben
+    const again = fakeGraph((_u, m) => json(m === 'GET' ? { bodyPreview: preview } : {}));
+    await microsoft.update(acc, 'c1', handle(), { ...write, notes: 'Neue Notiz' });
+    expect(again[1]!.body).toMatchObject({ body: { contentType: 'text', content: 'Neue Notiz' } });
   });
 
   it('löschen: „ganze Serie“ trifft die Serie, sonst nur das Vorkommen', async () => {

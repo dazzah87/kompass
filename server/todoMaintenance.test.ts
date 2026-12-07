@@ -25,10 +25,11 @@ describe('Aufgaben-Pflege', () => {
     expect(maintainTodoData(db, new Date('2026-12-06T23:30:00Z'), 'Europe/Berlin')).toBe(true); // Montag 00:30 Berlin
   });
 
-  it('kürzt das Sterne-Protokoll auf 5 Wochen', () => {
+  it('kürzt das Sterne-Protokoll – aber erst nach den 60 Tagen, die erledigte Einmal-Aufgaben höchstens stehen bleiben', () => {
     const db = seed();
-    db.todoLog = [{ todoId: 'a', memberId: 'm', day: '2026-10-01' }, { todoId: 'b', memberId: 'm', day: '2026-12-01' }];
+    db.todoLog = [{ todoId: 'a', memberId: 'm', day: '2026-10-01' }, { todoId: 'b', memberId: 'm', day: '2026-12-01' }, { todoId: 'c', memberId: 'm', day: '2026-10-10' }];
     expect(maintainTodoData(db, new Date('2026-12-06T12:00:00Z'))).toBe(true);
-    expect(db.todoLog.map((l) => l.todoId)).toEqual(['b']);
+    // c (57 Tage alt) bleibt: sonst gäbe Öffnen + erneutes Abhaken dieser noch sichtbaren Aufgabe einen zweiten Stern
+    expect(db.todoLog.map((l) => l.todoId)).toEqual(['b', 'c']);
   });
 });

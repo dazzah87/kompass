@@ -4,7 +4,7 @@ import { TODO_REPEATS, TODO_REPEAT_LABEL } from '../../../shared/todos';
 import { defaultRemind, normalizeRemind } from '../../../shared/todoReminders';
 import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useTodoMutations } from '../../hooks';
+import { reportAdd, useTodoMutations } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { MemberPicker, Modal, FieldGroup } from '../ui';
 import { RemindPicker } from './RemindPicker';
@@ -31,7 +31,7 @@ export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
     if (!t) return;
     const p = { title: t, memberId, repeat, ...(canManage ? { remind } : {}) };
     if (todo) update.mutate({ id: todo.id, p });
-    else add.mutate({ ...p, list }, { onSuccess: (r) => { if ('duplicate' in r) toast({ text: `„${r.title}“ steht schon auf der Liste` }); } });
+    else reportAdd(add.mutateAsync({ ...p, list }), toast); // Fenster schließt gleich – Hinweis trotzdem zeigen
     onClose();
   };
   return (

@@ -88,6 +88,7 @@ export const authRoutes = new Hono<Env>()
     const db = getDb();
     let m = db.members.find((x) => x.id === user.memberId);
     if (!m) {
+      if (db.members.length >= 10) return bad(c, 'Maximal 10 Personen'); // wie POST /members
       m = createMember(str(b.name, 30) || user.displayName);
       user.memberId = m.id;
     }

@@ -18,8 +18,8 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
   const d0 = startOfDay(day);
   const ds = d0.getTime();
   const de = addDays(d0, 1).getTime();
-  const vs = ds + fromHour * 3600_000;
-  const ve = ds + toHour * 3600_000;
+  // Uhrzeit-Stunden seit Mitternacht (nicht vergangene Stunden): am Tag der Zeitumstellung stimmt sonst die Lage um 1 Std. nicht
+  const wallH = (ms: number) => (ms - ds) / 3600_000 + (d0.getTimezoneOffset() - new Date(ms).getTimezoneOffset()) / 60;
   const items = events
     .filter((e) => !e.allDay)
     .map((e) => ({ e, s: Math.max(Date.parse(e.start), ds), en: Math.min(Date.parse(e.end), de) }))
@@ -52,12 +52,12 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
     if (lane < 0) { lane = st.lanesEnd.length; st.lanesEnd.push(x.ve); } else st.lanesEnd[lane] = x.ve;
     st.end = Math.max(st.end, x.ve);
     // In den sichtbaren Bereich klemmen (mind. 30 Min. hoch)
-    const top = Math.min(Math.max(x.s, vs), ve - 30 * 60_000);
-    const bottom = Math.max(Math.min(x.en, ve), top + 30 * 60_000);
+    const top = Math.min(Math.max(wallH(x.s), fromHour), toHour - 0.5);
+    const bottom = Math.max(Math.min(wallH(x.en), toHour), top + 0.5);
     const p: Placed = {
       e: x.e, lane, lanes: 1, left: 0, width: 1, over: level > 0, startMs: x.s, endMs: x.en,
-      top: ((top - vs) / 3600_000) * hourH,
-      height: Math.max(((bottom - top) / 3600_000) * hourH, 24),
+      top: (top - fromHour) * hourH,
+      height: Math.max((bottom - top) * hourH, 24),
     };
     st.cluster.push(p);
     out.push(p);

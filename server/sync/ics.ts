@@ -79,6 +79,64 @@ export function buildIcs(uid: string, ev: EventWrite, tz: string, now = new Date
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
+/** Zeilen des Haupt-VEVENT (ohne RECURRENCE-ID) auf oberster Ebene – nicht die eines eingebetteten VALARM */
+function mainEvent(lines: string[]): { begin: number; end: number; top: (i: number) => boolean } | null {
+  const begin = lines.findIndex((l, i) => l === 'BEGIN:VEVENT' && !lines.slice(i, lines.indexOf('END:VEVENT', i)).some((x) => x.startsWith('RECURRENCE-ID')));
+  if (begin < 0) return null;
+  const end = lines.indexOf('END:VEVENT', begin);
+  const depth: number[] = [];
+  let d = 0;
+  for (let i = begin + 1; i < end; i++) {
+    if (lines[i]!.startsWith('BEGIN:')) d++;
+    depth[i] = d;
+    if (lines[i]!.startsWith('END:')) d--;
+  }
+  return { begin, end, top: (i) => depth[i] === 0 && !lines[i]!.startsWith('END:') };
+}
+const propName = (line: string) => /^[^:;]+/.exec(line)?.[0]?.toUpperCase() ?? '';
+const unfoldLines = (ics: string) => ics.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+const unescapeText = (s: string) => s.replace(/\\([\\;,nN])/g, (_m, c: string) => (c === 'n' || c === 'N' ? '\n' : c));
+
+/** Notiz (DESCRIPTION) des Haupttermins lesen – damit sie im Formular steht und beim Ändern erhalten bleibt */
+export function icsNotes(ics: string): string | undefined {
+  const lines = unfoldLines(ics);
+  const ev = mainEvent(lines);
+  if (!ev) return undefined;
+  for (let i = ev.begin + 1; i < ev.end; i++) {
+    if (ev.top(i) && propName(lines[i]!) === 'DESCRIPTION') return unescapeText(lines[i]!.slice(lines[i]!.indexOf(':') + 1)) || undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Bestehenden Einzeltermin ändern: nur Zeit, Titel, Ort und Notiz ersetzen. Alles andere (Erinnerungen/VALARM,
+ * Teilnehmer, Links, Kategorien, …) bleibt stehen – ein komplett neu erzeugtes iCal löschte das beim Verschieben.
+ * `notes` undefined ⇒ Notiz unverändert lassen. Kein Haupttermin gefunden ⇒ null (dann neu erzeugen).
+ */
+export function patchIcs(ics: string, ev: EventWrite, now = new Date()): string | null {
+  const lines = unfoldLines(ics);
+  const m = mainEvent(lines);
+  if (!m) return null;
+  const replace = new Set(['DTSTART', 'DTEND', 'DURATION', 'SUMMARY', 'LOCATION', 'DTSTAMP', ...(ev.notes !== undefined ? ['DESCRIPTION'] : [])]);
+  const kept: string[] = [];
+  for (let i = m.begin + 1; i < m.end; i++) {
+    const l = lines[i]!;
+    if (!m.top(i)) { kept.push(l); continue; }
+    const name = propName(l);
+    if (replace.has(name)) continue;
+    const seq = name === 'SEQUENCE' ? /:(\d+)$/.exec(l) : null;
+    kept.push(seq ? `SEQUENCE:${Number(seq[1]) + 1}` : l);
+  }
+  const when = (key: 'DTSTART' | 'DTEND', v: string) => (ev.allDay ? `${key};VALUE=DATE:${date(v)}` : `${key}:${utc(v)}`);
+  const fresh = [
+    `DTSTAMP:${utc(now.toISOString())}`, when('DTSTART', ev.start), when('DTEND', ev.end), `SUMMARY:${icsText(ev.title)}`,
+    ...(ev.location ? [`LOCATION:${icsText(ev.location)}`] : []),
+    ...(ev.notes ? [`DESCRIPTION:${icsText(ev.notes)}`] : []),
+  ];
+  const out = [...lines.slice(0, m.begin + 1), ...fresh, ...kept, ...lines.slice(m.end)].filter((l) => l !== '');
+  return out.map(fold).join('\r\n') + '\r\n';
+}
+
 /** Ein Vorkommen einer Serie ausschliessen: EXDATE passend zur DTSTART-Form der Serie einfuegen. */
 export function addExdate(ics: string, occurrenceStart: string, allDay: boolean): string {
   const unfolded = ics.replace(/\r?\n[ \t]/g, '');

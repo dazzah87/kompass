@@ -25,7 +25,7 @@ export function ListsView() {
           <section className="card" key={list}>
             <div className="card-head">
               <div className="grow"><h2>{title}</h2><div className="sub">{mine.length - done} offen</div></div>
-              {done > 0 && <button className="btn ghost sm" onClick={() => clear.mutate(list)}>Erledigte entfernen</button>}
+              {done > 0 && <button className="btn ghost sm" onClick={() => clear.mutate({ list, ids: mine.filter((t) => t.done).map((t) => t.id) })}>Erledigte entfernen</button>}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Leer'}</div>}

@@ -99,7 +99,12 @@ export const microsoft: Adapter = {
   },
 
   async update(acc, _cal, t, ev) {
-    await api(`${BASE}/me/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGraph(ev, false) });
+    // Kompass kennt nur die Vorschau (bodyPreview, max. 255 Zeichen, nur Text). Notiz unverändert ⇒ Inhalt nicht
+    // mitschicken – sonst ersetzt Verschieben eine lange Einladung (Teams-Link, Formatierung) durch die gekürzte Vorschau.
+    const cur = await api<{ bodyPreview?: string }>(`${BASE}/me/events/${enc(t.id)}?$select=bodyPreview`, acc.secret.accessToken!);
+    const { body, ...rest } = toGraph(ev, false);
+    const same = (ev.notes ?? '').trim() === (cur.bodyPreview ?? '').trim();
+    await api(`${BASE}/me/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: same ? rest : { ...rest, body } });
   },
 
   async remove(acc, _cal, t, scope) {

@@ -149,7 +149,7 @@ export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () 
   return overlay(
     <div className="toast" role="status">
       <span>{text}</span>
-      {onUndo && <button className="btn sm" onClick={() => { onUndo(); onClose(); }}>Rückgängig</button>}
+      {onUndo && <button className="btn sm" onClick={() => { onClose(); onUndo(); }}>Rückgängig</button>}
     </div>
   );
 }

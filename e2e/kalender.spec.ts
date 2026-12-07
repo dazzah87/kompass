@@ -31,6 +31,31 @@ test.describe('Kalender', () => {
     expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
   });
 
+  test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
+    await page.goto('/#/calendar');
+    const day = new Date(); day.setHours(0, 0, 0, 0);
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const next = new Date(day); next.setDate(day.getDate() + 1);
+    await page.evaluate(async ([start, end]) => {
+      await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Ganztags-Test', start, end, allDay: true, memberIds: [] }) });
+    }, [ymd(day), ymd(next)]);
+    await addEventToday(page, 'Raster-Test', 9, 0, 120);
+    const bar = page.locator('.adbar', { hasText: 'Ganztags-Test' });
+    const blk = page.locator('.blk', { hasText: 'Raster-Test' }).locator('.bt');
+    await expect(bar).toBeVisible();
+    await expect(blk).toBeVisible();
+    const size = (l: typeof bar) => l.evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await size(bar)).toBe(await size(blk));
+    // Zeitraster reicht bis höchstens 16 px an den rechten Rand
+    const grid = (await page.locator('.tg').boundingBox())!;
+    expect(1366 - (grid.x + grid.width)).toBeLessThanOrEqual(16);
+    // Heute, Pfeile und Ansicht-Umschalter haben eine sichtbare Haarlinie
+    for (const l of [page.getByRole('button', { name: 'Heute' }), page.getByRole('button', { name: 'Zurück' }), page.getByRole('tablist', { name: 'Ansicht' })]) {
+      expect(await l.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
+    }
+  });
+
   test('Woche Mo–So ist die Startansicht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

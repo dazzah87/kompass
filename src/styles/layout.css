@@ -33,9 +33,9 @@
 }
 .main {
   background: var(--app); display: flex; flex-direction: column; min-width: 0; min-height: 0;
-  padding: var(--space-9) var(--space-12) 0 var(--space-13);
+  padding: var(--space-9) var(--space-5) 0 var(--space-7); /* schmaler Rand: der Kalender nutzt die Breite */
 }
-.main-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--space-8); }
+.main-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--space-4); }
 
 /* ===== Kopfzeile ===================================================== */
 .hdr { display: flex; align-items: flex-start; gap: var(--space-8); padding-bottom: var(--space-5); }
@@ -60,13 +60,18 @@
 .hdr-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); }
 .hdr-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 var(--space-2); flex: none; }
 /* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat */
-.ctl.hl { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--app)); }
+.ctl.hl { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--app)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .ctl svg { flex: none; }
 .ctl {
   flex: none;
   height: 48px; min-width: 48px; padding: 0 var(--space-9); border-radius: var(--radius-lg); background: var(--soft); color: var(--text);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); font-weight: var(--fw-semibold); font-size: var(--fs-lg);
+  /* Haarlinie + leichter Schatten: als Knopf erkennbar (Heute, Pfeile) */
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
 }
+/* Ansicht-Umschalter in der Kopfzeile: gleiche Haarlinie, die gewählte Ansicht hebt sich ab */
+.hdr-ctrl .seg { border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent); }
+.hdr-ctrl .seg button[aria-selected='true'] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent), var(--shadow-sm); }
 .period .ctl { padding: 0; color: var(--muted); }
 /* ‹ Zeitraum › */
 .period { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }

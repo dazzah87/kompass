@@ -121,7 +121,7 @@ cd ~/Developer/Kompass && npm run update
 ## Technik
 
 TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
-Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 600 Unit-/API-Tests und Browser-Tests (iPad/iPhone, Bildvergleich) in GitHub Actions.
+Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 600 Unit-/API-Tests und Browser-Tests (iPad/iPhone) in GitHub Actions.
 
 ## KI-Hinweis
 

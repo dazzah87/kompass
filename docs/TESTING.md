@@ -81,6 +81,9 @@ Nach einer **gewollten** Design-Änderung die Bilder erneuern:
 **Ablauf, damit `main` immer grün bleibt:** Änderungen, die das Aussehen gewollt ändern, erst auf einen Zweig pushen,
 dort „Referenzbilder“ laufen lassen und `main` erst nachziehen, wenn „Check“ auf dem Zweig grün ist. Würde man direkt auf
 `main` pushen, ist der Check dort zwangsläufig rot, bis die neuen Bilder abgelegt sind.
+Übernommen wird über den Pull Request (GitHub „Squash and merge“), nicht per Vorspulen: Hat sich `main` inzwischen
+bewegt, führt GitHub selbst zusammen und der Check auf `main` prüft das Ergebnis – kein erneutes Angleichen und kein
+zweiter Testlauf auf dem Zweig.
 
 **Schneller:** In GitHub laufen die Oberflächen-Tests in zwei Teilen gleichzeitig (`--shard=1/2`, `2/2`, je mit eigenem Testserver);
 lokal geht dasselbe mit `npm run e2e -- --shard=1/2`.

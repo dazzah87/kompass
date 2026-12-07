@@ -31,10 +31,11 @@ beforeEach(() => {
   mkdirSync(join(root, 'bin'));
   // npm: Bauen scheitert, wenn BUILD_FAILS im Stand liegt
   // npm ci mit MIGRATES im Stand: der neue Server hebt den Datenstand an (legt wie server/backup.ts eine Kopie an);
+  // (Zeitstempel ganze Sekunde + mehr als 1 s: sonst liegt „v25“ gelegentlich vor dem Update-Beginn in ms und wird übersprungen)
   // npm run restore: wird nur mitprotokolliert
   exe(join(root, 'bin', 'npm'), [
     '[ "$1 $2" = "run restore" ] && { echo "$4" >> "$HOME/restored"; exit 0; }',
-    '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; touch "data/backups/vor-update-v26-$(( $(date +%s) * 1000 + 900 )).json" "data/backups/vor-update-v25-$(( $(date +%s) * 1000 + 500 )).json"; }',
+    '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; touch "data/backups/vor-update-v26-$(( $(date +%s) * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( $(date +%s) * 1000 + 1500 )).json"; }',
     '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
   ].join('\n'));
   // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; sonst „gerade gestartet“

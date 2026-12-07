@@ -14,7 +14,15 @@
 /* schmale Spalte: am heutigen Tag lieber „Heute“ als das „+“ (Antippen in der Spalte legt auch an); sehr schmal ohne Wort */
 @container (max-width: 180px) { .dayhead.today .add { display: none; } }
 @container (max-width: 118px) { .dayhead .dh-today, .dayhead .add { display: none; } .dayhead { gap: var(--space-2); } }
-.allday { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--space-2) 0; padding: 5px 0; max-height: 104px; overflow-y: auto; }
+.allday { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: 28px; gap: var(--space-2) 0; padding: 5px 0; }
+/* aufgeklappt: alle Zeilen; erst bei sehr vielen scrollen, damit das Zeitraster sichtbar bleibt */
+.allday.open { max-height: 40vh; overflow-y: auto; }
+.allday-gut { display: flex; justify-content: center; align-items: flex-end; padding-bottom: 5px; }
+.allday-toggle { width: 32px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--muted); position: relative; }
+.allday-toggle::after { content: ''; position: absolute; inset: -8px -6px; } /* Tippfläche ≥ 44 px */
+.admore { margin: 0 var(--space-2); height: 28px; border-radius: var(--radius-sm); padding: 0 var(--space-3); text-align: left; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.admore:hover, .admore:focus-visible { background: var(--line-2); }
 .allday-row { border-bottom: 1px solid var(--line-2); min-height: 8px; }
 .adbar {
   margin: 0 var(--space-2); height: 28px; border-radius: var(--radius-sm); padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); text-align: left;

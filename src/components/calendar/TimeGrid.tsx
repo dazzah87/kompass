@@ -1,12 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, isSameDay, isWeekend, startOfDay } from 'date-fns';
-import { Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { conflictIds } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
 import { dayKey, eventColor, fmt } from '../../lib/date';
-import { allDayBars, layoutDay } from '../../lib/layout';
+import { layoutDay } from '../../lib/layout';
+import { allDayRows } from '../../lib/allday';
 import { HOUR_PX } from '../../lib/prefs';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
@@ -27,7 +28,9 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const H = HOUR_PX[prefs.density];
   const { dayStart: from, dayEnd: to, dimPast } = settings.calendar;
   const n = days.length;
-  const bars = useMemo(() => allDayBars(events, days), [events, days]);
+  // Viele Ganztags-Termine: zugeklappt mit „+N“ je Tag, Antippen klappt die Zeile auf
+  const [openAll, setOpenAll] = useState(false);
+  const rows = useMemo(() => allDayRows(events, days, undefined, openAll), [events, days, openAll]);
   const clashes = useMemo(() => conflictIds(events), [events]);
   // Anordnung je Tag nur bei neuen Terminen/Tagen rechnen – nicht bei jedem Minutentakt der Jetzt-Linie
   const placed = useMemo(() => days.map((d) => crowds(layoutDay(events, d, H, from, to))), [events, days, H, from, to]);
@@ -67,12 +70,23 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         ))}
       </div>
       <div className="tg-cols allday-row">
-        <div />
-        <div className="allday" style={{ gridColumn: `2 / span ${n}` }}>
-          {bars.map(({ e, col, span }) => (
-            <button key={e.id} className="adbar press" style={{ gridColumn: `${col} / span ${span}`, ...cssVars({ '--c': eventColor(members, e) }) }} onClick={() => openEvent(e)}>
+        <div className="allday-gut">
+          {rows.overflow && (
+            <button className="allday-toggle press" onClick={() => setOpenAll(!openAll)} aria-expanded={openAll}
+              aria-label={openAll ? 'Ganztägige Termine zuklappen' : 'Alle ganztägigen Termine zeigen'}>
+              {openAll ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            </button>
+          )}
+        </div>
+        <div className={`allday${openAll ? ' open' : ''}`} style={{ gridColumn: `2 / span ${n}` }}>
+          {rows.bars.map(({ e, col, span, lane }) => (
+            <button key={e.id} className="adbar press" style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars({ '--c': eventColor(members, e) }) }} onClick={() => openEvent(e)}>
               <span>{e.title}</span><Badges e={e} members={members} />
             </button>
+          ))}
+          {rows.more.map(({ col, count }) => (
+            <button key={'more' + col} className="admore press" style={{ gridColumn: col, gridRow: rows.lanes }} onClick={() => setOpenAll(true)}
+              aria-label={`${count} weitere ganztägige Termine zeigen`}>+{count} weitere</button>
           ))}
         </div>
       </div>

@@ -294,6 +294,38 @@ test.describe('Kalender', () => {
     await adminApi(`/events/${id}`, undefined, 'DELETE');
   });
 
+  test('Woche: viele Ganztags-Termine ⇒ nichts abgeschnitten, „+N weitere“ je Tag, Pfeil klappt auf und zu', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const ids = await page.evaluate(async () => {
+      const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const mon = new Date(); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+      const at = (i: number) => key(new Date(+mon + i * 86400_000));
+      const out: string[] = [];
+      for (const [t, a, b] of [['Voll A', 0, 7], ['Voll B', 0, 7], ['Voll C', 0, 7], ['Voll D', 2, 5]] as const) {
+        const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: t, start: at(a), end: at(b), allDay: true, memberIds: [] }) });
+        out.push(((await r.json()) as { id: string }).id);
+      }
+      return out;
+    });
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const more = page.locator('.admore');
+    await expect(more.first()).toBeVisible();
+    // jeder sichtbare Balken liegt ganz in der Ganztags-Zeile (keiner halb abgeschnitten)
+    const row = (await page.locator('.allday').boundingBox())!;
+    for (const b of await page.locator('.adbar').all()) {
+      const box = (await b.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height + 1);
+    }
+    await more.first().click();
+    await expect(page.locator('.admore')).toHaveCount(0);
+    await expect(page.locator('.adbar', { hasText: 'Voll D' })).toBeVisible();
+    await page.getByLabel('Ganztägige Termine zuklappen').click();
+    await expect(page.locator('.admore').first()).toBeVisible();
+    for (const id of ids) await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('Kalender: später beginnender Termin liegt in voller Breite über dem laufenden statt ihn zu halbieren', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

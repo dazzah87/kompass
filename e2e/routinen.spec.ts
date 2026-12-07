@@ -1,0 +1,57 @@
+// Routinen: Aufgaben der Abendroutine erscheinen erst ab 18:00; oben die Routine wählen zeigt sie vorher (blass).
+import { test, expect, auth, IPAD, IPHONE, adminApi, freshData } from './helpers.ts';
+
+freshData();
+const at = (h: number, m = 0) => new Date(new Date().setHours(h, m, 0, 0));
+const TITLE = 'Schlafanzug anziehen';
+
+test.describe('Routinen', () => {
+  test.use({ storageState: auth('admin') });
+  let id = '';
+  test.beforeAll(async () => {
+    id = ((await adminApi('/todos', { title: TITLE, list: 'chores', memberId: null, repeat: 'daily', routine: 'evening' })) as { id: string }).id;
+  });
+  test.afterAll(async () => { await adminApi(`/todos/${id}`, undefined, 'DELETE'); });
+
+  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+    test(`${name}: vor 18 Uhr nur Hinweis, Antippen zeigt die Abendroutine, ab 18 Uhr ist sie da`, async ({ page }, info) => {
+      await page.setViewportSize(size);
+      await page.clock.setFixedTime(at(10));
+      await page.goto('/#/chores');
+      const item = page.locator('.item', { hasText: TITLE });
+      const hint = page.getByRole('button', { name: /Abendroutine ab 18:00 · 1 Aufgabe/ });
+      await expect(hint).toBeVisible();
+      await expect(item).toHaveCount(0);
+      await page.screenshot({ path: info.outputPath(`vorher-${name}.png`) });
+      await hint.click();
+      await expect(page.getByRole('radio', { name: 'Abendroutine' })).toHaveAttribute('aria-checked', 'true');
+      await expect(item).toHaveClass(/later/);
+      await expect(item).toContainText('ab 18:00');
+      await page.screenshot({ path: info.outputPath(`gewaehlt-${name}.png`) });
+      await page.getByRole('radio', { name: 'Alle' }).click();
+      await expect(item).toHaveCount(0);
+
+      await page.clock.setFixedTime(at(18, 30));
+      await page.reload();
+      await expect(item).toBeVisible();
+      await expect(item).not.toHaveClass(/later/);
+      await expect(item).toContainText('Abendroutine');
+      await expect(hint).toHaveCount(0);
+      await expect(page.getByRole('radiogroup', { name: 'Routine' })).toBeVisible();
+      // Bearbeiten: Routine ist gewählt
+      await item.getByRole('button', { name: `„${TITLE}“ bearbeiten` }).click();
+      await expect(page.getByRole('button', { name: /^Abendroutine/ })).toHaveAttribute('aria-pressed', 'true');
+      await page.screenshot({ path: info.outputPath(`bearbeiten-${name}.png`) });
+    });
+  }
+
+  test('Einstellungen → Aufgaben: Routinen mit Uhrzeit', async ({ page }, info) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Aufgaben' }).click();
+    await expect(page.getByLabel('Name der Routine')).toHaveCount(2);
+    await expect(page.getByLabel('Abendroutine ab')).toHaveValue('18:00');
+    await page.locator('.card', { hasText: 'Routinen' }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath('einstellungen.png') });
+  });
+});

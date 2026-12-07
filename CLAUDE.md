@@ -25,7 +25,7 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst; Befehl
 | API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts` |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
-| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,ranks,choreTemplates,countdown,rewards}.ts`, Pflege `server/todoMaintenance.ts` |
+| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Pflege `server/todoMaintenance.ts` |
 | Urlaub, Nummern | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |

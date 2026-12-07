@@ -1,6 +1,7 @@
 import { memberLabel } from '../../../shared/initial';
 import { useState } from 'react';
-import { Bell, Check, Repeat, Trash2 } from 'lucide-react';
+import { Bell, Check, Clock, Repeat, Trash2 } from 'lucide-react';
+import { routineOf } from '../../../shared/routines';
 import { useSwipeRow } from './useSwipeRow';
 import { remindLabel } from '../../../shared/todoReminders';
 import { TODO_REPEAT_LABEL } from '../../../shared/todos';
@@ -21,15 +22,17 @@ export function useTodoDelete(t: Todo) {
   const undo = useUndo();
   return () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id),
     // schon endgueltig geloescht (App kurz verlassen): neu anlegen, Erledigt-Status uebernehmen
-    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind })
+    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind, routine: t.routine ?? null })
       .then((n) => { if (t.done) toggle.mutate({ id: n.id, done: true }); }));
 }
 
 /** Ein Eintrag: grosser Haken zum Abhaken; Eltern wischen nach links zum Löschen (rückgängig machbar) oder tippen
  *  auf den Text zum Bearbeiten (dort auch „Löschen“). Am Wand-Display (Kinder) nur abhaken. */
-export function TodoRow({ t, members, showMember = true }: { t: Todo; members: Member[]; showMember?: boolean }) {
+/** `later`: Routine noch nicht dran (nur sichtbar, wenn die Routine oben gewählt ist) – blass mit „ab 18:00“ */
+export function TodoRow({ t, members, showMember = true, later = false }: { t: Todo; members: Member[]; showMember?: boolean; later?: boolean }) {
   const { toggle } = useTodoMutations();
-  const { canManage } = useApp();
+  const { canManage, settings } = useApp();
+  const routine = routineOf(t, settings.todos.routines);
   const [edit, setEdit] = useState(false);
   const del = useTodoDelete(t);
   const swipe = useSwipeRow(canManage, del);
@@ -37,7 +40,7 @@ export function TodoRow({ t, members, showMember = true }: { t: Todo; members: M
   return (
     <div className={`item-wrap${swipe.armed ? ' armed' : ''}`}>
       {swipe.offset < 0 && <span className="item-del" aria-hidden><Trash2 size={20} /> Löschen</span>}
-      <div className={`item${t.done ? ' done' : ''}${swipe.offset < 0 ? ' swiping' : ''}`} {...swipe.handlers}
+      <div className={`item${t.done ? ' done' : ''}${later ? ' later' : ''}${swipe.offset < 0 ? ' swiping' : ''}`} {...swipe.handlers}
         style={{ ...cssVars({ '--c': colorOf(members, t.memberId) }), ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : {}) }}>
         <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} aria-label={t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>
           {t.done && <Check size={24} strokeWidth={3.5} />}
@@ -47,10 +50,11 @@ export function TodoRow({ t, members, showMember = true }: { t: Todo; members: M
           role={canManage ? 'button' : undefined} tabIndex={canManage ? 0 : undefined} aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
           onKeyDown={canManage ? (e) => { if (e.key === 'Enter') setEdit(true); } : undefined}>
           {t.title}
-          {((showMember && m) || t.repeat !== 'none' || t.remind) && (
+          {((showMember && m) || t.repeat !== 'none' || t.remind || routine) && (
             <div className="meta">
               {showMember && m && <span>{memberLabel(m)}</span>}
               {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
+              {routine && <span><Clock size={12} style={{ verticalAlign: -1 }} /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
               {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}
             </div>
           )}

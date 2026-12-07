@@ -114,6 +114,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // „Für wen?“ für ganze Serien (PeopleChoice.series/of): nichts umzustellen – die höhere Version schützt den Rückweg
   // (eine ältere Version würde Serien-Einträge nach Alter aufräumen).
   32: () => {},
+  // Routinen (settings.todos.routines, normalizeSettings legt Morgen-/Abendroutine an) und Todo.routine (optional):
+  // nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Routine still verwerfen).
+  33: () => {},
 };
 
 export function migrate(raw: Old): Db {

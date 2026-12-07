@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
+import { DEFAULT_ROUTINES } from './routines';
 
 describe('mergeSettings', () => {
   it('übernimmt gültige Werte', () => {
@@ -55,7 +56,7 @@ describe('Ruhemodus-Zeiten', () => {
 
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
-    const on = { templates: true, ranks: true, rewards: false, countdown: true };
+    const on = { templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES };
     expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true, ...on });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true, ...on });
     expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true, ...on });

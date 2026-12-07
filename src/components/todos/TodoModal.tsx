@@ -1,5 +1,6 @@
 // Aufgabe/To-Do/Einkauf anlegen (Plus-Knopf) oder bearbeiten (auf den Text tippen): Titel, Für wen, Wiederholen, Erinnern.
 import { useState } from 'react';
+import { routineOf } from '../../../shared/routines';
 import { TODO_REPEATS, TODO_REPEAT_LABEL } from '../../../shared/todos';
 import { defaultRemind, normalizeRemind } from '../../../shared/todoReminders';
 import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
@@ -11,16 +12,18 @@ import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
 
-/** Anlegen/Bearbeiten; `memberId` = vorgewählte Person (z. B. „+ Aufgabe“ in ihrer Spalte), `onDelete` = Löschen (mit Rückgängig) */
-export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
-  list: TodoList; todo?: Todo; onClose: () => void; memberId?: string | null; onDelete?: () => void;
+/** Anlegen/Bearbeiten; `memberId` = vorgewählte Person (z. B. „+ Aufgabe“ in ihrer Spalte), `routine` = oben gewählte Routine, `onDelete` = Löschen (mit Rückgängig) */
+export function TodoModal({ list, todo, onClose, memberId: preset, routine: presetRoutine = null, onDelete }: {
+  list: TodoList; todo?: Todo; onClose: () => void; memberId?: string | null; routine?: string | null; onDelete?: () => void;
 }) {
-  const { members, me, toast, canManage } = useApp();
+  const { members, me, toast, canManage, settings } = useApp();
   const { add, update } = useTodoMutations();
   const [title, setTitle] = useState(todo?.title ?? '');
   const [memberId, setMemberId] = useState<string | null>(todo ? todo.memberId : preset !== undefined ? preset : list === 'shopping' ? null : me.memberId);
   const [repeat, setRepeatRaw] = useState<Repeat>(todo?.repeat ?? 'none');
   const [remind, setRemind] = useState<TodoRemind | null>(todo?.remind ?? null);
+  const routines = settings.todos.routines;
+  const [routine, setRoutine] = useState<string | null>(routineOf({ routine: todo ? todo.routine : presetRoutine }, routines)?.id ?? null);
   // Wiederholung gewechselt: Erinnerung anpassen statt still verlieren (z. B. Wochentag statt Datum)
   const setRepeat = (r: Repeat) => {
     setRepeatRaw(r);
@@ -29,7 +32,7 @@ export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
   const submit = () => {
     const t = title.trim();
     if (!t) return;
-    const p = { title: t, memberId, repeat, ...(canManage ? { remind } : {}) };
+    const p = { title: t, memberId, repeat, ...(list === 'chores' ? { routine } : {}), ...(canManage ? { remind } : {}) };
     if (todo) update.mutate({ id: todo.id, p });
     else reportAdd(add.mutateAsync({ ...p, list }), toast); // Fenster schließt gleich – Hinweis trotzdem zeigen
     onClose();
@@ -43,6 +46,14 @@ export function TodoModal({ list, todo, onClose, memberId: preset, onDelete }: {
           <FieldGroup label="Wiederholen">
             <div className="row">{TODO_REPEATS.map((r) => (
               <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
+            ))}</div>
+          </FieldGroup>
+        )}
+        {list === 'chores' && routines.length > 0 && (
+          <FieldGroup label="Routine">
+            <div className="row">{[null, ...routines].map((r) => (
+              <button type="button" key={r?.id ?? 'none'} className={`btn sm ${routine === (r?.id ?? null) ? '' : 'ghost'}`} aria-pressed={routine === (r?.id ?? null)}
+                onClick={() => setRoutine(r?.id ?? null)}>{r ? `${r.name}${r.from ? ` · ab ${r.from}` : ''}` : 'keine'}</button>
             ))}</div>
           </FieldGroup>
         )}

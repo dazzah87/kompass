@@ -120,8 +120,9 @@ test.describe('Aufgaben & Listen', () => {
     const before = Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
     // VoiceOver: ganze Sätze, keine Zeichen wie „⭐“/„🎉“ (würden als „weißer mittelgroßer Stern“ vorgelesen)
     const spoken = await day.ariaSnapshot();
-    expect(spoken).toContain(`Du hast ${before === 1 ? 'einen Stern' : `${before} Sterne`}`);
+    expect(spoken).toMatch(/Du hast (einen Stern|[a-zäöüß]+ Sterne)/); // Zahlen als Wörter (Apple sagt bei Ziffern sonst „Homograph“)
     expect(spoken).not.toMatch(/⭐|🎉|🌙/);
+    expect(spoken).not.toMatch(/Du hast \d/);
     const card = day.locator('.kid-card:not(.done)').first();
     await card.click();
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));

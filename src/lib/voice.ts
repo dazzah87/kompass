@@ -22,8 +22,11 @@ function score(v: Voice): number {
   return s;
 }
 
-/** Beste deutsche Stimme oder undefined (dann wählt das Gerät selbst – besser als eine Spaßstimme) */
-export function pickVoice<V extends Voice>(voices: readonly V[]): V | undefined {
-  const ok = voices.filter((v) => v.lang.toLowerCase().startsWith('de') && !BAD.has(first(v.name)));
-  return ok.reduce<V | undefined>((best, v) => (!best || score(v) > score(best) ? v : best), undefined);
+/** Gute deutsche Stimmen, beste zuerst (ohne Spaßstimmen) – zum Durchprobieren, falls eine stumm bleibt */
+export function rankVoices<V extends Voice>(voices: readonly V[]): V[] {
+  return voices.filter((v) => v.lang.toLowerCase().startsWith('de') && !BAD.has(first(v.name)))
+    .map((v, i) => ({ v, s: score(v), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.v);
 }
+
+/** Beste deutsche Stimme oder undefined (dann wählt das Gerät selbst – besser als eine Spaßstimme) */
+export const pickVoice = <V extends Voice>(voices: readonly V[]): V | undefined => rankVoices(voices)[0];

@@ -110,7 +110,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await day.getByRole('button', { name: 'Vorlesen' }).click();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch \d+ Aufgabe/);
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch (eine Aufgabe|[a-zäöüß]+ Aufgaben)[^\d]*$/); // Zahlen als Wörter (sonst „Homograph“)
     // Doppel-Tipp auf eine Karte (Kinderhände): bleibt abgehakt, der Stern bleibt
     const card = day.locator('.kid-card:not(.done)', { hasNot: page.locator('.for-all') }).first();
     const title = (await card.locator('.label').textContent())!;
@@ -130,7 +130,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
     await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
     await tooMuch.click({ force: true }); // aria-disabled: Playwright würde sonst ewig warten – echte Tipps kommen an
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch \d+ Sterne\.$/);
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch [a-zäöüß]+ Sterne\.$/);
     expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
     await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
@@ -206,7 +206,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
     await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch 3-mal schlafen bis Urlaub Ostsee.');
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch dreimal schlafen bis Urlaub Ostsee.');
   });
 
   test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {

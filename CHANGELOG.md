@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Behoben
+- **Logo behält die Kalenderansicht:** Wer im Kalender z. B. auf „Woche“ umgestellt hat, landet beim Tippen aufs Logo wieder in der Woche (heute) statt in der Startansicht. Nur das Wand-iPad kehrt nach Leerlauf zur eingestellten Startansicht zurück.
+
 ### Geändert
 - **Kalender nutzt die Breite**, Seitenleiste schmaler, „Stundenplan“ heißt in der Leiste „Schule“, der Neu-Knopf ist rund mit weißem Rand.
 - **Kräftigere Personenfarben:** Die 10 Farben unter Einstellungen → Familie sind etwas satter, Schrift darauf bleibt gut lesbar. Gewählte Farben werden beim Update automatisch auf den neuen Ton gleichen Namens umgestellt. Ringe und Haken nutzen überall die Farbe der Person, auch „Alles erledigt“ und „Mein Tag“; der Profilring ist etwas dicker.

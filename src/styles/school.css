@@ -24,7 +24,7 @@
   border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
 }
 .tt-cell b { font-size: var(--fs-3xl); line-height: 1.15; overflow-wrap: anywhere; }
-.tt-cell small { font-size: var(--fs-sm); opacity: .7; font-weight: var(--fw-semibold); }
+.tt-cell small { font-size: var(--fs-sm); opacity: .9; font-weight: var(--fw-semibold); }
 .tt-cell.empty-cell { background: transparent; border: 1.5px dashed var(--line-2); }
 .tt-free {
   border-radius: var(--radius-lg); display: grid; place-content: center; text-align: center; gap: var(--space-2); font-weight: var(--fw-bold); font-size: var(--fs-2xl); padding: var(--space-5);
@@ -38,7 +38,7 @@
 .tt-cell.edit input.room { height: 44px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .tt-line { flex-direction: row; align-items: baseline; gap: var(--space-5); margin-bottom: var(--space-3); padding: var(--space-6) var(--space-7); }
 .tt-line b { font-size: var(--fs-2xl); flex: 1; }
-.tt-line .tt-n { font-weight: var(--fw-bold); opacity: .6; width: 22px; }
+.tt-line .tt-n { font-weight: var(--fw-bold); opacity: .82; width: 22px; }
 .tt-line .t { font-variant-numeric: tabular-nums; }
 .tt-free-row { padding: var(--space-8); margin-bottom: var(--space-3); }
 /* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */

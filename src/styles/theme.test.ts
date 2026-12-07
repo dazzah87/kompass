@@ -1,6 +1,7 @@
 // Kontraste der Farb-Tokens je Thema (WCAG 2.1: Text 4,5:1). Rechnet direkt aus theme.css.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PASTELS } from '../../shared/palette';
 
 const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
 const block = (sel: string) => css.slice(css.indexOf(sel)).split('}')[0] ?? '';
@@ -36,4 +37,18 @@ it('Rot nur für Heute/Jetzt: die Nadel in der Leiste ist Messing', () => {
   const needles = [...layout.matchAll(/\.nav-btn\.active::after[^}]*\}/g)].map((m) => m[0]);
   expect(needles.length).toBeGreaterThan(0);
   for (const n of needles) expect(n).toContain('var(--brass)');
+});
+
+// Uhrzeit im Termin (Woche, Monat): Schrift `--evtext` zu `--evmeta` deckend auf der Personenfarbe (mit `--evmix` aufs Papier gemischt)
+describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) => {
+  const t = tokens(theme);
+  const pct = (name: string) => {
+    const m = [block(':root {'), block(`[data-theme='${theme}']`)].map((s) => new RegExp(`${name}:\\s*(\\d+)%`).exec(s)?.[1]).filter(Boolean).pop();
+    return Number(m) / 100;
+  };
+  const mix = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('auf %s ≥ 4,5:1', (_name, hex) => {
+    const bg = mix(hex, t['--app']!, pct('--evmix'));
+    expect(ratio(mix(t['--evtext']!, bg, pct('--evmeta')), bg)).toBeGreaterThanOrEqual(4.5);
+  });
 });

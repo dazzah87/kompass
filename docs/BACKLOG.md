@@ -1,6 +1,6 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 6.12.2026 (unverändert: IServ ohne Export, workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.74 erlaubt TypeScript < 6.1).
+Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 7.12.2026 (unverändert: IServ ohne Export, workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.74 erlaubt TypeScript < 6.1).
 
 ## Wartet auf andere
 
@@ -28,7 +28,7 @@ Beim Umstellen (Settings → General → Change visibility):
 - Settings → Security: **Private vulnerability reporting**, **Secret scanning** und **Dependabot security updates** einschalten.
 - Settings → Branches: Schutz für `main` (Prüfung „Check“ muss grün sein; bei privatem Repo nur mit GitHub Pro).
 - SECURITY.md: Abschnitt „solange privat“ entfernen; CONTRIBUTING: Hinweis „privat“ entfernen; README-Schnellstart: Hinweis `gh auth login` entfernen.
-- Alte Zweige aufräumen (`referenzbilder`, alte Dependabot-Zweige).
+- Alte `claude/*`-Zweige löschen, die schon übernommen sind.
 
 ## Später (nach Nutzen sortiert)
 
@@ -37,14 +37,15 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Abendmodus**: ab etwa 19 Uhr gedimmt und warm, Uhrzeit einstellbar – Licht am Abend hemmt bei Kindern das Schlafhormon (Hartstein 2022, Audit B11). Baut auf dem Ruhemodus auf.
-- **Woche ruhiger**: „+“ an jedem Wochentag weglassen (Tippen in die Spalte reicht), getönte Karten, laufender Termin hervorgehoben, heutige Spalte leicht eingefärbt (Projektmanager-Review).
-- **Wochenraster nach den Terminen** der Woche statt fest 8–20 Uhr; Monat nutzt die Kachelhöhe statt „+N“.
+- **Wand-iPad ohne Anlege-Knöpfe für Kinder**: „+“ an jedem Tag, großer „+“-Knopf, „Vorlagen“ und „+ Aufgabe“ führen Kinder nur zur PIN – im Kinder-Modus ausblenden, nach „Eltern“ + PIN wieder zeigen (UI-Review 7.12.2026; Entwurf im Zweig `claude/wand-ruhiger`, veraltet).
+- **Woche ruhiger**: getönte Karten, laufender Termin hervorgehoben, heutige Spalte leicht eingefärbt (Projektmanager-Review).
+- **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“.
 - **Schriftskala** (5 Größen) statt 13 Stufen: Die Stufen `--fs-*` in `src/styles/theme.css` gibt es schon – zusammenlegen geht dort zentral; am Wand-iPad mindestens 14 px.
 
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner oder auf einem zweiten Rechner zurückspielen (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.
 - **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
-- **Live-Verbindung mit Herzschlag**: Safari kann eine tote Verbindung behalten – das Wand-iPad wirkt „online“, aktualisiert aber nicht. Regelmäßiges Lebenszeichen, sonst neu verbinden.
+- **Live-Verbindung überwachen**: Safari kann eine tote Verbindung behalten – das Wand-iPad wirkt „online“, aktualisiert aber nicht. Der Server schickt schon alle 25 s ein `ping` (`server/routes/stream.ts`); `src/hooks/live.ts` sollte neu verbinden, wenn es ausbleibt.
 - **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 
 ### 3. Schneller eintragen
@@ -67,10 +68,8 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)
-- **Feste Server-Zeit für Browser-Tests** (Umgebungsvariable): heute hängen Tests am echten Datum – rot nach Mitternacht oder sonntags.
 - **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
-- **Bildvergleich „Monat am iPad“ wackelt in GitHub Actions** (6.12.2026 zweimal rot, beim Wiederholen grün; lokal nie): Verdacht „+N“-Berechnung misst, bevor die Schrift geladen ist. Fehlerbilder ansehen (Artefakt `playwright-ergebnisse`), dann vor dem Bild auf `document.fonts.ready` warten oder die Messung nach dem Laden der Schrift wiederholen.
 - **Essensplaner fertig machen oder entfernen**: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Nach ein paar Wochen Alltag entscheiden; die Einkaufsliste ist eigenständig schaltbar und bleibt.
 
 ### 6. Umzug auf einen gemieteten Server (VPS)

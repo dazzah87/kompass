@@ -15,6 +15,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien:** Bundesländer als offizielle Kürzel (BW, BY, BE …) in zwei gleichmäßigen Reihen.
 
 ### Fehler behoben
+- **Anleitung Wand-iPad:** Beim Geführten Zugriff steht jetzt, dass dessen eigene „Automatische Sperre“ auf „Nie“ muss – sonst geht der Bildschirm trotz „Bildschirm wachhalten“ aus.
 - **Bildschirm wachhalten am Wand-iPad:** Gibt das iPad die Wachhaltung frei (kurz gesperrt, App-Wechsel, nach dem Ruhemodus), holt Kompass sie beim nächsten Tippen zurück. Bisher klappte das nur beim allerersten Tippen nach dem Start – danach wurde der Bildschirm trotz https nach der „Automatischen Sperre“ dunkel. Die Einstellung zeigt jetzt, ob die Wachhaltung gerade aktiv ist.
 - **Google/Outlook/iCloud kurz gestört:** Die Termine verschwinden nicht mehr vom Wand-iPad (samt Erinnerungen) – Kompass zeigt den letzten guten Stand, der Fehler steht trotzdem am Konto.
 - **Outlook-Kalenderliste neu laden** während einer Störung ersetzt die Liste nicht mehr stillschweigend durch den Hauptkalender.

@@ -6,7 +6,7 @@ export interface KioskStep { title: string; how: string }
 export const KIOSK_STEPS: KioskStep[] = [
   { title: 'Vom Home-Bildschirm öffnen', how: 'In Safari: Teilen → „Zum Home-Bildschirm“. Danach Kompass immer über das neue Symbol starten – ohne Safari-Leisten.' },
   { title: 'Bildschirm bleibt an', how: 'Einstellungen → Anzeige & Helligkeit → Automatische Sperre → 2 Minuten. Tagsüber hält Kompass den Bildschirm selbst wach; nachts (Ruhemodus) darf er ausgehen und spart Akku. Tippen weckt ihn. Steht unter Kompass → Einstellungen → Anzeige bei „Bildschirm wachhalten“ nicht „An“, lieber „Nie“ wählen.' },
-  { title: 'Nur Kompass – Geführter Zugriff', how: 'Einstellungen → Bedienungshilfen → Geführter Zugriff einschalten und einen Code festlegen. Dann in Kompass dreimal die Seitentaste (oder Home-Taste) drücken → Starten. So landen Kinder nicht in anderen Apps.' },
+  { title: 'Nur Kompass – Geführter Zugriff', how: 'Einstellungen → Bedienungshilfen → Geführter Zugriff einschalten und einen Code festlegen. Dann in Kompass dreimal die Seitentaste (oder Home-Taste) drücken → Starten. So landen Kinder nicht in anderen Apps. Wichtig: Dort unter „Automatische Sperre“ → „Nie“ wählen – im Geführten Zugriff gilt diese eigene Sperrzeit, und das iPad geht sonst trotz Kompass aus.' },
   { title: 'Dauerstrom, Akku schonen', how: 'iPad dauerhaft ans Netzteil. Neuere iPads können bei 80 % aufhören zu laden: Einstellungen → Batterie → Batteriezustand (bzw. Laden) → „80 % Limit“.' },
   { title: 'Eltern-PIN festlegen', how: 'Am Eltern-Handy: Einstellungen → Kinder → Wand-iPad. Ohne PIN können Kinder am Wand-iPad nichts löschen oder ändern.' },
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow } from './routines';
+import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow, routineDay } from './routines';
 import { slotOf } from './kidday';
 import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
 
@@ -47,8 +47,12 @@ describe('Routinen', () => {
       .toEqual([{ id: 'a', name: 'Mittag', from: null }]);
     const many = Array.from({ length: 9 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, from: '07:30' }));
     expect(normalizeRoutines(many)).toHaveLength(MAX_ROUTINES);
-    expect(newRoutine(R)).toEqual({ id: 'r3', name: 'Routine 3', from: null });
-    expect(newRoutine([{ id: 'r1', name: 'A', from: null }])).toMatchObject({ id: 'r2' });
+    expect(newRoutine(R)).toMatchObject({ id: expect.stringMatching(/^r-[0-9a-f]{10}$/), name: 'Routine 3', from: null });
+    expect(normalizeRoutines([newRoutine(R)])).toHaveLength(1); // id besteht die Prüfung
+    // Gelöschte Routine: die nächste neue bekommt nie deren id (sonst hingen alte Aufgaben an ihr)
+    const a = newRoutine(R), b = newRoutine([...R, a]);
+    expect(b.id).not.toBe(a.id);
+    expect(newRoutine([...R, a]).id).not.toBe(newRoutine([...R, a]).id);
   });
 
   it('Einstellungen: Morgen- und Abendroutine als Start, ändern und alte Dateien behalten sie', () => {
@@ -69,5 +73,14 @@ describe('Routinen', () => {
 
   it('hhmm', () => {
     expect(hhmm(new Date(2026, 11, 7, 5, 3))).toBe('05:03');
+  });
+
+  it('routineDay: Abendroutine nach Mitternacht gehört noch zum Vortag, ohne Routine zählt Mitternacht', () => {
+    const day = (ms: number) => new Date(ms).toISOString().slice(0, 10); // UTC als Ortszeit
+    const t = Date.parse('2026-12-08T00:30:00Z');
+    expect(routineDay({ routine: 'evening' }, R, t, day)).toBe('2026-12-07');
+    expect(routineDay({ routine: 'evening' }, R, Date.parse('2026-12-08T18:00:00Z'), day)).toBe('2026-12-08');
+    expect(routineDay({ routine: 'morning' }, R, Date.parse('2026-12-08T06:00:00Z'), day)).toBe('2026-12-08');
+    expect(routineDay({ routine: null }, R, t, day)).toBe('2026-12-08');
   });
 });

@@ -27,6 +27,8 @@ test.describe('Routinen', () => {
       await expect(page.getByRole('radio', { name: 'Abendroutine' })).toHaveAttribute('aria-checked', 'true');
       await expect(item).toHaveClass(/later/);
       await expect(item).toContainText('ab 18:00');
+      // noch nicht dran: nicht abhakbar (sonst öffnete sie um 18:00 wieder, ohne neuen Stern)
+      await expect(item.getByRole('button', { name: 'Erst ab 18:00' })).toBeDisabled();
       await page.screenshot({ path: info.outputPath(`gewaehlt-${name}.png`) });
       await page.getByRole('radio', { name: 'Alle' }).click();
       await expect(item).toHaveCount(0);
@@ -35,6 +37,7 @@ test.describe('Routinen', () => {
       await page.reload();
       await expect(item).toBeVisible();
       await expect(item).not.toHaveClass(/later/);
+      await expect(item.getByRole('button', { name: 'Erledigt' })).toBeEnabled();
       await expect(item).toContainText('Abendroutine');
       await expect(hint).toHaveCount(0);
       await expect(page.getByRole('radiogroup', { name: 'Routine' })).toBeVisible();

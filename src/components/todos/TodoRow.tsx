@@ -42,7 +42,9 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
       {swipe.offset < 0 && <span className="item-del" aria-hidden><Trash2 size={20} /> Löschen</span>}
       <div className={`item${t.done ? ' done' : ''}${later ? ' later' : ''}${swipe.offset < 0 ? ' swiping' : ''}`} {...swipe.handlers}
         style={{ ...cssVars({ '--c': colorOf(members, t.memberId) }), ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : {}) }}>
-        <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} aria-label={t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>
+        {/* Routine noch nicht dran: nicht abhakbar – sonst öffnet sie zu ihrer Uhrzeit wieder und der Stern ist schon vergeben */}
+        <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} disabled={later}
+          aria-label={later ? `Erst ${routine?.from ? `ab ${routine.from}` : 'später'}` : t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>
           {t.done && <Check size={24} strokeWidth={3.5} />}
         </button>
         {/* Eltern: auf den Text tippen = bearbeiten (Titel, Person, Wiederholen, Erinnern, Löschen) */}

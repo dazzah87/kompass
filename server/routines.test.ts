@@ -1,5 +1,5 @@
 // Routinen (Morgen-/Abendroutine): Aufgaben merken sich ihre Routine; nur bestehende, nur bei Aufgaben, am Wand-iPad nur mit PIN.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetElevation } from './elevation';
 import { DB_VERSION, getDb, migrate, seed } from './store';
 import { testApp } from './test-utils';
@@ -12,6 +12,8 @@ beforeEach(async () => {
   admin = await t.setupAdmin();
   wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
 });
+
+afterEach(() => { vi.useRealTimers(); });
 
 const add = (body: Record<string, unknown>, cookie = admin) => t.call('POST', '/todos', { cookie, body: { list: 'chores', memberId: null, ...body } });
 
@@ -50,5 +52,24 @@ describe('Routinen', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.settings.todos.routines.map((r) => r.id)).toEqual(['morning', 'evening']);
     expect(db.todos[0]!.routine).toBeUndefined();
+  });
+
+  it('Abendroutine nach Mitternacht abgehakt: Stern zählt für den Vortag, am nächsten Abend gibt es wieder einen', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-07T20:00:00+01:00')); // Montagabend (Berlin)
+    const kid = getDb().members[0]!.id;
+    const id = (await add({ title: 'Zähne putzen abends', memberId: kid, repeat: 'daily', routine: 'evening' })).json.id as string;
+    vi.setSystemTime(new Date('2026-12-08T00:30:00+01:00')); // Dienstag 00:30 – noch Montags Abendroutine
+    await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: true } });
+    expect(getDb().todoLog.filter((l) => l.todoId === id).map((l) => l.day)).toEqual(['2026-12-07']);
+    vi.setSystemTime(new Date('2026-12-08T18:30:00+01:00')); // Dienstagabend: wieder offen
+    await t.call('GET', '/todos', { cookie: admin });
+    expect(getDb().todos.find((x) => x.id === id)!.done).toBe(false);
+    await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: true } });
+    expect(getDb().todoLog.filter((l) => l.todoId === id).map((l) => l.day)).toEqual(['2026-12-07', '2026-12-08']);
+    expect(getDb().starTotals[kid]).toBe(2);
+    // Wieder öffnen nimmt den Stern dieses Abends zurück
+    await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: false } });
+    expect(getDb().starTotals[kid]).toBe(1);
   });
 });

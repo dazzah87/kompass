@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { allDayBars, fitCount, layoutDay, weekBars } from './layout';
+import { allDayBars, blockMode, fitCount, layoutDay, weekBars } from './layout';
 
 const day = new Date(2026, 11, 3);
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m).toISOString();
@@ -111,5 +111,14 @@ describe('weekBars (Monat: mehrtägige Termine als Balken)', () => {
     const { bars, lanes } = weekBars(many, week, 3);
     expect(bars.map((b) => b.e.id)).toEqual(['x', 'y', 'z']);
     expect(lanes).toBe(3);
+  });
+});
+
+describe('blockMode (Beschriftung im Zeitraster)', () => {
+  it('kurz: einzeilig, eine Stunde: Beginn vor dem Titel, ab ca. 1¾ Std.: Zeitspanne darüber', () => {
+    expect(blockMode(23)).toBe('short');
+    expect(blockMode(44)).toBe('inline'); // 1 Std. bei „Normal“ (46 px) – Uhrzeit darf nicht abgeschnitten werden
+    expect(blockMode(79)).toBe('inline');
+    expect(blockMode(80)).toBe('tall');
   });
 });

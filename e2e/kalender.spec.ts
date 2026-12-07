@@ -363,6 +363,31 @@ test.describe('Kalender', () => {
     await expect(page.locator('.mkw')).toHaveCount(rows);
   });
 
+  test('Woche: einstündiger Termin zeigt Beginn vor dem Titel, nichts abgeschnitten; halbe Stunden gepunktet', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    // nächste Woche: dort liegen keine anderen Testtermine daneben (volle Spaltenbreite)
+    const id = await page.evaluate(async () => {
+      const s = new Date(); s.setDate(s.getDate() + 7); s.setHours(16, 45, 0, 0);
+      const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Fussballtraining (Kind)', start: s.toISOString(), end: new Date(+s + 60 * 60_000).toISOString(), allDay: false, memberIds: [] }) });
+      return (await r.json()).id as string;
+    });
+    await page.reload();
+    await chooseView(page, 'Woche');
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    const blk = page.locator('.blk', { hasText: 'Fussballtraining' });
+    await blk.scrollIntoViewIfNeeded();
+    await expect(blk).toHaveClass(/\binline\b/);
+    await expect(blk.locator('.bm')).toHaveText('16:45');
+    // Uhrzeit und Titel passen ganz hinein (Text endet innerhalb des Kastens)
+    const [txt, box] = await blk.evaluate((el) => [el.querySelector('.tx')!.getBoundingClientRect().bottom, el.getBoundingClientRect().bottom]);
+    expect(txt).toBeLessThanOrEqual(box! - 1); // 1 px Rand
+    const dots = await page.locator('.tcol').first().evaluate((el) => getComputedStyle(el, '::before').maskImage);
+    expect(dots).toContain('repeating-linear-gradient');
+    await page.screenshot({ path: 'test-results/einstuendig-woche-ipad.png' });
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('Woche: kurze Termine einzeilig („13:00 Titel“), keine abgeschnittenen Uhrzeiten', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -471,7 +496,7 @@ test.describe('Kalender', () => {
     await expect(page.locator('.toast')).toHaveCount(0);
     await page.reload();
     await chooseView(page, 'Woche');
-    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+    await expect(blk.locator('.bm')).toHaveText('09:00'); // eine Stunde: nur der Beginn vor dem Titel
     // Rückgängig nach erneutem Ziehen
     await blk.scrollIntoViewIfNeeded();
     const b2 = (await blk.boundingBox())!;
@@ -484,7 +509,7 @@ test.describe('Kalender', () => {
     await page.waitForTimeout(500);
     await page.reload();
     await chooseView(page, 'Woche');
-    await expect(blk.locator('.bm')).toContainText('09:00 – 10:00');
+    await expect(blk.locator('.bm')).toHaveText('09:00'); // eine Stunde: nur der Beginn vor dem Titel
   });
 
   test('Wischen blättert (Pfeile bleiben)', async ({ page }) => {

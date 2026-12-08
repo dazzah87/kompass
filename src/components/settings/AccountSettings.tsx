@@ -38,7 +38,6 @@ export function AccountSettings() {
         </div>
       </Card>
       {myPerson && <Card title="Mein Profil" hint="Kalender verbindest du unter „Kalender“."><PersonCard m={myPerson} login={me.username} defaultOpen /></Card>}
-      {!myPerson && canEdit && <Card title="Meine Kalender"><p className="hint" style={{ margin: 0 }}>Dein Login ist noch keiner Person zugeordnet. Kalender verbindest du im Reiter <b>Kalender</b> → „Kalender verbinden“.</p></Card>}
       <PhoneSetup /> {/* auch am Wand-Display: dort zeigt man den Code meistens */}
       {canEdit && <ReminderSettings />}
       {canEdit && (

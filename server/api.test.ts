@@ -131,6 +131,21 @@ describe('Kalender-Konten', () => {
     expect(list.json.find((c: { account: string }) => c.account === 'konto0@gmail.com').name).toBe('konto0@gmail.com');
   });
 
+  it('Name und Link nachträglich ändern – ungültiger Link ändert gar nichts', async () => {
+    const made = await t.call('POST', '/calendars', { cookie: admin, body: { provider: 'ics', account: 'Alt', url: 'https://verein.example/a.ics', memberId: null } });
+    const id = made.json.id as string;
+    const bad = await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Neu', name: 'Neu', url: 'ftp://x.example/a.ics' } });
+    expect(bad.status).toBe(400);
+    expect((await t.call('GET', '/calendars', { cookie: admin })).json.find((c: { id: string }) => c.id === id)).toMatchObject({ account: 'Alt', name: 'Alt' });
+    const r = await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule', name: 'Schule', url: 'webcal://p01-caldav.icloud.com/published/2/x' } });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ account: 'Schule', name: 'Schule', provider: 'icloud', lastError: null });
+    expect(JSON.stringify(r.json)).not.toContain('icloud.com/published');
+    // leerer Link = alter bleibt
+    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule 2', url: '' } })).json).toMatchObject({ account: 'Schule 2', provider: 'icloud' });
+    await t.call('DELETE', `/calendars/${id}`, { cookie: admin });
+  });
+
   it('lehnt unsichere Feed-Adressen ab', async () => {
     const r = await t.call('POST', '/calendars', { cookie: admin, body: { provider: 'ics', url: 'http://192.168.0.1/a.ics' } });
     expect(r.status).toBe(400);

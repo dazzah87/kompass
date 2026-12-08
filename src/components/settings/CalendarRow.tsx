@@ -1,14 +1,15 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { PROVIDER_INFO } from '../../../shared/providers';
 import type { CalendarSource } from '../../../shared/types';
 import { api } from '../../api';
 import { fmt } from '../../lib/date';
 import { Switch } from '../ui';
 import { useUndo } from '../../useUndo';
+import { CalendarEdit } from './CalendarEdit';
 
-/** Ein verknuepftes Kalender-Konto: Anbieter, Status, an/aus, entfernen; `below` = Zeile darunter (z. B. „Für wen?“),
+/** Ein verknuepftes Kalender-Konto: Anbieter, Status, an/aus, bearbeiten (Name, Link, entfernen); Beispieldaten nur entfernen; `below` = Zeile darunter (z. B. „Für wen?“),
  *  eingeklappt – der blaue Pfeil neben der Uhrzeit klappt sie auf (spart Platz) */
 export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: ReactNode; below?: ReactNode }) {
   const qc = useQueryClient();
@@ -16,12 +17,14 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
   const upd = useMutation({ mutationFn: (enabled: boolean) => api.updateCalendar(c.id, { enabled }), onSuccess: refresh });
   const undo = useUndo();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const editable = c.provider !== 'demo';
   const belowId = useId();
   const remove = () => undo.later(`cal:${c.id}`, `„${c.account || c.name}“ entfernt`, () => api.deleteCalendar(c.id).then(refresh));
   if (undo.hidden(`cal:${c.id}`)) return null;
   const status = `${PROVIDER_INFO[c.provider].label}${c.lastSync ? ` · aktualisiert ${fmt(new Date(c.lastSync), 'HH:mm')}` : ''}`;
   const cut = status.lastIndexOf(' ') + 1; // Pfeil bleibt beim letzten Wort, auch wenn die Zeile umbricht
-  const joined = below && open;
+  const joined = (below && open) || editing;
   const row = (
     <div className={joined ? 'cal-acc joined' : 'cal-acc'}>
       <span className={`prov ${c.provider}`}>{PROVIDER_INFO[c.provider].short}</span>
@@ -36,8 +39,12 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
       </div>
       {extra}
       <Switch on={c.enabled} onChange={(v) => upd.mutate(v)} label="Anzeigen" />
-      <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={remove}><Trash2 size={17} /></button>
+      {/* Stift statt Mülleimer: Entfernen steckt im Bearbeiten (Zeile bleibt am iPhone breit genug für den Namen) */}
+      {editable
+        ? <button className="btn ghost icon sm-icon" aria-label="Bearbeiten" aria-expanded={editing} onClick={() => setEditing(!editing)}><Pencil size={17} /></button>
+        : <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={remove}><Trash2 size={17} /></button>}
     </div>
   );
-  return below ? <div className="cal-acc-box">{row}{open && <div id={belowId}>{below}</div>}</div> : row;
+  const edit = editing && <CalendarEdit c={c} onDone={() => setEditing(false)} onRemove={remove} />;
+  return below || editing ? <div className="cal-acc-box">{row}{edit}{open && !editing && <div id={belowId}>{below}</div>}</div> : row;
 }

@@ -1,5 +1,6 @@
-// Pause je Kalender eines Kontos, wenn der Anbieter bremst oder gestört ist (Google, Microsoft, iCloud/CalDAV) (429, 5xx, Kontingent erschöpft): nicht jede Minute weiter anfragen,
-// sondern 2, 4, 8 … höchstens 30 Minuten warten – oder so lange, wie der Anbieter per Retry-After verlangt (höchstens 1 Std.).
+// Pause je Kalender eines Kontos, wenn der Anbieter bremst oder gestört ist (429, 5xx, Kontingent erschöpft) – Google,
+// Microsoft und iCloud/CalDAV: nicht jede Minute weiter anfragen, sondern 2, 4, 8 … höchstens 30 Minuten warten – oder so
+// lange, wie der Anbieter per Retry-After verlangt (höchstens 1 Std.; liefern nur Google und Microsoft).
 import { SyncError } from './adapter.ts';
 
 const MIN = 60_000;

@@ -704,6 +704,29 @@ test.describe('Kalender', () => {
     await expect(page.locator('.toast')).toContainText('Aktualisieren klappt gerade nicht');
   });
 
+  test('Ziehen, während ein anderes Gerät den Termin geändert hat: nicht still überschrieben, Termin springt zurück', async ({ page }) => {
+    await page.route('**/api/stream', (r) => r.abort()); // dieses Gerät erfährt von der Änderung am Handy nichts
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Konflikt-Zug', 8, 0, 60);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const blk = page.locator('.blk', { hasText: 'Konflikt-Zug' });
+    await blk.scrollIntoViewIfNeeded();
+    const before = await adminApi(`/events/${id}`, { notes: 'am Handy ergänzt' }, 'PATCH') as { start: string };
+    const box = (await blk.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator('.toast')).toContainText('nicht verschoben – Dieser Termin wurde inzwischen auf einem anderen Gerät geändert');
+    const saved = await adminApi(`/events?from=${new Date(Date.now() - 86_400_000).toISOString()}&to=${new Date(Date.now() + 86_400_000).toISOString()}`, undefined, 'GET') as { id: string; start: string; notes?: string }[];
+    const ev = saved.find((e) => e.id === id)!;
+    expect(ev.start).toBe(before.start); // nicht verschoben
+    expect(ev.notes).toBe('am Handy ergänzt'); // Änderung des Handys bleibt
+  });
+
   test('Termin lange halten und ziehen: verschoben, mit Rückgängig', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

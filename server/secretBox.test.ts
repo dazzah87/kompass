@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { SyncAccountPrivate } from '../shared/types';
 import { pack, unpack } from './bundle';
-import { KEY_FILE, keyText, seal, sealAccounts, secretKey, unseal } from './secretBox';
+import { KEY_FILE, keyText, seal, sealAccounts, secretKey, unseal, unsealAccounts } from './secretBox';
 import { flush, getDb, initStore } from './store';
 import { restoreBackup } from './restore';
 
@@ -55,6 +55,20 @@ describe('Zugangsdaten verschlüsselt (E11)', () => {
     initStore(dir);
     expect(getDb().accounts[0]!.secret).toEqual({ password: 'klartext-alt' });
     expect(readFileSync(join(dir, 'db.json'), 'utf8')).not.toContain('klartext-alt');
+  });
+
+  it('falscher Schlüssel: Zugangsdaten bleiben verschlüsselt erhalten (nicht mit {} überschrieben); neu verbinden ersetzt sie', () => {
+    const k = secretKey(tmp());
+    const sealed = seal({ password: 'bleibt' }, k);
+    const db = { accounts: [{ ...acc({}), secret: sealed as unknown as SyncAccountPrivate['secret'] }] };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    unsealAccounts(db, secretKey(tmp()));
+    warn.mockRestore();
+    expect(db.accounts[0]!.secret).toEqual({});
+    expect(sealAccounts(db, secretKey(tmp())).accounts[0]!.secret).toBe(sealed); // unverändert zurückgeschrieben
+    expect(unseal(sealAccounts(db, k).accounts[0]!.secret, k)).toEqual({ password: 'bleibt' });
+    db.accounts[0]!.secret = { password: 'neu verbunden' };
+    expect(unseal(sealAccounts(db, k).accounts[0]!.secret, k)).toEqual({ password: 'neu verbunden' });
   });
 
   it('beschädigter Schlüssel: Start verweigert, statt einen neuen anzulegen und die Zugänge still zu verlieren', () => {

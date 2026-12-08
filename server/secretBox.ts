@@ -12,6 +12,9 @@ type Secret = SyncAccountPrivate['secret'];
 const PREFIX = 'v1:';
 export const KEY_FILE = 'secret.key';
 const keys = new Map<string, Buffer>();
+/** Nicht lesbare Zugangsdaten (fremder Schlüssel): verschlüsselter Text bleibt beim Speichern unverändert, bis das Konto
+ *  neu verbunden wird – sonst wären sie mit dem ersten Speichern endgültig weg, auch wenn der richtige Schlüssel zurückkommt. */
+const unreadable = new WeakMap<object, string>();
 
 const parseKey = (text: string) => {
   const k = Buffer.from(text.trim(), 'base64');
@@ -36,7 +39,8 @@ export function secretKey(dataDir: string): Buffer {
 /** Schlüssel als Text (für die Sicherung am zweiten Ort) – oder null, wenn es noch keinen gibt */
 export const keyText = (dataDir: string): string | null => {
   const file = join(dataDir, KEY_FILE);
-  return existsSync(file) ? readFileSync(file, 'utf8').trim() : null;
+  const text = existsSync(file) ? readFileSync(file, 'utf8').trim() : null;
+  return text && parseKey(text) ? text : null; // nie einen kaputten Schlüssel mitsichern
 };
 
 /** Schlüssel aus einer Sicherung übernehmen (Zurückspielen) */
@@ -71,10 +75,15 @@ export function unseal(stored: unknown, key: Buffer): Secret {
 
 /** db.json-Text mit verschlüsselten Zugangsdaten (das Objekt im Speicher bleibt unverändert) */
 export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(db: T, key: Buffer): T =>
-  ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: seal(a.secret, key) })) });
+  ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: unreadable.get(a.secret) ?? seal(a.secret, key) })) });
 
 /** Nach dem Laden: Zugangsdaten wieder im Klartext im Speicher */
 export function unsealAccounts(db: { accounts?: unknown }, key: Buffer) {
   if (!Array.isArray(db.accounts)) return;
-  for (const a of db.accounts as { secret?: unknown }[]) a.secret = unseal(a.secret, key);
+  for (const a of db.accounts as { secret?: unknown }[]) {
+    const stored = a.secret;
+    a.secret = unseal(stored, key);
+    // leeres Ergebnis aus verschlüsseltem Text = nicht lesbar ⇒ diesen (leeren) Platzhalter an den alten Text binden
+    if (typeof stored === 'string' && !Object.keys(a.secret as object).length) unreadable.set(a.secret as object, stored);
+  }
 }

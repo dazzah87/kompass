@@ -7,7 +7,7 @@ import { backupDir } from './backup.ts';
 import { unpack, writePhotos } from './bundle.ts';
 import { migrate } from './migrations.ts';
 import { decrypt } from './offsite.ts';
-import { KEY_FILE, writeKey } from './secretBox.ts';
+import { KEY_FILE, keyText, writeKey } from './secretBox.ts';
 import { assertNotNewer } from './store.ts';
 
 export interface RestoreResult { from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
@@ -34,11 +34,18 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
   }
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   result.savedPhotosAs = replacePhotos(photos, dataDir, stamp);
-  // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden
-  if (key) saveKey(dataDir, key, stamp);
   // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
   writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
-  renameSync(`${dbFile}.tmp`, dbFile);
+  // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden.
+  // Erst nach der fertigen Zwischendatei und zusammen mit ihr: scheitert das Umbenennen, gilt wieder der alte Schlüssel.
+  const oldKey = key ? keyText(dataDir) : null;
+  if (key) saveKey(dataDir, key, stamp);
+  try {
+    renameSync(`${dbFile}.tmp`, dbFile);
+  } catch (e) {
+    if (key && oldKey) writeKey(dataDir, oldKey);
+    throw e;
+  }
   return result;
 }
 

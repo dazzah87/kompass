@@ -90,6 +90,7 @@ const ROUTES: Record<string, Level> = {
   'PUT /api/pin': 'manage', // PIN festlegen nur Eltern (am eigenen Gerät)
   'DELETE /api/pin': 'manage',
   'POST /api/pin/unlock': 'any',
+  'POST /api/pin/reset-lock': 'manage', // Sperre nach Fehlversuchen heben nur Eltern (am eigenen Gerät)
   'POST /api/pin/lock': 'any',
   'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
   'GET /api/contacts': 'any',

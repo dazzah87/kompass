@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { allDayRows } from './allday';
+import { allDayOn, allDayRows } from './allday';
 
 const ev = (id: string, start: string, end: string): CalendarEvent =>
   ({ id, title: id, start, end, allDay: true, memberIds: [], origin: 'local', calendarId: null });
@@ -30,5 +30,18 @@ describe('allDayRows (Ganztags-Zeile in Woche/Tag)', () => {
   it('aufgeklappt: alle Zeilen, kein „+N“', () => {
     const r = allDayRows([urlaub, ferien, kita, fest, reise, extra], week, 3, true);
     expect([r.bars.length, r.lanes, r.more.length, r.overflow]).toEqual([6, 4, 0, true]);
+  });
+});
+
+describe('allDayOn (Leiste in der Tagesansicht)', () => {
+  const at = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
+  const timed = (id: string, s: string, e: string): CalendarEvent => ({ ...ev(id, s, e), allDay: false });
+  const day = new Date(2026, 11, 25);
+  it('Ganztägiges und Mehrtägiges ab 24 Std. an diesem Tag, kurze Termine nicht', () => {
+    const list = [urlaub, kita, fest, reise, timed('reise-uhrzeit', at(24, 8), at(26, 18)), timed('kurz', at(25, 9), at(25, 10))];
+    expect(allDayOn(list, day).map((e) => e.id)).toEqual(['urlaub', 'fest', 'reise-uhrzeit']);
+  });
+  it('Ganztags-Termin endet am Tag davor (Ende exklusiv) ⇒ nicht dabei', () => {
+    expect(allDayOn([kita], day)).toEqual([]);
   });
 });

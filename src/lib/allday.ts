@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '../../shared/types';
+import { asBar, onDay } from './date';
 import { allDayBars } from './layout';
 
 export interface DayBar { e: CalendarEvent; col: number; span: number; lane: number }
@@ -28,3 +29,6 @@ export function allDayRows(events: CalendarEvent[], days: Date[], maxLanes = ALL
     .filter((m) => m.count > 0);
   return { bars: all.filter((b) => b.lane < keep), more, lanes: maxLanes, overflow };
 }
+
+/** Tagesansicht: Ganztägiges und Mehrtägiges ab 24 Std. an diesem Tag – für die Leiste über „Jetzt & gleich“ */
+export const allDayOn = (events: CalendarEvent[], day: Date) => events.filter((e) => asBar(e) && onDay(e, day));

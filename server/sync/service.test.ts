@@ -237,6 +237,20 @@ describe('Sync mit Google (simuliert)', () => {
     expect(acc.lastError).toBeTruthy();
   });
 
+  it('Abgleich meldet Fehler, Kalender-Abruf aus dem Zwischenspeicher löscht ihn nicht wieder (kein Flackern)', async () => {
+    const acc = getDb().accounts[0]!;
+    await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08')); // füllt den Zwischenspeicher
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 503 }))));
+    await pollOnce();
+    expect(acc.lastError).toBeTruthy();
+    const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08')); // Treffer im Zwischenspeicher, kein neuer Abruf
+    expect(ev.map((e) => e.title)).toContain('Zahnarzt');
+    expect(acc.lastError).toBeTruthy();
+    vi.stubGlobal('fetch', vi.fn(fakeGoogle));
+    await pollOnce(); // erst ein echter erfolgreicher Abruf nimmt den Fehler weg
+    expect(acc.lastError).toBeNull();
+  });
+
   it('Anbieter kurz gestört: letzter guter Stand bleibt sichtbar, Fehler steht am Konto', async () => {
     const acc = getDb().accounts[0]!;
     await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));

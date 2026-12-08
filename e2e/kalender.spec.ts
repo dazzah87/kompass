@@ -147,6 +147,17 @@ test.describe('Kalender', () => {
     await expect(page.locator('.mline')).toHaveCount(0);
   });
 
+  test('Monat: VoiceOver erreicht Tag und Termine einzeln (Kachel ist kein Knopf mit Knöpfen darin)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const today = page.locator('.mcell.today');
+    await expect(today).not.toHaveAttribute('role', 'button');
+    await expect(today.locator('button.mchip').first()).toBeVisible();
+    await today.getByRole('button', { name: /, Tag öffnen$/ }).click();
+    await expect(page.locator('.mcell')).toHaveCount(0); // Tagesansicht
+  });
+
   test('gemeinsame Termine zeigen alle Beteiligten (Woche und 2 Wochen)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

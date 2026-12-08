@@ -113,7 +113,8 @@
 .mchip {
   flex: none; display: flex; align-items: baseline; gap: 5px; text-align: left; min-width: 0;
   font-size: var(--fs-xs); line-height: 1.22; font-weight: var(--fw-semibold); padding: 3px var(--space-3); border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--cs) 30%, transparent); color: var(--evtext);
+  /* ruhig wie die Woche: getönt mit Farbkante links */
+  background: color-mix(in srgb, var(--c) var(--evtint), var(--app)); border: 0; border-left: 3px solid var(--c); color: var(--evtext);
 }
 .mchip .mt { flex: none; font-size: var(--fs-3xs); font-weight: var(--fw-semibold); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
 /* Titel darf zwei Zeilen haben, dann „…“ */
@@ -132,11 +133,11 @@
   align-self: start; z-index: 1; margin: calc(var(--dlab) + var(--lane) * var(--bar)) 5px 0; height: calc(var(--bar) - 3px); min-width: 0;
   padding: 0 var(--space-4); border-radius: var(--radius-sm); text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: calc(var(--bar) - 5px);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--evtext);
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--cs) 30%, transparent);
+  background: color-mix(in srgb, var(--c) var(--evtint), var(--app)); border: 0; border-left: 3px solid var(--c);
 }
 .month.two-weeks .mbar { font-size: var(--fs-sm); }
 .mbar.cut-start { margin-left: 0; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.mbar.cut-end { margin-right: 0; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.mbar.cut-end { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 /* Monat am iPhone: ein Farbbalken je Termin statt unlesbar kleiner Titel (Tippen öffnet den Tag) */
 .mchip.mline { height: 6px; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: color-mix(in oklab, var(--c) 70%, var(--cs)); }
 .month:has(.mline) .mcell { gap: var(--space-2); }

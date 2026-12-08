@@ -10,7 +10,8 @@ freshData();
 function tooSmall(page: Page) {
   return page.evaluate(() => {
     const SEL = 'button, a[href], [role="button"], [role="tab"], [role="switch"], [role="radio"], input:not([type="hidden"]), select, textarea';
-    const SKIP = '.blk, .mchip, .mbar, .adbar, .mcell, .crowd';
+    // .mday: Tageszahl im Monat ist der Knopf für VoiceOver/Tastatur – mit dem Finger ist die ganze Kachel antippbar
+    const SKIP = '.blk, .mchip, .mbar, .adbar, .mcell, .mday, .crowd';
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
       if (el.matches(SKIP) || el.closest('[inert]')) continue;

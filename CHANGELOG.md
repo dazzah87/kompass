@@ -4,6 +4,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Geändert
+- **Monat so ruhig wie die Woche:** Termine und mehrtägige Balken getönt mit Farbkante statt voll gefüllt.
+- **Symbol im Titel** („🛒 Wocheneinkauf“) bleibt im Monat beim ersten Wort statt allein in der Zeile.
+- **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
+
+### Behoben
+- **Termin-Formular:** Datumsfeld leeren macht das Ende nicht mehr zu „NaN“.
+
 ## 0.4.0 – 2026-12-08
 
 Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abendmodus, Zustand unter Verwaltung und Erinnerungen aus Google – dazu die Fehler aus dem Review vor dem Release behoben.

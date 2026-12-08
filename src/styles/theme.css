@@ -50,6 +50,7 @@
   --evtint: 30%; --evrun: #1c2b2f; /* Woche: Termine getönt, der laufende voll in Farbe (Schrift --evrun) */
   --shadow: 0 12px 32px rgba(23, 65, 74, 0.12); --shadow-sm: 0 2px 8px rgba(23, 65, 74, 0.08);
   --info: #1f5fbf; --danger: #c63d31; --ok: #287a4f; --on-danger: #fff; --on-ok: #fff;
+  --on-person: #20363b; /* Kürzel im Personenkreis */
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -60,6 +61,7 @@
   --evtint: 30%; --evrun: #13232a;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --info: #7ab0ff; --danger: #ff7a6e; --ok: #5fd39a; --on-danger: #1d1606; --on-ok: #0c171a;
+  --on-person: #000000; /* Kreis ist im Dunkeln mit dem Blatt gemischt: #20363b käme nur auf 3,1:1 */
 }
 [data-theme='wood'] {
   color-scheme: light;
@@ -70,6 +72,7 @@
   --evtint: 30%; --evrun: #3a291c;
   --shadow: 0 10px 30px rgba(40, 20, 5, 0.25); --shadow-sm: 0 2px 8px rgba(40, 20, 5, 0.12);
   --info: #2457a8; --danger: #b3261e; --ok: #2f7340; --on-danger: #fff; --on-ok: #fff;
+  --on-person: #20363b;
 }
 
 /* ===== Basis: Touch & Kiosk ========================================== */

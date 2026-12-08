@@ -80,7 +80,7 @@ a.btn { text-decoration: none; }
 .has-dot::before { content: ''; position: absolute; top: 6px; right: 6px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px var(--app); }
 .inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--pill)); }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
-.initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: #20363b; font-family: inherit; letter-spacing: -0.01em; }
+.initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: -0.01em; }
 
 /* Routinen (Morgen/Abend): Auswahl über der Tafel, noch nicht erschienene Aufgaben blass, Hinweis „ab 18:00“ */
 .routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-3); }

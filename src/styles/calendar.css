@@ -89,7 +89,7 @@
 /* Wer ist dabei: Fotos/Emojis leicht ueberlappend, mit Rand in Hintergrundfarbe */
 .badges .avatar { border: 1.5px solid var(--app); font-size: calc(var(--s) * 0.62); overflow: hidden; }
 .badges .avatar + .avatar { margin-left: -5px; }
-.badges .badge.more { min-width: 0; height: auto; padding: 0 3px; background: none; color: var(--evtext); opacity: .7; }
+.badges .badge.more { min-width: 0; height: auto; padding: 0 3px; background: none; color: var(--evtext); opacity: .85; }
 .badges.inline { position: static; display: inline-flex; vertical-align: middle; }
 .mchip .mwhen { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); }
 .mchip .badges .avatar + .avatar { margin-left: -7px; } /* im Monat enger: Titel braucht den Platz */
@@ -154,7 +154,7 @@
 .ag-item { display: flex; gap: var(--space-7); width: 100%; text-align: left; padding: var(--space-5) var(--space-6); margin-bottom: var(--space-3); border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--c) var(--evtint), var(--app)); border: 0; border-left: 5px solid var(--c); color: var(--evtext); }
 .ag-time { width: 70px; flex: none; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; font-size: var(--fs-base); }
-.ag-time small { font-weight: var(--fw-medium); opacity: 0.7; }
+.ag-time small { font-weight: var(--fw-medium); opacity: 0.85; } /* gedimmte Terminschrift: ≥ 4,5:1 auf jeder Personenfarbe (theme.test.ts) */
 .ag-body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .ag-body b { font-size: var(--fs-xl); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-top); /* liegt im obersten offenen Fenster (overlay in ui.tsx), dort über allem – sonst wäre „Rückgängig“ unsichtbar */
@@ -215,7 +215,7 @@
   background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
 .dn-card { padding: var(--space-8) var(--space-10); min-height: 44px; }
 .dn-card b { font-size: var(--fs-4xl); line-height: 1.2; }
-.dn-meta { font-size: var(--fs-base); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; opacity: .8; }
+.dn-meta { font-size: var(--fs-base); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; opacity: .85; }
 .dn-note { font-weight: var(--fw-semibold); }
 .dn-who { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-7); font-size: var(--fs-base); opacity: .85; }
 .dn-person { display: inline-flex; align-items: center; gap: var(--space-4); }
@@ -224,10 +224,11 @@
 .dn-title { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.015em; }
 .dn-now .dn-who { font-size: var(--fs-2xl); }
 .dn-place { font-size: var(--fs-2xl); opacity: .85; }
-.dn-left { margin-top: auto; font-size: var(--fs-6xl); font-weight: var(--fw-bold); color: var(--accent); font-variant-numeric: tabular-nums; }
+/* Restzeit in Terminschrift: Rot auf der Personenfarbe käme nur auf 2,2–3,9:1; Rot bleibt am Balken und an „Jetzt“ */
+.dn-left { margin-top: auto; font-size: var(--fs-6xl); font-weight: var(--fw-bold); color: var(--evtext); font-variant-numeric: tabular-nums; }
 .dn-bar { height: 6px; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--text) 14%, transparent); overflow: hidden; }
 .dn-bar i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--accent); border-radius: inherit; }
-.dn-ends { display: flex; justify-content: space-between; font-size: var(--fs-base); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; opacity: .8; }
+.dn-ends { display: flex; justify-content: space-between; font-size: var(--fs-base); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; opacity: .85; }
 .dn-free { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-14); border-radius: var(--radius-3xl); background: var(--soft); }
 .dn-free b { font-size: 34px; }
 .dn-free span, .dn-empty { color: var(--muted); font-size: var(--fs-xl); margin: 0; }

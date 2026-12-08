@@ -22,23 +22,32 @@ main() {
   fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
 
   [ -d .git ] || fail "Dieser Ordner ist keine Git-Kopie – Anleitung: docs/SETUP-macOS.md (Abschnitt „Aktualisieren“)."
-  # Sperre: mkdir ist atomar (flock fehlt am Mac). Gehört sie einem Prozess, den es nicht mehr gibt, ist sie verwaist.
+  # Sperre: ein Symlink auf die eigene Prozessnummer – „ln -s“ legt ihn in einem Schritt an oder scheitert (flock fehlt
+  # am Mac). Lebt der Prozess nicht mehr (Absturz, Neustart des Rechners), ist sie verwaist und wird übernommen.
   mkdir -p .update
-  if ! mkdir .update/lock 2>/dev/null; then
-    local other; other="$(cat .update/lock/pid 2>/dev/null || true)"
-    if [[ "$other" =~ ^[0-9]+$ ]] && kill -0 "$other" 2>/dev/null; then
-      fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update"
-    fi
+  update_alive() {
+    [[ "$1" =~ ^[0-9]+$ ]] && kill -0 "$1" 2>/dev/null || return 1
+    # Linux: nach einem Neustart kann die Nummer einem fremden Prozess gehören
+    [ -r "/proc/$1/cmdline" ] || return 0
+    tr '\0' ' ' < "/proc/$1/cmdline" | grep -q 'update.sh'
+  }
+  if ! ln -s "$$" .update/lock 2>/dev/null; then
+    local other; other="$(readlink .update/lock 2>/dev/null || true)"
+    update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update – ist sicher keins mehr aktiv: rm .update/lock"
+    # Umbenennen statt löschen: von zwei gleichzeitigen Übernahmen gewinnt nur eine
+    mv .update/lock ".update/lock-alt-$$" 2>/dev/null && rm -f ".update/lock-alt-$$"
+    ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
     echo "(Sperre eines abgebrochenen Updates entfernt)"
-    rm -rf .update/lock; mkdir .update/lock || fail "Sperre .update/lock lässt sich nicht anlegen."
   fi
-  echo $$ > .update/lock/pid
-  trap 'rm -rf .update/lock' EXIT
   # Pakete der laufenden Version: beiseitelegen, zurücklegen, verwerfen
   local kept=.update/node_modules
   keep_modules() { rm -rf "$kept"; if [ -d node_modules ]; then mv node_modules "$kept"; fi; }
-  restore_modules() { [ -d "$kept" ] || return 1; rm -rf node_modules; mv "$kept" node_modules; }
-  # Ein früheres Update brach mitten im Installieren ab: dessen beiseitegelegte Pakete sind der letzte heile Stand
+  restore_modules() { [ -d .update/node_modules ] || return 1; rm -rf node_modules; mv .update/node_modules node_modules; }
+  # Endet das Skript unterwegs (Fehler, Strg-C, SSH weg): beiseitegelegte Pakete zurück, sonst fehlen sie beim nächsten
+  # Neustart des Dienstes. Nach Erfolg sind sie schon verworfen. Die Sperre nur entfernen, wenn sie noch die eigene ist.
+  trap 'restore_modules || true; [ "$(readlink .update/lock 2>/dev/null)" = "$$" ] && rm -f .update/lock' EXIT
+  trap 'exit 130' INT TERM HUP
+  # Ein früheres Update brach mitten im Installieren ab (Strom weg): dessen beiseitegelegte Pakete sind der letzte heile Stand
   restore_modules && echo "(Pakete aus einem abgebrochenen Update zurückgelegt)"
   # package-lock.json schreibt npm selbst um (z. B. Mac-spezifische Pakete) – das ist keine echte Aenderung
   if ! git diff --quiet -- package-lock.json; then

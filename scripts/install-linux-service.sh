@@ -97,7 +97,8 @@ command -v systemctl >/dev/null || { echo "systemd fehlt – ohne systemd geht D
 NODE="$(command -v node)" || { echo "Node.js fehlt – Anleitung: docs/SETUP-Linux.md (Schritt 1)"; exit 1; }
 "$NODE" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)' \
   || { echo "Node.js $("$NODE" -v) ist zu alt – nötig ist 22.18 oder neuer (docs/SETUP-Linux.md, Schritt 1)"; exit 1; }
-case "$NODE" in *[[:space:]]*) echo "✘ Pfad mit Leerzeichen geht hier nicht: $NODE"; exit 1 ;; esac
+# landet wörtlich in der Unit-Datei: dort deutet systemd % und $ – nur einfache volle Pfade
+[[ "$NODE" =~ ^/[A-Za-z0-9._/+-]+$ ]] || { echo "✘ Pfad zu Node.js bitte ohne Leerzeichen und Sonderzeichen: $NODE"; exit 1; }
 NODE_REAL="$(realpath -e "$NODE")"
 hidden_home "$NODE_REAL" && { echo "✘ Node.js liegt unter /home oder /root ($NODE_REAL, z. B. über nvm) – das sieht der Dienst nicht. Node systemweit installieren (docs/SETUP-Linux.md, Schritt 1)."; exit 1; }
 check_paths
@@ -119,10 +120,10 @@ cat >"$UNIT_FILE" <<UNIT
 Description=Kompass Familien-Dashboard
 After=network-online.target
 Wants=network-online.target
-# Startet er gar nicht (z. B. Fehler im Datenstand), nicht endlos weiter versuchen: hoechstens 5 Starts in 5 Minuten,
+# Startet er gar nicht (z. B. Fehler im Datenstand), nicht endlos weiter versuchen: hoechstens 10 Starts in 10 Minuten (gut 2 Minuten Versuche),
 # dann bleibt er aus („failed“). Wieder an: npm run service:start (setzt die Sperre zurueck).
-StartLimitIntervalSec=300
-StartLimitBurst=5
+StartLimitIntervalSec=600
+StartLimitBurst=10
 
 [Service]
 Type=simple
@@ -135,7 +136,7 @@ Environment=PATH=$(dirname "$NODE"):/usr/bin:/bin
 # Code gehoert root, der Dienst liest nur: git (Stand fuer /api/health) soll den Ordner trotzdem lesen
 Environment=GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$DIR
 Restart=always
-RestartSec=10
+RestartSec=15
 StandardOutput=append:$LOGDIR/server.log
 StandardError=append:$LOGDIR/server.log
 UMask=0077

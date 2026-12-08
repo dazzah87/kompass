@@ -57,7 +57,7 @@ grep Einrichtungscode /var/log/kompass/server.log   # nur bei ganz neuer Einrich
 ```
 
 Das legt den Nutzer `kompass` und den systemd-Dienst `kompass` an: Start beim Hochfahren, Neustart nach Absturz, gehärtet (kein Schreiben außer `data/` und `BACKUP_DIR`).
-Startet er gar nicht (fünf Versuche in fünf Minuten), gibt systemd auf, statt endlos weiterzuversuchen. Grund im Log nachsehen, beheben, dann `npm run service:start`.
+Startet er gar nicht (zehn Versuche in gut zwei Minuten), gibt systemd auf, statt endlos weiterzuversuchen. Grund im Log nachsehen, beheben, dann `npm run service:start`.
 Log: `/var/log/kompass/server.log` (wird bei jedem Neustart auf 5 MB begrenzt).
 
 | Befehl | Zweck |

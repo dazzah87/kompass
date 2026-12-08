@@ -10,7 +10,8 @@ import { useApp } from '../../ctx';
 import { useCalendars, useSyncAccounts, useTimetables } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { schoolEditLink } from '../../lib/schoolLink';
-import { Face, cssVars, Field, FieldGroup } from '../ui';
+import { Face, cssVars, Field, FieldGroup, Switch } from '../ui';
+import { SetRow } from './common';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
 import { useUndo } from '../../useUndo';
@@ -37,7 +38,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
         <div className="grow">
           <b style={{ fontSize: 18 }}>{m.name}</b>
           <span className="hint" style={{ display: 'block' }}>
-            {m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}{pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
+            {m.relative && <>Verwandte · </>}{m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}{pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
           </span>
         </div>
         {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
@@ -49,6 +50,8 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <Field label="Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)">
             <input type="date" key={m.birthday ?? ''} defaultValue={m.birthday ?? ''} max={dayKey(new Date())} aria-label="Geburtstag"
               onBlur={(e) => e.target.value !== (m.birthday ?? '') && upd.mutate({ birthday: e.target.value || null })} /></Field>
+          {!m.parent && <SetRow title="Verwandte" hint="Optional, z. B. Großeltern: zählt nicht als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan">
+            <Switch on={!!m.relative} onChange={(relative) => upd.mutate({ relative })} label="Verwandte" /></SetRow>}
           <FieldGroup label="Foto"><PhotoPicker member={m} /></FieldGroup>
           <FieldGroup label="Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)"><EmojiPicker value={m.emoji} photo={!!m.photo} onChange={(emoji) => upd.mutate({ emoji })} /></FieldGroup>
           <FieldGroup label="Lieblingsfarbe"><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></FieldGroup>

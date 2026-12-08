@@ -211,6 +211,16 @@ describe('migrate v37 -> v38', () => {
   });
 });
 
+describe('migrate v38 -> v39', () => {
+  it('Verwandte (optional): Personen bleiben unverändert, niemand wird zur Verwandten', () => {
+    const old = { ...seed(), version: 38 } as Record<string, unknown>;
+    const before = structuredClone(old.members);
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.members).toEqual(before);
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

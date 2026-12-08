@@ -120,6 +120,14 @@ describe('Sync mit Google (simuliert)', () => {
     expect((await t.call('GET', `/events?${range}`, { cookie: admin })).json.some((e: { title: string }) => e.title === 'Training')).toBe(true);
   });
 
+  it('Anbieter fällt ganz aus: nach fehlgeschlagenem Speichern bleiben die bekannten Termine sichtbar', async () => {
+    expect((await t.call('GET', `/events?${range}`, { cookie: admin })).json.some((e: { title: string }) => e.title === 'Zahnarzt')).toBe(true);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' }))));
+    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-05T16:00:00Z', end: '2026-12-05T17:00:00Z', writeId: 'formular-1234567890ab' };
+    expect((await t.call('POST', '/sync/events', { cookie: admin, body })).status).toBe(502);
+    expect((await t.call('GET', `/events?${range}`, { cookie: admin })).json.some((e: { title: string }) => e.title === 'Zahnarzt')).toBe(true);
+  });
+
   it('Netzfehler nach Verbinden/Neu laden: kein „neuer Versuch in 1 Minute“ (da wiederholt nichts)', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('fetch failed'))));
     const r = await t.call('POST', '/sync/accounts/acc1/refresh', { cookie: admin });

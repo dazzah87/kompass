@@ -88,6 +88,37 @@ describe('npm run update: Pakete und Sperre', () => {
     expect(left()).toEqual([]);
   });
 
+  it('verwaiste Sperre, die ein anderes Update gerade übernimmt ⇒ zweites bricht ab statt mitzulaufen', () => {
+    const other = spawn('bash', ['-c', 'sleep 30; :', 'update.sh']);
+    try {
+      lockTo(999999999);
+      symlinkSync(String(other.pid), join(work, '.update', 'takeover')); // der andere ist mitten in der Übernahme
+      publish();
+      const r = update();
+      expect(r.code).toBe(1);
+      expect(r.out).toContain('Es läuft schon ein Update');
+      expect(stand()).toBe('alt');
+    } finally { other.kill(); }
+  });
+
+  it('Sperre ist eine kaputte Datei statt eines Verweises ⇒ wird trotzdem übernommen', () => {
+    mkdirSync(join(work, '.update'), { recursive: true });
+    writeFileSync(join(work, '.update', 'lock'), 'kaputt');
+    publish();
+    const r = update();
+    expect(r.code, r.out).toBe(0);
+    expect(left()).toEqual([]);
+  });
+
+  it('Übernahme-Zeichen eines abgestürzten Updates ⇒ wird weggeräumt, Update läuft', () => {
+    lockTo(999999999);
+    symlinkSync('999999998', join(work, '.update', 'takeover'));
+    publish();
+    const r = update();
+    expect(r.code, r.out).toBe(0);
+    expect(left()).toEqual([]);
+  });
+
   it.skipIf(!existsSync('/proc/self/cmdline'))('Nummer der Sperre gehört nach einem Neustart einem fremden Prozess ⇒ trotzdem übernommen', () => {
     const other = spawn('sleep', ['30']);
     try {

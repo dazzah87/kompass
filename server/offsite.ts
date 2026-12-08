@@ -6,6 +6,7 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
+import { limited } from './passwords.ts';
 import { keyText } from './secretBox.ts';
 import { today } from './config.ts';
 import type { BackupStatus } from '../shared/problems.ts';
@@ -34,7 +35,7 @@ const opts = (c: Cost) => ({ ...c, maxmem: 2 * 128 * c.N * c.r + 1024 * 1024 });
 const key = (password: string, salt: Buffer, c: Cost) => scryptSync(password, salt, 32, opts(c));
 /** Schlüssel im Hintergrund ableiten (~0,3 s) – der Server bleibt dabei ansprechbar */
 const keyAsync = (password: BinaryLike, salt: Buffer, c: Cost) =>
-  new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, opts(c), (err, k) => (err ? fail(err) : ok(k))));
+  limited(() => new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, opts(c), (err, k) => (err ? fail(err) : ok(k)))));
 
 /** Aufbau: KOMPASS2 | log2(N), r, p (je 1 Byte) | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten.
  *  Kopf (Kennung + Werte) ist als „zusätzliche Daten“ im Prüfwert enthalten. */

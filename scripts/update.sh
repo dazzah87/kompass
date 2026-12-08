@@ -33,10 +33,23 @@ main() {
   }
   if ! ln -s "$$" .update/lock 2>/dev/null; then
     local other; other="$(readlink .update/lock 2>/dev/null || true)"
+    # Sperre gerade freigegeben (anderes Update fertig): normal neu anlegen statt übernehmen – „mv -f“ unten könnte sonst
+    # die Sperre eines dritten Updates überschreiben, das sie inzwischen angelegt hat
+    if [ -z "$other" ] && [ ! -e .update/lock ] && [ ! -L .update/lock ]; then ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"; fi
+  fi
+  if [ "$(readlink .update/lock 2>/dev/null || true)" != "$$" ]; then
     update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update – ist sicher keins mehr aktiv: rm .update/lock"
-    # Umbenennen statt löschen: von zwei gleichzeitigen Übernahmen gewinnt nur eine
-    mv .update/lock ".update/lock-alt-$$" 2>/dev/null && rm -f ".update/lock-alt-$$"
-    ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+    # Übernehmen nur mit eigenem Übernahme-Zeichen („ln -s“ gelingt nur einem) und danach erneut prüfen: sonst könnte ein
+    # zweites Update, das dieselbe verwaiste Sperre gesehen hat, die frisch übernommene Sperre des ersten wegräumen
+    local taker; taker="$(readlink .update/takeover 2>/dev/null || true)"
+    if [ -n "$taker" ] && ! update_alive "$taker"; then rm -f .update/takeover; fi # Übernahme brach selbst ab
+    ln -s "$$" .update/takeover 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+    if [ "$(readlink .update/lock 2>/dev/null || true)" != "$other" ]; then
+      rm -f .update/takeover
+      fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+    fi
+    ln -s "$$" ".update/lock-neu-$$" && mv -f ".update/lock-neu-$$" .update/lock
+    rm -f .update/takeover
     echo "(Sperre eines abgebrochenen Updates entfernt)"
   fi
   # Pakete der laufenden Version: beiseitelegen, zurücklegen, verwerfen

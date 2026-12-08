@@ -25,6 +25,12 @@ describe('migrate', () => {
     expect(db.users).toEqual([]);
   });
 
+  it('Datei ohne oder mit unbekannter Version (fremd, beschädigt): Fehler statt halb aufgefüllter Daten, die als aktuell gälten', () => {
+    expect(() => migrate({ settings: {} })).toThrow(/Datenversion/);
+    expect(() => migrate({ version: 0, settings: {} })).toThrow(/Datenversion/);
+    expect(() => migrate({ version: 'v1', settings: {} })).toThrow(/Datenversion/);
+  });
+
   it('sehr alte, fast leere Datei: fehlende Listen werden angelegt, nichts stürzt ab', () => {
     const db = migrate({ version: 1, settings: {} });
     expect(db.version).toBe(DB_VERSION);

@@ -4,7 +4,7 @@ import { normalizeReminders } from '../shared/reminders.ts';
 import { normalizeSettings } from '../shared/settings.ts';
 import { SOFT_TO_STRONG } from '../shared/palette.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
-import type { Db } from './schema.ts';
+import { DB_VERSION, type Db } from './schema.ts';
 
 /** Schritt von Version n nach n + 1 (1 … 20 in server/migrationsLegacy.ts) */
 export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
@@ -83,6 +83,8 @@ export function migrate(raw: Old): Db {
     step(db, raw);
     db.version += 1;
   }
+  // Ohne bekannte Version liefe kein Schritt – die Datei gälte dann als aktuell, obwohl ihr Aufbau unbekannt ist
+  if (db.version !== DB_VERSION) throw new Error(`Unbekannte Datenversion ${JSON.stringify(db.version ?? null)} – Datei stammt nicht aus Kompass oder ist beschädigt`);
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
   for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
   db.holidayCache ??= null;

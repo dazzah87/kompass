@@ -3,15 +3,17 @@ import { Hono } from 'hono';
 import type { Meal, MealSlot } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, save } from '../store.ts';
-import { f, json } from '../validate.ts';
+import { f, json, query } from '../validate.ts';
 import { bad, isDateKey, ok, str, wallPin } from './util.ts';
 
 const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 
 export const mealRoutes = new Hono<Env>()
-  .get('/meals', (c) => {
-    const from = c.req.query('from') ?? '0000-00-00';
-    const to = c.req.query('to') ?? '9999-99-99';
+  .get('/meals', query({ from: f.string(), to: f.string() }), (c) => {
+    const q = c.req.valid('query');
+    if ((q.from !== undefined && !isDateKey(q.from)) || (q.to !== undefined && !isDateKey(q.to))) return bad(c, 'from/to ungültig');
+    const from = q.from ?? '0000-00-00';
+    const to = q.to ?? '9999-99-99';
     return c.json(getDb().meals.filter((m) => m.date >= from && m.date <= to));
   })
 

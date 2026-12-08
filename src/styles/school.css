@@ -38,7 +38,7 @@
 .tt-cell.edit input.room { height: 44px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .tt-line { flex-direction: row; align-items: baseline; gap: var(--space-5); margin-bottom: var(--space-3); padding: var(--space-6) var(--space-7); }
 .tt-line b { font-size: var(--fs-2xl); flex: 1; }
-.tt-line .tt-n { font-weight: var(--fw-bold); opacity: .82; width: 22px; }
+.tt-line .tt-n { font-weight: var(--fw-bold); opacity: .85; width: 22px; }
 .tt-line .t { font-variant-numeric: tabular-nums; }
 .tt-free-row { padding: var(--space-8); margin-bottom: var(--space-3); }
 /* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */

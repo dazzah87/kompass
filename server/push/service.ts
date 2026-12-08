@@ -86,7 +86,7 @@ export async function runCheck(check: () => Promise<unknown> = checkReminders): 
     await check();
     checkError = null;
   } catch (e) {
-    const message = (e as Error).message;
+    const message = (e as Error).message.slice(0, 200); // begrenzt: geht an alle Eltern-Logins
     checkError = { since: checkError?.since ?? new Date().toISOString(), message };
     console.warn(`Erinnerungen: ${message}`);
   }

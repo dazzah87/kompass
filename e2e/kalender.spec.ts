@@ -1,6 +1,7 @@
 // Kalender: Ansichten (Tag, Woche, 2 Wochen, Monat, iPhone-Liste), Termine anlegen/ziehen/wischen, Überschneidungen, Karte.
 import { join } from 'node:path';
-import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, adminApi, expectTidyHeader, freshData, noon } from './helpers.ts';
+import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, adminApi, expectTidyHeader, freshData, noon, trackFetches, fetchCount } from './helpers.ts';
+import { UNDO_MS } from '../src/lib/undo.ts';
 
 freshData();
 // Jeder Test beginnt mit demselben Datenstand: Termine früherer Tests (gleiche Uhrzeit, Überschneidungen) machten
@@ -605,6 +606,8 @@ test.describe('Kalender', () => {
   });
 
   test('Rückgängig: gelöschter Termin verschwindet sofort und kommt zurück', async ({ page }) => {
+    await page.clock.install({ time: noon() }); // Frist für „Rückgängig“ vorspulen statt 6,5 s zu warten
+    await trackFetches(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.evaluate(() => {
@@ -620,7 +623,8 @@ test.describe('Kalender', () => {
     await expect(blk).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(blk).toHaveCount(1);
-    await page.waitForTimeout(6500); // Rückgängig: nichts gelöscht
+    await page.clock.runFor(UNDO_MS + 500);
+    expect(await fetchCount(page, /^DELETE \/api\/events\//), 'Rückgängig: nichts gelöscht').toBe(0);
     await page.reload();
     await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await expect(blk).toHaveCount(1);

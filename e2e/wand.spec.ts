@@ -80,6 +80,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.setViewportSize(IPAD);
     const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
     await adminApi('/todos', { title: 'Schulranzen packen', list: 'chores', memberId: members[2]!.id, repeat: 'school' });
+    await adminApi('/todos', { title: 'Zähne putzen', list: 'chores', memberId: members[2]!.id, repeat: 'daily' }); // jeden Tag: zeigt „Liste fertig“
     const dayOf = async (iso: string) => {
       await page.clock.setSystemTime(new Date(iso));
       await page.goto('/#/calendar');
@@ -87,8 +88,9 @@ test.describe('Wand-Display (Kinder)', () => {
       await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
       await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem', { name: members[2]!.name }).click();
       const day = page.getByRole('dialog', { name: /Mein Tag/ });
-      await expect(day).toBeVisible();
-      await page.waitForTimeout(400); // Kalender (Feiertage) geladen
+      // Erst wenn die Liste steht, sagt „nicht da“ etwas. Solange die Feiertage fehlen, gilt jeder Tag als Schultag –
+      // die Karte erscheint dann erst und verschwindet mit den Feiertagen, darauf wartet toHaveCount(0)
+      await expect(day.locator('.kid-card', { hasText: 'Zähne putzen' })).toBeVisible();
       return day.locator('.kid-card', { hasText: 'Schulranzen packen' });
     };
     await expect(await dayOf('2026-12-07T12:00:00')).toBeVisible(); // Montag

@@ -1,5 +1,6 @@
 // Aufgaben & Listen: Spalten je Person, Rückgängig, „Mein Tag“, Vorlagen, Stufen.
-import { swipeLeft, test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+import { swipeLeft, test, expect, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount } from './helpers.ts';
+import { UNDO_MS } from '../src/lib/undo.ts';
 
 freshData();
 
@@ -180,6 +181,8 @@ test.describe('Aufgaben & Listen', () => {
   });
 
   test('Sterne auf 0: Eltern setzen in Einstellungen → Kinder neu an, mit Rückgängig', async ({ page }) => {
+    await page.clock.install({ time: noon() }); // Frist für „Rückgängig“ vorspulen statt 6,5 s zu warten
+    await trackFetches(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     // einen Stern geben: Aufgabe „Duschen“ (neue Vorlage) für die erste Person anlegen und abhaken
@@ -199,10 +202,13 @@ test.describe('Aufgaben & Listen', () => {
     const reset = card.getByRole('button', { name: 'Auf 0 setzen' }).first();
     await reset.click();
     await page.getByRole('button', { name: 'Rückgängig' }).click();
-    await page.waitForTimeout(6500);
+    await page.clock.runFor(UNDO_MS + 500);
+    expect(await fetchCount(page, /^POST .*\/reset$/), 'Rückgängig: kein Zurücksetzen abgeschickt').toBe(0);
     expect(await total()).toBeGreaterThan(0); // Rückgängig: nichts verloren
     await reset.click();
-    await expect.poll(total, { timeout: 10_000 }).toBe(0);
+    await page.clock.runFor(UNDO_MS + 500);
+    expect(await fetchCount(page, /^POST .*\/reset$/)).toBe(1);
+    await expect.poll(total).toBe(0);
     await expect(card).toHaveCount(0); // ohne Sterne kein Eintrag mehr
     await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
       Promise.all(ts.filter((t) => t.title === 'Duschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));

@@ -2,7 +2,8 @@
 import { createECDH, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon } from './helpers.ts';
+import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount } from './helpers.ts';
+import { UNDO_MS } from '../src/lib/undo.ts';
 
 freshData();
 
@@ -679,6 +680,8 @@ test.describe('Einstellungen', () => {
 
 
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
+    await page.clock.install({ time: noon() }); // Frist für „Rückgängig“ vorspulen statt 6,5 s zu warten
+    await trackFetches(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Familie' }).click();
@@ -687,7 +690,8 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('button', { name: /Nutzer 2/ })).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(page.getByRole('button', { name: /Nutzer 2/ })).toBeVisible();
-    await page.waitForTimeout(6500); // nach Ablauf der Frist darf nichts geloescht worden sein
+    await page.clock.runFor(UNDO_MS + 500);
+    expect(await fetchCount(page, /^DELETE \/api\/members\//), 'nach Ablauf der Frist nichts gelöscht').toBe(0);
     const members = await page.request.get('/api/members').then((r) => r.json());
     expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
   });

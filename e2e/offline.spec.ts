@@ -73,7 +73,8 @@ test.describe('Letzter Stand bei Ausfall', () => {
       // Gegenprobe wie bei einem Ausfall: ohne Kompass-Rechner zeigt das Gerät keine Familiendaten mehr
       await page.route('**/api/**', (r) => r.abort('connectionrefused'));
       await page.reload();
-      await page.waitForTimeout(1500);
+      // fertig geladen: Anmeldestatus nach drei Wiederholungen (1 + 2 + 4 s) aufgegeben, kein gemerkter Stand
+      await expect(page.getByText('Kompass-Rechner nicht erreichbar …')).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText('Offline heute')).toHaveCount(0);
       await page.unroute('**/api/**');
     } finally {

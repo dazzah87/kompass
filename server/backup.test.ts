@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
 import { createApp } from './app';
-import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, SAVE_ERROR_REPEAT_MS, save, saveStatus, seed, writeAtomic } from './store';
+import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, SAVE_ERROR_REPEAT_MS, save, saveStatus, seed } from './store';
+import { writeAtomic } from './writeAtomic.ts';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
 

@@ -1,19 +1,17 @@
-// Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern.
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+// Datenbank (eine JSON-Datei): laden, migrieren, gebuendelt und atomar speichern, Sicherungsstatus.
+// Fachliches liegt daneben: Personen server/people.ts, Aufgaben-Pflege server/todoMaintenance.ts.
+import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { nextFreePastel } from '../shared/palette.ts';
-import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
+import type { Topic } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
 import { offsiteBackup } from './offsite.ts';
 import { migrate } from './migrations.ts';
-import { DB_VERSION, seed, uid, type Db } from './schema.ts';
-import { maintainTodoData } from './todoMaintenance.ts';
+import { DB_VERSION, seed, type Db } from './schema.ts';
+import { writeAtomic } from './writeAtomic.ts';
 
 export { migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
-
-export const publicUser = ({ passwordHash: _p, ...u }: UserPrivate): User => u;
 
 let db: Db;
 let dbFile = '';
@@ -86,22 +84,6 @@ export const saveStatus = () => saveError;
 let localBackupError: string | null = null;
 export const localBackupStatus = () => localBackupError;
 
-/** Schreibt erst eine Zwischendatei, zwingt sie auf die Platte (fsync) und ersetzt dann in einem Schritt:
- *  Strom weg oder Absturz mitten im Schreiben lässt die bisherige db.json heil. */
-export function writeAtomic(file: string, text: string) {
-  const tmp = `${file}.tmp`;
-  try {
-    const fd = openSync(tmp, 'w', 0o600); // enthaelt Passwort-Hashes
-    // writeFileSync schreibt so lange, bis alles drin ist (writeSync allein darf bei fast voller Platte still kürzen)
-    try { writeFileSync(fd, text); fsyncSync(fd); } finally { closeSync(fd); }
-    renameSync(tmp, file);
-  } catch (e) {
-    // halbe Zwischendatei nicht liegen lassen (belegt sonst Platz auf voller Platte); der eigentliche Fehler bleibt der gemeldete
-    try { rmSync(tmp, { force: true }); } catch { /* z. B. Ordner schreibgeschützt: Grund steht schon in e */ }
-    throw e;
-  }
-}
-
 /** Sicherungen laufen nebenher: ihre Fehler landen nur im Log und stören Laden und Speichern nie */
 function backupQuietly() {
   try { dailyBackup(DATA_DIR, dbFile); localBackupError = null; } catch (e) {
@@ -165,16 +147,4 @@ export function flush(): boolean {
   if (lazyTimer) clearTimeout(lazyTimer);
   lazyTimer = null;
   return db ? persistNow() : true;
-}
-
-/** Legt eine Person mit der naechsten freien Pastellfarbe an. */
-export function createMember(name: string, emoji = ''): Member {
-  const m: Member = { id: uid(), name: name.slice(0, 30), emoji, color: nextFreePastel(db.members.map((x) => x.color)) };
-  db.members.push(m);
-  return m;
-}
-
-/** Aufgaben pflegen (server/todoMaintenance.ts) und bei Änderung speichern. */
-export function maintainTodos(now = new Date()) {
-  if (maintainTodoData(db, now)) save('todos');
 }

@@ -1,6 +1,7 @@
 // API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Essen, Suche) ueber die echte App.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getDb, maintainTodos } from './store';
+import { getDb } from './store';
+import { maintainTodos } from './todoMaintenance.ts';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;

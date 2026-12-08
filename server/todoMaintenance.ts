@@ -1,10 +1,12 @@
 // Aufgaben-Pflege: wiederkehrende Aufgaben zurücksetzen, alte erledigte entfernen, Sterne-Protokoll kürzen.
-// Rein (Datenstand + Zeitpunkt rein, „geändert?“ raus) – Speichern übernimmt der Aufrufer.
+// maintainTodoData ist rein (Datenstand + Zeitpunkt rein, „geändert?“ raus); maintainTodos wendet es auf den
+// geladenen Stand an und speichert bei Änderung.
 import { routineDayOffset } from '../shared/routines.ts';
 import { reopens } from '../shared/todos.ts';
 import { localDay, mondayKey } from '../shared/zone.ts';
 import { TZ } from './config.ts';
 import type { Db } from './schema.ts';
+import { getDb, save } from './store.ts';
 
 const DAY_MS = 86400_000;
 /** Sterne-Protokoll: Wochen-Sterne brauchen 5 Wochen, Stufen rechnen mit starTotals. Aber länger als erledigte
@@ -38,4 +40,9 @@ export function maintainTodoData(db: Pick<Db, 'todos' | 'todoLog' | 'settings'>,
   db.todoLog = db.todoLog.filter((l) => l.day >= keepFrom);
   if (db.todoLog.length !== logBefore) changed = true;
   return changed;
+}
+
+/** Aufgaben im geladenen Datenstand pflegen und bei Änderung speichern. */
+export function maintainTodos(now = new Date()) {
+  if (maintainTodoData(getDb(), now)) save('todos');
 }

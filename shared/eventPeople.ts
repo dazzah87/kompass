@@ -54,3 +54,7 @@ export function withPeople(map: EventPeople, target: PeopleTarget, memberIds: st
 /** Alle Einträge eines Kontos bzw. Kalender-Links entfernen (getrennt/gelöscht) */
 export const withoutSource = (map: EventPeople, accountId: string): EventPeople =>
   Object.fromEntries(Object.entries(map).filter(([k]) => !k.startsWith(`${accountId}:`)));
+
+/** Person gelöscht: aus allen Wahlen streichen (leere Wahl = ganze Familie, wie bei eigenen Terminen) */
+export const withoutMember = (map: EventPeople, memberId: string): EventPeople =>
+  Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.memberIds.includes(memberId) ? { ...v, memberIds: v.memberIds.filter((m) => m !== memberId) } : v]));

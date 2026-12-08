@@ -39,6 +39,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Doku auf den Betrieb auf einem Linux-Server angepasst:** README, SECURITY, Einrichtungs- und Sync-Anleitungen sowie zwei Hinweise in der App (Sicherung am zweiten Ort, Speicherfehler) nennen den Kompass-Rechner statt nur den Mac. Beim Umzug vom Mac jetzt `service:remove` statt `service:stop` – sonst startet der alte Mac-Dienst bei der nächsten Anmeldung wieder und verschickt doppelte Erinnerungen.
 
 ### Behoben
+- **Google-Termine: Ort und Notiz lassen sich löschen.** Vorher kam ein gelöschter Ort nach dem nächsten Abgleich wieder, weil leere Felder gar nicht an Google gingen.
+- **Serie auf andere Uhrzeit gelegt:** Ausgelassene Termine bleiben ausgelassen. Vorher tauchten sie wieder auf, sobald sich nur die Uhrzeit änderte.
+- **Person gelöscht:** Sie verschwindet auch aus „Für wen?“ bei Terminen aus Online-Kalendern. Termine nur für sie gelten dann für die ganze Familie, statt still niemanden mehr zu erinnern.
+- **Login-Bremse über Tailscale:** Geräte mit privater IPv6-Adresse (wie bei Tailscale) zählen jetzt einzeln. Vorher konnte ein Gerät mit vielen Vertippern alle anderen mitsperren.
+- **„Aktualisieren“ in der Leiste** sagt jetzt Bescheid, wenn der Kompass-Rechner nicht antwortet, und startet bei Doppel-Tipp nur einen Abruf.
+- **Termin ohne Netz verschoben:** Er springt mit der Meldung „nicht verschoben“ an die alte Stelle zurück, statt dort zu stehen, wo er nicht gespeichert ist.
+- **„Verwandte“ umgeschaltet:** „Mein Tag“ und Stundenplan auf anderen Geräten passen sich sofort an.
 - **Eltern-PIN ändern sperrt sofort:** Wer die Eltern-PIN ändert oder löscht, beendet damit auch einen gerade laufenden Eltern-Modus am Wand-iPad. Vorher blieb er mit der alten PIN noch bis zu 15 Minuten offen.
 - **Linux-Dienst meldet nur „läuft“, wenn er wirklich läuft:** `npm run service:install` wartet kurz und prüft, ob der Dienst gleich wieder abstürzt. Es lehnt außerdem ab, was der Dienst nicht sehen könnte (Node oder Kompass unter /home bzw. /root, z. B. über nvm), Systemordner als `DATA_DIR`/`BACKUP_DIR` sowie ungültige Angaben in `KOMPASS_USER`/`KOMPASS_HOST`.
 - **Kalender-Name wird nicht mehr still gekürzt:** Unter „Bearbeiten“ darf der Name so lang sein wie das Konto (80 Zeichen), etwa eine lange E-Mail-Adresse.

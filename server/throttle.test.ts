@@ -58,6 +58,9 @@ describe('Flut und IPv6', () => {
     expect(ipKey('2001:0db8:0001:0002:ffff:1:2:3')).toBe('2001:db8:1:2::/64');
     expect(ipKey('fe80::1')).toBe('fe80:0:0:0::/64');
     expect(ipKey('192.168.1.5')).toBe('192.168.1.5');
+    // Tailscale (privat, fc00::/7): jedes Gerät zählt für sich, sonst sperrt ein Gerät alle
+    expect(ipKey('fd7a:115c:a1e0:ab12:4843:cd96:6258:b240')).not.toBe(ipKey('fd7a:115c:a1e0:ab12:4843:cd96:6263:1a47'));
+    expect(ipKey('FD7A:115C:A1E0::1')).toBe('fd7a:115c:a1e0::1');
   });
 });
 

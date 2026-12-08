@@ -29,7 +29,10 @@ describe('Personen', () => {
   });
 
   it('löschen: Kalender der Person weg, Termine/Aufgaben bleiben für die Familie', async () => {
-    await send('POST', '/calendars', { provider: 'google', url: 'https://calendar.google.com/a.ics', memberId: 'm-1' });
+    const own = (await send('POST', '/calendars', { provider: 'google', url: 'https://calendar.google.com/a.ics', memberId: 'm-1' })).json;
+    // „Für wen?“: Wahl an einem Termin ihres Kalenders und eine bei einem fremden Termin mit ihr
+    const end = '2099-01-01T00:00:00Z';
+    getDb().eventPeople = { [`${own.id}:x`]: { memberIds: ['m-1'], end }, 'fremd:y': { memberIds: ['m-1', 'm-2'], end }, 'fremd:z': { memberIds: ['m-1'], end } };
     const ev = (await send('POST', '/events', { title: 'Arzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberIds: ['m-1', 'm-2'] })).json;
     const todo = (await send('POST', '/todos', { title: 'Müll', list: 'chores', memberId: 'm-1' })).json;
     await send('DELETE', '/members/m-1');
@@ -37,6 +40,9 @@ describe('Personen', () => {
     expect(db.calendars.some((c) => c.memberId === 'm-1')).toBe(false);
     expect(db.events.find((e) => e.id === ev.id)?.memberIds).toEqual(['m-2']);
     expect(db.todos.find((x) => x.id === todo.id)?.memberId).toBeNull();
+    expect(db.eventPeople[`${own.id}:x`]).toBeUndefined(); // Kalender weg ⇒ seine Wahlen weg
+    expect(db.eventPeople['fremd:y']?.memberIds).toEqual(['m-2']);
+    expect(db.eventPeople['fremd:z']?.memberIds).toEqual([]); // nur sie ⇒ ganze Familie
   });
 });
 

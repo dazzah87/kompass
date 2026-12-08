@@ -10,6 +10,9 @@ import { getDb, save } from '../store.ts';
 import { createMember } from '../people.ts';
 import { f, json, whole } from '../validate.ts';
 import { removePhoto } from './photos.ts';
+import { withoutMember, withoutSource } from '../../shared/eventPeople.ts';
+import { invalidate } from '../calendar.ts';
+import { clearCache } from '../sync/service.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 
 /** Familienweite Einstellungen und Personen */
@@ -63,7 +66,8 @@ export const familyRoutes = new Hono<Env>()
     }
     // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
     if (b.relative !== undefined) { if (b.relative) m.relative = true; else delete m.relative; }
-    save('members', 'events');
+    // „Verwandte“ ändert „Mein Tag“, Sterne und Stundenplan – offene Geräte sollen das sofort sehen
+    save('members', 'events', ...(b.relative !== undefined ? (['todos', 'timetables'] as const) : []));
     return c.json(m, 200);
   })
 
@@ -73,8 +77,12 @@ export const familyRoutes = new Hono<Env>()
     const id = c.req.param('id');
     db.members = db.members.filter((m) => m.id !== id);
     removePhoto(id);
+    // Konten und Kalender-Links der Person fallen weg – samt ihrer „Für wen?“-Wahlen und Zwischenspeicher
+    for (const k of db.calendars.filter((x) => x.memberId === id)) { db.eventPeople = withoutSource(db.eventPeople, k.id); invalidate(k.id); }
+    for (const a of db.accounts.filter((x) => x.memberId === id)) { db.eventPeople = withoutSource(db.eventPeople, a.id); clearCache(a.id); }
     db.calendars = db.calendars.filter((k) => k.memberId !== id);
     db.accounts = db.accounts.filter((a) => a.memberId !== id);
+    db.eventPeople = withoutMember(db.eventPeople, id);
     db.timetables = db.timetables.filter((t) => t.memberId !== id);
     for (const list of [db.todos, db.users] as { memberId: string | null }[][]) {
       list.forEach((x) => { if (x.memberId === id) x.memberId = null; });

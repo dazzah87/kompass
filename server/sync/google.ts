@@ -28,7 +28,8 @@ const time = (iso: string, allDay: boolean): GTime & { timeZone?: string } => (a
 export function toGoogle(ev: EventWrite, withRecurrence: boolean) {
   const rrule = toRRule(ev.repeat, ev.repeatUntil, ev.allDay);
   return {
-    summary: ev.title, location: ev.location || undefined, description: ev.notes || undefined,
+    // Leere Felder als '' senden: PATCH lässt fehlende Felder stehen – sonst ließe sich ein Ort nie löschen
+    summary: ev.title, location: ev.location ?? '', description: ev.notes ?? '',
     start: time(ev.start, ev.allDay), end: time(ev.end, ev.allDay),
     ...(withRecurrence && rrule ? { recurrence: [`RRULE:${rrule}`] } : {}),
   };

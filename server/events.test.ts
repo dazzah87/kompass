@@ -44,6 +44,10 @@ describe('parseEvent', () => {
     expect(parseEvent({ title: 'Neu' }, prev)).toMatchObject({ v: { title: 'Neu', memberIds: ['m-1'], repeat: 'weekly', skip: ['2026-12-11'] } });
     expect(parseEvent({ repeat: 'daily' }, prev)).toMatchObject({ v: { skip: [] } });
     expect(parseEvent({ repeat: 'none' }, prev)).toMatchObject({ v: { repeatUntil: null } });
+    // Nur andere Uhrzeit (17 ⇒ 18 Uhr, andere ISO-Schreibweise): ausgelassene Tage bleiben ausgelassen
+    expect(parseEvent({ start: '2026-12-04T10:00:00Z', end: '2026-12-04T11:00:00Z' }, prev)).toMatchObject({ v: { skip: ['2026-12-11'] } });
+    // Anderer Starttag: Ausnahmen passen nicht mehr
+    expect(parseEvent({ start: '2026-12-05T09:00:00Z', end: '2026-12-05T10:00:00Z' }, prev)).toMatchObject({ v: { skip: [] } });
   });
 
   it('Urlaub: Häkchen wird gespeichert, bleibt beim Bearbeiten, lässt sich abwählen; sonst nicht gesetzt', () => {

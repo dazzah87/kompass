@@ -15,13 +15,14 @@ export const setHashTestCost = (c: Cost | null = null) => {
 /** Obergrenze beim Pruefen: ein manipulierter Hash soll den Server nicht mit Riesenwerten lahmlegen */
 const MAX = { N: 2 ** 18, r: 16, p: 4 };
 /** Hoechstens so viele Berechnungen gleichzeitig (je 128 MiB) – viele Login-Versuche auf einmal stauen sich,
- *  statt Speicher und Rechen-Threads (auch fuer Dateien) zu belegen */
+ *  statt Speicher und Rechen-Threads (auch fuer Dateien) zu belegen. Gilt auch fuer den Schluessel der
+ *  Zweitsicherung (server/offsite.ts), damit Sicherung und Logins zusammen nicht mehr als PARALLEL belegen. */
 const PARALLEL = 2;
 let running = 0;
 const waiting: (() => void)[] = [];
 /** Für Tests: laufende und wartende Berechnungen */
 export const hashQueue = () => ({ running, waiting: waiting.length });
-async function limited<T>(job: () => Promise<T>): Promise<T> {
+export async function limited<T>(job: () => Promise<T>): Promise<T> {
   if (running >= PARALLEL) await new Promise<void>((go) => waiting.push(go));
   running++;
   try { return await job(); } finally { running--; waiting.shift()?.(); }

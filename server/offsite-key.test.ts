@@ -24,3 +24,13 @@ it('die verschlüsselte Tageskopie enthält den Schlüssel aus data/secret.key',
   expect(keyText(dir)).toBeTruthy();
   expect(bundle.key).toBe(keyText(dir));
 });
+
+it('Schlüssel der Zweitsicherung teilt sich die scrypt-Grenze mit den Logins (zählt als laufende Berechnung)', async () => {
+  const { encrypt } = await import('./offsite.ts');
+  const { hashQueue } = await import('./passwords.ts');
+  const before = hashQueue().running;
+  const job = encrypt(Buffer.from('x'), 'ein-langes-passwort');
+  expect(hashQueue().running).toBe(before + 1);
+  await job;
+  expect(hashQueue().running).toBe(before);
+});

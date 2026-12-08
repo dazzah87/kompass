@@ -8,7 +8,7 @@ import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { parseEvent } from '../events.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
-import { f, json, whole } from '../validate.ts';
+import { f, json, query, whole } from '../validate.ts';
 import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
 import { lockedWall } from '../elevation.ts';
 import { today } from '../config.ts';
@@ -21,9 +21,10 @@ export const MAX_RANGE_DAYS = 400;
 /** Termine lesen (alle Quellen) und eigene Termine/Serien bearbeiten. Lesen alle; am Wand-iPad Anlegen nur, wenn Kinder dürfen,
  *  Ändern/Löschen nur im Eltern-Modus. Ausführliche Prüfung eines Termins: parseEvent (server/events.ts) */
 export const eventRoutes = new Hono<Env>()
-  .get('/events', async (c) => {
-    const from = new Date(c.req.query('from') ?? '');
-    const to = new Date(c.req.query('to') ?? '');
+  .get('/events', query({ from: f.string(), to: f.string() }), async (c) => {
+    const q = c.req.valid('query');
+    const from = new Date(q.from ?? '');
+    const to = new Date(q.to ?? '');
     // höchstens gut 13 Monate (Urlaubsansicht zeigt ein Jahr) – schützt vor Riesen-Abfragen
     if (Number.isNaN(+from) || Number.isNaN(+to) || to < from || +to - +from > MAX_RANGE_DAYS * 86400_000) return bad(c, 'from/to ungültig');
     return c.json(await getEvents(from, to), 200);

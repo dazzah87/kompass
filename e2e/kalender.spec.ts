@@ -96,6 +96,31 @@ test.describe('Kalender', () => {
     await expect(page.locator('.blk', { hasText: 'Elternabend Klasse 3' }).first()).toBeVisible();
   });
 
+  test('Zweimal kurz hintereinander ziehen: kein Schein-Konflikt mit der eigenen ersten Verschiebung', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Zweimal-Zug', 8, 0, 60);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const blk = page.locator('.blk', { hasText: 'Zweimal-Zug' });
+    await blk.scrollIntoViewIfNeeded();
+    // Neuladen der Termine nach dem ersten Zug kommt erst spät an (langsames Netz)
+    await page.route('**/api/events?*', async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue().catch(() => {}); });
+    const drag = async () => {
+      const box = (await blk.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + 10);
+      await page.mouse.down();
+      await page.waitForTimeout(600);
+      await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
+      await page.mouse.up();
+    };
+    await drag();
+    await expect(page.locator('.toast')).toContainText('09:00–10:00');
+    await drag();
+    await expect(page.locator('.toast')).toContainText('10:00–11:00');
+    await expect(page.locator('.toast')).not.toContainText('anderen Gerät');
+  });
+
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
     await page.goto('/#/calendar');

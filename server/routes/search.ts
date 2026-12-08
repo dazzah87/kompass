@@ -4,16 +4,21 @@ import type { SearchResult } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { getDb } from '../store.ts';
+import { f, query } from '../validate.ts';
 import { bad } from './util.ts';
+
+const MAX_QUERY = 100;
 
 /** Klein, ohne Akzente: "Fußball" findet "fussball", "Ärzte" findet "arzte" */
 export const fold = (s: string) => s.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 
 export const searchRoutes = new Hono<Env>()
   /** Volltextsuche ueber Termine (-180 bis +365 Tage), Aufgaben/Listen und Essensplan */
-  .get('/search', async (c) => {
-    const q = fold((c.req.query('q') ?? '').trim());
+  .get('/search', query({ q: f.string() }), async (c) => {
+    const q = fold((c.req.valid('query').q ?? '').trim());
     if (q.length < 2) return bad(c, 'Mindestens 2 Zeichen');
+    // Jeder Suchbegriff läuft über alle Termine eines Jahres – Länge begrenzen
+    if (q.length > MAX_QUERY) return bad(c, `Höchstens ${MAX_QUERY} Zeichen`);
     const terms = q.split(/\s+/);
     const hit = (...fields: (string | undefined)[]) => {
       const text = fold(fields.filter(Boolean).join(' '));

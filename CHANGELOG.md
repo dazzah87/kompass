@@ -13,6 +13,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+- **Termin zweimal kurz hintereinander verschoben:** Das zweite Ziehen meldet keinen Schein-Konflikt mehr („anderes Gerät hat geändert“), auch wenn die neue Terminliste noch nicht da ist.
+- **Zwei Updates kurz nacheinander nach einem Absturz:** Nur eines übernimmt die verwaiste Sperre; das andere bricht mit „Es läuft schon ein Update“ ab, statt parallel loszulaufen.
+- **Fremde oder beschädigte `db.json`:** Eine Datei ohne bekannte Datenversion wird nicht mehr still als aktuell übernommen; Kompass startet mit klarer Meldung nicht.
+- **Suchparameter geprüft:** Suche höchstens 100 Zeichen, Essensplan-Zeitraum nur als Datum; alle Suchparameter laufen über die zentrale Eingabeprüfung.
+- **Schlüssel der Zweitsicherung:** zählt zur gemeinsamen Grenze von zwei gleichzeitigen scrypt-Berechnungen, damit Sicherung und viele Login-Versuche den Speicher nicht gemeinsam überlasten.
 - **Online-Kalender bremst, Termin gespeichert:** Die bekannten Termine des Kontos bleiben sichtbar (samt Erinnerungen), statt bis zum Ende der Pause zu verschwinden. Kompass fragt gleich danach einmal neu, damit der neue Termin erscheint; bremst der Anbieter weiter, verdoppelt sich die Pause wie gewohnt.
 - **Hinweise am Zahnrad auf dauerhaft offenen Geräten:** Ein gleichbleibender Ausfall (Erinnerungsprüfung, Konto, Sicherung, Ferien) erscheint jetzt, sobald seine Schonfrist um ist – vorher erst, wenn sich die Antwort des Servers änderte, am Wand-iPad also womöglich nie.
 - **Datenversion 41:** Seit die Zugangsdaten verbundener Kalender verschlüsselt in `db.json` stehen, hält die höhere Version ältere Kompass-Versionen von der Datei fern (sie meldeten sonst bei allen Konten „Zugang abgelaufen“), und das Update legt vorher die Kopie „vor-update“ an.

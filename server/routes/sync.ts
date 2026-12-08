@@ -8,7 +8,7 @@ import { SyncError, errorText } from '../sync/adapter.ts';
 import { ICLOUD_URL } from '../sync/caldav.ts';
 import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '../sync/oauth.ts';
 import { clearCache, loadCalendars, publicAccount } from '../sync/service.ts';
-import { f, json } from '../validate.ts';
+import { f, json, query } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str } from './util.ts';
 import { withoutSource } from '../../shared/eventPeople.ts';
 
@@ -35,20 +35,21 @@ export const syncRoutes = new Hono<Env>()
     redirect: { google: redirectUri('google', origin(c)), microsoft: redirectUri('microsoft', origin(c)) },
   } satisfies SyncStatus))
   .get('/sync/accounts', (c) => c.json(getDb().accounts.map(publicAccount)))
-  .get('/sync/oauth/:provider/start', manage, (c) => {
+  .get('/sync/oauth/:provider/start', manage, query({ memberId: f.string() }), (c) => {
     const p = c.req.param('provider');
     if (!isOAuthProvider(p) || !isConfigured(p)) return bad(c, 'Anbieter ist auf dem Server nicht eingerichtet (siehe docs/SYNC.md)');
-    const memberId = memberRef(c.req.query('memberId'));
+    const memberId = memberRef(c.req.valid('query').memberId);
     if (slots(memberId) >= MAX_CALENDARS_PER_MEMBER) return c.redirect(`/#/settings?sync=${encodeURIComponent(`Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`)}`);
     return c.redirect(startUrl(p, origin(c), memberId, c.get('session').id));
   })
-  .get('/sync/oauth/:provider/callback', manage, async (c) => {
+  .get('/sync/oauth/:provider/callback', manage, query({ code: f.string(), state: f.string(), error: f.string() }), async (c) => {
+    const q = c.req.valid('query');
     const p = c.req.param('provider');
     const back = (msg: string) => c.redirect(`/#/settings?sync=${encodeURIComponent(msg)}`);
     if (!isOAuthProvider(p)) return back('Unbekannter Anbieter');
-    if (c.req.query('error')) return back('Verbindung abgebrochen');
+    if (q.error) return back('Verbindung abgebrochen');
     try {
-      const r = await finish(p, c.req.query('code') ?? '', c.req.query('state') ?? '', c.get('session').id);
+      const r = await finish(p, q.code ?? '', q.state ?? '', c.get('session').id);
       // Gleiches Konto erneut verbunden? Dann Zugang erneuern statt doppelt anlegen
       const existing = getDb().accounts.find((a) => a.provider === p && a.email === r.email && a.memberId === r.memberId);
       const acc: SyncAccountPrivate = existing ?? {

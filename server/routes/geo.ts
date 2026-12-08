@@ -4,12 +4,13 @@ import { geocodable } from '../../shared/geo.ts';
 import type { Env } from '../auth.ts';
 import { geocode, tile } from '../geo.ts';
 import { getDb } from '../store.ts';
+import { f, query } from '../validate.ts';
 import { bad } from './util.ts';
 
 export const geoRoutes = new Hono<Env>()
   /** Ort → {lat, lon}; nicht gefunden oder Karte aus ⇒ {lat: null, lon: null} */
-  .get('/geo', async (c) => {
-    const q = geocodable(c.req.query('q'));
+  .get('/geo', query({ q: f.string() }), async (c) => {
+    const q = geocodable(c.req.valid('query').q);
     if (!q) return bad(c, 'Kein Ort');
     if (!getDb().settings.calendar.map) return c.json({ lat: null, lon: null });
     try {

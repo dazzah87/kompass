@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Sicherheit und Betrieb
+- **Login für ein Kind:** Unter Verwaltung → „Neues Login“ warnt Kompass, wenn die gewählte Person als Kind zählt – ein Login hat immer Elternrechte (Eltern-PIN, Einstellungen), Kinder nutzen das Wand-iPad.
 - **Anmelde-Cookie und HSTS:** Mit `PUBLIC_URL=https://…` immer als „nur über https“ gesetzt – unabhängig davon, ob der Proxy `X-Forwarded-Proto` mitschickt.
 - **Update als root** (`kompass-update`): Installationsskripte der Pakete laufen nicht mehr (`npm ci --ignore-scripts`).
 - **iCloud/CalDAV:** Das Passwort folgt Weiterleitungen nur zum eingetragenen Server und dessen Unteradressen (bei iCloud zu `*.icloud.com`), nicht mehr zu Nachbarn derselben Domain.

@@ -434,6 +434,24 @@ test.describe('Einstellungen', () => {
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
 
+  test('Verwaltung: Login für ein Kind zeigt eine Warnung (Kinder haben keine eigene Rolle)', async ({ page }) => {
+    await erweitert(page);
+    const kid = await adminApi('/members', { name: 'Kind 9' }) as { id: string };
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Verwaltung' }).click();
+    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Neues Login$/ }) });
+    const warn = card.getByTestId('kid-login-warn');
+    await expect(warn).toHaveCount(0);
+    await card.getByLabel('Person').selectOption(kid.id);
+    await expect(warn).toContainText('Kind 9 zählt als Kind');
+    await expect(warn).toContainText('Eltern-PIN');
+    await card.screenshot({ path: 'test-results/kind-login-warnung-ipad.png' });
+    await card.getByLabel('Rolle').selectOption('display');
+    await expect(warn).toHaveCount(0);
+    await adminApi(`/members/${kid.id}`, undefined, 'DELETE');
+  });
+
   test('Verwaltung: „Abmelden“ beim eigenen Login meldet auch dieses Gerät ab', async ({ browser }) => {
     const u = await adminApi('/users', { username: 'nutzer9', displayName: 'Nutzer 9', role: 'admin', password: 'nutzer9-passwort-1', memberId: null, createPerson: false }) as { id: string };
     const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins

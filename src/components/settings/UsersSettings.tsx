@@ -5,7 +5,8 @@ import { Trash2 } from 'lucide-react';
 import type { Role, User } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
-import { fmt } from '../../lib/date';
+import { dayKey, fmt } from '../../lib/date';
+import { kidLoginWarning } from '../../../shared/kidday';
 import { Avatar, Modal, Field } from '../ui';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { useUndo } from '../../useUndo';
@@ -48,6 +49,8 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
     setPwFor(null); setNewPw('');
   };
   const withoutLogin = members.filter((m) => !users.data?.some((u) => u.memberId === m.id));
+  const picked = withoutLogin.find((m) => m.id === f.memberId);
+  const kidWarn = kidLoginWarning(picked, f.role, dayKey(new Date()));
 
   return (
     <>
@@ -100,6 +103,11 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
               </select>
             </Field>
           </div>
+          {kidWarn && picked && (
+            <div className="note warn" role="alert" data-testid="kid-login-warn">
+              {picked.name} zählt als Kind. Ein Login hat immer Elternrechte: {picked.name} könnte damit die Eltern-PIN und alle Einstellungen ändern und sammelt keine Sterne mehr. Für Kinder besser das Wand-iPad nutzen.
+            </div>
+          )}
           <Field label="Startpasswort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
           <button className="btn" type="submit" disabled={!f.username || f.password.length < 10 || add.isPending}>Login anlegen</button>
         </form>

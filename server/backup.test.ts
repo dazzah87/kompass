@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
 import { createApp } from './app';
-import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, save, saveStatus, seed } from './store';
+import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, SAVE_ERROR_REPEAT_MS, save, saveStatus, seed } from './store';
 import { writeAtomic } from './writeAtomic.ts';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-backup-'));
@@ -34,6 +34,16 @@ describe('automatische Sicherungen', () => {
     expect(getDb().settings.familyName).toBe('Familie Nutzer 1');
     expect(readdirSync(dir).some((f) => f.startsWith('db.json.broken-'))).toBe(true);
     expect(restoredStatus()).toBe('db-2026-12-02.json'); // Hinweis in den Einstellungen
+  });
+
+  it('defekte db.json, Sicherung aus neuerer Version: Start verweigert, Datei bleibt liegen (kein leerer Neustart)', () => {
+    const dir = tmp();
+    mkdirSync(backupDir(dir), { recursive: true });
+    writeFileSync(join(backupDir(dir), 'db-2026-12-02.json'), JSON.stringify({ ...seed(), version: DB_VERSION + 1 }));
+    writeFileSync(join(dir, 'db.json'), '{ kaputt');
+    expect(() => initStore(dir)).toThrow(/neueren Kompass-Version/);
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{ kaputt');
+    expect(() => initStore(dir)).toThrow(/neueren Kompass-Version/); // auch beim nächsten Start keine leere Familie
   });
 
   it('defekte db.json ohne lesbare Sicherung: Start verweigert statt leerer Familie', () => {
@@ -105,6 +115,26 @@ describe('Speichern mit Fehler', () => {
     expect(saveStatus()).toBeNull();
     expect((await createApp().request('/api/health')).status).toBe(200);
     expect(JSON.parse(readFileSync(file, 'utf8')).settings.familyName).toBe('Familie Nutzer 2');
+  });
+  it('Fehler steht einmal im Protokoll (nicht alle 30 s), keine Zwischendatei bleibt liegen, Erholung wird gemeldet', () => {
+    const dir = tmp();
+    initStore(dir);
+    const file = join(dir, 'db.json');
+    rmSync(file);
+    mkdirSync(join(file, 'blockiert'), { recursive: true });
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    save();
+    vi.advanceTimersByTime(300 + 3 * RETRY_SAVE_MS); // erster Versuch + drei Wiederholungen
+    expect(err).toHaveBeenCalledTimes(1);
+    expect(existsSync(`${file}.tmp`)).toBe(false); // belegt auf voller Platte sonst Platz
+    vi.advanceTimersByTime(SAVE_ERROR_REPEAT_MS); // hält es an, steht es stündlich wieder drin
+    expect(err).toHaveBeenCalledTimes(2);
+    rmSync(file, { recursive: true });
+    vi.advanceTimersByTime(RETRY_SAVE_MS);
+    expect(saveStatus()).toBeNull();
+    expect(log).toHaveBeenCalledWith('Speichern von db.json klappt wieder.');
   });
   it('schreibt die Datei vollständig (auch groß und mit Umlauten) und lässt keine Zwischendatei liegen', () => {
     const file = join(tmp(), 'db.json');

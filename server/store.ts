@@ -35,6 +35,8 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       // Ohne lesbare Sicherung NICHT leer starten und die Datei liegen lassen: sonst startet der nächste Versuch
       // (launchd) mit leerer Familie, die auch die Sicherung am zweiten Ort überschreiben würde
       if (!b) throw new Error('db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)', { cause: e });
+      // Sicherung aus einer neueren Version: abbrechen, BEVOR die Datei beiseiteliegt – sonst startet der nächste Versuch leer
+      assertNotNewer(b.data);
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
       console.error('db.json war defekt und wurde beiseitegelegt:', e);
       console.error(`Stelle die letzte Sicherung wieder her: ${b.file}`);
@@ -70,6 +72,9 @@ export const getDb = () => db;
 /** Nach einem Fehler beim Speichern: so lange warten, dann erneut (Daten bleiben solange im Speicher) */
 export const RETRY_SAVE_MS = 30_000;
 let saveError: string | null = null;
+let saveErrorLoggedAt = 0;
+/** Dauert der Speicherfehler an, steht er so oft erneut im Protokoll */
+export const SAVE_ERROR_REPEAT_MS = 60 * 60_000;
 /** Beim Start war db.json defekt ⇒ aus dieser Sicherung geladen (Hinweis, bis zum nächsten Neustart) */
 let restoredFrom: string | null = null;
 export const restoredStatus = () => restoredFrom;
@@ -94,14 +99,20 @@ function persistNow(): boolean {
   try {
     writeAtomic(dbFile, JSON.stringify(db, null, 2));
   } catch (e) {
+    // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
+    const now = Date.now();
+    if (saveError !== (e as Error).message || now - saveErrorLoggedAt >= SAVE_ERROR_REPEAT_MS) {
+      console.error(`Speichern von db.json fehlgeschlagen, neuer Versuch alle ${RETRY_SAVE_MS / 1000} s:`, e);
+      saveErrorLoggedAt = now;
+    }
     saveError = (e as Error).message;
-    console.error(`Speichern von db.json fehlgeschlagen, neuer Versuch in ${RETRY_SAVE_MS / 1000} s:`, e);
     if (!timer) {
       timer = setTimeout(() => { timer = null; persistNow(); }, RETRY_SAVE_MS);
       timer.unref(); // hält den Prozess beim Beenden nicht auf
     }
     return false;
   }
+  if (saveError) console.log('Speichern von db.json klappt wieder.');
   saveError = null;
   backupQuietly();
   return true;

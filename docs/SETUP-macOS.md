@@ -32,7 +32,7 @@ Aktualisieren: `npm run update` (holt, baut, startet neu und geht bei Fehlern au
 
 | Befehl | Wirkung |
 |---|---|
-| `npm run service:status` | zeigt, ob der Server läuft und antwortet |
+| `npm run service:status` | zeigt, ob der Server läuft, antwortet und speichern kann (kann er nicht speichern: Fehlercode 1) |
 | `npm run service:stop` | hält ihn an – bis zur nächsten Anmeldung am Mac (oder bis `service:start`) |
 | `npm run service:start` | startet ihn wieder |
 | `npm run service:remove` | ganz aus: kein Autostart mehr (wieder einrichten mit `npm run service:install`) |
@@ -133,6 +133,7 @@ Bricht es ab, steht der Grund dabei. Die häufigsten:
 - **„Holen fehlgeschlagen“** – Internet prüfen; bei privatem Repository einmal `gh auth login` (GitHub-App fürs Terminal, `brew install gh`).
 - **„antwortet nicht“** – die letzten Protokollzeilen stehen darunter; vollständig: `tail -50 ~/Library/Logs/Kompass/server.log`.
 - **„↩ zurück zu …“** – die neue Version ließ sich nicht installieren, bauen oder starten. Das Update geht dann **automatisch zur vorherigen Version zurück** und startet sie wieder; Kompass läuft weiter wie vorher. Hatte die neue Version den Datenstand schon umgestellt, legt es dafür die Kopie von vor dem Update zurück (der kurze Stand danach bleibt als Sicherung in `data/backups/`). Die Zeilen darüber zeigen den Grund – bitte weitergeben. Das nächste `npm run update` versucht es erneut.
+- **„kann aber db.json nicht speichern“** – Kompass läuft, aber Änderungen landen nicht auf der Platte (meist: Platte voll). Platz schaffen (`df -h .` zeigt, wie viel frei ist); Kompass versucht es alle 30 Sekunden erneut und schreibt „Speichern von db.json klappt wieder.“ ins Protokoll. Bis dahin nicht neu starten – sonst gehen die Änderungen seit dem letzten Speichern verloren.
 - **Protokoll**: wird beim Neustart des Dienstes (also bei jedem Update) auf 5 MB begrenzt; Älteres steht in `server.log.1`.
 
 Offene Geräte (Wand-iPad, iPhones, Browser am Mac) holen sich die neue Version danach selbst: beim Öffnen oder Neuladen sofort, sonst in der nächsten Ruhepause (2 Minuten ohne Tippen). Grafiken und Seite fragt der Browser bei jedem Laden neu an. Nur das Symbol auf dem Home-Bildschirm übernimmt iOS erst, wenn man Kompass dort entfernt und neu hinzufügt.

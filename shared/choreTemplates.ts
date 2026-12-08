@@ -13,6 +13,8 @@ export const TEMPLATE_GROUPS: TemplateGroup[] = [
       { title: 'Zähne putzen abends' },
       { title: 'Duschen' },
       { title: 'Hände waschen' },
+      { title: 'Auf Toilette gehen' },
+      { title: 'Eincremen' },
       { title: 'Haare kämmen' },
       { title: 'Anziehen' },
       { title: 'Bett machen' },

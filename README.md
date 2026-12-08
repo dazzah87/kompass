@@ -34,7 +34,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 
 **Alltag**
 - Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto (neu eingerichtet: Auto – nachts dunkel), Vollbild-Kiosk; sanfte Übergänge beim Blättern und beim Wechsel Tag/Woche/Monat.
-- **Letzter Stand bei Ausfall:** Schläft der Mac oder ist das WLAN weg, zeigt jedes Gerät weiter den zuletzt geladenen Stand (dazu vorsorglich die nächsten zwei Monate) – mit Hinweis „Stand von …“. Ändern geht erst wieder mit Verbindung.
+- **Letzter Stand bei Ausfall:** Ist der Kompass-Server nicht erreichbar oder das WLAN weg, zeigt jedes Gerät weiter den zuletzt geladenen Stand (dazu vorsorglich die nächsten zwei Monate) – mit Hinweis „Stand von …“. Ändern geht erst wieder mit Verbindung.
 - Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten. **Eltern-PIN** fürs Wand-iPad: Kinder haken ab und lösen Belohnungen ein – Löschen, Ändern und Einstellungen nur nach PIN (dann 2 Minuten Eltern-Modus).
 - Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
 
@@ -42,11 +42,11 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 
 ```
  iPad an der Wand ─┐                       ┌─▶ Google / Microsoft / iCloud (Kalender)
- iPhones ──────────┼─ Tailscale ─▶ Mac ────┼─▶ OpenHolidays (Ferien), Open-Meteo (Wetter), OpenStreetMap (Karte)
+ iPhones ──────────┼─ Tailscale ─▶ Server ─┼─▶ OpenHolidays (Ferien), Open-Meteo (Wetter), OpenStreetMap (Karte)
  Kurzbefehle/API ──┘   (privat)   Kompass  └─  Daten: data/ (bleibt bei euch)
 ```
 
-Kompass läuft als kleiner Server auf einem Mac (oder Linux-Rechner). iPad und iPhones öffnen ihn im Browser
+Kompass läuft als kleiner Server auf einem Rechner, der immer an ist – einem Linux-Server (z. B. Seedbox oder VPS) oder einem Mac. iPad und iPhones öffnen ihn im Browser
 und legen ihn als App auf den Home-Bildschirm. Von unterwegs geht das über [Tailscale](https://tailscale.com) –
 privat, ohne Freigabe ins offene Internet.
 
@@ -79,7 +79,7 @@ grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
 Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
-Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
+Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Zustand, Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
 
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
 Auf einem Linux-Server (Debian, z. B. Seedbox oder VPS), der rund um die Uhr läuft: **[docs/SETUP-Linux.md](docs/SETUP-Linux.md)**.
@@ -87,7 +87,8 @@ Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
 **Update** (holt, baut, startet neu und prüft, dass die neue Version antwortet):
 ```bash
-cd ~/Developer/Kompass && npm run update
+cd ~/Developer/Kompass && npm run update     # Mac
+cd /opt/kompass && npm run update              # Linux-Server, als root (docs/SETUP-Linux.md)
 ```
 
 **Docker** (z. B. Linux-Server): `docker compose up -d --build` – Daten liegen in `./data`, Einstellungen in `.env`.
@@ -122,7 +123,7 @@ cd ~/Developer/Kompass && npm run update
 ## Technik
 
 TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
-Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 600 Unit-/API-Tests und Browser-Tests (iPad/iPhone) in GitHub Actions.
+Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 1.350 Unit-/API-Tests und gut 150 Browser-Tests (iPad/iPhone) in GitHub Actions.
 
 ## KI-Hinweis
 

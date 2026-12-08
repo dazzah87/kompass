@@ -14,10 +14,11 @@ Keine echten Namen, Termine, Kalender-Links oder Tokens mitschicken. Wir antwort
 Nur der aktuelle Stand von `main`. Aktualisieren: `npm run update` (geht bei Fehlern automatisch zur vorherigen Version zurück).
 
 ## Betrieb: Das solltest du wissen
-- **Nicht offen ins Internet stellen.** Zugriff von unterwegs über Tailscale o. ä. (siehe [docs/SETUP-macOS.md](docs/SETUP-macOS.md)).
+- **Nicht offen ins Internet stellen.** Zugriff von unterwegs über Tailscale o. ä. (siehe [docs/SETUP-Linux.md](docs/SETUP-Linux.md) bzw. [docs/SETUP-macOS.md](docs/SETUP-macOS.md)).
 - **`data/` und `.env` enthalten Geheimnisse** (Passwort-Hashes, Kalender-Zugänge, Schlüssel) – nie committen, nie teilen.
 - **Sicherung am zweiten Ort:** `BACKUP_PASSWORD` mindestens 12 Zeichen, **im Passwort-Manager aufheben** – ohne lässt sich die Sicherung nicht öffnen, mit kann jeder sie öffnen, der an den Ordner kommt.
-- **Schlüssel für Kurzbefehle/Apps** (Einstellungen → Konto) verfallen nach einem Jahr ohne Benutzung; nicht mehr gebrauchte dort widerrufen.
+- **Schlüssel für Kurzbefehle/Apps** (anlegen unter Einstellungen → Erweitert → Verwaltung) verfallen nach einem Jahr ohne Benutzung; nicht mehr gebrauchte widerrufen.
+- **Hinter einem Reverse-Proxy auf demselben Rechner** (z. B. `tailscale serve`): Kompass vertraut der Absender-Adresse, die der Proxy von `127.0.0.1` meldet. Andere Programme oder Nutzer auf demselben Server könnten diese Angabe fälschen – auf geteilten Servern nur Dienste betreiben, denen du traust.
 - **Nur für Tests – im Betrieb nie setzen:** `KOMPASS_E2E` (erlaubt das Zurücksetzen aller Daten), `ALLOW_PRIVATE_FEEDS` (erlaubt Abrufe ins Heimnetz).
   `TRUST_PROXY=1` nur, wenn wirklich ein Reverse-Proxy davor sitzt (sonst lässt sich die Login-Bremse umgehen).
 - **Was nach draußen geht** (Wetter, Feiertage, Karte, Kalender-Anbieter, Push): [README → Datenschutz](README.md#datenschutz-was-verlässt-das-haus).

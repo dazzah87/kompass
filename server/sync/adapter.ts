@@ -48,10 +48,11 @@ export class SyncError extends Error {
 export const isNetworkError = (e: unknown) =>
   e instanceof TypeError || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
 
-/** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt (Abgleich: wiederholt sich jede Minute). */
-export function errorText(e: unknown): string {
+/** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. „Neuer Versuch in 1 Minute“
+ *  nur beim Abgleich (`polling`, der laeuft wirklich jede Minute) – nach einem Tipp (Verbinden, Neu laden) wiederholt nichts. */
+export function errorText(e: unknown, polling = false): string {
   if (e instanceof Error && !isNetworkError(e)) return e.message;
-  return 'Anbieter gerade nicht erreichbar – neuer Versuch in 1 Minute';
+  return polling ? 'Anbieter gerade nicht erreichbar – neuer Versuch in 1 Minute' : 'Anbieter gerade nicht erreichbar – bitte gleich noch einmal versuchen';
 }
 
 /** Stabile Kennung aus dem Schlüssel gegen Doppelanlage: nur 0–9 und a–f (passt zu Googles „base32hex“ und als iCal-UID) */

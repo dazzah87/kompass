@@ -78,6 +78,8 @@ describe('Abruf (lokaler Testserver)', () => {
   it('bricht einen Server ab, der Byte für Byte tröpfelt (Gesamtzeit, nicht nur Pausen)', async () => {
     const t0 = Date.now();
     await expect(request(new URL(`${base}/drip`), { deadlineMs: 400 })).rejects.toThrow(/Zeitüberschreitung/);
+    // als Netzfehler erkennbar (iCloud-Sync: „vielleicht schon angekommen“ statt Rohtext)
+    await expect(request(new URL(`${base}/drip`), { deadlineMs: 400 })).rejects.toMatchObject({ name: 'TimeoutError' });
     expect(Date.now() - t0).toBeLessThan(2000);
   });
 });

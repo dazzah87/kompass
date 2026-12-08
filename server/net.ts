@@ -54,6 +54,9 @@ export interface RequestOptions { method?: string; headers?: Record<string, stri
  * Eine HTTP-Anfrage mit Zeit- und Groessenlimit; IP-Pruefung beim Verbinden (guardedLookup).
  * Weiterleitungen werden NICHT verfolgt, sondern als `location` zurueckgegeben.
  */
+/** Wie bei fetch (AbortSignal.timeout): name „TimeoutError“ – so erkennt der Sync einen Netzfehler (sync/adapter.ts) */
+const timeoutError = () => Object.assign(new Error('Zeitüberschreitung beim Abruf'), { name: 'TimeoutError' });
+
 export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse> {
   // IP-Adressen direkt in der URL loest Node nicht auf -> hier pruefen
   const host = u.hostname.replace(/^\[|\]$/g, '');
@@ -78,9 +81,9 @@ export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse>
       res.on('end', () => { clearTimeout(deadline); const data = Buffer.concat(chunks); resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] }); });
       res.on('error', (e) => { clearTimeout(deadline); reject(e); });
     });
-    const deadline = setTimeout(() => req.destroy(new Error('Zeitüberschreitung beim Abruf')), opts.deadlineMs ?? DEADLINE_MS);
+    const deadline = setTimeout(() => req.destroy(timeoutError()), opts.deadlineMs ?? DEADLINE_MS);
     deadline.unref();
-    req.on('timeout', () => req.destroy(new Error('Zeitüberschreitung beim Abruf')));
+    req.on('timeout', () => req.destroy(timeoutError()));
     req.on('error', (e) => { clearTimeout(deadline); reject(e); });
     req.end(opts.body);
   });

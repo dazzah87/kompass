@@ -29,6 +29,11 @@ export const clearCache = (accountId?: string) => {
   for (const m of [cache, pollHash]) for (const k of m.keys()) if (!accountId || k.startsWith(`${accountId}\n`)) m.delete(k);
 };
 
+/** Beim nächsten Abruf neu laden, den alten Stand aber behalten: fällt der Anbieter gerade aus, zeigt remoteEvents ihn weiter */
+export const markStale = (accountId: string) => {
+  for (const [k, e] of cache) if (k.startsWith(`${accountId}\n`)) e.at = 0;
+};
+
 /** Pro Konto hoechstens eine Erneuerung gleichzeitig (mehrere Kalender eines Kontos laden parallel). */
 const refreshing = new Map<string, Promise<void>>();
 function refreshOnce(acc: SyncAccountPrivate): Promise<void> {
@@ -54,7 +59,7 @@ export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>)
 }
 
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
-  const msg = error ? errorText(error) : null;
+  const msg = error ? errorText(error, true) : null;
   const changed = acc.lastError !== msg;
   if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;

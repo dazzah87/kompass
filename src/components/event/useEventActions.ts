@@ -7,6 +7,7 @@ import { api, type EventInput } from '../../api';
 import { useApp } from '../../ctx';
 import { eventKeys } from '../../lib/undo';
 import { useUndo } from '../../useUndo';
+import { useTapGuard } from '../../hooks/taps';
 import { dayKey, fmt } from '../../lib/date';
 import { errMsg } from '../settings/common';
 import { remoteChanges } from '../../lib/remoteSave';
@@ -44,7 +45,8 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   // Ein Schlüssel je geöffnetem Formular: nochmal „Speichern“ nach Zeitüberschreitung legt keinen zweiten Termin an.
   // getRandomValues statt randomUUID – geht auch ohne https (Wand-iPad im Heimnetz).
   const [writeId] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
-  const save = useMutation({
+  const guard = useTapGuard();
+  const saving = useMutation({
     mutationFn: ({ v, target, scope = 'one' }: { v: EventInput; target: WriteTarget | null; scope?: PeopleScope }): Promise<unknown> =>
       local ? api.updateEvent(local.id, v)
         : remote ? saveRemote(existing!, v, scope)
@@ -56,7 +58,11 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       done();
     },
     onError: (e) => setErr(errMsg(e)),
+    onSettled: () => guard.release('save'),
   });
+  // Doppel-Tipp sofort abfangen: `isPending` greift erst beim nächsten Zeichnen – zwei schnelle Tipps schickten sonst zweimal
+  type SaveArgs = Parameters<typeof saving.mutate>[0];
+  const save = { isPending: saving.isPending, mutate: (a: SaveArgs) => { if (guard.take('save')) saving.mutate(a); } };
 
   const undo = useUndo();
   /** Loeschen mit echtem Rueckgaengig: sofort ausgeblendet, nach 6 s geloescht – auch Serien in Online-Kalendern */

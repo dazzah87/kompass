@@ -56,6 +56,29 @@ test.describe('Kalender', () => {
     await adminApi(`/events/${id}`, undefined, 'DELETE');
   });
 
+  test('Doppelt auf „Speichern“ getippt, während das Speichern dauert: nur ein Termin', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    let posts = 0;
+    await page.route('**/api/events', async (r) => {
+      if (r.request().method() !== 'POST') return r.fallback();
+      posts++;
+      await new Promise((ok) => setTimeout(ok, 800)); // langsamer Kompass-Rechner
+      return r.fallback();
+    });
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
+    await dlg.getByLabel('Titel').fill('Doppelt getippt');
+    // zwei Tipps im selben Augenblick – vor dem nächsten Zeichnen, da hilft „disabled“ noch nicht
+    await dlg.getByRole('button', { name: 'Speichern' }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
+    await expect(dlg).toHaveCount(0);
+    expect(posts).toBe(1);
+    const day = 86400_000, q = `from=${new Date(Date.now() - 2 * day).toISOString()}&to=${new Date(Date.now() + 2 * day).toISOString()}`;
+    const all = await adminApi(`/events?${q}`, undefined, 'GET') as { title: string }[];
+    expect(all.filter((e) => e.title === 'Doppelt getippt')).toHaveLength(1);
+  });
+
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
     await page.goto('/#/calendar');

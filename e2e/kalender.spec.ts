@@ -244,7 +244,7 @@ test.describe('Kalender', () => {
     await expect(page.getByRole('dialog').getByLabel('Titel')).toHaveValue('Sammel-B');
   });
 
-  test('Woche: heutiger Tag als „So., (6) Heute“ – Ziffer weiß auf roter Pille, eine Zeile', async ({ page }) => {
+  test('Woche: heutiger Tag als „So. (6) Heute“ – Ziffer weiß auf roter Pille, eine Zeile', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const today = page.locator('.dayhead.today');
@@ -255,6 +255,16 @@ test.describe('Kalender', () => {
     expect(await num.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
     const [wd, n, word] = await Promise.all(['.dh-wd', '.num', '.dh-today'].map((c) => today.locator(c).boundingBox()));
     for (const b of [n, word]) expect(Math.abs(b!.y + b!.height / 2 - (wd!.y + wd!.height / 2))).toBeLessThan(4); // eine Reihe
+    await expect(today.locator('.dh-wd')).not.toContainText(','); // „Di. 8“, nicht „Di., 8“
+  });
+
+  test('Neu → Termin beginnt zur nächsten vollen Stunde, nicht minutengenau', async ({ page }) => {
+    await page.clock.setSystemTime(new Date(new Date().setHours(12, 52, 0, 0))); // „krumme“ Uhrzeit
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    await expect(page.getByLabel('Beginn Uhrzeit')).toHaveValue(/^\d\d:00$/); // volle Stunde (Testrechner und Browser können andere Zeitzonen haben)
   });
 
   test('Heute-Knopf nach dem Blättern in der Knopffarbe, nicht Rot (Rot = Löschen / Markierung des Tages)', async ({ page }) => {

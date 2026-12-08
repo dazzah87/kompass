@@ -36,12 +36,9 @@ Code-, UI- und Sicherheits-Review vor dem Release. Alle Punkte im Code nachgepr�
 Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person, Login-Bremse über IPv6, „Aktualisieren“, Verschieben ohne Netz) sind behoben, siehe CHANGELOG.
 
 **Kleinigkeiten (UI/Texte):**
-- Wochenkopf zeigt „Mo., 7“ (doppelter Punkt/Komma, `TimeGrid.tsx`) – „Mo. 7“.
-- „Neu → Termin“ startet zur Minute genau (z. B. 12:52–13:52) statt zur nächsten vollen Stunde (`Sidebar.tsx` übergibt `new Date()`).
 - Monatsansicht noch kräftig gefüllt, Woche seit „Woche ruhiger“ nur getönt – angleichen. Lange Titel mit Symbol brechen im Monat hinter dem Symbol um („🛒 / Wocheneinkauf“).
 - Neue Einrichtung: Platzhalter-Personen gelten als Kinder (Stundenplan und „Mein Tag“ werden für alle angeboten), bis jemand als Elternteil verknüpft ist.
-- Suche und Zustand (Verwaltung) zeigen bei Serverfehler nichts bzw. dauerhaft „wird geladen …“.
-- Zugänglichkeit: Monats-Zelle ist ein Knopf mit Knöpfen darin (VoiceOver), `aria-current` in der Leiste fehlt, Fehlertext im Termin-Fenster ohne `role="alert"`, roter „keine Live-Verbindung“-Punkt ohne Namen.
+- Zugänglichkeit: Monats-Zelle ist ein Knopf mit Knöpfen darin (VoiceOver erreicht die Termine dort schlecht).
 - Datumsfeld im Termin leeren ⇒ „Ende“ wird `NaN` (`moveStartDate` in `src/lib/eventForm.ts`).
 
 **Betrieb und Sicherheit (niedrig):**

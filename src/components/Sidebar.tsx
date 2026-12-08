@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheckBig, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { startOfDay } from 'date-fns';
 import { api } from '../api';
 import { useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
@@ -40,7 +41,7 @@ export function Sidebar() {
     <nav className="side" aria-label="Navigation">
       <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
       {items.map(({ v, label, icon: Icon }, i) => (
-        <button key={v} className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`} onClick={() => go(v)}>
+        <button key={v} className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`} onClick={() => go(v)} aria-current={view === v ? 'page' : undefined}>
           <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
           <span className="nav-label">{label}</span>
         </button>
@@ -56,7 +57,7 @@ export function Sidebar() {
       {fab && (
         <Popover anchor={fab} onClose={() => setFab(null)} up>
           <div role="menu" aria-label="Neu anlegen">
-            <button role="menuitem" className="menu-item" onClick={() => pick(() => openEvent({ start: new Date() }))}><CalendarPlus size={20} /> Termin</button>
+            <button role="menuitem" className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
             <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
             <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
             {settings.features.shopping && <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}

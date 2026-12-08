@@ -38,6 +38,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           {q.length < 2 && <p className="hint" style={{ textAlign: 'center' }}>Mindestens 2 Buchstaben eingeben</p>}
           {res.isFetching && !d && <p className="hint" style={{ textAlign: 'center' }}>Suche …</p>}
           {empty && <p className="hint" style={{ textAlign: 'center' }}>Nichts gefunden für „{q}“</p>}
+          {res.isError && q.length >= 2 && <p className="note err" role="alert">Suche klappt gerade nicht – Kompass-Rechner nicht erreichbar?</p>}
           {!!d?.events.length && <div className="sep">Termine</div>}
           {d?.events.map((e) => (
             <button key={e.id} className="res" onClick={() => showEvent(e)}>

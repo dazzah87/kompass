@@ -22,7 +22,7 @@ export function Header({ online }: { online: boolean }) {
           <span className="clock">{fmt(now, 'HH:mm')}{secs && <span className="sec">:{fmt(now, 'ss')}</span>}</span>
           <span className="bar">|</span>
           <span>{TITLES[view] || settings.familyName}</span>
-          {!online && <span className="live-dot" title="Keine Live-Verbindung" />}
+          {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {view === 'calendar' || view === 'school'
           ? <CalendarControls />

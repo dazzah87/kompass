@@ -39,6 +39,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Doku auf den Betrieb auf einem Linux-Server angepasst:** README, SECURITY, Einrichtungs- und Sync-Anleitungen sowie zwei Hinweise in der App (Sicherung am zweiten Ort, Speicherfehler) nennen den Kompass-Rechner statt nur den Mac. Beim Umzug vom Mac jetzt `service:remove` statt `service:stop` – sonst startet der alte Mac-Dienst bei der nächsten Anmeldung wieder und verschickt doppelte Erinnerungen.
 
 ### Behoben
+- **Wochenkopf ohne doppeltes Satzzeichen:** „Mo. 7“ statt „Mo., 7“.
+- **Neu → Termin** beginnt zur nächsten vollen Stunde (z. B. 13:00) statt minutengenau (12:52).
+- **Fehler sichtbar:** Die Suche sagt, wenn sie nicht klappt; unter Verwaltung → Zustand steht „Nicht erreichbar“ statt dauerhaft „wird geladen …“.
+- **VoiceOver:** Die Leiste meldet den gewählten Bereich, der rote Punkt „Keine Live-Verbindung“ hat einen Namen, Fehler im Termin-Fenster werden vorgelesen.
 - **Google-Termine: Ort und Notiz lassen sich löschen.** Vorher kam ein gelöschter Ort nach dem nächsten Abgleich wieder, weil leere Felder gar nicht an Google gingen.
 - **Serie auf andere Uhrzeit gelegt:** Ausgelassene Termine bleiben ausgelassen. Vorher tauchten sie wieder auf, sobald sich nur die Uhrzeit änderte.
 - **Person gelöscht:** Sie verschwindet auch aus „Für wen?“ bei Terminen aus Online-Kalendern. Termine nur für sie gelten dann für die ganze Familie, statt still niemanden mehr zu erinnern.

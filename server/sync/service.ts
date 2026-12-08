@@ -6,6 +6,7 @@ import { getDb, nowIso, save, saveLater } from '../store.ts';
 import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { chosenPeople } from '../../shared/eventPeople.ts';
+import { clearPause, endPause, isThrottle, notePause, pausedError } from './backoff.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
@@ -26,6 +27,7 @@ const key = (accId: string, calId: string) => `${accId}\n${calId}`;
  *  (z. B. ein Jahr für die Urlaubsansicht) – ein Vergleich damit meldete sonst jede Minute eine Schein-Änderung. */
 const pollHash = new Map<string, string>();
 export const clearCache = (accountId?: string) => {
+  clearPause(accountId);
   for (const m of [cache, pollHash]) for (const k of m.keys()) if (!accountId || k.startsWith(`${accountId}\n`)) m.delete(k);
 };
 
@@ -73,7 +75,16 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
   const k = key(acc.id, calId);
   const hit = cache.get(k);
   if (!force && hit && Date.now() - hit.at < TTL && hit.from <= +from && hit.to >= +to) return { ...hit, fresh: false };
-  const events = await withAuth(acc, () => adapters[acc.provider].list(acc, calId, from, to));
+  // Anbieter bremst ⇒ bis zum Ende der Pause gar nicht fragen (remoteEvents zeigt dann den letzten Stand)
+  const paused = pausedError(k);
+  if (paused) throw paused;
+  let events: RemoteEvent[];
+  try {
+    events = await withAuth(acc, () => adapters[acc.provider].list(acc, calId, from, to));
+  } catch (e) {
+    throw isThrottle(e) ? notePause(k, e) : e;
+  }
+  endPause(k);
   const entry = { at: Date.now(), from: +from, to: +to, events, hash: createHash('sha1').update(JSON.stringify(events)).digest('hex') };
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);

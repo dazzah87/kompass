@@ -89,6 +89,12 @@ export async function verifyLimited(secret: string, hash: string): Promise<boole
   try { return await verifyPassword(secret, hash); } finally { verifying--; }
 }
 
+const isPinKey = (k: string) => k === 'pin' || k.startsWith('pin-ip:');
+/** Eltern-PIN gerade gesperrt? Restzeit in ms (0 = frei) – für den Hinweis am Eltern-Handy */
+export const pinLockMs = (now = Date.now()) => Math.max(0, ...[...buckets].filter(([k]) => isPinKey(k)).map(([, b]) => b.until - now));
+/** Eltern heben die Sperre am eigenen Gerät auf (Kind hat am Wand-iPad zu oft falsch getippt) */
+export const clearPinLock = () => { for (const k of [...buckets.keys()]) if (isPinKey(k)) buckets.delete(k); };
+
 /** Erfolg: Zähler dieser Schlüssel löschen */
 export const clearKeys = (keys: Key[]) => keys.forEach(({ key }) => buckets.delete(key));
 

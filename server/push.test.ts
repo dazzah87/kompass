@@ -107,6 +107,19 @@ describe('Erinnerungen', () => {
     expect(await checkReminders(at + 60_000)).toBe(0);
     expect(sent).toHaveLength(1);
     expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
+    // Uhr springt 5 Min. zurück (Zeitabgleich): dieselbe Erinnerung kommt nicht ein zweites Mal
+    for (let m = -5; m <= 2; m++) expect(await checkReminders(at + 60_000 + m * 60_000)).toBe(0);
+    expect(sent).toHaveLength(1);
+    expect(getDb().remindersCheckedAt).toBe(new Date(at + 3 * 60_000).toISOString());
+  });
+
+  it('Uhr mehr als 1 Std. zurückgestellt: alte Prüfzeit war falsch, ab jetzt wird neu gezählt', async () => {
+    getDb().pushSubs = [];
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const now = Date.now();
+    getDb().remindersCheckedAt = new Date(now + 2 * 3600_000).toISOString(); // stand 2 Std. vor
+    expect(await checkReminders(now)).toBe(0);
+    expect(getDb().remindersCheckedAt).toBe(new Date(now).toISOString());
   });
 
   it('Prüfung scheitert (z. B. kaputte Daten): die Minute wird in der nächsten Runde nachgeholt statt übersprungen', async () => {

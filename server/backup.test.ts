@@ -24,6 +24,20 @@ describe('automatische Sicherungen', () => {
     expect(list.at(-1)).toBe('db-2026-12-07.json');
   });
 
+  it('alte Sicherung lässt sich nicht löschen: neue Sicherung zählt trotzdem als gelungen (kein Fehlalarm)', () => {
+    const dir = tmp();
+    const db = join(dir, 'db.json');
+    writeFileSync(db, '{}', { mode: 0o600 });
+    mkdirSync(join(backupDir(dir), 'db-2026-11-01.json'), { recursive: true }); // Ordner statt Datei ⇒ unlink scheitert
+    for (let d = 2; d <= 15; d++) writeFileSync(join(backupDir(dir), `db-2026-11-${String(d).padStart(2, '0')}.json`), '{}');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(dailyBackup(dir, db, new Date('2026-12-01T10:00:00'))).toMatch(/db-2026-12-01\.json$/);
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/db-2026-11-01\.json ließ sich nicht löschen/));
+      expect(existsSync(join(backupDir(dir), 'db-2026-11-02.json'))).toBe(false); // die übrigen werden weiter aufgeräumt
+    } finally { warn.mockRestore(); }
+  });
+
   it('defekte db.json: letzte lesbare Sicherung wird wiederhergestellt', () => {
     const dir = tmp();
     mkdirSync(backupDir(dir), { recursive: true });

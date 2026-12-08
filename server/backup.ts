@@ -17,7 +17,10 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   if (existsSync(file)) return null;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   copySafely(dbFile, file);
-  for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) unlinkSync(join(dir, old));
+  // Die Sicherung steht – scheitert nur das Aufräumen alter Kopien, ist das keine „Sicherung klappt nicht“-Meldung wert
+  for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) {
+    try { unlinkSync(join(dir, old)); } catch (e) { console.warn(`[backup] alte Sicherung ${old} ließ sich nicht löschen: ${(e as Error).message}`); }
+  }
   return file;
 }
 

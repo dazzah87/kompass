@@ -16,10 +16,16 @@ import { pruneDevices, sendToUser } from './send.ts';
 /** Frei für die Person der Aufgabe: Feiertag/Schulferien oder eigener Termin mit „schulfrei“ (für „an Schultagen“) */
 const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
 
+/** Bis so weit zurückgestellte Uhr wartet die Prüfung ab, statt Minuten doppelt zu prüfen */
+export const CLOCK_BACK_MAX_MS = 3600_000;
+
 /** Eine Runde: alles seit der letzten Pruefung bis jetzt */
 export async function checkReminders(now = Date.now()): Promise<number> {
   const db = getDb();
   const last = db.remindersCheckedAt ? Date.parse(db.remindersCheckedAt) : now - 60_000;
+  // Uhr zurückgestellt (Zeitabgleich, Sommerzeit-Fehler): bis zur alten Prüfzeit nichts neu prüfen – sonst kämen die
+  // Erinnerungen dieser Minuten ein zweites Mal. Mehr als 1 Std. zurück: die alte Zeit war falsch, ab jetzt neu zählen.
+  if (now < last && last - now <= CLOCK_BACK_MAX_MS) return 0;
   // nur im Speicher fortschreiben; auf die Platte erst, wenn es Geraete gibt (sonst jede Minute ein Schreibvorgang)
   db.remindersCheckedAt = new Date(now).toISOString();
   const userIds = new Set(pruneDevices().map((s) => s.userId));

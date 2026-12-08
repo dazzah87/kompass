@@ -29,7 +29,7 @@ describe('Eltern-PIN', () => {
     expect((await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } })).status).toBe(200);
     expect(getDb().parentPin).toBeTruthy();
     expect(getDb().parentPin).not.toContain('4711');
-    expect((await t.call('GET', '/pin', { cookie: wall })).json).toEqual({ set: true, left: null });
+    expect((await t.call('GET', '/pin', { cookie: wall })).json).toEqual({ set: true, left: null, locked: 0 });
     expect(JSON.stringify((await t.call('GET', '/admin/export', { cookie: admin })).json)).not.toContain('parentPin');
   });
 
@@ -162,6 +162,27 @@ describe('Eltern-PIN', () => {
     const blocked = await unlock('4711'); // selbst die richtige nicht sofort
     expect(blocked.status).toBe(429);
     expect(blocked.json.retryAfter).toBeGreaterThan(0);
+  });
+
+  it('Kind hat sich am Wand-iPad gesperrt: Eltern sehen es am Handy und heben die Sperre auf (das Wand-iPad selbst nicht)', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    expect((await t.call('GET', '/pin', { cookie: admin })).json.locked).toBe(0);
+    for (let i = 0; i < 5; i++) await unlock(String(1000 + i));
+    const blocked = await unlock('4711');
+    expect(blocked.status).toBe(429);
+    expect(blocked.json.error).toMatch(/am eigenen Handy aufheben/);
+    expect((await t.call('GET', '/pin', { cookie: admin })).json.locked).toBeGreaterThan(0);
+    expect((await t.call('POST', '/pin/reset-lock', { cookie: wall })).status).toBe(403);
+    expect((await t.call('POST', '/pin/reset-lock', { cookie: admin })).status).toBe(200);
+    expect((await t.call('GET', '/pin', { cookie: admin })).json.locked).toBe(0);
+    expect((await unlock('4711')).status).toBe(200);
+  });
+
+  it('neue PIN festlegen hebt eine Sperre ebenfalls auf', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    for (let i = 0; i < 6; i++) await unlock(String(1000 + i));
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '0815' } });
+    expect((await unlock('0815')).status).toBe(200);
   });
 
   it('Fehlversuche verfallen nicht nach kurzer Pause – kein Neustart bei null nach jeder Sperre', async () => {

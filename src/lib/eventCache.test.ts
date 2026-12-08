@@ -29,6 +29,14 @@ describe('coveredEvents (Termine aus geladenen Zeiträumen)', () => {
     expect(r).toHaveLength(1);
     expect(r![0]!.title).toBe('neu');
   });
+  it('inzwischen gelöscht oder verschoben: taucht aus dem älteren Bereich nicht wieder auf', () => {
+    // Woche nach dem Löschen von „c“ und dem Verschieben von „a“ neu geladen, der Monat ist älter
+    const week: Range = { from: day(1), to: day(8), at: 99, events: [ev('a', '2027-03-03T09:00:00Z', '2027-03-03T10:00:00Z')] };
+    const later: Range = { from: day(15), to: day(22), at: 99, events: [] };
+    expect(coveredEvents([month, week, later], day(1), day(32))?.map((e) => `${e.id} ${e.start.slice(0, 10)}`)).toEqual(['a 2027-03-03', 'b 2027-03-09']);
+    // Gegenprobe: ohne neueren Bereich über dieselbe Zeit bleibt der ältere Stand
+    expect(coveredEvents([month], day(15), day(22))?.map((e) => e.id)).toEqual(['c']);
+  });
 });
 
 describe('Ausfall: Termine aus Geladenem behalten ihr Alter', () => {

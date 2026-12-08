@@ -123,11 +123,15 @@ describe('Outlook-Abgleich (simuliert)', () => {
     vi.stubGlobal('fetch', vi.fn(() => json(503, { error: { message: 'Service unavailable' } })));
     await pollOnce();
     const acc = getDb().accounts[0]!;
-    expect(acc.lastError).toBe('Service unavailable');
+    expect(acc.lastError).toMatch(/^Anbieter hat gerade eine Störung – Kompass pausiert den Abgleich bis/);
     expect((await week()).map((e) => e.title)).toContain('Elternabend');
     vi.stubGlobal('fetch', vi.fn(fakeGraph));
-    await pollOnce();
-    expect(acc.lastError).toBeNull();
+    const later = Date.now() + 2 * 60_000; // nach der ersten Pause (2 Min.)
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    try {
+      await pollOnce();
+      expect(acc.lastError).toBeNull();
+    } finally { vi.restoreAllMocks(); }
   });
 });
 

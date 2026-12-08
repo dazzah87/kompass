@@ -16,6 +16,7 @@ export const familyApi = {
   pin: () => ok(client.pin.$get()),
   setPin: (pin: string) => ok(client.pin.$put({ json: { pin } })),
   removePin: () => ok(client.pin.$delete()),
+  resetPinLock: () => ok(client.pin['reset-lock'].$post()),
   unlock: (pin: string) => ok(client.pin.unlock.$post({ json: { pin } })),
   extend: () => ok(client.pin.extend.$post()),
   lock: () => ok(client.pin.lock.$post()),

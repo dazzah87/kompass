@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { isDateKey } from '../../shared/dates.ts';
 import { MAX_EVENTS, MAX_WALL_EVENTS, type EventInput, type LocalEvent } from '../../shared/types.ts';
+import { EVENT_CHANGED, type EventPatch } from '../../shared/api-types.ts';
 import { joinVacation, vacationToJoin } from '../../shared/vacationJoin.ts';
 import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
@@ -52,10 +53,13 @@ export const eventRoutes = new Hono<Env>()
     return c.json(ev, 201);
   })
 
-  .patch('/events/:id', wallPin, whole<Partial<EventInput>>(), (c) => {
+  .patch('/events/:id', wallPin, whole<EventPatch>(), (c) => {
     const prev = find(c.req.param('id'));
     if (!prev) return notFound(c);
-    const r = parseEvent(c.req.valid('json'), prev);
+    const { baseUpdatedAt, ...input } = c.req.valid('json');
+    // Zwei Geräte ändern denselben Termin: der zweite bekommt einen Hinweis, statt die erste Änderung still zu überschreiben
+    if (typeof baseUpdatedAt === 'string' && baseUpdatedAt !== prev.updatedAt) return c.json({ error: EVENT_CHANGED, current: prev }, 409);
+    const r = parseEvent(input, prev);
     if (!r.ok) return bad(c, r.error);
     Object.assign(prev, r.v, { updatedAt: nowIso() });
     save('events');

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ensureParent } from '../../lib/pinGate';
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, WriteTarget } from '../../../shared/types';
-import { api, type EventInput } from '../../api';
+import { api, ApiError, type EventInput } from '../../api';
 import { useApp } from '../../ctx';
 import { eventKeys } from '../../lib/undo';
 import { useUndo } from '../../useUndo';
@@ -14,6 +14,8 @@ import { remoteChanges } from '../../lib/remoteSave';
 import type { PeopleScope } from '../../../shared/eventPeople';
 
 export type DeleteScope = 'one' | 'series';
+/** Nach 409 (anderes Gerät war schneller) unter der Meldung des Servers */
+export const OVERWRITE_HINT = 'Nochmal „Speichern“ ersetzt diese Änderung durch deine.';
 
 /** Online-Termin: nur Geändertes an den Anbieter, „Für wen?“ nur in Kompass */
 async function saveRemote(e: CalendarEvent, v: EventInput, scope: PeopleScope) {
@@ -46,9 +48,12 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   // getRandomValues statt randomUUID – geht auch ohne https (Wand-iPad im Heimnetz).
   const [writeId] = useState(() => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
   const guard = useTapGuard();
+  // Stand beim Öffnen: hat ein anderes Gerät den Termin inzwischen geändert, meldet der Server 409.
+  // Ein zweites „Speichern“ danach überschreibt bewusst (ohne Stand).
+  const [base, setBase] = useState(local?.updatedAt);
   const saving = useMutation({
     mutationFn: ({ v, target, scope = 'one' }: { v: EventInput; target: WriteTarget | null; scope?: PeopleScope }): Promise<unknown> =>
-      local ? api.updateEvent(local.id, v)
+      local ? api.updateEvent(local.id, { ...v, ...(base ? { baseUpdatedAt: base } : {}) })
         : remote ? saveRemote(existing!, v, scope)
           : target ? api.addRemoteEvent(target, v, writeId) : api.addEvent(v),
     onSuccess: (r) => {
@@ -57,7 +62,9 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       if (j?.joined) toast({ text: `Zum vorhandenen Urlaub dazugelegt – jetzt „${j.title}“` });
       done();
     },
-    onError: (e) => setErr(errMsg(e)),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409) { setBase(undefined); void refresh(); setErr(`${e.message} ${OVERWRITE_HINT}`); } else setErr(errMsg(e));
+    },
     onSettled: () => guard.release('save'),
   });
   // Doppel-Tipp sofort abfangen: `isPending` greift erst beim nächsten Zeichnen – zwei schnelle Tipps schickten sonst zweimal

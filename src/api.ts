@@ -6,7 +6,7 @@ import { fetchWithin, timeoutFor } from './lib/timeout';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
-import type { EventInput, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type { EventInput, EventPatch, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
 import { APP_HEADER } from '../shared/app';
 import { appTag } from './lib/version';
@@ -121,7 +121,7 @@ export const api = {
   refreshCalendars: () => ok(client.calendars.refresh.$post()),
   events: (from: Date, to: Date) => ok(client.events.$get({ query: { from: iso(from), to: iso(to) } })),
   addEvent: (e: EventInput) => ok(client.events.$post({ json: e })),
-  updateEvent: (id: string, e: Partial<EventInput>) => ok(client.events[':id'].$patch({ param: { id }, json: e })),
+  updateEvent: (id: string, e: EventPatch) => ok(client.events[':id'].$patch({ param: { id }, json: e })),
   deleteEvent: (id: string) => ok(client.events[':id'].$delete({ param: { id } })),
   /** Ein Vorkommen einer Serie auslassen bzw. wiederherstellen (date = YYYY-MM-DD) */
   skipOccurrence: (id: string, date: string) => ok(client.events[':id'].skip.$post({ param: { id }, json: { date } })),

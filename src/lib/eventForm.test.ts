@@ -118,4 +118,15 @@ describe('Urlaub eintragen', () => {
   it('normaler Termin: kein Urlaub', () => {
     expect(initialForm({ start: new Date(2027, 6, 5, 10) }, null).vacation).toBe(false);
   });
+
+  it('Schulfrei: nur bei ganztägig gespeichert und in der Kurzfassung genannt', () => {
+    const f = { ...initialForm(ev({ start: '2026-12-09', end: '2026-12-10', allDay: true }), null), schoolFree: true };
+    expect(formToInput(f)).toMatchObject({ allDay: true, schoolFree: true });
+    expect(moreSummary(f, String)).toBe('Schulfrei');
+    const timedF = { ...f, allDay: false };
+    expect(formToInput(timedF)).toMatchObject({ allDay: false, schoolFree: false });
+    expect(moreSummary(timedF, String)).toBe('');
+    const local = ev({ start: '2026-12-09', end: '2026-12-10', allDay: true, local: { id: 'e', title: 'Krank', start: '2026-12-09', end: '2026-12-10', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], schoolFree: true, createdBy: null, updatedAt: '' } });
+    expect(initialForm(local, null).schoolFree).toBe(true);
+  });
 });

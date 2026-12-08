@@ -30,4 +30,11 @@ describe('Urlaub gemeinsam', () => {
     expect(joinVacation(vac(['m-1']), vac(['m-2'], undefined, undefined, 'Ostsee')).title).toBe('Ostsee');
     expect(joinVacation(vac(['m-1', 'm-2']), vac(['m-2'])).memberIds).toEqual(['m-1', 'm-2']);
   });
+
+  it('unterschiedliches „Schulfrei“ ⇒ nicht zusammenlegen (Schalter ginge sonst verloren)', () => {
+    const free = { ...vac(['m-3']), schoolFree: true };
+    expect(vacationToJoin([free], vac(['m-1']))).toBeUndefined();
+    expect(vacationToJoin([vac(['m-1'])], free)).toBeUndefined();
+    expect(vacationToJoin([free], { ...vac(['m-4']), schoolFree: true })).toBe(free);
+  });
 });

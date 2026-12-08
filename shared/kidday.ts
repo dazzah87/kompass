@@ -1,5 +1,6 @@
 // „Mein Tag“ fürs Kind (rein): Bild zur Aufgabe, Tageszeit, Sterne der Woche.
 import { holidaysOn } from './holidays.ts';
+import { schoolFreeOn, type SchoolFreeLike } from './schoolFree.ts';
 import type { CalendarEvent, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 import { timeSay } from './kidSay.ts';
@@ -74,9 +75,10 @@ export function kidDayTodos<T extends DayTodo>(todos: T[], memberId: string, tod
 /** Woche als kleine Sterne-Reihe: höchstens `max` Sterne, Rest als „+N“ */
 export const weekRow = (week: number, max = 7) => ({ stars: Math.min(Math.max(0, week), max), more: Math.max(0, week - max) });
 
-/** Frei laut Kalender? Feiertage/Schulferien stehen dort als Ganztags-Einträge (origin 'holiday', Ende ausschließlich). */
-export const freeByEvents = (events: Pick<CalendarEvent, 'origin' | 'start' | 'end' | 'calendarName'>[]) =>
-  (day: string) => holidaysOn(events, day).length > 0;
+/** Frei laut Kalender? Feiertage/Schulferien stehen dort als Ganztags-Einträge (origin 'holiday', Ende ausschließlich);
+ *  dazu eigene Termine mit „schulfrei“ für das Kind bzw. die ganze Familie (shared/schoolFree.ts). */
+export const freeByEvents = (events: (Pick<CalendarEvent, 'origin' | 'calendarName'> & SchoolFreeLike)[], memberId: string | null = null) =>
+  (day: string) => holidaysOn(events, day).length > 0 || schoolFreeOn(events, day, memberId).length > 0;
 
 /** Vorlesen in „Mein Tag“ (für Kinder, die noch nicht lesen): offene Aufgaben mit Uhrzeit, sonst Lob */
 export function readAloud(name: string, todos: Pick<Todo, 'title' | 'done' | 'remind'>[]): string {

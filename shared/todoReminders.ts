@@ -33,15 +33,16 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string, free?
 
 export interface DueTodo { userId: string; todo: Todo; at: number }
 
-/** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“ */
-export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string) => boolean, catchUp = MAX_CATCH_UP_MS): DueTodo[] {
+/** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“.
+ *  free = Tag frei für die Person der Aufgabe (Feiertag, Ferien, „schulfrei“; null = Aufgabe für alle) */
+export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string, memberId: string | null) => boolean, catchUp = MAX_CATCH_UP_MS): DueTodo[] {
   const start = Math.max(from, to - catchUp);
   const days = [...new Set([localDay(start, tz), localDay(to, tz)])];
   const out: DueTodo[] = [];
   for (const t of todos) {
     if (t.done || !t.remind) continue;
     for (const day of days) {
-      if (!remindsOn(t, day, free)) continue;
+      if (!remindsOn(t, day, free && ((d) => free(d, t.memberId)))) continue;
       const at = zonedTime(day, t.remind.time, tz);
       if (at <= start || at > to) continue;
       const asEvent = { memberIds: t.memberId ? [t.memberId] : [] };

@@ -19,7 +19,7 @@ export function KidDayHost({ memberId, onClose }: { memberId: string; onClose: (
   const member = members.find((m) => m.id === memberId);
   if (!member) return null;
   const today = dayKey(now);
-  const school = isSchoolDay(today, freeByEvents(events.data ?? []));
+  const school = isSchoolDay(today, freeByEvents(events.data ?? [], member.id));
   const list = kidDayTodos(todos.data ?? [], member.id, today, (iso) => dayKey(new Date(iso)), settings.todos.familyColumn, school)
     .filter((t) => routineDue(t, settings.todos.routines, time)).sort(sortTodos);
   const soon = settings.todos.countdown ? countdowns(events.data ?? [], member.id, today) : [];

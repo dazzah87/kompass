@@ -134,6 +134,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Personentyp „Verwandte“ (Member.relative, optional, fehlt = nein): nichts umzustellen – die höhere Version hält
   // die Datei von älteren Versionen fern, die Verwandte wieder als Kind behandeln würden.
   38: () => {},
+  // „Schulfrei“ am Ganztags-Termin (LocalEvent.schoolFree, optional, fehlt = nein): nichts umzustellen – die höhere
+  // Version schützt den Rückweg (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
+  39: () => {},
 };
 
 export function migrate(raw: Old): Db {

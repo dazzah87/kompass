@@ -148,6 +148,8 @@ export interface LocalEvent {
   vacation?: boolean;
   /** Vorfreude: erscheint im Countdown in „Mein Tag“ („noch 3-mal schlafen bis Oma kommt“) */
   countdown?: boolean;
+  /** Schulfrei (nur ganztägig): Stundenplan und Aufgaben „an Schultagen“ setzen für die Personen des Termins aus */
+  schoolFree?: boolean;
   createdBy: string | null;
   updatedAt: string;
 }

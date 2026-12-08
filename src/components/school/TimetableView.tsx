@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseISO } from 'date-fns';
 import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
 import { holidaysOn } from '../../../shared/holidays';
+import { schoolFreeOn } from '../../../shared/schoolFree';
 import { MAX_PLANS_PER_MEMBER, canHaveTimetable, cellsFor, planFor, upcomingPlan, weekLetter } from '../../../shared/timetable';
 import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
@@ -18,7 +19,7 @@ type Editing = { member: Member; plan?: Timetable; base?: Timetable };
 const longDate = (key: string) => fmt(parseISO(key), 'EEEE, d. MMMM yyyy');
 
 /**
- * Stundenplan der Woche (Mo–Fr). Feiertage und Ferien werden als „frei“ angezeigt.
+ * Stundenplan der Woche (Mo–Fr). Feiertage, Ferien und Termine mit „schulfrei“ werden als „frei“ angezeigt.
  * Pro Person mehrere Plaene mit „gilt ab“ (Einschulung, neues Schuljahr): angezeigt wird der, der in dieser Woche gilt.
  * Nur Personen mit Plan erscheinen; weitere Plaene legt man bei der Person an (Einstellungen → Familie).
  */
@@ -63,10 +64,10 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   const letter = plan ? weekLetter(plan, monday) : null;
   const shown = plan && { ...plan, cells: cellsFor(plan, monday) };
 
-  // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name) oder weil der Plan erst spaeter gilt
+  // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name), eigenem Termin mit „schulfrei“ oder weil der Plan erst spaeter gilt
   const free: FreeDay = (d) => {
     if (plan?.validFrom && dayKey(d) < plan.validFrom) return { title: 'Noch kein Unterricht', note: `Plan gilt ab ${fmt(parseISO(plan.validFrom), 'd.M.')}` };
-    const [hit] = holidaysOn(events, dayKey(d));
+    const [hit] = [...holidaysOn(events, dayKey(d)), ...schoolFreeOn(events, dayKey(d), child.id)];
     return hit && { title: hit.title, note: 'schulfrei' };
   };
 

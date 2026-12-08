@@ -8,7 +8,7 @@ import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivat
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
-export const DB_VERSION = 39;
+export const DB_VERSION = 40;
 
 export interface Session {
   id: string;

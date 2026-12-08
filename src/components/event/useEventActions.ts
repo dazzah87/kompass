@@ -28,7 +28,7 @@ const toInput = (e: CalendarEvent | NonNullable<CalendarEvent['local']>): EventI
   title: e.title, start: e.start, end: e.end, allDay: e.allDay, memberIds: e.memberIds, location: e.location, notes: e.notes,
   repeat: 'repeat' in e ? e.repeat : 'none', repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
   // sonst käme ein wiederhergestellter Urlaub/Vorfreude-Termin/Ferien-Serie als normaler Termin zurück
-  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown) } : {}),
+  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown), schoolFree: Boolean(e.schoolFree) } : {}),
 });
 
 /** Speichern/Loeschen fuer eigene Termine (Kompass) und synchronisierte (Google, Outlook, iCloud). */

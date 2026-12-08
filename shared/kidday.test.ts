@@ -104,13 +104,24 @@ describe('kidDayTodos / weekRow', () => {
 describe('freeByEvents', () => {
   it('Feiertag/Ferien aus dem Kalender (Ende ausschließlich); normale Termine zählen nicht', () => {
     const free = freeByEvents([
-      { origin: 'holiday', start: '2026-12-21', end: '2027-01-03' },
-      { origin: 'local', start: '2026-12-07', end: '2026-12-08' },
+      { origin: 'holiday', start: '2026-12-21', end: '2027-01-03', allDay: true, memberIds: [] },
+      { origin: 'local', start: '2026-12-07', end: '2026-12-08', allDay: true, memberIds: [] },
     ]);
     expect(free('2026-12-21')).toBe(true);
     expect(free('2027-01-02')).toBe(true);
     expect(free('2027-01-03')).toBe(false);
     expect(free('2026-12-07')).toBe(false);
+  });
+
+  it('eigener Termin mit „schulfrei“: nur für seine Personen; ohne Person für alle', () => {
+    const sick = { origin: 'local' as const, start: '2026-12-09', end: '2026-12-11', allDay: true, memberIds: ['k1'], local: { schoolFree: true } };
+    const bridge = { origin: 'local' as const, start: '2026-12-14', end: '2026-12-15', allDay: true, memberIds: [], local: { schoolFree: true } };
+    expect(freeByEvents([sick, bridge], 'k1')('2026-12-10')).toBe(true);
+    expect(freeByEvents([sick, bridge], 'k2')('2026-12-10')).toBe(false);
+    expect(freeByEvents([sick, bridge], 'k1')('2026-12-11')).toBe(false); // Ende ausschließlich
+    expect(freeByEvents([sick, bridge], 'k2')('2026-12-14')).toBe(true);
+    // ohne Schalter zählt derselbe Termin nicht
+    expect(freeByEvents([{ ...sick, local: {} }], 'k1')('2026-12-10')).toBe(false);
   });
 });
 

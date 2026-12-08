@@ -6,6 +6,7 @@ import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
 import { addDay, zonedTime } from '../../shared/zone.ts';
 import { canHaveTimetable } from '../../shared/timetable.ts';
+import { schoolFreeLocal } from '../../shared/schoolFree.ts';
 import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
 import { isFreeDay } from '../holidays.ts';
@@ -97,6 +98,9 @@ export async function sendToParents(msg: PushMessage): Promise<number> {
   return results.filter((r) => r === 'ok').length;
 }
 
+/** Frei für die Person der Aufgabe: Feiertag/Schulferien oder eigener Termin mit „schulfrei“ (für „an Schultagen“) */
+const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
+
 /** Kinder = Personen ohne Eltern-Login und unter 18 (wie beim Stundenplan) */
 const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, today())).map((m) => m.id));
 
@@ -122,7 +126,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     events = await getEvents(from, to);
     await notePause(users, last, now, kids);
     due = dueReminders(events, users, last, now, kids);
-    todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, isFreeDay);
+    todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, freeFor);
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
     if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
@@ -157,7 +161,7 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
   const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + 3 * 3600_000));
   let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity).length;
   // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
-  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(getDb().todos, users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, isFreeDay, Infinity).length;
+  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(getDb().todos, users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
   lastPause = { from: new Date(last).toISOString(), to: new Date(now).toISOString(), missed };
   console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }

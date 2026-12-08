@@ -6,10 +6,12 @@ import type { Member, Topic, User, UserPrivate } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
 import { offsiteBackup } from './offsite.ts';
-import { DB_VERSION, migrate, seed, uid, type Db } from './schema.ts';
+import { migrate } from './migrations.ts';
+import { DB_VERSION, seed, uid, type Db } from './schema.ts';
 import { maintainTodoData } from './todoMaintenance.ts';
 
-export { DB_VERSION, migrate, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
+export { migrate } from './migrations.ts';
+export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
 
 export const publicUser = ({ passwordHash: _p, ...u }: UserPrivate): User => u;
 

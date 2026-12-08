@@ -4,7 +4,7 @@ import type { Env } from '../auth.ts';
 import { hashPassword, needsRehash } from '../passwords.ts';
 import { checkPin } from '../throttle.ts';
 import { isPin } from '../../shared/pin.ts';
-import { elevatedUntil, keepAliveElevation, lockElevation, unlockElevation } from '../elevation.ts';
+import { elevatedUntil, keepAliveElevation, lockAllElevations, lockElevation, unlockElevation } from '../elevation.ts';
 import { getDb, save } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, ok } from './util.ts';
@@ -23,6 +23,7 @@ export const pinRoutes = new Hono<Env>()
     const { pin } = c.req.valid('json');
     if (!isPin(pin)) return bad(c, 'Die PIN hat 4 bis 6 Ziffern');
     getDb().parentPin = await hashPassword(pin);
+    lockAllElevations(); // wer mit der alten PIN entsperrt hat, ist wieder draußen
     save();
     return ok(c);
   })
@@ -30,6 +31,7 @@ export const pinRoutes = new Hono<Env>()
   .delete('/pin', manage, (c) => {
     if (c.get('user').role === 'display') return c.json({ error: 'Die PIN ändern Eltern an ihrem eigenen Gerät' }, 403);
     getDb().parentPin = null;
+    lockAllElevations();
     save();
     return ok(c);
   })

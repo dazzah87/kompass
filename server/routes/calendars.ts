@@ -27,6 +27,9 @@ const knownMembers = (ids: string[]) => {
 /** Eingaben eines Kalender-Links */
 const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), memberIds: f.strings(), enabled: f.boolean() };
 
+/** Name so lang wie das Konto (z. B. eine lange E-Mail-Adresse) – sonst schnitte „Bearbeiten“ ihn still ab */
+const NAME_MAX = 80;
+
 const REFRESH_GAP_MS = 30_000;
 let lastRefresh = 0;
 
@@ -43,7 +46,7 @@ export const calendarRoutes = new Hono<Env>()
     let url: string;
     try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
     const account = str(b.account, 80);
-    const name = str(b.name, 40) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
+    const name = str(b.name, NAME_MAX) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
     const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, memberIds: memberId ? [memberId] : [], enabled: true, url, lastSync: null, lastError: null };
     getDb().calendars.push(src);
     save('calendars', 'events');
@@ -70,7 +73,7 @@ export const calendarRoutes = new Hono<Env>()
       src.lastError = null;
       invalidate(src.id);
     }
-    if (str(b.name, 40)) src.name = str(b.name, 40);
+    if (str(b.name, NAME_MAX)) src.name = str(b.name, NAME_MAX);
     if (b.account !== undefined) src.account = str(b.account, 80);
     if (b.enabled !== undefined) src.enabled = b.enabled;
     if ('memberId' in b) src.memberId = memberRef(b.memberId);

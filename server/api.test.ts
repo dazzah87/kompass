@@ -143,6 +143,9 @@ describe('Kalender-Konten', () => {
     expect(JSON.stringify(r.json)).not.toContain('icloud.com/published');
     // leerer Link = alter bleibt
     expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule 2', url: '' } })).json).toMatchObject({ account: 'Schule 2', provider: 'icloud' });
+    // langer Name (z. B. E-Mail-Adresse) wird wie das Konto ganz übernommen, nicht still gekürzt
+    const long = `${'nutzer1.sehr.langer.name'.repeat(2)}@example.com`;
+    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: long, name: long } })).json).toMatchObject({ account: long, name: long });
     await t.call('DELETE', `/calendars/${id}`, { cookie: admin });
   });
 

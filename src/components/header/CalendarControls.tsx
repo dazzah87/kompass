@@ -31,7 +31,7 @@ export function CalendarControls() {
         </div>
       )}
       {!cal.school && compact && (
-        <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht" aria-haspopup="menu">
+        <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht" aria-expanded={!!menu}>
           <CalendarRange size={18} /><ChevronDown size={14} />
         </button>
       )}
@@ -44,9 +44,9 @@ export function CalendarControls() {
       </div>
       {menu && (
         <Popover anchor={menu} onClose={() => setMenu(null)}>
-          <div role="menu" aria-label="Ansicht wählen">
+          <div role="group" aria-label="Ansicht wählen">
             {VIEWS.map((m) => (
-              <button key={m} role="menuitemradio" aria-checked={cal.mode === m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); setMenu(null); }}>{VIEW_LABEL[m]}</button>
+              <button key={m} aria-pressed={cal.mode === m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); setMenu(null); }}>{VIEW_LABEL[m]}</button>
             ))}
           </div>
         </Popover>

@@ -23,3 +23,22 @@ self.addEventListener('notificationclick', (event) => {
     return open.focus();
   }));
 });
+
+// Der Push-Dienst erneuert ein Abo (Schlüssel abgelaufen, Dienst gewechselt): neues Abo beim Kompass-Server anmelden –
+// sonst kämen auf diesem Gerät still keine Erinnerungen mehr. Das alte Abo meldet der Server beim nächsten Versand
+// selbst ab (410). Klappt es nicht (abgemeldet, offline), hilft „Erinnerungen“ in den Einstellungen aus- und einschalten.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    let sub = event.newSubscription;
+    if (!sub) {
+      const r = await fetch('/api/push/key', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      const { publicKey } = await r.json();
+      const key = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
+      sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    await fetch('/api/push/subscriptions', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()),
+    });
+  })());
+});

@@ -36,6 +36,7 @@
   --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
   --family: #d9e1de;
   --brass: #d4a64a;
+  --clash: var(--brass); /* Überschneidung; im Hellen dunkler (≥ 3:1 auf dem Blatt) */
   /* Logo-Farben gelten in jedem Thema gleich (nie in [data-theme] ueberschreiben) */
   --needle: #d2483b;
   --needle-s: #eef3f1;
@@ -43,6 +44,7 @@
 
 [data-theme='light'] {
   color-scheme: light;
+  --clash: #946512;
   --page: #e8edea; --side: #17414a; --app: #fbfcfb; --soft: #f0f4f2; --soft-2: #e4ebe8;
   --line: #edf1ef; --line-2: #dce4e1; --text: #1c2b2f; --muted: #58696d;
   --accent: #bf3f33; --on-accent: #fff; --pill: #17414a; --pill-text: #ffffff;
@@ -65,6 +67,7 @@
 }
 [data-theme='wood'] {
   color-scheme: light;
+  --clash: #946512;
   --page: #5d3a1f; --side: transparent; --app: #fbf6ee; --soft: #f4ebdd; --soft-2: #ecdfcb;
   --line: #f0e6d6; --line-2: #e4d5bf; --text: #3a291c; --muted: #6e5a48;
   --accent: #b5452a; --on-accent: #fff; --pill: #5d3a1f; --pill-text: #fbf6ee;
@@ -80,18 +83,16 @@
    --cr = Ringfarbe: dieselbe Farbe kräftig und erkennbar (Ringe, Rahmen, Haken) – Vanille bleibt gelb, nicht braun
    --crl = Ring offener Aufgaben in den hellen Designs (≥ 3:1 auf dem Papier)
    --cs = dunkle Variante nur für Schrift auf Hell (Kontrast ≥ 4,5:1); bei Gelb wirkt sie braun, daher nie für Ringe */
-*, *::before, *::after { --cs: color-mix(in oklab, var(--c, #dcdfe6) 62%, #000); --cr: color-mix(in oklab, var(--c, #dcdfe6) 85%, #000); --crl: color-mix(in oklab, var(--c, #dcdfe6) 70%, #000); }
-/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche */
-@supports (color: oklch(from red l c h)) {
-  *, *::before, *::after {
-    --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
-    --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
-    /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
-    --crl: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.6) min(calc(c * 1.8), 0.16) h);
-  }
+/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche.
+   Relative Farben (oklch from …) kann Safari seit 18 – kein Rückfall nötig (Ziel Safari 27) */
+*, *::before, *::after {
+  --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
+  --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
+  /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
+  --crl: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.6) min(calc(c * 1.8), 0.16) h);
 }
 /* Kein Gummiband/Herunterziehen auf dem iPad: gilt für die Seite (html) und jede Scrollfläche */
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; scrollbar-width: none; }
 html, body, #root { height: 100%; margin: 0; }
 /* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
    unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),
@@ -106,10 +107,18 @@ body {
 input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: var(--fs-xl); }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 button:disabled { cursor: default; }
-::-webkit-scrollbar { display: none; }
-.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.scroll { overflow-y: auto; }
 .muted { color: var(--muted); }
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
 .row.sp { justify-content: space-between; }
 .press:active, .btn:active { transform: scale(0.95); }
+
+/* iPadOS „Kontrast erhöhen“: Nebentexte in voller Schriftfarbe, Linien und Ränder kräftiger */
+@media (prefers-contrast: more) {
+  [data-theme] {
+    --muted: var(--text); --side-text: #ffffff;
+    --line: color-mix(in srgb, var(--text) 25%, transparent); --line-2: color-mix(in srgb, var(--text) 45%, transparent);
+    --evmeta: 100%;
+  }
+}

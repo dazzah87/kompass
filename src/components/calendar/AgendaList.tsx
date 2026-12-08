@@ -7,12 +7,14 @@ import { useNow } from '../../hooks';
 import { dayKey, dayTime, eventColor, eventsOn, fmt, memberOf } from '../../lib/date';
 import { isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
+import { ClashMark, useClashes } from './ClashMark';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
 export function AgendaList({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
   const { members, openEvent, canCreate } = useApp();
   const now = useNow(60_000);
   const today = startOfDay(now);
+  const clashes = useClashes(events);
   const groups = days.map((d) => ({ d, ev: eventsOn(events, d) }));
   const label = (d: Date) => (isSameDay(d, today) ? 'Heute' : isSameDay(d, addDays(today, 1)) ? 'Morgen' : fmt(d, 'EEEE'));
   // Heutigen Tag oben halten (auch wenn Termine nachladen und die Liste darüber wächst) – aber nur, bis man selbst
@@ -35,11 +37,11 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
           {ev.map((e) => { const [time, sub] = dayTime(e, d); return (
-            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}`}
+            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
               aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
               <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">
-                <b>{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={13} className="rep" aria-label="Serie" />}</b>
+                <b>{clashes.has(e.id) && <ClashMark size={14} />}{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={13} className="rep" aria-label="Serie" />}</b>
                 <span className="hint">
                   {e.memberIds.length ? e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m, i) => (
                     <span key={m!.id} className="ag-who">{i > 0 && ', '}<span className="avatar" style={cssVars({ '--s': '20px', '--c': m!.color })}><Face member={m!} /></span>{m!.name}</span>

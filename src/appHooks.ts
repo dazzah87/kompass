@@ -1,21 +1,25 @@
 // Kleine App-weite Hooks, ausgelagert aus App.tsx (Meldungen, Leerlauf, Rueckkehr von der Anmeldung).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Toast } from './ctx';
 import { dayKey } from './lib/date';
 import { DAY_QUERIES, dayChanged } from './lib/dayChange';
 
-/** Kurze Meldung unten (6 s), optional mit „Rueckgaengig“ */
-export function useToast() {
-  const [toast, setToast] = useState<Toast | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const show = useCallback((t: Toast) => {
-    setToast(t);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToast(null), 6000);
-  }, []);
-  return { toast, show, hide: () => setToast(null) };
-}
+/** Kurze Meldung unten (6 s), optional mit „Rueckgaengig“. Eigener kleiner Speicher statt Zustand in App: eine Meldung
+ *  zeichnet nur die Meldung neu, nicht die ganze App (useToast liest ihn, z. B. in ToastHost). */
+let current: Toast | null = null;
+let timer: number | undefined;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((f) => f());
+export const hideToast = () => { window.clearTimeout(timer); current = null; emit(); };
+export const showToast = (t: Toast) => {
+  current = t;
+  window.clearTimeout(timer);
+  timer = window.setTimeout(hideToast, 6000);
+  emit();
+};
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+export const useToast = () => useSyncExternalStore(subscribe, () => current);
 
 /** Wand-Display: nach `minutes` ohne Beruehrung `onIdle` ausfuehren (0 = aus). */
 export function useIdle(minutes: number, onIdle: () => void) {

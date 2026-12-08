@@ -77,7 +77,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                       <span className="pic" aria-hidden>{icon}</span>
                       <span className="label">{text}</span>
                       {t.remind && <span className="when">{t.remind.time}</span>}
-                      {t.memberId === null && <span className="for-all" aria-hidden><Users size={16} /></span>}
+                      {t.memberId === null && <span className="for-all" aria-hidden><Users size={16} /> für alle</span>}
                       {later(t) && <span className="when">⭐ ab morgen</span>}
                       {burst === t.id && <span className="burst" aria-hidden>⭐</span>}
                     </button>

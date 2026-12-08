@@ -7,7 +7,6 @@ import { useApp } from '../../ctx';
 import { useEvents, useRoutineClock, useTodos } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { KidDay } from '../lazy';
-import { sortTodos } from './TodoRow';
 
 export function KidDayHost({ memberId, onClose }: { memberId: string; onClose: () => void }) {
   const { members, settings } = useApp();
@@ -21,7 +20,9 @@ export function KidDayHost({ memberId, onClose }: { memberId: string; onClose: (
   const today = dayKey(now);
   const school = isSchoolDay(today, freeByEvents(events.data ?? [], member.id));
   const list = kidDayTodos(todos.data ?? [], member.id, today, (iso) => dayKey(new Date(iso)), settings.todos.familyColumn, school)
-    .filter((t) => routineDue(t, settings.todos.routines, time)).sort(sortTodos);
+    .filter((t) => routineDue(t, settings.todos.routines, time))
+    // feste Reihenfolge: ein abgehakter Kärtchen bleibt an seinem Platz (sonst springt die Karte unter dem Finger weg)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const soon = settings.todos.countdown ? countdowns(events.data ?? [], member.id, today) : [];
   return <KidDay member={member} todos={list} soon={soon} onClose={onClose} />;
 }

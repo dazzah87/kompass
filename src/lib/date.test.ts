@@ -89,8 +89,13 @@ describe('segmentLabel (Termin über Mitternacht)', () => {
     expect(segmentLabel(one, ...day(3), true)).toBe('09:00');
   });
   it('Überschneidung in Worten', () => {
-    expect(clashLine({ title: 'Yoga', start: new Date(2026, 11, 3, 17).toISOString(), end: new Date(2026, 11, 3, 18).toISOString() }, 'Nutzer 1')).toBe('Nutzer 1: „Yoga“ (Do. 17:00–18:00)');
-    expect(clashLine({ title: 'Reise', ...e }, 'Nutzer 1')).toBe('Nutzer 1: „Reise“ (Do. 15:00–Fr. 13:00)');
+    const yoga = { title: 'Yoga', start: new Date(2026, 11, 3, 17).toISOString(), end: new Date(2026, 11, 3, 18).toISOString() };
+    // gleicher Tag: ohne Wochentag
+    expect(clashLine(yoga, ['Nutzer 1'], new Date(2026, 11, 3, 17, 30))).toBe('Nutzer 1 hat da schon „Yoga“ (17:00–18:00)');
+    expect(clashLine(yoga, ['Nutzer 1', 'Nutzer 2'], new Date(2026, 11, 3, 17, 30))).toBe('Nutzer 1, Nutzer 2 haben da schon „Yoga“ (17:00–18:00)');
+    // anderer Tag (eigener Termin über Mitternacht): mit Wochentag
+    expect(clashLine(yoga, ['Nutzer 1'], new Date(2026, 11, 2, 23))).toBe('Nutzer 1 hat da schon „Yoga“ (Do. 17:00–Do. 18:00)');
+    expect(clashLine({ title: 'Reise', ...e }, ['Nutzer 1'], new Date(2026, 11, 3, 16))).toBe('Nutzer 1 hat da schon „Reise“ (15:00–Fr. 13:00)');
   });
 });
 

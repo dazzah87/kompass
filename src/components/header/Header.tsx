@@ -9,19 +9,25 @@ import { WeatherChip } from './WeatherChip';
 
 const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', meals: 'Essensplan', vacation: 'Urlaub', contacts: 'Wichtige Nummern', settings: 'Einstellungen' } as const;
 
+/** Uhr oben links: eigene Komponente, damit der Sekundentakt nur sie neu zeichnet */
+function Clock({ secs }: { secs: boolean }) {
+  const now = useNow(secs ? 1000 : 60_000); // ohne Sekunden: einmal pro Minute (auf die volle Minute) – spart Akku
+  return <span className="clock">{fmt(now, 'HH:mm')}{secs && <span className="sec">:{fmt(now, 'ss')}</span>}</span>;
+}
+
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
 export function Header({ online }: { online: boolean }) {
   const { settings, view, toggleSettings, compact, openSearch, canManage, isAdmin, me } = useApp();
   const problems = useProblems(canManage, isAdmin);
-  const secs = settings.display.showSeconds;
-  const now = useNow(secs ? 1000 : 60_000); // ohne Sekunden: einmal pro Minute (auf die volle Minute) – spart Akku
+  const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
   return (
     <header className="hdr">
       <div className="hdr-left">
         <div className="hdr-title">
-          <span className="clock">{fmt(now, 'HH:mm')}{secs && <span className="sec">:{fmt(now, 'ss')}</span>}</span>
+          <Clock secs={settings.display.showSeconds} />
           <span className="bar">|</span>
-          <span>{TITLES[view] || settings.familyName}</span>
+          {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
+          <h1>{TITLES[view] || settings.familyName}{!TITLES[view] && <span className="sr-only"> – Kalender</span>}</h1>
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {view === 'calendar' || view === 'school'

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, isSameDay, isWeekend, startOfDay } from 'date-fns';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
-import { conflictIds } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
@@ -11,6 +10,7 @@ import { allDayRows } from '../../lib/allday';
 import { HOUR_PX } from '../../lib/prefs';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
+import { useClashes } from './ClashMark';
 import { TimeBlock } from './TimeBlock';
 import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
@@ -32,7 +32,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   // Viele Ganztags-Termine: zugeklappt mit „+N“ je Tag, Antippen klappt die Zeile auf
   const [openAll, setOpenAll] = useState(false);
   const rows = useMemo(() => allDayRows(events, days, undefined, openAll), [events, days, openAll]);
-  const clashes = useMemo(() => conflictIds(events), [events]);
+  const clashes = useClashes(events);
   // Anordnung je Tag nur bei neuen Terminen/Tagen rechnen – nicht bei jedem Minutentakt der Jetzt-Linie
   const placed = useMemo(() => days.map((d) => crowds(layoutDay(events, d, H, from, to))), [events, days, H, from, to]);
 

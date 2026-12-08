@@ -104,6 +104,42 @@ test.describe('App', () => {
     expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);
   });
 
+  test('Menü am Knopf: oberste Ebene, unter dem Knopf, Esc und erneutes Tippen schließen', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    const btn = page.getByLabel('Ansicht', { exact: true });
+    await btn.click();
+    const menu = page.locator('.popover');
+    await expect(menu).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    expect(await menu.evaluate((el) => el.matches(':popover-open'))).toBe(true);
+    const [b, m] = [(await btn.boundingBox())!, (await menu.boundingBox())!];
+    expect(m.y).toBeGreaterThanOrEqual(b.y + b.height); // hängt unter dem Knopf (Anchor Positioning)
+    expect(m.x + m.width).toBeLessThanOrEqual(IPHONE.width); // im Bild
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(btn).toBeFocused(); // Fokus zurück zum Knopf
+    await btn.click();
+    await expect(menu).toBeVisible();
+    await btn.click(); // erneut tippen schließt (öffnet nicht gleich wieder)
+    await expect(menu).toHaveCount(0);
+  });
+
+  test('Design steht vor dem ersten Bild: dunkles Wand-iPad blitzt beim Start nicht hell auf', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.evaluate(() => localStorage.setItem('pk.theme', 'dark'));
+    // Anmeldung und Einstellungen kommen spät – bis dahin muss das gemerkte Design gelten
+    await page.route('**/api/auth/**', async (r) => { await new Promise((go) => setTimeout(go, 1500)); await r.continue(); });
+    await page.reload({ waitUntil: 'domcontentloaded' }); // Anmeldung hängt noch – nur theme-boot.js hat gewirkt
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+    await expect(page.locator('.hdr')).toBeVisible();
+    // danach gilt das eingestellte Design, und das Gerät merkt es sich für den nächsten Start
+    const shown = await page.evaluate(() => document.documentElement.dataset.theme);
+    expect(await page.evaluate(() => localStorage.getItem('pk.theme'))).toBe(shown);
+  });
+
   test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
     const night = new Date(); night.setHours(23, 0, 0, 0);
     await page.clock.install({ time: night });
@@ -183,10 +219,10 @@ test.describe('App', () => {
     const over = await page.evaluate(() => [...document.querySelectorAll('.nav-label')].some((e) => e.scrollWidth > e.clientWidth + 1 && (e as HTMLElement).offsetParent));
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
-    const menu = page.getByRole('menu', { name: 'Mehr' });
-    await expect(menu.getByRole('menuitem')).toHaveText([/Urlaub/, /Nummern/, /Einstellungen/]);
+    const menu = page.getByRole('group', { name: 'Mehr' });
+    await expect(menu.getByRole('button')).toHaveText([/Urlaub/, /Nummern/, /Einstellungen/]);
     await page.screenshot({ path: 'test-results/iphone-mehr.png' });
-    await menu.getByRole('menuitem', { name: /Nummern/ }).click();
+    await menu.getByRole('button', { name: /Nummern/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);
     await expect(nav.getByRole('button', { name: 'Mehr' })).toHaveClass(/active/);
     // Einkaufsliste ohne Essensplaner

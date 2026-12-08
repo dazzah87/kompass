@@ -2,6 +2,7 @@ import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, eventPeople, fmt } from '../../lib/date';
 import { Face, cssVars } from '../ui';
+import { ClashMark } from './ClashMark';
 
 const hm = (iso: string) => fmt(new Date(iso), 'HH:mm');
 /** „12:30 – 13:30 Uhr“ */
@@ -21,12 +22,12 @@ export function Who({ e, members }: { e: CalendarEvent; members: Member[] }) {
 }
 
 /** Farbige Karte (Farbe wie im Kalender): Uhrzeit · Abstand, Titel, Personen. Antippen öffnet den Termin. */
-export function EventCard({ e, note }: { e: CalendarEvent; note?: string }) {
+export function EventCard({ e, note, clash }: { e: CalendarEvent; note?: string; clash?: boolean }) {
   const { members, openEvent } = useApp();
   const time = e.allDay ? 'ganztägig' : span(e);
   return (
-    <button className="dn-card press" style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
-      <span className="dn-meta">{time}{note && <> · <span className="dn-note">{note}</span></>}</span>
+    <button className={`dn-card press${clash ? ' clash' : ''}`} style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
+      <span className="dn-meta">{clash && <ClashMark size={14} />}{time}{note && <> · <span className="dn-note">{note}</span></>}</span>
       <b>{e.title}</b>
       <Who e={e} members={members} />
     </button>
@@ -34,11 +35,11 @@ export function EventCard({ e, note }: { e: CalendarEvent; note?: string }) {
 }
 
 /** Große Karte für das, was gerade läuft: Titel, Personen, Ort, rote Restzeit mit Balken */
-export function NowCard({ e, left, done }: { e: CalendarEvent; left: string; done: number }) {
+export function NowCard({ e, left, done, clash }: { e: CalendarEvent; left: string; done: number; clash?: boolean }) {
   const { members, openEvent } = useApp();
   return (
-    <button className="dn-now press" style={cssVars({ '--c': eventColor(members, e), '--p': done })} onClick={() => openEvent(e)}>
-      <b className="dn-title">{e.title}</b>
+    <button className={`dn-now press${clash ? ' clash' : ''}`} style={cssVars({ '--c': eventColor(members, e), '--p': done })} onClick={() => openEvent(e)}>
+      <b className="dn-title">{clash && <ClashMark size={28} />}{e.title}</b>
       <Who e={e} members={members} />
       {e.location && <span className="dn-place">{e.location}</span>}
       <span className="dn-left">{left}</span>

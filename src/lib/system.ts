@@ -1,24 +1,18 @@
-// Vollbild und Display-Wachhaltung (Safari/iPadOS-tauglich, mit Fallbacks)
+// Vollbild und Display-Wachhaltung (Safari/iPadOS)
 import { createWakeKeeper } from './wakeLock';
-
-type FsDoc = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
-type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 
 export const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-export const fullscreenSupported = () => {
-  const el = document.documentElement as FsEl;
-  return Boolean(el.requestFullscreen || el.webkitRequestFullscreen);
-};
+/** Vollbild ohne webkit-Präfix: Safari auf dem iPad kann es seit 16.4 (Ziel Safari 27). iPhone-Safari kann gar kein
+ *  Vollbild für Seiten – dann fehlt requestFullscreen und der Knopf bleibt aus. */
+export const fullscreenSupported = () => typeof document.documentElement.requestFullscreen === 'function';
 
-export const isFullscreen = () => Boolean(document.fullscreenElement || (document as FsDoc).webkitFullscreenElement);
+export const isFullscreen = () => Boolean(document.fullscreenElement);
 
 export async function toggleFullscreen() {
-  const d = document as FsDoc;
-  if (isFullscreen()) return (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d);
-  const el = document.documentElement as FsEl;
-  return (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
+  if (isFullscreen()) return document.exitFullscreen();
+  return document.documentElement.requestFullscreen();
 }
 
 // Wachhalten: Logik in wakeLock.ts. Safari erlaubt das Anfordern nur direkt nach einem Tippen –

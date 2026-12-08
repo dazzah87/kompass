@@ -1,11 +1,10 @@
 import { initialOf, initialsOf } from '../../shared/initial';
-import { cloneElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { Check, X } from 'lucide-react';
+import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { AlertTriangle, Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { Ctx } from '../ctx';
 import { createPortal } from 'react-dom';
-import { useEscape } from '../hooks/keys';
 import { useDialog, useTopLayerHost } from '../hooks/dialog';
 
 /** Ueberlagerungen (Menues, Meldungen, Ruhebild) direkt in <body> bzw. ins oberste offene Fenster: so bleiben sie
@@ -90,32 +89,29 @@ export function Modal({ title, onClose, children, color, wide }: { title: ReactN
   );
 }
 
-/** Kleines Menue, an einem Knopf ausgerichtet. Bleibt immer im sichtbaren Bereich. */
+/** Kleines Menü am Knopf: natives popover (oberste Ebene, Esc und Tippen daneben schließen), Lage per CSS Anchor
+ *  Positioning am Knopf – klappt am Rand des Bildschirms selbst um (forms.css). */
 export function Popover({ anchor, onClose, children, className, up }: {
   anchor: HTMLElement | null; onClose: () => void; children: ReactNode; className?: string; up?: boolean;
 }) {
-  useEscape(onClose);
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' });
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
   useLayoutEffect(() => {
-    if (!anchor || !ref.current) return;
-    const a = anchor.getBoundingClientRect();
-    const p = ref.current.getBoundingClientRect();
-    const left = Math.min(Math.max(8, a.left), window.innerWidth - p.width - 8);
-    const top = up ? Math.max(8, a.top - p.height - 8) : Math.min(a.bottom + 8, window.innerHeight - p.height - 8);
-    setPos({ left, top });
-  }, [anchor, up]);
-  // Tastatur/VoiceOver: Fokus ins Menü, beim Schließen zurück zum Knopf
-  useLayoutEffect(() => {
-    ref.current?.querySelector<HTMLElement>('button, a[href], input')?.focus({ preventScroll: true });
-    return () => { if (anchor?.isConnected) anchor.focus({ preventScroll: true }); };
+    const el = ref.current;
+    if (!el) return;
+    el.showPopover({ source: anchor ?? undefined });
+    // Tastatur/VoiceOver: Fokus ins Menü, beim Schließen zurück zum Knopf
+    el.querySelector<HTMLElement>('button, a[href], input')?.focus({ preventScroll: true });
+    const onToggle = (e: ToggleEvent) => { if (e.newState === 'closed') close.current(); };
+    el.addEventListener('toggle', onToggle);
+    return () => {
+      el.removeEventListener('toggle', onToggle);
+      if (el.matches(':popover-open')) el.hidePopover();
+      if (anchor?.isConnected) anchor.focus({ preventScroll: true });
+    };
   }, [anchor]);
-  return overlay(
-    <>
-      <div className="popover-bg" onClick={onClose} />
-      <div ref={ref} className={`popover ${className ?? ''}`} style={pos}>{children}</div>
-    </>,
-  );
+  return overlay(<div ref={ref} popover="auto" className={`popover${up ? ' up' : ''} ${className ?? ''}`}>{children}</div>);
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -147,10 +143,13 @@ export function MultiMemberPicker({ members, value, onChange, size = 44, all = t
   );
 }
 
-/** Meldung unten am Bildschirm, optional mit "Rueckgaengig" */
+/** Meldung unten am Bildschirm, optional mit "Rueckgaengig". VoiceOver hört sie über ariaNotify: eine Live-Region,
+ *  die erst mit dem Text entsteht, wird oft nicht angesagt. */
 export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () => void; onClose: () => void }) {
+  const undo = Boolean(onUndo);
+  useEffect(() => { document.ariaNotify?.(undo ? `${text}. Rückgängig möglich.` : text); }, [text, undo]);
   return overlay(
-    <div className="toast" role="status">
+    <div className="toast">
       <span>{text}</span>
       {onUndo && <button className="btn sm" onClick={() => { onClose(); onUndo(); }}>Rückgängig</button>}
     </div>
@@ -168,4 +167,13 @@ export function Field({ label, children }: { label: ReactNode; children: ReactEl
 export function FieldGroup({ label, children }: { label: ReactNode; children: ReactNode }) {
   const id = useId();
   return <div className="field" role="group" aria-labelledby={id}><span className="field-label" id={id}>{label}</span>{children}</div>;
+}
+
+/** Warnung im Formular: Symbol, fetter Kernsatz, danach die Erklärung */
+export function WarnNote({ title, children, alert, testId }: { title: string; children?: ReactNode; alert?: boolean; testId?: string }) {
+  return (
+    <div className="note warn" role={alert ? 'alert' : 'status'} data-testid={testId}>
+      <AlertTriangle size={15} aria-hidden /> <b>{title}</b>{children ? <> {children}</> : null}
+    </div>
+  );
 }

@@ -4,6 +4,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Optik und Bedienung
+- **Überschneidungen überall sichtbar:** Rahmen und ⚠ jetzt auch in Tag, Monat und iPhone-Liste; im hellen Design ein dunklerer Messington. Der Hinweis im Termin lautet „Überschneidung: Nutzer 1 hat da schon „Yoga“ (17:00–18:00)“, mit Wochentag nur bei anderem Tag.
+- **Tagesansicht ruhiger:** „Gleich“-Karten getönt mit Farbleiste, volle Farbe nur für „Jetzt“; „Nächster Termin in …“ steht nicht mehr doppelt.
+- **„Mein Tag“:** Eine abgehakte Karte bleibt an ihrem Platz. Haken weiß auf Kreis in Personenfarbe, Stufenbalken mit Kontur (auch bei 0 Sternen sichtbar), Schild „für alle“ mit Text, auch beim Vorlesen.
+- **„Für wen?“:** Nicht gewählte Personen in voller Farbe, die gewählten mit Ring und Haken.
+- **Kein heller Blitz beim Start:** Das zuletzt genutzte Design gilt schon vor dem ersten Bild (dunkles Wand-iPad nachts).
+- **Menüs** (Ansicht, Neu, Mehr, „Wer bist du?“): natives Popover am Knopf, klappt am Rand selbst um; Knöpfe sagen „geöffnet/geschlossen“ an.
+- **VoiceOver:** „Gelöscht – Rückgängig“ und der Offline-Hinweis werden sicher angesagt; jede Ansicht hat eine Überschrift; Warnungen (Kind-Login, Überschneidung) mit Symbol und fettem Kernsatz.
+- **„Kontrast erhöhen“** (iPadOS) macht Nebentexte und Linien kräftiger. Fenster halten am iPhone Abstand zu Kamera und Home-Balken und blenden sanft ein.
+- **Schneller:** Die Sekundenanzeige zeichnet nur noch die Uhr neu, eine Meldung unten nicht mehr die ganze App. Alte Safari-Sonderwege entfernt.
+- **Erinnerungen:** Erneuert der Push-Dienst ein Abo, meldet sich das Gerät selbst neu beim Server an.
+
 ### Ausfälle sichtbar
 - **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder bleibt er länger gestört, steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
 - **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.

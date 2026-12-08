@@ -44,16 +44,22 @@ test.describe('Wand-Display (Kinder)', () => {
   test('„Mein Tag“ aus der Leiste: Kind wählen; Aufgabe für alle gibt dem Kind einen Stern; selbst angelegt erst ab morgen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
-    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    const open = page.locator('nav').getByRole('button', { name: 'Mein Tag' });
+    await open.click();
+    await expect(open).toHaveAttribute('aria-expanded', 'true'); // Menü offen – für VoiceOver angesagt
+    await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await expect(day).toBeVisible();
     const stars = async () => Number((await day.locator('.kid-stars').textContent())!.match(/\d+/)![0]);
     await page.waitForLoadState('networkidle'); // Sternzahl geladen (vorher kurz 0)
     const before = await stars();
     const fam = day.locator('.kid-card', { has: page.locator('.for-all') }).first();
+    await expect(fam.locator('.for-all')).toHaveText('für alle'); // Schild mit Text, nicht nur Symbol
+    const order = () => day.locator('.kid-card .label').allTextContents();
+    const was = await order();
     await fam.click();
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
+    expect(await order()).toEqual(was); // abgehakt bleibt an seinem Platz (kein Springen unter dem Finger)
     await page.waitForTimeout(600); // bewusst wieder aufhaken (nicht als Doppel-Tipp)
     await fam.click(); // zurück
     await expect(day.locator('.kid-stars')).toContainText(String(before));
@@ -86,7 +92,7 @@ test.describe('Wand-Display (Kinder)', () => {
       await page.goto('/#/calendar');
       await page.reload();
       await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
-      await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem', { name: members[2]!.name }).click();
+      await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button', { name: members[2]!.name }).click();
       const day = page.getByRole('dialog', { name: /Mein Tag/ });
       // Erst wenn die Liste steht, sagt „nicht da“ etwas. Solange die Feiertage fehlen, gilt jeder Tag als Schultag –
       // die Karte erscheint dann erst und verschwindet mit den Feiertagen, darauf wartet toHaveCount(0)
@@ -109,7 +115,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
-    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await day.getByRole('button', { name: 'Vorlesen' }).click();
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch (eine Aufgabe|[a-zäöüß]+ Aufgaben)[^\d]*$/); // Zahlen als Wörter (sonst „Homograph“)
@@ -250,7 +256,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
-    await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem').first().click();
+    await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
     const card = page.locator('.soon-card', { hasText: 'Urlaub Ostsee' });
     await expect(card).toContainText('noch 3-mal schlafen');
     await expect(card.locator('.moons')).toHaveText('🌙🌙🌙');
@@ -287,7 +293,7 @@ test.describe('Wand-Display (Kinder)', () => {
       await page.setViewportSize(size);
       await page.goto('/#/calendar');
       await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
-      await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem', { name: kid.name }).click();
+      await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button', { name: kid.name }).click();
       const day = page.getByRole('dialog', { name: `Mein Tag – ${kid.name}` });
       await expect(day.locator('h3', { hasText: 'Abends' })).toBeVisible();
       await expect(day.locator('.kid-rank')).toBeVisible();

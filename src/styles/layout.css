@@ -11,7 +11,7 @@
     linear-gradient(135deg, #8d5d36 0%, #744a2a 45%, #5f3b20 100%);
   background-size: 900px 700px, auto;
 }
-.side { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-9) 0; gap: var(--space-3); min-height: 0; }
+.side { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-7) 0 var(--space-9); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */ gap: var(--space-3); min-height: 0; }
 .logo { display: grid; place-items: center; margin: 0 auto var(--space-8); width: 56px; height: 56px; border-radius: var(--radius-xl); }
 .nav-btn {
   display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5) 0 var(--space-4); color: var(--side-text);

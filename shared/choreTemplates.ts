@@ -48,6 +48,6 @@ export const TEMPLATE_GROUPS: TemplateGroup[] = [
 /** Kinder sehen ihre Vorlagen zuerst */
 export const templateGroups = (kid: boolean) => (kid ? TEMPLATE_GROUPS : [...TEMPLATE_GROUPS].reverse());
 
-/** Steht diese Vorlage bei der Person schon (offen oder erledigt) auf der Tafel? */
-export const hasTemplate = (todos: Pick<Todo, 'title' | 'list' | 'memberId'>[], memberId: string | null, title: string) =>
-  todos.some((t) => t.list === 'chores' && t.memberId === memberId && t.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+/** Steht diese Vorlage bei der Person schon (offen oder erledigt) auf der Tafel? Mit `routine` nur in dieser Routine. */
+export const hasTemplate = (todos: Pick<Todo, 'title' | 'list' | 'memberId' | 'routine'>[], memberId: string | null, title: string, routine?: string) =>
+  todos.some((t) => t.list === 'chores' && t.memberId === memberId && (!routine || t.routine === routine) && t.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));

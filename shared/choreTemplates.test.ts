@@ -28,4 +28,10 @@ describe('Vorlagen', () => {
     expect(hasTemplate(todos, 'k2', 'Bett machen')).toBe(false);
     expect(hasTemplate(todos, 'k1', 'Lesen')).toBe(false);
   });
+  it('in einer Routine: nur Aufgaben dieser Routine zählen', () => {
+    const todos = [{ title: 'Zähne putzen', list: 'chores' as const, memberId: 'k1', routine: 'morning' }];
+    expect(hasTemplate(todos, 'k1', 'Zähne putzen', 'morning')).toBe(true);
+    expect(hasTemplate(todos, 'k1', 'Zähne putzen', 'evening')).toBe(false);
+    expect(hasTemplate(todos, 'k1', 'Zähne putzen')).toBe(true);
+  });
 });

@@ -54,6 +54,29 @@ test.describe('Routinen', () => {
     });
   }
 
+  test('Vorlage in gewählter Routine landet in dieser Routine', async ({ page }, info) => {
+    await page.setViewportSize(IPAD);
+    await page.clock.setFixedTime(at(10));
+    await page.goto('/#/chores');
+    await page.getByRole('button', { name: /Abendroutine ab 18:00/ }).click();
+    await expect(page.getByRole('radio', { name: 'Abendroutine' })).toHaveAttribute('aria-checked', 'true');
+    const col = page.locator('.board > .card').first();
+    await col.getByRole('button', { name: 'Vorlagen' }).click();
+    const pick = page.getByRole('dialog').filter({ hasText: 'Vorlagen für' });
+    await expect(pick).toContainText('· Abendroutine');
+    await pick.getByRole('button', { name: 'Zimmer aufräumen hinzufügen' }).click();
+    await expect(pick.getByRole('button', { name: 'Zimmer aufräumen (schon da)' })).toBeDisabled();
+    await page.screenshot({ path: info.outputPath('vorlagen-abend.png') });
+    await pick.getByRole('button', { name: 'Schließen' }).click();
+    // bleibt in der gewählten Routine sichtbar (vorher nur unter „Alle“)
+    await expect(col.locator('.item', { hasText: 'Zimmer aufräumen' })).toBeVisible();
+    // neue Aufgabe in der Abendroutine (eine gleichnamige ohne Routine aus den Testdaten bleibt unberührt)
+    const made = await page.evaluate(() => fetch('/api/todos').then((r) => r.json())
+      .then((ts: { id: string; title: string; routine?: string | null }[]) => ts.filter((t) => t.title === 'Zimmer aufräumen' && t.routine === 'evening')));
+    expect(made).toHaveLength(1);
+    await adminApi(`/todos/${made[0]!.id}`, undefined, 'DELETE');
+  });
+
   test('Einstellungen → Aufgaben: Routinen mit Uhrzeit', async ({ page }, info) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

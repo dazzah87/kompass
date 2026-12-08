@@ -70,7 +70,7 @@ export function ChoresView() {
       {addFor !== undefined && <TodoModal list="chores" memberId={addFor} routine={pick} onClose={() => setAddFor(undefined)} />}
       {tplFor !== undefined && (() => {
         const m = members.find((x) => x.id === tplFor) ?? null;
-        return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} onClose={() => setTplFor(undefined)} />;
+        return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} routine={used.find((r) => r.id === pick)} onClose={() => setTplFor(undefined)} />;
       })()}
     </div>
     </>

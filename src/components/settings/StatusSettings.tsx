@@ -24,7 +24,8 @@ function Row({ state, title, detail, testId }: { state: DeviceState; title: Reac
 
 export function StatusSettings() {
   const status = useQuery({ queryKey: ['admin', 'status'], queryFn: api.systemStatus, refetchInterval: 5 * 60_000 });
-  const server = useQuery({ queryKey: ['health'], queryFn: api.health, staleTime: 60_000 }).data;
+  const health = useQuery({ queryKey: ['health'], queryFn: api.health, staleTime: 60_000 });
+  const server = health.data;
   const offsite = useBackupStatus().data;
   const offsiteProblem = backupProblem(offsite);
   const local = status.data?.localBackupAt ?? null;
@@ -32,8 +33,8 @@ export function StatusSettings() {
   return (
     <Card title="Zustand" hint="Läuft alles? Sicherungen und der Stand der App auf jedem angemeldeten Gerät.">
       <Row
-        state={server ? 'ok' : 'unknown'} title="Kompass-Rechner"
-        detail={server ? `${versionLabel({ version: server.version, commit: server.commit ?? null, date: server.date ?? null })} · läuft seit ${when(server.startedAt)}` : 'Stand wird geladen …'}
+        state={server ? 'ok' : health.isError ? 'old' : 'unknown'} title="Kompass-Rechner"
+        detail={server ? `${versionLabel({ version: server.version, commit: server.commit ?? null, date: server.date ?? null })} · läuft seit ${when(server.startedAt)}` : health.isError ? 'Nicht erreichbar – Stand unbekannt' : 'Stand wird geladen …'}
       />
       {status.data && (
         <Row

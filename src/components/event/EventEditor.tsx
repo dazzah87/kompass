@@ -69,7 +69,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}
           schoolHolidays={settings.holidays.school} vacations={settings.features.vacation} joy={settings.todos.kidDay && settings.todos.countdown} school={settings.features.school} targets={!mustChoose && options.length > 1 ? targets : undefined} />
 
-        {err && <div className="note err">{err}</div>}
+        {err && <div className="note err" role="alert">{err}</div>}
         {askDelete && recurring ? (
           <div className="note">
             <b>Was soll gelöscht werden?</b>

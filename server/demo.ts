@@ -1,7 +1,7 @@
 // Beispieltermine, damit das Dashboard vor dem Verbinden echter Kalender nicht leer ist.
 import type { CalendarEvent } from '../shared/types.ts';
-import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
-import { TZ } from './config.ts';
+import { addDay, weekday, zonedTime } from '../shared/zone.ts';
+import { today as localToday, TZ } from './config.ts';
 import { getDb } from './store.ts';
 
 
@@ -9,7 +9,7 @@ export function demoEvents(from: Date, to: Date): CalendarEvent[] {
   const m = getDb().members.map((x) => x.id);
   const out: CalendarEvent[] = [];
   // Montag dieser Woche als Bezug
-  const today = localDay(Date.now(), TZ);
+  const today = localToday();
   const monday = addDay(today, 1 - weekday(today));
   const add = (day: number, h: number, min: number, dur: number, title: string, who: number | null, location?: string) => {
     const start = new Date(zonedTime(addDay(monday, day), `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`, TZ));

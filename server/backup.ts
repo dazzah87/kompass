@@ -1,16 +1,13 @@
 // Automatische Sicherungen von data/db.json (taeglich, 14 Tage) und Wiederherstellung bei defekter Datei.
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { today as localToday } from './config.ts';
+import { today } from './config.ts';
 
 /** Automatische Sicherungen von db.json: eine pro Tag, die neuesten KEEP bleiben. */
 export const KEEP_BACKUPS = 14;
 const NAME = /^db-\d{4}-\d{2}-\d{2}\.json$/;
 
 export const backupDir = (dataDir: string) => join(dataDir, 'backups');
-
-/** Ortsdatum im Haushalt (TZ), z. B. 2026-12-04 */
-const today = (now: Date) => localToday(now);
 
 /** Sichert db.json einmal pro Tag (erster Aufruf des Tages) und raeumt alte Sicherungen auf. */
 export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): string | null {

@@ -12,7 +12,7 @@ Kompass kann Termine **direkt** in Google, Outlook/Hotmail und iCloud anlegen, �
 | Nur lesen | geheimer iCal-Link | keine (siehe SETUP-macOS.md) |
 
 Google und Microsoft erlauben Schreibzugriff nur über einen **eigenen Zugang** (Client-ID + Secret), den du einmal kostenlos anlegst.
-Die Zugangsdaten liegen nur in `.env` auf dem Kompass-Server; Anmelde-Tokens nur in `data/db.json` (nie in Antworten oder Sicherungen).
+Die Zugangsdaten liegen nur in `.env` auf dem Kompass-Server; Anmelde-Tokens und App-Passwörter nur in `data/db.json` und den Sicherungen – dort **verschlüsselt** mit dem Schlüssel `data/secret.key` (`server/secretBox.ts`), nie in Antworten. Der Schlüssel liegt nicht in `data/backups/`; die Sicherung am zweiten Ort nimmt ihn (selbst verschlüsselt) mit. Ohne passenden Schlüssel müssen alle Konten neu verbunden werden.
 
 ## 0. Adresse festlegen
 

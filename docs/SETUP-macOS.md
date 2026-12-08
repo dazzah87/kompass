@@ -164,7 +164,8 @@ npm run restore -- "<Pfad zur Sicherung>"   # data/backups/db-….json oder komp
 npm run service:start
 ```
 
-Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Fotos aus der Sicherung am zweiten Ort kommen mit zurück.
+Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Fotos und der Schlüssel zu den Kalender-Zugangsdaten (`data/secret.key`) aus der Sicherung am zweiten Ort kommen mit zurück; der bisherige Schlüssel wird als `data/secret.key.vor-wiederherstellung-…` beiseitegelegt.
+**Umzug von Hand** (ganzen `data/`-Ordner kopieren): `data/secret.key` gehört dazu – sonst müssen alle verbundenen Kalender neu verbunden werden. Beim Zurückspielen einer Tageskopie aus `data/backups/` gilt der Schlüssel, der gerade in `data/` liegt.
 
 **Einmal im Jahr üben (Probelauf):** prüft, ob sich die Sicherung öffnen und zurückspielen ließe, und verändert nichts. Kompass darf dabei weiterlaufen.
 

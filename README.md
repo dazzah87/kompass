@@ -64,7 +64,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Karte „Wetter“ |
 | Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
 | Erinnerungen aufs Handy (auch „Belohnung eingelöst“) | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
-| Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank und Personenfotos, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
+| Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, Personenfotos und der Schlüssel zu den Kalender-Zugangsdaten, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
 | Update | GitHub, npm | Abruf von Code und Paketen | nur bei `npm run update` |
 
 ## Schnellstart (macOS)

@@ -12,6 +12,8 @@ type Result = { ok: true; v: EventFields } | { ok: false; error: string };
 
 const text = (v: unknown, max: number, multiline = false) => cleanText(v, max, multiline);
 const DAY = 86400_000;
+/** Tag in Ortszeit: die ISO-Zeit steht in UTC (Mo 00:30 in Berlin = So 23:30Z) */
+const dayOf = (start: string, allDay: boolean) => (allDay ? start.slice(0, 10) : localDay(Date.parse(start), TZ));
 
 /** Nur existierende Personen, ohne Doppelte. Akzeptiert auch das alte Feld `memberId`. */
 function members(b: Record<string, unknown>, prev: string[]): string[] {
@@ -42,8 +44,7 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
   const repeat = (b.repeat !== undefined ? b.repeat : prev?.repeat ?? 'none') as EventRepeat;
   if (!REPEATS.includes(repeat)) return { ok: false, error: 'Wiederholung ungültig' };
   const until = b.repeatUntil !== undefined ? b.repeatUntil : prev?.repeatUntil ?? null;
-  // Beginn-Tag in Ortszeit: die ISO-Zeit steht in UTC (Mo 00:30 in Berlin = So 23:30Z)
-  const startDay = allDay ? String(start).slice(0, 10) : localDay(Date.parse(String(start)), TZ);
+  const startDay = dayOf(String(start), allDay);
   if (until !== null && (!isKey(until) || until < startDay)) return { ok: false, error: '„Wiederholen bis“ muss nach dem Beginn liegen' };
 
   return {
@@ -57,8 +58,8 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       memberIds: members(b, prev?.memberIds ?? []),
       repeat,
       repeatUntil: repeat === 'none' ? null : (until as string | null),
-      // Ausnahmen gelten nur fuer dieselbe Serie: bei geaendertem Beginn/Rhythmus verwerfen
-      skip: prev && prev.start === start && prev.repeat === repeat ? prev.skip : [],
+      // Ausnahmen sind Tage: nur bei anderem Starttag oder Rhythmus verwerfen – eine neue Uhrzeit behält sie
+      skip: prev && dayOf(prev.start, prev.allDay) === startDay && prev.repeat === repeat ? prev.skip : [],
       pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
       vacation: (typeof b.vacation === 'boolean' ? b.vacation : prev?.vacation ?? false) ? true : undefined,
       countdown: (typeof b.countdown === 'boolean' ? b.countdown : prev?.countdown ?? false) ? true : undefined,

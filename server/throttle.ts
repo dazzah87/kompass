@@ -47,9 +47,11 @@ export function pickForwardedIp(header: string | undefined): string | undefined 
 
 const LOOPBACK = ['127.0.0.1', '::1', '::ffff:127.0.0.1', 'unknown'];
 
-/** IPv6: ein Anschluss hat ein ganzes /64 – gezählt wird je /64, sonst bekäme jede Adresse frische Versuche */
+/** IPv6: ein Anschluss hat ein ganzes /64 – gezählt wird je /64, sonst bekäme jede Adresse frische Versuche.
+ *  Private Adressen (fc00::/7, z. B. Tailscale fd7a:115c:a1e0::/48) teilen sich ein /64 über viele Geräte: je Adresse zählen. */
 export function ipKey(ip: string): string {
   if (!ip.includes(':') || ip.startsWith('::ffff:')) return ip;
+  if (/^f[cd][0-9a-f]{0,2}:/i.test(ip)) return ip.toLowerCase();
   const [head = '', tail = ''] = ip.split('::');
   const h = head ? head.split(':') : [];
   const t = tail ? tail.split(':') : [];

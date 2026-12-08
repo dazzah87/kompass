@@ -32,6 +32,10 @@ describe('Google-Format', () => {
     expect(g).toMatchObject({ summary: 'Training', start: { dateTime: '2026-12-07T16:00:00.000Z', timeZone: 'Europe/Berlin' }, recurrence: ['RRULE:FREQ=WEEKLY;UNTIL=20270331T215959Z'] });
     expect(toGoogle({ ...base, start: '2026-12-24', end: '2026-12-25', allDay: true }, false)).toMatchObject({ start: { date: '2026-12-24' } });
   });
+  it('leerer Ort und leere Notiz gehen als "" mit (PATCH lässt fehlende Felder sonst stehen)', () => {
+    const g = toGoogle({ ...base, start: '2026-12-24', end: '2026-12-25', allDay: true, location: undefined, notes: undefined }, false);
+    expect(JSON.parse(JSON.stringify(g))).toMatchObject({ location: '', description: '' });
+  });
 });
 
 describe('Microsoft-Format', () => {

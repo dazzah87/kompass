@@ -29,6 +29,8 @@ export function useMoveEvent() {
       const same = fmt(start, 'yyyy-MM-dd') === fmt(before.start, 'yyyy-MM-dd');
       undo.after(`„${e.title}“ ${same ? 'auf' : 'auf ' + fmt(start, 'EEE') + ','} ${fmt(start, 'HH:mm')}–${fmt(end, 'HH:mm')}`, () => write(e, before.start, before.end).then(refresh));
     } catch (err) {
+      // Zurück an die alte Stelle – sonst stünde er ohne Netz dort, wo er nicht gespeichert ist
+      qc.setQueriesData<CalendarEvent[]>({ queryKey: ['events'] }, (old) => old?.map((x) => (x.id === e.id ? { ...x, start: e.start, end: e.end } : x)));
       toast({ text: `„${e.title}“ nicht verschoben – ${errMsg(err)}` });
     }
     await refresh();

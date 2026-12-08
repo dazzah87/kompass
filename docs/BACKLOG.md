@@ -33,13 +33,7 @@ Beim Umstellen (Settings → General → Change visibility):
 ## Aus dem Review vor 0.4 (8.12.2026)
 Code-, UI- und Sicherheits-Review vor dem Release. Alle Punkte im Code nachgeprüft (Datei:Zeile), keiner ist ein Sicherheitsloch von außen. Ausführlich im Audit-Dokument des Projekts.
 
-**Vor 0.4 beheben (Fehler, die die Familie merkt):**
-- **Google: Ort oder Notiz lassen sich nicht leeren** – `toGoogle` (`server/sync/google.ts`) schickt leere Felder als `undefined`, Googles PATCH lässt sie dann stehen; nach dem Abgleich ist der alte Ort wieder da. Beim Ändern `''` senden (wie Outlook).
-- **Serie zeitlich verschoben ⇒ ausgelassene Termine kommen zurück** – `server/events.ts` verwirft `skip`, sobald sich der Beginn-Zeitstempel ändert, auch wenn nur die Uhrzeit anders ist. Nur Starttag und Rhythmus vergleichen.
-- **Person gelöscht ⇒ „Für wen?“ zeigt ins Leere** – `DELETE /members/:id` (`server/routes/family.ts`) räumt `eventPeople` nicht auf; Termine nur für diese Person erinnern dann niemanden. IDs dort entfernen wie bei `events`.
-- **Login-Bremse über Tailscale per IPv6** – `ipKey` (`server/throttle.ts`) fasst IPv6 je /64 zusammen; alle Tailscale-Geräte (`fd7a:115c:a1e0::/48`) teilen sich dann einen Zähler, ein Gerät mit Vertippern sperrt alle. Für private Adressen (`fc00::/7`) die volle Adresse zählen; vorher einmal prüfen, was `tailscale serve` als Absender meldet.
-- **„Aktualisieren“ in der Leiste ohne Fehlermeldung** – `src/components/Sidebar.tsx`: ist der Server weg, dreht sich das Symbol kurz und nichts passiert.
-- **Verschieben im Raster ohne Netz** – `useMoveEvent.ts`: Meldung „nicht verschoben“, der Termin bleibt aber an der neuen Stelle stehen. Im Fehlerfall alten Stand zurückschreiben.
+Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person, Login-Bremse über IPv6, „Aktualisieren“, Verschieben ohne Netz) sind behoben, siehe CHANGELOG.
 
 **Kleinigkeiten (UI/Texte):**
 - Wochenkopf zeigt „Mo., 7“ (doppelter Punkt/Komma, `TimeGrid.tsx`) – „Mo. 7“.
@@ -55,7 +49,7 @@ Code-, UI- und Sicherheits-Review vor dem Release. Alle Punkte im Code nachgepr�
 - Update läuft als root inkl. `npm ci` – Paket-Installationsskripte laufen damit als root. Bauen als eigener Nutzer, nur Neustart als root.
 - CalDAV-Weiterleitung nimmt das Passwort zu allen Subdomains der Elterndomain mit (`server/sync/caldav.ts`); nur `*.icloud.com` erlauben.
 - Sicherung am zweiten Ort meldet Fehler, wenn nur das Löschen einer alten Kopie scheitert (`server/offsite.ts`).
-- Umschalten „Verwandte“ meldet `todos`/`timetables` nicht live; `save()` ohne Thema in `routes/pin.ts`, `push.ts`, `auth.ts`.
+- `save()` ohne Thema in `routes/pin.ts`, `push.ts`, `auth.ts`.
 - Jeder `TypeError` im Abgleich gilt als „Anbieter nicht erreichbar“ (`server/sync/adapter.ts`) – Programmierfehler werden so versteckt.
 
 **Technische Schulden:** Dateien über 150 Zeilen (`server/throttle.ts`, `server/routes/todos.ts`, `server/push/service.ts`, `shared/settings.ts`, `server/migrations.ts`); Kinder-Erkennung dreifach im Server; „Für wen?“-Zuordnung doppelt in `calendar.ts` und `sync/service.ts`; acht einzelne Uhren (`useNow`) am Dauer-iPad; Offline-Rückgriff stempelt alte Daten als frisch; feste Zahlen und Farben in Inline-Styles statt Design-Werten; `api.ts` ohne Zeitlimit.

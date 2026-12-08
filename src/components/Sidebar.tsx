@@ -9,9 +9,12 @@ import { MoreButton } from './MoreButton';
 import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './ui';
+import { errMsg } from './settings/common';
+import { useTapGuard } from '../hooks/taps';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, isAdmin } = useApp();
+  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, isAdmin, toast } = useApp();
+  const guard = useTapGuard();
   const problems = useProblems(canManage, isAdmin);
   const plans = useTimetables();
   const qc = useQueryClient();
@@ -21,9 +24,14 @@ export function Sidebar() {
   const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0);
   const extra = items.slice(COMPACT_SLOTS);
 
+  // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es
   const refresh = async () => {
+    if (!guard.take('refresh')) return;
     setSpin(true);
-    try { await api.refreshCalendars(); await qc.invalidateQueries(); } finally { setTimeout(() => setSpin(false), 600); }
+    try { await api.refreshCalendars(); await qc.invalidateQueries(); } catch (e) { toast({ text: `Aktualisieren klappt gerade nicht – ${errMsg(e)}` }); } finally {
+      guard.release('refresh');
+      setTimeout(() => setSpin(false), 600);
+    }
   };
 
   const pick = (fn: () => void) => { setFab(null); fn(); };

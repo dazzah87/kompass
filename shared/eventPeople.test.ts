@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHOICES, peopleOf, scopeOf, withPeople, withoutSource, type EventPeople } from './eventPeople.ts';
+import { MAX_CHOICES, peopleOf, scopeOf, withPeople, withoutMember, withoutSource, type EventPeople } from './eventPeople.ts';
 
 const now = new Date('2026-12-07T12:00:00Z');
 const end = '2026-12-12T20:30:00Z';
@@ -88,6 +88,16 @@ describe('Für wen bei Online-Terminen', () => {
       expect(scopeOf(map, 'acc:i3', 'acc:~s1')).toBe('series');
       expect(scopeOf(map, 'acc:x', undefined)).toBe('one');
       expect(scopeOf({}, 'acc:i2', 'acc:~s1')).toBe('one');
+    });
+  });
+
+  describe('withoutMember', () => {
+    it('streicht die gelöschte Person überall, Rest bleibt; nur sie gewählt ⇒ ganze Familie', () => {
+      const map: EventPeople = { 'acc:1': { memberIds: ['m-2', 'm-3'], end: '2026-12-01T00:00:00Z' }, 'acc:2': { memberIds: ['m-2'], end: '2026-12-01T00:00:00Z', series: true }, 'acc:3': { memberIds: ['m-1'], end: '2026-12-01T00:00:00Z' } };
+      const out = withoutMember(map, 'm-2');
+      expect(out['acc:1']!.memberIds).toEqual(['m-3']);
+      expect(out['acc:2']).toEqual({ memberIds: [], end: '2026-12-01T00:00:00Z', series: true });
+      expect(out['acc:3']).toBe(map['acc:3']);
     });
   });
 });

@@ -636,6 +636,33 @@ test.describe('Kalender', () => {
     await page.getByRole('button', { name: 'Abbrechen' }).click();
   });
 
+  test('Ziehen ohne Netz: Meldung, Termin springt an die alte Stelle zurück', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Offline-Zieh', 8, 0, 60);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const blk = page.locator('.blk', { hasText: 'Offline-Zieh' });
+    await blk.scrollIntoViewIfNeeded();
+    const box = (await blk.boundingBox())!;
+    await page.route('**/api/**', (r) => r.abort('internetdisconnected')); // Speichern und Neuladen scheitern
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator('.toast')).toContainText('nicht verschoben');
+    await expect(blk.locator('.bm')).toHaveText('08:00');
+  });
+
+  test('„Aktualisieren“ in der Leiste: scheitert der Abruf, sagt ein Hinweis es', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.route('**/api/calendars/refresh', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Server nicht erreichbar"}' }));
+    await page.getByRole('button', { name: 'Aktualisieren' }).click();
+    await expect(page.locator('.toast')).toContainText('Aktualisieren klappt gerade nicht');
+  });
+
   test('Termin lange halten und ziehen: verschoben, mit Rückgängig', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

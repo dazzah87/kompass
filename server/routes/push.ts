@@ -29,7 +29,8 @@ const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice 
 const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown; auth?: unknown }>() };
 
 export const pushRoutes = new Hono<Env>()
-  /** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins) */
+  /** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins), Geräte ohne Zustellung
+   *  (`failing`) und scheiternde Prüfung (`checkError`) – Hinweise daraus in shared/health.ts */
   .get('/push/health', manage, async (c) => {
     const subs = pruneDevices();
     const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';

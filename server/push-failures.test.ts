@@ -1,9 +1,9 @@
 // Ausfälle bei Erinnerungen sichtbar machen: Zustellung scheitert dauerhaft, Prüfung scheitert, Wochenvorschau wird nachgeholt.
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
 import { TZ } from './config.ts';
 import { resetPushFailures, setRetryDelays, setSender } from './push/send.ts';
-import { checkReminders, getCheckError, runCheck } from './push/service.ts';
+import { checkReminders, getCheckError, runCheck, startReminders } from './push/service.ts';
 import { getDb } from './store.ts';
 import { testApp } from './test-utils';
 import { phone } from './test-push.ts';
@@ -11,13 +11,16 @@ import { phone } from './test-push.ts';
 vi.mock('./macSleep.ts', () => ({ macSleepMinutes: async () => null }));
 // Laden der Termine für die Wochenvorschau (7 Tage) gezielt scheitern lassen
 let failWeek = false;
+let failAll = false;
 vi.mock('./calendar.ts', async (orig) => {
   const real = await orig<typeof import('./calendar.ts')>();
   return { ...real, getEvents: async (from: Date, to: Date) => {
-    if (failWeek && +to - +from >= 6 * 86_400_000) throw new Error('Kalender kaputt');
+    if (failAll || (failWeek && +to - +from >= 6 * 86_400_000)) throw new Error('Kalender kaputt');
     return real.getEvents(from, to);
   } };
 });
+
+afterEach(() => { failAll = false; vi.clearAllTimers(); vi.useRealTimers(); });
 
 const t = testApp();
 let admin = '';
@@ -82,5 +85,22 @@ describe('Prüfung scheitert', () => {
     expect(getDb().remindersCheckedAt).toBe(new Date(at - 60_000).toISOString());
     expect(await checkReminders(at + 60_000)).toBe(1);
     expect(sent).toBe(1);
+  });
+  it('der minütliche Zeitgeber geht über runCheck: ein Fehler der echten Prüfung erreicht den Hinweis (E3)', async () => {
+    getDb().pushSubs = []; resetPushFailures();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine' } });
+    getDb().remindersCheckedAt = null;
+    await runCheck(async () => 0);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.useFakeTimers({ now: Date.now(), toFake: ['setTimeout', 'Date'] });
+    failAll = true;
+    startReminders();
+    await vi.advanceTimersByTimeAsync(63_000);
+    expect(getCheckError()?.message).toBe('Kalender kaputt');
+    failAll = false;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(getCheckError()).toBeNull();
+    warn.mockRestore();
   });
 });

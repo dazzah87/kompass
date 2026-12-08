@@ -9,6 +9,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.
 - **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
 - **Sicherungsordner unlesbar:** Die Statusabfrage meldet das als Fehler der Sicherung, statt selbst zu scheitern. Die Warnung „Kompass kann gerade nicht speichern“ bleibt dabei sichtbar.
+- **Google/Outlook bremst oder ist gestört** (429, 5xx, Kontingent): Kompass pausiert den Abgleich je Kalender 2, 4, 8 … höchstens 30 Minuten (oder so lange, wie der Anbieter verlangt) statt jede Minute weiter zu fragen; der letzte Stand bleibt sichtbar. Der Hinweis am Zahnrad kommt nach 30 Minuten statt nach 2 Stunden.
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
@@ -24,20 +25,28 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **iCloud/CalDAV:** Das Passwort folgt Weiterleitungen nur zum eingetragenen Server und dessen Unteradressen (bei iCloud zu `*.icloud.com`), nicht mehr zu Nachbarn derselben Domain.
 - **Sicherung am zweiten Ort:** Lässt sich eine alte Kopie nicht löschen, zählt die neue trotzdem als geklappt (nur ein Protokolleintrag statt Fehler am Zahnrad).
 - **Eltern-PIN** festlegen oder entfernen erreicht das Wand-iPad sofort.
+- **Zugangsdaten verbundener Kalender** (Tokens, App-Passwörter) stehen verschlüsselt in `db.json` und den Tagessicherungen; der Schlüssel liegt in `data/secret.key`, nicht neben den Sicherungen.
+- **Server-Protokoll:** Unter Linux begrenzt logrotate `server.log` auch im Dauerbetrieb (wöchentlich, höchstens 10 MB), nicht nur beim Neustart.
+- **Eltern-PIN gesperrt** nach zu vielen Fehlversuchen am Wand-iPad: Eltern heben die Sperre am eigenen Handy auf (Einstellungen → Kinder), statt bis zu 60 Minuten zu warten.
+- **Uhr zurückgestellt** (Zeitabgleich): keine doppelten Erinnerungen mehr.
 - **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
 
 ### Geändert
+- **Zwei Geräte ändern denselben Termin:** Wer zuletzt speichert (oder zieht), bekommt den Hinweis „Dieser Termin wurde inzwischen auf einem anderen Gerät geändert“, statt die andere Änderung still zu überschreiben; nochmal „Speichern“ ersetzt sie bewusst.
+- **Besser erkennbar:** Fokusring in der Leiste in Messing, Ringe offener Aufgaben im hellen Design dunkler (mind. 3:1), ausgeschalteter Schalter mit Rand, gewählter Einstellungs-Reiter für VoiceOver angesagt, „Mein Tag“-Knopf mit kurzem Text und Namen der Person.
 - **Ferien-Countdown in „Mein Tag“:** Das Symbol passt zur Jahreszeit – Weihnachts- und Winterferien ❄️, Oster- und Pfingstferien 🌷, Sommerferien 🌞, Herbstferien 🍂.
 - **Monat so ruhig wie die Woche:** Termine und mehrtägige Balken getönt mit Farbkante statt voll gefüllt.
 - **Symbol im Titel** („🛒 Wocheneinkauf“) bleibt im Monat beim ersten Wort statt allein in der Zeile.
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Behoben
+- **Ohne Verbindung gelöscht:** Ein gerade gelöschter Termin taucht nicht mehr kurz aus dem Offline-Speicher wieder auf.
 - **Termin-Formular:** Datumsfeld leeren macht das Ende nicht mehr zu „NaN“.
 - **Ohne Verbindung:** Termine, die aus schon Geladenem einspringen, behalten ihr echtes Alter, statt als gerade geladen zu gelten.
 - **Hängende Verbindung:** Anfragen an den Kompass-Rechner geben ohne Antwort auf (Lesen nach 45 Sekunden, Ändern nach 2 Minuten) und zählen wie „keine Verbindung“ (Knöpfe bleiben nicht endlos beschäftigt, der letzte Stand greift).
 
 ### Intern
+- Neue Browser-Tests: Änderung am Handy erscheint live am Wand-iPad; Ziehen mit Konflikt. Rückgängig-Tests ohne 6,5 s echtes Warten, „ist nicht da“-Prüfungen erst nach sichtbarem Signal. Test, dass der minütliche Zeitgeber Fehler der Erinnerungsprüfung meldet.
 - „Für wen?“ wird für Kalender-Links und verbundene Konten an einer Stelle angewendet (`chosenPeople`).
 - Feste Abstände und Schriftgrößen aus Inline-Styles in Hilfsklassen mit den Design-Werten (`src/styles/utils.css`).
 - `shared/settings.ts` und `server/migrations.ts` geteilt (Aufbau/Standardwerte bzw. abgeschlossene Schritte 1–20 in eigenen Dateien).

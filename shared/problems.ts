@@ -8,7 +8,7 @@ export const ACCOUNT_STALE_MS = 30 * 60_000;
 
 export interface Problem {
   id: string;
-  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Verwaltung (Daten & Sicherung); sleep = am Mac beheben, info = nur Hinweis (beide ohne Knopf) */
+  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Kalender ansehen; data = → Verwaltung (Daten & Sicherung); sleep = am Mac beheben, info = nur Hinweis (beide ohne Knopf) */
   action: 'reconnect' | 'look' | 'data' | 'sleep' | 'info';
   title: string;
   detail: string;

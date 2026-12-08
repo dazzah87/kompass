@@ -41,15 +41,15 @@ export interface Settings {
    *  countdown = „noch N-mal schlafen“ bis Urlaub, Geburtstag, Ferien (in „Mein Tag“) ·
    *  routines = Gruppen wie Morgen-/Abendroutine, optional erst ab einer Uhrzeit sichtbar (shared/routines.ts) */
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean; routines: Routine[] };
-  /** weather: Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt).
-   *  Schickt etwas nach draußen ⇒ bei neuer Einrichtung aus; wer es einschaltet, behält es (bis er es selbst ausschaltet). */
-  /** shopping = Einkaufsliste (eigenständig, unabhängig vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
+  /** weather = Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt; schickt etwas nach
+   *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste (eigenständig, unabhängig
+   *  vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
    *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) */
   features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
   /** Wand-iPad (Kinder): kidsCreate = Termine/Aufgaben ohne Eltern-PIN anlegen (für Kinder, die schon lesen und schreiben) */
   wall: { kidsCreate: boolean };
-  /** Feiertage und Schulferien im Kalender (Bundesland, in dem die Kinder zur Schule gehen) */
-  /** region = Feiertage (Wohnort); schoolRegions = Schulferien, auch mehrere Laender (z. B. Berlin + Brandenburg) */
+  /** Feiertage und Schulferien im Kalender: region = Feiertage (Wohnort); schoolRegions = Schulferien (Bundesland, in dem die
+   *  Kinder zur Schule gehen), auch mehrere Laender (z. B. Berlin + Brandenburg) */
   holidays: { region: Region; public: boolean; school: boolean; schoolRegions: Region[] };
 }
 

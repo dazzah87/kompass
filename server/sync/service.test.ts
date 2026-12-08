@@ -25,7 +25,7 @@ function fakeGoogle(input: RequestInfo | URL, init?: RequestInit) {
     const q = new URL(url).searchParams;
     const lo = Date.parse(q.get('timeMin') ?? '1970-01-01'), hi = Date.parse(q.get('timeMax') ?? '2999-01-01');
     const at = (e: { start?: { dateTime?: string; date?: string } }) => Date.parse(e.start?.dateTime ?? e.start?.date ?? '');
-    return json(200, { items: (googleEvents as { start?: { dateTime?: string; date?: string } }[]).filter((e) => at(e) >= lo && at(e) < hi) });
+    return json(200, { defaultReminders: [{ method: 'popup', minutes: 30 }], items: (googleEvents as { start?: { dateTime?: string; date?: string } }[]).filter((e) => at(e) >= lo && at(e) < hi) });
   }
   if (method === 'POST' || method === 'PATCH') return json(200, { id: 'neu' });
   if (method === 'DELETE') return json(204, null);
@@ -58,6 +58,18 @@ describe('Sync mit Google (simuliert)', () => {
     expect(e).toMatchObject({ title: 'Zahnarzt', memberIds: ['m-2'], remote: { accountId: 'acc1', calendarId: 'primary', eventId: 'g1' } });
   });
 
+  it('bringt die Google-Erinnerungen mit (Standard des Kalenders bzw. eigene)', async () => {
+    googleEvents = [
+      { id: 'g1', summary: 'Zahnarzt', start: { dateTime: '2026-12-04T09:00:00Z' }, end: { dateTime: '2026-12-04T10:00:00Z' }, reminders: { useDefault: true } },
+      { id: 'g2', summary: 'Elternabend', start: { dateTime: '2026-12-05T17:00:00Z' }, end: { dateTime: '2026-12-05T18:00:00Z' }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 60 }] } },
+      { id: 'g3', summary: 'Ohne', start: { dateTime: '2026-12-06T17:00:00Z' }, end: { dateTime: '2026-12-06T18:00:00Z' }, reminders: { useDefault: false } },
+    ];
+    const r = await t.call('GET', `/events?${range}`, { cookie: admin });
+    const by = (id: string) => r.json.find((x: { id: string }) => x.id === `acc1:${id}`);
+    expect(by('g1').reminders).toEqual([30]);
+    expect(by('g2').reminders).toEqual([60]);
+    expect(by('g3')).not.toHaveProperty('reminders');
+  });
   it('neuer Termin landet im gewählten Google-Kalender (inkl. Serie)', async () => {
     const r = await t.call('POST', '/sync/events', { cookie: admin, body: { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-07T16:00:00Z', end: '2026-12-07T17:00:00Z', repeat: 'weekly' } });
     expect(r.status).toBe(201);

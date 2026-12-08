@@ -10,6 +10,7 @@ import { Modal, cssVars } from '../ui';
 import { ClashNote } from './ClashNote';
 import { EventMap } from './EventMap';
 import { PeopleChoice, choosable } from './PeopleChoice';
+import { ReminderNote } from './ReminderNote';
 
 /** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
 export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
@@ -24,6 +25,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
         {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
         {!choosable(e) && <div className="hint" style={{ marginTop: 6 }}>{who}</div>}
       </div>
+      <ReminderNote e={e} />
       {/* Für wen: Eltern wählen hier (Wand-iPad fragt beim Antippen nach der Eltern-PIN) */}
       {choosable(e) && <PeopleChoice e={e} />}
       {/* Beschreibung aus dem Kalender: dezent als Notiz gekennzeichnet (z. B. Sitzplätze, „Zahnbürste mitbringen“) */}

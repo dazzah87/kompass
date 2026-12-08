@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Neu
+- **Erinnerungen aus Google in Kompass:** Ist bei einem Google-Termin eine Erinnerung fällig (z. B. „30 Min. vorher“ oder die Standard-Erinnerung des Kalenders), steht oben am Wand-iPad und in der App ein Hinweis in der Farbe des Termins: „Zahnarzt · in 20 Min. · Praxis“, bei Ganztags-Terminen „Ausflug · morgen“. Er bleibt bis zum Beginn; Antippen öffnet den Termin, „×“ blendet ihn auf diesem Gerät aus. Im Termin steht „Erinnerung: 30 Min. vorher“. Nur bei per Google-Anmeldung verbundenen Kalendern; die Ganztags-Standards von Google gibt die Schnittstelle nicht heraus.
+
 ### Behoben
 - **Logo behält die Kalenderansicht:** Wer im Kalender z. B. auf „Woche“ umgestellt hat, landet beim Tippen aufs Logo wieder in der Woche (heute) statt in der Startansicht. Nur das Wand-iPad kehrt nach Leerlauf zur eingestellten Startansicht zurück.
 

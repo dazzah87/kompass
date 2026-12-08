@@ -10,6 +10,7 @@ import { formToInput, initialForm, isMultiDay, type EventForm } from '../../lib/
 import { preselect, targetOptions } from '../../lib/targets';
 import { Modal, MultiMemberPicker, FieldGroup } from '../ui';
 import { ClashNote } from './ClashNote';
+import { ReminderNote } from './ReminderNote';
 import { EventMore } from './EventMore';
 import { EventWhen } from './EventWhen';
 import { TargetPicker } from './TargetPicker';
@@ -54,6 +55,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         {recurring && !isRemote && <div className="note"><Repeat size={14} /> Serie ({REPEAT_LABEL[f.repeat]}) – Änderungen gelten für alle Termine.</div>}
         {recurring && isRemote && <div className="note"><Repeat size={14} /> Teil einer Serie – Änderungen gelten nur für diesen Termin, „Für wen?“ wahlweise für alle.</div>}
         {isRemote && <div className="note"><Cloud size={14} /> Aus „{existing!.calendarName}“ – Änderungen werden dort gespeichert.</div>}
+        {isRemote && <ReminderNote e={existing!} />}
         <div className="field">
           <input autoFocus={!editing} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
         </div>

@@ -189,7 +189,9 @@
 .quiet-next { margin-top: var(--space-14); font-size: var(--fs-4xl); opacity: 0.5; max-width: 80vw; text-align: center; }
 .quiet-next span { font-weight: var(--fw-bold); }
 @keyframes quiet-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .quiet { animation: none; } }
+/* Abendmodus: warmer Schleier, dämpft Helligkeit und Blauanteil; Berührungen gehen hindurch */
+.evening-dim { position: fixed; inset: 0; z-index: var(--z-top); pointer-events: none; background: rgb(70 32 0 / 0.3); /* Haupttext bleibt ≥ 4.5:1 */ animation: quiet-in 3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .quiet, .evening-dim { animation: none; } }
 
 /* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */
 .offline-bar { display: flex; align-items: center; gap: var(--space-5); margin: 0 0 var(--space-5); padding: var(--space-5) var(--space-7); border-radius: var(--radius-xl);

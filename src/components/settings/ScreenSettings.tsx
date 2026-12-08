@@ -1,10 +1,11 @@
-// Reiter „Anzeige“, untere Karten: „Nachts“ (Ruhemodus + Uhrzeit) und „Bildschirm“ (wachhalten, Vollbild, Uhr, Rueckkehr).
+// Reiter „Anzeige“, untere Karten: „Nachts“ (Abend- und Ruhemodus + Uhrzeit) und „Bildschirm“ (wachhalten, Vollbild, Uhr, Rueckkehr).
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { DEFAULT_SETTINGS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { fullscreenSupported, isAwake, isFullscreen, isStandalone, subscribeAwake, toggleFullscreen, wakeSupported } from '../../lib/system';
 import { Switch } from '../ui';
-import { Card, HourRange, NumberInput, Seg, SetRow } from './common';
+import { Card, HourRange, HourSelect, NumberInput, Seg, SetRow } from './common';
 
 /** Vollbild an/aus – folgt auch dem Verlassen per Wischgeste/Esc */
 function useFullscreen(): [boolean, () => void] {
@@ -24,15 +25,24 @@ export function ScreenSettings() {
   const [fs, toggleFs] = useFullscreen();
   const awake = useSyncExternalStore(subscribeAwake, isAwake);
   const q = s.display.quiet;
+  const ev = s.display.evening ?? DEFAULT_SETTINGS.display.evening; // gemerkter Stand von vor dem Update
   const awakeHint = !prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt'
     : !wakeSupported() ? 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'
     : awake ? 'An – der Bildschirm bleibt hell' : 'Wird beim nächsten Tippen aktiv';
   return (
     <>
-      <Card title="Nachts" hint="Ruhemodus: große, gedimmte Uhr und der nächste Termin.">
-        <SetRow title="Ruhemodus" hint={`${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}>
+      <Card title="Nachts" hint="Abendmodus: Bild gedimmt und warm. Ruhemodus: große, gedimmte Uhr und der nächste Termin.">
+        <SetRow title="Abend- und Ruhemodus" hint={`${ev.on ? `Abends ab ${ev.from} Uhr · ` : ''}Ruhe ${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}>
           <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
         </SetRow>
+        {canManage && (
+          <SetRow title="Abendmodus" family hint={`Gedimmt bis ${q.to} Uhr morgens`}>
+            <span className="hour-range">
+              {ev.on && <>ab <HourSelect value={ev.from} min={0} max={23} label="Abendmodus ab" onChange={(v) => save.mutate({ display: { evening: { ...ev, from: v } } })} /> Uhr</>}
+              <Switch on={ev.on} onChange={(on) => save.mutate({ display: { evening: { ...ev, on } } })} label="Abendmodus" />
+            </span>
+          </SetRow>
+        )}
         {canManage && (
           <SetRow title="Ruhezeit" family>
             <HourRange label="Ruhemodus" from={q.from} to={q.to}

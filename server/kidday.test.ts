@@ -1,6 +1,7 @@
 // „Mein Tag“: Sterne zählen erledigte Kinder-Aufgaben der Woche – am Wand-Display abhakbar.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getDb, maintainTodos } from './store.ts';
+import { getDb } from './store.ts';
+import { maintainTodos } from './todoMaintenance.ts';
 import { today } from './config.ts';
 import { testApp } from './test-utils';
 

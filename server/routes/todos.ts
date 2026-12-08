@@ -12,7 +12,8 @@ import type { Meal, MealSlot, StarCount, Todo, TodoList } from '../../shared/typ
 import type { Env } from '../auth.ts';
 import { mondayKey } from '../../shared/zone.ts';
 import { today } from '../config.ts';
-import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
+import { getDb, nowIso, save, uid } from '../store.ts';
+import { maintainTodos } from '../todoMaintenance.ts';
 import { f, json } from '../validate.ts';
 import { hasParentLogin } from './family.ts';
 import { bad, isDateKey, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';

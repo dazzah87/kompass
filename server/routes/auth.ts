@@ -5,7 +5,8 @@ import {
   checkLogin, checkSetupCode, clearSessionCookie, createSession, hashPassword, passwordProblem, requireRole, resolve, sameOrigin,
   revokeSessions, setSessionCookie, setupRequired, validUsername, checkCurrentPassword, type Env,
 } from '../auth.ts';
-import { createMember, getDb, nowIso, publicUser, save, uid } from '../store.ts';
+import { getDb, nowIso, save, uid } from '../store.ts';
+import { createMember, publicUser } from '../people.ts';
 import { f, json } from '../validate.ts';
 import { bad, isColor, ok, str } from './util.ts';
 import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';

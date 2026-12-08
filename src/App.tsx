@@ -12,6 +12,7 @@ import { Sidebar } from './components/Sidebar';
 import { KidDayHost } from './components/todos/KidDayHost';
 import { TodoModal } from './components/todos/TodoModal';
 import { QuietScreen } from './components/QuietScreen';
+import { EveningDim } from './components/EveningDim';
 import { OfflineBar } from './components/OfflineBar';
 import { ReminderBar } from './components/ReminderBar';
 import { MainBody } from './components/MainBody';
@@ -154,6 +155,7 @@ function Shell({ me }: { me: User }) {
       {kidDay && <KidDayHost memberId={kidDay} onClose={() => setKidDay(null)} />}
       {me.role === 'display' && <PinHost />}
       {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
+      <EveningDim />
       <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}
       {kiosk && <KioskGuide onClose={() => { markKioskSeen(localStorage); setKiosk(false); }} />}

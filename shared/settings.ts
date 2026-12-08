@@ -34,6 +34,8 @@ export interface Settings {
     showSeconds: boolean;
     /** Ruhemodus nachts am Wand-Display: grosse gedimmte Uhr + naechster Termin (from–to Uhr, ueber Mitternacht) */
     quiet: { from: number; to: number };
+    /** Abendmodus: ab `from` Uhr gedimmt und warm, bis die Ruhezeit morgens endet (quiet.to); gilt wie der Ruhemodus je Gerät */
+    evening: { on: boolean; from: number };
   };
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
    *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) ·
@@ -61,7 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 6, dayEnd: 22, showWeekNumbers: true, dimPast: false, map: false },
-  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 } },
+  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES },
   features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false, school: true },
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
@@ -120,6 +122,10 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     quiet: {
       from: or(int(obj(d.quiet).from, 0, 23), cur.display.quiet?.from ?? DEFAULT_SETTINGS.display.quiet.from),
       to: or(int(obj(d.quiet).to, 0, 23), cur.display.quiet?.to ?? DEFAULT_SETTINGS.display.quiet.to),
+    },
+    evening: {
+      on: or(bool(obj(d.evening).on), cur.display.evening?.on ?? DEFAULT_SETTINGS.display.evening.on),
+      from: or(int(obj(d.evening).from, 0, 23), cur.display.evening?.from ?? DEFAULT_SETTINGS.display.evening.from),
     },
   };
   const td = obj(p.todos);

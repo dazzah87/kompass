@@ -128,6 +128,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // App-Stand je Gerät (Session.app/device, optional): nichts umzustellen – die höhere Version hält die Datei
   // von älteren Versionen fern, die den Zustand je Gerät nicht kennen.
   36: () => {},
+  // Abendmodus (settings.display.evening, normalizeSettings: an, ab 19 Uhr). Nichts umzustellen – die höhere Version
+  // schützt den Rückweg (eine ältere Version würde die Einstellung beim nächsten Speichern still verwerfen).
+  37: () => {},
 };
 
 export function migrate(raw: Old): Db {

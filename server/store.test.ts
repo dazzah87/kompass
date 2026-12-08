@@ -2,7 +2,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DB_VERSION, getDb, initStore, maintainTodos, migrate, seed } from './store';
+import { DB_VERSION, getDb, initStore, migrate, seed } from './store';
+import { maintainTodos } from './todoMaintenance.ts';
 import { PASTELS, SOFT_TO_STRONG } from '../shared/palette';
 
 describe('migrate', () => {
@@ -99,7 +100,7 @@ describe('migrate v13 -> v14', () => {
     const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 } });
+    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } });
   });
 });
 
@@ -197,6 +198,16 @@ describe('migrate v17 -> v18', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.starTotals).toEqual({ k: 2 });
     expect(db.settings.todos).toMatchObject({ templates: true, ranks: true });
+  });
+});
+
+describe('migrate v37 -> v38', () => {
+  it('Abendmodus ergänzt (an, ab 19 Uhr), Ruhezeit und übrige Anzeige bleiben', () => {
+    const display = { idleMinutes: 9, showSeconds: true, quiet: { from: 21, to: 7 } };
+    const old = { ...seed(), version: 37, settings: { ...seed().settings, display } } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.display).toEqual({ ...display, evening: { on: true, from: 19 } });
   });
 });
 

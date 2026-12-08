@@ -123,6 +123,43 @@ test.describe('App', () => {
     await expect(page.locator('.modal')).toHaveCount(0); // Wecken löst darunter nichts aus
   });
 
+  test('Abendmodus ab 19 Uhr: warmer Schleier, Tippen geht hindurch; in den Einstellungen abschaltbar', async ({ page }) => {
+    const evening = new Date(); evening.setHours(19, 30, 0, 0);
+    await page.clock.install({ time: evening });
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on', theme: 'light' })));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const dim = page.getByTestId('evening');
+    await expect(dim).toHaveCount(1);
+    await page.clock.runFor(3500); // Einblenden abwarten
+    await page.screenshot({ path: 'test-results/abendmodus-ipad.png', animations: 'disabled' });
+    await page.locator('.nav-btn', { hasText: 'Aufgaben' }).first().click(); // Schleier fängt nichts ab
+    await expect(page).toHaveURL(/#\/chores$/);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const row = page.locator('.set-row', { hasText: 'Abendmodus' }).last();
+    await expect(row.locator('.scope')).toHaveText('Alle Geräte');
+    await expect(row.getByLabel('Abendmodus ab')).toHaveValue('19');
+    await row.screenshot({ path: 'test-results/abendmodus-einstellung-ipad.png' });
+    await row.getByLabel('Abendmodus ab').selectOption('20');
+    await expect(dim).toHaveCount(0); // erst ab 20 Uhr
+    await row.getByLabel('Abendmodus ab').selectOption('19');
+    await expect(dim).toHaveCount(1);
+    await row.getByRole('switch', { name: 'Abendmodus' }).click();
+    await expect(dim).toHaveCount(0);
+    await row.getByRole('switch', { name: 'Abendmodus' }).click(); // für die übrigen Tests wieder an
+    await expect(dim).toHaveCount(1);
+  });
+
+  test('Abendmodus: an Eltern-Handys mit „Auto“ nie', async ({ page }) => {
+    const late = new Date(); late.setHours(21, 0, 0, 0);
+    await page.clock.install({ time: late });
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.main')).toBeVisible();
+    await expect(page.getByTestId('evening')).toHaveCount(0); // Auto + kein Wand-Login
+  });
+
   test('Mitteilung angetippt, Kompass schon offen: wechselt zur passenden Seite', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

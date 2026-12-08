@@ -44,9 +44,10 @@ export class SyncError extends Error {
   }
 }
 
-/** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …) */
+/** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …).
+ *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden. */
 export const isNetworkError = (e: unknown) =>
-  e instanceof TypeError || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
+  (e instanceof TypeError && e.message === 'fetch failed') || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
 
 /** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. „Neuer Versuch in 1 Minute“
  *  nur beim Abgleich (`polling`, der laeuft wirklich jede Minute) – nach einem Tipp (Verbinden, Neu laden) wiederholt nichts. */

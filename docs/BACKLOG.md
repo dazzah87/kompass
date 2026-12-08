@@ -41,13 +41,7 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 - Zugänglichkeit: Monats-Zelle ist ein Knopf mit Knöpfen darin (VoiceOver erreicht die Termine dort schlecht).
 - Datumsfeld im Termin leeren ⇒ „Ende“ wird `NaN` (`moveStartDate` in `src/lib/eventForm.ts`).
 
-**Betrieb und Sicherheit (niedrig):**
-- Cookie `Secure`/HSTS hängen an `X-Forwarded-Proto` vom Proxy; bei `PUBLIC_URL=https://…` immer setzen.
-- Update läuft als root inkl. `npm ci` – Paket-Installationsskripte laufen damit als root. Bauen als eigener Nutzer, nur Neustart als root.
-- CalDAV-Weiterleitung nimmt das Passwort zu allen Subdomains der Elterndomain mit (`server/sync/caldav.ts`); nur `*.icloud.com` erlauben.
-- Sicherung am zweiten Ort meldet Fehler, wenn nur das Löschen einer alten Kopie scheitert (`server/offsite.ts`).
-- `save()` ohne Thema in `routes/pin.ts`, `push.ts`, `auth.ts`.
-- Jeder `TypeError` im Abgleich gilt als „Anbieter nicht erreichbar“ (`server/sync/adapter.ts`) – Programmierfehler werden so versteckt.
+**Betrieb und Sicherheit:** erledigt (Cookie/HSTS bei `PUBLIC_URL=https://…` immer sicher, Update als root ohne Installationsskripte der Pakete, iCloud-Weiterleitung nur zu `*.icloud.com`, Sicherung meldet kein Scheitern beim Wegräumen alter Kopien, PIN-Änderung live ans Wand-iPad, nur „fetch failed“ gilt als Netzfehler). Offen: Bauen selbst läuft als root weiter – ganz sauber wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 
 **Technische Schulden:** Dateien über 150 Zeilen (`server/throttle.ts`, `server/routes/todos.ts`, `server/push/service.ts`, `shared/settings.ts`, `server/migrations.ts`); Kinder-Erkennung dreifach im Server; „Für wen?“-Zuordnung doppelt in `calendar.ts` und `sync/service.ts`; acht einzelne Uhren (`useNow`) am Dauer-iPad; Offline-Rückgriff stempelt alte Daten als frisch; feste Zahlen und Farben in Inline-Styles statt Design-Werten; `api.ts` ohne Zeitlimit.
 

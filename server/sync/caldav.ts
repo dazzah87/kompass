@@ -13,14 +13,14 @@ export const ICLOUD_URL = 'https://caldav.icloud.com';
 const auth = (acc: SyncAccountPrivate) => `Basic ${Buffer.from(`${acc.email}:${acc.secret.password ?? ''}`).toString('base64')}`;
 
 /**
- * Darf das Passwort an diese Adresse? Nur an den eingetragenen Server und Unteradressen seiner Domain
- * (iCloud: caldav.icloud.com -> p42-caldav.icloud.com). Fremde Server bekommen es nie, auch nicht per Weiterleitung.
+ * Darf das Passwort an diese Adresse? Nur an den eingetragenen Server und dessen Unteradressen; bei iCloud auch an
+ * andere icloud.com-Server (caldav.icloud.com -> p42-caldav.icloud.com). Nachbarn derselben Elterndomain
+ * (cloud.example.org -> mail.example.org) bekommen es nicht – auch nicht per Weiterleitung.
  */
 export function sameSite(url: URL, serverUrl: string): boolean {
   const host = new URL(serverUrl).hostname;
-  const labels = host.split('.');
-  const parent = labels.length >= 3 ? labels.slice(1).join('.') : host;
-  return url.hostname === host || url.hostname.endsWith(`.${parent}`);
+  const under = (h: string, parent: string) => h === parent || h.endsWith(`.${parent}`);
+  return under(url.hostname, host) || (under(host, 'icloud.com') && under(url.hostname, 'icloud.com'));
 }
 
 /** DAV-Anfrage mit Weiterleitungen (nur https, nur eigene Domain) und verstaendlichen Fehlern */

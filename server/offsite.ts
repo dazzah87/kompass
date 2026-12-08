@@ -83,6 +83,14 @@ export function listOffsite(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse() : [];
 }
 
+/** Alte Tageskopien wegräumen. Scheitert das, ist die neue Sicherung trotzdem da – nur ins Protokoll, kein Fehler
+ *  am Zahnrad (sonst hieße es „Sicherung klappt nicht“, obwohl sie gerade geklappt hat). */
+async function pruneOld(dir: string) {
+  for (const old of listOffsite(dir).slice(KEEP_OFFSITE)) {
+    try { await unlink(join(dir, old)); } catch (e) { console.warn(`Alte Sicherung ${old} ließ sich nicht löschen:`, (e as Error).message); }
+  }
+}
+
 let busy: Promise<string | null> | null = null;
 
 /** Eine verschlüsselte Kopie je Tag am zweiten Ort, höchstens stündlich aufgefrischt (Stand des Tages).
@@ -126,7 +134,7 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos')));
     await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
     await rename(tmp, file);
-    for (const old of listOffsite(cfg.dir).slice(KEEP_OFFSITE)) await unlink(join(cfg.dir, old));
+    await pruneOld(cfg.dir);
     lastError = null;
     return file;
   } catch (e) {

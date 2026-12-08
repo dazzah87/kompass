@@ -61,7 +61,11 @@ main() {
   # installieren → bauen → neu starten → pruefen; Rueckgabe ≠ 0 mit Grund auf stderr
   deploy() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    step "Pakete installieren"; npm ci --no-fund --no-audit || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
+    # Als root (Linux-Server, kompass-update): keine Installationsskripte der Pakete – die liefen sonst mit allen
+    # Rechten. Kompass braucht keine (esbuild bringt sein Programm als eigenes Paket mit).
+    local ci_flags=(--no-fund --no-audit)
+    [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && ci_flags+=(--ignore-scripts)
+    step "Pakete installieren"; npm ci "${ci_flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
     step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }

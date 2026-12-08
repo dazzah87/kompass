@@ -40,7 +40,7 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 
 **Betrieb und Sicherheit:** erledigt (Cookie/HSTS bei `PUBLIC_URL=https://…` immer sicher, Update als root ohne Installationsskripte der Pakete, iCloud-Weiterleitung nur zu `*.icloud.com`, Sicherung meldet kein Scheitern beim Wegräumen alter Kopien, PIN-Änderung live ans Wand-iPad, nur „fetch failed“ gilt als Netzfehler). Offen: Bauen selbst läuft als root weiter – ganz sauber wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 
-**Technische Schulden:** erledigt (Dateien geteilt, „Für wen?“ an einer Stelle, Offline-Rückgriff mit echtem Alter, Hilfsklassen statt fester Inline-Werte, Zeitlimit für Anfragen). Offen: `src/api.ts` (172 Zeilen) und einige weitere Dateien knapp über 150 Zeilen.
+**Technische Schulden:** erledigt (Dateien geteilt, „Für wen?“ an einer Stelle, Offline-Rückgriff mit echtem Alter, Hilfsklassen statt fester Inline-Werte, Zeitlimit für Anfragen). Seit Audit 4 (G6) liegt keine Code-Datei mehr über 150 Zeilen.
 
 ## Später (nach Nutzen sortiert)
 

@@ -73,8 +73,10 @@ export function unseal(stored: unknown, key: Buffer): Secret {
   }
 }
 
+/** So steht ein Konto in db.json: Zugangsdaten als verschlüsselter Text */
+export type SealedAccount = Omit<SyncAccountPrivate, 'secret'> & { secret: string };
 /** db.json-Text mit verschlüsselten Zugangsdaten (das Objekt im Speicher bleibt unverändert) */
-export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(db: T, key: Buffer): T =>
+export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(db: T, key: Buffer): Omit<T, 'accounts'> & { accounts: SealedAccount[] } =>
   ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: unreadable.get(a.secret) ?? seal(a.secret, key) })) });
 
 /** Nach dem Laden: Zugangsdaten wieder im Klartext im Speicher */

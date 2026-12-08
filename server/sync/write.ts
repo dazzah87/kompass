@@ -3,7 +3,8 @@ import type { RemoteRef, SyncAccountPrivate, WriteTarget } from '../../shared/ty
 import { getDb, save } from '../store.ts';
 import { isNetworkError, SyncError, type EventWrite } from './adapter.ts';
 import { liftPause } from './backoff.ts';
-import { adapters, markStale, withAuth } from './service.ts';
+import { adapters, markStale } from './service.ts';
+import { withAuth } from './auth.ts';
 
 function resolve(target: WriteTarget, needWrite = true) {
   const acc = getDb().accounts.find((a) => a.id === target.accountId);

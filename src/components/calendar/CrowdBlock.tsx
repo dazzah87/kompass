@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { eventColor, fmt } from '../../lib/date';
 import type { Crowd } from '../../lib/crowd';
-import { Popover, cssVars } from '../ui';
+import { cssVars } from '../ui';
+import { Popover } from '../overlays';
 
 const hm = (ms: number) => fmt(new Date(ms), 'HH:mm');
 

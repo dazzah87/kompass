@@ -4,7 +4,7 @@ import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useMedia } from '../../hooks';
 import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
-import { Popover } from '../ui';
+import { Popover } from '../overlays';
 
 const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 

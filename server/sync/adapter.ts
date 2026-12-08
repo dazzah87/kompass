@@ -47,6 +47,14 @@ export class SyncError extends Error {
   }
 }
 
+/** Zugangsschlüssel eines OAuth-Kontos (Google/Microsoft). Fehlt er (nie verbunden, Zugangsdaten nicht lesbar),
+ *  meldet das Konto „neu verbinden“ – statt mit „undefined“ beim Anbieter anzuklopfen. */
+export function accessToken(acc: SyncAccountPrivate): string {
+  const t = acc.secret.accessToken;
+  if (!t) throw new SyncError('Zugang abgelaufen – bitte Konto neu verbinden', 401, true);
+  return t;
+}
+
 /** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …).
  *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden. */
 export const isNetworkError = (e: unknown) =>

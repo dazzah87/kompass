@@ -12,7 +12,10 @@ export interface ReminderHealth {
   /** Die minütliche Prüfung scheitert seit `since` */
   checkError?: { since: string; message: string } | null;
 }
-export interface PushFailure { device: string; owner: string; since: string; reason: string }
+/** Gerät bekommt nichts zugestellt. kind: rejected = Push-Dienst lehnt ab (z. B. 403, bleibt meist so),
+ *  unreachable = Netz/Dienst gestört (5xx, 429, kein Netz – geht meist von selbst vorbei); count = Fehlversuche seit `since` */
+export interface PushFailure { device: string; owner: string; since: string; reason: string; kind: PushFailureKind; count: number }
+export type PushFailureKind = 'rejected' | 'unreachable';
 
 /** Höchstens so weit zurück verpasste Erinnerungen zählen (nach Tagen aus ist die Zahl ohnehin nur ein Hinweis) */
 export const COUNT_BACK_MS = 3 * 86_400_000;

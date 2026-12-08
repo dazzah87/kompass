@@ -1,7 +1,7 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
 import { TZ } from '../config.ts';
-import { api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
-import { wallTime } from './ics.ts';
+import { accessToken, api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { wallTime } from './icsZone.ts';
 
 const BASE = 'https://graph.microsoft.com/v1.0';
 const enc = encodeURIComponent;
@@ -65,14 +65,14 @@ export function toGraph(ev: EventWrite, withRecurrence: boolean) {
 export const microsoft: Adapter = {
   async calendars(acc) {
     try {
-      const r = await api<{ value: { id: string; name: string; canEdit: boolean; isDefaultCalendar?: boolean }[] }>(`${BASE}/me/calendars?$select=id,name,canEdit,isDefaultCalendar`, acc.secret.accessToken!);
+      const r = await api<{ value: { id: string; name: string; canEdit: boolean; isDefaultCalendar?: boolean }[] }>(`${BASE}/me/calendars?$select=id,name,canEdit,isDefaultCalendar`, accessToken(acc));
       return r.value.map((c) => ({ id: c.id, name: c.isDefaultCalendar ? 'Hauptkalender' : c.name, writable: c.canEdit, enabled: Boolean(c.isDefaultCalendar) || c.canEdit }));
     } catch (e) {
       // Bei manchen privaten Konten verweigert Microsoft die Kalenderliste (403/404) -> Standardkalender verwenden.
       // Andere Fehler (Störung, 429, Zeitüberschreitung) weiterreichen: sonst ersetzt „Neu laden“ die Liste
       // stillschweigend durch den Hauptkalender und die übrigen Kalender samt Auswahl wären weg.
       if (!(e instanceof SyncError) || (e.status !== 403 && e.status !== 404)) throw e;
-      const c = await api<{ id: string }>(`${BASE}/me/calendar?$select=id`, acc.secret.accessToken!);
+      const c = await api<{ id: string }>(`${BASE}/me/calendar?$select=id`, accessToken(acc));
       return [{ id: c.id, name: 'Hauptkalender', writable: true, enabled: true }];
     }
   },
@@ -84,7 +84,7 @@ export const microsoft: Adapter = {
       $select: 'id,subject,isAllDay,isCancelled,seriesMasterId,type,start,end,location,bodyPreview',
     });
     for (let i = 0; url && i < 10; i++) {
-      const r: { value: GraphEvent[]; '@odata.nextLink'?: string } = await api(url, acc.secret.accessToken!, { headers: { Prefer: 'outlook.timezone="UTC"' } });
+      const r: { value: GraphEvent[]; '@odata.nextLink'?: string } = await api(url, accessToken(acc), { headers: { Prefer: 'outlook.timezone="UTC"' } });
       out.push(...r.value.map(fromGraph).filter((e): e is RemoteEvent => e !== null));
       url = r['@odata.nextLink'];
     }
@@ -95,22 +95,22 @@ export const microsoft: Adapter = {
   // (https://learn.microsoft.com/en-us/graph/api/calendar-post-events, Eigenschaft „transactionId“)
   async create(acc, cal, ev, writeId) {
     const body = writeId ? { ...toGraph(ev, true), transactionId: writeId } : toGraph(ev, true);
-    await api(`${BASE}/me/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body });
+    await api(`${BASE}/me/calendars/${enc(cal)}/events`, accessToken(acc), { method: 'POST', body });
   },
 
   async update(acc, _cal, t, ev) {
     // Kompass kennt nur die Vorschau (bodyPreview, max. 255 Zeichen, nur Text). Notiz unverändert ⇒ Inhalt nicht
     // mitschicken – sonst ersetzt Verschieben eine lange Einladung (Teams-Link, Formatierung) durch die gekürzte Vorschau.
-    const cur = await api<{ bodyPreview?: string }>(`${BASE}/me/events/${enc(t.id)}?$select=bodyPreview`, acc.secret.accessToken!);
+    const cur = await api<{ bodyPreview?: string }>(`${BASE}/me/events/${enc(t.id)}?$select=bodyPreview`, accessToken(acc));
     const { body, ...rest } = toGraph(ev, false);
     const same = (ev.notes ?? '').trim() === (cur.bodyPreview ?? '').trim();
-    await api(`${BASE}/me/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: same ? rest : { ...rest, body } });
+    await api(`${BASE}/me/events/${enc(t.id)}`, accessToken(acc), { method: 'PATCH', body: same ? rest : { ...rest, body } });
   },
 
   async remove(acc, _cal, t, scope) {
     const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
     try {
-      await api(`${BASE}/me/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+      await api(`${BASE}/me/events/${enc(id)}`, accessToken(acc), { method: 'DELETE' });
     } catch (e) {
       if (!(e instanceof SyncError && e.status === 404)) throw e; // schon gelöscht (z. B. zweites Antippen) = erledigt
     }

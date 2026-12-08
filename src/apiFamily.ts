@@ -1,5 +1,5 @@
-// API-Ergänzung: Belohnungen, Wichtige Nummern, Eltern-PIN (gleicher Vertrag wie src/api.ts – Typen kommen aus dem Server).
-import { client, ok } from './api';
+// API-Ergänzung: Belohnungen, Wichtige Nummern, Eltern-PIN (gleicher Vertrag wie src/api.ts, Anschluss src/apiClient.ts – Typen kommen aus dem Server).
+import { client, ok } from './apiClient';
 
 type Json<T> = T extends (args: { json: infer J }) => unknown ? J : never;
 export type RewardInput = Json<typeof client.rewards.$post>;

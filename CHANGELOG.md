@@ -17,15 +17,19 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Erinnerungen:** Erneuert der Push-Dienst ein Abo, meldet sich das Gerät selbst neu beim Server an.
 
 ### Ausfälle sichtbar
-- **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder bleibt er länger gestört, steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
+- **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder ist er mindestens dreimal in Folge und länger als eine Stunde nicht erreichbar (ein kurzer Aussetzer meldet nichts mehr), steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
 - **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.
 - **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
 - **Sicherungsordner unlesbar:** Die Statusabfrage meldet das als Fehler der Sicherung, statt selbst zu scheitern. Die Warnung „Kompass kann gerade nicht speichern“ bleibt dabei sichtbar.
 - **Google/Outlook bremst oder ist gestört** (429, 5xx, Kontingent): Kompass pausiert den Abgleich je Kalender 2, 4, 8 … höchstens 30 Minuten (oder so lange, wie der Anbieter verlangt) statt jede Minute weiter zu fragen; der letzte Stand bleibt sichtbar. Der Hinweis am Zahnrad kommt nach 30 Minuten statt nach 2 Stunden.
+- **Kalender-Link mit kaputten Terminen:** Fehlen einem Link Termine, weil sie fehlerhaft sind, steht das jetzt am Kalender („… fehlerhaft und fehlen“), statt still zu verschwinden.
+- **Online-Konto ohne Zugang:** Fehlt einem Google-/Microsoft-Konto das Token, heißt es „Zugang abgelaufen – bitte Konto neu verbinden“ statt eines Absturzes im Abgleich.
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
 - **Schneller und kleiner:** Ortszeit-Rechnungen bauen ihre Zeitformate nur noch einmal je Zeitzone (Urlaubsansicht). `db.json` und jede Sicherung werden ohne Einrückung gespeichert (rund 30 % kleiner). Das Update baut auf dem Server nur die Oberfläche (`npm run build:ui`), die Typprüfung läuft schon in GitHub Actions.
+- **Wiederherstellen und Verwaltungsbefehle bei laufendem Kompass:** `npm run restore` und `npm run reset-password` brechen ab, solange der Dienst läuft (sonst überschriebe er die wiederhergestellten Daten beim nächsten Speichern).
+- **Kleinere Dateien:** Jede Code-Datei liegt wieder unter 150 Zeilen (u. a. `src/apiClient.ts`, `src/components/overlays.tsx`, `server/offsiteCrypto.ts`, `server/openHolidays.ts`, `server/sync/{auth,toEvent,icsZone}.ts`).
 - **Aufgeräumt:** eine gemeinsame Uhrzeit-Prüfung, eine gemeinsame scrypt-Ableitung für Passwörter und Zweitsicherung (`server/kdf.ts`), ungenutzte Helfer und die npm-Skripte `typecheck`/`lint` entfernt.
 - **Termin zweimal kurz hintereinander verschoben:** Das zweite Ziehen meldet keinen Schein-Konflikt mehr („anderes Gerät hat geändert“), auch wenn die neue Terminliste noch nicht da ist.
 - **Zwei Updates kurz nacheinander nach einem Absturz:** Nur eines übernimmt die verwaiste Sperre; das andere bricht mit „Es läuft schon ein Update“ ab, statt parallel loszulaufen.

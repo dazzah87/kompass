@@ -620,7 +620,7 @@ test.describe('Einstellungen', () => {
   test('Ausfälle: Gerät bekommt nichts, Prüfung scheitert, Schulferien fehlen – Hinweise oben (iPad, iPhone)', async ({ page }) => {
     const since = new Date(+noon() - 2 * 3600_000).toISOString();
     await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: null, pause: null, devices: 1,
-      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, reason: 'Push-Dienst antwortet 403' }], checkError: { since, message: 'fetch failed' } } }));
+      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, reason: 'Push-Dienst antwortet 403', kind: 'rejected', count: 1 }], checkError: { since, message: 'fetch failed' } } }));
     await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: true, error: 'getaddrinfo ENOTFOUND', fetchedAt: null } }));
     for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
       await page.setViewportSize(size);

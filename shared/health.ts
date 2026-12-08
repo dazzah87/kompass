@@ -5,6 +5,10 @@ import type { ReminderHealth } from './sleep.ts';
 
 /** Erst nach so langer Störung melden (eine einzelne gescheiterte Minute holt die nächste nach) */
 export const CHECK_GRACE_MS = 5 * 60_000;
+/** Gestörtes Netz/Push-Dienst erst melden, wenn es nicht von selbst vorbeigeht: so viele Fehlversuche über so lange
+ *  (eine nächtliche DSL-Trennung soll morgens keinen Fehlalarm geben). Lehnt der Dienst ab (403 …), gleich melden. */
+export const PUSH_GRACE_MS = 60 * 60_000;
+export const PUSH_GRACE_COUNT = 3;
 /** Ferien so lange nicht aktualisiert (bei Fehler) ⇒ Hinweis; gültig bleiben sie trotzdem */
 export const HOLIDAY_STALE_MS = 7 * 86_400_000;
 
@@ -29,8 +33,9 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
       detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message)}` });
   }
   for (const f of h.failing ?? []) {
+    if (f.kind === 'unreachable' && (f.count < PUSH_GRACE_COUNT || now - Date.parse(f.since) < PUSH_GRACE_MS)) continue;
     out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'info', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
-      detail: `Seit ${when(f.since, timeZone)}: ${/^Push-Dienst/.test(f.reason) ? f.reason : plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
+      detail: `Seit ${when(f.since, timeZone)}: ${f.kind === 'rejected' ? f.reason : plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
   }
   return out;
 }

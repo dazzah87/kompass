@@ -1,6 +1,6 @@
 import { initialOf, initialsOf } from '../../shared/initial';
-import { cloneElement, useContext, useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
-import { AlertTriangle, Check, X } from 'lucide-react';
+import { cloneElement, useContext, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { Ctx } from '../ctx';
@@ -89,31 +89,6 @@ export function Modal({ title, onClose, children, color, wide }: { title: ReactN
   );
 }
 
-/** Kleines Menü am Knopf: natives popover (oberste Ebene, Esc und Tippen daneben schließen), Lage per CSS Anchor
- *  Positioning am Knopf – klappt am Rand des Bildschirms selbst um (forms.css). */
-export function Popover({ anchor, onClose, children, className, up }: {
-  anchor: HTMLElement | null; onClose: () => void; children: ReactNode; className?: string; up?: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.showPopover({ source: anchor ?? undefined });
-    // Tastatur/VoiceOver: Fokus ins Menü, beim Schließen zurück zum Knopf
-    el.querySelector<HTMLElement>('button, a[href], input')?.focus({ preventScroll: true });
-    const onToggle = (e: ToggleEvent) => { if (e.newState === 'closed') close.current(); };
-    el.addEventListener('toggle', onToggle);
-    return () => {
-      el.removeEventListener('toggle', onToggle);
-      if (el.matches(':popover-open')) el.hidePopover();
-      if (anchor?.isConnected) anchor.focus({ preventScroll: true });
-    };
-  }, [anchor]);
-  return overlay(<div ref={ref} popover="auto" className={`popover${up ? ' up' : ''} ${className ?? ''}`}>{children}</div>);
-}
-
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return <button type="button" className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
 }
@@ -143,19 +118,6 @@ export function MultiMemberPicker({ members, value, onChange, size = 44, all = t
   );
 }
 
-/** Meldung unten am Bildschirm, optional mit "Rueckgaengig". VoiceOver hört sie über ariaNotify: eine Live-Region,
- *  die erst mit dem Text entsteht, wird oft nicht angesagt. */
-export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () => void; onClose: () => void }) {
-  const undo = Boolean(onUndo);
-  useEffect(() => { document.ariaNotify?.(undo ? `${text}. Rückgängig möglich.` : text); }, [text, undo]);
-  return overlay(
-    <div className="toast">
-      <span>{text}</span>
-      {onUndo && <button className="btn sm" onClick={() => { onClose(); onUndo(); }}>Rückgängig</button>}
-    </div>
-  );
-}
-
 /** Beschriftetes Eingabefeld: <label> per id mit dem Feld verbunden – VoiceOver liest den Namen vor, Antippen der
  *  Beschriftung setzt den Cursor ins Feld. Genau ein Kind (input, select, textarea). */
 export function Field({ label, children }: { label: ReactNode; children: ReactElement<{ id?: string }> }) {
@@ -169,11 +131,3 @@ export function FieldGroup({ label, children }: { label: ReactNode; children: Re
   return <div className="field" role="group" aria-labelledby={id}><span className="field-label" id={id}>{label}</span>{children}</div>;
 }
 
-/** Warnung im Formular: Symbol, fetter Kernsatz, danach die Erklärung */
-export function WarnNote({ title, children, alert, testId }: { title: string; children?: ReactNode; alert?: boolean; testId?: string }) {
-  return (
-    <div className="note warn" role={alert ? 'alert' : 'status'} data-testid={testId}>
-      <AlertTriangle size={15} aria-hidden /> <b>{title}</b>{children ? <> {children}</> : null}
-    </div>
-  );
-}

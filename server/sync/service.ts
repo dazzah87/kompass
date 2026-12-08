@@ -3,14 +3,14 @@ import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
-import { SyncError, errorText, type Adapter, type RemoteEvent } from './adapter.ts';
+import { errorText, type Adapter, type RemoteEvent } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
-import { chosenPeople } from '../../shared/eventPeople.ts';
+import { toCalendarEvent } from './toEvent.ts';
 import { clearPause, endPause, isThrottle, notePause, pausedError } from './backoff.ts';
 import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
-import { refreshToken } from './oauth.ts';
+import { withAuth } from './auth.ts';
 
 export const adapters: Record<SyncAccount['provider'], Adapter> = { google, microsoft, caldav };
 export const publicAccount = ({ secret: _s, ...a }: SyncAccountPrivate): SyncAccount => a;
@@ -35,30 +35,6 @@ export const clearCache = (accountId?: string) => {
 export const markStale = (accountId: string) => {
   for (const [k, e] of cache) if (k.startsWith(`${accountId}\n`)) e.at = 0;
 };
-
-/** Pro Konto hoechstens eine Erneuerung gleichzeitig (mehrere Kalender eines Kontos laden parallel). */
-const refreshing = new Map<string, Promise<void>>();
-function refreshOnce(acc: SyncAccountPrivate): Promise<void> {
-  let p = refreshing.get(acc.id);
-  if (!p) {
-    // Neue Tokens sofort speichern – sonst waeren sie nach einem Neustart verloren
-    p = refreshToken(acc).then(() => save()).finally(() => refreshing.delete(acc.id));
-    refreshing.set(acc.id, p);
-  }
-  return p;
-}
-
-/** Aufruf mit gueltigem Token; bei 401 einmal erneuern und wiederholen. */
-export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>): Promise<T> {
-  const oauth = acc.provider !== 'caldav';
-  if (oauth && (acc.secret.expiresAt ?? 0) < Date.now() + 60_000) await refreshOnce(acc);
-  try {
-    return await fn();
-  } catch (e) {
-    if (oauth && e instanceof SyncError && e.status === 401) { await refreshOnce(acc); return fn(); }
-    throw e;
-  }
-}
 
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const msg = error ? errorText(error, true) : null;
@@ -89,24 +65,6 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);
   return { ...entry, fresh: true };
-}
-
-/** Für wen die Termine eines Kontos sind, solange nichts anderes gewählt ist */
-export const accountPeople = (acc: Pick<SyncAccount, 'memberId'>): string[] => (acc.memberId ? [acc.memberId] : []);
-
-function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent): CalendarEvent {
-  const cal = acc.calendars.find((c) => c.id === calId);
-  const id = `${acc.id}:${e.id}`;
-  // Kennung der Serie für „Für wen?“ – „~“ trennt sie sicher von Termin-Kennungen
-  const series = e.seriesId ? `${acc.id}:~${e.seriesId}` : undefined;
-  return {
-    id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
-    ...(e.reminders?.length ? { reminders: e.reminders } : {}),
-    // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
-    ...chosenPeople(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}), origin: 'remote', calendarId: calId,
-    calendarName: cal && cal.name !== 'Hauptkalender' ? `${acc.email} · ${cal.name}` : acc.email,
-    remote: { accountId: acc.id, calendarId: calId, eventId: e.id, seriesId: e.seriesId, href: e.href, etag: e.etag, recurring: e.recurring },
-  };
 }
 
 /** Alle synchronisierten Termine im Zeitraum. Fehler eines Kontos blockieren die anderen nicht. */

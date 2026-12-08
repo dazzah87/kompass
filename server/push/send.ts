@@ -1,6 +1,7 @@
 // Push versenden: Schlüssel verwalten, an Geräte schicken (mit neuem Versuch bei Störung), abgelaufene Geräte entfernen.
 import { APP_NAME, REPO_URL } from '../../shared/app.ts';
 import type { PushMessage } from '../../shared/reminders.ts';
+import type { PushFailureKind } from '../../shared/sleep.ts';
 import { sessionAlive } from '../auth.ts';
 import type { PushSub } from '../schema.ts';
 import { getDb, nowIso, save, saveLater, type Db } from '../store.ts';
@@ -21,9 +22,10 @@ let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', sig
 export const setSender = (s: Sender) => { sender = s; };
 
 /** Zuletzt gescheiterte Zustellung je Gerät (nur im Speicher; bis zur nächsten geklappten) – für den Hinweis am Zahnrad */
-const failures = new Map<string, { since: string; reason: string }>();
-const fail = (sub: PushSub, reason: string): 'failed' => {
-  failures.set(sub.id, { since: failures.get(sub.id)?.since ?? nowIso(), reason });
+const failures = new Map<string, { since: string; reason: string; kind: PushFailureKind; count: number }>();
+const fail = (sub: PushSub, reason: string, kind: PushFailureKind): 'failed' => {
+  const prev = failures.get(sub.id);
+  failures.set(sub.id, { since: prev?.since ?? nowIso(), reason, kind, count: (prev?.count ?? 0) + 1 });
   console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${reason}`);
   return 'failed';
 };
@@ -46,13 +48,14 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
       },
     }));
   } catch (e) {
-    return fail(sub, (e as Error).message);
+    return fail(sub, (e as Error).message, 'unreachable');
   }
   const db = getDb();
   // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
   if (status === 404 || status === 410) { failures.delete(sub.id); db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
   if (status >= 200 && status < 300) { failures.delete(sub.id); sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
-  return fail(sub, `Push-Dienst antwortet ${status}`);
+  // 429 und 5xx: Dienst gestört oder überlastet (vorübergehend); übrige 4xx: lehnt dieses Gerät ab (z. B. 403)
+  return fail(sub, `Push-Dienst antwortet ${status}`, status === 429 || status >= 500 ? 'unreachable' : 'rejected');
 }
 
 /** Geraete ohne gueltige Anmeldung (abgemeldet, Passwort geaendert, abgelaufen) oder von Wand-Display-Logins entfernen */

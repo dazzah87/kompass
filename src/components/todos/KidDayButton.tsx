@@ -4,7 +4,8 @@ import { Sparkles } from 'lucide-react';
 import { canHaveTimetable } from '../../../shared/timetable';
 import { useApp } from '../../ctx';
 import { dayKey } from '../../lib/date';
-import { cssVars, Face, Popover } from '../ui';
+import { cssVars, Face } from '../ui';
+import { Popover } from '../overlays';
 
 export function KidDayButton() {
   const { me, members, settings, openKidDay } = useApp();

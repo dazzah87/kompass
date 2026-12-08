@@ -26,3 +26,7 @@ export function nextUp(events: CalendarEvent[], now: Date): { e: CalendarEvent; 
   const pick = list.find((e) => !e.allDay) ?? list[0];
   return pick ? { e: pick, day: +day === +startOfDay(now) ? 'heute' : 'morgen' } : null;
 }
+
+/** Abendmodus: ab `evening.from` gedimmt, bis die Ruhezeit morgens endet (quiet.to). Gleiche Geraete-Regel wie der Ruhemodus. */
+export const inEvening = (hour: number, evening: { on: boolean; from: number }, quiet: { to: number }) =>
+  evening.on && inQuiet(hour, { from: evening.from, to: quiet.to });

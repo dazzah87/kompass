@@ -54,6 +54,15 @@ describe('Ruhemodus-Zeiten', () => {
   });
 });
 
+describe('Abendmodus', () => {
+  it('anfangs an ab 19 Uhr, einzeln änderbar, Ungültiges bleibt beim alten Wert', () => {
+    expect(DEFAULT_SETTINGS.display.evening).toEqual({ on: true, from: 19 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { from: 18 } } }).display.evening).toEqual({ on: true, from: 18 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { on: false } } }).display.evening).toEqual({ on: false, from: 19 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { on: 'ja', from: 24 } } }).display.evening).toEqual({ on: true, from: 19 });
+  });
+});
+
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
     const on = { templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES };

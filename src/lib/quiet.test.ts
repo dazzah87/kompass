@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { holdAwake, inQuiet, nextUp, quietEnabled } from './quiet';
+import { holdAwake, inEvening, inQuiet, nextUp, quietEnabled } from './quiet';
 
 const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
@@ -10,6 +10,15 @@ describe('inQuiet', () => {
     expect([21, 22, 23, 0, 5, 6].map((h) => inQuiet(h, q))).toEqual([false, true, true, true, true, false]);
     expect(inQuiet(13, { from: 12, to: 14 })).toBe(true);
     expect(inQuiet(3, { from: 6, to: 6 })).toBe(false); // gleich = aus
+  });
+});
+
+describe('inEvening', () => {
+  it('ab der Abendstunde bis zum Ende der Ruhezeit am Morgen, aus = nie', () => {
+    const q = { to: 6 };
+    expect([18, 19, 22, 0, 5, 6, 12].map((h) => inEvening(h, { on: true, from: 19 }, q))).toEqual([false, true, true, true, true, false, false]);
+    expect(inEvening(20, { on: false, from: 19 }, q)).toBe(false);
+    expect(inEvening(3, { on: true, from: 6 }, q)).toBe(false); // Beginn = Ende ⇒ aus
   });
 });
 

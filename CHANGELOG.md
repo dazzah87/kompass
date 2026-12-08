@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Abendmodus am Wand-iPad:** Ab 19 Uhr liegt ein warmer, halbdunkler Schleier über Kompass – weniger helles, bläuliches Licht vor dem Schlafengehen. Er endet morgens mit der Ruhezeit (anfangs 6 Uhr), Tippen funktioniert wie immer. Uhrzeit und An/Aus unter Einstellungen → Anzeige → Nachts; gilt wie der Ruhemodus („Auto“ = nur am Wand-iPad). Die Helligkeit der iPad-Beleuchtung selbst kann eine Web-App nicht ändern.
 - **Kompass auf einem Linux-Server:** `npm run service:install` richtet auf Linux (Debian) einen systemd-Dienst ein – eigener Nutzer, lauscht nur lokal, schreibt nur in `data/`. `npm run update` und die übrigen `service:`-Befehle funktionieren dort genauso wie am Mac. Anleitung für Seedbox oder VPS samt Tailscale und Umzug vom Mac: `docs/SETUP-Linux.md`.
 - **Erinnerungen aus Google in Kompass:** Ist bei einem Google-Termin eine Erinnerung fällig (z. B. „30 Min. vorher“ oder die Standard-Erinnerung des Kalenders), steht oben am Wand-iPad und in der App ein Hinweis in der Farbe des Termins: „Zahnarzt · in 20 Min. · Praxis“, bei Ganztags-Terminen „Ausflug · morgen“. Er bleibt bis zum Beginn; Antippen öffnet den Termin, „×“ blendet ihn auf diesem Gerät aus. Im Termin steht „Erinnerung: 30 Min. vorher“. Nur bei per Google-Anmeldung verbundenen Kalendern; die Ganztags-Standards von Google gibt die Schnittstelle nicht heraus.
 

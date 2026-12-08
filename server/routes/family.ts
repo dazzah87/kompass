@@ -16,7 +16,7 @@ import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.memberId === memberId && u.role !== 'display');
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
-const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString(), vacationDays: f.number() };
+const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString(), vacationDays: f.number(), relative: f.boolean() };
 
 export const familyRoutes = new Hono<Env>()
   .get('/settings', (c) => c.json(getDb().settings))
@@ -61,6 +61,8 @@ export const familyRoutes = new Hono<Env>()
       if (!Number.isInteger(b.vacationDays) || b.vacationDays < 0 || b.vacationDays > 100) return bad(c, 'Urlaubstage: 0 bis 100');
       if (b.vacationDays) m.vacationDays = b.vacationDays; else delete m.vacationDays;
     }
+    // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
+    if (b.relative !== undefined) { if (b.relative) m.relative = true; else delete m.relative; }
     save('members', 'events');
     return c.json(m, 200);
   })

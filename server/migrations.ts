@@ -131,6 +131,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Abendmodus (settings.display.evening, normalizeSettings: an, ab 19 Uhr). Nichts umzustellen – die höhere Version
   // schützt den Rückweg (eine ältere Version würde die Einstellung beim nächsten Speichern still verwerfen).
   37: () => {},
+  // Personentyp „Verwandte“ (Member.relative, optional, fehlt = nein): nichts umzustellen – die höhere Version hält
+  // die Datei von älteren Versionen fern, die Verwandte wieder als Kind behandeln würden.
+  38: () => {},
 };
 
 export function migrate(raw: Old): Db {

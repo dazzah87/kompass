@@ -61,6 +61,8 @@ describe('Stundenplan nur für Kinder', () => {
     expect(canHaveTimetable({ birthday: '2008-12-05' }, today)).toBe(true); // morgen 18
     expect(canHaveTimetable({ birthday: '2021-07-22' }, today)).toBe(true);
     expect(canHaveTimetable({}, today)).toBe(true);
+    expect(canHaveTimetable({ relative: true }, today)).toBe(false); // Verwandte ohne Geburtsdatum
+    expect(canHaveTimetable({ relative: false, birthday: '2021-07-22' }, today)).toBe(true);
   });
 });
 

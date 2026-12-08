@@ -216,3 +216,16 @@ describe('Person ohne Symbol', () => {
     expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { emoji: '' } })).json.emoji).toBe('');
   });
 });
+
+describe('Personentyp „Verwandte“', () => {
+  it('optional: anfangs nicht gesetzt; an ⇒ kein Stundenplan; aus ⇒ Feld wieder weg', async () => {
+    const m = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 9' } })).json;
+    expect(m.relative).toBeUndefined();
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { relative: true } })).json.relative).toBe(true);
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { name: 'Nutzer 9' } })).json.relative).toBe(true); // ohne Feld bleibt es
+    const plan = await t.call('PUT', `/timetables/${m.id}`, { cookie: admin, body: { periods: [], cells: {} } });
+    expect(plan.status).toBe(400);
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { relative: false } })).json).not.toHaveProperty('relative');
+    expect((await t.call('PATCH', `/members/${m.id}`, { cookie: admin, body: { relative: 'ja' } })).json).not.toHaveProperty('relative'); // nur true/false zählt
+  });
+});

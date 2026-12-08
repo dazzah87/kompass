@@ -104,6 +104,6 @@ export function upcomingPlan(plans: Timetable[], memberId: string, day: string):
 export const samePlan = (a: Pick<Timetable, 'memberId' | 'validFrom'>, b: Pick<Timetable, 'memberId' | 'validFrom'>) =>
   a.memberId === b.memberId && (a.validFrom ?? null) === (b.validFrom ?? null);
 
-/** Bekommt diese Person einen Stundenplan? Nur Kinder: nicht mit Eltern-Login, nicht volljaehrig (falls Geburtsdatum bekannt). */
-export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday'>, today: string) =>
-  !m.parent && !(m.birthday && ageOn(m.birthday, today) >= 18);
+/** Bekommt diese Person einen Stundenplan? Nur Kinder: nicht mit Eltern-Login, nicht als Verwandte markiert, nicht volljaehrig (falls Geburtsdatum bekannt). */
+export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday' | 'relative'>, today: string) =>
+  !m.parent && !m.relative && !(m.birthday && ageOn(m.birthday, today) >= 18);

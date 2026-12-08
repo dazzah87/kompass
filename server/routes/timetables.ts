@@ -20,7 +20,7 @@ export const timetableRoutes = new Hono<Env>()
     const memberId = c.req.param('memberId');
     const member = getDb().members.find((m) => m.id === memberId);
     if (!member) return notFound(c);
-    if (!canHaveTimetable({ ...member, parent: hasParentLogin(memberId) }, today())) return bad(c, 'Stundenpläne gibt es nur für Kinder (nicht für Eltern oder Erwachsene)');
+    if (!canHaveTimetable({ ...member, parent: hasParentLogin(memberId) }, today())) return bad(c, 'Stundenpläne gibt es nur für Kinder (nicht für Eltern, Verwandte oder Erwachsene)');
     const b = c.req.valid('json');
     const r = parseTimetable(b);
     if (!r.ok) return bad(c, r.error);

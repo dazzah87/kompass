@@ -31,6 +31,8 @@ export interface Member {
   birthday?: string | null;
   /** Urlaubstage im Jahr (Jahresanspruch, z. B. 30) – Urlaubsansicht zeigt, wie viele noch übrig sind. Fehlt = nicht verfolgt */
   vacationDays?: number;
+  /** Verwandte (z. B. Großeltern, optional): zählt nie als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan, Termine nicht wie Kindertermine bei den Erinnerungen. Fehlt = nein */
+  relative?: boolean;
   /** Nur in API-Antworten (nicht gespeichert): Person hat einen Eltern-Login (Superadmin/Eltern) */
   parent?: boolean;
 }

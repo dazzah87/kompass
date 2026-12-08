@@ -4,6 +4,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+## 0.4.0 – 2026-12-08
+
+Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abendmodus, Zustand unter Verwaltung und Erinnerungen aus Google – dazu die Fehler aus dem Review vor dem Release behoben.
+
 ### Neu
 - **Schulfrei-Tage:** Ein ganztägiger Termin (z. B. „Krank“, beweglicher Ferientag, Brückentag) bekommt unter „Mehr“ den Schalter „Schulfrei“. An diesen Tagen zeigt der Stundenplan „frei“ mit dem Titel des Termins, und Aufgaben „an Schultagen“ erscheinen weder in „Mein Tag“ noch als Erinnerung. Das gilt nur für die Personen des Termins – ohne Person für alle Kinder. Nur bei Terminen in Kompass, nicht bei Online-Kalendern. Datenstand 40.
 - **Personentyp „Verwandte“ (optional):** Unter Einstellungen → Familie lässt sich eine Person ohne eigenen Login als „Verwandte“ markieren, z. B. Großeltern. Sie zählt dann nicht mehr als Kind, auch ohne Geburtsdatum: kein „Mein Tag“, keine Sterne, kein Stundenplan, und ihre Termine lösen bei „Meine Termine“ keine Erinnerungen bei den Eltern aus. Ohne Schalter bleibt alles wie bisher.

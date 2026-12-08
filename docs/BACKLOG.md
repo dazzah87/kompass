@@ -1,6 +1,6 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: Version 0.3.0 (6.12.2026), Review vor 0.4 (8.12.2026) plus alles unter „Unveröffentlicht“ im CHANGELOG. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 8.12.2026 (unverändert: workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.75 erlaubt TypeScript < 6.1; IServ nicht erneut geprüft).
+Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: Version 0.4.0 (8.12.2026) plus alles unter „Unveröffentlicht“ im CHANGELOG. Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 8.12.2026 (unverändert: workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.75 erlaubt TypeScript < 6.1; IServ nicht erneut geprüft).
 
 ## Wartet auf andere
 

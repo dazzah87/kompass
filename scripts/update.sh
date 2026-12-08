@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kompass aktualisieren (macOS): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
+# Kompass aktualisieren (macOS und Linux): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
 #   npm run update
 # Bricht bei jedem Fehler mit klarer Meldung ab. .env wird nie angefasst, Familiendaten (data/) nur im Notfall unten.
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
@@ -12,7 +12,7 @@ set -euo pipefail
 
 main() {
   cd "$(dirname "$0")/.."
-  local log="$HOME/Library/Logs/Kompass/server.log"
+  local log; log="$(bash scripts/service.sh logfile 2>/dev/null || true)"
   step() { printf '\n\033[1;34m▶ %s\033[0m\n' "$1"; }
   fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
 
@@ -50,7 +50,7 @@ main() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     step "Pakete installieren"; npm ci --no-fund --no-audit || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
     step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
-    step "Dienst neu starten";   bash scripts/install-macos-service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
+    step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
   }
 
@@ -83,7 +83,7 @@ main() {
   done
   if [ -n "$copy" ]; then
     step "Datenstand von vor dem Update zurücklegen"
-    bash scripts/install-macos-service.sh stop || true
+    bash scripts/service.sh stop || true
     npm run restore -- "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy; then

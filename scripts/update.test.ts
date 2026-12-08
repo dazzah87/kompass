@@ -45,7 +45,7 @@ beforeEach(() => {
   const dev = join(root, 'dev');
   mkdirSync(join(dev, 'scripts'));
   copyFileSync(SCRIPT, join(dev, 'scripts', 'update.sh'));
-  exe(join(dev, 'scripts', 'install-macos-service.sh'), 'exit 0');
+  exe(join(dev, 'scripts', 'service.sh'), 'exit 0');
   writeFileSync(join(dev, '.gitignore'), 'data/\n');
   git(dev, 'checkout', '-qb', 'main'); git(dev, 'add', '-A'); git(dev, 'commit', '-qm', 'start'); git(dev, 'push', '-q', 'origin', 'main');
   git(root, 'clone', '-q', join(root, 'origin.git'), 'work');

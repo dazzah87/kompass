@@ -30,12 +30,17 @@ export function covered(ranges: Range[], from: number, to: number): { events: Ca
   if (reach < to) return undefined;
   const seen = new Set<string>();
   const out: CalendarEvent[] = [];
-  for (const r of [...over].sort((a, b) => b.at - a.at)) {
+  const newest = [...over].sort((a, b) => b.at - a.at);
+  for (const r of newest) {
     for (const e of r.events) {
       const k = `${e.id}|${e.start}`;
       if (seen.has(k)) continue;
+      const s = ms(e.start, e.allDay), en = ms(e.end, e.allDay);
+      // Ein später geladener Bereich über dieselbe Zeit hätte den Termin mitgebracht – fehlt er dort, ist er
+      // inzwischen gelöscht oder verschoben und darf aus dem älteren Stand nicht wieder auftauchen
+      if (newest.some((n) => n.at > r.at && n.from < en && n.to > s)) continue;
       seen.add(k);
-      if (ms(e.start, e.allDay) < to && ms(e.end, e.allDay) > from) out.push(e);
+      if (s < to && en > from) out.push(e);
     }
   }
   return { events: out.sort((a, b) => ms(a.start, a.allDay) - ms(b.start, b.allDay)), at: Math.min(...over.map((r) => r.at)) };

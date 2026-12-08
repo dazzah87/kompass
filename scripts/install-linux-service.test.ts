@@ -16,7 +16,7 @@ function run(...args: string[]) {
 function runWith(env: Record<string, string>, ...args: string[]) {
   const r = spawnSync('bash', ['scripts/install-linux-service.sh', ...args], {
     cwd: work, encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, KOMPASS_UNIT_FILE: join(root, 'kompass.service'), KOMPASS_LOG_DIR: join(root, 'log'), KOMPASS_START_WAIT: '0', ...env },
+    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, KOMPASS_UNIT_FILE: join(root, 'kompass.service'), KOMPASS_LOG_DIR: join(root, 'log'), KOMPASS_LOGROTATE_FILE: join(root, 'logrotate.d', 'kompass'), KOMPASS_START_WAIT: '0', ...env },
   });
   return { code: r.status, out: r.stdout + r.stderr, calls: (() => { try { return readFileSync(join(root, 'calls'), 'utf8'); } catch { return ''; } })() };
 }
@@ -26,6 +26,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'pk-linux-'));
   work = join(root, 'kompass');
   mkdirSync(join(root, 'bin'));
+  mkdirSync(join(root, 'logrotate.d'));
   mkdirSync(join(work, 'scripts'), { recursive: true });
   mkdirSync(join(work, 'server')); mkdirSync(join(work, 'dist'));
   writeFileSync(join(work, 'server', 'index.ts'), ''); writeFileSync(join(work, 'dist', 'index.html'), '');
@@ -102,6 +103,21 @@ describe('npm run service:install (Linux)', () => {
     const r = run();
     expect(r.calls).toContain(`chown root:root ${join(root, 'log')}`);
     expect(r.calls).not.toContain(`kompass: ${join(root, 'log')}`);
+  });
+
+  it('Protokoll wird im Dauerbetrieb von logrotate begrenzt (ohne Neustart); ohne logrotate nur ein Hinweis', () => {
+    const r = run();
+    expect(r.code, r.out).toBe(0);
+    const rot = readFileSync(join(root, 'logrotate.d', 'kompass'), 'utf8');
+    expect(rot).toContain(`${join(root, 'log')}/server.log {`);
+    expect(rot).toMatch(/^\s+copytruncate$/m); // systemd hält die Datei offen
+    expect(rot).toMatch(/^\s+maxsize 10M$/m);
+    expect(rot).toMatch(/^\s+rotate 4$/m);
+    const none = runWith({ KOMPASS_LOGROTATE_FILE: join(root, 'fehlt', 'kompass') });
+    expect(none.code, none.out).toBe(0);
+    expect(none.out).toMatch(/logrotate fehlt/);
+    expect(run('remove').code).toBe(0);
+    expect(() => readFileSync(join(root, 'logrotate.d', 'kompass'))).toThrow();
   });
 
   it('Dienst stürzt gleich nach dem Start ab ⇒ Fehler statt „läuft“', () => {

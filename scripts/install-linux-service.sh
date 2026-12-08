@@ -15,6 +15,7 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 UNIT="kompass"
 UNIT_FILE="${KOMPASS_UNIT_FILE:-/etc/systemd/system/$UNIT.service}"
+LOGROTATE_FILE="${KOMPASS_LOGROTATE_FILE:-/etc/logrotate.d/$UNIT}"
 DIR="$(pwd)"
 RUN_USER="${KOMPASS_USER:-kompass}"
 LOGDIR="${KOMPASS_LOG_DIR:-/var/log/kompass}"
@@ -70,7 +71,7 @@ own_data() {
 case "${1:-}" in
   remove)
     systemctl disable --now "$UNIT" 2>/dev/null || true
-    rm -f "$UNIT_FILE"; systemctl daemon-reload
+    rm -f "$UNIT_FILE" "$LOGROTATE_FILE"; systemctl daemon-reload
     echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: npm run service:install"; exit 0 ;;
   stop)
     if running; then systemctl stop "$UNIT"; echo "Dienst angehalten. Startet beim nächsten Hochfahren wieder (dauerhaft aus: npm run service:remove)."
@@ -163,6 +164,24 @@ ReadWritePaths=$DATA${BACKUP:+ $BACKUP}
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Im Dauerbetrieb wächst server.log sonst unbegrenzt (rotate-log.sh greift nur beim Start): logrotate prüft täglich.
+# copytruncate: systemd hält die Datei offen und schreibt weiter ans Ende – kein Neustart nötig.
+if [ -d "$(dirname "$LOGROTATE_FILE")" ]; then
+  cat >"$LOGROTATE_FILE" <<ROT
+$LOGDIR/server.log {
+  weekly
+  maxsize 10M
+  rotate 4
+  compress
+  delaycompress
+  missingok
+  notifempty
+  copytruncate
+}
+ROT
+else
+  echo "Hinweis: logrotate fehlt – server.log wird nur bei jedem Neustart auf 5 MB begrenzt (einrichten: sudo apt install logrotate, dann npm run service:install)."
+fi
 systemctl daemon-reload
 systemctl stop "$UNIT" 2>/dev/null || true
 bash scripts/rotate-log.sh "$LOGDIR/server.log" # Dienst ist jetzt aus ⇒ Protokoll gefahrlos begrenzen

@@ -14,12 +14,13 @@ const PIN_KEYS = [['pin']];
 export function WallSettings() {
   const { settings: s, toast } = useApp();
   const save = useSaveSettings();
-  const { pinSet } = useParentMode(true);
+  const { pinSet, pinLocked } = useParentMode(true);
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
   const [guide, setGuide] = useState(false);
   const setP = useFamilyMutation(familyApi.setPin, PIN_KEYS);
   const remove = useFamilyMutation(familyApi.removePin, PIN_KEYS);
+  const unlock = useFamilyMutation(familyApi.resetPinLock, PIN_KEYS);
   const submit = () => {
     if (!isPin(pin)) return setErr('Die PIN hat 4 bis 6 Ziffern');
     setP.mutate([pin], { onSuccess: () => { setPin(''); setErr(''); toast({ text: 'Eltern-PIN gespeichert' }); }, onError: (e) => setErr(errMsg(e)) });
@@ -35,6 +36,11 @@ export function WallSettings() {
         </form>
       </SetRow>
       {err && <div className="note err">{err}</div>}
+      {pinLocked > 0 && (
+        <SetRow title="PIN am Wand-iPad gesperrt" hint={`Zu viele falsche Versuche – noch ${Math.ceil(pinLocked / 60_000)} Min. Hier lässt sie sich sofort aufheben.`}>
+          <button className="btn sm" type="button" onClick={() => unlock.mutate([], { onSuccess: () => toast({ text: 'Sperre aufgehoben' }), onError: (e) => setErr(errMsg(e)) })}>Sperre aufheben</button>
+        </SetRow>
+      )}
       <SetRow title="Kinder dürfen anlegen" hint="Neue Termine und Aufgaben am Wand-iPad ohne PIN – für Kinder, die schon lesen und schreiben. Ändern und Löschen bleiben bei der PIN.">
         <Switch on={s.wall.kidsCreate} onChange={(v) => save.mutate({ wall: { kidsCreate: v } })} label="Kinder dürfen anlegen" />
       </SetRow>

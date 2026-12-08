@@ -434,6 +434,31 @@ test.describe('Einstellungen', () => {
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
 
+  for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+    test(`Kinder (${name}): PIN am Wand-iPad gesperrt ⇒ Hinweis mit „Sperre aufheben“, danach weg`, async ({ page }) => {
+      await page.setViewportSize(size);
+      let locked = 5 * 60_000;
+      await page.route('**/api/pin', async (r) => {
+        if (r.request().method() !== 'GET') return r.fallback();
+        const res = await r.fetch();
+        await r.fulfill({ response: res, json: { ...(await res.json() as object), locked } });
+      });
+      await page.route('**/api/pin/reset-lock', (r) => { locked = 0; return r.fallback(); });
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Kinder' }).click();
+      const row = page.locator('.set-row', { hasText: 'PIN am Wand-iPad gesperrt' });
+      await expect(row).toContainText('noch 5 Min.');
+      await row.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `test-results/pin-sperre-${name}.png` });
+      const btn = row.getByRole('button', { name: 'Sperre aufheben' });
+      // sichtbar 38 px, Tippfläche per ::before auf 44 px erweitert (src/styles/touch.css)
+      expect(await btn.evaluate((b) => parseFloat(getComputedStyle(b, '::before').height) || b.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+      await btn.click();
+      await expect(page.getByText('Sperre aufgehoben')).toBeVisible();
+      await expect(row).toHaveCount(0);
+    });
+  }
+
   test('Verwaltung: Login für ein Kind zeigt eine Warnung (Kinder haben keine eigene Rolle)', async ({ page }) => {
     await erweitert(page);
     const kid = await adminApi('/members', { name: 'Kind 9' }) as { id: string };

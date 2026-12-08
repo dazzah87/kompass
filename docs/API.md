@@ -63,8 +63,9 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/rewards/:id/redeem` `{memberId}` | alle | einlösen – nur wenn eingeschaltet (`todos.rewards`) und genug Sterne zum Einlösen (`spendable` bei `/todos/stars`) |
 | DELETE | `/redemptions/:id` | alle | zurücknehmen (Sterne kommen zurück); Wand-iPad nur in den ersten 10 Min. und solange nicht erfüllt |
 | PATCH | `/redemptions/:id` `{done}` | Eltern | erfüllt abhaken / wieder öffnen |
-| GET | `/pin` | alle | `{set, left}` – Eltern-PIN festgelegt? Eltern-Modus dieser Sitzung noch `left` ms (Restzeit, nicht Uhrzeit – Uhren können abweichen) oder `null` |
-| PUT/DELETE | `/pin` `{pin}` | Eltern | Eltern-PIN fürs Wand-iPad festlegen (4–6 Ziffern, scrypt) / entfernen – nicht vom Wand-iPad aus |
+| GET | `/pin` | alle | `{set, left, locked}` – Eltern-PIN festgelegt? Eltern-Modus dieser Sitzung noch `left` ms (Restzeit, nicht Uhrzeit – Uhren können abweichen) oder `null`; `locked` = PIN nach Fehlversuchen noch so viele ms gesperrt (0 = frei) |
+| PUT/DELETE | `/pin` `{pin}` | Eltern | Eltern-PIN fürs Wand-iPad festlegen (4–6 Ziffern, scrypt; hebt eine Sperre nach Fehlversuchen auf) / entfernen – nicht vom Wand-iPad aus |
+| POST | `/pin/reset-lock` | Eltern | Sperre nach zu vielen falschen PINs aufheben (Kind hat am Wand-iPad probiert) – nicht vom Wand-iPad aus |
 | POST | `/pin/unlock` `{pin}` | alle | Wand-iPad: Eltern-Modus für 2 Minuten (`{left}`) (gebremst wie der Login: 401 falsch, 429 + `retryAfter`) |
 | POST | `/pin/extend` | alle | Wand-iPad: läuft der Eltern-Modus noch, wieder volle 2 Minuten (`{left}`, sonst `{left: null}` – öffnet keinen abgelaufenen); höchstens 15 Min. nach der PIN, danach PIN erneut. Die App ruft das, während Eltern in einem Fenster tippen |
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |

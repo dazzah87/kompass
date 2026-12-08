@@ -4,12 +4,12 @@ import { dueReminders, eventWindow, reminderMessage, type PushMessage } from '..
 import { sessionAlive } from '../auth.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
-import { addDay, localDay, zonedTime } from '../../shared/zone.ts';
+import { addDay, zonedTime } from '../../shared/zone.ts';
 import { canHaveTimetable } from '../../shared/timetable.ts';
 import { hasParentLogin } from '../routes/family.ts';
 import { getEvents } from '../calendar.ts';
 import { isFreeDay } from '../holidays.ts';
-import { TZ } from '../config.ts';
+import { today, TZ } from '../config.ts';
 import { getDb, maintainTodos, nowIso, save, saveLater, type Db } from '../store.ts';
 import type { PushSub } from '../schema.ts';
 import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
@@ -97,7 +97,7 @@ export async function sendToParents(msg: PushMessage): Promise<number> {
 }
 
 /** Kinder = Personen ohne Eltern-Login und unter 18 (wie beim Stundenplan) */
-const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, localDay(Date.now(), TZ))).map((m) => m.id));
+const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, today())).map((m) => m.id));
 
 /** Eine Runde: alles seit der letzten Pruefung bis jetzt */
 export async function checkReminders(now = Date.now()): Promise<number> {

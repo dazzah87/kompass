@@ -3,6 +3,7 @@
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
 import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, plausibleSpan, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { isDateKey } from '../shared/dates.ts';
+import { addDay } from '../shared/zone.ts';
 import type { CalendarEvent } from '../shared/types.ts';
 import { today } from './config.ts';
 import { request } from './net.ts';
@@ -11,7 +12,6 @@ import { cleanText } from '../shared/text.ts';
 
 const API = 'https://openholidaysapi.org';
 const DAY = 86_400_000;
-const nextDay = (k: string) => new Date(Date.parse(`${k}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
 
 interface ApiHoliday {
   startDate?: string; endDate?: string; name?: { language?: string; text?: string }[] | string;
@@ -129,7 +129,7 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
     const where = i.kind === 'school' && all > 1 && i.regions && i.regions.length < all ? ` (${i.regions.join(', ')})` : '';
     return {
       id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`, title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
-      start: i.start, end: nextDay(i.end), allDay: true, memberIds: [], origin: 'holiday', calendarId: null,
+      start: i.start, end: addDay(i.end, 1), allDay: true, memberIds: [], origin: 'holiday', calendarId: null,
       calendarName: i.kind === 'school' ? SCHOOL_HOLIDAYS : PUBLIC_HOLIDAY,
     };
   });

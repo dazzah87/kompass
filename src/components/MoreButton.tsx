@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Settings as Gear } from 'lucide-react';
 import { useApp } from '../ctx';
 import type { NavItem } from './nav';
-import { Popover } from './ui';
+import { Popover } from './overlays';
 
 export function MoreButton({ extra, dot }: { extra: NavItem[]; dot: boolean }) {
   const { view, go } = useApp();

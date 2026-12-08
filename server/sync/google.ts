@@ -1,6 +1,6 @@
 // Google Calendar API v3
 import { TZ } from '../config.ts';
-import { api, SyncError, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { accessToken, api, SyncError, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { toRRule } from './rrule.ts';
 
 const BASE = 'https://www.googleapis.com/calendar/v3';
@@ -50,7 +50,7 @@ export function fromGoogle(e: GEvent, defaults?: GReminder[]): RemoteEvent | nul
 
 export const google: Adapter = {
   async calendars(acc) {
-    const r = await api<{ items: { id: string; summary: string; accessRole: string; primary?: boolean }[] }>(`${BASE}/users/me/calendarList`, acc.secret.accessToken!);
+    const r = await api<{ items: { id: string; summary: string; accessRole: string; primary?: boolean }[] }>(`${BASE}/users/me/calendarList`, accessToken(acc));
     return r.items.map((c) => {
       const writable = c.accessRole === 'owner' || c.accessRole === 'writer';
       return { id: c.id, name: c.primary ? 'Hauptkalender' : c.summary, writable, enabled: Boolean(c.primary) || c.accessRole === 'owner' };
@@ -62,7 +62,7 @@ export const google: Adapter = {
     let page: string | undefined;
     for (let i = 0; i < 5; i++) {
       const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500', ...(page ? { pageToken: page } : {}) });
-      const r = await api<{ items: GEvent[]; nextPageToken?: string; defaultReminders?: GReminder[] }>(`${BASE}/calendars/${enc(cal)}/events?${q}`, acc.secret.accessToken!);
+      const r = await api<{ items: GEvent[]; nextPageToken?: string; defaultReminders?: GReminder[] }>(`${BASE}/calendars/${enc(cal)}/events?${q}`, accessToken(acc));
       out.push(...r.items.map((e) => fromGoogle(e, r.defaultReminders)).filter((e): e is RemoteEvent => e !== null));
       page = r.nextPageToken;
       if (!page) break;
@@ -75,23 +75,23 @@ export const google: Adapter = {
   async create(acc, cal, ev, writeId) {
     const id = writeId ? writeKey(writeId) : undefined;
     try {
-      await api(`${BASE}/calendars/${enc(cal)}/events`, acc.secret.accessToken!, { method: 'POST', body: { ...toGoogle(ev, true), id } });
+      await api(`${BASE}/calendars/${enc(cal)}/events`, accessToken(acc), { method: 'POST', body: { ...toGoogle(ev, true), id } });
     } catch (e) {
       if (!(id && e instanceof SyncError && e.status === 409)) throw e;
       // steht schon da (erster Versuch kam an) – auf den Stand dieses Formulars bringen, falls inzwischen geändert
-      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGoogle(ev, true) });
+      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, accessToken(acc), { method: 'PATCH', body: toGoogle(ev, true) });
     }
   },
 
   async update(acc, cal, t, ev) {
-    await api(`${BASE}/calendars/${enc(cal)}/events/${enc(t.id)}`, acc.secret.accessToken!, { method: 'PATCH', body: toGoogle(ev, false) });
+    await api(`${BASE}/calendars/${enc(cal)}/events/${enc(t.id)}`, accessToken(acc), { method: 'PATCH', body: toGoogle(ev, false) });
   },
 
   async remove(acc, cal, t, scope) {
     // Ein Vorkommen loeschen = diese Instanz absagen; ganze Serie = Haupttermin loeschen
     const id = scope === 'series' && t.seriesId ? t.seriesId : t.id;
     try {
-      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, acc.secret.accessToken!, { method: 'DELETE' });
+      await api(`${BASE}/calendars/${enc(cal)}/events/${enc(id)}`, accessToken(acc), { method: 'DELETE' });
     } catch (e) {
       if (!(e instanceof SyncError && e.status === 410)) throw e; // schon gelöscht (z. B. zweites Antippen) = erledigt
     }

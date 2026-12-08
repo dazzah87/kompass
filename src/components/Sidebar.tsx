@@ -9,7 +9,7 @@ import { COMPACT_SLOTS, navItems } from './nav';
 import { MoreButton } from './MoreButton';
 import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
-import { Popover } from './ui';
+import { Popover } from './overlays';
 import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
 

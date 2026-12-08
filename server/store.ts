@@ -6,12 +6,12 @@ import type { Topic } from '../shared/types.ts';
 import { notify } from './bus.ts';
 import { backupBeforeMigration, dailyBackup, latestReadableBackup } from './backup.ts';
 import { offsiteBackup } from './offsite.ts';
-import { migrate } from './migrations.ts';
+import { assertNotNewer, migrate } from './migrations.ts';
 import { DB_VERSION, seed, type Db } from './schema.ts';
 import { writeAtomic } from './writeAtomic.ts';
 import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
 
-export { migrate } from './migrations.ts';
+export { assertNotNewer, migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
 
 let db: Db;
@@ -59,14 +59,6 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
   db = seed();
   persistNow();
   return db;
-}
-
-/** Daten aus einer neueren Kompass-Version nicht anfassen (sonst gingen Felder verloren). */
-export function assertNotNewer(raw: unknown) {
-  const v = (raw as { version?: unknown } | null)?.version;
-  if (typeof v === 'number' && v > DB_VERSION) {
-    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`);
-  }
 }
 
 export const getDb = () => db;

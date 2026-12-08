@@ -15,8 +15,10 @@ import { EveningDim } from './components/EveningDim';
 import { OfflineBar } from './components/OfflineBar';
 import { ReminderBar } from './components/ReminderBar';
 import { MainBody } from './components/MainBody';
-import { ToastBar } from './components/ui';
-import { hideToast, showToast, useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
+import { ToastHost } from './components/overlays';
+import { useApplyTheme } from './hooks/theme';
+import { useHashView, viewFromHash } from './hooks/route';
+import { showToast, useDayChange, useIdle, useSyncReturn } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
 import { homeCal } from './lib/home';
@@ -25,25 +27,10 @@ import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
-import { listenForPushNavigation } from './lib/push';
 import { toggleMember } from './lib/filter';
-
-const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'vacation', 'contacts', 'settings'];
-const THEME_META = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' } as Record<string, string> & { light: string };
-
-const viewFromHash = (): View => {
-  const v = location.hash.replace('#/', '').split('?')[0] as View;
-  return VIEWS.includes(v) ? v : 'calendar';
-};
 
 function Splash({ text }: { text: string }) {
   return <div className="auth"><span className="muted">{text}</span></div>;
-}
-
-/** Meldung unten: liest den Meldungs-Speicher selbst, damit eine Meldung nicht die ganze App neu zeichnet */
-function ToastHost() {
-  const toast = useToast();
-  return toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />;
 }
 
 export default function App() {
@@ -75,7 +62,7 @@ function Shell({ me }: { me: User }) {
   const [prefs, setPrefsState] = useState<DevicePrefs>(loadPrefs);
   const setPrefs = useCallback((p: Partial<DevicePrefs>) => setPrefsState((cur) => { const n = { ...cur, ...p }; storePrefs(n); return n; }), []);
 
-  const [view, setView] = useState<View>(viewFromHash);
+  const { view, go } = useHashView();
   const [filter, setFilter] = useState<string[]>([]);
   const [cal, setCalState] = useState<{ anchor: Date; mode: CalView | null }>({ anchor: new Date(), mode: null });
   const [eventSrc, setEventSrc] = useState<CalendarEvent | EventDraft | null>(null);
@@ -93,27 +80,13 @@ function Shell({ me }: { me: User }) {
   const school = view === 'school';
   const mode = school ? 'week' : cal.mode ?? startView;
 
-  const go = useCallback((v: View) => { setView(v); history.replaceState(null, '', `#/${v}`); }, []);
   // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
   const lastView = useRef<View>(view);
   useEffect(() => { if (view !== 'settings') lastView.current = view; }, [view]);
   const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
-  const theme = s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : 'light';
-  const loaded = Boolean(s);
-  useEffect(() => {
-    // Solange die Einstellungen laden, bleibt das Design aus public/theme-boot.js (kein Blitz)
-    if (!loaded) return;
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = ''; // ab jetzt gilt color-scheme aus theme.css
-    // für den nächsten Start: theme-boot.js setzt das Design schon vor dem ersten Bild
-    try { localStorage.setItem('pk.theme', theme); } catch { /* privater Modus: dann eben nicht merken */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme] ?? THEME_META.light);
-  }, [theme, loaded]);
-  // Farbe für „Alle“ (Einstellungen → Familie) ersetzt das Grau überall, wo var(--family) steht
-  const familyColor = s?.familyColor ?? '';
-  useEffect(() => { const st = document.documentElement.style; if (familyColor) st.setProperty('--family', familyColor); else st.removeProperty('--family'); }, [familyColor]);
+  useApplyTheme(s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : null, s?.familyColor ?? '');
 
   // Startansicht: Kalender, heute, Familien-Ansicht. Logo behält die gewählte Kalenderansicht,
   // Wand-Display nach X Min. ohne Berührung zurück zur eingestellten Startansicht (src/lib/home.ts)
@@ -127,12 +100,6 @@ function Shell({ me }: { me: User }) {
   // Mitternacht: wer „heute“ ansah, sieht den neuen Tag; Aufgaben und Sterne laden neu
   useDayChange(hourNow, useCallback((prev: string) => setCalState((c) => ({ ...c, anchor: rollAnchor(c.anchor, prev, new Date()) })), []));
 
-  useEffect(() => {
-    const onHash = () => setView(viewFromHash());
-    window.addEventListener('hashchange', onHash);
-    const stopPush = listenForPushNavigation();
-    return () => { window.removeEventListener('hashchange', onHash); stopPush(); };
-  }, []);
   // Stundenplan abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen auf #/school landen im Kalender
   const schoolOff = s?.features.school === false;
   useEffect(() => { if (schoolOff && view === 'school') go('calendar'); }, [schoolOff, view, go]);

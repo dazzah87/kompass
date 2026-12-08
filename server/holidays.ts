@@ -1,50 +1,17 @@
 // Feiertage + Schulferien aus der OpenHolidays API (openholidaysapi.org, Open Data, ohne Schluessel).
 // Zwischenspeicher in der Datenbank: taeglich erneuert, bei Netzausfall bleiben die letzten Daten.
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
-import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, plausibleSpan, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
-import { isDateKey } from '../shared/dates.ts';
+import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { addDay } from '../shared/zone.ts';
 import type { CalendarEvent } from '../shared/types.ts';
 import type { HolidayHealth } from '../shared/health.ts';
 import { today } from './config.ts';
-import { request } from './net.ts';
+import { fetchJson, parseOpenHolidays } from './openHolidays.ts';
 import { getDb, nowIso, save } from './store.ts';
-import { cleanText } from '../shared/text.ts';
 
-const API = 'https://openholidaysapi.org';
+export { parseOpenHolidays } from './openHolidays.ts';
+
 const DAY = 86_400_000;
-
-interface ApiHoliday {
-  startDate?: string; endDate?: string; name?: { language?: string; text?: string }[] | string;
-  nationwide?: boolean; regionalScope?: string; subdivisions?: { code?: string }[];
-}
-
-/** Antwort von /PublicHolidays bzw. /SchoolHolidays -> eigene Eintraege (Ende inklusive). */
-export function parseOpenHolidays(json: unknown, kind: HolidayItem['kind'], region: Region): HolidayItem[] {
-  if (!Array.isArray(json)) throw new Error('OpenHolidays: unerwartete Antwort');
-  return (json as ApiHoliday[]).flatMap((h) => {
-    if (!isDateKey(h.startDate) || !isDateKey(h.endDate) || !plausibleSpan(h.startDate, h.endDate)) return [];
-    // Nur was im ganzen Bundesland gilt (nicht z. B. ein Feiertag einzelner Gemeinden)
-    const here = h.nationwide || (h.subdivisions ?? []).some((s) => s.code === `DE-${region}`);
-    if (!here || h.regionalScope === 'Local') return [];
-    const text = Array.isArray(h.name) ? (h.name.find((n) => n.language === 'DE') ?? h.name[0])?.text : h.name;
-    const name = cleanText(text, 80) || (kind === 'school' ? 'Schulferien' : 'Feiertag');
-    return [{ start: h.startDate, end: h.endDate, name, kind }];
-  });
-}
-
-async function fetchJson(path: string, params: Record<string, string>): Promise<unknown> {
-  let u = new URL(`${API}/${path}?${new URLSearchParams({ countryIsoCode: 'DE', languageIsoCode: 'DE', ...params })}`);
-  for (let hop = 0; hop < 2; hop++) {
-    const r = await request(u, { headers: { Accept: 'application/json' } });
-    if (r.status === 200) return JSON.parse(r.body);
-    const next = r.location ? new URL(r.location, u) : null;
-    // Weiterleitung nur innerhalb von openholidaysapi.org folgen
-    if (!next || !/(^|\.)openholidaysapi\.org$/.test(next.hostname) || next.protocol !== 'https:') throw new Error(`OpenHolidays: HTTP ${r.status}`);
-    u = next;
-  }
-  throw new Error('OpenHolidays: zu viele Weiterleitungen');
-}
 
 let running: Promise<boolean> | null = null;
 /** Nach einem Fehler (z. B. kein Internet) eine Stunde warten statt bei jedem Kalenderabruf neu zu fragen */

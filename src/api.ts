@@ -1,61 +1,12 @@
 // Zugang zur Server-API. Eingaben und Antworten kommen als Typen direkt aus den Server-Routen (server/routes/index.ts):
-// ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt.
-import { withPin } from './lib/pinGate';
-import { markContact } from './lib/contact';
+// ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt. Anschluss: src/apiClient.ts
+import { client, ok, read } from './apiClient';
 import { fetchWithin, timeoutFor } from './lib/timeout';
-import { hc, type ClientResponse } from 'hono/client';
-import type { SuccessStatusCode } from 'hono/utils/http-status';
-import type { ApiType } from '../server/routes/index.ts';
 import type { EventInput, EventPatch, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
-import { APP_HEADER } from '../shared/app';
-import { appTag } from './lib/version';
 
 export type { DeepPartial, EventInput } from '../shared/types';
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly data?: unknown;
-  constructor(status: number, message: string, data?: unknown) {
-    super(message);
-    this.status = status;
-    this.data = data;
-  }
-}
-
-/** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
-export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
-
-/** Eigener App-Stand (fehlt in Unit-Tests ohne Vite) */
-const OWN_TAG = typeof __APP_VERSION__ === 'string' ? appTag({ version: __APP_VERSION__, ...__APP_GIT__ }) : null;
-
-/** Für Ergänzungen in eigenen Dateien (z. B. `src/apiFamily.ts`), damit diese hier klein bleibt */
-export const client = hc<ApiType>('/api', {
-  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
-    // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
-    // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
-    // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
-    // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
-    // eigenen Stand mitschicken: Einstellungen → Verwaltung → Zustand zeigt die Version je Gerät
-    // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
-    const headers = new Headers(init?.headers);
-    if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
-    return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
-      .then((res) => { markContact(); return res; }));
-  },
-});
-
-/** Erfolgs-Antwort einer Route (Fehler-Antworten wie {error} fallen heraus) */
-type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends SuccessStatusCode ? T : never) : never;
-
-/** Antwort lesen; bei Fehler ApiError mit der Meldung des Servers */
-export const ok = async <R extends ClientResponse<unknown, number, string>>(call: Promise<R>) => read(await call) as Promise<Ok<R>>;
-async function read(res: Response | ClientResponse<unknown, number, string>): Promise<unknown> {
-  const data: unknown = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `HTTP ${res.status}`, data);
-  return data;
-}
+export { ApiError, client, keepsAlive, ok } from './apiClient';
 
 type Json<F extends (...a: never[]) => unknown> = Parameters<F>[0] extends { json: infer J } ? J : never;
 /** Eingaben – genau das, was der Server annimmt */

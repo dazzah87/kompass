@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { backupDir } from './backup.ts';
 import { unpack, writePhotos } from './bundle.ts';
 import { migrate } from './migrations.ts';
-import { decrypt } from './offsite.ts';
+import { decrypt } from './offsiteCrypto.ts';
 import { KEY_FILE, keyText, writeKey } from './secretBox.ts';
-import { assertNotNewer } from './store.ts';
+import { assertNotNewer } from './migrations.ts';
 
 export interface RestoreResult { from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
 

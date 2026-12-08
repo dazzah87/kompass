@@ -100,3 +100,11 @@ export function migrate(raw: Old): Db {
   db.settings = normalizeSettings(db.settings);
   return db;
 }
+
+/** Daten aus einer neueren Kompass-Version nicht anfassen (sonst gingen Felder verloren). */
+export function assertNotNewer(raw: unknown) {
+  const v = (raw as { version?: unknown } | null)?.version;
+  if (typeof v === 'number' && v > DB_VERSION) {
+    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`);
+  }
+}

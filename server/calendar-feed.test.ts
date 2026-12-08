@@ -118,6 +118,12 @@ describe('Kalender-Links', () => {
     body = ICS('Training').replace('END:VCALENDAR', 'BEGIN:VEVENT\r\nUID:kaputt\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:k2\r\nDTSTART:20261204T090000Z\r\nRRULE:FREQ=SECONDLY;COUNT=999999\r\nSUMMARY:y\r\nEND:VEVENT\r\nEND:VCALENDAR');
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
     expect(ev.map((e) => e.title)).toContain('Training');
+    // … fehlt aber nicht mehr still: Hinweis am Kalender, bis der Link wieder sauber ist
+    expect(getDb().calendars[0]!.lastError).toMatch(/fehlerhaft und fehlen/);
+    body = null;
+    invalidate('f1');
+    await getEvents(from, to);
+    expect(getDb().calendars[0]!.lastError).toBeNull();
   });
 
   it('riesiger Feed wird begrenzt und als Fehler sichtbar, statt den Server zu blockieren', async () => {

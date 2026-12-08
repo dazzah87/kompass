@@ -23,6 +23,10 @@ export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): 
 // events zählt nur Serien und Termine im Zeitraum (alte Einzeltermine kosten nichts); ms ist nur das letzte Sicherheitsnetz
 export const FEED_LIMITS = { events: 5000, instances: 10_000, iterations: 10_000, ms: 3000 };
 export const FEED_TRUNCATED = 'Kalender zu groß – nicht alle Termine werden angezeigt';
+/** Einzelne Termine ließen sich nicht lesen (z. B. ohne Beginn): fehlen in Kompass samt Erinnerung – nicht mehr still */
+export const FEED_UNREADABLE = 'Einzelne Termine in diesem Kalender sind fehlerhaft und fehlen in Kompass';
+/** Hinweise, die erst beim Lesen eines Zeitraums entstehen (nicht beim Abruf) – getEvents setzt und löscht sie */
+export const READ_PROBLEMS: readonly string[] = [FEED_TRUNCATED, FEED_UNREADABLE];
 
 const validDate = (d: unknown): d is Date => d instanceof Date && !Number.isNaN(d.getTime());
 
@@ -36,13 +40,15 @@ export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from
   const events: CalendarEvent[] = [];
   const until = Date.now() + limits.ms;
   let seen = 0;
+  let broken = 0;
   for (const comp of Object.values(entry.data)) {
     if (!comp || comp.type !== 'VEVENT') continue;
     if (outside(comp as VEvent, from, to)) continue;
     if (++seen > limits.events || events.length >= limits.instances || Date.now() > until) return { events, problem: FEED_TRUNCATED };
-    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch { /* einzelner kaputter Termin: überspringen */ }
+    // einzelner kaputter Termin: überspringen (reißt den Rest nicht mit), aber als Hinweis am Kalender melden
+    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch { broken++; }
   }
-  return { events, problem: null };
+  return { events, problem: broken ? FEED_UNREADABLE : null };
 }
 
 /** Einzeltermin klar außerhalb des Zeitraums (billig zu prüfen, zählt nicht gegen die Grenze) */

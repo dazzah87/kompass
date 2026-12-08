@@ -4,7 +4,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { clashLine, eventPeople } from '../../lib/date';
-import { WarnNote } from '../ui';
+import { WarnNote } from '../overlays';
 
 type Slot = Pick<CalendarEvent, 'start' | 'end' | 'allDay' | 'memberIds'>;
 

@@ -9,7 +9,7 @@ import { birthdayEvents } from './birthdays.ts';
 import { demoEvents } from './demo.ts';
 import { holidayEvents, holidayItems } from './holidays.ts';
 import { remoteEvents } from './sync/service.ts';
-import { FEED_TRUNCATED, feedEventsChecked, parseIcs, type ParsedIcs } from './ical.ts';
+import { feedEventsChecked, parseIcs, READ_PROBLEMS, type ParsedIcs } from './ical.ts';
 import { cleanText } from '../shared/text.ts';
 import { fetchIcs } from './net.ts';
 import { getDb, nowIso, save, saveLater } from './store.ts';
@@ -46,7 +46,7 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
       const entry: CacheEntry = { at: Date.now(), url: src.url, data };
       if (inflight.get(src.id) !== run.p) return entry; // inzwischen „neu laden“ gedrückt: älteres Ergebnis nicht speichern
       cache.set(src.id, entry);
-      setStatus(src, src.lastError === FEED_TRUNCATED ? FEED_TRUNCATED : null); // „zu groß“ prüft getEvents beim Lesen
+      setStatus(src, src.lastError && READ_PROBLEMS.includes(src.lastError) ? src.lastError : null); // „zu groß“/„fehlerhaft“ prüft getEvents beim Lesen
       return entry;
     } catch (e) {
       const msg = cleanText((e as Error).message, 300);
@@ -89,7 +89,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       if (!entry) return [];
       const { events, problem } = feedEventsChecked(src, entry, from, to);
       if (problem && src.lastError !== problem) setStatus(src, problem);
-      else if (!problem && src.lastError === FEED_TRUNCATED) setStatus(src, null);
+      else if (!problem && src.lastError && READ_PROBLEMS.includes(src.lastError)) setStatus(src, null);
       // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
       return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
     } catch (e) {

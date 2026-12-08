@@ -4,7 +4,7 @@ import type { EventInput, RemoteRef, WriteTarget } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { parseEvent } from '../events.ts';
 import { createRemote, removeRemote, updateRemote } from '../sync/write.ts';
-import { accountPeople } from '../sync/service.ts';
+import { accountPeople } from '../sync/toEvent.ts';
 import { withPeople } from '../../shared/eventPeople.ts';
 import { getDb, save } from '../store.ts';
 import { fail } from './sync.ts';

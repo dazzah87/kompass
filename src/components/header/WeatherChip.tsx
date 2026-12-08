@@ -4,7 +4,7 @@ import { useApp } from '../../ctx';
 import { useWeather } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { describe } from '../../lib/weather';
-import { Popover } from '../ui';
+import { Popover } from '../overlays';
 
 /** Aktuelles Wetter; Tippen zeigt die Vorhersage. */
 export function WeatherChip() {

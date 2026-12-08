@@ -7,7 +7,8 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { dayKey, fmt } from '../../lib/date';
 import { kidLoginWarning } from '../../../shared/kidday';
-import { Avatar, Modal, Field, WarnNote } from '../ui';
+import { Avatar, Modal, Field } from '../ui';
+import { WarnNote } from '../overlays';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { useUndo } from '../../useUndo';
 

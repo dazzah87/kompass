@@ -54,6 +54,22 @@ describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) 
   });
 });
 
+// Woche: Termine getönt (`--evtint`), der laufende voll in Personenfarbe mit Schrift `--evrun`
+describe.each(['light', 'dark', 'wood'])('Getönte Termine, Thema %s', (theme) => {
+  const t = tokens(theme);
+  const tint = Number(/--evtint:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
+  const mix = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
+  it('Tönung gesetzt', () => expect(tint).toBeGreaterThan(0));
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('Schrift auf getöntem %s ≥ 4,5:1', (_name, hex) => {
+    const bg = mix(hex, t['--app']!, tint);
+    expect(ratio(t['--evtext']!, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('laufender Termin auf %s ≥ 4,5:1', (_name, hex) => {
+    expect(t['--evrun'], '--evrun fehlt').toBeDefined();
+    expect(ratio(t['--evrun']!, hex)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 it('Wand-iPad: nichts lässt sich herunterziehen – Seite und alle Scrollflächen ohne Gummiband', () => {
   // body allein reicht nicht: Safari nimmt das Verhalten der Seite von html, Scrollflächen brauchen es selbst
   const all = block('* { box-sizing');

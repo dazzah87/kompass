@@ -13,6 +13,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Logo behält die Kalenderansicht:** Wer im Kalender z. B. auf „Woche“ umgestellt hat, landet beim Tippen aufs Logo wieder in der Woche (heute) statt in der Startansicht. Nur das Wand-iPad kehrt nach Leerlauf zur eingestellten Startansicht zurück.
 
 ### Geändert
+- **Woche ruhiger:** Termine sind nur noch hell getönt mit einer Farbleiste links in der Personenfarbe. Der laufende Termin ist voll eingefärbt und leicht angehoben, die heutige Spalte ist leicht rot hinterlegt. Am iPhone gilt dasselbe für die Tagesliste.
 - Pakete aktualisiert: `hono` 4.13.24, `lucide-react` 1.89.0, `typescript-eslint` 8.75.0 (`npm audit`: 0 Lücken). Hono 5 wartet (Backlog).
 - **Kalender nutzt die Breite**, Seitenleiste schmaler, „Stundenplan“ heißt in der Leiste „Schule“, der Neu-Knopf ist rund mit weißem Rand.
 - **Kräftigere Personenfarben:** Die 10 Farben unter Einstellungen → Familie sind etwas satter, Schrift darauf bleibt gut lesbar. Gewählte Farben werden beim Update automatisch auf den neuen Ton gleichen Namens umgestellt. Ringe und Haken nutzen überall die Farbe der Person, auch „Alles erledigt“ und „Mein Tag“; der Profilring ist etwas dicker.

@@ -15,6 +15,7 @@ import { UsersSettings } from './UsersSettings';
 import { VersionInfo } from './VersionInfo';
 import { ProblemBanner } from './ProblemBanner';
 import { TokenSettings } from './TokenSettings';
+import { StatusSettings } from './StatusSettings';
 
 type Tab = 'display' | 'family' | 'account' | 'general' | 'calendar' | 'chores' | 'kids' | 'admin';
 /** Reiter früherer Versionen (gemerkt je Gerät) → heutiger Reiter */
@@ -26,7 +27,7 @@ const ADV_KEY = 'pk.advanced'; // Schalter „Erweitert“ (je Geraet)
  * Einstellungen: ein Reiter je Bereich, alphabetisch, jeweils ein Wort.
  *  - alle: Anzeige; Konto (beim Verwalter nur mit „Erweitert“)
  *  - Eltern: Allgemein (inkl. Funktionen an/aus), Aufgaben, Familie, Kalender, Kinder („Mein Tag“, Belohnungen, Wand-iPad/PIN, Stundenpläne)
- *  - Verwalter mit Schalter „Erweitert“ (anfangs aus, je Geraet gemerkt): Konto und Verwaltung (Logins, API-Schluessel, Daten & Sicherung)
+ *  - Verwalter mit Schalter „Erweitert“ (anfangs aus, je Geraet gemerkt): Konto und Verwaltung (Zustand, Logins, API-Schluessel, Daten & Sicherung)
  *  Wichtige Nummern werden direkt unter „Nummern“ gepflegt (kein eigener Reiter).
  * Geoeffnet wird der zuletzt benutzte Reiter, sonst der erste sichtbare.
  */
@@ -83,7 +84,7 @@ export function SettingsView() {
         {tab === 'calendar' && <CalendarSettings />}
         {tab === 'chores' && <><ChoresSettings /><RoutineSettings /></>}
         {tab === 'kids' && <KidsSettings />}
-        {tab === 'admin' && <><UsersSettings presetMember={presetMember} /><TokenSettings /><DataSettings /></>}
+        {tab === 'admin' && <><StatusSettings /><UsersSettings presetMember={presetMember} /><TokenSettings /><DataSettings /></>}
         <VersionInfo />
       </div>
     </div>

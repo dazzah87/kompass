@@ -43,7 +43,6 @@ Beim Umstellen (Settings → General → Change visibility):
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner oder auf einem zweiten Rechner zurückspielen (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.
 - **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
-- **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 
 ### 3. Schneller eintragen
 - **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.

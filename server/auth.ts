@@ -5,6 +5,8 @@ import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { Role, UserPrivate } from '../shared/types.ts';
 import { getDb, nowIso, save, uid, type Session } from './store.ts';
+import { APP_HEADER } from '../shared/app.ts';
+import { noteApp } from './devices.ts';
 
 /** parentAct: Wand-iPad hat gerade etwas getan, das den Eltern-Modus braucht (nur das verlängert ihn) */
 export type Env = { Variables: { user: UserPrivate; session: Session; parentAct?: boolean } };
@@ -109,6 +111,7 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   }
   // Laufzeit verlaengern – auch im Browser-Cookie, sonst laeuft es trotz Nutzung ab
   if (touch(r.session, r.user) && r.viaCookie) setSessionCookie(c, r.token, r.user);
+  noteApp(r.session, c.req.header(APP_HEADER), c.req.header('user-agent'));
   c.set('user', r.user);
   c.set('session', r.session);
   await next();

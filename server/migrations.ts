@@ -125,6 +125,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Eigene Farbe für „Alle“ (settings.familyColor, normalizeSettings, Standard '' = Grau wie bisher). Nichts umzustellen –
   // die höhere Version schützt den Rückweg (eine ältere Version würde die Farbe beim nächsten Speichern still verwerfen).
   35: () => {},
+  // App-Stand je Gerät (Session.app/device, optional): nichts umzustellen – die höhere Version hält die Datei
+  // von älteren Versionen fern, die den Zustand je Gerät nicht kennen.
+  36: () => {},
 };
 
 export function migrate(raw: Old): Db {

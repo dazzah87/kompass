@@ -1,5 +1,5 @@
 // Automatische Sicherungen von data/db.json (taeglich, 14 Tage) und Wiederherstellung bei defekter Datei.
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { today as localToday } from './config.ts';
 
@@ -47,6 +47,13 @@ export function listBackups(dataDir: string): string[] {
   const dir = backupDir(dataDir);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse();
+}
+
+/** Zeitpunkt der neuesten täglichen Sicherung (Änderungszeit der Datei) – oder null, wenn es noch keine gibt */
+export function latestBackupAt(dataDir: string): string | null {
+  const f = listBackups(dataDir)[0];
+  if (!f) return null;
+  try { return statSync(join(backupDir(dataDir), f)).mtime.toISOString(); } catch { return null; }
 }
 
 /** Neueste lesbare Sicherung (fuer eine defekte db.json) – oder null */

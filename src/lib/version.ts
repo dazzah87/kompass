@@ -13,3 +13,12 @@ export function versionLabel(b: Build): string {
 /** Unterschiedlicher Stand: meist alte App im Zwischenspeicher (neu laden) oder Server nicht neu gestartet (Update) */
 export const mismatch = (app: Build, server: Partial<Build> | undefined) =>
   Boolean(server && ((server.version && server.version !== app.version) || (server.commit && app.commit && server.commit !== app.commit)));
+
+/** App-Stand als kurze Angabe für den Server („0.3.0+7a15a02“, ohne Git nur „0.3.0“) */
+export const appTag = (b: Build) => (b.commit ? `${b.version}+${b.commit}` : b.version);
+
+/** Gemeldeter Stand eines Geräts zurück in Version und Commit (Datum kennt nur der Server) */
+export function fromTag(tag: string): Build {
+  const [version = tag, commit = null] = tag.split('+');
+  return { version, commit, date: null };
+}

@@ -14,6 +14,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Kalender verbinden unter „Kalender“:** Online-Kalender (je Person und für die ganze Familie) richtet ihr jetzt im Reiter „Kalender“ ein, ganz oben. „Familie“ zeigt nur noch die Personen.
 
 ### Neu
+- **Zustand unter Verwaltung:** Einstellungen → Verwaltung zeigt ganz oben, ob alles läuft: Stand des Kompass-Rechners, letzte tägliche Sicherung, Sicherung am zweiten Ort und für jedes angemeldete Gerät die App-Version. Ein Gerät mit altem Stand fällt auf („veraltet, am Gerät neu laden“). Geräte melden ihren Stand ab diesem Update beim nächsten Öffnen.
 - **Eigene Farbe für „Alle“:** Unter Einstellungen → Familie bekommen Termine und Aufgaben der ganzen Familie (ohne bestimmte Person), die Spalte „Alle“ und der Knopf „Alle“ oben eine der Personenfarben statt Grau. Anfangs bleibt alles grau.
 - **Routinen für Aufgaben:** Aufgaben lassen sich einer Morgen- oder Abendroutine zuordnen. Eine Routine erscheint erst ab ihrer Uhrzeit und nur bis zur nächsten (Abendroutine ab 18:00 bis zur Morgenroutine). Kinderaufgaben brauchen dafür keine eigene Uhrzeit mehr.
 - **Mehrtägige Termine mit Uhrzeit** stehen als durchgehender Balken über die Tage.

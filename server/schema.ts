@@ -8,7 +8,7 @@ import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivat
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
-export const DB_VERSION = 36;
+export const DB_VERSION = 37;
 
 export interface Session {
   id: string;
@@ -20,6 +20,10 @@ export interface Session {
   createdAt: string;
   lastSeenAt: string;
   expiresAt: string | null;
+  /** Stand der App auf diesem Gerät („0.3.0+7a15a02“), meldet die App bei jeder Anfrage (Einstellungen → Verwaltung → Zustand) */
+  app?: string;
+  /** Grobe Geräteart zum App-Stand (iPad, iPhone, Mac …) – aus dem vollen User-Agent, `name` ist gekürzt */
+  device?: string;
 }
 
 export interface Db {

@@ -198,6 +198,35 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/sicherung-ipad.png' });
   });
 
+  test('Zustand unter „Verwaltung“: Sicherungen und Version je Gerät, veraltetes Gerät fällt auf', async ({ page }) => {
+    await erweitert(page);
+    for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Verwaltung' }).click();
+      const card = page.locator('.card', { hasText: 'Zustand' });
+      await expect(card).toContainText('Kompass-Rechner');
+      await expect(card).toContainText('Tägliche Sicherung');
+      // dieses Gerät hat seinen Stand mit den Anfragen gemeldet und ist aktuell
+      const mine = card.getByTestId('status-device').filter({ hasText: 'dieses Gerät' });
+      await expect(mine).toContainText('Version ');
+      await expect(mine).toHaveClass(/\bok\b/);
+      await page.screenshot({ path: `test-results/zustand-${name}.png`, fullPage: true });
+    }
+    // ein Gerät mit altem Stand (simuliert) wird als veraltet markiert, eines ohne Meldung als unbekannt
+    await page.route('**/api/admin/status', async (r) => {
+      const real = await (await r.fetch()).json() as { devices: unknown[] };
+      await r.fulfill({ json: { ...real, devices: [...real.devices,
+        { id: 'alt', user: 'Flur', role: 'display', device: 'iPad', lastSeenAt: new Date().toISOString(), app: '0.0.1+0000000', current: false },
+        { id: 'neu', user: 'Nutzer 7', role: 'member', device: null, lastSeenAt: new Date().toISOString(), app: null, current: false }] } });
+    });
+    await page.reload();
+    const card = page.locator('.card', { hasText: 'Zustand' });
+    await expect(card.getByTestId('status-device').filter({ hasText: 'Wand-iPad · Flur' })).toContainText('veraltet, am Gerät neu laden');
+    await expect(card.getByTestId('status-device').filter({ hasText: 'Gerät · Nutzer 7' })).toContainText('noch nicht gemeldet');
+    await page.screenshot({ path: 'test-results/zustand-veraltet-iphone.png', fullPage: true });
+  });
+
   test('Wetter: bei neuer Einrichtung aus (keine Anfrage nach draußen); eingeschaltet bleibt es an', async ({ page }) => {
     await page.setViewportSize(IPAD);
     const asked: string[] = [];

@@ -131,3 +131,28 @@ it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
   expect(colors.length).toBeGreaterThanOrEqual(5);
   for (const c of colors) expect(ratio('#ffffff', c), c).toBeGreaterThanOrEqual(4.5);
 });
+
+// Audit F1: Fokusring in der Leiste. --pill ist im hellen Design die Farbe der Leiste (1:1), daher dort Messing ≥ 3:1 (WCAG 2.4.7/1.4.11)
+describe('Fokusring in der Leiste', () => {
+  const brass = tokens('light')['--brass']!;
+  it.each([
+    ['hell', tokens('light')['--side']!], ['dunkel', tokens('dark')['--side']!],
+    ['Holz (Seite hinter der Leiste)', tokens('wood')['--page']!], ['Holz iPhone', '#3d2615'],
+  ])('Messing auf der Leiste (%s) ≥ 3:1', (_n, side) => {
+    expect(ratio(brass, side)).toBeGreaterThanOrEqual(3);
+  });
+  it('Gegenprobe: --pill auf der Leiste im hellen Design ist unsichtbar', () => {
+    expect(ratio(tokens('light')['--pill']!, tokens('light')['--side']!)).toBeLessThan(1.1);
+  });
+  it('touch.css setzt Messing für die Leiste', () => {
+    const touch = readFileSync(new URL('./touch.css', import.meta.url), 'utf8');
+    expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); }');
+  });
+});
+
+// Audit F3: ausgeschalteter Schalter mit Rand in --muted (≥ 4,5:1 auf --soft-2, oben geprüft); ohne Rand nur 1,18:1
+it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
+  const forms = readFileSync(new URL('./forms.css', import.meta.url), 'utf8');
+  expect(forms).toContain('.switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); }');
+  for (const t of ['light', 'dark', 'wood']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
+});

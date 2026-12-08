@@ -67,7 +67,7 @@ export function SettingsView() {
     <div className="settings">
       <nav className="tabs">
         {visible.map(({ id, label, icon: Icon }) => (
-          <button key={id} className={`tab press${tab === id ? ' on' : ''}`} onClick={() => setTab(id)}><Icon size={19} /> {label}</button>
+          <button key={id} className={`tab press${tab === id ? ' on' : ''}`} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}><Icon size={19} /> {label}</button>
         ))}
         {isAdmin && (
           <label className="adv-toggle">

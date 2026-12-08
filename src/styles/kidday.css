@@ -31,8 +31,9 @@
 .kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
 @keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
-.kid-open { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--pill); color: var(--pill-text); }
-.col-foot { display: flex; gap: var(--space-4); margin-top: var(--space-5); }
+.kid-open { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-7); border-radius: var(--radius-xl); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); font-weight: var(--fw-bold); white-space: nowrap; background: var(--pill); color: var(--pill-text); }
+/* „Mein Tag“ mit Text passt in schmalen Spalten nicht neben „+ Aufgabe“: dann eigene Zeile in voller Breite */
+.col-foot { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-5); }
 .add-todo { flex: 1; min-height: 48px; justify-content: center; }
 .kid-face.sm { width: 40px; height: 40px; font-size: var(--fs-4xl); }
 /* Vorlagen (Aufgaben, „Mein Tag“) */

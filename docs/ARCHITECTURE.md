@@ -13,7 +13,7 @@
 | Ordner | Inhalt | Regeln |
 |---|---|---|
 | `shared/` | Typen, Einstellungs-Schema, Farbpalette | rein, keine Abhängigkeiten zu Node/DOM |
-| `server/` | `app.ts` (App-Fabrik), `config.ts` (Zeitzone), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau + Migration), `todoMaintenance.ts` (Aufgaben-Pflege), `calendar.ts` (alle Quellen zusammen), `ical.ts` (iCal lesen), `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
+| `server/` | `app.ts` (App-Fabrik), `config.ts` (Zeitzone), `auth.ts`, `store.ts` (Laden/Speichern), `schema.ts` (Aufbau, Startdaten), `migrations.ts` (alte Dateien anheben), `env.ts` (Kontext-Typ), `todoMaintenance.ts` (Aufgaben-Pflege), `calendar.ts` (alle Quellen zusammen), `ical.ts` (iCal lesen), `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
 | `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks/` (Datenabruf, Live-Sync, Änderungen), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
 
 ## Datenmodell (`shared/types.ts`)

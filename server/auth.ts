@@ -8,8 +8,9 @@ import { getDb, nowIso, save, uid, type Session } from './store.ts';
 import { APP_HEADER } from '../shared/app.ts';
 import { noteApp } from './devices.ts';
 
-/** parentAct: Wand-iPad hat gerade etwas getan, das den Eltern-Modus braucht (nur das verlängert ihn) */
-export type Env = { Variables: { user: UserPrivate; session: Session; parentAct?: boolean } };
+import type { Env } from './env.ts';
+
+export type { Env } from './env.ts';
 
 const COOKIE = 'pk_sid';
 const DAY = 86400_000;

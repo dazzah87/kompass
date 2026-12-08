@@ -1,4 +1,4 @@
-// Datenbank-Schema: Aufbau, Startdaten und schrittweise Migration alter Dateien (rein, ohne Dateizugriff).
+// Datenbank-Schema: Aufbau und Startdaten (rein, ohne Dateizugriff). Migration alter Dateien: server/migrations.ts.
 import type { Reward, Redemption } from '../shared/rewards.ts';
 import type { Contact } from '../shared/contacts.ts';
 import { randomUUID } from 'node:crypto';
@@ -126,6 +126,3 @@ export function seed(): Db {
     meals: [],
   };
 }
-
-// Schritte von alten Dateiversionen bis DB_VERSION: server/migrations.ts
-export { migrate } from './migrations.ts';

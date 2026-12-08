@@ -1,7 +1,7 @@
 // Eltern-Modus am Wand-iPad: nach richtiger Eltern-PIN darf diese Sitzung kurz wie ein Elternteil handeln.
 // Nur im Speicher (nach Neustart wieder gesperrt), je Sitzung, läuft von selbst ab.
 import type { Context } from 'hono';
-import type { Env } from './auth.ts';
+import type { Env } from './env.ts';
 import { ELEVATION_MS } from '../shared/pin.ts';
 import { getDb } from './store.ts';
 

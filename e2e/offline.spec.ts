@@ -51,6 +51,36 @@ test.describe('Letzter Stand bei Ausfall', () => {
     await expect(page.getByRole('button', { name: /Anmelden/ })).toBeVisible();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot'))).toBeNull();
   });
+
+  test('„Abmelden“ unter Konto löscht den gemerkten Stand – auch ohne Verbindung bleibt nichts sichtbar', async ({ browser }) => {
+    const u = await adminApi('/users', { username: 'nutzer8', displayName: 'Nutzer 8', role: 'member', password: 'nutzer8-passwort-1', memberId: null, createPerson: false }) as { id: string };
+    const ctx = await browser.newContext({ viewport: IPHONE, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
+    const page = await ctx.newPage();
+    try {
+      await page.goto('/');
+      await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer8', password: 'nutzer8-passwort-1' }) }));
+      await page.goto('/#/calendar');
+      await page.reload(); // die App muss die neue Anmeldung lesen
+      await expect(page.getByText('Offline heute').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot')?.includes('Offline heute') ?? false), { timeout: 10_000 }).toBe(true);
+
+      await page.goto('/#/settings');
+      await page.locator('.tab', { hasText: 'Konto' }).click();
+      await page.getByTestId('logout').click();
+      await expect(page.getByRole('button', { name: /Anmelden/ })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot'))).toBeNull();
+
+      // Gegenprobe wie bei einem Ausfall: ohne Kompass-Rechner zeigt das Gerät keine Familiendaten mehr
+      await page.route('**/api/**', (r) => r.abort('connectionrefused'));
+      await page.reload();
+      await page.waitForTimeout(1500);
+      await expect(page.getByText('Offline heute')).toHaveCount(0);
+      await page.unroute('**/api/**');
+    } finally {
+      await ctx.close();
+      await adminApi(`/users/${u.id}`, undefined, 'DELETE');
+    }
+  });
 });
 
 test.describe('Live-Verbindung mit Herzschlag', () => {

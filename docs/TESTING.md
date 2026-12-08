@@ -30,7 +30,7 @@ Tests liegen **neben dem Code** (`*.test.ts`):
 | `server/routes.test.ts` | jeder API-Bereich: Einstellungen, Personen (Löschen kaskadiert), Kalender-Konten, Serien/Auslassen, Aufgaben, Essen, Suche |
 | `server/events.test.ts` | Termin-Validierung (Personen, Serien, ungültige Daten wie 30.02.) |
 | `shared/{recurrence,providers,dates}.test.ts` | Serien (Sommerzeit, Monatsende, Ausnahmen), Anbieter-Erkennung Gmail/Outlook/iCloud, Datumsprüfung |
-| `server/sync/*.test.ts` | Sync ohne Netz: Google simuliert (anlegen, Serie, löschen, Token erneuern, Abgleich), CalDAV/iCloud simuliert (Kalender finden, ETag, keine Zugangsdaten an fremde Adressen), Google/Microsoft-Formate, iCal-Erzeugung (Sommerzeit, EXDATE), XML, OAuth (PKCE, state) |
+| `server/sync/*.test.ts` | Sync ohne Netz: Google und Outlook simuliert (anlegen, Serie, löschen, Token erneuern, Abgleich – Outlook in `server/sync/outlook-sync.test.ts`), CalDAV/iCloud simuliert (Kalender finden, ETag, keine Zugangsdaten an fremde Adressen), Google/Microsoft-Formate, iCal-Erzeugung (Sommerzeit, EXDATE), XML, OAuth (PKCE, state) |
 | `server/docs.test.ts` | Doku ehrlich halten: genannte Dateien existieren, jede Route steht in API.md, `.env.example` ↔ Code |
 | `shared/{holidays,timetable}.test.ts`, `server/holidays.test.ts` | Feiertagsregeln aller Länder (Ostern, Stichtage), Schulferien mehrerer Länder zu Abschnitten zusammenfassen, OpenHolidays simuliert (Filter, Zwischenspeicher, Rückfall), Stundenplan-Prüfung |
 | `shared/image.test.ts` | Foto-Erkennung per Magic Bytes, Zuschnitt |
@@ -59,7 +59,7 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster), `e2e/kontrast.spec.ts` (jede Schrift ≥ 4,5:1 in hell, dunkel, Holz); freiwilliger Bildvergleich in `e2e/visual.spec.ts` (siehe unten).
+`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` (Wichtige Nummern), `e2e/offline.spec.ts` (letzter Stand bei Ausfall, Abmelden löscht ihn vom Gerät), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster), `e2e/kontrast.spec.ts` (jede Schrift ≥ 4,5:1 in hell, dunkel, Holz); freiwilliger Bildvergleich in `e2e/visual.spec.ts` (siehe unten).
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
 Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.

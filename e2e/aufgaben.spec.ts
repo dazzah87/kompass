@@ -65,6 +65,7 @@ test.describe('Aufgaben & Listen', () => {
 
   test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
     await page.setViewportSize(IPAD);
+    await page.addInitScript(() => { const w = window as unknown as { said: string[] }; w.said = []; document.ariaNotify = (t: string) => { w.said.push(t); }; });
     await page.goto('/#/chores');
     await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }) }));
     await page.reload();
@@ -73,6 +74,8 @@ test.describe('Aufgaben & Listen', () => {
     await expect(row).toHaveClass(/done/);
     await swipeLeft(page, row); // nach links wischen = löschen
     await expect(row).toHaveCount(0);
+    // VoiceOver: Meldung samt „Rückgängig“ wird über ariaNotify angesagt (nicht über eine erst entstehende Live-Region)
+    await expect.poll(() => page.evaluate(() => (window as unknown as { said?: string[] }).said ?? [])).toContainEqual(expect.stringMatching(/Undo-Test.*gelöscht\. Rückgängig möglich\./));
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
     const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });

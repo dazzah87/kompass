@@ -25,7 +25,14 @@ dialog:is(.modal-bg, .kidday) { width: 100%; height: 100%; max-width: none; max-
 dialog:is(.modal-bg, .kidday):not([open]) { display: none; }
 dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 /* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
-.modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; padding: var(--space-8); backdrop-filter: blur(3px); overflow-y: auto; }
+.modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; backdrop-filter: blur(3px); overflow-y: auto;
+  /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */
+  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-8), env(safe-area-inset-right)) max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-8), env(safe-area-inset-left)); }
+/* Öffnen: Fläche blendet ein, Fenster gleitet leicht hoch (@starting-style: Startwerte beim ersten Zeichnen) */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-bg[open] { transition: opacity 0.15s ease-out; @starting-style { opacity: 0; } }
+  dialog.modal-bg[open] > .modal { transition: translate 0.18s ease-out, scale 0.18s ease-out; @starting-style { translate: 0 12px; scale: 0.98; } }
+}
 .modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-3xl); padding: var(--space-11); box-shadow: var(--shadow); }
 .modal.wide { width: min(960px, 100%); }
 .modal.search-modal { width: min(680px, 100%); }
@@ -37,8 +44,16 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .ev-notes-label { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
 .ev-notes p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--fs-lg); line-height: 1.45; -webkit-user-select: text; user-select: text; }
 .ev-detail .t { font-size: var(--fs-4xl); font-weight: var(--fw-bold); }
-.popover-bg { position: fixed; inset: 0; z-index: var(--z-popover); }
-.popover { position: fixed; z-index: var(--z-popover); background: var(--app); border-radius: var(--radius-2xl); box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: var(--space-4); min-width: 200px; }
+/* Menü am Knopf (natives popover, Ankerpunkt = Knopf über showPopover({ source })): unter dem Knopf, am Rand umgeklappt */
+.popover { inset: auto; margin: var(--space-4) 0; border: 0; color: var(--text); background: var(--app); border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: var(--space-4); min-width: 200px; max-height: calc(100dvh - 16px); overflow: auto;
+  position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+.popover.up { position-area: block-start span-inline-end; }
+@media (prefers-reduced-motion: no-preference) {
+  .popover { opacity: 0; translate: 0 -4px; transition: opacity, translate, display, overlay; transition-duration: 0.15s; transition-behavior: allow-discrete; }
+  .popover:popover-open { opacity: 1; translate: 0 0; transition-duration: 0.1s;
+    @starting-style { opacity: 0; translate: 0 -4px; } }
+}
 .menu-item { display: flex; align-items: center; gap: var(--space-6); width: 100%; padding: var(--space-6) var(--space-7); border-radius: var(--radius-lg); font-weight: var(--fw-semibold); text-align: left; font-size: var(--fs-lg); }
 .menu-item.on { background: var(--pill); color: var(--pill-text); }
 .menu-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); margin-left: auto; }

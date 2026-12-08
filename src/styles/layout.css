@@ -56,6 +56,7 @@
 [data-theme='light'] .hdr-title .clock { color: var(--side); }
 [data-theme='dark'] .hdr-title .clock { color: var(--brass); }
 .hdr-title > :not(.clock):not(.bar) { font-weight: var(--fw-medium); color: var(--muted); }
+.hdr-title h1 { margin: 0; font-size: inherit; letter-spacing: inherit; line-height: inherit; }
 .hdr-title .sec { font-size: 0.55em; color: var(--muted); }
 .hdr-ctrl { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-5); }
 .hdr-ctrl.hdr-date { height: 40px; }

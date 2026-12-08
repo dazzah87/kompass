@@ -87,13 +87,14 @@ export const freeByEvents = (events: (Pick<CalendarEvent, 'origin' | 'calendarNa
   (day: string) => holidaysOn(events, day).length > 0 || schoolFreeOn(events, day, memberId).length > 0;
 
 /** Vorlesen in „Mein Tag“ (für Kinder, die noch nicht lesen): offene Aufgaben mit Uhrzeit, sonst Lob */
-export function readAloud(name: string, todos: Pick<Todo, 'title' | 'done' | 'remind'>[]): string {
+export function readAloud(name: string, todos: (Pick<Todo, 'title' | 'done' | 'remind'> & { memberId?: string | null })[]): string {
   const open = todos.filter((t) => !t.done);
   if (!todos.length) return `Hallo ${name}! Heute hast du nichts zu tun.`;
   if (!open.length) return `Geschafft, ${name}! Du hast heute an alles gedacht.`;
   const items = open.map((t) => {
     const title = choreIcon(t.title).text;
-    return t.remind?.time ? `${title}, um ${timeSay(t.remind.time)}` : title;
+    // „für alle“ wie auf der Karte: die Aufgabe gehört der ganzen Familie (memberId null)
+    return [title, t.remind?.time && `um ${timeSay(t.remind.time)}`, t.memberId === null && 'für alle'].filter(Boolean).join(', ');
   });
   return `Hallo ${name}! Noch ${open.length === 1 ? 'eine Aufgabe' : `${open.length} Aufgaben`}: ${items.join('. ')}.`;
 }

@@ -134,6 +134,11 @@ describe('Vorlesen', () => {
     expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Geschafft, Nutzer 1! Du hast heute an alles gedacht.');
     expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });
+
+  it('Aufgabe für alle wird als „für alle“ vorgelesen (wie das Schild auf der Karte)', () => {
+    expect(readAloud('Nutzer 1', [{ title: 'Tisch decken', done: false, remind: null, memberId: null }, { title: 'Lesen', done: false, remind: null, memberId: 'k1' }]))
+      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Tisch decken, für alle. Lesen.');
+  });
 });
 
 describe('kidLoginWarning', () => {

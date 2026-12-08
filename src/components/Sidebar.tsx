@@ -53,14 +53,14 @@ export function Sidebar() {
       <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
       {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}
-      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu" aria-haspopup="menu"><Plus size={30} strokeWidth={2.6} /></button>}
+      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu" aria-expanded={!!fab}><Plus size={30} strokeWidth={2.6} /></button>}
       {fab && (
         <Popover anchor={fab} onClose={() => setFab(null)} up>
-          <div role="menu" aria-label="Neu anlegen">
-            <button role="menuitem" className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
-            <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
-            <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
-            {settings.features.shopping && <button role="menuitem" className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
+          <div role="group" aria-label="Neu anlegen">
+            <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
+            <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
+            <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
+            {settings.features.shopping && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
           </div>
         </Popover>
       )}

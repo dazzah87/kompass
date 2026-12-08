@@ -6,12 +6,13 @@ import { fitCount } from '../../lib/layout';
 import { glueSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
+import { ClashMark } from './ClashMark';
 
 const MORE_H = 16;
 
 /** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“.
  *  `lines` (Monat am iPhone): nur Farbbalken je Termin – Titel wären dort unlesbar klein; Tippen öffnet den Tag. */
-export function MonthCell({ label, dayName, events, className, onOpenDay, bars = 0, style, week, lines = false }: {
+export function MonthCell({ label, dayName, events, className, onOpenDay, bars = 0, style, week, lines = false, clashes }: {
   label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
   /** Ganzer Tag für VoiceOver, z. B. „Montag, 7. Dezember“ */
   dayName: string;
@@ -20,6 +21,8 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
   /** Kalenderwoche (nur im Montag jeder Zeile, wenn eingeschaltet) */
   week?: string;
   lines?: boolean;
+  /** Termine mit Überschneidung (⚠) */
+  clashes?: Set<string>;
 }) {
   const { members, openEvent } = useApp();
   const cell = useRef<HTMLDivElement>(null);
@@ -63,8 +66,9 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
       {lines && visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
       {lines && events.length > 0 && <span className="sr-only">{events.map((e) => (e.allDay ? e.title : `${fmt(new Date(e.start), 'HH:mm')} ${e.title}`)).join(', ')}</span>}
       {!lines && visible.map((e) => (
-        <button key={e.id} className="mchip" style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
+        <button key={e.id} className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`} style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
           <span className="mwhen">
+            {clashes?.has(e.id) && <ClashMark size={11} />}
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
             <Badges e={e} members={members} size={14} max={2} inline />
           </span>

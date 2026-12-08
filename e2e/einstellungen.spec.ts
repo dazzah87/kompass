@@ -43,7 +43,7 @@ test.describe('Einstellungen', () => {
     // auch das Termin-Fenster steht mittig (alle Fenster wie die Suche)
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
     const ev = await page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal').boundingBox();
     if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);
     else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)

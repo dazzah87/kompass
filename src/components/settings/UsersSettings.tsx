@@ -7,7 +7,7 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { dayKey, fmt } from '../../lib/date';
 import { kidLoginWarning } from '../../../shared/kidday';
-import { Avatar, Modal, Field } from '../ui';
+import { Avatar, Modal, Field, WarnNote } from '../ui';
 import { Card, ROLE_LABEL, errMsg } from './common';
 import { useUndo } from '../../useUndo';
 
@@ -104,9 +104,9 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
             </Field>
           </div>
           {kidWarn && picked && (
-            <div className="note warn" role="alert" data-testid="kid-login-warn">
-              {picked.name} zählt als Kind. Ein Login hat immer Elternrechte: {picked.name} könnte damit die Eltern-PIN und alle Einstellungen ändern und sammelt keine Sterne mehr. Für Kinder besser das Wand-iPad nutzen.
-            </div>
+            <WarnNote alert testId="kid-login-warn" title={`${picked.name} bekommt damit Elternrechte.`}>
+              {picked.name} zählt als Kind, ein Login hat aber immer Elternrechte: Eltern-PIN und alle Einstellungen ließen sich ändern, Sterne gibt es keine mehr. Für Kinder besser das Wand-iPad nutzen.
+            </WarnNote>
           )}
           <Field label="Startpasswort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
           <button className="btn" type="submit" disabled={!f.username || f.password.length < 10 || add.isPending}>Login anlegen</button>

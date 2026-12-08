@@ -26,7 +26,7 @@ test.describe('Letzter Stand bei Ausfall', () => {
       await page.route('**/api/**', (r) => r.abort('connectionrefused'));
       await page.reload();
       await expect(page.getByText('Offline heute').first()).toBeVisible(); // ohne Server, aus dem gemerkten Stand
-      const bar = page.getByRole('status').filter({ hasText: 'Keine Verbindung zum Kompass-Rechner' });
+      const bar = page.locator('.offline-bar').filter({ hasText: 'Keine Verbindung zum Kompass-Rechner' });
       await expect(bar).toBeVisible({ timeout: 10_000 });
       await expect(bar).toContainText(/Stand von \d\d:\d\d Uhr/);
       await page.screenshot({ path: `test-results/offline-${name}.png` });

@@ -16,7 +16,7 @@ import { OfflineBar } from './components/OfflineBar';
 import { ReminderBar } from './components/ReminderBar';
 import { MainBody } from './components/MainBody';
 import { ToastBar } from './components/ui';
-import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
+import { hideToast, showToast, useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
 import { homeCal } from './lib/home';
@@ -40,9 +40,21 @@ function Splash({ text }: { text: string }) {
   return <div className="auth"><span className="muted">{text}</span></div>;
 }
 
+/** Meldung unten: liest den Meldungs-Speicher selbst, damit eine Meldung nicht die ganze App neu zeichnet */
+function ToastHost() {
+  const toast = useToast();
+  return toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />;
+}
+
 export default function App() {
   const auth = useQuery({ queryKey: ['auth'], queryFn: api.authStatus, retry: 3 });
-  useEffect(() => { if (!auth.data?.user) document.documentElement.dataset.theme = 'light'; }, [auth.data?.user]);
+  // Login-Seite immer hell; solange die Anmeldung noch lädt, bleibt das Design aus public/theme-boot.js
+  const loggedOut = Boolean(auth.data && !auth.data.user);
+  useEffect(() => {
+    if (!loggedOut) return;
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.style.colorScheme = '';
+  }, [loggedOut]);
   if (auth.isPending) return <Splash text="Lade …" />;
   // nur ohne gemerkten Stand: sonst zeigt die App den letzten Stand (Hinweis oben, src/components/OfflineBar.tsx)
   if (auth.isError && !auth.data) return <Splash text="Kompass-Rechner nicht erreichbar …" />;
@@ -72,7 +84,6 @@ function Shell({ me }: { me: User }) {
   const [kidDay, setKidDay] = useState<string | null>(null);
   // Wand-iPad: beim ersten Start die Einrichtungs-Anleitung (Geführter Zugriff, Auto-Sperre, Laden)
   const [kiosk, setKiosk] = useState(() => me.role === 'display' && !kioskSeen(localStorage));
-  const { toast, show: showToast, hide: hideToast } = useToast();
   useSyncReturn(showToast);
 
   // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
@@ -90,10 +101,16 @@ function Shell({ me }: { me: User }) {
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
   const theme = s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : 'light';
+  const loaded = Boolean(s);
   useEffect(() => {
+    // Solange die Einstellungen laden, bleibt das Design aus public/theme-boot.js (kein Blitz)
+    if (!loaded) return;
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = ''; // ab jetzt gilt color-scheme aus theme.css
+    // für den nächsten Start: theme-boot.js setzt das Design schon vor dem ersten Bild
+    try { localStorage.setItem('pk.theme', theme); } catch { /* privater Modus: dann eben nicht merken */ }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme] ?? THEME_META.light);
-  }, [theme]);
+  }, [theme, loaded]);
   // Farbe für „Alle“ (Einstellungen → Familie) ersetzt das Grau überall, wo var(--family) steht
   const familyColor = s?.familyColor ?? '';
   useEffect(() => { const st = document.documentElement.style; if (familyColor) st.setProperty('--family', familyColor); else st.removeProperty('--family'); }, [familyColor]);
@@ -132,7 +149,7 @@ function Shell({ me }: { me: User }) {
     clearFilter: () => setFilter([]),
     view, go, goHome, toggleSettings: () => go(gearTarget(view, lastView.current)), cal: { anchor: cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal, showToast]);
+  } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal]);
 
   if (!ctx) return <Splash text={settings.isError || members.isError ? 'Kompass-Rechner nicht erreichbar …' : 'Lade …'} />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);
@@ -153,7 +170,7 @@ function Shell({ me }: { me: User }) {
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
       {kidDay && <KidDayHost memberId={kidDay} onClose={() => setKidDay(null)} />}
       {me.role === 'display' && <PinHost />}
-      {toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />}
+      <ToastHost />
       <EveningDim />
       <QuietScreen />
       {!me.onboardedAt && me.role !== 'display' && myPerson && <Onboarding person={myPerson} />}

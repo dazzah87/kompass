@@ -93,7 +93,7 @@ test.describe('Stundenplan', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
     const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
     await dlg.getByLabel('Titel').fill('Krank');
     await dlg.getByRole('group', { name: 'Für wen?' }).getByRole('button', { name: /Nutzer 3/ }).click();

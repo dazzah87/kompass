@@ -1,12 +1,13 @@
 // Ein Termin im Zeitraster: antippen = öffnen, lange halten + ziehen = verschieben, am unteren Rand = Dauer ändern.
 // Uhrzeit immer zuerst (fett): sonst schneidet ein zweizeiliger Titel sie bei einstündigen Terminen ab.
 // Läuft gerade: voll in Personenfarbe und leicht angehoben (übrige Termine nur getönt).
-// Überschneidung: nur dezenter Rahmen; der Hinweis selbst steht im geöffneten Termin (ClashNote).
+// Überschneidung: Messing-Rahmen + ⚠ vor der Uhrzeit (ClashMark); die Erklärung steht im geöffneten Termin (ClashNote).
 import { Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { eventColor, fmt, segmentLabel } from '../../lib/date';
 import { blockMode, type Placed } from '../../lib/layout';
 import { cssVars } from '../ui';
+import { ClashMark } from './ClashMark';
 import { Badges } from './Badges';
 import { useEventDrag } from './useEventDrag';
 
@@ -34,6 +35,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),
       }}
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>
+      {clash && <ClashMark />}
       {short ? <>
         <span className="bt">{p.e.title}</span>
         <span className="bm">{time}{rep}</span>

@@ -120,6 +120,12 @@ export function segmentLabel(e: Pick<CalendarEvent, 'start' | 'end'>, dayStart: 
   return short ? fmt(new Date(s), 'HH:mm') : `${fmt(new Date(s), 'HH:mm')} – ${fmt(new Date(en), 'HH:mm')}`;
 }
 
-/** Eine Ueberschneidung in Worten, z. B. „Nutzer 1: „Yoga“ (Do 17:00–18:00)“ */
-export const clashLine = (c: Pick<CalendarEvent, 'title' | 'start' | 'end'>, names: string) =>
-  `${names}: „${c.title}“ (${fmt(new Date(c.start), 'EEE HH:mm')}–${fmt(new Date(c.end), isSameDay(new Date(c.start), new Date(c.end)) ? 'HH:mm' : 'EEE HH:mm')})`;
+/** Eine Ueberschneidung in Worten, z. B. „Nutzer 1 hat da schon „Yoga“ (17:00–18:00)“. Wochentag nur, wenn der andere
+ *  Termin an einem anderen Tag beginnt bzw. endet als der eigene (day = Beginn des eigenen Termins). */
+export function clashLine(c: Pick<CalendarEvent, 'title' | 'start' | 'end'>, names: string[], day: Date): string {
+  const s = new Date(c.start);
+  const e = new Date(c.end);
+  const from = fmt(s, isSameDay(s, day) ? 'HH:mm' : 'EEE HH:mm');
+  const to = fmt(e, isSameDay(s, e) && isSameDay(s, day) ? 'HH:mm' : 'EEE HH:mm');
+  return `${names.join(', ')} ${names.length > 1 ? 'haben' : 'hat'} da schon „${c.title}“ (${from}–${to})`;
+}

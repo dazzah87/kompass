@@ -16,15 +16,15 @@ export function KidDayButton() {
   const choose = (id: string) => { setPick(null); openKidDay(id); };
   return (
     <>
-      <button className="nav-btn" onClick={(e) => (only ? openKidDay(only.id) : setPick(e.currentTarget))} aria-haspopup={only ? undefined : 'menu'}>
+      <button className="nav-btn" onClick={(e) => (only ? openKidDay(only.id) : setPick(e.currentTarget))} aria-expanded={only ? undefined : !!pick}>
         <Sparkles size={26} strokeWidth={1.9} />
         <span className="nav-label">Mein Tag</span>
       </button>
       {pick && (
         <Popover anchor={pick} onClose={() => setPick(null)}>
-          <div className="kid-pick" role="menu" aria-label="Wer bist du?">
+          <div className="kid-pick" role="group" aria-label="Wer bist du?">
             {kids.map((k) => (
-              <button key={k.id} role="menuitem" className="kid-pick-btn press" onClick={() => choose(k.id)}>
+              <button key={k.id} className="kid-pick-btn press" onClick={() => choose(k.id)}>
                 <span className="face" style={cssVars({ '--c': k.color })}><Face member={k} /></span>
                 <span>{k.name}</span>
               </button>

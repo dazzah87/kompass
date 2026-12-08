@@ -14,7 +14,9 @@
 .kid-card .pic { font-size: 52px; line-height: 1; }
 .kid-card .label { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
-.kid-card .for-all { position: absolute; top: 12px; left: 14px; color: var(--muted); }
+/* Schild „für alle“: Text statt nur 16-px-Symbol */
+.kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-4);
+  border-radius: var(--radius-3xl); background: var(--soft); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-base); letter-spacing: -2px; white-space: nowrap; }
 .kid-week small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
 .kid-week b { font-size: var(--fs-md); letter-spacing: 0; }
@@ -27,7 +29,9 @@
 }
 .kid-card.done { background: color-mix(in srgb, var(--cr) 14%, var(--app)); box-shadow: inset 0 0 0 3px var(--cr); }
 .kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
-.kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 14px; font-size: var(--fs-6xl); font-weight: var(--fw-black); color: var(--cr); }
+/* Haken weiß auf Kreis in Personenfarbe: auch im hellen Design gut zu sehen (vorher Haken direkt in Farbe, 1,9:1) */
+.kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font-size: var(--fs-3xl); font-weight: var(--fw-black); background: var(--cr); color: #fff; }
 .kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
 @keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
@@ -52,7 +56,8 @@
 .kid-rank .pic { font-size: 40px; line-height: 1; }
 .kid-rank b { font-size: var(--fs-3xl); }
 .kid-rank small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
-.kid-rank .bar { height: 10px; margin: 5px 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px; }
+.kid-rank .bar { height: 10px; margin: 5px 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */
 .kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width 0.4s ease-out; }
 .kid-more { margin: var(--space-9) auto var(--space-2); display: flex; min-height: 52px; font-size: var(--fs-xl); }
 .kid-party { position: fixed; inset: 0; z-index: var(--z-party); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); color: var(--text);

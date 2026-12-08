@@ -7,6 +7,7 @@ import { dayKey, eventColor, eventsOn, fmt } from '../../lib/date';
 import { weekBars } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { MonthCell } from './MonthCell';
+import { useClashes } from './ClashMark';
 
 /**
  * Monat (kompakt) oder 2 Wochen (grosse Kacheln). Tippen auf einen Tag oeffnet die Tagesansicht.
@@ -14,6 +15,7 @@ import { MonthCell } from './MonthCell';
  * dafuer haben alle Kacheln feste Rasterplaetze (sonst wuerden die Balken sie verschieben).
  */
 export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
+  const clashes = useClashes(events);
   const { cal, setCal, compact, members, openEvent, settings } = useApp();
   const now = useNow(60_000);
   const rows = days.length / 7;
@@ -33,7 +35,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
       {days.map((day, i) => {
         const w = Math.floor(i / 7);
         return (
-          <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} dayName={fmt(day, 'EEEE, d. MMMM')} events={weeks[w]?.perDay[i % 7] ?? []} bars={weeks[w]?.lanes ?? 0} lines={compact && isMonth}
+          <MonthCell key={dayKey(day)} label={isMonth ? fmt(day, 'd') : fmt(day, 'EEE d.')} dayName={fmt(day, 'EEEE, d. MMMM')} events={weeks[w]?.perDay[i % 7] ?? []} bars={weeks[w]?.lanes ?? 0} lines={compact && isMonth} clashes={clashes}
             style={{ gridRow: w + 1 + head, gridColumn: (i % 7) + 1 }}
             week={settings.calendar.showWeekNumbers && i % 7 === 0 ? fmt(day, 'I') : undefined}
             className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}

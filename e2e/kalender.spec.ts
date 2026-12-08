@@ -68,7 +68,7 @@ test.describe('Kalender', () => {
     });
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
     const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
     await dlg.getByLabel('Titel').fill('Doppelt getippt');
     // zwei Tipps im selben Augenblick – vor dem nächsten Zeichnen, da hilft „disabled“ noch nicht
@@ -316,7 +316,7 @@ test.describe('Kalender', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
     await expect(page.getByLabel('Beginn Uhrzeit')).toHaveValue(/^\d\d:00$/); // volle Stunde (Testrechner und Browser können andere Zeitzonen haben)
   });
 
@@ -697,9 +697,16 @@ test.describe('Kalender', () => {
     await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     await expect(page.locator('.blk.clash', { hasText: 'Yoga' })).toHaveCount(1);
     await expect(page.locator('.blk.clash', { hasText: 'Elternabend' })).toHaveCount(1);
+    await expect(page.locator('.blk.clash', { hasText: 'Yoga' }).getByRole('img', { name: 'Überschneidung' })).toBeVisible();
     await page.locator('.blk.clash', { hasText: 'Yoga' }).click();
-    await expect(page.getByTestId('clash')).toContainText('„Elternabend“');
+    await expect(page.getByTestId('clash')).toContainText(/Überschneidung: .+ hat da schon „Elternabend“ \(06:30–07:30\)/);
     await page.getByRole('button', { name: 'Abbrechen' }).click();
+    // dieselbe Markierung (Rahmen + ⚠) im Monat und in der iPhone-Liste
+    await chooseView(page, 'Monat');
+    await expect(page.locator('.mchip.clash', { hasText: 'Yoga' }).getByRole('img', { name: 'Überschneidung' })).toBeVisible();
+    await page.setViewportSize(IPHONE);
+    await chooseView(page, 'Woche');
+    await expect(page.locator('.ag-item.clash', { hasText: 'Elternabend' }).getByRole('img', { name: 'Überschneidung' })).toBeVisible();
   });
 
   test('Ziehen ohne Netz: Meldung, Termin springt an die alte Stelle zurück', async ({ page }) => {
@@ -841,7 +848,7 @@ test.describe('Kalender', () => {
     await page.getByLabel('Heute').click();
     const ro = page.locator('.blk.clash', { hasText: 'Zahnarzt' }).first();
     await ro.click();
-    await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
+    await expect(page.getByTestId('clash')).toContainText(/Überschneidung: .+ (hat|haben) da schon „/);
   });
 
   test('Kleine Knöpfe: sichtbar klein, aber mind. 44 px Tippfläche (Termin „+“ im Tageskopf)', async ({ page }) => {

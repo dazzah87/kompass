@@ -75,7 +75,7 @@
 /* Woche ruhiger: Termine nur getönt (Farbleiste links = Person); der laufende voll in Farbe und leicht angehoben, heute leicht rot */
 .blk.running, .ag-item.running { --evtext: var(--evrun); background: var(--c); border-left-color: var(--cr); box-shadow: 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 .blk.running { z-index: 4; transform: scale(1.02); }
-.blk.running.clash { box-shadow: inset 0 0 0 2px var(--brass), 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
+.blk.running.clash, .ag-item.running.clash { box-shadow: inset 0 0 0 2px var(--clash), 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 .tcol.today { background-color: color-mix(in srgb, var(--accent) 4%, transparent); }
 .ag-day.today { --today: color-mix(in srgb, var(--accent) 5%, var(--app)); background: var(--today); margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4) var(--space-2); border-radius: var(--radius-2xl); }
 .ag-day.today .ag-head { background: var(--today); }
@@ -191,9 +191,13 @@
 .blk.can-drag.dragging:not(.short)::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; border-radius: 2px; background: var(--evtext); opacity: 0.22; transform: translateX(-50%); }
 .blk.dragging { z-index: 6; box-shadow: var(--shadow); opacity: 0.96; transition: none; outline: 2px solid var(--c); }
 .blk.dragging .bm { color: var(--evtext); font-weight: var(--fw-bold); display: flex; }
-/* Überschneidung derselben Person: Messing-Rand + kleines Warnzeichen (Rot bleibt Heute/Jetzt vorbehalten) */
-.blk.clash { box-shadow: inset 0 0 0 2px var(--brass); }
+/* Überschneidung derselben Person: Messing-Rand + ⚠ in jeder Ansicht (Rot bleibt Heute/Jetzt vorbehalten) */
+.blk.clash, .mchip.clash, .ag-item.clash, .dn-card.clash, .dn-now.clash { box-shadow: inset 0 0 0 2px var(--clash); }
 .clash-ico { color: var(--brass); margin-right: var(--space-1); flex: none; }
+.clash-mark { color: var(--clash); flex: none; vertical-align: -2px; margin-inline: 0 var(--space-1); }
+.running .clash-mark, .dn-now .clash-mark { color: var(--evtext); }
+/* Im Zeitraster in der Ecke: bleibt auch in schmalen Spalten sichtbar (dort fällt die Uhrzeit weg) */
+.blk > .clash-mark { position: absolute; top: 2px; right: 2px; padding: 1px; border-radius: 50%; background: var(--app); color: var(--clash); }
 
 /* Sanfte Übergänge (src/lib/calMotion.ts): Blättern gleitet aus der Richtung herein, Tag/Woche/Monat zoomt */
 .cal-from-right { animation: cal-slide 0.22s ease-out; --from: 36px; }
@@ -214,7 +218,8 @@
 .dn-label.now { color: var(--accent); } /* Rot nur für „Jetzt“ */
 .dn-card, .dn-now { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; text-align: left; border-radius: var(--radius-2xl); color: var(--evtext);
   background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
-.dn-card { padding: var(--space-8) var(--space-10); min-height: 44px; }
+/* „Gleich“ ruhig wie die Woche (getönt, Farbleiste = Person) – volle Farbe nur für „Jetzt“ */
+.dn-card { padding: var(--space-8) var(--space-10); min-height: 44px; background: color-mix(in srgb, var(--c) var(--evtint), var(--app)); border: 0; border-left: 6px solid var(--c); }
 .dn-card b { font-size: var(--fs-4xl); line-height: 1.2; }
 .dn-meta { font-size: var(--fs-base); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; opacity: .85; }
 .dn-note { font-weight: var(--fw-semibold); }

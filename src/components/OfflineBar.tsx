@@ -11,9 +11,10 @@ export function OfflineBar({ online }: { online: boolean }) {
     const t = window.setTimeout(() => setShow(true), 5000);
     return () => clearTimeout(t);
   }, [online]);
+  useEffect(() => { if (show) document.ariaNotify?.(`Keine Verbindung zum Kompass-Rechner – ${standText(lastContact(), Date.now())}.`); }, [show]);
   if (!show) return null;
   return (
-    <div className="offline-bar" role="status">
+    <div className="offline-bar">
       <CloudOff size={20} aria-hidden />
       <span><b>Keine Verbindung zum Kompass-Rechner</b> – {standText(lastContact(), Date.now())}. Ändern geht wieder, sobald er erreichbar ist.</span>
     </div>

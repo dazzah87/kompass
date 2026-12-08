@@ -1,10 +1,10 @@
 // Erklaert das Warnzeichen am Termin: wer hat zur selben Zeit schon was? (Formular und Detailansicht)
-import { AlertTriangle } from 'lucide-react';
 import { conflictsFor } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { clashLine, eventPeople } from '../../lib/date';
+import { WarnNote } from '../ui';
 
 type Slot = Pick<CalendarEvent, 'start' | 'end' | 'allDay' | 'memberIds'>;
 
@@ -18,10 +18,9 @@ export function ClashNote({ slot, ignore }: { slot: Slot | null; ignore: { id?: 
   const clashes = conflictsFor(slot, events.data, ignore);
   if (!clashes.length) return null;
   return (
-    <div className="note warn" role="status" data-testid="clash">
-      <AlertTriangle size={15} /> <b>Überschneidung</b> – zur selben Zeit:{' '}
-      {clashes.slice(0, 2).map((c) => clashLine(c, eventPeople(members, c).map((m) => m.name).join(', '))).join(' · ')}
+    <WarnNote testId="clash" title="Überschneidung:">
+      {clashes.slice(0, 2).map((c) => clashLine(c, eventPeople(members, c).map((m) => m.name), from)).join(' · ')}
       {clashes.length > 2 && ` · +${clashes.length - 2}`}
-    </div>
+    </WarnNote>
   );
 }

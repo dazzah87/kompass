@@ -1,7 +1,8 @@
 // Aufgaben-Erinnerungen und Wochenvorschau Ende-zu-Ende: anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addDay, localDay, weekday, zonedTime } from '../shared/zone.ts';
-import { checkReminders, setSender } from './push/service.ts';
+import { setSender } from './push/send.ts';
+import { checkReminders } from './push/service.ts';
 import { decrypt, phone } from './test-push.ts';
 import { TZ } from './config.ts';
 import { getDb } from './store.ts';

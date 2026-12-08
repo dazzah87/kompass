@@ -49,7 +49,7 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 - `save()` ohne Thema in `routes/pin.ts`, `push.ts`, `auth.ts`.
 - Jeder `TypeError` im Abgleich gilt als „Anbieter nicht erreichbar“ (`server/sync/adapter.ts`) – Programmierfehler werden so versteckt.
 
-**Technische Schulden:** Dateien über 150 Zeilen (`server/throttle.ts`, `server/routes/todos.ts`, `server/push/service.ts`, `shared/settings.ts`, `server/migrations.ts`); Kinder-Erkennung dreifach im Server; „Für wen?“-Zuordnung doppelt in `calendar.ts` und `sync/service.ts`; acht einzelne Uhren (`useNow`) am Dauer-iPad; Offline-Rückgriff stempelt alte Daten als frisch; feste Zahlen und Farben in Inline-Styles statt Design-Werten; `api.ts` ohne Zeitlimit.
+**Technische Schulden:** Dateien über 150 Zeilen (`shared/settings.ts`, `server/migrations.ts`); „Für wen?“-Zuordnung doppelt in `calendar.ts` und `sync/service.ts`; Offline-Rückgriff stempelt alte Daten als frisch; feste Zahlen und Farben in Inline-Styles statt Design-Werten; `api.ts` ohne Zeitlimit.
 
 ## Später (nach Nutzen sortiert)
 

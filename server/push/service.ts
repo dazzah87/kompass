@@ -1,108 +1,20 @@
-// Erinnerungen versenden: Schluessel verwalten, an Geraete schicken, jede Minute faellige Termine pruefen.
-import { APP_NAME, REPO_URL } from '../../shared/app.ts';
-import { dueReminders, eventWindow, reminderMessage, type PushMessage } from '../../shared/reminders.ts';
-import { sessionAlive } from '../auth.ts';
+// Erinnerungen: jede Minute fällige Termine, Aufgaben und die Wochenvorschau prüfen und verschicken (Versand: send.ts).
+import { dueReminders, eventWindow, reminderMessage } from '../../shared/reminders.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
 import { addDay, zonedTime } from '../../shared/zone.ts';
-import { canHaveTimetable } from '../../shared/timetable.ts';
 import { schoolFreeLocal } from '../../shared/schoolFree.ts';
-import { hasParentLogin } from '../routes/family.ts';
-import { getEvents } from '../calendar.ts';
-import { isFreeDay } from '../holidays.ts';
-import { today, TZ } from '../config.ts';
-import { getDb, nowIso, save, saveLater, type Db } from '../store.ts';
-import { maintainTodos } from '../todoMaintenance.ts';
-import type { PushSub } from '../schema.ts';
-import { encrypt, fromB64u, generateVapidKeys, vapidHeader } from './crypto.ts';
 import { missedWindow, type Pause } from '../../shared/sleep.ts';
-
-/** Kontakt fuer die Push-Dienste (Pflichtangabe bei Apple) */
-const SUBJECT = REPO_URL;
-
-export function vapidKeys(): NonNullable<Db['vapid']> {
-  const db = getDb();
-  if (!db.vapid) { db.vapid = generateVapidKeys(); save(); }
-  return db.vapid;
-}
-
-export type Sender = (url: string, init: RequestInit) => Promise<{ status: number }>;
-let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(10_000) });
-/** Fuer Tests: Versand abfangen */
-export const setSender = (s: Sender) => { sender = s; };
-
-/** Schickt eine Nachricht an ein Geraet. gone = Abo ist abgelaufen und wurde entfernt. */
-export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | 'failed'> {
-  let status: number;
-  try {
-    // Verschlüsseln im try: ein unbrauchbarer Geräteschlüssel ist ein fehlgeschlagener Versand, kein Absturz
-    const body = encrypt(Buffer.from(JSON.stringify(msg)), fromB64u(sub.p256dh), fromB64u(sub.auth));
-    ({ status } = await sender(sub.endpoint, {
-      method: 'POST', body: new Uint8Array(body),
-      headers: {
-        authorization: vapidHeader(sub.endpoint, vapidKeys(), SUBJECT),
-        'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream',
-        ttl: String(ttl), urgency: 'high', topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'kompass',
-      },
-    }));
-  } catch (e) {
-    console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${(e as Error).message}`);
-    return 'failed';
-  }
-  const db = getDb();
-  // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
-  if (status === 404 || status === 410) { db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
-  if (status >= 200 && status < 300) { sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
-  console.warn(`Erinnerung an ${sub.device}: Push-Dienst antwortet ${status}`);
-  return 'failed';
-}
-
-/** Geraete ohne gueltige Anmeldung (abgemeldet, Passwort geaendert, abgelaufen) oder von Wand-Display-Logins entfernen */
-export function pruneDevices(): PushSub[] {
-  const db = getDb();
-  const ok = new Set(db.users.filter((u) => u.role !== 'display').map((u) => u.id));
-  const keep = db.pushSubs.filter((s) => ok.has(s.userId) && sessionAlive(s.sessionId));
-  if (keep.length !== db.pushSubs.length) { db.pushSubs = keep; save(); }
-  return keep;
-}
-
-/** Wartezeiten für neue Versuche, wenn der Push-Dienst kurz gestört ist (Netz weg, 429/5xx) – nur bei Erinnerungen */
-let retryDelays = [15_000, 60_000];
-/** Für Tests: Wartezeiten ersetzen */
-export const setRetryDelays = (d: number[]) => { retryDelays = d; };
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Eine Erinnerung an ein Gerät, bei vorübergehender Störung noch zweimal versuchen (sonst wäre sie still verloren) */
-async function sendWithRetry(sub: PushSub, msg: PushMessage): Promise<'ok' | 'gone' | 'failed'> {
-  let r = await sendTo(sub, msg);
-  for (const ms of retryDelays) {
-    if (r !== 'failed') break;
-    await wait(ms);
-    r = await sendTo(sub, msg);
-  }
-  return r;
-}
-
-/** Alle Geraete einer Person; liefert, wie viele erreicht wurden. `retry`: bei Störung nach kurzer Pause erneut */
-export async function sendToUser(userId: string, msg: PushMessage, retry = false): Promise<number> {
-  const subs = pruneDevices().filter((s) => s.userId === userId);
-  const results = await Promise.all(subs.map((s) => (retry ? sendWithRetry(s, msg) : sendTo(s, msg))));
-  return results.filter((r) => r === 'ok').length;
-}
-
-/** An alle Eltern-Logins mit eingeschalteten Geräten (z. B. Belohnung eingelöst). Fehler nur im Protokoll. */
-export async function sendToParents(msg: PushMessage): Promise<number> {
-  const parents = new Set(getDb().users.filter((u) => u.role !== 'display').map((u) => u.id));
-  const subs = pruneDevices().filter((s) => parents.has(s.userId));
-  const results = await Promise.all(subs.map((s) => sendTo(s, msg)));
-  return results.filter((r) => r === 'ok').length;
-}
+import { getEvents } from '../calendar.ts';
+import { TZ } from '../config.ts';
+import { isFreeDay } from '../holidays.ts';
+import { kidIds } from '../people.ts';
+import { getDb, save, saveLater } from '../store.ts';
+import { maintainTodos } from '../todoMaintenance.ts';
+import { pruneDevices, sendToUser } from './send.ts';
 
 /** Frei für die Person der Aufgabe: Feiertag/Schulferien oder eigener Termin mit „schulfrei“ (für „an Schultagen“) */
 const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
-
-/** Kinder = Personen ohne Eltern-Login und unter 18 (wie beim Stundenplan) */
-const kidIds = () => new Set(getDb().members.filter((m) => canHaveTimetable({ ...m, parent: hasParentLogin(m.id) }, today())).map((m) => m.id));
 
 /** Eine Runde: alles seit der letzten Pruefung bis jetzt */
 export async function checkReminders(now = Date.now()): Promise<number> {
@@ -174,5 +86,3 @@ export function startReminders() {
   const align = () => { timer = setTimeout(() => { void tick(); align(); }, 60_000 - (Date.now() % 60_000) + 2_000); };
   align();
 }
-
-export const testMessage = (): PushMessage => ({ title: APP_NAME, body: 'Erinnerungen sind auf diesem Gerät eingeschaltet. 👍', url: '/', tag: 'test' });

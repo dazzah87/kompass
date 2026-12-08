@@ -1,0 +1,28 @@
+// API: Essensplan (im Frontend per Schalter aus) – je Tag Frühstück, Mittag, Abend.
+import { Hono } from 'hono';
+import type { Meal, MealSlot } from '../../shared/types.ts';
+import type { Env } from '../auth.ts';
+import { getDb, save } from '../store.ts';
+import { f, json } from '../validate.ts';
+import { bad, isDateKey, ok, str, wallPin } from './util.ts';
+
+const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
+
+export const mealRoutes = new Hono<Env>()
+  .get('/meals', (c) => {
+    const from = c.req.query('from') ?? '0000-00-00';
+    const to = c.req.query('to') ?? '9999-99-99';
+    return c.json(getDb().meals.filter((m) => m.date >= from && m.date <= to));
+  })
+
+  .put('/meals/:date/:slot', wallPin, json({ title: f.string() }), (c) => {
+    const date = c.req.param('date');
+    const slot = c.req.param('slot') as MealSlot;
+    if (!isDateKey(date) || !SLOTS.includes(slot)) return bad(c, 'Datum oder Mahlzeit ungültig');
+    const title = str(c.req.valid('json').title, 120);
+    const db = getDb();
+    db.meals = db.meals.filter((m) => !(m.date === date && m.slot === slot));
+    if (title) db.meals.push({ date, slot, title } satisfies Meal);
+    save('meals');
+    return ok(c);
+  });

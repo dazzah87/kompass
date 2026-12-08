@@ -1,6 +1,7 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { checkReminders, getLastPause, resetPause, sendTo, setRetryDelays, setSender } from './push/service.ts';
+import { sendTo, setRetryDelays, setSender } from './push/send.ts';
+import { checkReminders, getLastPause, resetPause } from './push/service.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from './store.ts';

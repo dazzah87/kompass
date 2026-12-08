@@ -133,5 +133,7 @@ export const requireRole = (...roles: Role[]): MiddlewareHandler<Env> => async (
 };
 
 export { hashPassword, passwordProblem, validUsername, verifyPassword } from './passwords.ts';
-export { checkCurrentPassword, checkLogin, clientIp, pickForwardedIp, pruneThrottle, resetLoginThrottle } from './throttle.ts';
+export { checkCurrentPassword, checkLogin } from './credentials.ts';
+export { clientIp, pickForwardedIp } from './clientIp.ts';
+export { pruneThrottle, resetLoginThrottle } from './throttle.ts';
 export { checkSetupCode, setupCode, setupRequired } from './setupCode.ts';

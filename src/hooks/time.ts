@@ -1,20 +1,16 @@
 // Zeit und Bildschirm: aktuelle Uhrzeit (ausgerichtet tickend), Media-Queries.
 import { useEffect, useState } from 'react';
+import { onTick } from '../lib/clock';
 
 export { hourStep } from '../lib/timeStep';
 
-/** Aktuelle Zeit; tickt in `ms`-Schritten (ausgerichtet). Mit `step` zeichnet die Komponente nur neu, wenn sich
+/** Aktuelle Zeit; tickt in `ms`-Schritten (ausgerichtet, alle an einer gemeinsamen Uhr: `src/lib/clock.ts`). Mit `step` zeichnet die Komponente nur neu, wenn sich
  *  dessen Ergebnis ändert (z. B. `hourStep`: einmal pro Stunde statt jede Minute) – `step` außerhalb anlegen. */
 export function useNow(ms = 1000, step?: (d: Date) => string) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    let id: number;
     // gleiche Stufe ⇒ alten Stand behalten: React zeichnet dann nicht neu
-    const set = () => { const d = new Date(); setNow((prev) => (step && step(prev) === step(d) ? prev : d)); };
-    const tick = () => { set(); id = window.setTimeout(tick, ms - (Date.now() % ms) + 5); };
-    id = window.setTimeout(tick, ms - (Date.now() % ms) + 5);
-    document.addEventListener('visibilitychange', set);
-    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', set); };
+    return onTick(ms, () => { const d = new Date(); setNow((prev) => (step && step(prev) === step(d) ? prev : d)); });
   }, [ms, step]);
   return now;
 }

@@ -22,10 +22,11 @@ let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', sig
 export const setSender = (s: Sender) => { sender = s; };
 
 /** Zuletzt gescheiterte Zustellung je Gerät (nur im Speicher; bis zur nächsten geklappten) – für den Hinweis am Zahnrad */
-const failures = new Map<string, { since: string; reason: string; kind: PushFailureKind; count: number }>();
+const failures = new Map<string, { since: string; lastAt: string; reason: string; kind: PushFailureKind; count: number }>();
 const fail = (sub: PushSub, reason: string, kind: PushFailureKind): 'failed' => {
   const prev = failures.get(sub.id);
-  failures.set(sub.id, { since: prev?.since ?? nowIso(), reason, kind, count: (prev?.count ?? 0) + 1 });
+  const now = nowIso();
+  failures.set(sub.id, { since: prev?.since ?? now, lastAt: now, reason, kind, count: (prev?.count ?? 0) + 1 });
   console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${reason}`);
   return 'failed';
 };

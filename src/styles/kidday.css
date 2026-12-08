@@ -1,6 +1,6 @@
 /* ===== „Mein Tag“ (Kinder) =========================================== */
 /* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
-.kidday { position: fixed; inset: 0; background: color-mix(in srgb, var(--c) 22%, var(--app)); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px 20px; overflow-y: auto; }
+.kidday { position: fixed; inset: 0; background: var(--app); box-shadow: inset 0 6px 0 var(--c); /* ruhige Fläche, Farbe nur am Rand und am Kopf */ display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px 20px; overflow-y: auto; }
 .kid-head { display: flex; align-items: center; gap: var(--space-7); margin-bottom: var(--space-6); }
 .kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
@@ -69,7 +69,7 @@
 @keyframes party-in { from { opacity: 0; } }
 @keyframes party-pop { 0% { transform: scale(0.3) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .kid-party, .kid-party .pic { animation: none; } .kid-rank .bar i { transition: none; } }
-.tpl-open { width: 100%; min-height: 44px; margin-top: var(--space-3); justify-content: center; color: var(--muted); border: 1.5px dashed var(--line-2); }
+.tpl-open { flex: 1; min-height: 48px; justify-content: center; /* Paar mit „+ Aufgabe“ unter der Liste */ color: var(--muted); border: 1.5px dashed var(--line-2); }
 /* Leiste am Wand-iPad: „Mein Tag“ – Kind wählen (Gesichter, groß genug für Kinderhände) */
 .kid-pick { display: flex; gap: var(--space-5); padding: var(--space-3); }
 .kid-pick-btn { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 84px; padding: var(--space-4); border-radius: var(--radius-xl); font-weight: var(--fw-bold); }

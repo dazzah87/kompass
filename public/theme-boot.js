@@ -1,4 +1,4 @@
-// Design vor dem ersten Bild: das zuletzt genutzte Design dieses Geräts (src/App.tsx merkt es sich). Sonst stünde bis
+// Design vor dem ersten Bild: das zuletzt genutzte Design dieses Geräts (src/hooks/theme.ts merkt es sich). Sonst stünde bis
 // zum Laden von Login und Einstellungen das helle Design – ein heller Blitz am dunklen Wand-iPad (auch nachts bei Updates).
 // Eigene Datei statt Inline-Skript: die CSP erlaubt nur Skripte vom eigenen Server (script-src 'self').
 try {

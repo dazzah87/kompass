@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupProblem, findProblems, plain, STALE_MS } from './problems.ts';
+import { ACCOUNT_STALE_MS, backupProblem, findProblems, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
@@ -18,6 +18,12 @@ describe('findProblems', () => {
       id: 'acc:a1', action: 'reconnect', title: 'nutzer1@example.org: Zugang abgelaufen', detail: 'Zugang abgelaufen – bitte Konto neu verbinden', provider: 'google', memberId: 'm-1',
     }]);
     expect(findProblems([], [acc({ provider: 'caldav', lastError: 'Anmeldung abgelaufen – bitte Konto neu verbinden', lastSync: iso(STALE_MS + 1) })], now)[0]!.action).toBe('look');
+  });
+  it('verbundenes Konto: Hinweis schon nach 30 Min. statt 2 Std.', () => {
+    const err = 'Anbieter bremst gerade zu viele Abfragen – Kompass pausiert den Abgleich bis 13:00 Uhr';
+    expect(findProblems([], [acc({ lastError: err, lastSync: iso(ACCOUNT_STALE_MS - 60_000) })], now)).toEqual([]);
+    expect(findProblems([], [acc({ lastError: err, lastSync: iso(ACCOUNT_STALE_MS + 1) })], now)).toMatchObject([{ id: 'acc:a1', action: 'look', detail: err }]);
+    expect(ACCOUNT_STALE_MS).toBeLessThan(STALE_MS);
   });
   it('ausgeschaltete Kalender, Demo und fehlerfreie zählen nicht', () => {
     expect(findProblems([cal({ enabled: false, lastError: 'x', lastSync: null }), cal({ provider: 'demo', lastError: 'x', lastSync: null }), cal({})], [acc({})], now)).toEqual([]);

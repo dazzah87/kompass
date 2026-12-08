@@ -247,8 +247,41 @@ describe('Sync mit Google (simuliert)', () => {
     expect(ev.map((e) => e.title)).toContain('Zahnarzt');
     expect(acc.lastError).toBeTruthy();
     vi.stubGlobal('fetch', vi.fn(fakeGoogle));
-    await pollOnce(); // erst ein echter erfolgreicher Abruf nimmt den Fehler weg
-    expect(acc.lastError).toBeNull();
+    await pollOnce(); // noch in der Pause (503) ⇒ keine Abfrage, Fehler bleibt
+    expect(acc.lastError).toBeTruthy();
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3 * 60_000);
+    try {
+      await pollOnce(); // erst ein echter erfolgreicher Abruf nimmt den Fehler weg
+      expect(acc.lastError).toBeNull();
+    } finally { vi.restoreAllMocks(); }
+  });
+
+  it('Anbieter bremst (429): Pause statt Abfrage jede Minute, Retry-After zählt, danach wieder normal', async () => {
+    const acc = getDb().accounts[0]!;
+    acc.calendars = [acc.calendars[0]!];
+    await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    const throttled = vi.fn(() => Promise.resolve(new Response('{"error":{"message":"Rate Limit Exceeded"}}', { status: 429, headers: { 'Retry-After': '300' } })));
+    vi.stubGlobal('fetch', throttled);
+    const t0 = Date.now();
+    const at = vi.spyOn(Date, 'now');
+    try {
+      at.mockReturnValue(t0);
+      await pollOnce();
+      expect(throttled).toHaveBeenCalledTimes(1);
+      expect(acc.lastError).toMatch(/^Anbieter bremst gerade zu viele Abfragen – Kompass pausiert den Abgleich bis \d\d:\d\d Uhr$/);
+      const msg = acc.lastError;
+      for (const min of [1, 2, 3, 4]) { at.mockReturnValue(t0 + min * 60_000); await pollOnce(); }
+      expect(throttled).toHaveBeenCalledTimes(1); // 5 Min. Pause (Retry-After) – keine weiteren Abfragen
+      expect(acc.lastError).toBe(msg); // gleiche Meldung, kein Speichern/Neuladen jede Minute
+      at.mockReturnValue(t0 + 4 * 60_000);
+      const ev = await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+      expect(ev.map((e) => e.title)).toContain('Zahnarzt'); // letzter Stand bleibt sichtbar
+      expect(throttled).toHaveBeenCalledTimes(1);
+      vi.stubGlobal('fetch', vi.fn(fakeGoogle));
+      at.mockReturnValue(t0 + 5 * 60_000);
+      await pollOnce();
+      expect(acc.lastError).toBeNull();
+    } finally { vi.restoreAllMocks(); }
   });
 
   it('Anbieter kurz gestört: letzter guter Stand bleibt sichtbar, Fehler steht am Konto', async () => {

@@ -3,6 +3,8 @@ import type { CalendarSource, SyncAccount } from './types.ts';
 
 /** Ein Abo darf mal ausfallen (Netz, Anbieter); erst wenn es laenger nicht klappt, wird es gemeldet */
 export const STALE_MS = 2 * 3600_000;
+/** Verbundene Konten (Google/Microsoft/iCloud) gleichen jede Minute ab: 30 Min. ohne Erfolg sind schon auffällig */
+export const ACCOUNT_STALE_MS = 30 * 60_000;
 
 export interface Problem {
   id: string;
@@ -53,7 +55,7 @@ export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[
   for (const a of accounts) {
     if (!a.lastError) continue;
     const auth = reconnect(a.lastError) && a.provider !== 'caldav';
-    if (!auth && since(a.lastSync, now) < STALE_MS) continue;
+    if (!auth && since(a.lastSync, now) < ACCOUNT_STALE_MS) continue;
     out.push({
       id: `acc:${a.id}`, action: auth ? 'reconnect' : 'look', title: auth ? `${a.email}: Zugang abgelaufen` : `${a.email}: Abgleich klappt nicht`,
       detail: plain(a.lastError), ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),

@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
 import type { EventWrite } from './ics.ts';
+import { retryAfterMs } from './retryAfter.ts';
 
 export type { EventWrite };
 
@@ -37,6 +38,8 @@ export interface Adapter {
 export class SyncError extends Error {
   readonly status: number;
   readonly reconnect: boolean;
+  /** Wartezeit, die der Anbieter per Retry-After verlangt (bei 429/503) */
+  retryAfterMs?: number;
   constructor(message: string, status = 0, reconnect = false) {
     super(message);
     this.status = status;
@@ -71,7 +74,9 @@ export async function api<T>(url: string, token: string, init: { method?: string
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = (data as { error?: { message?: string } }).error?.message ?? `HTTP ${res.status}`;
-    throw new SyncError(res.status === 401 ? 'Anmeldung abgelaufen – bitte Konto neu verbinden' : msg, res.status, res.status === 401);
+    const err = new SyncError(res.status === 401 ? 'Anmeldung abgelaufen – bitte Konto neu verbinden' : msg, res.status, res.status === 401);
+    err.retryAfterMs = retryAfterMs(res.headers.get('retry-after'));
+    throw err;
   }
   return data as T;
 }

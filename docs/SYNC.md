@@ -69,6 +69,7 @@ einzeln löschen; **ändern** bitte in der Kalender-App (Apple-Serien sind zu ko
   Am Wand-iPad nur mit Eltern-PIN.
 - Pro Konto: Kalender ein-/ausblenden und „Neue Termine speichern in“ wählen (Pfeil am Konto).
 - Abgleich: alle 60 s für 1 Woche zurück bis 8 Wochen voraus; Änderungen werden per Live-Verbindung sofort an alle Geräte gemeldet.
+- Bremst der Anbieter (zu viele Abfragen, 429) oder ist er gestört (5xx), pausiert Kompass den Abgleich dieses Kalenders: 2, 4, 8 … höchstens 30 Minuten, oder so lange, wie der Anbieter verlangt (höchstens 1 Stunde). Der letzte Stand bleibt sichtbar. Klappt ein Konto 30 Minuten lang nicht, erscheint ein Hinweis am Zahnrad.
 - Fehler (z. B. Passwort widerrufen) stehen rot am Konto; **Neu anmelden** behebt abgelaufene Google/Microsoft-Zugänge.
 
 Code: `server/sync/` (je Anbieter ein Adapter, `service.ts` Cache + Abgleich), Routen `server/routes/sync.ts`.

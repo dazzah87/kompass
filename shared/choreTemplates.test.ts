@@ -8,6 +8,8 @@ describe('Vorlagen', () => {
     expect(choreIcon('Wäsche waschen').icon).toBe('🧺');
     expect(choreIcon('Duschen').icon).toBe('🚿');
     expect(choreIcon('Haare kämmen').icon).toBe('🪮');
+    expect(choreIcon('Auf Toilette gehen').icon).toBe('🚽');
+    expect(choreIcon('Eincremen').icon).toBe('🧴');
   });
   it('Kinder haben Vorlagen für den ganzen Tag, ohne Doppelte (z. B. Duschen)', () => {
     const kids = TEMPLATE_GROUPS.find((g) => g.kids)!.items.map((t) => t.title);

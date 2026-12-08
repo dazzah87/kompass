@@ -2,7 +2,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DB_VERSION, getDb, initStore, maintainTodos, migrate, seed } from './store';
+import { DB_VERSION, getDb, initStore, migrate, seed } from './store';
+import { maintainTodos } from './todoMaintenance.ts';
 import { PASTELS, SOFT_TO_STRONG } from '../shared/palette';
 
 describe('migrate', () => {

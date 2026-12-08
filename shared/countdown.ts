@@ -8,6 +8,11 @@ export interface Countdown { title: string; icon: string; day: string; sleeps: n
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
 /** Nächte zwischen zwei Tagen (YYYY-MM-DD) */
 const nights = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400_000);
+/** Ferien-Symbol nach Jahreszeit des Ferienbeginns: Winter-/Weihnachtsferien ❄️, Oster-/Pfingstferien 🌷, Sommer 🌞, Herbst 🍂 */
+export const holidayIcon = (day: string) => {
+  const m = Number(day.slice(5, 7));
+  return m === 12 || m <= 2 ? '❄️' : m <= 5 ? '🌷' : m <= 8 ? '🌞' : '🍂';
+};
 const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '').replace(/\s*\([A-Z, ]+\)$/, '');
 
 /** Worauf sich das Kind freuen kann (ab heute, höchstens `horizon` Tage voraus): eigener oder Familien-Urlaub,
@@ -23,7 +28,7 @@ export function countdowns(events: Ev[], memberId: string, today: string, max = 
     if (sleeps < 0 || sleeps > horizon) continue;
     if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🏖️', day, sleeps });
     else if (e.origin === 'birthday') out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
-    else if (isSchoolHoliday(e)) out.push({ title: strip(e.title), icon: '🌞', day, sleeps });
+    else if (isSchoolHoliday(e)) out.push({ title: strip(e.title), icon: holidayIcon(day), day, sleeps });
     else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🎉', day, sleeps });
   }
   const seen = new Set<string>();

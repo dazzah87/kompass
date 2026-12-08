@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdownText, countdowns, sleepsLabel } from './countdown';
+import { countdownText, countdowns, holidayIcon, sleepsLabel } from './countdown';
 
 type E = Parameters<typeof countdowns>[0][number];
 const ev = (over: Partial<E>): E => ({ title: 'X', start: '2026-12-10', end: '2026-12-11', allDay: true, origin: 'local', memberIds: [], ...over });
@@ -23,6 +23,10 @@ describe('Countdown für Vorfreude', () => {
     ]);
     expect(countdowns(events, 'kind', '2026-12-05', 5).map((c) => c.title)).toContain('Weihnachtsferien');
     expect(countdowns(events, 'kind', '2026-12-05', 9, 10).map((c) => c.title)).toEqual(['Nutzer 2 wird 9', 'Mein Geburtstag']); // Horizont
+  });
+  it('Ferien-Symbol passt zur Jahreszeit: Weihnachtsferien ❄️ statt Sonne', () => {
+    expect(countdowns(events, 'kind', '2026-12-05', 5).find((c) => c.title === 'Weihnachtsferien')?.icon).toBe('❄️');
+    expect(['2027-02-01', '2027-03-29', '2027-05-18', '2027-07-08', '2027-10-04', '2027-12-23'].map(holidayIcon)).toEqual(['❄️', '🌷', '🌷', '🌞', '🍂', '❄️']);
   });
   it('höchstens drei Wochen voraus: 21-mal schlafen ja, 22 oder 56 nicht', () => {
     const far = [['2027-01-22', 21], ['2027-01-23', 22], ['2027-02-26', 56]].map(([start, n]) => ev({ title: `Ferien ${n}`, start: String(start), local: { countdown: true } as never }));

@@ -13,6 +13,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
 
 ### Geändert
+- **Ferien-Countdown in „Mein Tag“:** Das Symbol passt zur Jahreszeit – Weihnachts- und Winterferien ❄️, Oster- und Pfingstferien 🌷, Sommerferien 🌞, Herbstferien 🍂.
 - **Monat so ruhig wie die Woche:** Termine und mehrtägige Balken getönt mit Farbkante statt voll gefüllt.
 - **Symbol im Titel** („🛒 Wocheneinkauf“) bleibt im Monat beim ersten Wort statt allein in der Zeile.
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.

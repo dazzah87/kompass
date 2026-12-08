@@ -9,6 +9,7 @@ import { offsiteBackup } from './offsite.ts';
 import { migrate } from './migrations.ts';
 import { DB_VERSION, seed, type Db } from './schema.ts';
 import { writeAtomic } from './writeAtomic.ts';
+import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
 
 export { migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
@@ -50,6 +51,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       const v = (raw as { version?: number }).version ?? 0;
       if (v < DB_VERSION && existsSync(dbFile)) backupBeforeMigration(DATA_DIR, dbFile, v);
       db = migrate(raw);
+      unsealAccounts(db, secretKey(DATA_DIR));
       persistNow();
       return db;
     }
@@ -97,7 +99,7 @@ function backupQuietly() {
 function persistNow(): boolean {
   if (lazyTimer) { clearTimeout(lazyTimer); lazyTimer = null; } // dieser Schreibvorgang nimmt den Status mit
   try {
-    writeAtomic(dbFile, JSON.stringify(db, null, 2));
+    writeAtomic(dbFile, JSON.stringify(sealAccounts(db, secretKey(DATA_DIR)), null, 2)); // Zugangsdaten nur verschlüsselt auf der Platte
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();

@@ -4,6 +4,7 @@ import type { SyncAccountPrivate } from '../../shared/types';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, getDb } from '../store';
+import { secretKey, unseal } from '../secretBox';
 import { testApp } from '../test-utils';
 import { clearCache, loadCalendars, pollOnce, remoteEvents } from './service';
 
@@ -175,7 +176,9 @@ describe('Sync mit Google (simuliert)', () => {
     expect(getDb().accounts[0]!.secret.accessToken).toBe('neu');
     // und dauerhaft gespeichert (ueberlebt einen Neustart)
     await new Promise((r) => setTimeout(r, 400)); // Speichern ist um 300 ms verzoegert
-    expect(readFileSync(join(DATA_DIR, 'db.json'), 'utf8')).toMatch(/"accessToken": "neu"/);
+    const onDisk = readFileSync(join(DATA_DIR, 'db.json'), 'utf8');
+    expect(onDisk).not.toMatch(/accessToken/); // nur verschlüsselt auf der Platte (server/secretBox.ts)
+    expect(unseal(JSON.parse(onDisk).accounts[0].secret, secretKey(DATA_DIR)).accessToken).toBe('neu');
   });
 
   it('Abgleich erkennt Änderungen von außen (z. B. am Handy eingetragen)', async () => {

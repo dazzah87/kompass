@@ -7,6 +7,7 @@ import { backupDir } from './backup.ts';
 import { unpack, writePhotos } from './bundle.ts';
 import { migrate } from './migrations.ts';
 import { decrypt } from './offsite.ts';
+import { KEY_FILE, writeKey } from './secretBox.ts';
 import { assertNotNewer } from './store.ts';
 
 export interface RestoreResult { from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
@@ -14,7 +15,7 @@ export interface RestoreResult { from: string; savedCurrentAs: string | null; sa
 export function restoreBackup(file: string, dataDir: string, password = '', opts: { probe?: boolean } = {}): RestoreResult {
   if (!existsSync(file)) throw new Error(`Datei nicht gefunden: ${file}`);
   const raw = readFileSync(file);
-  const { db: text, photos } = unpack(file.endsWith('.enc') ? decrypt(raw, password).toString('utf8') : raw.toString('utf8'));
+  const { db: text, photos, key } = unpack(file.endsWith('.enc') ? decrypt(raw, password).toString('utf8') : raw.toString('utf8'));
   let data: Record<string, unknown>;
   try { data = JSON.parse(text); } catch { throw new Error('Die Sicherung ist keine gültige Kompass-Datei'); }
   if (!data || typeof data.version !== 'number' || !Array.isArray(data.members)) throw new Error('Die Sicherung ist keine gültige Kompass-Datei');
@@ -33,6 +34,8 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
   }
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   result.savedPhotosAs = replacePhotos(photos, dataDir, stamp);
+  // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden
+  if (key) saveKey(dataDir, key, stamp);
   // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
   writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
   renameSync(`${dbFile}.tmp`, dbFile);
@@ -58,4 +61,12 @@ function replacePhotos(photos: Record<string, string>, dataDir: string, stamp: n
     throw e;
   }
   return saved;
+}
+
+/** Bisherigen Schlüssel beiseitelegen (passt zur beiseitegelegten db.json), dann den aus der Sicherung übernehmen.
+ *  Nicht nach data/backups: dort soll nie ein Schlüssel neben den Sicherungen liegen. */
+function saveKey(dataDir: string, key: string, stamp: number) {
+  const file = join(dataDir, KEY_FILE);
+  if (existsSync(file)) copyFileSync(file, `${file}.vor-wiederherstellung-${stamp}`);
+  writeKey(dataDir, key);
 }

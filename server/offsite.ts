@@ -6,6 +6,7 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
+import { keyText } from './secretBox.ts';
 import { today } from './config.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
@@ -131,7 +132,7 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     // (Strom weg, Absturz), bleibt die bisherige Tageskopie heil
     const tmp = `${file}.tmp`;
     // Mit den Personenfotos (data/photos/ neben db.json) – sonst wären sie bei einem Plattenschaden weg
-    const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos')));
+    const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos'), keyText(dirname(dbFile))));
     await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
     await rename(tmp, file);
     await pruneOld(cfg.dir);

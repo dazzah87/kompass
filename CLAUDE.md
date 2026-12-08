@@ -14,7 +14,7 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst (Linux-
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |
 |---|---|
-| Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts`; `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`), `server/store.ts` |
+| Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts`; `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`), `server/store.ts`, `server/people.ts` |
 | Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
 | Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `write.ts` schreiben), `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` |

@@ -61,7 +61,7 @@ function WeekRow({ week }: { week: number }) {
     <span className="kid-week">
       <span className="sr-only">{`Diese Woche: ${starsSay(week)}.`}</span>
       <small aria-hidden>Diese Woche</small>
-      <span aria-hidden>{stars ? '⭐'.repeat(stars) : '·'}{more > 0 && <b> +{more}</b>}</span>
+      <span aria-hidden>{stars ? '⭐'.repeat(stars) : '☆'}{more > 0 && <b> +{more}</b>}</span>
     </span>
   );
 }

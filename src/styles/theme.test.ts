@@ -49,7 +49,7 @@ describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) 
   };
   const mix = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
   it.each(PASTELS.map((p) => [p.name, p.hex]))('auf %s ≥ 4,5:1', (_name, hex) => {
-    const bg = mix(hex, t['--app']!, pct('--evmix'));
+    const bg = mix(hex, t['--evbase']!, pct('--evmix'));
     expect(ratio(mix(t['--evtext']!, bg, pct('--evmeta')), bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
@@ -60,8 +60,12 @@ describe.each(['light', 'dark', 'wood'])('Getönte Termine, Thema %s', (theme) =
   const tint = Number(/--evtint:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
   const mix = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
   it('Tönung gesetzt', () => expect(tint).toBeGreaterThan(0));
+  it('Mischgrund gesetzt; im Dunkeln neutral statt Petrol', () => {
+    expect(t['--evbase']).toMatch(/^#[0-9a-f]{6}$/);
+    if (theme === 'dark') { const [r, g, b] = [1, 3, 5].map((i) => parseInt(t['--evbase']!.slice(i, i + 2), 16)); expect(Math.max(r!, g!, b!) - Math.min(r!, g!, b!)).toBeLessThanOrEqual(8); }
+  });
   it.each(PASTELS.map((p) => [p.name, p.hex]))('Schrift auf getöntem %s ≥ 4,5:1', (_name, hex) => {
-    const bg = mix(hex, t['--app']!, tint);
+    const bg = mix(hex, t['--evbase']!, tint);
     expect(ratio(t['--evtext']!, bg)).toBeGreaterThanOrEqual(4.5);
   });
   it.each(PASTELS.map((p) => [p.name, p.hex]))('laufender Termin auf %s ≥ 4,5:1', (_name, hex) => {
@@ -109,13 +113,13 @@ describe.each(['light', 'dark', 'wood'])('Schrift auf Personenfarben, Thema %s',
     expect(rule(file(name), sel), `${sel} fehlt`).not.toBe('');
     const op = opacityOf(file(name), sel);
     for (const p of PASTELS) {
-      const bg = mixHex(p.hex, t['--app']!, pctOf(theme, mixVar));
+      const bg = mixHex(p.hex, t['--evbase']!, pctOf(theme, mixVar));
       expect(ratio(mixHex(t['--evtext']!, bg, op), bg), p.name).toBeGreaterThanOrEqual(4.5);
     }
   });
   it('Restzeit im laufenden Termin (große Schrift) ≥ 3:1', () => {
     const token = /color:\s*var\((--[\w-]+)\)/.exec(rule(file('calendar.css'), '.dn-left'))?.[1];
-    for (const p of PASTELS) expect(ratio(t[token!]!, mixHex(p.hex, t['--app']!, pctOf(theme, '--evmix'))), p.name).toBeGreaterThanOrEqual(3);
+    for (const p of PASTELS) expect(ratio(t[token!]!, mixHex(p.hex, t['--evbase']!, pctOf(theme, '--evmix'))), p.name).toBeGreaterThanOrEqual(3);
   });
   // Kürzel im Kreis: Avatar und Kindergesicht mischen die Personenfarbe mit dem Blatt
   it.each([['components.css', '.avatar'], ['kidday.css', '.kid-face']])('Kürzel in %s %s ≥ 4,5:1', (name, sel) => {

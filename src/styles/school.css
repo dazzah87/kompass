@@ -20,7 +20,7 @@
 .tt-time small { font-size: var(--fs-xs); color: var(--muted); }
 .tt-cell {
   border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; justify-content: center; min-width: 0;
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); color: var(--evtext);
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); color: var(--evtext);
   border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
 }
 .tt-cell b { font-size: var(--fs-3xl); line-height: 1.15; overflow-wrap: anywhere; }

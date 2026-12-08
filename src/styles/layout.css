@@ -79,12 +79,13 @@
 .period .ctl { padding: 0; color: var(--muted); }
 /* ‹ Zeitraum › */
 .period { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
-.period .pills { flex: 0 1 auto; }
+.period .pills { flex: 0 1 auto; min-width: 17em; justify-content: center; font-variant-numeric: tabular-nums; } /* feste Breite: „Weiter“ bleibt beim Blättern an seinem Platz */
 .period .pill.on { background: none; color: var(--text); font-size: var(--fs-xl); padding: 0 var(--space-3); }
 .period .kw { color: var(--muted); font-weight: var(--fw-medium); }
 /* iPad hochkant/kleineres iPad: Knöpfe etwas schmaler, Zeitraum kurz (s. CalendarControls) */
 @media (min-width: 761px) and (max-width: 1050px) {
   .ctl { padding: 0 var(--space-7); }
+  .period .pills { min-width: 12em; }
 }
 /* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); overflow: clip; min-width: 0; flex: 1; height: 40px; }
@@ -146,7 +147,7 @@
   .pill { padding: 0 var(--space-5); }
   .ctl { height: 44px; min-width: 44px; padding: 0 var(--space-5); font-size: var(--fs-base); }
   .period { flex: 1; gap: var(--space-1); }
-  .period .pills { flex: 1; justify-content: center; }
+  .period .pills { flex: 1; justify-content: center; min-width: 0; }
   .period .pill.on { font-size: var(--fs-base); padding: 0 var(--space-2); }
   .hdr-sep { display: none; }
   .hdr-right { gap: var(--space-1); }
@@ -165,13 +166,20 @@
   .only-compact { display: grid !important; }
   .fab.fab-off { display: none; }
   .tg-body { padding-bottom: 76px; } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
+  .month { padding-bottom: 88px; } /* ebenso: der Neu-Knopf verdeckt nicht die Zelle unten rechts */
   .dayhead { padding-left: var(--space-4); }
   .dayhead .num { height: 28px; min-width: 28px; font-size: var(--fs-xl); }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }
   .board .card { min-height: auto; } /* nicht schrumpfen lassen: sonst ueberlappen die Spalten */
   .board .card .scroll { flex: none; } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */
   .settings { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .tabs { flex-direction: row; overflow-x: auto; }
+  /* Reiter wischen: Rand blendet aus, solange dort noch Reiter folgen (Scroll-Animation, Safari 26+) */
+  .tabs { flex-direction: row; overflow-x: auto; scroll-padding-inline: var(--fade-size);
+    --fade-size: 2.5rem;
+    mask: linear-gradient(#000, #000) no-clip subtract,
+      linear-gradient(to right, #000, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: tabs-fade linear both; animation-timeline: scroll(self inline); }
   .tab { white-space: nowrap; padding: var(--space-5) var(--space-6); }
   .adv-toggle { margin-top: 0; padding: 0 var(--space-5); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
@@ -201,10 +209,20 @@
 .offline-bar svg { flex: none; color: var(--muted); }
 .reminder-bars { display: flex; flex-direction: column; gap: var(--space-3); margin: 0 0 var(--space-5); }
 .reminder-bar { display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-xl); color: var(--evtext);
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--app)); box-shadow: inset 4px 0 0 var(--c); }
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset 4px 0 0 var(--c); }
 .reminder-open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-7);
   text-align: left; font-size: var(--fs-md); line-height: 1.35; background: none; border: 0; color: inherit; }
 .reminder-open > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reminder-open svg { flex: none; }
 .reminder-place { opacity: .8; }
 .reminder-bar .reminder-close { flex: none; height: 48px; color: inherit; background: transparent; border-color: transparent; }
+
+@property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* eine Animation über den ganzen Weg (zwei getrennte mit eigenem Bereich liefen in Chromium falsch) */
+@keyframes tabs-fade {
+  0% { --fade-start: 0px; --fade-end: var(--fade-size); }
+  8% { --fade-start: var(--fade-size); }
+  92% { --fade-end: var(--fade-size); }
+  100% { --fade-start: var(--fade-size); --fade-end: 0px; }
+}

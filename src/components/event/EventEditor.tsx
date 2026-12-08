@@ -80,7 +80,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
             </div>
           </div>
         ) : (
-          <div className="row sp">
+          <div className="row sp form-acts">
             {editing
               ? <button type="button" className="btn danger" onClick={() => (recurring ? setAskDelete(true) : remove.mutate('series'))}><Trash2 size={18} /> Löschen</button>
               : <span />}

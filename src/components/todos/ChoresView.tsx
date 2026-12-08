@@ -55,10 +55,10 @@ export function ChoresView() {
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}
               {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={false} later={!due(t)} />)}
               <RoutineLater items={later} onPick={setPick} />
-              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
             </div>
             <div className="col-foot">
               {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
+              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
               {/* Kinder: große Bildkarten zum Abhaken – kurzer Text, im Namen für VoiceOver auch die Person */}
               {settings.todos.kidDay && member && canHaveTimetable(member, today) && (
                 <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label={`Mein Tag – ${member.name}`}><Sparkles size={20} /> Mein Tag</button>

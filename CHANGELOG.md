@@ -5,6 +5,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Optik und Bedienung
+- **Dunkles Design klarer:** Termine mischen ihre Personenfarbe auf ein neutrales Dunkel statt auf Petrol (nicht mehr trüb). „Mein Tag“ hat eine ruhige Fläche, Farbe nur oben am Rand und am Bild.
+- **Rückgängig-Hinweis** in jedem Design umgekehrt zum Blatt, nachts also hell und gut zu sehen.
+- **Anordnung:** „Löschen“ steht im Termin-Formular am iPhone mit Abstand unter „Speichern“; „Weiter“ im Kalenderkopf bleibt beim Blättern an seinem Platz; „Vorlagen“ steht direkt unter „+ Aufgabe“; der runde Neu-Knopf verdeckt im Monat keine Tageszelle mehr; Personenkarten unter Familie ohne Farbstreifen; die Design-Kacheln zeigen echte Farben, „Familie“ mit eigenem Zeichen.
+- **Einstellungen am iPhone:** Die Reiter blenden am Rand aus, solange noch weitere folgen.
+- **Mein Tag:** Ohne Sterne in dieser Woche steht ein leerer Stern ☆ statt eines Punkts.
 - **Überschneidungen überall sichtbar:** Rahmen und ⚠ jetzt auch in Tag, Monat und iPhone-Liste; im hellen Design ein dunklerer Messington. Der Hinweis im Termin lautet „Überschneidung: Nutzer 1 hat da schon „Yoga“ (17:00–18:00)“, mit Wochentag nur bei anderem Tag.
 - **Tagesansicht ruhiger:** „Gleich“-Karten getönt mit Farbleiste, volle Farbe nur für „Jetzt“; „Nächster Termin in …“ steht nicht mehr doppelt.
 - **„Mein Tag“:** Eine abgehakte Karte bleibt an ihrem Platz. Haken weiß auf Kreis in Personenfarbe, Stufenbalken mit Kontur (auch bei 0 Sternen sichtbar), Schild „für alle“ mit Text, auch beim Vorlesen.

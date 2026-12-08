@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import type { ThemeName } from '../../../shared/types';
 import { CAL_VIEWS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
@@ -6,11 +7,12 @@ import { VIEW_LABEL } from '../../lib/date';
 import { Card, HourRange, Seg, SetRow } from './common';
 import { ScreenSettings } from './ScreenSettings';
 
+// Vorschau aus den echten Farben (src/styles/theme.css): Leiste links, Blatt rechts
 const THEMES: { id: ThemeName; label: string; bg: string }[] = [
-  { id: 'light', label: 'Hell', bg: '#ffffff' },
-  { id: 'dark', label: 'Dunkel', bg: '#181b22' },
-  { id: 'wood', label: 'Holz', bg: 'linear-gradient(135deg,#8d5d36,#5f3b20)' },
-  { id: 'auto', label: 'Auto', bg: 'linear-gradient(90deg,#fff 50%,#181b22 50%)' },
+  { id: 'light', label: 'Hell', bg: 'linear-gradient(90deg,#17414a 24%,#fbfcfb 24%)' },
+  { id: 'dark', label: 'Dunkel', bg: 'linear-gradient(90deg,#17414a 24%,#13232a 24%)' },
+  { id: 'wood', label: 'Holz', bg: 'linear-gradient(90deg,#5d3a1f 24%,#fbf6ee 24%)' },
+  { id: 'auto', label: 'Auto', bg: 'linear-gradient(135deg,#fbfcfb 50%,#13232a 50%)' },
 ];
 const THEME_BG = Object.fromEntries(THEMES.map((t) => [t.id, t.bg])) as Record<ThemeName, string>;
 const THEME_LABEL = Object.fromEntries(THEMES.map((t) => [t.id, t.label])) as Record<ThemeName, string>;
@@ -31,7 +33,7 @@ export function DisplaySettings() {
         <div className="tiles five" role="radiogroup" aria-label="Design auf diesem Gerät">
           {tiles.map((t) => (
             <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`tile press${prefs.theme === t.id ? ' on' : ''}`} onClick={() => setPrefs({ theme: t.id })}>
-              <i style={{ background: t.bg }} />{t.label}
+              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={18} aria-hidden />}</i>{t.label}
             </button>
           ))}
         </div>

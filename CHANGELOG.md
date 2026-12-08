@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Sicherheit und Betrieb
 - **Login für ein Kind:** Unter Verwaltung → „Neues Login“ warnt Kompass, wenn die gewählte Person als Kind zählt – ein Login hat immer Elternrechte (Eltern-PIN, Einstellungen), Kinder nutzen das Wand-iPad.
 - **Anmelde-Cookie und HSTS:** Mit `PUBLIC_URL=https://…` immer als „nur über https“ gesetzt – unabhängig davon, ob der Proxy `X-Forwarded-Proto` mitschickt.
+- **Update ohne Internet:** Scheitert `npm ci` beim Update, kommen die Pakete der laufenden Version zurück – vorher fehlten sie, und Kompass startete nach dem nächsten Neustart nicht mehr. Der Rückweg zur alten Version braucht kein zweites `npm ci`. Zwei Updates gleichzeitig sind gesperrt.
+- **Dienst startet nicht:** systemd versucht es höchstens fünfmal in fünf Minuten statt endlos alle 5 Sekunden, und ein wiederholter Start legt keine weitere Kopie „vor-update-…“ an. `npm run service:start` setzt die Grenze zurück.
 - **Update als root** (`kompass-update`): Installationsskripte der Pakete laufen nicht mehr (`npm ci --ignore-scripts`).
 - **iCloud/CalDAV:** Das Passwort folgt Weiterleitungen nur zum eingetragenen Server und dessen Unteradressen (bei iCloud zu `*.icloud.com`), nicht mehr zu Nachbarn derselben Domain.
 - **Sicherung am zweiten Ort:** Lässt sich eine alte Kopie nicht löschen, zählt die neue trotzdem als geklappt (nur ein Protokolleintrag statt Fehler am Zahnrad).

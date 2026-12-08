@@ -14,3 +14,4 @@ playwright-report
 *.tsbuildinfo
 .playwright-mcp
 CLAUDE-SECURITY-*
+.update/

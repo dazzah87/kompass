@@ -37,7 +37,6 @@ Beim Umstellen (Settings → General → Change visibility):
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Abendmodus**: ab etwa 19 Uhr gedimmt und warm, Uhrzeit einstellbar – Licht am Abend hemmt bei Kindern das Schlafhormon (Hartstein 2022, Audit B11). Baut auf dem Ruhemodus auf.
-- **Wand-iPad ohne Anlege-Knöpfe für Kinder**: „+“ an jedem Tag, großer „+“-Knopf, „Vorlagen“ und „+ Aufgabe“ führen Kinder nur zur PIN – im Kinder-Modus ausblenden, nach „Eltern“ + PIN wieder zeigen (UI-Review 7.12.2026; Entwurf im Zweig `claude/wand-ruhiger`, veraltet).
 - **Woche ruhiger**: getönte Karten, laufender Termin hervorgehoben, heutige Spalte leicht eingefärbt (Projektmanager-Review).
 - **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“.
 - **Schriftskala** (5 Größen) statt 13 Stufen: Die Stufen `--fs-*` in `src/styles/theme.css` gibt es schon – zusammenlegen geht dort zentral; am Wand-iPad mindestens 14 px.
@@ -45,7 +44,6 @@ Beim Umstellen (Settings → General → Change visibility):
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner oder auf einem zweiten Rechner zurückspielen (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.
 - **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
-- **Live-Verbindung überwachen**: Safari kann eine tote Verbindung behalten – das Wand-iPad wirkt „online“, aktualisiert aber nicht. Der Server schickt schon alle 25 s ein `ping` (`server/routes/stream.ts`); `src/hooks/live.ts` sollte neu verbinden, wenn es ausbleibt.
 - **Zustandsseite**: letzte Sicherung, Version je Gerät (verpasste Erinnerungen und Ruhezustand stehen schon im Hinweis oben in den Einstellungen).
 
 ### 3. Schneller eintragen

@@ -13,7 +13,7 @@ Vom Nutzer festgelegt. Vor Änderungen an Leiste, Einstellungen, Kalender, Aufga
 - „Mein Tag“ ist der Bereich der Kinder (keine eigene Kinder-App): „Vorlesen“ (eingebaute Sprachausgabe, lokal), Countdown für Vorfreude (`shared/countdown.ts`, `todos/KidCountdown.tsx`; Urlaub, Geburtstage, Ferienbeginn und Termine mit Schalter „Vorfreude“ (`LocalEvent.countdown`), „übermorgen“, „noch N-mal schlafen“, höchstens 3 Wochen voraus (`COUNTDOWN_DAYS`), Schalter `todos.countdown`, anfangs an).
 - Stundenplan mit A/B-Wochen (im Wechsel, „Diese Woche ist A/B“ legt die Startwoche fest). Urlaubstage je Elternteil (= Person mit eigenem Login) in der Urlaubsansicht.
 - Wichtige Nummern: mit Sprechzeiten und Adresse (mehrzeilig), **kein Anruf-Knopf**; Symbol automatisch aus dem Namen (Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑 …) oder selbst gewählt.
-- Design „Kompass“ (Petrol, Kartenpapier, Rot nur für Heute/Jetzt) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
+- Design „Kompass“ (Petrol, Kartenpapier, Rot nur als Markierung für Heute/Jetzt – Knöpfe in der Knopffarbe, Rot bei Knöpfen nur für Löschen) – nicht an Daely angelehnt, Name „Daely“ nie verwenden.
 - **Datenschutz:** Familiendaten verlassen den Rechner nie ungefragt. Alles, was nach draußen geht, ist in README → „Datenschutz“ aufgeführt und abschaltbar; Neues, das Daten nach draußen schickt, ist **standardmäßig aus** und kommt in diese Liste.
 - Repository vorerst **privat**, alles so vorbereiten, dass es später öffentlich werden kann (Checkliste in `docs/BACKLOG.md`).
 - **Zoom bleibt gesperrt** (`user-scalable=no` in `index.html`): kein Auto-Zoom in Eingabefelder, kein versehentliches Vergrößern am Wand-iPad. Größere Schrift kommt über Einstellungen → Anzeige, nicht über Zoom.

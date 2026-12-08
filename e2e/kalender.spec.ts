@@ -209,6 +209,22 @@ test.describe('Kalender', () => {
     for (const b of [n, word]) expect(Math.abs(b!.y + b!.height / 2 - (wd!.y + wd!.height / 2))).toBeLessThan(4); // eine Reihe
   });
 
+  test('Heute-Knopf nach dem Blättern in der Knopffarbe, nicht Rot (Rot = Löschen / Markierung des Tages)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const btn = page.getByRole('button', { name: 'Heute' });
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(btn).toHaveClass(/\bhl\b/);
+    const [color, pill, accent] = await btn.evaluate((el) => {
+      const probe = (v: string) => { const d = document.createElement('i'); d.style.color = `var(${v})`; el.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      return [getComputedStyle(el).color, probe('--pill'), probe('--accent')];
+    });
+    expect(color).toBe(pill);
+    expect(color).not.toBe(accent);
+    await btn.click();
+    await expect(btn).not.toHaveClass(/\bhl\b/);
+  });
+
   test('Termin aus einem Abo mit Link: Knopf „Zu-/Absage in SpielerPlus“ öffnet das Original in neuem Tab', async ({ page }) => {
     await page.setViewportSize(IPAD);
     const start = new Date(); start.setHours(20, 15, 0, 0); // nicht in der Sammelkarte des Tests davor (19 Uhr)

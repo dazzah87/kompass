@@ -89,3 +89,45 @@ describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
     expect(ratio(t['--side-active']!, t['--side']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// Gedimmte und farbige Schrift auf Personenfarben: rechnet mit den Werten aus den CSS-Dateien, für jede Personenfarbe
+const file = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+const rule = (src: string, sel: string) => { const i = src.indexOf(`\n${sel} {`); return i < 0 ? '' : src.slice(i).split('}')[0]!; };
+const mixHex = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
+const pctOf = (theme: string, name: string) => Number(new RegExp(`${name}:\\s*(\\d+)%`).exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
+const opacityOf = (src: string, sel: string) => Number(/opacity:\s*([\d.]+)/.exec(rule(src, sel))?.[1] ?? 1);
+
+describe.each(['light', 'dark', 'wood'])('Schrift auf Personenfarben, Thema %s', (theme) => {
+  const t = tokens(theme);
+  // [Datei, Regel, Hintergrund: Mischanteil der Personenfarbe]
+  const dimmed: [string, string, string][] = [
+    ['calendar.css', '.ag-time small', '--evtint'], ['calendar.css', '.badges .badge.more', '--evtint'],
+    ['calendar.css', '.dn-meta', '--evmix'], ['calendar.css', '.dn-ends', '--evmix'], ['calendar.css', '.dn-who', '--evmix'],
+    ['calendar.css', '.dn-place', '--evmix'], ['school.css', '.tt-cell small', '--evmix'], ['school.css', '.tt-line .tt-n', '--evmix'],
+  ];
+  it.each(dimmed)('%s %s ≥ 4,5:1', (name, sel, mixVar) => {
+    expect(rule(file(name), sel), `${sel} fehlt`).not.toBe('');
+    const op = opacityOf(file(name), sel);
+    for (const p of PASTELS) {
+      const bg = mixHex(p.hex, t['--app']!, pctOf(theme, mixVar));
+      expect(ratio(mixHex(t['--evtext']!, bg, op), bg), p.name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('Restzeit im laufenden Termin (große Schrift) ≥ 3:1', () => {
+    const token = /color:\s*var\((--[\w-]+)\)/.exec(rule(file('calendar.css'), '.dn-left'))?.[1];
+    for (const p of PASTELS) expect(ratio(t[token!]!, mixHex(p.hex, t['--app']!, pctOf(theme, '--evmix'))), p.name).toBeGreaterThanOrEqual(3);
+  });
+  // Kürzel im Kreis: Avatar und Kindergesicht mischen die Personenfarbe mit dem Blatt
+  it.each([['components.css', '.avatar'], ['kidday.css', '.kid-face']])('Kürzel in %s %s ≥ 4,5:1', (name, sel) => {
+    const w = Number(/(\d+)%,\s*var\(--app\)\)/.exec(rule(file(name), sel))?.[1]) / 100;
+    expect(w).toBeGreaterThan(0);
+    for (const p of PASTELS) expect(ratio(t['--on-person']!, mixHex(p.hex, t['--app']!, w)), p.name).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
+  const src = file('settings.css');
+  const colors = [...src.matchAll(/\.prov\.(google|outlook|icloud|ics)\s*\{\s*background:\s*([^;]+);/g)].flatMap((m) => [...m[2]!.matchAll(/#[0-9a-f]{6}/gi)].map((c) => c[0]));
+  expect(colors.length).toBeGreaterThanOrEqual(5);
+  for (const c of colors) expect(ratio('#ffffff', c), c).toBeGreaterThanOrEqual(4.5);
+});

@@ -46,7 +46,8 @@
 .cal-more-ico.open { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .cal-more-ico { transition: none; } }
 .prov { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: var(--fw-heavy); color: #fff; flex: none; font-size: var(--fs-md); }
-.prov.google { background: #4285f4; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #5ac8fa, #007aff); } .prov.ics { background: #8d93a0; } .prov.demo { background: #b8b1ff; color: #3a3f4a; }
+/* Weiße Kürzel ≥ 4,5:1 (theme.test.ts): Anbieterfarben etwas dunkler als die Markenfarben */
+.prov.google { background: #1a73e8; } .prov.outlook { background: #0f6cbd; } .prov.icloud { background: linear-gradient(135deg, #0b74da, #0a5fc2); } .prov.ics { background: #6b7280; } .prov.demo { background: #b8b1ff; color: #3a3f4a; }
 @media (max-width: 760px) { .colors { grid-template-columns: repeat(5, minmax(0, 1fr)); } .color-opt { height: 44px; font-size: 0; } }
 .connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; }
 .btn.connect { justify-content: flex-start; min-height: 52px; gap: var(--space-5); }

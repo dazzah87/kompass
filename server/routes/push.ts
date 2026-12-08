@@ -8,6 +8,7 @@ import { getDb, nowIso, save, uid } from '../store.ts';
 import { publicUser } from '../people.ts';
 import type { PushSub } from '../schema.ts';
 import { pruneDevices, pushFailure, sendToUser, testMessage, vapidKeys } from '../push/send.ts';
+import { pushFailing } from '../../shared/health.ts';
 import { getCheckError, getLastPause } from '../push/service.ts';
 import { macSleepMinutes } from '../macSleep.ts';
 import type { ReminderHealth } from '../../shared/sleep.ts';
@@ -23,7 +24,9 @@ const onCurve = (b64: string): boolean => {
   try { ecdh.computeSecret(Buffer.from(b64, 'base64url')); return true; } catch { return false; }
 };
 const keyOk = (v: unknown, len: number): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(v) && Buffer.from(v, 'base64url').length === len;
-const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt, failedSince: pushFailure(id)?.since ?? null });
+/** „Nicht zugestellt seit …“ erst, wenn es wirklich gestört ist (gleiche Regel wie der Hinweis, shared/health.ts) */
+const failedSince = (id: string) => { const f = pushFailure(id); return f && pushFailing(f) ? f.since : null; };
+const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt, failedSince: failedSince(id) });
 
 /** Anmeldung eines Geraets: PushSubscription.toJSON() aus dem Browser */
 const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown; auth?: unknown }>() };

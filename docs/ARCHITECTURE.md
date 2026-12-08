@@ -48,7 +48,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - **Schreiben:** Änderungen speichert `save()` gebündelt nach 300 ms. Reine Statusfelder (zuletzt abgeglichen, Push zugestellt, Erinnerungen geprüft) nur über `saveLater()` – höchstens alle 10 Min., beim nächsten echten Speichern oder beim Beenden.
 - **Zustand:** `GET /api/health` → `{ok, startedAt}` (angemeldet zusätzlich Version und Git-Stand; Docker-HEALTHCHECK, `npm run service:status`, `scripts/update.sh`).
 - **Sicherungen** (`server/backup.ts`): täglich eine Kopie von `db.json` in `data/backups/` (14 bleiben), vor jedem Datenstand-Update zusätzlich `vor-update-v<N>-….json`. Ist `db.json` defekt, wird sie beiseitegelegt und die neueste lesbare Sicherung geladen.
-- **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist.
+- **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist. Ebenso bei einer Datei ohne bekannte Datenversion (nicht aus Kompass oder beschädigt; `migrate` in `server/migrations.ts`).
 
 ## Rollen
 
@@ -60,14 +60,14 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 
 ## Sicherheit
 
-- Passwörter: scrypt nach OWASP (N=2^17, r=8, p=1), min. 10 Zeichen; ältere Hashes (N=2^15) gelten weiter und werden beim nächsten Login still erneuert (`needsRehash` in `server/passwords.ts`). Sitzungen serverseitig (sha256 des Tokens gespeichert), widerrufbar, gleitende Laufzeit; auch API-Tokens verfallen (1 Jahr ohne Benutzung).
+- Passwörter: scrypt nach OWASP (N=2^17, r=8, p=1), min. 10 Zeichen; ältere Hashes (N=2^15) gelten weiter und werden beim nächsten Login still erneuert (`needsRehash` in `server/passwords.ts`). Die scrypt-Ableitung selbst steht in `server/kdf.ts` (gemeinsam mit der Sicherung am zweiten Ort). Sitzungen serverseitig (sha256 des Tokens gespeichert), widerrufbar, gleitende Laufzeit; auch API-Tokens verfallen (1 Jahr ohne Benutzung).
 - Eingaben: Form je Route zentral (`server/validate.ts`, nur beschriebene Felder), Inhalt in der Route; Fehler immer als `{error}` (`app.onError`), Unerwartetes nur ins Protokoll.
 - `/api/health` ohne Anmeldung nur `{ok, startedAt}`; Version/Git-Stand nur angemeldet.
-- Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD` (OWASP-Werte, stehen im Dateikopf `KOMPASS2` und sind über den Prüfwert geschützt; alte `KOMPASS1`-Dateien bleiben lesbar), eigener Salt/IV je Datei; Rechnen im Hintergrund.
+- Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD` (OWASP-Werte, stehen im Dateikopf `KOMPASS2` und sind über den Prüfwert geschützt; alte `KOMPASS1`-Dateien bleiben lesbar), eigener Salt/IV je Datei; Rechnen im Hintergrund (`server/offsiteCrypto.ts` über `server/kdf.ts`).
 - Eltern-PIN fürs Wand-iPad: scrypt wie Passwörter (alter Hash wird beim nächsten Entsperren erneuert), nicht im Export; Entsperren gebremst wie der Login (5 Fehlversuche ⇒ 1, 2, 4 … Min.); Eltern-Modus nur im Speicher je Sitzung, 2 Min., Server prüft jede geschützte Route (403 `{pin: true}`); Tastenfeld jedes Mal gemischt.
 - Testbetrieb (`KOMPASS_E2E=1`): Routen zum Zurücksetzen gibt es nur dann und nur für Admins.
 - Cookies: HttpOnly, SameSite=Lax, Secure unter HTTPS. CSRF: `Sec-Fetch-Site`/Origin-Prüfung bei Cookie-Schreibzugriffen.
-- Login-Bremse (`server/throttle.ts` Zähler, `server/credentials.ts` Prüfen, `server/clientIp.ts` Adresse): 5 Fehlversuche je Benutzer und Gerät, 30 je Benutzer insgesamt, 20 je IP; Fehlversuche bleiben einen Tag stehen, die Sperre steigt 1, 2, 4 … 60 Min. Ein Fremder sperrt so nur sein eigenes Gerät, nicht das richtige Passwort der Familie. Höchstens 4 Passwort-/PIN-Prüfungen gleichzeitig. `X-Forwarded-For` (letzter Eintrag) gilt nur, wenn die Verbindung von localhost kommt (`tailscale serve`, Caddy) oder mit `TRUST_PROXY=1` aus dem eigenen Netz. Ersteinrichtung: nur je Gerät gebremst, wer direkt am Server-Rechner arbeitet (localhost), nie.
+- Login-Bremse (`server/throttle.ts` Zähler, `server/credentials.ts` Prüfen, `server/clientIp.ts` Adresse): 5 Fehlversuche je Benutzer und Gerät, 30 je Benutzer insgesamt, 20 je IP; Fehlversuche bleiben einen Tag stehen, die Sperre steigt 1, 2, 4 … 60 Min. Ein Fremder sperrt so nur sein eigenes Gerät, nicht das richtige Passwort der Familie. Höchstens 4 Passwort-/PIN-Prüfungen gleichzeitig zugelassen, davon rechnen höchstens 2 zugleich (`server/kdf.ts`, geteilt mit der Sicherung am zweiten Ort). `X-Forwarded-For` (letzter Eintrag) gilt nur, wenn die Verbindung von localhost kommt (`tailscale serve`, Caddy) oder mit `TRUST_PROXY=1` aus dem eigenen Netz. Ersteinrichtung: nur je Gerät gebremst, wer direkt am Server-Rechner arbeitet (localhost), nie.
 - Ersteinrichtung nur mit Einmal-Code (80 Bit) aus dem Server-Log, ebenfalls gebremst; gleichzeitige Anfragen erzeugen nur einen Admin.
 - Sitzungs-Cookies werden bei Nutzung verlängert; widerrufene Sitzungen beenden auch die Live-Verbindung.
 - Feeds: nur `https://`, keine privaten Adressen. Die IP wird **beim Verbindungsaufbau** geprüft (`guardedLookup`, schützt vor DNS-Rebinding), 10 MB-Limit, 15 s ohne Daten bzw. 30 s insgesamt, Weiterleitungen geprüft.
@@ -87,7 +87,7 @@ verplante Urlaubstage. Oberfläche: `src/components/vacation/*` (nur geladen, we
 
 ## Live-Sync
 
-Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab (Token: `server/sync/auth.ts`, Umwandlung: `server/sync/toEvent.ts`, Schreiben: `server/sync/write.ts`); ändert sich etwas, folgt `notify('events')`.
+Online-Kalender: `server/sync/service.ts` fragt jede Minute alle Konten ab (Token: `server/sync/auth.ts`, Umwandlung: `server/sync/toEvent.ts`, Schreiben: `server/sync/write.ts`; bremst ein Anbieter, pausiert der Abgleich je Kalender 2, 4, 8 … 30 Min., `server/sync/backoff.ts`, siehe `docs/SYNC.md`); ändert sich etwas, folgt `notify('events')`.
 
 `save('todos')` → `bus.emit` → SSE-Event `change: todos` → Clients invalidieren passende React-Query-Schlüssel (`src/hooks/live.ts → AFFECTS`).
 Herzschlag: Der Server schickt alle 25 s `ping`; bleibt jedes Lebenszeichen 60 s aus (z. B. Safari nach WLAN-Wechsel oder Ruhezustand, ohne Fehlermeldung), baut die App die Verbindung neu auf – auch sofort beim Aufwachen (`shared/live.ts`).

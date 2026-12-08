@@ -22,12 +22,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Erinnerungen:** Erneuert der Push-Dienst ein Abo, meldet sich das Gerät selbst neu beim Server an.
 
 ### Ausfälle sichtbar
-- **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder ist er mindestens dreimal in Folge und länger als eine Stunde nicht erreichbar (ein kurzer Aussetzer meldet nichts mehr), steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
+- **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder ist er mindestens dreimal in Folge und länger als eine Stunde nicht erreichbar (ein kurzer Aussetzer meldet nichts mehr, auch nicht Stunden später; die Geräteliste folgt derselben Regel), steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
 - **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.
 - **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
 - **Sicherungsordner unlesbar:** Die Statusabfrage meldet das als Fehler der Sicherung, statt selbst zu scheitern. Die Warnung „Kompass kann gerade nicht speichern“ bleibt dabei sichtbar.
 - **Google/Outlook bremst oder ist gestört** (429, 5xx, Kontingent): Kompass pausiert den Abgleich je Kalender 2, 4, 8 … höchstens 30 Minuten (oder so lange, wie der Anbieter verlangt) statt jede Minute weiter zu fragen; der letzte Stand bleibt sichtbar. Der Hinweis am Zahnrad kommt nach 30 Minuten statt nach 2 Stunden.
-- **Kalender-Link mit kaputten Terminen:** Fehlen einem Link Termine, weil sie fehlerhaft sind, steht das jetzt am Kalender („… fehlerhaft und fehlen“), statt still zu verschwinden.
+- **Kalender-Link mit kaputten Terminen:** Fehlen einem Link Termine, weil sie fehlerhaft sind, steht das jetzt am Kalender („… fehlerhaft und fehlen“), statt still zu verschwinden Der Hinweis bleibt bis zum nächsten Abruf des Links stehen, statt je nach angezeigtem Zeitraum zu kommen und zu gehen.
 - **Online-Konto ohne Zugang:** Fehlt einem Google-/Microsoft-Konto das Token, heißt es „Zugang abgelaufen – bitte Konto neu verbinden“ statt eines Absturzes im Abgleich.
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 

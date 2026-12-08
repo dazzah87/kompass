@@ -53,6 +53,8 @@ describe('Zustellung scheitert dauerhaft', () => {
     status = 503;
     await t.call('POST', '/push/test', { cookie: parent.cookie });
     expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing[0]).toMatchObject({ kind: 'unreachable', count: 3 });
+    // noch keine Stunde gestört: die Geräteliste zeigt (wie der Hinweis) noch keinen Fehler
+    expect((await t.call('GET', '/push/subscriptions', { cookie: parent.cookie })).json[0].failedSince).toBeNull();
     status = 201;
     expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(1);
     expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing).toEqual([]);

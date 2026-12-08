@@ -9,6 +9,12 @@ export const CHECK_GRACE_MS = 5 * 60_000;
  *  (eine nächtliche DSL-Trennung soll morgens keinen Fehlalarm geben). Lehnt der Dienst ab (403 …), gleich melden. */
 export const PUSH_GRACE_MS = 60 * 60_000;
 export const PUSH_GRACE_COUNT = 3;
+
+/** Zustellung gilt als gestört: Dienst lehnt ab, oder Netz/Dienst scheitert auch noch eine Stunde nach dem ersten
+ *  Fehlversuch. Nicht „seit einer Stunde her“: ein einzelner Aussetzer nachts (3 Versuche einer Erinnerung) bliebe sonst
+ *  bis zur nächsten geklappten Zustellung als Fehler stehen. Gilt für den Hinweis und die Geräteliste. */
+export const pushFailing = (f: { kind: string; since: string; lastAt: string; count: number }) =>
+  f.kind === 'rejected' || (f.count >= PUSH_GRACE_COUNT && Date.parse(f.lastAt) - Date.parse(f.since) >= PUSH_GRACE_MS);
 /** Ferien so lange nicht aktualisiert (bei Fehler) ⇒ Hinweis; gültig bleiben sie trotzdem */
 export const HOLIDAY_STALE_MS = 7 * 86_400_000;
 
@@ -33,7 +39,7 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
       detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message)}` });
   }
   for (const f of h.failing ?? []) {
-    if (f.kind === 'unreachable' && (f.count < PUSH_GRACE_COUNT || now - Date.parse(f.since) < PUSH_GRACE_MS)) continue;
+    if (!pushFailing(f)) continue;
     out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'info', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
       detail: `Seit ${when(f.since, timeZone)}: ${f.kind === 'rejected' ? f.reason : plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
   }

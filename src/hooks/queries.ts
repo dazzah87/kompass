@@ -27,7 +27,7 @@ export function useProblems(enabled: boolean, admin = false) {
   const accs = useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts, enabled, refetchInterval: 10 * MIN });
   // Sicherung: nur Admins (nur sie kommen an den Mac bzw. die .env)
   const backup = useBackupStatus(enabled && admin);
-  // Erinnerungen: Mac schlief (verpasste) oder schläft von selbst ein
+  // Erinnerungen: verpasste (Rechner schlief), Zustellung scheitert (`failing`), Prüfung scheitert (`checkError`)
   const push = useQuery({ queryKey: ['push-health'], queryFn: api.pushHealth, enabled, refetchInterval: 10 * MIN });
   // Schulferien fehlen ⇒ Aufgaben „an Schultagen“ erschienen auch in den Ferien
   const hol = useQuery({ queryKey: ['holiday-health'], queryFn: familyApi.holidayHealth, enabled, refetchInterval: 30 * MIN });

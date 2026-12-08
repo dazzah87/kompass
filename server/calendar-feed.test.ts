@@ -120,6 +120,9 @@ describe('Kalender-Links', () => {
     expect(ev.map((e) => e.title)).toContain('Training');
     // … fehlt aber nicht mehr still: Hinweis am Kalender, bis der Link wieder sauber ist
     expect(getDb().calendars[0]!.lastError).toMatch(/fehlerhaft und fehlen/);
+    // anderer Zeitraum ohne die kaputten Einträge (z. B. Erinnerungsprüfung): Hinweis bleibt, statt hin und her zu springen
+    await getEvents(new Date('2025-06-01T00:00:00Z'), new Date('2025-06-08T00:00:00Z'));
+    expect(getDb().calendars[0]!.lastError).toMatch(/fehlerhaft und fehlen/);
     body = null;
     invalidate('f1');
     await getEvents(from, to);

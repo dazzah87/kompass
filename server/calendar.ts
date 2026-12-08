@@ -22,6 +22,9 @@ interface CacheEntry { at: number; url: string; data: ParsedIcs }
 const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<CacheEntry | undefined>>();
 
+/** Stände eines Links, an denen ein Lesefehler gefunden wurde */
+const flagged = new WeakSet<CacheEntry>();
+
 function setStatus(src: CalendarSourcePrivate, error: string | null) {
   const changed = src.lastError !== error;
   src.lastError = error;
@@ -88,8 +91,10 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       const entry = await load(src);
       if (!entry) return [];
       const { events, problem } = feedEventsChecked(src, entry, from, to);
-      if (problem && src.lastError !== problem) setStatus(src, problem);
-      else if (!problem && src.lastError && READ_PROBLEMS.includes(src.lastError)) setStatus(src, null);
+      // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
+      // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf
+      if (problem) { flagged.add(entry); if (src.lastError !== problem) setStatus(src, problem); }
+      else if (src.lastError && READ_PROBLEMS.includes(src.lastError) && !flagged.has(entry)) setStatus(src, null);
       // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
       return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
     } catch (e) {

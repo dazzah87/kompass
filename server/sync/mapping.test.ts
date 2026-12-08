@@ -84,4 +84,10 @@ describe('Fehlertexte', async () => {
     expect(errorText(Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }))).toMatch(/nicht erreichbar/);
     expect(errorText(new SyncError('Bitte neu anmelden', 401, true))).toBe('Bitte neu anmelden');
   });
+  it('„neuer Versuch in 1 Minute“ nur beim Abgleich, der wirklich jede Minute läuft', () => {
+    const timeout = Object.assign(new Error('Zeitüberschreitung beim Abruf'), { name: 'TimeoutError' });
+    expect(errorText(timeout, true)).toMatch(/neuer Versuch in 1 Minute/);
+    expect(errorText(timeout)).toMatch(/noch einmal versuchen/);
+    expect(errorText(timeout)).not.toMatch(/Minute/);
+  });
 });

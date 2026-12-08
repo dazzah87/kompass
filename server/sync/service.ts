@@ -54,7 +54,7 @@ export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>)
 }
 
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
-  const msg = error ? errorText(error) : null;
+  const msg = error ? errorText(error, true) : null;
   const changed = acc.lastError !== msg;
   if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;

@@ -104,6 +104,29 @@ describe('Sync mit Google (simuliert)', () => {
     expect([...ids][0]).toMatch(/^[0-9a-f]{64}$/); // Googles erlaubte Zeichen (base32hex)
   });
 
+  it('Termin kam trotz Zeitüberschreitung an: steht sofort im Kalender (kein zweites Anlegen in neuem Formular)', async () => {
+    expect((await t.call('GET', `/events?${range}`, { cookie: admin })).json.some((e: { title: string }) => e.title === 'Training')).toBe(false);
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'POST' && String(input).includes('/calendars/primary/events')) {
+        googleEvents.push({ id: 'neu1', summary: 'Training', start: { dateTime: '2026-12-05T16:00:00Z' }, end: { dateTime: '2026-12-05T17:00:00Z' } });
+        return Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); // angekommen, Antwort verloren
+      }
+      return fakeGoogle(input, init);
+    }));
+    const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-05T16:00:00Z', end: '2026-12-05T17:00:00Z', writeId: 'formular-1234567890ab' };
+    const r = await t.call('POST', '/sync/events', { cookie: admin, body });
+    expect(r.json.error).toMatch(/vielleicht ist der Termin schon da/);
+    expect(r.json.error).not.toMatch(/Minute/);
+    expect((await t.call('GET', `/events?${range}`, { cookie: admin })).json.some((e: { title: string }) => e.title === 'Training')).toBe(true);
+  });
+
+  it('Netzfehler nach Verbinden/Neu laden: kein „neuer Versuch in 1 Minute“ (da wiederholt nichts)', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('fetch failed'))));
+    const r = await t.call('POST', '/sync/accounts/acc1/refresh', { cookie: admin });
+    expect(r.json.error).toMatch(/noch einmal versuchen/);
+    expect(r.json.error).not.toMatch(/Minute/);
+  });
+
   it('zweites Löschen eines schon gelöschten Google-Termins (410) gilt als erledigt', async () => {
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => init?.method === 'DELETE'
       ? Promise.resolve(new Response(JSON.stringify({ error: { message: 'Resource has been deleted' } }), { status: 410 }))

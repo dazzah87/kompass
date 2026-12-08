@@ -35,15 +35,15 @@ export function GeneralSettings() {
         <SetRow title="Wetter anzeigen" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>
         {s.features.weather && <>
         <SetRow title="Einheit"><Seg value={s.tempUnit} onChange={(v) => save.mutate({ tempUnit: v })} options={[['c', '°C'], ['f', '°F']]} /></SetRow>
-        <p style={{ margin: '10px 0' }}><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>
-        <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); if (q.trim()) places.mutate(); }}>
+        <p className="u-my-5"><b>{s.location.name}</b> <span className="muted">({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})</span></p>
+        <form className="addbar u-mt-0" onSubmit={(e) => { e.preventDefault(); if (q.trim()) places.mutate(); }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" aria-label="Wetter-Ort suchen" />
           <button className="btn" type="submit">Suchen</button>
         </form>
         {places.isError && <div className="note err">Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.</div>}
         {places.data?.length === 0 && <div className="note">Kein Ort „{q.trim()}“ gefunden. Mit Postleitzahl versuchen?</div>}
         {places.data?.map((g) => (
-          <button key={`${g.lat},${g.lon}`} className="list-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => pick(g)}>
+          <button key={`${g.lat},${g.lon}`} className="list-item u-full u-left" onClick={() => pick(g)}>
             <div className="grow"><b>{g.name}</b><span className="hint">{g.detail}</span></div>
           </button>
         ))}

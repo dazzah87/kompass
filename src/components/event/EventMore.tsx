@@ -32,7 +32,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
       </button>
       {open && (
         <div className="more-body">
-          {!isRemote && <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          {!isRemote && <div className="field-row u-cols-2">
             <Field label="Wiederholen">
               <select value={f.repeat} onChange={(e) => set({ repeat: e.target.value as EventForm['repeat'] })}>
                 {REPEATS.map((r) => <option key={r} value={r}>{REPEAT_LABEL[r]}</option>)}

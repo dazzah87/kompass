@@ -27,6 +27,13 @@ export const peopleOf = (map: EventPeople, id: string, fallback: string[], serie
 export const scopeOf = (map: EventPeople, id: string, series?: string): PeopleScope =>
   !map[id] && series && map[series] ? 'series' : 'one';
 
+/** „Für wen?“ auf einen Termin anwenden (Kalender-Links und verbundene Konten gleich): Personen und – kommt die Wahl
+ *  von der Serie – `peopleScope: 'series'`. Zum Einmischen in den Termin. */
+export const chosenPeople = (map: EventPeople, id: string, fallback: string[], series?: string): { memberIds: string[]; peopleScope?: 'series' } => ({
+  memberIds: peopleOf(map, id, fallback, series),
+  ...(scopeOf(map, id, series) === 'series' ? { peopleScope: 'series' as const } : {}),
+});
+
 /** Wahl speichern (neues Objekt). Gleich wie ohne Eintrag ⇒ Eintrag weg. Ganze Serie ⇒ Einzelwahlen der Serie fallen weg
  *  (wie „Alle Termine“ in Kalender-Apps). Die Wahl für eine Serie bleibt immer gespeichert – auch gleich wie das Konto –,
  *  damit der Termin mit „Ganze Serie“ wieder öffnet. Räumt Einträge vergangener Termine auf. */

@@ -28,16 +28,16 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal" style={{ width: 'min(680px, 100%)' }}>
+      <div className="modal search-modal">
         <div className="search-box">
           <Search size={22} color="var(--muted)" />
           <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
-          <button className="btn ghost icon" style={{ width: 44, height: 44 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         <div className="results">
-          {q.length < 2 && <p className="hint" style={{ textAlign: 'center' }}>Mindestens 2 Buchstaben eingeben</p>}
-          {res.isFetching && !d && <p className="hint" style={{ textAlign: 'center' }}>Suche …</p>}
-          {empty && <p className="hint" style={{ textAlign: 'center' }}>Nichts gefunden für „{q}“</p>}
+          {q.length < 2 && <p className="hint u-center">Mindestens 2 Buchstaben eingeben</p>}
+          {res.isFetching && !d && <p className="hint u-center">Suche …</p>}
+          {empty && <p className="hint u-center">Nichts gefunden für „{q}“</p>}
           {res.isError && q.length >= 2 && <p className="note err" role="alert">Suche klappt gerade nicht – Kompass-Rechner nicht erreichbar?</p>}
           {!!d?.events.length && <div className="sep">Termine</div>}
           {d?.events.map((e) => (

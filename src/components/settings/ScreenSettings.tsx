@@ -65,7 +65,7 @@ export function ScreenSettings() {
             <NumberInput value={s.display.idleMinutes} min={0} max={120} label="Minuten" onChange={(v) => save.mutate({ display: { idleMinutes: v } })} />
           </SetRow>
         )}
-        <p className="hint" style={{ marginBottom: 0 }}>Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
+        <p className="hint u-mb-0">Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
       </Card>
     </>
   );

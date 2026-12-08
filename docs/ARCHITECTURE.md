@@ -34,9 +34,9 @@
 - **Erinnerungen**: `User.reminders` (Vorlauf, meine/alle), `pushSubs` (Geräte, geheim, je an die Sitzung gebunden – endet sie, endet die Erinnerung), `vapid` (Schlüsselpaar, beim ersten Bedarf erzeugt), `remindersCheckedAt`. Der Server prüft jede Minute (`server/push/service.ts`, Versand `server/push/send.ts`, Logik rein in `shared/reminders.ts`), verschlüsselt nach RFC 8291 mit `node:crypto` (`server/push/crypto.ts`, gegen das RFC-Beispiel getestet) und entfernt Geräte, die der Push-Dienst als abgelaufen meldet (404/410). Ganztags-Termine, Feiertage und Geburtstage erinnern nicht.
 - **Belohnungen** (`rewards`, `redemptions`, `shared/rewards.ts`): Eltern legen fest; Einlösen verbraucht „Sterne zum Einlösen“ (`starTotals` minus Eingelöstes), die Stufen zählen weiter alle. Eingelöstes hält Titel/Preis fest.
 - **contacts** = Wichtige Nummern (`shared/contacts.ts`), Nummer nur Ziffern/Leerzeichen/`+ / - ( )`; Sprechzeiten `hours` und Adresse `address` (mehrzeiliger Text), Symbol `icon` (`''` = automatisch per `contactIcon`). Kein Anruf-Link.
-- **Settings** (`shared/settings.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
+- **Settings** (`shared/settings.ts`, Aufbau und Standardwerte in `shared/settings-types.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (v1 bis `DB_VERSION` in `server/schema.ts`), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (abgeschlossene Schritte 1–20 in `server/migrationsLegacy.ts`) (v1 bis `DB_VERSION` in `server/schema.ts`), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

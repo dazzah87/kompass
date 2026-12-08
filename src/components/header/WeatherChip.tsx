@@ -28,16 +28,16 @@ export function WeatherChip() {
       </button>
       {open && (
         <Popover anchor={open} onClose={() => setOpen(null)} className="wx-pop">
-          <div className="muted" style={{ fontWeight: 700, fontSize: 13 }}>{settings.location.name}</div>
+          <div className="muted u-fw-bold u-fs-sm">{settings.location.name}</div>
           <div className="wx-now">
             <cur.icon size={56} strokeWidth={1.6} color="var(--brass)" />
             <div className="temp">{Math.round(d.current.temp)}°</div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 18 }}>{cur.label}</div>
+              <div className="u-fw-bold u-fs-2xl">{cur.label}</div>
               <div className="hint">Gefühlt {Math.round(d.current.feels)}°</div>
             </div>
           </div>
-          <div className="hint" style={{ display: 'flex', gap: 12, marginTop: 6 }}>
+          <div className="hint u-flex u-gap-6 u-mt-3">
             <span><Droplets size={13} /> {d.daily[0]?.rain ?? 0}%</span><span><Wind size={13} /> {Math.round(d.current.wind)} km/h</span>
             <span><Sunrise size={13} /> {d.sunrise.slice(11, 16)}</span><span><Sunset size={13} /> {d.sunset.slice(11, 16)}</span>
           </div>

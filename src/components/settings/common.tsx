@@ -11,7 +11,7 @@ export function Card({ title, children, hint }: { title: string; children: React
   return (
     <section className="card">
       <div className="card-head"><h2>{title}</h2></div>
-      {hint && <p className="hint" style={{ marginTop: -4 }}>{hint}</p>}
+      {hint && <p className="hint u-mt-n2">{hint}</p>}
       {children}
     </section>
   );

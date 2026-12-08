@@ -56,8 +56,8 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
         {(users.data ?? []).filter((u) => !undo.hidden(`user:${u.id}`)).map((u) => {
           const m = members.find((x) => x.id === u.memberId);
           return (
-            <div className="list-item" key={u.id} style={{ flexWrap: 'wrap' }}>
-              <div className="grow" style={{ minWidth: 170 }}>
+            <div className="list-item u-wrap" key={u.id}>
+              <div className="grow user-info">
                 <b>{m && <><Avatar member={m} size={22} />{' '}</>}{u.displayName} {u.id === me.id && <span className="muted">(du)</span>}</b>
                 <span className="hint">@{u.username}{u.lastLoginAt ? ` · zuletzt ${fmt(new Date(u.lastLoginAt), 'd. MMM')}` : ' · noch nie angemeldet'}</span>
               </div>
@@ -83,11 +83,11 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
       )}
       <Card title="Neues Login" hint={<>Rolle <b>Elternteil</b> für Eltern, <b>Wand-iPad</b> fürs iPad an der Wand (Kinder dürfen abhaken und „Mein Tag“ benutzen, alles andere nach Eltern-PIN – Reiter „Kinder“).</>}>
         <form onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-          <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="field-row u-cols-2">
             <Field label="Benutzername"><input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase() })} autoCapitalize="none" autoCorrect="off" placeholder="z. B. nutzer1" /></Field>
             <Field label="Anzeigename"><input value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} placeholder="z. B. Nutzer 1" /></Field>
           </div>
-          <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="field-row u-cols-2">
             <Field label="Rolle">
               <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}>
                 {(Object.keys(ROLE_LABEL) as Role[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}

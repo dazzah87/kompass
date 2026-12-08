@@ -2,7 +2,7 @@
 // Lesen von iCal-Text: server/ical.ts
 import { calendarMembers } from '../shared/calendarMembers.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
-import { peopleOf, scopeOf } from '../shared/eventPeople.ts';
+import { chosenPeople } from '../shared/eventPeople.ts';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
 import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { birthdayEvents } from './birthdays.ts';
@@ -91,10 +91,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       if (problem && src.lastError !== problem) setStatus(src, problem);
       else if (!problem && src.lastError === FEED_TRUNCATED) setStatus(src, null);
       // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
-      return events.map((e) => ({
-        ...e, memberIds: peopleOf(db.eventPeople, e.id, e.memberIds, e.series),
-        ...(scopeOf(db.eventPeople, e.id, e.series) === 'series' ? { peopleScope: 'series' as const } : {}),
-      }));
+      return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
       setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden');

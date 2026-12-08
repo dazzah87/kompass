@@ -2,6 +2,7 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt.
 import { withPin } from './lib/pinGate';
 import { markContact } from './lib/contact';
+import { fetchWithin, timeoutFor } from './lib/timeout';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
@@ -37,9 +38,10 @@ export const client = hc<ApiType>('/api', {
     // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
     // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
     // eigenen Stand mitschicken: Einstellungen → Verwaltung → Zustand zeigt die Version je Gerät
+    // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
     const headers = new Headers(init?.headers);
     if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
-    return withPin(() => fetch(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) })
+    return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
       .then((res) => { markContact(); return res; }));
   },
 });
@@ -68,7 +70,7 @@ export const api = {
   // Anmeldung
   authStatus: () => ok(client.auth.status.$get()),
   /** Liegt ausserhalb der Routen (ohne Anmeldung, auch fuer den Dienst-Check) */
-  health: async () => (await read(await fetch('/api/health'))) as { ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string },
+  health: async () => (await read(await fetchWithin('/api/health'))) as { ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string },
   setup: (b: { setupCode: string; username: string; displayName: string; password: string }) => ok(client.auth.setup.$post({ json: b })),
   login: (username: string, password: string) => ok(client.auth.login.$post({ json: { username, password } })),
   logout: () => ok(client.auth.logout.$post()),
@@ -107,7 +109,7 @@ export const api = {
   deleteMember: (id: string) => ok(client.members[':id'].$delete({ param: { id } })),
   /** Foto: rohe Bilddaten statt JSON */
   uploadPhoto: async (id: string, photo: Blob) =>
-    (await read(await fetch(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }))) as Member,
+    (await read(await fetchWithin(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }, timeoutFor('PUT')))) as Member,
   deletePhoto: (id: string) => ok(client.members[':id'].photo.$delete({ param: { id } })),
 
   // Kalender

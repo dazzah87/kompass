@@ -5,7 +5,7 @@ import { Modal } from './ui';
 export function KioskGuide({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Wand-iPad einrichten" onClose={onClose}>
-      <p className="hint" style={{ marginTop: 0 }}>Fünf Schritte, damit Kompass als Familien-Display den ganzen Tag läuft.</p>
+      <p className="hint u-mt-0">Fünf Schritte, damit Kompass als Familien-Display den ganzen Tag läuft.</p>
       <ol className="kiosk-steps">
         {KIOSK_STEPS.map((s) => <li key={s.title}><b>{s.title}</b><span className="hint">{s.how}</span></li>)}
       </ol>

@@ -79,9 +79,9 @@ export function Modal({ title, onClose, children, color, wide }: { title: ReactN
     <dialog ref={ref} className="modal-bg" aria-labelledby={id} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       {/* Farbe der Person als gerader Streifen oben – vom runden Rand sauber abgeschnitten (kein Bogen über dem Fenster) */}
       <div className={`modal${wide ? ' wide' : ''}`} style={color ? { background: `linear-gradient(${color} 0 6px, var(--app) 0)` } : undefined}>
-        <div className="row sp" style={{ marginBottom: 16, flexWrap: 'nowrap' }}>
+        <div className="row sp u-mb-8 u-nowrap">
           <h3 id={id}>{title}</h3>
-          <button className="btn ghost icon" style={{ width: 44, height: 44 }} onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         {children}
       </div>

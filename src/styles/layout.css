@@ -58,6 +58,7 @@
 .hdr-title > :not(.clock):not(.bar) { font-weight: var(--fw-medium); color: var(--muted); }
 .hdr-title .sec { font-size: 0.55em; color: var(--muted); }
 .hdr-ctrl { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-5); }
+.hdr-ctrl.hdr-date { height: 40px; }
 .hdr-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); }
 .hdr-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 var(--space-2); flex: none; }
 /* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – voll in Messing wie der Neu-Knopf und der Ring im Logo:

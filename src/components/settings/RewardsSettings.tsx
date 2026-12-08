@@ -46,7 +46,7 @@ export function RewardsSettings() {
           <button key={p.title} type="button" className="btn ghost sm" onClick={() => add.mutate([p])} aria-label={`Vorschlag übernehmen: ${p.title}`}>{p.icon} {p.title} · {p.cost} ⭐</button>
         ))}
       </div>
-      {(open.length > 0 || done.length > 0) && <h3 style={{ margin: '16px 0 6px', fontSize: 15 }}>Eingelöst</h3>}
+      {(open.length > 0 || done.length > 0) && <h3 className="u-mt-8 u-mb-3 u-fs-base">Eingelöst</h3>}
       {[...open, ...done].map((r) => (
         <div key={r.id} className="reward-row" style={r.doneAt ? { opacity: 0.55 } : undefined}>
           <span className="grow">{r.icon} <b>{r.title}</b> · {name(r.memberId)} · {new Date(r.at).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}{r.doneAt ? ' · erfüllt' : ''}</span>

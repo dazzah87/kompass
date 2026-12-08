@@ -33,5 +33,5 @@ body:
     id: log
     attributes:
       label: Log-Auszug (optional)
-      description: "`tail -50 ~/Library/Logs/Kompass/server.log` – vorher persönliche Daten entfernen"
+      description: "Mac: `tail -50 ~/Library/Logs/Kompass/server.log`, Linux: `tail -50 /var/log/kompass/server.log` – vorher persönliche Daten entfernen"
       render: text

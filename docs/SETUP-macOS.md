@@ -2,6 +2,7 @@
 
 Der Mac ist der Server: Er speichert alle Daten, holt die Kalender ab und liefert die App ans iPad und an die iPhones.
 Ideal ist ein Mac, der dauerhaft läuft (z. B. Mac mini). Ein MacBook geht auch, solange es nicht schläft.
+Läuft Kompass stattdessen auf einem Linux-Server ([SETUP-Linux.md](SETUP-Linux.md)), dient der Mac nur noch zum Testen – ohne echte Daten: `DATA_DIR=./data-test npm run dev`.
 
 **Projektordner:** `~/Developer/Kompass` (also `/Users/<dein Benutzername>/Developer/Kompass`).
 Alle Befehle in dieser Anleitung werden dort ausgeführt; dort liegen auch die Familiendaten (`data/`) und `.env`.
@@ -50,7 +51,7 @@ Alternativ im Terminal: `sudo pmset -c sleep 0` (nur am Netzteil).
 
 1. Im Browser am Mac `http://localhost:8787` öffnen, Einrichtungscode eingeben und den **Superadmin** anlegen.
 2. Einstellungen → Schalter **Erweitert** → **Verwaltung** → **Logins**:
-   - für dich und deine Frau je ein Login mit Rolle **Elternteil** (legt automatisch eure Person an),
+   - für jeden Elternteil ein Login mit Rolle **Elternteil** (legt automatisch eure Person an),
    - für das iPad ein Login mit Rolle **Wand-Display**.
 3. Einstellungen → **Familie** → Person hinzufügen, z. B. ein Kind ohne eigene E-Mail (ohne Login). Seine Termine tragt ihr im Dashboard ein und wählt bei „Für wen?“ diese Person aus.
 4. Die Beispieldaten unter Einstellungen → **Kalender** → „Kalender für die ganze Familie“ ausschalten, sobald echte Kalender verbunden sind.
@@ -95,7 +96,7 @@ Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und
 Safari → Adresse → mit dem eigenen Login anmelden → Teilen → **Zum Home-Bildschirm**.
 Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kalender-Konten.
 
-**Erinnerungen** (Mitteilung kurz vor Terminen, iOS ab 16.4): Kompass **vom Home-Bildschirm** öffnen → Einstellungen → Konto → Erinnerungen → **Einschalten** → „Erlauben“ tippen → **Test senden**. Klappt nur über die https-Adresse (Tailscale, Schritt 4). Vorlauf (z. B. 15 Min.) und „Meine/Alle“ gelten für alle Geräte dieses Logins. Der Mac muss wach sein – er verschickt die Erinnerungen.
+**Erinnerungen** (Mitteilung kurz vor Terminen): Kompass **vom Home-Bildschirm** öffnen → Einstellungen → Konto → Erinnerungen → **Einschalten** → „Erlauben“ tippen → **Test senden**. Klappt nur über die https-Adresse (Tailscale, Schritt 4). Vorlauf (z. B. 15 Min.) und „Meine/Alle“ gelten für alle Geräte dieses Logins. Der Mac muss wach sein – er verschickt die Erinnerungen.
 
 ## 7. Kalender verbinden (bis zu 5 pro Person)
 

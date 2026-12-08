@@ -1,7 +1,7 @@
 # Kompass – Arbeitsanweisung für Claude
 
 Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript: React-PWA (`src/`), Node/Hono-Server (`server/`), gemeinsame Typen/Logik (`shared/`). Daten in `data/db.json` – echte Familiendaten, für Claude gesperrt (`.claude/settings.json`).
-Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst (Linux-Server: systemd, `docs/SETUP-Linux.md`); Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten: Deutsch, knapp, ohne Fachjargon.
+Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`, systemd-Dienst, nur über Tailscale (https) – `docs/SETUP-Linux.md`. Der **Mac** (`~/Developer/Kompass`, zsh, Homebrew) dient nur zum Testen (`DATA_DIR=./data-test npm run dev`); sein launchd-Dienst ist aus und bleibt als Rückfall. Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten: Deutsch, knapp, ohne Fachjargon.
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` – vor Änderungen in diesen Bereichen lesen.
 
 ## Befehle
@@ -9,7 +9,7 @@ Nutzer: **macOS** (zsh, Homebrew), `~/Developer/Kompass`, launchd-Dienst (Linux-
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
-- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): `cd ~/Developer/Kompass && npm run update` (`scripts/update.sh`)
+- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `cd /opt/kompass && npm run update` als root aus, `scripts/update.sh`)
 
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |

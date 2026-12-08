@@ -40,7 +40,7 @@ export const BACKUP_STALE_MS = 2 * 86_400_000;
 
 /** Speichern klappt nicht (immer) – sonst nur wenn eingerichtet: Fehler oder seit 2 Tagen keine neue Sicherung */
 export function backupProblem(s: BackupStatus | undefined, now = Date.now()): Problem | null {
-  if (s?.saveError) return { id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern', detail: `Änderungen gehen beim Neustart des Macs verloren. Ursache: ${s.saveError}` };
+  if (s?.saveError) return { id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern', detail: `Änderungen gehen beim nächsten Neustart von Kompass verloren. Ursache: ${s.saveError}` };
   if (s?.restoredFrom) return { id: 'restored', action: 'data', title: 'Daten aus einer Sicherung geladen', detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.` };
   if (s?.localError) return { id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht', detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}` };
   if (!s?.configured) return null;

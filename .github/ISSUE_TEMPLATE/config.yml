@@ -5,4 +5,7 @@ contact_links:
     about: Bitte nicht öffentlich – hier privat melden.
   - name: Einrichtung & Anleitung
     url: https://github.com/dazzah87/kompass/blob/main/docs/SETUP-macOS.md
-    about: Installation, Autostart, Fernzugriff, Kalender verbinden
+    about: Installation am Mac, Autostart, Fernzugriff, Kalender verbinden
+  - name: Einrichtung auf einem Linux-Server
+    url: https://github.com/dazzah87/kompass/blob/main/docs/SETUP-Linux.md
+    about: Seedbox oder VPS mit systemd und Tailscale

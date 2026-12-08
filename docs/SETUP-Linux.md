@@ -82,14 +82,14 @@ Keine Ports freigeben, kein `tailscale funnel`.
 
 ## 6. Umzug vom Mac
 
-1. Am Mac: `cd ~/Developer/Kompass && npm run service:stop` (ab jetzt keine Änderungen mehr am Mac).
+1. Am Mac: `cd ~/Developer/Kompass && npm run service:remove` (ab jetzt keine Änderungen mehr am Mac; die Daten bleiben, zurück jederzeit mit `npm run service:install`). **`service:stop` reicht nicht:** Der Dienst startet sonst bei der nächsten Anmeldung am Mac wieder und gleicht dann mit altem Stand Kalender ab und verschickt Erinnerungen – doppelt zum Server.
 2. `data/` (und `.env`, falls vorhanden) auf den Server kopieren, z. B. über Tailscale:
    ```bash
    rsync -a ~/Developer/Kompass/data/ root@seedbox:/opt/kompass/data/
    ```
 3. Auf dem Server: `cd /opt/kompass && npm run service:install` (übernimmt die Daten für den Dienst-Nutzer).
 4. Auf dem Wand-iPad und den iPhones die **neue https-Adresse** öffnen, anmelden und neu zum Home-Bildschirm hinzufügen. Erinnerungen dort neu einschalten (Einstellungen → Konto).
-5. Läuft alles ein paar Tage: am Mac `npm run service:remove`.
+5. Der Mac kann danach zum Testen dienen, ohne echte Daten: `DATA_DIR=./data-test npm run dev`.
 
 ## Aktualisieren
 
@@ -98,6 +98,8 @@ cd /opt/kompass && npm run update
 ```
 
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
+
+**Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
 
 ## Sicherung
 
@@ -111,7 +113,7 @@ BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
 Danach `npm run service:install`. Der Ordner liegt noch auf demselben Server – also von dort regelmäßig wegholen, z. B. am Mac (Terminal, einmal `crontab -e`):
 
 ```bash
-0 9 * * * rsync -a root@seedbox:/srv/kompass-sicherung/ "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
+0 9 * * * rsync -a sicherung@seedbox:/srv/kompass-sicherung/ "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
 ```
 
-Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+`sicherung` ist ein eigener Nutzer auf dem Server, der den Ordner nur lesen darf – nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.

@@ -12,16 +12,16 @@ Kompass kann Termine **direkt** in Google, Outlook/Hotmail und iCloud anlegen, �
 | Nur lesen | geheimer iCal-Link | keine (siehe SETUP-macOS.md) |
 
 Google und Microsoft erlauben Schreibzugriff nur über einen **eigenen Zugang** (Client-ID + Secret), den du einmal kostenlos anlegst.
-Die Zugangsdaten liegen nur in `.env` auf dem Mac; Anmelde-Tokens nur in `data/db.json` (nie in Antworten oder Sicherungen).
+Die Zugangsdaten liegen nur in `.env` auf dem Kompass-Server; Anmelde-Tokens nur in `data/db.json` (nie in Antworten oder Sicherungen).
 
 ## 0. Adresse festlegen
 
 Google/Microsoft schicken dich nach der Anmeldung an eine **feste Adresse** zurück. Zwei Wege:
 
-- **Einfach:** Konten immer **am Mac** im Browser unter `http://localhost:8787` verbinden. Dann gilt
+- **Einfach (nur wenn Kompass auf dem Mac läuft):** Konten **am Mac** im Browser unter `http://localhost:8787` verbinden. Dann gilt
   `http://localhost:8787/api/sync/oauth/google/callback` bzw. `…/microsoft/callback`.
-- **Von überall (iPad/iPhone):** in `.env` `PUBLIC_URL=https://mac-mini.tailxxxx.ts.net` setzen (Adresse aus `tailscale serve status`).
-  Dann gilt `https://mac-mini.tailxxxx.ts.net/api/sync/oauth/google/callback` usw.
+- **Von überall (iPad/iPhone):** in `.env` `PUBLIC_URL=https://kompass.tailxxxx.ts.net` setzen (Adresse aus `tailscale serve status`).
+  Dann gilt `https://kompass.tailxxxx.ts.net/api/sync/oauth/google/callback` usw.
 
 Die genauen Adressen zeigt Kompass als Admin unter Einstellungen → **Kalender** → bei der Person **Kalender verbinden**.
 

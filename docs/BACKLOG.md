@@ -73,7 +73,7 @@ Beim Umstellen (Settings → General → Change visibility):
 
 ### 6. Umzug auf einen gemieteten Server (VPS)
 - Bevorzugt kleiner VPS in Deutschland (Debian, monatlich kündbar); Seedbox nur mit root und wenn Dauerprogramme erlaubt sind.
-- Umfang: Linux-Anleitung (analog zu SETUP-macOS), Installationsskript (Node 26 LTS, Dienst, Tailscale), nächtliche Sicherung von `data/`. Docker-Variante existiert (`docker-compose.yml`).
+- Erledigt: Linux-Anleitung `docs/SETUP-Linux.md` (Node 26 LTS, systemd-Dienst über `npm run service:install`, Tailscale, Umzug, Sicherung). Docker-Variante existiert (`docker-compose.yml`).
 - **Beim Umzug beachten:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).
 - **Grundsatz:** weiter **nur über Tailscale** erreichbar, nicht offen ins Internet (siehe `SECURITY.md`). Dafür braucht es **keine Domain** – Tailscale liefert die https-Adresse `*.ts.net`. Der Gratis-Tarif reicht (bis 6 Personen, Geräte unbegrenzt; Stand 12/2026).
 - **Optionen (Preise Stand 7.12.2026):**

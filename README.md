@@ -82,6 +82,7 @@ Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Su
 Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
 
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
+Auf einem Linux-Server (Debian, z. B. Seedbox oder VPS), der rund um die Uhr läuft: **[docs/SETUP-Linux.md](docs/SETUP-Linux.md)**.
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
 **Update** (holt, baut, startet neu und prüft, dass die neue Version antwortet):
@@ -96,7 +97,7 @@ cd ~/Developer/Kompass && npm run update
 | Befehl | Zweck |
 |---|---|
 | `npm run update` | auf die neueste Version aktualisieren (holen, bauen, Dienst neu starten, prüfen) |
-| `npm run service:install` | als macOS-Dienst starten (Autostart, Neustart nach Absturz) |
+| `npm run service:install` | als Dienst starten (macOS: launchd, Linux: systemd; Autostart, Neustart nach Absturz) |
 | `npm run service:status` / `service:stop` / `service:start` | prüfen, anhalten, wieder starten |
 | `npm run service:remove` | Autostart ganz entfernen |
 | `npm run reset-password -- admin` | ausgesperrt? Fragt das neue Passwort verdeckt ab (Dienst vorher anhalten) |

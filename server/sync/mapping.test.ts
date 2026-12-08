@@ -85,6 +85,8 @@ describe('Fehlertexte', async () => {
   const { SyncError, errorText } = await import('./adapter');
   it('übersetzt Netzfehler, behält eigene Meldungen', () => {
     expect(errorText(new TypeError('fetch failed'))).toMatch(/nicht erreichbar/);
+    // Programmfehler bleiben sichtbar statt als Netzfehler zu verschwinden
+    expect(errorText(new TypeError("Cannot read properties of undefined (reading 'id')"))).toMatch(/Cannot read properties/);
     expect(errorText(Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }))).toMatch(/nicht erreichbar/);
     expect(errorText(new SyncError('Bitte neu anmelden', 401, true))).toBe('Bitte neu anmelden');
   });

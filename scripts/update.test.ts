@@ -18,10 +18,10 @@ function publish(flag?: string) {
   if (flag) writeFileSync(join(dev, flag), 'x'); else writeFileSync(join(dev, 'ok.txt'), String(Date.now()));
   git(dev, 'add', '-A'); git(dev, 'commit', '-qm', `neu ${flag ?? 'ok'}`); git(dev, 'push', '-q', 'origin', 'HEAD:main');
 }
-function update() {
+function update(uid = '1000') {
   const r = spawnSync('bash', ['scripts/update.sh'], {
     cwd: work, encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0' },
+    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid },
   });
   return { code: r.status, out: r.stdout + r.stderr };
 }
@@ -34,6 +34,7 @@ beforeEach(() => {
   // (Zeitstempel ganze Sekunde + mehr als 1 s: sonst liegt „v25“ gelegentlich vor dem Update-Beginn in ms und wird übersprungen)
   // npm run restore: wird nur mitprotokolliert
   exe(join(root, 'bin', 'npm'), [
+    'echo "$*" >> "$HOME/npm-calls"',
     '[ "$1 $2" = "run restore" ] && { echo "$4" >> "$HOME/restored"; exit 0; }',
     '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; t=$(date +%s); touch "data/backups/vor-update-v26-$(( t * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( t * 1000 + 1500 )).json"; }',
     '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
@@ -55,6 +56,16 @@ beforeEach(() => {
 });
 
 describe('npm run update', () => {
+  it('als root ohne Installationsskripte der Pakete, als normaler Nutzer wie gewohnt', () => {
+    publish();
+    expect(update('0').code).toBe(0);
+    const calls = () => execFileSync('cat', [join(root, 'npm-calls')], { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('ci'));
+    expect(calls()).toEqual(['ci --no-fund --no-audit --ignore-scripts']);
+    publish();
+    expect(update().code).toBe(0);
+    expect(calls()[1]).toBe('ci --no-fund --no-audit');
+  });
+
   it('neue Version läuft ⇒ bleibt', () => {
     publish();
     const before = git(work, 'rev-parse', 'HEAD');

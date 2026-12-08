@@ -74,7 +74,7 @@ export const authRoutes = new Hono<Env>()
     const r = resolve(c);
     if (r) {
       getDb().sessions = getDb().sessions.filter((s) => s.id !== r.session.id);
-      save();
+      save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte
     }
     clearSessionCookie(c);
     return ok(c);
@@ -131,7 +131,7 @@ export const authRoutes = new Hono<Env>()
   .delete('/me/sessions/:id', (c) => {
     const me = c.get('user');
     getDb().sessions = getDb().sessions.filter((s) => !(s.userId === me.id && s.id === c.req.param('id')));
-    save();
+    save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte
     return ok(c);
   })
   .post('/me/tokens', requireRole('admin', 'member'), notWall, json({ name: f.string() }), (c) => {

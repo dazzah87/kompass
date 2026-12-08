@@ -34,10 +34,10 @@ Host github-kompass
 EOF
 git clone github-kompass:dazzah87/kompass.git /opt/kompass
 cd /opt/kompass
-npm ci && npm run build
+npm ci --ignore-scripts && npm run build
 ```
 
-Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`.
+Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. `--ignore-scripts`: Installationsskripte der Pakete laufen so nicht als root (Kompass braucht keine); `npm run update` macht das als root genauso.
 Bitte nicht unter `/root` oder einem Home-Ordner ablegen – dort kann der Dienst-Nutzer nicht lesen.
 
 ## 3. Einstellungen (`.env`)

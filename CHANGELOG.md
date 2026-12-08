@@ -4,6 +4,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Sicherheit und Betrieb
+- **Anmelde-Cookie und HSTS:** Mit `PUBLIC_URL=https://…` immer als „nur über https“ gesetzt – unabhängig davon, ob der Proxy `X-Forwarded-Proto` mitschickt.
+- **Update als root** (`kompass-update`): Installationsskripte der Pakete laufen nicht mehr (`npm ci --ignore-scripts`).
+- **iCloud/CalDAV:** Das Passwort folgt Weiterleitungen nur zum eingetragenen Server und dessen Unteradressen (bei iCloud zu `*.icloud.com`), nicht mehr zu Nachbarn derselben Domain.
+- **Sicherung am zweiten Ort:** Lässt sich eine alte Kopie nicht löschen, zählt die neue trotzdem als geklappt (nur ein Protokolleintrag statt Fehler am Zahnrad).
+- **Eltern-PIN** festlegen oder entfernen erreicht das Wand-iPad sofort.
+- **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
+
 ## 0.4.0 – 2026-12-08
 
 Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abendmodus, Zustand unter Verwaltung und Erinnerungen aus Google – dazu die Fehler aus dem Review vor dem Release behoben.

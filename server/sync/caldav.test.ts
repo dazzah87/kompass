@@ -105,6 +105,11 @@ describe('CalDAV / iCloud', () => {
     expect(sameSite(new URL('https://caldav.icloud.com.evil.example/x'), 'https://caldav.icloud.com')).toBe(false);
     expect(sameSite(new URL('https://evil.example/x'), 'https://cloud.example.org')).toBe(false);
     expect(sameSite(new URL('https://dav.example.org/x'), 'https://example.org')).toBe(true);
+    // Nachbarn derselben Elterndomain nicht (vorher: alle *.example.org)
+    expect(sameSite(new URL('https://mail.example.org/x'), 'https://cloud.example.org')).toBe(false);
+    expect(sameSite(new URL('https://p1.cloud.example.org/x'), 'https://cloud.example.org')).toBe(true);
+    expect(sameSite(new URL('https://www.icloud.com/x'), 'https://caldav.icloud.com')).toBe(true);
+    expect(sameSite(new URL('https://evilicloud.com/x'), 'https://caldav.icloud.com')).toBe(false);
   });
 
   it('folgt keiner Weiterleitung zu fremden Servern (Passwort bleibt geheim)', async () => {

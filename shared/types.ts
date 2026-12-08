@@ -63,7 +63,7 @@ export interface ReminderPrefs {
 }
 
 /** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */
-export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null }
+export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null; /** zuletzt nicht zugestellt, seit … (sonst null) */ failedSince?: string | null }
 
 /** Nur serverseitig */
 export interface UserPrivate extends User {

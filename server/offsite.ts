@@ -147,8 +147,9 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
 export function offsiteStatus(): BackupStatus {
   const cfg = config();
   if (!cfg) return { configured: false, dir: null, lastOkAt: null, lastError: null };
-  const newest = listOffsite(cfg.dir)[0];
-  const lastOkAt = newest ? new Date(statSync(join(cfg.dir, newest)).mtimeMs).toISOString() : null;
-  return { configured: true, dir: cfg.dir, lastOkAt, lastError };
+  try { // Ordner unlesbar (z. B. kein Zugriff, Datei statt Ordner): als Fehler melden, nicht die ganze Statusabfrage scheitern lassen
+    const newest = listOffsite(cfg.dir)[0];
+    return { configured: true, dir: cfg.dir, lastOkAt: newest ? new Date(statSync(join(cfg.dir, newest)).mtimeMs).toISOString() : null, lastError };
+  } catch (e) { return { configured: true, dir: cfg.dir, lastOkAt: null, lastError: `Ordner für die Sicherung nicht lesbar: ${(e as Error).message}` }; }
 }
 

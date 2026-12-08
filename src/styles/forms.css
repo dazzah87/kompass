@@ -16,6 +16,7 @@
 .hint { font-size: var(--fs-md); color: var(--muted); line-height: 1.45; }
 .note { font-size: var(--fs-md); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--soft); margin: var(--space-4) 0; }
 .note.ok { color: var(--ok); } .note.err { color: var(--danger); }
+.hint.err { color: var(--danger); }
 .secret { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); word-break: break-all; background: var(--soft); padding: var(--space-5) var(--space-6); border-radius: var(--radius-md); -webkit-user-select: all; user-select: all; }
 /* Fenster und „Mein Tag“ sind <dialog> (showModal, oberste Ebene): Browser-Vorgaben für <dialog> aufheben,
    der Dialog selbst ist die abgedunkelte Fläche (daneben tippen schließt), ::backdrop bleibt durchsichtig */

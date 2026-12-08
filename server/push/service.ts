@@ -30,6 +30,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
   const { from, to } = eventWindow(last, now);
   let events: Awaited<ReturnType<typeof getEvents>>, due: ReturnType<typeof dueReminders>, todos: ReturnType<typeof dueTodoReminders>;
+  let weekly: typeof users, monday: string | null, week: typeof events;
   const kids = kidIds();
   try {
     // erledigte Wiederkehr-Aufgaben erst wieder öffnen – sonst fehlt morgens die Erinnerung, wenn kein Gerät
@@ -39,6 +40,11 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     await notePause(users, last, now, kids);
     due = dueReminders(events, users, last, now, kids);
     todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, freeFor);
+    // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar.
+    // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
+    weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
+    monday = weekly[0] ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
+    week = monday ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ))) : [];
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
     if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
@@ -48,14 +54,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ), true)),
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo), true)),
   ];
-  // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar
-  const weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
-  const [firstWeekly] = weekly;
-  const monday = firstWeekly ? previewDue(last, now, TZ, firstWeekly.reminders.weeklyAt) : null;
-  if (monday) {
-    const week = await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)));
-    sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
-  }
+  if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
   if (sends.length) save();
   await Promise.allSettled(sends);
   return sends.length;
@@ -78,10 +77,25 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
   console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }
 
+/** Scheitert die Prüfung (seit wann, zuletzt woran) – nur im Speicher; für den Hinweis am Zahnrad */
+let checkError: { since: string; message: string } | null = null;
+export const getCheckError = () => checkError;
+/** Eine Runde mit Buchführung: Fehler merken (sonst merkt niemand, dass jede Minute scheitert), Erfolg löscht ihn */
+export async function runCheck(check: () => Promise<unknown> = checkReminders): Promise<void> {
+  try {
+    await check();
+    checkError = null;
+  } catch (e) {
+    const message = (e as Error).message.slice(0, 200); // begrenzt: geht an alle Eltern-Logins
+    checkError = { since: checkError?.since ?? new Date().toISOString(), message };
+    console.warn(`Erinnerungen: ${message}`);
+  }
+}
+
 let timer: NodeJS.Timeout | null = null;
 export function startReminders() {
   if (timer) return;
-  const tick = () => checkReminders().catch((e) => console.warn(`Erinnerungen: ${(e as Error).message}`));
+  const tick = () => runCheck();
   // kurz nach jeder vollen Minute pruefen, damit „14:15“ auch um 14:15 ankommt
   const align = () => { timer = setTimeout(() => { void tick(); align(); }, 60_000 - (Date.now() % 60_000) + 2_000); };
   align();

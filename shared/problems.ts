@@ -6,8 +6,8 @@ export const STALE_MS = 2 * 3600_000;
 
 export interface Problem {
   id: string;
-  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Verwaltung (Daten & Sicherung); sleep = am Mac beheben (kein Knopf) */
-  action: 'reconnect' | 'look' | 'data' | 'sleep';
+  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Familie ansehen; data = → Verwaltung (Daten & Sicherung); sleep = am Mac beheben, info = nur Hinweis (beide ohne Knopf) */
+  action: 'reconnect' | 'look' | 'data' | 'sleep' | 'info';
   title: string;
   detail: string;
   provider?: 'google' | 'microsoft';

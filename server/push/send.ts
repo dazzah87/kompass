@@ -20,6 +20,17 @@ let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', sig
 /** Fuer Tests: Versand abfangen */
 export const setSender = (s: Sender) => { sender = s; };
 
+/** Zuletzt gescheiterte Zustellung je Gerät (nur im Speicher; bis zur nächsten geklappten) – für den Hinweis am Zahnrad */
+const failures = new Map<string, { since: string; reason: string }>();
+const fail = (sub: PushSub, reason: string): 'failed' => {
+  failures.set(sub.id, { since: failures.get(sub.id)?.since ?? nowIso(), reason });
+  console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${reason}`);
+  return 'failed';
+};
+/** Geräte, an die zuletzt nichts zugestellt werden konnte */
+export const pushFailure = (subId: string) => failures.get(subId) ?? null;
+export const resetPushFailures = () => failures.clear();
+
 /** Schickt eine Nachricht an ein Geraet. gone = Abo ist abgelaufen und wurde entfernt. */
 export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | 'failed'> {
   let status: number;
@@ -35,15 +46,13 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
       },
     }));
   } catch (e) {
-    console.warn(`Erinnerung an ${sub.device} nicht zugestellt: ${(e as Error).message}`);
-    return 'failed';
+    return fail(sub, (e as Error).message);
   }
   const db = getDb();
   // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
-  if (status === 404 || status === 410) { db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
-  if (status >= 200 && status < 300) { sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
-  console.warn(`Erinnerung an ${sub.device}: Push-Dienst antwortet ${status}`);
-  return 'failed';
+  if (status === 404 || status === 410) { failures.delete(sub.id); db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
+  if (status >= 200 && status < 300) { failures.delete(sub.id); sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
+  return fail(sub, `Push-Dienst antwortet ${status}`);
 }
 
 /** Geraete ohne gueltige Anmeldung (abgemeldet, Passwort geaendert, abgelaufen) oder von Wand-Display-Logins entfernen */

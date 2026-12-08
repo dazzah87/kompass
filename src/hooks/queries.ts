@@ -4,8 +4,10 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { addDays, startOfDay } from 'date-fns';
 import { backupProblem, findProblems } from '../../shared/problems';
 import { sleepProblems } from '../../shared/sleep';
+import { deliveryProblems, holidayProblem } from '../../shared/health';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api, ApiError } from '../api';
+import { familyApi } from '../apiFamily';
 import { coveredEvents, keepFromCache, loadedRanges } from '../lib/eventCache';
 import { eventHidden } from '../lib/undo';
 import { fetchWeather } from '../lib/weather';
@@ -26,11 +28,13 @@ export function useProblems(enabled: boolean, admin = false) {
   const backup = useBackupStatus(enabled && admin);
   // Erinnerungen: Mac schlief (verpasste) oder schläft von selbst ein
   const push = useQuery({ queryKey: ['push-health'], queryFn: api.pushHealth, enabled, refetchInterval: 10 * MIN });
+  // Schulferien fehlen ⇒ Aufgaben „an Schultagen“ erschienen auch in den Ferien
+  const hol = useQuery({ queryKey: ['holiday-health'], queryFn: familyApi.holidayHealth, enabled, refetchInterval: 30 * MIN });
   return useMemo(() => {
     if (!enabled) return [];
-    const b = backupProblem(backup.data);
-    return [...(b ? [b] : []), ...sleepProblems(push.data), ...findProblems(cals.data ?? [], accs.data ?? [])];
-  }, [enabled, cals.data, accs.data, backup.data, push.data]);
+    const b = backupProblem(backup.data), h = holidayProblem(hol.data);
+    return [...(b ? [b] : []), ...deliveryProblems(push.data), ...sleepProblems(push.data), ...(h ? [h] : []), ...findProblems(cals.data ?? [], accs.data ?? [])];
+  }, [enabled, cals.data, accs.data, backup.data, push.data, hol.data]);
 }
 export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });

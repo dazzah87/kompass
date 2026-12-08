@@ -591,6 +591,23 @@ test.describe('Einstellungen', () => {
     await expect(banner.getByRole('button')).toHaveCount(0);
   });
 
+  test('Ausfälle: Gerät bekommt nichts, Prüfung scheitert, Schulferien fehlen – Hinweise oben (iPad, iPhone)', async ({ page }) => {
+    const since = new Date(+noon() - 2 * 3600_000).toISOString();
+    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: null, pause: null, devices: 1,
+      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, reason: 'Push-Dienst antwortet 403' }], checkError: { since, message: 'fetch failed' } } }));
+    await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: true, error: 'getaddrinfo ENOTFOUND', fetchedAt: null } }));
+    for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+      await page.setViewportSize(size);
+      await page.goto('/#/settings');
+      const banner = page.getByTestId('problems');
+      await expect(banner).toContainText('Erinnerungen kommen auf „iPhone“ (Nutzer 1) nicht an');
+      await expect(banner).toContainText('Erinnerungen werden gerade nicht geprüft');
+      await expect(banner).toContainText('Schulferien fehlen');
+      await expect(banner.getByRole('button', { name: 'Ansehen' })).toHaveCount(1); // nur bei den Ferien
+      await page.screenshot({ path: `test-results/ausfaelle-${name}.png` });
+    }
+  });
+
   test('Anleitung „Wand-iPad einrichten“ auch später unter Kinder → Wand-iPad', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

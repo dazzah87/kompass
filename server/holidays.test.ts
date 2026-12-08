@@ -27,7 +27,7 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL[u.searchParams.get('subdivisionCode')!] ?? [] : PUBLIC) };
   }),
 }));
-const { refreshHolidays, holidayItems, isFreeDay, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
+const { refreshHolidays, holidayHealth, holidayItems, isFreeDay, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
 const { getDb } = await import('./store');
 
 let t: ReturnType<typeof testApp>;
@@ -36,6 +36,20 @@ beforeEach(async () => { t = testApp(); getDb().holidayCache = null; resetHolida
 const dec = [new Date('2026-12-01T00:00:00Z'), new Date('2027-01-10T00:00:00Z')] as const;
 
 describe('Feiertage & Schulferien', () => {
+  it('Abruf scheitert ohne gespeicherte Ferien ⇒ „Schulferien fehlen“ mit Ursache; nach geklapptem Abruf nicht mehr', async () => {
+    getDb().settings.holidays.school = true;
+    fail = true;
+    await expect(refreshHolidays(true)).rejects.toThrow();
+    expect(holidayHealth()).toMatchObject({ schoolMissing: true, error: expect.stringMatching(/ENOTFOUND/), fetchedAt: null });
+    expect((await t.call('GET', '/holidays/health', { cookie: admin })).json.schoolMissing).toBe(true);
+    fail = false;
+    await refreshHolidays(true);
+    expect(holidayHealth()).toMatchObject({ schoolMissing: false, error: null });
+    // neues Land dazu, für das noch nichts geladen ist ⇒ fehlt wieder
+    getDb().settings.holidays.schoolRegions = [...getDb().settings.holidays.schoolRegions, 'HH'];
+    expect(holidayHealth().schoolMissing).toBe(true);
+  });
+
   it('nimmt nur, was im eigenen Bundesland gilt (deutscher Name)', () => {
     const be = parseOpenHolidays(PUBLIC, 'public', 'BE').map((h) => h.name);
     expect(be).toEqual(['1. Weihnachtstag', 'Internationaler Frauentag']);

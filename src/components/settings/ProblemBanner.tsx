@@ -17,7 +17,7 @@ export function ProblemBanner({ onLook }: { onLook: (tab: 'calendar' | 'admin') 
           <div className="grow"><b>{p.title}</b><span className="hint">{p.detail}</span></div>
           {p.action === 'reconnect' && p.provider
             ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={15} /> Neu verbinden</a>
-            : p.action !== 'sleep' && <button className="btn ghost sm" onClick={() => onLook(p.action === 'data' ? 'admin' : 'calendar')}>Ansehen</button>}
+            : p.action !== 'sleep' && p.action !== 'info' && <button className="btn ghost sm" onClick={() => onLook(p.action === 'data' ? 'admin' : 'calendar')}>Ansehen</button>}
         </div>
       ))}
     </div>

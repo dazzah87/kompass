@@ -5,7 +5,14 @@ import type { Problem } from './problems.ts';
 
 /** Zuletzt bemerkte Pause: von–bis (ISO) und wie viele Erinnerungen dabei ausfielen */
 export interface Pause { from: string; to: string; missed: number }
-export interface ReminderHealth { sleepMinutes: number | null; pause: Pause | null; devices: number }
+export interface ReminderHealth {
+  sleepMinutes: number | null; pause: Pause | null; devices: number;
+  /** Geräte, an die zuletzt nichts zugestellt werden konnte (shared/health.ts) */
+  failing?: PushFailure[];
+  /** Die minütliche Prüfung scheitert seit `since` */
+  checkError?: { since: string; message: string } | null;
+}
+export interface PushFailure { device: string; owner: string; since: string; reason: string }
 
 /** Höchstens so weit zurück verpasste Erinnerungen zählen (nach Tagen aus ist die Zahl ohnehin nur ein Hinweis) */
 export const COUNT_BACK_MS = 3 * 86_400_000;

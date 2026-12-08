@@ -16,10 +16,6 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: Version 0.
 - Übergangslösung: `overrides` in `package.json` erzwingt `glob` ^14.0.7 (workbox nutzt nur `globSync`; Offline-Dateien beim Bauen geprüft: unverändert). `npm audit`: 0 Lücken.
 - **Weiter, sobald:** `npm view workbox-build@latest dependencies.glob` ≥ 14 verlangt. Dann `overrides` entfernen, `npm install`, `npm audit`, `npm run check`.
 
-### Hono 5
-- `hono` 5.0.0 erschien am 8.12.2026 (npm). Kompass bleibt vorerst bei 4.13.x (aktuell 4.13.24); `@hono/node-server` 2.1.11 erlaubt schon `^5.0.0-0`.
-- **Weiter, sobald:** 5.x ein paar Wochen alt ist (erste Fehlerkorrekturen) – dann Hinweise zum Umstieg in den offiziellen Release-Notes lesen, `npm install hono@^5`, `npm run check` und `npm run e2e`. Besonders prüfen: verkettete Routen + `ApiType` (`hono/client`), `serveStatic`, Streams (`/api/stream`).
-
 ### TypeScript 7
 - Dependabot-Vorschlag (PR #4) scheiterte: `typescript-eslint` (zuletzt 8.75) unterstützt nur TypeScript < 6.1.
 - In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.

@@ -68,15 +68,16 @@ function setStatus(acc: SyncAccountPrivate, error: unknown) {
   if (changed) save('calendars'); else saveLater();
 }
 
-async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date, force = false): Promise<Entry> {
+/** `fresh`: wirklich beim Anbieter abgefragt (nicht aus dem Zwischenspeicher) – nur das belegt, dass das Konto wieder geht */
+async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date, force = false): Promise<Entry & { fresh: boolean }> {
   const k = key(acc.id, calId);
   const hit = cache.get(k);
-  if (!force && hit && Date.now() - hit.at < TTL && hit.from <= +from && hit.to >= +to) return hit;
+  if (!force && hit && Date.now() - hit.at < TTL && hit.from <= +from && hit.to >= +to) return { ...hit, fresh: false };
   const events = await withAuth(acc, () => adapters[acc.provider].list(acc, calId, from, to));
   const entry = { at: Date.now(), from: +from, to: +to, events, hash: createHash('sha1').update(JSON.stringify(events)).digest('hex') };
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);
-  return entry;
+  return { ...entry, fresh: true };
 }
 
 /** Für wen die Termine eines Kontos sind, solange nichts anderes gewählt ist */
@@ -102,11 +103,15 @@ function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent)
 export async function remoteEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
   // Status je Konto erst nach allen Kalendern setzen: sonst wechselt ein Konto mit einem kaputten und einem guten
   // Kalender bei jedem Abruf zwischen „Fehler“ und „ok“ – und jede Änderung lädt alle Geräte neu.
+  // „Ok“ nur nach echten Abrufen: ein Treffer im Zwischenspeicher sagt nichts über den Anbieter und darf einen
+  // gerade vom Abgleich gemeldeten Fehler nicht wieder löschen.
   const out = await Promise.all(getDb().accounts.map(async (acc) => {
     let error: unknown = null;
+    let allFresh = true;
     const lists = await Promise.all(acc.calendars.filter((c) => c.enabled).map(async (cal) => {
       try {
         const entry = await load(acc, cal.id, from, to);
+        if (!entry.fresh) allFresh = false;
         return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
       } catch (e) {
         error ??= e;
@@ -116,7 +121,7 @@ export async function remoteEvents(from: Date, to: Date): Promise<CalendarEvent[
         return old ? old.events.filter((x) => Date.parse(x.end) >= +from && Date.parse(x.start) <= +to).map((x) => toCalendarEvent(acc, cal.id, x)) : [];
       }
     }));
-    if (error || acc.lastError) setStatus(acc, error);
+    if (error || (acc.lastError && allFresh)) setStatus(acc, error);
     return lists.flat();
   }));
   return out.flat();

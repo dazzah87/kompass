@@ -99,6 +99,20 @@ describe('Termine', () => {
     expect((await send('PATCH', '/events/gibt-es-nicht', { title: 'x' })).status).toBe(404);
   });
 
+  it('zwei Geräte ändern denselben Termin: der zweite bekommt 409 mit dem aktuellen Stand statt still zu überschreiben', async () => {
+    const ev = (await send('POST', '/events', { title: 'Arzt', start: day(4, 9), end: day(4, 10) })).json;
+    const opened = '2026-12-01T08:00:00.000Z'; // beide Geräte haben den Termin mit diesem Stand geöffnet
+    getDb().events.find((e) => e.id === ev.id)!.updatedAt = opened;
+    const first = await send('PATCH', `/events/${ev.id}`, { title: 'Arzt 10 Uhr', baseUpdatedAt: opened });
+    expect(first.status).toBe(200);
+    const second = await send('PATCH', `/events/${ev.id}`, { title: 'Zahnarzt', baseUpdatedAt: opened });
+    expect(second.status).toBe(409);
+    expect(second.json).toMatchObject({ error: expect.stringMatching(/anderen Gerät geändert/), current: { title: 'Arzt 10 Uhr' } });
+    expect(getDb().events.find((e) => e.id === ev.id)!.title).toBe('Arzt 10 Uhr');
+    // bewusst überschreiben (zweites „Speichern“) bzw. ältere Clients ohne Stand: geht wie bisher
+    expect((await send('PATCH', `/events/${ev.id}`, { title: 'Zahnarzt' })).json.title).toBe('Zahnarzt');
+  });
+
   it('Zeitraum wird geprüft: ein Jahr geht (Urlaubsansicht), deutlich mehr oder rückwärts nicht', async () => {
     expect((await get('/events?from=kaputt&to=2026-12-01')).status).toBe(400);
     expect((await get('/events?from=2027-01-01T00:00:00Z&to=2028-01-01T00:00:00Z')).status).toBe(200);

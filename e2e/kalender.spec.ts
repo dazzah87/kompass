@@ -79,6 +79,22 @@ test.describe('Kalender', () => {
     expect(all.filter((e) => e.title === 'Doppelt getippt')).toHaveLength(1);
   });
 
+  test('Anderes Gerät hat den Termin inzwischen geändert: Hinweis statt still überschreiben, zweites „Speichern“ ersetzt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Elternabend', 20, 15, 60);
+    await page.locator('.blk', { hasText: 'Elternabend' }).first().click();
+    const dlg = page.getByRole('dialog');
+    await dlg.getByLabel('Titel').fill('Elternabend Klasse 3');
+    await adminApi(`/events/${id}`, { title: 'Elternabend (verschoben)' }, 'PATCH'); // am Handy geändert, während das Formular offen ist
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg.getByRole('alert')).toHaveText(/anderen Gerät geändert.*Nochmal „Speichern“ ersetzt/);
+    await expect(dlg.getByLabel('Titel')).toHaveValue('Elternabend Klasse 3'); // eigene Eingabe bleibt stehen
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg).toHaveCount(0);
+    await expect(page.locator('.blk', { hasText: 'Elternabend Klasse 3' }).first()).toBeVisible();
+  });
+
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
     await page.goto('/#/calendar');

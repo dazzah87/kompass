@@ -3,6 +3,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
+import { glueSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
 
@@ -10,8 +11,10 @@ const MORE_H = 16;
 
 /** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“.
  *  `lines` (Monat am iPhone): nur Farbbalken je Termin – Titel wären dort unlesbar klein; Tippen öffnet den Tag. */
-export function MonthCell({ label, events, className, onOpenDay, bars = 0, style, week, lines = false }: {
+export function MonthCell({ label, dayName, events, className, onOpenDay, bars = 0, style, week, lines = false }: {
   label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
+  /** Ganzer Tag für VoiceOver, z. B. „Montag, 7. Dezember“ */
+  dayName: string;
   /** Platz fuer so viele Balken mehrtaegiger Termine (liegen ueber den Kacheln, siehe MonthGrid) */
   bars?: number; style?: CSSProperties;
   /** Kalenderwoche (nur im Montag jeder Zeile, wenn eingeschaltet) */
@@ -51,8 +54,10 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
   const visible = shown === null ? events : events.slice(0, shown);
 
   return (
-    <div ref={cell} role="button" tabIndex={0} className={className} style={style} onClick={onOpenDay}>
-      <span className="d">{label}</span>
+    // Kachel selbst ist nur für Finger antippbar (öffnet den Tag); für VoiceOver und Tastatur ist das die Tageszahl.
+    // Vorher war die ganze Kachel ein Knopf mit Knöpfen darin – VoiceOver kam an die Termine kaum heran.
+    <div ref={cell} className={className} style={style} onClick={onOpenDay}>
+      <button className="d mday" aria-label={`${dayName}, Tag öffnen`} onClick={(x) => { x.stopPropagation(); onOpenDay(); }}>{label}</button>
       {week && <span className="mkw" aria-label={`Kalenderwoche ${week}`}><span className="mkw-l">KW </span>{week}</span>}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
       {lines && visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
@@ -63,7 +68,7 @@ export function MonthCell({ label, events, className, onOpenDay, bars = 0, style
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
             <Badges e={e} members={members} size={14} max={2} inline />
           </span>
-          <span className="mtt">{e.title}</span>
+          <span className="mtt">{glueSymbol(e.title)}</span>
         </button>
       ))}
       {visible.length < events.length && <span className="mmore">+{events.length - visible.length}</span>}

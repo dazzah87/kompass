@@ -35,11 +35,8 @@ Code-, UI- und Sicherheits-Review vor dem Release. Alle Punkte im Code nachgepr�
 
 Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person, Login-Bremse über IPv6, „Aktualisieren“, Verschieben ohne Netz) sind behoben, siehe CHANGELOG.
 
-**Kleinigkeiten (UI/Texte):**
-- Monatsansicht noch kräftig gefüllt, Woche seit „Woche ruhiger“ nur getönt – angleichen. Lange Titel mit Symbol brechen im Monat hinter dem Symbol um („🛒 / Wocheneinkauf“).
-- Neue Einrichtung: Platzhalter-Personen gelten als Kinder (Stundenplan und „Mein Tag“ werden für alle angeboten), bis jemand als Elternteil verknüpft ist.
-- Zugänglichkeit: Monats-Zelle ist ein Knopf mit Knöpfen darin (VoiceOver erreicht die Termine dort schlecht).
-- Datumsfeld im Termin leeren ⇒ „Ende“ wird `NaN` (`moveStartDate` in `src/lib/eventForm.ts`).
+**Kleinigkeiten (UI/Texte):** Monat ruhig wie die Woche, Symbol-Umbruch, VoiceOver in der Monats-Zelle und „NaN“ im Datumsfeld sind erledigt. Offen:
+- Neue Einrichtung: Platzhalter-Personen gelten als Kinder (Stundenplan und „Mein Tag“ werden für alle angeboten), bis jemand als Elternteil verknüpft ist. Vorsicht: viele Tests nutzen „Nutzer 3“ aus der Ersteinrichtung als Kind.
 
 **Betrieb und Sicherheit:** erledigt (Cookie/HSTS bei `PUBLIC_URL=https://…` immer sicher, Update als root ohne Installationsskripte der Pakete, iCloud-Weiterleitung nur zu `*.icloud.com`, Sicherung meldet kein Scheitern beim Wegräumen alter Kopien, PIN-Änderung live ans Wand-iPad, nur „fetch failed“ gilt als Netzfehler). Offen: Bauen selbst läuft als root weiter – ganz sauber wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 

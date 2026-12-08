@@ -52,6 +52,13 @@ describe('Termin-Formular', () => {
     expect(moveStartDate(f, '2026-12-10').endDate).toBe('2026-12-12');
   });
 
+  it('Datumsfeld geleert: Ende bleibt, wird nicht „NaN“', () => {
+    const f = initialForm(ev({ start: local(2026, 12, 4, 18), end: local(2026, 12, 6, 14) }), null);
+    const g = moveStartDate(f, '');
+    expect(g.endDate).toBe('2026-12-06');
+    expect(moveStartDate(g, '2026-12-10').endDate).toBe('2026-12-06'); // leer → neues Datum: nichts verrutscht wild
+  });
+
   it('Serie: Formular zeigt die ganze Serie (erstes Vorkommen), nicht das angetippte', () => {
     const series = { id: 's', title: 'Training', start: local(2026, 12, 2, 17), end: local(2026, 12, 2, 18), allDay: false, memberIds: ['m-3'],
       repeat: 'weekly' as const, repeatUntil: '2027-03-31', skip: [], createdBy: null, updatedAt: '' };

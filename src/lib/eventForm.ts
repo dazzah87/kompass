@@ -93,6 +93,8 @@ export function formToInput(f: EventForm): EventInput | string {
 /** Beginn-Datum geaendert: Dauer beibehalten (Ende wandert mit). */
 export function moveStartDate(f: EventForm, date: string): EventForm {
   const shift = Math.round((parseISO(date).getTime() - parseISO(f.date).getTime()) / 86400_000);
+  // Feld geleert (iOS: „Löschen“) oder unfertig: Ende bleibt, sonst stünde dort „NaN-NaN-NaN“
+  if (!Number.isFinite(shift)) return { ...f, date };
   return { ...f, date, endDate: dayKey(addDays(parseISO(f.endDate), shift)) };
 }
 

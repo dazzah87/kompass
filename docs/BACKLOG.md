@@ -35,7 +35,6 @@ Beim Umstellen (Settings → General → Change visibility):
 ### 1. Fürs Wand-Display im Alltag
 - **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
-- **Pinnwand**: kurze Nachrichten an alle mit Ablaufdatum („Oma kommt um 15 Uhr“, „Turnbeutel einpacken“).
 - **Abendmodus**: ab etwa 19 Uhr gedimmt und warm, Uhrzeit einstellbar – Licht am Abend hemmt bei Kindern das Schlafhormon (Hartstein 2022, Audit B11). Baut auf dem Ruhemodus auf.
 - **Woche ruhiger**: getönte Karten, laufender Termin hervorgehoben, heutige Spalte leicht eingefärbt (Projektmanager-Review).
 - **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“.

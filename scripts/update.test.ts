@@ -38,8 +38,9 @@ beforeEach(() => {
     '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; t=$(date +%s); touch "data/backups/vor-update-v26-$(( t * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( t * 1000 + 1500 )).json"; }',
     '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
   ].join('\n'));
-  // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; sonst „gerade gestartet“
-  exe(join(root, 'bin', 'curl'), `[ -f NO_START ] && exit 7; printf '{"ok":true,"version":"0.1","startedAt":"%s"}' "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"`);
+  // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; mit SAVE_FAILS wie der Server bei voller
+  // Platte (503, ok:false – curl -f gäbe dann nichts aus); sonst „gerade gestartet“
+  exe(join(root, 'bin', 'curl'), `[ -f NO_START ] && exit 7; case " $* " in *" -f"*) [ -f SAVE_FAILS ] && exit 22;; esac; ok=true; [ -f SAVE_FAILS ] && ok=false; printf '{"ok":%s,"startedAt":"%s"}' "$ok" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"`);
   git(root, 'init', '-q', '--bare', '-b', 'main', 'origin.git');
   git(root, 'clone', '-q', join(root, 'origin.git'), 'dev');
   const dev = join(root, 'dev');
@@ -101,5 +102,25 @@ describe('npm run update', () => {
     const r = update();
     expect(r.code).toBe(1);
     expect(r.out).toContain('keine neue Version');
+  });
+
+  it('neue Version läuft, kann aber nicht speichern (Platte voll) ⇒ laute Meldung (Code 3), kein sinnloses Zurück', () => {
+    publish('SAVE_FAILS');
+    const before = git(work, 'rev-parse', 'HEAD');
+    const r = update();
+    expect(r.code, r.out).toBe(3);
+    expect(r.out).toContain('kann aber db.json nicht speichern');
+    expect(r.out).not.toContain('✔ Kompass läuft');
+    expect(git(work, 'rev-parse', 'HEAD')).not.toBe(before);
+  });
+
+  it('laufender Server kann schon vorher nicht speichern ⇒ kein Update, kein Neustart (würde Änderungen verlieren)', () => {
+    publish();
+    const before = git(work, 'rev-parse', 'HEAD');
+    writeFileSync(join(work, 'SAVE_FAILS'), 'x'); // der laufende Server meldet 503
+    const r = update();
+    expect(r.code, r.out).toBe(3);
+    expect(r.out).toContain('Erst Platz schaffen');
+    expect(git(work, 'rev-parse', 'HEAD')).toBe(before);
   });
 });

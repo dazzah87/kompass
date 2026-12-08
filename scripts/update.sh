@@ -5,6 +5,8 @@
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
 # zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2). Hatte die neue Version den Datenstand
 # schon angehoben, wird dabei die Kopie von vor dem Update zurueckgelegt (npm run restore; der Stand danach bleibt liegen).
+# Laeuft Kompass, kann aber db.json nicht speichern (z. B. Platte voll), endet es laut mit Code 3 – ein
+# Zurueckkehren hilft da nicht.
 #
 # Alles steckt in main(): bash liest die Funktion komplett ein, bevor sie laeuft.
 # So stoert es nicht, dass `git pull` dieses Skript waehrend der Ausfuehrung aktualisiert.
@@ -33,12 +35,23 @@ main() {
   local data_dir; data_dir="$(env_value DATA_DIR)"; data_dir="${data_dir:-data}"
   # Beginn dieses Updates (ms) – Kopien „vor-update-v…-<ms>.json“ danach stammen von der neuen Version
   local started_ms; started_ms="$(( $(date +%s) * 1000 ))"
+  # Server läuft, kann aber db.json nicht speichern (503, ok:false) – laut melden, Code 3; Zurückkehren hilft da nicht
+  cannot_save() {
+    printf '%s' "$1" | grep -q '"ok":false' || return 1
+    printf '\n\033[1;31m✘ %s\033[0m\n' "$2" >&2
+    echo "Letzte Zeilen aus dem Server-Protokoll:" >&2; tail -15 "$log" 2>/dev/null | LC_ALL=C tr -d '\000-\010\013-\037\177' >&2 || true
+    exit 3
+  }
+  # Schon VOR dem Update: ein Neustart jetzt verlöre alles seit dem letzten Speichern
+  cannot_save "$(curl -sS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)" \
+    "Kompass kann gerade db.json nicht speichern (Platte voll?). Erst Platz schaffen, dann erneut: npm run update – ein Neustart jetzt verlöre die letzten Änderungen." || true
 
   # Antwortet der NEU gestartete Server? (Startzeit nach $1, sekundengenau – Server liefert ms, „date“ nicht)
   healthy() {
-    local since="$1" health started
+    local since="$1" started
     for _ in $(seq 1 "${KOMPASS_HEALTH_TRIES:-30}"); do
-      health="$(curl -fsS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
+      # ohne -f: auch 503 („kann nicht speichern“) zeigt den Start – der Grund steht in $health (unten ausgewertet)
+      health="$(curl -sS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
       started="$(printf '%s' "$health" | sed -nE 's/.*"startedAt":"([^"]+)".*/\1/p')"
       if [ -n "$started" ] && [[ ! "${started:0:19}" < "${since:0:19}" ]]; then return 0; fi
       sleep "${KOMPASS_HEALTH_SLEEP:-1}"
@@ -59,7 +72,9 @@ main() {
   local after; after="$(git rev-parse HEAD)"
   [ "$before" = "$after" ] && echo "Schon aktuell (${after:0:7})." || echo "${before:0:7} → ${after:0:7}"
 
+  local health=""
   if deploy; then
+    cannot_save "$health" "Kompass läuft (Stand ${after:0:7}), kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
     echo "  Offene Geräte holen sich die neue Version selbst (in Ruhepausen; beim Öffnen sofort)."
     return 0
@@ -87,6 +102,7 @@ main() {
     npm run restore -- "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy; then
+    cannot_save "$health" "Alte Version ${before:0:7} läuft wieder, kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     printf '\n\033[1;33m✔ Alte Version %s läuft wieder (http://localhost:%s). Das Update wurde zurückgenommen.\033[0m\n' "${before:0:7}" "$port"
     echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."
     exit 2

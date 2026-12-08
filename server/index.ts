@@ -12,7 +12,20 @@ await import('./config.ts');
 const { stampConsole } = await import('./logTime.ts');
 stampConsole(console);
 
+// Ab hier landet jeder Absturz mit Uhrzeit im Protokoll – auch beim Start (z. B. defekte db.json),
+// den Node sonst ohne Zeit direkt ausgibt. Vorher speichern, dann mit Fehlercode enden (launchd startet neu).
+let closeServer = () => {};
+let stop: (code: number) => void = (code) => process.exit(code);
+process.on('uncaughtException', (e) => { console.error('Unerwarteter Fehler:', e); stop(1); });
+
 const { initStore, flush } = await import('./store.ts');
+// Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
+stop = (code) => {
+  const saved = flush();
+  if (!saved) console.error('Beim Beenden konnte db.json nicht gespeichert werden – Änderungen seit dem letzten Speichern fehlen.');
+  closeServer();
+  process.exit(saved ? code : 1);
+};
 const { setupCode, setupRequired } = await import('./auth.ts');
 const { createApp } = await import('./app.ts');
 const { APP_NAME, APP_VERSION } = await import('../shared/app.ts');
@@ -33,14 +46,6 @@ const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.
 });
 // Eine Anfrage darf höchstens 2 Min. dauern (Standard 5 Min.): halb gesendete Anfragen belegen sonst lange Speicher
 (server as { requestTimeout?: number }).requestTimeout = 120_000;
+closeServer = () => { server.close(); };
 
-// Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
-const stop = (code: number) => {
-  const saved = flush();
-  if (!saved) console.error('Beim Beenden konnte db.json nicht gespeichert werden – Änderungen seit dem letzten Speichern fehlen.');
-  server.close();
-  process.exit(saved ? code : 1);
-};
 for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => stop(0));
-// Unerwarteter Absturz: erst noch speichern, dann mit Fehlercode enden (launchd startet neu)
-process.on('uncaughtException', (e) => { console.error('Unerwarteter Fehler:', e); stop(1); });

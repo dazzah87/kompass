@@ -62,7 +62,12 @@ case "${1:-}" in
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
     if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$UNIT_FILE" ]; then echo "○ Dienst angehalten (Autostart beim Hochfahren)."; else echo "○ Dienst nicht eingerichtet."; fi
-    if curl -fsS -o /dev/null "http://localhost:$PORT/api/health" 2>/dev/null; then echo "  Antwortet auf http://localhost:$PORT"; else echo "  Keine Antwort auf Port $PORT."; fi
+    # 503 = läuft, kann aber db.json nicht speichern (z. B. Platte voll) – nicht als „antwortet“ durchgehen lassen
+    case "$(curl -sS -m 3 -o /dev/null -w '%{http_code}' "http://localhost:$PORT/api/health" 2>/dev/null || true)" in
+      200) echo "  Antwortet auf http://localhost:$PORT" ;;
+      503) echo "  ✘ Antwortet, kann aber db.json nicht speichern (Platte voll?) – Änderungen gehen verloren. Protokoll: $LOGDIR/server.log"; exit 1 ;;
+      *) echo "  Keine Antwort auf Port $PORT." ;;
+    esac
     exit 0 ;;
   "") ;;
   *) echo "Unbekannt: $1 (install | stop | start | status | remove)"; exit 1 ;;

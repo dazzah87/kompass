@@ -61,7 +61,7 @@ Log: `/var/log/kompass/server.log` (wird bei jedem Neustart auf 5 MB begrenzt).
 
 | Befehl | Zweck |
 |---|---|
-| `npm run service:status` | zeigt, ob der Server läuft und antwortet |
+| `npm run service:status` | zeigt, ob der Server läuft, antwortet und speichern kann (kann er nicht speichern: Fehlercode 1) |
 | `npm run service:stop` | hält ihn an – bis zum nächsten Hochfahren (oder bis `service:start`) |
 | `npm run service:start` | startet ihn wieder |
 | `npm run service:remove` | ganz aus: kein Autostart mehr |

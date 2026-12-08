@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import { test, expect, auth, IPAD, IPAD_PORTRAIT, IPHONE, chooseView, addEventToday, adminApi, expectTidyHeader, freshData, noon } from './helpers.ts';
 
 freshData();
+// Jeder Test beginnt mit demselben Datenstand: Termine früherer Tests (gleiche Uhrzeit, Überschneidungen) machten
+// Ergebnisse sonst von Reihenfolge, Wochentag und Aufteilung der Tests in GitHub abhängig
+test.beforeEach(async () => { await adminApi('/test/reset'); });
 
 test.describe('Kalender', () => {
   test.use({ storageState: auth('admin') });
@@ -662,10 +665,20 @@ test.describe('Kalender', () => {
     await expect(segs.first()).toHaveText('ab 22:00');
     if (await segs.count() < 2) await page.getByLabel('Weiter').click(); // heute Sonntag ⇒ Rest in der nächsten Woche
     await expect(segs.last()).toHaveText('bis 01:00');
-    // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es
-    await page.getByLabel('Heute').click();
+    // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es.
+    // Eigener Termin am Montag dieser Woche überschneidet den Demo-Termin „Zahnarzt“ (Person 2, 10:30–12:15)
+    const demo = ((await adminApi('/calendars', undefined, 'GET')) as { id: string; provider: string }[]).find((c) => c.provider === 'demo')!;
+    await adminApi(`/calendars/${demo.id}`, { enabled: true }, 'PATCH');
+    const members = (await adminApi('/members', undefined, 'GET')) as { id: string }[];
+    await page.evaluate(async (who) => {
+      const s = new Date(); s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); s.setHours(11, 0, 0, 0);
+      await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Überschneidung-Test', start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: [who] }) });
+    }, members[1]!.id);
+    await page.reload();
     await chooseView(page, 'Woche');
-    const ro = page.locator('.blk.clash').filter({ hasNotText: 'Undo' }).first();
+    await page.getByLabel('Heute').click();
+    const ro = page.locator('.blk.clash', { hasText: 'Zahnarzt' }).first();
     await ro.click();
     await expect(page.getByTestId('clash')).toContainText('Überschneidung – zur selben Zeit:');
   });

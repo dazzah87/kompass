@@ -83,7 +83,7 @@ export function ReminderSettings() {
             <div className="list-item" key={d.id}>
               <div className="grow">
                 <b>{d.device}{d.id === here && <span className="muted"> · dieses Gerät</span>}</b>
-                <span className="hint">{d.lastOkAt ? `Zuletzt zugestellt ${fmt(new Date(d.lastOkAt), 'd. MMM, HH:mm')}` : `Seit ${fmt(new Date(d.createdAt), 'd. MMM')}`}</span>
+                <span className={`hint${d.failedSince ? ' err' : ''}`}>{d.failedSince ? `Nicht zugestellt seit ${fmt(new Date(d.failedSince), 'd. MMM, HH:mm')} – aus- und wieder einschalten` : d.lastOkAt ? `Zuletzt zugestellt ${fmt(new Date(d.lastOkAt), 'd. MMM, HH:mm')}` : `Seit ${fmt(new Date(d.createdAt), 'd. MMM')}`}</span>
               </div>
               {d.id !== here && <button className="btn ghost sm" onClick={() => remove(d.id, `${d.device} bekommt keine Erinnerungen mehr`)}>Entfernen</button>}
             </div>

@@ -7,8 +7,8 @@ import type { Env } from '../auth.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { publicUser } from '../people.ts';
 import type { PushSub } from '../schema.ts';
-import { pruneDevices, sendToUser, testMessage, vapidKeys } from '../push/send.ts';
-import { getLastPause } from '../push/service.ts';
+import { pruneDevices, pushFailure, sendToUser, testMessage, vapidKeys } from '../push/send.ts';
+import { getCheckError, getLastPause } from '../push/service.ts';
 import { macSleepMinutes } from '../macSleep.ts';
 import type { ReminderHealth } from '../../shared/sleep.ts';
 import { f, json, whole } from '../validate.ts';
@@ -23,14 +23,19 @@ const onCurve = (b64: string): boolean => {
   try { ecdh.computeSecret(Buffer.from(b64, 'base64url')); return true; } catch { return false; }
 };
 const keyOk = (v: unknown, len: number): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(v) && Buffer.from(v, 'base64url').length === len;
-const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt });
+const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt, failedSince: pushFailure(id)?.since ?? null });
 
 /** Anmeldung eines Geraets: PushSubscription.toJSON() aus dem Browser */
 const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown; auth?: unknown }>() };
 
 export const pushRoutes = new Hono<Env>()
   /** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins) */
-  .get('/push/health', manage, async (c) => c.json({ sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: pruneDevices().length } satisfies ReminderHealth))
+  .get('/push/health', manage, async (c) => {
+    const subs = pruneDevices();
+    const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';
+    const failing = subs.flatMap((s) => { const f = pushFailure(s.id); return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : []; });
+    return c.json({ sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, checkError: getCheckError() } satisfies ReminderHealth);
+  })
   .get('/push/key', manage, (c) => c.json({ publicKey: vapidKeys().publicKey }))
 
   .get('/push/subscriptions', manage, (c) =>

@@ -23,4 +23,5 @@ export const familyApi = {
   addContact: (c: ContactInput) => ok(client.contacts.$post({ json: c })),
   updateContact: (id: string, c: ContactInput) => ok(client.contacts[':id'].$patch({ param: { id }, json: c })),
   deleteContact: (id: string) => ok(client.contacts[':id'].$delete({ param: { id } })),
+  holidayHealth: () => ok(client.holidays.health.$get()),
 };

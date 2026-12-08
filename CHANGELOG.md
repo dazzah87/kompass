@@ -4,6 +4,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Ausfälle sichtbar
+- **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder bleibt er länger gestört, steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
+- **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.
+- **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
+- **Sicherungsordner unlesbar:** Die Statusabfrage meldet das als Fehler der Sicherung, statt selbst zu scheitern. Die Warnung „Kompass kann gerade nicht speichern“ bleibt dabei sichtbar.
+- **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
+
 ### Sicherheit und Betrieb
 - **Login für ein Kind:** Unter Verwaltung → „Neues Login“ warnt Kompass, wenn die gewählte Person als Kind zählt – ein Login hat immer Elternrechte (Eltern-PIN, Einstellungen), Kinder nutzen das Wand-iPad.
 - **Anmelde-Cookie und HSTS:** Mit `PUBLIC_URL=https://…` immer als „nur über https“ gesetzt – unabhängig davon, ob der Proxy `X-Forwarded-Proto` mitschickt.

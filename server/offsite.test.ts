@@ -109,6 +109,15 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     expect(await offsiteBackup(f)).toBe(file); // danach klappt es wieder, ohne Reste
     expect(readdirSync(target).filter((n) => n.endsWith('.tmp'))).toEqual([]);
   });
+  it('Ordner unlesbar (Datei statt Ordner) ⇒ Status meldet den Fehler, statt selbst zu scheitern', () => {
+    const file = join(target, 'keine-mappe');
+    writeFileSync(file, 'x');
+    process.env.BACKUP_DIR = file;
+    expect(offsiteStatus()).toMatchObject({ configured: true, lastOkAt: null, lastError: expect.stringMatching(/nicht lesbar/) });
+    expect(backupProblem(offsiteStatus())).toMatchObject({ id: 'backup' });
+    // Speicherfehler hat Vorrang und bleibt sichtbar
+    expect(backupProblem({ ...offsiteStatus(), saveError: 'Platte voll' })).toMatchObject({ id: 'save' });
+  });
   it('nicht eingerichtet ⇒ nichts, kein Hinweis', async () => {
     delete process.env.BACKUP_DIR;
     expect(await offsiteBackup(db())).toBeNull();

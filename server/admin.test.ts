@@ -105,3 +105,18 @@ describe('Sicherungs-Export', () => {
     } finally { vi.useRealTimers(); }
   });
 });
+
+describe('Stand der Sicherung', () => {
+  it('Sicherungsordner unlesbar ⇒ Abfrage klappt trotzdem und nennt den Fehler', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const file = join(mkdtempSync(join(tmpdir(), 'pk-unlesbar-')), 'datei');
+    writeFileSync(file, 'x');
+    vi.stubEnv('BACKUP_DIR', file);
+    const r = await t.call('GET', '/admin/backup', { cookie: admin });
+    vi.unstubAllEnvs();
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ configured: true, lastError: expect.stringMatching(/nicht lesbar/), saveError: null });
+  });
+});

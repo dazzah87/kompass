@@ -5,6 +5,7 @@ import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, plausibleSpan, publicHolidays, segment
 import { isDateKey } from '../shared/dates.ts';
 import { addDay } from '../shared/zone.ts';
 import type { CalendarEvent } from '../shared/types.ts';
+import type { HolidayHealth } from '../shared/health.ts';
 import { today } from './config.ts';
 import { request } from './net.ts';
 import { getDb, nowIso, save } from './store.ts';
@@ -49,8 +50,8 @@ let running: Promise<boolean> | null = null;
 /** Nach einem Fehler (z. B. kein Internet) eine Stunde warten statt bei jedem Kalenderabruf neu zu fragen */
 const RETRY_AFTER = 60 * 60_000;
 let failedAt = 0;
-let failedKey = '';
-export const resetHolidayBackoff = () => { failedAt = 0; };
+let failedKey = '', lastError: string | null = null;
+export const resetHolidayBackoff = () => { failedAt = 0; lastError = null; };
 
 /** Was gebraucht wird: nur eingeschaltete Teile (Feiertags-Land, Schulferien-Laender) */
 type Want = { publicRegion: Region | null; schoolRegions: Region[] };
@@ -94,8 +95,9 @@ export function refreshHolidays(force = false): Promise<boolean> {
     const changed = !c || keyOf(c) !== key || JSON.stringify(c.items) !== JSON.stringify(items);
     getDb().holidayCache = { ...w, fetchedAt: nowIso(), from, to, items };
     save(...(changed ? (['events'] as const) : []));
+    lastError = null;
     return changed;
-  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; throw e; }).finally(() => { running = null; });
+  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = (e as Error).message; throw e; }).finally(() => { running = null; });
   return running;
 }
 
@@ -139,4 +141,11 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
 export function isFreeDay(day: string): boolean {
   const d = new Date(`${day}T12:00:00Z`);
   return holidayItems(d, d).some((i) => i.start <= day && day <= i.end);
+}
+
+/** Für den Hinweis am Zahnrad: Fehlen Schulferien eines gewählten Landes (für heute)? Wann zuletzt geladen, woran gescheitert? */
+export function holidayHealth(): HolidayHealth {
+  const s = getDb().settings.holidays, c = getDb().holidayCache, day = today();
+  const covered = !!c && day >= c.from && day <= c.to && s.schoolRegions.every((r) => c.schoolRegions.includes(r));
+  return { schoolMissing: s.school && s.schoolRegions.length > 0 && !covered, error: lastError, fetchedAt: c?.fetchedAt ?? null };
 }

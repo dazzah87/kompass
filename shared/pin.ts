@@ -4,6 +4,8 @@
 export const isPin = (v: unknown): v is string => typeof v === 'string' && /^\d{4,6}$/.test(v);
 /** So lange gilt der Eltern-Modus nach richtiger PIN (danach von selbst gesperrt) */
 export const ELEVATION_MS = 2 * 60_000;
+/** Bloßes Tippen (ohne Speichern) hält ihn höchstens so lange nach der PIN offen – danach PIN erneut */
+export const KEEPALIVE_MAX_MS = 15 * 60_000;
 
 /** Ziffern 0–9 jedes Mal anders angeordnet – wer zuschaut, kann sich die Tipp-Bewegung nicht merken. rnd: 0 ≤ x < 1 */
 export function shuffledDigits(rnd: () => number = Math.random): string[] {

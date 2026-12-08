@@ -15,11 +15,17 @@ export const onUnlockExtended = (f: ((ms: number) => void) | null) => { onUntil 
 
 /** Server meldet nach einer Änderung im Eltern-Modus die neue Restzeit (Kopfzeile X-Parent-Left) */
 function noteExtension(res: Response, now = Date.now()) {
-  const left = Number(res.headers.get('x-parent-left'));
+  noteLeft(Number(res.headers.get('x-parent-left')), now);
+}
+/** Neue Restzeit vom Server (ms) übernehmen und der Anzeige melden; null/0 ⇒ nichts tun */
+export function noteLeft(left: number | null, now = Date.now()) {
   if (!left || left <= 0) return;
   unlockedUntil = now + left;
   onUntil?.(unlockedUntil);
 }
+
+/** Bis wann entsperrt (ms nach eigener Uhr; 0 = gesperrt) */
+export const getUnlockedUntil = () => unlockedUntil;
 
 /** Einmal fragen (laufende Abfrage wird geteilt). true = entsperrt */
 export function askPin(): Promise<boolean> {

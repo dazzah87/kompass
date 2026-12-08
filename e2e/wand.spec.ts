@@ -209,6 +209,34 @@ test.describe('Wand-Display (Kinder)', () => {
     await adminApi('/settings', { wall: { kidsCreate: false } }, 'PUT');
   });
 
+  test('Eltern-Modus endet nicht mitten im Tippen: Tippen im Formular verlängert ihn, Tippen auf die Tafel nicht', async ({ page }) => {
+    await adminApi('/pin', { pin: '4711' }, 'PUT');
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.evaluate(() => fetch('/api/pin/lock', { method: 'POST' }));
+    await page.reload();
+    const extends_: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('/api/pin/extend')) extends_.push(r.url()); });
+    await page.getByRole('button', { name: 'Eltern-Modus (PIN)' }).click();
+    const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
+    for (const d of '4711') await pin.getByRole('button', { name: d, exact: true }).click();
+    await pin.getByRole('button', { name: 'OK' }).click();
+    await expect(page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' })).toBeVisible();
+    await page.locator('.tg').click({ position: { x: 5, y: 5 } }); // Tafel ⇒ kein Verlängern
+    expect(extends_).toHaveLength(0);
+    await page.getByRole('button', { name: 'Neu' }).click();
+    await page.getByText('Termin', { exact: true }).click();
+    const form = page.getByRole('dialog');
+    const done = page.waitForResponse((r) => r.url().endsWith('/api/pin/extend'));
+    await form.getByRole('textbox').first().pressSequentially('Elternabend');
+    const r = await done;
+    expect((await r.json()).left).toBeGreaterThan(110_000);
+    await expect(page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' })).toContainText(/[12]:\d\d/);
+    expect(extends_).toHaveLength(1); // gedrosselt: nicht bei jedem Buchstaben
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' }).click();
+  });
+
   test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
     const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });

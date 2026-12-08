@@ -60,9 +60,9 @@
 .hdr-ctrl { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-5); }
 .hdr-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-4); }
 .hdr-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 var(--space-2); flex: none; }
-/* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – in der Knopffarbe (--pill) wie alle Knöpfe:
-   Rot steht für Löschen bzw. markiert nur den heutigen Tag, nie einen Knopf (Apple HIG: Farbe einheitlich, Rot = zerstörend) */
-.ctl.hl { color: var(--pill); background: color-mix(in srgb, var(--pill) 14%, var(--app)); border-color: color-mix(in srgb, var(--pill) 55%, transparent); }
+/* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – voll in Messing wie der Neu-Knopf und der Ring im Logo:
+   fällt auf, ohne Rot (Rot steht für Löschen bzw. markiert nur den heutigen Tag, nie einen Knopf). Dunkle Schrift wie im Neu-Knopf (≈ 8:1) */
+.ctl.hl { color: #1d1606; background: var(--brass); border-color: transparent; box-shadow: var(--shadow-sm); }
 .ctl svg { flex: none; }
 .ctl {
   flex: none;

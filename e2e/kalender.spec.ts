@@ -278,18 +278,18 @@ test.describe('Kalender', () => {
     await expect(page.getByLabel('Beginn Uhrzeit')).toHaveValue(/^\d\d:00$/); // volle Stunde (Testrechner und Browser können andere Zeitzonen haben)
   });
 
-  test('Heute-Knopf nach dem Blättern in der Knopffarbe, nicht Rot (Rot = Löschen / Markierung des Tages)', async ({ page }) => {
+  test('Heute-Knopf nach dem Blättern in Messing wie der Neu-Knopf, nicht Rot (Rot = Löschen / Markierung des Tages)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const btn = page.getByRole('button', { name: 'Heute' });
     await page.getByRole('button', { name: 'Weiter' }).click();
     await expect(btn).toHaveClass(/\bhl\b/);
-    const [color, pill, accent] = await btn.evaluate((el) => {
+    const [bg, brass, accent] = await btn.evaluate((el) => {
       const probe = (v: string) => { const d = document.createElement('i'); d.style.color = `var(${v})`; el.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-      return [getComputedStyle(el).color, probe('--pill'), probe('--accent')];
+      return [getComputedStyle(el).backgroundColor, probe('--brass'), probe('--accent')];
     });
-    expect(color).toBe(pill);
-    expect(color).not.toBe(accent);
+    expect(bg).toBe(brass);
+    expect(bg).not.toBe(accent);
     await btn.click();
     await expect(btn).not.toHaveClass(/\bhl\b/);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, earnsStars, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, earnsStars, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -134,4 +134,16 @@ describe('Vorlesen', () => {
     expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Geschafft, Nutzer 1! Du hast heute an alles gedacht.');
     expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });
+});
+
+describe('kidLoginWarning', () => {
+  const day = '2026-12-08';
+  it('warnt bei Kind mit Eltern-Login', () => expect(kidLoginWarning({ birthday: '2016-05-01' }, 'member', day)).toBe(true));
+  it('warnt auch bei Verwalter-Rolle', () => expect(kidLoginWarning({ birthday: '2016-05-01' }, 'admin', day)).toBe(true));
+  it('nicht beim Wand-iPad', () => expect(kidLoginWarning({ birthday: '2016-05-01' }, 'display', day)).toBe(false));
+  it('nicht ab 18 oder bei Verwandten', () => {
+    expect(kidLoginWarning({ birthday: '2000-01-01' }, 'member', day)).toBe(false);
+    expect(kidLoginWarning({ relative: true }, 'member', day)).toBe(false);
+  });
+  it('nicht ohne gewählte Person', () => expect(kidLoginWarning(undefined, 'member', day)).toBe(false));
 });

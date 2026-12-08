@@ -1,7 +1,7 @@
 // „Mein Tag“ fürs Kind (rein): Bild zur Aufgabe, Tageszeit, Sterne der Woche.
 import { holidaysOn } from './holidays.ts';
 import { schoolFreeOn, type SchoolFreeLike } from './schoolFree.ts';
-import type { CalendarEvent, Todo } from './types.ts';
+import type { CalendarEvent, Member, Role, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 import { timeSay } from './kidSay.ts';
 import { routineOf, type Routine } from './routines.ts';
@@ -61,6 +61,11 @@ export const starsFromTomorrow = (createdDay: string, createdOnWall: boolean, to
 
 /** Sammelt diese Person Sterne? Nur Kinder: kein Eltern-Login, nicht volljährig (falls Geburtsdatum bekannt). */
 export const earnsStars = canHaveTimetable;
+
+/** Warnen, bevor ein Kind ein Login bekommt: Es gibt keine Kind-Rolle – jedes Login außer dem Wand-iPad hat Elternrechte
+ *  (Eltern-PIN, Einstellungen, Sterne), und die Person zählt danach nicht mehr als Kind. */
+export const kidLoginWarning = (m: Pick<Member, 'birthday' | 'relative'> | undefined, role: Role, today: string) =>
+  !!m && role !== 'display' && canHaveTimetable({ ...m, parent: false }, today);
 
 /** Wer bekommt den Stern? Die Person der Aufgabe – bei Aufgaben für alle das Kind, das in „Mein Tag“ abhakt. */
 export const starFor = (t: Pick<Todo, 'memberId'>, by: string | null | undefined) => t.memberId ?? by ?? null;

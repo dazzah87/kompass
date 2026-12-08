@@ -75,9 +75,7 @@ Bitte **keinen** Port im Router freigeben.
 
 ## 5. iPad als Wand-Display
 
-Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und iPad Pro 13" ab M4). Ältere Versionen testet Kompass nicht.
-
-**Älteres iPad (ab iPadOS 16.4):** Die App wird so gebaut, dass sie auch mit Safari 16.4 läuft (z. B. iPadOS 16.7). Getestet wird das nicht; fehlt etwas, bitte melden.
+Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und iPad Pro 13" ab M4); iPhones ebenso ab iOS 27. Die App wird für Safari 27 gebaut, ältere Versionen werden nicht unterstützt.
 
 **Im Heimnetz ohne Tailscale:** `localhost` meint am iPad das iPad selbst. Stattdessen die Adresse des Macs nehmen:
 

@@ -111,7 +111,8 @@ main() {
     [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && ci_flags+=(--ignore-scripts)
     if [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"
     else step "Pakete installieren"; npm ci "${ci_flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }; fi
-    step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
+    # nur die Oberfläche: die Typprüfung (tsc) lief schon in GitHub Actions, bevor der Stand in main kam – spart auf der Seedbox Zeit
+    step "Oberfläche bauen";     npm run build:ui || { echo "Bauen fehlgeschlagen." >&2; return 1; }
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
   }

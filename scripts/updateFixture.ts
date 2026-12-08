@@ -15,13 +15,13 @@ export function setupUpdate() {
   // npm ci löscht wie das echte node_modules und legt es neu an (Stand = Commit); mit CI_FAILS scheitert es danach
   // npm ci mit MIGRATES im Stand: der neue Server hebt den Datenstand an (legt wie server/backup.ts eine Kopie an);
   // (Zeitstempel ganze Sekunde + mehr als 1 s: sonst liegt „v25“ gelegentlich vor dem Update-Beginn in ms und wird übersprungen)
-  // mit CI_HANGS braucht es 2 s (Zeit, das Update abzubrechen); npm run build: scheitert, wenn BUILD_FAILS im Stand liegt; npm run restore: wird nur mitprotokolliert
+  // mit CI_HANGS braucht es 2 s (Zeit, das Update abzubrechen); npm run build:ui: scheitert, wenn BUILD_FAILS im Stand liegt; npm run restore: wird nur mitprotokolliert
   exe(join(root, 'bin', 'npm'), [
     'echo "$*" >> "$HOME/npm-calls"',
     '[ "$1 $2" = "run restore" ] && { echo "$4" >> "$HOME/restored"; exit 0; }',
     'if [ "$1" = "ci" ]; then rm -rf node_modules; [ -f CI_HANGS ] && sleep 2; [ -f CI_FAILS ] && { echo "npm error network" >&2; exit 1; }; mkdir node_modules; git rev-parse --short HEAD > node_modules/stand; fi',
     '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; t=$(date +%s); touch "data/backups/vor-update-v26-$(( t * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( t * 1000 + 1500 )).json"; }',
-    '[ "$1 $2" = "run build" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
+    '[ "$1 $2" = "run build:ui" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
   ].join('\n'));
   // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; mit SAVE_FAILS wie der Server bei voller
   // Platte (503, ok:false – curl -f gäbe dann nichts aus); sonst „gerade gestartet“

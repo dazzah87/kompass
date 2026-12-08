@@ -8,7 +8,6 @@ export const TODO_REPEAT_LABEL: Record<Repeat, string> = { none: 'einmalig', dai
 /** Kurzform fuer den Knopf beim Anlegen */
 export const TODO_REPEAT_SHORT: Record<Repeat, string> = { none: '', daily: 'T', school: 'S', weekly: 'W', monthly: 'M' };
 
-export const isTodoRepeat = (v: unknown): v is Repeat => TODO_REPEATS.includes(v as Repeat);
 /** Knopf beim Anlegen: einmalig → täglich → an Schultagen → wöchentlich → monatlich → einmalig */
 export const nextTodoRepeat = (r: Repeat): Repeat => cyclic(TODO_REPEATS, TODO_REPEATS.indexOf(r) + 1);
 

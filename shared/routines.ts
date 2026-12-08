@@ -1,4 +1,5 @@
 // Routinen (rein): Aufgaben-Gruppen wie „Morgenroutine“ und „Abendroutine“, optional erst ab einer Uhrzeit sichtbar.
+import { isTime } from './dates.ts';
 import { cleanText } from './text.ts';
 import type { Todo } from './todo-types.ts';
 
@@ -11,9 +12,7 @@ export const DEFAULT_ROUTINES: Routine[] = [
   { id: 'evening', name: 'Abendroutine', from: '18:00' },
 ];
 
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ID = /^[a-z0-9-]{1,40}$/;
-export const isTime = (v: unknown): v is string => typeof v === 'string' && TIME.test(v);
 
 /** Nur gültige Einträge übernehmen (Name Pflicht, id eindeutig, höchstens MAX_ROUTINES); kein Array ⇒ undefined */
 export function normalizeRoutines(raw: unknown): Routine[] | undefined {

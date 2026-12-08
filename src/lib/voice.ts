@@ -29,4 +29,3 @@ export function rankVoices<V extends Voice>(voices: readonly V[]): V[] {
 }
 
 /** Beste deutsche Stimme oder undefined (dann wählt das Gerät selbst – besser als eine Spaßstimme) */
-export const pickVoice = <V extends Voice>(voices: readonly V[]): V | undefined => rankVoices(voices)[0];

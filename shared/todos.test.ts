@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TODO_REPEATS, isSchoolDay, isTodoRepeat, nextTodoRepeat, reopens } from './todos';
+import { TODO_REPEATS, isSchoolDay, nextTodoRepeat, reopens } from './todos';
 
 describe('wiederkehrende Aufgaben', () => {
   it('Knopf läuft alle Rhythmen durch und beginnt wieder vorn', () => {
@@ -7,10 +7,6 @@ describe('wiederkehrende Aufgaben', () => {
     const seen = [r];
     for (let i = 0; i < TODO_REPEATS.length; i++) seen.push((r = nextTodoRepeat(r)));
     expect(seen).toEqual(['none', 'daily', 'school', 'weekly', 'monthly', 'none']);
-  });
-  it('nur bekannte Rhythmen', () => {
-    expect(isTodoRepeat('monthly')).toBe(true);
-    for (const x of ['yearly', '', null, 1]) expect(isTodoRepeat(x)).toBe(false);
   });
   it('wird zum richtigen Zeitpunkt wieder offen', () => {
     // heute: Mi 2027-03-24, Woche ab Mo 2027-03-22

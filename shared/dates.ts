@@ -5,6 +5,9 @@ export function isDateKey(v: unknown): v is string {
   return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === v;
 }
 
+/** Uhrzeit 'HH:MM' (00:00–23:59) – eine Stelle für alle Prüfungen (Routinen, Stundenplan, Erinnerungen) */
+export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
 /** 'YYYY-MM-DD' → [Jahr, Monat, Tag]; fehlende/kaputte Teile = 0 (Aufrufer prüfen Datumsschlüssel vorher mit isDateKey) */
 export function dateParts(key: string): [number, number, number] {
   const [y = 0, m = 0, d = 0] = key.split('-').map(Number);

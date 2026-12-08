@@ -1,12 +1,12 @@
 // Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): db.json + Fotos, je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
 // aus BACKUP_PASSWORD, Werte nach OWASP; ältere Dateien mit schwächeren Werten bleiben lesbar). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
-import { createCipheriv, createDecipheriv, randomBytes, scrypt, scryptSync, type BinaryLike } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, type BinaryLike } from 'node:crypto';
 import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
-import { limited } from './passwords.ts';
+import { scryptAsync, scryptBlocking, type Cost } from './kdf.ts';
 import { keyText } from './secretBox.ts';
 import { today } from './config.ts';
 import type { BackupStatus } from '../shared/problems.ts';
@@ -16,7 +16,6 @@ export const MIN_PASSWORD = 12;
 /** Die Tageskopie wird höchstens so oft aufgefrischt (nicht bei jedem Speichern – schont iCloud & Co.) */
 export const REFRESH_MS = 3600_000;
 const NAME = /^kompass-\d{4}-\d{2}-\d{2}\.json\.enc$/;
-type Cost = { N: number; r: number; p: number };
 /** OWASP (Password Storage Cheat Sheet): N=2^17 (128 MiB), r=8, p=1 */
 export const KDF: Cost = { N: 2 ** 17, r: 8, p: 1 };
 let cost = KDF;
@@ -31,11 +30,9 @@ const V1 = { magic: Buffer.from('KOMPASS1'), cost: { N: 2 ** 15, r: 8, p: 1 } };
 const V2 = Buffer.from('KOMPASS2');
 /** Obergrenze beim Lesen: eine manipulierte Datei soll nicht Gigabytes Speicher anfordern */
 const MAX_LOG_N = 18;
-const opts = (c: Cost) => ({ ...c, maxmem: 2 * 128 * c.N * c.r + 1024 * 1024 }); // scrypt braucht ~128·N·r Byte
-const key = (password: string, salt: Buffer, c: Cost) => scryptSync(password, salt, 32, opts(c));
+const key = (password: string, salt: Buffer, c: Cost) => scryptBlocking(password, salt, 32, c);
 /** Schlüssel im Hintergrund ableiten (~0,3 s) – der Server bleibt dabei ansprechbar */
-const keyAsync = (password: BinaryLike, salt: Buffer, c: Cost) =>
-  limited(() => new Promise<Buffer>((ok, fail) => scrypt(password, salt, 32, opts(c), (err, k) => (err ? fail(err) : ok(k)))));
+const keyAsync = (password: BinaryLike, salt: Buffer, c: Cost) => scryptAsync(password, salt, 32, c);
 
 /** Aufbau: KOMPASS2 | log2(N), r, p (je 1 Byte) | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten.
  *  Kopf (Kennung + Werte) ist als „zusätzliche Daten“ im Prüfwert enthalten. */

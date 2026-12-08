@@ -3,7 +3,7 @@ import { cyclic } from './arrays.ts';
 import { PASTELS } from './palette.ts';
 import type { Member, Period, Timetable, TimetableCell } from './types.ts';
 import { ageOn } from './birthdays.ts';
-import { isDateKey } from './dates.ts';
+import { isDateKey, isTime } from './dates.ts';
 import { cleanText } from './text.ts';
 import { addDay, mondayKey } from './zone.ts';
 
@@ -20,7 +20,6 @@ export const DEFAULT_PERIODS: Period[] = ([
 
 export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const text = (v: unknown, max: number) => cleanText(v, max);
 
 /** Gleiches Fach = gleiche Farbe (Gross/Klein und Emoji egal) */
@@ -42,7 +41,7 @@ export function parseTimetable(input: unknown): TimetableResult {
   const periods: Period[] = [];
   for (const [i, p] of b.periods.entries()) {
     const { start, end } = (p ?? {}) as Partial<Period>;
-    if (!TIME.test(String(start)) || !TIME.test(String(end)) || String(start) >= String(end)) return { ok: false, error: `${i + 1}. Stunde: Zeit prüfen (HH:MM, Beginn vor Ende)` };
+    if (!isTime(start) || !isTime(end) || String(start) >= String(end)) return { ok: false, error: `${i + 1}. Stunde: Zeit prüfen (HH:MM, Beginn vor Ende)` };
     const prev = periods[i - 1];
     if (prev && String(start) < prev.end) return { ok: false, error: `${i + 1}. Stunde beginnt vor dem Ende der vorigen` };
     periods.push({ start: String(start), end: String(end) });

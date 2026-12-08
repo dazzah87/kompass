@@ -1,4 +1,5 @@
 // Erinnerungen: welche Termine wann an wen gehen, Text der Nachricht, erlaubte Push-Dienste (rein, ohne Netz).
+import { isTime } from './dates.ts';
 import type { CalendarEvent, ReminderPrefs } from './types.ts';
 
 export const REMINDER_LEADS = [0, 5, 15, 30, 60, 120] as const;
@@ -17,7 +18,7 @@ export function normalizeReminders(v: unknown): ReminderPrefs {
     lead: REMINDER_LEADS.includes(o.lead as never) ? (o.lead as number) : DEFAULT_REMINDERS.lead,
     scope: o.scope === 'all' ? 'all' : 'mine',
     weekly: typeof o.weekly === 'boolean' ? o.weekly : DEFAULT_REMINDERS.weekly,
-    weeklyAt: typeof o.weeklyAt === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.weeklyAt) ? o.weeklyAt : DEFAULT_REMINDERS.weeklyAt,
+    weeklyAt: isTime(o.weeklyAt) ? o.weeklyAt : DEFAULT_REMINDERS.weeklyAt,
   };
 }
 

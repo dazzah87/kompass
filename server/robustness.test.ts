@@ -62,7 +62,9 @@ describe('kaputte und feindliche Eingaben', () => {
 
   it('Daten bleiben gültig und speicherbar', () => {
     flush();
-    const saved = JSON.parse(readFileSync(join(DATA_DIR, 'db.json'), 'utf8'));
+    const raw = readFileSync(join(DATA_DIR, 'db.json'), 'utf8');
+    expect(raw).not.toContain('\n  '); // ohne Einrückung: Datei und jede Sicherung rund 30 % kleiner
+    const saved = JSON.parse(raw);
     expect(saved.version).toBe(getDb().version);
     for (const td of saved.todos) expect(typeof td.title).toBe('string');
     for (const e of saved.events) { expect(typeof e.title).toBe('string'); expect(Array.isArray(e.memberIds)).toBe(true); }

@@ -386,6 +386,14 @@ describe('Migrationsschritte', () => {
     expect(migrate(kept).settings.familyColor).toBe('#80d6d0');
   });
 
+  it('v36 → 37: App-Stand je Gerät – bestehende Sitzungen bleiben unverändert (Stand „noch nicht gemeldet“)', () => {
+    const session = { id: 's1', hash: 'h', userId: 'u1', kind: 'session', name: 'Browser', createdAt: '2026-12-01T00:00:00Z', lastSeenAt: '2026-12-01T00:00:00Z', expiresAt: null };
+    const db = migrate({ ...seed(), version: 36, sessions: [session] });
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.sessions).toEqual([session]);
+    expect(db.sessions[0]!.app).toBeUndefined();
+  });
+
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
     const now = PASTELS.map((p) => p.hex);
     for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);

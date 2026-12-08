@@ -20,6 +20,26 @@ export interface SessionInfo {
   current: boolean;
 }
 
+/** Einstellungen → Verwaltung → Zustand: ein angemeldetes Gerät (ohne API-Schlüssel) mit seinem App-Stand */
+export interface DeviceStatus {
+  id: string;
+  /** Anzeigename des Logins */
+  user: string;
+  role: 'admin' | 'member' | 'display';
+  /** iPad, iPhone, Mac … (null = noch nicht gemeldet) */
+  device: string | null;
+  lastSeenAt: string;
+  /** „0.3.0+7a15a02“ – null = hat seinen Stand noch nicht gemeldet (ältere App) */
+  app: string | null;
+  current: boolean;
+}
+
+/** GET /admin/status */
+export interface SystemStatus {
+  /** Letzte tägliche Sicherung in data/backups (null = noch keine) */
+  localBackupAt: string | null;
+  devices: DeviceStatus[];
+}
 
 export interface FeedTestResult {
   ok: boolean;

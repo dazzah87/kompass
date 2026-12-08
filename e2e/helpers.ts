@@ -91,3 +91,19 @@ export async function swipeLeft(page: Page, row: Locator) {
   await page.mouse.move(b.x + b.width * 0.1, y, { steps: 8 });
   await page.mouse.up();
 }
+
+/** Merkt im Browser jeden fetch-Aufruf („METHODE /pfad“) schon beim Absenden – vor page.goto aufrufen.
+ *  So lässt sich „es ging keine Anfrage ab“ sicher prüfen, ohne auf eine Antwort oder feste Zeit zu warten. */
+export const trackFetches = (page: Page) => page.addInitScript(() => {
+  const calls: string[] = [];
+  (window as unknown as { fetchCalls: string[] }).fetchCalls = calls;
+  const original = window.fetch;
+  window.fetch = (input, init) => {
+    const req = input instanceof Request ? input : undefined;
+    calls.push(`${(init?.method ?? req?.method ?? 'GET').toUpperCase()} ${new URL(req?.url ?? String(input), location.href).pathname}`);
+    return original.call(window, input, init);
+  };
+});
+/** Wie viele fetch-Aufrufe seit dem Laden der Seite auf das Muster passen (trackFetches vorher) */
+export const fetchCount = (page: Page, pattern: RegExp) =>
+  page.evaluate((src) => (window as unknown as { fetchCalls: string[] }).fetchCalls.filter((c) => new RegExp(src).test(c)).length, pattern.source);

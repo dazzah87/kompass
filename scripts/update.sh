@@ -33,6 +33,11 @@ main() {
   }
   if ! ln -s "$$" .update/lock 2>/dev/null; then
     local other; other="$(readlink .update/lock 2>/dev/null || true)"
+    # Sperre gerade freigegeben (anderes Update fertig): normal neu anlegen statt übernehmen – „mv -f“ unten könnte sonst
+    # die Sperre eines dritten Updates überschreiben, das sie inzwischen angelegt hat
+    if [ -z "$other" ] && [ ! -e .update/lock ] && [ ! -L .update/lock ]; then ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"; fi
+  fi
+  if [ "$(readlink .update/lock 2>/dev/null || true)" != "$$" ]; then
     update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update – ist sicher keins mehr aktiv: rm .update/lock"
     # Übernehmen nur mit eigenem Übernahme-Zeichen („ln -s“ gelingt nur einem) und danach erneut prüfen: sonst könnte ein
     # zweites Update, das dieselbe verwaiste Sperre gesehen hat, die frisch übernommene Sperre des ersten wegräumen

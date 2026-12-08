@@ -101,6 +101,15 @@ describe('npm run update: Pakete und Sperre', () => {
     } finally { other.kill(); }
   });
 
+  it('Sperre ist eine kaputte Datei statt eines Verweises ⇒ wird trotzdem übernommen', () => {
+    mkdirSync(join(work, '.update'), { recursive: true });
+    writeFileSync(join(work, '.update', 'lock'), 'kaputt');
+    publish();
+    const r = update();
+    expect(r.code, r.out).toBe(0);
+    expect(left()).toEqual([]);
+  });
+
   it('Übernahme-Zeichen eines abgestürzten Updates ⇒ wird weggeräumt, Update läuft', () => {
     lockTo(999999999);
     symlinkSync('999999998', join(work, '.update', 'takeover'));

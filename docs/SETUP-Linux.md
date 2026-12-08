@@ -118,4 +118,4 @@ Danach `npm run service:install`. Der Ordner liegt noch auf demselben Server –
 0 9 * * * rsync -a sicherung@seedbox:/srv/kompass-sicherung/ "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
 ```
 
-`sicherung` ist ein eigener Nutzer auf dem Server, der den Ordner nur lesen darf – nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+`sicherung` ist ein eigener Nutzer auf dem Server, der den Ordner nur lesen darf – nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.

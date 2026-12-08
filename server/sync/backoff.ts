@@ -1,4 +1,4 @@
-// Pause je Kalender eines Kontos, wenn Google/Microsoft bremsen (429, 5xx, Kontingent erschöpft): nicht jede Minute weiter anfragen,
+// Pause je Kalender eines Kontos, wenn der Anbieter bremst oder gestört ist (Google, Microsoft, iCloud/CalDAV) (429, 5xx, Kontingent erschöpft): nicht jede Minute weiter anfragen,
 // sondern 2, 4, 8 … höchstens 30 Minuten warten – oder so lange, wie der Anbieter per Retry-After verlangt (höchstens 1 Std.).
 import { SyncError } from './adapter.ts';
 
@@ -39,6 +39,12 @@ export function notePause(id: string, e: SyncError, now = Date.now()): SyncError
 
 /** Abruf klappte wieder ⇒ nächste Bremse beginnt wieder mit 2 Min. */
 export const endPause = (id: string) => void pauses.delete(id);
+
+/** Pausen eines Kontos sofort enden lassen, die Länge aber merken: Nach einem geklappten Speichern wird gleich neu gefragt
+ *  (der neue Termin soll erscheinen); bremst der Anbieter weiter, verdoppelt sich die nächste Pause wie gewohnt. */
+export function liftPause(accountId: string) {
+  for (const [k, p] of pauses) if (k.startsWith(`${accountId}\n`)) p.until = 0;
+}
 
 /** Pausen eines Kontos (alle Kennungen, die mit `${accountId}\n` beginnen) oder alle aufheben */
 export function clearPause(accountId?: string) {

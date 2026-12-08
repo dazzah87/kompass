@@ -12,6 +12,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+- **Online-Kalender bremst, Termin gespeichert:** Die bekannten Termine des Kontos bleiben sichtbar (samt Erinnerungen), statt bis zum Ende der Pause zu verschwinden. Kompass fragt gleich danach einmal neu, damit der neue Termin erscheint; bremst der Anbieter weiter, verdoppelt sich die Pause wie gewohnt.
+- **Hinweise am Zahnrad auf dauerhaft offenen Geräten:** Ein gleichbleibender Ausfall (Erinnerungsprüfung, Konto, Sicherung, Ferien) erscheint jetzt, sobald seine Schonfrist um ist – vorher erst, wenn sich die Antwort des Servers änderte, am Wand-iPad also womöglich nie.
+- **Datenversion 41:** Seit die Zugangsdaten verbundener Kalender verschlüsselt in `db.json` stehen, hält die höhere Version ältere Kompass-Versionen von der Datei fern (sie meldeten sonst bei allen Konten „Zugang abgelaufen“), und das Update legt vorher die Kopie „vor-update“ an.
+- **Schlüssel `data/secret.key`** in der Doku (SYNC, Sicherung, Umzug): gehört zu `db.json`, die Sicherung am zweiten Ort nimmt ihn mit.
 - **Login für ein Kind:** Unter Verwaltung → „Neues Login“ warnt Kompass, wenn die gewählte Person als Kind zählt – ein Login hat immer Elternrechte (Eltern-PIN, Einstellungen), Kinder nutzen das Wand-iPad.
 - **Anmelde-Cookie und HSTS:** Mit `PUBLIC_URL=https://…` immer als „nur über https“ gesetzt – unabhängig davon, ob der Proxy `X-Forwarded-Proto` mitschickt.
 - **Update ohne Internet:** Scheitert `npm ci` beim Update, kommen die Pakete der laufenden Version zurück – vorher fehlten sie, und Kompass startete nach dem nächsten Neustart nicht mehr. Der Rückweg zur alten Version braucht kein zweites `npm ci`. Zwei Updates gleichzeitig sind gesperrt.

@@ -1,8 +1,9 @@
-// Termine in Online-Kalendern anlegen, aendern, loeschen (Google/Microsoft/iCloud) – danach Zwischenspeicher leeren.
+// Termine in Online-Kalendern anlegen, aendern, loeschen (Google/Microsoft/iCloud) – danach neu laden (letzter Stand bleibt).
 import type { RemoteRef, SyncAccountPrivate, WriteTarget } from '../../shared/types.ts';
 import { getDb, save } from '../store.ts';
 import { isNetworkError, SyncError, type EventWrite } from './adapter.ts';
-import { adapters, clearCache, markStale, withAuth } from './service.ts';
+import { liftPause } from './backoff.ts';
+import { adapters, markStale, withAuth } from './service.ts';
 
 function resolve(target: WriteTarget, needWrite = true) {
   const acc = getDb().accounts.find((a) => a.id === target.accountId);
@@ -12,8 +13,11 @@ function resolve(target: WriteTarget, needWrite = true) {
   return acc;
 }
 
+/** Neu laden, den letzten guten Stand aber behalten (markStale statt clearCache): bremst der Anbieter das Lesen gerade,
+ *  verschwänden sonst alle Termine des Kontos samt Erinnerungen bis zum Ende der Pause. */
 async function afterWrite(acc: SyncAccountPrivate) {
-  clearCache(acc.id);
+  markStale(acc.id);
+  liftPause(acc.id);
   save('events');
 }
 

@@ -230,6 +230,15 @@ describe('migrate v39 -> v40', () => {
   });
 });
 
+describe('migrate v40 -> v41', () => {
+  it('Zugangsdaten verschlüsselt: Konten bleiben unverändert (Verschlüsseln erst beim Speichern), ältere Versionen lehnen die Datei ab', () => {
+    const acc = { id: 'a1', provider: 'google', email: 'nutzer1@example.com', calendars: [], secret: { refreshToken: 'r' } };
+    const db = migrate({ ...seed(), version: 40, accounts: [acc] } as Record<string, unknown>);
+    expect(db.version).toBe(41);
+    expect(db.accounts).toEqual([acc]);
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

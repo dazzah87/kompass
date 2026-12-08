@@ -1,6 +1,6 @@
 # Kompass – Arbeitsanweisung für Claude
 
-Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript: React-PWA (`src/`), Node/Hono-Server (`server/`), gemeinsame Typen/Logik (`shared/`). Daten in `data/db.json` – echte Familiendaten, für Claude gesperrt (`.claude/settings.json`).
+Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript: React-PWA (`src/`), Node/Hono-Server (`server/`), gemeinsame Typen/Logik (`shared/`). Daten in `data/db.json` (Kalender-Zugangsdaten darin verschlüsselt mit `data/secret.key`, `server/secretBox.ts`) – echte Familiendaten, für Claude gesperrt (`.claude/settings.json`).
 Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`, systemd-Dienst, nur über Tailscale (https) – `docs/SETUP-Linux.md`. Der **Mac** (`~/Developer/Kompass`, zsh, Homebrew) dient nur zum Testen (`DATA_DIR=./data-test npm run dev`); sein launchd-Dienst ist aus und bleibt als Rückfall. Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten: Deutsch, knapp, ohne Fachjargon.
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` – vor Änderungen in diesen Bereichen lesen.
 
@@ -16,7 +16,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 |---|---|
 | Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts` (+ `shared/settings-types.ts`); `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`, 1–20 in `server/migrationsLegacy.ts`), `server/store.ts`, `server/people.ts` (Kind ja/nein: nur `isKid`/`kidIds`) |
 | Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
-| Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `write.ts` schreiben), `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
+| Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `write.ts` schreiben, `backoff.ts` Pause bei Drosselung), Zugangsdaten verschlüsselt `server/secretBox.ts`, `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` |
 | Stundenplan | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |
 | Erinnerungen (Push) | `shared/{reminders,weekPreview,todoReminders}.ts`, `server/push/*` (`send.ts` Versand, `service.ts` Prüfrunde), `public/push-sw.js`, `src/lib/push.ts` |
@@ -30,12 +30,12 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
-| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep}.ts`, `server/macSleep.ts` |
+| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Hinweise am Zahnrad, `useProblems` in `src/hooks/queries.ts`), `server/macSleep.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Einstellungen, Kopfzeile, Leiste | `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
 | Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css`, Hilfsklassen `u-*` statt Inline-Styles in `src/styles/utils.css` |
 | Dienst (macOS/Linux) | `scripts/service.sh` → `scripts/{install-macos-service,install-linux-service}.sh`, `docs/SETUP-Linux.md` |
-| Sicherung, Wiederherstellen | `server/{backup,offsite,bundle,restore,restore-cli}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
+| Sicherung, Wiederherstellen | `server/{backup,offsite,bundle,restore,restore-cli,secretBox}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
 | Name, Version | `shared/app.ts` + `package.json`, `server/git.ts` |
 
 Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).

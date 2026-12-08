@@ -12,6 +12,7 @@ import { coveredEvents, keepFromCache, loadedRanges } from '../lib/eventCache';
 import { eventHidden } from '../lib/undo';
 import { fetchWeather } from '../lib/weather';
 import { useUndoKeys } from '../useUndo';
+import { useNow } from './time';
 
 const MIN = 60_000;
 
@@ -30,11 +31,14 @@ export function useProblems(enabled: boolean, admin = false) {
   const push = useQuery({ queryKey: ['push-health'], queryFn: api.pushHealth, enabled, refetchInterval: 10 * MIN });
   // Schulferien fehlen ⇒ Aufgaben „an Schultagen“ erschienen auch in den Ferien
   const hol = useQuery({ queryKey: ['holiday-health'], queryFn: familyApi.holidayHealth, enabled, refetchInterval: 30 * MIN });
+  // Schonfristen (5 Min., 30 Min., 7 Tage) laufen ab, ohne dass sich die Antwort des Servers ändert: jede Minute neu
+  // bewerten – sonst erschiene ein gleichbleibender Ausfall am dauerhaft offenen Wand-iPad nie
+  const now = +useNow(MIN);
   return useMemo(() => {
     if (!enabled) return [];
-    const b = backupProblem(backup.data), h = holidayProblem(hol.data);
-    return [...(b ? [b] : []), ...deliveryProblems(push.data), ...sleepProblems(push.data), ...(h ? [h] : []), ...findProblems(cals.data ?? [], accs.data ?? [])];
-  }, [enabled, cals.data, accs.data, backup.data, push.data, hol.data]);
+    const b = backupProblem(backup.data, now), h = holidayProblem(hol.data, now);
+    return [...(b ? [b] : []), ...deliveryProblems(push.data, now), ...sleepProblems(push.data, now), ...(h ? [h] : []), ...findProblems(cals.data ?? [], accs.data ?? [], now)];
+  }, [enabled, cals.data, accs.data, backup.data, push.data, hol.data, now]);
 }
 export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });

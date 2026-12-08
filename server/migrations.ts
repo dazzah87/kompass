@@ -70,6 +70,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // „Schulfrei“ am Ganztags-Termin (LocalEvent.schoolFree, optional, fehlt = nein): nichts umzustellen – die höhere
   // Version schützt den Rückweg (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
   39: () => {},
+  // Zugangsdaten der Online-Kalender verschlüsselt (accounts[].secret als Text „v1:…“, Schlüssel data/secret.key,
+  // server/secretBox.ts – beim Laden und Speichern, nicht hier). Nichts umzustellen – die höhere Version hält die Datei
+  // von älteren Versionen fern (sie läsen den Text als Objekt und alle Konten meldeten „Zugang abgelaufen“) und sorgt
+  // beim Update für die Kopie „vor-update“.
+  40: () => {},
 };
 
 export function migrate(raw: Old): Db {

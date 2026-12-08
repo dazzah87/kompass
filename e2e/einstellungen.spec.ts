@@ -633,6 +633,19 @@ test.describe('Einstellungen', () => {
     }
   });
 
+  test('Ausfall-Hinweis erscheint auch ohne neue Serverantwort, sobald die Schonfrist um ist (dauerhaft offenes Gerät)', async ({ page }) => {
+    const start = new Date(+noon());
+    await page.clock.install({ time: start });
+    const since = new Date(+start - 60_000).toISOString(); // Prüfung scheitert seit 1 Min. – noch in der Schonfrist (5 Min.)
+    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: null, pause: null, devices: 1, failing: [], checkError: { since, message: 'fetch failed' } } }));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await expect(page.locator('.tab', { hasText: 'Allgemein' })).toBeVisible();
+    await expect(page.getByText('Erinnerungen werden gerade nicht geprüft')).toHaveCount(0);
+    await page.clock.runFor(5 * 60_000); // gleiche Antwort, keine neue Abfrage (alle 10 Min.) – nur die Zeit läuft
+    await expect(page.getByTestId('problems')).toContainText('Erinnerungen werden gerade nicht geprüft');
+  });
+
   test('Anleitung „Wand-iPad einrichten“ auch später unter Kinder → Wand-iPad', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

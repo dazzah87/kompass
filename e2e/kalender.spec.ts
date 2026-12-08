@@ -31,6 +31,28 @@ test.describe('Kalender', () => {
     expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
   });
 
+  test('Woche ruhiger: Termine getönt, laufender Termin voll in Farbe, heutige Spalte getönt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    // seit 20 Min., noch 40 Min. (Uhr im Browser, unabhängig von der Zeitzone des Rechners)
+    const h = await page.evaluate(() => { const d = new Date(Date.now() - 20 * 60_000); return [d.getHours(), d.getMinutes()]; });
+    const id = await addEventToday(page, 'Läuft gerade', h[0]!, h[1]!, 60, ['m-1']);
+    const running = page.locator('.blk.running');
+    await expect(running.filter({ hasText: 'Läuft gerade' })).toBeVisible();
+    await expect(running.filter({ hasText: 'Läuft gerade' })).toHaveAttribute('aria-current', 'time'); // auch für VoiceOver
+    await expect(page.locator('.blk.running', { hasText: 'Termin 7 ' })).toHaveCount(0); // vorbei: nur getönt
+    await expect(page.locator('.tg-body .tcol.today')).toHaveCount(1);
+    // getönt = heller als die volle Personenfarbe, laufend = volle Farbe
+    const bg = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await bg('.blk:not(.running)')).not.toBe(await bg('.blk.running'));
+    await page.screenshot({ path: 'test-results/woche-ruhiger-ipad.png' });
+    await page.setViewportSize(IPHONE);
+    await expect(page.locator('.ag-day.today .ag-item.running', { hasText: 'Läuft gerade' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/woche-ruhiger-iphone.png' });
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
     await page.goto('/#/calendar');

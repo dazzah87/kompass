@@ -17,6 +17,7 @@ import { useMoveEvent } from './useMoveEvent';
 import { CrowdBlock } from './CrowdBlock';
 import { crowds } from '../../lib/crowd';
 import { gridStartHour, timedSpans } from '../../lib/gridScroll';
+import { isRunning } from '../../lib/nowNext';
 
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
@@ -97,12 +98,12 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
               {Array.from({ length: to - from - 1 }, (_, i) => from + i + 1).map((h) => <span key={h} style={{ top: (h - from) * H }}>{h}</span>)}
             </div>
             {days.map((d, i) => (
-              <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}`} onClick={canCreate ? (e) => newAt(d, e) : undefined}>
+              <div key={dayKey(d)} className={`tcol${isWeekend(d) ? ' weekend' : ''}${isSameDay(d, now) ? ' today' : ''}`} onClick={canCreate ? (e) => newAt(d, e) : undefined}>
                 {(() => { const { single, crowds: many } = placed[i]!; return <>
                 {many.map((c) => <CrowdBlock key={c.items[0]!.e.id + dayKey(d)} c={c} members={members} onOpen={openEvent} />)}
                 {single.map((p) => (
                   <TimeBlock key={p.e.id + dayKey(d)} p={p} day={{ start: +startOfDay(d), end: +addDays(startOfDay(d), 1) }} members={members} hourPx={H} col={i} cols={n}
-                    past={dimPast && p.endMs < +now} clash={clashes.has(p.e.id)} draggable={canDrag(p.e, canManage)}
+                    past={dimPast && p.endMs < +now} running={isSameDay(d, now) && isRunning(p.e, now)} clash={clashes.has(p.e.id)} draggable={canDrag(p.e, canManage)}
                     onOpen={openEvent} onDrop={(e, s0, e0) => void move(e, s0, e0)} />
                 ))}
                 </>; })()}

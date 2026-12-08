@@ -5,6 +5,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
 import { dayKey, dayTime, eventColor, eventsOn, fmt, memberOf } from '../../lib/date';
+import { isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
@@ -27,14 +28,15 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
   return (
     <div className="agenda scroll" onTouchStart={touch} onWheel={touch} onKeyDown={touch}>
       {groups.map(({ d, ev }) => (
-        <section key={dayKey(d)} className="ag-day" ref={isSameDay(d, today) ? todayRef : undefined}>
+        <section key={dayKey(d)} className={`ag-day${isSameDay(d, today) ? ' today' : ''}`} ref={isSameDay(d, today) ? todayRef : undefined}>
           <div className={`ag-head${isSameDay(d, today) ? ' today' : ''}`}>
             <b>{label(d)}</b> <span>{fmt(d, 'd. MMMM')}</span>
             {canCreate && <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>}
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
           {ev.map((e) => { const [time, sub] = dayTime(e, d); return (
-            <button key={e.id} className="ag-item press" style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
+            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}`}
+              aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
               <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">
                 <b>{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={13} className="rep" aria-label="Serie" />}</b>

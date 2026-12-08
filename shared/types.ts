@@ -118,6 +118,9 @@ export interface CalendarEvent {
   peopleScope?: 'series';
   /** Kalender-Abo: Link zum Termin im Original (iCal URL, nur https) – z. B. SpielerPlus zum Zu-/Absagen */
   link?: string;
+  /** Erinnerungen aus dem Online-Kalender (bisher nur Google): Minuten vor Beginn, aufsteigend.
+   *  Ganztags: vor Mitternacht des ersten Tages (900 = Vortag 09:00). */
+  reminders?: number[];
 }
 
 export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';

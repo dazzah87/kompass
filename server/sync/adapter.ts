@@ -18,6 +18,8 @@ export interface RemoteEvent {
   href?: string;
   etag?: string;
   recurring: boolean;
+  /** Erinnerungen in Minuten vor Beginn (bisher nur Google), aufsteigend */
+  reminders?: number[];
 }
 
 export type RemoteHandle = Pick<RemoteEvent, 'id' | 'seriesId' | 'href' | 'etag' | 'recurring' | 'start' | 'allDay'>;

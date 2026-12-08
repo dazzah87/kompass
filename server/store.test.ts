@@ -221,6 +221,15 @@ describe('migrate v38 -> v39', () => {
   });
 });
 
+describe('migrate v39 -> v40', () => {
+  it('Schulfrei-Schalter (optional): bestehende Termine bleiben unverändert, keiner wird schulfrei', () => {
+    const e = { id: 'e1', title: 'Ausflug', start: '2026-12-09', end: '2026-12-10', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const db = migrate({ ...seed(), version: 39, events: [e] } as Record<string, unknown>);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.events).toEqual([e]);
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

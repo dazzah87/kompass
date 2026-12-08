@@ -62,4 +62,14 @@ describe('parseEvent', () => {
     expect(parseEvent({ title: 'Oma kommt' }, prev)).toMatchObject({ v: { countdown: true } });
     expect(parseEvent({ countdown: false }, prev)).toMatchObject({ v: { countdown: undefined } });
   });
+
+  it('Schulfrei: nur bei ganztägigen Terminen, bleibt beim Bearbeiten, fällt beim Wechsel auf Uhrzeit weg', () => {
+    const day = { title: 'Krank', start: '2026-12-09', end: '2026-12-10', allDay: true };
+    expect(parseEvent({ ...day, schoolFree: true })).toMatchObject({ ok: true, v: { schoolFree: true } });
+    expect(parseEvent({ ...timed, schoolFree: true })).toMatchObject({ ok: true, v: { schoolFree: undefined } });
+    const prev = { id: 'e', ...day, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], schoolFree: true, createdBy: null, updatedAt: '' };
+    expect(parseEvent({ title: 'Brückentag' }, prev)).toMatchObject({ v: { schoolFree: true } });
+    expect(parseEvent({ schoolFree: false }, prev)).toMatchObject({ v: { schoolFree: undefined } });
+    expect(parseEvent({ ...timed, allDay: false }, prev)).toMatchObject({ v: { schoolFree: undefined } });
+  });
 });

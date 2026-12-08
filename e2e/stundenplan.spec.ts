@@ -1,5 +1,5 @@
 // Stundenplan: eigener Punkt in der Leiste, Pläne je Kind.
-import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+import { test, expect, auth, IPAD, IPHONE, freshData, adminApi } from './helpers.ts';
 
 freshData();
 
@@ -87,5 +87,44 @@ test.describe('Stundenplan', () => {
     await expect(page.locator('.tt-week')).toHaveText('B-Woche');
     await expect(page.locator('.tt-cell', { hasText: 'Kunst' }).first()).toBeVisible();
     await page.screenshot({ path: 'test-results/ab-view-ipad.png' });
+  });
+
+  test('„Schulfrei“ am Ganztags-Termin: Schalter nur bei ganztägig, Stundenplan zeigt den Tag als frei', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Termin' }).click();
+    const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
+    await dlg.getByLabel('Titel').fill('Krank');
+    await dlg.getByRole('group', { name: 'Für wen?' }).getByRole('button', { name: /Nutzer 3/ }).click();
+    await dlg.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    await expect(dlg.getByRole('switch', { name: 'Schulfrei' })).toHaveCount(0); // mit Uhrzeit: kein Schalter
+    await dlg.getByRole('switch', { name: 'Ganztägig' }).click();
+    // Montag dieser Woche bis Freitag – egal an welchem Wochentag der Test läuft, die angezeigte Schulwoche ist frei
+    const d = new Date(); const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    await dlg.getByLabel('Datum', { exact: true }).fill(key(mon));
+    await dlg.getByLabel('Ende Datum').fill(key(new Date(+mon + 4 * 86400_000)));
+    const sw = dlg.getByRole('switch', { name: 'Schulfrei' });
+    await sw.click();
+    await expect(sw).toBeChecked();
+    await expect(dlg.locator('.more-toggle')).toContainText('Schulfrei');
+    await page.screenshot({ path: 'test-results/schulfrei-formular-ipad.png' });
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg).toHaveCount(0);
+    try {
+      await page.goto('/#/school');
+      await expect(page.locator('.tt-free', { hasText: 'Krank' })).toHaveCount(5);
+      await expect(page.locator('.tt-cell', { hasText: 'Mathe' })).toHaveCount(0);
+      await page.screenshot({ path: 'test-results/schulfrei-stundenplan-ipad.png' });
+      await page.setViewportSize(IPHONE);
+      await expect(page.getByText('Krank').first()).toBeVisible();
+      await page.screenshot({ path: 'test-results/schulfrei-stundenplan-iphone.png' });
+    } finally {
+      const all = await adminApi(`/events?from=${new Date(+mon - 86400_000).toISOString()}&to=${new Date(+mon + 8 * 86400_000).toISOString()}`, undefined, 'GET') as { id: string; title: string }[];
+      for (const e of all.filter((x) => x.title === 'Krank')) await adminApi(`/events/${e.id}`, undefined, 'DELETE');
+    }
+    await page.goto('/#/school');
+    await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
   });
 });

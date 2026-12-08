@@ -21,6 +21,8 @@ export interface EventForm {
   vacation: boolean;
   /** Vorfreude: im Countdown in „Mein Tag“ */
   countdown: boolean;
+  /** Schulfrei (nur ganztägig): Stundenplan und „an Schultagen“ setzen aus */
+  schoolFree: boolean;
   location: string;
   notes: string;
 }
@@ -34,7 +36,7 @@ function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'm
   const base = {
     title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
     repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '', pauseInHolidays: e.pauseInHolidays ?? false,
-    vacation: e.vacation ?? false, countdown: e.countdown ?? false,
+    vacation: e.vacation ?? false, countdown: e.countdown ?? false, schoolFree: e.schoolFree ?? false,
   };
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
   const s = new Date(e.start);
@@ -48,7 +50,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   if (src.vacation) {
     const date = dayKey(src.start);
     return { title: 'Urlaub', allDay: true, date, endDate: dayKey(src.end ?? addDays(src.start, 6)), from: '09:00', to: '10:00',
-      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, countdown: false, location: '', notes: '' };
+      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, countdown: false, schoolFree: false, location: '', notes: '' };
   }
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;
@@ -56,7 +58,7 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   const end = addHours(start, 1);
   return {
     title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: fmt(start, 'HH:mm'), to: fmt(end, 'HH:mm'),
-    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, countdown: false, location: '', notes: '',
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, countdown: false, schoolFree: false, location: '', notes: '',
   };
 }
 
@@ -70,6 +72,7 @@ export function formToInput(f: EventForm): EventInput | string {
     pauseInHolidays: f.repeat !== 'none' && f.pauseInHolidays,
     vacation: f.vacation,
     countdown: f.countdown,
+    schoolFree: f.allDay && f.schoolFree,
   };
   const badDay = (d: string) => Number.isNaN(parseISO(d).getTime());
   // leeres Datums-/Zeitfeld (Auswahl gelöscht): Hinweis statt Absturz beim Umrechnen
@@ -121,6 +124,7 @@ export function moreSummary(f: EventForm, repeatLabel: (r: EventRepeat) => strin
   return [
     f.vacation && 'Urlaub',
     f.countdown && 'Vorfreude',
+    f.allDay && f.schoolFree && 'Schulfrei',
     f.repeat !== 'none' && repeatLabel(f.repeat) + (f.pauseInHolidays ? ', nicht in den Ferien' : ''),
     f.location.trim(),
     f.notes.trim() && 'Notiz',

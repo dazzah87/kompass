@@ -77,4 +77,14 @@ describe('Beschriftung und Nachricht', () => {
     expect(defaultRemind('none', '2026-03-10')).toEqual({ time: '18:00', date: '2026-03-10' });
     expect(defaultRemind('daily', '2026-03-10')).toEqual({ time: '18:00' });
   });
+
+  it('„an Schultagen“: frei für die Person der Aufgabe (z. B. krank) ⇒ keine Erinnerung; Aufgabe für alle fragt mit null', () => {
+    const school = todo({ repeat: 'school', remind: { time: '18:00' } });
+    const asked: (string | null)[] = [];
+    const freeFor = (_day: string, m: string | null) => { asked.push(m); return m === 'm-1'; };
+    expect(dueTodoReminders([school], [user()], at - 60_000, at, TZ, undefined, freeFor)).toHaveLength(0);
+    expect(dueTodoReminders([{ ...school, memberId: 'm-2' }], [user({ reminders: { lead: 15, scope: 'all', weekly: true, weeklyAt: '18:00' } })], at - 60_000, at, TZ, undefined, freeFor)).toHaveLength(1);
+    dueTodoReminders([{ ...school, memberId: null }], [user()], at - 60_000, at, TZ, undefined, freeFor);
+    expect(asked.at(-1)).toBeNull();
+  });
 });

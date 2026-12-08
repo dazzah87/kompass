@@ -62,6 +62,8 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
       vacation: (typeof b.vacation === 'boolean' ? b.vacation : prev?.vacation ?? false) ? true : undefined,
       countdown: (typeof b.countdown === 'boolean' ? b.countdown : prev?.countdown ?? false) ? true : undefined,
+      // nur ganztägig: ein Termin mit Uhrzeit (Arzt um 10) macht den Tag nicht schulfrei
+      schoolFree: allDay && (typeof b.schoolFree === 'boolean' ? b.schoolFree : prev?.schoolFree ?? false) ? true : undefined,
     },
   };
 }

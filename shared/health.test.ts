@@ -19,7 +19,9 @@ describe('deliveryProblems', () => {
   it('Gerät bekommt nichts zugestellt ⇒ Hinweis mit Gerät, Login und Abhilfe', () => {
     const [p] = deliveryProblems({ ...base, failing: [{ device: 'iPhone', owner: 'Nutzer 1', since: ago(60_000), reason: 'Push-Dienst antwortet 403' }] }, now);
     expect(p).toMatchObject({ action: 'info', title: 'Erinnerungen kommen auf „iPhone“ (Nutzer 1) nicht an' });
-    expect(p!.detail).toMatch(/Zugriff verweigert.*Einstellungen → Konto/);
+    expect(p!.detail).toMatch(/Push-Dienst antwortet 403\. Am Gerät unter Einstellungen → Konto/);
+    // Netzfehler in Alltagssprache
+    expect(deliveryProblems({ ...base, failing: [{ device: 'iPad', owner: 'Nutzer 2', since: ago(1), reason: 'fetch failed' }] }, now)[0]!.detail).toMatch(/Server nicht erreichbar/);
   });
 });
 

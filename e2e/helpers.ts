@@ -23,6 +23,8 @@ export const test = base.extend<{ stable: void }>({
   stable: [async ({ page }, use) => {
     await page.clock.setSystemTime(noon());
     await page.route('https://api.open-meteo.com/**', (r) => r.abort());
+    // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
+    await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
     // Wand-iPad-Anleitung gilt in den Tests als gesehen (eigener Test in wand.spec.ts zeigt sie)
     await page.addInitScript(() => { try { localStorage.setItem('pk.kioskGuide', '1'); } catch { /* egal */ } });
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {

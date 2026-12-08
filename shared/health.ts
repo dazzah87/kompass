@@ -30,7 +30,7 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
   }
   for (const f of h.failing ?? []) {
     out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'info', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
-      detail: `Seit ${when(f.since, timeZone)}: ${plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
+      detail: `Seit ${when(f.since, timeZone)}: ${/^Push-Dienst/.test(f.reason) ? f.reason : plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
   }
   return out;
 }

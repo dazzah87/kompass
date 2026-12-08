@@ -7,16 +7,13 @@ import type { SettingsPatch } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { today } from '../config.ts';
 import { getDb, save } from '../store.ts';
-import { createMember } from '../people.ts';
+import { createMember, hasParentLogin } from '../people.ts';
 import { f, json, whole } from '../validate.ts';
 import { removePhoto } from './photos.ts';
 import { withoutMember, withoutSource } from '../../shared/eventPeople.ts';
 import { invalidate } from '../calendar.ts';
 import { clearCache } from '../sync/service.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
-
-/** Familienweite Einstellungen und Personen */
-export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.memberId === memberId && u.role !== 'display');
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
 const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString(), vacationDays: f.number(), relative: f.boolean() };

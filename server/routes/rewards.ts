@@ -4,7 +4,7 @@ import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
 import { MAX_REWARDS, mayUndo, parseReward, redeemMessage, spendable, type Redemption, type Reward } from '../../shared/rewards.ts';
-import { sendToParents } from '../push/service.ts';
+import { sendToParents } from '../push/send.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';

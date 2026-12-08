@@ -1,8 +1,8 @@
 // Linux-Dienst (systemd): Unit-Datei mit Haertung, nur lokal lauschen, schreiben nur in data/.
 // root, systemctl, useradd usw. sind nachgestellt; die Unit landet in einem Temp-Ordner.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -11,9 +11,12 @@ let work = '';
 const exe = (file: string, body: string) => { writeFileSync(file, `#!/usr/bin/env bash\n${body}\n`); chmodSync(file, 0o755); };
 
 function run(...args: string[]) {
+  return runWith({}, ...args);
+}
+function runWith(env: Record<string, string>, ...args: string[]) {
   const r = spawnSync('bash', ['scripts/install-linux-service.sh', ...args], {
     cwd: work, encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, KOMPASS_UNIT_FILE: join(root, 'kompass.service'), KOMPASS_LOG_DIR: join(root, 'log') },
+    env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, KOMPASS_UNIT_FILE: join(root, 'kompass.service'), KOMPASS_LOG_DIR: join(root, 'log'), KOMPASS_START_WAIT: '0', ...env },
   });
   return { code: r.status, out: r.stdout + r.stderr, calls: (() => { try { return readFileSync(join(root, 'calls'), 'utf8'); } catch { return ''; } })() };
 }
@@ -30,8 +33,22 @@ beforeEach(() => {
   copyFileSync(join(import.meta.dirname, 'rotate-log.sh'), join(work, 'scripts', 'rotate-log.sh'));
   // „root“ sein; alles, was das System verändert, wird nur mitprotokolliert
   exe(join(root, 'bin', 'id'), '[ "$1" = "-gn" ] && { echo kompass; exit 0; }; echo 0');
-  for (const cmd of ['systemctl', 'useradd', 'runuser', 'chown']) exe(join(root, 'bin', cmd), `echo "${cmd} $*" >> "${join(root, 'calls')}"; [ "$1" = "is-active" ] && exit 3; exit 0`);
+  for (const cmd of ['useradd', 'runuser', 'chown']) exe(join(root, 'bin', cmd), `echo "${cmd} $*" >> "${join(root, 'calls')}"; exit 0`);
+  systemd(true);
+  // Node liegt (wie empfohlen) systemweit – hier im Temp-Ordner, egal wo das echte Node des Testlaufs liegt
+  exe(join(root, 'bin', 'node'), `exec "${process.execPath}" "$@"`);
 });
+
+/** systemctl nachstellen: aktiv erst nach dem Starten; `stays` = false ⇒ stürzt gleich wieder ab (Neustarts zählen hoch) */
+function systemd(stays: boolean) {
+  const calls = join(root, 'calls');
+  exe(join(root, 'bin', 'systemctl'), [
+    `echo "systemctl $*" >> "${calls}"`,
+    `if [ "$1" = "is-active" ]; then ${stays ? `grep -q -e "enable --now" -e "systemctl start" "${calls}" && exit 0;` : ''} exit 3; fi`,
+    `[ "$1" = "show" ] && { echo ${stays ? 0 : 2}; exit 0; }`,
+    'exit 0',
+  ].join('\n'));
+}
 
 describe('npm run service:install (Linux)', () => {
   it('legt einen gehärteten Dienst an, der nur lokal lauscht und nur in data/ schreibt', () => {
@@ -82,6 +99,44 @@ describe('npm run service:install (Linux)', () => {
     const r = run();
     expect(r.calls).toContain(`chown root:root ${join(root, 'log')}`);
     expect(r.calls).not.toContain(`kompass: ${join(root, 'log')}`);
+  });
+
+  it('Dienst stürzt gleich nach dem Start ab ⇒ Fehler statt „läuft“', () => {
+    systemd(false);
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('startet nicht');
+    expect(r.out).not.toContain('✔ Dienst läuft');
+  });
+
+  // Braucht einen Ordner unter /home oder /root: der Nutzerordner des Testlaufs (Linux, GitHub Actions); am Mac übersprungen
+  it.skipIf(!/^\/(home|root)\//.test(`${homedir()}/`))('Node unter /home oder /root (z. B. nvm) ⇒ abgelehnt, das sähe der Dienst nicht', () => {
+    const nvm = mkdtempSync(join(homedir(), '.pk-nvm-'));
+    try {
+      exe(join(nvm, 'node'), `exec "${process.execPath}" "$@"`);
+      const r = runWith({ PATH: `${nvm}:${join(root, 'bin')}:${process.env.PATH}` });
+      expect(r.code).toBe(1);
+      expect(r.out).toContain('Node.js liegt unter /home oder /root');
+      expect(r.calls).not.toContain('enable');
+    } finally { rmSync(nvm, { recursive: true, force: true }); }
+  });
+
+  it('KOMPASS_USER/KOMPASS_HOST mit Zeilenumbruch oder root ⇒ abgelehnt (landen sonst in der Unit-Datei)', () => {
+    expect(runWith({ KOMPASS_USER: 'root' }).code).toBe(1);
+    expect(runWith({ KOMPASS_USER: 'kompass\nExecStartPre=/bin/sh' }).code).toBe(1);
+    const r = runWith({ KOMPASS_HOST: '127.0.0.1\nExecStartPre=/bin/sh' });
+    expect(r.code).toBe(1);
+    expect(r.calls).not.toContain('chown');
+  });
+
+  it('Systemordner als DATA_DIR/BACKUP_DIR ⇒ abgelehnt (würden sonst ganz dem Dienst übergeben)', () => {
+    for (const env of ['DATA_DIR=/var', 'BACKUP_DIR=/etc', 'DATA_DIR=/srv/']) {
+      writeFileSync(join(work, '.env'), `${env}\n`);
+      const r = run();
+      expect(r.code, env).toBe(1);
+      expect(r.out).toContain('eigenen Unterordner');
+      expect(r.calls).not.toContain('chown');
+    }
   });
 
   it('unbekannter Befehl ⇒ Fehler', () => {

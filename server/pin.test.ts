@@ -88,6 +88,19 @@ describe('Eltern-PIN', () => {
     expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
   });
 
+  it('PIN ändern oder löschen beendet einen laufenden Eltern-Modus sofort (auch kein Verlängern mehr)', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    await unlock('4711');
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeGreaterThan(0);
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '8080' } });
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+    expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeNull();
+    expect((await t.call('POST', '/events', { cookie: wall, body: ev })).status).toBe(403);
+    await unlock('8080');
+    await t.call('DELETE', '/pin', { cookie: admin });
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+  });
+
   it('Tippen im Formular (ohne Speichern) verlängert über /pin/extend – ein abgelaufener bleibt zu', async () => {
     await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
     expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeNull(); // gesperrt ⇒ bleibt gesperrt

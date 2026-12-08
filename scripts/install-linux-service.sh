@@ -27,11 +27,31 @@ PORT="$(env_value PORT)"; PORT="${PORT:-8787}"
 DATA="$(env_value DATA_DIR)"; DATA="$(realpath -m "${DATA:-data}")"
 BACKUP="$(env_value BACKUP_DIR)"
 running() { systemctl is-active --quiet "$UNIT"; }
+# Wirklich gestartet? Kurz warten: ein Dienst, der gleich wieder abstürzt, wirkt im ersten Moment „aktiv“
+started() {
+  sleep "${KOMPASS_START_WAIT:-6}"
+  running && [ "$(systemctl show -p NRestarts --value "$UNIT" 2>/dev/null || echo 0)" = "0" ]
+}
+not_started() { echo "✘ Dienst startet nicht (stürzt gleich wieder ab). Grund steht im Protokoll: tail -n 30 $LOGDIR/server.log – oder: journalctl -u $UNIT -n 30"; exit 1; }
+# Diese Angaben landen wörtlich in der Unit-Datei: nur harmlose Zeichen (ein Zeilenumbruch schmuggelte sonst Befehle hinein)
+[[ "$RUN_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && [ "$RUN_USER" != root ] \
+  || { echo "✘ KOMPASS_USER bitte als einfacher Nutzername (Kleinbuchstaben, Ziffern, _ -), nicht root: $RUN_USER"; exit 1; }
+[[ "$LISTEN" =~ ^[A-Za-z0-9.:_-]+$ ]] || { echo "✘ KOMPASS_HOST ungültig: $LISTEN"; exit 1; }
+# Der Dienst sieht /home, /root und /run/user nicht (ProtectHome=yes): dort darf nichts liegen, was er braucht
+hidden_home() { case "$1/" in /home/*|/root/*|/run/user/*) return 0 ;; esac; return 1; }
 # Pfade aus .env landen in der Unit-Datei: nur einfache volle Pfade, und data/ nie der Code-Ordner selbst
 check_paths() {
   local p
   for p in "$DIR" "$DATA" "$LOGDIR" ${BACKUP:+"$BACKUP"}; do
     [[ "$p" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "✘ Pfad bitte nur mit Buchstaben, Ziffern, . _ - und vollem Pfad (beginnt mit /): $p"; exit 1; }
+  done
+  for p in "$DIR" "$DATA" ${BACKUP:+"$BACKUP"}; do
+    hidden_home "$p" && { echo "✘ $p liegt unter /home oder /root – das sieht der Dienst nicht. Kompass z. B. nach /opt/kompass legen (docs/SETUP-Linux.md)."; exit 1; }
+  done
+  # Daten- und Sicherungsordner gehen ganz an den Dienst-Nutzer: nie ein Systemordner
+  for p in "$DATA" ${BACKUP:+"$BACKUP"}; do
+    case "${p%/}" in ''|/bin|/boot|/dev|/etc|/home|/lib|/lib64|/opt|/proc|/root|/run|/sbin|/srv|/sys|/tmp|/usr|/usr/*|/var|/var/lib|/var/log)
+      echo "✘ Als DATA_DIR/BACKUP_DIR bitte einen eigenen Unterordner (z. B. /srv/kompass-sicherung), nicht $p"; exit 1 ;; esac
   done
   case "$DIR/" in "$DATA"/*) echo "✘ DATA_DIR darf nicht der Kompass-Ordner (oder darüber) sein: $DATA"; exit 1 ;; esac
   if [ -n "$BACKUP" ]; then
@@ -58,7 +78,7 @@ case "${1:-}" in
     exit 0 ;;
   start)
     [ -f "$UNIT_FILE" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
-    if ! running; then check_paths; own_data; bash scripts/rotate-log.sh "$LOGDIR/server.log"; systemctl start "$UNIT"; fi
+    if ! running; then check_paths; own_data; bash scripts/rotate-log.sh "$LOGDIR/server.log"; systemctl start "$UNIT"; started || not_started; fi
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
     if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$UNIT_FILE" ]; then echo "○ Dienst angehalten (Autostart beim Hochfahren)."; else echo "○ Dienst nicht eingerichtet."; fi
@@ -78,6 +98,8 @@ NODE="$(command -v node)" || { echo "Node.js fehlt – Anleitung: docs/SETUP-Lin
 "$NODE" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)' \
   || { echo "Node.js $("$NODE" -v) ist zu alt – nötig ist 22.18 oder neuer (docs/SETUP-Linux.md, Schritt 1)"; exit 1; }
 case "$NODE" in *[[:space:]]*) echo "✘ Pfad mit Leerzeichen geht hier nicht: $NODE"; exit 1 ;; esac
+NODE_REAL="$(realpath -e "$NODE")"
+hidden_home "$NODE_REAL" && { echo "✘ Node.js liegt unter /home oder /root ($NODE_REAL, z. B. über nvm) – das sieht der Dienst nicht. Node systemweit installieren (docs/SETUP-Linux.md, Schritt 1)."; exit 1; }
 check_paths
 [ -f dist/index.html ] || npm run build
 
@@ -140,5 +162,6 @@ systemctl daemon-reload
 systemctl stop "$UNIT" 2>/dev/null || true
 bash scripts/rotate-log.sh "$LOGDIR/server.log" # Dienst ist jetzt aus ⇒ Protokoll gefahrlos begrenzen
 systemctl enable --now "$UNIT" >/dev/null 2>&1 || { echo "✘ Dienst ließ sich nicht starten: systemctl status $UNIT"; exit 1; }
+started || not_started
 echo "✔ Dienst läuft (nur auf diesem Rechner: http://localhost:$PORT). Log: $LOGDIR/server.log"
 echo "  Einrichtungscode (beim ersten Start): grep Einrichtungscode $LOGDIR/server.log"

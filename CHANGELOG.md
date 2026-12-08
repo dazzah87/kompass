@@ -8,9 +8,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Erinnerungen aus Google in Kompass:** Ist bei einem Google-Termin eine Erinnerung fällig (z. B. „30 Min. vorher“ oder die Standard-Erinnerung des Kalenders), steht oben am Wand-iPad und in der App ein Hinweis in der Farbe des Termins: „Zahnarzt · in 20 Min. · Praxis“, bei Ganztags-Terminen „Ausflug · morgen“. Er bleibt bis zum Beginn; Antippen öffnet den Termin, „×“ blendet ihn auf diesem Gerät aus. Im Termin steht „Erinnerung: 30 Min. vorher“. Nur bei per Google-Anmeldung verbundenen Kalendern; die Ganztags-Standards von Google gibt die Schnittstelle nicht heraus.
 
 ### Behoben
+- **Sicherung am zweiten Ort:** Der Dateiname nutzt jetzt das Datum in der Zeitzone des Haushalts wie die Tagessicherung (vorher die Zeitzone des Rechners).
 - **Logo behält die Kalenderansicht:** Wer im Kalender z. B. auf „Woche“ umgestellt hat, landet beim Tippen aufs Logo wieder in der Woche (heute) statt in der Startansicht. Nur das Wand-iPad kehrt nach Leerlauf zur eingestellten Startansicht zurück.
 
 ### Geändert
+- Pakete aktualisiert: `hono` 4.13.24, `lucide-react` 1.89.0, `typescript-eslint` 8.75.0 (`npm audit`: 0 Lücken). Hono 5 wartet (Backlog).
 - **Kalender nutzt die Breite**, Seitenleiste schmaler, „Stundenplan“ heißt in der Leiste „Schule“, der Neu-Knopf ist rund mit weißem Rand.
 - **Kräftigere Personenfarben:** Die 10 Farben unter Einstellungen → Familie sind etwas satter, Schrift darauf bleibt gut lesbar. Gewählte Farben werden beim Update automatisch auf den neuen Ton gleichen Namens umgestellt. Ringe und Haken nutzen überall die Farbe der Person, auch „Alles erledigt“ und „Mein Tag“; der Profilring ist etwas dicker.
 - **Bildvergleich ausgelagert:** Der Vergleich mit Referenzbildern ist nicht mehr Teil der Prüfungen und macht `main` nicht mehr rot. Bei Bedarf freiwillig über `npm run e2e:bildvergleich` oder „Bildvergleich (freiwillig)“ in GitHub.

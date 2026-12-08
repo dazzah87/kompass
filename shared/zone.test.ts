@@ -20,4 +20,14 @@ describe('zone', () => {
     expect(addDay('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDay('2026-03-01', -1)).toBe('2026-02-28');
   });
+
+  it('baut Intl.DateTimeFormat je Zeitzone nur einmal (Anlegen ist teuer, Urlaubsansicht rechnet hunderte Tage)', () => {
+    const Real = Intl.DateTimeFormat;
+    let built = 0;
+    Intl.DateTimeFormat = class extends Real { constructor(...a: ConstructorParameters<typeof Real>) { super(...a); built++; } } as typeof Real;
+    try {
+      for (let i = 0; i < 50; i++) { localDay(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); tzOffsetMinutes(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); }
+    } finally { Intl.DateTimeFormat = Real; }
+    expect(built).toBeLessThanOrEqual(2);
+  });
 });

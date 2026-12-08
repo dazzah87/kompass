@@ -2,10 +2,10 @@
 import { concerns, MAX_CATCH_UP_MS, type PushMessage, type ReminderUser } from './reminders.ts';
 import type { Repeat, Todo, TodoRemind } from './types.ts';
 import { isSchoolDay } from './todos.ts';
+import { isTime } from './dates.ts';
 import { localDay, weekday, zonedTime } from './zone.ts';
 
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v));
 const int = (v: unknown, min: number, max: number) => (Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : undefined);
 

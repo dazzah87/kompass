@@ -1,10 +1,24 @@
 // Ortszeit in einer Zeitzone (z. B. Europe/Berlin) ohne Zusatzpaket: Tag, Wochentag, „18:00 am 10.03.“ als Zeitpunkt.
 import { dateParts, timeParts } from './dates.ts';
 
+/** Intl.DateTimeFormat je Zeitzone nur einmal bauen: das Anlegen ist teuer (gemessen ~60-mal langsamer als
+ *  Wiederverwenden) – die Urlaubsansicht rechnet hunderte Tage */
+const formats = new Map<string, Intl.DateTimeFormat>();
+function format(kind: 'offset' | 'day', tz: string): Intl.DateTimeFormat {
+  const key = `${kind}|${tz}`;
+  let f = formats.get(key);
+  if (!f) {
+    f = kind === 'offset'
+      ? new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
+      : new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    formats.set(key, f);
+  }
+  return f;
+}
+
 /** Abstand der Zeitzone zu UTC in Minuten zu einem Zeitpunkt (Sommerzeit beachtet) */
 export function tzOffsetMinutes(utcMs: number, tz: string): number {
-  const part = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
-    .formatToParts(new Date(utcMs)).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const part = format('offset', tz).formatToParts(new Date(utcMs)).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
   const m = /GMT([+-])(\d+)(?::(\d+))?/.exec(part);
   return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0;
 }
@@ -20,8 +34,7 @@ export function zonedTime(day: string, hhmm: string, tz: string): number {
 }
 
 /** Ortsdatum YYYY-MM-DD eines Zeitpunkts */
-export const localDay = (ms: number, tz: string) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+export const localDay = (ms: number, tz: string) => format('day', tz).format(ms);
 
 /** Wochentag eines Ortsdatums: 1 = Montag … 7 = Sonntag */
 export function weekday(day: string): number {

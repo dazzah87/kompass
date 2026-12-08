@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { pickVoice } from './voice';
+import { rankVoices } from './voice';
+
+const pickVoice = <V extends Parameters<typeof rankVoices>[0][number]>(v: readonly V[]) => rankVoices(v)[0];
 
 const v = (name: string, lang = 'de-DE') => ({ name, lang });
 

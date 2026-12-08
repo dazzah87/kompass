@@ -1,9 +1,8 @@
 // Passwoerter und Eltern-PIN: scrypt (Node-Bordmittel) nach OWASP (Password Storage Cheat Sheet: N=2^17, r=8, p=1),
 // Regeln fuer Passwort und Benutzername. Aeltere, schwaechere Hashes bleiben gueltig und werden beim naechsten
 // erfolgreichen Login bzw. Entsperren still neu berechnet (needsRehash).
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-
-type Cost = { N: number; r: number; p: number };
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { kdfQueue, scryptAsync, type Cost } from './kdf.ts';
 const OWASP: Cost = { N: 2 ** 17, r: 8, p: 1 };
 let SCRYPT: Cost = OWASP;
 /** Nur für Tests (server/test-setup.ts): kleinere Werte, damit hunderte Logins in Tests nicht Minuten dauern.
@@ -14,25 +13,10 @@ export const setHashTestCost = (c: Cost | null = null) => {
 };
 /** Obergrenze beim Pruefen: ein manipulierter Hash soll den Server nicht mit Riesenwerten lahmlegen */
 const MAX = { N: 2 ** 18, r: 16, p: 4 };
-/** Hoechstens so viele Berechnungen gleichzeitig (je 128 MiB) – viele Login-Versuche auf einmal stauen sich,
- *  statt Speicher und Rechen-Threads (auch fuer Dateien) zu belegen. Gilt auch fuer den Schluessel der
- *  Zweitsicherung (server/offsite.ts), damit Sicherung und Logins zusammen nicht mehr als PARALLEL belegen. */
-const PARALLEL = 2;
-let running = 0;
-const waiting: (() => void)[] = [];
-/** Für Tests: laufende und wartende Berechnungen */
-export const hashQueue = () => ({ running, waiting: waiting.length });
-export async function limited<T>(job: () => Promise<T>): Promise<T> {
-  if (running >= PARALLEL) await new Promise<void>((go) => waiting.push(go));
-  running++;
-  try { return await job(); } finally { running--; waiting.shift()?.(); }
-}
+/** Für Tests: laufende und wartende Berechnungen (gemeinsame Grenze in server/kdf.ts) */
+export const hashQueue = kdfQueue;
 
-function derive(pw: string, salt: Buffer, o: Cost): Promise<Buffer> {
-  const maxmem = 2 * 128 * o.N * o.r + 1024 * 1024; // scrypt braucht ~128·N·r Byte
-  return limited(() => new Promise((res, rej) =>
-    scrypt(pw.normalize('NFKC'), salt, 64, { ...o, maxmem }, (e, k) => (e ? rej(e) : res(k)))));
-}
+const derive = (pw: string, salt: Buffer, o: Cost) => scryptAsync(pw.normalize('NFKC'), salt, 64, o);
 
 function parse(stored: string): (Cost & { salt: Buffer; hash: Buffer }) | null {
   const [alg, N, r, p, s, h, extra] = stored.split('$');

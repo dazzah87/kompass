@@ -99,7 +99,8 @@ function backupQuietly() {
 function persistNow(): boolean {
   if (lazyTimer) { clearTimeout(lazyTimer); lazyTimer = null; } // dieser Schreibvorgang nimmt den Status mit
   try {
-    writeAtomic(dbFile, JSON.stringify(sealAccounts(db, secretKey(DATA_DIR)), null, 2)); // Zugangsdaten nur verschlüsselt auf der Platte
+    // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
+    writeAtomic(dbFile, JSON.stringify(sealAccounts(db, secretKey(DATA_DIR))));
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();

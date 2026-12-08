@@ -13,6 +13,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+- **Schneller und kleiner:** Ortszeit-Rechnungen bauen ihre Zeitformate nur noch einmal je Zeitzone (Urlaubsansicht). `db.json` und jede Sicherung werden ohne Einrückung gespeichert (rund 30 % kleiner). Das Update baut auf dem Server nur die Oberfläche (`npm run build:ui`), die Typprüfung läuft schon in GitHub Actions.
+- **Aufgeräumt:** eine gemeinsame Uhrzeit-Prüfung, eine gemeinsame scrypt-Ableitung für Passwörter und Zweitsicherung (`server/kdf.ts`), ungenutzte Helfer und die npm-Skripte `typecheck`/`lint` entfernt.
 - **Termin zweimal kurz hintereinander verschoben:** Das zweite Ziehen meldet keinen Schein-Konflikt mehr („anderes Gerät hat geändert“), auch wenn die neue Terminliste noch nicht da ist.
 - **Zwei Updates kurz nacheinander nach einem Absturz:** Nur eines übernimmt die verwaiste Sperre; das andere bricht mit „Es läuft schon ein Update“ ab, statt parallel loszulaufen.
 - **Fremde oder beschädigte `db.json`:** Eine Datei ohne bekannte Datenversion wird nicht mehr still als aktuell übernommen; Kompass startet mit klarer Meldung nicht.

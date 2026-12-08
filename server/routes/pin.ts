@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
 import { hashPassword, needsRehash } from '../passwords.ts';
-import { checkPin } from '../throttle.ts';
+import { checkPin } from '../credentials.ts';
 import { isPin } from '../../shared/pin.ts';
 import { elevatedUntil, keepAliveElevation, lockAllElevations, lockElevation, unlockElevation } from '../elevation.ts';
 import { getDb, save } from '../store.ts';

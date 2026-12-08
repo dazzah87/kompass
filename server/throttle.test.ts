@@ -1,7 +1,8 @@
 // Login-Bremse: kein Aussperren der Familie durch Fremde, Zähler bleiben stehen, Flut verdrängt nichts.
 import type { Context } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { clientIp, fillThrottleForTest, ipKey, pruneThrottle, resetLoginThrottle } from './throttle';
+import { clientIp, ipKey } from './clientIp';
+import { fillThrottleForTest, pruneThrottle, resetLoginThrottle } from './throttle';
 import { ADMIN, testApp } from './test-utils';
 
 let t = testApp();

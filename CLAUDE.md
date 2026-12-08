@@ -14,23 +14,23 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |
 |---|---|
-| Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts`; `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`), `server/store.ts`, `server/people.ts` |
+| Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`), `shared/settings.ts`; `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`), `server/store.ts`, `server/people.ts` (Kind ja/nein: nur `isKid`/`kidIds`) |
 | Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
 | Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `write.ts` schreiben), `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` |
 | Stundenplan | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |
-| Erinnerungen (Push) | `shared/{reminders,weekPreview,todoReminders}.ts`, `server/push/*`, `public/push-sw.js`, `src/lib/push.ts` |
+| Erinnerungen (Push) | `shared/{reminders,weekPreview,todoReminders}.ts`, `server/push/*` (`send.ts` Versand, `service.ts` Prüfrunde), `public/push-sw.js`, `src/lib/push.ts` |
 | Fotos, Karte im Termin | `shared/{image,geo}.ts`, `server/{geo.ts,routes/photos.ts}`, `src/lib/photo.ts` |
-| Login, PIN, Bremse | `server/{auth,passwords,throttle,elevation}.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
+| Login, PIN, Bremse | `server/{auth,passwords,credentials,throttle,clientIp,elevation}.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
 | API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts` |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
-| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Pflege `server/todoMaintenance.ts` |
+| Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne `server/{starLog.ts,routes/stars.ts}`, Pflege `server/todoMaintenance.ts` |
 | Urlaub, Nummern | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
-| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk}.ts`, `shared/{problems,sleep}.ts`, `server/macSleep.ts` |
+| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep}.ts`, `server/macSleep.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Einstellungen, Kopfzeile, Leiste | `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
 | Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css` |

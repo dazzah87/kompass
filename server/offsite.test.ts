@@ -72,6 +72,17 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);
     expect(offsiteStatus()).toMatchObject({ configured: true, lastError: null });
   });
+  it('alte Kopie lässt sich nicht löschen: neue Sicherung zählt trotzdem als geklappt', async () => {
+    const f = db();
+    for (let d = 1; d <= KEEP_OFFSITE; d++) writeFileSync(join(target, `kompass-2026-01-${String(d).padStart(2, '0')}.json.enc`), 'alt');
+    rmSync(join(target, 'kompass-2026-01-01.json.enc'));
+    mkdirSync(join(target, 'kompass-2026-01-01.json.enc')); // Ordner statt Datei ⇒ Löschen scheitert
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await offsiteBackup(f, new Date(2027, 0, 1, 12))).toMatch(/kompass-2027-01-01/);
+    expect(offsiteStatus().lastError).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
   it('fehlender Ordner (USB-Stick ab) und zu kurzes Passwort fallen auf – Speichern selbst klappt weiter', async () => {
     const f = db();
     process.env.BACKUP_DIR = join(target, 'gibts-nicht');

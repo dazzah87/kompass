@@ -51,7 +51,7 @@ export const pushRoutes = new Hono<Env>()
       device: deviceName(c.req.header('user-agent') ?? ''), createdAt: nowIso(), lastOkAt: null,
     };
     db.pushSubs.push(sub);
-    save();
+    save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte
     return c.json(device(sub), 201);
   })
 
@@ -60,7 +60,7 @@ export const pushRoutes = new Hono<Env>()
     const sub = db.pushSubs.find((s) => s.id === c.req.param('id') && s.userId === c.get('user').id);
     if (!sub) return notFound(c);
     db.pushSubs = db.pushSubs.filter((s) => s !== sub);
-    save();
+    save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte
     return ok(c);
   })
 

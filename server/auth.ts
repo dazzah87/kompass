@@ -68,8 +68,10 @@ export function revokeSessions(userId: string, exceptId?: string) {
 /** Ist die Sitzung (noch) gueltig? Fuer langlebige Verbindungen wie SSE. */
 export const sessionAlive = (id: string) => getDb().sessions.some((s) => s.id === id && (!s.expiresAt || Date.parse(s.expiresAt) > Date.now()));
 
+/** Über https erreichbar? PUBLIC_URL=https://… gilt immer – sonst hinge das sichere Cookie (und HSTS) daran,
+ *  dass der Proxy X-Forwarded-Proto mitschickt. */
 export const isHttps = (c: Context) =>
-  new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+  /^https:/i.test(process.env.PUBLIC_URL ?? '') || new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
 
 export function setSessionCookie(c: Context, token: string, user: UserPrivate) {
   setCookie(c, COOKIE, token, {

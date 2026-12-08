@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetReports } from './clientErrors.ts';
 import { MAX_CALENDARS_PER_MEMBER } from '../shared/types';
 import { getDb } from './store.ts';
-import { testApp } from './test-utils';
+import { ADMIN, testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
@@ -75,6 +75,19 @@ describe('Anmeldung & Rollen', () => {
     expect(http.headers.get('strict-transport-security')).toBeNull();
     const https = await t.app.request('/api/auth/status', { headers: { 'x-forwarded-proto': 'https' } });
     expect(https.headers.get('strict-transport-security')).toMatch(/max-age=\d+/);
+  });
+
+  it('PUBLIC_URL mit https: HSTS und sicheres Cookie auch ohne X-Forwarded-Proto vom Proxy', async () => {
+    const before = process.env.PUBLIC_URL;
+    process.env.PUBLIC_URL = 'https://kompass.example.ts.net';
+    try {
+      const r = await t.app.request('/api/auth/status');
+      expect(r.headers.get('strict-transport-security')).toMatch(/max-age=\d+/);
+      const login = await t.call('POST', '/auth/login', { body: ADMIN });
+      expect(login.headers.get('set-cookie') ?? '').toMatch(/;\s*Secure/i);
+    } finally {
+      if (before === undefined) delete process.env.PUBLIC_URL; else process.env.PUBLIC_URL = before;
+    }
   });
 
   it('API-Token funktioniert und ist widerrufbar', async () => {

@@ -24,7 +24,7 @@ export const pinRoutes = new Hono<Env>()
     if (!isPin(pin)) return bad(c, 'Die PIN hat 4 bis 6 Ziffern');
     getDb().parentPin = await hashPassword(pin);
     lockAllElevations(); // wer mit der alten PIN entsperrt hat, ist wieder draußen
-    save();
+    save('settings'); // Wand-iPad erfährt sofort, dass jetzt eine PIN gilt
     return ok(c);
   })
 
@@ -32,7 +32,7 @@ export const pinRoutes = new Hono<Env>()
     if (c.get('user').role === 'display') return c.json({ error: 'Die PIN ändern Eltern an ihrem eigenen Gerät' }, 403);
     getDb().parentPin = null;
     lockAllElevations();
-    save();
+    save('settings');
     return ok(c);
   })
 

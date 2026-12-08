@@ -15,3 +15,16 @@ playwright-report
 .playwright-mcp
 CLAUDE-SECURITY-*
 .update/
+
+# Impeccable-Skill (.claude/skills/impeccable): Engine-Binärdatei und Laufzeit-Zustand nur lokal
+**/skills/impeccable/scripts/bin/
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+.impeccable/live/
+.impeccable/history/
+.impeccable/critique/*
+!.impeccable/critique/ignore.md
+.impeccable/config.local.json
+
+# Python-Cache der Skill-Skripte (ui-ux-pro-max)
+__pycache__/

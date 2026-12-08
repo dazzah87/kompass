@@ -21,13 +21,21 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   return file;
 }
 
-/** Einmalige Kopie vor dem Anheben des Datenstands (wird nicht automatisch geloescht). */
+/** Einmalige Kopie vor dem Anheben des Datenstands (wird nicht automatisch geloescht).
+ *  Gibt es schon eine gleiche Kopie (Start scheiterte, systemd versucht es erneut), bekommt sie nur den neuen
+ *  Zeitstempel: sonst legte jeder Neustart eine weitere Kopie an. update.sh sucht die Kopie über diesen Zeitstempel. */
 export function backupBeforeMigration(dataDir: string, dbFile: string, fromVersion: number): string {
   const dir = backupDir(dataDir);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = join(dir, `vor-update-v${fromVersion}-${Date.now()}.json`);
-  copySafely(dbFile, file);
+  const same = readdirSync(dir).find((f) => f.startsWith(`vor-update-v${fromVersion}-`) && f.endsWith('.json') && sameContent(join(dir, f), dbFile));
+  if (same) renameSync(join(dir, same), file);
+  else copySafely(dbFile, file);
   return file;
+}
+
+function sameContent(a: string, b: string): boolean {
+  try { return statSync(a).size === statSync(b).size && readFileSync(a).equals(readFileSync(b)); } catch { return false; }
 }
 
 /** Erst vollständig in eine Zwischendatei, dann umbenennen: bricht das Kopieren ab (Platte voll),

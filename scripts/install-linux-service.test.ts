@@ -63,6 +63,9 @@ describe('npm run service:install (Linux)', () => {
     expect(u).toMatch(new RegExp(`^ReadWritePaths=${join(work, 'data')}$`, 'm'));
     expect(r.calls).toContain('systemctl enable --now kompass');
     expect(r.calls).toContain(`chown -R kompass: ${join(work, 'data')}`);
+    // Startet er nicht, nicht endlos (jeder Versuch kostet Platte): Grenze gehört in [Unit], Start setzt sie zurück
+    expect(u.split('[Service]')[0]).toMatch(/^StartLimitIntervalSec=600\nStartLimitBurst=10$/m);
+    expect(r.calls).toMatch(/systemctl reset-failed kompass\n(.*\n)*systemctl enable --now/);
   });
 
   it('HOST aus .env zählt nicht – sonst stünde Kompass offen im Internet', () => {

@@ -57,6 +57,7 @@ grep Einrichtungscode /var/log/kompass/server.log   # nur bei ganz neuer Einrich
 ```
 
 Das legt den Nutzer `kompass` und den systemd-Dienst `kompass` an: Start beim Hochfahren, Neustart nach Absturz, gehärtet (kein Schreiben außer `data/` und `BACKUP_DIR`).
+Startet er gar nicht (zehn Versuche in gut zwei Minuten), gibt systemd auf, statt endlos weiterzuversuchen. Grund im Log nachsehen, beheben, dann `npm run service:start`.
 Log: `/var/log/kompass/server.log` (wird bei jedem Neustart auf 5 MB begrenzt).
 
 | Befehl | Zweck |
@@ -98,6 +99,7 @@ cd /opt/kompass && npm run update
 ```
 
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
+Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert das Installieren (z. B. kein Internet), kommen sie zurück, und Kompass startet auch nach dem nächsten Neustart. Zwei Updates gleichzeitig gehen nicht; das zweite bricht mit „Es läuft schon ein Update“ ab.
 
 **Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
 

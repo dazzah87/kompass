@@ -78,7 +78,7 @@ case "${1:-}" in
     exit 0 ;;
   start)
     [ -f "$UNIT_FILE" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
-    if ! running; then check_paths; own_data; bash scripts/rotate-log.sh "$LOGDIR/server.log"; systemctl start "$UNIT"; started || not_started; fi
+    if ! running; then check_paths; own_data; bash scripts/rotate-log.sh "$LOGDIR/server.log"; systemctl reset-failed "$UNIT" 2>/dev/null || true; systemctl start "$UNIT"; started || not_started; fi
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
     if running; then echo "● Dienst läuft (Autostart an)."; elif [ -f "$UNIT_FILE" ]; then echo "○ Dienst angehalten (Autostart beim Hochfahren)."; else echo "○ Dienst nicht eingerichtet."; fi
@@ -97,7 +97,8 @@ command -v systemctl >/dev/null || { echo "systemd fehlt – ohne systemd geht D
 NODE="$(command -v node)" || { echo "Node.js fehlt – Anleitung: docs/SETUP-Linux.md (Schritt 1)"; exit 1; }
 "$NODE" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)' \
   || { echo "Node.js $("$NODE" -v) ist zu alt – nötig ist 22.18 oder neuer (docs/SETUP-Linux.md, Schritt 1)"; exit 1; }
-case "$NODE" in *[[:space:]]*) echo "✘ Pfad mit Leerzeichen geht hier nicht: $NODE"; exit 1 ;; esac
+# landet wörtlich in der Unit-Datei: dort deutet systemd % und $ – nur einfache volle Pfade
+[[ "$NODE" =~ ^/[A-Za-z0-9._/+-]+$ ]] || { echo "✘ Pfad zu Node.js bitte ohne Leerzeichen und Sonderzeichen: $NODE"; exit 1; }
 NODE_REAL="$(realpath -e "$NODE")"
 hidden_home "$NODE_REAL" && { echo "✘ Node.js liegt unter /home oder /root ($NODE_REAL, z. B. über nvm) – das sieht der Dienst nicht. Node systemweit installieren (docs/SETUP-Linux.md, Schritt 1)."; exit 1; }
 check_paths
@@ -119,6 +120,10 @@ cat >"$UNIT_FILE" <<UNIT
 Description=Kompass Familien-Dashboard
 After=network-online.target
 Wants=network-online.target
+# Startet er gar nicht (z. B. Fehler im Datenstand), nicht endlos weiter versuchen: hoechstens 10 Starts in 10 Minuten (gut 2 Minuten Versuche),
+# dann bleibt er aus („failed“). Wieder an: npm run service:start (setzt die Sperre zurueck).
+StartLimitIntervalSec=600
+StartLimitBurst=10
 
 [Service]
 Type=simple
@@ -131,7 +136,7 @@ Environment=PATH=$(dirname "$NODE"):/usr/bin:/bin
 # Code gehoert root, der Dienst liest nur: git (Stand fuer /api/health) soll den Ordner trotzdem lesen
 Environment=GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$DIR
 Restart=always
-RestartSec=5
+RestartSec=15
 StandardOutput=append:$LOGDIR/server.log
 StandardError=append:$LOGDIR/server.log
 UMask=0077
@@ -161,6 +166,7 @@ UNIT
 systemctl daemon-reload
 systemctl stop "$UNIT" 2>/dev/null || true
 bash scripts/rotate-log.sh "$LOGDIR/server.log" # Dienst ist jetzt aus ⇒ Protokoll gefahrlos begrenzen
+systemctl reset-failed "$UNIT" 2>/dev/null || true # nach zu vielen Fehlstarts sonst „start request repeated too quickly“
 systemctl enable --now "$UNIT" >/dev/null 2>&1 || { echo "✘ Dienst ließ sich nicht starten: systemctl status $UNIT"; exit 1; }
 started || not_started
 echo "✔ Dienst läuft (nur auf diesem Rechner: http://localhost:$PORT). Log: $LOGDIR/server.log"

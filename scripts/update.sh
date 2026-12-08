@@ -5,6 +5,9 @@
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
 # zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2). Hatte die neue Version den Datenstand
 # schon angehoben, wird dabei die Kopie von vor dem Update zurueckgelegt (npm run restore; der Stand danach bleibt liegen).
+# Die Pakete (node_modules) der laufenden Version liegen waehrend des Updates in .update/: scheitert npm ci (z. B. kein
+# Internet), kommen sie zurueck – der Dienst startet dann auch nach dem naechsten Neustart, und der Rueckweg braucht
+# kein Internet. Nur ein Update zur Zeit (Sperre .update/lock; bleibt sie nach einem Absturz liegen, wird sie erkannt).
 # Laeuft Kompass, kann aber db.json nicht speichern (z. B. Platte voll), endet es laut mit Code 3 – ein
 # Zurueckkehren hilft da nicht.
 #
@@ -19,6 +22,33 @@ main() {
   fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
 
   [ -d .git ] || fail "Dieser Ordner ist keine Git-Kopie – Anleitung: docs/SETUP-macOS.md (Abschnitt „Aktualisieren“)."
+  # Sperre: ein Symlink auf die eigene Prozessnummer – „ln -s“ legt ihn in einem Schritt an oder scheitert (flock fehlt
+  # am Mac). Lebt der Prozess nicht mehr (Absturz, Neustart des Rechners), ist sie verwaist und wird übernommen.
+  mkdir -p .update
+  update_alive() {
+    [[ "$1" =~ ^[0-9]+$ ]] && kill -0 "$1" 2>/dev/null || return 1
+    # Linux: nach einem Neustart kann die Nummer einem fremden Prozess gehören
+    [ -r "/proc/$1/cmdline" ] || return 0
+    tr '\0' ' ' < "/proc/$1/cmdline" | grep -q 'update.sh'
+  }
+  if ! ln -s "$$" .update/lock 2>/dev/null; then
+    local other; other="$(readlink .update/lock 2>/dev/null || true)"
+    update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update – ist sicher keins mehr aktiv: rm .update/lock"
+    # Umbenennen statt löschen: von zwei gleichzeitigen Übernahmen gewinnt nur eine
+    mv .update/lock ".update/lock-alt-$$" 2>/dev/null && rm -f ".update/lock-alt-$$"
+    ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+    echo "(Sperre eines abgebrochenen Updates entfernt)"
+  fi
+  # Pakete der laufenden Version: beiseitelegen, zurücklegen, verwerfen
+  local kept=.update/node_modules
+  keep_modules() { rm -rf "$kept"; if [ -d node_modules ]; then mv node_modules "$kept"; fi; }
+  restore_modules() { [ -d .update/node_modules ] || return 1; rm -rf node_modules; mv .update/node_modules node_modules; }
+  # Endet das Skript unterwegs (Fehler, Strg-C, SSH weg): beiseitegelegte Pakete zurück, sonst fehlen sie beim nächsten
+  # Neustart des Dienstes. Nach Erfolg sind sie schon verworfen. Die Sperre nur entfernen, wenn sie noch die eigene ist.
+  trap 'restore_modules || true; [ "$(readlink .update/lock 2>/dev/null)" = "$$" ] && rm -f .update/lock' EXIT
+  trap 'exit 130' INT TERM HUP
+  # Ein früheres Update brach mitten im Installieren ab (Strom weg): dessen beiseitegelegte Pakete sind der letzte heile Stand
+  restore_modules && echo "(Pakete aus einem abgebrochenen Update zurückgelegt)"
   # package-lock.json schreibt npm selbst um (z. B. Mac-spezifische Pakete) – das ist keine echte Aenderung
   if ! git diff --quiet -- package-lock.json; then
     git checkout -- package-lock.json && echo "(package-lock.json von npm verändert – zurückgesetzt)"
@@ -59,13 +89,15 @@ main() {
     return 1
   }
   # installieren → bauen → neu starten → pruefen; Rueckgabe ≠ 0 mit Grund auf stderr
+  # $1 = reuse: Pakete nicht neu installieren (die zurückgelegten der vorherigen Version passen schon)
   deploy() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     # Als root (Linux-Server, kompass-update): keine Installationsskripte der Pakete – die liefen sonst mit allen
     # Rechten. Kompass braucht keine (esbuild bringt sein Programm als eigenes Paket mit).
     local ci_flags=(--no-fund --no-audit)
     [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && ci_flags+=(--ignore-scripts)
-    step "Pakete installieren"; npm ci "${ci_flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }
+    if [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"
+    else step "Pakete installieren"; npm ci "${ci_flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }; fi
     step "Oberfläche bauen";     npm run build || { echo "Bauen fehlgeschlagen." >&2; return 1; }
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
@@ -77,7 +109,9 @@ main() {
   [ "$before" = "$after" ] && echo "Schon aktuell (${after:0:7})." || echo "${before:0:7} → ${after:0:7}"
 
   local health=""
+  keep_modules
   if deploy; then
+    rm -rf "$kept"
     cannot_save "$health" "Kompass läuft (Stand ${after:0:7}), kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
     echo "  Offene Geräte holen sich die neue Version selbst (in Ruhepausen; beim Öffnen sofort)."
@@ -85,11 +119,14 @@ main() {
   fi
 
   echo "Letzte Zeilen aus dem Server-Protokoll:"; tail -15 "$log" 2>/dev/null | LC_ALL=C tr -d '\000-\010\013-\037\177' || true
+  [ "$before" = "$after" ] && restore_modules && echo "(Pakete der laufenden Version zurückgelegt – sie startet auch nach einem Neustart)"
   [ "$before" = "$after" ] && fail "Kompass läuft nicht richtig – es gab keine neue Version, zu der man zurückkehren könnte. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
 
   # Rueckweg: die vorherige, funktionierende Version wieder herstellen (data/ und .env bleiben unberuehrt)
   printf '\n\033[1;33m↩ Neue Version (%s) funktioniert nicht – zurück zu %s\033[0m\n' "${after:0:7}" "${before:0:7}"
   git reset --hard -q "$before" || fail "Zurücksetzen fehlgeschlagen. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  local install=""
+  restore_modules && install=reuse
   # Hat die neue Version den Datenstand schon angehoben? Dann startet die alte nicht mehr („Daten aus einer neueren
   # Version“) – also die Kopie von vor dem Update zurücklegen (der Stand danach bleibt als Sicherung liegen).
   local copy="" copy_ms=0 f ms
@@ -105,7 +142,7 @@ main() {
     bash scripts/service.sh stop || true
     npm run restore -- "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
-  if deploy; then
+  if deploy "$install"; then
     cannot_save "$health" "Alte Version ${before:0:7} läuft wieder, kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     printf '\n\033[1;33m✔ Alte Version %s läuft wieder (http://localhost:%s). Das Update wurde zurückgenommen.\033[0m\n' "${before:0:7}" "$port"
     echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."

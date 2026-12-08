@@ -49,7 +49,7 @@ export function ChoresView() {
           <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'} style={cssVars({ '--c': col.color })}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
-              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? 'Alles erledigt – super! ⭐' : `${done} von ${mine.length} erledigt`}</div></div>
+              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? `Alles erledigt – super!${member && canHaveTimetable(member, today) ? ' ⭐' : ''}` : `${done} von ${mine.length} erledigt`}</div></div>
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}

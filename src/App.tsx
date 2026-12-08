@@ -13,6 +13,7 @@ import { KidDayHost } from './components/todos/KidDayHost';
 import { TodoModal } from './components/todos/TodoModal';
 import { QuietScreen } from './components/QuietScreen';
 import { OfflineBar } from './components/OfflineBar';
+import { ReminderBar } from './components/ReminderBar';
 import { MainBody } from './components/MainBody';
 import { ToastBar } from './components/ui';
 import { useDayChange, useIdle, useSyncReturn, useToast } from './appHooks';
@@ -143,6 +144,7 @@ function Shell({ me }: { me: User }) {
         <main className="main">
           <Header online={online} />
           <OfflineBar online={online} />
+          <ReminderBar />
           <MainBody />
         </main>
       </div>

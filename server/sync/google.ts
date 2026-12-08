@@ -7,7 +7,21 @@ const BASE = 'https://www.googleapis.com/calendar/v3';
 const enc = encodeURIComponent;
 
 interface GTime { date?: string; dateTime?: string }
-interface GEvent { id: string; status?: string; summary?: string; location?: string; description?: string; start: GTime; end: GTime; recurringEventId?: string; recurrence?: string[] }
+interface GReminder { method?: string; minutes?: number }
+interface GEvent {
+  id: string; status?: string; summary?: string; location?: string; description?: string; start: GTime; end: GTime; recurringEventId?: string; recurrence?: string[];
+  reminders?: { useDefault?: boolean; overrides?: GReminder[] };
+}
+
+/** Erinnerungen eines Termins in Minuten vor Beginn (Handy-Hinweis und E-Mail gleich, doppelte zusammengefasst).
+ *  „useDefault“ = Standard des Kalenders (`defaultReminders` der Liste) – gilt laut Google nur für Termine mit Uhrzeit;
+ *  die Ganztags-Standards gibt die API nicht heraus. https://developers.google.com/workspace/calendar/api/concepts/reminders */
+export function googleReminders(e: Pick<GEvent, 'reminders' | 'start'>, defaults: GReminder[] = []): number[] {
+  const raw = e.reminders?.useDefault ? (e.start.date ? [] : defaults) : e.reminders?.overrides;
+  const list = Array.isArray(raw) ? raw : []; // unerwartete Antwort: lieber keine Erinnerung als ein abgebrochener Abruf
+  const mins = list.map((r) => r.minutes).filter((m): m is number => typeof m === 'number' && Number.isInteger(m) && m >= 0 && m <= 40320);
+  return [...new Set(mins)].sort((a, b) => a - b);
+}
 
 const time = (iso: string, allDay: boolean): GTime & { timeZone?: string } => (allDay ? { date: iso.slice(0, 10) } : { dateTime: iso, timeZone: TZ });
 
@@ -20,14 +34,16 @@ export function toGoogle(ev: EventWrite, withRecurrence: boolean) {
   };
 }
 
-export function fromGoogle(e: GEvent): RemoteEvent | null {
+export function fromGoogle(e: GEvent, defaults?: GReminder[]): RemoteEvent | null {
   if (e.status === 'cancelled' || !(e.start.date || e.start.dateTime)) return null;
   const allDay = Boolean(e.start.date);
+  const reminders = googleReminders(e, defaults);
   return {
     id: e.id, seriesId: e.recurringEventId, recurring: Boolean(e.recurringEventId),
     title: e.summary || '(ohne Titel)', allDay, location: e.location, notes: e.description,
     start: allDay ? e.start.date! : new Date(e.start.dateTime!).toISOString(),
     end: allDay ? e.end.date! : new Date(e.end.dateTime!).toISOString(),
+    ...(reminders.length ? { reminders } : {}),
   };
 }
 
@@ -45,8 +61,8 @@ export const google: Adapter = {
     let page: string | undefined;
     for (let i = 0; i < 5; i++) {
       const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', maxResults: '2500', ...(page ? { pageToken: page } : {}) });
-      const r = await api<{ items: GEvent[]; nextPageToken?: string }>(`${BASE}/calendars/${enc(cal)}/events?${q}`, acc.secret.accessToken!);
-      out.push(...r.items.map(fromGoogle).filter((e): e is RemoteEvent => e !== null));
+      const r = await api<{ items: GEvent[]; nextPageToken?: string; defaultReminders?: GReminder[] }>(`${BASE}/calendars/${enc(cal)}/events?${q}`, acc.secret.accessToken!);
+      out.push(...r.items.map((e) => fromGoogle(e, r.defaultReminders)).filter((e): e is RemoteEvent => e !== null));
       page = r.nextPageToken;
       if (!page) break;
     }

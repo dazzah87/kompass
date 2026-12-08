@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromGoogle, toGoogle } from './google';
+import { fromGoogle, googleReminders, toGoogle } from './google';
 import { fromGraph, toGraph } from './microsoft';
 import { emailFromIdToken, finish, startUrl } from './oauth';
 
@@ -11,6 +11,21 @@ describe('Google-Format', () => {
     expect(fromGoogle({ id: 'b_20261207', recurringEventId: 'b', start: { dateTime: '2026-12-07T17:00:00+01:00' }, end: { dateTime: '2026-12-07T18:00:00+01:00' } }))
       .toMatchObject({ start: '2026-12-07T16:00:00.000Z', seriesId: 'b', recurring: true, title: '(ohne Titel)' });
     expect(fromGoogle({ id: 'c', status: 'cancelled', start: {}, end: {} })).toBeNull();
+  });
+  it('liest Erinnerungen: eigene, Standard des Kalenders, ganztägig ohne Standard', () => {
+    const timed = { start: { dateTime: '2026-12-07T17:00:00+01:00' } };
+    const defaults = [{ method: 'popup', minutes: 30 }, { method: 'email', minutes: 30 }, { method: 'popup', minutes: 10 }];
+    expect(googleReminders({ ...timed, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 1440 }, { method: 'email', minutes: 0 }] } })).toEqual([0, 1440]);
+    expect(googleReminders({ ...timed, reminders: { useDefault: true } }, defaults)).toEqual([10, 30]);
+    // Ganztags-Standard gibt Google nicht heraus – die Standards für Uhrzeit-Termine gelten dort nicht
+    expect(googleReminders({ start: { date: '2026-12-24' }, reminders: { useDefault: true } }, defaults)).toEqual([]);
+    expect(googleReminders({ start: { date: '2026-12-24' }, reminders: { overrides: [{ minutes: 900 }] } })).toEqual([900]);
+    expect(googleReminders({ ...timed, reminders: { overrides: [{ minutes: -5 }, { minutes: 2.5 }, {}] } })).toEqual([]);
+    expect(googleReminders(timed, defaults)).toEqual([]);
+    expect(googleReminders({ ...timed, reminders: { useDefault: true } }, 'kaputt' as never)).toEqual([]);
+    expect(googleReminders({ ...timed, reminders: { overrides: {} as never } })).toEqual([]);
+    expect(fromGoogle({ id: 'r', ...timed, end: timed.start, reminders: { useDefault: true } }, defaults)).toMatchObject({ reminders: [10, 30] });
+    expect(fromGoogle({ id: 'n', ...timed, end: timed.start, reminders: { useDefault: false } })).not.toHaveProperty('reminders');
   });
   it('schreibt Zeitzone und Serie', () => {
     const g = toGoogle({ ...base, start: '2026-12-07T16:00:00.000Z', end: '2026-12-07T17:00:00.000Z', allDay: false, repeat: 'weekly', repeatUntil: '2027-03-31' }, true);

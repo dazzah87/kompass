@@ -1,4 +1,4 @@
-// API: Kalender-Links (iCal, nur lesen) anlegen, aendern, testen, neu laden – max. 5 pro Person.
+// API: Kalender-Links (iCal, nur lesen) anlegen, aendern (Name, Link, fuer wen), testen, neu laden – max. 5 pro Person.
 import { Hono } from 'hono';
 import { providerFromUrl } from '../../shared/providers.ts';
 import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, type CalendarSourcePrivate } from '../../shared/types.ts';
@@ -54,14 +54,26 @@ export const calendarRoutes = new Hono<Env>()
     const src = getDb().calendars.find((x) => x.id === c.req.param('id'));
     if (!src) return notFound(c);
     const b = c.req.valid('json');
+    // Neuer Link (z. B. nach „Link zurücksetzen“ beim Anbieter): leer = alter Link bleibt. Erst prüfen, dann ändern.
+    let url: string | null = null;
+    if (str(b.url, 2000)) {
+      if (src.provider === 'demo') return bad(c, 'Beispieldaten haben keinen Link');
+      try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
+    }
+    if ('memberId' in b && memberRef(b.memberId) !== src.memberId && countFor(memberRef(b.memberId)) >= MAX_CALENDARS_PER_MEMBER) {
+      return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
+    }
+    if (url) {
+      src.url = url;
+      src.provider = providerFromUrl(url) ?? src.provider;
+      src.lastSync = null;
+      src.lastError = null;
+      invalidate(src.id);
+    }
     if (str(b.name, 40)) src.name = str(b.name, 40);
     if (b.account !== undefined) src.account = str(b.account, 80);
     if (b.enabled !== undefined) src.enabled = b.enabled;
-    if ('memberId' in b) {
-      const target = memberRef(b.memberId);
-      if (target !== src.memberId && countFor(target) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
-      src.memberId = target;
-    }
+    if ('memberId' in b) src.memberId = memberRef(b.memberId);
     // Für wen – ändert nicht, wo der Kalender eingeordnet ist (er bleibt in seiner Liste sichtbar)
     if (b.memberIds) src.memberIds = knownMembers(b.memberIds);
     save('calendars', 'events');

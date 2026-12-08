@@ -132,6 +132,42 @@ test.describe('Einstellungen', () => {
     }
   });
 
+  test('Verbundenen Kalender bearbeiten: Name ändern, Link bleibt geheim', async ({ page }) => {
+    const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/alt.ics', account: 'Alter Name', memberId: null }) as { id: string };
+    try {
+      for (const [i, size] of [IPAD, IPHONE].entries()) {
+        await page.setViewportSize(size);
+        await page.goto('/#/settings');
+        await page.locator('.tab', { hasText: 'Kalender' }).click();
+        const before = i === 0 ? 'Alter Name' : 'Neuer Name 0';
+        const after = `Neuer Name ${i}`;
+        const row = page.locator('.cal-acc', { hasText: before });
+        const edit = row.getByRole('button', { name: 'Bearbeiten' });
+        await expect(edit).toBeVisible(); // 40 px sichtbar, Tippfläche 44 px über touch.css (.sm-icon)
+        await edit.click();
+        const form = page.getByRole('form', { name: `${before} bearbeiten` });
+        await expect(form.getByLabel('Name')).toHaveValue(before);
+        // der alte Link steht nie im Formular
+        await expect(form.getByLabel(/Neuer Kalender-Link/)).toHaveValue('');
+        await form.getByLabel('Name').fill(after);
+        const box = (await page.locator('.cal-acc-box', { has: form }).boundingBox())!;
+        expect(box.x + box.width, 'passt in die Breite').toBeLessThanOrEqual(size.width);
+        await page.locator('.cal-acc-box', { has: form }).screenshot({ path: `test-results/kalender-bearbeiten-${size.width}.png` });
+        await form.getByRole('button', { name: 'Speichern' }).click();
+        await expect(form).toHaveCount(0);
+        await expect(page.locator('.cal-acc', { hasText: after })).toBeVisible();
+        const list = await page.request.get('/api/calendars').then((r) => r.json()) as { id: string; account: string; name: string }[];
+        expect(list.find((c) => c.id === cal.id)).toMatchObject({ account: after, name: after });
+      }
+      // Entfernen steckt jetzt im Bearbeiten (statt Mülleimer in der Zeile)
+      await page.locator('.cal-acc', { hasText: 'Neuer Name 1' }).getByRole('button', { name: 'Bearbeiten' }).click();
+      await page.getByRole('form', { name: 'Neuer Name 1 bearbeiten' }).getByRole('button', { name: 'Entfernen' }).click();
+      await expect(page.locator('.cal-acc', { hasText: 'Neuer Name 1' })).toHaveCount(0);
+    } finally {
+      await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');
+    }
+  });
+
   test('Kalender einer Person gehört ohne Auswahl dieser Person – kein „Alle“', async ({ page }) => {
     const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
     const owner = members.find((m) => m.name === 'Nutzer 1')!;

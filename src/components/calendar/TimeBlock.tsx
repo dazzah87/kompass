@@ -1,5 +1,6 @@
 // Ein Termin im Zeitraster: antippen = öffnen, lange halten + ziehen = verschieben, am unteren Rand = Dauer ändern.
 // Uhrzeit immer zuerst (fett): sonst schneidet ein zweizeiliger Titel sie bei einstündigen Terminen ab.
+// Läuft gerade: voll in Personenfarbe und leicht angehoben (übrige Termine nur getönt).
 // Überschneidung: nur dezenter Rahmen; der Hinweis selbst steht im geöffneten Termin (ClashNote).
 import { Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
@@ -9,8 +10,8 @@ import { cssVars } from '../ui';
 import { Badges } from './Badges';
 import { useEventDrag } from './useEventDrag';
 
-export function TimeBlock({ p, day, members, hourPx, col, cols, past, clash, draggable, onOpen, onDrop }: {
-  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; clash: boolean; draggable: boolean;
+export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, clash, draggable, onOpen, onDrop }: {
+  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; running: boolean; clash: boolean; draggable: boolean;
   onOpen: (e: CalendarEvent) => void; onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
 }) {
   const start = new Date(p.e.start);
@@ -26,7 +27,8 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, clash, dra
   const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />;
   return (
     <button {...handlers}
-      className={`blk press ${mode}${past ? ' past' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      aria-current={running ? 'time' : undefined}
       style={{
         ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--l': p.left, '--w': p.width }),
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leftText, nowAndNext, progress, soonText } from './nowNext';
+import { isRunning, leftText, nowAndNext, progress, soonText } from './nowNext';
 
 const at = (h: number, m = 0, day = 5) => new Date(2026, 11, day, h, m).toISOString();
 const ev = (id: string, s: string, e: string, allDay = false) => ({ id, start: s, end: e, allDay });
@@ -38,5 +38,17 @@ describe('Jetzt & gleich', () => {
     expect(progress(ev('a', at(12), at(13)), now)).toBe(0);
     expect(progress(ev('a', at(9), at(10)), now)).toBe(1);
     expect(progress(ev('a', at(12), at(12)), now)).toBe(1);
+  });
+});
+
+describe('isRunning (Woche: laufender Termin hervorgehoben)', () => {
+  it('nur zwischen Beginn und Ende, Ende selbst zählt nicht mehr', () => {
+    expect(isRunning(ev('a', at(11), at(13)), now)).toBe(true);
+    expect(isRunning(ev('a', at(12), at(13)), now)).toBe(true);
+    expect(isRunning(ev('a', at(11), at(12)), now)).toBe(false);
+    expect(isRunning(ev('a', at(13), at(14)), now)).toBe(false);
+  });
+  it('ganztägige Termine laufen nie', () => {
+    expect(isRunning(ev('a', '2026-12-05', '2026-12-06', true), now)).toBe(false);
   });
 });

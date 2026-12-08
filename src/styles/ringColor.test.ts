@@ -28,16 +28,21 @@ function hex(L: number, C: number, H: number): string {
 }
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
-/** Formel einer Variablen aus theme.css: oklch(from var(--c …) <L> min(calc(c * k), cap) h) – L fest oder „calc(l - d)“ */
-function variant(name: '--cr' | '--cs') {
-  const m = new RegExp(`${name}: oklch\\(from var\\(--c[^)]*\\) (calc\\(l - ([\\d.]+)\\)|[\\d.]+) min\\(calc\\(c \\* ([\\d.]+)\\), ([\\d.]+)\\) h\\)`).exec(theme);
+/** Formel einer Variablen aus theme.css: oklch(from var(--c …) <L> min(calc(c * k), cap) h) – L fest, „calc(l - d)“
+ *  oder „min(calc(l - d), max)“ */
+function variant(name: '--cr' | '--crl' | '--cs') {
+  const m = new RegExp(`${name}: oklch\\(from var\\(--c[^)]*\\) (min\\(calc\\(l - ([\\d.]+)\\), ([\\d.]+)\\)|calc\\(l - ([\\d.]+)\\)|[\\d.]+) min\\(calc\\(c \\* ([\\d.]+)\\), ([\\d.]+)\\) h\\)`).exec(theme);
   expect(m, `${name}-Formel in theme.css nicht gefunden`).not.toBeNull();
-  const [, lPart, d, k, cap] = m!;
+  const [, lPart, dMin, lMax, d, k, cap] = m!;
   return (base: string) => {
     const [L, C, H] = oklch(base);
-    return hex(d ? L - Number(d) : Number(lPart), Math.min(C * Number(k), Number(cap)), H);
+    const l = dMin ? Math.min(L - Number(dMin), Number(lMax)) : d ? L - Number(d) : Number(lPart);
+    return hex(l, Math.min(C * Number(k), Number(cap)), H);
   };
 }
+const lum = (h: string) => 0.2126 * toLin(parseInt(h.slice(1, 3), 16) / 255) + 0.7152 * toLin(parseInt(h.slice(3, 5), 16) / 255) + 0.0722 * toLin(parseInt(h.slice(5, 7), 16) / 255);
+const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+const paper = (t: string) => new RegExp(`\\[data-theme='${t}'\\][^}]*--app: (#[0-9a-f]{6})`).exec(theme)![1]!;
 
 describe('Ringfarbe je Lieblingsfarbe', () => {
   const ring = variant('--cr');
@@ -69,4 +74,21 @@ it.each([
 
 it('Aufgabenring (Fortschritt) in --cr', () => {
   expect(readFileSync(new URL('../components/ui.tsx', import.meta.url), 'utf8')).toContain("stroke: 'var(--cr)'");
+});
+
+// Audit F2: offene Aufgabe = leerer Ring. Auf hellem Papier braucht er ≥ 3:1 (WCAG 1.4.11), --cr schafft nur 2,1–3,1:1
+describe.each(['light', 'wood'])('Ring offener Aufgaben (--crl) im Design %s', (t) => {
+  const ring = variant('--crl');
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('%s: ≥ 3:1 auf dem Papier, gleicher Farbton', (_n, base) => {
+    expect(ratio(ring(base), paper(t))).toBeGreaterThanOrEqual(3);
+    expect(hueGap(oklch(ring(base))[2], oklch(base)[2])).toBeLessThanOrEqual(10);
+  });
+  it('Gegenprobe: mit --cr bleiben mehrere Farben unter 3:1', () => {
+    expect(PASTELS.filter((p) => ratio(variant('--cr')(p.hex), paper(t)) < 3).length).toBeGreaterThan(5);
+  });
+});
+
+it('Helle Designs nutzen --crl für den offenen Ring, das dunkle bleibt bei --cr', () => {
+  const src = css('components.css');
+  expect(src).toContain(":is([data-theme='light'], [data-theme='wood']) .item:not(.done) .check { border-color: var(--crl); }");
 });

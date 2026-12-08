@@ -18,6 +18,8 @@
   color: #1c2b2f; /* dunkler Haken: auf jeder Ringfarbe gut sichtbar (Weiß ginge auf Gelb unter) */ transition: background 0.15s, transform 0.1s;
 }
 .item.done .check { background: var(--cr); }
+/* Helle Designs: offener Ring dunkler, sonst nur 1,9–2,6:1 auf dem Papier (ringColor.test.ts) */
+:is([data-theme='light'], [data-theme='wood']) .item:not(.done) .check { border-color: var(--crl); }
 .item .txt { flex: 1; font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
 .item.done .txt { text-decoration: line-through; color: var(--muted); }
 .item.done { opacity: 0.65; box-shadow: none; }

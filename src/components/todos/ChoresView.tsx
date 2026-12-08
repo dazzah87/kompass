@@ -59,9 +59,9 @@ export function ChoresView() {
             </div>
             <div className="col-foot">
               {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
-              {/* Kinder: große Bildkarten zum Abhaken – als Symbol, damit der Name oben Platz hat */}
+              {/* Kinder: große Bildkarten zum Abhaken – kurzer Text, im Namen für VoiceOver auch die Person */}
               {settings.todos.kidDay && member && canHaveTimetable(member, today) && (
-                <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label="Mein Tag" title={`Mein Tag – ${member.name}`}><Sparkles size={22} /></button>
+                <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label={`Mein Tag – ${member.name}`}><Sparkles size={20} /> Mein Tag</button>
               )}
             </div>
           </section>

@@ -41,7 +41,7 @@ test.describe('Aufgaben & Listen', () => {
     expect(sw).toBeLessThanOrEqual(cw);
   });
 
-  test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ als Symbol, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
+  test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     await expect(page.locator('.item').first()).toBeVisible();
@@ -49,9 +49,11 @@ test.describe('Aufgaben & Listen', () => {
     const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();
     const kid = await kidCol.locator('h2').innerText();
     const icon = kidCol.getByRole('button', { name: 'Mein Tag' });
-    await expect(icon).not.toContainText('Mein Tag'); // nur Symbol
+    await expect(icon).toContainText('Mein Tag'); // kurzer sichtbarer Text (Audit F5)
+    await expect(icon).toHaveAccessibleName(`Mein Tag – ${kid}`); // VoiceOver: welche Spalte
     const box = (await icon.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
     await kidCol.getByRole('button', { name: 'Aufgabe' }).click();
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByRole('button', { name: kid, pressed: true })).toBeVisible(); // Person der Spalte vorgewählt

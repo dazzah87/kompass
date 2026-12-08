@@ -96,6 +96,41 @@ test.describe('Barrierefreiheit', () => {
     expect(ring).toEqual(['solid', '3px']);
   });
 
+  test('Fokusring in der Leiste in Messing, auch im hellen und im Holz-Design (Audit F1)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await expect(page.locator('.hdr-ctrl')).toBeVisible();
+    await page.keyboard.press('Tab'); // Tastatur benutzt ⇒ :focus-visible gilt auch für den nächsten Fokus
+    await page.locator('.side .nav-btn').first().focus();
+    for (const theme of ['light', 'wood', 'dark']) {
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      const color = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
+      expect(color, theme).toBe('rgb(212, 166, 74)');
+    }
+    // Gegenprobe: außerhalb der Leiste bleibt der Ring in --pill
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    await page.locator('.hdr-ctrl button').first().focus();
+    expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor)).toBe('rgb(23, 65, 74)');
+  });
+
+  test('Einstellungen: gewählter Reiter mit aria-current, Schalter im Aus-Zustand mit Rand (Audit F3, F4)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const tabs = page.locator('.settings .tabs .tab');
+    await expect(tabs.first()).toBeVisible();
+    await expect(page.locator('.settings .tab[aria-current="page"]')).toHaveCount(1);
+    await expect(page.locator('.settings .tab.on')).toHaveAttribute('aria-current', 'page');
+    const other = page.locator('.settings .tab:not(.on)').first();
+    const label = (await other.innerText()).trim();
+    await other.click();
+    await expect(page.locator('.settings .tab[aria-current="page"]')).toHaveText(label);
+    const off = page.locator('.switch:not(.on)').first();
+    await expect(off).toBeVisible();
+    expect(await off.evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset');
+    const on = page.locator('.switch.on').first();
+    if (await on.count()) expect(await on.evaluate((e) => getComputedStyle(e).boxShadow)).toBe('none');
+  });
+
   test('Fenster: Hintergrund unerreichbar, Tab bleibt im Fenster, Escape schließt, Fokus zurück zum Knopf', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

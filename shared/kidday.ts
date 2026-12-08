@@ -4,6 +4,7 @@ import type { CalendarEvent, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 import { timeSay } from './kidSay.ts';
 import { routineOf, type Routine } from './routines.ts';
+import { canHaveTimetable } from './timetable.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
@@ -55,6 +56,9 @@ export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'
 /** Am Wand-iPad heute selbst angelegt? Dann gibt es dafür erst ab morgen Sterne (sonst: anlegen, abhaken, Stern …).
  *  Aufgaben der Eltern zählen sofort. createdDay/today = YYYY-MM-DD. */
 export const starsFromTomorrow = (createdDay: string, createdOnWall: boolean, today: string) => createdOnWall && createdDay >= today;
+
+/** Sammelt diese Person Sterne? Nur Kinder: kein Eltern-Login, nicht volljährig (falls Geburtsdatum bekannt). */
+export const earnsStars = canHaveTimetable;
 
 /** Wer bekommt den Stern? Die Person der Aufgabe – bei Aufgaben für alle das Kind, das in „Mein Tag“ abhakt. */
 export const starFor = (t: Pick<Todo, 'memberId'>, by: string | null | undefined) => t.memberId ?? by ?? null;

@@ -80,6 +80,21 @@ describe('Sterne', () => {
     expect(await total()).toBe(before);
   });
 
+  it('Eltern sammeln keine Sterne: eigene Aufgaben abhaken gibt keinen, „Alle“ mit Eltern als by auch nicht', async () => {
+    const parent = (await t.userCookie(admin, 'elternteil1', 'member')).user.memberId as string;
+    expect(parent).toBeTruthy();
+    const total = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[parent].total as number;
+    const own = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Müll rausbringen', list: 'chores', memberId: parent, repeat: 'daily' } })).json.id as string;
+    const fam = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Spülmaschine', list: 'chores', memberId: null, repeat: 'daily' } })).json.id as string;
+    await t.call('PATCH', `/todos/${own}`, { cookie: admin, body: { done: true } });
+    await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true, by: parent } });
+    expect(await total()).toBe(0);
+    expect(getDb().todoLog.some((l) => l.memberId === parent)).toBe(false);
+    // Öffnen nimmt nichts weg, was es nie gab
+    await t.call('PATCH', `/todos/${own}`, { cookie: admin, body: { done: false } });
+    expect(await total()).toBe(0);
+  });
+
   it('am Wand-iPad selbst angelegt: Stern erst ab morgen; von den Eltern angelegt: sofort', async () => {
     await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } }); // Kinder dürfen anlegen
     const kid = getDb().members[2]!.id;

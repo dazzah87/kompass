@@ -35,6 +35,9 @@
 .cal-acc.joined { margin-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .cal-who { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-5) 52px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--soft); }
 .cal-who > .hint { margin: 0; }
+.note.cal-edit { margin: 0; padding: 0 var(--space-5) var(--space-5) 52px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.cal-edit-del { margin-left: auto; }
+@media (max-width: 600px) { .note.cal-edit { padding-left: var(--space-5); } }
 .cal-acc-box > .cal-acc:last-child { margin-bottom: 0; }
 /* „aktualisiert 21:18 ⌄“: ganze Zeile tippbar (≥ 44 px, ohne die Karte höher zu machen), blauer Pfeil = ausklappbar */
 .cal-more { display: block; width: 100%; padding: var(--space-6) 0; margin: calc(-1 * var(--space-6)) 0; text-align: left; }

@@ -275,4 +275,23 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.tg')).toBeVisible();
     await expect(guide).toHaveCount(0); // nur einmal
   });
+
+  test('„Mein Tag“: sechs Karten in drei Tageszeiten passen samt Vorfreude und Stufe ganz aufs iPad', async ({ page }) => {
+    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    const kid = members[2]!;
+    for (const [title, time] of [['Zähne putzen', '07:00'], ['Anziehen', '07:15'], ['Frühstück essen', '12:00'], ['Händewaschen', '12:30'], ['Schlafanzug anziehen', '19:00'], ['Buch lesen', '19:30']])
+      await adminApi('/todos', { title, list: 'chores', memberId: kid.id, repeat: 'daily', remind: { time } });
+    for (const size of [IPAD, { width: 1376, height: 1032 }]) { // Test-iPad und 13"-Wand-iPad (quer)
+      await page.setViewportSize(size);
+      await page.goto('/#/calendar');
+      await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+      await page.getByRole('menu', { name: 'Wer bist du?' }).getByRole('menuitem', { name: kid.name }).click();
+      const day = page.getByRole('dialog', { name: `Mein Tag – ${kid.name}` });
+      await expect(day.locator('h3', { hasText: 'Abends' })).toBeVisible();
+      await expect(day.locator('.kid-rank')).toBeVisible();
+      const whole = await day.locator('.kid-card').evaluateAll((els) => els.slice(0, 6).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }).length);
+      expect(whole).toBe(6);
+      await page.keyboard.press('Escape');
+    }
+  });
 });

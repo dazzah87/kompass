@@ -7,23 +7,23 @@
 .kid-head h2 { margin: 0; font-size: var(--fs-5xl); }
 .kid-stars { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-5xl); font-weight: var(--fw-heavy); line-height: 1; }
 .kid-stars small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-2); }
-.kidday h3 { margin: var(--space-7) var(--space-2) var(--space-4); font-size: var(--fs-2xl); color: var(--muted); }
-.kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 44vw), 1fr)); gap: var(--space-7); }
-.kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); min-height: 170px; padding: var(--space-7) var(--space-5); border-radius: var(--radius-3xl);
+.kidday h3 { margin: var(--space-4) var(--space-2) var(--space-3); font-size: var(--fs-2xl); color: var(--muted); }
+.kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr)); gap: var(--space-6); }
+.kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-height: 140px; padding: var(--space-6) var(--space-4); border-radius: var(--radius-3xl);
   background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent); text-align: center; }
-.kid-card .pic { font-size: 72px; line-height: 1; }
-.kid-card .label { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.kid-card .pic { font-size: 52px; line-height: 1; }
+.kid-card .label { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
 .kid-card .for-all { position: absolute; top: 12px; left: 14px; color: var(--muted); }
 .kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-base); letter-spacing: -2px; white-space: nowrap; }
 .kid-week small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
 .kid-week b { font-size: var(--fs-md); letter-spacing: 0; }
-/* Großes Wand-iPad (13"): Karten für Kinderhände größer statt viel leerer Fläche */
+/* Großes Wand-iPad (13"): Karten für Kinderhände größer, aber mind. sechs (zwei Reihen) passen ganz auf den Schirm */
 @media (min-width: 1000px) {
-  .kid-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-12); }
-  .kid-card { min-height: 250px; }
-  .kid-card .pic { font-size: 112px; }
-  .kid-card .label { font-size: var(--fs-5xl); }
+  .kid-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-8); }
+  .kid-card { min-height: 140px; }
+  .kid-card .pic { font-size: 56px; }
+  .kid-card .label { font-size: var(--fs-3xl); }
 }
 .kid-card.done { background: color-mix(in srgb, var(--cr) 14%, var(--app)); box-shadow: inset 0 0 0 3px var(--cr); }
 .kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }

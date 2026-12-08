@@ -3,7 +3,7 @@ import { kidTodoPatch } from '../../shared/pin.ts';
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { spendable } from '../../shared/rewards.ts';
 import { Hono } from 'hono';
-import { starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
+import { earnsStars, starFor, starsFromTomorrow, weekStars } from '../../shared/kidday.ts';
 import { MAX_RANK_INDEX } from '../../shared/ranks.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { routineDay } from '../../shared/routines.ts';
@@ -14,6 +14,7 @@ import { mondayKey } from '../../shared/zone.ts';
 import { today } from '../config.ts';
 import { getDb, maintainTodos, nowIso, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
+import { hasParentLogin } from './family.ts';
 import { bad, isDateKey, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';
 
 const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoList[];
@@ -32,7 +33,7 @@ const TodoIn = {
 };
 
 /** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg.
- *  Zweimal abhaken = ein Stern. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen. */
+ *  Nur Kinder sammeln Sterne. Zweimal abhaken = ein Stern. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen. */
 /** `doneAt`: wann die Aufgabe zuletzt abgehakt wurde – beim Öffnen wird der Stern DIESES Abhakens zurückgenommen,
  *  auch von einem früheren Tag (sonst gäbe Öffnen + Abhaken an jedem neuen Tag einen weiteren Stern). */
 function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: string | null) {
@@ -50,12 +51,13 @@ function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: 
     return;
   }
   const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
-  const who = starFor(t, by);
-  if (prev || !who || !db.members.some((m) => m.id === who)) return;
+  const who = db.members.find((m) => m.id === starFor(t, by));
+  // Sterne sammeln nur Kinder – Eltern-Aufgaben geben keine
+  if (prev || !who || !earnsStars({ ...who, parent: hasParentLogin(who.id) }, today())) return;
   const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
   if (starsFromTomorrow(today(Date.parse(t.createdAt)), onWall, today())) return;
-  db.todoLog.push({ todoId: t.id, memberId: who, day });
-  db.starTotals[who] = (db.starTotals[who] ?? 0) + 1;
+  db.todoLog.push({ todoId: t.id, memberId: who.id, day });
+  db.starTotals[who.id] = (db.starTotals[who.id] ?? 0) + 1;
 }
 
 /** Aufgaben (chores), To-Dos, Einkaufsliste und Essensplan */

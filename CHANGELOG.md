@@ -13,7 +13,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Logo behält die Kalenderansicht:** Wer im Kalender z. B. auf „Woche“ umgestellt hat, landet beim Tippen aufs Logo wieder in der Woche (heute) statt in der Startansicht. Nur das Wand-iPad kehrt nach Leerlauf zur eingestellten Startansicht zurück.
 
 ### Geändert
-- Pakete aktualisiert: `hono` 4.13.24, `lucide-react` 1.89.0, `typescript-eslint` 8.75.0 (`npm audit`: 0 Lücken). Hono 5 wartet (Backlog).
+- Pakete aktualisiert: `hono` 4.13.24, `lucide-react` 1.89.0, `typescript-eslint` 8.75.0 (`npm audit`: 0 Lücken).
+- **Server auf Hono 5:** `hono` 5.0.0 statt 4.13 – für die Familie ändert sich nichts. Kein Code-Umbau nötig (Kompass nutzt keine der entfallenen Funktionen; TypeScript stand schon auf `Bundler`, Node ≥ 22.18). Alle Prüfungen und Browser-Tests grün.
 - **Kalender nutzt die Breite**, Seitenleiste schmaler, „Stundenplan“ heißt in der Leiste „Schule“, der Neu-Knopf ist rund mit weißem Rand.
 - **Kräftigere Personenfarben:** Die 10 Farben unter Einstellungen → Familie sind etwas satter, Schrift darauf bleibt gut lesbar. Gewählte Farben werden beim Update automatisch auf den neuen Ton gleichen Namens umgestellt. Ringe und Haken nutzen überall die Farbe der Person, auch „Alles erledigt“ und „Mein Tag“; der Profilring ist etwas dicker.
 - **Bildvergleich ausgelagert:** Der Vergleich mit Referenzbildern ist nicht mehr Teil der Prüfungen und macht `main` nicht mehr rot. Bei Bedarf freiwillig über `npm run e2e:bildvergleich` oder „Bildvergleich (freiwillig)“ in GitHub.

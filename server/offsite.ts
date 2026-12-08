@@ -6,6 +6,7 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
+import { today as localToday } from './config.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
 export const KEEP_OFFSITE = 30;
@@ -77,7 +78,8 @@ const config = () => {
   const dir = process.env.BACKUP_DIR?.trim();
   return dir ? { dir: resolve(dir), password: process.env.BACKUP_PASSWORD ?? '' } : null;
 };
-const today = (now: Date) => now.toLocaleDateString('sv-SE');
+/** Ortsdatum im Haushalt (TZ) – dieselbe Rechnung wie bei der Tagessicherung (backup.ts) */
+const today = (now: Date) => localToday(now);
 
 export function listOffsite(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse() : [];

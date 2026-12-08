@@ -14,6 +14,16 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
+  test('Kompass steht auf Höhe der Uhrzeit', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const mitte = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.y + b.height / 2; };
+    for (const seite of ['calendar', 'chores', 'settings']) {
+      await page.goto(`/#/${seite}`);
+      await expect(page.locator('.hdr-title .clock')).toBeVisible();
+      expect(Math.abs(await mitte('.logo') - await mitte('.hdr-title .clock')), seite).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('Logo behält die gewählte Kalenderansicht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

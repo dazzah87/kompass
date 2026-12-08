@@ -84,6 +84,7 @@ function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: RemoteEvent)
   const series = e.seriesId ? `${acc.id}:~${e.seriesId}` : undefined;
   return {
     id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
+    ...(e.reminders?.length ? { reminders: e.reminders } : {}),
     // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
     memberIds: peopleOf(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}),
     ...(scopeOf(getDb().eventPeople, id, series) === 'series' ? { peopleScope: 'series' as const } : {}), origin: 'remote', calendarId: calId,

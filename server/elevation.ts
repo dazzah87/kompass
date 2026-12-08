@@ -2,18 +2,22 @@
 // Nur im Speicher (nach Neustart wieder gesperrt), je Sitzung, läuft von selbst ab.
 import type { Context } from 'hono';
 import type { Env } from './auth.ts';
-import { ELEVATION_MS } from '../shared/pin.ts';
+import { ELEVATION_MS, KEEPALIVE_MAX_MS } from '../shared/pin.ts';
 import { getDb } from './store.ts';
 
 const until = new Map<string, number>();
+/** Wann die PIN zuletzt eingegeben wurde (Grenze fürs bloße Tippen) */
+const since = new Map<string, number>();
 
 export const elevate = (sessionId: string, now = Date.now()) => { until.set(sessionId, now + ELEVATION_MS); return now + ELEVATION_MS; };
-export const lockElevation = (sessionId: string) => until.delete(sessionId);
+/** Richtige PIN ⇒ Eltern-Modus an, Zeitpunkt merken */
+export const unlockElevation = (sessionId: string, now = Date.now()) => { since.set(sessionId, now); return elevate(sessionId, now); };
+export const lockElevation = (sessionId: string) => { since.delete(sessionId); return until.delete(sessionId); };
 /** Bis wann diese Sitzung entsperrt ist (ms) – oder null */
 export function elevatedUntil(sessionId: string, now = Date.now()): number | null {
   const u = until.get(sessionId);
   if (u === undefined) return null;
-  if (u <= now) { until.delete(sessionId); return null; }
+  if (u <= now) { until.delete(sessionId); since.delete(sessionId); return null; }
   return u;
 }
 /** Eltern-Modus gleitend: wer im Eltern-Modus etwas ändert, bekommt wieder die volle Zeit (sonst endet er mitten im
@@ -21,8 +25,16 @@ export function elevatedUntil(sessionId: string, now = Date.now()): number | nul
 export function touchElevation(sessionId: string, now = Date.now()): number | null {
   return elevatedUntil(sessionId, now) === null ? null : elevate(sessionId, now);
 }
+/** Eltern tippen nur (noch nichts gespeichert) ⇒ verlängern, aber nicht länger als KEEPALIVE_MAX_MS nach der PIN –
+ *  so halten Kinder ihn nicht endlos offen, wenn die Eltern weggegangen sind. Speichern verlängert weiter (`touchElevation`). */
+export function keepAliveElevation(sessionId: string, now = Date.now()): number | null {
+  const at = since.get(sessionId);
+  if (elevatedUntil(sessionId, now) === null) return null;
+  if (at === undefined || now - at >= KEEPALIVE_MAX_MS) return until.get(sessionId) ?? null;
+  return elevate(sessionId, now);
+}
 /** Nur für Tests */
-export const resetElevation = () => until.clear();
+export const resetElevation = () => { until.clear(); since.clear(); };
 
 /** Wand-iPad ohne Eltern-Modus? (Eltern-Logins sind nie betroffen) */
 export const lockedWall = (user: { role: string }, session: { id: string }) => user.role === 'display' && elevatedUntil(session.id) === null;

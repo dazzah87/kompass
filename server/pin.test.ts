@@ -88,6 +88,32 @@ describe('Eltern-PIN', () => {
     expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
   });
 
+  it('Tippen im Formular (ohne Speichern) verlängert über /pin/extend – ein abgelaufener bleibt zu', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeNull(); // gesperrt ⇒ bleibt gesperrt
+    const start = Date.now();
+    await unlock('4711');
+    vi.useFakeTimers({ now: start + 100_000, toFake: ['Date'] });
+    expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeGreaterThan(119_000);
+    vi.setSystemTime(start + 3 * 60_000); // ohne Verlängerung wäre jetzt gesperrt
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeGreaterThan(0);
+    vi.setSystemTime(start + 5 * 60_000); // dann 2 Min. nichts ⇒ gesperrt, extend öffnet nicht wieder
+    expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeNull();
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+  });
+
+  it('bloßes Tippen hält ihn höchstens 15 Min. nach der PIN offen; Speichern verlängert weiter', async () => {
+    await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
+    const start = Date.now();
+    await unlock('4711');
+    vi.useFakeTimers({ now: start, toFake: ['Date'] });
+    for (let m = 1; m < 15; m++) { vi.setSystemTime(start + m * 60_000); await t.call('POST', '/pin/extend', { cookie: wall }); }
+    vi.setSystemTime(start + 15 * 60_000 + 1000);
+    expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeLessThan(60_000); // nicht mehr voll
+    vi.setSystemTime(start + 17 * 60_000);
+    expect((await t.call('GET', '/pin', { cookie: wall })).json.left).toBeNull();
+  });
+
   it('Abhaken der Kinder verlängert den Eltern-Modus nicht (Eltern gehen weg ⇒ er läuft ab)', async () => {
     await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
     const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId: null } })).json.id as string;

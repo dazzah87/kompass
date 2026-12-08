@@ -90,6 +90,7 @@ const ROUTES: Record<string, Level> = {
   'DELETE /api/pin': 'manage',
   'POST /api/pin/unlock': 'any',
   'POST /api/pin/lock': 'any',
+  'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
   'GET /api/contacts': 'any',
   'POST /api/contacts': 'manage',
   'PATCH /api/contacts/:id': 'manage',

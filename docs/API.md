@@ -65,6 +65,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/pin` | alle | `{set, left}` – Eltern-PIN festgelegt? Eltern-Modus dieser Sitzung noch `left` ms (Restzeit, nicht Uhrzeit – Uhren können abweichen) oder `null` |
 | PUT/DELETE | `/pin` `{pin}` | Eltern | Eltern-PIN fürs Wand-iPad festlegen (4–6 Ziffern, scrypt) / entfernen – nicht vom Wand-iPad aus |
 | POST | `/pin/unlock` `{pin}` | alle | Wand-iPad: Eltern-Modus für 2 Minuten (`{left}`) (gebremst wie der Login: 401 falsch, 429 + `retryAfter`) |
+| POST | `/pin/extend` | alle | Wand-iPad: läuft der Eltern-Modus noch, wieder volle 2 Minuten (`{left}`, sonst `{left: null}` – öffnet keinen abgelaufenen); höchstens 15 Min. nach der PIN, danach PIN erneut. Die App ruft das, während Eltern in einem Fenster tippen |
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS` |

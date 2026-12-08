@@ -4,7 +4,7 @@ import type { Env } from '../auth.ts';
 import { hashPassword, needsRehash } from '../passwords.ts';
 import { checkPin } from '../throttle.ts';
 import { isPin } from '../../shared/pin.ts';
-import { elevate, elevatedUntil, lockElevation } from '../elevation.ts';
+import { elevatedUntil, keepAliveElevation, lockElevation, unlockElevation } from '../elevation.ts';
 import { getDb, save } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, ok } from './util.ts';
@@ -47,7 +47,14 @@ export const pinRoutes = new Hono<Env>()
         if (getDb().parentPin === hash) { getDb().parentPin = next; save(); }
       } catch (e) { console.error('PIN-Hash erneuern fehlgeschlagen (alter gilt weiter):', (e as Error).message); }
     }
-    return c.json({ left: elevate(c.get('session').id) - Date.now() }, 200);
+    return c.json({ left: unlockElevation(c.get('session').id) - Date.now() }, 200);
+  })
+
+  /** Eltern arbeiten am Wand-iPad (tippen in ein Formular), haben aber noch nichts gespeichert ⇒ wieder volle Zeit.
+   *  Nur, solange der Eltern-Modus noch an ist (ein abgelaufener öffnet so nicht wieder), höchstens 15 Min. nach der PIN. */
+  .post('/pin/extend', (c) => {
+    const until = keepAliveElevation(c.get('session').id);
+    return c.json({ left: until === null ? null : until - Date.now() }, 200);
   })
 
   .post('/pin/lock', (c) => {

@@ -7,6 +7,8 @@ import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
 import type { EventInput, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
+import { APP_HEADER } from '../shared/app';
+import { appTag } from './lib/version';
 
 export type { DeepPartial, EventInput } from '../shared/types';
 
@@ -23,6 +25,9 @@ export class ApiError extends Error {
 /** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
 export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
 
+/** Eigener App-Stand (fehlt in Unit-Tests ohne Vite) */
+const OWN_TAG = typeof __APP_VERSION__ === 'string' ? appTag({ version: __APP_VERSION__, ...__APP_GIT__ }) : null;
+
 /** Für Ergänzungen in eigenen Dateien (z. B. `src/apiFamily.ts`), damit diese hier klein bleibt */
 export const client = hc<ApiType>('/api', {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => {
@@ -31,7 +36,10 @@ export const client = hc<ApiType>('/api', {
     // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
     // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
     // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
-    return withPin(() => fetch(input, { ...init, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) })
+    // eigenen Stand mitschicken: Einstellungen → Verwaltung → Zustand zeigt die Version je Gerät
+    const headers = new Headers(init?.headers);
+    if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
+    return withPin(() => fetch(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) })
       .then((res) => { markContact(); return res; }));
   },
 });
@@ -155,6 +163,7 @@ export const api = {
   // Karte im Termin: Ort ⇒ Koordinaten (null = nicht gefunden / Karte aus); Sicherung; Suche
   geo: (q: string) => ok(client.geo.$get({ query: { q } })),
   backupStatus: () => ok(client.admin.backup.$get()),
+  systemStatus: () => ok(client.admin.status.$get()),
   search: (q: string) => ok(client.search.$get({ query: { q } })),
 
   // Essensplaner

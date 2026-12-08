@@ -1,15 +1,17 @@
 // „Jetzt & gleich“ (rein): was gerade läuft und was heute noch kommt – neben der Tagesansicht am iPad/Rechner.
 import type { CalendarEvent } from '../../shared/types';
+import { longTimed } from './date';
 
 type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
 
 const MIN = 60_000;
 
-/** Laufende Termine (mit Uhrzeit) und die nächsten bis Mitternacht, nach Beginn sortiert */
+/** Laufende Termine (mit Uhrzeit) und die nächsten bis Mitternacht, nach Beginn sortiert.
+ *  Ganztägiges und Mehrtägiges ab 24 Std. stehen in der Leiste darüber (`allDayOn`), nicht hier. */
 export function nowAndNext<T extends Ev>(events: T[], now: Date, max = 5): { running: T[]; next: T[] } {
   const t = now.getTime();
   const midnight = new Date(now).setHours(24, 0, 0, 0);
-  const timed = events.filter((e) => !e.allDay).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const timed = events.filter((e) => !e.allDay && !longTimed(e)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   const running = timed.filter((e) => Date.parse(e.start) <= t && Date.parse(e.end) > t);
   const next = timed.filter((e) => Date.parse(e.start) > t && Date.parse(e.start) < midnight).slice(0, max);
   return { running, next };

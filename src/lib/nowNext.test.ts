@@ -13,6 +13,7 @@ describe('Jetzt & gleich', () => {
     ev('gleich', at(15), at(17)),
     ev('endet-jetzt', at(11), at(12)),
     ev('ganztags', '2026-12-05', '2026-12-06', true),
+    ev('reise', at(8, 0, 4), at(18, 0, 6)), // Mi 8:00 – Fr 18:00: steht in der Leiste, nicht als „Jetzt“
     ev('morgen', at(9, 0, 6), at(10, 0, 6)),
   ];
   it('läuft gerade: begonnen und noch nicht zu Ende; danach der Rest des Tages, sortiert', () => {

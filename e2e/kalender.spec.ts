@@ -291,6 +291,36 @@ test.describe('Kalender', () => {
     await adminApi(`/events/${id}`, undefined, 'DELETE'); // sonst drei gleichzeitige Termine in späteren Tests
   });
 
+  test('Tag am iPad: Ganztägiges als Leiste oben (Chips), nicht unter „Jetzt“/„Gleich“; mehrtägig mit Uhrzeit ebenso', async ({ page }) => {
+    const d = new Date();
+    const reise = await adminApi('/events', { title: 'Reise-Test', start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 8).toISOString(),
+      end: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 18).toISOString(), allDay: false, memberIds: ['m-1'] }) as { id: string };
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Tag');
+    const strip = page.getByRole('region', { name: 'Ganztägig' });
+    await expect.poll(() => page.evaluate(() => document.querySelector('.cal-wrap')!.className)).toBe('cal-wrap'); // Zoom-Übergang vorbei (sonst kleiner gemessen)
+    // aus setup.ts: „Ferienlager“ (ab heute 3 Tage) und „Gemeinsam“ (heute, zwei Personen)
+    for (const t of ['Ferienlager', 'Gemeinsam', 'Reise-Test']) await expect(strip.locator('.ad-chip', { hasText: t })).toBeVisible();
+    await expect(strip.locator('.ad-chip', { hasText: 'Gemeinsam' }).locator('.avatar')).toHaveCount(2);
+    for (const name of ['Jetzt', 'Gleich']) await expect(page.getByRole('region', { name })).not.toContainText(/Ferienlager|Gemeinsam|Reise-Test/);
+    // über beiden Spalten, Chips nie breiter als der Bildschirm
+    const [s, j] = [await strip.boundingBox(), await page.getByRole('region', { name: 'Jetzt' }).boundingBox()];
+    expect(s!.y + s!.height).toBeLessThanOrEqual(j!.y);
+    for (const b of await strip.locator('.ad-chip').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(IPAD.width);
+    await strip.locator('.ad-chip', { hasText: 'Ferienlager' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    // morgen: Ferienlager und Reise noch da, „Gemeinsam“ (nur heute) nicht; keine Karte „ganztägig“ mehr
+    await page.getByLabel('Weiter').click();
+    await expect(strip.locator('.ad-chip', { hasText: 'Ferienlager' })).toBeVisible();
+    await expect(strip.locator('.ad-chip', { hasText: 'Reise-Test' })).toBeVisible();
+    await expect(strip).not.toContainText('Gemeinsam');
+    await expect(page.locator('.dn-card', { hasText: 'Ferienlager' })).toHaveCount(0);
+    await adminApi(`/events/${reise.id}`, undefined, 'DELETE');
+  });
+
   test('Tagesansicht: Pfeile blättern tageweise', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

@@ -2,7 +2,7 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt.
 import { withPin } from './lib/pinGate';
 import { markContact } from './lib/contact';
-import { fetchWithin } from './lib/timeout';
+import { fetchWithin, timeoutFor } from './lib/timeout';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
@@ -41,7 +41,7 @@ export const client = hc<ApiType>('/api', {
     // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
     const headers = new Headers(init?.headers);
     if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
-    return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) })
+    return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
       .then((res) => { markContact(); return res; }));
   },
 });
@@ -109,7 +109,7 @@ export const api = {
   deleteMember: (id: string) => ok(client.members[':id'].$delete({ param: { id } })),
   /** Foto: rohe Bilddaten statt JSON */
   uploadPhoto: async (id: string, photo: Blob) =>
-    (await read(await fetchWithin(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }))) as Member,
+    (await read(await fetchWithin(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }, timeoutFor('PUT')))) as Member,
   deletePhoto: (id: string) => ok(client.members[':id'].photo.$delete({ param: { id } })),
 
   // Kalender

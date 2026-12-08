@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchWithin } from './timeout';
+import { fetchWithin, REQUEST_TIMEOUT_MS, timeoutFor, WRITE_TIMEOUT_MS } from './timeout';
 import { isNetworkError } from './swUpdate';
 
 /** fetch, das erst antwortet, wenn `answer` aufgerufen wird – und wie der Browser auf Abbruch reagiert */
@@ -13,6 +13,13 @@ function hanging() {
 }
 
 describe('fetchWithin (Zeitlimit für Anfragen)', () => {
+  it('Lesen 45 s, Ändern 2 Min. (Server ruft dabei evtl. mehrfach Google & Co. ab)', () => {
+    expect(timeoutFor()).toBe(REQUEST_TIMEOUT_MS);
+    expect(timeoutFor('get')).toBe(REQUEST_TIMEOUT_MS);
+    for (const m of ['POST', 'PUT', 'PATCH', 'DELETE']) expect(timeoutFor(m)).toBe(WRITE_TIMEOUT_MS);
+    expect(WRITE_TIMEOUT_MS).toBeGreaterThan(3 * 30_000);
+  });
+
   afterEach(() => { vi.useRealTimers(); });
 
   it('keine Antwort im Zeitlimit ⇒ Netzfehler (wie „keine Verbindung“)', async () => {

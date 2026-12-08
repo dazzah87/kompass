@@ -1,5 +1,5 @@
 // Nutzerverwaltung (nur Superadmin) und Sicherungs-Export
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { getDb } from './store';
 import { ADMIN, testApp } from './test-utils';
 
@@ -94,5 +94,14 @@ describe('Sicherungs-Export', () => {
     const raw = await t.app.request('/api/admin/export', { headers: { cookie: admin } });
     expect(raw.headers.get('content-disposition')).toMatch(/attachment; filename="[a-z0-9-]+-backup-\d{4}-\d{2}-\d{2}\.json"/);
     getDb().accounts = getDb().accounts.filter((a) => a.id !== 'acc-test');
+  });
+
+  it('Dateiname trägt das Ortsdatum im Haushalt, nicht das UTC-Datum', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z')); // in Berlin schon 1.1.2027, 0:30 Uhr
+    try {
+      const raw = await t.app.request('/api/admin/export', { headers: { cookie: admin } });
+      expect(raw.headers.get('content-disposition')).toContain('-backup-2027-01-01.json');
+    } finally { vi.useRealTimers(); }
   });
 });

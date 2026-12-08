@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { offsiteStatus } from '../offsite.ts';
 import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
+import { today } from '../config.ts';
 import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
@@ -101,7 +102,7 @@ export const adminRoutes = new Hono<Env>()
   .get('/admin/export', adminOnly, (c) => {
     // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
     const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, parentPin: _pin, ...rest } = getDb();
-    c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${nowIso().slice(0, 10)}.json"`);
+    c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${today()}.json"`);
     // Zugangsdaten verbundener Konten werden nie exportiert
     return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });
   });

@@ -10,8 +10,8 @@ process.env.VITE_APP_NAME = APP_NAME;
 
 const API_PORT = process.env.PORT ?? '8787';
 
-/** Ältester unterstützter Browser fürs Bauen (JS und CSS) */
-export const LEGACY_SAFARI_TARGET = ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'];
+/** Ältester unterstützter Browser fürs Bauen (JS und CSS): Mindestversion iPadOS 27 (docs/PRODUKT.md) */
+export const BUILD_TARGET = ['chrome140', 'edge140', 'firefox143', 'safari27', 'ios27'];
 
 /** Entwicklungs-Server: echte Familiendaten (data/), Zugänge (.env, e2e/.auth) nie ausliefern – auch nicht über /@fs/ */
 function guardPrivate(): Plugin {
@@ -70,7 +70,7 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': `http://localhost:${API_PORT}` },
   },
-  // Ausdrücklich Safari 16.4+: läuft so auch auf älteren iPads (iPadOS 16.7 = Safari 16.6).
-  // Gleich dem Vite-8-Standard; festgeschrieben, damit ein Vite-Update das nicht still anhebt.
-  build: { outDir: 'dist', sourcemap: true, target: LEGACY_SAFARI_TARGET },
+  // Safari 27 (iPadOS/iOS 27): keine Rückfalllösungen für ältere Versionen nötig.
+  // Festgeschrieben, damit ein Vite-Update das Ziel nicht still verschiebt.
+  build: { outDir: 'dist', sourcemap: true, target: BUILD_TARGET },
 });

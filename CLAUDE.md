@@ -49,7 +49,7 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 
 ## Plugins (passend einsetzen, im Bericht nennen)
 - **Server** (Speichern, Sicherung, Login/PIN, Routen): `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
-- **UI**: `design:design-critique` (Screenshots), `design:accessibility-review` (Farben, Schrift, Tippflächen), `design:design-system` (Skala statt fester Zahlen), `frontend-design` für Neues. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel bleibt Safari ab 16.4 (`docs/SETUP-macOS.md`).
+- **UI**: `design:design-critique` (Screenshots), `design:accessibility-review` (Farben, Schrift, Tippflächen), `design:design-system` (Skala statt fester Zahlen), `frontend-design` für Neues. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel: Safari unter iPadOS 27, keine Rückfalllösungen (`docs/PRODUKT.md`).
 - **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; `code-review`/`engineering`; PRs: `pr-review-toolkit:review-pr` (u. a. `silent-failure-hunter` bei `try`/`catch`, Rückfallwerten); CLAUDE.md: `claude-md-management`.
 - **Sicherheit**: `/claude-security` (Scan des Repos oder eines Zweigs, Fix-Vorschläge als Patch) vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
 - **Browser**: Playwright-MCP (`browser_*`) für schnelles Ansehen/Klicken in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.

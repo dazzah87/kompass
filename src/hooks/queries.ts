@@ -6,7 +6,7 @@ import { backupProblem, findProblems } from '../../shared/problems';
 import { sleepProblems } from '../../shared/sleep';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api, ApiError } from '../api';
-import { coveredEvents, type Range } from '../lib/eventCache';
+import { coveredEvents, keepFromCache, loadedRanges } from '../lib/eventCache';
 import { eventHidden } from '../lib/undo';
 import { fetchWeather } from '../lib/weather';
 import { useUndoKeys } from '../useUndo';
@@ -48,12 +48,7 @@ export function useTodos() {
 export const eventsKey = (from: Date, to: Date) => ['events', startOfDay(from).getTime(), startOfDay(addDays(to, 1)).getTime()] as const;
 
 /** Schon geladene Termin-Zeiträume, die [f, t) lückenlos abdecken (src/lib/eventCache.ts) – sonst undefined */
-function fromCache(qc: QueryClient, f: number, t: number) {
-  const ranges: Range[] = qc.getQueriesData<CalendarEvent[]>({ queryKey: ['events'] }).flatMap(([key, data]) =>
-    data && typeof key[1] === 'number' && typeof key[2] === 'number'
-      ? [{ from: key[1], to: key[2], at: qc.getQueryState(key)?.dataUpdatedAt ?? 0, events: data }] : []);
-  return coveredEvents(ranges, f, t);
-}
+const fromCache = (qc: QueryClient, f: number, t: number) => coveredEvents(loadedRanges(qc), f, t);
 
 export function useEvents(from: Date, to: Date, enabled = true) {
   const qc = useQueryClient();
@@ -64,10 +59,10 @@ export function useEvents(from: Date, to: Date, enabled = true) {
   const select = useCallback((d: CalendarEvent[]) => (keys.size ? d.filter((e) => !eventHidden(e, keys)) : d), [keys]);
   return useQuery({
     queryKey: key,
-    // Kompass-Rechner nicht erreichbar (keine Antwort, kein Fehlertext): aus schon Geladenem, wenn es den Zeitraum abdeckt
+    // Kompass-Rechner nicht erreichbar (keine Antwort, kein Fehlertext): aus schon Geladenem, wenn es den Zeitraum
+    // abdeckt – mit seinem echten Alter (src/lib/eventCache.ts), damit der alte Stand nicht als frisch gilt
     queryFn: () => api.events(new Date(f), new Date(t)).catch((e: unknown) => {
-      const kept = e instanceof ApiError ? undefined : fromCache(qc, f, t);
-      if (kept) return kept;
+      if (!(e instanceof ApiError)) keepFromCache(qc, key);
       throw e;
     }),
     refetchInterval: 5 * MIN,

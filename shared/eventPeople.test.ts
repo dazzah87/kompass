@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_CHOICES, peopleOf, scopeOf, withPeople, withoutMember, withoutSource, type EventPeople } from './eventPeople.ts';
+import { MAX_CHOICES, chosenPeople, peopleOf, scopeOf, withPeople, withoutMember, withoutSource, type EventPeople } from './eventPeople.ts';
 
 const now = new Date('2026-12-07T12:00:00Z');
 const end = '2026-12-12T20:30:00Z';
@@ -99,5 +99,13 @@ describe('Für wen bei Online-Terminen', () => {
       expect(out['acc:2']).toEqual({ memberIds: [], end: '2026-12-01T00:00:00Z', series: true });
       expect(out['acc:3']).toBe(map['acc:3']);
     });
+  });
+
+  it('chosenPeople: Wahl der Serie ⇒ peopleScope „series“, eigene Wahl oder keine ⇒ ohne', () => {
+    const series = withPeople({}, { id: 'acc:i1', series: 'acc:~s1', scope: 'series' }, ['m-3'], end, ['m-1'], now);
+    expect(chosenPeople(series, 'acc:i2', ['m-1'], 'acc:~s1')).toEqual({ memberIds: ['m-3'], peopleScope: 'series' });
+    const own = withPeople(series, { id: 'acc:i2', series: 'acc:~s1' }, ['m-1', 'm-3'], end, ['m-1'], now);
+    expect(chosenPeople(own, 'acc:i2', ['m-1'], 'acc:~s1')).toEqual({ memberIds: ['m-1', 'm-3'] });
+    expect(chosenPeople({}, 'link:1', ['m-2'])).toEqual({ memberIds: ['m-2'] });
   });
 });

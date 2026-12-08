@@ -19,7 +19,8 @@ import './styles/layout.css';
 import './styles/school.css';
 import './styles/vacation.css';
 import './styles/family.css';
-import './styles/touch.css'; // zuletzt: Tippflächen-Regeln gelten für alle Bereiche
+import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche
+import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

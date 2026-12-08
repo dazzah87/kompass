@@ -28,7 +28,7 @@ export function Onboarding({ person }: { person: Member }) {
       <div className="progress-steps"><i className="on" /><i className={step === 2 ? 'on' : ''} /></div>
       {step === 1 ? (
         <form onSubmit={(e) => { e.preventDefault(); profile.mutate(); }}>
-          <p className="hint" style={{ marginTop: 0 }}>So erscheinst du auf dem Familien-Display. Alle deine Termine bekommen deine Farbe.</p>
+          <p className="hint u-mt-0">So erscheinst du auf dem Familien-Display. Alle deine Termine bekommen deine Farbe.</p>
           <Field label="Name"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} /></Field>
           <FieldGroup label="Foto (optional)"><PhotoPicker member={members.find((m) => m.id === person.id) ?? person} /></FieldGroup>
           <FieldGroup label="Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)"><EmojiPicker value={emoji} onChange={setEmoji} /></FieldGroup>
@@ -38,9 +38,9 @@ export function Onboarding({ person }: { person: Member }) {
         </form>
       ) : (
         <>
-          <p className="hint" style={{ marginTop: 0 }}>Verknüpfe bis zu 5 Konten (z. B. Gmail und Hotmail). Ihre Termine erscheinen gesammelt in deiner Farbe. Geht auch später unter Einstellungen → Kalender.</p>
+          <p className="hint u-mt-0">Verknüpfe bis zu 5 Konten (z. B. Gmail und Hotmail). Ihre Termine erscheinen gesammelt in deiner Farbe. Geht auch später unter Einstellungen → Kalender.</p>
           <CalendarAccounts memberId={person.id} startOpen />
-          <div className="row sp" style={{ marginTop: 14 }}>
+          <div className="row sp u-mt-7">
             <button className="btn ghost" onClick={() => setStep(1)}>Zurück</button>
             <button className="btn" onClick={() => finish.mutate()}>Fertig</button>
           </div>

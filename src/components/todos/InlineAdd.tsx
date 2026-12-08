@@ -15,7 +15,7 @@ export function InlineAdd({ list, memberId, placeholder, withRepeat }: { list: T
     <form className="addbar" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { reportAdd(add.mutateAsync({ title: title.trim(), list, memberId, repeat }), toast); setTitle(''); } }}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={placeholder} maxLength={120} enterKeyHint="done" aria-label={placeholder} />
       {withRepeat && (
-        <button type="button" className={`btn sm ${repeat === 'none' ? 'ghost' : ''}`} style={{ padding: '0 10px' }} onClick={() => setRepeat(nextTodoRepeat)}
+        <button type="button" className={`btn sm repeat-btn${repeat === 'none' ? ' ghost' : ''}`} onClick={() => setRepeat(nextTodoRepeat)}
           title={`Wiederholung: ${TODO_REPEAT_LABEL[repeat]}`} aria-label={`Wiederholung: ${TODO_REPEAT_LABEL[repeat]}`}>
           <Repeat size={15} />{TODO_REPEAT_SHORT[repeat]}
         </button>

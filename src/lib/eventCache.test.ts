@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { coveredEvents, type Range } from './eventCache';
+import { QueryClient } from '@tanstack/react-query';
+import { covered, coveredEvents, keepFromCache, type Range } from './eventCache';
 
 const day = (d: number) => new Date(2027, 2, d).getTime(); // März 2027, Ortszeit
 const ev = (id: string, start: string, end: string, allDay = false, title = id): CalendarEvent =>
@@ -27,5 +28,27 @@ describe('coveredEvents (Termine aus geladenen Zeiträumen)', () => {
     const r = coveredEvents([month, week], day(1), day(8));
     expect(r).toHaveLength(1);
     expect(r![0]!.title).toBe('neu');
+  });
+});
+
+describe('Ausfall: Termine aus Geladenem behalten ihr Alter', () => {
+  it('covered: Stand so alt wie der älteste beteiligte Bereich', () => {
+    const a: Range = { from: day(1), to: day(15), at: 50, events: [] };
+    const b: Range = { from: day(15), to: day(32), at: 20, events: [] };
+    expect(covered([a, b], day(10), day(20))?.at).toBe(20);
+    expect(covered([a, b], day(1), day(8))?.at).toBe(50);
+  });
+
+  it('keepFromCache: setzt die Woche mit der Ladezeit des Monats ein, nicht mit „jetzt“', () => {
+    const qc = new QueryClient();
+    const loadedAt = Date.now() - 3 * 3_600_000;
+    qc.setQueryData(['events', day(1), day(32)], [ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z')], { updatedAt: loadedAt });
+    const week = ['events', day(1), day(8)] as const;
+    expect(keepFromCache(qc, week)).toBe(true);
+    expect(qc.getQueryData<CalendarEvent[]>(week)?.map((e) => e.id)).toEqual(['a']);
+    expect(qc.getQueryState(week)?.dataUpdatedAt).toBe(loadedAt);
+    // Gegenprobe: nicht abgedeckt ⇒ nichts eingesetzt
+    expect(keepFromCache(qc, ['events', day(30), day(37)])).toBe(false);
+    expect(qc.getQueryData(['events', day(30), day(37)])).toBeUndefined();
   });
 });

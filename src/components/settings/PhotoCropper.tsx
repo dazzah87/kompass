@@ -35,7 +35,7 @@ export function PhotoCropper({ photo, onDone, onCancel }: { photo: LoadedPhoto; 
 
   return (
     <Modal title="Foto zuschneiden" onClose={onCancel}>
-      <p className="hint" style={{ marginTop: -8 }}>Bild mit dem Finger verschieben, mit dem Regler näher heranholen.</p>
+      <p className="hint u-mt-n4">Bild mit dem Finger verschieben, mit dem Regler näher heranholen.</p>
       <div ref={stage} className="crop-stage" role="img" aria-label="Ausschnitt verschieben (Pfeiltasten)" tabIndex={0}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
         <img src={photo.url} alt="" draggable={false} style={cssVars({
@@ -48,7 +48,7 @@ export function PhotoCropper({ photo, onDone, onCancel }: { photo: LoadedPhoto; 
           onChange={(e) => update({ zoom: Number(e.target.value) })} />
         <ZoomIn size={20} aria-hidden />
       </div>
-      <div className="row" style={{ justifyContent: 'flex-end' }}>
+      <div className="row u-jc-end">
         <button type="button" className="btn ghost" onClick={onCancel}>Abbrechen</button>
         <button type="button" className="btn" onClick={() => onDone(crop)}><Check size={18} /> Übernehmen</button>
       </div>

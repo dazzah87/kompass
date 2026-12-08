@@ -69,7 +69,7 @@ export function ReminderSettings() {
         <Seg value={r.scope} options={[['mine', 'Meine'], ['all', 'Alle']]} onChange={(scope) => prefs.mutate({ ...r, scope })} />
       </SetRow>
       <SetRow title="Wochenvorschau" hint={r.weekly ? `Sonntags ${r.weeklyAt} Uhr` : 'Was die Woche ansteht – aus'}>
-        <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+        <span className="row u-gap-5 u-nowrap">
         {r.weekly && <input type="time" step={900} className="inline-input" value={r.weeklyAt} aria-label="Wochenvorschau um"
           onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && prefs.mutate({ ...r, weeklyAt: e.target.value })} />}
         <Switch on={r.weekly} onChange={(weekly) => prefs.mutate({ ...r, weekly })} label="Wochenvorschau" />
@@ -88,7 +88,7 @@ export function ReminderSettings() {
               {d.id !== here && <button className="btn ghost sm" onClick={() => remove(d.id, `${d.device} bekommt keine Erinnerungen mehr`)}>Entfernen</button>}
             </div>
           ))}
-          <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => test.mutate()} disabled={test.isPending}><Send size={18} /> Test senden</button>
+          <button className="btn ghost u-mt-4" onClick={() => test.mutate()} disabled={test.isPending}><Send size={18} /> Test senden</button>
         </>
       )}
     </Card>

@@ -73,7 +73,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         {askDelete && recurring ? (
           <div className="note">
             <b>Was soll gelöscht werden?</b>
-            <div className="row" style={{ marginTop: 8 }}>
+            <div className="row u-mt-4">
               <button type="button" className="btn ghost sm" onClick={() => remove.mutate('one')}>Nur am {dayLabel}</button>
               <button type="button" className="btn danger sm" onClick={() => remove.mutate('series')}>Ganze Serie</button>
               <button type="button" className="btn ghost sm" onClick={() => setAskDelete(false)}>Abbrechen</button>

@@ -12,9 +12,9 @@ export function EventWhen({ f, setF, multi }: { f: EventForm; setF: (f: EventFor
   return (
     <>
       {f.allDay ? (
-        <div className="field-row" style={{ gridTemplateColumns: '1fr 1fr' }}>{date('Von')}{endDate}</div>
+        <div className="field-row u-cols-2">{date('Von')}{endDate}</div>
       ) : multi ? (
-        <div className="field-row" style={{ gridTemplateColumns: '1.4fr 1fr' }}>
+        <div className="field-row date-time">
           {date('Beginn')}
           <div className="field"><label>&nbsp;</label><input type="time" value={f.from} step={300} onChange={(e) => setF(moveStartTime(f, e.target.value))} aria-label="Beginn Uhrzeit" /></div>
           <Field label="Ende"><input type="date" value={f.endDate} min={f.date} onChange={(e) => set({ endDate: e.target.value })} aria-label="Ende Datum" /></Field>
@@ -27,11 +27,11 @@ export function EventWhen({ f, setF, multi }: { f: EventForm; setF: (f: EventFor
           <Field label="bis"><input type="time" value={f.to} step={300} onChange={(e) => set({ to: e.target.value })} aria-label="Ende Uhrzeit" /></Field>
         </div>
       )}
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="row u-mb-6">
         {!f.allDay && DURATIONS.map(([m, label]) => (
           <button key={m} type="button" className={`chip-btn${minutes === m ? ' on' : ''}`} onClick={() => setF(withDuration(f, m))}>{label}</button>
         ))}
-        <label className="row" style={{ marginLeft: 'auto', gap: 8, fontWeight: 650 }}>Ganztägig <Switch on={f.allDay} onChange={(allDay) => set({ allDay })} label="Ganztägig" /></label>
+        <label className="row allday-switch">Ganztägig <Switch on={f.allDay} onChange={(allDay) => set({ allDay })} label="Ganztägig" /></label>
       </div>
     </>
   );

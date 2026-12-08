@@ -54,9 +54,9 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
           {((showMember && m) || t.repeat !== 'none' || t.remind || routine) && (
             <div className="meta">
               {showMember && m && <span className="who"><Avatar member={m} size={18} /> {m.name}</span>}
-              {t.repeat !== 'none' && <span><Repeat size={12} style={{ verticalAlign: -1 }} /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
-              {routine && <span><Clock size={12} style={{ verticalAlign: -1 }} /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
-              {t.remind && <span><Bell size={12} style={{ verticalAlign: -1 }} /> {remindLabel(t)}</span>}
+              {t.repeat !== 'none' && <span><Repeat size={12} className="u-ic-inline" /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
+              {routine && <span><Clock size={12} className="u-ic-inline" /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
+              {t.remind && <span><Bell size={12} className="u-ic-inline" /> {remindLabel(t)}</span>}
             </div>
           )}
         </div>

@@ -20,13 +20,13 @@ export function MealPlanner() {
   const save = useSaveSettings();
   if (!settings.features.mealPlanner) {
     return (
-      <div className="card" style={{ flex: 1, justifyContent: 'center', marginBottom: 4 }}>
+      <div className="card meal-empty">
         <div className="locked">
           <Lock size={44} color="var(--muted)" />
           <h2>Essensplaner – bald verfügbar</h2>
           <p className="hint">Der 7-Tage-Essensplan ist vorbereitet, aber noch ausgeschaltet.</p>
           {canManage && (
-            <div className="row" style={{ justifyContent: 'center' }}>
+            <div className="row u-jc-center">
               <button className="btn" onClick={() => save.mutate({ features: { mealPlanner: true } })}>Testweise aktivieren</button>
               <button className="btn ghost" onClick={() => go('settings')}>Einstellungen</button>
             </div>
@@ -51,7 +51,7 @@ function Planner() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['meals'] }),
   });
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1, minHeight: 0 }}>
+    <div className="meal-list">
       <div className="row">
         <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, -1))} aria-label="Vorherige Woche"><ChevronLeft size={18} /></button>
         <button className="pill on" onClick={() => setAnchor(new Date())}>{fmt(mon, 'dd.MM.')} – {fmt(sun, 'dd.MM.')}</button>
@@ -61,7 +61,7 @@ function Planner() {
         <div />
         {days.map((d) => <div key={dayKey(d)} className={`h${isSameDay(d, now) ? ' today' : ''}`}>{fmt(d, 'EEE')}, <span className="n">{fmt(d, 'd.')}</span></div>)}
         {SLOTS.map(({ slot, label }) => (
-          <div key={slot} style={{ display: 'contents' }}>
+          <div key={slot} className="u-contents">
             <div className="rowlabel">{label}</div>
             {days.map((d) => {
               const date = dayKey(d);

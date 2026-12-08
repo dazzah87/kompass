@@ -27,7 +27,7 @@ export function CalendarSources() {
         {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
         {(cals.data ?? []).filter((c) => c.provider === 'demo').map((c) => <CalendarRow key={c.id} c={c} />)}
         <CalendarAccounts memberId={null} />
-        <div className="row" style={{ marginTop: 8 }}>
+        <div className="row u-mt-4">
           <button className="btn ghost sm" onClick={() => refresh.mutate()}>Jetzt neu abgleichen</button>
           <span className="hint">„Beispieldaten“ oben ausschalten, sobald echte Kalender verbunden sind.</span>
         </div>

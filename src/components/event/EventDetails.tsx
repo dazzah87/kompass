@@ -21,9 +21,9 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
     <Modal title="Termin" onClose={onClose}>
       <div className="ev-detail" style={cssVars({ '--c': eventColor(members, e) })}>
         <div className="t">{e.title}</div>
-        <div className="muted" style={{ fontWeight: 600 }}>{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEEE, d. MMMM')} · ${timeRange(e)}`}</div>
-        {e.location && <div style={{ marginTop: 6 }}><MapPin size={15} /> {e.location}</div>}
-        {!choosable(e) && <div className="hint" style={{ marginTop: 6 }}>{who}</div>}
+        <div className="muted u-fw-semibold">{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEEE, d. MMMM')} · ${timeRange(e)}`}</div>
+        {e.location && <div className="u-mt-3"><MapPin size={15} /> {e.location}</div>}
+        {!choosable(e) && <div className="hint u-mt-3">{who}</div>}
       </div>
       <ReminderNote e={e} />
       {/* Für wen: Eltern wählen hier (Wand-iPad fragt beim Antippen nach der Eltern-PIN) */}

@@ -8,7 +8,7 @@ export function RemindPicker({ repeat, value, onChange }: { repeat: Repeat; valu
   const set = (p: Partial<TodoRemind>) => value && onChange({ ...value, ...p });
   return (
     <div className="field">
-      <label className="row pause-row" style={{ margin: 0 }}>
+      <label className="row pause-row u-m-0">
         <span className="grow">Erinnern<small className="hint"> – Mitteilung aufs Handy, solange offen</small></span>
         <Switch on={Boolean(value)} onChange={(on) => onChange(on ? defaultRemind(repeat, dayKey(new Date())) : null)} label="Erinnern" />
       </label>

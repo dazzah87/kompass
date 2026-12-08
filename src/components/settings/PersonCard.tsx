@@ -33,18 +33,18 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
 
   return (
     <div className="person" style={cssVars({ '--c': m.color })}>
-      <button className="person-head" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button className="person-head u-full u-left" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="avatar" style={cssVars({ '--s': '48px', '--c': m.color })}><Face member={m} /></span>
         <div className="grow">
-          <b style={{ fontSize: 18 }}>{m.name}</b>
-          <span className="hint" style={{ display: 'block' }}>
+          <b className="u-fs-2xl">{m.name}</b>
+          <span className="hint u-block">
             {m.relative && <>Verwandte · </>}{m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}{pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
           </span>
         </div>
         {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
       </button>
       {open && (
-        <div style={{ marginTop: 14 }}>
+        <div className="u-mt-7">
           <Field label="Name">
             <input key={m.name} defaultValue={m.name} maxLength={30} onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })} /></Field>
           <Field label="Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)">
@@ -55,7 +55,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
           <FieldGroup label="Foto"><PhotoPicker member={m} /></FieldGroup>
           <FieldGroup label="Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)"><EmojiPicker value={m.emoji} photo={!!m.photo} onChange={(emoji) => upd.mutate({ emoji })} /></FieldGroup>
           <FieldGroup label="Lieblingsfarbe"><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></FieldGroup>
-          <div className="row" style={{ marginTop: 8 }}>
+          <div className="row u-mt-4">
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             {canManage && settings.features.school && (hasPlan || canHaveTimetable(m, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
             <span className="grow" />

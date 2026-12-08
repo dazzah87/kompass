@@ -15,7 +15,7 @@ export function TokenSettings() {
   });
   return (
     <Card title="API-Schlüssel" hint="Für die iOS-App und Kurzbefehle; gilt für dein Login. Entfernen unter Konto → Angemeldete Geräte (🔑).">
-      <form className="addbar" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
+      <form className="addbar u-mt-0" onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, z. B. Kurzbefehle iPhone" aria-label="Name des Schlüssels" maxLength={60} />
         <button className="btn" type="submit"><KeyRound size={18} /> Erzeugen</button>
       </form>
@@ -23,8 +23,8 @@ export function TokenSettings() {
       {token && (
         <div className="note">
           <b>Nur jetzt sichtbar – bitte sicher speichern:</b>
-          <div className="secret" style={{ marginTop: 6 }}>{token}</div>
-          <p className="hint" style={{ margin: '6px 0 0' }}>Verwendung: <code>Authorization: Bearer …</code> – siehe docs/API.md</p>
+          <div className="secret u-mt-3">{token}</div>
+          <p className="hint u-mt-3 u-mb-0">Verwendung: <code>Authorization: Bearer …</code> – siehe docs/API.md</p>
         </div>
       )}
     </Card>

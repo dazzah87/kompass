@@ -38,7 +38,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
       <Field label="Name oder E-Mail (zur Erkennung)">
         <input value={account} onChange={(e) => onEmail(e.target.value)} placeholder="z. B. nutzer1@gmail.com oder Schulferien" autoCapitalize="none" autoCorrect="off" maxLength={80} />
       </Field>
-      <div className="seg" style={{ marginBottom: 8 }}>
+      <div className="seg u-mb-4">
         {CHOICES.map((p) => <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>{PROVIDER_INFO[p].label}</button>)}
       </div>
       <div className="how-to" role="note" aria-label="So findest du den Link">

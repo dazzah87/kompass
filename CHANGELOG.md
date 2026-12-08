@@ -20,6 +20,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ### Behoben
 - **Termin-Formular:** Datumsfeld leeren macht das Ende nicht mehr zu „NaN“.
+- **Ohne Verbindung:** Termine, die aus schon Geladenem einspringen, behalten ihr echtes Alter, statt als gerade geladen zu gelten.
+- **Hängende Verbindung:** Anfragen an den Kompass-Rechner geben nach 45 Sekunden ohne Antwort auf und zählen wie „keine Verbindung“ (Knöpfe bleiben nicht endlos beschäftigt, der letzte Stand greift).
+
+### Intern
+- „Für wen?“ wird für Kalender-Links und verbundene Konten an einer Stelle angewendet (`chosenPeople`).
+- Feste Abstände und Schriftgrößen aus Inline-Styles in Hilfsklassen mit den Design-Werten (`src/styles/utils.css`).
+- `shared/settings.ts` und `server/migrations.ts` geteilt (Aufbau/Standardwerte bzw. abgeschlossene Schritte 1–20 in eigenen Dateien).
 
 ## 0.4.0 – 2026-12-08
 

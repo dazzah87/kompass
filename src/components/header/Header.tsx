@@ -26,7 +26,7 @@ export function Header({ online }: { online: boolean }) {
         </div>
         {view === 'calendar' || view === 'school'
           ? <CalendarControls />
-          : <div className="hdr-ctrl muted" style={{ fontWeight: 600, height: 40 }}>{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
+          : <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}

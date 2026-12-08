@@ -103,7 +103,7 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
           </div>
         ))}
       </div>
-      <div className="row" style={{ marginTop: 10 }}>
+      <div className="row u-mt-5">
         <button className="btn ghost sm" disabled={periods.length >= MAX_PERIODS} onClick={addPeriod}><Plus size={15} /> Stunde</button>
         <button className="btn ghost sm" disabled={periods.length <= 1} onClick={() => setPeriods((ps) => ps.slice(0, -1))}><Minus size={15} /> Letzte Stunde</button>
         <span className="hint">Leere Felder = frei. Gleiche Fächer bekommen automatisch dieselbe Farbe. „Gilt ab“ leer = gilt sofort; mit Datum z. B. für Einschulung oder das neue Schuljahr.</span>

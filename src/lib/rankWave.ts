@@ -10,6 +10,13 @@ const SHIFT = [0, -20, -30, -20, 0, 20, 30, 20];
 /** Mitte des Symbols der Station i (x von links, y von oben) */
 export const waveAt = (i: number) => ({ x: i * COL + COL / 2, y: MID + SHIFT[i % SHIFT.length]! });
 
+/** SVG-Pfad von Station i zur nächsten (dasselbe Stück wie in wavePath) – für den Fortschritt bis zur nächsten Stufe */
+export function segmentPath(i: number): string {
+  const p = waveAt(i);
+  const q = waveAt(i + 1);
+  return `M${p.x} ${p.y} C${p.x + COL / 2} ${p.y} ${q.x - COL / 2} ${q.y} ${q.x} ${q.y}`;
+}
+
 /** SVG-Pfad durch die Symbol-Mitten der ersten n Stationen, weich verbunden (kubische Bögen, waagrechte Tangenten) */
 export function wavePath(n: number): string {
   if (n < 1) return '';

@@ -78,4 +78,23 @@ test.describe('Sterne mit Augenmaß', () => {
     await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
       Promise.all(ts.filter((t) => t.title === 'Hände waschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
   });
+
+  test('Expedition: Weg zeigt das Stück bis zur nächsten Stufe; rechts blendet die Karte aus (es geht weiter)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const { col } = await firstKid(page);
+    await col.getByRole('button', { name: 'Mein Tag' }).click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await day.locator('.kid-card:not(.done)').first().click(); // ein Stern
+    await expect(day.locator('.kid-stars > span[aria-hidden]')).not.toHaveText('⭐ 0');
+    await day.locator('.kid-rank').click();
+    const map = page.getByRole('dialog', { name: 'Meine Expedition' });
+    const part = map.locator('.rank-way path[pathLength]');
+    await expect(part).toHaveCount(1);
+    const share = Number((await part.getAttribute('stroke-dasharray'))!.split(' ')[0]);
+    expect(share).toBeGreaterThan(0);
+    expect(share).toBeLessThan(1);
+    expect(await map.locator('.rank-map').evaluate((e) => getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage)).toContain('gradient');
+    await page.screenshot({ path: 'test-results/expedition-weg-ipad.png' });
+  });
 });
+

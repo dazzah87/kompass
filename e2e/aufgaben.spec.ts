@@ -68,6 +68,34 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/aufgaben-spalten-ipad.png' });
   });
 
+  test('Aufgaben am iPad: „+ Aufgabe“ und „Vorlagen“ in einer Zeile; lange Spalte blendet unten aus, bis man hinunterscrollt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/chores');
+    const col = page.locator('.board > .card').first();
+    const add = col.locator('.col-foot .add-todo');
+    const tpl = col.getByRole('button', { name: 'Vorlagen' }); // nur Symbol, Name bleibt für VoiceOver
+    await expect(tpl).toBeVisible();
+    const [a, t] = [(await add.boundingBox())!, (await tpl.boundingBox())!];
+    expect(Math.abs(a.y - t.y)).toBeLessThan(2);
+    expect(t.width).toBeGreaterThanOrEqual(44);
+    const scroll = col.locator('.scroll');
+    await expect(scroll).not.toHaveClass(/more-below/);
+    const ids = await page.evaluate(async () => {
+      const ms = await fetch('/api/members').then((r) => r.json()) as { id: string }[];
+      const out: string[] = [];
+      for (let i = 1; i <= 10; i++) {
+        const r = await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: `Lange Spalte ${i}`, list: 'chores', memberId: ms[0]!.id, repeat: 'none' }) });
+        out.push((await r.json()).id as string);
+      }
+      return out;
+    });
+    await expect(scroll).toHaveClass(/more-below/);
+    await page.screenshot({ path: 'test-results/aufgaben-lange-spalte-ipad.png' });
+    await scroll.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(scroll).not.toHaveClass(/more-below/);
+    await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/todos/${id}`, { method: 'DELETE' }))), ids);
+  });
+
   test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');

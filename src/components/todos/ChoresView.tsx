@@ -10,6 +10,7 @@ import { cssVars, Face, RingAvatar } from '../ui';
 import { TodoModal } from './TodoModal';
 import { TodoRow, sortTodos } from './TodoRow';
 import { TemplatePicker } from './TemplatePicker';
+import { FadeScroll } from './FadeScroll';
 
 /** Aufgaben (Haushalt) – eine Spalte pro Person, wie an der Kuehlschranktafel */
 export function ChoresView() {
@@ -51,14 +52,14 @@ export function ChoresView() {
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
               <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? `Alles erledigt – super!${member && isKidAmong(member, members, today) ? ' ⭐' : ''}` : `${done} von ${mine.length} erledigt`}</div></div>
             </div>
-            <div className="scroll">
+            <FadeScroll>
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}
               {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={false} later={!due(t)} />)}
               <RoutineLater items={later} onPick={setPick} />
-            </div>
+            </FadeScroll>
             <div className="col-foot">
               {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
-              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
+              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" aria-label="Vorlagen" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> <span className="tpl-l">Vorlagen</span></button>}
               {/* Kinder: große Bildkarten zum Abhaken – kurzer Text, im Namen für VoiceOver auch die Person */}
               {settings.todos.kidDay && member && isKidAmong(member, members, today) && (
                 <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label={`Mein Tag – ${member.name}`}><Sparkles size={20} /> Mein Tag</button>

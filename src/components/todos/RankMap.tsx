@@ -2,10 +2,10 @@
 // Beim Öffnen steht die aktuelle Station ganz links; erreichte in Farbe mit Haken, kommende mit ihrem festen Wert „ab N ⭐“.
 // Antippen einer Station liest sie vor (für Kinder, die noch nicht lesen).
 import { useLayoutEffect, useRef } from 'react';
-import { rankPath, type Station } from '../../../shared/ranks';
+import { rankFor, rankPath, type Station } from '../../../shared/ranks';
 import { starsSay } from '../../../shared/kidSay';
 import { canSpeak, speak } from '../../lib/speak';
-import { COL, HEIGHT, waveAt, wavePath } from '../../lib/rankWave';
+import { COL, HEIGHT, segmentPath, waveAt, wavePath } from '../../lib/rankWave';
 import { cssVars, Modal } from '../ui';
 
 const say = (s: Station) =>
@@ -16,6 +16,8 @@ export function RankMap({ total, color, onClose }: { total: number; color: strin
   const scroller = useRef<HTMLDivElement>(null);
   const path = rankPath(total);
   const here = Math.max(0, path.findIndex((s) => s.state === 'here'));
+  // Stück des Wegs bis zur nächsten Stufe, so weit wie schon gesammelt (Anteil 0–1)
+  const part = Math.min(1, Math.max(0, rankFor(total).progress));
   // aktuelle Station ganz links (von Hand statt scrollIntoView-Optionen: sicher auch in Safari 16); am Anfang ist das der Entdecker
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -30,6 +32,7 @@ export function RankMap({ total, color, onClose }: { total: number; color: strin
           <svg className="rank-way" width={path.length * COL} height={HEIGHT} aria-hidden>
             <path d={wavePath(path.length)} className="todo" />
             <path d={wavePath(here + 1)} className="walked" />
+            {part > 0 && <path d={segmentPath(here)} className="walked" pathLength={1} strokeDasharray={`${part} 1`} />}
           </svg>
           <ol>
             {path.map((s, i) => {

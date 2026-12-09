@@ -73,7 +73,7 @@
 }
 .blk.past { opacity: 0.45; }
 /* Woche ruhiger: Termine nur getönt (Farbleiste links = Person); der laufende voll in Farbe und leicht angehoben, heute leicht rot */
-.blk.running, .ag-item.running { --evtext: var(--evrun); background: var(--c); border-left-color: var(--cr); box-shadow: 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
+.blk.running, .ag-item.running { --evtext: var(--evrun); background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase)); border-left-color: var(--cr); box-shadow: 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 .blk.running { z-index: 4; transform: scale(1.02); }
 .blk.running.clash, .ag-item.running.clash { box-shadow: inset 0 0 0 2px var(--clash), 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 .tcol.today { background-color: color-mix(in srgb, var(--accent) 4%, transparent); }
@@ -81,6 +81,8 @@
 .ag-day.today .ag-head { background: var(--today); }
 /* eingerueckt ueber einem laufenden Termin: schmaler Rand in Hintergrundfarbe trennt die beiden */
 .blk.over { box-shadow: 0 0 0 2px var(--app), 0 2px 6px rgb(0 0 0 / 0.12); }
+/* … und liegt auch über einem laufenden (angehobenen) Termin – sonst wären ihre Titel links abgeschnitten */
+.blk.over { z-index: 4; }
 /* vergangene Termine nicht durchscheinend, sonst schimmert der Text darunter durch */
 .blk.past.over { opacity: 1; filter: saturate(0.4) brightness(1.04); color: color-mix(in srgb, var(--evtext) 50%, transparent); }
 .badges { position: absolute; right: 4px; bottom: 4px; display: flex; gap: var(--space-1); }
@@ -107,7 +109,7 @@
 /* Kalenderwoche oben rechts im Montag (Monat/2 Wochen) */
 .mcell { position: relative; }
 .mkw { position: absolute; top: 9px; right: 8px; font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--muted); letter-spacing: .02em; font-variant-numeric: tabular-nums; pointer-events: none; }
-.mcell .d { font-weight: var(--fw-semibold); font-size: var(--fs-base); display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: var(--radius-xl); align-self: flex-start; }
+.mcell .d { font-weight: var(--fw-semibold); font-size: var(--fs-base); display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: var(--radius-xl); align-self: flex-start; flex: none; } /* volle Kachel: nicht schrumpfen, sonst liegen die Balken (--dlab) über dem ersten Eintrag */
 .mcell.today { box-shadow: inset 0 3px 0 var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--app)); }
 .mcell.today .d { color: var(--accent); font-weight: var(--fw-bold); }
 .mchip {
@@ -194,6 +196,8 @@
 .blk.dragging .bm { color: var(--evtext); font-weight: var(--fw-bold); display: flex; }
 /* Überschneidung derselben Person: Messing-Rand + ⚠ in jeder Ansicht (Rot bleibt Heute/Jetzt vorbehalten) */
 .blk.clash, .mchip.clash, .ag-item.clash, .dn-card.clash, .dn-now.clash { box-shadow: inset 0 0 0 2px var(--clash); }
+/* Karten mit Platz drumherum: Ring außen um die ganze Karte samt Farbleiste – innen wirkte er wie ein zweiter Rahmen */
+.dn-card.clash, .dn-now.clash, .ag-item.clash:not(.running) { box-shadow: 0 0 0 2px var(--clash); }
 .clash-ico { color: var(--brass); margin-right: var(--space-1); flex: none; }
 .clash-mark { color: var(--clash); flex: none; vertical-align: -2px; margin-inline: 0 var(--space-1); }
 .running .clash-mark, .dn-now .clash-mark { color: var(--evtext); }

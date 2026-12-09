@@ -68,9 +68,17 @@ describe.each(['light', 'dark', 'wood'])('Getönte Termine, Thema %s', (theme) =
     const bg = mix(hex, t['--evbase']!, tint);
     expect(ratio(t['--evtext']!, bg)).toBeGreaterThanOrEqual(4.5);
   });
+  const runMix = Number(/--evrunmix:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
+  it('laufender Termin: Anteil der Personenfarbe gesetzt, im Dunkeln gedämpft', () => {
+    expect(runMix).toBeGreaterThan(0.5);
+    if (theme === 'dark') expect(runMix).toBeLessThan(1);
+  });
   it.each(PASTELS.map((p) => [p.name, p.hex]))('laufender Termin auf %s ≥ 4,5:1', (_name, hex) => {
     expect(t['--evrun'], '--evrun fehlt').toBeDefined();
-    expect(ratio(t['--evrun']!, hex)).toBeGreaterThanOrEqual(4.5);
+    const bg = mix(hex, t['--evbase']!, runMix);
+    expect(ratio(t['--evrun']!, bg)).toBeGreaterThanOrEqual(4.5);
+    // auch die gedimmte Endzeit in der iPhone-Liste (`.ag-time small`, Deckkraft 0,85)
+    expect(ratio(mix(t['--evrun']!, bg, 0.85), bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

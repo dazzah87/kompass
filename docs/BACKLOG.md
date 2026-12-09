@@ -56,22 +56,14 @@ Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CH
 **Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Server: Das Bauen beim Update läuft noch als root – sauberer wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 
 ## Offen aus dem UI-Review (9.12.2026, Stand nach PR 161)
-Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Nach Wirkung sortiert, noch nichts umgesetzt.
+Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Erledigt sind Woche (laufender Termin verdeckte Nachbarn), Monat (Balken über Einträgen), Expedition, Aufgaben-Tafel, Überschneidungs-Rahmen und der laufende Termin im Dunkeln (siehe CHANGELOG). Offen, nach Wirkung sortiert:
 
-**Sollte bald:**
-- **Woche: laufender Termin verdeckt Nachbarn**: `.blk.running` (vergrößert, `z-index: 4`, `src/styles/calendar.css`) liegt über parallelen Terminen derselben Spalte – deren Titel sind links abgeschnitten („rmin 1…“). Zeit im schmalen Block steht als „11:00 / 15:00“ ohne Strich.
-- **Monat: Balken über Ganztägigem**: ein mehrtägiger Balken (z. B. Ferienlager) liegt über dem ersten ganztägigen Eintrag des Tages, dessen Text ist halb verdeckt (auch am Folgetag).
 - **„Mein Tag“ am Wand-iPad**: Karten nur in einer Reihe, untere Hälfte bleibt leer – größere Karten bzw. zwei Reihen füllen den Platz und sind aus der Ferne lesbar (passt zu „Mein Tag aus der Ferne“).
-
-**Später/klein:**
-- **Expedition**: letzte Stufe am rechten Rand abgeschnitten ohne Hinweis aufs Wischen (Verlauf/Pfeil); Fortschritt bis zur nächsten Stufe auf dem Weg nicht sichtbar.
-- **Aufgaben-Tafel**: drei Knopfzeilen je Spalte („Mein Tag“, „Aufgabe“, „Vorlagen“, zusammen gut 170 px); bei vielen Aufgaben ist die Liste abgeschnitten ohne Hinweis aufs Scrollen.
 - **Uneinheitlich**: Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
-- **Tag-Ansicht**: Termine mit Überschneidung haben braunen Rahmen plus farbigen Streifen außerhalb davon – wirkt doppelt.
 - **Termin-Formular**: Häkchen an der gewählten Person überdeckt das Kürzel.
-- **Dunkel**: laufender Termin voll in heller Personenfarbe – blendet im Dunkeln, evtl. gedämpfter.
 - **„Mein Tag“ iPhone**: „Noch 10 ⭐ bis 🥾 Wanderer“ bricht um; „Diese Woche ☆“ mit leerem Stern wirkt verloren.
 - **To-Do für mehrere Personen**: Kreis nur in der Farbe der ersten Person.
+- **Woche, schmaler Termin**: Zeit steht als „11:00 / 15:00“ in zwei Zeilen, der Strich hängt am Zeilenende.
 
 Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat („Wochenei-nkauf“ – Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
 

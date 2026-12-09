@@ -12,6 +12,7 @@ import { geoRoutes } from './geo.ts';
 import { mealRoutes } from './meals.ts';
 import { photoRoutes } from './photos.ts';
 import { pinRoutes } from './pin.ts';
+import { problemRoutes } from './problems.ts';
 import { pushRoutes } from './push.ts';
 import { rewardRoutes } from './rewards.ts';
 import { searchRoutes } from './search.ts';
@@ -40,6 +41,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', rewardRoutes)
   .route('/', contactRoutes)
   .route('/', pinRoutes)
+  .route('/', problemRoutes)
   .route('/', searchRoutes)
   .route('/', geoRoutes)
   .route('/', streamRoutes);

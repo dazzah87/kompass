@@ -31,7 +31,7 @@ vi.mock('../net.js', () => ({
 const { caldav, sameSite } = await import('./caldav');
 const acc = (password = 'abcd-efgh-ijkl-mnop'): SyncAccountPrivate => ({
   id: 'a', memberId: null, provider: 'caldav', email: 'nutzer@icloud.com', serverUrl: 'https://caldav.icloud.com', calendars: [], defaultCalendarId: null,
-  lastSync: null, lastError: null, secret: { password },
+  lastSync: null, lastError: null, lastErrorKind: null, secret: { password },
 });
 const CAL = 'https://p42-caldav.icloud.com/123/calendars/home/';
 

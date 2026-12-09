@@ -9,9 +9,7 @@ import { publicUser } from '../people.ts';
 import type { PushSub } from '../schema.ts';
 import { pruneDevices, pushFailure, sendToUser, testMessage, vapidKeys } from '../push/send.ts';
 import { pushFailing } from '../../shared/health.ts';
-import { getCheckError, getLastPause } from '../push/service.ts';
-import { macSleepMinutes } from '../macSleep.ts';
-import type { ReminderHealth } from '../../shared/sleep.ts';
+import { reminderHealth } from '../problems.ts';
 import { f, json, whole } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
 
@@ -34,12 +32,7 @@ const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown
 export const pushRoutes = new Hono<Env>()
   /** Kommen Erinnerungen an? Ruhezustand des Macs, zuletzt verpasste, Zahl der Geräte (alle Logins), Geräte ohne Zustellung
    *  (`failing`) und scheiternde Prüfung (`checkError`) – Hinweise daraus in shared/health.ts */
-  .get('/push/health', manage, async (c) => {
-    const subs = pruneDevices();
-    const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';
-    const failing = subs.flatMap((s) => { const f = pushFailure(s.id); return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : []; });
-    return c.json({ sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, checkError: getCheckError() } satisfies ReminderHealth);
-  })
+  .get('/push/health', manage, async (c) => c.json(await reminderHealth()))
   .get('/push/key', manage, (c) => c.json({ publicKey: vapidKeys().publicKey }))
 
   .get('/push/subscriptions', manage, (c) =>

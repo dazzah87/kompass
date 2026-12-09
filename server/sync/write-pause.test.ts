@@ -25,7 +25,7 @@ function fakeGoogle(input: RequestInfo | URL, init?: RequestInit) {
 }
 
 const account: SyncAccountPrivate = {
-  id: 'acc1', memberId: 'm-2', provider: 'google', email: 'nutzer@gmail.com', defaultCalendarId: 'primary', lastSync: null, lastError: null,
+  id: 'acc1', memberId: 'm-2', provider: 'google', email: 'nutzer@gmail.com', defaultCalendarId: 'primary', lastSync: null, lastError: null, lastErrorKind: null,
   calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }],
   secret: { accessToken: 'gueltig', refreshToken: 'r', expiresAt: Date.now() + 3600_000 },
 };

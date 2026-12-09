@@ -24,7 +24,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
   if (undo.hidden(`sync:${a.id}`)) return null;
   const [cls, short] = CLS[a.provider];
   const writable = a.calendars.filter((c) => c.writable);
-  const error = a.lastError ? plain(a.lastError) : reload.error ? errMsg(reload.error) : null;
+  const error = a.lastError ? plain(a.lastError, a.lastErrorKind) : reload.error ? errMsg(reload.error) : null;
 
   return (
     <div className="sync-acc">

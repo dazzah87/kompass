@@ -17,8 +17,8 @@ function Clock({ secs }: { secs: boolean }) {
 
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
 export function Header({ online }: { online: boolean }) {
-  const { settings, view, toggleSettings, compact, openSearch, canManage, isAdmin, me } = useApp();
-  const problems = useProblems(canManage, isAdmin);
+  const { settings, view, toggleSettings, compact, openSearch, canManage, me } = useApp();
+  const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
   return (
     <header className="hdr">

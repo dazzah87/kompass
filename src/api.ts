@@ -40,6 +40,8 @@ export const api = {
   pushKey: () => ok(client.push.key.$get()),
   pushDevices: () => ok(client.push.subscriptions.$get()),
   pushHealth: () => ok(client.push.health.$get()),
+  /** Hinweise am Zahnrad, fertig vom Server (server/problems.ts) */
+  problems: () => ok(client.problems.$get()),
   addPushDevice: (sub: PushSubscriptionJSON) => ok(client.push.subscriptions.$post({ json: { endpoint: sub.endpoint, keys: sub.keys } })),
   removePushDevice: (id: string) => ok(client.push.subscriptions[':id'].$delete({ param: { id } })),
   testPush: () => ok(client.push.test.$post()),

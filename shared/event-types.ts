@@ -1,5 +1,5 @@
 // Termine und Kalender-Quellen (über shared/types.ts erreichbar).
-import type { RemoteRef } from './sync-types.ts';
+import type { ErrorKind, RemoteRef } from './sync-types.ts';
 
 export type CalendarProvider = 'google' | 'outlook' | 'icloud' | 'ics' | 'demo';
 
@@ -16,6 +16,7 @@ export interface CalendarSource {
   enabled: boolean;
   lastSync: string | null;
   lastError: string | null;
+  lastErrorKind: ErrorKind | null;
 }
 
 /** Nur serverseitig: enthaelt die geheime Feed-URL. Verlaesst den Server nie. */

@@ -14,9 +14,9 @@ import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, isAdmin, toast } = useApp();
+  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
   const guard = useTapGuard();
-  const problems = useProblems(canManage, isAdmin);
+  const problems = useProblems(canManage);
   const plans = useTimetables();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);

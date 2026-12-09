@@ -1,18 +1,14 @@
 // Daten vom Server (React Query): Einstellungen, Personen, Termine, Aufgaben, Wetter …
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { addDays, startOfDay } from 'date-fns';
-import { backupProblem, findProblems } from '../../shared/problems';
-import { sleepProblems } from '../../shared/sleep';
-import { deliveryProblems, holidayProblem } from '../../shared/health';
+import type { Problem } from '../../shared/problems';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api, ApiError } from '../api';
-import { familyApi } from '../apiFamily';
 import { coveredEvents, keepFromCache, loadedRanges } from '../lib/eventCache';
 import { eventHidden } from '../lib/undo';
 import { fetchWeather } from '../lib/weather';
 import { useUndoKeys } from '../useUndo';
-import { useNow } from './time';
 
 const MIN = 60_000;
 
@@ -22,24 +18,14 @@ export const useCalendars = () => useQuery({ queryKey: ['calendars'], queryFn: a
 export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts });
 
 /** Was klappt im Hintergrund nicht? (nur fuer Eltern – nur sie koennen es beheben) */
-export function useProblems(enabled: boolean, admin = false) {
-  const cals = useQuery({ queryKey: ['calendars'], queryFn: api.calendars, enabled, refetchInterval: 10 * MIN });
-  const accs = useQuery({ queryKey: ['sync', 'accounts'], queryFn: api.syncAccounts, enabled, refetchInterval: 10 * MIN });
-  // Sicherung: nur Admins (nur sie kommen an den Mac bzw. die .env)
-  const backup = useBackupStatus(enabled && admin);
-  // Erinnerungen: verpasste (Rechner schlief), Zustellung scheitert (`failing`), Prüfung scheitert (`checkError`)
-  const push = useQuery({ queryKey: ['push-health'], queryFn: api.pushHealth, enabled, refetchInterval: 10 * MIN });
-  // Schulferien fehlen ⇒ Aufgaben „an Schultagen“ erschienen auch in den Ferien
-  const hol = useQuery({ queryKey: ['holiday-health'], queryFn: familyApi.holidayHealth, enabled, refetchInterval: 30 * MIN });
-  // Schonfristen (5 Min., 30 Min., 7 Tage) laufen ab, ohne dass sich die Antwort des Servers ändert: jede Minute neu
-  // bewerten – sonst erschiene ein gleichbleibender Ausfall am dauerhaft offenen Wand-iPad nie
-  const now = +useNow(MIN);
-  return useMemo(() => {
-    if (!enabled) return [];
-    const b = backupProblem(backup.data, now), h = holidayProblem(hol.data, now);
-    return [...(b ? [b] : []), ...deliveryProblems(push.data, now), ...sleepProblems(push.data, now), ...(h ? [h] : []), ...findProblems(cals.data ?? [], accs.data ?? [], now)];
-  }, [enabled, cals.data, accs.data, backup.data, push.data, hol.data, now]);
+/** Hinweise am Zahnrad – fertig vom Server (server/problems.ts, Sicherung nur für Admins). Jede Minute neu: Schonfristen
+ *  (5 Min., 30 Min., 7 Tage) laufen ab, ohne dass sich etwas ändert – sonst erschiene ein gleichbleibender Ausfall am
+ *  dauerhaft offenen Gerät nie. Wechsel (Kalender, Einstellungen) kommen sofort über die Live-Verbindung. */
+export function useProblems(enabled: boolean): Problem[] {
+  const q = useQuery({ queryKey: ['problems'], queryFn: api.problems, enabled, refetchInterval: MIN });
+  return enabled ? q.data ?? NONE : NONE;
 }
+const NONE: Problem[] = [];
 export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });

@@ -41,7 +41,7 @@ const ev = (id: string, subject: string, extra: Record<string, unknown> = {}) =>
   id, subject, isAllDay: false, start: { dateTime: soon(1, 9) }, end: { dateTime: soon(1, 10) }, ...extra,
 });
 const account = (over: Partial<SyncAccountPrivate> = {}): SyncAccountPrivate => ({
-  id: 'ms1', memberId: 'm-2', provider: 'microsoft', email: 'nutzer@outlook.com', defaultCalendarId: 'cal1', lastSync: null, lastError: null,
+  id: 'ms1', memberId: 'm-2', provider: 'microsoft', email: 'nutzer@outlook.com', defaultCalendarId: 'cal1', lastSync: null, lastError: null, lastErrorKind: null,
   calendars: [{ id: 'cal1', name: 'Hauptkalender', enabled: true, writable: true }, { id: 'ferien', name: 'Feiertage', enabled: true, writable: false }],
   secret: { accessToken: 'gueltig', refreshToken: 'r-alt', expiresAt: Date.now() + 3600_000 }, ...over,
 });

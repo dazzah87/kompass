@@ -241,7 +241,7 @@ describe('migrate v40 -> v41', () => {
     const acc = { id: 'a1', provider: 'google', email: 'nutzer1@example.com', calendars: [], secret: { refreshToken: 'r' } };
     const db = migrate({ ...seed(), version: 40, accounts: [acc] } as Record<string, unknown>);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.accounts).toEqual([acc]);
+    expect(db.accounts).toEqual([{ ...acc, lastErrorKind: null }]); // v42 → v43 ergänzt nur den Grund
   });
 });
 
@@ -249,9 +249,23 @@ describe('migrate v41 -> v42', () => {
   it('Erinnerung je Termin (optional): bestehende Termine bleiben unverändert, alle wie im Login eingestellt', () => {
     const e = { id: 'e1', title: 'Zahnarzt', start: '2026-12-09T09:00:00.000Z', end: '2026-12-09T10:00:00.000Z', allDay: false, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
     const db = migrate({ ...seed(), version: 41, events: [e] } as Record<string, unknown>);
-    expect(db.version).toBe(42);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.events).toEqual([e]);
     expect(db.events[0]!.reminders).toBeUndefined();
+  });
+});
+
+describe('migrate v42 -> v43', () => {
+  it('Grund der Störung: gespeicherte Fehler einmal aus dem Text bestimmt, ohne Fehler null; sonst nichts verändert', () => {
+    const cal = (id: string, lastError: string | null) => ({ id, name: id, account: '', provider: 'ics', memberId: null, memberIds: [], enabled: true, url: 'https://example.com/k.ics', lastSync: null, lastError });
+    const acc = (id: string, lastError: string | null) => ({ id, provider: 'google', email: 'nutzer1@example.com', calendars: [], secret: {}, lastSync: null, lastError });
+    const db = migrate({ ...seed(), version: 42,
+      calendars: [cal('c1', 'Kalender-Server antwortet mit HTTP 404'), cal('c2', 'getaddrinfo ENOTFOUND verein.example'), cal('c3', null), cal('c4', 'Das ist kein gültiger iCal-Feed')],
+      accounts: [acc('a1', 'Zugang abgelaufen – bitte neu verbinden'), acc('a2', 'HTTP 403')] } as Record<string, unknown>);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.calendars.map((c) => c.lastErrorKind)).toEqual(['notFound', 'network', null, 'other']);
+    expect(db.accounts.map((a) => a.lastErrorKind)).toEqual(['reconnect', 'denied']);
+    expect(db.calendars[0]!.lastError).toBe('Kalender-Server antwortet mit HTTP 404');
   });
 });
 

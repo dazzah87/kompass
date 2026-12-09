@@ -13,7 +13,7 @@ vi.mock('./net.js', async (orig) => ({
   fetchIcs: vi.fn(async () => {
     calls++;
     await new Promise((r) => setTimeout(r, delay));
-    if (fail) throw new Error('HTTP 404');
+    if (fail) throw Object.assign(new Error('HTTP 404'), { status: 404 }); // wie net.ts
     return body ?? ICS(title);
   }),
 }));
@@ -23,7 +23,7 @@ const { testApp } = await import('./test-utils');
 
 const feed = (over: Partial<CalendarSourcePrivate> = {}): CalendarSourcePrivate => ({
   id: 'f1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: 'm-3', memberIds: ['m-3'], enabled: true,
-  url: 'https://schule.example/kalender.ics', lastSync: null, lastError: null, ...over,
+  url: 'https://schule.example/kalender.ics', lastSync: null, lastError: null, lastErrorKind: null, ...over,
 });
 const from = new Date('2026-12-01T00:00:00Z');
 const to = new Date('2026-12-08T00:00:00Z');
@@ -62,6 +62,7 @@ describe('Kalender-Links', () => {
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
     expect(ev.map((e) => e.title)).toContain('Training');
     await vi.waitFor(() => expect(getDb().calendars[0]!.lastError).toBe('HTTP 404')); // neu geladen wird im Hintergrund
+    expect(getDb().calendars[0]!.lastErrorKind).toBe('notFound'); // Grund am Status festgehalten, nicht am Text
     vi.restoreAllMocks();
     invalidate('f1');
     expect((await getEvents(from, to)).filter((e) => e.origin === 'feed')).toEqual([]);

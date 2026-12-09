@@ -2,7 +2,12 @@
 import { createECDH, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount } from './helpers.ts';
+import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount, withProblems } from './helpers.ts';
+import { backupProblem, findProblems, type BackupStatus } from '../shared/problems.ts';
+import { deliveryProblems, holidayProblem } from '../shared/health.ts';
+import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
+
+const TZ = process.env.TZ ?? 'Europe/Berlin';
 import { UNDO_MS } from '../src/lib/undo.ts';
 
 freshData();
@@ -230,7 +235,9 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
     // eingerichtet, aber Ordner fehlt (simuliert)
-    await page.route('**/api/admin/backup', (r) => r.fulfill({ json: { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' } }));
+    const backup: BackupStatus = { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' };
+    await page.route('**/api/admin/backup', (r) => r.fulfill({ json: backup }));
+    await withProblems(page, () => [backupProblem(backup)!]);
     await page.goto('/#/calendar');
     await page.reload();
     await page.goto('/#/settings');
@@ -597,11 +604,13 @@ test.describe('Einstellungen', () => {
 
   test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
     const twoHours = new Date(+noon() - 3 * 3600_000).toISOString(); // „vor 3 Stunden“ nach der Uhr im Browser
+    const broken = { id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics' as const, memberId: null, memberIds: [], enabled: true, lastSync: twoHours, lastError: 'HTTP 404', lastErrorKind: 'notFound' as const };
     await page.route('**/api/calendars', async (r) => {
       const res = await r.fetch();
       const list = await res.json();
-      await r.fulfill({ json: [...list, { id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true, lastSync: twoHours, lastError: 'HTTP 404' }] });
+      await r.fulfill({ json: [...list, broken] });
     });
+    await withProblems(page, () => findProblems([broken], [], +noon()));
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
@@ -619,7 +628,9 @@ test.describe('Einstellungen', () => {
   test('Mac schlief: verpasste Erinnerungen und Ruhezustand als Hinweis oben in den Einstellungen (ohne Knopf)', async ({ page }) => {
     const to = new Date(+noon() - 3600_000).toISOString();
     const from = new Date(+noon() - 10 * 3600_000).toISOString();
-    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: 10, pause: { from, to, missed: 3 }, devices: 1 } }));
+    const health: ReminderHealth = { sleepMinutes: 10, pause: { from, to, missed: 3 }, devices: 1 };
+    await page.route('**/api/push/health', (r) => r.fulfill({ json: health }));
+    await withProblems(page, () => sleepProblems(health, +noon(), TZ));
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
@@ -632,9 +643,10 @@ test.describe('Einstellungen', () => {
 
   test('Ausfälle: Gerät bekommt nichts, Prüfung scheitert, Schulferien fehlen – Hinweise oben (iPad, iPhone)', async ({ page }) => {
     const since = new Date(+noon() - 2 * 3600_000).toISOString();
-    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: null, pause: null, devices: 1,
-      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, lastAt: since, reason: 'Push-Dienst antwortet 403', kind: 'rejected', count: 1 }], checkError: { since, message: 'fetch failed' } } }));
-    await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: true, error: 'getaddrinfo ENOTFOUND', fetchedAt: null } }));
+    const health: ReminderHealth = { sleepMinutes: null, pause: null, devices: 1,
+      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, lastAt: since, reason: 'Push-Dienst antwortet 403', kind: 'rejected', count: 1 }], checkError: { since, message: 'Prüfung abgebrochen' } };
+    await page.route('**/api/push/health', (r) => r.fulfill({ json: health }));
+    await withProblems(page, () => [...deliveryProblems(health, +noon(), TZ), holidayProblem({ schoolMissing: true, error: 'getaddrinfo ENOTFOUND', errorKind: 'network', fetchedAt: null })!]);
     for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
@@ -658,16 +670,19 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toContainText('Konto');
   });
 
-  test('Ausfall-Hinweis erscheint auch ohne neue Serverantwort, sobald die Schonfrist um ist (dauerhaft offenes Gerät)', async ({ page }) => {
+  test('Ausfall-Hinweis erscheint am dauerhaft offenen Gerät von selbst, sobald die Schonfrist um ist', async ({ page }) => {
     const start = new Date(+noon());
     await page.clock.install({ time: start });
     const since = new Date(+start - 60_000).toISOString(); // Prüfung scheitert seit 1 Min. – noch in der Schonfrist (5 Min.)
-    await page.route('**/api/push/health', (r) => r.fulfill({ json: { sleepMinutes: null, pause: null, devices: 1, failing: [], checkError: { since, message: 'fetch failed' } } }));
+    const health: ReminderHealth = { sleepMinutes: null, pause: null, devices: 1, failing: [], checkError: { since, message: 'Prüfung abgebrochen' } };
+    let at = +start; // Zeit, zu der der Server die Schonfrist bewertet
+    await withProblems(page, () => deliveryProblems(health, at, TZ));
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tab', { hasText: 'Allgemein' })).toBeVisible();
     await expect(page.getByText('Erinnerungen werden gerade nicht geprüft')).toHaveCount(0);
-    await page.clock.runFor(5 * 60_000); // gleiche Antwort, keine neue Abfrage (alle 10 Min.) – nur die Zeit läuft
+    at += 5 * 60_000;
+    await page.clock.runFor(61_000); // ohne Neuladen: die App fragt jede Minute
     await expect(page.getByTestId('problems')).toContainText('Erinnerungen werden gerade nicht geprüft');
   });
 

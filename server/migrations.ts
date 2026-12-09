@@ -3,6 +3,7 @@
 import { normalizeReminders } from '../shared/reminders.ts';
 import { normalizeSettings } from '../shared/settings.ts';
 import { SOFT_TO_STRONG } from '../shared/palette.ts';
+import { kindFromText } from '../shared/problems.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, type Db } from './schema.ts';
 
@@ -78,6 +79,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Erinnerung je eigenem Termin (LocalEvent.reminders, optional, fehlt = wie im Login): nichts umzustellen – die
   // höhere Version schützt den Rückweg (eine ältere Version würde die Wahl beim nächsten Speichern still verwerfen).
   41: () => {},
+  // Grund der letzten Störung als Feld (lastErrorKind an Kalender-Links und Konten, server/errorKind.ts): für schon
+  // gespeicherte Fehler einmal aus dem Text bestimmt – danach hält ihn der Server beim Fehler selbst fest.
+  42: (db) => {
+    for (const x of [...db.calendars, ...db.accounts]) x.lastErrorKind = x.lastError ? kindFromText(x.lastError) : null;
+  },
 };
 
 export function migrate(raw: Old): Db {

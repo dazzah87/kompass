@@ -69,8 +69,8 @@ describe('Prüfung scheitert', () => {
     const first = getCheckError()!;
     expect(first.message).toBe('kaputt 1');
     await runCheck(async () => { throw new Error('kaputt 2'); });
-    expect(getCheckError()).toEqual({ since: first.since, message: 'kaputt 2' });
-    expect((await t.call('GET', '/push/health', { cookie: admin })).json.checkError).toEqual({ since: first.since, message: 'kaputt 2' });
+    expect(getCheckError()).toEqual({ since: first.since, message: 'kaputt 2', kind: 'other' });
+    expect((await t.call('GET', '/push/health', { cookie: admin })).json.checkError).toEqual({ since: first.since, message: 'kaputt 2', kind: 'other' });
     await runCheck(async () => 0);
     expect(getCheckError()).toBeNull();
     warn.mockRestore();

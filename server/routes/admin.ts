@@ -1,6 +1,5 @@
 // API: Logins verwalten und Sicherungs-Export – nur Superadmin.
 import { Hono } from 'hono';
-import { offsiteStatus } from '../offsite.ts';
 import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
 import { today } from '../config.ts';
@@ -8,10 +7,11 @@ import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
 import { clearSessionCookie, hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
-import { DATA_DIR, DB_VERSION, getDb, nowIso, localBackupStatus, restoredStatus, save, saveStatus, uid } from '../store.ts';
+import { DATA_DIR, DB_VERSION, getDb, nowIso, save, uid } from '../store.ts';
 import { createMember, publicUser } from '../people.ts';
 import { f, json } from '../validate.ts';
 import { adminOnly, bad, memberRef, notFound, ok, str } from './util.ts';
+import { backupStatus } from '../problems.ts';
 import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 
 const ROLES: Role[] = ['admin', 'member', 'display'];
@@ -96,7 +96,7 @@ export const adminRoutes = new Hono<Env>()
     return ok(c);
   })
   /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Verwaltung) */
-  .get('/admin/backup', adminOnly, (c) => c.json({ ...offsiteStatus(), saveError: saveStatus(), localError: localBackupStatus(), restoredFrom: restoredStatus() }))
+  .get('/admin/backup', adminOnly, (c) => c.json(backupStatus()))
   /** Zustand (Einstellungen → Verwaltung): letzte tägliche Sicherung, angemeldete Geräte mit App-Stand */
   .get('/admin/status', adminOnly, (c) => c.json({ localBackupAt: latestBackupAt(DATA_DIR), devices: deviceList(c.get('session').id) } satisfies SystemStatus))
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */

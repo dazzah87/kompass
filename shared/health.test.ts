@@ -12,7 +12,7 @@ describe('deliveryProblems', () => {
   });
   it('Prüfung scheitert erst kurz ⇒ noch kein Hinweis, nach 5 Min. schon', () => {
     expect(deliveryProblems({ ...base, checkError: { since: ago(CHECK_GRACE_MS - 1000), message: 'x' } }, now)).toEqual([]);
-    const [p] = deliveryProblems({ ...base, checkError: { since: ago(CHECK_GRACE_MS), message: 'fetch failed' } }, now);
+    const [p] = deliveryProblems({ ...base, checkError: { since: ago(CHECK_GRACE_MS), message: 'fetch failed', kind: 'network' } }, now);
     expect(p).toMatchObject({ id: 'check', action: 'info', title: 'Erinnerungen werden gerade nicht geprüft' });
     expect(p!.detail).toMatch(/Server nicht erreichbar/);
   });

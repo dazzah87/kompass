@@ -3,7 +3,7 @@ import type { SyncAccount } from '../../shared/types';
 import { LOCAL_KEY, preselect, targetOptions, writableCalendar } from './targets';
 
 const acc = (id: string, memberId: string | null, provider: SyncAccount['provider'] = 'google', cals = [{ id: 'p', name: 'Haupt', enabled: true, writable: true }]): SyncAccount =>
-  ({ id, memberId, provider, email: `${id}@example.org`, calendars: cals, defaultCalendarId: null, lastSync: null, lastError: null, serverUrl: provider === 'caldav' ? 'https://caldav.icloud.com' : undefined });
+  ({ id, memberId, provider, email: `${id}@example.org`, calendars: cals, defaultCalendarId: null, lastSync: null, lastError: null, lastErrorKind: null, serverUrl: provider === 'caldav' ? 'https://caldav.icloud.com' : undefined });
 
 describe('Ziel-Konto für neue Termine', () => {
   it('ohne Konto: nur Kompass, automatisch gewählt', () => {

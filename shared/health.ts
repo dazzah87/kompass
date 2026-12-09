@@ -2,6 +2,7 @@
 // als Hinweise oben in den Einstellungen (Punkt am Zahnrad), nur für Eltern.
 import { plain, shortWhen, type Problem } from './problems.ts';
 import type { ReminderHealth } from './sleep.ts';
+import type { ErrorKind } from './types.ts';
 
 /** Erst nach so langer Störung melden (eine einzelne gescheiterte Minute holt die nächste nach) */
 export const CHECK_GRACE_MS = 5 * 60_000;
@@ -24,6 +25,8 @@ export interface HolidayHealth {
   schoolMissing: boolean;
   /** Letzter Abruf scheiterte (null = klappte oder noch nicht versucht) */
   error: string | null;
+  /** Grund der Störung (server/errorKind.ts) */
+  errorKind?: ErrorKind | null;
   fetchedAt: string | null;
 }
 
@@ -35,7 +38,7 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
   const out: Problem[] = [];
   if (h.checkError && now - Date.parse(h.checkError.since) >= CHECK_GRACE_MS) {
     out.push({ id: 'check', action: 'info', title: 'Erinnerungen werden gerade nicht geprüft',
-      detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message)}` });
+      detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message, h.checkError.kind)}` });
   }
   for (const f of h.failing ?? []) {
     if (!pushFailing(f)) continue;
@@ -52,11 +55,11 @@ export function holidayProblem(h: HolidayHealth | undefined, now = Date.now()): 
   if (!h) return null;
   if (h.schoolMissing) {
     return { id: 'holidays', action: 'look', title: 'Schulferien fehlen',
-      detail: `Kompass konnte die Ferien nicht laden${h.error ? ` (${plain(h.error)})` : ''}. Bis dahin erscheinen Aufgaben „an Schultagen“ auch in den Ferien.` };
+      detail: `Kompass konnte die Ferien nicht laden${h.error ? ` (${plain(h.error, h.errorKind)})` : ''}. Bis dahin erscheinen Aufgaben „an Schultagen“ auch in den Ferien.` };
   }
   if (h.error && h.fetchedAt && now - Date.parse(h.fetchedAt) >= HOLIDAY_STALE_MS) {
     return { id: 'holidays', action: 'look', title: 'Ferien und Feiertage seit Tagen nicht aktualisiert',
-      detail: `Kompass nutzt den letzten Stand. Ursache: ${plain(h.error)}` };
+      detail: `Kompass nutzt den letzten Stand. Ursache: ${plain(h.error, h.errorKind)}` };
   }
   return null;
 }

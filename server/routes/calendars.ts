@@ -50,7 +50,7 @@ export const calendarRoutes = new Hono<Env>()
     try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
     const account = str(b.account, 80);
     const name = str(b.name, NAME_MAX) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
-    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, memberIds: memberId ? [memberId] : [], enabled: true, url, lastSync: null, lastError: null };
+    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, memberIds: memberId ? [memberId] : [], enabled: true, url, lastSync: null, lastError: null, lastErrorKind: null };
     getDb().calendars.push(src);
     save('calendars', 'events');
     return c.json(publicSource(src), 201);
@@ -74,6 +74,7 @@ export const calendarRoutes = new Hono<Env>()
       src.provider = providerFromUrl(url) ?? src.provider;
       src.lastSync = null;
       src.lastError = null;
+      src.lastErrorKind = null;
       invalidate(src.id);
     }
     if (str(b.name, NAME_MAX)) src.name = str(b.name, NAME_MAX);

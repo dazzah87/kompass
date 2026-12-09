@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, finishesDay, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak, stopSpeaking } from '../../lib/speak';
-import { allDoneText, cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
+import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
 import { flyStar } from '../../lib/starFlight';
 import { KidCheer } from './KidCheer';
 import { RewardShop } from './RewardShop';
@@ -39,6 +39,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
     ? { n: count?.week ?? 0, label: `von ${goal.goal}`, say: goalSay(goalState(count?.week ?? 0, goal), goal.allowance) }
     : headStars(count, { ranks, rewards });
   const [cheer, setCheer] = useState(false);
+  const [just, setJust] = useState<string | null>(null); // eben abgehakt ⇒ Bild hüpft, Haken springt herein
   const endCheer = useCallback(() => setCheer(false), []);
   const target = useRef<HTMLSpanElement>(null);
   const bump = useBump(count === undefined ? undefined : head.n);
@@ -52,8 +53,9 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const tap = (t: Todo, card: Element) => {
     if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t) && !t.noStar && !goal) flyStar(card, target.current);
-    // letzte offene Aufgabe: Sternenregen und Lob – direkt im Tipp, sonst spricht iPad-Safari nicht
-    if (finishesDay(todos, t.id)) { setCheer(true); if (canSpeak()) speak(allDoneText(member.name)); }
+    // letzte offene Aufgabe: Sternenregen, bewusst ohne Ansage (Wunsch der Familie) – „Vorlesen“ sagt das Lob weiterhin
+    if (!t.done) { setJust(t.id); window.setTimeout(() => setJust((j) => (j === t.id ? null : j)), 900); }
+    if (finishesDay(todos, t.id)) setCheer(true);
     toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) }, {
       // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
       onError: () => { setCheer(false); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
@@ -69,7 +71,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         </div>
         <div className="kid-stars">
           <span className="sr-only">{head.say}</span>
-          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>{goal ? '🎯' : '⭐'} {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
+          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}><i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
         </div>
         {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
@@ -88,7 +90,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                 {list.map((t) => {
                   const { icon, text } = choreIcon(t.title);
                   return (
-                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}`} aria-pressed={t.done} onClick={(e) => tap(t, e.currentTarget)}
+                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`} aria-pressed={t.done} onClick={(e) => tap(t, e.currentTarget)}
                       aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: !!goal })}>
                       <span className="pic" aria-hidden>{icon}</span>
                       <span className="label">{text}</span>

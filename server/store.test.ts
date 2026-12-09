@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DB_VERSION, getDb, initStore, migrate, seed } from './store';
+import type { Db } from './schema.ts';
 import { maintainTodos } from './todoMaintenance.ts';
 import { PASTELS, SOFT_TO_STRONG } from '../shared/palette';
 
@@ -301,6 +302,25 @@ describe('migrate v46 -> v47', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.todos.length).toBeGreaterThan(0);
     expect(db.todos.every((t) => t.alsoIds === undefined)).toBe(true);
+  });
+});
+
+describe('migrate v47 -> v48', () => {
+  it('Morgenroutine endet um 12:00 – nur die mit Uhrzeit; eigene Routinen und Abendroutine bleiben', () => {
+    const old = { ...seed(), version: 47 } as Record<string, unknown>;
+    const s = old.settings as Db['settings'];
+    s.todos.routines = [
+      { id: 'morning', name: 'Früh', from: '06:00' },
+      { id: 'evening', name: 'Abendroutine', from: '18:00' },
+      { id: 'r-1', name: 'Mittag', from: '12:30' },
+    ];
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.todos.routines.map((r) => [r.id, r.until])).toEqual([['morning', '12:00'], ['evening', undefined], ['r-1', undefined]]);
+    // Morgenroutine ohne Uhrzeit: bekommt kein Ende
+    const old2 = { ...seed(), version: 47 } as Record<string, unknown>;
+    (old2.settings as Db['settings']).todos.routines = [{ id: 'morning', name: 'Morgenroutine', from: null }];
+    expect(migrate(old2).settings.todos.routines[0]!.until).toBeUndefined();
   });
 });
 

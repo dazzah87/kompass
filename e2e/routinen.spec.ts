@@ -1,4 +1,4 @@
-// Routinen: Aufgaben der Abendroutine stehen nur von 18:00 bis 05:00 da; oben die Routine wählen zeigt sie auch sonst (blass).
+// Routinen: Aufgaben der Abendroutine stehen nur von 18:00 bis 05:00 da, die der Morgenroutine bis 12:00; oben die Routine wählen zeigt sie auch sonst (blass).
 import { test, expect, auth, IPAD, IPHONE, adminApi, freshData } from './helpers.ts';
 
 freshData();
@@ -77,12 +77,31 @@ test.describe('Routinen', () => {
     await adminApi(`/todos/${made[0]!.id}`, undefined, 'DELETE');
   });
 
+  test('Morgenroutine endet um 12:00: vormittags da, nachmittags still weg', async ({ page }) => {
+    const m = (await adminApi('/todos', { title: 'Anziehen (Test)', list: 'chores', memberId: null, repeat: 'daily', routine: 'morning' })) as { id: string };
+    try {
+      await page.setViewportSize(IPAD);
+      const item = page.locator('.item', { hasText: 'Anziehen (Test)' });
+      await page.clock.setFixedTime(at(11, 30));
+      await page.goto('/#/chores');
+      await expect(item).toBeVisible();
+      await page.clock.setFixedTime(at(14));
+      await page.reload();
+      await expect(page.locator('.item', { hasText: 'Staubsaugen' }).first()).toBeVisible(); // Tafel geladen
+      await expect(item).toHaveCount(0);
+    } finally {
+      await adminApi(`/todos/${m.id}`, undefined, 'DELETE');
+    }
+  });
+
   test('Einstellungen → Aufgaben: Routinen mit Uhrzeit', async ({ page }, info) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Aufgaben' }).click();
     await expect(page.getByLabel('Name der Routine')).toHaveCount(2);
     await expect(page.getByLabel('Abendroutine ab')).toHaveValue('18:00');
+    await expect(page.getByLabel('Morgenroutine bis')).toHaveValue('12:00');
+    await expect(page.getByLabel('Abendroutine bis')).toHaveCount(0); // ohne Ende: „bis zur nächsten“
     await page.locator('.card', { hasText: 'Routinen' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('einstellungen.png') });
   });

@@ -3,12 +3,15 @@ import { isTime } from './dates.ts';
 import { cleanText } from './text.ts';
 import type { Todo } from './todo-types.ts';
 
-/** id = fest (Aufgaben verweisen darauf) · from = HH:MM, ab der die offenen Aufgaben des Tages erscheinen (null = immer) */
-export interface Routine { id: string; name: string; from: string | null }
+/** id = fest (Aufgaben verweisen darauf) · from = HH:MM, ab der die offenen Aufgaben des Tages erscheinen (null = immer) ·
+ *  until = HH:MM, bis wann sie dastehen (null/fehlt = bis die nächste Routine beginnt; danach still ausgeblendet) */
+export interface Routine { id: string; name: string; from: string | null; until?: string | null }
 
 export const MAX_ROUTINES = 6;
+/** Morgenroutine endet mittags – sonst stünde „Anziehen“ bis zur Abendroutine (18:00) offen da */
+export const MORNING_UNTIL = '12:00';
 export const DEFAULT_ROUTINES: Routine[] = [
-  { id: 'morning', name: 'Morgenroutine', from: '05:00' },
+  { id: 'morning', name: 'Morgenroutine', from: '05:00', until: MORNING_UNTIL },
   { id: 'evening', name: 'Abendroutine', from: '18:00' },
 ];
 
@@ -21,7 +24,9 @@ export function normalizeRoutines(raw: unknown): Routine[] | undefined {
   for (const r of raw as Partial<Routine>[]) {
     const name = cleanText(r?.name, 30);
     if (!r || typeof r.id !== 'string' || !ID.test(r.id) || !name || out.some((x) => x.id === r.id)) continue;
-    out.push({ id: r.id, name, from: isTime(r.from) ? r.from : null });
+    const from = isTime(r.from) ? r.from : null;
+    const until = from && isTime(r.until) && r.until !== from ? r.until : null;
+    out.push(until ? { id: r.id, name, from, until } : { id: r.id, name, from }); // ohne Ende kein Feld (wie bisher gespeichert)
     if (out.length === MAX_ROUTINES) break;
   }
   return out;
@@ -34,12 +39,14 @@ export const routineOf = (t: Pick<Todo, 'routine'>, routines: Routine[]) =>
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 /** Zeitfenster einer Routine mit Uhrzeit: von ihrer Uhrzeit bis zum Beginn der nächsten Routine mit Uhrzeit
- *  (auch über Mitternacht: Abendroutine 18:00 bis 05:00). Gibt es keine andere Uhrzeit: bis Mitternacht. */
+ *  (auch über Mitternacht: Abendroutine 18:00 bis 05:00). Gibt es keine andere Uhrzeit: bis Mitternacht.
+ *  Mit eigenem Ende („bis 12:00“) endet es früher – nie später als der Beginn der nächsten Routine. */
 export function routineWindow(r: Routine, routines: Routine[]): { from: string; end: string } | null {
   if (!r.from) return null;
   const starts = [...new Set(routines.map((x) => x.from).filter(isTime))].sort();
   const next = starts.find((x) => x > r.from!) ?? starts.find((x) => x < r.from!);
-  return { from: r.from, end: next ?? '24:00' };
+  const w = { from: r.from, end: next ?? '24:00' };
+  return isTime(r.until) && r.until !== r.from && inWindow(r.until, w) ? { from: r.from, end: r.until } : w;
 }
 
 /** Liegt die Uhrzeit (HH:MM) im Fenster? end < from ⇒ über Mitternacht */
@@ -85,6 +92,12 @@ export function newRoutine(routines: Routine[]): Routine {
  *  (Abendroutine um 00:30 abgehakt ⇒ noch der Vortag, wie beim Wieder-Öffnen). dayOf = Tag eines Zeitpunkts in Ortszeit. */
 export const routineDay = (t: Pick<Todo, 'routine'>, routines: Routine[], ms: number, dayOf: (ms: number) => string) =>
   dayOf(ms - routineDayOffset(t, routines) * 60_000);
+
+/** Vorschlag fürs Ende beim Einschalten: drei Stunden nach dem Beginn (über Mitternacht weiter) */
+export function suggestUntil(from: string): string {
+  const m = (minutes(from) + 180) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
 
 /** HH:MM aus einem Zeitpunkt (Ortszeit des Geräts) */
 export const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

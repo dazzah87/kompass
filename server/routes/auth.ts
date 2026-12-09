@@ -9,7 +9,7 @@ import { getDb, nowIso, save, uid } from '../store.ts';
 import { createMember, publicUser } from '../people.ts';
 import { f, json } from '../validate.ts';
 import { bad, isColor, ok, str } from './util.ts';
-import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
+import { DEFAULT_REMINDERS, sessionLabel, sessionName } from '../../shared/reminders.ts';
 
 /** Anmelde-Daten; Passwörter gehen unverändert an die genaue Prüfung (klare Fehlermeldung) */
 const LoginIn = { username: f.string(), password: f.nested<string>(), name: f.string() };
@@ -47,7 +47,7 @@ export const authRoutes = new Hono<Env>()
     // Zwei gleichzeitige Anfragen: waehrend des Hashens kann schon ein Admin entstanden sein
     if (!setupRequired()) return c.json({ error: 'Bereits eingerichtet' }, 409);
     getDb().users.push(user);
-    const { token } = createSession(user, 'session', str(c.req.header('user-agent'), 60));
+    const { token } = createSession(user, 'session', sessionName(c.req.header('user-agent') ?? ''));
     setSessionCookie(c, token, user);
     save('users');
     return c.json({ ok: true, user: publicUser(user) });
@@ -56,7 +56,7 @@ export const authRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     const r = await checkLogin(c, str(b.username, 32).toLowerCase(), pw(b.password));
     if (!r.ok) return c.json({ error: r.retryAfter ? 'Zu viele Versuche' : 'Benutzername oder Passwort falsch', retryAfter: r.retryAfter }, r.retryAfter ? 429 : 401);
-    const { token } = createSession(r.user, 'session', str(c.req.header('user-agent'), 60));
+    const { token } = createSession(r.user, 'session', sessionName(c.req.header('user-agent') ?? ''));
     setSessionCookie(c, token, r.user);
     return c.json({ ok: true, user: publicUser(r.user) });
   })
@@ -124,7 +124,7 @@ export const authRoutes = new Hono<Env>()
     const me = c.get('user');
     const cur = c.get('session').id;
     const list: SessionInfo[] = getDb().sessions.filter((s) => s.userId === me.id).map((s) => ({
-      id: s.id, kind: s.kind, name: s.name, createdAt: s.createdAt, lastSeenAt: s.lastSeenAt, expiresAt: s.expiresAt, current: s.id === cur,
+      id: s.id, kind: s.kind, name: s.kind === 'session' ? sessionLabel(s) : s.name, createdAt: s.createdAt, lastSeenAt: s.lastSeenAt, expiresAt: s.expiresAt, current: s.id === cur,
     }));
     return c.json(list);
   })

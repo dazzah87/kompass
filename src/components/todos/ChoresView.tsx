@@ -20,7 +20,7 @@ export function ChoresView() {
   const [tplFor, setTplFor] = useState<string | null | undefined>(undefined);
   // „+ Aufgabe“: Formular für diese Spalte (undefined = zu)
   const [addFor, setAddFor] = useState<string | null | undefined>(undefined);
-  // jede Minute: Routinen erscheinen in ihrem Zeitfenster (Morgenroutine 05:00–18:00, Abendroutine 18:00–05:00)
+  // jede Minute: Routinen erscheinen in ihrem Zeitfenster (Morgenroutine 05:00–12:00, Abendroutine 18:00–05:00)
   const { now, time } = useRoutineClock(settings.todos.routines);
   const today = dayKey(now);
   const chores = (todos.data ?? []).filter((t) => t.list === 'chores');

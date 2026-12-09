@@ -55,10 +55,6 @@ Abläufe geprüft mit Testfamilie (zwei Eltern-Logins, ein Kind, Wand-Login mit 
 - **Erinnerungen fehlen in der Ersteinrichtung am Handy**: Nach dem ersten Login kommen Profil und „Deine Kalender“, nicht die Erinnerungen – der Hauptnutzen am Handy liegt versteckt unter Konto → Erinnerungen. Dritter Schritt „Erinnerungen aufs Handy“ (in der Home-Bildschirm-App direkt einschalten, in Safari die Anleitung aus `PhoneSetup.tsx`).
 
 **Später/klein:**
-- **„Deine Kalender“ widersprüchlich** (ohne eingerichteten Google-/Microsoft-Zugang): oben „neue Termine landen direkt im Kalender“, darunter „nur lesen … landen noch nicht in Google/Outlook“; „muss der Admin“ statt „Verwalter“; zwei Ausgänge („Abbrechen“ im Kasten, „Fertig“ unten) (`settings/CalendarAccounts.tsx`).
-- **Angemeldete Geräte unlesbar**: Konto → Angemeldete Geräte zeigt den rohen Browser-Text („Mozilla/5.0 (iPhone; CPU …“), mehrere iPhones sind nicht zu unterscheiden. `deviceName()` aus `shared/reminders.ts` gibt es schon (Push nutzt es), Sitzungen speichern aber `user-agent` (`server/routes/auth.ts`).
-- **„Person entfernen“ im eigenen Profil**: Konto → Mein Profil bietet an, sich selbst zu entfernen (mit Rückgängig). Gehört nur unter Familie.
-- **Morgenroutine bis 18 Uhr**: „Anziehen“ steht nachmittags noch offen in „Mein Tag“ (Fenster bis zur nächsten Routine). Optional ein Ende („bis 09:00“), danach Unerledigtes still ausblenden – Produktregel, nur nach Rückfrage.
 - **Belohnungen für Kinder, die nicht lesen**: Ob etwas erreichbar ist, steht nur klein als „noch 3 ⭐“; der Knopf „Belohnungen“ verrät es gar nicht. Besser: erreichbare Belohnung am Knopf zeigen, je Belohnung ein Fortschritt zum Sehen.
 - **Einkaufsliste anfangs aus**: „Listen“ zeigt bei neuer Einrichtung nur To-Do ohne Hinweis, wo die Einkaufsliste ist – kurzer Hinweis mit Link zu Allgemein → Funktionen.
 

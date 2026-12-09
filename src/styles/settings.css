@@ -54,6 +54,7 @@
 @media (max-width: 760px) { .colors { grid-template-columns: repeat(5, minmax(0, 1fr)); } .color-opt { height: 44px; font-size: 0; } }
 .connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); margin: var(--space-5) 0; }
 .btn.connect { justify-content: flex-start; min-height: var(--set-indent); gap: var(--space-5); }
+.btn.connect .grow { text-align: left; }
 .btn.connect .ro { display: block; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
 .sync-cals { padding: var(--space-2) 0 var(--space-6) var(--set-indent); display: grid; gap: var(--space-4); }
 .sync-cals > label { min-height: 44px; gap: var(--space-5); }

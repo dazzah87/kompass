@@ -9,6 +9,7 @@ import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
 
 const TZ = process.env.TZ ?? 'Europe/Berlin';
 import { UNDO_MS } from '../src/lib/undo.ts';
+import { E2E_PORT } from '../playwright.config.ts';
 
 freshData();
 
@@ -751,6 +752,23 @@ test.describe('Einstellungen', () => {
     expect(await fetchCount(page, /^DELETE \/api\/members\//), 'nach Ablauf der Frist nichts gelöscht').toBe(0);
     const members = await page.request.get('/api/members').then((r) => r.json());
     expect(members.map((m: { name: string }) => m.name)).toContain('Nutzer 2');
+  });
+
+  test('Konto: eigenes Profil ohne „Person entfernen“, Geräte heißen „iPhone“ statt Browser-Text', async ({ browser }) => {
+    // Eigene Anmeldung als iPhone (Browser-Text beim Login), damit „Angemeldete Geräte“ einen echten Eintrag hat
+    const ctx = await browser.newContext({ baseURL: `http://localhost:${E2E_PORT}`, locale: 'de-DE', timezoneId: 'Europe/Berlin', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148', viewport: IPHONE });
+    const page = await ctx.newPage();
+    await erweitert(page);
+    await page.request.post('/api/auth/login', { data: { username: 'nutzer1', password: 'geheim-passwort-1' }, headers: { Origin: `http://localhost:${E2E_PORT}` } });
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Konto' }).click();
+    const profile = page.locator('.card', { has: page.locator('h2', { hasText: 'Mein Profil' }) });
+    await expect(profile.getByLabel('Name', { exact: true })).toBeVisible();
+    await expect(profile.getByRole('button', { name: 'Person entfernen' })).toHaveCount(0);
+    const devices = page.locator('.card', { has: page.locator('h2', { hasText: 'Angemeldete Geräte' }) });
+    await expect(devices.locator('.list-item', { hasText: 'dieses Gerät' })).toContainText('iPhone');
+    await expect(devices).not.toContainText('Mozilla');
+    await ctx.close();
   });
 
   test('Großes Handyfoto (über 2 MB): Ausschnitt wählen, verkleinert hochladen; kaputte Datei ⇒ klarer Hinweis', async ({ page }) => {

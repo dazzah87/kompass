@@ -1,5 +1,5 @@
-// „Mein Tag“: Vorfreude – „noch 5-mal schlafen“ bis Urlaub, Geburtstag, Ferien oder Termin mit „Vorfreude“. Bis zwei Wochen als Monde zum Zählen.
-import { MOONS_UP_TO, sleepsLabel, type Countdown } from '../../../shared/countdown';
+// „Mein Tag“: Vorfreude – „noch 5-mal schlafen“ bis Urlaub, Geburtstag, Ferien oder Termin mit „Vorfreude“.
+import { sleepsLabel, type Countdown } from '../../../shared/countdown';
 
 export function KidCountdown({ list }: { list: Countdown[] }) {
   return (
@@ -11,7 +11,6 @@ export function KidCountdown({ list }: { list: Countdown[] }) {
           <span className="grow" aria-hidden>
             <b>{c.title}</b>
             <span className="when">{sleepsLabel(c.sleeps)}</span>
-            {c.sleeps >= 2 && c.sleeps <= MOONS_UP_TO && <span className="moons" aria-hidden>{'🌙'.repeat(c.sleeps)}</span>}
           </span>
         </div>
       ))}

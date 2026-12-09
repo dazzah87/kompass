@@ -77,4 +77,3 @@
 .soon-card b { font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .soon-card .when { font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--muted); }
 .soon-card.near .when { color: var(--ok); }
-.soon-card .moons { font-size: var(--fs-base); letter-spacing: 1px; }

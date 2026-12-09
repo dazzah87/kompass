@@ -263,7 +263,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' }).click();
   });
 
-  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, mit Monden; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
+  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, ohne Monde; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
     const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
     await adminApi('/events', { title: 'Oma kommt', start: day(2), end: day(3), allDay: true, memberIds: [], countdown: true }); // Schalter „Vorfreude“
@@ -277,7 +277,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
     const card = page.locator('.soon-card', { hasText: 'Urlaub Ostsee' });
     await expect(card).toContainText('noch 3-mal schlafen');
-    await expect(card.locator('.moons')).toHaveText('🌙🌙🌙');
+    await expect(card).not.toContainText('🌙');
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
     await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();

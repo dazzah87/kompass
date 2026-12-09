@@ -71,7 +71,8 @@
 
 /* „Mein Tag“: Countdown für Vorfreude */
 .kid-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin-bottom: var(--space-6); }
-.soon-card { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-5) var(--space-7); border-radius: var(--radius-xl); background: var(--app); }
+.soon-card { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-5) var(--space-7); border-radius: var(--radius-xl); background: var(--app);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cr) 45%, transparent); /* Rand wie die Stufe: Felder abgegrenzt, leiser als offene Aufgaben (3 px) */ }
 .soon-card .pic { font-size: 34px; }
 .soon-card .grow { display: flex; flex-direction: column; min-width: 0; }
 .soon-card b { font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

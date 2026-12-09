@@ -68,7 +68,6 @@ Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CH
 ### 5. Technik (erst bei Bedarf)
 - **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto, Termin-Schreiber, Eltern-PIN (`server/parentPin.ts`) und Hinweise (`server/problems.ts`) sind umgesetzt, offen:
   - **Kalenderquelle**: Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien und Text-Schlüsseln `konto\nkalender`.
-- **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel (in den Ansichten selbst), iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 
 ### 6. Betrieb auf einem Server

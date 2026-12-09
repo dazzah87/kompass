@@ -3,14 +3,14 @@
 [![Check](https://github.com/dazzah87/kompass/actions/workflows/check.yml/badge.svg)](https://github.com/dazzah87/kompass/actions/workflows/check.yml) ![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue) ![Node 22.18+](https://img.shields.io/badge/Node-22.18%2B-green)
 
 **Der Familienkalender für die Wand – selbst gehostet, ohne Abo, ohne Cloud-Zwang.**
-Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones.
+Ein iPad an der Wand zeigt Termine, Stundenplan und Aufgaben der ganzen Familie; dieselbe App läuft auf euren iPhones (ab iPadOS/iOS 16 – auch ältere iPads taugen als Wand-Display).
 Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht und was nicht, steht unter [Datenschutz](#datenschutz-was-verlässt-das-haus).
 
 > 🤖 **Mit KI entwickelt:** Code, Tests und Doku entstehen größtenteils mit dem KI-Assistenten Claude (Anthropic). Die App selbst nutzt keine KI und schickt nichts an KI-Dienste – mehr unter [KI-Hinweis](#ki-hinweis).
 
 ![Wochenansicht am iPad](docs/img/woche.png)
 
-<sub>Screenshot mit Beispieldaten (Version 0.3.0).</sub>
+<sub>Screenshot mit Beispieldaten (Version 0.4, Dezember 2026).</sub>
 
 ## Funktionen
 
@@ -19,24 +19,29 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - Bis zu 5 Konten pro Person; jede Person hat **ihre eigene Farbe** und ein **Foto**.
 - Neuer Termin: Bei mehreren Konten fragt Kompass, in welchen Kalender er soll.
 - Eigene Termine auch für Kinder ohne E-Mail, für **mehrere Personen**, als **Serie** (täglich bis jährlich, einzelne Termine auslassbar, auf Wunsch **in den Schulferien pausiert** – z. B. Training).
-- Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste. Am iPad und Rechner zeigt **Tag** heute nur **„Jetzt & gleich“**: groß, was gerade läuft (mit Restzeit), daneben, was heute noch kommt – als farbige Karten.
+- Ansichten **Tag**, **Woche** (Mo–So, Standard), **2 Wochen**, **Monat** (kompakt, „+N“, mehrtägige Termine als durchgehender Balken); am iPhone als Tagesliste. Termine getönt in der Personenfarbe, der laufende hervorgehoben, **Überschneidungen** mit ⚠ markiert. Das Raster zeigt die „immer sichtbaren Uhrzeiten“ (anfangs 8–18 Uhr) und wächst mit, wenn Termine früher oder später liegen. Am iPad und Rechner zeigt **Tag** heute nur **„Jetzt & gleich“**: groß, was gerade läuft (mit Restzeit), daneben, was heute noch kommt – Ganztägiges als Leiste darüber.
 - **Karte im Termin** (standardmäßig aus): Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; eingeschaltet schlägt Kompass ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Einschalten unter Einstellungen → Kalender.
+- **Erinnerung je Termin** („1 Tag vorher“, ganztags am Vorabend …); Erinnerungen aus Google erscheinen oben als Hinweis.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
 - **Urlaubsansicht** (einschaltbar unter Einstellungen → Allgemein): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage. Dazu Tipps: **Brückentage** („1 Urlaubstag ⇒ 4 Tage frei“), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen, oder direkt im Jahr ersten und letzten Tag antippen. **Urlaubstage je Elternteil**: Jahresanspruch eintragen, „noch 12 übrig“. Trägt der andere Elternteil Urlaub für dieselben Tage ein, wird daraus ein Eintrag **„Urlaub gemeinsam“** statt zwei.
 
 **Schule & Kinder**
-- **Stundenplan** pro Kind, von Hand eingetragen, auch mit **A/B-Wochen** im Wechsel; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten.
-- **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person.
-- **Erinnerungen aufs iPhone** kurz vor Terminen (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https).
-- **Aufgaben** pro Person mit Fortschrittsring, auch täglich, an Schultagen (ohne Wochenende, Feiertage und Ferien), wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; Kinder sammeln Sterne und steigen in **Stufen** auf – vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen sie gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Am Wand-iPad öffnen Kinder „Mein Tag“ direkt aus der Leiste; ein Knopf **liest die Aufgaben vor** (eingebaute Sprachausgabe), und ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
-- **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (einschaltbar unter Einstellungen → Allgemein) – was schon draufsteht, kommt nicht doppelt drauf.
+- **Stundenplan** pro Kind, von Hand eingetragen, auch mit **A/B-Wochen** im Wechsel; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten. Ein Ganztags-Termin mit Schalter **„Schulfrei“** (krank, Brückentag) setzt Stundenplan und Schultags-Aufgaben aus.
+- **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person. Großeltern & Co. lassen sich als **„Verwandte“** markieren (zählen nie als Kind).
+- **Erinnerungen aufs iPhone** kurz vor Terminen und für offene Aufgaben (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https) – bei Kindern mit Namen („für Nutzer 3“).
+- **Aufgaben** pro Person mit Fortschrittsring, auch täglich, an Schultagen (ohne Wochenende, Feiertage und Ferien), wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; **Routinen** (Morgen, Abend) zeigen ihre Aufgaben nur zur passenden Zeit.
+- **„Mein Tag“** für Kinder am Wand-iPad, direkt aus der Leiste: Beim Abhaken fliegt ein Stern zur Sternzahl, bei „alles geschafft“ regnet es Sterne. Kinder steigen in **Stufen** auf – die **Expedition** zeigt den Weg vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen Sterne gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Für Ältere statt Sternen ein **Wochenziel** (auf Wunsch mit Taschengeld); Gewohntes lässt sich „ohne Stern weiterführen“. Geschwister werden nie verglichen. Ein Knopf **liest die Aufgaben vor** (eingebaute Sprachausgabe), ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
+- **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (was schon draufsteht, kommt nicht doppelt drauf) und **Essensplaner** – beide einschaltbar unter Einstellungen → Allgemein.
 - **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse, eigenen Symbolen (🚓 Polizei, 🚒 Feuerwehr …), auch am Wand-iPad. Eltern tragen sie direkt dort ein und tippen zum Ändern einen Eintrag an.
 
 **Alltag**
 - Uhr, Wetter (einschaltbar), Suche über alles, Designs Hell/Dunkel/Holz/Auto (neu eingerichtet: Auto – nachts dunkel), Vollbild-Kiosk; sanfte Übergänge beim Blättern und beim Wechsel Tag/Woche/Monat.
+- **Abendmodus** (warm gedimmt ab einstellbarer Uhrzeit) und **Ruhemodus** mit großer Uhr für die Nacht.
+- **Ungenutztes verschwindet von selbst:** Einkauf, Essen, Stundenplan, Nummern und Urlaub blenden sich nach vier Wochen ohne Nutzung aus – Einschalten holt alles mit Daten zurück.
 - **Letzter Stand bei Ausfall:** Ist der Kompass-Server nicht erreichbar oder das WLAN weg, zeigt jedes Gerät weiter den zuletzt geladenen Stand (dazu vorsorglich die nächsten zwei Monate) – mit Hinweis „Stand von …“. Ändern geht erst wieder mit Verbindung.
 - Eigene Logins (Superadmin, Eltern, Wand-Display); Änderungen erscheinen sofort auf allen Geräten. **Eltern-PIN** fürs Wand-iPad: Kinder haken ab und lösen Belohnungen ein – Löschen, Ändern und Einstellungen nur nach PIN (dann 2 Minuten Eltern-Modus).
 - Löschen lässt sich **rückgängig** machen. REST-API für Kurzbefehle oder eine spätere iOS-App.
+- **Ausfälle sichtbar:** Klemmt ein Kalender, der Push-Dienst, die Sicherung oder fehlen Schulferien, sagt ein Hinweis am Zahnrad in Klartext, was los ist und wo man es behebt. Unter Verwaltung → **Zustand**: Server, Sicherungen und App-Version je Gerät.
 
 ## So funktioniert's
 
@@ -46,7 +51,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
  Kurzbefehle/API ──┘   (privat)   Kompass  └─  Daten: data/ (bleibt bei euch)
 ```
 
-Kompass läuft als kleiner Server auf einem Rechner, der immer an ist – einem Linux-Server (z. B. Seedbox oder VPS) oder einem Mac. iPad und iPhones öffnen ihn im Browser
+Kompass läuft als kleiner Server auf einem Rechner, der immer an ist – am besten einem Linux-Server (z. B. Seedbox oder VPS), alternativ einem Mac. iPad und iPhones öffnen ihn im Browser
 und legen ihn als App auf den Home-Bildschirm. Von unterwegs geht das über [Tailscale](https://tailscale.com) –
 privat, ohne Freigabe ins offene Internet.
 
@@ -67,7 +72,19 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, Personenfotos und der Schlüssel zu den Kalender-Zugangsdaten, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
 | Update | GitHub, npm | Abruf von Code und Paketen | nur bei `npm run update` |
 
-## Schnellstart (macOS)
+## Schnellstart
+
+**Linux-Server** (Debian, z. B. Seedbox oder VPS – empfohlen, läuft rund um die Uhr): Node 26 LTS installieren, Kompass nach `/opt/kompass` holen, `.env` anlegen, dann als root:
+
+```bash
+cd /opt/kompass && npm install && npm run build
+npm run service:install                             # systemd-Dienst mit Autostart
+grep Einrichtungscode /var/log/kompass/server.log
+```
+
+Schritt für Schritt, mit Tailscale (https für iPad und iPhones) und Umzug vom Mac: **[docs/SETUP-Linux.md](docs/SETUP-Linux.md)**.
+
+**Mac** (zum Ausprobieren oder als Server):
 
 ```bash
 brew install node                                   # einmalig (Node 22.18 oder neuer, empfohlen: 26 LTS)
@@ -78,17 +95,16 @@ npm run service:install                             # startet Kompass dauerhaft 
 grep Einrichtungscode ~/Library/Logs/Kompass/server.log
 ```
 
-Dann http://localhost:8787 öffnen, den **Einrichtungscode** eingeben und den Superadmin anlegen.
-Weiter geht es unter Einstellungen → **Familie** (Personen, Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Zustand, Konten für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
-
 Ausführlich – Autostart, Zugriff von unterwegs, iPad als Kiosk: **[docs/SETUP-macOS.md](docs/SETUP-macOS.md)**.
-Auf einem Linux-Server (Debian, z. B. Seedbox oder VPS), der rund um die Uhr läuft: **[docs/SETUP-Linux.md](docs/SETUP-Linux.md)**.
+
+Dann die Adresse öffnen (Mac: http://localhost:8787), den **Einrichtungscode** eingeben und den Superadmin anlegen.
+Weiter geht es unter Einstellungen → **Familie** (Personen), → **Kalender** (Kalender verbinden) und Einstellungen → Schalter **Erweitert** → **Verwaltung** (nur Verwalter: Zustand, Logins für alle und fürs iPad, API-Schlüssel, Daten & Sicherung).
 Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
 **Update** (holt, baut, startet neu und prüft, dass die neue Version antwortet):
 ```bash
+cd /opt/kompass && npm run update              # Linux-Server, als root (Tipp: Kurzbefehl kompass-update, docs/SETUP-Linux.md)
 cd ~/Developer/Kompass && npm run update     # Mac
-cd /opt/kompass && npm run update              # Linux-Server, als root (docs/SETUP-Linux.md)
 ```
 
 **Docker** (z. B. Linux-Server): `docker compose up -d --build` – Daten liegen in `./data`, Einstellungen in `.env`.
@@ -102,6 +118,7 @@ cd /opt/kompass && npm run update              # Linux-Server, als root (docs/SE
 | `npm run service:status` / `service:stop` / `service:start` | prüfen, anhalten, wieder starten |
 | `npm run service:remove` | Autostart ganz entfernen |
 | `npm run reset-password -- admin` | ausgesperrt? Fragt das neue Passwort verdeckt ab (Dienst vorher anhalten) |
+| `npm run restore -- <Sicherung>` | Sicherung zurückspielen (Dienst vorher anhalten); `--probe` prüft nur |
 | `npm run dev` | Entwicklung mit Hot-Reload (http://localhost:5173) |
 | `npm run check` | Typen, Lint, Tests, Build, Smoke-Test – muss grün sein |
 | `npm run e2e` | Oberflächen-Tests im Browser (iPad/iPhone) |
@@ -110,20 +127,23 @@ cd /opt/kompass && npm run update              # Linux-Server, als root (docs/SE
 
 | Datei | Inhalt |
 |---|---|
-| [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation, Autostart, Fernzugriff, iPad/iPhone, Kalender verbinden |
+| [docs/SETUP-Linux.md](docs/SETUP-Linux.md) | Linux-Server (Debian): Dienst, Tailscale, Umzug vom Mac, Update, Sicherung |
+| [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation am Mac, Autostart, Fernzugriff, iPad/iPhone, Kalender verbinden |
 | [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
+| [docs/PRODUKT.md](docs/PRODUKT.md) | Produktregeln: Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
 | [docs/API.md](docs/API.md) | REST-API für Kurzbefehle und Apps |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |
 | [docs/GUIDELINES.md](docs/GUIDELINES.md) | Code-Regeln |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Verschobene Ideen (z. B. IServ-Anbindung) |
+| [CHANGELOG.md](CHANGELOG.md) | Was sich je Version geändert hat |
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | Mitmachen · Sicherheitslücken melden |
 | [CLAUDE.md](CLAUDE.md) | Arbeitsanweisung für Claude (KI-Assistent, mit dem Kompass entwickelt wird – siehe [KI-Hinweis](#ki-hinweis)) |
 
 ## Technik
 
 TypeScript überall: React-PWA (Vite) + Node-Server (Hono), Daten als JSON-Datei mit Migrationen.
-Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 1.350 Unit-/API-Tests und gut 150 Browser-Tests (iPad/iPhone) in GitHub Actions.
+Wenige Abhängigkeiten (4 im Betrieb); App und Server teilen einen geprüften Vertrag (Hono RPC). Rund 1.600 Unit-/API-Tests und gut 200 Browser-Tests (iPad/iPhone, inkl. Barrierefreiheit und altem Safari) in GitHub Actions. Gebaut für Safari 16, Neueres nur mit Rückfallebene.
 
 ## KI-Hinweis
 

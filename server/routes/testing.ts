@@ -6,7 +6,7 @@ import { getDb, replaceData, save } from '../store.ts';
 import type { Db } from '../schema.ts';
 import { publicHolidays, type HolidayItem } from '../../shared/holidays.ts';
 import { adminOnly } from './util.ts';
-import { UNUSED_DAYS, type AutoFeature } from '../../shared/featureUse.ts';
+import { isAutoFeature, UNUSED_DAYS } from '../../shared/featureUse.ts';
 import { today } from '../config.ts';
 import { hideUnused } from '../featureUse.ts';
 
@@ -27,7 +27,8 @@ testingRoutes.post('/test/reset', adminOnly, (c) => {
 
 // Ungenutztes ausblenden ohne vier Wochen zu warten: Bereich gilt als zuletzt vor 28 Tagen benutzt, dann prüfen
 testingRoutes.post('/test/hide-unused', adminOnly, async (c) => {
-  const { feature } = (await c.req.json()) as { feature: AutoFeature };
+  const { feature } = (await c.req.json()) as { feature: unknown };
+  if (!isAutoFeature(feature)) return c.json({ error: 'Unbekannter Bereich' }, 400);
   getDb().featureUse[feature] = today(Date.now() - UNUSED_DAYS * 86_400_000);
   return c.json(hideUnused());
 });

@@ -77,15 +77,24 @@ function dayWord(day: string, now: number, timeZone: string): string {
 
 /** Text fuer den Sperrbildschirm, z. B. „Zahnarzt“ / „in 15 Min. · 14:30 · Praxis“; weiter voraus „morgen · 14:30 Uhr“,
  *  ganztags „morgen · ganztägig“ */
-export function reminderMessage(e: CalendarEvent, now: number, timeZone: string): PushMessage {
+/** „für Nutzer 3“ / „für Nutzer 3 und Nutzer 4“ – nur Kinder: Eltern bekommen deren Erinnerungen und sollen sehen, für wen.
+ *  Die eigenen Termine der Eltern bleiben ohne Namen. */
+export function forKids(ids: readonly (string | null)[], kids: ReadonlySet<string>, members: readonly { id: string; name: string }[]): string | undefined {
+  const names = members.filter((m) => kids.has(m.id) && ids.includes(m.id)).map((m) => m.name);
+  if (!names.length) return undefined;
+  return `für ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`}`;
+}
+
+/** who: „für Nutzer 3“ (forKids) oder nichts */
+export function reminderMessage(e: CalendarEvent, now: number, timeZone: string, who?: string): PushMessage {
   const msg = (body: (string | undefined)[]) => ({ title: e.title || 'Termin', body: body.filter(Boolean).join(' · '), url: '/', tag: e.id });
-  if (e.allDay) return msg([dayWord(e.start.slice(0, 10), now, timeZone), 'ganztägig', e.location]);
+  if (e.allDay) return msg([dayWord(e.start.slice(0, 10), now, timeZone), 'ganztägig', who, e.location]);
   const begin = Date.parse(e.start);
   const time = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone }).format(begin);
   const mins = Math.round((begin - now) / 60_000);
   const h = Math.floor(mins / 60);
   const when = mins <= 0 ? 'jetzt' : mins < 60 ? `in ${mins} Min.` : mins <= 180 ? `in ${h} Std.${mins % 60 ? ` ${mins % 60} Min.` : ''}` : dayWord(localDay(begin, timeZone), now, timeZone);
-  return msg([when, `${time} Uhr`, e.location]);
+  return msg([when, `${time} Uhr`, who, e.location]);
 }
 
 /** Nur bekannte Push-Dienste der Browser-Hersteller – sonst koennte ein Abo den Server beliebige Adressen aufrufen lassen */

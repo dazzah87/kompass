@@ -68,8 +68,10 @@ describe('Beschriftung und Nachricht', () => {
     expect(remindLabel(todo({ repeat: 'none', remind: { time: '08:00', date: '2026-03-12' } }))).toBe('12.03. 08:00');
     expect(remindLabel(todo({ repeat: 'daily', remind: { time: '08:00' } }))).toBe('08:00');
     expect(remindLabel(todo({ remind: null }))).toBe('');
-    expect(todoMessage(todo({}))).toEqual({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 18:00 Uhr – noch offen', url: '/#/chores', tag: 'todo-t1' });
+    expect(todoMessage(todo({}))).toEqual({ title: '☑︎ Müll rausbringen', body: 'Noch offen (seit 18:00 Uhr)', url: '/#/chores', tag: 'todo-t1' });
     expect(todoMessage(todo({ list: 'todo', remind: null })).url).toBe('/#/lists');
+    expect(todoMessage(todo({}), 'für Nutzer 3').body).toBe('Noch offen (seit 18:00 Uhr) · für Nutzer 3');
+    expect(todoMessage(todo({ remind: null })).body).toBe('Noch offen');
   });
   it('Vorschlag beim Einschalten', () => {
     expect(defaultRemind('weekly', '2026-03-10')).toEqual({ time: '18:00', weekday: 2 });

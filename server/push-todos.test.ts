@@ -52,7 +52,7 @@ describe('Aufgaben mit Erinnerung', () => {
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(1);
-    expect(decrypt(sent[0]!, dev)).toMatchObject({ title: '☑︎ Müll rausbringen', body: 'Aufgabe für 19:30 Uhr – noch offen', url: '/#/chores' });
+    expect(decrypt(sent[0]!, dev)).toMatchObject({ title: '☑︎ Müll rausbringen', body: 'Noch offen (seit 19:30 Uhr)', url: '/#/chores' }); // eigene Aufgabe: ohne Namen
     getDb().todos[0]!.done = true;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(0); // erledigt ⇒ keine Erinnerung
@@ -84,7 +84,7 @@ describe('Kinder-Aufgaben', () => {
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     await checkReminders(at);
-    expect(sent.map((b) => decrypt(b, dev).title)).toEqual(['☑︎ Zähne putzen']);
+    expect(sent.map((b) => decrypt(b, dev))).toMatchObject([{ title: '☑︎ Zähne putzen', body: `Noch offen (seit 07:15 Uhr) · für ${getDb().members.find((m) => m.id === kid)!.name}` }]);
     await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true } });
   });
 });

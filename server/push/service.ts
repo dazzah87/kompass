@@ -1,5 +1,5 @@
 // Erinnerungen: jede Minute fällige Termine, Aufgaben und die Wochenvorschau prüfen und verschicken (Versand: send.ts).
-import { dueReminders, eventWindow, LOOK_AHEAD_MS, reminderMessage } from '../../shared/reminders.ts';
+import { dueReminders, eventWindow, forKids, LOOK_AHEAD_MS, reminderMessage } from '../../shared/reminders.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
 import { addDay, zonedTime } from '../../shared/zone.ts';
@@ -59,8 +59,8 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     throw e;
   }
   const sends = [
-    ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ), true)),
-    ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo), true)),
+    ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ, forKids(d.event.memberIds, kids, db.members)), true)),
+    ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo, forKids([d.todo.memberId], kids, db.members)), true)),
   ];
   if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
   if (sends.length) save();

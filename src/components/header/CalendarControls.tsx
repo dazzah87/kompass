@@ -3,6 +3,7 @@ import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useMedia, usePopoverAnchor } from '../../hooks';
 import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
+import { periodGhost } from '../../lib/periodGhost';
 import { Popover } from '../overlays';
 
 const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
@@ -14,7 +15,8 @@ export function CalendarControls() {
   const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
   // iPad hochkant/kleineres iPad: kurzer Zeitraum (30.11.–6.12. · KW 49), sonst passt die Zeile nicht
   const narrow = useMedia('(max-width: 1050px)');
-  const label = headerLabel(cal.mode, cal.anchor, narrow, settings.calendar.showWeekNumbers && !compact); // iPhone: kein Platz für die KW
+  const weekNo = settings.calendar.showWeekNumbers && !compact; // iPhone: kein Platz für die KW
+  const label = headerLabel(cal.mode, cal.anchor, narrow, weekNo);
   const [range, kw] = label.split(' · KW ');
   const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n) });
   return (
@@ -37,7 +39,12 @@ export function CalendarControls() {
       <div className="period">
         <button className="ctl press" onClick={() => step(-1)} aria-label="Zurück"><ChevronLeft size={20} /></button>
         <div className="pills">
-          <span className="pill on" aria-live="polite"><span>{range}{kw && <span className="kw"> · KW {kw}</span>}</span></span>
+          <span className="pill on" aria-live="polite">
+            {/* iPhone: Zeitraum füllt ohnehin die Zeile, kein Platzhalter nötig */}
+            <span className="period-fit" data-ghost={compact ? '' : periodGhost(cal.mode, narrow, weekNo)}>
+              <span>{range}{kw && <span className="kw"> · KW {kw}</span>}</span>
+            </span>
+          </span>
         </div>
         <button className="ctl press" onClick={() => step(1)} aria-label="Weiter"><ChevronRight size={20} /></button>
       </div>

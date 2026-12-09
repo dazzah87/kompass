@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { seed } from './schema.ts';
 
-const fail = vi.hoisted(() => ({ photos: false, rename: false }));
+const fail = vi.hoisted(() => ({ photos: false, rename: false, write: false }));
 vi.mock('./bundle.ts', async (orig) => {
   const m = await orig<typeof import('./bundle.ts')>();
   return { ...m, writePhotos: (p: Record<string, string>, d: string) => {
@@ -21,11 +21,15 @@ vi.mock('node:fs', async (orig) => {
     if (fail.rename && String(a).endsWith('db.json.tmp')) throw new Error('EIO');
     m.renameSync(a, b);
   };
-  return { ...m, default: { ...m, renameSync }, renameSync };
+  const writeFileSync: typeof m.writeFileSync = (f, ...rest) => {
+    if (fail.write && String(f).endsWith('db.json.tmp')) throw new Error('ENOSPC');
+    m.writeFileSync(f, ...rest);
+  };
+  return { ...m, default: { ...m, renameSync, writeFileSync }, renameSync, writeFileSync };
 });
 const { restoreBackup } = await import('./restore.ts');
 
-afterEach(() => { fail.photos = false; fail.rename = false; });
+afterEach(() => { fail.photos = false; fail.rename = false; fail.write = false; });
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
 
 /** Datenordner mit db.json und einem alten Foto, dazu eine Sicherung mit zwei neuen Fotos */
@@ -57,6 +61,15 @@ describe('Zurückspielen mit Fotos – Rückweg', () => {
     expect(() => restoreBackup(file, dir)).toThrow('EIO');
     expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"alt":true}');
     expect(photos(dir)).toEqual(['m-x.png']);
+  });
+
+  it('Zwischendatei lässt sich nicht schreiben (Platte voll) ⇒ Fotos zurück, keine Reste', () => {
+    const { dir, file } = setup();
+    fail.write = true;
+    expect(() => restoreBackup(file, dir)).toThrow('ENOSPC');
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"alt":true}');
+    expect(photos(dir)).toEqual(['m-x.png']);
+    expect(fs.existsSync(join(dir, 'db.json.tmp'))).toBe(false);
   });
 
   it('ohne Fehler: neue Fotos, die alten liegen beiseite', () => {

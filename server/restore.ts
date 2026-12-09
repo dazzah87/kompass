@@ -35,16 +35,17 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const photoSwap = replacePhotos(photos, dataDir, stamp);
   result.savedPhotosAs = photoSwap.saved;
-  // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
-  writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
-  // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden.
-  // Erst nach der fertigen Zwischendatei und zusammen mit ihr: scheitert das Umbenennen, gilt wieder der alte Schlüssel.
   const oldKey = key ? keyText(dataDir) : null;
-  if (key) saveKey(dataDir, key, stamp);
+  let keySwapped = false;
   try {
+    // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
+    writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
+    // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden.
+    // Erst nach der fertigen Zwischendatei und zusammen mit ihr: scheitert das Umbenennen, gilt wieder der alte Schlüssel.
+    if (key) { saveKey(dataDir, key, stamp); keySwapped = true; }
     renameSync(`${dbFile}.tmp`, dbFile);
   } catch (e) {
-    if (key && oldKey) writeKey(dataDir, oldKey);
+    if (keySwapped && oldKey) writeKey(dataDir, oldKey);
     photoSwap.undo(); // die bisherigen Fotos gehören zur bisherigen db.json
     rmSync(`${dbFile}.tmp`, { force: true });
     throw e;

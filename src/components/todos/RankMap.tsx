@@ -1,5 +1,5 @@
 // Expeditionskarte in „Mein Tag“: alle Stufen von links nach rechts auf einem geschwungenen Weg (Land → Meer → Himmel).
-// Beim Öffnen steht die aktuelle Station in der Mitte; erreichte in Farbe mit Haken, kommende mit ihrem festen Wert „ab N ⭐“.
+// Beim Öffnen steht die aktuelle Station ganz links; erreichte in Farbe mit Haken, kommende mit ihrem festen Wert „ab N ⭐“.
 // Antippen einer Station liest sie vor (für Kinder, die noch nicht lesen).
 import { useLayoutEffect, useRef } from 'react';
 import { rankPath, type Station } from '../../../shared/ranks';
@@ -16,10 +16,10 @@ export function RankMap({ total, color, onClose }: { total: number; color: strin
   const scroller = useRef<HTMLDivElement>(null);
   const path = rankPath(total);
   const here = Math.max(0, path.findIndex((s) => s.state === 'here'));
-  // aktuelle Station in die Mitte (von Hand statt scrollIntoView-Optionen: sicher auch in Safari 16)
+  // aktuelle Station ganz links (von Hand statt scrollIntoView-Optionen: sicher auch in Safari 16); am Anfang ist das der Entdecker
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = waveAt(here).x - COL / 2; // Polster links = halbe Breite minus halbe Station ⇒ so steht sie mittig
+    if (el) el.scrollLeft = waveAt(here).x - COL / 2;
   }, [here]);
   return (
     <Modal title="Meine Expedition" onClose={onClose} color={color} wide>

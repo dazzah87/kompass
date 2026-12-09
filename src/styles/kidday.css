@@ -102,12 +102,12 @@
 .kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
   background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }
-/* Expeditionskarte: waagrechter, geschwungener Weg zum Wischen; Polster links/rechts, damit die erste und letzte Station mittig stehen können */
+/* Expeditionskarte: waagrechter, geschwungener Weg zum Wischen; die aktuelle Station steht beim Öffnen ganz links */
 /* Hülle mit fester Höhe, Karte absolut darin: so macht die lange Spur das Fenster nicht breiter (zählt nicht zur Inhaltsbreite) */
 .rank-box { position: relative; height: 214px; margin: 0 calc(-1 * var(--space-11)); }
 .rank-map { --col: 150px; position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; padding: var(--space-4) 0 var(--space-6);
   -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.rank-pad { flex: none; width: calc(50% - var(--col) / 2); }
+.rank-pad { flex: none; width: var(--space-6); } /* kleiner Rand, Weg beginnt links */
 .rank-track { position: relative; flex: none; }
 /* Weg hinter den Stationen: gepunktet, bis „Du bist hier“ durchgezogen in Personenfarbe (src/lib/rankWave.ts) */
 .rank-way { position: absolute; left: 0; top: 0; pointer-events: none; }

@@ -169,6 +169,7 @@
 .chip-btn.on { background: var(--pill); color: var(--pill-text); }
 .ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .err-text { color: var(--danger); display: block; }
+.err-ico { vertical-align: -2px; }
 .sm-icon { width: 40px; height: 40px; }
 .form-box { background: var(--soft); }
 @media (max-width: 760px) { .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } .ag-time { width: 56px; } }

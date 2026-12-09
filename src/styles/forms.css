@@ -26,7 +26,7 @@ dialog:is(.modal-bg, .kidday) { width: 100%; height: 100%; max-width: none; max-
 dialog:is(.modal-bg, .kidday):not([open]) { display: none; }
 dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 /* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
-.modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; backdrop-filter: blur(3px); overflow-y: auto;
+.modal-bg { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: safe center; backdrop-filter: blur(3px); overflow-y: auto;
   /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */
   padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-lg), env(safe-area-inset-right)) max(var(--space-lg), env(safe-area-inset-bottom)) max(var(--space-lg), env(safe-area-inset-left)); }
 /* Öffnen: Fläche blendet ein, Fenster gleitet leicht hoch (@starting-style: Startwerte beim ersten Zeichnen) */

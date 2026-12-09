@@ -32,9 +32,6 @@ Gesamtblick auf `main` (697ef88): Architektur, Code, Tests/CI, Betrieb, Doku. Ge
 
 **Später/klein:**
 - **Notfall-Kurzanleitung** in `docs/SETUP-Linux.md`: Dienst nach Startsperre wieder an (`npm run service:start`), Update hart abgebrochen (Pakete liegen in `.update/`, `npm run update` erneut), wo `BACKUP_PASSWORD` liegt, Uhrzeit prüfen (`timedatectl`).
-- **Sicherung mit falscher Server-Uhr**: Eine Datei `db-<Zukunftsdatum>.json` sortiert sich als neueste (`listBackups` in `server/backup.ts` sortiert nach Namen) und würde beim Laden einer defekten `db.json` gewählt. Nach Änderungszeit sortieren oder Zukunftsdaten überspringen.
-- **Push-Abo**: Das Entfernen eines gleichen Endpunkts läuft vor der Geräte-Grenze und ohne Prüfung, wem er gehört (`server/routes/push.ts`, Zeile ~50) – erst Grenze prüfen, nur eigene ersetzen.
-- **Feed-Test verrät private Adressen**: „zeigt auf ein privates Netz“ statt allgemein „nicht erreichbar“ (`server/net.ts`, `POST /calendars/test`). Gering, da der Abruf trotzdem gesperrt ist.
 - **Roadmap und Version**: „Unveröffentlicht“ im CHANGELOG ist schon über 120 Zeilen lang; die Roadmap-Seite steht noch auf 0.4.0. Nächste Version (0.5.0 statt 0.4.1, da viel Neues) ausrufen und Roadmap nachziehen.
 
 ## Repository ist öffentlich – Nacharbeiten

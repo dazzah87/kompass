@@ -27,6 +27,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ### Optik und Bedienung
 - **Designsystem – Abstände und Rundungen:** Abstände im 4-px-Raster (7 Stufen plus Haarlinie statt 14), Rundungen in drei Stufen (6, 14, 20 px statt 8). Wirkt etwas luftiger, Karten und Knöpfe behalten ihre Rundung.
+- **Designsystem – feste Farben benannt:** Schrift auf Messing, Schleier hinter Fenstern (jetzt Petrol-Schwarz statt Blaugrau), Uhr im Ruhemodus und Petrol stehen als Werte in `theme.css`. Fehler bei Kalendern in den Einstellungen zeigen ein Warn-Symbol statt ⚠; Regel für Emojis in `docs/GUIDELINES.md`.
 - **Woche:** Ein Termin, der in einem laufenden beginnt, liegt wieder ganz sichtbar darüber – vorher verdeckte der angehobene laufende Termin den Anfang des Titels.
 - **Monat:** In vollen Kacheln liegt der Balken mehrtägiger Termine nicht mehr über dem ersten Eintrag des Tages.
 - **Laufender Termin im dunklen Design** etwas gedämpft statt voll in der hellen Personenfarbe; **Überschneidungen** in der Tagesansicht und iPhone-Liste mit einem Ring um die ganze Karte statt einem zweiten Rahmen innen.
@@ -83,6 +84,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+- **Sicherungen bei falsch gehender Server-Uhr:** Eine Kopie mit einem Datum in der Zukunft gilt nicht mehr als neueste – sonst hätte Kompass bei einer defekten Datei einen veralteten Stand geladen und die Sicherung frisch gemeldet, obwohl keine neue mehr entstand. Solche Kopien werden beim Aufräumen zuerst gelöscht (gilt auch am zweiten Ort).
+- **Erinnerungen:** Eine wegen der Geräte-Grenze abgelehnte Anmeldung meldet kein anderes Gerät mehr ab.
 - **Rückweg eines Updates:** Die Kopie von vor dem Update wird mit den Rechten des Dienstnutzers zurückgespielt statt als root (Audit H5).
 - **Schneller und kleiner:** Ortszeit-Rechnungen bauen ihre Zeitformate nur noch einmal je Zeitzone (Urlaubsansicht). `db.json` und jede Sicherung werden ohne Einrückung gespeichert (rund 30 % kleiner). Das Update baut auf dem Server nur die Oberfläche (`npm run build:ui`), die Typprüfung läuft schon in GitHub Actions.
 - **Wiederherstellen und Verwaltungsbefehle bei laufendem Kompass:** `npm run restore` und `npm run reset-password` brechen ab, solange der Dienst läuft (sonst überschriebe er die wiederhergestellten Daten beim nächsten Speichern).

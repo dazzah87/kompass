@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { backupDir, dailyBackup, KEEP_BACKUPS, listBackups } from './backup';
+import { backupDir, dailyBackup, KEEP_BACKUPS, latestReadableBackup, listBackups } from './backup';
 import { createApp } from './app';
 import { DB_VERSION, flush, getDb, initStore, restoredStatus, RETRY_SAVE_MS, SAVE_ERROR_REPEAT_MS, save, saveStatus, seed } from './store';
 import { writeAtomic } from './writeAtomic.ts';
@@ -18,10 +18,26 @@ describe('automatische Sicherungen', () => {
     expect(dailyBackup(dir, db, new Date('2026-12-01T18:00:00'))).toBeNull(); // gleicher Tag
     expect(statSync(join(backupDir(dir), 'db-2026-12-01.json')).mode & 0o777).toBe(0o600);
     for (let d = 2; d <= 20; d++) dailyBackup(dir, db, new Date(`2026-12-${String(d).padStart(2, '0')}T10:00:00`));
-    const list = listBackups(dir);
+    const list = listBackups(dir, new Date('2026-12-20T12:00:00'));
     expect(list).toHaveLength(KEEP_BACKUPS);
     expect(list[0]).toBe('db-2026-12-20.json');
     expect(list.at(-1)).toBe('db-2026-12-07.json');
+  });
+
+  it('Kopie mit Zukunftsdatum (Server-Uhr ging falsch) gilt nicht als neueste und wird zuerst aufgeräumt', () => {
+    const dir = tmp();
+    const db = join(dir, 'db.json');
+    writeFileSync(db, '{"v":"heute"}', { mode: 0o600 });
+    mkdirSync(backupDir(dir), { recursive: true });
+    writeFileSync(join(backupDir(dir), 'db-2099-01-01.json'), '{"v":"zukunft"}');
+    for (let d = 1; d <= 5; d++) writeFileSync(join(backupDir(dir), `db-2026-12-0${d}.json`), `{"v":${d}}`);
+    const now = new Date('2026-12-05T12:00:00');
+    expect(listBackups(dir, now)[0]).toBe('db-2026-12-05.json');
+    expect(listBackups(dir, now).at(-1)).toBe('db-2099-01-01.json');
+    expect(latestReadableBackup(dir)?.data).toEqual({ v: 5 });
+    for (let d = 6; d <= 19; d++) dailyBackup(dir, db, new Date(`2026-12-${String(d).padStart(2, '0')}T10:00:00`));
+    expect(existsSync(join(backupDir(dir), 'db-2099-01-01.json'))).toBe(false); // weg, die echten 14 bleiben
+    expect(listBackups(dir, new Date('2026-12-19T12:00:00'))).toHaveLength(KEEP_BACKUPS);
   });
 
   it('alte Sicherung lässt sich nicht löschen: neue Sicherung zählt trotzdem als gelungen (kein Fehlalarm)', () => {

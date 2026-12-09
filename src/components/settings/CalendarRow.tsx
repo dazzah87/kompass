@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { plain } from '../../../shared/problems';
 import { PROVIDER_INFO } from '../../../shared/providers';
 import type { CalendarSource } from '../../../shared/types';
@@ -36,7 +36,7 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
             {status.slice(0, cut)}<span className="cal-more-end">{status.slice(cut)}<ChevronDown size={18} className={open ? 'cal-more-ico open' : 'cal-more-ico'} aria-hidden /></span>
           </button>
         ) : <span className="hint">{status}</span>}
-        {c.lastError && <span className="hint err-text">⚠ {plain(c.lastError, c.lastErrorKind)}</span>}
+        {c.lastError && <span className="hint err-text"><AlertTriangle size={14} className="err-ico" aria-hidden /> {plain(c.lastError, c.lastErrorKind)}</span>}
       </div>
       {extra}
       <Switch on={c.enabled} onChange={(v) => upd.mutate(v)} label="Anzeigen" />

@@ -15,7 +15,7 @@
 }
 .check {
   width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cr); flex: none; display: grid; place-items: center;
-  color: #1c2b2f; /* dunkler Haken: auf jeder Ringfarbe gut sichtbar (Weiß ginge auf Gelb unter) */ transition: background 0.15s, transform 0.1s;
+  color: var(--on-person); /* dunkler Haken: auf jeder Ringfarbe gut sichtbar (Weiß ginge auf Gelb unter) */ transition: background 0.15s, transform 0.1s;
 }
 .item.done .check { background: var(--cr); }
 /* Helle Designs: offener Ring dunkler, sonst nur 1,9–2,6:1 auf dem Papier (ringColor.test.ts) */

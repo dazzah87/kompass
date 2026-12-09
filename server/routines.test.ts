@@ -1,6 +1,6 @@
 // Routinen (Morgen-/Abendroutine): Aufgaben merken sich ihre Routine; nur bestehende, nur bei Aufgaben, am Wand-iPad nur mit PIN.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetElevation } from './elevation';
+import { resetParentPinForTest as resetElevation } from './parentPin';
 import { DB_VERSION, getDb, migrate, seed } from './store';
 import { testApp } from './test-utils';
 

@@ -1,6 +1,6 @@
 // Eltern-PIN am Wand-iPad: Kinder können nichts versehentlich (oder absichtlich) löschen oder ändern.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetElevation } from './elevation';
+import { resetParentPinForTest as resetElevation } from './parentPin';
 import { getDb } from './store';
 import { MAX_WALL_EVENTS } from '../shared/types';
 import { testApp } from './test-utils';

@@ -27,13 +27,14 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const move = useMoveEvent();
   const now = useNow(60_000);
   const body = useRef<HTMLDivElement>(null);
-  const { dimPast } = settings.calendar;
+  const { dimPast, dayStart, dayEnd } = settings.calendar;
   const n = days.length;
-  // Raster nach den Terminen: nur die Stunden mit Terminen (mindestens 8–18 Uhr), und so hoch, dass sie den Platz füllen
+  // Raster nach den Terminen: mindestens „Sichtbar von–bis“ (Einstellungen → Kalender), frühere/spätere Termine erweitern es;
+  // die Stunden werden so hoch, dass sie den Platz füllen
   const spans = useMemo(() => timedSpans(events, days), [events, days]);
   const showsToday = days.some((d) => isSameDay(d, now));
   const nowH = showsToday ? now.getHours() + now.getMinutes() / 60 : null;
-  const [from, to] = useMemo(() => fitHours(spans, nowH === null ? null : Math.floor(nowH)), [spans, nowH === null ? null : Math.floor(nowH)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [from, to] = useMemo(() => fitHours(spans, nowH === null ? null : Math.floor(nowH), [dayStart, dayEnd]), [spans, nowH === null ? null : Math.floor(nowH), dayStart, dayEnd]); // eslint-disable-line react-hooks/exhaustive-deps
   const [avail, setAvail] = useState(0);
   useEffect(() => {
     const el = body.current;

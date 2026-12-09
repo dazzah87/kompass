@@ -43,7 +43,6 @@ Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CH
 
 ### 1. Fürs Wand-Display im Alltag
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
-- **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“. Vorschau liegt auf Zweig `claude/raster-nach-terminen` (offen: Einstellung „Sichtbar von–bis“ als Untergrenze).
 - **Schriftskala** (5 Größen) statt 13 Stufen: Seit Audit F10 nutzt alles die Stufen `--fs-*` aus `src/styles/theme.css` (geprüft von `src/styles/scale.test.ts`) – zusammenlegen geht jetzt dort zentral. Eine eigene größere Schrift fürs Wand-iPad (Audit C4) wird bewusst nicht umgesetzt.
 
 ### 2. Verlässlichkeit im Alltag

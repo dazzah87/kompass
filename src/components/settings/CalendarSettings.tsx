@@ -13,7 +13,7 @@ export function CalendarSettings() {
     <>
       <CalendarSources />
       <Card title="Darstellung" hint="Gilt für alle Geräte. Startansicht, Design und Größe stehen unter „Anzeige“.">
-        <SetRow title="Sichtbare Uhrzeiten" hint="Termine außerhalb werden am Rand angezeigt">
+        <SetRow title="Immer sichtbare Uhrzeiten" hint="Frühere oder spätere Termine erweitern die Woche von selbst">
           <HourRange label="Sichtbar" from={s.calendar.dayStart} to={s.calendar.dayEnd} min={[0, 13]} max={[12, 24]}
             onFrom={(v) => save.mutate({ calendar: { dayStart: v } })} onTo={(v) => save.mutate({ calendar: { dayEnd: v } })} />
         </SetRow>

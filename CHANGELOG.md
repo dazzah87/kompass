@@ -11,6 +11,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Erinnerungen nennen das Kind:** Termin- und Aufgaben-Erinnerungen für Kinder sagen, für wen („in 15 Min. · 14:30 Uhr · für Nutzer 3“); Aufgaben heißen „Noch offen (seit 18:00 Uhr)“. Eigene Termine der Eltern bleiben ohne Namen.
 - **Hinweise am Zahnrad ohne Umweg:** Auf einem Reiter steht ganz, was dort zu beheben ist; die Zeile für die übrigen führt direkt zum passenden Reiter statt im Kreis über „Allgemein“.
 - **„Mein Tag“:** Offene Karten kräftig umrandet, erledigte ruhig getönt mit Haken – vorher wirkten die erledigten stärker.
 - **Aufgaben:** „+ Aufgabe“ und „Vorlagen“ stehen in allen Spalten auf einer Höhe („Mein Tag“ darüber).

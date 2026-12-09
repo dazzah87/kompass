@@ -47,7 +47,6 @@ Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erin
 **Sollte bald:**
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
 - **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
-- **Push ohne Person**: Termin- und Aufgaben-Erinnerungen der Kinder nennen das Kind nicht (`shared/reminders.ts`, `shared/todoReminders.ts`); „Aufgabe für 18:00 Uhr – noch offen“ → „Noch offen (seit 18:00 Uhr)“.
 
 **Später/klein:** „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
 

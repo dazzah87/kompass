@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from './types.ts';
-import { deviceName, dueReminders, eventWindow, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
+import { deviceName, dueReminders, eventWindow, forKids, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
 
 const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1', title: 'Zahnarzt', start: '2026-03-10T13:30:00.000Z', end: '2026-03-10T14:00:00.000Z', allDay: false,
@@ -54,10 +54,24 @@ describe('eventWindow', () => {
   });
 });
 
+describe('forKids', () => {
+  const members = [{ id: 'm-1', name: 'Nutzer 1' }, { id: 'm-3', name: 'Nutzer 3' }, { id: 'm-4', name: 'Nutzer 4' }, { id: 'm-5', name: 'Nutzer 5' }];
+  const kids = new Set(['m-3', 'm-4', 'm-5']);
+  it('nennt nur Kinder, Eltern-Termine bleiben ohne Namen', () => {
+    expect(forKids(['m-1', 'm-3'], kids, members)).toBe('für Nutzer 3');
+    expect(forKids(['m-3', 'm-4'], kids, members)).toBe('für Nutzer 3 und Nutzer 4');
+    expect(forKids(['m-3', 'm-4', 'm-5'], kids, members)).toBe('für Nutzer 3, Nutzer 4 und Nutzer 5');
+    expect(forKids(['m-1'], kids, members)).toBeUndefined();
+    expect(forKids([null], kids, members)).toBeUndefined(); // Aufgabe „für alle“
+    expect(forKids([], kids, members)).toBeUndefined(); // Termin der ganzen Familie
+  });
+});
+
 describe('reminderMessage', () => {
   it('nennt Abstand, Uhrzeit und Ort', () => {
     expect(reminderMessage(ev({ location: 'Praxis' }), T, 'Europe/Berlin')).toEqual({ title: 'Zahnarzt', body: 'in 15 Min. · 14:30 Uhr · Praxis', url: '/', tag: 'e1' });
     expect(reminderMessage(ev({}), T - 105 * 60_000, 'Europe/Berlin').body).toBe('in 2 Std. · 14:30 Uhr');
+    expect(reminderMessage(ev({ location: 'Praxis' }), T, 'Europe/Berlin', 'für Nutzer 3').body).toBe('in 15 Min. · 14:30 Uhr · für Nutzer 3 · Praxis');
     expect(reminderMessage(ev({}), T - 75 * 60_000, 'Europe/Berlin').body).toBe('in 1 Std. 30 Min. · 14:30 Uhr');
     expect(reminderMessage(ev({ title: '' }), T + 15 * 60_000, 'Europe/Berlin')).toMatchObject({ title: 'Termin', body: 'jetzt · 14:30 Uhr' });
   });

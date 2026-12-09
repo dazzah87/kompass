@@ -62,8 +62,9 @@ export function remindLabel(t: Pick<Todo, 'repeat' | 'remind'>): string {
   return r.time;
 }
 
-export const todoMessage = (t: Todo): PushMessage => ({
-  title: `☑︎ ${t.title}`, body: t.remind ? `Aufgabe für ${t.remind.time} Uhr – noch offen` : 'Aufgabe – noch offen',
+/** who: „für Nutzer 3“ (forKids in shared/reminders.ts) oder nichts */
+export const todoMessage = (t: Todo, who?: string): PushMessage => ({
+  title: `☑︎ ${t.title}`, body: [t.remind ? `Noch offen (seit ${t.remind.time} Uhr)` : 'Noch offen', who].filter(Boolean).join(' · '),
   url: t.list === 'chores' ? '/#/chores' : '/#/lists', tag: `todo-${t.id}`,
 });
 

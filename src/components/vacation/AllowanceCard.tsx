@@ -31,7 +31,7 @@ function YearRow({ year, parents, edit }: { year: number; parents: Member[]; edi
             {total > 0 && <span className="bar" aria-hidden><i style={{ width: `${Math.min(100, ((used ?? 0) / total) * 100)}%` }} /></span>}
             {edit && (
               <label className="row allowance-edit">Anspruch
-                <input type="number" min={0} max={100} defaultValue={total || ''} placeholder="z. B. 30" aria-label={`Urlaubstage im Jahr für ${m.name}`}
+                <input className="inline-input" type="number" inputMode="numeric" min={0} max={100} defaultValue={total || ''} placeholder="z. B. 30" aria-label={`Urlaubstage im Jahr für ${m.name}`}
                   onBlur={(e) => { const n = Number(e.target.value || 0); if (Number.isInteger(n) && n >= 0 && n <= 100 && n !== total) void setDays(m, n); }} />
                 Tage
               </label>

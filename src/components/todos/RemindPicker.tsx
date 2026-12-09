@@ -1,4 +1,4 @@
-// Aufgabe: „Erinnern“ an/aus; dann Uhrzeit und – je nach Wiederholung – Datum, Wochentag oder Tag im Monat.
+// Aufgabe: „Erinnerung aufs Handy“ an/aus; dann Uhrzeit und – je nach Wiederholung – Datum, Wochentag oder Tag im Monat.
 import { defaultRemind, WEEKDAYS } from '../../../shared/todoReminders';
 import type { Repeat, TodoRemind } from '../../../shared/types';
 import { dayKey } from '../../lib/date';
@@ -9,12 +9,12 @@ export function RemindPicker({ repeat, value, onChange }: { repeat: Repeat; valu
   return (
     <div className="field">
       <label className="row pause-row u-m-0">
-        <span className="grow">Erinnern<small className="hint"> – Mitteilung aufs Handy, solange offen</small></span>
-        <Switch on={Boolean(value)} onChange={(on) => onChange(on ? defaultRemind(repeat, dayKey(new Date())) : null)} label="Erinnern" />
+        <span className="grow">Erinnerung aufs Handy<small className="hint line">solange die Aufgabe offen ist</small></span>
+        <Switch on={Boolean(value)} onChange={(on) => onChange(on ? defaultRemind(repeat, dayKey(new Date())) : null)} label="Erinnerung aufs Handy" />
       </label>
       {value && (
         <div className="row remind-row">
-          {repeat === 'none' && <input type="date" value={value.date ?? ''} onChange={(e) => set({ date: e.target.value })} aria-label="Erinnern am" />}
+          {repeat === 'none' && <input type="date" value={value.date ?? ''} onChange={(e) => set({ date: e.target.value })} aria-label="Erinnerung am" />}
           {repeat === 'weekly' && (
             <div className="seg" role="radiogroup" aria-label="Wochentag">
               {WEEKDAYS.map((w, i) => (
@@ -25,7 +25,7 @@ export function RemindPicker({ repeat, value, onChange }: { repeat: Repeat; valu
           {repeat === 'monthly' && (
             <label className="hour-range">am <input className="num-input" type="number" min={1} max={28} value={value.monthDay ?? 1} onChange={(e) => set({ monthDay: Math.min(28, Math.max(1, Number(e.target.value) || 1)) })} aria-label="Tag im Monat" />.</label>
           )}
-          <label className="hour-range">um <input type="time" step={300} value={value.time} onChange={(e) => e.target.value && set({ time: e.target.value })} aria-label="Erinnern um" /> Uhr</label>
+          <label className="hour-range">um <input type="time" step={300} value={value.time} onChange={(e) => e.target.value && set({ time: e.target.value })} aria-label="Erinnerung um" /> Uhr</label>
         </div>
       )}
     </div>

@@ -905,5 +905,19 @@ test.describe('Kalender', () => {
     await expect.poll(motions).toEqual(['cal-from-right', 'cal-from-left', 'cal-zoom-out', 'cal-zoom-in', 'cal-from-right']);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.cal-wrap')!).animationName)).toBe('none');
   });
-});
 
+  test('Woche: die oberste sichtbare Stunde steht ganz unter der Ganztags-Zeile', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const body = page.locator('.tg-body');
+    await expect(body).toBeVisible();
+    const hidden = await body.evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      // erste Stundenzahl, die (teilweise) im sichtbaren Bereich liegt
+      const first = [...el.querySelectorAll('.hours span')].map((s) => s.getBoundingClientRect()).find((r) => r.bottom > top);
+      return first ? top - first.top : 0;
+    });
+    expect(hidden).toBeLessThanOrEqual(0); // nichts von ihr oberhalb der Kante
+  });
+});

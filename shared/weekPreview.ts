@@ -27,6 +27,6 @@ export function weekPreview(events: CalendarEvent[], user: ReminderUser, monday:
   const line = (e: CalendarEvent) => `${WEEKDAYS[weekday(localDay(begin(e), tz)) - 1]}${time(e)} ${e.title}`;
   const shown = list.slice(0, 3).map(line);
   const body = list.length === 0 ? 'Keine Termine – eine ruhige Woche.'
-    : [`${list.length} ${list.length === 1 ? 'Termin' : 'Termine'}`, ...shown, list.length > 3 ? `+${list.length - 3}` : ''].filter(Boolean).join(' · ');
+    : [`${list.length} ${list.length === 1 ? 'Termin' : 'Termine'}`, ...shown, list.length > 3 ? `+${list.length - 3} weitere` : ''].filter(Boolean).join(' · ');
   return { title: `Deine Woche ab Mo, ${monday.slice(8)}.${monday.slice(5, 7)}.`, body, url: '/', tag: `woche-${monday}` };
 }

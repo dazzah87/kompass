@@ -28,7 +28,7 @@ export function RoutineSettings() {
           </div>
           <span className="hour-range">
             <Switch on={!!r.from} onChange={(v) => change(r.id, { from: v ? '06:00' : null })} label={`${r.name}: erst ab Uhrzeit`} />
-            {r.from ? <>ab <input type="time" step={300} value={r.from} onChange={(e) => e.target.value && change(r.id, { from: e.target.value })} aria-label={`${r.name} ab`} /></> : 'immer'}
+            {r.from ? <>ab <input className="inline-input" type="time" step={300} value={r.from} onChange={(e) => e.target.value && change(r.id, { from: e.target.value })} aria-label={`${r.name} ab`} /></> : 'immer'}
           </span>
           <button type="button" className="btn ghost icon" onClick={() => remove(r)} aria-label={`${r.name} löschen`}><Trash2 size={20} /></button>
         </div>

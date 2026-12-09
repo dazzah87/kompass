@@ -11,6 +11,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Hinweise am Zahnrad ohne Umweg:** Auf einem Reiter steht ganz, was dort zu beheben ist; die Zeile für die übrigen führt direkt zum passenden Reiter statt im Kreis über „Allgemein“.
+- **„Mein Tag“:** Offene Karten kräftig umrandet, erledigte ruhig getönt mit Haken – vorher wirkten die erledigten stärker.
+- **Aufgaben:** „+ Aufgabe“ und „Vorlagen“ stehen in allen Spalten auf einer Höhe („Mein Tag“ darüber).
+- **Woche:** Die oberste Stunde steht ganz unter der Ganztags-Zeile.
+- **Felder gestaltet:** Urlaubs-Anspruch und Routine-Uhrzeit wie die übrigen Eingabefelder.
+- **Einstellungen am iPhone:** Umschalter in lesbarer Schrift, „2 Wochen“ ganz (bei Bedarf zweite Reihe).
+- **Texte einheitlich:** „Erinnerung aufs Handy“ auch bei Aufgaben, Erklärungen in eigener Zeile statt „ – …“, Wochenvorschau „+2 weitere“, „Kalender verbinden (noch 5 frei)“, „PIN falsch – bitte noch einmal“, Hinweis bei Online-Terminen, wo man Erinnerungen einstellt.
 - **Gewählte Option gut sichtbar:** Umschalter zeigen die Wahl in jedem Design in der Pillenfarbe (hell bisher kaum zu sehen).
 - **Urlaubskalender:** Die Tage im Jahr sind groß genug zum Antippen.
 - **Sterne für Kinder:** Oben steht dieselbe Zahl wie im Laden – mit Belohnungen „zum Einlösen“, sonst „diese Woche“ oder gesamt.

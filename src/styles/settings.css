@@ -71,11 +71,13 @@
 .hour-range { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-md); }
 .hour-range .num-input { width: 60px; color: var(--text); }
 .hour-range .hour-select { color: var(--text); padding: 0 var(--space-5); }
+.hour-range .inline-input { color: var(--text); padding: 0 var(--space-4); font: inherit; font-weight: var(--fw-semibold); }
 @container (max-width: 560px) {
   .set-row:has(> .seg > button:nth-child(4)) { flex-direction: column; align-items: stretch; gap: var(--space-4); }
   .set-row:has(> .seg > button:nth-child(4)) > .grow { flex: none; }
-  .set-row > .seg:has(> button:nth-child(4)) { display: flex; }
-  .set-row > .seg:has(> button:nth-child(4)) button { flex: 1 1 0; min-width: 0; padding: var(--space-5) var(--space-1); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Schmal (iPhone): lesbare Schrift, ganze Wörter – lieber zweite Reihe als „2 Woc…“ */
+  .set-row > .seg:has(> button:nth-child(4)) { display: flex; flex-wrap: wrap; }
+  .set-row > .seg:has(> button:nth-child(4)) button { flex: 1 1 auto; padding: var(--space-4) var(--space-4); font-size: var(--fs-md); white-space: nowrap; }
   .set-row:has(> .hour-range) > .hour-range { margin-left: auto; }
   .tiles.five { gap: var(--space-3); }
   .region-chips.codes { grid-template-columns: repeat(4, minmax(0, 1fr)); }

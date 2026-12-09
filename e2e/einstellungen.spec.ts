@@ -616,12 +616,15 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    const banner = page.getByTestId('problems');
-    await expect(banner).toContainText('„schule.ics“ lädt nicht'); // auf anderen Reitern nur eine Zeile
-    await banner.click();
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
-    await banner.getByRole('button', { name: 'Ansehen' }).click();
+    const line = page.getByTestId('problems-line');
+    await expect(line).toContainText('„schule.ics“ lädt nicht'); // auf anderen Reitern nur eine Zeile …
+    await expect(line).toContainText('Kalender');
+    await line.click(); // … die direkt zum passenden Reiter führt, nicht über „Allgemein“ im Kreis
     await expect(page.locator('.tab.on')).toHaveText(/Kalender/);
+    const here = page.getByTestId('problems');
+    await expect(here).toContainText('„schule.ics“ lädt nicht'); // hier ganz, ohne „Ansehen“ zurück
+    await expect(here.getByRole('button', { name: 'Ansehen' })).toHaveCount(0);
+    await expect(page.getByTestId('problems-line')).toHaveCount(0);
     await page.screenshot({ path: 'test-results/problem-ipad.png' });
   });
 
@@ -658,10 +661,11 @@ test.describe('Einstellungen', () => {
       await expect(banner).not.toContainText('403'); // kein Statuscode
       await page.screenshot({ path: `test-results/ausfaelle-${name}.png` });
     }
-    // auf anderen Reitern nur eine Zeile, die zu „Allgemein“ führt; „Ansehen“ beim Gerät führt zum Konto
+    // auf „Kalender“: Ferien-Hinweis ganz (hier zu beheben), die übrigen als eine Zeile nach „Allgemein“; „Ansehen“ beim Gerät führt zum Konto
     await page.locator('.tab', { hasText: 'Kalender' }).click();
-    const line = page.getByTestId('problems');
-    await expect(line).toContainText('3 Hinweise');
+    await expect(page.getByTestId('problems')).toContainText('Schulferien fehlen');
+    const line = page.getByTestId('problems-line');
+    await expect(line).toContainText('2 Hinweise');
     expect((await line.boundingBox())!.height).toBeLessThan(80);
     await page.screenshot({ path: 'test-results/ausfaelle-zeile.png' });
     await line.click();
@@ -824,5 +828,16 @@ test.describe('Einstellungen', () => {
         await Promise.all(ts.filter((t) => t.title === 'Fototest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })));
       });
     }
+  });
+
+  test('iPhone: Umschalter in den Einstellungen lesbar, „2 Wochen“ ganz', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const seg = page.locator('.set-row', { hasText: 'Startansicht' }).first().locator('.seg');
+    await expect(seg.getByRole('radio', { name: '2 Wochen' })).toBeVisible();
+    const cut = await seg.locator('button').evaluateAll((bs) => bs.filter((b) => b.scrollWidth > b.clientWidth || parseFloat(getComputedStyle(b).fontSize) < 14).map((b) => b.textContent));
+    expect(cut).toEqual([]);
+    await page.screenshot({ path: 'test-results/einstellungen-umschalter-iphone.png' });
   });
 });

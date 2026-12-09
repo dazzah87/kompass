@@ -16,7 +16,7 @@ import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
 import { CrowdBlock } from './CrowdBlock';
 import { crowds } from '../../lib/crowd';
-import { gridStartHour, timedSpans } from '../../lib/gridScroll';
+import { gridScrollTop, gridStartHour, timedSpans } from '../../lib/gridScroll';
 import { isRunning } from '../../lib/nowNext';
 
 
@@ -45,7 +45,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   useLayoutEffect(() => {
     const el = body.current;
     if (!el || touched.current) return;
-    el.scrollTop = (gridStartHour(now.getHours() + now.getMinutes() / 60, from, spans, el.clientHeight / H) - from) * H;
+    el.scrollTop = gridScrollTop(gridStartHour(now.getHours() + now.getMinutes() / 60, from, spans, el.clientHeight / H), from, H);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Uhrzeit nur beim Blaettern/neuen Terminen neu bewerten
   }, [firstKey, n, H, spans, from]);
   const touch = () => { touched.current = true; };

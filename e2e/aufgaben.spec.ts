@@ -40,6 +40,11 @@ test.describe('Aufgaben & Listen', () => {
     await expect(board.locator('.card').first()).toBeVisible();
     const [sw, cw] = await board.evaluate((b) => [b.scrollWidth, b.clientWidth]);
     expect(sw).toBeLessThanOrEqual(cw);
+    // „+ Aufgabe“ unten in allen Spalten auf einer Höhe – auch in Kinder-Spalten mit „Mein Tag“
+    const ys = await board.locator('.col-foot .add-todo').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(ys.length).toBeGreaterThan(1);
+    expect(new Set(ys).size).toBe(1);
+    await page.screenshot({ path: 'test-results/aufgaben-spalten-ipad.png' });
   });
 
   test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
@@ -94,9 +99,9 @@ test.describe('Aufgaben & Listen', () => {
     await page.reload();
     await page.getByRole('button', { name: '„Tonne raus“ bearbeiten' }).first().click();
     const modal = page.locator('.modal');
-    await modal.getByRole('switch', { name: 'Erinnern' }).click();
+    await modal.getByRole('switch', { name: 'Erinnerung aufs Handy' }).click();
     await modal.getByRole('radio', { name: 'Di' }).click();
-    await modal.getByLabel('Erinnern um').fill('19:30');
+    await modal.getByLabel('Erinnerung um').fill('19:30');
     await page.screenshot({ path: 'test-results/aufgabe-erinnern-iphone.png' });
     await modal.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');

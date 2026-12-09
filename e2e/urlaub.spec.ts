@@ -29,9 +29,11 @@ test.describe('Urlaubsansicht', () => {
     await page.reload();
     await page.locator('nav').getByRole('button', { name: 'Urlaub' }).click();
     await expect(page.locator('.ym')).toHaveCount(12);
+    await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // Seite „Jahr“: alle zwölf Monate ohne Scrollen
+    await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Urlaub Ostsee' })).toContainText('gemeinsam');
     await expect(page.locator('.plan-head', { hasText: 'Urlaube' })).toContainText('15 Urlaubstage verplant'); // 5 + 10
-    await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('davon mit Urlaub');
+    await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('22 von 32 Arbeitstagen ohne Betreuung'); // Ferienbetreuung
     const bridge = page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' });
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
     await page.waitForTimeout(300);
@@ -64,18 +66,20 @@ test.describe('Urlaubsansicht', () => {
     await wall.close();
   });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
-    test(`${name}: Tage im Jahr groß genug zum Antippen (mind. 44 px hoch, 40 px breit)`, async ({ page }) => {
-      await prepare();
-      await page.setViewportSize(size);
-      await page.goto('/#/vacation');
-      const box = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(40);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nichts ragt seitlich heraus').toBe(true);
-      await page.screenshot({ path: `test-results/urlaub-tage-${name}.png` });
-    });
-  }
+  test('Jahr am iPad: zwölf Monate ohne Scrollen, Tage kompakt; iPhone: Tage mind. 44 px hoch', async ({ page }) => {
+    await prepare();
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 });
+    const pad = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;
+    expect(pad.width).toBeGreaterThanOrEqual(30); // bewusst kompakt (Überblick zuerst, entschieden 9.12.2026)
+    expect(pad.height).toBeGreaterThanOrEqual(18);
+    await page.screenshot({ path: 'test-results/urlaub-tage-iPad.png' });
+    await page.setViewportSize(IPHONE);
+    const phone = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;
+    expect(phone.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nichts ragt seitlich heraus').toBe(true);
+  });
 
   test('Urlaub direkt im Jahr: ersten und letzten Tag antippen ⇒ Formular mit diesen Tagen', async ({ page }) => {
     await prepare();
@@ -86,6 +90,7 @@ test.describe('Urlaubsansicht', () => {
     await page.locator('[data-day="2027-06-07"]').click(); // auch rückwärts
     await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
     await page.getByRole('button', { name: 'Speichern' }).click();
+    await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Urlaubstage');
   });
 
@@ -113,12 +118,32 @@ test.describe('Urlaubsansicht', () => {
     await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
+    await page.getByRole('tab', { name: 'Planen' }).click();
     const field = page.getByLabel(/Urlaubstage im Jahr für/).first();
     await field.fill('30');
     await field.blur();
     const y2027 = page.locator('.allowance', { hasText: '2027' }).first();
     await expect(y2027).toContainText(/von 30 Urlaubstagen verplant · noch \d+/);
     await page.locator('.plan-list').screenshot({ path: 'test-results/urlaubstage-ipad.png' });
+  });
+
+  test('Ferienbetreuung: offene Ferientage je Schulferien, Vorschlag für ein Elternteil, „Eintragen“ belegt Urlaub vor', async ({ page }) => {
+    await prepare();
+    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
+    await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await page.getByRole('tab', { name: 'Planen' }).click();
+    // Sommerferien Do 8.7. – Fr 20.8.2027 (32 Arbeitstage), Urlaub Ostsee Mo 12.7. – Sa 24.7. für alle (10 Arbeitstage)
+    const summer = page.locator('.plan-item.care', { hasText: 'Sommerferien' });
+    await expect(summer).toContainText('22 von 32 Arbeitstagen ohne Betreuung');
+    await expect(summer.locator('.care-strip :is(.all, .one)')).toHaveCount(10);
+    await expect(summer.locator('.care-gap').first()).toContainText('offen Do 8.7. – Fr 9.7. · 2 Tage – Vorschlag: Nutzer 1');
+    await summer.getByRole('button', { name: 'Urlaub Do 8.7. – Fr 9.7. eintragen' }).click();
+    await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(summer).toContainText('20 von 32 Arbeitstagen ohne Betreuung');
+    await page.screenshot({ path: 'test-results/ferienbetreuung-ipad.png' });
   });
 
   test('Pfeile springen einen Monat; Abschnitte rechts mit Symbol, großem Titel und Anzahl', async ({ page }) => {
@@ -132,6 +157,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(first).toHaveText(second); // genau ein Monat weiter, nicht ein Jahr
     await page.getByLabel('Einen Monat zurück').click();
     await expect(first).toHaveText(before);
+    await page.getByRole('tab', { name: 'Planen' }).click();
     const head = page.locator('.plan-head', { hasText: 'Urlaube' });
     await expect(head.locator('.plan-ico svg')).toBeVisible();
     expect(await head.locator('h3').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17);

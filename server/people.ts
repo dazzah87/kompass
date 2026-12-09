@@ -22,8 +22,7 @@ export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.
 /** Personen mit Eltern-Markierung wie in GET /members */
 const withParent = () => getDb().members.map((m) => ({ ...m, parent: hasParentLogin(m.id) }));
 
-/** Kind = ohne Eltern-Login, nicht Verwandte, nicht volljährig, und jemand ist schon als Elternteil verknüpft
- *  (vorher sind alle Personen Platzhalter) – die eine Regel für Stundenplan, Sterne und Erinnerungen */
+/** Kind = ohne Eltern-Login, nicht Verwandte, nicht volljährig – die eine Regel für Stundenplan, Sterne und Erinnerungen */
 export const isKid = (m: Member, day = today()) => isKidAmong({ ...m, parent: hasParentLogin(m.id) }, withParent(), day);
 
 /** Ids aller Kinder (heute) */

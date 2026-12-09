@@ -36,15 +36,15 @@ describe('isKid / kidIds', () => {
     expect(isKid(kid, '2026-12-08')).toBe(false);
   });
 
-  it('neue Einrichtung: Platzhalter-Personen sind keine Kinder, bis jemand als Elternteil verknüpft ist', () => {
+  it('Verwalter ohne eigene Person: das Kind bleibt Kind (sonst fehlen „Mein Tag“ und Sterne)', () => {
     const a = member('Nutzer 1');
     const b = member('Nutzer 2');
     parentLogin(null); // Verwalter ohne eigene Person
     parentLogin(b.id, 'display'); // Wand-iPad zählt nicht als Elternteil
-    expect([isKid(a), isKid(b)]).toEqual([false, false]);
-    expect(kidIds().size).toBe(0);
+    expect([isKid(a), isKid(b)]).toEqual([true, true]);
     parentLogin(a.id);
     expect([isKid(a), isKid(b)]).toEqual([false, true]);
     expect([...kidIds()]).toEqual([b.id]);
   });
+
 });

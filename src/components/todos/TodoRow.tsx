@@ -3,7 +3,7 @@ import { Bell, Check, Clock, Repeat, Trash2 } from 'lucide-react';
 import { routineOf } from '../../../shared/routines';
 import { useSwipeRow } from './useSwipeRow';
 import { remindLabel } from '../../../shared/todoReminders';
-import { TODO_REPEAT_LABEL } from '../../../shared/todos';
+import { TODO_REPEAT_LABEL, todoPeople } from '../../../shared/todos';
 import type { Member, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTodoMutations } from '../../hooks';
@@ -21,7 +21,7 @@ export function useTodoDelete(t: Todo) {
   const undo = useUndo();
   return () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id),
     // schon endgueltig geloescht (App kurz verlassen): neu anlegen, Erledigt-Status uebernehmen
-    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind, routine: t.routine ?? null, ...(t.noStar ? { noStar: true } : {}) })
+    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, ...(t.alsoIds?.length ? { memberIds: todoPeople(t) } : {}), repeat: t.repeat, remind: t.remind, routine: t.routine ?? null, ...(t.noStar ? { noStar: true } : {}) })
       .then((n) => { if (t.done) toggle.mutate({ id: n.id, done: true }); }));
 }
 
@@ -35,7 +35,7 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
   const [edit, setEdit] = useState(false);
   const del = useTodoDelete(t);
   const swipe = useSwipeRow(canManage, del);
-  const m = memberOf(members, t.memberId);
+  const who = todoPeople(t).map((id) => memberOf(members, id)).filter((x): x is Member => !!x);
   return (
     <div className={`item-wrap${swipe.armed ? ' armed' : ''}`}>
       {swipe.offset < 0 && <span className="item-del" aria-hidden><Trash2 size={20} /> Löschen</span>}
@@ -51,9 +51,9 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
           role={canManage ? 'button' : undefined} tabIndex={canManage ? 0 : undefined} aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
           onKeyDown={canManage ? (e) => { if (e.key === 'Enter') setEdit(true); } : undefined}>
           {t.title}
-          {((showMember && m) || t.repeat !== 'none' || t.remind || routine || t.noStar) && (
+          {((showMember && who.length > 0) || t.repeat !== 'none' || t.remind || routine || t.noStar) && (
             <div className="meta">
-              {showMember && m && <span className="who"><Avatar member={m} size={18} /> {m.name}</span>}
+              {showMember && who.length > 0 && <span className="who">{who.map((m) => <Avatar key={m.id} member={m} size={18} />)} {who.map((m) => m.name).join(', ')}</span>}
               {t.repeat !== 'none' && <span><Repeat size={12} className="u-ic-inline" /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
               {routine && <span><Clock size={12} className="u-ic-inline" /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
               {t.remind && <span><Bell size={12} className="u-ic-inline" /> {remindLabel(t)}</span>}

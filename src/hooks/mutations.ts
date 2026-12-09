@@ -1,6 +1,7 @@
 // Aenderungen: Einstellungen speichern, Aufgaben (optimistisch – sofort sichtbar, bei Fehler zurueck).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Settings, Todo } from '../../shared/types';
+import { peopleFields } from '../../shared/todos';
 import { api } from '../api';
 
 export function useSaveSettings() {
@@ -9,6 +10,17 @@ export function useSaveSettings() {
     qc.setQueryData(['settings'], s);
     void qc.invalidateQueries({ queryKey: ['events'] }); // Feiertage/Schulferien hängen an den Einstellungen
   } });
+}
+
+/** Änderung einer Aufgabe; `memberIds` = mehrere Personen (nur To-Do-Liste, der Server teilt sie auf) */
+type TodoPatch = Partial<Todo> & { memberIds?: string[] };
+
+/** Sofort-Anzeige wie am Server: memberIds wird zu memberId + alsoIds */
+function patched(t: Todo, { memberIds, ...p }: TodoPatch): Todo {
+  const n: Todo = { ...t, ...p };
+  if (!memberIds || t.list !== 'todo') return n;
+  delete n.alsoIds;
+  return { ...n, ...peopleFields(memberIds, () => true) };
 }
 
 /** Aufgaben-Mutationen mit sofortiger (optimistischer) Anzeige – wichtig fuers Touch-Gefuehl. */
@@ -43,8 +55,8 @@ export function useTodoMutations() {
   });
   const add = useMutation({ mutationFn: api.addTodo, onSettled: settle });
   const update = useMutation({
-    mutationFn: ({ id, p }: { id: string; p: Partial<Todo> }) => api.updateTodo(id, p),
-    onMutate: ({ id, p }) => optimistic((o) => o.map((t) => (t.id === id ? { ...t, ...p } : t))),
+    mutationFn: ({ id, p }: { id: string; p: TodoPatch }) => api.updateTodo(id, p),
+    onMutate: ({ id, p }) => optimistic((o) => o.map((t) => (t.id === id ? patched(t, p) : t))),
     onError: rollback, onSettled: settle,
   });
   return { toggle, remove, add, update };

@@ -294,6 +294,16 @@ describe('migrate v45 -> v46', () => {
   });
 });
 
+describe('migrate v46 -> v47', () => {
+  it('Mehrere Personen je To-Do: bestehende Einträge bleiben bei einer Person', () => {
+    const old = { ...seed(), version: 46 } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.todos.length).toBeGreaterThan(0);
+    expect(db.todos.every((t) => t.alsoIds === undefined)).toBe(true);
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

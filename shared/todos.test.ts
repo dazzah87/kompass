@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TODO_REPEATS, isSchoolDay, nextTodoRepeat, reopens } from './todos';
+import { TODO_REPEATS, isSchoolDay, nextTodoRepeat, peopleFields, reopens, todoPeople, withoutPerson } from './todos';
 
 describe('wiederkehrende Aufgaben', () => {
   it('Knopf läuft alle Rhythmen durch und beginnt wieder vorn', () => {
@@ -34,5 +34,29 @@ describe('an Schultagen', () => {
   it('wird wie täglich am nächsten Tag wieder offen', () => {
     expect(reopens('school', '2026-12-07', '2026-12-08', '2026-12-07')).toBe(true);
     expect(reopens('school', '2026-12-08', '2026-12-08', '2026-12-07')).toBe(false);
+  });
+});
+
+describe('mehrere Personen je Eintrag', () => {
+  const known = (id: string) => ['m-1', 'm-2', 'm-3'].includes(id);
+  it('todoPeople: memberId zuerst, dann die weiteren; ohne Person = alle (leer)', () => {
+    expect(todoPeople({ memberId: 'm-1', alsoIds: ['m-2'] })).toEqual(['m-1', 'm-2']);
+    expect(todoPeople({ memberId: 'm-1' })).toEqual(['m-1']);
+    expect(todoPeople({ memberId: null })).toEqual([]);
+  });
+  it('peopleFields: unbekannte und doppelte fallen weg, eine Person ohne alsoIds', () => {
+    expect(peopleFields(['m-2', 'x', 'm-1', 'm-2'], known)).toEqual({ memberId: 'm-2', alsoIds: ['m-1'] });
+    expect(peopleFields(['m-3'], known)).toEqual({ memberId: 'm-3' });
+    expect(peopleFields(['x'], known)).toEqual({ memberId: null });
+    expect(peopleFields([], known)).toEqual({ memberId: null });
+  });
+  it('withoutPerson: erste Person gelöscht ⇒ nächste rückt nach; letzte gelöscht ⇒ alle', () => {
+    const t: { memberId: string | null; alsoIds?: string[] } = { memberId: 'm-1', alsoIds: ['m-2', 'm-3'] };
+    withoutPerson(t, 'm-1');
+    expect(t).toEqual({ memberId: 'm-2', alsoIds: ['m-3'] });
+    withoutPerson(t, 'm-3');
+    expect(t).toEqual({ memberId: 'm-2' });
+    withoutPerson(t, 'm-2');
+    expect(t).toEqual({ memberId: null });
   });
 });

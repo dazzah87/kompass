@@ -33,6 +33,27 @@ test.describe('Aufgaben & Listen', () => {
     } finally { await setMeal(false); }
   });
 
+  test('Listen: ein To-Do für mehrere Personen', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    const names = await page.evaluate(async () => {
+      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Keller aufräumen', list: 'todo', memberId: null }) });
+      return ((await (await fetch('/api/members')).json()) as { name: string }[]).slice(0, 2).map((m) => m.name);
+    });
+    expect(names).toHaveLength(2);
+    await page.reload();
+    await page.getByRole('button', { name: '„Keller aufräumen“ bearbeiten' }).click();
+    const modal = page.locator('.modal');
+    for (const n of names) await modal.getByRole('button', { name: n, exact: true }).click();
+    await modal.getByRole('button', { name: 'Speichern' }).click();
+    const row = page.locator('.item', { hasText: 'Keller aufräumen' });
+    await expect(row.locator('.who')).toContainText(names.join(', '));
+    await page.reload();
+    await expect(row.locator('.who')).toContainText(names.join(', '));
+    await expect(row.locator('.who .avatar')).toHaveCount(2);
+    await page.screenshot({ path: 'test-results/todo-mehrere-ipad.png' });
+  });
+
   test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');

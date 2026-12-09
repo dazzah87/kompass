@@ -9,6 +9,8 @@ export interface Todo {
   title: string;
   list: TodoList;
   memberId: string | null;
+  /** Weitere Personen (nur To-Do-Liste): ein Eintrag für mehrere; fehlt/leer = nur memberId. Ohne memberId nie gesetzt */
+  alsoIds?: string[];
   done: boolean;
   doneAt: string | null;
   repeat: Repeat;

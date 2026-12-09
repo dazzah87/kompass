@@ -3,7 +3,7 @@
 /* ===== Login ========================================================= */
 .auth { height: 100dvh; display: grid; place-items: center; padding: var(--space-2xl); background: var(--page); overflow-y: auto; }
 .auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-lg); padding: var(--space-3xl); box-shadow: var(--shadow); }
-.auth h1 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--fs-5xl); }
+.auth h1 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--fs-2xl); }
 .auth .logo { margin: 0; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -20,9 +20,9 @@
 .evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; translate: -50% calc(1px - 100%); /* Spitze genau auf dem Ort */ filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
 .evmap-pin path { fill: var(--cs, var(--pill)); stroke: #fff; stroke-width: 1.5; }
 .evmap-pin circle { fill: #fff; }
-.evmap-osm { position: absolute; right: 0; bottom: 0; padding: var(--space-hair) var(--space-sm); font-size: var(--fs-3xs); color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: var(--radius-sm); pointer-events: none; }
+.evmap-osm { position: absolute; right: 0; bottom: 0; padding: var(--space-hair) var(--space-sm); font-size: var(--fs-xs); color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: var(--radius-sm); pointer-events: none; }
 /* Fehlergrenze (src/components/ErrorBoundary.tsx): ruhiger Hinweis statt weißer Seite */
-.crash { margin: var(--space-3xl) auto; max-width: 520px; padding: var(--space-3xl); border-radius: var(--radius-lg); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-md); font-size: var(--fs-2xl); }
+.crash { margin: var(--space-3xl) auto; max-width: 520px; padding: var(--space-3xl); border-radius: var(--radius-lg); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-md); font-size: var(--fs-lg); }
 .crash .row { margin-top: var(--space-sm); }
 /* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
 .ev-link { display: flex; justify-content: center; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-xs); min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }

@@ -32,7 +32,7 @@ export function WeatherChip() {
             <cur.icon size={56} strokeWidth={1.6} color="var(--brass)" />
             <div className="temp">{Math.round(d.current.temp)}°</div>
             <div>
-              <div className="u-fw-bold u-fs-2xl">{cur.label}</div>
+              <div className="u-fw-bold u-fs-lg">{cur.label}</div>
               <div className="hint">Gefühlt {Math.round(d.current.feels)}°</div>
             </div>
           </div>

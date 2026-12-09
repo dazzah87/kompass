@@ -18,8 +18,8 @@
 .u-my-5 { margin-block: var(--space-md) !important; }
 
 .u-fs-sm { font-size: var(--fs-sm) !important; }
-.u-fs-base { font-size: var(--fs-base) !important; }
-.u-fs-2xl { font-size: var(--fs-2xl) !important; }
+.u-fs-md { font-size: var(--fs-md) !important; }
+.u-fs-lg { font-size: var(--fs-lg) !important; }
 .u-fw-semibold { font-weight: var(--fw-semibold) !important; }
 .u-fw-bold { font-weight: var(--fw-bold) !important; }
 .u-center { text-align: center !important; }

@@ -54,7 +54,8 @@ export function freshData() {
 export async function chooseView(page: Page, name: string) {
   await page.locator('.hdr-ctrl').waitFor();
   const tabs = page.getByRole('tablist', { name: 'Ansicht' });
-  if (await tabs.isVisible()) return tabs.getByRole('tab', { name, exact: true }).click();
+  // Nach setViewportSize rendert React die Kopfzeile erst kurz danach um: nach der Breite gehen (iPhone-Grenze 760 px wie in App.tsx), nicht nach dem, was gerade noch sichtbar ist
+  if ((page.viewportSize()?.width ?? 1180) > 760) return tabs.getByRole('tab', { name, exact: true }).click();
   await page.getByLabel('Ansicht', { exact: true }).click();
   await page.locator('.menu-item', { hasText: name }).first().click();
 }

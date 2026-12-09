@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import type { Bridge, Trip } from './vacation.ts';
+import type { Care } from './vacationCare.ts';
+import { isoWeek, planFeed, weekRows } from './vacationFeed.ts';
+
+const care = (from: string, to: string): Care => ({ name: 'Sommerferien', from, to, days: [], open: 0, gaps: [] });
+const trip = (from: string, to: string): Trip => ({ title: 'Urlaub', from, to, days: 1, shared: true, memberIds: [], workdays: 1 });
+const bridge: Bridge = { take: ['2027-05-07'], from: '2027-05-06', to: '2027-05-09', total: 4, reason: 'Christi Himmelfahrt', inSchoolHolidays: false };
+
+describe('planFeed', () => {
+  it('sortiert nach Datum; Urlaub in den Ferien steht in der Ferienkarte, sonst einzeln', () => {
+    const feed = planFeed([care('2027-07-08', '2027-08-20')], [bridge], [trip('2027-07-06', '2027-07-17'), trip('2027-03-01', '2027-03-05')], [['2027-06-14', ['Kind 1']]]);
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([['trip', '2027-03-01'], ['bridge', '2027-05-07'], ['birthday', '2027-06-14'], ['care', '2027-07-08']]);
+    expect(feed[3]!.kind === 'care' && feed[3]!.trips.map((t) => t.from)).toEqual(['2027-07-06']);
+  });
+});
+
+describe('weekRows / isoWeek', () => {
+  it('Wochen ab Montag, die den Zeitraum berühren', () => {
+    expect(weekRows('2027-07-08', '2027-07-16', 5)).toEqual([
+      ['2027-07-05', '2027-07-06', '2027-07-07', '2027-07-08', '2027-07-09'],
+      ['2027-07-12', '2027-07-13', '2027-07-14', '2027-07-15', '2027-07-16'],
+    ]);
+    expect(weekRows('2027-05-06', '2027-05-09', 7)).toHaveLength(1);
+    expect(weekRows('2027-05-06', '2027-05-09', 7)[0]![6]).toBe('2027-05-09');
+  });
+  it('ISO-Woche, auch am Jahreswechsel', () => {
+    expect(isoWeek('2027-07-08')).toBe(27);
+    expect(isoWeek('2027-01-01')).toBe(53);
+    expect(isoWeek('2026-12-31')).toBe(53);
+    expect(isoWeek('2027-01-04')).toBe(1);
+  });
+});

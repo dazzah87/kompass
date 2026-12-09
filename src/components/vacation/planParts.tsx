@@ -1,26 +1,35 @@
-// Bausteine der Planen-Seite: Datumstexte, Abschnitts-Kopf, „Eintragen“-Knopf
-import { CalendarPlus, type LucideIcon } from 'lucide-react';
+// Bausteine der Planen-Seite: Datumstexte, Datum links neben der Karte, „Eintragen für …“ (Elternteil oder gemeinsam)
+import type { Member } from '../../../shared/types';
+import { memberLabel } from '../../../shared/initial';
 import { weekday } from '../../../shared/zone';
 
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 export const short = (d: string) => `${WD[weekday(d) - 1]} ${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;
 export const range = (a: string, b: string) => (a === b ? short(a) : `${short(a)} – ${short(b)}`);
+export const dm = (d: string) => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;
 export const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
 
-export type Add = ((from: string, to: string) => void) | null;
+/** Urlaub eintragen: Formular vorbelegt; memberIds leer = gemeinsam (ganze Familie) */
+export type AddFor = ((from: string, to: string, memberIds?: string[]) => void) | null;
 
-/** Abschnitts-Kopf: Symbol in der Farbe aus der Legende, Titel groß, Anzahl als Zahl, darunter eine Zeile Zusammenfassung */
-export function PlanHead({ icon: Icon, tone, title, count, sub }: { icon: LucideIcon; tone: string; title: string; count: number; sub?: string }) {
-  return (
-    <header className={`plan-head ${tone}`}>
-      <span className="plan-ico" aria-hidden><Icon size={20} /></span>
-      <span className="plan-title"><h3>{title}</h3>{sub && <small>{sub}</small>}</span>
-      {count > 0 && <span className="plan-count" aria-label={`${count} Einträge`}>{count}</span>}
-    </header>
-  );
+/** Datum links neben einer Karte (Tag groß, Monat klein) */
+export function DateCol({ day }: { day: string }) {
+  return <div className="feed-date" aria-hidden><b>{Number(day.slice(8))}.</b><span>{MONTHS[Number(day.slice(5, 7)) - 1]!.slice(0, 3)}</span></div>;
 }
 
-export function AddBtn({ add, from, to, label }: { add: Add; from: string; to: string; label: string }) {
+/** Eintragen für: je Elternteil ein Knopf (Vorschlag hervorgehoben) und „Gemeinsam“ (beide mit den Kindern) */
+export function WhoPick({ parents, suggest, add, from, to }: { parents: Member[]; suggest?: string | null; add: AddFor; from: string; to: string }) {
   if (!add) return null;
-  return <button type="button" className="btn ghost sm plan-add" onClick={() => add(from, to)} aria-label={label}><CalendarPlus size={16} /> Eintragen</button>;
+  const when = range(from, to);
+  if (!parents.length) return <button type="button" className="btn sm" onClick={() => add(from, to)} aria-label={`Urlaub ${when} eintragen`}>Eintragen</button>;
+  return (
+    <div className="who-pick" role="group" aria-label={`Urlaub ${when} eintragen für`}>
+      {parents.map((p) => (
+        <button key={p.id} type="button" className={`btn sm${p.id === suggest ? '' : ' ghost'}`} onClick={() => add(from, to, [p.id])}
+          aria-label={`${p.name} ${when} eintragen`}>{memberLabel(p)}</button>
+      ))}
+      <button type="button" className="btn ghost sm" onClick={() => add(from, to, [])} aria-label={`Gemeinsam ${when} eintragen`}>Gemeinsam</button>
+    </div>
+  );
 }

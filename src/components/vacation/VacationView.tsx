@@ -1,15 +1,15 @@
 // Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Schulferien, Feiertage, Geburtstage),
-// „Planen“ = Urlaube, Brückentage, Geburtstage, Ferienbetreuung (ohne Zählung von Urlaubstagen, siehe Backlog).
+// „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage (ohne Zählung von Urlaubstagen, siehe Backlog).
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Allgemein → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { bridges, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
 import { holidayCare } from '../../../shared/vacationCare';
+import { planFeed } from '../../../shared/vacationFeed';
 import { addDay } from '../../../shared/zone';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { dayKey } from '../../lib/date';
-import { CareList } from './CareList';
 import { PlanList } from './PlanList';
 import { Legend, YearGrid } from './YearGrid';
 
@@ -39,6 +39,7 @@ export function VacationView() {
   }, [events.data, from, to, today]);
   const parents = useMemo(() => members.filter((m) => m.parent), [members]);
   const cares = useMemo(() => holidayCare(plan.days, plan.blocks, parents.map((m) => m.id)), [plan, parents]);
+  const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
   const add = addFor && ((a: string, b: string) => addFor(a, b));
   const title = `${fmtMonth(from)} – ${fmtMonth(months[11]!)}`;
@@ -75,8 +76,7 @@ export function VacationView() {
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
-        <PlanList trips={plan.trips} bridges={plan.bridges} blocks={plan.blocks} birthdays={plan.birthdays} members={members} add={add}
-          care={parents.length ? <CareList cares={cares} parents={parents} add={addFor} /> : undefined} />
+        <PlanList feed={feed} cares={cares} days={plan.days} members={members} parents={parents} add={addFor} />
       )}
     </div>
   );

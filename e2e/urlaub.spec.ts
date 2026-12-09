@@ -31,23 +31,27 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.ym')).toHaveCount(12);
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // Seite „Jahr“: alle zwölf Monate ohne Scrollen
     await page.getByRole('tab', { name: 'Planen' }).click();
-    await expect(page.locator('.plan-item', { hasText: 'Urlaub Ostsee' })).toContainText('gemeinsam');
-    await expect(page.locator('.plan-head', { hasText: 'Urlaube' })).not.toContainText('Urlaubstage'); // Zählung vorerst nicht (Backlog)
-    await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('22 von 32 Arbeitstagen ohne Betreuung'); // Ferienbetreuung
-    const bridge = page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' });
+    // links nur die Ferien; Urlaub in den Ferien steht in deren Karte (ohne Zählung der Urlaubstage – Backlog)
+    const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
+    await expect(summer.locator('.care-trips')).toContainText('Urlaub Ostsee');
+    await expect(summer).toContainText('22/32 Tage offen');
+    await expect(page.locator('.plan')).not.toContainText('Urlaubstage');
+    // rechts: Brückentag mit Kalendervorschau (Feiertag, der Urlaubstag, Wochenende)
+    const bridge = page.locator('.plan-side .feed-card.bridge', { hasText: 'Christi Himmelfahrt' });
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
+    await expect(bridge.locator('.mini-cal .take')).toHaveText('7');
+    await expect(bridge.locator('.mini-cal .hol')).toHaveText('6');
     await page.waitForTimeout(300);
     await page.screenshot({ path: 'test-results/urlaub-ipad.png' });
-    // Tipp eintragen: Formular als Urlaub vorbelegt, speichern ⇒ Tipp verschwindet
-    await bridge.getByRole('button', { name: /als Urlaub eintragen/ }).click();
+    // gemeinsam eintragen: Formular als Urlaub vorbelegt, speichern ⇒ Tipp verschwindet, Urlaub steht rechts
+    await bridge.getByRole('button', { name: 'Gemeinsam Fr 7.5. eintragen' }).click();
     await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
     await page.getByRole('button', { name: 'Speichern' }).click();
-    await expect(page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
+    await expect(page.locator('.feed-card.bridge', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
     // nur der neue Urlaub: mit Netz kommen echte Berliner Schuldaten dazu, z. B. „Unterrichtsfreier Tag“ am selben Freitag
-    const trip = page.locator('.plan-item', { has: page.locator('b', { hasText: /^Urlaub$/ }) });
-    await expect(trip).toContainText('Fr 7.5.');
-    await expect(trip).toContainText('Nutzer 2'); // Formular schlägt die eigene Person vor
+    const trip = page.locator('.side-line', { has: page.locator('b', { hasText: /^Urlaub$/ }) });
+    await expect(trip).toContainText('7.5.–7.5. · Familie');
   });
 
   test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {
@@ -91,7 +95,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await page.getByRole('tab', { name: 'Planen' }).click();
-    await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Tage');
+    await expect(page.locator('.side-line', { hasText: '7.6.–11.6.' })).toBeVisible();
   });
 
   test('Gleiche Tage wie der Urlaub des anderen ⇒ ein Eintrag „Urlaub gemeinsam“', async ({ page }) => {
@@ -119,18 +123,27 @@ test.describe('Urlaubsansicht', () => {
     await page.goto('/#/vacation');
     await page.getByRole('tab', { name: 'Planen' }).click();
     // Sommerferien Do 8.7. – Fr 20.8.2027 (32 Arbeitstage), Urlaub Ostsee Mo 12.7. – Sa 24.7. für alle (10 Arbeitstage)
-    const summer = page.locator('.plan-item.care', { hasText: 'Sommerferien' });
-    await expect(summer).toContainText('22 von 32 Arbeitstagen ohne Betreuung');
+    const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
+    await expect(summer).toContainText('22/32 Tage offen');
     await expect(summer.locator('.care-strip :is(.all, .one)')).toHaveCount(10);
-    await expect(summer.locator('.care-gap').first()).toContainText('offen Do 8.7. – Fr 9.7. · 2 Tage – Vorschlag: Nutzer 1');
-    await summer.getByRole('button', { name: 'Urlaub Do 8.7. – Fr 9.7. eintragen' }).click();
+    // zugeklappt nur die erste Lücke; der Vorschlag ist hervorgehoben, „Gemeinsam“ gibt es immer
+    await expect(summer.locator('.care-gap')).toHaveCount(1);
+    await expect(summer.locator('.care-gap')).toContainText('Do 8.7. – Fr 9.7.2 Tage niemand frei');
+    await expect(summer.getByRole('button', { name: 'Gemeinsam Do 8.7. – Fr 9.7. eintragen' })).toBeVisible();
+    const suggested = summer.getByRole('button', { name: 'Nutzer 1 Do 8.7. – Fr 9.7. eintragen' });
+    await expect(suggested).not.toHaveClass(/ghost/);
+    // aufgeklappt: Kalender (Mo–Fr je Woche) und alle Lücken
+    await summer.getByRole('button', { name: 'Sommerferien: Kalender und alle Lücken zeigen' }).click();
+    await expect(summer.locator('.mini-cal')).toBeVisible();
+    expect(await summer.locator('.care-gap').count()).toBeGreaterThan(1);
+    await suggested.click();
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
     await page.getByRole('button', { name: 'Speichern' }).click();
-    await expect(summer).toContainText('20 von 32 Arbeitstagen ohne Betreuung');
+    await expect(summer).toContainText('20/32 Tage offen');
     await page.screenshot({ path: 'test-results/ferienbetreuung-ipad.png' });
   });
 
-  test('Pfeile springen einen Monat; Abschnitte rechts mit Symbol, großem Titel und Anzahl', async ({ page }) => {
+  test('Pfeile springen einen Monat; Planen: Ferien je Monat, rechts Überblick und Brückentage', async ({ page }) => {
     await prepare();
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
@@ -142,8 +155,8 @@ test.describe('Urlaubsansicht', () => {
     await page.getByLabel('Einen Monat zurück').click();
     await expect(first).toHaveText(before);
     await page.getByRole('tab', { name: 'Planen' }).click();
-    const head = page.locator('.plan-head', { hasText: 'Urlaube' });
-    await expect(head.locator('.plan-ico svg')).toBeVisible();
-    expect(await head.locator('h3').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17);
+    await expect(page.locator('.feed-month').first()).toBeVisible();
+    await expect(page.locator('.plan-side h3', { hasText: 'Ferienbetreuung' })).toBeVisible();
+    await expect(page.locator('.plan-side h3', { hasText: 'Legende' })).toBeVisible();
   });
 });

@@ -27,7 +27,7 @@ export function normalizeReminders(v: unknown): ReminderPrefs {
   };
 }
 
-export const leadLabel = (lead: number) => (lead === 0 ? 'Zum Beginn' : lead < 60 ? `${lead} Min. vorher` : `${lead / 60} Std. vorher`);
+export const leadLabel = (lead: number) => (lead === 0 ? 'Zu Beginn' : lead < 60 ? `${lead} Min. vorher` : `${lead / 60} Std. vorher`);
 
 export interface ReminderUser { id: string; memberId: string | null; reminders: ReminderPrefs }
 export interface DueReminder { userId: string; event: CalendarEvent }

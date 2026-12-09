@@ -29,7 +29,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
       <button type="button" className="more-toggle press" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         <b>Mehr</b>
-        <span className="hint">{summary || (isRemote ? 'Ort, Notiz' : 'Wiederholen, Ort, Notiz')}</span>
+        <span className="hint">{summary || (isRemote ? 'Ort, Notiz' : toRemote ? 'Wiederholen, Ort, Notiz' : 'Wiederholen, Erinnerung, Ort, Notiz')}</span>
       </button>
       {open && (
         <div className="more-body">
@@ -66,7 +66,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
             </label>
           )}
           {!toRemote && !isRemote && (
-            <Field label="Erinnerung aufs Handy">
+            <Field label={<>Erinnerung aufs Handy<small className="hint"> – an alle, für die der Termin gilt</small></>}>
               <select value={reminderValue(f.reminders, f.allDay)} onChange={(e) => set({ reminders: reminderFromValue(e.target.value) })}>
                 {reminderOptions(f.allDay).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>

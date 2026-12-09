@@ -64,7 +64,7 @@ test.describe('Erinnerung je eigenem Termin', () => {
       const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
       const title = `Elternabend ${name}`;
       await dlg.getByLabel('Titel').fill(title);
-      await dlg.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+      await dlg.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
       const pick = dlg.getByLabel('Erinnerung aufs Handy');
       await expect(pick).toHaveValue(''); // wie eingestellt
       await pick.selectOption({ label: '1 Tag vorher' });

@@ -60,7 +60,7 @@ export function ReminderSettings() {
           </button>
         </SetRow>
       )}
-      <SetRow title="Wann" hint="Vor Terminbeginn (nicht ganztägig)">
+      <SetRow title="Wann" hint="Vor Terminen mit Uhrzeit – einzelne Termine: unter „Mehr“ im Termin">
         <select className="inline-input" aria-label="Vorlauf" value={r.lead} onChange={(e) => prefs.mutate({ ...r, lead: Number(e.target.value) })}>
           {REMINDER_LEADS.map((l) => <option key={l} value={l}>{leadLabel(l)}</option>)}
         </select>

@@ -358,7 +358,7 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     await page.getByLabel('Neu', { exact: true }).click();
     await page.locator('.menu-item').first().click();
-    await page.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    await page.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
     const pause = page.getByRole('switch', { name: 'In den Schulferien pausieren' });
     await expect(pause).toHaveCount(0);
     await page.locator('select').first().selectOption('weekly');
@@ -373,7 +373,7 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     await page.getByLabel('Neu', { exact: true }).click();
     await page.locator('.menu-item').first().click();
-    await page.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    await page.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
     const joy = page.getByRole('switch', { name: 'Vorfreude' });
     await expect(joy).not.toBeChecked();
     await joy.click();

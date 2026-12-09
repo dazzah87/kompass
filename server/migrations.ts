@@ -89,6 +89,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   43: (db) => {
     db.featureUse = {};
   },
+  // Sterne mit Augenmaß: „Ohne Stern weiterführen“ (Todo.noStar, optional, fehlt = mit Stern) und Wochenziel je Kind
+  // (settings.todos.weekGoals, normalizeSettings legt {} an). Nichts umzustellen – die höhere Version schützt den Rückweg
+  // (eine ältere Version würde beides still verwerfen und wieder Sterne vergeben).
+  44: () => {},
 };
 
 export function migrate(raw: Old): Db {

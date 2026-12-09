@@ -8,6 +8,7 @@ import { RewardsSettings } from './RewardsSettings';
 import { SchoolSettings } from './SchoolSettings';
 import { StarsSettings } from './StarsSettings';
 import { WallSettings } from './WallSettings';
+import { WeekGoalSettings } from './WeekGoalSettings';
 
 export function KidsSettings() {
   const { settings: s, me } = useApp();
@@ -34,6 +35,7 @@ export function KidsSettings() {
         )}
       </Card>
       {t.kidDay && t.rewards && <RewardsSettings />}
+      {t.kidDay && me.role !== 'display' && <WeekGoalSettings />}
       {t.kidDay && me.role !== 'display' && <StarsSettings />}
       {me.role !== 'display' && <WallSettings />}
       {s.features.school && <SchoolSettings />}

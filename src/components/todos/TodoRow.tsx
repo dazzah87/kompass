@@ -21,7 +21,7 @@ export function useTodoDelete(t: Todo) {
   const undo = useUndo();
   return () => undo.later(`todo:${t.id}`, `„${t.title}“ gelöscht`, () => remove.mutateAsync(t.id),
     // schon endgueltig geloescht (App kurz verlassen): neu anlegen, Erledigt-Status uebernehmen
-    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind, routine: t.routine ?? null })
+    () => add.mutateAsync({ title: t.title, list: t.list, memberId: t.memberId, repeat: t.repeat, remind: t.remind, routine: t.routine ?? null, ...(t.noStar ? { noStar: true } : {}) })
       .then((n) => { if (t.done) toggle.mutate({ id: n.id, done: true }); }));
 }
 
@@ -51,12 +51,13 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
           role={canManage ? 'button' : undefined} tabIndex={canManage ? 0 : undefined} aria-label={canManage ? `„${t.title}“ bearbeiten` : undefined}
           onKeyDown={canManage ? (e) => { if (e.key === 'Enter') setEdit(true); } : undefined}>
           {t.title}
-          {((showMember && m) || t.repeat !== 'none' || t.remind || routine) && (
+          {((showMember && m) || t.repeat !== 'none' || t.remind || routine || t.noStar) && (
             <div className="meta">
               {showMember && m && <span className="who"><Avatar member={m} size={18} /> {m.name}</span>}
               {t.repeat !== 'none' && <span><Repeat size={12} className="u-ic-inline" /> {TODO_REPEAT_LABEL[t.repeat]}</span>}
               {routine && <span><Clock size={12} className="u-ic-inline" /> {later && routine.from ? `ab ${routine.from}` : routine.name}</span>}
               {t.remind && <span><Bell size={12} className="u-ic-inline" /> {remindLabel(t)}</span>}
+              {t.noStar && <span>Ohne Stern</span>}
             </div>
           )}
         </div>

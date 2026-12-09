@@ -44,10 +44,9 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 ## Später (nach Nutzen sortiert)
 
 ### 1. Fürs Wand-Display im Alltag
-- **Größere Schrift fürs Wand-iPad** (Einstellungen → Anzeige, nur dieses Gerät): aus drei Metern lesbar.
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 - **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“.
-- **Schriftskala** (5 Größen) statt 13 Stufen: Seit Audit F10 nutzt alles die Stufen `--fs-*` aus `src/styles/theme.css` (geprüft von `src/styles/scale.test.ts`) – zusammenlegen geht jetzt dort zentral; am Wand-iPad mindestens 14 px.
+- **Schriftskala** (5 Größen) statt 13 Stufen: Seit Audit F10 nutzt alles die Stufen `--fs-*` aus `src/styles/theme.css` (geprüft von `src/styles/scale.test.ts`) – zusammenlegen geht jetzt dort zentral. Eine eigene größere Schrift fürs Wand-iPad (Audit C4) wird bewusst nicht umgesetzt.
 
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.

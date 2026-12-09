@@ -99,6 +99,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - Neue Browser-Tests: Änderung am Handy erscheint live am Wand-iPad; Ziehen mit Konflikt. Rückgängig-Tests ohne 6,5 s echtes Warten, „ist nicht da“-Prüfungen erst nach sichtbarem Signal. Test, dass der minütliche Zeitgeber Fehler der Erinnerungsprüfung meldet.
 - „Für wen?“ wird für Kalender-Links und verbundene Konten an einer Stelle angewendet (`chosenPeople`).
 - Feste Abstände und Schriftgrößen aus Inline-Styles in Hilfsklassen mit den Design-Werten (`src/styles/utils.css`).
+- **Eltern-PIN als ein Modul** (`server/parentPin.ts`): festlegen, löschen, entsperren, Stand und Sperre an einer Stelle; die Route übersetzt nur noch. PIN-Zähler der Bremse am Merkmal statt am Namen erkannt, Hash-Erneuern mit dem Login geteilt. Verhalten unverändert.
 - `shared/settings.ts` und `server/migrations.ts` geteilt (Aufbau/Standardwerte bzw. abgeschlossene Schritte 1–20 in eigenen Dateien).
 
 ## 0.4.0 – 2026-12-08

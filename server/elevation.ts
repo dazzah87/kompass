@@ -35,8 +35,6 @@ export function keepAliveElevation(sessionId: string, now = Date.now()): number 
 }
 /** PIN geändert oder gelöscht ⇒ jeder laufende Eltern-Modus endet sofort (die alte PIN soll nichts mehr offen halten) */
 export const lockAllElevations = () => { until.clear(); since.clear(); };
-/** Nur für Tests */
-export const resetElevation = lockAllElevations;
 
 /** Wand-iPad ohne Eltern-Modus? (Eltern-Logins sind nie betroffen) */
 export const lockedWall = (user: { role: string }, session: { id: string }) => user.role === 'display' && elevatedUntil(session.id) === null;

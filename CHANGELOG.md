@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **„Mein Tag“ – „Alles geschafft“ leise:** Beim Abhaken der letzten Aufgabe regnet es nur noch Sterne, das Lob wird nicht mehr laut gesprochen (der Knopf „Vorlesen“ sagt es weiterhin). Mehr Bewegung: Beim Abhaken hüpft das Bild und der Haken springt herein, der Stern oben funkelt ab und zu, das Stufen-Symbol schwebt leicht (alles aus bei „Bewegung reduzieren“).
 - **„Mein Tag“ – Expedition quer:** Die Karte ist breiter, der Weg läuft waagrecht und geschwungen zum Wischen; beim Öffnen steht die eigene Station ganz links. Kommende Stationen zeigen ihren festen Wert („ab 30 ⭐“) statt herunterzuzählen. Die Stufen erzählen jetzt einen Weg – an Land (Entdecker bis Gipfelstürmer), auf dem Meer (Kapitän bis Tiefseetaucher), in den Himmel (Sternengucker, Astronaut, Weltraumentdecker); die Sternzahlen der Stufen bleiben gleich, niemand wird zurückgestuft.
 - **„Mein Tag“ – Sterne sammeln:** Beim Abhaken fliegt der Stern von der Karte zur Sternzahl oben, die kurz hüpft. Ist die letzte Aufgabe geschafft, regnet es Sterne und Kompass lobt laut (kein Extra-Stern). Die Stufe öffnet beim Antippen die „Expedition“: alle Stufen als Weg mit „Du bist hier“ und „noch N ⭐“; Antippen einer Station liest sie vor. Stufe, Balken und „Diese Woche“ sind größer und aus der Ferne lesbar. Bei „Bewegung reduzieren“ ohne Flug und Regen.
 - **„Mein Tag“ – Expedition:** Die Stationen liegen auf einem geschwungenen Weg (bis „Du bist hier“ in der Farbe des Kindes), Symbole lassen sich am iPad nicht mehr herausziehen. Nach dem Schließen hat das Stufen-Feld keinen zweiten dunklen Rahmen mehr.
@@ -25,6 +26,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ### Optik und Bedienung
 - **Kein dunkler Rahmen nach „Speichern“:** Wer am iPad einen Eintrag antippt, ihn bearbeitet und speichert, sieht danach keinen dunklen Rahmen mehr um den Eintrag. Mit angeschlossener Tastatur bleibt der Rahmen als Orientierung.
+- **Menüs schließen beim zweiten Tippen:** Wetter, „Neu“, „Mehr“, Ansicht wählen, „Mein Tag“ (Wer bist du?) und die Sammelkarte „N Termine“ klappen wieder zu, wenn man nochmal auf ihren Knopf tippt – vorher ging das nur durch Tippen daneben.
 - **Raster nach den Terminen:** Die Woche zeigt nicht mehr fest 6–22 Uhr, sondern die „Immer sichtbaren Uhrzeiten“ (neu 8–18 Uhr, Einstellungen → Kalender) und erweitert sie von selbst, wenn Termine früher oder später liegen; die Stunden füllen die Höhe. Wer die Zeiten selbst geändert hatte, behält sie. Im Monat werden volle Tage einzeilig, bevor „+N“ kommt.
 - **„Mein Tag“ wieder da:** Kinder zählen wieder als Kinder, auch wenn kein Login mit einer Person verknüpft ist (seit dem Morgen des 9.12. fehlten dann „Mein Tag“, Sterne und Stundenplan).
 - **Erinnerungen nennen das Kind:** Termin- und Aufgaben-Erinnerungen für Kinder sagen, für wen („in 15 Min. · 14:30 Uhr · für Nutzer 3“); Aufgaben heißen „Noch offen (seit 18:00 Uhr)“. Eigene Termine der Eltern bleiben ohne Namen.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from './types.ts';
-import { deviceName, dueReminders, eventWindow, forKids, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
+import { deviceName, sessionLabel, sessionName, dueReminders, eventWindow, forKids, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
 
 const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
   id: 'e1', title: 'Zahnarzt', start: '2026-03-10T13:30:00.000Z', end: '2026-03-10T14:00:00.000Z', allDay: false,
@@ -162,5 +162,21 @@ describe('Erinnerung je Termin (B8)', () => {
     expect(reminderMessage(day, Date.parse('2026-03-10T17:00:00.000Z'), 'Europe/Berlin').body).toBe('morgen · ganztägig · Schule');
     expect(reminderMessage(day, Date.parse('2026-03-09T17:00:00.000Z'), 'Europe/Berlin').body).toBe('übermorgen · ganztägig · Schule');
     expect(reminderMessage(ev({ start: '2026-03-14', allDay: true }), Date.parse('2026-03-10T17:00:00.000Z'), 'Europe/Berlin').body).toBe('Samstag · ganztägig');
+  });
+});
+
+describe('sessionName', () => {
+  it('zeigt das Gerät statt des Browser-Texts', () => {
+    expect(sessionName('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15')).toBe('iPhone');
+    expect(sessionName('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')).toBe('Browser');
+    expect(sessionName('')).toBe('Browser');
+  });
+});
+
+describe('sessionLabel', () => {
+  it('gemeldetes Gerät vor gespeichertem Namen, alte Browser-Texte lesbar', () => {
+    expect(sessionLabel({ name: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKi', device: 'iPad' })).toBe('iPad');
+    expect(sessionLabel({ name: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) App' })).toBe('iPhone');
+    expect(sessionLabel({ name: 'iPhone', device: 'Gerät' })).toBe('iPhone');
   });
 });

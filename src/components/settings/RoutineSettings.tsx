@@ -1,6 +1,6 @@
 // Reiter „Aufgaben“ → Routinen: Gruppen wie Morgen-/Abendroutine; mit Uhrzeit erscheinen ihre Aufgaben erst ab dann.
 import { Plus, Trash2 } from 'lucide-react';
-import { MAX_ROUTINES, newRoutine, type Routine } from '../../../shared/routines';
+import { MAX_ROUTINES, newRoutine, suggestUntil, type Routine } from '../../../shared/routines';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { useUndo } from '../../useUndo';
@@ -19,7 +19,7 @@ export function RoutineSettings() {
     undo.after(`„${r.name}“ gelöscht`, () => put(list));
   };
   return (
-    <Card title="Routinen" hint="Aufgaben zu Gruppen zusammenfassen, z. B. morgens und abends. Mit Uhrzeit erscheinen die Aufgaben einer Routine ab dann – bis die nächste Routine beginnt (z. B. Abendroutine 18:00 bis 05:00).">
+    <Card title="Routinen" hint="Aufgaben zu Gruppen zusammenfassen, z. B. morgens und abends. Mit Uhrzeit erscheinen die Aufgaben einer Routine ab dann – bis zu ihrem Ende oder bis die nächste Routine beginnt (z. B. Morgenroutine 05:00 bis 12:00). Was bis dahin nicht geschafft ist, verschwindet still bis zum nächsten Tag.">
       {list.map((r) => (
         <div className="set-row routine-row" key={r.id}>
           <div className="field grow">
@@ -30,6 +30,12 @@ export function RoutineSettings() {
             <Switch on={!!r.from} onChange={(v) => change(r.id, { from: v ? '06:00' : null })} label={`${r.name}: erst ab Uhrzeit`} />
             {r.from ? <>ab <input className="inline-input" type="time" step={300} value={r.from} onChange={(e) => e.target.value && change(r.id, { from: e.target.value })} aria-label={`${r.name} ab`} /></> : 'immer'}
           </span>
+          {r.from && (
+            <span className="hour-range">
+              <Switch on={!!r.until} onChange={(v) => change(r.id, { until: v ? suggestUntil(r.from!) : null })} label={`${r.name}: mit Ende`} />
+              {r.until ? <>bis <input className="inline-input" type="time" step={300} value={r.until} onChange={(e) => e.target.value && change(r.id, { until: e.target.value })} aria-label={`${r.name} bis`} /></> : 'bis zur nächsten'}
+            </span>
+          )}
           <button type="button" className="btn ghost icon" onClick={() => remove(r)} aria-label={`${r.name} löschen`}><Trash2 size={20} /></button>
         </div>
       ))}

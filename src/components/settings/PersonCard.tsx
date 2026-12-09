@@ -16,8 +16,9 @@ import { ColorPicker, EmojiPicker } from './ColorPicker';
 import { PhotoPicker } from './PhotoPicker';
 import { useUndo } from '../../useUndo';
 
-/** Eine Person: Name, Emoji, Lieblingsfarbe, Login-Status; Anzahl verbundener Kalender (verbinden: Reiter „Kalender“) */
-export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void }) {
+/** Eine Person: Name, Emoji, Lieblingsfarbe, Login-Status; Anzahl verbundener Kalender (verbinden: Reiter „Kalender“).
+ *  own = eigenes Profil unter Konto: ohne „Person entfernen“ (das geht nur unter Familie) */
+export function PersonCard({ m, login, defaultOpen = false, onCreateLogin, own = false }: { m: Member; login?: string; defaultOpen?: boolean; onCreateLogin?: () => void; own?: boolean }) {
   const { members, isAdmin, canManage, settings } = useApp();
   const plans = useTimetables();
   const hasPlan = (plans.data ?? []).some((p) => p.memberId === m.id);
@@ -59,9 +60,11 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin }: { m
             {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
             {canManage && settings.features.school && (hasPlan || isKidAmong(m, members, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
             <span className="grow" />
-            <button className="btn danger sm" onClick={remove}>
-              <Trash2 size={15} /> Person entfernen
-            </button>
+            {!own && (
+              <button className="btn danger sm" onClick={remove}>
+                <Trash2 size={15} /> Person entfernen
+              </button>
+            )}
           </div>
         </div>
       )}

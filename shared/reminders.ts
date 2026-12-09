@@ -119,3 +119,11 @@ export function deviceName(ua: string): string {
   if (/Windows/.test(ua)) return 'Windows';
   return 'Gerät';
 }
+
+/** Angemeldete Geräte: gespeicherter Browser-Text ⇒ „iPhone“, „iPad“ … statt „Mozilla/5.0 (…“; Unbekanntes ⇒ „Browser“ */
+export const sessionName = (ua: string) => { const d = deviceName(ua); return d === 'Gerät' ? 'Browser' : d; };
+
+/** Name einer Browser-Sitzung in „Angemeldete Geräte“: das Gerät, das die App meldet; sonst aus dem Namen
+ *  (alte Sitzungen speicherten den Browser-Text gekürzt auf 60 Zeichen – iPads hießen dort noch „Macintosh“) */
+export const sessionLabel = (s: { name: string; device?: string | null }) =>
+  s.device && s.device !== 'Gerät' ? s.device : s.name.startsWith('Mozilla/') ? sessionName(s.name) : s.name;

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow, routineDay } from './routines';
+import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow, routineDay, suggestUntil } from './routines';
 import { slotOf } from './kidday';
 import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
 
-const R = DEFAULT_ROUTINES; // Morgenroutine ab 05:00, Abendroutine ab 18:00
+const R = DEFAULT_ROUTINES; // Morgenroutine 05:00 bis 12:00, Abendroutine ab 18:00
 
 describe('Routinen', () => {
-  it('jede Routine nur in ihrem Zeitfenster: Morgenroutine 05:00–17:59, Abendroutine 18:00–04:59', () => {
+  it('jede Routine nur in ihrem Zeitfenster: Morgenroutine 05:00–11:59, Abendroutine 18:00–04:59', () => {
     const evening = { routine: 'evening' }, morning = { routine: 'morning' };
-    for (const [time, m, e] of [['04:59', false, true], ['05:00', true, false], ['17:59', true, false], ['18:00', false, true], ['23:59', false, true], ['00:00', false, true]] as const) {
+    for (const [time, m, e] of [['04:59', false, true], ['05:00', true, false], ['11:59', true, false], ['12:00', false, false], ['17:59', false, false], ['18:00', false, true], ['23:59', false, true], ['00:00', false, true]] as const) {
       expect([time, routineDue(morning, R, time), routineDue(evening, R, time)]).toEqual([time, m, e]);
     }
     expect(routineDue({ routine: null }, R, '00:00')).toBe(true);
@@ -28,6 +28,22 @@ describe('Routinen', () => {
     expect(inWindow('10:00', { from: '18:00', end: '05:00' })).toBe(false);
   });
 
+  it('eigenes Ende kürzt das Fenster, verlängert es aber nie über die nächste Routine', () => {
+    const m = (until: string | null) => ({ id: 'morning', name: 'Morgenroutine', from: '05:00', until });
+    const ev = R[1]!;
+    expect(routineWindow(m('09:00'), [m('09:00'), ev])).toEqual({ from: '05:00', end: '09:00' });
+    expect(routineWindow(m(null), [m(null), ev])).toEqual({ from: '05:00', end: '18:00' }); // ohne Ende wie bisher
+    expect(routineWindow(m('20:00'), [m('20:00'), ev])).toEqual({ from: '05:00', end: '18:00' }); // nach der Abendroutine: zählt nicht
+    expect(routineWindow(m('05:00'), [m('05:00'), ev])).toEqual({ from: '05:00', end: '18:00' }); // Ende = Beginn: zählt nicht
+    // Abendroutine über Mitternacht bis 21:30
+    const e2 = { ...ev, until: '21:30' };
+    expect(routineDue({ routine: 'evening' }, [m(null), e2], '21:00')).toBe(true);
+    expect(routineDue({ routine: 'evening' }, [m(null), e2], '22:00')).toBe(false);
+    // Nach dem Ende nicht „gerade dran“, aber auch kein Abhaken nötig: Tag der Aufgabe bleibt an „ab“ gebunden
+    expect(routineDayOffset({ routine: 'morning' }, R)).toBe(5 * 60);
+    expect([suggestUntil('05:00'), suggestUntil('22:30')]).toEqual(['08:00', '01:30']);
+  });
+
   it('Tag einer Routine beginnt zu ihrer Uhrzeit; wechselnde Routine erkennbar', () => {
     expect(routineDayOffset({ routine: 'evening' }, R)).toBe(18 * 60);
     expect(routineDayOffset({ routine: null }, R)).toBe(0);
@@ -45,6 +61,9 @@ describe('Routinen', () => {
     expect(normalizeRoutines('x')).toBeUndefined();
     expect(normalizeRoutines([{ id: 'a', name: ' Mittag ', from: '25:00' }, { id: 'a', name: 'doppelt' }, { id: 'b', name: '' }, { id: 'B!', name: 'x' }, null]))
       .toEqual([{ id: 'a', name: 'Mittag', from: null }]);
+    // Ende nur mit Beginn und nur als Uhrzeit
+    expect(normalizeRoutines([{ id: 'a', name: 'A', from: '06:00', until: '08:30' }, { id: 'b', name: 'B', from: null, until: '08:30' }, { id: 'c', name: 'C', from: '06:00', until: 'x' }])!.map((r) => r.until))
+      .toEqual(['08:30', undefined, undefined]);
     const many = Array.from({ length: 9 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, from: '07:30' }));
     expect(normalizeRoutines(many)).toHaveLength(MAX_ROUTINES);
     expect(newRoutine(R)).toMatchObject({ id: expect.stringMatching(/^r-[0-9a-f]{10}$/), name: 'Routine 3', from: null });

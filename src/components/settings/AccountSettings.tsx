@@ -37,7 +37,7 @@ export function AccountSettings() {
           <span className="role">{ROLE_LABEL[me.role]}</span>
         </div>
       </Card>
-      {myPerson && <Card title="Mein Profil" hint="Kalender verbindest du unter „Kalender“."><PersonCard m={myPerson} login={me.username} defaultOpen /></Card>}
+      {myPerson && <Card title="Mein Profil" hint="Kalender verbindest du unter „Kalender“."><PersonCard m={myPerson} login={me.username} defaultOpen own /></Card>}
       <PhoneSetup /> {/* auch am Wand-Display: dort zeigt man den Code meistens */}
       {canEdit && <ReminderSettings />}
       {canEdit && (

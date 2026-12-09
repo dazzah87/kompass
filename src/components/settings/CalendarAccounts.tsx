@@ -32,6 +32,8 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
   const full = used >= MAX_CALENDARS_PER_MEMBER;
   const close = () => setMode(null);
   const missing = status.data && (!status.data.google || !status.data.microsoft);
+  // Anbieter ohne eingerichteten Zugang (nur lesen) – der Hinweis oben verspricht dann nur, was für alle gilt
+  const readOnlyNames = status.data ? [!status.data.google && 'Google', !status.data.microsoft && 'Outlook'].filter(Boolean).join(' und ') : '';
 
   return (
     <div>
@@ -42,7 +44,9 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
       {full && <p className="hint">Maximal {MAX_CALENDARS_PER_MEMBER} Konten pro Person erreicht.</p>}
       {mode === 'choose' && (
         <div className="note form-box">
-          <p className="hint">Termine erscheinen hier und neue Termine aus Kompass landen direkt im Kalender – auch am Handy.</p>
+          <p className="hint">{missing
+            ? 'Termine erscheinen hier in deiner Farbe. Bei iCloud und CalDAV landen neue Termine aus Kompass auch direkt in deinem Kalender – auch am Handy.'
+            : 'Termine erscheinen hier und neue Termine aus Kompass landen direkt im Kalender – auch am Handy.'}</p>
           <div className="connect-grid">
             <ConnectButton ok={status.data?.google} href={api.connectUrl('google', memberId)} onReadOnly={() => readOnly('google')} label="Google / Gmail" cls="google" short="G" />
             <ConnectButton ok={status.data?.microsoft} href={api.connectUrl('microsoft', memberId)} onReadOnly={() => readOnly('outlook')} label="Outlook / Hotmail" cls="outlook" short="O" />
@@ -51,15 +55,16 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
           </div>
           {missing && (
             <p className="hint">
-              „nur lesen“ = Termine erscheinen in Kompass, neue Termine aus Kompass landen aber noch nicht in Google/Outlook.
-              Für Lesen + Schreiben {isAdmin
+              „nur lesen“: Termine aus {readOnlyNames} erscheinen in Kompass, neue Termine aus Kompass landen aber nicht dort.
+              Damit sie auch dort landen, {isAdmin
                 ? <>einmalig den Zugang einrichten: <a href={`${REPO_URL}/blob/main/docs/SYNC.md`} target="_blank" rel="noreferrer">Anleitung</a> (Weiterleitungs-Adressen <code>{status.data!.redirect.google}</code> und <code>{status.data!.redirect.microsoft}</code>).</>
-                : 'muss der Admin einmalig einen Zugang einrichten.'}
+                : 'muss der Verwalter einmalig einen Zugang einrichten.'}
             </p>
           )}
           <div className="row">
             <button className="btn ghost sm" onClick={() => readOnly('ics')}><Link2 size={15} /> Anderer Kalender-Link</button>
-            <button className="btn ghost sm" onClick={close}>Abbrechen</button>
+            {/* In der Ersteinrichtung schließt „Fertig“ unten – ein zweiter Ausgang im Kasten verwirrt nur */}
+            {!startOpen && <button className="btn ghost sm" onClick={close}>Abbrechen</button>}
           </div>
         </div>
       )}

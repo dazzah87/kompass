@@ -3,6 +3,7 @@
 import { normalizeReminders } from '../shared/reminders.ts';
 import { normalizeSettings } from '../shared/settings.ts';
 import { SOFT_TO_STRONG } from '../shared/palette.ts';
+import { MORNING_UNTIL } from '../shared/routines.ts';
 import { kindFromText } from '../shared/problems.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, type Db } from './schema.ts';
@@ -102,6 +103,12 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Nichts umzustellen –
   // die höhere Version schützt den Rückweg (eine ältere Version würde die weiteren Personen still verwerfen).
   46: () => {},
+  // Routinen mit Ende (Routine.until, optional): Die Morgenroutine stand bis 18:00 offen da. Sie endet jetzt um 12:00 –
+  // nur, wo sie noch ab ihrer Uhrzeit gilt; ohne Uhrzeit oder andere Routinen bleibt alles wie es war.
+  47: (db) => {
+    const morning = db.settings?.todos?.routines?.find((r) => r.id === 'morning');
+    if (morning?.from && morning.until === undefined) morning.until = MORNING_UNTIL;
+  },
 };
 
 export function migrate(raw: Old): Db {

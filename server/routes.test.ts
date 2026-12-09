@@ -187,25 +187,14 @@ describe('Aufgaben & Listen', () => {
   });
 });
 
-describe('Essensplan', () => {
-  it('setzen, lesen, leeren', async () => {
-    await send('PUT', '/meals/2026-12-04/dinner', { title: 'Pizza' });
-    expect((await get('/meals?from=2026-12-01&to=2026-12-07')).json).toEqual([{ date: '2026-12-04', slot: 'dinner', title: 'Pizza' }]);
-    await send('PUT', '/meals/2026-12-04/dinner', { title: '' });
-    expect((await get('/meals')).json).toEqual([]);
-    expect((await send('PUT', '/meals/2026-02-30/dinner', { title: 'x' })).status).toBe(400);
-    expect((await send('PUT', '/meals/2026-12-04/snack', { title: 'x' })).status).toBe(400);
-  });
-});
-
 describe('Suche', () => {
   it('verlangt 2 Zeichen und findet in allen Bereichen (alle Wörter müssen passen)', async () => {
     expect((await get('/search?q=a')).status).toBe(400);
-    await send('PUT', '/meals/2026-12-04/dinner', { title: 'Spätzle mit Soße' });
+    await send('POST', '/todos', { title: 'Spätzle mit Soße', list: 'todo' });
     await send('POST', '/todos', { title: 'Soße kaufen', list: 'shopping' });
     const r = (await get('/search?q=sosse spatzle')).json;
-    expect(r.meals).toHaveLength(1);
-    expect(r.todos).toHaveLength(0);
+    expect(r.todos).toHaveLength(1);
+    expect(r.meals).toBeUndefined();
   });
 });
 

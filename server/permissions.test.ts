@@ -99,8 +99,6 @@ const ROUTES: Record<string, Level> = {
   'PATCH /api/contacts/:id': 'manage',
   'DELETE /api/contacts/:id': 'manage',
   'POST /api/todos/clear-done': 'wall', // aufräumen: am Wand-iPad nur mit Eltern-PIN
-  'GET /api/meals': 'any',
-  'PUT /api/meals/:date/:slot': 'wall',
   'GET /api/search': 'any',
   'GET /api/admin/backup': 'admin',
   'GET /api/problems': 'manage', // Sicherung darin nur für Admins (server/problems.ts)

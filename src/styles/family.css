@@ -16,7 +16,7 @@
 .contact-card b { font-size: var(--fs-md); }
 .contact-phone { font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .contact-card small { color: var(--muted); font-weight: var(--fw-semibold); }
-.contact-group.emergency .contact-card { box-shadow: inset 4px 0 0 var(--brass); }
+.contact-group.emergency .contact-card { box-shadow: inset var(--stripe-l) 0 0 var(--brass); }
 .contacts-empty { align-items: center; gap: var(--space-sm); }
 .icon-pick { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .icon-pick .chip-btn.emoji { font-size: var(--fs-xl); min-width: 44px; padding: 0 var(--space-sm); }

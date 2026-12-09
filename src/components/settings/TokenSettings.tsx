@@ -17,7 +17,7 @@ export function TokenSettings() {
     <Card title="API-Schlüssel" hint="Für die iOS-App und Kurzbefehle; gilt für dein Login. Entfernen unter Konto → Angemeldete Geräte (🔑).">
       <form className="addbar u-mt-0" onSubmit={(e) => { e.preventDefault(); tok.mutate(); }}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, z. B. Kurzbefehle iPhone" aria-label="Name des Schlüssels" maxLength={60} />
-        <button className="btn" type="submit"><KeyRound size={18} /> Erzeugen</button>
+        <button className="btn" type="submit"><KeyRound size={20} /> Erzeugen</button>
       </form>
       {tok.isError && <div className="note err">{errMsg(tok.error)}</div>}
       {token && (

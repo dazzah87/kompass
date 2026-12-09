@@ -17,8 +17,8 @@ function Details({ c }: { c: Contact }) {
     <span className="grow">
       <b>{c.name}</b>
       <span className="contact-phone">{c.phone}</span>
-      {c.hours && <span className="contact-line"><Clock size={15} aria-hidden /><span>{c.hours}</span></span>}
-      {c.address && <span className="contact-line"><MapPin size={15} aria-hidden /><span>{c.address}</span></span>}
+      {c.hours && <span className="contact-line"><Clock size={16} aria-hidden /><span>{c.hours}</span></span>}
+      {c.address && <span className="contact-line"><MapPin size={16} aria-hidden /><span>{c.address}</span></span>}
       {c.note && <small>{c.note}</small>}
       {who && <small className="contact-who">für {who}</small>}
     </span>
@@ -43,7 +43,7 @@ export function ContactsView() {
     <div className="contacts">
       {canManage && (
         <div className="contacts-bar">
-          <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={18} /> Nummer eintragen</button>
+          <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={20} /> Nummer eintragen</button>
           {presets.map((p) => (
             <button key={p.phone} type="button" className="btn ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
               <Plus size={16} /> {contactIcon(p)} {p.name} ({p.phone})
@@ -64,7 +64,7 @@ export function ContactsView() {
             {items.map((c) => canManage
               ? (
                 <button key={c.id} type="button" className="contact-card press" onClick={() => setEdit(c)} title="Ändern">
-                  <span className="contact-ico" aria-hidden>{contactIcon(c)}</span><Details c={c} /><Pencil size={18} className="contact-pen" aria-label="ändern" />
+                  <span className="contact-ico" aria-hidden>{contactIcon(c)}</span><Details c={c} /><Pencil size={20} className="contact-pen" aria-label="ändern" />
                 </button>
               )
               : <div key={c.id} className="contact-card"><span className="contact-ico" aria-hidden>{contactIcon(c)}</span><Details c={c} /></div>)}

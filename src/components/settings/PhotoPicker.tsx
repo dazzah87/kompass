@@ -35,7 +35,7 @@ export function PhotoPicker({ member }: { member: Member }) {
       <button type="button" className="btn ghost sm" disabled={busy} onClick={() => input.current?.click()}>
         <Camera size={16} /> {busy ? 'Einen Moment …' : member.photo ? 'Foto ändern' : 'Foto wählen'}
       </button>
-      {member.photo && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => run(() => api.deletePhoto(member.id))}><Trash2 size={15} /> Entfernen</button>}
+      {member.photo && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => run(() => api.deletePhoto(member.id))}><Trash2 size={16} /> Entfernen</button>}
       {err && <span className="hint err-text" role="alert">{err}</span>}
       {photo && <PhotoCropper photo={photo} onDone={save} onCancel={close} />}
     </div>

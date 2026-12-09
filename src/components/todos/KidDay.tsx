@@ -73,8 +73,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           <span className="sr-only">{head.say}</span>
           <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}><i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
         </div>
-        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
-        <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
+        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())} aria-label="Vorlesen"><Volume2 size={28} /></button>}
+        <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={28} /></button>
       </header>
       {soon.length > 0 && <KidCountdown list={soon} />}
       {goal && <KidGoal week={count?.week} goal={goal} />}
@@ -105,8 +105,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           );
         })}
         <div className="kid-actions">
-          {rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={22} /> Belohnungen</button>}
-          {settings.todos.templates && canCreate && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
+          {rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={24} /> Belohnungen</button>}
+          {settings.todos.templates && canCreate && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={24} /> Aufgabe dazunehmen</button>}
         </div>
       </div>
       {cheer && <KidCheer onDone={endCheer} />}

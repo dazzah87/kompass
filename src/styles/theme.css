@@ -25,6 +25,8 @@
   --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
   /* Rundung: klein (Chips), mittel (Karten, Knöpfe, Felder, Termine), groß (Spalten, Menüs, Fenster); Personen rund (50 %) */
   --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px;
+  /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
+  --stripe: 4px; --stripe-l: 6px;
   /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur für Zusatzinfos auf knappem Platz – nie in „Mein Tag“ oder für Kinder */
   --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 32px;
   /* Schriftstärke */

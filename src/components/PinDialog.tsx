@@ -24,7 +24,7 @@ export function PinDialog({ onDone }: { onDone: (until: number | null) => void }
   };
   return (
     <Modal title="Eltern-PIN" onClose={() => onDone(null)}>
-      <p className="hint pin-hint"><Lock size={15} /> Nur für Eltern – damit nichts aus Versehen gelöscht oder geändert wird.</p>
+      <p className="hint pin-hint"><Lock size={16} /> Nur für Eltern – damit nichts aus Versehen gelöscht oder geändert wird.</p>
       <div className="pin-dots" aria-label={`${pin.length} Ziffern eingegeben`}>
         {Array.from({ length: 6 }, (_, i) => <span key={i} className={i < pin.length ? 'on' : i < 4 ? 'req' : ''} />)}
       </div>

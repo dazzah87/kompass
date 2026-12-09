@@ -33,7 +33,7 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
         <b className="ellipsis">{c.account || c.name}</b>
         {below ? (
           <button className="hint cal-more" aria-expanded={open} aria-controls={belowId} aria-label={`${status} · Für wen?`} onClick={() => setOpen(!open)}>
-            {status.slice(0, cut)}<span className="cal-more-end">{status.slice(cut)}<ChevronDown size={18} className={open ? 'cal-more-ico open' : 'cal-more-ico'} aria-hidden /></span>
+            {status.slice(0, cut)}<span className="cal-more-end">{status.slice(cut)}<ChevronDown size={20} className={open ? 'cal-more-ico open' : 'cal-more-ico'} aria-hidden /></span>
           </button>
         ) : <span className="hint">{status}</span>}
         {c.lastError && <span className="hint err-text"><AlertTriangle size={14} className="err-ico" aria-hidden /> {plain(c.lastError, c.lastErrorKind)}</span>}
@@ -42,8 +42,8 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
       <Switch on={c.enabled} onChange={(v) => upd.mutate(v)} label="Anzeigen" />
       {/* Stift statt Mülleimer: Entfernen steckt im Bearbeiten (Zeile bleibt am iPhone breit genug für den Namen) */}
       {editable
-        ? <button className="btn ghost icon sm-icon" aria-label="Bearbeiten" aria-expanded={editing} onClick={() => setEditing(!editing)}><Pencil size={17} /></button>
-        : <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={remove}><Trash2 size={17} /></button>}
+        ? <button className="btn ghost icon sm-icon" aria-label="Bearbeiten" aria-expanded={editing} onClick={() => setEditing(!editing)}><Pencil size={16} /></button>
+        : <button className="btn ghost icon sm-icon" aria-label="Entfernen" onClick={remove}><Trash2 size={16} /></button>}
     </div>
   );
   const edit = editing && <CalendarEdit c={c} onDone={() => setEditing(false)} onRemove={remove} />;

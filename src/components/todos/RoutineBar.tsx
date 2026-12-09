@@ -21,7 +21,7 @@ export function RoutineLater({ items, onPick }: { items: { routine: Routine; cou
     const when = `ab ${r.from} · ${count === 1 ? '1 Aufgabe' : `${count} Aufgaben`}`;
     return (
       <button key={r.id} type="button" className="btn ghost routine-later" onClick={() => onPick(r.id)} aria-label={`${r.name} ${when}`}>
-        <Clock size={18} aria-hidden />
+        <Clock size={20} aria-hidden />
         <span><b>{r.name}</b><small>{when}</small></span>
       </button>
     );

@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
         <b>Hier hat etwas nicht geklappt.</b>
         <p className="hint">Kompass hat den Fehler notiert. Neu laden hilft meistens – sonst passiert es in {AUTO_RELOAD_S} Sekunden von selbst.</p>
         <div className="row">
-          <button className="btn press" onClick={() => location.reload()}><RefreshCw size={18} /> Neu laden</button>
+          <button className="btn press" onClick={() => location.reload()}><RefreshCw size={20} /> Neu laden</button>
           {this.props.onHome && <button className="btn ghost press" onClick={this.home}>Zur Startansicht</button>}
         </div>
       </div>

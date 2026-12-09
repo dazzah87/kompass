@@ -41,8 +41,8 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 /* Schließen-Knopf oben im Fenster: Tippfläche 44 px */
 .btn.icon.close-btn { width: 44px; height: 44px; }
 .modal h3 { margin: 0; font-size: var(--fs-lg); }
-.ev-detail { border-left: 5px solid var(--cs); padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
-.ev-notes { margin: 0 0 var(--space-lg); padding: var(--space-hair) 0 var(--space-hair) var(--space-md); border-left: 3px solid var(--line-2); }
+.ev-detail { border-left: var(--stripe-l) solid var(--cs); padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
+.ev-notes { margin: 0 0 var(--space-lg); padding: var(--space-hair) 0 var(--space-hair) var(--space-md); border-left: var(--stripe) solid var(--line-2); }
 .ev-notes-label { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
 .ev-notes p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: 1.45; -webkit-user-select: text; user-select: text; }
 .ev-detail .t { font-size: var(--fs-xl); font-weight: var(--fw-bold); }
@@ -76,7 +76,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-md); }
 .res { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md); border-radius: var(--radius-md); text-align: left; }
 .res:active { background: var(--soft); }
-.res .dot { width: 12px; height: 34px; border-radius: var(--radius-sm); background: var(--c); border-left: 3px solid var(--cs); flex: none; }
+.res .dot { width: 12px; height: 34px; border-radius: var(--radius-sm); background: var(--c); border-left: var(--stripe) solid var(--cs); flex: none; }
 .res b { display: block; font-size: var(--fs-md); }
 /* Umschalter (wie iOS) – überall dieselbe Klasse: Einstellungen (Seg), Stundenplan, Erinnerung, Ansicht in der Kopfzeile.
    Gewählt: .on (Auswahl) oder aria-selected (Reiter der Kopfzeile) */
@@ -101,7 +101,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .note.warn { color: var(--text); background: color-mix(in srgb, var(--brass) 22%, var(--app)); }
 .note.warn svg { color: var(--brass); vertical-align: -2px; }
 /* Anleitung zum Kalender-Link: gut sichtbar mit Info-Zeichen */
-.how-to { display: flex; gap: var(--space-md); align-items: flex-start; margin: var(--space-xs) 0 var(--space-md); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); background: var(--app); border: 1px solid var(--line-2); border-left: 4px solid var(--pill); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
+.how-to { display: flex; gap: var(--space-md); align-items: flex-start; margin: var(--space-xs) 0 var(--space-md); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); background: var(--app); border: 1px solid var(--line-2); border-left: var(--stripe) solid var(--pill); font-size: var(--fs-sm); line-height: 1.5; color: var(--text); }
 .how-to > svg { flex: none; margin-top: 1px; color: var(--pill); }
 .how-to b { display: block; margin-bottom: var(--space-hair); }
 .how-to p { margin: 0; overflow-wrap: anywhere; }

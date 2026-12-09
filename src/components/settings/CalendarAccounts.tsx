@@ -62,7 +62,7 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
             </p>
           )}
           <div className="row">
-            <button className="btn ghost sm" onClick={() => readOnly('ics')}><Link2 size={15} /> Anderer Kalender-Link</button>
+            <button className="btn ghost sm" onClick={() => readOnly('ics')}><Link2 size={16} /> Anderer Kalender-Link</button>
             {/* In der Ersteinrichtung schließt „Fertig“ unten – ein zweiter Ausgang im Kasten verwirrt nur */}
             {!startOpen && <button className="btn ghost sm" onClick={close}>Abbrechen</button>}
           </div>

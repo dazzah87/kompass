@@ -134,3 +134,21 @@ describe('Stundenplan', () => {
     expect(normalizeSettings({ familyName: 'Alt' }).familyColor).toBe('');
   });
 });
+
+describe('Ausgeblendet, weil ungenutzt (autoHidden)', () => {
+  const hidden = { ...DEFAULT_SETTINGS, features: { ...DEFAULT_SETTINGS.features, contacts: false, vacation: false }, autoHidden: { contacts: '2026-12-09', vacation: '2026-12-01' } };
+
+  it('die App kann den Vermerk nicht setzen', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { autoHidden: { shopping: '2026-12-09' } }).autoHidden).toEqual({});
+  });
+
+  it('bleibt beim Speichern; Wiedereinschalten löscht ihn', () => {
+    expect(mergeSettings(hidden, { familyName: 'X' }).autoHidden).toEqual(hidden.autoHidden);
+    expect(mergeSettings(hidden, { features: { contacts: true } }).autoHidden).toEqual({ vacation: '2026-12-01' });
+  });
+
+  it('übersteht das Laden, Unsinn fällt weg', () => {
+    const s = normalizeSettings({ ...hidden, autoHidden: { ...hidden.autoHidden, weather: '2026-12-09', school: 'gestern' } });
+    expect(s.autoHidden).toEqual(hidden.autoHidden);
+  });
+});

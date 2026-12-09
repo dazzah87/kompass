@@ -38,6 +38,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/admin/export': 'admin',
   'GET /api/settings': 'any',
   'PUT /api/settings': 'any', // Wand-Display: nur Design (eigener Test in api.test.ts)
+  'POST /api/usage': 'any', // Bereich geöffnet (zählt als benutzt) – auch Wand-iPad und Kinder
   'GET /api/members': 'any',
   'POST /api/members': 'manage',
   'PATCH /api/members/:id': 'manage',

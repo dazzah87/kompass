@@ -81,7 +81,7 @@ Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erin
   - **Kalenderquelle**: Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien und Text-Schlüsseln `konto\nkalender`.
 - **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
-- **Essensplaner fertig machen oder entfernen**: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Nach ein paar Wochen Alltag entscheiden; die Einkaufsliste ist eigenständig schaltbar und bleibt.
+- **Essensplaner**: bleibt als Funktion zum Einschalten (entschieden 12/2026); ungenutzt blendet er sich nach vier Wochen selbst aus.
 
 ### 6. Betrieb auf einem Server
 - **Erledigt (12/2026):** Kompass läuft auf einer Seedbox (Debian 12) unter `/opt/kompass` als systemd-Dienst, nur über Tailscale erreichbar; Update mit `kompass-update`. Der Mac dient zum Testen und als Rückfall (Dienst dort mit `service:remove` entfernen, siehe `docs/SETUP-Linux.md`).

@@ -1,4 +1,5 @@
 // Familienweite Einstellungen: Aufbau und Standardwerte. Prüfen und Zusammenführen: shared/settings.ts.
+import type { FeatureUse } from './featureUse.ts';
 import type { Region } from './holidays.ts';
 import { DEFAULT_ROUTINES, type Routine } from './routines.ts';
 
@@ -46,6 +47,9 @@ export interface Settings {
    *  vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
    *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) */
   features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
+  /** Von Kompass ausgeblendet, weil vier Wochen niemand den Bereich benutzt hat (Tag YYYY-MM-DD; shared/featureUse.ts).
+   *  Nur der Server setzt Einträge; Wiedereinschalten entfernt sie. */
+  autoHidden: FeatureUse;
   /** Wand-iPad (Kinder): kidsCreate = Termine/Aufgaben ohne Eltern-PIN anlegen (für Kinder, die schon lesen und schreiben) */
   wall: { kidsCreate: boolean };
   /** Feiertage und Schulferien im Kalender: region = Feiertage (Wohnort); schoolRegions = Schulferien (Bundesland, in dem die
@@ -64,6 +68,7 @@ export const DEFAULT_SETTINGS: Settings = {
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES },
   features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false, school: true },
+  autoHidden: {},
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },
 };

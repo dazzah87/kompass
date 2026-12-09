@@ -6,6 +6,10 @@ import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
 
+/** Zusatz, wenn Kompass den Bereich ausgeblendet hat (vier Wochen ungenutzt, shared/featureUse.ts) */
+const withHidden = (hint: string, day: string | undefined) =>
+  day ? `${hint} · Ausgeblendet am ${Number(day.slice(8))}.${Number(day.slice(5, 7))}., weil ihn vier Wochen niemand benutzt hat` : hint;
+
 /** Reiter „Allgemein“: Familienname; welche Bereiche es gibt (Funktionen); (Uhr, Rueckkehr: Reiter „Anzeige“)
  *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
  *  Jede Aenderung wird sofort gespeichert. */
@@ -23,12 +27,12 @@ export function GeneralSettings() {
           <input id="fn" key={s.familyName} defaultValue={s.familyName} maxLength={40} onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })} /></div>
       </Card>
 
-      <Card title="Funktionen" hint="Was es in Kompass gibt. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert.">
-        <SetRow title="Einkaufsliste" hint="Eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf"><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
-        <SetRow title="Essensplaner" hint="Wochenplan fürs Essen"><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
-        <SetRow title="Stundenplan" hint="Schulstunden der Kinder als eigener Bereich in der Leiste"><Switch on={s.features.school} onChange={(v) => save.mutate({ features: { school: v } })} label="Stundenplan" /></SetRow>
-        <SetRow title="Wichtige Nummern" hint="Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort"><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
-        <SetRow title="Urlaubsansicht" hint="Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen"><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
+      <Card title="Funktionen" hint="Was es in Kompass gibt. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert. Was vier Wochen niemand öffnet, schaltet Kompass von selbst aus.">
+        <SetRow title="Einkaufsliste" hint={withHidden("Eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf", s.autoHidden.shopping)}><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>
+        <SetRow title="Essensplaner" hint={withHidden("Wochenplan fürs Essen", s.autoHidden.mealPlanner)}><Switch on={s.features.mealPlanner} onChange={(v) => save.mutate({ features: { mealPlanner: v } })} label="Essensplaner" /></SetRow>
+        <SetRow title="Stundenplan" hint={withHidden("Schulstunden der Kinder als eigener Bereich in der Leiste", s.autoHidden.school)}><Switch on={s.features.school} onChange={(v) => save.mutate({ features: { school: v } })} label="Stundenplan" /></SetRow>
+        <SetRow title="Wichtige Nummern" hint={withHidden("Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort", s.autoHidden.contacts)}><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
+        <SetRow title="Urlaubsansicht" hint={withHidden("Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen", s.autoHidden.vacation)}><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
       </Card>
 
       <Card title="Wetter">

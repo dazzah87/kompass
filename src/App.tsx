@@ -28,6 +28,8 @@ import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useP
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { toggleMember } from './lib/filter';
+import { usageToReport } from './lib/usage';
+import { dayKey } from './lib/date';
 
 function Splash({ text }: { text: string }) {
   return <div className="auth"><span className="muted">{text}</span></div>;
@@ -103,6 +105,11 @@ function Shell({ me }: { me: User }) {
   // Stundenplan abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen auf #/school landen im Kalender
   const schoolOff = s?.features.school === false;
   useEffect(() => { if (schoolOff && view === 'school') go('calendar'); }, [schoolOff, view, go]);
+  // Bereich geöffnet ⇒ zählt als benutzt (vier Wochen ohne ⇒ ausgeblendet); Fehler egal, morgen wird erneut gemeldet
+  useEffect(() => {
+    const f = usageToReport(view, dayKey(new Date()), localStorage);
+    if (f) api.usage(f).catch(() => {});
+  }, [view]);
   // Bildschirm wachhalten nach Geraete-Einstellung (angefordert wird beim naechsten Tippen, siehe lib/system.ts)
   useEffect(() => { setWantAwake(prefs.awake); }, [prefs.awake]);
 

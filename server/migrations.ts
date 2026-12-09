@@ -84,6 +84,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   42: (db) => {
     for (const x of [...db.calendars, ...db.accounts]) x.lastErrorKind = x.lastError ? kindFromText(x.lastError) : null;
   },
+  // Ungenutztes ausblenden (db.featureUse, settings.autoHidden): anfangs leer – die Frist von vier Wochen beginnt beim
+  // ersten Start der neuen Version (server/featureUse.ts), damit nach dem Update nichts sofort verschwindet.
+  43: (db) => {
+    db.featureUse = {};
+  },
 };
 
 export function migrate(raw: Old): Db {
@@ -104,6 +109,7 @@ export function migrate(raw: Old): Db {
   db.rankSeen ??= {};
   db.eventPeople ??= {};
   db.remindersCheckedAt ??= null;
+  db.featureUse ??= {};
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);

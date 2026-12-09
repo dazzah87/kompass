@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { addWeeks, isSameDay } from 'date-fns';
-import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MealSlot } from '../../shared/types';
 import { api } from '../api';
-import { useApp } from '../ctx';
-import { useMeals, useNow, useSaveSettings } from '../hooks';
+import { useMeals, useNow } from '../hooks';
 import { dayKey, fmt, periodDays } from '../lib/date';
 import { Modal } from './ui';
 import { ends } from '../../shared/arrays';
@@ -14,31 +13,9 @@ const SLOTS: { slot: MealSlot; label: string }[] = [
   { slot: 'breakfast', label: 'Frühstück' }, { slot: 'lunch', label: 'Mittag' }, { slot: 'dinner', label: 'Abend' },
 ];
 
-/** Vorbereitet, aber per Schalter aus (Einstellungen → Allgemein → Funktionen). API + Daten laufen bereits. */
+/** Essensplaner: je Tag Frühstück, Mittag, Abend. Nur sichtbar, wenn eingeschaltet (Einstellungen → Allgemein → Funktionen;
+ *  vier Wochen ungenutzt ⇒ von selbst wieder aus, shared/featureUse.ts). */
 export function MealPlanner() {
-  const { settings, canManage, go } = useApp();
-  const save = useSaveSettings();
-  if (!settings.features.mealPlanner) {
-    return (
-      <div className="card meal-empty">
-        <div className="locked">
-          <Lock size={44} color="var(--muted)" />
-          <h2>Essensplaner – bald verfügbar</h2>
-          <p className="hint">Der 7-Tage-Essensplan ist vorbereitet, aber noch ausgeschaltet.</p>
-          {canManage && (
-            <div className="row u-jc-center">
-              <button className="btn" onClick={() => save.mutate({ features: { mealPlanner: true } })}>Testweise aktivieren</button>
-              <button className="btn ghost" onClick={() => go('settings')}>Einstellungen</button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-  return <Planner />;
-}
-
-function Planner() {
   const now = useNow(60_000);
   const qc = useQueryClient();
   const [anchor, setAnchor] = useState(() => new Date());

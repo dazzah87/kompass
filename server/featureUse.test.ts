@@ -1,0 +1,73 @@
+// Ungenutztes ausblenden: Melden, Frist, Ausblenden, Wiedereinschalten, Stundenplan in Gebrauch.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { hideUnused } from './featureUse';
+import { migrate } from './migrations';
+import { DB_VERSION, seed } from './schema';
+import { getDb } from './store';
+import { testApp } from './test-utils';
+
+let t: ReturnType<typeof testApp>;
+let admin = '', wall = '';
+const DAY = 86_400_000;
+const now = Date.parse('2026-12-09T10:00:00Z');
+
+beforeEach(async () => {
+  t = testApp();
+  admin = await t.setupAdmin();
+  wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
+});
+
+describe('Ungenutztes ausblenden', () => {
+  it('neu eingeschaltet: Frist beginnt; nach 28 Tagen ohne Öffnen aus und vermerkt', async () => {
+    await t.call('PUT', '/settings', { cookie: admin, body: { features: { contacts: true } } });
+    const since = getDb().featureUse.contacts!;
+    expect(since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const start = Date.parse(`${since}T12:00:00Z`);
+    expect(hideUnused(start + 27 * DAY)).toEqual([]);
+    expect(hideUnused(start + 28 * DAY)).toEqual(['contacts']);
+    expect(getDb().settings.features.contacts).toBe(false);
+    expect(getDb().settings.autoHidden.contacts).toBeTruthy();
+    // wieder eingeschaltet: Vermerk weg, neue Frist
+    await t.call('PUT', '/settings', { cookie: admin, body: { features: { contacts: true } } });
+    expect(getDb().settings.autoHidden).toEqual({});
+    expect(getDb().settings.features.contacts).toBe(true);
+  });
+
+  it('Öffnen zählt – auch vom Wand-iPad; Unbekanntes wird abgelehnt', async () => {
+    getDb().settings.features.vacation = true;
+    getDb().featureUse.vacation = '2026-01-01';
+    expect((await t.call('POST', '/usage', { cookie: wall, body: { feature: 'vacation' } })).status).toBe(200);
+    expect(getDb().featureUse.vacation).not.toBe('2026-01-01');
+    expect((await t.call('POST', '/usage', { cookie: wall, body: { feature: 'weather' } })).status).toBe(400);
+    expect((await t.call('POST', '/usage', { body: { feature: 'vacation' } })).status).toBe(401);
+  });
+
+  it('Einkaufsliste zählt beim Eintragen und Abhaken', async () => {
+    getDb().settings.features.shopping = true;
+    getDb().featureUse.shopping = '2026-01-01';
+    await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch', list: 'shopping' } });
+    expect(getDb().featureUse.shopping).not.toBe('2026-01-01');
+    getDb().featureUse.shopping = '2026-01-01';
+    await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zettel', list: 'todo' } });
+    expect(getDb().featureUse.shopping).toBe('2026-01-01');
+  });
+
+  it('Stundenplan eines Kindes bleibt, auch ungeöffnet (erscheint in „Mein Tag“)', () => {
+    const kid = getDb().members[2]!.id;
+    getDb().settings.features.school = true;
+    getDb().featureUse.school = '2026-01-01';
+    getDb().timetables = [{ memberId: kid, validFrom: null, periods: [], cells: { '1-0': { subject: 'Mathe' } } }];
+    expect(hideUnused(now)).not.toContain('school');
+    getDb().timetables = [];
+    expect(hideUnused(now)).toContain('school');
+  });
+
+  it('v43 → 44: nach dem Update verschwindet nichts sofort', () => {
+    const old = { ...seed(), version: 43, settings: { ...seed().settings, features: { ...seed().settings.features, contacts: true } } } as Record<string, unknown>;
+    delete old.featureUse;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.featureUse).toEqual({});
+    expect(db.settings.autoHidden).toEqual({});
+  });
+});

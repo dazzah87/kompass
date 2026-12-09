@@ -8,7 +8,8 @@ import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivat
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
-export const DB_VERSION = 43;
+import type { FeatureUse } from '../shared/featureUse.ts';
+export const DB_VERSION = 44;
 
 export interface Session {
   id: string;
@@ -62,6 +63,8 @@ export interface Db {
   parentPin: string | null;
   /** Wichtige Nummern: Ärzte, Schule/Kita, Notfall */
   contacts: Contact[];
+  /** Wann ein abschaltbarer Bereich zuletzt benutzt wurde (Tag) – nach vier Wochen ohne blendet Kompass ihn aus (server/featureUse.ts) */
+  featureUse: FeatureUse;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -110,6 +113,7 @@ export function seed(): Db {
     parentPin: null,
     geoCache: {},
     remindersCheckedAt: null,
+    featureUse: {},
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),

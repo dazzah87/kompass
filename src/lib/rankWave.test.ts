@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COL, waveAt, wavePath } from './rankWave';
+import { COL, segmentPath, waveAt, wavePath } from './rankWave';
 
 describe('rankWave', () => {
   it('Stationen gehen nach rechts und wellenförmig auf und ab', () => {
@@ -12,5 +12,10 @@ describe('rankWave', () => {
     const d = wavePath(3);
     expect(d.match(/C/g)).toHaveLength(2);
     expect(d.endsWith(`${2 * COL + COL / 2} 42`)).toBe(true);
+  });
+  it('Stück zur nächsten Station ist genau der passende Bogen des ganzen Wegs', () => {
+    const seg = segmentPath(2);
+    expect(seg.startsWith(`M${waveAt(2).x} ${waveAt(2).y} C`)).toBe(true);
+    expect(wavePath(4).endsWith(seg.slice(seg.indexOf('C')))).toBe(true);
   });
 });

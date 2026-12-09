@@ -460,6 +460,51 @@ test.describe('Kalender', () => {
     await expectTidyHeader(page);
   });
 
+  test('Woche: Termin über einem laufenden bleibt ganz sichtbar (laufender ist angehoben, liegt aber nicht darüber)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    // läuft seit einer Stunde, noch drei; „Termin 13“ (setup.ts) beginnt darin und liegt eingerückt darüber
+    const id = await addEventToday(page, 'Langer Workshop', 11, 0, 4 * 60, ['m-1']);
+    const run = page.locator('.blk.running', { hasText: 'Langer Workshop' });
+    const over = page.locator('.blk.over', { hasText: 'Termin 13 ' });
+    await expect(run).toBeVisible();
+    await over.scrollIntoViewIfNeeded();
+    const b = (await over.boundingBox())!;
+    const r = (await run.boundingBox())!;
+    expect(b.x).toBeLessThan(r.x + r.width); // liegt wirklich über dem laufenden
+    // links im eingerückten Termin (dort, wo auch der laufende ist) trifft ein Tipp den eingerückten, nicht den laufenden
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('.blk')?.textContent ?? '', [b.x + 12, b.y + b.height / 2]);
+    expect(hit).toContain('Termin 13');
+    await page.screenshot({ path: 'test-results/laufend-unter-eingerueckt-ipad.png' });
+    // Dunkel: laufender Termin etwas gedämpft statt voll in der hellen Personenfarbe
+    const bg = () => run.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const light = await bg();
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    expect(await bg()).not.toBe(light);
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    // Tag: Überschneidung als ein Ring außen um die ganze Karte (samt Farbleiste), nicht innen daneben
+    await chooseView(page, 'Tag');
+    const card = page.locator('.dn-card.clash').first();
+    await expect(card).toBeVisible();
+    expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain('inset');
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
+  test('Monat: Balken verdeckt in voller Kachel keinen Eintrag (Tageszahl schrumpft nicht)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const cell = page.locator('.mcell.today');
+    await expect(cell.locator('.mmore')).toBeVisible(); // volle Kachel (setup.ts: zwölf Termine heute)
+    const bar = page.locator('.mbar', { hasText: 'Ferienlager' }).first();
+    const barB = (await bar.boundingBox())!;
+    const chipB = (await cell.locator('.mchip').first().boundingBox())!;
+    expect(chipB.y).toBeGreaterThanOrEqual(barB.y + barB.height - 1);
+    const day = (await cell.locator('.mday').boundingBox())!;
+    expect(day.height).toBeGreaterThanOrEqual(27); // 28 px wie in --dlab gerechnet
+  });
+
   test('Monat: mehrtägige Termine als durchgehender Balken, nicht pro Tag', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

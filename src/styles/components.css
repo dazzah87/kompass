@@ -104,4 +104,4 @@ a.btn { text-decoration: none; }
 .routine-later small { font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
 .routine-row { gap: var(--space-sm); flex-wrap: wrap; }
 .routine-row > .field { min-width: 8em; margin: 0; }
-.routine-row input[type='time'] { min-height: 44px; }
+.routine-row .inline-input { min-height: 44px; width: 7em; } /* „ab“ und „bis“ gleich breit, Name füllt den Rest */

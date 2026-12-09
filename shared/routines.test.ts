@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow, routineDay, suggestUntil } from './routines';
+import { activeRoutines, DEFAULT_ROUTINES, hhmm, inWindow, MAX_ROUTINES, newRoutine, normalizeRoutines, routineDayOffset, routineDue, routineOf, routinesLater, routineWindow, routineDay, untilChoices } from './routines';
 import { slotOf } from './kidday';
 import { DEFAULT_SETTINGS, mergeSettings, normalizeSettings } from './settings';
 
@@ -41,7 +41,14 @@ describe('Routinen', () => {
     expect(routineDue({ routine: 'evening' }, [m(null), e2], '22:00')).toBe(false);
     // Nach dem Ende nicht „gerade dran“, aber auch kein Abhaken nötig: Tag der Aufgabe bleibt an „ab“ gebunden
     expect(routineDayOffset({ routine: 'morning' }, R)).toBe(5 * 60);
-    expect([suggestUntil('05:00'), suggestUntil('22:30')]).toEqual(['08:00', '01:30']);
+    // Auswahl „bis“: halbstündlich bis zum Beginn der nächsten Routine, zuletzt „kein Ende“ mit dessen Uhrzeit
+    const morning = untilChoices({ id: 'morning', name: 'M', from: '05:00', until: '12:00' }, R);
+    expect([morning[0], morning.at(-2), morning.at(-1)]).toEqual([{ value: '05:30', label: '05:30' }, { value: '17:30', label: '17:30' }, { value: '', label: '18:00' }]);
+    const evening = untilChoices(R[1]!, R).map((o) => o.label);
+    expect([evening[0], evening.at(-1), evening.length]).toEqual(['18:30', '05:00', 22]); // über Mitternacht
+    expect(untilChoices({ id: 'x', name: 'X', from: '20:15', until: '21:10' }, [{ id: 'x', name: 'X', from: '20:15' }]).map((o) => o.value))
+      .toEqual(['20:30', '21:00', '21:10', '21:30', '22:00', '22:30', '23:00', '23:30', '']); // eigenes Ende bleibt, ohne andere Routine bis 00:00
+    expect(untilChoices({ id: 'x', name: 'X', from: null }, R)).toEqual([]);
   });
 
   it('Tag einer Routine beginnt zu ihrer Uhrzeit; wechselnde Routine erkennbar', () => {

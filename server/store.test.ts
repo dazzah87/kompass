@@ -281,6 +281,19 @@ describe('migrate v44 -> v45', () => {
   });
 });
 
+describe('migrate v45 -> v46', () => {
+  it('Raster: alter Standard 6–22 wird 8–18, eigene Zeiten bleiben', () => {
+    const at = (dayStart: number, dayEnd: number) => {
+      const old = { ...seed(), version: 45 } as Record<string, unknown>;
+      const s = old.settings as { calendar: Record<string, unknown> };
+      old.settings = { ...s, calendar: { ...s.calendar, dayStart, dayEnd } };
+      return migrate(old).settings.calendar;
+    };
+    expect(at(6, 22)).toMatchObject({ dayStart: 8, dayEnd: 18 });
+    expect(at(7, 20)).toMatchObject({ dayStart: 7, dayEnd: 20 });
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

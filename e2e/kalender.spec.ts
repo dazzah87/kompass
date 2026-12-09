@@ -381,6 +381,19 @@ test.describe('Kalender', () => {
     await expect(page.locator('.more-toggle')).toContainText('Vorfreude'); // Kurzfassung nennt es
   });
 
+  test('Woche: Raster wächst mit den Terminen – Termin um 5 Uhr erweitert die immer sichtbaren 8–18 Uhr', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Frühdienst', 5, 0, 30);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    // vorher fest ab 6 Uhr (erste Beschriftung 7) – jetzt beginnt das Raster spätestens um 5 Uhr
+    await expect.poll(async () => Number(await page.locator('.tg-body .hours span').first().textContent())).toBeLessThanOrEqual(6);
+    await page.locator('.tg-body').evaluate((el) => { el.scrollTop = 0; });
+    await expect(page.locator('.blk', { hasText: 'Frühdienst' })).toBeInViewport();
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('Woche öffnet ohne abgeschnittenen Termin; Monat ohne „Ganztag“-Etikett; iPhone: runder Knopf nicht über den Aufgaben', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

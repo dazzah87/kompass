@@ -258,3 +258,6 @@
 .crowd-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--app); }
 .crowd-item { display: flex; gap: var(--space-5); align-items: center; border-left: 6px solid var(--c); }
 .crowd-item .tm { font-variant-numeric: tabular-nums; font-weight: var(--fw-bold); color: var(--muted); }
+/* Volle Kachel im Monat: Titel einzeilig und enger, damit mehr Termine passen, bevor „+N“ kommt */
+.mcell.dense .mchip { padding-block: 0; }
+.mcell.dense .mchip .mtt { -webkit-line-clamp: 1; line-clamp: 1; }

@@ -13,7 +13,7 @@ const send = (method: string, path: string, body?: unknown) => t.call(method, pa
 describe('Einstellungen', () => {
   it('speichert verschachtelte Teil-Änderungen und meldet sie live', async () => {
     const r = await send('PUT', '/settings', { calendar: { defaultView: 'month' }, display: { idleMinutes: 0 } });
-    expect(r.json.calendar).toMatchObject({ defaultView: 'month', dayStart: 6 });
+    expect(r.json.calendar).toMatchObject({ defaultView: 'month', dayStart: 8 });
     expect(r.json.display.idleMinutes).toBe(0);
     expect((await get('/settings')).json.calendar.defaultView).toBe('month');
   });

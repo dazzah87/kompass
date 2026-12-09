@@ -93,6 +93,12 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // (settings.todos.weekGoals, normalizeSettings legt {} an). Nichts umzustellen – die höhere Version schützt den Rückweg
   // (eine ältere Version würde beides still verwerfen und wieder Sterne vergeben).
   44: () => {},
+  // Raster nach den Terminen: „Sichtbar von–bis“ ist jetzt nur die Spanne, die immer zu sehen ist (Termine davor oder
+  // danach erweitern sie). Der alte Standard 6–22 wird zum neuen 8–18; selbst gewählte Zeiten bleiben.
+  45: (db) => {
+    const c = db.settings?.calendar;
+    if (c?.dayStart === 6 && c.dayEnd === 22) { c.dayStart = 8; c.dayEnd = 18; }
+  },
 };
 
 export function migrate(raw: Old): Db {

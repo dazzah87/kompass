@@ -28,13 +28,15 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
   const cell = useRef<HTMLDivElement>(null);
   // null = alle zeigen und messen; Zahl = so viele passen
   const [shown, setShown] = useState<number | null>(null);
+  // Passt nicht alles: erst enger setzen (Titel einzeilig), bevor „+N“ kommt – so nutzt der Monat die Kachelhöhe
+  const [dense, setDense] = useState(false);
 
-  // Neue Termine oder neue Groesse -> erneut messen
-  useLayoutEffect(() => setShown(null), [events, bars]);
+  // Neue Termine oder neue Groesse -> erneut messen (wieder mit normaler Größe beginnen)
+  useLayoutEffect(() => { setShown(null); setDense(false); }, [events, bars]);
   useLayoutEffect(() => {
     const el = cell.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setShown(null));
+    const ro = new ResizeObserver(() => { setShown(null); setDense(false); });
     ro.observe(el);
     // Schrift (Nunito) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
     // (kein ResizeObserver-Signal) – sonst bleibt ein falsches „+N“ bzw. ein abgeschnittener Termin stehen
@@ -52,14 +54,16 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
     const box = el.getBoundingClientRect();
     const k = box.height > 0 ? el.offsetHeight / box.height : 1;
     const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => (c.getBoundingClientRect().bottom - box.top) * k);
-    setShown(fitCount(bottoms, el.clientHeight - 4, MORE_H));
-  }, [shown]);
+    const fit = fitCount(bottoms, el.clientHeight - 4, MORE_H);
+    if (fit < bottoms.length && !dense && !lines) { setDense(true); return; } // eng neu messen
+    setShown(fit);
+  }, [shown, dense, lines]);
   const visible = shown === null ? events : events.slice(0, shown);
 
   return (
     // Kachel selbst ist nur für Finger antippbar (öffnet den Tag); für VoiceOver und Tastatur ist das die Tageszahl.
     // Vorher war die ganze Kachel ein Knopf mit Knöpfen darin – VoiceOver kam an die Termine kaum heran.
-    <div ref={cell} className={className} style={style} onClick={onOpenDay}>
+    <div ref={cell} className={`${className}${dense ? ' dense' : ''}`} style={style} onClick={onOpenDay}>
       <button className="d mday" aria-label={`${dayName}, Tag öffnen`} onClick={(x) => { x.stopPropagation(); onOpenDay(); }}>{label}</button>
       {week && <span className="mkw" aria-label={`Kalenderwoche ${week}`}><span className="mkw-l">KW </span>{week}</span>}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}

@@ -21,6 +21,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Raster nach den Terminen:** Die Woche zeigt nicht mehr fest 6–22 Uhr, sondern die „Immer sichtbaren Uhrzeiten“ (neu 8–18 Uhr, Einstellungen → Kalender) und erweitert sie von selbst, wenn Termine früher oder später liegen; die Stunden füllen die Höhe. Wer die Zeiten selbst geändert hatte, behält sie. Im Monat werden volle Tage einzeilig, bevor „+N“ kommt.
 - **„Mein Tag“ wieder da:** Kinder zählen wieder als Kinder, auch wenn kein Login mit einer Person verknüpft ist (seit dem Morgen des 9.12. fehlten dann „Mein Tag“, Sterne und Stundenplan).
 - **Erinnerungen nennen das Kind:** Termin- und Aufgaben-Erinnerungen für Kinder sagen, für wen („in 15 Min. · 14:30 Uhr · für Nutzer 3“); Aufgaben heißen „Noch offen (seit 18:00 Uhr)“. Eigene Termine der Eltern bleiben ohne Namen.
 - **Hinweise am Zahnrad ohne Umweg:** Auf einem Reiter steht ganz, was dort zu beheben ist; die Zeile für die übrigen führt direkt zum passenden Reiter statt im Kreis über „Allgemein“.

@@ -142,7 +142,7 @@ Offene Geräte (Wand-iPad, iPhones, Browser am Mac) holen sich die neue Version 
 ## Sicherung
 
 Alle Daten liegen in `data/` im Projektordner. Time Machine sichert sie automatisch mit.
-Kompass legt außerdem **jeden Tag selbst eine Sicherung** an: `data/backups/db-JJJJ-MM-TT.json`, die letzten 14 Tage bleiben erhalten. Vor jedem Update, das den Datenstand anhebt, entsteht zusätzlich `data/backups/vor-update-….json`.
+Kompass legt außerdem **jeden Tag selbst eine Sicherung** an: `data/backups/db-JJJJ-MM-TT.json`, die letzten 14 Tage bleiben erhalten. Vor jedem Update, das den Datenstand anhebt, entsteht zusätzlich `data/backups/vor-update-….json`; solche einmaligen Kopien räumt Kompass nach 60 Tagen auf (die neuesten 3 bleiben immer).
 Ist die Datei einmal beschädigt, lädt Kompass beim Start automatisch die neueste lesbare Sicherung.
 ### Zweiter Ort (empfohlen): falls die Festplatte des Macs ausfällt
 
@@ -164,7 +164,7 @@ npm run restore -- "<Pfad zur Sicherung>"   # data/backups/db-….json oder komp
 npm run service:start
 ```
 
-Läuft Kompass noch, bricht das Werkzeug ab (sonst überschriebe der Dienst den zurückgespielten Stand beim nächsten Speichern); dasselbe gilt für `npm run reset-password`. Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Fotos und der Schlüssel zu den Kalender-Zugangsdaten (`data/secret.key`) aus der Sicherung am zweiten Ort kommen mit zurück; der bisherige Schlüssel wird als `data/secret.key.vor-wiederherstellung-…` beiseitegelegt.
+Läuft Kompass noch, bricht das Werkzeug ab (sonst überschriebe der Dienst den zurückgespielten Stand beim nächsten Speichern); dasselbe gilt für `npm run reset-password`. Das Werkzeug prüft vorher, ob die Datei lesbar ist (verschlüsselte mit `BACKUP_PASSWORD` aus `.env`), und legt den bisherigen Stand als `data/backups/vor-wiederherstellung-….json` beiseite. Fotos und der Schlüssel zu den Kalender-Zugangsdaten (`data/secret.key`) aus der Sicherung am zweiten Ort kommen mit zurück; der bisherige Schlüssel wird als `data/secret.key.vor-wiederherstellung-…` beiseitegelegt. Den Schlüssel der Sicherung prüft schon der Probelauf; Kalender-Zugänge, die er nicht öffnet, nennt das Werkzeug (diese Konten danach neu verbinden).
 **Umzug von Hand** (ganzen `data/`-Ordner kopieren): `data/secret.key` gehört dazu – sonst müssen alle verbundenen Kalender neu verbunden werden. Beim Zurückspielen einer Tageskopie aus `data/backups/` gilt der Schlüssel, der gerade in `data/` liegt.
 
 **Einmal im Jahr üben (Probelauf):** prüft, ob sich die Sicherung öffnen und zurückspielen ließe, und verändert nichts. Kompass darf dabei weiterlaufen.

@@ -7,10 +7,11 @@ import { backupDir } from './backup.ts';
 import { unpack, writePhotos } from './bundle.ts';
 import { migrate } from './migrations.ts';
 import { decrypt } from './offsiteCrypto.ts';
-import { KEY_FILE, keyText, writeKey } from './secretBox.ts';
+import { checkBackupKey, KEY_FILE, keyText, writeKey } from './secretBox.ts';
 import { assertNotNewer } from './migrations.ts';
 
-export interface RestoreResult { from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
+/** lockedAccounts: Kalender-Zugänge, die der Schlüssel der Sicherung nicht öffnet (danach neu verbinden) */
+export interface RestoreResult { lockedAccounts: number; from: string; savedCurrentAs: string | null; savedPhotosAs: string | null; version: number; members: number; events: number; photos: number }
 
 export function restoreBackup(file: string, dataDir: string, password = '', opts: { probe?: boolean } = {}): RestoreResult {
   if (!existsSync(file)) throw new Error(`Datei nicht gefunden: ${file}`);
@@ -20,9 +21,10 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
   try { data = JSON.parse(text); } catch { throw new Error('Die Sicherung ist keine gültige Kompass-Datei'); }
   if (!data || typeof data.version !== 'number' || !Array.isArray(data.members)) throw new Error('Die Sicherung ist keine gültige Kompass-Datei');
   assertNotNewer(data); // sonst würde Kompass danach gar nicht mehr starten
+  const lockedAccounts = key ? checkBackupKey(key, data) : 0; // vor jedem Schreiben und auch im Probelauf
   // Lässt sie sich auf den aktuellen Stand heben? (auf einer Kopie)
   const db = migrate(structuredClone(data) as never);
-  const result = { from: file, savedCurrentAs: null as string | null, savedPhotosAs: null as string | null, version: db.version, members: db.members.length, events: db.events.length, photos: Object.keys(photos).length };
+  const result = { lockedAccounts, from: file, savedCurrentAs: null as string | null, savedPhotosAs: null as string | null, version: db.version, members: db.members.length, events: db.events.length, photos: Object.keys(photos).length };
   if (opts.probe) return result;
   const dbFile = join(dataDir, 'db.json');
   const stamp = Date.now();

@@ -50,6 +50,24 @@ export function writeKey(dataDir: string, text: string) {
   keys.delete(dataDir);
 }
 
+/** Schlüssel aus einer Sicherung prüfen, bevor etwas geschrieben wird (auch im Probelauf): ungültig ⇒ Fehler (sonst
+ *  meldete der Probelauf „geklappt“, und das echte Zurückspielen bräche ab). Gibt zurück, wie viele verschlüsselte
+ *  Kalender-Zugänge er NICHT öffnet – die müssten danach neu verbunden werden (kein Abbruch: Konten, die schon vorher
+ *  „neu verbinden“ meldeten, sollen das Zurückspielen nicht verhindern). */
+export function checkBackupKey(text: string, db: { accounts?: unknown }): number {
+  const key = parseKey(text);
+  if (!key) throw new Error('Schlüssel in der Sicherung ist ungültig');
+  const sealed = Array.isArray(db.accounts) ? (db.accounts as { secret?: unknown }[]).map((a) => a.secret).filter((s): s is string => typeof s === 'string' && s.startsWith(PREFIX)) : [];
+  return sealed.filter((s) => { try { open(s, key); return false; } catch { return true; } }).length;
+}
+
+const open = (stored: string, key: Buffer): Secret => {
+  const raw = Buffer.from(stored.slice(PREFIX.length), 'base64');
+  const d = createDecipheriv('aes-256-gcm', key, raw.subarray(0, 12));
+  d.setAuthTag(raw.subarray(12, 28));
+  return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8')) as Secret;
+};
+
 export function seal(secret: Secret, key: Buffer): string {
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', key, iv);
@@ -63,10 +81,7 @@ export function unseal(stored: unknown, key: Buffer): Secret {
   if (typeof stored !== 'string') return (stored ?? {}) as Secret;
   try {
     if (!stored.startsWith(PREFIX)) throw new Error('unbekanntes Format');
-    const raw = Buffer.from(stored.slice(PREFIX.length), 'base64');
-    const d = createDecipheriv('aes-256-gcm', key, raw.subarray(0, 12));
-    d.setAuthTag(raw.subarray(12, 28));
-    return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8')) as Secret;
+    return open(stored, key);
   } catch (e) {
     console.warn(`[sync] Zugangsdaten eines Kontos nicht lesbar (${(e as Error).message}) – bitte das Konto neu verbinden`);
     return {};

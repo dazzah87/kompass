@@ -1,6 +1,7 @@
 // Zurückspielen: Rückweg, wenn mittendrin etwas scheitert – danach gelten wieder die bisherigen Fotos und die bisherige db.json.
 import * as fs from 'node:fs';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -77,5 +78,39 @@ describe('Zurückspielen mit Fotos – Rückweg', () => {
     const r = restoreBackup(file, dir);
     expect(photos(dir)).toEqual(['m-a.jpg', 'm-b.jpg']);
     expect(fs.readdirSync(r.savedPhotosAs!)).toEqual(['m-x.png']);
+  });
+});
+
+describe('Schlüssel in der Sicherung (H10)', () => {
+  /** Sicherung mit einem verschlüsselten Konto (Schlüssel `sealWith`) und dem Schlüsseltext `key` */
+  async function keyed(key: string, sealWith = randomBytes(32)) {
+    const { seal } = await import('./secretBox.ts');
+    const db = { ...seed(), accounts: [{ id: 'a1', secret: seal({ password: 'x' } as never, sealWith) }] };
+    const file = join(tmp('quelle'), 'kompass-2026-12-09.json');
+    writeFileSync(file, JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: JSON.stringify(db), photos: {}, key }));
+    const dir = tmp('daten');
+    writeFileSync(join(dir, 'db.json'), '{"alt":true}');
+    return { file, dir, sealWith };
+  }
+
+  it('ungültiger Schlüssel: schon der Probelauf meldet es, nichts wird geschrieben', async () => {
+    const { file, dir } = await keyed('kaputt');
+    expect(() => restoreBackup(file, dir, '', { probe: true })).toThrow('ungültig');
+    expect(() => restoreBackup(file, dir)).toThrow('ungültig');
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"alt":true}');
+    expect(fs.existsSync(join(dir, 'secret.key'))).toBe(false);
+  });
+
+  it('Schlüssel passt nicht zu den Kalender-Zugängen: Probelauf zählt die Konten, die neu verbunden werden müssen', async () => {
+    const { file, dir } = await keyed(randomBytes(32).toString('base64'));
+    expect(restoreBackup(file, dir, '', { probe: true }).lockedAccounts).toBe(1);
+  });
+
+  it('passender Schlüssel: Probelauf und Zurückspielen klappen', async () => {
+    const k = randomBytes(32);
+    const { file, dir } = await keyed(k.toString('base64'), k);
+    expect(restoreBackup(file, dir, '', { probe: true })).toMatchObject({ lockedAccounts: 0 });
+    restoreBackup(file, dir);
+    expect(readFileSync(join(dir, 'secret.key'), 'utf8')).toBe(k.toString('base64'));
   });
 });

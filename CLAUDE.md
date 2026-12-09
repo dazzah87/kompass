@@ -43,19 +43,24 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.
-2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: Screenshot iPad 1180×820 + iPhone 390×844 ansehen + e2e-Test.
+2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: e2e-Test; Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante.
 3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`.
    **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ PR öffnen ⇒ Check grün ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Kein Bildvergleich nötig (freiwillig, nicht in den Prüfungen). Details: `docs/TESTING.md`.
 4. Bericht: was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · ggf. Update-Befehl.
 
-## Plugins (passend einsetzen, im Bericht nennen)
+## Sparsam arbeiten (Tokens)
+- Nur lesen, was die Aufgabe braucht: Datei gezielt (Zeilenbereich, `grep`), nicht ganz; `CHANGELOG.md` nur oben (`head -40`), Einträge unter „Unveröffentlicht“.
+- Plugins, Skills und Review-Agenten gezielt: nur, wenn sie für diese Änderung einen Mehrwert bringen (z. B. Sicherheits-Review bei Login-Code, Design-Kritik bei neuer Ansicht), nicht routinemäßig bei jedem Schritt.
+- Bilder kosten viel: nur ansehen, was zur Entscheidung nötig ist; nicht dieselbe Ansicht mehrfach.
+- Ausgaben kürzen: `npm run check > log; status=$?` und nur bei Fehler `tail` lesen.
+
+## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
 - **Server** (Speichern, Sicherung, Login/PIN, Routen): `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
-- **UI**: `design:design-critique` (Screenshots), `design:accessibility-review` (Farben, Schrift, Tippflächen), `design:design-system` (Skala statt fester Zahlen), `frontend-design` für Neues; `/impeccable` (Projekt-Skill in `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`) für `critique`, `audit`, `polish`, `layout`, `typeset`, `colorize`, `adapt` u. a. – Modus „Operate“, Optik-Regeln aus `docs/PRODUKT.md` gehen vor; Design-Hook bewusst nicht eingerichtet. `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk für einzelne UX-Regeln (`--domain ux`, `--stack react`), nicht für neue Stile, Paletten oder `--design-system`: die Richtung geben `docs/PRODUKT.md` und `/impeccable`. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel: Safari ab iPadOS 16 – Neueres nur abgefangen, nie mit Absturz (`docs/PRODUKT.md`).
-- **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; `code-review`/`engineering`; PRs: `pr-review-toolkit:review-pr` (u. a. `silent-failure-hunter` bei `try`/`catch`, Rückfallwerten); CLAUDE.md: `claude-md-management`. Architektur: `/improve-codebase-architecture` (Bericht über „tiefere Module“, nur auf Wunsch) mit `codebase-design` als Vokabular; Schritte, die nur der Nutzer erledigen kann (Seedbox, Zugangsdaten, Google-Konsole): `wizard` (Projekt-Skills aus mattpocock/skills, MIT). TDD, Fehlersuche und Code-Review laufen weiter über `superpowers`, `engineering` und `code-review`.
-- **Sicherheit**: `/claude-security` (Scan des Repos oder eines Zweigs, Fix-Vorschläge als Patch) vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
-- **Browser**: Playwright-MCP (`browser_*`) für schnelles Ansehen/Klicken in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.
-- **Code-Navigation**: `typescript-lsp` (Definition, Verweise, Typfehler) vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
-- **Produkt**: `product-management` (`write-spec`, `roadmap-update`, `product-brainstorming`) für Specs, Roadmap und Ideen; Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`.
+- **UI**: bei neuer oder umgebauter Ansicht `design:design-critique` bzw. `/impeccable` (Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `docs/PRODUKT.md` geht vor; Design-Hook bewusst nicht eingerichtet), bei Farben/Schrift/Tippflächen `design:accessibility-review`. `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel: Safari ab iPadOS 16, Neueres nur abgefangen (`docs/PRODUKT.md`).
+- **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; PRs mit Server-Änderung: `pr-review-toolkit:silent-failure-hunter` bei `try`/`catch` und Rückfallwerten. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann (Projekt-Skills aus mattpocock/skills, MIT), `product-management` für Specs/Roadmap (Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`).
+- **Sicherheit**: `/claude-security` vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
+- **Browser**: Playwright-MCP (`browser_*`) für schnelles Ansehen in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.
+- **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
 
 ## Regeln

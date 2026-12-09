@@ -50,11 +50,11 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 
 ## Sparsam arbeiten (Tokens)
 - Nur lesen, was die Aufgabe braucht: Datei gezielt (Zeilenbereich, `grep`), nicht ganz; `CHANGELOG.md` nur oben (`head -40`), Einträge unter „Unveröffentlicht“.
-- Keine Subagenten, Review-Agenten oder Skills für kleine Änderungen (ein Bereich, < ~100 Zeilen Diff, keine Sicherheits-/Datenmodell-Folgen). Dann reichen Test + `npm run check`.
+- Plugins, Skills und Review-Agenten gezielt: nur, wenn sie für diese Änderung einen Mehrwert bringen (z. B. Sicherheits-Review bei Login-Code, Design-Kritik bei neuer Ansicht), nicht routinemäßig bei jedem Schritt.
 - Bilder kosten viel: nur ansehen, was zur Entscheidung nötig ist; nicht dieselbe Ansicht mehrfach.
 - Ausgaben kürzen: `npm run check > log; status=$?` und nur bei Fehler `tail` lesen.
 
-## Plugins (nur bei größeren Änderungen, im Bericht nennen)
+## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
 - **Server** (Speichern, Sicherung, Login/PIN, Routen): `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
 - **UI**: bei neuer oder umgebauter Ansicht `design:design-critique` bzw. `/impeccable` (Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `docs/PRODUKT.md` geht vor; Design-Hook bewusst nicht eingerichtet), bei Farben/Schrift/Tippflächen `design:accessibility-review`. `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel: Safari ab iPadOS 16, Neueres nur abgefangen (`docs/PRODUKT.md`).
 - **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; PRs mit Server-Änderung: `pr-review-toolkit:silent-failure-hunter` bei `try`/`catch` und Rückfallwerten. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann (Projekt-Skills aus mattpocock/skills, MIT), `product-management` für Specs/Roadmap (Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`).

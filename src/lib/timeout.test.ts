@@ -50,4 +50,15 @@ describe('fetchWithin (Zeitlimit für Anfragen)', () => {
     own.abort();
     await expect(p).rejects.toMatchObject({ name: 'AbortError' });
   });
+
+  it('iPadOS 16: ohne AbortSignal.any (erst ab 17.4) – eigener Abbruch greift trotzdem', async () => {
+    vi.stubGlobal('AbortSignal', Object.assign(Object.create(AbortSignal), { any: undefined }));
+    try {
+      const own = new AbortController();
+      const { f } = hanging();
+      const p = fetchWithin('/api/todos', { signal: own.signal }, 1000, f);
+      own.abort();
+      await expect(p).rejects.toMatchObject({ name: 'AbortError' });
+    } finally { vi.unstubAllGlobals(); }
+  });
 });

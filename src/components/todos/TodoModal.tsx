@@ -7,7 +7,7 @@ import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { reportAdd, useTodoMutations } from '../../hooks';
 import { dayKey } from '../../lib/date';
-import { MemberPicker, Modal, FieldGroup } from '../ui';
+import { MemberPicker, Modal, FieldGroup, Switch } from '../ui';
 import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
@@ -23,16 +23,19 @@ export function TodoModal({ list, todo, onClose, memberId: preset, routine: pres
   const [repeat, setRepeatRaw] = useState<Repeat>(todo?.repeat ?? 'none');
   const [remind, setRemind] = useState<TodoRemind | null>(todo?.remind ?? null);
   const routines = settings.todos.routines;
+  const [noStar, setNoStar] = useState(!!todo?.noStar);
   const [routine, setRoutine] = useState<string | null>(routineOf({ routine: todo ? todo.routine : presetRoutine }, routines)?.id ?? null);
   // Wiederholung gewechselt: Erinnerung anpassen statt still verlieren (z. B. Wochentag statt Datum)
   const setRepeat = (r: Repeat) => {
     setRepeatRaw(r);
     if (remind) setRemind(normalizeRemind(remind, r) ?? { ...defaultRemind(r, dayKey(new Date())), time: remind.time });
   };
+  // „Ohne Stern weiterführen“: freiwillig, nur Eltern, nur bei Aufgaben mit „Mein Tag“
+  const starSwitch = list === 'chores' && canManage && settings.todos.kidDay;
   const submit = () => {
     const t = title.trim();
     if (!t) return;
-    const p = { title: t, memberId, repeat, ...(list === 'chores' ? { routine } : {}), ...(canManage ? { remind } : {}) };
+    const p = { title: t, memberId, repeat, ...(list === 'chores' ? { routine } : {}), ...(canManage ? { remind } : {}), ...(starSwitch ? { noStar } : {}) };
     if (todo) update.mutate({ id: todo.id, p });
     else reportAdd(add.mutateAsync({ ...p, list }), toast); // Fenster schließt gleich – Hinweis trotzdem zeigen
     onClose();
@@ -56,6 +59,13 @@ export function TodoModal({ list, todo, onClose, memberId: preset, routine: pres
                 onClick={() => setRoutine(r?.id ?? null)}>{r ? `${r.name}${r.from ? ` · ab ${r.from}` : ''}` : 'keine'}</button>
             ))}</div>
           </FieldGroup>
+        )}
+        {starSwitch && (
+          <div className="set-row">
+            <div className="grow"><b>Ohne Stern weiterführen</b>
+              <span className="hint">Schon Gewohnheit? Bleibt in „Mein Tag“, gibt aber keinen Stern mehr</span></div>
+            <Switch on={noStar} onChange={setNoStar} label="Ohne Stern weiterführen" />
+          </div>
         )}
         {list !== 'shopping' && canManage && <RemindPicker repeat={repeat} value={remind} onChange={setRemind} />}
         <div className="row sp">{todo && onDelete && canManage ? <button type="button" className="btn danger" onClick={() => { onClose(); onDelete(); }}>Löschen</button> : <span />}<button className="btn" type="submit" disabled={!title.trim()}>{todo ? 'Speichern' : 'Hinzufügen'}</button></div>

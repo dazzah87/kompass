@@ -4,6 +4,7 @@ import { isAutoFeature, type FeatureUse } from './featureUse.ts';
 import { isRegion } from './holidays.ts';
 import { cleanText } from './text.ts';
 import { normalizeRoutines } from './routines.ts';
+import { parseWeekGoals } from './weekGoal.ts';
 import { PASTELS } from './palette.ts';
 import { CAL_VIEWS, DEFAULT_SETTINGS, type Settings } from './settings-types.ts';
 
@@ -79,6 +80,8 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     rewards: or(bool(td.rewards), ct.rewards),
     countdown: or(bool(td.countdown), ct.countdown),
     routines: normalizeRoutines(td.routines) ?? structuredClone(ct.routines),
+    // immer die ganze Liste (Person → Ziel); wer fehlt, sammelt wieder einzelne Sterne
+    weekGoals: parseWeekGoals(td.weekGoals) ?? structuredClone(ct.weekGoals),
   };
   const pf = obj(p.features);
   next.features = {

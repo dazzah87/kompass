@@ -23,6 +23,8 @@ const routineRef = (v: unknown, list: TodoList) =>
 const TodoIn = {
   title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
   done: f.boolean(), remind: f.nested<Todo['remind']>(), routine: f.ref(),
+  /** Ohne Stern weiterführen (nur Aufgaben/chores, nur Eltern) */
+  noStar: f.boolean(),
   /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
   by: f.ref(),
 };
@@ -45,6 +47,7 @@ export const todoRoutes = new Hono<Env>()
       id: uid(), title, list, memberId: memberRef(b.memberId),
       done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
       routine: routineRef(b.routine, list), createdAt: nowIso(), createdBy: c.get('user').id,
+      ...(list === 'chores' && b.noStar ? { noStar: true } : {}),
     };
     getDb().todos.push(t);
     save('todos');
@@ -69,6 +72,7 @@ export const todoRoutes = new Hono<Env>()
     if ('memberId' in b) t.memberId = memberRef(b.memberId);
     if (b.repeat) t.repeat = b.repeat;
     if ('routine' in b) t.routine = routineRef(b.routine, t.list);
+    if (b.noStar !== undefined) { if (b.noStar && t.list === 'chores') t.noStar = true; else delete t.noStar; }
     // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
     const remind = c.get('user').role === 'display' ? undefined : b.remind;
     if (remind !== undefined || b.repeat) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);

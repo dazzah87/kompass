@@ -30,31 +30,20 @@ Beim Umstellen (Settings → General → Change visibility):
 - SECURITY.md: Abschnitt „solange privat“ entfernen; CONTRIBUTING: Hinweis „privat“ entfernen; README-Schnellstart: Hinweis `gh auth login` entfernen.
 - Alte `claude/*`-Zweige löschen, die schon übernommen sind.
 
-## Aus dem Review vor 0.4 (8.12.2026)
-Code-, UI- und Sicherheits-Review vor dem Release. Alle Punkte im Code nachgeprüft (Datei:Zeile), keiner ist ein Sicherheitsloch von außen. Ausführlich im Audit-Dokument des Projekts.
-
-Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person, Login-Bremse über IPv6, „Aktualisieren“, Verschieben ohne Netz) sind behoben, siehe CHANGELOG.
-
-**Kleinigkeiten (UI/Texte):** Monat ruhig wie die Woche, Symbol-Umbruch, VoiceOver in der Monats-Zelle und „NaN“ im Datumsfeld sind erledigt.
-
-**Betrieb und Sicherheit:** erledigt (Cookie/HSTS bei `PUBLIC_URL=https://…` immer sicher, Update als root ohne Installationsskripte der Pakete, iCloud-Weiterleitung nur zu `*.icloud.com`, Sicherung meldet kein Scheitern beim Wegräumen alter Kopien, PIN-Änderung live ans Wand-iPad, nur „fetch failed“ gilt als Netzfehler). Offen: Bauen selbst läuft als root weiter – ganz sauber wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
-
-**Technische Schulden:** erledigt (Dateien geteilt, „Für wen?“ an einer Stelle, Offline-Rückgriff mit echtem Alter, Hilfsklassen statt fester Inline-Werte, Zeitlimit für Anfragen). Seit Audit 4 (G6) liegt keine Code-Datei mehr über 150 Zeilen.
-
-## Aus der Prüfung vom 9.12.2026 (Code, UI, UX)
-Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erinnerung beim Zusammenführen von Termin-Schreiber und B8 mitnehmen – ist erledigt). Offen aus UI und UX, nach Wirkung:
+## Offen aus den Prüfungen (8. und 9.12.2026)
+Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
 
 **Sollte bald:**
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
 - **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
 
-**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
+**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Server: Das Bauen beim Update läuft noch als root – sauberer wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 
 ## Später (nach Nutzen sortiert)
 
 ### 1. Fürs Wand-Display im Alltag
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
-- **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“.
+- **Wochenraster nach den Terminen** der Woche statt fester Spanne (Einstellungen → Kalender, Standard 6–22 Uhr); Monat nutzt die Kachelhöhe statt „+N“. Vorschau liegt auf Zweig `claude/raster-nach-terminen` (offen: Einstellung „Sichtbar von–bis“ als Untergrenze).
 - **Schriftskala** (5 Größen) statt 13 Stufen: Seit Audit F10 nutzt alles die Stufen `--fs-*` aus `src/styles/theme.css` (geprüft von `src/styles/scale.test.ts`) – zusammenlegen geht jetzt dort zentral. Eine eigene größere Schrift fürs Wand-iPad (Audit C4) wird bewusst nicht umgesetzt.
 
 ### 2. Verlässlichkeit im Alltag
@@ -73,18 +62,15 @@ Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erin
 - **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
 - **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
 - **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
-- **Sterne mit Augenmaß** (B10): je Aufgabe „ohne Stern weiterführen“, sobald sie Gewohnheit ist; **Wochenziel für ältere Kinder** statt einzelner Sterne, optional mit Taschengeld; nie Ranglisten zwischen Geschwistern (Deci/Koestner/Ryan 1999).
 - **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)
 - **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto, Termin-Schreiber, Eltern-PIN (`server/parentPin.ts`) und Hinweise (`server/problems.ts`) sind umgesetzt, offen:
   - **Kalenderquelle**: Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien und Text-Schlüsseln `konto\nkalender`.
-- **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
-- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
-- **Essensplaner**: bleibt als Funktion zum Einschalten (entschieden 12/2026); ungenutzt blendet er sich nach vier Wochen selbst aus.
+- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel (in den Ansichten selbst), iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 
 ### 6. Betrieb auf einem Server
-- **Erledigt (12/2026):** Kompass läuft auf einer Seedbox (Debian 12) unter `/opt/kompass` als systemd-Dienst, nur über Tailscale erreichbar; Update mit `kompass-update`. Der Mac dient zum Testen und als Rückfall (Dienst dort mit `service:remove` entfernen, siehe `docs/SETUP-Linux.md`).
+Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur noch, was für andere Haushalte oder einen Umzug wichtig ist.
 - **Docker-Variante:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).
 - **Grundsatz:** weiter **nur über Tailscale** erreichbar, nicht offen ins Internet (siehe `SECURITY.md`). Dafür braucht es **keine Domain** – Tailscale liefert die https-Adresse `*.ts.net`. Der Gratis-Tarif reicht (bis 6 Personen, Geräte unbegrenzt; Stand 12/2026).
 - **Für andere Haushalte (Preise Stand 7.12.2026):**

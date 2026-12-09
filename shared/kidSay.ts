@@ -29,8 +29,9 @@ export const starsSay = (n: number, acc = false) => (n === 1 ? (acc ? 'einen Ste
 export const timeSay = timeWords;
 
 /** Aufgaben-Karte in „Mein Tag“ (ob erledigt, sagt VoiceOver selbst über den Schalter-Zustand) */
-export function cardSay(c: { text: string; time?: string; forAll: boolean; later: boolean }): string {
-  return [spellNumbers(c.text), c.time && `um ${timeSay(c.time)}`, c.forAll && 'für alle', c.later && 'Stern gibt es ab morgen'].filter(Boolean).join(', ');
+/** goal = Kind mit Wochenziel statt Sternen: „zählt ab morgen“ */
+export function cardSay(c: { text: string; time?: string; forAll: boolean; later: boolean; goal?: boolean }): string {
+  return [spellNumbers(c.text), c.time && `um ${timeSay(c.time)}`, c.forAll && 'für alle', c.later && (c.goal ? 'zählt ab morgen' : 'Stern gibt es ab morgen')].filter(Boolean).join(', ');
 }
 
 /** Stufe: „Du bist Entdecker. Noch fünf Sterne bis Forscher.“ */

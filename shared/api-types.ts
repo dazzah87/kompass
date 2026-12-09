@@ -6,7 +6,9 @@ export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartia
 /** PUT /settings: nur, was sich aendert */
 export type SettingsPatch = DeepPartial<Settings>;
 /** POST/PATCH /events (und Online-Kalender): was ein Termin enthaelt */
-export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean; vacation?: boolean; countdown?: boolean; schoolFree?: boolean };
+export type EventInput = Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'repeat' | 'repeatUntil'> & { location?: string; notes?: string; pauseInHolidays?: boolean; vacation?: boolean; countdown?: boolean; schoolFree?: boolean;
+  /** Erinnerung je Termin: null = wie im Login eingestellt, [] = keine (shared/eventReminders.ts) */
+  reminders?: number[] | null };
 /** Meldung bei 409 – der Client hängt an, was ein zweites „Speichern“ bewirkt */
 export const EVENT_CHANGED = 'Dieser Termin wurde inzwischen auf einem anderen Gerät geändert.';
 /** PATCH /events/:id – `baseUpdatedAt`: Stand beim Öffnen; inzwischen woanders geändert ⇒ 409 statt still überschreiben */

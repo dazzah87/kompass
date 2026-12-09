@@ -240,8 +240,18 @@ describe('migrate v40 -> v41', () => {
   it('Zugangsdaten verschlüsselt: Konten bleiben unverändert (Verschlüsseln erst beim Speichern), ältere Versionen lehnen die Datei ab', () => {
     const acc = { id: 'a1', provider: 'google', email: 'nutzer1@example.com', calendars: [], secret: { refreshToken: 'r' } };
     const db = migrate({ ...seed(), version: 40, accounts: [acc] } as Record<string, unknown>);
-    expect(db.version).toBe(41);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.accounts).toEqual([acc]);
+  });
+});
+
+describe('migrate v41 -> v42', () => {
+  it('Erinnerung je Termin (optional): bestehende Termine bleiben unverändert, alle wie im Login eingestellt', () => {
+    const e = { id: 'e1', title: 'Zahnarzt', start: '2026-12-09T09:00:00.000Z', end: '2026-12-09T10:00:00.000Z', allDay: false, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const db = migrate({ ...seed(), version: 41, events: [e] } as Record<string, unknown>);
+    expect(db.version).toBe(42);
+    expect(db.events).toEqual([e]);
+    expect(db.events[0]!.reminders).toBeUndefined();
   });
 });
 

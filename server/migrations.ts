@@ -75,6 +75,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // von älteren Versionen fern (sie läsen den Text als Objekt und alle Konten meldeten „Zugang abgelaufen“) und sorgt
   // beim Update für die Kopie „vor-update“.
   40: () => {},
+  // Erinnerung je eigenem Termin (LocalEvent.reminders, optional, fehlt = wie im Login): nichts umzustellen – die
+  // höhere Version schützt den Rückweg (eine ältere Version würde die Wahl beim nächsten Speichern still verwerfen).
+  41: () => {},
 };
 
 export function migrate(raw: Old): Db {

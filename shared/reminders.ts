@@ -1,5 +1,7 @@
 // Erinnerungen: welche Termine wann an wen gehen, Text der Nachricht, erlaubte Push-Dienste (rein, ohne Netz).
 import { isTime } from './dates.ts';
+import { beginOf, leadsFor, MAX_EVENT_LEAD } from './eventReminders.ts';
+import { localDay } from './zone.ts';
 import type { CalendarEvent, ReminderPrefs } from './types.ts';
 
 export const REMINDER_LEADS = [0, 5, 15, 30, 60, 120] as const;
@@ -7,9 +9,12 @@ export const DEFAULT_REMINDERS: ReminderPrefs = { lead: 15, scope: 'mine', weekl
 /** Nach einer Pause (Mac im Ruhezustand) hoechstens so weit zurueck nachholen – aeltere Erinnerungen sind wertlos */
 export const MAX_CATCH_UP_MS = 15 * 60_000;
 
+/** So weit voraus reicht die längste Erinnerung (auch je Termin, shared/eventReminders.ts) – plus Puffer */
+export const LOOK_AHEAD_MS = (Math.max(...REMINDER_LEADS, MAX_EVENT_LEAD) + 60) * 60_000;
+
 /** Welche Termine fuer eine Pruefung geladen werden: ab dem nachholbaren Bereich bis zum laengsten Vorlauf (+ Puffer) */
 export function eventWindow(last: number, now: number): { from: Date; to: Date } {
-  return { from: new Date(Math.max(last, now - MAX_CATCH_UP_MS) - 60_000), to: new Date(now + (Math.max(...REMINDER_LEADS) + 60) * 60_000) };
+  return { from: new Date(Math.max(last, now - MAX_CATCH_UP_MS) - 60_000), to: new Date(now + LOOK_AHEAD_MS) };
 }
 
 export function normalizeReminders(v: unknown): ReminderPrefs {
@@ -22,7 +27,7 @@ export function normalizeReminders(v: unknown): ReminderPrefs {
   };
 }
 
-export const leadLabel = (lead: number) => (lead === 0 ? 'Zum Beginn' : lead < 60 ? `${lead} Min. vorher` : `${lead / 60} Std. vorher`);
+export const leadLabel = (lead: number) => (lead === 0 ? 'Zu Beginn' : lead < 60 ? `${lead} Min. vorher` : `${lead / 60} Std. vorher`);
 
 export interface ReminderUser { id: string; memberId: string | null; reminders: ReminderPrefs }
 export interface DueReminder { userId: string; event: CalendarEvent }
@@ -35,22 +40,26 @@ export const concerns = (e: Pick<CalendarEvent, 'memberIds'>, u: ReminderUser, k
 const NO_KIDS: ReadonlySet<string> = new Set();
 
 /** Erinnerungen, deren Zeitpunkt (Beginn − Vorlauf) in (from, to] liegt – höchstens `catchUp` zurück.
- *  Ganztags, Feiertage und Geburtstage nicht. */
-export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>, catchUp = MAX_CATCH_UP_MS): DueReminder[] {
+ *  Vorlauf: am eigenen Termin gewählt, sonst der des Logins; ganztags nur mit eigener Wahl (Beginn = Mitternacht in
+ *  `timeZone`). Feiertage und Geburtstage nie. */
+export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>, catchUp = MAX_CATCH_UP_MS, timeZone = 'UTC'): DueReminder[] {
   const start = Math.max(from, to - catchUp);
   const out: DueReminder[] = [];
   const seen = new Set<string>();
   for (const e of events) {
-    if (e.allDay || e.origin === 'holiday' || e.origin === 'birthday') continue;
-    const begin = Date.parse(e.start);
+    if (e.origin === 'holiday' || e.origin === 'birthday') continue;
+    const begin = beginOf(e, timeZone);
     if (Number.isNaN(begin)) continue;
     for (const u of users) {
-      const at = begin - u.reminders.lead * 60_000;
-      // derselbe Termin kann doppelt vorkommen (z. B. in zwei Kalendern) – je Person nur einmal
-      const key = `${u.id}|${e.title}|${e.start}`;
-      if (at > start && at <= to && concerns(e, u, kids) && !seen.has(key)) {
-        seen.add(key);
-        out.push({ userId: u.id, event: e });
+      if (!concerns(e, u, kids)) continue;
+      for (const lead of leadsFor(e, u.reminders.lead)) {
+        const at = begin - lead * 60_000;
+        // derselbe Termin kann doppelt vorkommen (z. B. in zwei Kalendern) – je Person und Zeitpunkt nur einmal
+        const key = `${u.id}|${e.title}|${e.start}|${at}`;
+        if (at > start && at <= to && !seen.has(key)) {
+          seen.add(key);
+          out.push({ userId: u.id, event: e });
+        }
       }
     }
   }
@@ -59,14 +68,24 @@ export function dueReminders(events: CalendarEvent[], users: ReminderUser[], fro
 
 export interface PushMessage { title: string; body: string; url: string; tag: string }
 
-/** Text fuer den Sperrbildschirm, z. B. „Zahnarzt“ / „in 15 Min. · 14:30 · Praxis“ */
+const DAY_WORDS = ['heute', 'morgen', 'übermorgen'];
+/** „heute“, „morgen“, „übermorgen“, sonst Wochentag – in der Ortszeit */
+function dayWord(day: string, now: number, timeZone: string): string {
+  const n = Math.round((Date.parse(day) - Date.parse(localDay(now, timeZone))) / 86_400_000);
+  return DAY_WORDS[n] ?? new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' }).format(Date.parse(day));
+}
+
+/** Text fuer den Sperrbildschirm, z. B. „Zahnarzt“ / „in 15 Min. · 14:30 · Praxis“; weiter voraus „morgen · 14:30 Uhr“,
+ *  ganztags „morgen · ganztägig“ */
 export function reminderMessage(e: CalendarEvent, now: number, timeZone: string): PushMessage {
+  const msg = (body: (string | undefined)[]) => ({ title: e.title || 'Termin', body: body.filter(Boolean).join(' · '), url: '/', tag: e.id });
+  if (e.allDay) return msg([dayWord(e.start.slice(0, 10), now, timeZone), 'ganztägig', e.location]);
   const begin = Date.parse(e.start);
   const time = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone }).format(begin);
   const mins = Math.round((begin - now) / 60_000);
   const h = Math.floor(mins / 60);
-  const when = mins <= 0 ? 'jetzt' : mins < 60 ? `in ${mins} Min.` : `in ${h} Std.${mins % 60 ? ` ${mins % 60} Min.` : ''}`;
-  return { title: e.title || 'Termin', body: [when, `${time} Uhr`, e.location].filter(Boolean).join(' · '), url: '/', tag: e.id };
+  const when = mins <= 0 ? 'jetzt' : mins < 60 ? `in ${mins} Min.` : mins <= 180 ? `in ${h} Std.${mins % 60 ? ` ${mins % 60} Min.` : ''}` : dayWord(localDay(begin, timeZone), now, timeZone);
+  return msg([when, `${time} Uhr`, e.location]);
 }
 
 /** Nur bekannte Push-Dienste der Browser-Hersteller – sonst koennte ein Abo den Server beliebige Adressen aufrufen lassen */

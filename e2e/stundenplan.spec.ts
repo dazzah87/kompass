@@ -97,7 +97,7 @@ test.describe('Stundenplan', () => {
     const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
     await dlg.getByLabel('Titel').fill('Krank');
     await dlg.getByRole('group', { name: 'Für wen?' }).getByRole('button', { name: /Nutzer 3/ }).click();
-    await dlg.getByRole('button', { name: /Wiederholen, Ort, Notiz/ }).click();
+    await dlg.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
     await expect(dlg.getByRole('switch', { name: 'Schulfrei' })).toHaveCount(0); // mit Uhrzeit: kein Schalter
     await dlg.getByRole('switch', { name: 'Ganztägig' }).click();
     // Montag dieser Woche bis Freitag – egal an welchem Wochentag der Test läuft, die angezeigte Schulwoche ist frei

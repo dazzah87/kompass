@@ -1,48 +1,9 @@
 // Barrierefreiheit: Tippflächen mind. 44 px, Felder mit verknüpfter Beschriftung, sichtbarer Fokus,
 // Fenster als natives <dialog> (Hintergrund unerreichbar, Escape schließt, Fokus kehrt zurück).
-import type { Page } from '@playwright/test';
+import { tooSmall } from './a11y.ts';
 import { auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test } from './helpers.ts';
 
 freshData();
-
-/** Antippbares, das zu klein ist: 21 px über/unter/neben der Mitte trifft nichts davon – und auch kein anderes
- *  Bedienelement (dann wäre es eine Frage des Abstands). Termine im Raster/Monat sind so groß wie ihre Dauer: ausgenommen. */
-function tooSmall(page: Page) {
-  return page.evaluate(() => {
-    const SEL = 'button, a[href], [role="button"], [role="tab"], [role="switch"], [role="radio"], input:not([type="hidden"]), select, textarea';
-    // .mday: Tageszahl im Monat ist der Knopf für VoiceOver/Tastatur – mit dem Finger ist die ganze Kachel antippbar
-    const SKIP = '.blk, .mchip, .mbar, .adbar, .mcell, .mday, .crowd';
-    const out: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
-      if (el.matches(SKIP) || el.closest('[inert]')) continue;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const centre = document.elementFromPoint(cx, cy);
-      if (!centre || !(el === centre || el.contains(centre))) continue; // verdeckt oder außerhalb
-      // nur in der Richtung prüfen, in der das Element selbst kleiner als 44 px ist
-      const pts: [number, number][] = [
-        ...(r.height < 44 ? [[cx, cy - 21], [cx, cy + 21]] as [number, number][] : []),
-        ...(r.width < 44 ? [[cx - 21, cy], [cx + 21, cy]] as [number, number][] : []),
-      ];
-      // Rand eines Scrollbereichs (z. B. erste Zeile, ganz oben angeheftete Überschrift): dort schneidet der Browser ab
-      let clip: Element | null = el.parentElement;
-      while (clip && getComputedStyle(clip).overflowY === 'visible') clip = clip.parentElement;
-      const c = clip?.getBoundingClientRect();
-      const miss = pts.some(([x, y]) => {
-        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
-        if (c && (y < c.top || y > c.bottom || x < c.left || x > c.right)) return false;
-        const hit = document.elementFromPoint(x, y);
-        if (!hit || el === hit || el.contains(hit)) return false;
-        if (hit.closest(SEL)) return false; // trifft ein anderes Bedienelement: Abstandsfrage, kein zu kleines Ziel
-        (window as unknown as { lastMiss?: string }).lastMiss = hit.outerHTML.slice(0, 80);
-        return true;
-      });
-      if (miss) out.push(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, '.')} „${el.getAttribute('aria-label') ?? el.textContent?.trim().slice(0, 24)}“ ${Math.round(r.width)}×${Math.round(r.height)} trifft ${(window as unknown as { lastMiss?: string }).lastMiss}`);
-    }
-    return out;
-  });
-}
 
 test.describe('Barrierefreiheit', () => {
   test.use({ storageState: auth('admin') });

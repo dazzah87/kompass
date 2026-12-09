@@ -5,13 +5,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **Sterne mit Augenmaß:** Ist eine Aufgabe schon Gewohnheit, lässt sie sich beim Bearbeiten „ohne Stern weiterführen“ (freiwillig, anfangs aus) – sie bleibt in „Mein Tag“, gibt aber keinen Stern mehr. Für ältere Kinder gibt es unter Einstellungen → Kinder ein **Wochenziel** statt einzelner Sterne (z. B. 15 Aufgaben von Montag bis Sonntag), auf Wunsch mit Taschengeld; „Mein Tag“ zeigt dann nur den Weg zum eigenen Ziel, ohne Stufen und Belohnungen. Geschwister werden nie miteinander verglichen.
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
 
 - **Ungenutztes verschwindet von selbst:** Einkaufsliste, Essensplaner, Stundenplan, Wichtige Nummern und Urlaubsansicht schalten sich aus, wenn sie vier Wochen lang niemand geöffnet hat (Einkaufsliste: nichts eingetragen oder abgehakt; Stundenplan bleibt, solange ein Kind einen hat). Unter Einstellungen → Allgemein → Funktionen steht, was wann ausgeblendet wurde – Einschalten holt es mit allen Daten zurück. Die Frist beginnt mit dem Update.
 - **Essensplaner:** Der Platzhalter „bald verfügbar“ ist weg; der Planer ist eine normale Funktion zum Einschalten.
-- **„Mein Tag“ aufgeräumt:** Der Countdown zeigt nur noch „noch 14-mal schlafen“ ohne Mondreihe; erledigte Aufgaben behalten einen dünnen Rand, damit die Felder getrennt bleiben.
+- **„Mein Tag“ aufgeräumt:** Der Countdown zeigt nur noch „noch 14-mal schlafen“ ohne Mondreihe; erledigte Aufgaben behalten einen dünnen Rand, damit die Felder getrennt bleiben. Auch die Countdown-Karten (Ferien, Geburtstag) und das Feld mit Stufe und Sternen haben jetzt einen leisen Rand in der Farbe des Kindes.
 
 - **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.
+
+### Prüfungen
+- **Barrierefreiheit in allen Bereichen:** Die automatische Prüfung deckt jetzt auch Stundenplan, Urlaub, Nummern, „Mein Tag“ und alle wichtigen Fenster ab und schlägt an, sobald ein Knopf oder Feld keinen Namen für VoiceOver hat.
 
 ### Geräte
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.

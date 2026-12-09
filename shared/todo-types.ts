@@ -16,6 +16,9 @@ export interface Todo {
   remind: TodoRemind | null;
   /** Routine (z. B. Morgen-/Abendroutine, id aus settings.todos.routines); fehlt/null = keine */
   routine?: string | null;
+  /** Ohne Stern weiterführen (schon Gewohnheit): bleibt in „Mein Tag“, gibt aber keinen Stern und zählt nicht zum Wochenziel.
+   *  Freiwillig, je Aufgabe; fehlt/false = mit Stern */
+  noStar?: boolean;
   createdAt: string;
   createdBy: string | null;
 }
@@ -24,8 +27,9 @@ export interface Todo {
 export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
 
 /** Sterne je Person: diese Woche (ab Montag), insgesamt (fuer die Stufen), hoechste schon gefeierte Stufe (-1 = keine) */
-/** spendable = Sterne zum Einlösen (Belohnungen); total zählt weiter alle für die Stufen */
-export interface StarCount { week: number; total: number; seen: number; spendable: number }
+/** spendable = Sterne zum Einlösen (Belohnungen); total zählt weiter alle für die Stufen; lastWeek = erledigte Aufgaben
+ *  der Vorwoche (Mo–So, für das Wochenziel und das Taschengeld) */
+export interface StarCount { week: number; lastWeek: number; total: number; seen: number; spendable: number }
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
 

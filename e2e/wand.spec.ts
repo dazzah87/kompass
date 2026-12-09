@@ -278,6 +278,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const card = page.locator('.soon-card', { hasText: 'Urlaub Ostsee' });
     await expect(card).toContainText('noch 3-mal schlafen');
     await expect(card).not.toContainText('🌙');
+    expect(await card.evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset'); // Rand grenzt die Karte ab
     await page.screenshot({ path: 'test-results/countdown-ipad.png' });
     await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
@@ -315,6 +316,7 @@ test.describe('Wand-Display (Kinder)', () => {
       const day = page.getByRole('dialog', { name: `Mein Tag – ${kid.name}` });
       await expect(day.locator('h3', { hasText: 'Abends' })).toBeVisible();
       await expect(day.locator('.kid-rank')).toBeVisible();
+      expect(await day.locator('.kid-rank').evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset'); // Stufe mit Rand
       const whole = await day.locator('.kid-card').evaluateAll((els) => els.slice(0, 6).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }).length);
       expect(whole).toBe(6);
       await page.keyboard.press('Escape');

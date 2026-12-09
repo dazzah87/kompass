@@ -38,9 +38,9 @@ export function slotOf(t: Pick<Todo, 'remind' | 'routine'>, routines: Routine[] 
 
 export interface DoneLog { todoId: string; memberId: string; day: string }
 
-/** Sterne = erledigte Aufgaben seit Montag (je Aufgabe und Tag einer) */
-export const weekStars = (log: DoneLog[], memberId: string, weekStart: string) =>
-  log.filter((l) => l.memberId === memberId && l.day >= weekStart).length;
+/** Sterne = erledigte Aufgaben seit Montag (je Aufgabe und Tag einer); `before` = nur Tage davor (für die Vorwoche) */
+export const weekStars = (log: DoneLog[], memberId: string, weekStart: string, before?: string) =>
+  log.filter((l) => l.memberId === memberId && l.day >= weekStart && (!before || l.day < before)).length;
 
 /** Gehoert die Aufgabe auf „Mein Tag“ (today = YYYY-MM-DD)? Heute erledigte bleiben sichtbar (Erfolg zeigen).
  *  woechentlich mit Wochentag: nur an dem Tag · monatlich mit Tag: nur an dem Tag · einmalig mit Datum: ab dem Datum ·

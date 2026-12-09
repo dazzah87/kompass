@@ -5,13 +5,13 @@ import { MAX_RANK_INDEX } from '../shared/ranks.ts';
 import { spendable, type Redemption } from '../shared/rewards.ts';
 import { routineDay } from '../shared/routines.ts';
 import type { StarCount, Todo } from '../shared/types.ts';
-import { mondayKey } from '../shared/zone.ts';
+import { addDay, mondayKey } from '../shared/zone.ts';
 import { today } from './config.ts';
 import { isKid } from './people.ts';
 import { getDb } from './store.ts';
 
 /** Sterne fuer „Mein Tag“ (Woche) und die Stufen (gesamt): erledigt = Eintrag fuer heute; wieder geoeffnet = Eintrag weg.
- *  Nur Kinder sammeln Sterne. Zweimal abhaken = ein Stern. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen.
+ *  Nur Kinder sammeln Sterne. Zweimal abhaken = ein Stern. „Ohne Stern weiterführen“ (t.noStar): kein Stern, zählt auch nicht zum Wochenziel. Aufgabe fuer alle: Stern an `by` (Kind in „Mein Tag“). Am Wand-iPad heute angelegt: erst ab morgen.
  *  `doneAt`: wann die Aufgabe zuletzt abgehakt wurde – beim Öffnen wird der Stern DIESES Abhakens zurückgenommen,
  *  auch von einem früheren Tag (sonst gäbe Öffnen + Abhaken an jedem neuen Tag einen weiteren Stern). */
 export function logDone(t: Todo, done: boolean, by: string | null | undefined, doneAt: string | null) {
@@ -21,6 +21,7 @@ export function logDone(t: Todo, done: boolean, by: string | null | undefined, d
   const dayOf = (ms: number) => routineDay(t, db.settings.todos.routines, ms, today);
   const day = dayOf(Date.now());
   if (!done) {
+    // auch bei noStar: ein Stern von vor dem Umschalten wird beim Öffnen zurückgenommen
     const doneDay = doneAt ? dayOf(Date.parse(doneAt)) : day;
     const given = db.todoLog.find((l) => l.todoId === t.id && l.day === doneDay);
     if (!given) return;
@@ -31,19 +32,20 @@ export function logDone(t: Todo, done: boolean, by: string | null | undefined, d
   const prev = db.todoLog.find((l) => l.todoId === t.id && l.day === day);
   const who = db.members.find((m) => m.id === starFor(t, by));
   // Sterne sammeln nur Kinder – Eltern-Aufgaben geben keine
-  if (prev || !who || !isKid(who)) return;
+  if (t.noStar || prev || !who || !isKid(who)) return;
   const onWall = db.users.find((u) => u.id === t.createdBy)?.role === 'display';
   if (starsFromTomorrow(today(Date.parse(t.createdAt)), onWall, today())) return;
   db.todoLog.push({ todoId: t.id, memberId: who.id, day });
   db.starTotals[who.id] = (db.starTotals[who.id] ?? 0) + 1;
 }
 
-/** Stand aller Personen: Woche (ab Montag), gesamt, gefeierte Stufe, noch einlösbar */
+/** Stand aller Personen: Woche (ab Montag), Vorwoche (Wochenziel), gesamt, gefeierte Stufe, noch einlösbar */
 export function starCounts(): Record<string, StarCount> {
   const db = getDb();
   const from = mondayKey(today());
+  const last = addDay(from, -7);
   return Object.fromEntries(db.members.map((m) => [m.id, {
-    week: weekStars(db.todoLog, m.id, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1, spendable: spendableFor(m.id),
+    week: weekStars(db.todoLog, m.id, from), lastWeek: weekStars(db.todoLog, m.id, last, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1, spendable: spendableFor(m.id),
   }]));
 }
 

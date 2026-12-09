@@ -56,7 +56,8 @@
 .tpl-item.has { opacity: 0.55; }
 .tpl-item.has svg { color: var(--cs); }
 /* „Mein Tag“: Stufe (befördert nach Sternen) */
-.kid-rank { display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-8); margin-bottom: var(--space-3); border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--app) 70%, transparent); }
+.kid-rank { display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-8); margin-bottom: var(--space-3); border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--app) 70%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cr) 45%, transparent); /* Rand wie Countdown-Karten */ }
 .kid-rank .pic { font-size: 40px; line-height: 1; }
 .kid-rank b { font-size: var(--fs-3xl); }
 .kid-rank small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }

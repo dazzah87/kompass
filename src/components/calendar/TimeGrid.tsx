@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, isSameDay, isWeekend, startOfDay } from 'date-fns';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import type { CalendarEvent } from '../../../shared/types';
@@ -18,6 +18,7 @@ import { CrowdBlock } from './CrowdBlock';
 import { crowds } from '../../lib/crowd';
 import { gridScrollTop, gridStartHour, timedSpans } from '../../lib/gridScroll';
 import { isRunning } from '../../lib/nowNext';
+import { fillHourPx, fitHours } from '../../lib/fitHours';
 
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
@@ -26,9 +27,22 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const move = useMoveEvent();
   const now = useNow(60_000);
   const body = useRef<HTMLDivElement>(null);
-  const H = HOUR_PX[prefs.density];
-  const { dayStart: from, dayEnd: to, dimPast } = settings.calendar;
+  const { dimPast } = settings.calendar;
   const n = days.length;
+  // Raster nach den Terminen: nur die Stunden mit Terminen (mindestens 8–18 Uhr), und so hoch, dass sie den Platz füllen
+  const spans = useMemo(() => timedSpans(events, days), [events, days]);
+  const showsToday = days.some((d) => isSameDay(d, now));
+  const nowH = showsToday ? now.getHours() + now.getMinutes() / 60 : null;
+  const [from, to] = useMemo(() => fitHours(spans, nowH === null ? null : Math.floor(nowH)), [spans, nowH === null ? null : Math.floor(nowH)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [avail, setAvail] = useState(0);
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setAvail(el.clientHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = fillHourPx(to - from, avail, HOUR_PX[prefs.density]);
   // Viele Ganztags-Termine: zugeklappt mit „+N“ je Tag, Antippen klappt die Zeile auf
   const [openAll, setOpenAll] = useState(false);
   const rows = useMemo(() => allDayRows(events, days, undefined, openAll), [events, days, openAll]);
@@ -39,7 +53,6 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   // Morgens oben beginnen, spaeter am Tag die aktuelle Uhrzeit sichtbar halten – ohne laufende Termine abzuschneiden.
   // Termine kommen oft erst nach dem Oeffnen: bis zum ersten eigenen Scrollen/Tippen wird nachgezogen.
   const firstKey = dayKey(days[0] ?? now);
-  const spans = useMemo(() => timedSpans(events, days), [events, days]);
   const touched = useRef(false);
   useLayoutEffect(() => { touched.current = false; }, [firstKey, n]);
   useLayoutEffect(() => {

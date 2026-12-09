@@ -113,7 +113,7 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren.
 - **Reisen**: Reise als durchgehender Block; Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
-- **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
+- **Ferienbetreuung** (in der Urlaubsansicht): Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
 
 ### 5. Technik (erst bei Bedarf)
 - **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto, Termin-Schreiber, Eltern-PIN (`server/parentPin.ts`) und Hinweise (`server/problems.ts`) sind umgesetzt, offen:

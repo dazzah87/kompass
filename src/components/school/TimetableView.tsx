@@ -3,7 +3,7 @@ import { parseISO } from 'date-fns';
 import { CalendarClock, CopyPlus, Pencil, Plus } from 'lucide-react';
 import { holidaysOn } from '../../../shared/holidays';
 import { schoolFreeOn } from '../../../shared/schoolFree';
-import { MAX_PLANS_PER_MEMBER, canHaveTimetable, cellsFor, planFor, upcomingPlan, weekLetter } from '../../../shared/timetable';
+import { MAX_PLANS_PER_MEMBER, cellsFor, kidsAmong, planFor, upcomingPlan, weekLetter } from '../../../shared/timetable';
 import type { CalendarEvent, Member, Timetable } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useTimetables } from '../../hooks';
@@ -48,7 +48,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   if (edit) return <TimetableEditor {...edit} onDone={() => setEdit(null)} />;
   if (plans.isPending) return <div className="empty">Lade …</div>;
   if (!child) {
-    const kids = members.filter((m) => canHaveTimetable(m, dayKey(new Date())));
+    const kids = kidsAmong(members, dayKey(new Date()));
     return (
       <div className="empty tt-empty">
         <p>Noch kein Stundenplan eingetragen.{canManage && (kids.length ? ' Für wen?' : ' Stundenpläne gibt es nur für Kinder – zuerst unter Einstellungen → Familie ein Kind anlegen.')}</p>

@@ -39,6 +39,8 @@ export default async function setup() {
   // Scheitert die Vorbereitung, den Testserver trotzdem beenden (sonst bleibt Port 8790 belegt)
   try {
     const admin = await api('/auth/setup', { setupCode: code, username: 'nutzer1', displayName: 'Nutzer 1', password: 'geheim-passwort-1' });
+    // Verwalter ist „Nutzer 2“: erst mit einem verknüpften Elternteil zählen die übrigen Personen als Kinder (Nutzer 1 und 3 bleiben Kinder wie bisher in den Tests)
+    await api(`/users/${(admin.json as { user: { id: string } }).user.id}`, { memberId: 'm-2' }, admin.cookie, 'PATCH');
     await api('/users', { username: 'wand', displayName: 'Wand', role: 'display', password: 'wand-passwort-1', memberId: null }, admin.cookie);
     const wall = await api('/auth/login', { username: 'wand', password: 'wand-passwort-1' });
     storeAuth('admin', admin.cookie);

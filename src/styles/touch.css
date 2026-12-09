@@ -19,5 +19,7 @@
 /* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */
 .search-box input:focus-visible { outline: none; }
 .search-box:has(input:focus-visible) { outline: 3px solid var(--pill); }
+/* Fokus nach Schließen eines per Finger geöffneten Fensters (src/lib/focusReturn.ts): kein Ring, Tastatur holt ihn zurück */
+[data-quiet-focus]:focus-visible { outline: none; }
 /* Fenster selbst nie umranden (bekommt den Fokus nur, wenn darin nichts antippbar ist) */
 dialog:focus-visible { outline: none; }

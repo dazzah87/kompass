@@ -26,6 +26,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Kein dunkler Rahmen nach „Speichern“:** Wer am iPad einen Eintrag antippt, ihn bearbeitet und speichert, sieht danach keinen dunklen Rahmen mehr um den Eintrag. Mit angeschlossener Tastatur bleibt der Rahmen als Orientierung.
 - **Menüs schließen beim zweiten Tippen:** Wetter, „Neu“, „Mehr“, Ansicht wählen, „Mein Tag“ (Wer bist du?) und die Sammelkarte „N Termine“ klappen wieder zu, wenn man nochmal auf ihren Knopf tippt – vorher ging das nur durch Tippen daneben.
 - **Raster nach den Terminen:** Die Woche zeigt nicht mehr fest 6–22 Uhr, sondern die „Immer sichtbaren Uhrzeiten“ (neu 8–18 Uhr, Einstellungen → Kalender) und erweitert sie von selbst, wenn Termine früher oder später liegen; die Stunden füllen die Höhe. Wer die Zeiten selbst geändert hatte, behält sie. Im Monat werden volle Tage einzeilig, bevor „+N“ kommt.
 - **„Mein Tag“ wieder da:** Kinder zählen wieder als Kinder, auch wenn kein Login mit einer Person verknüpft ist (seit dem Morgen des 9.12. fehlten dann „Mein Tag“, Sterne und Stundenplan).

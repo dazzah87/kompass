@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { CloudOff, Droplets, Sunrise, Sunset, Wind } from 'lucide-react';
 import { useApp } from '../../ctx';
-import { useWeather } from '../../hooks';
+import { usePopoverAnchor, useWeather } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { describe } from '../../lib/weather';
 import { Popover } from '../overlays';
@@ -12,7 +11,7 @@ export function WeatherChip() {
   // Wetter aus (Einstellungen → Allgemein): kein Abruf bei Open-Meteo
   const on = settings.features.weather;
   const w = useWeather(on ? settings.location.lat : undefined, on ? settings.location.lon : undefined, settings.tempUnit);
-  const [open, setOpen] = useState<HTMLElement | null>(null);
+  const pop = usePopoverAnchor();
   if (!on) return null;
   // Kein Netz zum Wetterdienst: sichtbar machen statt still verschwinden
   if (!w.data && w.isError) {
@@ -23,11 +22,11 @@ export function WeatherChip() {
   const cur = describe(d.current.code, d.current.isDay);
   return (
     <>
-      <button className="wx-chip press" onClick={(e) => setOpen(e.currentTarget)} aria-label="Wetter">
+      <button className="wx-chip press" onPointerDown={pop.onPointerDown} onClick={pop.toggle} aria-label="Wetter" aria-expanded={!!pop.anchor}>
         <cur.icon size={24} strokeWidth={2} /> {Math.round(d.current.temp)}°
       </button>
-      {open && (
-        <Popover anchor={open} onClose={() => setOpen(null)} className="wx-pop">
+      {pop.anchor && (
+        <Popover anchor={pop.anchor} onClose={pop.close} className="wx-pop">
           <div className="muted u-fw-bold u-fs-sm">{settings.location.name}</div>
           <div className="wx-now">
             <cur.icon size={56} strokeWidth={1.6} color="var(--brass)" />

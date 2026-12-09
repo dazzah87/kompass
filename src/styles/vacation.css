@@ -2,19 +2,19 @@
    Schulferien hellblau (in allen Designs gleich), Geburtstag als Punkt; Rot nur für heute. */
 .vacation { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .vac-head { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
-.vac-head h2 { margin: 0; font-size: var(--fs-3xl); font-weight: var(--fw-bold); }
+.vac-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
 .vac-head .btn.sm { min-height: 44px; }
 .vac-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-lg); }
 .vacation .note { margin: 0; }
 
 .year-grid { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: var(--space-md); align-content: start; padding-bottom: var(--space-md); }
 .ym { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-md) var(--space-md) var(--space-md); }
-.ym h3 { margin: 0 0 var(--space-sm); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.ym h3 { margin: 0 0 var(--space-sm); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .ym h3 small { color: var(--muted); font-weight: var(--fw-semibold); }
 .ym-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-hair); }
-.ym-wd { font-size: var(--fs-3xs); color: var(--muted); text-align: center; font-weight: var(--fw-bold); }
+.ym-wd { font-size: var(--fs-xs); color: var(--muted); text-align: center; font-weight: var(--fw-bold); }
 
-.yd { position: relative; font-size: var(--fs-2xs); line-height: 22px; text-align: center; border-radius: var(--radius-sm); font-variant-numeric: tabular-nums; }
+.yd { position: relative; font-size: var(--fs-xs); line-height: 22px; text-align: center; border-radius: var(--radius-sm); font-variant-numeric: tabular-nums; }
 .yd.we { color: var(--muted); }
 .yd.sc { background: color-mix(in srgb, var(--school) 26%, transparent); }
 .yd.ho { background: color-mix(in srgb, var(--brass) 60%, var(--app)); color: var(--text); font-weight: var(--fw-bold); }
@@ -32,14 +32,14 @@
 .plan-head { display: flex; align-items: center; gap: var(--space-md); margin: 0 0 var(--space-sm); }
 .plan-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--tone) 22%, var(--app)); color: var(--tone); }
 .plan-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.plan-title h3 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--text); line-height: 1.2; }
+.plan-title h3 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--text); line-height: 1.2; }
 .plan-title small { color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
 .plan-count { flex: none; min-width: 26px; height: 26px; padding: 0 var(--space-sm); border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--soft); color: var(--muted); font-variant-numeric: tabular-nums; }
 .plan-head.vac { --tone: var(--ok); }
 .plan-head.bridge { --tone: color-mix(in srgb, var(--brass) 85%, var(--text)); }
 .plan-head.school { --tone: var(--school); }
 .plan-head.bday { --tone: var(--muted); }
-.plan-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-md) var(--space-md); margin-bottom: var(--space-sm); border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-md); }
+.plan-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-md) var(--space-md); margin-bottom: var(--space-sm); border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-sm); }
 .plan-item small { color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
 .plan-item.shared { box-shadow: inset 4px 0 0 var(--ok); }
 .plan-item.open { box-shadow: inset 4px 0 0 color-mix(in srgb, var(--pill) 60%, transparent); }
@@ -58,7 +58,7 @@
 /* Tage zum Antippen (Eltern): Monate breiter, jeder Tag mind. 44 px hoch – sonst trifft man am iPad/iPhone den Nachbartag */
 .year-grid.pickable { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .year-grid.pickable .ym-wd { font-size: var(--fs-xs); }
-.year-grid.pickable .yd { font-size: var(--fs-md); line-height: 44px; }
+.year-grid.pickable .yd { font-size: var(--fs-sm); line-height: 44px; }
 .yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
 .vac-pick { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); display: flex; align-items: center; gap: var(--space-md); min-height: 32px; }
 .vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: var(--radius-md); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); }

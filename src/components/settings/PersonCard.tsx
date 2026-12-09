@@ -37,7 +37,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin, own =
       <button className="person-head u-full u-left" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="avatar" style={cssVars({ '--s': '48px', '--c': m.color })}><Face member={m} /></span>
         <div className="grow">
-          <b className="u-fs-2xl">{m.name}</b>
+          <b className="u-fs-lg">{m.name}</b>
           <span className="hint u-block">
             {m.relative && <>Verwandte · </>}{m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}{pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
           </span>

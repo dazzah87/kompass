@@ -68,6 +68,7 @@ Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addE
 - „Ist nicht da“ erst nach einem sichtbaren Zeichen, dass die Seite fertig ist (z. B. eine andere Karte derselben Liste).
 - „Es ging keine Anfrage ab“: `trackFetches(page)` vor `page.goto`, danach `fetchCount(page, /^DELETE \/api\/…/)`.
 - Fristen (z. B. 6 s für „Rückgängig“): `page.clock.install(…)` vor `page.goto`, dann `page.clock.runFor(UNDO_MS + 500)` statt echt zu warten.
+- Uhrzeit: Browser startet jeden Test auf heute 12:00 (`noon()`), der Testserver läuft mit echter Zeit am selben Tag. `playwright.config.ts` stellt Testlauf, Server und Browser auf eine Zone (`E2E_ZONE`), damit `setHours(…)` überall dieselbe Uhrzeit meint – auch auf einem Rechner in UTC.
 
 ### Bildvergleich (freiwillig, ausgelagert)
 

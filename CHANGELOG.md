@@ -70,6 +70,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Behoben
+- **Browser-Tests:** Testlauf, Testserver und Browser rechnen in derselben Zeitzone (vorher auf Rechnern in UTC eine Stunde versetzt, fünf Tests rot); neuer Test für den Abendmodus „Auto“ am Wand-iPad.
 - **Ohne Verbindung gelöscht:** Ein gerade gelöschter Termin taucht nicht mehr kurz aus dem Offline-Speicher wieder auf.
 - **Termin-Formular:** Datumsfeld leeren macht das Ende nicht mehr zu „NaN“.
 - **Ohne Verbindung:** Termine, die aus schon Geladenem einspringen, behalten ihr echtes Alter, statt als gerade geladen zu gelten.

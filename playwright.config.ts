@@ -2,6 +2,10 @@
 import { defineConfig } from '@playwright/test';
 
 export const E2E_PORT = 8790;
+/** Eine Zeitzone für alles: Testlauf (noon(), setHours), Testserver (erbt die Umgebung) und Browser (timezoneId).
+ *  Sonst stünde auf einem Rechner in UTC „12:00“ als 13:00 im Browser, und 23:00 wäre dort schon der nächste Tag. */
+export const E2E_ZONE = 'Europe/Berlin';
+process.env.TZ = E2E_ZONE;
 /** Referenzbilder je Umgebung: Chromium-Versionen glätten Schrift minimal anders, daher eigene Bilder für
  *  GitHub Actions („ci“) und vorinstalliertes Chromium („lokal“, E2E_CHROMIUM) – so bleibt der Vergleich streng. */
 const ENGINE = process.env.E2E_CHROMIUM ? 'lokal' : 'ci';
@@ -21,7 +25,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${E2E_PORT}`,
     locale: 'de-DE',
-    timezoneId: 'Europe/Berlin',
+    timezoneId: E2E_ZONE,
     screenshot: 'only-on-failure',
     // Nur fuer Umgebungen mit vorinstalliertem Chromium (z. B. ohne Download-Zugang)
     launchOptions: process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {},

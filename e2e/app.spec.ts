@@ -187,6 +187,16 @@ test.describe('App', () => {
     await expect(dim).toHaveCount(1);
   });
 
+  test('Uhren im Test gleich: Browser steht auf 12:00 Ortszeit, Server rechnet mit demselben Tag', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const res = await page.goto('/#/calendar');
+    const browser = await page.evaluate(() => ({ hour: new Date().getHours(), day: new Date().toLocaleDateString('sv-SE') }));
+    expect(browser.hour).toBe(12); // noon() im Testlauf und die Uhr im Browser in derselben Zone
+    const serverDay = new Date(res!.headers()['date']!).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+    expect(browser.day).toBe(serverDay);
+    await expect(page.locator('.hdr')).toContainText('12:00');
+  });
+
   test('Abendmodus: an Eltern-Handys mit „Auto“ nie', async ({ page }) => {
     const late = new Date(); late.setHours(21, 0, 0, 0);
     await page.clock.install({ time: late });

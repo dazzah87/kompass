@@ -9,6 +9,20 @@ freshData();
 test.describe('Wand-Display (Kinder)', () => {
   test.use({ storageState: auth('wall') });
 
+  test('Abendmodus „Auto“: am Wand-iPad abends warm gedimmt, mittags nicht', async ({ page }) => {
+    const evening = new Date(); evening.setHours(19, 30, 0, 0);
+    await page.clock.install({ time: evening });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar'); // keine Geräte-Einstellung gesetzt ⇒ „Auto“
+    await expect(page.locator('.main')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('pk.prefs'))).toBeNull();
+    await expect(page.getByTestId('evening')).toHaveCount(1); // Auto + Wand-Login
+    await page.clock.setSystemTime(new Date(new Date().setHours(12, 0, 0, 0)));
+    await page.reload();
+    await expect(page.locator('.main')).toBeVisible();
+    await expect(page.getByTestId('evening')).toHaveCount(0);
+  });
+
   test('Kalender lässt sich nicht herunterziehen (kein Gummiband)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

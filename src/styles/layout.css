@@ -114,7 +114,7 @@
 .family-bar { display: flex; align-items: center; gap: var(--space-sm); }
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }
 .family-bar .ring-btn.dim .face { transform: scale(0.88); }
-.ring-btn .face { transition: transform .15s ease, background-color .15s ease; }
+.ring-btn .face { transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
 .ring-btn.active .face { background: var(--pill); color: var(--pill-text); }
 .ring-btn .ring-badge {
   position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;

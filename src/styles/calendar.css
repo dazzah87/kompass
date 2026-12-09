@@ -162,7 +162,7 @@
 .ag-body b { font-size: var(--fs-md); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-top); /* liegt im obersten offenen Fenster (overlay in ui.tsx), dort über allem – sonst wäre „Rückgängig“ unsichtbar */
   display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-md) var(--space-md) var(--space-md) var(--space-xl); border-radius: var(--radius-md); background: var(--text); color: var(--app); /* umgekehrt zum Blatt: hebt sich in jedem Design ab, auch nachts */
-  box-shadow: var(--shadow); font-weight: var(--fw-semibold); max-width: calc(100vw - 32px); animation: rise 0.2s ease-out; }
+  box-shadow: var(--shadow); font-weight: var(--fw-semibold); max-width: calc(100vw - 32px); animation: rise var(--dur) var(--ease); }
 .toast .btn { background: var(--app); color: var(--text); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
 .chip-btn { height: 36px; padding: 0 var(--space-lg); border-radius: var(--radius-lg); background: var(--soft); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--muted); }
@@ -206,14 +206,14 @@
 .blk > .clash-mark { position: absolute; top: 2px; right: 2px; padding: 1px; border-radius: 50%; background: var(--app); color: var(--clash); }
 
 /* Sanfte Übergänge (src/lib/calMotion.ts): Blättern gleitet aus der Richtung herein, Tag/Woche/Monat zoomt */
-.cal-from-right { animation: cal-slide 0.22s ease-out; --from: 36px; }
-.cal-from-left { animation: cal-slide 0.22s ease-out; --from: -36px; }
-.cal-zoom-in { animation: cal-zoom 0.24s ease-out; --scale: 0.965; }
-.cal-zoom-out { animation: cal-zoom 0.24s ease-out; --scale: 1.035; }
+.cal-from-right { animation: cal-slide var(--dur) var(--ease); --from: 36px; }
+.cal-from-left { animation: cal-slide var(--dur) var(--ease); --from: -36px; }
+.cal-zoom-in { animation: cal-zoom var(--dur) var(--ease); --scale: 0.965; }
+.cal-zoom-out { animation: cal-zoom var(--dur) var(--ease); --scale: 1.035; }
 @keyframes cal-slide { from { opacity: 0.35; transform: translateX(var(--from)); } }
 @keyframes cal-zoom { from { opacity: 0.3; transform: scale(var(--scale)); } }
 .cal-zoom-in, .cal-zoom-out { transform-origin: 50% 0; }
-@media (prefers-reduced-motion: reduce) { .cal-from-right, .cal-from-left, .cal-zoom-in, .cal-zoom-out { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cal-from-right, .cal-from-left, .cal-zoom-in, .cal-zoom-out, .toast { animation: none; } }
 
 /* Tag am iPad/Rechner: „Jetzt & gleich“ – links was läuft (groß), rechts was heute noch kommt; Karten in der Farbe des Termins */
 .dn { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3xl); padding-top: var(--space-sm); }

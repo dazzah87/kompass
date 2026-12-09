@@ -40,6 +40,12 @@ describe('Design-Skala', () => {
       || (d.prop === 'box-shadow' && /inset -?\d+px 0 0 /.test(d.value)));
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
   });
+  it('Bewegung der Bedienung über --dur-*/--ease (Feiern in „Mein Tag“, Ruhemodus, Drehen ausgenommen)', () => {
+    const own = new Set(['kidday.css']);
+    const off = decls.filter((d) => !own.has(d.f) && /^(transition|animation)(-duration|-timing-function)?$/.test(d.prop)
+      && !/quiet-in|spin|tabs-fade/.test(d.value) && /\d(\.\d+)?m?s\b|\bease\b/.test(d.value.replace(/var\([^()]*\)/g, '')));
+    expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
+  });
   it('Textgrößen nur über --fs-* (große Anzeigen ab 30px ausgenommen)', () => {
     const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30));
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);

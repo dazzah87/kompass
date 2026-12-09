@@ -84,7 +84,7 @@
 }
 .kid-rank .bar { display: block; height: 16px; margin: var(--space-sm) 0; border-radius: var(--radius-sm); background: var(--soft-2); overflow: hidden; max-width: 560px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */
-.kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width 0.4s ease-out; }
+.kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width var(--dur-slow) var(--ease); }
 .kid-more { margin: var(--space-xl) auto var(--space-xs); display: flex; min-height: 52px; font-size: var(--fs-md); }
 .kid-party { position: fixed; inset: 0; z-index: var(--z-party); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); color: var(--text);
   background: color-mix(in srgb, var(--c) 35%, var(--app)); animation: party-in 0.35s ease-out; }

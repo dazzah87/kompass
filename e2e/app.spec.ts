@@ -141,6 +141,22 @@ test.describe('App', () => {
     expect(await page.evaluate(() => localStorage.getItem('pk.theme'))).toBe(shown);
   });
 
+  test('Weichere Bewegung zum Ausprobieren: ?bewegung=weich, zurück mit ?bewegung=normal', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const ease = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ease').trim());
+    await page.goto('/?bewegung=weich#/calendar');
+    await expect(page.locator('.hdr')).toBeVisible();
+    expect(await ease()).toMatch(/^cubic-bezier\(0?\.2, ?0?\.7/);
+    await page.goto('/#/calendar'); // Gerät merkt es sich
+    await expect(page.locator('.hdr')).toBeVisible();
+    expect(await ease()).toMatch(/^cubic-bezier\(0?\.2, ?0?\.7/);
+    await page.goto('/?bewegung=normal#/calendar');
+    await expect(page.locator('.hdr')).toBeVisible();
+    expect(await ease()).toBe('ease-out');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--dur').trim())).toMatch(/^(0?\.01s|10ms)$/);
+  });
+
   test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
     const night = new Date(); night.setHours(23, 0, 0, 0);
     await page.clock.install({ time: night });

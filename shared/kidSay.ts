@@ -1,3 +1,4 @@
+import type { StarCount } from './todo-types.ts';
 import { numberWord, spellNumbers, timeWords } from './numberWords.ts';
 
 // Was „Mein Tag“ dem Kind vorliest (rein): für Kinder, die noch nicht lesen – jede wichtige Rückmeldung auch hörbar.
@@ -31,3 +32,10 @@ export function cardSay(c: { text: string; time?: string; forAll: boolean; later
 
 /** Stufe: „Du bist Entdecker. Noch fünf Sterne bis Forscher.“ */
 export const rankSay = (rank: string, toNext: number, next: string) => `Du bist ${rank}. Noch ${starsSay(toNext)} bis ${next}.`;
+
+/** Die eine Sternzahl oben in „Mein Tag“: mit Belohnungen die zum Einlösen (wie im Laden), sonst mit Stufen alle,
+ *  sonst die der Woche – Kinder sollen nie zwei verschiedene Zahlen für „meine Sterne“ sehen. */
+export function headStars(c: Pick<StarCount, 'week' | 'total' | 'spendable'> | undefined, o: { ranks: boolean; rewards: boolean }): { n: number; label: string | null; say: string } {
+  const [n, label] = o.rewards ? [c?.spendable ?? 0, 'zum Einlösen'] : o.ranks ? [c?.total ?? 0, null] : [c?.week ?? 0, 'diese Woche'];
+  return { n, label, say: `Du hast ${starsSay(n, true)}${label ? ` ${label}` : ''}.` };
+}

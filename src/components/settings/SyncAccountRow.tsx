@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { plain } from '../../../shared/problems';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, LogIn, RefreshCw, Trash2 } from 'lucide-react';
 import type { SyncAccount } from '../../../shared/types';
@@ -23,7 +24,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
   if (undo.hidden(`sync:${a.id}`)) return null;
   const [cls, short] = CLS[a.provider];
   const writable = a.calendars.filter((c) => c.writable);
-  const error = a.lastError ?? (reload.error ? errMsg(reload.error) : null);
+  const error = a.lastError ? plain(a.lastError) : reload.error ? errMsg(reload.error) : null;
 
   return (
     <div className="sync-acc">

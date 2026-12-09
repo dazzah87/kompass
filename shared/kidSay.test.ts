@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardSay, missingText, promotedText, rankSay, redeemedText, starsSay, timeSay } from './kidSay.ts';
+import { cardSay, headStars, missingText, promotedText, rankSay, redeemedText, starsSay, timeSay } from './kidSay.ts';
 
 describe('Vorlesen für Kinder', () => {
   it('Stufe, Einlösen, noch zu teuer – in ganzen Sätzen, Einzahl richtig', () => {
@@ -29,5 +29,15 @@ describe('VoiceOver in „Mein Tag“', () => {
   });
   it('Stufe', () => {
     expect(rankSay('Entdecker', 1, 'Forscher')).toBe('Du bist Entdecker. Noch ein Stern bis Forscher.');
+  });
+});
+
+describe('headStars', () => {
+  const c = { week: 3, total: 40, spendable: 2 };
+  it('mit Belohnungen dieselbe Zahl wie im Laden, sonst alle (Stufen) bzw. die der Woche', () => {
+    expect(headStars(c, { ranks: true, rewards: true })).toEqual({ n: 2, label: 'zum Einlösen', say: 'Du hast zwei Sterne zum Einlösen.' });
+    expect(headStars(c, { ranks: true, rewards: false })).toEqual({ n: 40, label: null, say: 'Du hast vierzig Sterne.' });
+    expect(headStars(c, { ranks: false, rewards: false })).toMatchObject({ n: 3, label: 'diese Woche' });
+    expect(headStars(undefined, { ranks: false, rewards: true }).n).toBe(0);
   });
 });

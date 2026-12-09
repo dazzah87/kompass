@@ -61,6 +61,19 @@ test.describe('Urlaubsansicht', () => {
     await wall.close();
   });
 
+  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+    test(`${name}: Tage im Jahr groß genug zum Antippen (mind. 44 px hoch, 40 px breit)`, async ({ page }) => {
+      await prepare();
+      await page.setViewportSize(size);
+      await page.goto('/#/vacation');
+      const box = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(40);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nichts ragt seitlich heraus').toBe(true);
+      await page.screenshot({ path: `test-results/urlaub-tage-${name}.png` });
+    });
+  }
+
   test('Urlaub direkt im Jahr: ersten und letzten Tag antippen ⇒ Formular mit diesen Tagen', async ({ page }) => {
     await prepare();
     await page.setViewportSize(IPAD);

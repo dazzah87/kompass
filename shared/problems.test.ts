@@ -35,6 +35,7 @@ describe('plain', () => {
     expect(plain('HTTP 404')).toMatch(/^Adresse nicht gefunden/);
     expect(plain('HTTP 403 Forbidden')).toMatch(/^Zugriff verweigert/);
     expect(plain('fetch failed')).toMatch(/^Server nicht erreichbar/);
+    expect(plain('getaddrinfo ENOTFOUND verein.example')).toMatch(/^Server nicht erreichbar/); // so stand es bisher am Kalender-Link
     expect(plain('Zugang abgelaufen – bitte Konto neu verbinden')).toBe('Zugang abgelaufen – bitte Konto neu verbinden');
   });
 });

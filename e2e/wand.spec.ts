@@ -148,6 +148,9 @@ test.describe('Wand-Display (Kinder)', () => {
     const balance = page.locator('.reward-balance');
     await expect(balance).toHaveText(/⭐ [1-9]/);
     const have = Number((await balance.textContent())!.replace(/\D/g, ''));
+    // oben dieselbe Zahl wie im Laden (nicht alle je gesammelten Sterne)
+    await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`⭐ ${have}`);
+    await expect(day.locator('.kid-stars small')).toHaveText('zum Einlösen');
     // noch zu teuer: Antippen sagt (vorgelesen), wie viele Sterne fehlen – ohne einzulösen
     const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
     await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
@@ -159,6 +162,7 @@ test.describe('Wand-Display (Kinder)', () => {
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe('Eis essen eingelöst. Sag den Eltern Bescheid!');
     await page.waitForTimeout(600);
     await expect(balance).toHaveText(`⭐ ${have - 1}`);
+    await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`⭐ ${have - 1}`);
     await expect(page.locator('.reward-pending .note')).toHaveCount(1);
     await expect(page.locator('.reward-pending')).toContainText('wartet auf die Eltern');
     await page.screenshot({ path: 'test-results/belohnungen-ipad.png' });

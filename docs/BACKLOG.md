@@ -45,14 +45,9 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erinnerung beim Zusammenführen von Termin-Schreiber und B8 mitnehmen – ist erledigt). Offen aus UI und UX, nach Wirkung:
 
 **Sollte bald:**
-- **Gewählte Option kaum sichtbar** (hell/Holz): `.seg button.on` hebt sich nur 1,08:1 ab (`src/styles/forms.css`), Chips daneben sind petrol – einheitlich wie im Dunkeln (Pille).
-- **Urlaubs-Kalender zu klein zum Tippen**: Tage 22 px hoch, 11 px Schrift (`.yd` in `src/styles/vacation.css`) – größer oder Monat zum Antippen aufklappen.
 - **Zwei Felder ohne Gestaltung**: „Anspruch“ (`AllowanceCard.tsx`) und Routine-Uhrzeit (`RoutineSettings.tsx`) – Klasse `inline-input`.
 - **Woche: oberste Stunde halb verdeckt** unter der Ganztags-Zeile (`TimeGrid.tsx` scrollt genau auf die volle Stunde).
-- **Technischer Fehlertext beim Kalender-Link** („getaddrinfo ENOTFOUND …“, `CalendarRow.tsx`) – `plain()` aus `shared/problems.ts` nutzen.
-- **Versions-Hinweis veraltet und rot**: nennt „am Mac npm run update“ (`VersionInfo.tsx`) – für alle „Neu laden“, für den Verwalter `kompass-update`, Messing statt Rot.
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
-- **Sterne dreimal verschieden** für Kinder: oben gesamt, im Laden „zum Einlösen“, dazu „Diese Woche“ – bei eingeschalteten Belohnungen oben die einlösbaren zeigen.
 - **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
 - **Push ohne Person**: Termin- und Aufgaben-Erinnerungen der Kinder nennen das Kind nicht (`shared/reminders.ts`, `shared/todoReminders.ts`); „Aufgabe für 18:00 Uhr – noch offen“ → „Noch offen (seit 18:00 Uhr)“.
 - **Hinweis-Zeile führt im Kreis**: auf „Kalender“ zeigt sie „→ Allgemein“, dort „Ansehen“ zurück zu Kalender (`ProblemBanner.tsx`) – bei einem Hinweis direkt zum passenden Reiter.

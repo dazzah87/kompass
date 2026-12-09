@@ -6,7 +6,11 @@
       "Read(./node_modules/**)",
       "Read(./dist/**)",
       "Read(./dev-dist/**)",
-      "Read(./package-lock.json)"
+      "Read(./package-lock.json)",
+      "Read(./e2e/**/*-snapshots/**)",
+      "Read(./docs/img/**)",
+      "Read(./.claude/skills/*/data/**)",
+      "Read(./.claude/skills/*/scripts/**)"
     ]
   }
 }

@@ -7,7 +7,7 @@ import { todoPeople } from '../../../shared/todos';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
-/** Listen: To-Do; Einkauf nur mit aktivem Essensplaner (gehoert thematisch dazu) */
+/** Listen: To-Do; Einkauf nur mit eingeschalteter Einkaufsliste */
 export function ListsView() {
   const { members, filter, settings } = useApp();
   const todos = useTodos();

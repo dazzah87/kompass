@@ -1,12 +1,4 @@
-/* ===== Einzelne Ansichten: Essensplan, Login, Ersteinrichtung, Karte, Fehlergrenze ===== */
-/* ===== Essensplan ==================================================== */
-.meal-list { display: flex; flex-direction: column; gap: var(--space-md); flex: 1; min-height: 0; }
-.meal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
-.meal-grid .h { text-align: center; font-weight: var(--fw-semibold); padding: var(--space-sm) 0; font-size: var(--fs-xl); }
-.meal-grid .h.today .n { background: var(--accent); color: var(--on-accent); border-radius: var(--radius-md); padding: 0 var(--space-sm); }
-.meal-grid .rowlabel { display: grid; place-items: center; color: var(--muted); font-weight: var(--fw-bold); font-size: var(--fs-md); }
-.meal { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-md); font-weight: var(--fw-semibold); text-align: left; line-height: 1.25; overflow: hidden; font-size: var(--fs-base); }
-.meal.empty-cell { color: var(--muted); display: grid; place-items: center; background: transparent; border: 2px dashed var(--line-2); }
+/* ===== Einzelne Ansichten: Login, Ersteinrichtung, Karte, Fehlergrenze ===== */
 
 /* ===== Login ========================================================= */
 .auth { height: 100dvh; display: grid; place-items: center; padding: var(--space-2xl); background: var(--page); overflow-y: auto; }

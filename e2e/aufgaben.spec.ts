@@ -7,7 +7,7 @@ freshData();
 test.describe('Aufgaben & Listen', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Listen: Einkauf nur mit Essensplaner', async ({ page }) => {
+  test('Listen: Einkauf nur mit eingeschalteter Einkaufsliste', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');
     await expect(page.locator('.card h2', { hasText: 'To-Do' })).toBeVisible();
@@ -22,15 +22,15 @@ test.describe('Aufgaben & Listen', () => {
     const board = (await page.locator('.board').boundingBox())!;
     const todo = page.locator('.board > .card', { has: page.locator('h2', { hasText: 'To-Do' }) });
     expect((await todo.boundingBox())!.width).toBeGreaterThan(board.width - 2);
-    const setMeal = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { shopping: v } }) }), on); // Einkaufsliste: eigener Schalter
-    await setMeal(true);
+    const setShopping = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { shopping: v } }) }), on); // Einkaufsliste: eigener Schalter
+    await setShopping(true);
     try {
       await page.reload();
       await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
       const [a, b] = await page.locator('.board > .card').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
       expect(Math.abs(a! - b!)).toBeLessThan(2);
       expect(a).toBeGreaterThan(board.width / 2 - 12);
-    } finally { await setMeal(false); }
+    } finally { await setShopping(false); }
   });
 
   test('Listen: ein To-Do für mehrere Personen', async ({ page }) => {

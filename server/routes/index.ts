@@ -9,7 +9,6 @@ import { diagRoutes } from './diag.ts';
 import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
 import { geoRoutes } from './geo.ts';
-import { mealRoutes } from './meals.ts';
 import { photoRoutes } from './photos.ts';
 import { pinRoutes } from './pin.ts';
 import { problemRoutes } from './problems.ts';
@@ -37,7 +36,6 @@ export const apiRoutes = new Hono<Env>()
   .route('/', timetableRoutes)
   .route('/', todoRoutes)
   .route('/', starRoutes)
-  .route('/', mealRoutes)
   .route('/', rewardRoutes)
   .route('/', contactRoutes)
   .route('/', pinRoutes)

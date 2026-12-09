@@ -1,4 +1,4 @@
-// API: Aufgaben, To-Dos und Einkaufsliste (ohne Doppelte). Sterne: routes/stars.ts, Essensplan: routes/meals.ts.
+// API: Aufgaben, To-Dos und Einkaufsliste (ohne Doppelte). Sterne: routes/stars.ts.
 import { Hono } from 'hono';
 import { kidTodoPatch } from '../../shared/pin.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';

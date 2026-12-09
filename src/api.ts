@@ -2,7 +2,7 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt. Anschluss: src/apiClient.ts
 import { client, ok, read } from './apiClient';
 import { fetchWithin, timeoutFor } from './lib/timeout';
-import type { EventInput, EventPatch, Member, MealSlot, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type { EventInput, EventPatch, Member, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
 
 export type { DeepPartial, EventInput } from '../shared/types';
@@ -122,8 +122,4 @@ export const api = {
   backupStatus: () => ok(client.admin.backup.$get()),
   systemStatus: () => ok(client.admin.status.$get()),
   search: (q: string) => ok(client.search.$get({ query: { q } })),
-
-  // Essensplaner
-  meals: (from: string, to: string) => ok(client.meals.$get({ query: { from, to } })),
-  setMeal: (date: string, slot: MealSlot, title: string) => ok(client.meals[':date'][':slot'].$put({ param: { date, slot }, json: { title } })),
 };

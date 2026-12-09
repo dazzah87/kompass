@@ -79,13 +79,17 @@
 .period .ctl { padding: 0; color: var(--muted); }
 /* ‹ Zeitraum › */
 .period { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
-.period .pills { flex: 0 1 auto; min-width: 17em; justify-content: center; font-variant-numeric: tabular-nums; } /* feste Breite: „Weiter“ bleibt beim Blättern an seinem Platz */
-.period .pill.on { background: none; color: var(--text); font-size: var(--fs-xl); padding: 0 var(--space-sm); }
+.period .pills { flex: 0 1 auto; min-width: auto; justify-content: center; font-variant-numeric: tabular-nums; }
+/* Breite = breiteste mögliche Beschriftung (unsichtbarer Platzhalter im selben Rasterfeld, s. periodGhost.ts):
+   „Weiter“ bleibt beim Blättern an seinem Platz, ohne pauschal Luft neben den Pfeilen */
+.period-fit { display: inline-grid; justify-items: center; }
+.period-fit::before { content: attr(data-ghost); grid-area: 1 / 1; visibility: hidden; }
+.period-fit > span { grid-area: 1 / 1; }
+.period .pill.on { background: none; color: var(--text); font-size: var(--fs-xl); padding: 0; }
 .period .kw { color: var(--muted); font-weight: var(--fw-medium); }
 /* iPad hochkant/kleineres iPad: Knöpfe etwas schmaler, Zeitraum kurz (s. CalendarControls) */
 @media (min-width: 761px) and (max-width: 1050px) {
   .ctl { padding: 0 var(--space-lg); }
-  .period .pills { min-width: 12em; }
 }
 /* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); overflow: clip; min-width: 0; flex: 1; height: 40px; }
@@ -184,7 +188,6 @@
   .adv-toggle { margin-top: 0; padding: 0 var(--space-md); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
-  .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }
   .month .mchip { font-size: var(--fs-3xs); padding: 1px var(--space-hair); gap: var(--space-hair); }
   .month .mchip .mt, .month .mchip .badges { display: none; } /* zu schmal: Titel geht vor */
   .month { --bar: 16px; }

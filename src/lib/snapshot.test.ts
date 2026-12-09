@@ -5,7 +5,7 @@ const e = (key: unknown[], at: number, data: unknown = { x: 1 }): Entry => ({ ke
 
 describe('Letzter Stand (snapshot)', () => {
   it('behält nur Familiendaten zum Anzeigen – keine Kalender-Links, Logins, Sitzungen, Suche, Wetter', () => {
-    for (const k of ['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars', 'meals']) expect(keeps([k])).toBe(true);
+    for (const k of ['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars']) expect(keeps([k])).toBe(true);
     for (const k of ['calendars', 'users', 'sessions', 'sync', 'search', 'weather', 'backup', 'push-devices', 'pin', 'geo']) expect(keeps([k])).toBe(false);
   });
   it('Wichtiges zuerst, dann das Neueste; Größengrenze wird eingehalten', () => {

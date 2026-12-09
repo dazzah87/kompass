@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { View } from '../ctx';
 import { listenForPushNavigation } from '../lib/push';
 
-const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'meals', 'vacation', 'contacts', 'settings'];
+const VIEWS: View[] = ['calendar', 'school', 'chores', 'lists', 'vacation', 'contacts', 'settings'];
 
 /** Ansicht aus der Adresse (`#/chores`); Unbekanntes landet im Kalender. */
 export const viewFromHash = (): View => {

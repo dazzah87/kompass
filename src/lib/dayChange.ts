@@ -3,7 +3,7 @@
 import { dayKey } from './date';
 
 /** Was beim Tagwechsel neu geladen wird (Erledigt-Stand, Sterne, Termine von heute) */
-export const DAY_QUERIES = ['todos', 'stars', 'events', 'meals'] as const;
+export const DAY_QUERIES = ['todos', 'stars', 'events'] as const;
 
 /** Neuer Anker für den Kalender: Wer „heute“ ansah, sieht danach den neuen Tag; wer weggeblättert hat, bleibt dort. */
 export function rollAnchor(anchor: Date, prevDay: string, now: Date): Date {

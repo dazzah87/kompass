@@ -18,19 +18,19 @@ describe('mergeSettings', () => {
   });
 
   it('erlaubt dem Wand-Display nur das Design', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'dark', familyName: 'Hack', features: { mealPlanner: true } }, true);
+    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'dark', familyName: 'Hack', features: { shopping: true } }, true);
     expect(s.theme).toBe('dark');
     expect(s.familyName).toBe(DEFAULT_SETTINGS.familyName);
-    expect(s.features.mealPlanner).toBe(false);
+    expect(s.features.shopping).toBe(false);
   });
 });
 
 describe('normalizeSettings', () => {
   it('hebt alte Einstellungen (v2) auf das neue Schema', () => {
-    const s = normalizeSettings({ familyName: 'Alt', theme: 'wood', showSeconds: true, features: { mealPlanner: true } });
+    const s = normalizeSettings({ familyName: 'Alt', theme: 'wood', showSeconds: true, features: { vacation: true } });
     expect(s.familyName).toBe('Alt');
     expect(s.display.showSeconds).toBe(true);
-    expect(s.features.mealPlanner).toBe(true);
+    expect(s.features.vacation).toBe(true);
     expect(s.calendar).toEqual(DEFAULT_SETTINGS.calendar);
   });
 });
@@ -78,11 +78,12 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ mealPlanner: false, weather: true, vacation: false, shopping: false, contacts: false, school: true });
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ mealPlanner: true, weather: false, vacation: false, shopping: true, contacts: false, school: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true });
+    // frühere Essensplaner-Einstellung: Schalter fällt weg, die Einkaufsliste übernimmt dessen Stand
+    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ weather: false, vacation: false, shopping: true, contacts: false, school: true });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
-    expect(mergeSettings(on, { features: { mealPlanner: true } }).features.weather).toBe(true);
+    expect(mergeSettings(on, { features: { vacation: true } }).features.weather).toBe(true);
     expect(normalizeSettings(on).features.weather).toBe(true);
   });
 });
@@ -98,10 +99,12 @@ describe('Urlaubsansicht', () => {
 });
 
 describe('Einkaufsliste, Nummern, Belohnungen', () => {
-  it('Einkaufsliste eigenständig: unabhängig vom Essensplaner schaltbar; ohne eigenen Wert wie der Essensplaner', () => {
+  it('Einkaufsliste eigenständig schaltbar; ein unbekannter Schalter (früher Essensplaner) wird verworfen', () => {
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { shopping: true } });
-    expect(on.features).toMatchObject({ shopping: true, mealPlanner: false });
-    expect(mergeSettings(on, { features: { mealPlanner: true, shopping: false } }).features).toMatchObject({ shopping: false, mealPlanner: true });
+    expect(on.features.shopping).toBe(true);
+    const off = mergeSettings(on, { features: { mealPlanner: true, shopping: false } });
+    expect(off.features.shopping).toBe(false);
+    expect('mealPlanner' in off.features).toBe(false);
   });
   it('Nummern und Belohnungen anfangs aus, einschaltbar', () => {
     expect([DEFAULT_SETTINGS.features.contacts, DEFAULT_SETTINGS.todos.rewards]).toEqual([false, false]);

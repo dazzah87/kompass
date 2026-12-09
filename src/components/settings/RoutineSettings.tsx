@@ -1,6 +1,6 @@
 // Reiter „Aufgaben“ → Routinen: Gruppen wie Morgen-/Abendroutine; mit Uhrzeit erscheinen ihre Aufgaben erst ab dann.
 import { Plus, Trash2 } from 'lucide-react';
-import { MAX_ROUTINES, newRoutine, suggestUntil, type Routine } from '../../../shared/routines';
+import { MAX_ROUTINES, newRoutine, untilChoices, type Routine } from '../../../shared/routines';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { useUndo } from '../../useUndo';
@@ -32,8 +32,10 @@ export function RoutineSettings() {
           </span>
           {r.from && (
             <span className="hour-range">
-              <Switch on={!!r.until} onChange={(v) => change(r.id, { until: v ? suggestUntil(r.from!) : null })} label={`${r.name}: mit Ende`} />
-              {r.until ? <>bis <input className="inline-input" type="time" step={300} value={r.until} onChange={(e) => e.target.value && change(r.id, { until: e.target.value })} aria-label={`${r.name} bis`} /></> : 'bis zur nächsten'}
+              bis
+              <select className="inline-input" value={r.until ?? ''} aria-label={`${r.name} bis`} onChange={(e) => change(r.id, { until: e.target.value || null })}>
+                {untilChoices(r, list).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
             </span>
           )}
           <button type="button" className="btn ghost icon" onClick={() => remove(r)} aria-label={`${r.name} löschen`}><Trash2 size={20} /></button>

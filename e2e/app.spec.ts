@@ -66,11 +66,12 @@ test.describe('App', () => {
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(0);
   });
 
-  test('„Essen“ ist ausgeblendet, solange der Essensplaner aus ist', async ({ page }) => {
+  test('Essensplaner entfernt: kein „Essen“ in der Leiste, alte Adresse landet im Kalender', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    await page.goto('/#/calendar');
+    await page.goto('/#/meals');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
     await expect(page.locator('.nav-btn', { hasText: 'Essen' })).toHaveCount(0);
+    await expect(page.locator('.nav-btn', { hasText: 'Kalender' })).toHaveClass(/active/);
   });
 
   test('Seltenes lädt erst beim Öffnen (kleineres Startpaket)', async ({ page }) => {
@@ -220,7 +221,7 @@ test.describe('App', () => {
   });
 
   test('iPhone: höchstens vier Bereiche + „Mehr“; Weiteres im „Mehr“-Menü; kurze Namen; Einkaufsliste eigenständig', async ({ page }) => {
-    await adminApi('/settings', { features: { vacation: true, contacts: true, shopping: true, mealPlanner: false } }, 'PUT');
+    await adminApi('/settings', { features: { vacation: true, contacts: true, shopping: true } }, 'PUT');
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
     const nav = page.getByRole('navigation', { name: 'Navigation' });
@@ -235,7 +236,7 @@ test.describe('App', () => {
     await menu.getByRole('button', { name: /Nummern/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);
     await expect(nav.getByRole('button', { name: 'Mehr' })).toHaveClass(/active/);
-    // Einkaufsliste ohne Essensplaner
+    // Einkaufsliste
     await page.goto('/#/lists');
     await expect(page.locator('.card h2', { hasText: 'Einkauf' })).toBeVisible();
     await adminApi('/settings', { features: { vacation: false, contacts: false, shopping: false } }, 'PUT');

@@ -85,6 +85,3 @@ export function useWeather(lat?: number, lon?: number, unit: 'c' | 'f' = 'c') {
     retry: 2,
   });
 }
-
-export const useMeals = (from: string, to: string, enabled: boolean) =>
-  useQuery({ queryKey: ['meals', from, to], queryFn: () => api.meals(from, to), enabled });

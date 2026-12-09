@@ -30,7 +30,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
     <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal search-modal">
         <div className="search-box">
-          <Search size={22} color="var(--muted)" />
+          <Search size={24} color="var(--muted)" />
           <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
           <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
@@ -51,7 +51,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             const Icon = LIST_ICON[t.list];
             return (
               <button key={t.id} className="res" onClick={() => showTodo(t)}>
-                <Icon size={22} color="var(--muted)" />
+                <Icon size={24} color="var(--muted)" />
                 <div className="grow"><b style={t.done ? { textDecoration: 'line-through' } : undefined}>{t.title}</b>
                   <span className="hint">{{ chores: 'Aufgabe', todo: 'To-Do', shopping: 'Einkauf' }[t.list]}{t.done ? ' · erledigt' : ''}</span></div>
               </button>
@@ -60,7 +60,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           {!!d?.meals.length && <div className="sep">Essensplan</div>}
           {d?.meals.map((m) => (
             <button key={m.date + m.slot} className="res" onClick={() => { onClose(); go('meals'); }}>
-              <Utensils size={22} color="var(--muted)" />
+              <Utensils size={24} color="var(--muted)" />
               <div className="grow"><b>{m.title}</b><span className="hint">{fmt(parseISO(m.date), 'EEE, d. MMM')}</span></div>
             </button>
           ))}

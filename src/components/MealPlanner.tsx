@@ -30,9 +30,9 @@ export function MealPlanner() {
   return (
     <div className="meal-list">
       <div className="row">
-        <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, -1))} aria-label="Vorherige Woche"><ChevronLeft size={18} /></button>
+        <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, -1))} aria-label="Vorherige Woche"><ChevronLeft size={20} /></button>
         <button className="pill on" onClick={() => setAnchor(new Date())}>{fmt(mon, 'dd.MM.')} – {fmt(sun, 'dd.MM.')}</button>
-        <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, 1))} aria-label="Nächste Woche"><ChevronRight size={18} /></button>
+        <button className="ctl press" onClick={() => setAnchor((a) => addWeeks(a, 1))} aria-label="Nächste Woche"><ChevronRight size={20} /></button>
       </div>
       <div className="meal-grid">
         <div />

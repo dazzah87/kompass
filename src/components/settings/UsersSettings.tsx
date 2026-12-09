@@ -70,7 +70,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
               </select>
               <button className="btn ghost sm" onClick={() => setPwFor(u)}>Passwort</button>
               <button className="btn ghost sm" onClick={() => revoke.mutate(u.id)}>Abmelden</button>
-              {u.id !== me.id && <button className="btn ghost icon" aria-label="Löschen" onClick={() => removeLater(u.id, `Login ${u.displayName} gelöscht (Person bleibt)`)}><Trash2 size={18} /></button>}
+              {u.id !== me.id && <button className="btn ghost icon" aria-label="Löschen" onClick={() => removeLater(u.id, `Login ${u.displayName} gelöscht (Person bleibt)`)}><Trash2 size={20} /></button>}
             </div>
           );
         })}

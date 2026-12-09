@@ -33,7 +33,7 @@ export function DisplaySettings() {
         <div className="tiles five" role="radiogroup" aria-label="Design auf diesem Gerät">
           {tiles.map((t) => (
             <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`tile press${prefs.theme === t.id ? ' on' : ''}`} onClick={() => setPrefs({ theme: t.id })}>
-              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={18} aria-hidden />}</i>{t.label}
+              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={20} aria-hidden />}</i>{t.label}
             </button>
           ))}
         </div>

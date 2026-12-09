@@ -39,7 +39,7 @@ export function RoutineSettings() {
           <button type="button" className="btn ghost icon" onClick={() => remove(r)} aria-label={`${r.name} löschen`}><Trash2 size={20} /></button>
         </div>
       ))}
-      {list.length < MAX_ROUTINES && <button type="button" className="btn ghost" onClick={() => put([...list, newRoutine(list)])}><Plus size={18} /> Routine</button>}
+      {list.length < MAX_ROUTINES && <button type="button" className="btn ghost" onClick={() => put([...list, newRoutine(list)])}><Plus size={20} /> Routine</button>}
     </Card>
   );
 }

@@ -15,7 +15,7 @@ export function WeatherChip() {
   if (!on) return null;
   // Kein Netz zum Wetterdienst: sichtbar machen statt still verschwinden
   if (!w.data && w.isError) {
-    return <button className="wx-chip press dim" onClick={() => void w.refetch()} aria-label="Wetter nicht erreichbar – erneut versuchen" title="Wetter nicht erreichbar"><CloudOff size={22} /></button>;
+    return <button className="wx-chip press dim" onClick={() => void w.refetch()} aria-label="Wetter nicht erreichbar – erneut versuchen" title="Wetter nicht erreichbar"><CloudOff size={24} /></button>;
   }
   if (!w.data) return null;
   const d = w.data;
@@ -29,7 +29,7 @@ export function WeatherChip() {
         <Popover anchor={pop.anchor} onClose={pop.close} className="wx-pop">
           <div className="muted u-fw-bold u-fs-sm">{settings.location.name}</div>
           <div className="wx-now">
-            <cur.icon size={56} strokeWidth={1.6} color="var(--brass)" />
+            <cur.icon size={56} strokeWidth={1.5} color="var(--brass)" />
             <div className="temp">{Math.round(d.current.temp)}°</div>
             <div>
               <div className="u-fw-bold u-fs-lg">{cur.label}</div>
@@ -37,8 +37,8 @@ export function WeatherChip() {
             </div>
           </div>
           <div className="hint u-flex u-gap-6 u-mt-3">
-            <span><Droplets size={13} /> {d.daily[0]?.rain ?? 0}%</span><span><Wind size={13} /> {Math.round(d.current.wind)} km/h</span>
-            <span><Sunrise size={13} /> {d.sunrise.slice(11, 16)}</span><span><Sunset size={13} /> {d.sunset.slice(11, 16)}</span>
+            <span><Droplets size={14} /> {d.daily[0]?.rain ?? 0}%</span><span><Wind size={14} /> {Math.round(d.current.wind)} km/h</span>
+            <span><Sunrise size={14} /> {d.sunrise.slice(11, 16)}</span><span><Sunset size={14} /> {d.sunset.slice(11, 16)}</span>
           </div>
           <div className="wx-days">
             {d.daily.slice(1, 6).map((day) => {
@@ -46,7 +46,7 @@ export function WeatherChip() {
               return (
                 <div className="wx-day" key={day.date}>
                   <b>{fmt(new Date(day.date + 'T12:00'), 'EEE')}</b>
-                  <x.icon size={24} strokeWidth={1.8} />
+                  <x.icon size={24} />
                   <span><strong>{Math.round(day.max)}°</strong> <span className="muted">{Math.round(day.min)}°</span></span>
                 </div>
               );

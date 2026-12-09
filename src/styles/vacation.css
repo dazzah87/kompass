@@ -41,8 +41,8 @@
 .plan-head.bday { --tone: var(--muted); }
 .plan-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-md) var(--space-md); margin-bottom: var(--space-sm); border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-sm); }
 .plan-item small { color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
-.plan-item.shared { box-shadow: inset 4px 0 0 var(--ok); }
-.plan-item.open { box-shadow: inset 4px 0 0 color-mix(in srgb, var(--pill) 60%, transparent); }
+.plan-item.shared { box-shadow: inset var(--stripe-l) 0 0 var(--ok); }
+.plan-item.open { box-shadow: inset var(--stripe-l) 0 0 color-mix(in srgb, var(--pill) 60%, transparent); }
 .plan-add { align-self: flex-start; margin-top: var(--space-sm); min-height: 44px; background: var(--app); }
 
 @media (max-width: 1050px) { .vac-body { grid-template-columns: minmax(0, 1fr) 280px; } }

@@ -31,7 +31,7 @@ export function CalendarControls() {
       )}
       {!cal.school && compact && (
         <button className="ctl press" onPointerDown={menu.onPointerDown} onClick={menu.toggle} aria-label="Ansicht" aria-expanded={!!menu.anchor}>
-          <CalendarRange size={18} /><ChevronDown size={14} />
+          <CalendarRange size={20} /><ChevronDown size={14} />
         </button>
       )}
       <div className="period">

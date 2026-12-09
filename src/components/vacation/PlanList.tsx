@@ -18,7 +18,7 @@ type Add = ((from: string, to: string) => void) | null;
 function Head({ icon: Icon, tone, title, count, sub }: { icon: LucideIcon; tone: string; title: string; count: number; sub?: string }) {
   return (
     <header className={`plan-head ${tone}`}>
-      <span className="plan-ico" aria-hidden><Icon size={18} /></span>
+      <span className="plan-ico" aria-hidden><Icon size={20} /></span>
       <span className="plan-title"><h3>{title}</h3>{sub && <small>{sub}</small>}</span>
       {count > 0 && <span className="plan-count" aria-label={`${count} Einträge`}>{count}</span>}
     </header>

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { conflictIds } from '../../../shared/conflicts';
 import type { CalendarEvent } from '../../../shared/types';
 
-export const ClashMark = ({ size = 12 }: { size?: number }) => <AlertTriangle size={size} className="clash-mark" aria-label="Überschneidung" role="img" />;
+export const ClashMark = ({ size = 14 }: { size?: number }) => <AlertTriangle size={size} className="clash-mark" aria-label="Überschneidung" role="img" />;
 
 /** Termine, die sich mit einem anderen derselben Person überschneiden */
 export const useClashes = (events: CalendarEvent[]) => useMemo(() => conflictIds(events), [events]);

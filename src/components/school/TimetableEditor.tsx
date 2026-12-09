@@ -62,7 +62,7 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
           <input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} aria-label="Gilt ab" required={Boolean(base)} />
         </label>
         <span className="grow" />
-        {plan && <button className="btn danger sm" onClick={() => remove.mutate()}><Trash2 size={15} /> Löschen</button>}
+        {plan && <button className="btn danger sm" onClick={() => remove.mutate()}><Trash2 size={16} /> Löschen</button>}
         <button className="btn ghost sm" onClick={onDone}>Abbrechen</button>
         <button className="btn sm" disabled={save.isPending} onClick={submit}>Speichern</button>
       </div>
@@ -104,8 +104,8 @@ export function TimetableEditor({ member, plan, base, onDone }: { member: Member
         ))}
       </div>
       <div className="row u-mt-5">
-        <button className="btn ghost sm" disabled={periods.length >= MAX_PERIODS} onClick={addPeriod}><Plus size={15} /> Stunde</button>
-        <button className="btn ghost sm" disabled={periods.length <= 1} onClick={() => setPeriods((ps) => ps.slice(0, -1))}><Minus size={15} /> Letzte Stunde</button>
+        <button className="btn ghost sm" disabled={periods.length >= MAX_PERIODS} onClick={addPeriod}><Plus size={16} /> Stunde</button>
+        <button className="btn ghost sm" disabled={periods.length <= 1} onClick={() => setPeriods((ps) => ps.slice(0, -1))}><Minus size={16} /> Letzte Stunde</button>
         <span className="hint">Leere Felder = frei. Gleiche Fächer bekommen automatisch dieselbe Farbe. „Gilt ab“ leer = gilt sofort; mit Datum z. B. für Einschulung oder das neue Schuljahr.</span>
       </div>
     </div>

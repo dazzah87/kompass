@@ -72,7 +72,7 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
       {!lines && visible.map((e) => (
         <button key={e.id} className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`} style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
           <span className="mwhen">
-            {clashes?.has(e.id) && <ClashMark size={11} />}
+            {clashes?.has(e.id) && <ClashMark size={12} />}
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
             <Badges e={e} members={members} size={14} max={2} inline />
           </span>

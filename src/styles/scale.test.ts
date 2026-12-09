@@ -34,6 +34,12 @@ describe('Design-Skala', () => {
     // 12 px nie in „Mein Tag“ (Kinder lesen aus der Ferne)
     expect(readFileSync(new URL('kidday.css', dir), 'utf8')).not.toMatch(/var\(--fs-xs\)/);
   });
+  it('Personen-Streifen nur über --stripe (4 px) und --stripe-l (6 px)', () => {
+    // Ausnahme: das Dreieck der Jetzt-Linie ist ein Rand-Trick, kein Streifen
+    const off = decls.filter((d) => (d.prop === 'border-left' && px(d.value).some((n) => n > 1) && !/^10px solid transparent|^10px solid var\(--accent\)/.test(d.value))
+      || (d.prop === 'box-shadow' && /inset -?\d+px 0 0 /.test(d.value)));
+    expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
+  });
   it('Textgrößen nur über --fs-* (große Anzeigen ab 30px ausgenommen)', () => {
     const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30));
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);

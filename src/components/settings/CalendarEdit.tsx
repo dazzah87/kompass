@@ -31,7 +31,7 @@ export function CalendarEdit({ c, onDone, onRemove }: { c: CalendarSource; onDon
       <div className="row">
         <button className="btn sm" type="submit" disabled={!name.trim() || !!problem || save.isPending}>Speichern</button>
         <button className="btn ghost sm" type="button" onClick={onDone}>Abbrechen</button>
-        <button className="btn ghost sm danger cal-edit-del" type="button" onClick={onRemove}><Trash2 size={15} /> Entfernen</button>
+        <button className="btn ghost sm danger cal-edit-del" type="button" onClick={onRemove}><Trash2 size={16} /> Entfernen</button>
       </div>
     </form>
   );

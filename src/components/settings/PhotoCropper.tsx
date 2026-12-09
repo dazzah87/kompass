@@ -50,7 +50,7 @@ export function PhotoCropper({ photo, onDone, onCancel }: { photo: LoadedPhoto; 
       </div>
       <div className="row u-jc-end">
         <button type="button" className="btn ghost" onClick={onCancel}>Abbrechen</button>
-        <button type="button" className="btn" onClick={() => onDone(crop)}><Check size={18} /> Übernehmen</button>
+        <button type="button" className="btn" onClick={() => onDone(crop)}><Check size={20} /> Übernehmen</button>
       </div>
     </Modal>
   );

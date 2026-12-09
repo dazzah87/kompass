@@ -18,7 +18,7 @@ export function KidDayButton() {
   return (
     <>
       <button className="nav-btn" onPointerDown={pick.onPointerDown} onClick={(e) => (only ? openKidDay(only.id) : pick.toggle(e))} aria-expanded={only ? undefined : !!pick.anchor}>
-        <Sparkles size={26} strokeWidth={1.9} />
+        <Sparkles size={28} />
         <span className="nav-label">Mein Tag</span>
       </button>
       {pick.anchor && (

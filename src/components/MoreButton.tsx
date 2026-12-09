@@ -15,7 +15,7 @@ export function MoreButton({ extra, dot }: { extra: NavItem[]; dot: boolean }) {
     <>
       <button className={`nav-btn only-compact${active ? ' active' : ''}${dot ? ' has-dot' : ''}`} aria-expanded={extra.length ? !!menu.anchor : undefined}
         onPointerDown={menu.onPointerDown} onClick={(e) => (extra.length ? menu.toggle(e) : go('settings'))}>
-        <Gear size={26} strokeWidth={active ? 2.3 : 1.9} /><span className="nav-label">Mehr</span>
+        <Gear size={28} strokeWidth={active ? 2.3 : 1.9} /><span className="nav-label">Mehr</span>
       </button>
       {menu.anchor && (
         <Popover anchor={menu.anchor} onClose={menu.close} up>

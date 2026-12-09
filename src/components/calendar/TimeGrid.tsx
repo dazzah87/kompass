@@ -89,7 +89,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
           {rows.overflow && (
             <button className="allday-toggle press" onClick={() => setOpenAll(!openAll)} aria-expanded={openAll}
               aria-label={openAll ? 'Ganztägige Termine zuklappen' : 'Alle ganztägigen Termine zeigen'}>
-              {openAll ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              {openAll ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </button>
           )}
         </div>

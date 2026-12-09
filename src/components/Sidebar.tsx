@@ -42,7 +42,7 @@ export function Sidebar() {
       <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
       {items.map(({ v, label, icon: Icon }, i) => (
         <button key={v} className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`} onClick={() => go(v)} aria-current={view === v ? 'page' : undefined}>
-          <Icon size={26} strokeWidth={view === v ? 2.3 : 1.9} />
+          <Icon size={28} strokeWidth={view === v ? 2.3 : 1.9} />
           <span className="nav-label">{label}</span>
         </button>
       ))}
@@ -50,10 +50,10 @@ export function Sidebar() {
       <KidDayButton />
       <MoreButton extra={extra} dot={problems.length > 0} />
       <div className="spacer" />
-      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
+      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={24} className={spin ? 'spin' : ''} /></button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
       {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}
-      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onPointerDown={fab.onPointerDown} onClick={fab.toggle} aria-label="Neu" aria-expanded={!!fab.anchor}><Plus size={30} strokeWidth={2.6} /></button>}
+      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onPointerDown={fab.onPointerDown} onClick={fab.toggle} aria-label="Neu" aria-expanded={!!fab.anchor}><Plus size={28} strokeWidth={2.6} /></button>}
       {fab.anchor && (
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">

@@ -205,11 +205,11 @@
 
 /* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */
 .offline-bar { display: flex; align-items: center; gap: var(--space-md); margin: 0 0 var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
-  background: var(--soft); box-shadow: inset 4px 0 0 var(--brass); font-size: var(--fs-sm); line-height: 1.35; }
+  background: var(--soft); box-shadow: inset var(--stripe-l) 0 0 var(--brass); font-size: var(--fs-sm); line-height: 1.35; }
 .offline-bar svg { flex: none; color: var(--muted); }
 .reminder-bars { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0 0 var(--space-md); }
 .reminder-bar { display: flex; align-items: center; gap: var(--space-xs); border-radius: var(--radius-md); color: var(--evtext);
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset 4px 0 0 var(--c); }
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset var(--stripe-l) 0 0 var(--c); }
 .reminder-open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-lg);
   text-align: left; font-size: var(--fs-sm); line-height: 1.35; background: none; border: 0; color: inherit; }
 .reminder-open > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

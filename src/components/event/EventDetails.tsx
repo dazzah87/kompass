@@ -22,7 +22,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
       <div className="ev-detail" style={cssVars({ '--c': eventColor(members, e) })}>
         <div className="t">{e.title}</div>
         <div className="muted u-fw-semibold">{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEEE, d. MMMM')} · ${timeRange(e)}`}</div>
-        {e.location && <div className="u-mt-3"><MapPin size={15} /> {e.location}</div>}
+        {e.location && <div className="u-mt-3"><MapPin size={16} /> {e.location}</div>}
         {!choosable(e) && <div className="hint u-mt-3">{who}</div>}
       </div>
       <ReminderNote e={e} />
@@ -37,7 +37,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
       )}
       {/* Link zum Original (z. B. SpielerPlus: zu-/absagen) – nicht am Wand-iPad, dort würde Safari die App verlassen */}
       {e.link && me.role !== 'display' && (
-        <a className="btn ev-link" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} /> {linkLabel(e.link)}</a>
+        <a className="btn ev-link" href={e.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={20} /> {linkLabel(e.link)}</a>
       )}
       <EventMap place={e.location} color={eventColor(members, e)} />
       <ClashNote slot={e} ignore={{ id: e.id }} />

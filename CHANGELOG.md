@@ -119,6 +119,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
 
 ### Geändert
+- **Kalenderkopf – Pfeile näher am Zeitraum:** „‹“ und „›“ sitzen jetzt dicht neben dem Datum statt mit fester Luft daneben. Der Zeitraum ist genau so breit wie seine längste mögliche Form, damit „›“ beim Blättern trotzdem an seinem Platz bleibt.
 - **Zwei Geräte ändern denselben Termin:** Wer zuletzt speichert (oder zieht), bekommt den Hinweis „Dieser Termin wurde inzwischen auf einem anderen Gerät geändert“, statt die andere Änderung still zu überschreiben; nochmal „Speichern“ ersetzt sie bewusst.
 - **Besser erkennbar:** Fokusring in der Leiste in Messing, Ringe offener Aufgaben im hellen Design dunkler (mind. 3:1), ausgeschalteter Schalter mit Rand, gewählter Einstellungs-Reiter für VoiceOver angesagt, „Mein Tag“-Knopf mit kurzem Text und Namen der Person.
 - **Ferien-Countdown in „Mein Tag“:** Das Symbol passt zur Jahreszeit – Weihnachts- und Winterferien ❄️, Oster- und Pfingstferien 🌷, Sommerferien 🌞, Herbstferien 🍂.

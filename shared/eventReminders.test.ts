@@ -33,6 +33,9 @@ describe('leadsFor', () => {
     expect(leadsFor(local([360], true), 15)).toEqual([360]);
     expect(leadsFor({ allDay: false, origin: 'feed', local: { reminders: [] } }, 15)).toEqual([15]);
   });
+  it('kaputter gespeicherter Wert ⇒ wie eingestellt statt Absturz der Prüfrunde', () => {
+    for (const bad of [{}, '15', [7], null]) expect(leadsFor({ allDay: false, origin: 'local', local: { reminders: bad } }, 15)).toEqual([15]);
+  });
 });
 
 describe('beginOf', () => {

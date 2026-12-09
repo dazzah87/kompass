@@ -22,8 +22,9 @@ export function parseEventReminders(v: unknown, allDay: boolean): number[] | und
 
 /** Welche Vorläufe für diesen Termin gelten: eigene Wahl am Termin, sonst der Vorlauf des Logins.
  *  Ganztags gibt es nur die eigene Wahl (ohne sie keine Erinnerung – wie bisher). */
-export function leadsFor(e: { allDay: boolean; origin: string; local?: { reminders?: number[] } }, userLead: number): readonly number[] {
-  const own = e.origin === 'local' ? e.local?.reminders : undefined;
+export function leadsFor(e: { allDay: boolean; origin: string; local?: { reminders?: unknown } }, userLead: number): readonly number[] {
+  // gespeicherten Wert erneut prüfen: eine von Hand geänderte oder zurückgespielte Datei darf die Prüfrunde nicht stoppen
+  const own = e.origin === 'local' ? parseEventReminders(e.local?.reminders, e.allDay) : undefined;
   if (own) return own;
   return e.allDay ? [] : [userLead];
 }

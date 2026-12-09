@@ -87,3 +87,22 @@ test('iPhone, Design dunkel: Terminliste gut lesbar', async ({ page }) => {
   await setTheme(page, 'dark');
   expect(await weakText(page)).toEqual([]);
 });
+
+test('Design dunkel: gewählte Ansicht (Tag/Woche/Monat) hebt sich deutlich ab (≥ 3:1)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+  await page.setViewportSize(IPAD);
+  await page.goto('/');
+  await chooseView(page, 'Woche');
+  const ratio = await page.evaluate(() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+    const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+    const rgb = (s: string) => { ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lin = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const lum = (c: number[]) => 0.2126 * lin(c[0]!) + 0.7152 * lin(c[1]!) + 0.0722 * lin(c[2]!);
+    const on = document.querySelector('.seg[role="tablist"] [aria-selected="true"]')!;
+    const a = lum(rgb(getComputedStyle(on).backgroundColor)), b = lum(rgb(getComputedStyle(on.parentElement!).backgroundColor));
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(3);
+  await page.locator('.hdr-ctrl').screenshot({ path: 'test-results/ansicht-dunkel.png' });
+});

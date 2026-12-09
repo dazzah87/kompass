@@ -36,6 +36,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 }
 .modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-3xl); padding: var(--space-11); box-shadow: var(--shadow); }
 .modal.wide { width: min(960px, 100%); }
+.modal.roomy { width: min(800px, 100%); }
 .modal.search-modal { width: min(680px, 100%); }
 /* Schließen-Knopf oben im Fenster: Tippfläche 44 px */
 .btn.icon.close-btn { width: 44px; height: 44px; }

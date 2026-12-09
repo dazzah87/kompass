@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NOTES_MAX, plainNotes } from './eventNotes.ts';
+import { LONG_NOTES, NOTES_MAX, isLongNotes, plainNotes } from './eventNotes.ts';
 
 describe('plainNotes', () => {
   it('leer bleibt leer', () => {
@@ -15,5 +15,14 @@ describe('plainNotes', () => {
   });
   it('sehr lange Notizen werden gekürzt', () => {
     expect(plainNotes('a'.repeat(5000))).toHaveLength(NOTES_MAX);
+  });
+});
+
+describe('isLongNotes', () => {
+  it('kurze Notiz bleibt schmal, lange wird breit', () => {
+    expect(isLongNotes('')).toBe(false);
+    expect(isLongNotes('Block C, Reihe 12\nAusweis mitbringen')).toBe(false);
+    expect(isLongNotes('a'.repeat(LONG_NOTES - 1))).toBe(false);
+    expect(isLongNotes('a'.repeat(LONG_NOTES))).toBe(true);
   });
 });

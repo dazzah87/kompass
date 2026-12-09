@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Neu
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
 
+- **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.
+
 ### Geräte
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 

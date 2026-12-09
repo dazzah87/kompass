@@ -15,3 +15,7 @@ export function plainNotes(raw: string | undefined): string {
     .trim();
   return text.length > NOTES_MAX ? `${text.slice(0, NOTES_MAX - 1)}…` : text;
 }
+
+/** Ab dieser Länge zeigt das Termin-Fenster die Notiz breiter (weniger Zeilen, weniger Scrollen). */
+export const LONG_NOTES = 160;
+export const isLongNotes = (text: string): boolean => text.length >= LONG_NOTES;

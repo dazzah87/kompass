@@ -71,13 +71,14 @@ export function RingAvatar({ color, progress, children, onClick, dim, label, tag
 }
 
 /** Fenster: natives <dialog> über der ganzen Seite (Hintergrund abgedunkelt; daneben tippen oder Escape schließt) */
-export function Modal({ title, onClose, children, color, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string; wide?: boolean }) {
+/** wide: 960 px (Listen, Vorlagen) · roomy: 800 px (Termin mit langer Notiz) · sonst 560 px */
+export function Modal({ title, onClose, children, color, wide, roomy }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string; wide?: boolean; roomy?: boolean }) {
   const ref = useDialog(onClose);
   const id = useId(); // Überschrift = Name des Fensters (VoiceOver, Tests)
   return createPortal(
     <dialog ref={ref} className="modal-bg" aria-labelledby={id} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       {/* Farbe der Person als gerader Streifen oben – vom runden Rand sauber abgeschnitten (kein Bogen über dem Fenster) */}
-      <div className={`modal${wide ? ' wide' : ''}`} style={color ? { background: `linear-gradient(${color} 0 6px, var(--app) 0)` } : undefined}>
+      <div className={`modal${wide ? ' wide' : roomy ? ' roomy' : ''}`} style={color ? { background: `linear-gradient(${color} 0 6px, var(--app) 0)` } : undefined}>
         <div className="row sp u-mb-8 u-nowrap">
           <h3 id={id}>{title}</h3>
           <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>

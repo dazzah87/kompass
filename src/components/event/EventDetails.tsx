@@ -2,7 +2,7 @@ import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
 import { ExternalLink, Lock, MapPin, StickyNote } from 'lucide-react';
 import { linkLabel } from '../../../shared/eventLink';
-import { plainNotes } from '../../../shared/eventNotes';
+import { isLongNotes, plainNotes } from '../../../shared/eventNotes';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
@@ -18,7 +18,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
   const notes = plainNotes(e.notes);
   const who = e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m) => memberLabel(m!)).join(', ') || 'Familie';
   return (
-    <Modal title="Termin" onClose={onClose}>
+    <Modal title="Termin" onClose={onClose} roomy={isLongNotes(notes)}>
       <div className="ev-detail" style={cssVars({ '--c': eventColor(members, e) })}>
         <div className="t">{e.title}</div>
         <div className="muted u-fw-semibold">{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEEE, d. MMMM')} · ${timeRange(e)}`}</div>

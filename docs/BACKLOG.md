@@ -62,7 +62,6 @@ Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CH
 - **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
 - **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
 - **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
-- **Sterne mit Augenmaß** (B10): je Aufgabe „ohne Stern weiterführen“, sobald sie Gewohnheit ist; **Wochenziel für ältere Kinder** statt einzelner Sterne, optional mit Taschengeld; nie Ranglisten zwischen Geschwistern (Deci/Koestner/Ryan 1999).
 - **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)

@@ -269,6 +269,18 @@ describe('migrate v42 -> v43', () => {
   });
 });
 
+describe('migrate v44 -> v45', () => {
+  it('Sterne mit Augenmaß: Aufgaben behalten ihre Sterne, Wochenziele anfangs leer', () => {
+    const old = { ...seed(), version: 44 } as Record<string, unknown>;
+    const s = old.settings as { todos: Record<string, unknown> };
+    old.settings = { ...s, todos: { ...s.todos, weekGoals: undefined } };
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.todos.weekGoals).toEqual({});
+    expect(db.todos.every((t) => !t.noStar)).toBe(true);
+  });
+});
+
 describe('migrate v18 -> v19', () => {
   it('Zwischenspeicher für Orte, Karte im Termin standardmäßig an', () => {
     const old = { ...seed(), version: 18 } as Record<string, unknown>;

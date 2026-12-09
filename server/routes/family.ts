@@ -99,8 +99,9 @@ export const familyRoutes = new Hono<Env>()
     }
     db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
     clearStars(id, false); // Sterne, Stufe und Eingelöstes gehören zur Person
+    delete db.settings.todos.weekGoals[id]; // ebenso das Wochenziel
     db.contacts.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
     db.calendars.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
-    save('members', 'todos', 'events', 'calendars', 'users', 'timetables', 'rewards', 'contacts');
+    save('members', 'todos', 'events', 'calendars', 'users', 'timetables', 'rewards', 'contacts', 'settings');
     return ok(c);
   });

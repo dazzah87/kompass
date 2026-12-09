@@ -152,12 +152,60 @@ describe('Sterne', () => {
     expect((await count()).total).toBe(1);
     expect((await t.call('POST', `/todos/stars/${id}/reset`, { cookie: wall })).status).toBe(403);
     expect((await t.call('POST', `/todos/stars/${id}/reset`, { cookie: admin })).status).toBe(200);
-    expect(await count()).toEqual({ week: 0, total: 0, seen: -1, spendable: 0 });
+    expect(await count()).toEqual({ week: 0, lastWeek: 0, total: 0, seen: -1, spendable: 0 });
     expect(getDb().redemptions.some((r) => r.memberId === id)).toBe(false);
     expect((await t.call('POST', '/todos/stars/gibtsnicht/reset', { cookie: admin })).status).toBe(404);
     // danach zählt es wieder ab 0 hoch
     const next = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'none' } })).json.id as string;
     await t.call('PATCH', `/todos/${next}`, { cookie: admin, body: { done: true } });
     expect((await count()).total).toBe(1);
+  });
+});
+
+describe('Sterne mit Augenmaß', () => {
+  it('„Ohne Stern weiterführen“: abhaken gibt keinen Stern; nur Eltern dürfen umschalten', async () => {
+    const kid = getDb().members[2]!.id;
+    const stars = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid] as { week: number; total: number };
+    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hände waschen', list: 'chores', memberId: kid, repeat: 'daily', noStar: true } })).json.id as string;
+    expect(getDb().todos.find((x) => x.id === id)!.noStar).toBe(true);
+    const before = await stars();
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
+    expect(await stars()).toEqual(before);
+    // Wand-iPad ohne PIN darf den Schalter nicht umlegen
+    expect((await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { noStar: false } })).status).toBe(403);
+    await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { noStar: false } });
+    expect(getDb().todos.find((x) => x.id === id)!.noStar).toBeUndefined();
+  });
+
+  it('Stern vor dem Umschalten: Öffnen nimmt ihn trotzdem zurück', async () => {
+    const kid = getDb().members[2]!.id;
+    const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
+    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Schuhe wegräumen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const before = await total();
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
+    await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { noStar: true } });
+    await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: false } });
+    expect(await total()).toBe(before);
+  });
+
+  it('Einkauf und To-Dos bekommen den Schalter nicht', async () => {
+    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Brief abschicken', list: 'todo', noStar: true } })).json.id as string;
+    expect(getDb().todos.find((x) => x.id === id)!.noStar).toBeUndefined();
+  });
+
+  it('Vorwoche fürs Wochenziel: zählt Mo–So der letzten Woche, nicht diese', async () => {
+    const kid = getDb().members[2]!.id;
+    const { addDay, mondayKey } = await import('../shared/zone.ts');
+    const monday = mondayKey(today());
+    const keep = getDb().todoLog;
+    getDb().todoLog = [
+      { todoId: 'a', memberId: kid, day: addDay(monday, -7) },
+      { todoId: 'b', memberId: kid, day: addDay(monday, -1) },
+      { todoId: 'c', memberId: kid, day: addDay(monday, -8) },
+      { todoId: 'd', memberId: kid, day: monday },
+    ];
+    const s = (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid];
+    expect(s).toMatchObject({ week: 1, lastWeek: 2 });
+    getDb().todoLog = keep;
   });
 });

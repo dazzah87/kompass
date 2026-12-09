@@ -9,7 +9,7 @@ import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-export const DB_VERSION = 44;
+export const DB_VERSION = 45;
 
 export interface Session {
   id: string;

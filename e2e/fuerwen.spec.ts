@@ -82,6 +82,30 @@ test.describe('Für wen? bei Google-Terminen', () => {
     expect(sent.map((s) => (s.body as { memberIds: string[] }).memberIds)).toEqual([['m-1'], ['m-1', 'm-3']]);
   });
 
+  // Lange Notiz (z. B. Arzttermin mit Anfahrt und Absage-Link): Fenster wird breiter, kurze bleibt schmal
+  test('Kalender-Link: lange Notiz macht das Fenster breiter', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const long = 'Zugangsinformationen:<br>* Im 1. OG mit Fahrstuhl<br>Um den Termin abzusagen oder zu verschieben, bitte den folgenden Link öffnen:<br>https://termine.example/gast/abc123?herkunft=ics_anhang<br><br>Über den Anbieter';
+    await page.route('**/api/events?*', async (r) => {
+      const res = await r.fetch();
+      const list = (await res.json()) as object[];
+      list.push({ id: 'f1:arzt@test:1', title: 'Termin beim Arzt', start: at(15, 0), end: at(15, 30), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: long });
+      list.push({ id: 'f1:kurz@test:1', title: 'Kurzer Termin', start: at(19, 0), end: at(19, 30), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: 'Ausweis mitbringen' });
+      return r.fulfill({ response: res, json: list });
+    });
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    await page.getByText('Termin beim Arzt').first().click();
+    const modal = page.locator('.modal');
+    await expect(modal).toHaveClass(/roomy/);
+    expect((await modal.boundingBox())!.width).toBeGreaterThan(700);
+    await page.screenshot({ path: 'test-results/termin-lange-notiz-iPad.png', animations: 'disabled' });
+    await page.keyboard.press('Escape');
+    await page.getByText('Kurzer Termin').first().click();
+    await expect(page.locator('.modal')).not.toHaveClass(/roomy/);
+    expect((await page.locator('.modal').boundingBox())!.width).toBeLessThanOrEqual(560);
+  });
+
   // Serie aus einem Kalender-Link: „Ganze Serie“ speichert die gezeigte Wahl für alle Termine
   test('Kalender-Link: Serie – nur dieser Termin oder ganze Serie', async ({ page }) => {
     await page.setViewportSize(IPAD);

@@ -5,6 +5,7 @@ import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, publicHolidays, segmentSchool, type Ho
 import { addDay } from '../shared/zone.ts';
 import type { CalendarEvent, ErrorKind } from '../shared/types.ts';
 import { errorKind } from './errorKind.ts';
+import { cleanText } from '../shared/text.ts';
 import type { HolidayHealth } from '../shared/health.ts';
 import { today } from './config.ts';
 import { fetchJson, parseOpenHolidays } from './openHolidays.ts';
@@ -66,7 +67,7 @@ export function refreshHolidays(force = false): Promise<boolean> {
     lastError = null;
     lastKind = null;
     return changed;
-  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = (e as Error).message; lastKind = errorKind(e); throw e; }).finally(() => { running = null; });
+  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = cleanText((e as Error).message, 200); lastKind = errorKind(e); throw e; }).finally(() => { running = null; });
   return running;
 }
 

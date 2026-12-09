@@ -1,41 +1,53 @@
-// Expeditionskarte in „Mein Tag“: alle Stufen als geschwungener Weg – erreicht (farbig, Haken), „Du bist hier“, kommende mit „noch N ⭐“.
+// Expeditionskarte in „Mein Tag“: alle Stufen von links nach rechts auf einem geschwungenen Weg (Land → Meer → Himmel).
+// Beim Öffnen steht die aktuelle Station ganz links; erreichte in Farbe mit Haken, kommende mit ihrem festen Wert „ab N ⭐“.
 // Antippen einer Station liest sie vor (für Kinder, die noch nicht lesen).
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { rankPath, type Station } from '../../../shared/ranks';
 import { starsSay } from '../../../shared/kidSay';
 import { canSpeak, speak } from '../../lib/speak';
+import { COL, HEIGHT, waveAt, wavePath } from '../../lib/rankWave';
 import { cssVars, Modal } from '../ui';
-import { ROW, waveX, wavePath } from '../../lib/rankWave';
 
 const say = (s: Station) =>
-  s.state === 'done' ? `${s.rank.name}. Geschafft!` : s.state === 'here' ? `${s.rank.name}. Hier bist du gerade.` : `${s.rank.name}. Noch ${starsSay(s.toGo)}.`;
+  s.state === 'done' ? `${s.rank.name}. Geschafft!` : s.state === 'here' ? `${s.rank.name}. Hier bist du gerade.`
+    : `${s.rank.name}. Dafür brauchst du ${starsSay(s.rank.from, true)}.`;
 
 export function RankMap({ total, color, onClose }: { total: number; color: string; onClose: () => void }) {
-  const here = useRef<HTMLButtonElement>(null);
-  useEffect(() => { here.current?.scrollIntoView?.({ block: 'center' }); }, []);
+  const scroller = useRef<HTMLDivElement>(null);
   const path = rankPath(total);
-  const reached = path.findIndex((s) => s.state === 'here') + 1; // bis „hier“ in Farbe
+  const here = Math.max(0, path.findIndex((s) => s.state === 'here'));
+  // aktuelle Station ganz links (von Hand statt scrollIntoView-Optionen: sicher auch in Safari 16); am Anfang ist das der Entdecker
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = waveAt(here).x - COL / 2;
+  }, [here]);
   return (
-    <Modal title="Meine Expedition" onClose={onClose} color={color}>
-      <div className="rank-map" style={cssVars({ '--c': color })}>
-        <svg className="rank-way" width="100%" height={path.length * ROW} aria-hidden>
-          <path d={wavePath(path.length)} className="todo" />
-          <path d={wavePath(reached)} className="walked" />
-        </svg>
-        <ol>
-          {path.map((s, i) => (
-            <li key={s.rank.name} className={s.state} style={cssVars({ '--x': `${waveX(i)}px` })}>
-              <button type="button" ref={s.state === 'here' ? here : undefined} className="press" aria-label={say(s)}
-                onClick={() => { if (canSpeak()) speak(say(s)); }}>
-                <span className="pic" aria-hidden>{s.rank.icon}</span>
-                <span className="grow" aria-hidden>
-                  <b>{s.rank.name}</b>
-                  <small>{s.state === 'done' ? '✓ geschafft' : s.state === 'here' ? 'Du bist hier' : `noch ${s.toGo} ⭐`}</small>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+    <Modal title="Meine Expedition" onClose={onClose} color={color} wide>
+      <div className="rank-box">
+      <div className="rank-map" ref={scroller} style={cssVars({ '--c': color })}>
+        <span className="rank-pad" aria-hidden />
+        <div className="rank-track" style={{ width: path.length * COL, height: HEIGHT }}>
+          <svg className="rank-way" width={path.length * COL} height={HEIGHT} aria-hidden>
+            <path d={wavePath(path.length)} className="todo" />
+            <path d={wavePath(here + 1)} className="walked" />
+          </svg>
+          <ol>
+            {path.map((s, i) => {
+              const at = waveAt(i);
+              return (
+                <li key={s.rank.name} className={s.state} style={{ left: at.x - COL / 2, top: at.y - 28 }}>
+                  <button type="button" className="press" aria-label={say(s)} onClick={() => { if (canSpeak()) speak(say(s)); }}>
+                    <span className="pic" aria-hidden>{s.rank.icon}</span>
+                    <b aria-hidden>{s.rank.name}</b>
+                    <small aria-hidden>{s.state === 'done' ? '✓ geschafft' : s.state === 'here' ? 'Du bist hier' : `ab ${s.rank.from} ⭐`}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <span className="rank-pad" aria-hidden />
+      </div>
       </div>
     </Modal>
   );

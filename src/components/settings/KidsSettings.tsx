@@ -22,7 +22,7 @@ export function KidsSettings() {
         </SetRow>
         {t.kidDay && (
           <>
-            <SetRow title="Stufen" hint="Mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltentdecker 🌍">
+            <SetRow title="Stufen" hint="Mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltraumentdecker 🌌">
               <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
             </SetRow>
             <SetRow title="Countdown für Vorfreude" hint="Zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien (höchstens 3 Wochen voraus) – wird mit vorgelesen">

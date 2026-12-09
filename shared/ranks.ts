@@ -1,26 +1,29 @@
-// Stufen fürs Kind (rein): mit gesammelten Sternen „befördert“ werden – Kompass-Thema, vom Entdecker zum Weltentdecker.
+// Stufen fürs Kind (rein): mit gesammelten Sternen „befördert“ werden – Kompass-Thema, vom Entdecker zum Weltraumentdecker. Reihenfolge erzählt einen Weg: Land → Meer → Himmel.
 // Ein Kind sammelt grob 2–4 Sterne am Tag: die Stufen reichen über gut ein Jahr (etwa monatlich eine), danach geht es
-// endlos weiter („Weltentdecker 2“, „3“ …). Die ersten fünf Grenzen sind seit v0.1 gleich – niemand wird zurückgestuft.
+// endlos weiter („Weltraumentdecker 2“, „3“ …). Die Grenzen sind seit v0.1 gleich – niemand wird zurückgestuft (Namen ab Stufe 4 seit 12/2026 neu geordnet, gemerkt wird nur der Index).
 import type { NonEmpty } from './arrays.ts';
 
 export interface Rank { name: string; icon: string; from: number }
 
 /** Sterne ab denen die Stufe gilt (aufsteigend). Erste Stufe ab 0. */
 export const RANKS: NonEmpty<Rank> = [
+  // an Land: losgehen, Wege und Spuren finden, klettern bis zum Gipfel
   { name: 'Entdecker', icon: '🧭', from: 0 },
   { name: 'Wanderer', icon: '🥾', from: 10 },
   { name: 'Pfadfinder', icon: '🗺️', from: 30 },
-  { name: 'Kapitän', icon: '⛵', from: 60 },
-  { name: 'Gipfelstürmer', icon: '🏔️', from: 100 },
-  { name: 'Spurenleser', icon: '🔍', from: 160 },
-  { name: 'Bergführer', icon: '🧗', from: 250 },
+  { name: 'Spurenleser', icon: '🔍', from: 60 },
+  { name: 'Bergsteiger', icon: '🧗', from: 100 },
+  { name: 'Gipfelstürmer', icon: '🏔️', from: 160 },
+  // auf dem Meer: segeln, ins Eis, in die Tiefe
+  { name: 'Kapitän', icon: '⛵', from: 250 },
   { name: 'Polarforscher', icon: '🧊', from: 380 },
   { name: 'Tiefseetaucher', icon: '🤿', from: 550 },
-  { name: 'Sternennavigator', icon: '🔭', from: 780 },
+  // in den Himmel: Sterne, Rakete, Weltall
+  { name: 'Sternengucker', icon: '🔭', from: 780 },
   { name: 'Astronaut', icon: '🚀', from: 1080 },
-  { name: 'Weltentdecker', icon: '🌍', from: 1500 },
-];
-/** Nach der letzten Stufe: alle so viele Sterne eine weitere („Weltentdecker 2“, „3“ …) */
+  { name: 'Weltraumentdecker', icon: '🌌', from: 1500 },
+]
+/** Nach der letzten Stufe: alle so viele Sterne eine weitere („Weltraumentdecker 2“, „3“ …) */
 export const ENDLESS_STEP = 500;
 /** Höchster gültiger Stufen-Index (Schutz gegen Unsinn am Server) */
 export const MAX_RANK_INDEX = 10_000;

@@ -102,23 +102,25 @@
 .kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
   background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }
-/* Expeditionskarte: Stufen als Weg mit Stationen; erreichte farbig mit Haken, „Du bist hier“ hervorgehoben */
-.rank-map { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-/* Weg hinter den Stationen: gestrichelt, bis „Du bist hier“ durchgezogen in Personenfarbe (src/lib/rankWave.ts) */
-.rank-way { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+/* Expeditionskarte: waagrechter, geschwungener Weg zum Wischen; die aktuelle Station steht beim Öffnen ganz links */
+/* Hülle mit fester Höhe, Karte absolut darin: so macht die lange Spur das Fenster nicht breiter (zählt nicht zur Inhaltsbreite) */
+.rank-box { position: relative; height: 214px; margin: 0 calc(-1 * var(--space-11)); }
+.rank-map { --col: 150px; position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; padding: var(--space-4) 0 var(--space-6);
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rank-pad { flex: none; width: var(--space-6); } /* kleiner Rand, Weg beginnt links */
+.rank-track { position: relative; flex: none; }
+/* Weg hinter den Stationen: gepunktet, bis „Du bist hier“ durchgezogen in Personenfarbe (src/lib/rankWave.ts) */
+.rank-way { position: absolute; left: 0; top: 0; pointer-events: none; }
 .rank-way path { fill: none; stroke-width: 5; stroke-linecap: round; }
 .rank-way .todo { stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-dasharray: 2 10; }
 .rank-way .walked { stroke: var(--cr); }
-.rank-map ol { list-style: none; margin: 0; padding: 0; position: relative; }
-.rank-map li { height: 72px; display: flex; align-items: center; padding-left: var(--x, 0); }
-.rank-map button { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-6); min-height: 60px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-xl); text-align: left; }
-.rank-map .pic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-5xl); background: var(--app); box-shadow: inset 0 0 0 3px var(--soft-2); }
-.rank-map .grow { display: block; }
-.rank-map b { display: block; font-size: var(--fs-2xl); }
-.rank-map small { display: block; font-size: var(--fs-lg); color: var(--muted); font-weight: var(--fw-semibold); }
+.rank-map ol { list-style: none; margin: 0; padding: 0; }
+.rank-map li { position: absolute; width: var(--col); display: flex; justify-content: center; }
+.rank-map button { width: calc(var(--col) - var(--space-4)); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 0 var(--space-2) var(--space-3); border-radius: var(--radius-xl); text-align: center; }
+.rank-map .pic { width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-6xl); background: var(--app); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--muted) 45%, transparent); -webkit-user-drag: none; }
+.rank-map b { font-size: var(--fs-lg); line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.rank-map small { font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-bold); white-space: nowrap; }
 .rank-map .done .pic { box-shadow: inset 0 0 0 3px var(--cr); }
-.rank-map .here button { background: color-mix(in srgb, var(--cr) 16%, var(--app)); box-shadow: inset 0 0 0 3px var(--cr); }
-.rank-map img, .rank-map .pic { -webkit-user-drag: none; }
-.rank-map .here .pic { background: var(--cr); box-shadow: none; }
+.rank-map .here .pic { background: var(--cr); box-shadow: 0 0 0 5px color-mix(in srgb, var(--cr) 30%, transparent); }
 .rank-map .here small { color: var(--text); }
-.rank-map .next .pic { filter: grayscale(1); opacity: 0.5; }
+.rank-map .next .pic { filter: grayscale(1); opacity: 0.55; }

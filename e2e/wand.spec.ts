@@ -104,6 +104,10 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(map.getByRole('button', { name: /Astronaut\. Noch/ })).toBeVisible();
     await map.getByRole('button', { name: 'Schließen' }).click();
     await expect(map).toHaveCount(0);
+    // Fokus zurück auf der Stufe: nur ihr eigener Rand in Personenfarbe, kein zweiter dunkler Rahmen
+    const rank = day.locator('.kid-rank');
+    await expect(rank).toBeFocused();
+    expect(await rank.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');
     // alles offene abhaken: jeder Stern fliegt, die letzte Karte löst den Sternenregen aus (Tippen geht hindurch)
     const open = day.locator('.kid-card:not(.done)');
     const n = await open.count();

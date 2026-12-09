@@ -13,6 +13,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 - **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.
 
+### Prüfungen
+- **Barrierefreiheit in allen Bereichen:** Die automatische Prüfung deckt jetzt auch Stundenplan, Urlaub, Nummern, „Mein Tag“ und alle wichtigen Fenster ab und schlägt an, sobald ein Knopf oder Feld keinen Namen für VoiceOver hat.
+
 ### Geräte
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 

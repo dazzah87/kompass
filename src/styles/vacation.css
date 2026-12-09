@@ -16,7 +16,7 @@
 
 .yd { position: relative; font-size: var(--fs-2xs); line-height: 22px; text-align: center; border-radius: var(--radius-sm); font-variant-numeric: tabular-nums; }
 .yd.we { color: var(--muted); }
-.yd.sc { background: color-mix(in srgb, #3a8fb7 26%, transparent); }
+.yd.sc { background: color-mix(in srgb, var(--school) 26%, transparent); }
 .yd.ho { background: color-mix(in srgb, var(--brass) 60%, var(--app)); color: var(--text); font-weight: var(--fw-bold); }
 .yd.vp { box-shadow: inset 0 0 0 2px var(--ok); font-weight: var(--fw-bold); }
 .yd.va { background: var(--ok); color: var(--on-ok); font-weight: var(--fw-bold); }
@@ -25,7 +25,7 @@
 .yd.today { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .y-legend { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); }
-.y-legend .yd { display: inline-block; width: 16px; height: 16px; line-height: 16px; vertical-align: -3px; margin-right: 5px; }
+.y-legend .yd { display: inline-block; width: 16px; height: 16px; line-height: 16px; vertical-align: -3px; margin-right: var(--space-2); }
 
 .plan-list { overflow: auto; display: flex; flex-direction: column; gap: var(--space-7); padding-bottom: var(--space-6); }
 /* Abschnitts-Köpfe rechts: Symbol in der Legenden-Farbe, Titel groß, Anzahl rechts */
@@ -37,7 +37,7 @@
 .plan-count { flex: none; min-width: 26px; height: 26px; padding: 0 var(--space-4); border-radius: var(--radius-lg); display: grid; place-items: center; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--soft); color: var(--muted); font-variant-numeric: tabular-nums; }
 .plan-head.vac { --tone: var(--ok); }
 .plan-head.bridge { --tone: color-mix(in srgb, var(--brass) 85%, var(--text)); }
-.plan-head.school { --tone: #3a8fb7; }
+.plan-head.school { --tone: var(--school); }
 .plan-head.bday { --tone: var(--muted); }
 .plan-item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-6); margin-bottom: var(--space-3); border-radius: var(--radius-lg); background: var(--soft); font-size: var(--fs-md); }
 .plan-item small { color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-xs); }

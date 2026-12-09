@@ -117,7 +117,7 @@
   background: var(--pill); color: var(--pill-text); border: 2px solid var(--app);
 }
 @media (prefers-reduced-motion: reduce) { .ring-btn .face { transition: none; } }
-.ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); padding: 1px 5px; box-shadow: var(--shadow-sm); }
+.ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); padding: 1px var(--space-2); box-shadow: var(--shadow-sm); }
 .gear { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--line-2); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
 
@@ -128,7 +128,7 @@
   [data-theme='wood'] .app { background: var(--app); }
   .main { grid-row: 1; padding: var(--space-5) var(--space-6) 0; }
   .side {
-    grid-row: 2; flex-direction: row; align-items: center; justify-content: space-around; padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    grid-row: 2; flex-direction: row; align-items: center; justify-content: space-around; padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
     background: var(--side);
   }
   [data-theme='wood'] .side { background: #3d2615; }
@@ -165,8 +165,8 @@
   .wx-chip { background: none; }
   .only-compact { display: grid !important; }
   .fab.fab-off { display: none; }
-  .tg-body { padding-bottom: 76px; } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
-  .month { padding-bottom: 88px; } /* ebenso: der Neu-Knopf verdeckt nicht die Zelle unten rechts */
+  .tg-body { padding-bottom: var(--fab-room); } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
+  .month { padding-bottom: var(--fab-room); } /* ebenso: der Neu-Knopf verdeckt nicht die Zelle unten rechts */
   .dayhead { padding-left: var(--space-4); }
   .dayhead .num { height: 28px; min-width: 28px; font-size: var(--fs-xl); }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }
@@ -185,7 +185,7 @@
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
   .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }
-  .month .mchip { font-size: var(--fs-3xs); padding: 1px 3px; gap: 3px; }
+  .month .mchip { font-size: var(--fs-3xs); padding: 1px var(--space-1); gap: var(--space-1); }
   .month .mchip .mt, .month .mchip .badges { display: none; } /* zu schmal: Titel geht vor */
   .month { --bar: 16px; }
   .mkw { top: 3px; right: 3px; font-size: var(--fs-3xs); }
@@ -194,7 +194,7 @@
 
 /* Ruhemodus nachts: schwarz (OLED dunkel), gedaempfte Messing-Uhr, kein Rot */
 .quiet { position: fixed; inset: 0; z-index: var(--z-top); background: #000; color: #b89a5c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); cursor: pointer; animation: quiet-in 1.2s ease-out; }
-.quiet-time { font-size: min(26vw, 260px); font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.55; }
+.quiet-time { font-size: min(26vw, 260px); font-weight: var(--fw-light); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.55; }
 .quiet-date { font-size: var(--fs-4xl); opacity: 0.4; }
 .quiet-next { margin-top: var(--space-14); font-size: var(--fs-4xl); opacity: 0.5; max-width: 80vw; text-align: center; }
 .quiet-next span { font-weight: var(--fw-bold); }

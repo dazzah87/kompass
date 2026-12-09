@@ -8,7 +8,7 @@
 .field textarea { height: 84px; padding: var(--space-6) var(--space-7); resize: none; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-5); }
 .field-row.date-time { grid-template-columns: 1.4fr 1fr; }
-.row.allday-switch { margin-left: auto; gap: var(--space-4); font-weight: 650; }
+.row.allday-switch { margin-left: auto; gap: var(--space-4); font-weight: var(--fw-semibold); }
 .switch { width: 54px; height: 32px; border-radius: var(--radius-xl); background: var(--soft-2); position: relative; flex: none; transition: background 0.15s; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); } /* Aus-Zustand mit sichtbarem Rand (sonst 1,18:1) */
@@ -61,7 +61,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .wx-now { display: flex; align-items: center; gap: var(--space-7); }
 .wx-now .temp { font-size: 52px; font-weight: var(--fw-bold); letter-spacing: -0.03em; }
 .wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); margin-top: var(--space-6); }
-.wx-day { background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-2); display: grid; justify-items: center; gap: 3px; font-size: var(--fs-md); }
+.wx-day { background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-2); display: grid; justify-items: center; gap: var(--space-1); font-size: var(--fs-md); }
 .wx-day b { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; }
 
 .emojis { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -76,7 +76,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .res b { display: block; font-size: var(--fs-lg); }
 /* Umschalter (wie iOS) – überall dieselbe Klasse: Einstellungen (Seg), Stundenplan, Erinnerung, Ansicht in der Kopfzeile.
    Gewählt: .on (Auswahl) oder aria-selected (Reiter der Kopfzeile) */
-.seg { flex: none; display: flex; flex-wrap: wrap; padding: 3px; border-radius: var(--radius-xl); background: var(--soft); }
+.seg { flex: none; display: flex; flex-wrap: wrap; padding: var(--space-1); border-radius: var(--radius-xl); background: var(--soft); }
 .seg button { min-height: 44px; padding: var(--space-4) var(--space-7); border-radius: var(--radius-md); font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-md); }
 .seg button:is(.on, [aria-selected='true']) { background: var(--app); color: var(--text); box-shadow: var(--shadow-sm); }
 .seg[role='tablist'] button { white-space: nowrap; }
@@ -85,7 +85,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .set-row .grow b { display: block; }
 .num-input { width: 76px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-5); text-align: center; }
 /* Termin-Formular: Serie in den Schulferien pausieren */
-.pause-row { gap: var(--space-5); margin: -2px 0 var(--space-6); font-weight: var(--fw-semibold); min-height: 44px; }
+.pause-row { gap: var(--space-5); margin: calc(-1 * var(--space-1)) 0 var(--space-6); font-weight: var(--fw-semibold); min-height: 44px; }
 .pause-row .hint { display: block; font-weight: var(--fw-medium); }
 /* Termin-Formular: „Wann?“ in einer Zeile, Rest unter „Mehr“ */
 .when-row { grid-template-columns: 1.5fr 1fr 1fr; }

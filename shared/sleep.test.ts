@@ -28,7 +28,7 @@ describe('Ruhezustand des Kompass-Rechners', () => {
     expect(sleepProblems({ sleepMinutes: 10, pause, devices: 0 }, now)).toEqual([]);
     const p = sleepProblems({ sleepMinutes: 10, pause, devices: 1 }, now);
     expect(p.map((x) => x.title)).toEqual(['2 Erinnerungen verpasst', 'Kompass-Rechner schläft nach 10 Min. ein']);
-    expect(p[0]!.detail).toBe('Der Kompass-Rechner war von So., 6.12., 22:10 bis Mo., 7.12., 07:30 nicht wach.');
+    expect(p[0]!.detail).toBe('Der Kompass-Rechner war von 6. Dez., 22:10 bis 7. Dez., 07:30 nicht wach.');
     expect(sleepProblems({ sleepMinutes: 0, pause: { ...pause, missed: 0 }, devices: 1 }, now)).toEqual([]);
     expect(sleepProblems({ sleepMinutes: null, pause, devices: 1 }, now + 4 * 86_400_000)).toEqual([]);
   });

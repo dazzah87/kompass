@@ -8,8 +8,9 @@ export const ACCOUNT_STALE_MS = 30 * 60_000;
 
 export interface Problem {
   id: string;
-  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Kalender ansehen; data = → Verwaltung (Daten & Sicherung); sleep = am Mac beheben, info = nur Hinweis (beide ohne Knopf) */
-  action: 'reconnect' | 'look' | 'data' | 'sleep' | 'info';
+  /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Kalender ansehen; data = → Verwaltung (Daten & Sicherung);
+   *  account = → Konto (Geräte mit Erinnerungen); sleep = am Rechner beheben, info = nur Hinweis (beide ohne Knopf) */
+  action: 'reconnect' | 'look' | 'data' | 'account' | 'sleep' | 'info';
   title: string;
   detail: string;
   provider?: 'google' | 'microsoft';
@@ -23,6 +24,10 @@ export function plain(msg: string): string {
   if (/timeout|zeitüberschreitung|ETIMEDOUT|ECONN|ENOTFOUND|fetch failed/i.test(msg)) return 'Server nicht erreichbar – später erneut versucht';
   return msg;
 }
+
+/** Ein Datumsformat für alle Hinweise, wie in den Listen der Einstellungen: „8. Dez., 14:00“ */
+export const shortWhen = (iso: string, timeZone: string) =>
+  new Date(iso).toLocaleString('de-DE', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const reconnect = (msg: string) => /neu verbinden|neu anmelden|abgelaufen/i.test(msg);
 const since = (iso: string | null, now: number) => (iso ? now - Date.parse(iso) : Infinity);

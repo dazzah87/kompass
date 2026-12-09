@@ -76,7 +76,8 @@ export function SettingsView() {
         )}
       </nav>
       <div className="pane">
-        <ProblemBanner onLook={(t) => { if (t === 'admin') toggleAdvanced(true); setTab(t); }} />
+        <ProblemBanner full={tab === 'general' || !visible.some((t) => t.id === 'general')} onAll={() => setTab('general')}
+          onLook={(t) => { if (t === 'admin' || (t === 'account' && isAdmin)) toggleAdvanced(true); setTab(t); }} />
         {tab === 'display' && <DisplaySettings />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings />}

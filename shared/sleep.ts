@@ -1,7 +1,7 @@
 // Ruhezustand des Kompass-Rechners (rein): Schläft der Mac, gehen keine Erinnerungen raus. Kompass merkt die Lücke,
 // zählt die verpassten Erinnerungen und meldet beides oben in den Einstellungen (Punkt am Zahnrad).
 import { MAX_CATCH_UP_MS } from './reminders.ts';
-import type { Problem } from './problems.ts';
+import { shortWhen, type Problem } from './problems.ts';
 
 /** Zuletzt bemerkte Pause: von–bis (ISO) und wie viele Erinnerungen dabei ausfielen */
 export interface Pause { from: string; to: string; missed: number }
@@ -36,8 +36,7 @@ export function missedWindow(last: number, now: number): { from: number; to: num
   return { from: Math.max(last, now - COUNT_BACK_MS), to };
 }
 
-const when = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleString('de-DE', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const when = shortWhen;
 
 /** Hinweise für die Einstellungen: verpasste Erinnerungen (die letzten 3 Tage) und ein Mac, der von selbst einschläft */
 export function sleepProblems(h: ReminderHealth | undefined, now = Date.now(), timeZone = 'Europe/Berlin'): Problem[] {

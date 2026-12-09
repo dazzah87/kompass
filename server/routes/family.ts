@@ -3,6 +3,8 @@ import { lockedWall, parentUse } from '../elevation.ts';
 import { Hono } from 'hono';
 import { parseBirthday } from '../../shared/birthdays.ts';
 import { mergeSettings } from '../../shared/settings.ts';
+import { isAutoFeature } from '../../shared/featureUse.ts';
+import { markUsed, noteSwitchedOn } from '../featureUse.ts';
 import type { SettingsPatch } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { today } from '../config.ts';
@@ -26,9 +28,19 @@ export const familyRoutes = new Hono<Env>()
     const patch = c.req.valid('json');
     // nur das Design umschalten dürfen auch Kinder – das verlängert den Eltern-Modus nicht
     if (Object.keys(patch).some((k) => k !== 'theme')) parentUse(c);
+    const before = { ...getDb().settings.features };
     getDb().settings = mergeSettings(getDb().settings, patch, lockedWall(c.get('user'), c.get('session'))); // Wand-iPad: nur Design, außer im Eltern-Modus
+    noteSwitchedOn(before);
     save('settings');
     return c.json(getDb().settings);
+  })
+
+  /** Bereich geöffnet (Leiste) – zählt als benutzt; vier Wochen ohne ⇒ ausgeblendet (server/featureUse.ts). Alle dürfen melden. */
+  .post('/usage', json({ feature: f.string() }), (c) => {
+    const { feature } = c.req.valid('json');
+    if (!isAutoFeature(feature)) return bad(c, 'Unbekannter Bereich');
+    markUsed(feature);
+    return ok(c);
   })
 
   /** Personen; `parent` (nicht gespeichert) = hat einen Eltern-Login – bekommt z. B. keinen Stundenplan angeboten */

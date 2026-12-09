@@ -1,5 +1,6 @@
 // Familienweite Einstellungen: Pruefung und Zusammenfuehren (rein, ohne Seiteneffekte -> gut testbar).
 // Aufbau und Standardwerte: shared/settings-types.ts (hier weiter exportiert).
+import { isAutoFeature, type FeatureUse } from './featureUse.ts';
 import { isRegion } from './holidays.ts';
 import { cleanText } from './text.ts';
 import { normalizeRoutines } from './routines.ts';
@@ -88,6 +89,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     contacts: or(bool(pf.contacts), cur.features.contacts ?? DEFAULT_SETTINGS.features.contacts),
     school: or(bool(pf.school), cur.features.school ?? DEFAULT_SETTINGS.features.school),
   };
+  next.autoHidden = keepHidden(cur.autoHidden, next.features);
   next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };
   const h = obj(p.holidays);
   const ch = cur.holidays ?? DEFAULT_SETTINGS.holidays;
@@ -101,6 +103,15 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   return next;
 }
 
+/** Ausgeblendetes bleibt vermerkt, solange der Bereich aus ist; wer ihn wieder einschaltet, löscht den Vermerk */
+function keepHidden(raw: unknown, features: Settings['features']): FeatureUse {
+  const out: FeatureUse = {};
+  for (const [k, v] of Object.entries(obj(raw))) {
+    if (isAutoFeature(k) && !features[k] && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) out[k] = v;
+  }
+  return out;
+}
+
 /** Fuer die Speicher-Migration: beliebige alte Einstellungen auf das aktuelle Schema heben. */
 export function normalizeSettings(raw: unknown): Settings {
   const r = obj(raw);
@@ -108,5 +119,7 @@ export function normalizeSettings(raw: unknown): Settings {
   // Einkaufsliste war früher an den Essensplaner gekoppelt ⇒ ohne eigenen Wert dessen Stand übernehmen
   const features = 'shopping' in rf ? rf : { ...rf, shopping: rf.mealPlanner };
   const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) }, features };
-  return mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
+  const s = mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
+  s.autoHidden = keepHidden(r.autoHidden, s.features);
+  return s;
 }

@@ -11,6 +11,7 @@ import { isFreeDay } from '../holidays.ts';
 import { kidIds } from '../people.ts';
 import { getDb, save, saveLater } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
+import { hideUnused } from '../featureUse.ts';
 import { pruneDevices, sendToUser } from './send.ts';
 import { errorKind } from '../errorKind.ts';
 import type { ErrorKind } from '../../shared/types.ts';
@@ -103,7 +104,11 @@ export async function runCheck(check: () => Promise<unknown> = checkReminders): 
 let timer: NodeJS.Timeout | null = null;
 export function startReminders() {
   if (timer) return;
-  const tick = () => runCheck();
+  const tick = () => {
+    // nebenbei: Bereiche ausblenden, die vier Wochen niemand benutzt hat (server/featureUse.ts) – darf die Erinnerungen nicht aufhalten
+    try { hideUnused(); } catch (e) { console.warn(`Ungenutztes ausblenden: ${(e as Error).message}`); }
+    return runCheck();
+  };
   // kurz nach jeder vollen Minute pruefen, damit „14:15“ auch um 14:15 ankommt
   const align = () => { timer = setTimeout(() => { void tick(); align(); }, 60_000 - (Date.now() % 60_000) + 2_000); };
   align();

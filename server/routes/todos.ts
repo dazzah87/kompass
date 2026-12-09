@@ -9,6 +9,7 @@ import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { logDone } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
+import { markUsed } from '../featureUse.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';
 
@@ -37,6 +38,7 @@ export const todoRoutes = new Hono<Env>()
     const list: TodoList = b.list ?? 'todo';
     // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
     const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+    if (list === 'shopping') markUsed('shopping');
     if (same) return c.json({ ...same, duplicate: true as const }, 200);
     const repeat = b.repeat ?? 'none';
     const t: Todo = {
@@ -56,6 +58,7 @@ export const todoRoutes = new Hono<Env>()
     // Wand-iPad (Kinder): abhaken ja – umbenennen, anderen zuweisen usw. nur mit Eltern-PIN
     if (!kidTodoPatch(b) && lockedWall(c.get('user'), c.get('session'))) return pinRequired(c);
     if (!kidTodoPatch(b)) parentUse(c);
+    if (t.list === 'shopping') markUsed('shopping');
     if (b.done !== undefined && b.done !== t.done) {
       const doneAt = t.doneAt;
       t.done = b.done;

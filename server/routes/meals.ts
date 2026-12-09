@@ -1,7 +1,8 @@
-// API: Essensplan (im Frontend per Schalter aus) – je Tag Frühstück, Mittag, Abend.
+// API: Essensplan (per Schalter, Einstellungen → Allgemein → Funktionen) – je Tag Frühstück, Mittag, Abend.
 import { Hono } from 'hono';
 import type { Meal, MealSlot } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
+import { markUsed } from '../featureUse.ts';
 import { getDb, save } from '../store.ts';
 import { f, json, query } from '../validate.ts';
 import { bad, isDateKey, ok, str, wallPin } from './util.ts';
@@ -25,6 +26,7 @@ export const mealRoutes = new Hono<Env>()
     const db = getDb();
     db.meals = db.meals.filter((m) => !(m.date === date && m.slot === slot));
     if (title) db.meals.push({ date, slot, title } satisfies Meal);
+    markUsed('mealPlanner');
     save('meals');
     return ok(c);
   });

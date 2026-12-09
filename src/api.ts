@@ -56,6 +56,8 @@ export const api = {
   // Familie & Einstellungen
   settings: () => ok(client.settings.$get()),
   saveSettings: (s: SettingsPatch) => ok(client.settings.$put({ json: s })),
+  /** Bereich geöffnet (zählt als benutzt, shared/featureUse.ts) */
+  usage: (feature: string) => ok(client.usage.$post({ json: { feature } })),
   members: () => ok(client.members.$get()),
   addMember: (m: MemberInput) => ok(client.members.$post({ json: m })),
   updateMember: (id: string, m: MemberInput) => ok(client.members[':id'].$patch({ param: { id }, json: m })),

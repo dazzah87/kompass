@@ -7,6 +7,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Neu
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
 
+- **Ungenutztes verschwindet von selbst:** Einkaufsliste, Essensplaner, Stundenplan, Wichtige Nummern und Urlaubsansicht schalten sich aus, wenn sie vier Wochen lang niemand geöffnet hat (Einkaufsliste: nichts eingetragen oder abgehakt; Stundenplan bleibt, solange ein Kind einen hat). Unter Einstellungen → Allgemein → Funktionen steht, was wann ausgeblendet wurde – Einschalten holt es mit allen Daten zurück. Die Frist beginnt mit dem Update.
+- **Essensplaner:** Der Platzhalter „bald verfügbar“ ist weg; der Planer ist eine normale Funktion zum Einschalten.
 - **„Mein Tag“ aufgeräumt:** Der Countdown zeigt nur noch „noch 14-mal schlafen“ ohne Mondreihe; erledigte Aufgaben behalten einen dünnen Rand, damit die Felder getrennt bleiben.
 
 - **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.

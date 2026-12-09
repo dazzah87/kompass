@@ -1,5 +1,6 @@
 // Pruefung eigener Termine (rein, ohne HTTP) – von routes/events.ts genutzt und direkt getestet.
 import { isDateKey as isKey } from '../shared/dates.ts';
+import { parseEventReminders } from '../shared/eventReminders.ts';
 import { REPEATS } from '../shared/recurrence.ts';
 import type { EventRepeat, LocalEvent } from '../shared/types.ts';
 import { getDb } from './store.ts';
@@ -65,6 +66,8 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       countdown: (typeof b.countdown === 'boolean' ? b.countdown : prev?.countdown ?? false) ? true : undefined,
       // nur ganztägig: ein Termin mit Uhrzeit (Arzt um 10) macht den Tag nicht schulfrei
       schoolFree: allDay && (typeof b.schoolFree === 'boolean' ? b.schoolFree : prev?.schoolFree ?? false) ? true : undefined,
+      // null = wieder „wie eingestellt“; fehlt = wie bisher
+      reminders: parseEventReminders(b.reminders !== undefined ? b.reminders : prev?.reminders, allDay),
     },
   };
 }

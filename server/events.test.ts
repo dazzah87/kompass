@@ -76,4 +76,15 @@ describe('parseEvent', () => {
     expect(parseEvent({ schoolFree: false }, prev)).toMatchObject({ v: { schoolFree: undefined } });
     expect(parseEvent({ ...timed, allDay: false }, prev)).toMatchObject({ v: { schoolFree: undefined } });
   });
+
+  it('Erinnerung je Termin: gespeichert, bleibt beim Bearbeiten, null = wieder wie eingestellt', () => {
+    expect(parseEvent({ ...timed, reminders: [1440, 30] })).toMatchObject({ ok: true, v: { reminders: [30, 1440] } });
+    expect(parseEvent({ ...timed, reminders: [] })).toMatchObject({ v: { reminders: [] } });
+    expect(parseEvent({ ...timed, reminders: [7] })).toMatchObject({ v: { reminders: undefined } });
+    const prev = { id: 'e', ...timed, allDay: false, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], reminders: [60], createdBy: null, updatedAt: '' };
+    expect(parseEvent({ title: 'Elternabend' }, prev)).toMatchObject({ v: { reminders: [60] } });
+    expect(parseEvent({ reminders: null }, prev)).toMatchObject({ v: { reminders: undefined } });
+    // ganztags passt „1 Std. vorher“ nicht mehr ⇒ wieder wie eingestellt
+    expect(parseEvent({ start: '2026-12-09', end: '2026-12-10', allDay: true }, prev)).toMatchObject({ v: { reminders: undefined } });
+  });
 });

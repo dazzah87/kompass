@@ -136,4 +136,17 @@ describe('Urlaub eintragen', () => {
     const local = ev({ start: '2026-12-09', end: '2026-12-10', allDay: true, local: { id: 'e', title: 'Krank', start: '2026-12-09', end: '2026-12-10', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], schoolFree: true, createdBy: null, updatedAt: '' } });
     expect(initialForm(local, null).schoolFree).toBe(true);
   });
+
+  it('Erinnerung: aus dem Termin übernommen, gespeichert, nach Wechsel der Art wieder „wie eingestellt“', () => {
+    const base = { id: 'e', title: 'Zahnarzt', start: local(2026, 12, 9, 10), end: local(2026, 12, 9, 11), allDay: false, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const f = initialForm(ev({ start: base.start, end: base.end, local: { ...base, reminders: [1440] } }), null);
+    expect(f.reminders).toEqual([1440]);
+    expect(formToInput(f)).toMatchObject({ reminders: [1440] });
+    expect(moreSummary(f, String)).toBe('Erinnerung 1 Tag vorher');
+    expect(formToInput({ ...f, allDay: true })).toMatchObject({ reminders: null });
+    expect(formToInput({ ...f, reminders: [] })).toMatchObject({ reminders: [] });
+    expect(moreSummary({ ...f, reminders: [] }, String)).toBe('Keine Erinnerung');
+    expect(initialForm(ev({ start: base.start, end: base.end, local: base }), null).reminders).toBeNull();
+    expect(initialForm({ start: new Date(2026, 11, 9) }, null).reminders).toBeNull();
+  });
 });

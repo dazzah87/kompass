@@ -81,6 +81,8 @@ export interface LocalEvent {
   countdown?: boolean;
   /** Schulfrei (nur ganztägig): Stundenplan und Aufgaben „an Schultagen“ setzen für die Personen des Termins aus */
   schoolFree?: boolean;
+  /** Erinnerung je Termin (shared/eventReminders.ts): fehlt = wie im Login eingestellt, [] = keine, sonst Minuten vor Beginn */
+  reminders?: number[];
   createdBy: string | null;
   updatedAt: string;
 }

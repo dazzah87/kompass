@@ -49,7 +49,7 @@ describe('eventWindow', () => {
     const now = Date.UTC(2026, 2, 10, 12);
     const w = eventWindow(now - 7 * 86_400_000, now);
     expect(now - w.from.getTime()).toBe(MAX_CATCH_UP_MS + 60_000);
-    expect(w.to.getTime() - now).toBe(180 * 60_000);
+    expect(w.to.getTime() - now).toBe((1800 + 60) * 60_000) // längste Erinnerung je Termin: 2 Tage vorher 18 Uhr;
     expect(eventWindow(now - 60_000, now).from.getTime()).toBe(now - 120_000);
   });
 });
@@ -107,5 +107,46 @@ describe('concerns: Kinder zählen für Eltern auch bei „Meine“', () => {
     expect(dueReminders([ev({ memberIds: ['m-3'] })], [u], T - 60_000, T, kids)).toHaveLength(1);
     expect(dueReminders([ev({ memberIds: ['m-2'] })], [u], T - 60_000, T, kids)).toHaveLength(0);
     expect(dueReminders([ev({ memberIds: ['m-3'] })], [u], T - 60_000, T)).toHaveLength(0); // ohne Kinder-Liste wie bisher
+  });
+});
+
+describe('Erinnerung je Termin (B8)', () => {
+  const own = (reminders: number[], p: Partial<CalendarEvent> = {}) => ev({ local: { reminders } as CalendarEvent['local'], ...p });
+  it('eigene Vorläufe statt des Logins – jeder zu seinem Zeitpunkt', () => {
+    const e = own([30, 1440]);
+    const begin = Date.parse(e.start);
+    expect(dueReminders([e], [user()], T - 60_000, T)).toHaveLength(0); // 15 Min. (Login) gilt hier nicht
+    expect(dueReminders([e], [user()], begin - 31 * 60_000, begin - 30 * 60_000)).toHaveLength(1);
+    expect(dueReminders([e], [user()], begin - 1441 * 60_000, begin - 1440 * 60_000)).toHaveLength(1);
+  });
+
+  it('„Keine“: keine Erinnerung, auch nicht die des Logins', () => {
+    expect(dueReminders([own([])], [user()], T - 60_000, T)).toHaveLength(0);
+  });
+
+  it('ganztags am Vorabend 18 Uhr Ortszeit – ohne eigene Wahl wie bisher nie', () => {
+    const day = own([360], { start: '2026-03-11', end: '2026-03-12', allDay: true });
+    const at = Date.parse('2026-03-10T17:00:00.000Z'); // 18:00 in Berlin
+    expect(dueReminders([day], [user()], at - 60_000, at, undefined, undefined, 'Europe/Berlin')).toHaveLength(1);
+    expect(dueReminders([day], [user()], at, at + 60_000, undefined, undefined, 'Europe/Berlin')).toHaveLength(0);
+    const plain = ev({ start: '2026-03-11', end: '2026-03-12', allDay: true });
+    expect(dueReminders([plain], [user({ reminders: { lead: 0, scope: 'mine', weekly: true, weeklyAt: '18:00' } })], at - 86_400_000, at + 86_400_000, undefined, Infinity, 'Europe/Berlin')).toHaveLength(0);
+  });
+
+  it('nur an die Betroffenen', () => {
+    expect(dueReminders([own([15], { memberIds: ['m-2'] })], [user()], T - 60_000, T)).toHaveLength(0);
+  });
+
+  it('Fenster reicht bis zum längsten Vorlauf (2 Tage vorher 18 Uhr)', () => {
+    const now = Date.parse('2026-03-10T12:00:00.000Z');
+    expect(eventWindow(now - 60_000, now).to.getTime()).toBeGreaterThanOrEqual(now + 1800 * 60_000);
+  });
+
+  it('Text: weiter voraus mit Tag, ganztags „ganztägig“', () => {
+    expect(reminderMessage(ev({}), T - 1425 * 60_000, 'Europe/Berlin').body).toBe('morgen · 14:30 Uhr');
+    const day = ev({ start: '2026-03-11', end: '2026-03-12', allDay: true, location: 'Schule' });
+    expect(reminderMessage(day, Date.parse('2026-03-10T17:00:00.000Z'), 'Europe/Berlin').body).toBe('morgen · ganztägig · Schule');
+    expect(reminderMessage(day, Date.parse('2026-03-09T17:00:00.000Z'), 'Europe/Berlin').body).toBe('übermorgen · ganztägig · Schule');
+    expect(reminderMessage(ev({ start: '2026-03-14', allDay: true }), Date.parse('2026-03-10T17:00:00.000Z'), 'Europe/Berlin').body).toBe('Samstag · ganztägig');
   });
 });

@@ -80,6 +80,8 @@ export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: 
     id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
     title: e.title, start: o.start, end: o.end, allDay: e.allDay, location: e.location, notes: e.notes,
     memberIds: e.memberIds, origin: 'local' as const, calendarId: null, calendarName: 'Familie', local: e,
+    // eigene Erinnerung auch im Hinweis oben und in der Termin-Ansicht zeigen (wie bei Google)
+    ...(e.reminders?.length ? { reminders: e.reminders } : {}),
   })));
 }
 

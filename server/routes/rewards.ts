@@ -3,8 +3,9 @@
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
-import { MAX_REWARDS, mayUndo, parseReward, redeemMessage, spendable, type Redemption, type Reward } from '../../shared/rewards.ts';
+import { MAX_REWARDS, mayUndo, parseReward, redeemMessage, type Redemption, type Reward } from '../../shared/rewards.ts';
 import { sendToParents } from '../push/send.ts';
+import { redeem, unredeem } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
@@ -55,9 +56,8 @@ export const rewardRoutes = new Hono<Env>()
     const reward = db.rewards.find((x) => x.id === c.req.param('id'));
     const { memberId } = c.req.valid('json');
     if (!reward || !memberId || !db.members.some((m) => m.id === memberId)) return notFound(c);
-    if (spendable(db.starTotals[memberId] ?? 0, db.redemptions, memberId) < reward.cost) return bad(c, 'Noch nicht genug Sterne');
     const r: Redemption = { id: `rd-${uid()}`, memberId, rewardId: reward.id, title: reward.title, icon: reward.icon, cost: reward.cost, at: nowIso(), doneAt: null };
-    db.redemptions.push(r);
+    if (!redeem(r, reward.cost)) return bad(c, 'Noch nicht genug Sterne');
     save('rewards');
     const kid = db.members.find((m) => m.id === memberId)?.name ?? 'Ein Kind';
     void sendToParents(redeemMessage(r, kid)).catch((e) => console.warn(`Belohnung: Meldung an Eltern nicht verschickt: ${(e as Error).message}`));
@@ -71,7 +71,7 @@ export const rewardRoutes = new Hono<Env>()
     if (!r) return notFound(c);
     if (!mayUndo(r, !lockedWall(c.get('user'), c.get('session')))) return pinRequired(c); // danach nur Eltern (oder Eltern-PIN)
     if (!mayUndo(r, false)) parentUse(c);
-    db.redemptions = db.redemptions.filter((x) => x !== r);
+    unredeem(r.id);
     save('rewards');
     return ok(c);
   })

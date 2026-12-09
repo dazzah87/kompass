@@ -10,28 +10,14 @@ import { useUndo } from '../../useUndo';
 import { useTapGuard } from '../../hooks/taps';
 import { dayKey, fmt } from '../../lib/date';
 import { errMsg } from '../settings/common';
-import { remoteChanges } from '../../lib/remoteSave';
+import { eventWriter, type DeleteScope } from '../../lib/eventWriter';
 import type { PeopleScope } from '../../../shared/eventPeople';
 
-export type DeleteScope = 'one' | 'series';
+export type { DeleteScope } from '../../lib/eventWriter';
 /** Nach 409 (anderes Gerät war schneller) unter der Meldung des Servers */
 export const OVERWRITE_HINT = 'Nochmal „Speichern“ ersetzt diese Änderung durch deine.';
 
-/** Online-Termin: nur Geändertes an den Anbieter, „Für wen?“ nur in Kompass */
-async function saveRemote(e: CalendarEvent, v: EventInput, scope: PeopleScope) {
-  const todo = remoteChanges(e, v);
-  if (todo.google) await api.updateRemoteEvent(e.remote!, v);
-  // „Ganze Serie“ gewählt: auch unveränderte Personen gelten danach für alle Termine der Serie
-  if (todo.people || (scope === 'series' && e.series)) await api.setRemotePeople(e.id, v.memberIds ?? [], v.end, e.series, scope);
-}
-
-/** Geloeschten Termin wieder in API-Daten umwandeln (Rueckgaengig, wenn schon endgueltig geloescht) */
-const toInput = (e: CalendarEvent | NonNullable<CalendarEvent['local']>): EventInput => ({
-  title: e.title, start: e.start, end: e.end, allDay: e.allDay, memberIds: e.memberIds, location: e.location, notes: e.notes,
-  repeat: 'repeat' in e ? e.repeat : 'none', repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
-  // sonst käme ein wiederhergestellter Urlaub/Vorfreude-Termin/Ferien-Serie als normaler Termin zurück
-  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown), schoolFree: Boolean(e.schoolFree), reminders: e.reminders ?? null } : {}),
-});
+const writer = eventWriter(api);
 
 /** Speichern/Loeschen fuer eigene Termine (Kompass) und synchronisierte (Google, Outlook, iCloud). */
 export function useEventActions(existing: CalendarEvent | null, onClose: () => void, setErr: (s: string) => void) {
@@ -53,9 +39,7 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const [base, setBase] = useState(local?.updatedAt);
   const saving = useMutation({
     mutationFn: ({ v, target, scope = 'one' }: { v: EventInput; target: WriteTarget | null; scope?: PeopleScope }): Promise<unknown> =>
-      local ? api.updateEvent(local.id, { ...v, ...(base ? { baseUpdatedAt: base } : {}) })
-        : remote ? saveRemote(existing!, v, scope)
-          : target ? api.addRemoteEvent(target, v, writeId) : api.addEvent(v),
+      writer.save(existing, v, { target, scope, base, writeId }),
     onSuccess: (r) => {
       // Server hat den Urlaub mit einem vorhandenen über dieselben Tage zusammengelegt
       const j = r as { joined?: boolean; title?: string } | null;
@@ -83,16 +67,15 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       const text = !series ? `„${e.title}“ gelöscht` : scope === 'one' ? `„${e.title}“ am ${dayLabel} gelöscht` : `Serie „${e.title}“ gelöscht`;
       const commit = async () => {
         try {
-          if (local) await (scope === 'one' ? api.skipOccurrence(local.id, day) : api.deleteEvent(local.id));
-          else if (remote) await api.deleteRemoteEvent(remote, scope, e.start, e.allDay);
+          await writer.remove(e, scope, day);
         } catch (err) {
           toast({ text: `„${e.title}“ konnte nicht gelöscht werden – ${errMsg(err)}` });
         }
         await refresh();
       };
       // Falls schon endgueltig geloescht: Vorkommen wieder einblenden bzw. neu anlegen (Online-Serien gehen nicht verlustfrei)
-      const restore = local ? () => (scope === 'one' && series ? api.unskipOccurrence(local.id, day) : api.addEvent(toInput(local))).then(refresh)
-        : remote && !remote.recurring ? () => api.addRemoteEvent(remote, toInput(e)).then(refresh) : undefined;
+      const back = writer.restorer(e, scope, day);
+      const restore = back && (() => back().then(refresh));
       undo.later(scope === 'series' ? keys.series : keys.one, text, commit, restore);
       onClose();
     },

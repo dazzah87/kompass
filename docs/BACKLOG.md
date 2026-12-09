@@ -41,6 +41,26 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 
 **Technische Schulden:** erledigt (Dateien geteilt, „Für wen?“ an einer Stelle, Offline-Rückgriff mit echtem Alter, Hilfsklassen statt fester Inline-Werte, Zeitlimit für Anfragen). Seit Audit 4 (G6) liegt keine Code-Datei mehr über 150 Zeilen.
 
+## Aus der Prüfung vom 9.12.2026 (Code, UI, UX)
+Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erinnerung beim Zusammenführen von Termin-Schreiber und B8 mitnehmen – ist erledigt). Offen aus UI und UX, nach Wirkung:
+
+**Sollte bald:**
+- **Gewählte Option kaum sichtbar** (hell/Holz): `.seg button.on` hebt sich nur 1,08:1 ab (`src/styles/forms.css`), Chips daneben sind petrol – einheitlich wie im Dunkeln (Pille).
+- **Urlaubs-Kalender zu klein zum Tippen**: Tage 22 px hoch, 11 px Schrift (`.yd` in `src/styles/vacation.css`) – größer oder Monat zum Antippen aufklappen.
+- **Zwei Felder ohne Gestaltung**: „Anspruch“ (`AllowanceCard.tsx`) und Routine-Uhrzeit (`RoutineSettings.tsx`) – Klasse `inline-input`.
+- **Woche: oberste Stunde halb verdeckt** unter der Ganztags-Zeile (`TimeGrid.tsx` scrollt genau auf die volle Stunde).
+- **Technischer Fehlertext beim Kalender-Link** („getaddrinfo ENOTFOUND …“, `CalendarRow.tsx`) – `plain()` aus `shared/problems.ts` nutzen.
+- **Versions-Hinweis veraltet und rot**: nennt „am Mac npm run update“ (`VersionInfo.tsx`) – für alle „Neu laden“, für den Verwalter `kompass-update`, Messing statt Rot.
+- **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
+- **Sterne dreimal verschieden** für Kinder: oben gesamt, im Laden „zum Einlösen“, dazu „Diese Woche“ – bei eingeschalteten Belohnungen oben die einlösbaren zeigen.
+- **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
+- **Push ohne Person**: Termin- und Aufgaben-Erinnerungen der Kinder nennen das Kind nicht (`shared/reminders.ts`, `shared/todoReminders.ts`); „Aufgabe für 18:00 Uhr – noch offen“ → „Noch offen (seit 18:00 Uhr)“.
+- **Hinweis-Zeile führt im Kreis**: auf „Kalender“ zeigt sie „→ Allgemein“, dort „Ansehen“ zurück zu Kalender (`ProblemBanner.tsx`) – bei einem Hinweis direkt zum passenden Reiter.
+- **„Mein Tag“: offene Karten blasser als erledigte** (Rand 1,43:1, Haken 2,66:1, `src/styles/kidday.css`).
+- **Aufgaben-Spalten**: Knöpfe unten nicht auf einer Höhe (Kinder-Spalten haben drei).
+
+**Später/klein:** sehr blasse Texte am Wand-iPad (erledigt, „nicht jetzt“), „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken), Einstellungs-Umschalter am iPhone mit 12 px und „2 Woc…“, Hinweistexte beginnen mit „– “, „PIN falsch – bitte noch einmal.“, Wochenvorschau „+2“ → „+2 weitere“, Aufgaben „Erinnern“ vs. Termine „Erinnerung aufs Handy“, Zähler „Kalender verbinden (0/5)“, Hinweis bei Online-Terminen „Erinnerung stellst du in Google/Outlook ein“. Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
+
 ## Später (nach Nutzen sortiert)
 
 ### 1. Fürs Wand-Display im Alltag
@@ -68,6 +88,10 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 - **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)
+- **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto und Termin-Schreiber sind umgesetzt, offen:
+  - **Kalenderquelle**: Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien und Text-Schlüsseln `konto\nkalender`.
+  - **Hinweise als Server-Modul**: Grund einer Störung als Feld speichern (z. B. „neu verbinden“ aus `SyncError.reconnect`) statt ihn in `shared/problems.ts` per Textmuster zu erraten; die App holt eine fertige Liste statt fünf Abfragen. Braucht ein neues Feld ⇒ `DB_VERSION`++.
+  - **Eltern-PIN als ein Modul** (setzen, löschen, entsperren, Stand) statt Route plus vier Helfer; Bremse und Eltern-Modus intern, Tests ohne Rücksetz-Hintertüren.
 - **Barrierefreiheits-Prüfung ausweiten**: `e2e/barrierefrei.spec.ts` prüft Tippflächen in Kalender, Aufgaben, Listen und Einstellungen – fehlt noch: Stundenplan, Urlaub, Nummern, „Mein Tag“, Fenster; jeder Knopf mit Namen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant.
 - **Essensplaner fertig machen oder entfernen**: Code vorhanden, standardmäßig aus (Einstellungen → Allgemein). Nach ein paar Wochen Alltag entscheiden; die Einkaufsliste ist eigenständig schaltbar und bleibt.

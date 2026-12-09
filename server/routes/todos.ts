@@ -6,7 +6,7 @@ import { TODO_REPEATS } from '../../shared/todos.ts';
 import type { Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
-import { logDone } from '../starLog.ts';
+import { logDone } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
 import { f, json } from '../validate.ts';

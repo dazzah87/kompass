@@ -19,7 +19,7 @@
 .tile.on { border-color: var(--pill); }
 .tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: var(--space-3); }
 .tile i { display: grid; place-items: center; color: #fff; height: 34px; border-radius: var(--radius-md); margin-bottom: var(--space-4); box-shadow: inset 0 0 0 1px var(--line-2); }
-.tile i svg { box-sizing: content-box; padding: var(--space-2); border-radius: 50%; background: #17414a; box-shadow: 0 0 0 2px #fff; } /* Familie-Zeichen auf jeder Vorschau lesbar */
+.tile i svg { box-sizing: content-box; padding: var(--space-2); border-radius: 50%; background: var(--petrol); box-shadow: 0 0 0 2px #fff; } /* Familie-Zeichen auf jeder Vorschau lesbar */
 .inline-input { height: 44px; border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-6); }
 .role { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-1) var(--space-4); border-radius: var(--radius-sm); background: var(--pill); color: var(--pill-text); }
 
@@ -112,7 +112,7 @@
 .crop-stage { position: relative; width: min(320px, 100%); aspect-ratio: 1; margin: 0 auto var(--space-7); overflow: hidden; border-radius: var(--radius-xl); background: var(--soft-2); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .crop-stage:active { cursor: grabbing; }
 .crop-stage img { position: absolute; max-width: none; height: auto; pointer-events: none; }
-.crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(15, 18, 25, 0.5); outline: 2px solid rgba(255, 255, 255, 0.85); pointer-events: none; }
+.crop-stage::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px var(--scrim); outline: 2px solid rgba(255, 255, 255, 0.85); pointer-events: none; }
 .crop-stage:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 .crop-zoom { flex-wrap: nowrap; margin-bottom: var(--space-7); color: var(--muted); }
 .crop-zoom input { min-height: 44px; accent-color: var(--pill); }

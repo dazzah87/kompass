@@ -31,6 +31,19 @@ test('iPad: „Weiter“ bleibt beim Blättern an seinem Platz', async ({ page }
   expect(new Set(xs).size).toBe(1);
 });
 
+test('iPad: Pfeile sitzen dicht am Zeitraum, nicht mit fester Luft daneben', async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/');
+  await chooseView(page, 'Woche');
+  const back = await box(page.getByRole('button', { name: 'Zurück' }));
+  const next = await box(page.getByRole('button', { name: 'Weiter' }));
+  const text = await box(page.locator('.period-fit > span'));
+  const left = text.x - (back.x + back.width);
+  const right = next.x - (text.x + text.width);
+  // 8 px Abstand; Platzhalter für den breitesten Zeitraum lässt etwas mehr (vorher mind. 17em feste Breite: 31 px)
+  expect(Math.max(left, right)).toBeLessThan(28);
+});
+
 test('Aufgaben: „Vorlagen“ und „+ Aufgabe“ als Paar unter der Liste', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/chores');

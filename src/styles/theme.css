@@ -32,6 +32,8 @@
   /* Schriftstärke */
   --fw-light: 300; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
   /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */
+  /* Bewegung der Bedienung: kurz (Schalter, Menüs), normal (Fenster, Wischen, Blättern), langsam (Balken). Feiern in „Mein Tag“ und Ruhemodus haben eigene Zeiten */
+  --dur-fast: 0.15s; --dur: 0.2s; --dur-slow: 0.4s; --ease: ease-out;
   --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
   --family: #d9e1de;
   --school: #3a8fb7; /* Schulferien im Urlaubsplaner */
@@ -47,6 +49,10 @@
   --scrim: rgb(12 23 26 / 0.45);
   --quiet-text: #b89a5c;
 }
+/* Probe: weichere Kurve, an- und abschaltbar mit ?bewegung=weich / ?bewegung=normal (public/theme-boot.js) */
+:root[data-motion='soft'] { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* „Bewegung reduzieren“: alles, was über --dur-* läuft, springt sofort (Schalter, Haken, Wischen inklusive) */
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0.01s; --dur: 0.01s; --dur-slow: 0.01s; } }
 
 [data-theme='light'] {
   color-scheme: light;

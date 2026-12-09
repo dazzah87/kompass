@@ -15,7 +15,7 @@
 }
 .check {
   width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cr); flex: none; display: grid; place-items: center;
-  color: var(--on-person); /* dunkler Haken: auf jeder Ringfarbe gut sichtbar (Weiß ginge auf Gelb unter) */ transition: background 0.15s, transform 0.1s;
+  color: var(--on-person); /* dunkler Haken: auf jeder Ringfarbe gut sichtbar (Weiß ginge auf Gelb unter) */ transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .item.done .check { background: var(--cr); }
 /* Helle Designs: offener Ring dunkler, sonst nur 1,9–2,6:1 auf dem Papier (ringColor.test.ts) */
@@ -30,7 +30,7 @@
 .item .meta .who .avatar { border-width: 1px; }
 /* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
 .item-wrap { position: relative; margin-bottom: var(--space-sm); }
-.item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform 0.2s ease; }
+.item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform var(--dur) var(--ease); }
 .item-wrap > .item.swiping { transition: none; }
 .item-del { position: absolute; inset: 0; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); padding-right: var(--space-xl);
   font-weight: var(--fw-bold); color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--app)); }

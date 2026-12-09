@@ -8,3 +8,9 @@ try {
     document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
   }
 } catch { /* privater Modus: dann wie bisher hell */ }
+// Probe weichere Bewegung (Design-Review): einmal ?bewegung=weich bzw. ?bewegung=normal öffnen, das Gerät merkt es sich.
+try {
+  var m = new URLSearchParams(location.search).get('bewegung');
+  if (m === 'weich' || m === 'normal') localStorage.setItem('pk.motion', m);
+  if (localStorage.getItem('pk.motion') === 'weich') document.documentElement.dataset.motion = 'soft';
+} catch { /* privater Modus: normale Bewegung */ }

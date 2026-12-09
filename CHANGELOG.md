@@ -26,6 +26,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Designsystem – Bewegung:** Menüs, Fenster, Blättern und Hinweise bewegen sich in drei einheitlichen Tempi (0,15 / 0,2 / 0,4 s) statt sechs. Der Rückgängig-Hinweis gleitet bei „Bewegung reduzieren“ nicht mehr herein. Zum Ausprobieren eine weichere Kurve: Kompass einmal mit `?bewegung=weich` öffnen (zurück mit `?bewegung=normal`), das Gerät merkt es sich.
 - **Designsystem – Symbole und Streifen:** Symbole in sechs festen Größen (12, 14, 16, 20, 24, 28 px statt 12 verschiedenen) und einheitlicher Strichstärke. Der Farbstreifen der Person ist an kleinen Kärtchen (Woche, Monat) 4 px, an großen Karten und Listen (Agenda, Termin-Details, Urlaub, Nummern, Erinnerungen) 6 px.
 - **Designsystem – Schrift:** sechs Größen (12, 14, 16, 18, 22, 32 px) statt 13. Viele Texte werden 1 px größer; 12 px nur noch für Zusatzinfos auf knappem Platz, in „Mein Tag“ ist 14 px das Kleinste.
 - **Designsystem – Abstände und Rundungen:** Abstände im 4-px-Raster (7 Stufen plus Haarlinie statt 14), Rundungen in drei Stufen (6, 14, 20 px statt 8). Wirkt etwas luftiger, Karten und Knöpfe behalten ihre Rundung.

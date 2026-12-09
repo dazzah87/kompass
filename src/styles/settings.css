@@ -45,7 +45,7 @@
 /* „aktualisiert 21:18 ⌄“: ganze Zeile tippbar (≥ 44 px, ohne die Karte höher zu machen), blauer Pfeil = ausklappbar */
 .cal-more { display: block; width: 100%; padding: var(--space-md) 0; margin: calc(-1 * var(--space-md)) 0; text-align: left; }
 .cal-more-end { white-space: nowrap; }
-.cal-more-ico { display: inline-block; vertical-align: -4px; margin-left: var(--space-xs); color: var(--info); transition: transform 0.2s ease; }
+.cal-more-ico { display: inline-block; vertical-align: -4px; margin-left: var(--space-xs); color: var(--info); transition: transform var(--dur) var(--ease); }
 .cal-more-ico.open { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .cal-more-ico { transition: none; } }
 .prov { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; font-weight: var(--fw-heavy); color: #fff; flex: none; font-size: var(--fs-sm); }

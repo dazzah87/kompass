@@ -32,21 +32,6 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, care
       </section>
       </div>
       <div className="plan-col">
-      {care ?? (blocks.length > 0 && (
-        <section>
-          <Head icon={Backpack} tone="school" title="Schulferien" count={blocks.length} sub={`${blocks.filter((s) => s.covered < s.workdays).length} noch nicht ganz mit Urlaub`} />
-          {blocks.map((s) => (
-            <div key={s.from + s.name} className={`plan-item${s.workdays > s.covered ? ' open' : ''}`}>
-              <b>{s.name}</b>
-              <span>{range(s.from, s.to)} · {n(s.workdays, 'Arbeitstag', 'Arbeitstage')}</span>
-              <small>{s.covered === 0 ? 'noch ohne Urlaub' : s.covered >= s.workdays ? 'ganz mit Urlaub' : `${s.covered} davon mit Urlaub`}</small>
-              {s.covered < s.workdays && <AddBtn add={add} from={s.from} to={s.to} label={`${s.name} als Urlaub eintragen`} />}
-            </div>
-          ))}
-        </section>
-      ))}
-      </div>
-      <div className="plan-col">
       {bridges.length > 0 && (
         <section>
           <Head icon={Lightbulb} tone="bridge" title="Brückentage" count={bridges.length} sub="Mit wenig Urlaub lange frei" />
@@ -66,6 +51,21 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, care
           {birthdays.map(([d, names]) => <div key={d} className="plan-item"><span>🎂 {short(d)} · {names.join(', ')}</span></div>)}
         </section>
       )}
+      </div>
+      <div className="plan-col">
+      {care ?? (blocks.length > 0 && (
+        <section>
+          <Head icon={Backpack} tone="school" title="Schulferien" count={blocks.length} sub={`${blocks.filter((s) => s.covered < s.workdays).length} noch nicht ganz mit Urlaub`} />
+          {blocks.map((s) => (
+            <div key={s.from + s.name} className={`plan-item${s.workdays > s.covered ? ' open' : ''}`}>
+              <b>{s.name}</b>
+              <span>{range(s.from, s.to)} · {n(s.workdays, 'Arbeitstag', 'Arbeitstage')}</span>
+              <small>{s.covered === 0 ? 'noch ohne Urlaub' : s.covered >= s.workdays ? 'ganz mit Urlaub' : `${s.covered} davon mit Urlaub`}</small>
+              {s.covered < s.workdays && <AddBtn add={add} from={s.from} to={s.to} label={`${s.name} als Urlaub eintragen`} />}
+            </div>
+          ))}
+        </section>
+      ))}
       </div>
     </div>
   );

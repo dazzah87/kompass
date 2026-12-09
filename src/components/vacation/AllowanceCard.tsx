@@ -2,6 +2,8 @@
 // Zählt Arbeitstage mit eigenem oder Familien-Urlaub (ohne Wochenende/Feiertage) im ganzen Kalenderjahr.
 import { memberLabel } from '../../../shared/initial';
 import { useQueryClient } from '@tanstack/react-query';
+import { CalendarCheck } from 'lucide-react';
+import { PlanHead } from './planParts';
 import { vacationUsed } from '../../../shared/vacation';
 import type { Member } from '../../../shared/types';
 import { api } from '../../api';
@@ -53,7 +55,7 @@ export function AllowanceCard({ years }: { years: number[] }) {
   if (!tracked && !canManage) return null;
   return (
     <section>
-      <h3>Urlaubstage</h3>
+      <PlanHead icon={CalendarCheck} tone="vac" title="Urlaubstage" count={0} sub="Anspruch je Elternteil und Jahr" />
       {(tracked ? years : years.slice(0, 1)).map((y) => <YearRow key={y} year={y} parents={parents} edit={canManage && y === years[0]} />)}
     </section>
   );

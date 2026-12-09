@@ -59,9 +59,6 @@
 .yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
 .vac-pick { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); display: flex; align-items: center; gap: var(--space-md); min-height: 32px; }
 .vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: var(--radius-md); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); }
-/* Jahresanspruch: gestaltetes Feld wie überall (statt Browser-Standard) */
-.allowance-edit { display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-semibold); color: var(--muted); }
-.allowance-edit .inline-input { width: 96px; color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
 
 /* Zwei Seiten (Jahr | Planen). „Jahr“: alle zwölf Monate ohne Scrollen – 4 × 3 am iPad quer, 3 × 4 hochkant;
    die Tage füllen die Höhe (bewusst kleiner als 44 px: Überblick zuerst, Urlaub trägt man selten ein) */

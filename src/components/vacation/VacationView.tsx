@@ -9,7 +9,6 @@ import { addDay } from '../../../shared/zone';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { dayKey } from '../../lib/date';
-import { AllowanceCard } from './AllowanceCard';
 import { CareList } from './CareList';
 import { PlanList } from './PlanList';
 import { Legend, YearGrid } from './YearGrid';
@@ -77,9 +76,7 @@ export function VacationView() {
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
         <PlanList trips={plan.trips} bridges={plan.bridges} blocks={plan.blocks} birthdays={plan.birthdays} members={members} add={add}
-          care={parents.length ? <CareList cares={cares} parents={parents} add={addFor} /> : undefined}>
-          <AllowanceCard years={[...new Set(months.map((m) => Number(m.slice(0, 4))))]} />
-        </PlanList>
+          care={parents.length ? <CareList cares={cares} parents={parents} add={addFor} /> : undefined} />
       )}
     </div>
   );

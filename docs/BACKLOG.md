@@ -97,6 +97,7 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
 
 ### 4. Familienorganisation
+- **Urlaubstage je Elternteil** (Jahresanspruch, verplant/übrig) in der Urlaubsansicht: am 9.12.2026 ausgeblendet, noch nicht gewollt. Daten und Rechnung bleiben (`Member.vacationDays`, `vacationUsed` in `shared/vacation.ts`); die Karte „Urlaubstage“ steht im Git-Verlauf (PR 179).
 - **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren.
 - **Reisen**: Reise als durchgehender Block; Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.

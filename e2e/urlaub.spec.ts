@@ -111,22 +111,6 @@ test.describe('Urlaubsansicht', () => {
     expect(vac[0]!.memberIds.sort()).toEqual(['m-1', 'm-2']);
   });
 
-  test('Urlaubstage je Elternteil: Anspruch eintragen ⇒ verplant/übrig je Jahr', async ({ page }) => {
-    await prepare();
-    // Eltern = Personen mit eigenem Login: Admin-Login mit Nutzer 1 verknüpfen
-    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
-    await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/vacation');
-    await page.getByRole('tab', { name: 'Planen' }).click();
-    const field = page.getByLabel(/Urlaubstage im Jahr für/).first();
-    await field.fill('30');
-    await field.blur();
-    const y2027 = page.locator('.allowance', { hasText: '2027' }).first();
-    await expect(y2027).toContainText(/von 30 Urlaubstagen verplant · noch \d+/);
-    await page.locator('.plan-list').screenshot({ path: 'test-results/urlaubstage-ipad.png' });
-  });
-
   test('Ferienbetreuung: offene Ferientage je Schulferien, Vorschlag für ein Elternteil, „Eintragen“ belegt Urlaub vor', async ({ page }) => {
     await prepare();
     const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];

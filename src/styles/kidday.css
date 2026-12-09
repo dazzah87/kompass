@@ -11,7 +11,7 @@
 .kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr)); gap: var(--space-6); }
 .kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-height: 140px; padding: var(--space-6) var(--space-4); border-radius: var(--radius-3xl);
   background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px var(--cr); text-align: center; }
-/* Offen = kräftig (voller Ring, Schatten); erledigt = ruhig (getönte Fläche, leiser Text, Haken) – nicht umgekehrt */
+/* Offen = kräftig (3-px-Ring, Schatten); erledigt = ruhig (dünnerer Ring, getönte Fläche, leiser Text, Haken) – nicht umgekehrt */
 .kid-card .pic { font-size: 52px; line-height: 1; }
 .kid-card .label { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
@@ -28,7 +28,7 @@
   .kid-card .pic { font-size: 56px; }
   .kid-card .label { font-size: var(--fs-3xl); }
 }
-.kid-card.done { background: color-mix(in srgb, var(--cr) 14%, var(--app)); box-shadow: none; }
+.kid-card.done { background: color-mix(in srgb, var(--cr) 14%, var(--app)); box-shadow: inset 0 0 0 2px var(--cr); /* Rand bleibt: Felder sonst nicht abgegrenzt */ }
 .kid-card.done .label { color: var(--muted); }
 .kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
 /* Haken weiß auf Kreis in Personenfarbe: auch im hellen Design gut zu sehen (vorher Haken direkt in Farbe, 1,9:1) */

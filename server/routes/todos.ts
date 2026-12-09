@@ -2,7 +2,7 @@
 import { Hono } from 'hono';
 import { kidTodoPatch } from '../../shared/pin.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
-import { TODO_REPEATS } from '../../shared/todos.ts';
+import { TODO_REPEATS, peopleFields } from '../../shared/todos.ts';
 import type { Todo, TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
@@ -16,12 +16,18 @@ import { bad, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from '
 const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoList[];
 
 /** Routine nur bei Aufgaben (chores) und nur, wenn es sie in den Einstellungen gibt – sonst keine */
+/** Für wen: To-Do-Liste darf mehrere Personen haben (memberIds), alles andere genau eine oder alle */
+const people = (b: { memberId?: string | null; memberIds?: string[] }, list: TodoList) =>
+  list === 'todo' && b.memberIds ? peopleFields(b.memberIds.slice(0, 50), (id) => memberRef(id) !== null) : { memberId: memberRef(b.memberId) };
+
 const routineRef = (v: unknown, list: TodoList) =>
   list === 'chores' && getDb().settings.todos.routines.some((r) => r.id === v) ? (v as string) : null;
 
 /** Eingaben einer Aufgabe (zugleich Vertrag zur App) */
 const TodoIn = {
   title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
+  /** Mehrere Personen (nur To-Do-Liste, geht memberId vor); leer = alle */
+  memberIds: f.strings(),
   done: f.boolean(), remind: f.nested<Todo['remind']>(), routine: f.ref(),
   /** Ohne Stern weiterführen (nur Aufgaben/chores, nur Eltern) */
   noStar: f.boolean(),
@@ -44,7 +50,7 @@ export const todoRoutes = new Hono<Env>()
     if (same) return c.json({ ...same, duplicate: true as const }, 200);
     const repeat = b.repeat ?? 'none';
     const t: Todo = {
-      id: uid(), title, list, memberId: memberRef(b.memberId),
+      id: uid(), title, list, ...people(b, list),
       done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
       routine: routineRef(b.routine, list), createdAt: nowIso(), createdBy: c.get('user').id,
       ...(list === 'chores' && b.noStar ? { noStar: true } : {}),
@@ -69,7 +75,11 @@ export const todoRoutes = new Hono<Env>()
       logDone(t, b.done, b.by, doneAt);
     }
     if (str(b.title, 120)) t.title = str(b.title, 120);
-    if ('memberId' in b) t.memberId = memberRef(b.memberId);
+    if ('memberId' in b || (t.list === 'todo' && b.memberIds)) {
+      const p = people(b, t.list);
+      t.memberId = p.memberId;
+      if (p.alsoIds) t.alsoIds = p.alsoIds; else delete t.alsoIds;
+    }
     if (b.repeat) t.repeat = b.repeat;
     if ('routine' in b) t.routine = routineRef(b.routine, t.list);
     if (b.noStar !== undefined) { if (b.noStar && t.list === 'chores') t.noStar = true; else delete t.noStar; }

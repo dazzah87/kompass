@@ -3,6 +3,7 @@ import type { TodoList } from '../../../shared/types';
 import { api } from '../../api';
 import { matches, useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
+import { todoPeople } from '../../../shared/todos';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
@@ -19,7 +20,7 @@ export function ListsView() {
   return (
     <div className="board">
       {panels.map(({ list, title, placeholder }) => {
-        const mine = (todos.data ?? []).filter((t) => t.list === list && matches(filter, t.memberId)).sort(sortTodos);
+        const mine = (todos.data ?? []).filter((t) => t.list === list && matches(filter, todoPeople(t))).sort(sortTodos);
         const done = mine.filter((t) => t.done).length;
         return (
           <section className="card" key={list}>

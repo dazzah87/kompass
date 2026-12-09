@@ -122,6 +122,25 @@ describe('Termine', () => {
 });
 
 describe('Aufgaben & Listen', () => {
+  it('To-Do für mehrere Personen: anlegen, ändern, Person löschen – Aufgaben bleiben bei einer Person', async () => {
+    const a = (await send('POST', '/members', { name: 'A' })).json.id as string;
+    const b = (await send('POST', '/members', { name: 'B' })).json.id as string;
+    const todo = (await send('POST', '/todos', { title: 'Keller', list: 'todo', memberIds: [a, 'unbekannt', b, a] })).json;
+    expect(todo).toMatchObject({ memberId: a, alsoIds: [b] });
+    const one = (await send('PATCH', `/todos/${todo.id}`, { memberIds: [b] })).json;
+    expect(one.memberId).toBe(b);
+    expect(one.alsoIds).toBeUndefined();
+    await send('PATCH', `/todos/${todo.id}`, { memberIds: [a, b] });
+    const chore = (await send('POST', '/todos', { title: 'Zimmer', list: 'chores', memberId: a, memberIds: [a, b] })).json;
+    expect(chore.memberId).toBe(a);
+    expect(chore.alsoIds).toBeUndefined();
+    await send('DELETE', `/members/${a}`);
+    expect(getDb().todos.find((x) => x.id === todo.id)).toMatchObject({ memberId: b });
+    expect(getDb().todos.find((x) => x.id === todo.id)!.alsoIds).toBeUndefined();
+    expect(getDb().todos.find((x) => x.id === chore.id)!.memberId).toBeNull();
+  });
+
+
   it('Einkaufsliste: gleicher offener Eintrag wird nicht doppelt angelegt (Groß/klein egal)', async () => {
     const first = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'shopping' } });
     expect(first.status).toBe(201);

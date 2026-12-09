@@ -49,6 +49,11 @@ describe('dueTodoReminders', () => {
     expect(dueTodoReminders([todo({ memberId: 'm-2' })], [user()], at - 60_000, at, TZ)).toHaveLength(0);
     expect(dueTodoReminders([todo({ memberId: null })], [user()], at - 60_000, at, TZ)).toHaveLength(1);
   });
+  it('To-Do für mehrere: auch die weiteren Personen werden erinnert', () => {
+    const t = todo({ list: 'todo', memberId: 'm-2', alsoIds: ['m-1'] });
+    expect(dueTodoReminders([t], [user()], at - 60_000, at, TZ)).toHaveLength(1);
+    expect(dueTodoReminders([t], [user({ memberId: 'm-3' })], at - 60_000, at, TZ)).toHaveLength(0);
+  });
   it('an Schultagen: in den Ferien keine Erinnerung', () => {
     const t = todo({ repeat: 'school', remind: { time: '18:00' } }); // `at` = Di 10.3.2026 18:00
     expect(dueTodoReminders([t], [user()], at - 60_000, at, TZ)).toHaveLength(1);

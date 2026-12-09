@@ -99,6 +99,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const c = db.settings?.calendar;
     if (c?.dayStart === 6 && c.dayEnd === 22) { c.dayStart = 8; c.dayEnd = 18; }
   },
+  // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Nichts umzustellen –
+  // die höhere Version schützt den Rückweg (eine ältere Version würde die weiteren Personen still verwerfen).
+  46: () => {},
 };
 
 export function migrate(raw: Old): Db {

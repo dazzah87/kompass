@@ -1,7 +1,7 @@
 // Aufgaben-Erinnerungen (rein): pruefen, wann eine offene Aufgabe erinnert, Beschriftung, Nachrichtentext.
 import { concerns, MAX_CATCH_UP_MS, type PushMessage, type ReminderUser } from './reminders.ts';
 import type { Repeat, Todo, TodoRemind } from './types.ts';
-import { isSchoolDay } from './todos.ts';
+import { isSchoolDay, todoPeople } from './todos.ts';
 import { isTime } from './dates.ts';
 import { localDay, weekday, zonedTime } from './zone.ts';
 
@@ -45,7 +45,7 @@ export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: num
       if (!remindsOn(t, day, free && ((d) => free(d, t.memberId)))) continue;
       const at = zonedTime(day, t.remind.time, tz);
       if (at <= start || at > to) continue;
-      const asEvent = { memberIds: t.memberId ? [t.memberId] : [] };
+      const asEvent = { memberIds: todoPeople(t) };
       for (const u of users) if (concerns(asEvent, u, kids)) out.push({ userId: u.id, todo: t, at });
     }
   }

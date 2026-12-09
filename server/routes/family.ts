@@ -16,6 +16,7 @@ import { withoutMember, withoutSource } from '../../shared/eventPeople.ts';
 import { invalidate } from '../calendar.ts';
 import { clearCache } from '../sync/service.ts';
 import { clearStars } from '../stars.ts';
+import { withoutPerson } from '../../shared/todos.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
@@ -94,9 +95,8 @@ export const familyRoutes = new Hono<Env>()
     db.accounts = db.accounts.filter((a) => a.memberId !== id);
     db.eventPeople = withoutMember(db.eventPeople, id);
     db.timetables = db.timetables.filter((t) => t.memberId !== id);
-    for (const list of [db.todos, db.users] as { memberId: string | null }[][]) {
-      list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
-    }
+    db.users.forEach((u) => { if (u.memberId === id) u.memberId = null; });
+    db.todos.forEach((t) => withoutPerson(t, id));
     db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
     clearStars(id, false); // Sterne, Stufe und Eingelöstes gehören zur Person
     delete db.settings.todos.weekGoals[id]; // ebenso das Wochenziel

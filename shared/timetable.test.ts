@@ -90,12 +90,12 @@ describe('A/B-Wochen', () => {
   });
 });
 
-describe('Kinder erst, wenn ein Elternteil verknüpft ist', () => {
+describe('Kinder unabhängig von verknüpften Logins', () => {
   const today = '2026-12-09';
-  it('neue Einrichtung: nur Platzhalter ⇒ keine Kinder', () => {
-    const all = [{ parent: false }, { parent: false }];
-    expect(kidsAmong(all, today)).toEqual([]);
-    expect(isKidAmong(all[0]!, all, today)).toBe(false);
+  it('kein Login mit eigener Person (Verwalter ohne Person) ⇒ Kinder bleiben Kinder', () => {
+    const all = [{ name: 'a', parent: false }, { name: 'k', parent: false }];
+    expect(kidsAmong(all, today).map((m) => m.name)).toEqual(['a', 'k']);
+    expect(isKidAmong(all[1]!, all, today)).toBe(true);
   });
   it('mit Elternteil: die übrigen (nicht Verwandte, nicht volljährig) sind Kinder', () => {
     const all = [{ name: 'p', parent: true }, { name: 'k' }, { name: 'r', relative: true }];

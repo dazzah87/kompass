@@ -48,7 +48,7 @@ Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erin
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
 - **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
 
-**Später/klein:** „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
+**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
 
 ## Später (nach Nutzen sortiert)
 

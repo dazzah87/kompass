@@ -11,6 +11,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **„Mein Tag“ wieder da:** Kinder zählen wieder als Kinder, auch wenn kein Login mit einer Person verknüpft ist (seit dem Morgen des 9.12. fehlten dann „Mein Tag“, Sterne und Stundenplan).
 - **Erinnerungen nennen das Kind:** Termin- und Aufgaben-Erinnerungen für Kinder sagen, für wen („in 15 Min. · 14:30 Uhr · für Nutzer 3“); Aufgaben heißen „Noch offen (seit 18:00 Uhr)“. Eigene Termine der Eltern bleiben ohne Namen.
 - **Hinweise am Zahnrad ohne Umweg:** Auf einem Reiter steht ganz, was dort zu beheben ist; die Zeile für die übrigen führt direkt zum passenden Reiter statt im Kreis über „Allgemein“.
 - **„Mein Tag“:** Offene Karten kräftig umrandet, erledigte ruhig getönt mit Haken – vorher wirkten die erledigten stärker.
@@ -93,7 +94,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ### Behoben
 - **Probelauf beim Zurückspielen** prüft jetzt auch den Schlüssel der Sicherung (vorher „geklappt“, und das echte Zurückspielen brach ab) und nennt Kalender-Zugänge, die danach neu verbunden werden müssen.
 - **Alte Kopien** vor Updates und vor dem Zurückspielen werden nach 60 Tagen aufgeräumt (die neuesten 3 je Art bleiben); ältere enthielten Kalenderzugänge im Klartext.
-- **Neue Einrichtung:** Platzhalter-Personen zählen erst als Kinder, wenn jemand als Elternteil verknüpft ist (vorher wurden „Mein Tag“, Sterne und Stundenplan für alle angeboten).
 - **Zurückspielen:** Lässt sich die Datenbank nicht ersetzen, kommen auch die bisherigen Fotos zurück an ihren Platz (vorher blieben die Fotos der Sicherung neben dem alten Stand liegen); eigener Test für den Rückweg.
 - **Browser-Tests:** Testlauf, Testserver und Browser rechnen in derselben Zeitzone (vorher auf Rechnern in UTC eine Stunde versetzt, fünf Tests rot); neuer Test für den Abendmodus „Auto“ am Wand-iPad.
 - **Ohne Verbindung gelöscht:** Ein gerade gelöschter Termin taucht nicht mehr kurz aus dem Offline-Speicher wieder auf.

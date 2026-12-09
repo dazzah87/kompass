@@ -35,6 +35,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+- **Rückweg eines Updates:** Die Kopie von vor dem Update wird mit den Rechten des Dienstnutzers zurückgespielt statt als root (Audit H5).
 - **Schneller und kleiner:** Ortszeit-Rechnungen bauen ihre Zeitformate nur noch einmal je Zeitzone (Urlaubsansicht). `db.json` und jede Sicherung werden ohne Einrückung gespeichert (rund 30 % kleiner). Das Update baut auf dem Server nur die Oberfläche (`npm run build:ui`), die Typprüfung läuft schon in GitHub Actions.
 - **Wiederherstellen und Verwaltungsbefehle bei laufendem Kompass:** `npm run restore` und `npm run reset-password` brechen ab, solange der Dienst läuft (sonst überschriebe er die wiederhergestellten Daten beim nächsten Speichern).
 - **Kleinere Dateien:** Jede Code-Datei liegt wieder unter 150 Zeilen (u. a. `src/apiClient.ts`, `src/components/overlays.tsx`, `server/offsiteCrypto.ts`, `server/openHolidays.ts`, `server/sync/{auth,toEvent,icsZone}.ts`).

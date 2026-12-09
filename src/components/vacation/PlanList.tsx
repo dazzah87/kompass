@@ -11,7 +11,7 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, care
   trips: Trip[]; bridges: Bridge[]; blocks: Block[]; birthdays: [string, string[]][]; members: Member[]; add: Add;
   /** Ferienbetreuung (mit Eltern) statt der Schulferien-Übersicht */
   care?: ReactNode;
-  /** oben in der Liste (z. B. Urlaubstage je Elternteil) */
+  /** oben in der ersten Spalte */
   children?: ReactNode;
 }) {
   const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)).filter((m) => m !== undefined).map(memberLabel).join(', ') : 'Familie');
@@ -20,12 +20,12 @@ export function PlanList({ trips, bridges, blocks, birthdays, members, add, care
       <div className="plan-col">
       {children}
       <section>
-        <Head icon={Plane} tone="vac" title="Urlaube" count={trips.length} sub={trips.length ? `${n(trips.reduce((a, t) => a + t.workdays, 0), 'Urlaubstag', 'Urlaubstage')} verplant` : undefined} />
+        <Head icon={Plane} tone="vac" title="Urlaube" count={trips.length} />
         {trips.length === 0 && <p className="hint">Noch kein Urlaub eingetragen. Tipp: Termin mit Häkchen „Urlaub“ – oder „Urlaub“ im Titel eines ganztägigen Termins.</p>}
         {trips.map((t) => (
           <div key={t.from + t.title} className={`plan-item${t.shared ? ' shared' : ''}`}>
             <b>{t.title}</b>
-            <span>{range(t.from, t.to)} · {n(t.days, 'Tag', 'Tage')}{t.workdays ? ` · ${n(t.workdays, 'Urlaubstag', 'Urlaubstage')}` : ''}</span>
+            <span>{range(t.from, t.to)} · {n(t.days, 'Tag', 'Tage')}</span>
             <small>{t.shared ? 'gemeinsam' : 'einzeln'} · {who(t.memberIds)}</small>
           </div>
         ))}

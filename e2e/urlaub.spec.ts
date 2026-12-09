@@ -32,7 +32,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // Seite „Jahr“: alle zwölf Monate ohne Scrollen
     await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Urlaub Ostsee' })).toContainText('gemeinsam');
-    await expect(page.locator('.plan-head', { hasText: 'Urlaube' })).toContainText('15 Urlaubstage verplant'); // 5 + 10
+    await expect(page.locator('.plan-head', { hasText: 'Urlaube' })).not.toContainText('Urlaubstage'); // Zählung vorerst nicht (Backlog)
     await expect(page.locator('.plan-item', { hasText: 'Sommerferien' })).toContainText('22 von 32 Arbeitstagen ohne Betreuung'); // Ferienbetreuung
     const bridge = page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' });
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
@@ -91,7 +91,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await page.getByRole('tab', { name: 'Planen' }).click();
-    await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Urlaubstage');
+    await expect(page.locator('.plan-item', { hasText: 'Mo 7.6. – Fr 11.6.' })).toContainText('5 Tage');
   });
 
   test('Gleiche Tage wie der Urlaub des anderen ⇒ ein Eintrag „Urlaub gemeinsam“', async ({ page }) => {

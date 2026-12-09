@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Geräte
+- **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
+
 ### Optik und Bedienung
 - **Dunkles Design:** Die gewählte Ansicht (Tag, Woche, Monat) und andere Umschalter sind in Messing hervorgehoben statt kaum sichtbar.
 - **Hinweise am Zahnrad verständlicher:** Statt Fehlercodes steht da, was los ist („Der Push-Dienst nimmt für dieses Gerät nichts mehr an“) und wo man es behebt; „Ansehen“ führt zu Konto → Erinnerungen. Die ganze Liste steht nur unter „Allgemein“, auf den anderen Reitern eine einzige Zeile, die dorthin führt. Zeiten überall gleich geschrieben („9. Dez., 11:00“). Der Rat „aus- und einschalten“ nennt bei fremden Geräten das Gerät selbst.

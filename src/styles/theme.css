@@ -87,12 +87,20 @@
    --crl = Ring offener Aufgaben in den hellen Designs (≥ 3:1 auf dem Papier)
    --cs = dunkle Variante nur für Schrift auf Hell (Kontrast ≥ 4,5:1); bei Gelb wirkt sie braun, daher nie für Ringe */
 /* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche.
-   Relative Farben (oklch from …) kann Safari seit 18 – kein Rückfall nötig (Ziel Safari 27) */
+   Relative Farben (oklch from …) kann Safari seit 18; für iPadOS 16/17 gilt die Näherung im @supports-Block darunter */
 *, *::before, *::after {
   --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
   --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
   /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
   --crl: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.6) min(calc(c * 1.8), 0.16) h);
+}
+/* iPadOS 16/17 (Safari ohne relative Farben): dieselbe Farbe abgedunkelt – ähnlich, aber nicht exakt wie oben */
+@supports not (color: oklch(from red l c h)) {
+  *, *::before, *::after {
+    --cs: color-mix(in oklch, var(--c, #dcdfe6) 55%, #000);
+    --cr: color-mix(in oklch, var(--c, #dcdfe6) 82%, #000);
+    --crl: color-mix(in oklch, var(--c, #dcdfe6) 75%, #000);
+  }
 }
 /* Kein Gummiband/Herunterziehen auf dem iPad: gilt für die Seite (html) und jede Scrollfläche */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; scrollbar-width: none; }

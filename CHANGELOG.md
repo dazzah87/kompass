@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **„Mein Tag“ – Sterne sammeln:** Beim Abhaken fliegt der Stern von der Karte zur Sternzahl oben, die kurz hüpft. Ist die letzte Aufgabe geschafft, regnet es Sterne und Kompass lobt laut (kein Extra-Stern). Die Stufe öffnet beim Antippen die „Expedition“: alle Stufen als Weg mit „Du bist hier“ und „noch N ⭐“; Antippen einer Station liest sie vor. Stufe, Balken und „Diese Woche“ sind größer und aus der Ferne lesbar. Bei „Bewegung reduzieren“ ohne Flug und Regen.
 - **Sterne mit Augenmaß:** Ist eine Aufgabe schon Gewohnheit, lässt sie sich beim Bearbeiten „ohne Stern weiterführen“ (freiwillig, anfangs aus) – sie bleibt in „Mein Tag“, gibt aber keinen Stern mehr. Für ältere Kinder gibt es unter Einstellungen → Kinder ein **Wochenziel** statt einzelner Sterne (z. B. 15 Aufgaben von Montag bis Sonntag), auf Wunsch mit Taschengeld; „Mein Tag“ zeigt dann nur den Weg zum eigenen Ziel, ohne Stufen und Belohnungen. Geschwister werden nie miteinander verglichen.
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
 

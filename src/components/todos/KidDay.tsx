@@ -1,11 +1,13 @@
 // „Mein Tag“ fürs Kind: große Bildkarten zum Abhaken, nach Tageszeit. Ganzer Bildschirm, für Kinderhände.
 // Oben eine große Zahl: alle Sterne (mit Stufen) bzw. Sterne der Woche (ohne Stufen); die Woche sonst als kleine Sterne-Reihe.
 // Kind mit Wochenziel (ältere Kinder): statt Sternen, Stufen und Belohnungen nur der Weg zum eigenen Ziel der Woche.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
-import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
+import { choreIcon, finishesDay, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak, stopSpeaking } from '../../lib/speak';
-import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
+import { allDoneText, cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
+import { flyStar } from '../../lib/starFlight';
+import { KidCheer } from './KidCheer';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
 import { countdownText, type Countdown } from '../../../shared/countdown';
@@ -36,7 +38,10 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const head = goal
     ? { n: count?.week ?? 0, label: `von ${goal.goal}`, say: goalSay(goalState(count?.week ?? 0, goal), goal.allowance) }
     : headStars(count, { ranks, rewards });
-  const [burst, setBurst] = useState<string | null>(null);
+  const [cheer, setCheer] = useState(false);
+  const endCheer = useCallback(() => setCheer(false), []);
+  const target = useRef<HTMLSpanElement>(null);
+  const bump = useBump(count === undefined ? undefined : head.n);
   const open = todos.filter((t) => !t.done).length;
   const today = dayKey(new Date());
   // hier am Wand-iPad heute angelegt ⇒ Stern erst ab morgen (Regel wie am Server)
@@ -44,12 +49,14 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const later = (t: Todo) => !t.noStar && starsFromTomorrow(dayKey(new Date(t.createdAt)), me.role === 'display' && t.createdBy === me.id, today);
   // Doppel-Tipp auf dieselbe Karte: nicht gleich wieder aufhaken (Stern bliebe sonst weg) – bewusst später geht
   const guard = useTapGuard();
-  const tap = (t: Todo) => {
+  const tap = (t: Todo, card: Element) => {
     if (!guard.take(t.id, 500)) return;
-    if (!t.done && !later(t) && !t.noStar && !goal) { setBurst(t.id); window.setTimeout(() => setBurst(null), 900); }
+    if (!t.done && !later(t) && !t.noStar && !goal) flyStar(card, target.current);
+    // letzte offene Aufgabe: Sternenregen und Lob – direkt im Tipp, sonst spricht iPad-Safari nicht
+    if (finishesDay(todos, t.id)) { setCheer(true); if (canSpeak()) speak(allDoneText(member.name)); }
     toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) }, {
       // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
-      onError: () => { setBurst(null); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
+      onError: () => { setCheer(false); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
     });
   };
   return createPortal(
@@ -62,14 +69,14 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         </div>
         <div className="kid-stars">
           <span className="sr-only">{head.say}</span>
-          <span aria-hidden>{goal ? '🎯' : '⭐'} {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
+          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>{goal ? '🎯' : '⭐'} {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
         </div>
         {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>
       </header>
       {soon.length > 0 && <KidCountdown list={soon} />}
       {goal && <KidGoal week={count?.week} goal={goal} />}
-      {ranks && !goal && <KidRank memberId={member.id} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
+      {ranks && !goal && <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
       <div className="kid-body">
         {SLOTS.map((slot) => {
           const list = todos.filter((t) => slotOf(t, settings.todos.routines) === slot);
@@ -81,14 +88,13 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                 {list.map((t) => {
                   const { icon, text } = choreIcon(t.title);
                   return (
-                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}`} aria-pressed={t.done} onClick={() => tap(t)}
+                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}`} aria-pressed={t.done} onClick={(e) => tap(t, e.currentTarget)}
                       aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: !!goal })}>
                       <span className="pic" aria-hidden>{icon}</span>
                       <span className="label">{text}</span>
                       {t.remind && <span className="when">{t.remind.time}</span>}
                       {t.memberId === null && <span className="for-all" aria-hidden><Users size={16} /> für alle</span>}
                       {later(t) && <span className="when">{goal ? 'zählt ab morgen' : '⭐ ab morgen'}</span>}
-                      {burst === t.id && <span className="burst" aria-hidden>⭐</span>}
                     </button>
                   );
                 })}
@@ -101,9 +107,21 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           {settings.todos.templates && canCreate && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={22} /> Aufgabe dazunehmen</button>}
         </div>
       </div>
+      {cheer && <KidCheer onDone={endCheer} />}
       {shop && <RewardShop member={member} spendable={count?.spendable ?? 0} onClose={() => setShop(false)} />}
       {tpl && <TemplatePicker member={member} kid todos={all.filter((t) => t.list === 'chores')} onClose={() => setTpl(false)} />}
     </dialog>,
     document.body,
   );
+}
+
+/** Zählt hoch, sobald die Sternzahl steigt (nicht beim ersten Laden, nicht beim Einlösen) – neuer Wert ⇒ Zahl hüpft */
+function useBump(n: number | undefined) {
+  const prev = useRef(n);
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    if (n !== undefined && prev.current !== undefined && n > prev.current) setBump((b) => b + 1);
+    prev.current = n;
+  }, [n]);
+  return bump;
 }

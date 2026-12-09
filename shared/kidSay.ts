@@ -14,6 +14,9 @@ export const redeemedText = (title: string) => `${title} eingelöst. Sag den Elt
 export const missingText = (title: string, missing: number) =>
   `Für ${title} brauchst du noch ${missing === 1 ? 'einen Stern' : `${missing} Sterne`}.`;
 
+/** Letzte offene Aufgabe abgehakt – Lob fürs Drandenken, kein Extra-Stern */
+export const allDoneText = (name: string) => `Geschafft, ${name}! Du hast heute an alles gedacht.`;
+
 /** Abhaken hat nicht geklappt (kein Netz, Server weg) – nicht still zurückspringen */
 export const KID_RETRY = 'Das hat gerade nicht geklappt. Tipp bitte gleich noch einmal.';
 

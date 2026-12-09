@@ -3,7 +3,7 @@ import { holidaysOn } from './holidays.ts';
 import { schoolFreeOn, type SchoolFreeLike } from './schoolFree.ts';
 import type { CalendarEvent, Member, Role, Todo } from './types.ts';
 import { weekday } from './zone.ts';
-import { timeSay } from './kidSay.ts';
+import { allDoneText, timeSay } from './kidSay.ts';
 import { routineOf, type Routine } from './routines.ts';
 import { canHaveTimetable } from './timetable.ts';
 
@@ -87,7 +87,7 @@ export const freeByEvents = (events: (Pick<CalendarEvent, 'origin' | 'calendarNa
 export function readAloud(name: string, todos: (Pick<Todo, 'title' | 'done' | 'remind'> & { memberId?: string | null })[]): string {
   const open = todos.filter((t) => !t.done);
   if (!todos.length) return `Hallo ${name}! Heute hast du nichts zu tun.`;
-  if (!open.length) return `Geschafft, ${name}! Du hast heute an alles gedacht.`;
+  if (!open.length) return allDoneText(name);
   const items = open.map((t) => {
     const title = choreIcon(t.title).text;
     // „für alle“ wie auf der Karte: die Aufgabe gehört der ganzen Familie (memberId null)
@@ -95,3 +95,7 @@ export function readAloud(name: string, todos: (Pick<Todo, 'title' | 'done' | 'r
   });
   return `Hallo ${name}! Noch ${open.length === 1 ? 'eine Aufgabe' : `${open.length} Aufgaben`}: ${items.join('. ')}.`;
 }
+
+/** Macht dieses Abhaken den Tag komplett (alle anderen schon erledigt, diese noch offen)? Dann feiern. */
+export const finishesDay = (todos: Pick<Todo, 'id' | 'done'>[], id: string) =>
+  todos.some((t) => t.id === id && !t.done) && todos.every((t) => t.id === id || t.done);

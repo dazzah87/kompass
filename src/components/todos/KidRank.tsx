@@ -1,19 +1,22 @@
-// Stufe bei „Mein Tag“: aktueller Rang, Weg zur nächsten Stufe, Feier bei der Beförderung.
+// Stufe bei „Mein Tag“: aktueller Rang, Weg zur nächsten Stufe, Feier bei der Beförderung. Antippen ⇒ Expeditionskarte.
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { weekRow } from '../../../shared/kidday';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { api } from '../../api';
 import { cssVars } from '../ui';
 import { promotedText, rankSay, starsSay } from '../../../shared/kidSay';
 import { canSpeak, speak } from '../../lib/speak';
+import { RankMap } from './RankMap';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
 /** week = Sterne dieser Woche, als kleine Reihe (die große Zahl oben zeigt alle Sterne) */
-export function KidRank({ memberId, total, seen, week }: { memberId: string; total: number | undefined; seen: number; week: number }) {
+export function KidRank({ memberId, color, total, seen, week }: { memberId: string; color: string; total: number | undefined; seen: number; week: number }) {
   const qc = useQueryClient();
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
+  const [map, setMap] = useState(false);
   useEffect(() => {
     // erst ab dem zweiten bekannten Wert: Öffnen allein ist keine Beförderung
     if (total === undefined) return;
@@ -32,16 +35,18 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
   const s = rankFor(total ?? 0);
   return (
     <>
-      <div className="kid-rank">
-        <span className="sr-only">{rankSay(s.rank.name, s.toNext, s.next.name)}</span>
+      <button type="button" className="kid-rank" onClick={() => setMap(true)}
+        aria-label={`${rankSay(s.rank.name, s.toNext, s.next.name)} Diese Woche: ${starsSay(week)}. Expeditionskarte öffnen.`}>
         <span className="pic" aria-hidden>{s.rank.icon}</span>
-        <div className="grow" aria-hidden>
+        <span className="grow" aria-hidden>
           <b>{s.rank.name}</b>
-          <div className="bar" style={cssVars({ '--p': s.progress })} aria-hidden><i /></div>
+          <span className="bar" style={cssVars({ '--p': s.progress })}><i /></span>
           <small>{`Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
-        </div>
+        </span>
         <WeekRow week={week} />
-      </div>
+        <ChevronRight className="kid-rank-more" size={26} aria-hidden />
+      </button>
+      {map && <RankMap total={total ?? 0} color={color} onClose={() => setMap(false)} />}
       {party && (
         <button className="kid-party" onClick={() => setParty(null)} aria-label={`Neue Stufe! Du bist jetzt ${party.name}. Tippe, um weiterzumachen.`}>
           <span className="pic" aria-hidden>{party.icon}</span>
@@ -58,8 +63,7 @@ export function KidRank({ memberId, total, seen, week }: { memberId: string; tot
 function WeekRow({ week }: { week: number }) {
   const { stars, more } = weekRow(week);
   return (
-    <span className="kid-week">
-      <span className="sr-only">{`Diese Woche: ${starsSay(week)}.`}</span>
+    <span className="kid-week" aria-hidden>
       <small aria-hidden>Diese Woche</small>
       <span aria-hidden>{stars ? '⭐'.repeat(stars) : '☆'}{more > 0 && <b> +{more}</b>}</span>
     </span>

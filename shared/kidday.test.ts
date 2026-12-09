@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, finishesDay, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -145,4 +145,14 @@ describe('kidLoginWarning', () => {
     expect(kidLoginWarning({ relative: true }, 'member', day)).toBe(false);
   });
   it('nicht ohne gewählte Person', () => expect(kidLoginWarning(undefined, 'member', day)).toBe(false));
+});
+
+describe('finishesDay', () => {
+  const list = [{ id: 'a', done: true }, { id: 'b', done: false }, { id: 'c', done: true }];
+  it('feiert, wenn die letzte offene Aufgabe abgehakt wird', () => expect(finishesDay(list, 'b')).toBe(true));
+  it('nicht, wenn noch etwas offen ist oder wieder aufgehakt wird', () => {
+    expect(finishesDay([...list, { id: 'd', done: false }], 'b')).toBe(false);
+    expect(finishesDay(list, 'a')).toBe(false);
+    expect(finishesDay(list, 'x')).toBe(false);
+  });
 });

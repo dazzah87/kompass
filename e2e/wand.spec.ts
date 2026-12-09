@@ -89,6 +89,42 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(day.locator('.kid-stars')).toContainText(String(before));
   });
 
+  test('„Mein Tag“: Stern fliegt zur Zahl, letzte Aufgabe ⇒ Sternenregen, Stufe öffnet die Expeditionskarte', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
+    await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    await page.waitForLoadState('networkidle');
+    // Stufe antippen ⇒ alle Stationen, genau eine „Du bist hier“, Schließen führt zurück
+    await day.getByRole('button', { name: /Expeditionskarte öffnen/ }).click();
+    const map = page.getByRole('dialog', { name: 'Meine Expedition' });
+    await expect(map.locator('.rank-map li')).toHaveCount(12);
+    await expect(map.locator('.rank-map .here')).toHaveCount(1);
+    await expect(map.getByRole('button', { name: /Astronaut\. Noch/ })).toBeVisible();
+    await map.getByRole('button', { name: 'Schließen' }).click();
+    await expect(map).toHaveCount(0);
+    // alles offene abhaken: jeder Stern fliegt, die letzte Karte löst den Sternenregen aus (Tippen geht hindurch)
+    const open = day.locator('.kid-card:not(.done)');
+    const n = await open.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await open.first().click();
+      if (i === 0) await expect(page.locator('.kid-fly')).toHaveCount(1);
+      if (i < n - 1) await expect(page.locator('.kid-cheer')).toHaveCount(0);
+      await page.waitForTimeout(550); // kein Doppel-Tipp
+    }
+    await expect(page.locator('.kid-cheer')).toHaveCount(1);
+    await expect(day.locator('.sub')).toContainText('Alles geschafft');
+    await expect(page.locator('.kid-cheer')).toHaveCount(0, { timeout: 5000 }); // verschwindet von selbst
+    // aufräumen: die eben abgehakten wieder öffnen (folgende Tests brauchen offene Karten)
+    for (let i = 0; i < n; i++) {
+      await day.locator('.kid-card.done').last().click();
+      await page.waitForTimeout(550);
+    }
+    await expect(day.locator('.kid-card:not(.done)')).toHaveCount(n);
+  });
+
   test('Termine lassen sich am Wand-iPad nicht versehentlich ziehen (öffnen geht)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

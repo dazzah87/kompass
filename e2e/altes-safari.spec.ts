@@ -41,5 +41,41 @@ test.describe('Altes Safari ohne popover', () => {
     await page.screenshot({ path: 'test-results/altes-safari-wetter-ipad.png' });
     await page.mouse.click(300, 600);
     await expect(pop).toHaveCount(0);
+    // nochmal auf den Knopf tippen schließt ebenfalls
+    await chip.click();
+    await expect(pop).toBeVisible();
+    await chip.click();
+    await expect(pop).toHaveCount(0);
+  });
+});
+
+test.describe('Menü-Knöpfe mit natürlichem popover', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Nochmal auf den Knopf tippen klappt Wetter und „Neu“ wieder zu', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const sw = page.getByRole('switch', { name: 'Wetter anzeigen' });
+    if (!(await sw.isChecked())) await sw.click();
+    await expect(sw).toBeChecked();
+    await page.unroute('https://api.open-meteo.com/**');
+    await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: fake() }));
+    await page.goto('/#/calendar');
+    const chip = page.getByRole('button', { name: 'Wetter', exact: true });
+    const pop = page.locator('.wx-pop');
+    for (let i = 0; i < 2; i++) {
+      await chip.click();
+      await expect(pop).toBeVisible();
+      await expect(chip).toHaveAttribute('aria-expanded', 'true');
+      await chip.click();
+      await expect(pop).toHaveCount(0);
+      await expect(chip).toHaveAttribute('aria-expanded', 'false');
+    }
+    const neu = page.getByLabel('Neu', { exact: true });
+    const menu = page.getByRole('group', { name: 'Neu anlegen' });
+    await neu.click();
+    await expect(menu).toBeVisible();
+    await neu.click();
+    await expect(menu).toHaveCount(0);
   });
 });

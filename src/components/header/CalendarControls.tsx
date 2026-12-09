@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useMedia } from '../../hooks';
+import { useMedia, usePopoverAnchor } from '../../hooks';
 import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { Popover } from '../overlays';
 
@@ -11,7 +10,7 @@ const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 /** Zweite Zeile der Kopfzeile: Heute, Ansicht (Umschalter; am iPhone Menü) und ‹ Zeitraum ›. */
 export function CalendarControls() {
   const { cal, setCal, compact, settings } = useApp();
-  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const menu = usePopoverAnchor();
   const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
   // iPad hochkant/kleineres iPad: kurzer Zeitraum (30.11.–6.12. · KW 49), sonst passt die Zeile nicht
   const narrow = useMedia('(max-width: 1050px)');
@@ -31,7 +30,7 @@ export function CalendarControls() {
         </div>
       )}
       {!cal.school && compact && (
-        <button className="ctl press" onClick={(e) => setMenu(e.currentTarget)} aria-label="Ansicht" aria-expanded={!!menu}>
+        <button className="ctl press" onPointerDown={menu.onPointerDown} onClick={menu.toggle} aria-label="Ansicht" aria-expanded={!!menu.anchor}>
           <CalendarRange size={18} /><ChevronDown size={14} />
         </button>
       )}
@@ -42,11 +41,11 @@ export function CalendarControls() {
         </div>
         <button className="ctl press" onClick={() => step(1)} aria-label="Weiter"><ChevronRight size={20} /></button>
       </div>
-      {menu && (
-        <Popover anchor={menu} onClose={() => setMenu(null)}>
+      {menu.anchor && (
+        <Popover anchor={menu.anchor} onClose={menu.close}>
           <div role="group" aria-label="Ansicht wählen">
             {VIEWS.map((m) => (
-              <button key={m} aria-pressed={cal.mode === m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); setMenu(null); }}>{VIEW_LABEL[m]}</button>
+              <button key={m} aria-pressed={cal.mode === m} className={`menu-item${cal.mode === m ? ' on' : ''}`} onClick={() => { setCal({ mode: m }); menu.close(); }}>{VIEW_LABEL[m]}</button>
             ))}
           </div>
         </Popover>

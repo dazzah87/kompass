@@ -1,28 +1,28 @@
 // Leisten-Knopf „Mein Tag“ (nur am Wand-iPad): ein Kind ⇒ direkt öffnen; mehrere ⇒ Gesichter zum Antippen („Wer bist du?“).
-import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { kidsAmong } from '../../../shared/timetable';
 import { useApp } from '../../ctx';
+import { usePopoverAnchor } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { cssVars, Face } from '../ui';
 import { Popover } from '../overlays';
 
 export function KidDayButton() {
   const { me, members, settings, openKidDay } = useApp();
-  const [pick, setPick] = useState<HTMLElement | null>(null);
+  const pick = usePopoverAnchor();
   const today = dayKey(new Date());
   const kids = kidsAmong(members, today);
   if (me.role !== 'display' || !settings.todos.kidDay || kids.length === 0) return null;
   const only = kids.length === 1 ? kids[0] : undefined;
-  const choose = (id: string) => { setPick(null); openKidDay(id); };
+  const choose = (id: string) => { pick.close(); openKidDay(id); };
   return (
     <>
-      <button className="nav-btn" onClick={(e) => (only ? openKidDay(only.id) : setPick(e.currentTarget))} aria-expanded={only ? undefined : !!pick}>
+      <button className="nav-btn" onPointerDown={pick.onPointerDown} onClick={(e) => (only ? openKidDay(only.id) : pick.toggle(e))} aria-expanded={only ? undefined : !!pick.anchor}>
         <Sparkles size={26} strokeWidth={1.9} />
         <span className="nav-label">Mein Tag</span>
       </button>
-      {pick && (
-        <Popover anchor={pick} onClose={() => setPick(null)}>
+      {pick.anchor && (
+        <Popover anchor={pick.anchor} onClose={pick.close}>
           <div className="kid-pick" role="group" aria-label="Wer bist du?">
             {kids.map((k) => (
               <button key={k.id} className="kid-pick-btn press" onClick={() => choose(k.id)}>

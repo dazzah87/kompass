@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheckBig, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { startOfDay } from 'date-fns';
 import { api } from '../api';
-import { useProblems, useTimetables } from '../hooks';
+import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
 import { COMPACT_SLOTS, navItems } from './nav';
 import { MoreButton } from './MoreButton';
@@ -20,7 +20,7 @@ export function Sidebar() {
   const plans = useTimetables();
   const qc = useQueryClient();
   const [spin, setSpin] = useState(false);
-  const [fab, setFab] = useState<HTMLElement | null>(null);
+  const fab = usePopoverAnchor();
 
   const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0);
   const extra = items.slice(COMPACT_SLOTS);
@@ -35,7 +35,7 @@ export function Sidebar() {
     }
   };
 
-  const pick = (fn: () => void) => { setFab(null); fn(); };
+  const pick = (fn: () => void) => { fab.close(); fn(); };
 
   return (
     <nav className="side" aria-label="Navigation">
@@ -53,9 +53,9 @@ export function Sidebar() {
       <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={22} className={spin ? 'spin' : ''} /></button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
       {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}
-      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onClick={(e) => setFab(e.currentTarget)} aria-label="Neu" aria-expanded={!!fab}><Plus size={30} strokeWidth={2.6} /></button>}
-      {fab && (
-        <Popover anchor={fab} onClose={() => setFab(null)} up>
+      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onPointerDown={fab.onPointerDown} onClick={fab.toggle} aria-label="Neu" aria-expanded={!!fab.anchor}><Plus size={30} strokeWidth={2.6} /></button>}
+      {fab.anchor && (
+        <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
             <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
             <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>

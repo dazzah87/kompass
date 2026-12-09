@@ -21,8 +21,24 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: 9.12.2026 
 - In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
-## Repository öffentlich machen (wenn gewünscht)
-Vorbereitet: README/SECURITY/CONTRIBUTING für beide Fälle formuliert. Git-Verlauf am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ vor dem Umstellen den GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“).
+## Offen aus dem Projekt-Review (9.12.2026)
+Gesamtblick auf `main` (697ef88): Architektur, Code, Tests/CI, Betrieb, Doku. Geprüft mit `npm run check` (grün: 182 Testdateien, 1613 Tests, Startpaket 132 von 136 KB), Sicherheits-Review der Server-Routen (keine ausnutzbare Lücke gefunden) und Störfall-Analyse des Betriebs. UI/UX liefen in eigenen Prüfungen.
+
+**Sollte bald:**
+- **Repository ist öffentlich** (GitHub zeigt `visibility: public`), Doku geht aber von „privat“ aus (README, SECURITY, CONTRIBUTING, Abschnitt unten). Entscheiden: zurück auf privat oder die Liste unten abarbeiten (Secret scanning ist aus, Private vulnerability reporting nicht eingerichtet, alte Commits über PR 6). PR-Beschreibungen enthalten den Vornamen des Superadmins in der Zuordnungszeile.
+- **`main` war am 9.12. rund 12 Stunden rot** (e2e-Fehler von 06:20 bis 17:55, gut 20 übernommene PRs dazwischen). Ursache: Browser-Tests laufen nur auf `main`, PR-Läufe für `claude/*`-Zweige werden übersprungen (Push-Lauf ohne e2e) – „grün“ heißt beim Übernehmen also nur `check` + Docker. Lösung: e2e auch für Pull Requests in `check.yml` (kostet Actions-Minuten) oder Regel „PR erst übernehmen, wenn `npm run e2e` lokal grün“ fest im Ablauf. Dazu bricht `cancel-in-progress` auf `main` Läufe ab, sodass manche Stände nie ganz geprüft werden.
+- **Niemand merkt, wenn Kompass ausfällt**: Alle Warnungen erscheinen nur in der App. Bleibt der Dienst nach zehn Startversuchen aus (`StartLimitBurst`, `scripts/install-linux-service.sh`) oder ist die Platte voll (Seedbox teilt sie mit Downloads), fällt das erst auf, wenn jemand aufs iPad schaut. Vorschlag: kleiner Zeitplan-Job (Mac oder Server), der `/api/health` und freien Platz prüft und eine Push-Nachricht/Mail schickt.
+- **Sicherung am zweiten Ort auf der Seedbox prüfen**: Ist `BACKUP_DIR` gesetzt und holt der Mac die Dateien wirklich ab? Nur diese Sicherung enthält `secret.key`. `BACKUP_PASSWORD` muss außerhalb des Servers aufbewahrt sein. Zusammen mit „Wiederherstellen einmal echt üben“ (unten) erledigen.
+
+**Später/klein:**
+- **Notfall-Kurzanleitung** in `docs/SETUP-Linux.md`: Dienst nach Startsperre wieder an (`npm run service:start`), Update hart abgebrochen (Pakete liegen in `.update/`, `npm run update` erneut), wo `BACKUP_PASSWORD` liegt, Uhrzeit prüfen (`timedatectl`).
+- **Sicherung mit falscher Server-Uhr**: Eine Datei `db-<Zukunftsdatum>.json` sortiert sich als neueste (`listBackups` in `server/backup.ts` sortiert nach Namen) und würde beim Laden einer defekten `db.json` gewählt. Nach Änderungszeit sortieren oder Zukunftsdaten überspringen.
+- **Push-Abo**: Das Entfernen eines gleichen Endpunkts läuft vor der Geräte-Grenze und ohne Prüfung, wem er gehört (`server/routes/push.ts`, Zeile ~50) – erst Grenze prüfen, nur eigene ersetzen.
+- **Feed-Test verrät private Adressen**: „zeigt auf ein privates Netz“ statt allgemein „nicht erreichbar“ (`server/net.ts`, `POST /calendars/test`). Gering, da der Abruf trotzdem gesperrt ist.
+- **Roadmap und Version**: „Unveröffentlicht“ im CHANGELOG ist schon über 120 Zeilen lang; die Roadmap-Seite steht noch auf 0.4.0. Nächste Version (0.5.0 statt 0.4.1, da viel Neues) ausrufen und Roadmap nachziehen.
+
+## Repository ist öffentlich – Nacharbeiten
+Seit spätestens 9.12.2026 öffentlich (siehe oben). Vorbereitet: README/SECURITY/CONTRIBUTING für beide Fälle formuliert. Git-Verlauf am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ vor dem Umstellen den GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“).
 Beim Umstellen (Settings → General → Change visibility):
 - Verlauf noch einmal prüfen (echte Namen, Adressen, Kalender-Links, Tokens) – notfalls neues Repository mit sauberem Stand.
 - Settings → Security: **Private vulnerability reporting**, **Secret scanning** und **Dependabot security updates** einschalten.

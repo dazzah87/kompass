@@ -597,7 +597,9 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     const banner = page.getByTestId('problems');
-    await expect(banner).toContainText('„schule.ics“ lädt nicht');
+    await expect(banner).toContainText('„schule.ics“ lädt nicht'); // auf anderen Reitern nur eine Zeile
+    await banner.click();
+    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
     await banner.getByRole('button', { name: 'Ansehen' }).click();
     await expect(page.locator('.tab.on')).toHaveText(/Kalender/);
     await page.screenshot({ path: 'test-results/problem-ipad.png' });
@@ -629,9 +631,20 @@ test.describe('Einstellungen', () => {
       await expect(banner).toContainText('Erinnerungen kommen auf „iPhone“ (Nutzer 1) nicht an');
       await expect(banner).toContainText('Erinnerungen werden gerade nicht geprüft');
       await expect(banner).toContainText('Schulferien fehlen');
-      await expect(banner.getByRole('button', { name: 'Ansehen' })).toHaveCount(1); // nur bei den Ferien
+      await expect(banner.getByRole('button', { name: 'Ansehen' })).toHaveCount(2); // Ferien → Kalender, Erinnerungen → Konto
+      await expect(banner).not.toContainText('403'); // kein Statuscode
       await page.screenshot({ path: `test-results/ausfaelle-${name}.png` });
     }
+    // auf anderen Reitern nur eine Zeile, die zu „Allgemein“ führt; „Ansehen“ beim Gerät führt zum Konto
+    await page.locator('.tab', { hasText: 'Kalender' }).click();
+    const line = page.getByTestId('problems');
+    await expect(line).toContainText('3 Hinweise');
+    expect((await line.boundingBox())!.height).toBeLessThan(80);
+    await page.screenshot({ path: 'test-results/ausfaelle-zeile.png' });
+    await line.click();
+    await expect(page.locator('.tab.on')).toContainText('Allgemein');
+    await page.getByTestId('problems').locator('.problem', { hasText: 'Erinnerungen kommen' }).getByRole('button', { name: 'Ansehen' }).click();
+    await expect(page.locator('.tab.on')).toContainText('Konto');
   });
 
   test('Ausfall-Hinweis erscheint auch ohne neue Serverantwort, sobald die Schonfrist um ist (dauerhaft offenes Gerät)', async ({ page }) => {

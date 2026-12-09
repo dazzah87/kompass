@@ -1,0 +1,31 @@
+// Abstände, Rundungen, Schrift: neue Regeln nutzen die Stufen aus theme.css (docs/GUIDELINES.md).
+// Erlaubt bleiben 0/1px (Haarlinie) und große Anzeigen ab 30px (Uhr, Emojis, Zahlen), alles andere über var(--…).
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const dir = new URL('./', import.meta.url);
+const files = readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'theme.css');
+const decls = files.flatMap((f) => {
+  const css = readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...css.matchAll(/(?:^|[;{\s])([a-z-]+)\s*:\s*([^;{}]+)/g)].map((m) => ({ f, prop: m[1] ?? '', value: (m[2] ?? '').trim() }));
+});
+/** Zahlen in px, ohne die Rückfallwerte in var(--x, 12px) */
+const px = (v: string) => [...v.replace(/var\([^()]*\)/g, '').matchAll(/(?<![\w.-])-?(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1] ?? 0));
+
+describe('Design-Skala', () => {
+  it('Abstände und Rundungen nur über --space-*/--radius-* (außer 0/1px)', () => {
+    const off = decls.filter((d) => /^(padding|margin|gap|row-gap|column-gap|border-radius)/.test(d.prop) && px(d.value).some((n) => n > 1));
+    expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
+  });
+  it('Textgrößen nur über --fs-* (große Anzeigen ab 30px ausgenommen)', () => {
+    const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30));
+    expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
+  });
+  it('Schriftstärke nur über --fw-*', () => {
+    const off = decls.filter((d) => d.prop === 'font-weight' && !/^(var\(--fw-[a-z]+\)|normal|inherit)( !important)?$/.test(d.value));
+    expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
+  });
+  it('Farbe der Schulferien kommt aus --school', () => {
+    expect(readFileSync(new URL('vacation.css', dir), 'utf8')).not.toMatch(/#3a8fb7/i);
+  });
+});

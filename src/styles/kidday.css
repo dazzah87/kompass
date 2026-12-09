@@ -1,6 +1,6 @@
 /* ===== „Mein Tag“ (Kinder) =========================================== */
 /* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
-.kidday { position: fixed; inset: 0; background: var(--app); box-shadow: inset 0 6px 0 var(--c); /* ruhige Fläche, Farbe nur am Rand und am Kopf */ display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 20px 20px; overflow-y: auto; }
+.kidday { position: fixed; inset: 0; background: var(--app); box-shadow: inset 0 6px 0 var(--c); /* ruhige Fläche, Farbe nur am Rand und am Kopf */ display: flex; flex-direction: column; padding: max(var(--space-8), env(safe-area-inset-top)) var(--space-10) var(--space-10); overflow-y: auto; }
 .kid-head { display: flex; align-items: center; gap: var(--space-7); margin-bottom: var(--space-6); }
 .kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
@@ -15,7 +15,7 @@
 .kid-card .label { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
 /* Schild „für alle“: Text statt nur 16-px-Symbol */
-.kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-2); padding: 2px var(--space-4);
+.kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-3xl); background: var(--soft); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-base); letter-spacing: -2px; white-space: nowrap; }
 .kid-week small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
@@ -56,7 +56,7 @@
 .kid-rank .pic { font-size: 40px; line-height: 1; }
 .kid-rank b { font-size: var(--fs-3xl); }
 .kid-rank small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
-.kid-rank .bar { height: 10px; margin: 5px 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px;
+.kid-rank .bar { height: 10px; margin: var(--space-2) 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */
 .kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width 0.4s ease-out; }
 .kid-more { margin: var(--space-9) auto var(--space-2); display: flex; min-height: 52px; font-size: var(--fs-xl); }

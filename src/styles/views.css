@@ -13,7 +13,7 @@
 
 /* ===== Login ========================================================= */
 .auth { height: 100dvh; display: grid; place-items: center; padding: var(--space-12); background: var(--page); overflow-y: auto; }
-.auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-4xl); padding: 30px; box-shadow: var(--shadow); }
+.auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-4xl); padding: var(--space-14); box-shadow: var(--shadow); }
 .auth h1 { margin: var(--space-7) 0 var(--space-2); font-size: var(--fs-5xl); }
 .auth .logo { margin: 0; }
 .spin { animation: spin 1s linear infinite; }
@@ -28,12 +28,12 @@
 .evmap-in { position: absolute; left: 50%; top: 0; }
 .evmap-in img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; -webkit-user-drag: none; }
 [data-theme='dark'] .evmap-in img { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
-.evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; margin: -33px 0 0 -13px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
+.evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; translate: -50% calc(1px - 100%); /* Spitze genau auf dem Ort */ filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
 .evmap-pin path { fill: var(--cs, var(--pill)); stroke: #fff; stroke-width: 1.5; }
 .evmap-pin circle { fill: #fff; }
 .evmap-osm { position: absolute; right: 0; bottom: 0; padding: var(--space-1) var(--space-3); font-size: var(--fs-3xs); color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: var(--radius-sm); pointer-events: none; }
 /* Fehlergrenze (src/components/ErrorBoundary.tsx): ruhiger Hinweis statt weißer Seite */
-.crash { margin: 40px auto; max-width: 520px; padding: var(--space-14); border-radius: var(--radius-2xl); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-5); font-size: var(--fs-2xl); }
+.crash { margin: var(--space-14) auto; max-width: 520px; padding: var(--space-14); border-radius: var(--radius-2xl); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-5); font-size: var(--fs-2xl); }
 .crash .row { margin-top: var(--space-4); }
 /* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
 .ev-link { display: flex; justify-content: center; gap: var(--space-4); margin: var(--space-6) 0 var(--space-2); min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }

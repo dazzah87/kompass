@@ -1,6 +1,6 @@
 // Ausfälle sichtbar machen (rein): Erinnerungen kommen nicht an, die Prüfung scheitert, Schulferien fehlen –
 // als Hinweise oben in den Einstellungen (Punkt am Zahnrad), nur für Eltern.
-import { plain, type Problem } from './problems.ts';
+import { plain, shortWhen, type Problem } from './problems.ts';
 import type { ReminderHealth } from './sleep.ts';
 
 /** Erst nach so langer Störung melden (eine einzelne gescheiterte Minute holt die nächste nach) */
@@ -27,8 +27,7 @@ export interface HolidayHealth {
   fetchedAt: string | null;
 }
 
-const when = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleString('de-DE', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const when = shortWhen;
 
 /** Erinnerungen: Prüfung scheitert länger als 5 Min., oder Geräte bekommen nichts zugestellt */
 export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now(), timeZone = 'Europe/Berlin'): Problem[] {
@@ -40,8 +39,10 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
   }
   for (const f of h.failing ?? []) {
     if (!pushFailing(f)) continue;
-    out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'info', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
-      detail: `Seit ${when(f.since, timeZone)}: ${f.kind === 'rejected' ? f.reason : plain(f.reason)}. Am Gerät unter Einstellungen → Konto die Erinnerungen aus- und wieder einschalten.` });
+    // Statuscodes nicht zeigen (Ursache steht im Protokoll); Abhilfe geht nur am Gerät selbst
+    const why = f.kind === 'rejected' ? 'Der Push-Dienst nimmt für dieses Gerät nichts mehr an' : 'Der Push-Dienst ist nicht erreichbar';
+    out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'account', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
+      detail: `Seit ${when(f.since, timeZone)}. ${why}. Abhilfe am „${f.device}“ selbst: Einstellungen → Konto → Erinnerungen aus- und wieder einschalten.` });
   }
   return out;
 }

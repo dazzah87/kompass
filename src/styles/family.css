@@ -8,7 +8,7 @@
 .contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
 .contact-card { display: flex; align-items: flex-start; gap: var(--space-6); padding: var(--space-7) var(--space-8); border-radius: var(--radius-xl); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
-.contact-card .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.contact-card .grow { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .contact-ico { font-size: var(--fs-6xl); line-height: 1.2; flex: none; }
 .contact-pen { flex: none; color: var(--muted); margin-top: var(--space-2); }
 .contact-line { display: flex; gap: var(--space-3); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
@@ -54,7 +54,7 @@
 }
 
 /* Eltern-PIN: Tastenfeld (große Tasten, Ziffern gemischt), Punkte, Eltern-Modus oben rechts */
-.pin-hint { display: flex; align-items: center; gap: var(--space-3); margin-top: -4px; }
+.pin-hint { display: flex; align-items: center; gap: var(--space-3); margin-top: calc(-1 * var(--space-2)); }
 .pin-dots { display: flex; justify-content: center; gap: var(--space-6); margin: var(--space-7) 0; }
 .pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); }
 .pin-dots span.req { border-color: var(--muted); }

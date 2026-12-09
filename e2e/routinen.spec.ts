@@ -101,7 +101,15 @@ test.describe('Routinen', () => {
     await expect(page.getByLabel('Name der Routine')).toHaveCount(2);
     await expect(page.getByLabel('Abendroutine ab')).toHaveValue('18:00');
     await expect(page.getByLabel('Morgenroutine bis')).toHaveValue('12:00');
-    await expect(page.getByLabel('Abendroutine bis')).toHaveCount(0); // ohne Ende: „bis zur nächsten“
+    // ohne eigenes Ende: dieselbe Auswahl, zeigt das Ende durch die nächste Routine
+    await expect(page.getByLabel('Abendroutine bis')).toHaveValue('');
+    await expect(page.getByLabel('Abendroutine bis').locator('option:checked')).toHaveText('05:00');
+    // beide Zeilen gleich aufgebaut: Namensfelder gleich breit
+    const widths = await page.getByLabel('Name der Routine').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    expect(new Set(widths).size).toBe(1);
+    await page.getByLabel('Abendroutine bis').selectOption('21:30');
+    await expect(page.getByLabel('Abendroutine bis')).toHaveValue('21:30');
+    await page.getByLabel('Abendroutine bis').selectOption('');
     await page.locator('.card', { hasText: 'Routinen' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('einstellungen.png') });
   });

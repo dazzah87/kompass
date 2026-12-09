@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Entfernt
+- **Essensplaner:** Bereich „Essen“, sein Schalter unter Einstellungen → Allgemein und die Treffer in der Suche sind weg. Gespeicherte Mahlzeiten werden beim Update gelöscht (die Sicherung „vor-update“ enthält sie noch). Die Einkaufsliste bleibt unverändert.
+
 ### Neu
 - **To-Do für mehrere:** In der To-Do-Liste lässt sich ein Eintrag mehreren Personen geben (bei „Für wen?“ einfach mehrere antippen). Die Zeile zeigt alle Gesichter und Namen, der Personen-Filter und die Erinnerungen berücksichtigen jede davon. Aufgaben mit Sternen bleiben bei einer Person.
 - **„Mein Tag“ – „Alles geschafft“ leise:** Beim Abhaken der letzten Aufgabe regnet es nur noch Sterne, das Lob wird nicht mehr laut gesprochen (der Knopf „Vorlesen“ sagt es weiterhin). Mehr Bewegung: Beim Abhaken hüpft das Bild und der Haken springt herein, der Stern oben funkelt ab und zu, das Stufen-Symbol schwebt leicht (alles aus bei „Bewegung reduzieren“).
@@ -34,7 +37,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Laufender Termin im dunklen Design** etwas gedämpft statt voll in der hellen Personenfarbe; **Überschneidungen** in der Tagesansicht und iPhone-Liste mit einem Ring um die ganze Karte statt einem zweiten Rahmen innen.
 - **Aufgaben-Tafel:** In schmalen Spalten steht „Vorlagen“ als Symbol neben „+ Aufgabe“ (eine Knopfzeile weniger); lange Spalten blenden unten aus, solange noch Aufgaben darunter liegen.
 - **„Mein Tag“ – Expedition:** Der Weg zeigt, wie weit es schon zur nächsten Stufe ist, und die Karte blendet rechts aus, statt die nächste Station hart abzuschneiden.
-- **Morgenroutine endet mittags:** Aufgaben wie „Anziehen“ stehen nicht mehr bis 18 Uhr offen in „Mein Tag“ und auf der Tafel, sondern nur bis 12:00; was bis dahin nicht geschafft ist, verschwindet still bis zum nächsten Morgen. Jede Routine kann unter Einstellungen → Aufgaben → Routinen ein eigenes Ende bekommen („bis“).
+- **Morgenroutine endet mittags:** Aufgaben wie „Anziehen“ stehen nicht mehr bis 18 Uhr offen in „Mein Tag“ und auf der Tafel, sondern nur bis 12:00; was bis dahin nicht geschafft ist, verschwindet still bis zum nächsten Morgen. Jede Routine hat unter Einstellungen → Aufgaben → Routinen eine Auswahl „bis“ (halbstündlich; zuletzt der Beginn der nächsten Routine = kein eigenes Ende), „ab“ und „bis“ sind in allen Zeilen gleich breit.
 - **Angemeldete Geräte lesbar:** Unter Konto steht „iPhone“, „iPad“ oder „Mac“ statt des Browser-Texts („Mozilla/5.0 …“) – auch für schon angemeldete Geräte.
 - **Eigenes Profil ohne „Person entfernen“:** Unter Konto → Mein Profil lässt sich die eigene Person nicht mehr versehentlich entfernen (geht weiter unter Familie).
 - **„Deine Kalender“ ohne Widerspruch:** Ist für Google oder Outlook kein Zugang eingerichtet, verspricht der Hinweis nicht mehr, dass neue Termine dort landen, und nennt genau, welche Anbieter nur gelesen werden; „Verwalter“ statt „Admin“. In der Ersteinrichtung gibt es nur noch „Fertig“ als Ausgang, die Anbieter-Namen stehen linksbündig.

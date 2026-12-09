@@ -109,6 +109,16 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const morning = db.settings?.todos?.routines?.find((r) => r.id === 'morning');
     if (morning?.from && morning.until === undefined) morning.until = MORNING_UNTIL;
   },
+  // Essensplaner entfernt (auf Wunsch): gespeicherte Mahlzeiten, Schalter und Nutzungsvermerk fallen weg. Die Kopie
+  // „vor-update“ (scripts/update.sh) hält den alten Stand; die höhere Version hält ältere Versionen von der Datei fern.
+  48: (db, raw) => {
+    delete raw.meals;
+    delete (db.featureUse as Record<string, unknown> | undefined)?.mealPlanner;
+    const feats = db.settings?.features as Record<string, unknown> | undefined;
+    // Sehr alte Dateien ohne eigenen Einkaufs-Schalter: die Liste hing am Essensplaner ⇒ dessen Stand übernehmen
+    if (feats && !('shopping' in feats) && 'mealPlanner' in feats) feats.shopping = feats.mealPlanner;
+    delete feats?.mealPlanner;
+  },
 };
 
 export function migrate(raw: Old): Db {
@@ -120,7 +130,7 @@ export function migrate(raw: Old): Db {
   // Ohne bekannte Version liefe kein Schritt – die Datei gälte dann als aktuell, obwohl ihr Aufbau unbekannt ist
   if (db.version !== DB_VERSION) throw new Error(`Unbekannte Datenversion ${JSON.stringify(db.version ?? null)} – Datei stammt nicht aus Kompass oder ist beschädigt`);
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'meals', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
+  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
   db.holidayCache ??= null;
   db.parentPin ??= null;
   db.vapid ??= null;

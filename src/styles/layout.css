@@ -184,7 +184,6 @@
   .adv-toggle { margin-top: 0; padding: 0 var(--space-md); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
-  .meal-grid { grid-template-columns: 70px repeat(7, minmax(90px, 1fr)); overflow-x: auto; }
   .month .mchip { font-size: var(--fs-xs); padding: 1px var(--space-hair); gap: var(--space-hair); }
   .month .mchip .mt, .month .mchip .badges { display: none; } /* zu schmal: Titel geht vor */
   .month { --bar: 16px; }

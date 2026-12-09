@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CircleCheckBig, ClipboardList, ShoppingBasket, Utensils, X, Search } from 'lucide-react';
+import { CircleCheckBig, ClipboardList, ShoppingBasket, X, Search } from 'lucide-react';
 import { parseISO } from 'date-fns';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { api } from '../api';
@@ -12,7 +12,7 @@ import { cssVars } from './ui';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
 
-/** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben, Listen und Essensplan */
+/** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben und Listen */
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const { members, go, setCal, openEvent, settings } = useApp();
   const ref = useDialog(onClose);
@@ -24,7 +24,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const showEvent = (e: CalendarEvent) => { onClose(); go('calendar'); setCal({ anchor: parseISO(e.start) }); openEvent(e); };
   const showTodo = (t: Todo) => { onClose(); go(t.list === 'chores' ? 'chores' : 'lists'); };
   const d = res.data;
-  const empty = d && d.events.length + d.todos.length + d.meals.length === 0;
+  const empty = d && d.events.length + d.todos.length === 0;
 
   return createPortal(
     <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
@@ -57,13 +57,6 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
               </button>
             );
           })}
-          {!!d?.meals.length && <div className="sep">Essensplan</div>}
-          {d?.meals.map((m) => (
-            <button key={m.date + m.slot} className="res" onClick={() => { onClose(); go('meals'); }}>
-              <Utensils size={22} color="var(--muted)" />
-              <div className="grow"><b>{m.title}</b><span className="hint">{fmt(parseISO(m.date), 'EEE, d. MMM')}</span></div>
-            </button>
-          ))}
         </div>
       </div>
     </dialog>,

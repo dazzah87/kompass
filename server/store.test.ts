@@ -510,6 +510,18 @@ describe('Migrationsschritte', () => {
     expect(migrate(kept).settings.familyColor).toBe('#80d6d0');
   });
 
+  it('v48 → 49: Essensplaner entfernt – Mahlzeiten, Schalter und Nutzungsvermerk weg, Einkaufsliste bleibt', () => {
+    const old = { ...seed(), version: 48, meals: [{ date: '2026-12-04', slot: 'dinner', title: 'Essen' }], featureUse: { mealPlanner: '2026-12-01', shopping: '2026-12-02' } } as Record<string, unknown>;
+    const feats = (old.settings as { features: Record<string, unknown> }).features;
+    Object.assign(feats, { mealPlanner: true, shopping: true });
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect('meals' in db).toBe(false);
+    expect(db.featureUse).toEqual({ shopping: '2026-12-02' });
+    expect('mealPlanner' in db.settings.features).toBe(false);
+    expect(db.settings.features.shopping).toBe(true);
+  });
+
   it('v36 → 37: App-Stand je Gerät – bestehende Sitzungen bleiben unverändert (Stand „noch nicht gemeldet“)', () => {
     const session = { id: 's1', hash: 'h', userId: 'u1', kind: 'session', name: 'Browser', createdAt: '2026-12-01T00:00:00Z', lastSeenAt: '2026-12-01T00:00:00Z', expiresAt: null };
     const db = migrate({ ...seed(), version: 36, sessions: [session] });

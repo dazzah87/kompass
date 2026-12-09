@@ -30,7 +30,6 @@ function later<P extends object>(load: () => Promise<ComponentType<P>>, quiet = 
 }
 
 export const SettingsView = later(() => import('./settings').then((m) => m.SettingsView));
-export const MealPlanner = later(() => import('./MealPlanner').then((m) => m.MealPlanner));
 export const ContactsView = later(() => import('./contacts/ContactsView').then((m) => m.ContactsView));
 export const VacationView = later(() => import('./vacation/VacationView').then((m) => m.VacationView));
 export const TimetableView = later(() => import('./school/TimetableView').then((m) => m.TimetableView));

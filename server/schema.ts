@@ -4,12 +4,12 @@ import type { Contact } from '../shared/contacts.ts';
 import { randomUUID } from 'node:crypto';
 import { normalizeSettings, type Settings } from '../shared/settings.ts';
 import type { HolidayItem, Region } from '../shared/holidays.ts';
-import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
+import type { CalendarSourcePrivate, LocalEvent, Member, SyncAccountPrivate, Timetable, Todo, UserPrivate } from '../shared/types.ts';
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-export const DB_VERSION = 48;
+export const DB_VERSION = 49;
 
 export interface Session {
   id: string;
@@ -40,7 +40,6 @@ export interface Db {
   eventPeople: EventPeople;
   events: LocalEvent[];
   todos: Todo[];
-  meals: Meal[];
   timetables: Timetable[];
   /** Zwischenspeicher fuer Feiertage/Schulferien aus OpenHolidays (bleibt bei Netzausfall erhalten) */
   holidayCache: HolidayCache | null;
@@ -127,6 +126,5 @@ export function seed(): Db {
       t('Milch', 'shopping', null),
       t('Brot', 'shopping', null),
     ],
-    meals: [],
   };
 }

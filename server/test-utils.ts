@@ -28,10 +28,15 @@ export function testApp() {
     return { status: res.status, json, cookie: setCookie, headers: res.headers };
   }
 
-  /** Superadmin anlegen und dessen Cookie zurueckgeben */
-  async function setupAdmin() {
+  /** Superadmin anlegen und dessen Cookie zurueckgeben. Wie in den Browser-Tests ist er „Nutzer 2“ (m-2):
+   *  erst mit einem verknüpften Elternteil zählen die übrigen Personen (m-1, m-3) als Kinder. `member: null` = ohne Person. */
+  async function setupAdmin({ member = 'm-2' as string | null } = {}) {
     const r = await call('POST', '/auth/setup', { body: { setupCode, ...ADMIN, displayName: 'Admin' } });
     if (r.status !== 200) throw new Error(`Setup fehlgeschlagen: ${JSON.stringify(r.json)}`);
+    if (member) {
+      const linked = await call('PATCH', `/users/${r.json.user.id}`, { cookie: r.cookie!, body: { memberId: member } });
+      if (linked.status !== 200) throw new Error(`Verknüpfen fehlgeschlagen: ${JSON.stringify(linked.json)}`);
+    }
     return r.cookie!;
   }
 

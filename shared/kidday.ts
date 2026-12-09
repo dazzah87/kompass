@@ -59,9 +59,6 @@ export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'
  *  Aufgaben der Eltern zählen sofort. createdDay/today = YYYY-MM-DD. */
 export const starsFromTomorrow = (createdDay: string, createdOnWall: boolean, today: string) => createdOnWall && createdDay >= today;
 
-/** Sammelt diese Person Sterne? Nur Kinder: kein Eltern-Login, nicht volljährig (falls Geburtsdatum bekannt). */
-export const earnsStars = canHaveTimetable;
-
 /** Warnen, bevor ein Kind ein Login bekommt: Es gibt keine Kind-Rolle – jedes Login außer dem Wand-iPad hat Elternrechte
  *  (Eltern-PIN, Einstellungen, Sterne), und die Person zählt danach nicht mehr als Kind. */
 export const kidLoginWarning = (m: Pick<Member, 'birthday' | 'relative'> | undefined, role: Role, today: string) =>

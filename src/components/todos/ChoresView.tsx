@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ListPlus, Plus, Sparkles, Users } from 'lucide-react';
-import { canHaveTimetable } from '../../../shared/timetable';
+import { isKidAmong } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
 import { useApp } from '../../ctx';
 import { routineDue, routinesLater } from '../../../shared/routines';
@@ -49,7 +49,7 @@ export function ChoresView() {
           <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'} style={cssVars({ '--c': col.color })}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
-              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? `Alles erledigt – super!${member && canHaveTimetable(member, today) ? ' ⭐' : ''}` : `${done} von ${mine.length} erledigt`}</div></div>
+              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? `Alles erledigt – super!${member && isKidAmong(member, members, today) ? ' ⭐' : ''}` : `${done} von ${mine.length} erledigt`}</div></div>
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}
@@ -60,7 +60,7 @@ export function ChoresView() {
               {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
               {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> Vorlagen</button>}
               {/* Kinder: große Bildkarten zum Abhaken – kurzer Text, im Namen für VoiceOver auch die Person */}
-              {settings.todos.kidDay && member && canHaveTimetable(member, today) && (
+              {settings.todos.kidDay && member && isKidAmong(member, members, today) && (
                 <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label={`Mein Tag – ${member.name}`}><Sparkles size={20} /> Mein Tag</button>
               )}
             </div>
@@ -70,7 +70,7 @@ export function ChoresView() {
       {addFor !== undefined && <TodoModal list="chores" memberId={addFor} routine={pick} onClose={() => setAddFor(undefined)} />}
       {tplFor !== undefined && (() => {
         const m = members.find((x) => x.id === tplFor) ?? null;
-        return <TemplatePicker member={m} kid={!!m && canHaveTimetable(m, today)} todos={chores} routine={used.find((r) => r.id === pick)} onClose={() => setTplFor(undefined)} />;
+        return <TemplatePicker member={m} kid={!!m && isKidAmong(m, members, today)} todos={chores} routine={used.find((r) => r.id === pick)} onClose={() => setTplFor(undefined)} />;
       })()}
     </div>
     </>

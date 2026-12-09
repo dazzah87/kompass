@@ -33,7 +33,8 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
     chmodSync(result.savedCurrentAs, 0o600);
   }
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  result.savedPhotosAs = replacePhotos(photos, dataDir, stamp);
+  const photoSwap = replacePhotos(photos, dataDir, stamp);
+  result.savedPhotosAs = photoSwap.saved;
   // In einem Schritt ersetzen: bricht das Schreiben ab, bleibt die bisherige db.json heil
   writeFileSync(`${dbFile}.tmp`, text, { mode: 0o600 });
   // Schlüssel zu den Zugangsdaten in dieser db.json – sonst müssten alle Kalender-Konten neu verbunden werden.
@@ -44,15 +45,18 @@ export function restoreBackup(file: string, dataDir: string, password = '', opts
     renameSync(`${dbFile}.tmp`, dbFile);
   } catch (e) {
     if (key && oldKey) writeKey(dataDir, oldKey);
+    photoSwap.undo(); // die bisherigen Fotos gehören zur bisherigen db.json
+    rmSync(`${dbFile}.tmp`, { force: true });
     throw e;
   }
   return result;
 }
 
 /** Sicherung mit Fotos: die bisherigen Fotos erst beiseitelegen (wie db.json), dann die aus der Sicherung schreiben –
- *  so bleibt kein altes Foto (z. B. .png neben dem zurückgespielten .jpg) übrig. Gibt den Ordner mit den bisherigen Fotos zurück. */
-function replacePhotos(photos: Record<string, string>, dataDir: string, stamp: number): string | null {
-  if (!Object.keys(photos).length) return null; // alte Sicherung ohne Fotos: die vorhandenen bleiben
+ *  so bleibt kein altes Foto (z. B. .png neben dem zurückgespielten .jpg) übrig. Gibt den Ordner mit den bisherigen Fotos
+ *  zurück und `undo`: legt sie wieder an ihren Platz (scheitert danach das Ersetzen der db.json). */
+function replacePhotos(photos: Record<string, string>, dataDir: string, stamp: number): { saved: string | null; undo: () => void } {
+  if (!Object.keys(photos).length) return { saved: null, undo: () => {} }; // alte Sicherung ohne Fotos: die vorhandenen bleiben
   const dir = join(dataDir, 'photos');
   let saved: string | null = null;
   if (existsSync(dir) && readdirSync(dir).length) {
@@ -60,14 +64,17 @@ function replacePhotos(photos: Record<string, string>, dataDir: string, stamp: n
     saved = join(backupDir(dataDir), `vor-wiederherstellung-${stamp}-fotos`);
     renameSync(dir, saved);
   }
+  const undo = () => {
+    rmSync(dir, { recursive: true, force: true });
+    if (saved) renameSync(saved, dir); // bisherige Fotos zurück an ihren Platz
+  };
   try {
     writePhotos(photos, dir);
   } catch (e) {
-    rmSync(dir, { recursive: true, force: true });
-    if (saved) renameSync(saved, dir); // bisherige Fotos zurück an ihren Platz
+    undo();
     throw e;
   }
-  return saved;
+  return { saved, undo };
 }
 
 /** Bisherigen Schlüssel beiseitelegen (passt zur beiseitegelegten db.json), dann den aus der Sicherung übernehmen.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
-import { DEFAULT_PERIODS, canHaveTimetable, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, weekLetter } from './timetable';
+import { DEFAULT_PERIODS, canHaveTimetable, isKidAmong, kidsAmong, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, weekLetter } from './timetable';
 import { mondayKey } from './zone';
 
 describe('Stundenplan', () => {
@@ -87,5 +87,18 @@ describe('A/B-Wochen', () => {
     expect(r).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA, cellsB, abStart: '2026-12-07' } });
     expect(parseTimetable({ periods, cells: cellsA, cellsB: {} })).toMatchObject({ ok: false });
     expect(parseTimetable({ periods, cells: cellsA })).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA } });
+  });
+});
+
+describe('Kinder erst, wenn ein Elternteil verknüpft ist', () => {
+  const today = '2026-12-09';
+  it('neue Einrichtung: nur Platzhalter ⇒ keine Kinder', () => {
+    const all = [{ parent: false }, { parent: false }];
+    expect(kidsAmong(all, today)).toEqual([]);
+    expect(isKidAmong(all[0]!, all, today)).toBe(false);
+  });
+  it('mit Elternteil: die übrigen (nicht Verwandte, nicht volljährig) sind Kinder', () => {
+    const all = [{ name: 'p', parent: true }, { name: 'k' }, { name: 'r', relative: true }];
+    expect(kidsAmong(all, today).map((m) => m.name)).toEqual(['k']);
   });
 });

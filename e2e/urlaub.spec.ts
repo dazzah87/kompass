@@ -42,7 +42,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
-    await expect(page.locator('.plan-item.shared', { hasText: 'Fr 7.5.' })).toBeVisible();
+    await expect(page.locator('.plan-item', { hasText: 'Fr 7.5.' })).toContainText('Nutzer 2'); // Formular schlägt die eigene Person vor
   });
 
   test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {

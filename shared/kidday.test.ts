@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, earnsStars, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -66,12 +66,6 @@ describe('Sterne-Regeln', () => {
     expect(starFor({ memberId: 'a' }, 'b')).toBe('a');
     expect(starFor({ memberId: null }, 'b')).toBe('b');
     expect(starFor({ memberId: null }, undefined)).toBeNull();
-  });
-  it('Sterne sammeln nur Kinder: nicht mit Eltern-Login, nicht volljährig', () => {
-    expect(earnsStars({ parent: false }, '2026-12-08')).toBe(true);
-    expect(earnsStars({ parent: true }, '2026-12-08')).toBe(false);
-    expect(earnsStars({ parent: false, birthday: '2000-01-01' }, '2026-12-08')).toBe(false);
-    expect(earnsStars({ parent: false, birthday: '2018-05-01' }, '2026-12-08')).toBe(true);
   });
 });
 

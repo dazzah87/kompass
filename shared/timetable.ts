@@ -106,3 +106,12 @@ export const samePlan = (a: Pick<Timetable, 'memberId' | 'validFrom'>, b: Pick<T
 /** Bekommt diese Person einen Stundenplan? Nur Kinder: nicht mit Eltern-Login, nicht als Verwandte markiert, nicht volljaehrig (falls Geburtsdatum bekannt). */
 export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday' | 'relative'>, today: string) =>
   !m.parent && !m.relative && !(m.birthday && ageOn(m.birthday, today) >= 18);
+
+/** Kind in dieser Familie? Wie oben, aber erst, wenn jemand als Elternteil verknüpft ist: bei einer neuen Einrichtung
+ *  sind alle Personen Platzhalter und bekommen weder „Mein Tag“ noch Sterne oder Stundenplan angeboten. */
+export const isKidAmong = (m: Pick<Member, 'parent' | 'birthday' | 'relative'>, members: readonly Pick<Member, 'parent'>[], today: string) =>
+  members.some((x) => x.parent) && canHaveTimetable(m, today);
+
+/** Alle Kinder der Familie (leer, solange niemand als Elternteil verknüpft ist) */
+export const kidsAmong = <T extends Pick<Member, 'parent' | 'birthday' | 'relative'>>(members: readonly T[], today: string): T[] =>
+  members.filter((m) => isKidAmong(m, members, today));

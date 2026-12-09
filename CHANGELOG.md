@@ -70,6 +70,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Behoben
+- **Neue Einrichtung:** Platzhalter-Personen zählen erst als Kinder, wenn jemand als Elternteil verknüpft ist (vorher wurden „Mein Tag“, Sterne und Stundenplan für alle angeboten).
+- **Zurückspielen:** Lässt sich die Datenbank nicht ersetzen, kommen auch die bisherigen Fotos zurück an ihren Platz (vorher blieben die Fotos der Sicherung neben dem alten Stand liegen); eigener Test für den Rückweg.
 - **Browser-Tests:** Testlauf, Testserver und Browser rechnen in derselben Zeitzone (vorher auf Rechnern in UTC eine Stunde versetzt, fünf Tests rot); neuer Test für den Abendmodus „Auto“ am Wand-iPad.
 - **Ohne Verbindung gelöscht:** Ein gerade gelöschter Termin taucht nicht mehr kurz aus dem Offline-Speicher wieder auf.
 - **Termin-Formular:** Datumsfeld leeren macht das Ende nicht mehr zu „NaN“.

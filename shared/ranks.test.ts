@@ -16,19 +16,19 @@ describe('rankFor', () => {
   });
   it('reicht über ein Jahr: bei etwa 3 Sternen am Tag grob monatlich eine Stufe', () => {
     const at = (days: number) => rankFor(days * 3).index;
-    expect(at(30)).toBe(3); // erster Monat: schnelle Erfolge (Wanderer, Pfadfinder, Kapitän)
+    expect(at(30)).toBe(3); // erster Monat: schnelle Erfolge (Wanderer, Pfadfinder, Spurenleser)
     expect(at(365)).toBeLessThan(RANKS.length - 1); // nach einem Jahr noch nicht oben
     for (let i = 6; i < RANKS.length; i++) {
       const days = (RANKS[i]!.from - RANKS[i - 1]!.from) / 3;
       expect(days).toBeGreaterThanOrEqual(20); expect(days).toBeLessThanOrEqual(150);
     }
   });
-  it('danach endlos: Weltentdecker 2, 3 …, immer mit nächstem Ziel; Unsinn ⇒ 0', () => {
+  it('danach endlos: Weltraumentdecker 2, 3 …, immer mit nächstem Ziel; Unsinn ⇒ 0', () => {
     const top = RANKS[RANKS.length - 1]!.from;
-    expect(rankFor(top)).toMatchObject({ rank: { name: 'Weltentdecker' }, next: { name: 'Weltentdecker 2', from: top + ENDLESS_STEP } });
-    expect(rankFor(top + ENDLESS_STEP + 1)).toMatchObject({ index: RANKS.length, rank: { name: 'Weltentdecker 2' }, toNext: ENDLESS_STEP - 1 });
-    expect(rankFor(top + 3 * ENDLESS_STEP).rank.name).toBe('Weltentdecker 4');
-    expect(promotion(top + ENDLESS_STEP - 1, top + ENDLESS_STEP)?.name).toBe('Weltentdecker 2');
+    expect(rankFor(top)).toMatchObject({ rank: { name: 'Weltraumentdecker' }, next: { name: 'Weltraumentdecker 2', from: top + ENDLESS_STEP } });
+    expect(rankFor(top + ENDLESS_STEP + 1)).toMatchObject({ index: RANKS.length, rank: { name: 'Weltraumentdecker 2' }, toNext: ENDLESS_STEP - 1 });
+    expect(rankFor(top + 3 * ENDLESS_STEP).rank.name).toBe('Weltraumentdecker 4');
+    expect(promotion(top + ENDLESS_STEP - 1, top + ENDLESS_STEP)?.name).toBe('Weltraumentdecker 2');
     expect(rankFor(-3).index).toBe(0);
     expect(rankFor(Number.NaN).index).toBe(0);
   });
@@ -65,7 +65,7 @@ describe('rankPath', () => {
   it('nach der letzten festen Stufe geht der Weg mit einer weiteren weiter', () => {
     const p = rankPath(RANKS[RANKS.length - 1]!.from + ENDLESS_STEP + 3);
     expect(p).toHaveLength(RANKS.length + 2);
-    expect(p.at(-2)).toMatchObject({ state: 'here', rank: { name: 'Weltentdecker 2' } });
-    expect(p.at(-1)).toMatchObject({ state: 'next', rank: { name: 'Weltentdecker 3' }, toGo: ENDLESS_STEP - 3 });
+    expect(p.at(-2)).toMatchObject({ state: 'here', rank: { name: 'Weltraumentdecker 2' } });
+    expect(p.at(-1)).toMatchObject({ state: 'next', rank: { name: 'Weltraumentdecker 3' }, toGo: ENDLESS_STEP - 3 });
   });
 });

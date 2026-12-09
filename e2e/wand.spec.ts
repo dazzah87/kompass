@@ -101,7 +101,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const map = page.getByRole('dialog', { name: 'Meine Expedition' });
     await expect(map.locator('.rank-map li')).toHaveCount(12);
     await expect(map.locator('.rank-map .here')).toHaveCount(1);
-    await expect(map.getByRole('button', { name: /Astronaut\. Noch/ })).toBeVisible();
+    await expect(map.getByRole('button', { name: /Astronaut\. Dafür brauchst du/ })).toBeVisible();
     await map.getByRole('button', { name: 'Schließen' }).click();
     await expect(map).toHaveCount(0);
     // Fokus zurück auf der Stufe: nur ihr eigener Rand in Personenfarbe, kein zweiter dunkler Rahmen

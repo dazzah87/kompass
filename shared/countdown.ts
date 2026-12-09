@@ -39,9 +39,6 @@ export function countdowns(events: Ev[], memberId: string, today: string, max = 
 /** Kindgerecht: „heute!“, „morgen!“, „übermorgen!“, „noch 3-mal schlafen“ („übermorgen“ verstehen Kinder ab etwa 5) */
 export const sleepsLabel = (n: number) => (n === 0 ? 'heute!' : n === 1 ? 'morgen!' : n === 2 ? 'übermorgen!' : `noch ${n}-mal schlafen`);
 
-/** Bis zu zwei Wochen ein Mond je Nacht zum Abzählen (Abstände schätzen Kinder erst ab etwa 7 Jahren sicher) */
-export const MOONS_UP_TO = 14;
-
 /** Zum Vorlesen: „Noch 3-mal schlafen bis Urlaub Ostsee.“ */
 export const countdownText = (list: Countdown[]) =>
   list.map((c) => (c.sleeps === 0 ? `Heute: ${c.title}!` : c.sleeps === 1 ? `Morgen: ${c.title}!` : c.sleeps === 2 ? `Übermorgen: ${c.title}!`

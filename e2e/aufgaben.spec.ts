@@ -139,6 +139,7 @@ test.describe('Aufgaben & Listen', () => {
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
     await page.waitForTimeout(950);
     await page.screenshot({ path: 'test-results/mein-tag-ipad.png' });
+    expect(await day.locator('.kid-card.done').first().evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset'); // erledigt: Rand bleibt
     await day.locator('.kid-card.done').first().click(); // zurück, damit andere Tests den Stand behalten
     await expect(day.locator('.kid-stars')).toContainText(String(before));
     await day.getByRole('button', { name: 'Schließen' }).click();

@@ -28,7 +28,7 @@
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */
   /* rund mit weißem Rand, Haarlinie und Schatten: hebt sich ab und sieht drückbar aus (auch auf hellem Papier am iPhone) */
-  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto; background: var(--brass); color: #1d1606;
+  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto; background: var(--brass); color: var(--on-brass);
   display: grid; place-items: center; border: 3px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 8px 20px rgb(0 0 0 / 0.28), 0 2px 5px rgb(0 0 0 / 0.16);
 }
@@ -64,7 +64,7 @@
 .hdr-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 var(--space-2); flex: none; }
 /* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – voll in Messing wie der Neu-Knopf und der Ring im Logo:
    fällt auf, ohne Rot (Rot steht für Löschen bzw. markiert nur den heutigen Tag, nie einen Knopf). Dunkle Schrift wie im Neu-Knopf (≈ 8:1) */
-.ctl.hl { color: #1d1606; background: var(--brass); border-color: transparent; box-shadow: var(--shadow-sm); }
+.ctl.hl { color: var(--on-brass); background: var(--brass); border-color: transparent; box-shadow: var(--shadow-sm); }
 .ctl svg { flex: none; }
 .ctl {
   flex: none;
@@ -193,7 +193,7 @@
 }
 
 /* Ruhemodus nachts: schwarz (OLED dunkel), gedaempfte Messing-Uhr, kein Rot */
-.quiet { position: fixed; inset: 0; z-index: var(--z-top); background: #000; color: #b89a5c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); cursor: pointer; animation: quiet-in 1.2s ease-out; }
+.quiet { position: fixed; inset: 0; z-index: var(--z-top); background: #000; color: var(--quiet-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); cursor: pointer; animation: quiet-in 1.2s ease-out; }
 .quiet-time { font-size: min(26vw, 260px); font-weight: var(--fw-light); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.55; }
 .quiet-date { font-size: var(--fs-4xl); opacity: 0.4; }
 .quiet-next { margin-top: var(--space-14); font-size: var(--fs-4xl); opacity: 0.5; max-width: 80vw; text-align: center; }

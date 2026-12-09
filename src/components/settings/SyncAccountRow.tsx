@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { plain } from '../../../shared/problems';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, LogIn, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, LogIn, RefreshCw, Trash2 } from 'lucide-react';
 import type { SyncAccount } from '../../../shared/types';
 import { api } from '../../api';
 import { fmt } from '../../lib/date';
@@ -33,7 +33,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
         <div className="grow">
           <b className="ellipsis">{a.email}</b>
           <span className="hint">{PROVIDER_NAME[a.provider]} · lesen & schreiben{a.lastSync && ` · ${fmt(new Date(a.lastSync), 'HH:mm')}`}</span>
-          {error && <span className="hint err-text">⚠ {error}</span>}
+          {error && <span className="hint err-text"><AlertTriangle size={14} className="err-ico" aria-hidden /> {error}</span>}
         </div>
         <button className="btn ghost icon sm-icon" aria-label="Kalender auswählen" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</button>
         <button className="btn ghost icon sm-icon" aria-label="Konto trennen" onClick={remove}><Trash2 size={17} /></button>

@@ -42,6 +42,11 @@
   /* Logo-Farben gelten in jedem Thema gleich (nie in [data-theme] ueberschreiben) */
   --needle: #d2483b;
   --needle-s: #eef3f1;
+  /* Feste Werte, in jedem Design gleich: Petrol der Marke, Schrift auf Messing, Schleier hinter Fenstern, Uhr im Ruhemodus (schwarzer Grund) */
+  --petrol: #17414a;
+  --on-brass: #1d1606;
+  --scrim: rgb(12 23 26 / 0.45);
+  --quiet-text: #b89a5c;
 }
 
 [data-theme='light'] {

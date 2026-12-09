@@ -4,18 +4,18 @@
 .u-m-0 { margin: 0 !important; }
 .u-mt-0 { margin-top: 0 !important; }
 .u-mb-0 { margin-bottom: 0 !important; }
-.u-mt-n2 { margin-top: calc(-1 * var(--space-2)) !important; }
-.u-mt-n4 { margin-top: calc(-1 * var(--space-4)) !important; }
-.u-mt-3 { margin-top: var(--space-3) !important; }
-.u-mt-4 { margin-top: var(--space-4) !important; }
-.u-mt-5 { margin-top: var(--space-5) !important; }
-.u-mt-7 { margin-top: var(--space-7) !important; }
-.u-mt-8 { margin-top: var(--space-8) !important; }
-.u-mb-3 { margin-bottom: var(--space-3) !important; }
-.u-mb-4 { margin-bottom: var(--space-4) !important; }
-.u-mb-6 { margin-bottom: var(--space-6) !important; }
-.u-mb-8 { margin-bottom: var(--space-8) !important; }
-.u-my-5 { margin-block: var(--space-5) !important; }
+.u-mt-n2 { margin-top: calc(-1 * var(--space-xs)) !important; }
+.u-mt-n4 { margin-top: calc(-1 * var(--space-sm)) !important; }
+.u-mt-3 { margin-top: var(--space-sm) !important; }
+.u-mt-4 { margin-top: var(--space-sm) !important; }
+.u-mt-5 { margin-top: var(--space-md) !important; }
+.u-mt-7 { margin-top: var(--space-lg) !important; }
+.u-mt-8 { margin-top: var(--space-lg) !important; }
+.u-mb-3 { margin-bottom: var(--space-sm) !important; }
+.u-mb-4 { margin-bottom: var(--space-sm) !important; }
+.u-mb-6 { margin-bottom: var(--space-md) !important; }
+.u-mb-8 { margin-bottom: var(--space-lg) !important; }
+.u-my-5 { margin-block: var(--space-md) !important; }
 
 .u-fs-sm { font-size: var(--fs-sm) !important; }
 .u-fs-base { font-size: var(--fs-base) !important; }
@@ -33,8 +33,8 @@
 .u-flex { display: flex !important; }
 .u-wrap { flex-wrap: wrap !important; }
 .u-nowrap { flex-wrap: nowrap !important; }
-.u-gap-5 { gap: var(--space-5) !important; }
-.u-gap-6 { gap: var(--space-6) !important; }
+.u-gap-5 { gap: var(--space-md) !important; }
+.u-gap-6 { gap: var(--space-md) !important; }
 .u-jc-center { justify-content: center !important; }
 .u-jc-end { justify-content: flex-end !important; }
 .u-cols-2 { grid-template-columns: 1fr 1fr !important; }

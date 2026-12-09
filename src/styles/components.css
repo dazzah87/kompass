@@ -1,17 +1,17 @@
 /* ===== Grundbausteine: Karten, Zeilen, Knöpfe, Avatare ============== */
 /* Design-Werte (Abstand, Rundung, Schrift) stehen in theme.css – hier nur var(--…) verwenden. */
 /* ===== Karten (Aufgaben, Listen, Einstellungen) ===================== */
-.board { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: var(--space-6); overflow-x: auto; padding-top: var(--space-2); }
-.card { background: var(--soft); border-radius: var(--radius-xl); padding: var(--space-8); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); margin-bottom: var(--space-6); }
+.board { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: var(--space-md); overflow-x: auto; padding-top: var(--space-xs); }
+.card { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-lg); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
 .card-head > .grow { min-width: 0; }
 .card-head h2 { margin: 0; font-size: var(--fs-3xl); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-head .sub { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
 .card .scroll { flex: 1; min-height: 0; }
-.empty { color: var(--muted); text-align: center; padding: var(--space-13) var(--space-4); font-size: var(--fs-base); }
+.empty { color: var(--muted); text-align: center; padding: var(--space-2xl) var(--space-sm); font-size: var(--fs-base); }
 .item {
-  display: flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-xl); min-height: 58px;
-  background: var(--app); margin-bottom: var(--space-4); box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-sm); border-radius: var(--radius-md); min-height: 58px;
+  background: var(--app); margin-bottom: var(--space-sm); box-shadow: var(--shadow-sm);
 }
 .check {
   width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--cr); flex: none; display: grid; place-items: center;
@@ -23,32 +23,32 @@
 .item .txt { flex: 1; font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
 .item.done .txt { text-decoration: line-through; color: var(--muted); }
 .item.done { opacity: 0.65; box-shadow: none; }
-.item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); margin-top: var(--space-1); }
+.item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-hair) var(--space-sm); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); margin-top: var(--space-hair); }
 /* Angaben als Ganzes umbrechen (schmale Spalten), nie mitten im Wort */
 .item .meta > span { white-space: nowrap; }
-.item .meta .who { display: inline-flex; align-items: center; gap: var(--space-2); } /* Person: Bild (Foto, sonst Symbol) + Name */
+.item .meta .who { display: inline-flex; align-items: center; gap: var(--space-xs); } /* Person: Bild (Foto, sonst Symbol) + Name */
 .item .meta .who .avatar { border-width: 1px; }
 /* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
-.item-wrap { position: relative; margin-bottom: var(--space-4); }
+.item-wrap { position: relative; margin-bottom: var(--space-sm); }
 .item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform 0.2s ease; }
 .item-wrap > .item.swiping { transition: none; }
-.item-del { position: absolute; inset: 0; border-radius: var(--radius-xl); display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding-right: var(--space-9);
+.item-del { position: absolute; inset: 0; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); padding-right: var(--space-xl);
   font-weight: var(--fw-bold); color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--app)); }
 .item-wrap.armed .item-del { background: var(--danger); color: var(--on-danger); }
-.sep { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: var(--space-7) var(--space-2) var(--space-4); }
-.addbar { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-5); }
-.addbar input { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-xl); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-7); }
+.sep { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: var(--space-lg) var(--space-xs) var(--space-sm); }
+.addbar { display: flex; gap: var(--space-sm); align-items: center; margin-top: var(--space-md); }
+.addbar input { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-lg); }
 .addbar input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--pill); }
 
-.btn { height: 48px; padding: 0 var(--space-10); border-radius: var(--radius-xl); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); display: inline-flex; align-items: center; gap: var(--space-4); justify-content: center; white-space: nowrap; }
+.btn { height: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); display: inline-flex; align-items: center; gap: var(--space-sm); justify-content: center; white-space: nowrap; }
 .btn.ghost { background: var(--soft); color: var(--text); }
 .card .btn.ghost { background: var(--app); }
 .only-compact { display: none !important; }
 .btn.danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
 .btn:disabled { opacity: 0.4; }
-.btn.sm { height: 38px; padding: 0 var(--space-7); font-size: var(--fs-md); border-radius: var(--radius-lg); }
+.btn.sm { height: 38px; padding: 0 var(--space-lg); font-size: var(--fs-md); border-radius: var(--radius-md); }
 /* Wiederholen-Knopf neben dem Eingabefeld: schmaler */
-.btn.sm.repeat-btn { padding: 0 var(--space-5); }
+.btn.sm.repeat-btn { padding: 0 var(--space-md); }
 .btn.icon { width: 48px; padding: 0; }
 
 .avatar {
@@ -56,7 +56,7 @@
   font-size: calc(var(--s, 32px) * 0.56); background: color-mix(in srgb, var(--c, var(--family)) 80%, var(--app)); border: 3px solid transparent;
 }
 .avatar.on { border-color: var(--cr); }
-.member-pick { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.member-pick { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
 /* Gewählt = Ring + Haken (nicht über Deckkraft: blasse Personen hatten nur 1,3–2,5:1 Kontrast) */
 .member-pick .avatar { position: relative; }
 .member-pick .avatar.on::after { content: '✓'; position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%;
@@ -82,7 +82,7 @@ a.btn { text-decoration: none; }
   .col-foot .tpl-open .tpl-l { display: none; }
 }
 @container (max-width: 250px) {
-  .item { gap: var(--space-4); padding-left: var(--space-3); }
+  .item { gap: var(--space-sm); padding-left: var(--space-sm); }
   .check { width: 40px; height: 40px; }
   .item .txt { font-size: var(--fs-lg); }
   .item .del { width: 34px; }
@@ -96,12 +96,12 @@ a.btn { text-decoration: none; }
 .initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: -0.01em; }
 
 /* Routinen (Morgen/Abend): Auswahl über der Tafel, noch nicht erschienene Aufgaben blass, Hinweis „ab 18:00“ */
-.routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-3); }
+.routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-sm); }
 .routine-bar button { white-space: nowrap; }
 .item.later { opacity: 0.55; }
-.routine-later { width: 100%; height: auto; min-height: 44px; padding: var(--space-3) var(--space-5); margin-top: var(--space-3); color: var(--muted); white-space: normal; text-align: left; }
+.routine-later { width: 100%; height: auto; min-height: 44px; padding: var(--space-sm) var(--space-md); margin-top: var(--space-sm); color: var(--muted); white-space: normal; text-align: left; }
 .routine-later > span { display: flex; flex-direction: column; min-width: 0; }
 .routine-later small { font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
-.routine-row { gap: var(--space-4); flex-wrap: wrap; }
+.routine-row { gap: var(--space-sm); flex-wrap: wrap; }
 .routine-row > .field { min-width: 8em; margin: 0; }
 .routine-row input[type='time'] { min-height: 44px; }

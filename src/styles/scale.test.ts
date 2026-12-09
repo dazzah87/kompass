@@ -17,6 +17,13 @@ describe('Design-Skala', () => {
     const off = decls.filter((d) => /^(padding|margin|gap|row-gap|column-gap|border-radius)/.test(d.prop) && px(d.value).some((n) => n > 1));
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
   });
+  it('nur die Stufen aus theme.css (4-px-Raster, drei Rundungen)', () => {
+    const theme = readFileSync(new URL('theme.css', dir), 'utf8');
+    const defined = new Set([...theme.matchAll(/(--(?:space|radius)-[a-z0-9]+)\s*:/g)].map((m) => m[1]));
+    const used = new Set(files.concat('theme.css').flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/var\((--(?:space|radius)-[a-z0-9]+)\)/g)].map((m) => m[1])));
+    expect([...used].filter((v) => !defined.has(v))).toEqual([]);
+    expect([...defined].sort()).toEqual(['--radius-lg', '--radius-md', '--radius-sm', '--space-2xl', '--space-3xl', '--space-hair', '--space-lg', '--space-md', '--space-sm', '--space-xl', '--space-xs']);
+  });
   it('Textgrößen nur über --fs-* (große Anzeigen ab 30px ausgenommen)', () => {
     const off = decls.filter((d) => d.prop === 'font-size' && px(d.value).some((n) => n < 30));
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);

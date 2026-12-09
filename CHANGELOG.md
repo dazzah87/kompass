@@ -26,6 +26,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Designsystem – Abstände und Rundungen:** Abstände im 4-px-Raster (7 Stufen plus Haarlinie statt 14), Rundungen in drei Stufen (6, 14, 20 px statt 8). Wirkt etwas luftiger, Karten und Knöpfe behalten ihre Rundung.
 - **Designsystem – feste Farben benannt:** Schrift auf Messing, Schleier hinter Fenstern (jetzt Petrol-Schwarz statt Blaugrau), Uhr im Ruhemodus und Petrol stehen als Werte in `theme.css`. Fehler bei Kalendern in den Einstellungen zeigen ein Warn-Symbol statt ⚠; Regel für Emojis in `docs/GUIDELINES.md`.
 - **Woche:** Ein Termin, der in einem laufenden beginnt, liegt wieder ganz sichtbar darüber – vorher verdeckte der angehobene laufende Termin den Anfang des Titels.
 - **Monat:** In vollen Kacheln liegt der Balken mehrtägiger Termine nicht mehr über dem ersten Eintrag des Tages.

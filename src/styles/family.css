@@ -1,51 +1,51 @@
 /* Wichtige Nummern und Belohnungen. Notfall in Messing (Rot bleibt für Heute/Jetzt). */
-.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-lg); color: var(--muted); flex: none; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--muted); flex: none; }
 
 /* Nummern */
-.contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-8); }
-.contact-group h2 { margin: 0 0 var(--space-4); font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
-.contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--space-5); }
-.contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-lg); padding-bottom: var(--space-lg); }
+.contact-group h2 { margin: 0 0 var(--space-sm); font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--space-md); }
+.contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
-.contact-card { display: flex; align-items: flex-start; gap: var(--space-6); padding: var(--space-7) var(--space-8); border-radius: var(--radius-xl); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
-.contact-card .grow { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.contact-card { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg) var(--space-lg); border-radius: var(--radius-md); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
+.contact-card .grow { display: flex; flex-direction: column; gap: var(--space-hair); min-width: 0; }
 .contact-ico { font-size: var(--fs-6xl); line-height: 1.2; flex: none; }
-.contact-pen { flex: none; color: var(--muted); margin-top: var(--space-2); }
-.contact-line { display: flex; gap: var(--space-3); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
-.contact-line svg { flex: none; margin-top: var(--space-1); color: var(--muted); }
+.contact-pen { flex: none; color: var(--muted); margin-top: var(--space-xs); }
+.contact-line { display: flex; gap: var(--space-sm); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.contact-line svg { flex: none; margin-top: var(--space-hair); color: var(--muted); }
 .contact-card b { font-size: var(--fs-lg); }
 .contact-phone { font-size: var(--fs-3xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .contact-card small { color: var(--muted); font-weight: var(--fw-semibold); }
 .contact-group.emergency .contact-card { box-shadow: inset 4px 0 0 var(--brass); }
-.contacts-empty { align-items: center; gap: var(--space-4); }
-.icon-pick { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.icon-pick .chip-btn.emoji { font-size: var(--fs-4xl); min-width: 44px; padding: 0 var(--space-3); }
+.contacts-empty { align-items: center; gap: var(--space-sm); }
+.icon-pick { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.icon-pick .chip-btn.emoji { font-size: var(--fs-4xl); min-width: 44px; padding: 0 var(--space-sm); }
 
 /* Belohnungen: Einlösen (Kind) */
-.reward-head { display: flex; align-items: center; gap: var(--space-5); margin-bottom: var(--space-6); }
+.reward-head { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
 .reward-balance { font-size: var(--fs-5xl); font-weight: var(--fw-heavy); }
-.reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-5); }
-.reward-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-7) var(--space-5); border-radius: var(--radius-xl);
+.reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-md); }
+.reward-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg) var(--space-md); border-radius: var(--radius-md);
   background: var(--soft); text-align: center; font-weight: var(--fw-bold); min-height: 130px; justify-content: center; }
 .reward-card .pic { font-size: 40px; line-height: 1.1; }
 .reward-card .cost { font-size: var(--fs-base); color: var(--muted); }
 .reward-card:disabled, .reward-card[aria-disabled="true"] { opacity: 0.45; }
 .reward-card .need { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
-.reward-pending { margin-top: var(--space-7); display: flex; flex-direction: column; gap: var(--space-3); }
-.reward-pending .note { margin: 0; display: flex; align-items: center; gap: var(--space-4); }
+.reward-pending { margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.reward-pending .note { margin: 0; display: flex; align-items: center; gap: var(--space-sm); }
 
 /* Belohnungen: Eltern */
-.reward-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-.reward-row input { min-width: 0; height: 44px; padding: 0 var(--space-5); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
+.reward-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--line); }
+.reward-row input { min-width: 0; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
 .reward-row input:focus { border-color: var(--pill); }
 .reward-row .icon-in { width: 52px; text-align: center; font-size: var(--fs-3xl); }
 .reward-row .cost-in { width: 76px; }
-.presets { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.kid-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); margin: var(--space-9) 0 var(--space-2); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+.kid-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-md); margin: var(--space-xl) 0 var(--space-xs); }
 .kid-actions .kid-more { margin: 0; }
 /* iPhone: Kopf von „Mein Tag“ mit Vorlese-Knopf – Titel bleibt einzeilig */
 @media (max-width: 760px) {
-  .kid-head { gap: var(--space-4); }
+  .kid-head { gap: var(--space-sm); }
   .kid-face { width: 44px; height: 44px; font-size: var(--fs-5xl); }
   .kid-head h2 { font-size: var(--fs-4xl); white-space: nowrap; }
   .kid-head .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -54,24 +54,24 @@
 }
 
 /* Eltern-PIN: Tastenfeld (große Tasten, Ziffern gemischt), Punkte, Eltern-Modus oben rechts */
-.pin-hint { display: flex; align-items: center; gap: var(--space-3); margin-top: calc(-1 * var(--space-2)); }
-.pin-dots { display: flex; justify-content: center; gap: var(--space-6); margin: var(--space-7) 0; }
+.pin-hint { display: flex; align-items: center; gap: var(--space-sm); margin-top: calc(-1 * var(--space-xs)); }
+.pin-dots { display: flex; justify-content: center; gap: var(--space-md); margin: var(--space-lg) 0; }
 .pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); }
 .pin-dots span.req { border-color: var(--muted); }
 .pin-dots span.on { background: var(--pill); border-color: var(--pill); }
-.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); max-width: 300px; margin: 0 auto; }
-.pin-pad button { height: 64px; border-radius: var(--radius-xl); background: var(--soft); font-size: var(--fs-5xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 300px; margin: 0 auto; }
+.pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-5xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
 .pin-pad .pin-del { color: var(--muted); }
 .pin-pad .pin-ok { background: var(--pill); color: var(--pill-text); font-size: var(--fs-3xl); }
 .pin-pad .pin-ok:disabled { opacity: 0.35; }
-.parent-chip { height: 44px; padding: 0 var(--space-6); border-radius: var(--radius-3xl); display: flex; align-items: center; gap: var(--space-3); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .parent-chip.on { background: var(--brass); color: var(--on-brass); }
-.pin-in { width: 140px; height: 44px; padding: 0 var(--space-6); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
+.pin-in { width: 140px; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
 .pin-in::placeholder { letter-spacing: 0; }
 
 /* „Mein Tag“: Countdown für Vorfreude */
-.kid-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin-bottom: var(--space-6); }
-.soon-card { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-5) var(--space-7); border-radius: var(--radius-xl); background: var(--app);
+.kid-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md); }
+.soon-card { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); background: var(--app);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cr) 45%, transparent); /* Rand wie die Stufe: Felder abgegrenzt, leiser als offene Aufgaben (3 px) */ }
 .soon-card .pic { font-size: 34px; }
 .soon-card .grow { display: flex; flex-direction: column; min-width: 0; }

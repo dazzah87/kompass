@@ -9,7 +9,7 @@ export const MAX_BYTES = 2_500_000;
 export const MAX_AGE_MS = 30 * 86_400_000;
 
 /** Erster Teil des Abfrage-Schlüssels ⇒ behalten? */
-const KEEP = new Set(['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars', 'meals']);
+const KEEP = new Set(['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars']);
 /** Ohne diese startet die App nicht – kommen immer zuerst */
 const FIRST = new Set(['auth', 'settings', 'members']);
 

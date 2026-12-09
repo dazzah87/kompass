@@ -17,7 +17,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 
 ## Endpunkte
 
-> **Wand-iPad (Kinder):** Termine anlegen/ändern/löschen, Aufgaben ändern, Essensplan, Aufräumen und Eltern-Bereiche antworten ohne Eltern-Modus mit `403 {error, pin: true}` – die App fragt dann nach der Eltern-PIN (`POST /pin/unlock`) und wiederholt die Aktion. Jede erfolgreiche Änderung im Eltern-Modus verlängert ihn wieder auf 2 Minuten; die Antwort trägt dann den Kopf `X-Parent-Left` (Restzeit in ms), damit die App die Anzeige nachzieht.
+> **Wand-iPad (Kinder):** Termine anlegen/ändern/löschen, Aufgaben ändern, Aufräumen und Eltern-Bereiche antworten ohne Eltern-Modus mit `403 {error, pin: true}` – die App fragt dann nach der Eltern-PIN (`POST /pin/unlock`) und wiederholt die Aktion. Jede erfolgreiche Änderung im Eltern-Modus verlängert ihn wieder auf 2 Minuten; die Antwort trägt dann den Kopf `X-Parent-Left` (Restzeit in ms), damit die App die Anzeige nachzieht.
 
 | Methode | Pfad | Rolle | Zweck |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/admin/backup` | Admin | Sicherung am zweiten Ort: `{configured, dir, lastOkAt, lastError, saveError, localError, restoredFrom}` (`saveError` = db.json ließ sich zuletzt nicht speichern; `localError` = tägliche Sicherung in `data/backups` schlug fehl; `restoredFrom` = beim Start aus dieser Sicherung geladen; eingerichtet über `BACKUP_DIR`/`BACKUP_PASSWORD` in `.env`) |
 | GET | `/admin/status` | Admin | Zustand: `{localBackupAt, devices: [{id, user, role, device, lastSeenAt, app, current}]}` (`localBackupAt` = letzte tägliche Sicherung in `data/backups`; `devices` = angemeldete Browser ohne API-Schlüssel, `app` = gemeldeter App-Stand „0.3.0+7a15a02“ aus dem Header `X-Kompass-App`, `null` = noch nicht gemeldet) |
 | GET/PUT | `/settings` | alle (Display: nur `theme`) | Familien-Einstellungen; `autoHidden` (nur lesbar): von Kompass ausgeblendete Bereiche mit Tag |
-| POST | `/usage` | alle | Bereich geöffnet `{feature}` (`shopping`/`mealPlanner`/`school`/`contacts`/`vacation`) – zählt als benutzt; vier Wochen ohne ⇒ Kompass schaltet ihn aus |
+| POST | `/usage` | alle | Bereich geöffnet `{feature}` (`shopping`/`school`/`contacts`/`vacation`) – zählt als benutzt; vier Wochen ohne ⇒ Kompass schaltet ihn aus |
 | GET/POST/PATCH/DELETE | `/members[/:id]` | Eltern | Personen `{name, emoji, color, birthday?, vacationDays?, relative?}` (`relative` = Verwandte, z. B. Großeltern: zählt nie als Kind, `false` entfernt; `vacationDays` = Urlaubstage im Jahr 1–100, `0` = nicht verfolgen); `birthday` = `YYYY-MM-DD` (nicht in der Zukunft, `""` löscht) ⇒ Geburtstage erscheinen jährlich als Termine (`origin: "birthday"`, „🎂 Name wird N“) |
 | GET/POST/PATCH/DELETE | `/calendars[/:id]` | Eltern | Kalender-Konten `{provider, account, url, memberId, memberIds}` (max. 5/Person; `memberId` = wo eingeordnet, `memberIds` = für wen die Termine sind, leer = Familie) |
 | POST | `/calendars/test` · `/calendars/refresh` | Eltern / alle | Link prüfen, neu abgleichen |
@@ -73,8 +73,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS` |
-| GET | `/search?q=…` | alle | `{events, todos, meals}` |
-| GET/PUT | `/meals` · `/meals/:date/:slot` | alle | Essensplan |
+| GET | `/search?q=…` | alle | `{events, todos}` |
 | GET | `/stream` | alle | Server-Sent Events: `hello` beim Start, `change` mit Bereich (`todos`, `events`, …), `ping` alle 25 s (Herzschlag) |
 | GET/POST/PATCH/DELETE | `/users[/:id]`, POST `/users/:id/revoke` | Admin | Logins |
 | GET | `/admin/export` | Admin | JSON-Sicherung (ohne Passwörter) |

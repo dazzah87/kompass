@@ -3,7 +3,7 @@
 import type { Settings } from './settings-types.ts';
 
 /** Bereiche, die sich selbst ausblenden. Wetter nicht: es steht nur in der Kopfzeile und wird nie „geöffnet“. */
-export const AUTO_FEATURES = ['shopping', 'mealPlanner', 'school', 'contacts', 'vacation'] as const;
+export const AUTO_FEATURES = ['shopping', 'school', 'contacts', 'vacation'] as const;
 export type AutoFeature = (typeof AUTO_FEATURES)[number];
 
 /** Zuletzt benutzt je Bereich (Tag YYYY-MM-DD) */
@@ -31,5 +31,5 @@ export function unusedFeatures(features: Settings['features'], use: FeatureUse, 
 
 /** Bereich, der zu einer Ansicht gehört (Öffnen = Benutzen); Kalender, Aufgaben, Listen gehören zu keinem */
 export function featureOfView(view: string): AutoFeature | null {
-  return view === 'meals' ? 'mealPlanner' : view === 'school' ? 'school' : view === 'contacts' ? 'contacts' : view === 'vacation' ? 'vacation' : null;
+  return view === 'school' ? 'school' : view === 'contacts' ? 'contacts' : view === 'vacation' ? 'vacation' : null;
 }

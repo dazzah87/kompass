@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Entfernt
+- **Essensplaner:** Bereich „Essen“, sein Schalter unter Einstellungen → Allgemein und die Treffer in der Suche sind weg. Gespeicherte Mahlzeiten werden beim Update gelöscht (die Sicherung „vor-update“ enthält sie noch). Die Einkaufsliste bleibt unverändert.
+
 ### Neu
 - **To-Do für mehrere:** In der To-Do-Liste lässt sich ein Eintrag mehreren Personen geben (bei „Für wen?“ einfach mehrere antippen). Die Zeile zeigt alle Gesichter und Namen, der Personen-Filter und die Erinnerungen berücksichtigen jede davon. Aufgaben mit Sternen bleiben bei einer Person.
 - **„Mein Tag“ – „Alles geschafft“ leise:** Beim Abhaken der letzten Aufgabe regnet es nur noch Sterne, das Lob wird nicht mehr laut gesprochen (der Knopf „Vorlesen“ sagt es weiterhin). Mehr Bewegung: Beim Abhaken hüpft das Bild und der Haken springt herein, der Stern oben funkelt ab und zu, das Stufen-Symbol schwebt leicht (alles aus bei „Bewegung reduzieren“).

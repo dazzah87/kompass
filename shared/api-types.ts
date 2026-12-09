@@ -1,5 +1,5 @@
 // Antworten und Eingaben der REST-API, die keine eigenen Daten sind. Ueber shared/types.ts erreichbar.
-import type { CalendarEvent, LocalEvent, Meal, Settings, Timetable, Todo } from './types.ts';
+import type { CalendarEvent, LocalEvent, Settings, Timetable, Todo } from './types.ts';
 
 /** Teil-Aenderung, auch fuer verschachtelte Objekte (z. B. Einstellungen) */
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -56,5 +56,4 @@ export interface FeedTestResult {
 export interface SearchResult {
   events: CalendarEvent[];
   todos: Todo[];
-  meals: Meal[];
 }

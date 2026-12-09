@@ -1,6 +1,6 @@
 // Einträge der Leiste – eine Liste für iPad (Leiste links) und iPhone (unten).
 // Am iPhone passen nur vier Bereiche nebeneinander: der Rest steht dort unter „Mehr“.
-import { Apple, Backpack, CalendarDays, CircleCheckBig, ClipboardList, Phone, Plane } from 'lucide-react';
+import { Backpack, CalendarDays, CircleCheckBig, ClipboardList, Phone, Plane } from 'lucide-react';
 import type { Settings } from '../../shared/settings';
 import type { View } from '../ctx';
 
@@ -17,7 +17,6 @@ export function navItems(settings: Settings, showSchool: boolean): NavItem[] {
     { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
     { v: 'lists', label: 'Listen', icon: ClipboardList },
     // Einschaltbares (Einstellungen → Allgemein) – Code bleibt, auch wenn aus
-    ...(settings.features.mealPlanner ? [{ v: 'meals' as View, label: 'Essen', icon: Apple }] : []),
     ...(settings.features.vacation ? [{ v: 'vacation' as View, label: 'Urlaub', icon: Plane }] : []),
     ...(settings.features.contacts ? [{ v: 'contacts' as View, label: 'Nummern', icon: Phone }] : []),
   ];

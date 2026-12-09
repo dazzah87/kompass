@@ -8,7 +8,7 @@ describe('usageToReport', () => {
     const s = mem();
     expect(usageToReport('contacts', '2026-12-09', s)).toBe('contacts');
     expect(usageToReport('contacts', '2026-12-09', s)).toBeNull();
-    expect(usageToReport('meals', '2026-12-09', s)).toBe('mealPlanner');
+    expect(usageToReport('vacation', '2026-12-09', s)).toBe('vacation');
     expect(usageToReport('contacts', '2026-12-10', s)).toBe('contacts');
   });
 

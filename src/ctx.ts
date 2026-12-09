@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { CalView, CalendarEvent, Member, Settings, TodoList, User } from '../shared/types';
 import type { DevicePrefs } from './lib/prefs';
 
-export type View = 'calendar' | 'school' | 'chores' | 'lists' | 'meals' | 'vacation' | 'contacts' | 'settings';
+export type View = 'calendar' | 'school' | 'chores' | 'lists' | 'vacation' | 'contacts' | 'settings';
 export type EventDraft = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
 export type Toast = { text: string; undo?: () => void };
 

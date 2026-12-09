@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { ACCOUNT_STALE_MS, backupProblem, findProblems, plain, STALE_MS } from './problems.ts';
+import { ACCOUNT_STALE_MS, backupProblem, findProblems, kindFromText, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
 const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
-const cal = (p: Partial<CalendarSource>): CalendarSource => ({ id: 'c1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true, lastSync: iso(60_000), lastError: null, ...p });
-const acc = (p: Partial<SyncAccount>): SyncAccount => ({ id: 'a1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: iso(60_000), lastError: null, ...p });
+const cal = (p: Partial<CalendarSource>): CalendarSource => ({ id: 'c1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true, lastSync: iso(60_000), lastError: null, lastErrorKind: null, ...p });
+const acc = (p: Partial<SyncAccount>): SyncAccount => ({ id: 'a1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: iso(60_000), lastError: null, lastErrorKind: null, ...p });
 
 describe('findProblems', () => {
   it('kurze Aussetzer nicht melden, längere schon', () => {
-    expect(findProblems([cal({ lastError: 'Zeitüberschreitung' })], [], now)).toEqual([]);
+    expect(findProblems([cal({ lastError: 'Zeitüberschreitung'})], [], now)).toEqual([]);
     expect(findProblems([cal({ lastError: 'Zeitüberschreitung', lastSync: iso(STALE_MS + 1) })], [], now)).toMatchObject([{ id: 'cal:c1', action: 'look', title: '„schule.ics“ lädt nicht' }]);
     expect(findProblems([cal({ lastError: 'HTTP 404', lastSync: null })], [], now)).toHaveLength(1); // noch nie geladen
   });
   it('abgelaufener Zugang sofort, mit Neu-verbinden', () => {
-    expect(findProblems([], [acc({ lastError: 'Zugang abgelaufen – bitte Konto neu verbinden' })], now)).toEqual([{
+    expect(findProblems([], [acc({ lastError: 'Zugang abgelaufen – bitte Konto neu verbinden', lastErrorKind: 'reconnect' })], now)).toEqual([{
       id: 'acc:a1', action: 'reconnect', title: 'nutzer1@example.org: Zugang abgelaufen', detail: 'Zugang abgelaufen – bitte Konto neu verbinden', provider: 'google', memberId: 'm-1',
     }]);
-    expect(findProblems([], [acc({ provider: 'caldav', lastError: 'Anmeldung abgelaufen – bitte Konto neu verbinden', lastSync: iso(STALE_MS + 1) })], now)[0]!.action).toBe('look');
+    expect(findProblems([], [acc({ provider: 'caldav', lastError: 'Anmeldung abgelaufen – bitte Konto neu verbinden', lastErrorKind: 'reconnect', lastSync: iso(STALE_MS + 1) })], now)[0]!.action).toBe('look');
   });
   it('verbundenes Konto: Hinweis schon nach 30 Min. statt 2 Std.', () => {
     const err = 'Anbieter bremst gerade zu viele Abfragen – Kompass pausiert den Abgleich bis 13:00 Uhr';
@@ -31,17 +31,31 @@ describe('findProblems', () => {
 });
 
 describe('plain', () => {
-  it('übersetzt Technisches', () => {
-    expect(plain('HTTP 404')).toMatch(/^Adresse nicht gefunden/);
-    expect(plain('HTTP 403 Forbidden')).toMatch(/^Zugriff verweigert/);
-    expect(plain('fetch failed')).toMatch(/^Server nicht erreichbar/);
-    expect(plain('getaddrinfo ENOTFOUND verein.example')).toMatch(/^Server nicht erreichbar/); // so stand es bisher am Kalender-Link
-    expect(plain('Zugang abgelaufen – bitte Konto neu verbinden')).toBe('Zugang abgelaufen – bitte Konto neu verbinden');
+  it('übersetzt nach dem gespeicherten Grund, nicht nach dem Text', () => {
+    expect(plain('Kalender-Server antwortet mit HTTP 404', 'notFound')).toMatch(/^Adresse nicht gefunden/);
+    expect(plain('HTTP 403 Forbidden', 'denied')).toMatch(/^Zugriff verweigert/);
+    expect(plain('getaddrinfo ENOTFOUND verein.example', 'network')).toMatch(/^Server nicht erreichbar/);
+    expect(plain('Zugang abgelaufen – bitte Konto neu verbinden', 'reconnect')).toBe('Zugang abgelaufen – bitte Konto neu verbinden');
+    expect(plain('getaddrinfo ENOTFOUND verein.example', null)).toBe('getaddrinfo ENOTFOUND verein.example'); // ohne Grund kein Raten
+  });
+  it('Grund nennt „neu verbinden“, nicht der Text: ohne Grund kein Neu-verbinden-Knopf', () => {
+    const a = acc({ lastError: 'Zugang abgelaufen – bitte Konto neu verbinden', lastSync: iso(ACCOUNT_STALE_MS + 1) });
+    expect(findProblems([], [a], now)[0]!.action).toBe('look');
+  });
+});
+
+describe('kindFromText (nur Migration alter Daten)', () => {
+  it('wie früher erraten', () => {
+    expect(kindFromText('HTTP 404')).toBe('notFound');
+    expect(kindFromText('HTTP 401')).toBe('denied');
+    expect(kindFromText('fetch failed')).toBe('network');
+    expect(kindFromText('Zugang abgelaufen – bitte Konto neu verbinden')).toBe('reconnect');
+    expect(kindFromText('Das ist kein gültiger iCal-Feed')).toBe('other');
   });
 });
 
 describe('backupProblem', () => {
-  const off = { configured: false, dir: null, lastOkAt: null, lastError: null };
+  const off = { configured: false, dir: null, lastOkAt: null, lastError: null};
   it('Speichern klappt nicht: Hinweis auch ohne zweiten Ort', () => {
     expect(backupProblem({ ...off, saveError: 'ENOSPC: no space left on device' })).toMatchObject({ id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern' });
     expect(backupProblem({ ...off, saveError: null })).toBeNull();

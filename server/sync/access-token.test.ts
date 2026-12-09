@@ -7,7 +7,7 @@ import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
 
 const acc = (provider: 'google' | 'microsoft'): SyncAccountPrivate => ({
-  id: 'a1', memberId: null, provider, email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, secret: {},
+  id: 'a1', memberId: null, provider, email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, lastErrorKind: null, secret: {},
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 

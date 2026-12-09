@@ -1,0 +1,37 @@
+// Hinweise am Zahnrad – fertig auf dem Server zusammengestellt: Kalender-Links und Konten (mit gespeichertem Grund),
+// Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage. Die App holt eine Liste statt fünf Abfragen.
+import { backupProblem, findProblems, type BackupStatus, type Problem } from '../shared/problems.ts';
+import { deliveryProblems, holidayProblem } from '../shared/health.ts';
+import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
+import { TZ } from './config.ts';
+import { holidayHealth } from './holidays.ts';
+import { macSleepMinutes } from './macSleep.ts';
+import { offsiteStatus } from './offsite.ts';
+import { pruneDevices, pushFailure } from './push/send.ts';
+import { getCheckError, getLastPause } from './push/service.ts';
+import { getDb, localBackupStatus, restoredStatus, saveStatus } from './store.ts';
+
+/** Stand der Sicherungen (auch für Daten & Sicherung, `GET /admin/backup`) */
+export const backupStatus = (): BackupStatus =>
+  ({ ...offsiteStatus(), saveError: saveStatus(), localError: localBackupStatus(), restoredFrom: restoredStatus() });
+
+/** Kommen Erinnerungen an? (auch für Konto → Erinnerungen, `GET /push/health`) */
+export async function reminderHealth(): Promise<ReminderHealth> {
+  const subs = pruneDevices();
+  const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';
+  const failing = subs.flatMap((s) => { const f = pushFailure(s.id); return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : []; });
+  return { sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, checkError: getCheckError() };
+}
+
+/** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server). Reihenfolge: Speichern/Sicherung,
+ *  Erinnerungen, Ruhezustand, Ferien, Kalender. Schonfristen gelten ab `now` – die App fragt jede Minute neu. */
+export async function problemsFor(admin: boolean, now = Date.now()): Promise<Problem[]> {
+  const db = getDb();
+  const push = await reminderHealth();
+  const b = admin ? backupProblem(backupStatus(), now) : null;
+  const h = holidayProblem(holidayHealth(), now);
+  return [
+    ...(b ? [b] : []), ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
+    ...findProblems(db.calendars, db.accounts, now),
+  ];
+}

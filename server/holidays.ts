@@ -3,7 +3,8 @@
 // Ohne jede Verbindung rechnet shared/holidays.ts die gesetzlichen Feiertage selbst aus.
 import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, publicHolidays, segmentSchool, type HolidayItem, type Region } from '../shared/holidays.ts';
 import { addDay } from '../shared/zone.ts';
-import type { CalendarEvent } from '../shared/types.ts';
+import type { CalendarEvent, ErrorKind } from '../shared/types.ts';
+import { errorKind } from './errorKind.ts';
 import type { HolidayHealth } from '../shared/health.ts';
 import { today } from './config.ts';
 import { fetchJson, parseOpenHolidays } from './openHolidays.ts';
@@ -17,8 +18,8 @@ let running: Promise<boolean> | null = null;
 /** Nach einem Fehler (z. B. kein Internet) eine Stunde warten statt bei jedem Kalenderabruf neu zu fragen */
 const RETRY_AFTER = 60 * 60_000;
 let failedAt = 0;
-let failedKey = '', lastError: string | null = null;
-export const resetHolidayBackoff = () => { failedAt = 0; lastError = null; };
+let failedKey = '', lastError: string | null = null, lastKind: ErrorKind | null = null;
+export const resetHolidayBackoff = () => { failedAt = 0; lastError = null; lastKind = null; };
 
 /** Was gebraucht wird: nur eingeschaltete Teile (Feiertags-Land, Schulferien-Laender) */
 type Want = { publicRegion: Region | null; schoolRegions: Region[] };
@@ -63,8 +64,9 @@ export function refreshHolidays(force = false): Promise<boolean> {
     getDb().holidayCache = { ...w, fetchedAt: nowIso(), from, to, items };
     save(...(changed ? (['events'] as const) : []));
     lastError = null;
+    lastKind = null;
     return changed;
-  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = (e as Error).message; throw e; }).finally(() => { running = null; });
+  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = (e as Error).message; lastKind = errorKind(e); throw e; }).finally(() => { running = null; });
   return running;
 }
 
@@ -114,5 +116,5 @@ export function isFreeDay(day: string): boolean {
 export function holidayHealth(): HolidayHealth {
   const s = getDb().settings.holidays, c = getDb().holidayCache, day = today();
   const covered = !!c && day >= c.from && day <= c.to && s.schoolRegions.every((r) => c.schoolRegions.includes(r));
-  return { schoolMissing: s.school && s.schoolRegions.length > 0 && !covered, error: lastError, fetchedAt: c?.fetchedAt ?? null };
+  return { schoolMissing: s.school && s.schoolRegions.length > 0 && !covered, error: lastError, errorKind: lastKind, fetchedAt: c?.fetchedAt ?? null };
 }

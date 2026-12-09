@@ -11,7 +11,7 @@ const { testApp } = await import('./test-utils');
 
 const feed: CalendarSourcePrivate = {
   id: 'f1', name: 'Google', account: 'google.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
-  url: 'https://kalender.example/privat.ics', lastSync: null, lastError: null,
+  url: 'https://kalender.example/privat.ics', lastSync: null, lastError: null, lastErrorKind: null,
 };
 let t: ReturnType<typeof testApp>;
 let admin: string;

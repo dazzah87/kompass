@@ -2,6 +2,10 @@
 
 export type SyncProvider = 'google' | 'microsoft' | 'caldav';
 
+/** Grund der letzten Störung, beim Fehler auf dem Server festgehalten (server/errorKind.ts) – Hinweise lesen ihn,
+ *  statt ihn aus dem Text zu erraten: reconnect = neu anmelden, denied = 401/403, notFound = 404, network = nicht erreichbar */
+export type ErrorKind = 'reconnect' | 'denied' | 'notFound' | 'network' | 'other';
+
 export interface SyncCalendar {
   id: string;
   name: string;
@@ -24,6 +28,7 @@ export interface SyncAccount {
   defaultCalendarId: string | null;
   lastSync: string | null;
   lastError: string | null;
+  lastErrorKind: ErrorKind | null;
 }
 
 /** Nur serverseitig: Zugangsdaten. Verlassen den Server nie. */

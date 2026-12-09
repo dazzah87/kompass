@@ -11,6 +11,7 @@ import { caldav } from './caldav.ts';
 import { google } from './google.ts';
 import { microsoft } from './microsoft.ts';
 import { withAuth } from './auth.ts';
+import { errorKind } from '../errorKind.ts';
 
 export const adapters: Record<SyncAccount['provider'], Adapter> = { google, microsoft, caldav };
 export const publicAccount = ({ secret: _s, ...a }: SyncAccountPrivate): SyncAccount => a;
@@ -38,9 +39,10 @@ export const markStale = (accountId: string) => {
 
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const msg = error ? errorText(error, true) : null;
-  const changed = acc.lastError !== msg;
+  const changed = acc.lastError !== msg || acc.lastErrorKind !== (error ? errorKind(error) : null);
   if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
   acc.lastError = msg;
+  acc.lastErrorKind = error ? errorKind(error) : null;
   if (!msg) acc.lastSync = nowIso();
   // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; „zuletzt abgeglichen“ jede Minute nur später
   if (changed) save('calendars'); else saveLater();

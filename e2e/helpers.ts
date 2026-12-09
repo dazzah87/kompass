@@ -3,6 +3,7 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_PORT } from '../playwright.config.ts';
+import type { Problem } from '../shared/problems.ts';
 
 export { expect };
 export const auth = (who: 'admin' | 'wall') => join(import.meta.dirname, '.auth', `${who}.json`);
@@ -26,6 +27,11 @@ export const test = base.extend<{ stable: void }>({
     await page.route('https://api.open-meteo.com/**', (r) => r.abort());
     // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
     await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
+    // … ebenso in den fertigen Hinweisen des Servers; Tests mit eigenen Hinweisen nutzen `withProblems`
+    await page.route('**/api/problems', async (r) => {
+      const list = await (await r.fetch()).json() as Problem[];
+      await r.fulfill({ json: list.filter((p) => p.id !== 'holidays') });
+    });
     // Wand-iPad-Anleitung gilt in den Tests als gesehen (eigener Test in wand.spec.ts zeigt sie)
     await page.addInitScript(() => { try { localStorage.setItem('pk.kioskGuide', '1'); } catch { /* egal */ } });
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
@@ -110,3 +116,12 @@ export const trackFetches = (page: Page) => page.addInitScript(() => {
 /** Wie viele fetch-Aufrufe seit dem Laden der Seite auf das Muster passen (trackFetches vorher) */
 export const fetchCount = (page: Page, pattern: RegExp) =>
   page.evaluate((src) => (window as unknown as { fetchCalls: string[] }).fetchCalls.filter((c) => new RegExp(src).test(c)).length, pattern.source);
+
+/** Hinweise des Servers um eigene ergänzen (gebaut mit denselben Regeln aus shared/, wie server/problems.ts sie nutzt).
+ *  `extra` wird bei jeder Abfrage neu gerufen – so lässt sich ein Hinweis mitten im Test erscheinen lassen. */
+export async function withProblems(page: Page, extra: () => Problem[]) {
+  await page.route('**/api/problems', async (r) => {
+    const list = await (await r.fetch()).json() as Problem[];
+    await r.fulfill({ json: [...extra(), ...list.filter((p) => p.id !== 'holidays')] });
+  });
+}

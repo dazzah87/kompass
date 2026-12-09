@@ -30,7 +30,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
-| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Hinweise am Zahnrad, `useProblems` in `src/hooks/queries.ts`), `server/macSleep.ts` |
+| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Regeln der Hinweise), fertige Liste `server/problems.ts` (`GET /problems`, `useProblems` in `src/hooks/queries.ts`), Grund der Störung `server/errorKind.ts`, `server/macSleep.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Grundbausteine | `src/components/ui.tsx` (Modal, Field, …), `src/components/overlays.tsx` (Popover, Toast, Warnhinweis); Adresse/Ansicht `src/hooks/route.ts`, Design anwenden `src/hooks/theme.ts` (+ `public/theme-boot.js` vor dem Laden) |
 | Einstellungen, Kopfzeile, Leiste | `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |

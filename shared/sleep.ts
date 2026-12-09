@@ -2,6 +2,7 @@
 // zählt die verpassten Erinnerungen und meldet beides oben in den Einstellungen (Punkt am Zahnrad).
 import { MAX_CATCH_UP_MS } from './reminders.ts';
 import { shortWhen, type Problem } from './problems.ts';
+import type { ErrorKind } from './types.ts';
 
 /** Zuletzt bemerkte Pause: von–bis (ISO) und wie viele Erinnerungen dabei ausfielen */
 export interface Pause { from: string; to: string; missed: number }
@@ -10,7 +11,8 @@ export interface ReminderHealth {
   /** Geräte, an die zuletzt nichts zugestellt werden konnte (shared/health.ts) */
   failing?: PushFailure[];
   /** Die minütliche Prüfung scheitert seit `since` */
-  checkError?: { since: string; message: string } | null;
+  /** kind: Grund der Störung (server/errorKind.ts) */
+  checkError?: { since: string; message: string; kind?: ErrorKind } | null;
 }
 /** Gerät bekommt nichts zugestellt. kind: rejected = Push-Dienst lehnt ab (z. B. 403, bleibt meist so),
  *  unreachable = Netz/Dienst gestört (5xx, 429, kein Netz – geht meist von selbst vorbei); count = Fehlversuche seit `since`,

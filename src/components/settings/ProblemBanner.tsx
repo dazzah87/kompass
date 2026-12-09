@@ -11,8 +11,8 @@ const TAB: Partial<Record<Problem['action'], LookTab>> = { look: 'calendar', dat
 
 /** onLook(tab): passender Reiter; full = alle Hinweise, sonst eine Zeile mit onAll (→ Allgemein) */
 export function ProblemBanner({ onLook, full, onAll }: { onLook: (tab: LookTab) => void; full: boolean; onAll: () => void }) {
-  const { canManage, isAdmin } = useApp();
-  const problems = useProblems(canManage, isAdmin);
+  const { canManage } = useApp();
+  const problems = useProblems(canManage);
   if (!problems.length) return null;
   if (!full) {
     const n = problems.length;

@@ -12,6 +12,8 @@ import { kidIds } from '../people.ts';
 import { getDb, save, saveLater } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
 import { pruneDevices, sendToUser } from './send.ts';
+import { errorKind } from '../errorKind.ts';
+import type { ErrorKind } from '../../shared/types.ts';
 
 /** Frei für die Person der Aufgabe: Feiertag/Schulferien oder eigener Termin mit „schulfrei“ (für „an Schultagen“) */
 const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
@@ -84,7 +86,7 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
 }
 
 /** Scheitert die Prüfung (seit wann, zuletzt woran) – nur im Speicher; für den Hinweis am Zahnrad */
-let checkError: { since: string; message: string } | null = null;
+let checkError: { since: string; message: string; kind: ErrorKind } | null = null;
 export const getCheckError = () => checkError;
 /** Eine Runde mit Buchführung: Fehler merken (sonst merkt niemand, dass jede Minute scheitert), Erfolg löscht ihn */
 export async function runCheck(check: () => Promise<unknown> = checkReminders): Promise<void> {
@@ -93,7 +95,7 @@ export async function runCheck(check: () => Promise<unknown> = checkReminders): 
     checkError = null;
   } catch (e) {
     const message = (e as Error).message.slice(0, 200); // begrenzt: geht an alle Eltern-Logins
-    checkError = { since: checkError?.since ?? new Date().toISOString(), message };
+    checkError = { since: checkError?.since ?? new Date().toISOString(), message, kind: errorKind(e) };
     console.warn(`Erinnerungen: ${message}`);
   }
 }

@@ -5,7 +5,8 @@ import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
-import type { CalendarEvent, CalendarSourcePrivate, FeedTestResult, LocalEvent } from '../shared/types.ts';
+import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
+import { errorKind } from './errorKind.ts';
 import { birthdayEvents } from './birthdays.ts';
 import { demoEvents } from './demo.ts';
 import { holidayEvents, holidayItems } from './holidays.ts';
@@ -26,9 +27,11 @@ const inflight = new Map<string, Promise<CacheEntry | undefined>>();
 /** Stände eines Links, an denen ein Lesefehler gefunden wurde */
 const flagged = new WeakSet<CacheEntry>();
 
-function setStatus(src: CalendarSourcePrivate, error: string | null) {
-  const changed = src.lastError !== error;
+/** kind: Grund der Störung (server/errorKind.ts); Lesefehler des Inhalts sind 'other' */
+function setStatus(src: CalendarSourcePrivate, error: string | null, kind: ErrorKind | null = error ? 'other' : null) {
+  const changed = src.lastError !== error || src.lastErrorKind !== kind;
   src.lastError = error;
+  src.lastErrorKind = kind;
   if (!error) src.lastSync = nowIso();
   // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; die reine Uhrzeit „zuletzt geladen“ später
   if (changed) save('calendars'); else saveLater();
@@ -57,7 +60,7 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
       // Fremder Text (Fehlermeldung des Parsers) ohne Steuerzeichen ins Protokoll – kein Terminal-Trick
       console.warn(`[calendar] ${cleanText(src.name, 60)}: ${msg}`);
       if (inflight.get(src.id) !== run.p) return hit;
-      setStatus(src, msg);
+      setStatus(src, msg, errorKind(e));
       if (hit && hit.url === src.url) { hit.at = Date.now() - TTL_MS + 60_000; return hit; }
       return undefined;
     } finally {
@@ -108,7 +111,7 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
       return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
-      setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden');
+      setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden', errorKind(e));
       return [];
     }
   }));

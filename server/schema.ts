@@ -8,7 +8,7 @@ import type { CalendarSourcePrivate, LocalEvent, Meal, Member, SyncAccountPrivat
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
-export const DB_VERSION = 42;
+export const DB_VERSION = 43;
 
 export interface Session {
   id: string;
@@ -93,7 +93,7 @@ export function seed(): Db {
     users: [],
     sessions: [],
     calendars: [
-      { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, memberIds: [], enabled: true, url: 'demo:', lastSync: null, lastError: null },
+      { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, memberIds: [], enabled: true, url: 'demo:', lastSync: null, lastError: null, lastErrorKind: null },
     ],
     accounts: [],
     eventPeople: {},

@@ -1,5 +1,5 @@
 // Was im Hintergrund nicht klappt (Kalender-Abo laedt nicht, Konto-Zugang abgelaufen) – fuer Punkt am Zahnrad und Hinweis.
-import type { CalendarSource, SyncAccount } from './types.ts';
+import type { CalendarSource, ErrorKind, SyncAccount } from './types.ts';
 
 /** Ein Abo darf mal ausfallen (Netz, Anbieter); erst wenn es laenger nicht klappt, wird es gemeldet */
 export const STALE_MS = 2 * 3600_000;
@@ -17,19 +17,27 @@ export interface Problem {
   memberId?: string | null;
 }
 
-/** Technische Meldung in Alltagssprache (Rest unveraendert) */
-export function plain(msg: string): string {
-  if (/\b404\b/.test(msg)) return 'Adresse nicht gefunden – Link prüfen oder neu einfügen';
-  if (/\b(401|403)\b/.test(msg)) return 'Zugriff verweigert – Link evtl. abgelaufen';
-  if (/timeout|zeitüberschreitung|ETIMEDOUT|ECONN|ENOTFOUND|fetch failed/i.test(msg)) return 'Server nicht erreichbar – später erneut versucht';
-  return msg;
+const PLAIN: Partial<Record<ErrorKind, string>> = {
+  notFound: 'Adresse nicht gefunden – Link prüfen oder neu einfügen',
+  denied: 'Zugriff verweigert – Link evtl. abgelaufen',
+  network: 'Server nicht erreichbar – später erneut versucht',
+};
+/** Meldung in Alltagssprache: nach dem gespeicherten Grund (server/errorKind.ts), sonst der Text selbst */
+export const plain = (msg: string, kind: ErrorKind | null | undefined) => (kind && PLAIN[kind]) || msg;
+
+/** Nur für Daten von vor DB-Version 43 (Migration): Grund aus dem Text, wie die Hinweise ihn früher erraten haben */
+export function kindFromText(msg: string): ErrorKind {
+  if (/neu verbinden|neu anmelden|abgelaufen/i.test(msg)) return 'reconnect';
+  if (/\b404\b/.test(msg)) return 'notFound';
+  if (/\b(401|403)\b/.test(msg)) return 'denied';
+  if (/timeout|zeitüberschreitung|ETIMEDOUT|ECONN|ENOTFOUND|fetch failed|nicht erreichbar/i.test(msg)) return 'network';
+  return 'other';
 }
 
 /** Ein Datumsformat für alle Hinweise, wie in den Listen der Einstellungen: „8. Dez., 14:00“ */
 export const shortWhen = (iso: string, timeZone: string) =>
   new Date(iso).toLocaleString('de-DE', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-const reconnect = (msg: string) => /neu verbinden|neu anmelden|abgelaufen/i.test(msg);
 const since = (iso: string | null, now: number) => (iso ? now - Date.parse(iso) : Infinity);
 
 /** Sicherung am zweiten Ort (server/offsite.ts) */
@@ -59,16 +67,16 @@ export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[
   const out: Problem[] = [];
   for (const a of accounts) {
     if (!a.lastError) continue;
-    const auth = reconnect(a.lastError) && a.provider !== 'caldav';
+    const auth = a.lastErrorKind === 'reconnect' && a.provider !== 'caldav';
     if (!auth && since(a.lastSync, now) < ACCOUNT_STALE_MS) continue;
     out.push({
       id: `acc:${a.id}`, action: auth ? 'reconnect' : 'look', title: auth ? `${a.email}: Zugang abgelaufen` : `${a.email}: Abgleich klappt nicht`,
-      detail: plain(a.lastError), ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),
+      detail: plain(a.lastError, a.lastErrorKind), ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),
     });
   }
   for (const c of calendars) {
     if (!c.enabled || !c.lastError || c.provider === 'demo' || since(c.lastSync, now) < STALE_MS) continue;
-    out.push({ id: `cal:${c.id}`, action: 'look', title: `„${c.account || c.name}“ lädt nicht`, detail: plain(c.lastError) });
+    out.push({ id: `cal:${c.id}`, action: 'look', title: `„${c.account || c.name}“ lädt nicht`, detail: plain(c.lastError, c.lastErrorKind) });
   }
   return out;
 }

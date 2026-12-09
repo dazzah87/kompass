@@ -100,6 +100,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - „Für wen?“ wird für Kalender-Links und verbundene Konten an einer Stelle angewendet (`chosenPeople`).
 - Feste Abstände und Schriftgrößen aus Inline-Styles in Hilfsklassen mit den Design-Werten (`src/styles/utils.css`).
 - **Eltern-PIN als ein Modul** (`server/parentPin.ts`): festlegen, löschen, entsperren, Stand und Sperre an einer Stelle; die Route übersetzt nur noch. PIN-Zähler der Bremse am Merkmal statt am Namen erkannt, Hash-Erneuern mit dem Login geteilt. Verhalten unverändert.
+- **Hinweise als Server-Modul** (`server/problems.ts`, `GET /problems`): Der Server stellt die Hinweise am Zahnrad fertig zusammen (eine Abfrage jede Minute statt fünf); den Grund einer Störung (neu verbinden, Zugriff verweigert, nicht gefunden, nicht erreichbar) hält er beim Fehler fest (`lastErrorKind`, Datenversion 43), statt ihn aus dem Text zu erraten. Zeiten in den Hinweisen in der Zone des Servers.
 - `shared/settings.ts` und `server/migrations.ts` geteilt (Aufbau/Standardwerte bzw. abgeschlossene Schritte 1–20 in eigenen Dateien).
 
 ## 0.4.0 – 2026-12-08

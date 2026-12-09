@@ -94,7 +94,8 @@ export async function fetchIcs(raw: string): Promise<string> {
   for (let hop = 0; hop < 4; hop++) {
     const res = await request(u);
     if (res.location) { u = normalizeFeedUrl(new URL(res.location, u).toString()); continue; }
-    if (res.status < 200 || res.status >= 300) throw new Error(`Kalender-Server antwortet mit HTTP ${res.status}`);
+    // status: Grund für den Hinweis (server/errorKind.ts), ohne ihn aus dem Text zu lesen
+    if (res.status < 200 || res.status >= 300) throw Object.assign(new Error(`Kalender-Server antwortet mit HTTP ${res.status}`), { status: res.status });
     if (!res.body.includes('BEGIN:VCALENDAR')) throw new Error('Das ist kein gültiger iCal-Feed');
     return res.body;
   }

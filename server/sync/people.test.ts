@@ -16,7 +16,7 @@ const fakeGoogle = (input: RequestInfo | URL, init?: RequestInit) => {
   return Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }));
 };
 const account: SyncAccountPrivate = {
-  id: 'acc1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', defaultCalendarId: 'primary', lastSync: null, lastError: null,
+  id: 'acc1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', defaultCalendarId: 'primary', lastSync: null, lastError: null, lastErrorKind: null,
   calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }], secret: { accessToken: 'gueltig', refreshToken: 'r', expiresAt: Date.now() + 3600_000 },
 };
 

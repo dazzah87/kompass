@@ -54,11 +54,12 @@ export const syncRoutes = new Hono<Env>()
       const existing = getDb().accounts.find((a) => a.provider === p && a.email === r.email && a.memberId === r.memberId);
       const acc: SyncAccountPrivate = existing ?? {
         id: randomUUID().slice(0, 12), memberId: r.memberId, provider: p, email: r.email || p, calendars: [], defaultCalendarId: null,
-        lastSync: null, lastError: null, secret: {},
+        lastSync: null, lastError: null, lastErrorKind: null, secret: {},
       };
       acc.secret = { ...acc.secret, ...r.secret };
       await loadCalendars(acc);
       acc.lastError = null;
+      acc.lastErrorKind = null;
       if (!existing) getDb().accounts.push(acc);
       clearCache(acc.id);
       save('calendars', 'events');
@@ -79,7 +80,7 @@ export const syncRoutes = new Hono<Env>()
     if (slots(memberId) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
     const acc: SyncAccountPrivate = {
       id: randomUUID().slice(0, 12), memberId, provider: 'caldav', email, serverUrl, calendars: [], defaultCalendarId: null,
-      lastSync: null, lastError: null, secret: { password },
+      lastSync: null, lastError: null, lastErrorKind: null, secret: { password },
     };
     try { await loadCalendars(acc); } catch (e) { return fail(c, e); } // prueft gleichzeitig die Zugangsdaten
     getDb().accounts.push(acc);

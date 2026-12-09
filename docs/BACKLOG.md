@@ -30,6 +30,25 @@ Beim Umstellen (Settings → General → Change visibility):
 - SECURITY.md: Abschnitt „solange privat“ entfernen; CONTRIBUTING: Hinweis „privat“ entfernen; README-Schnellstart: Hinweis `gh auth login` entfernen.
 - Alte `claude/*`-Zweige löschen, die schon übernommen sind.
 
+## Offen aus dem UX-Review (9.12.2026, Stand nach PR 161)
+Abläufe geprüft mit Testfamilie (zwei Eltern-Logins, ein Kind, Wand-Login mit PIN) am iPhone und iPad, abends und tagsüber. Optik-Punkte stehen beim UI-Review, hier nur Abläufe. Noch nichts umgesetzt.
+
+**Sollte bald:**
+- **„Mein Tag“ ohne Termine und Stundenplan**: Das Kind sieht dort nur Aufgaben und Countdowns, nicht „⚽ 8:00 Fußball“ oder „Schule bis 10:40, heute Sport“ – dafür muss es in den Familienkalender. Vorschlag: eine Zeile „Heute“ mit den eigenen Terminen und Schulzeit, abends „Morgen“ (passt zu „Ranzen packen“: „Morgen Sport“), mit Vorlesen. `KidDayHost.tsx` lädt die Termine schon (nur für Countdown und schulfrei genutzt).
+- **Eltern erfahren nichts aus „Mein Tag“** (erweitert „Eltern merken Einlösen nicht“ oben): Auch „Wochenziel erreicht – 3 € auszahlen“ steht nur als Hinweis unter Einstellungen → Kinder. Ein gemeinsamer Hinweis für Eltern (Eingelöstes, erreichtes Wochenziel, neue Stufe) statt drei Einzellösungen.
+- **Erinnerungen fehlen in der Ersteinrichtung am Handy**: Nach dem ersten Login kommen Profil und „Deine Kalender“, nicht die Erinnerungen – der Hauptnutzen am Handy liegt versteckt unter Konto → Erinnerungen. Dritter Schritt „Erinnerungen aufs Handy“ (in der Home-Bildschirm-App direkt einschalten, in Safari die Anleitung aus `PhoneSetup.tsx`).
+
+**Später/klein:**
+- **„Deine Kalender“ widersprüchlich** (ohne eingerichteten Google-/Microsoft-Zugang): oben „neue Termine landen direkt im Kalender“, darunter „nur lesen … landen noch nicht in Google/Outlook“; „muss der Admin“ statt „Verwalter“; zwei Ausgänge („Abbrechen“ im Kasten, „Fertig“ unten) (`settings/CalendarAccounts.tsx`).
+- **Angemeldete Geräte unlesbar**: Konto → Angemeldete Geräte zeigt den rohen Browser-Text („Mozilla/5.0 (iPhone; CPU …“), mehrere iPhones sind nicht zu unterscheiden. `deviceName()` aus `shared/reminders.ts` gibt es schon (Push nutzt es), Sitzungen speichern aber `user-agent` (`server/routes/auth.ts`).
+- **„Person entfernen“ im eigenen Profil**: Konto → Mein Profil bietet an, sich selbst zu entfernen (mit Rückgängig). Gehört nur unter Familie.
+- **Morgenroutine bis 18 Uhr**: „Anziehen“ steht nachmittags noch offen in „Mein Tag“ (Fenster bis zur nächsten Routine). Optional ein Ende („bis 09:00“), danach Unerledigtes still ausblenden – Produktregel, nur nach Rückfrage.
+- **Belohnungen für Kinder, die nicht lesen**: Ob etwas erreichbar ist, steht nur klein als „noch 3 ⭐“; der Knopf „Belohnungen“ verrät es gar nicht. Besser: erreichbare Belohnung am Knopf zeigen, je Belohnung ein Fortschritt zum Sehen.
+- **Einkaufsliste anfangs aus**: „Listen“ zeigt bei neuer Einrichtung nur To-Do ohne Hinweis, wo die Einkaufsliste ist – kurzer Hinweis mit Link zu Allgemein → Funktionen.
+
+Gut gelöst (nicht anfassen): Abhaken durch erneutes Tippen zurück (Stern geht mit), Leerlauf schließt „Mein Tag“, Termine aus Online-Kalendern am Wand-iPad nur ansehen, „Für wen?“ mit eigener Person vorgewählt.
+Nicht prüfbar hier: echtes Safari am Wand-iPad, Push auf dem iPhone, Google/Microsoft-Anmeldung.
+
 ## Offen aus den Prüfungen (8. und 9.12.2026)
 Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
 

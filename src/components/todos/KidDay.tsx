@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak, stopSpeaking } from '../../lib/speak';
-import { cardSay, KID_RETRY, starsSay } from '../../../shared/kidSay';
+import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
 import { RewardShop } from './RewardShop';
 import { KidCountdown } from './KidCountdown';
 import { countdownText, type Countdown } from '../../../shared/countdown';
@@ -28,7 +28,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   useEffect(() => () => stopSpeaking(), []); // geschlossen (X, Escape, Wechsel) ⇒ nicht weiter vorlesen
   const count = useStars().data?.[member.id];
   const ranks = settings.todos.ranks;
-  const big = ranks ? count?.total ?? 0 : count?.week ?? 0;
+  const head = headStars(count, { ranks, rewards: settings.todos.rewards });
   const [burst, setBurst] = useState<string | null>(null);
   const open = todos.filter((t) => !t.done).length;
   const today = dayKey(new Date());
@@ -53,8 +53,8 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? <>Alles geschafft! <span aria-hidden>🎉</span></> : `Noch ${open} von ${todos.length}`}</div>
         </div>
         <div className="kid-stars">
-          <span className="sr-only">{`Du hast ${starsSay(big, true)}${ranks ? '' : ' diese Woche'}.`}</span>
-          <span aria-hidden>⭐ {big}</span>{!ranks && <small aria-hidden>diese Woche</small>}
+          <span className="sr-only">{head.say}</span>
+          <span aria-hidden>⭐ {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
         </div>
         {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${countdownText(soon)}`.trim())} aria-label="Vorlesen"><Volume2 size={26} /></button>}
         <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={26} /></button>

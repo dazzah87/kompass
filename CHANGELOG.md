@@ -11,6 +11,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Gewählte Option gut sichtbar:** Umschalter zeigen die Wahl in jedem Design in der Pillenfarbe (hell bisher kaum zu sehen).
+- **Urlaubskalender:** Die Tage im Jahr sind groß genug zum Antippen.
+- **Sterne für Kinder:** Oben steht dieselbe Zahl wie im Laden – mit Belohnungen „zum Einlösen“, sonst „diese Woche“ oder gesamt.
+- **Versions-Hinweis:** „Bitte neu laden“; nur der Verwalter sieht zusätzlich `kompass-update` (statt „am Mac“), in Messing statt Rot.
+- **Kalender-Links:** Statt technischer Fehlermeldungen steht z. B. „Server nicht erreichbar – später erneut versucht“.
 - **Dunkles Design:** Die gewählte Ansicht (Tag, Woche, Monat) und andere Umschalter sind in Messing hervorgehoben statt kaum sichtbar.
 - **Hinweise am Zahnrad verständlicher:** Statt Fehlercodes steht da, was los ist („Der Push-Dienst nimmt für dieses Gerät nichts mehr an“) und wo man es behebt; „Ansehen“ führt zu Konto → Erinnerungen. Die ganze Liste steht nur unter „Allgemein“, auf den anderen Reitern eine einzige Zeile, die dorthin führt. Zeiten überall gleich geschrieben („9. Dez., 11:00“). Der Rat „aus- und einschalten“ nennt bei fremden Geräten das Gerät selbst.
 - **Einheitliche Maße:** Abstände, Rundungen und Schriftstärken kommen überall aus der Design-Skala (auch die Farbe der Schulferien); ein Test hält das so.

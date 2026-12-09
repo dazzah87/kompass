@@ -148,6 +148,9 @@ test.describe('Einstellungen', () => {
         const before = i === 0 ? 'Alter Name' : 'Neuer Name 0';
         const after = `Neuer Name ${i}`;
         const row = page.locator('.cal-acc', { hasText: before });
+        // Adresse gibt es nicht: verständlicher Hinweis statt „getaddrinfo ENOTFOUND …“
+        await expect(row.locator('.err-text')).toContainText('Server nicht erreichbar');
+        await expect(row).not.toContainText('ENOTFOUND');
         const edit = row.getByRole('button', { name: 'Bearbeiten' });
         await expect(edit).toBeVisible(); // 40 px sichtbar, Tippfläche 44 px über touch.css (.sm-icon)
         await edit.click();
@@ -419,6 +422,9 @@ test.describe('Einstellungen', () => {
     await v.scrollIntoViewIfNeeded();
     await expect(v.locator('.note')).toContainText('Der Server läuft mit einem anderen Stand: Version 0.0.1 (deadbee)');
     await expect(v.getByRole('button', { name: 'Neu laden' })).toBeVisible();
+    // Hinweis statt Fehler (Messing), Befehl für den Linux-Server statt „am Mac“ (Verwalter)
+    await expect(v.locator('.note.warn')).toContainText('kompass-update');
+    await expect(v).not.toContainText('Mac');
     await page.screenshot({ path: 'test-results/version-abweichung.png' });
   });
 

@@ -17,7 +17,7 @@ export function DataSettings() {
       </Card>
       <Card title="Sicherung am zweiten Ort" hint="Falls der Kompass-Rechner ausfällt: täglich eine verschlüsselte Kopie der Daten und Fotos, z. B. in iCloud Drive oder auf einem USB-Stick (letzte 30 Tage).">
         {!backup?.configured ? (
-          <p className="hint u-m-0">Noch nicht eingerichtet. In der Datei <code>.env</code> <code>BACKUP_DIR</code> (Ordner) und <code>BACKUP_PASSWORD</code> (mind. 12 Zeichen, gut aufheben!) eintragen, dann <code>npm run update</code>. Anleitung: docs/SETUP-macOS.md.</p>
+          <p className="hint u-m-0">Noch nicht eingerichtet. In der Datei <code>.env</code> <code>BACKUP_DIR</code> (Ordner) und <code>BACKUP_PASSWORD</code> (mind. 12 Zeichen, gut aufheben!) eintragen, dann auf dem Server <code>kompass-update</code>. Anleitung: docs/SETUP-Linux.md.</p>
         ) : (
           <div className="backup-status" data-testid="backup-status">
             {problem ? <TriangleAlert size={18} className="clash-ico" /> : <CircleCheck size={18} className="ok-ico" />}

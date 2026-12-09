@@ -55,6 +55,10 @@
 }
 /* Urlaub direkt im Jahr eintragen */
 .year-grid.pickable .yd[data-day] { cursor: pointer; }
+/* Tage zum Antippen (Eltern): Monate breiter, jeder Tag mind. 44 px hoch – sonst trifft man am iPad/iPhone den Nachbartag */
+.year-grid.pickable { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.year-grid.pickable .ym-wd { font-size: var(--fs-xs); }
+.year-grid.pickable .yd { font-size: var(--fs-md); line-height: 44px; }
 .yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
 .vac-pick { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); display: flex; align-items: center; gap: var(--space-5); min-height: 32px; }
 .vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6); }

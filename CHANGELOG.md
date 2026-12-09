@@ -71,6 +71,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Behoben
+- **Probelauf beim Zurückspielen** prüft jetzt auch den Schlüssel der Sicherung (vorher „geklappt“, und das echte Zurückspielen brach ab) und nennt Kalender-Zugänge, die danach neu verbunden werden müssen.
+- **Alte Kopien** vor Updates und vor dem Zurückspielen werden nach 60 Tagen aufgeräumt (die neuesten 3 je Art bleiben); ältere enthielten Kalenderzugänge im Klartext.
 - **Neue Einrichtung:** Platzhalter-Personen zählen erst als Kinder, wenn jemand als Elternteil verknüpft ist (vorher wurden „Mein Tag“, Sterne und Stundenplan für alle angeboten).
 - **Zurückspielen:** Lässt sich die Datenbank nicht ersetzen, kommen auch die bisherigen Fotos zurück an ihren Platz (vorher blieben die Fotos der Sicherung neben dem alten Stand liegen); eigener Test für den Rückweg.
 - **Browser-Tests:** Testlauf, Testserver und Browser rechnen in derselben Zeitzone (vorher auf Rechnern in UTC eine Stunde versetzt, fünf Tests rot); neuer Test für den Abendmodus „Auto“ am Wand-iPad.

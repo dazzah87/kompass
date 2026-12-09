@@ -17,6 +17,7 @@ if (!probe) await refuseIfRunning();
 try {
   const r = restoreBackup(resolve(file), resolve(process.env.DATA_DIR ?? './data'), process.env.BACKUP_PASSWORD ?? '', { probe });
   const what = `${r.members} Personen, ${r.events} eigene Termine, ${r.photos} Fotos (Datenstand v${r.version})`;
+  if (r.lockedAccounts) console.warn(`⚠ ${r.lockedAccounts} Kalender-Zugänge lassen sich mit dem Schlüssel dieser Sicherung nicht öffnen – diese Konten danach neu verbinden.`);
   if (probe) {
     console.log(`✔ Probelauf geklappt: Die Sicherung lässt sich öffnen und zurückspielen – ${what}. Nichts wurde verändert.`);
   } else {

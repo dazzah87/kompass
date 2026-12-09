@@ -1,5 +1,5 @@
 // Automatische Sicherungen von data/db.json (taeglich, 14 Tage) und Wiederherstellung bei defekter Datei.
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { today } from './config.ts';
 
@@ -21,10 +21,44 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) {
     try { unlinkSync(join(dir, old)); } catch (e) { console.warn(`[backup] alte Sicherung ${old} ließ sich nicht löschen: ${(e as Error).message}`); }
   }
+  pruneOneTimeCopies(dataDir, now);
   return file;
 }
 
-/** Einmalige Kopie vor dem Anheben des Datenstands (wird nicht automatisch geloescht).
+/** Einmalige Kopien (vor Updates, vor dem Zurückspielen) bleiben ONE_TIME_DAYS Tage, die neuesten ONE_TIME_KEEP je Art immer.
+ *  Ältere stammen teils von vor der Verschlüsselung und enthalten Kalenderzugänge im Klartext. */
+export const ONE_TIME_DAYS = 60;
+export const ONE_TIME_KEEP = 3;
+const ONE_TIME = [/^vor-update-v\d+-(\d{13})\.json$/, /^vor-wiederherstellung-(\d{13})(?:\.json|-fotos)$/];
+
+/** Beiseitegelegter Schlüssel einer Wiederherstellung (liegt in data/, nie neben den Sicherungen) */
+const OLD_KEY = /^secret\.key\.vor-wiederherstellung-(\d{13})$/;
+
+/** Räumt alte einmalige Kopien auf, auch beiseitegelegte Schlüssel (in data/). Scheitert etwas, bleibt es liegen und
+ *  wird gemeldet – nie ein Fehler nach außen (die Sicherung des Tages steht dann schon). Gibt die gelöschten Namen zurück. */
+export function pruneOneTimeCopies(dataDir: string, now = new Date()): string[] {
+  const gone: string[] = [];
+  const remove = (base: string, n: string) => {
+    try { rmSync(join(base, n), { recursive: true, force: true }); gone.push(n); } catch (e) { console.warn(`[backup] alte Kopie ${n} ließ sich nicht löschen: ${(e as Error).message}`); }
+  };
+  const list = (d: string) => { try { return existsSync(d) ? readdirSync(d) : []; } catch { return []; } };
+  const old = (names: string[], re: RegExp) => {
+    const stamps = [...new Set(names.map((n) => re.exec(n)?.[1]).filter((s): s is string => !!s))].sort().reverse();
+    const drop = new Set(stamps.slice(ONE_TIME_KEEP).filter((s) => +now - Number(s) > ONE_TIME_DAYS * 86400_000));
+    return names.filter((n) => drop.has(re.exec(n)?.[1] ?? ''));
+  };
+  const dir = backupDir(dataDir);
+  const names = list(dir);
+  const droppedRestores = new Set<string>();
+  for (const re of ONE_TIME) for (const n of old(names, re)) { remove(dir, n); if (re === ONE_TIME[1]) droppedRestores.add(re.exec(n)![1]!); }
+  // Schlüssel gehen mit ihrer Wiederherstellung – oder für sich nach derselben Regel, wenn es keine Kopie daneben gibt
+  const keys = list(dataDir);
+  const oldKeys = new Set(old(keys, OLD_KEY));
+  for (const n of keys.filter((k) => oldKeys.has(k) || droppedRestores.has(OLD_KEY.exec(k)?.[1] ?? ''))) remove(dataDir, n);
+  return gone;
+}
+
+/** Einmalige Kopie vor dem Anheben des Datenstands (bleibt ONE_TIME_DAYS Tage, die neuesten immer – pruneOneTimeCopies).
  *  Gibt es schon eine gleiche Kopie (Start scheiterte, systemd versucht es erneut), bekommt sie nur den neuen
  *  Zeitstempel: sonst legte jeder Neustart eine weitere Kopie an. update.sh sucht die Kopie über diesen Zeitstempel. */
 export function backupBeforeMigration(dataDir: string, dbFile: string, fromVersion: number): string {

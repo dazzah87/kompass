@@ -1,5 +1,5 @@
 // Erinnerungen: jede Minute fällige Termine, Aufgaben und die Wochenvorschau prüfen und verschicken (Versand: send.ts).
-import { dueReminders, eventWindow, reminderMessage } from '../../shared/reminders.ts';
+import { dueReminders, eventWindow, LOOK_AHEAD_MS, reminderMessage } from '../../shared/reminders.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
 import { addDay, zonedTime } from '../../shared/zone.ts';
@@ -44,7 +44,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     maintainTodos(new Date(now));
     events = await getEvents(from, to);
     await notePause(users, last, now, kids);
-    due = dueReminders(events, users, last, now, kids);
+    due = dueReminders(events, users, last, now, kids, undefined, TZ);
     todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, freeFor);
     // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar.
     // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
@@ -75,8 +75,8 @@ export const resetPause = () => { lastPause = null; };
 async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>) {
   const gap = missedWindow(last, now);
   if (!gap) return;
-  const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + 3 * 3600_000));
-  let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity).length;
+  const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + LOOK_AHEAD_MS));
+  let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity, TZ).length;
   // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
   for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(getDb().todos, users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
   lastPause = { from: new Date(last).toISOString(), to: new Date(now).toISOString(), missed };

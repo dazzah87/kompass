@@ -4,7 +4,7 @@ import { createWakeKeeper } from './wakeLock';
 export const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-/** Vollbild ohne webkit-Präfix: Safari auf dem iPad kann es seit 16.4 (Ziel Safari 27). iPhone-Safari kann gar kein
+/** Vollbild ohne webkit-Präfix: Safari auf dem iPad kann es seit 16.4 (Ziel ab Safari 16). iPhone-Safari kann gar kein
  *  Vollbild für Seiten – dann fehlt requestFullscreen und der Knopf bleibt aus. */
 export const fullscreenSupported = () => typeof document.documentElement.requestFullscreen === 'function';
 

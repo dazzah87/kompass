@@ -10,7 +10,7 @@ function fake() {
   return { w: eventWriter(api), calls };
 }
 
-const local: LocalEvent = { id: 'l1', title: 'Yoga', start: '2026-12-09T17:00:00.000Z', end: '2026-12-09T18:00:00.000Z', allDay: false, memberIds: ['m-1'], repeat: 'weekly', repeatUntil: null, skip: [], vacation: true, createdBy: null, updatedAt: 'alt' };
+const local: LocalEvent = { id: 'l1', title: 'Yoga', start: '2026-12-09T17:00:00.000Z', end: '2026-12-09T18:00:00.000Z', allDay: false, memberIds: ['m-1'], repeat: 'weekly', repeatUntil: null, skip: [], vacation: true, reminders: [1440], createdBy: null, updatedAt: 'alt' };
 const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Yoga', start: local.start, end: local.end, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p });
 const remote = { accountId: 'a', calendarId: 'c', eventId: 'g1', recurring: false };
 const v = toInput(local);
@@ -56,7 +56,7 @@ describe('Termin-Schreiber', () => {
     await w.restorer(ev({ local }), 'one', '2026-12-09')!();
     await w.restorer(ev({ local }), 'series', '2026-12-09')!();
     expect(calls.map((c) => c[0])).toEqual(['skipOccurrence', 'unskipOccurrence', 'addEvent']);
-    expect(calls[2]![1]).toMatchObject({ repeat: 'weekly', vacation: true });
+    expect(calls[2]![1]).toMatchObject({ repeat: 'weekly', vacation: true, reminders: [1440] });
     expect(w.restorer(ev({ origin: 'remote', remote: { ...remote, recurring: true } }), 'one', '2026-12-09')).toBeUndefined();
     await w.remove(ev({ origin: 'remote', remote }), 'series', '2026-12-09');
     expect(calls.at(-1)).toEqual(['deleteRemoteEvent', remote, 'series', local.start, false]);

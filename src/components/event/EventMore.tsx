@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { REPEATS, REPEAT_LABEL } from '../../../shared/recurrence';
 import { moreSummary, type EventForm } from '../../lib/eventForm';
+import { reminderFromValue, reminderOptions, reminderValue } from '../../lib/reminderChoice';
 import type { TargetOption } from '../../lib/targets';
 import { Switch, Field } from '../ui';
 import { TargetPicker } from './TargetPicker';
@@ -28,7 +29,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
       <button type="button" className="more-toggle press" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         <b>Mehr</b>
-        <span className="hint">{summary || (isRemote ? 'Ort, Notiz' : 'Wiederholen, Ort, Notiz')}</span>
+        <span className="hint">{summary || (isRemote ? 'Ort, Notiz' : toRemote ? 'Wiederholen, Ort, Notiz' : 'Wiederholen, Erinnerung, Ort, Notiz')}</span>
       </button>
       {open && (
         <div className="more-body">
@@ -63,6 +64,13 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
               <span className="grow">Schulfrei<small className="hint"> – kein Stundenplan, keine Aufgaben „an Schultagen“</small></span>
               <Switch on={f.schoolFree} onChange={(schoolFree) => set({ schoolFree })} label="Schulfrei" />
             </label>
+          )}
+          {!toRemote && !isRemote && (
+            <Field label={<>Erinnerung aufs Handy<small className="hint"> – an alle, für die der Termin gilt</small></>}>
+              <select value={reminderValue(f.reminders, f.allDay)} onChange={(e) => set({ reminders: reminderFromValue(e.target.value) })}>
+                {reminderOptions(f.allDay).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </Field>
           )}
           <div className="field"><input value={f.location} onChange={(e) => set({ location: e.target.value })} placeholder="Ort" maxLength={120} aria-label="Ort" /></div>
           <div className="field"><textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Notiz" maxLength={1000} aria-label="Notiz" /></div>

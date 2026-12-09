@@ -36,7 +36,9 @@ test.describe('Einstellungen', () => {
     const pane = await page.locator('.pane').boundingBox();
     expect(Math.round(pane!.y + pane!.height)).toBe(IPAD.height);
     await page.getByRole('button', { name: 'Suche' }).click();
-    const box = await page.getByRole('dialog', { name: 'Suche' }).locator('.modal').boundingBox();
+    const search = page.getByRole('dialog', { name: 'Suche' }).locator('.modal');
+    await search.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const box = await search.boundingBox();
     const mid = box!.y + box!.height / 2;
     expect(Math.abs(mid - IPAD.height / 2)).toBeLessThan(4);
     await page.keyboard.press('Escape');
@@ -44,7 +46,10 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();
     await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
-    const ev = await page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal').boundingBox();
+    const modal = page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal');
+    // Einblenden (@starting-style: kommt 12 px von unten) erst abwarten – gemessen wird die Ruhelage
+    await modal.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const ev = await modal.boundingBox();
     if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);
     else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)
   });

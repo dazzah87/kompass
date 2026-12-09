@@ -1,6 +1,7 @@
 // Kalender: alle Quellen zusammenfuehren (Links mit Cache, Sync, eigene Termine/Serien, Feiertage, Geburtstage).
 // Lesen von iCal-Text: server/ical.ts
 import { calendarMembers } from '../shared/calendarMembers.ts';
+import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
 import { inRanges, occurrences } from '../shared/recurrence.ts';
@@ -71,6 +72,12 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
 /** „Neu laden“: Zwischenstand und einen evtl. hängenden Abruf vergessen */
 export const invalidate = (id: string) => { cache.delete(id); inflight.delete(id); };
 
+/** Eigene Erinnerung (geprüft wie beim Versand – passt sie nicht zur Art, kein Hinweis) */
+const ownReminders = (e: LocalEvent) => {
+  const r = parseEventReminders(e.reminders, e.allDay);
+  return r?.length ? { reminders: r } : {};
+};
+
 /** Eigene Termine (inkl. Serien) als Vorkommen im Zeitraum */
 /** Eigene Termine im Zeitraum; Serien mit „in den Ferien pausieren“ entfallen in `pauses` (Schulferien). */
 export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: { start: string; end: string }[] = []): CalendarEvent[] {
@@ -80,6 +87,8 @@ export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: 
     id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
     title: e.title, start: o.start, end: o.end, allDay: e.allDay, location: e.location, notes: e.notes,
     memberIds: e.memberIds, origin: 'local' as const, calendarId: null, calendarName: 'Familie', local: e,
+    // eigene Erinnerung auch im Hinweis oben und in der Termin-Ansicht zeigen (wie bei Google)
+    ...ownReminders(e),
   })));
 }
 

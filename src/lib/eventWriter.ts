@@ -24,7 +24,7 @@ export type DeleteScope = 'one' | 'series';
 export const toInput = (e: CalendarEvent | LocalEvent): EventInput => ({
   title: e.title, start: e.start, end: e.end, allDay: e.allDay, memberIds: e.memberIds, location: e.location, notes: e.notes,
   repeat: 'repeat' in e ? e.repeat : 'none', repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
-  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown), schoolFree: Boolean(e.schoolFree) } : {}),
+  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown), schoolFree: Boolean(e.schoolFree), reminders: e.reminders ?? null } : {}),
 });
 
 export function eventWriter(api: EventApi) {

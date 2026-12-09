@@ -15,13 +15,17 @@ export const timeoutFor = (method = 'GET') => (/^(GET|HEAD)$/i.test(method) ? RE
 export async function fetchWithin(input: RequestInfo | URL, init: RequestInit = {}, ms = REQUEST_TIMEOUT_MS, f: typeof fetch = fetch): Promise<Response> {
   const limit = new AbortController();
   const timer = setTimeout(() => limit.abort(), ms);
-  const signal = init.signal ? AbortSignal.any([init.signal, limit.signal]) : limit.signal;
+  // Abbruch des Aufrufers weiterreichen (AbortSignal.any gibt es erst ab iPadOS 17.4)
+  const outer = init.signal;
+  const forward = () => limit.abort(outer?.reason);
+  if (outer?.aborted) forward(); else outer?.addEventListener('abort', forward, { once: true });
   try {
-    return await f(input, { ...init, signal });
+    return await f(input, { ...init, signal: limit.signal });
   } catch (e) {
-    if (limit.signal.aborted && !init.signal?.aborted) throw new TypeError(`Network request failed: keine Antwort nach ${ms / 1000} s`, { cause: e });
+    if (limit.signal.aborted && !outer?.aborted) throw new TypeError(`Network request failed: keine Antwort nach ${ms / 1000} s`, { cause: e });
     throw e;
   } finally {
     clearTimeout(timer);
+    outer?.removeEventListener('abort', forward);
   }
 }

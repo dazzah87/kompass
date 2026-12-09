@@ -1,7 +1,7 @@
 // npm run update: läuft die neue Version nicht, geht es automatisch zur vorherigen zurück.
 // Aufbau (Git-Kopie, nachgestelltes npm/curl/Dienst): scripts/updateFixture.ts
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { git, setupUpdate } from './updateFixture.ts';
@@ -9,7 +9,7 @@ import { git, setupUpdate } from './updateFixture.ts';
 let root = '';
 let work = '';
 let publish: (flag?: string) => void;
-let update: (uid?: string) => { code: number | null; out: string };
+let update: (uid?: string, timeout?: number, dataOwner?: string) => { code: number | null; out: string };
 
 beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
 
@@ -64,6 +64,17 @@ describe('npm run update', () => {
     expect(restored).toHaveLength(1);
     expect(restored[0]).toMatch(/data\/backups\/vor-update-v25-\d+\.json$/);
     expect(r.out).toContain('Datenstand von vor dem Update');
+  });
+
+  it('als root: Kopie wird mit den Rechten des Dienstnutzers zurückgespielt, nicht als root (H5)', () => {
+    publish('MIGRATES');
+    publish('NO_START');
+    const r = update('0', undefined, 'kompass');
+    expect(r.code, r.out).toBe(2);
+    const as = execFileSync('cat', [join(root, 'restored-as')], { encoding: 'utf8' }).trim().split('\n');
+    expect(as).toHaveLength(1);
+    expect(as[0]).toMatch(/^kompass data\/backups\/vor-update-v25-\d+\.json$/);
+    expect(existsSync(join(root, 'restored'))).toBe(false); // nicht über „npm run restore“ als root
   });
 
   it('keine neue Version, aber Server antwortet nicht ⇒ klare Meldung, kein Zurück', () => {

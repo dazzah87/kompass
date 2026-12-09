@@ -76,7 +76,7 @@ Bitte **keinen** Port im Router freigeben.
 
 ## 5. iPad als Wand-Display
 
-Voraussetzung: **iPadOS 27 oder neuer** (läuft z. B. auf iPad Air 13" ab M2 und iPad Pro 13" ab M4); iPhones ebenso ab iOS 27. Die App wird für Safari 27 gebaut, ältere Versionen werden nicht unterstützt.
+Voraussetzung: **iPadOS 16 oder neuer**; iPhones ebenso ab iOS 16. Die App wird für Safari 16 gebaut, ältere Versionen werden nicht unterstützt.
 
 **Im Heimnetz ohne Tailscale:** `localhost` meint am iPad das iPad selbst. Stattdessen die Adresse des Macs nehmen:
 

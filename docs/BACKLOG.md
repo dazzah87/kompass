@@ -50,10 +50,9 @@ Abläufe geprüft mit Testfamilie (zwei Eltern-Logins, ein Kind, Wand-Login mit 
 - **Eltern erfahren nichts aus „Mein Tag“** (erweitert „Eltern merken Einlösen nicht“ oben): Auch „Wochenziel erreicht – 3 € auszahlen“ steht nur als Hinweis unter Einstellungen → Kinder. Ein gemeinsamer Hinweis für Eltern (Eingelöstes, erreichtes Wochenziel, neue Stufe) statt drei Einzellösungen.
 
 **Später/klein:**
-- **Belohnungen für Kinder, die nicht lesen**: Ob etwas erreichbar ist, steht nur klein als „noch 3 ⭐“; der Knopf „Belohnungen“ verrät es gar nicht. Besser: erreichbare Belohnung am Knopf zeigen, je Belohnung ein Fortschritt zum Sehen.
 - **Einkaufsliste anfangs aus**: „Listen“ zeigt bei neuer Einrichtung nur To-Do ohne Hinweis, wo die Einkaufsliste ist – kurzer Hinweis mit Link zu Allgemein → Funktionen.
 
-Vom Nutzer gestrichen (9.12., nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung.
+Vom Nutzer gestrichen (9.12., nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen.
 Gut gelöst (nicht anfassen): Abhaken durch erneutes Tippen zurück (Stern geht mit), Leerlauf schließt „Mein Tag“, Termine aus Online-Kalendern am Wand-iPad nur ansehen, „Für wen?“ mit eigener Person vorgewählt.
 Nicht prüfbar hier: echtes Safari am Wand-iPad, Push auf dem iPhone, Google/Microsoft-Anmeldung.
 

@@ -435,14 +435,15 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/version-abweichung.png' });
   });
 
-  test('Einstellungen am iPhone: Auswahl mit vielen Optionen in einer Reihe, volle Breite', async ({ page }) => {
+  // Schmal: Auswahl unter dem Titel, volle Breite; ganze Wörter gehen vor – lieber eine zweite Reihe als „2 Woc…“ (src/styles/settings.css)
+  test('Einstellungen am iPhone: Auswahl mit vielen Optionen höchstens zwei Reihen, volle Breite', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     for (const title of ['Design der Familie', 'Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
-      expect(new Set(tops).size, `${title}: eine Reihe`).toBe(1);
+      expect(new Set(tops).size, `${title}: höchstens zwei Reihen`).toBeLessThanOrEqual(2);
       const [seg, card] = [await row.locator('.seg').boundingBox(), await page.locator('.card', { has: row }).boundingBox()];
       expect(seg!.x + seg!.width).toBeLessThanOrEqual(card!.x + card!.width);
       expect(seg!.width).toBeGreaterThan(card!.width * 0.8);

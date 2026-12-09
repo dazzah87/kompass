@@ -46,9 +46,11 @@ export const pushRoutes = new Hono<Env>()
     if (!keyOk(p256dh, 65) || Buffer.from(p256dh, 'base64url')[0] !== 4 || !onCurve(p256dh) || !keyOk(auth, 16)) return bad(c, 'Schlüssel ungültig');
     const db = getDb();
     const user = c.get('user');
-    // dasselbe Geraet meldet sich erneut an (z. B. neuer Schluessel) -> ersetzen statt doppeln
-    db.pushSubs = db.pushSubs.filter((s) => s.endpoint !== b.endpoint);
-    if (db.pushSubs.filter((s) => s.userId === user.id).length >= MAX_DEVICES_PER_USER) return bad(c, `Höchstens ${MAX_DEVICES_PER_USER} Geräte`);
+    // dasselbe Geraet meldet sich erneut an (z. B. neuer Schluessel oder anderer Login darauf) -> ersetzen statt doppeln.
+    // Erst die Grenze pruefen, dann ersetzen: eine abgelehnte Anmeldung darf kein anderes Geraet abmelden.
+    const rest = db.pushSubs.filter((s) => s.endpoint !== b.endpoint);
+    if (rest.filter((s) => s.userId === user.id).length >= MAX_DEVICES_PER_USER) return bad(c, `Höchstens ${MAX_DEVICES_PER_USER} Geräte`);
+    db.pushSubs = rest;
     const sub: PushSub = {
       id: uid(), userId: user.id, sessionId: c.get('session').id, endpoint: b.endpoint, p256dh, auth,
       device: deviceName(c.req.header('user-agent') ?? ''), createdAt: nowIso(), lastOkAt: null,

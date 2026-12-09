@@ -8,6 +8,7 @@ import { pack } from './bundle.ts';
 import { encrypt } from './offsiteCrypto.ts';
 import { keyText } from './secretBox.ts';
 import { today } from './config.ts';
+import { newestFirst } from './backup.ts';
 import type { BackupStatus } from '../shared/problems.ts';
 
 export { decrypt, encrypt, KDF, setOffsiteTestCost } from './offsiteCrypto.ts';
@@ -24,14 +25,15 @@ const config = () => {
   return dir ? { dir: resolve(dir), password: process.env.BACKUP_PASSWORD ?? '' } : null;
 };
 
-export function listOffsite(dir: string): string[] {
-  return existsSync(dir) ? readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse() : [];
+/** Kopien am zweiten Ort, neueste zuerst (Zukunftsdaten einer falsch gehenden Uhr zuletzt, siehe newestFirst) */
+export function listOffsite(dir: string, now = new Date()): string[] {
+  return existsSync(dir) ? newestFirst(readdirSync(dir).filter((f) => NAME.test(f)), now) : [];
 }
 
 /** Alte Tageskopien wegräumen. Scheitert das, ist die neue Sicherung trotzdem da – nur ins Protokoll, kein Fehler
  *  am Zahnrad (sonst hieße es „Sicherung klappt nicht“, obwohl sie gerade geklappt hat). */
-async function pruneOld(dir: string) {
-  for (const old of listOffsite(dir).slice(KEEP_OFFSITE)) {
+async function pruneOld(dir: string, now: Date) {
+  for (const old of listOffsite(dir, now).slice(KEEP_OFFSITE)) {
     try { await unlink(join(dir, old)); } catch (e) { console.warn(`Alte Sicherung ${old} ließ sich nicht löschen:`, (e as Error).message); }
   }
 }
@@ -79,7 +81,7 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos'), keyText(dirname(dbFile))));
     await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
     await rename(tmp, file);
-    await pruneOld(cfg.dir);
+    await pruneOld(cfg.dir, now);
     lastError = null;
     return file;
   } catch (e) {

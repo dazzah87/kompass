@@ -18,7 +18,7 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   copySafely(dbFile, file);
   // Die Sicherung steht – scheitert nur das Aufräumen alter Kopien, ist das keine „Sicherung klappt nicht“-Meldung wert
-  for (const old of listBackups(dataDir).slice(KEEP_BACKUPS)) {
+  for (const old of listBackups(dataDir, now).slice(KEEP_BACKUPS)) {
     try { unlinkSync(join(dir, old)); } catch (e) { console.warn(`[backup] alte Sicherung ${old} ließ sich nicht löschen: ${(e as Error).message}`); }
   }
   pruneOneTimeCopies(dataDir, now);
@@ -84,11 +84,21 @@ function copySafely(from: string, to: string) {
   renameSync(tmp, to);
 }
 
-/** Sicherungen, neueste zuerst */
-export function listBackups(dataDir: string): string[] {
+/** Tageskopien (Name mit Datum), neueste zuerst. Kopien mit einem Datum nach heute entstehen nur bei falsch gehender
+ *  Server-Uhr: Sie kommen ans Ende – sonst gälten sie bis zu jenem Tag als „neueste“ (veralteter Stand beim
+ *  Wiederherstellen, Sicherung wirkte frisch, obwohl keine neue mehr entsteht) – und werden beim Aufräumen zuerst gelöscht. */
+export function newestFirst(names: string[], now = new Date()): string[] {
+  const day = today(now);
+  const future = (n: string) => (/\d{4}-\d{2}-\d{2}/.exec(n)?.[0] ?? '') > day;
+  const sorted = [...names].sort().reverse();
+  return [...sorted.filter((n) => !future(n)), ...sorted.filter(future)];
+}
+
+/** Sicherungen, neueste zuerst (Zukunftsdaten zuletzt, siehe newestFirst) */
+export function listBackups(dataDir: string, now = new Date()): string[] {
   const dir = backupDir(dataDir);
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => NAME.test(f)).sort().reverse();
+  return newestFirst(readdirSync(dir).filter((f) => NAME.test(f)), now);
 }
 
 /** Zeitpunkt der neuesten täglichen Sicherung (Änderungszeit der Datei) – oder null, wenn es noch keine gibt */

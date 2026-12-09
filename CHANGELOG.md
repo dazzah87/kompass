@@ -83,6 +83,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Hängende Verbindung:** Anfragen an den Kompass-Rechner geben ohne Antwort auf (Lesen nach 45 Sekunden, Ändern nach 2 Minuten) und zählen wie „keine Verbindung“ (Knöpfe bleiben nicht endlos beschäftigt, der letzte Stand greift).
 
 ### Intern
+- **Sterne-Konto** (`server/stars.ts`): einziger Ort, der Sterne, Wochen-Log, gefeierte Stufe und Eingelöstes schreibt; „Neu beginnen“ und „Person löschen“ nutzen dieselbe Aufräumliste, Regeln ohne HTTP getestet.
+- **Termin-Schreiber** (`src/lib/eventWriter.ts`): Formular, Ziehen und Rückgängig fragen nicht mehr selbst nach eigener oder Online-Herkunft; der Umbau Termin → Eingabe steht nur noch einmal (mit Fake-Schnittstelle getestet).
 - Neue Browser-Tests: Änderung am Handy erscheint live am Wand-iPad; Ziehen mit Konflikt. Rückgängig-Tests ohne 6,5 s echtes Warten, „ist nicht da“-Prüfungen erst nach sichtbarem Signal. Test, dass der minütliche Zeitgeber Fehler der Erinnerungsprüfung meldet.
 - „Für wen?“ wird für Kalender-Links und verbundene Konten an einer Stelle angewendet (`chosenPeople`).
 - Feste Abstände und Schriftgrößen aus Inline-Styles in Hilfsklassen mit den Design-Werten (`src/styles/utils.css`).

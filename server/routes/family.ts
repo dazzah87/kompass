@@ -13,6 +13,7 @@ import { removePhoto } from './photos.ts';
 import { withoutMember, withoutSource } from '../../shared/eventPeople.ts';
 import { invalidate } from '../calendar.ts';
 import { clearCache } from '../sync/service.ts';
+import { clearStars } from '../stars.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
@@ -85,13 +86,9 @@ export const familyRoutes = new Hono<Env>()
       list.forEach((x) => { if (x.memberId === id) x.memberId = null; });
     }
     db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
-    // Sterne und Stufe gehoeren zur Person
-    db.todoLog = db.todoLog.filter((l) => l.memberId !== id);
-    db.redemptions = db.redemptions.filter((r) => r.memberId !== id);
+    clearStars(id, false); // Sterne, Stufe und Eingelöstes gehören zur Person
     db.contacts.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
     db.calendars.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
-    delete db.starTotals[id];
-    delete db.rankSeen[id];
     save('members', 'todos', 'events', 'calendars', 'users', 'timetables', 'rewards', 'contacts');
     return ok(c);
   });

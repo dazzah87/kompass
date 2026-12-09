@@ -3,32 +3,32 @@
 
 /* Nummern */
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-lg); padding-bottom: var(--space-lg); }
-.contact-group h2 { margin: 0 0 var(--space-sm); font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
+.contact-group h2 { margin: 0 0 var(--space-sm); font-size: var(--fs-lg); font-weight: var(--fw-bold); }
 .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--space-md); }
 .contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
 .contact-card { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg) var(--space-lg); border-radius: var(--radius-md); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
 .contact-card .grow { display: flex; flex-direction: column; gap: var(--space-hair); min-width: 0; }
-.contact-ico { font-size: var(--fs-6xl); line-height: 1.2; flex: none; }
+.contact-ico { font-size: var(--fs-2xl); line-height: 1.2; flex: none; }
 .contact-pen { flex: none; color: var(--muted); margin-top: var(--space-xs); }
-.contact-line { display: flex; gap: var(--space-sm); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.contact-line { display: flex; gap: var(--space-sm); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .contact-line svg { flex: none; margin-top: var(--space-hair); color: var(--muted); }
-.contact-card b { font-size: var(--fs-lg); }
-.contact-phone { font-size: var(--fs-3xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.contact-card b { font-size: var(--fs-md); }
+.contact-phone { font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .contact-card small { color: var(--muted); font-weight: var(--fw-semibold); }
-.contact-group.emergency .contact-card { box-shadow: inset 4px 0 0 var(--brass); }
+.contact-group.emergency .contact-card { box-shadow: inset var(--stripe-l) 0 0 var(--brass); }
 .contacts-empty { align-items: center; gap: var(--space-sm); }
 .icon-pick { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.icon-pick .chip-btn.emoji { font-size: var(--fs-4xl); min-width: 44px; padding: 0 var(--space-sm); }
+.icon-pick .chip-btn.emoji { font-size: var(--fs-xl); min-width: 44px; padding: 0 var(--space-sm); }
 
 /* Belohnungen: Einlösen (Kind) */
 .reward-head { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
-.reward-balance { font-size: var(--fs-5xl); font-weight: var(--fw-heavy); }
+.reward-balance { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); }
 .reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-md); }
 .reward-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg) var(--space-md); border-radius: var(--radius-md);
   background: var(--soft); text-align: center; font-weight: var(--fw-bold); min-height: 130px; justify-content: center; }
 .reward-card .pic { font-size: 40px; line-height: 1.1; }
-.reward-card .cost { font-size: var(--fs-base); color: var(--muted); }
+.reward-card .cost { font-size: var(--fs-md); color: var(--muted); }
 .reward-card:disabled, .reward-card[aria-disabled="true"] { opacity: 0.45; }
 .reward-card .need { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
 .reward-pending { margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -38,7 +38,7 @@
 .reward-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--line); }
 .reward-row input { min-width: 0; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
 .reward-row input:focus { border-color: var(--pill); }
-.reward-row .icon-in { width: 52px; text-align: center; font-size: var(--fs-3xl); }
+.reward-row .icon-in { width: 52px; text-align: center; font-size: var(--fs-lg); }
 .reward-row .cost-in { width: 76px; }
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
 .kid-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-md); margin: var(--space-xl) 0 var(--space-xs); }
@@ -46,10 +46,10 @@
 /* iPhone: Kopf von „Mein Tag“ mit Vorlese-Knopf – Titel bleibt einzeilig */
 @media (max-width: 760px) {
   .kid-head { gap: var(--space-sm); }
-  .kid-face { width: 44px; height: 44px; font-size: var(--fs-5xl); }
-  .kid-head h2 { font-size: var(--fs-4xl); white-space: nowrap; }
+  .kid-face { width: 44px; height: 44px; font-size: var(--fs-2xl); }
+  .kid-head h2 { font-size: var(--fs-xl); white-space: nowrap; }
   .kid-head .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kid-stars { font-size: var(--fs-4xl); }
+  .kid-stars { font-size: var(--fs-xl); }
   .kid-head .btn.icon { width: 44px; height: 44px; padding: 0; }
 }
 
@@ -60,9 +60,9 @@
 .pin-dots span.req { border-color: var(--muted); }
 .pin-dots span.on { background: var(--pill); border-color: var(--pill); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 300px; margin: 0 auto; }
-.pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-5xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
+.pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
 .pin-pad .pin-del { color: var(--muted); }
-.pin-pad .pin-ok { background: var(--pill); color: var(--pill-text); font-size: var(--fs-3xl); }
+.pin-pad .pin-ok { background: var(--pill); color: var(--pill-text); font-size: var(--fs-lg); }
 .pin-pad .pin-ok:disabled { opacity: 0.35; }
 .parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .parent-chip.on { background: var(--brass); color: var(--on-brass); }
@@ -75,6 +75,6 @@
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cr) 45%, transparent); /* Rand wie die Stufe: Felder abgegrenzt, leiser als offene Aufgaben (3 px) */ }
 .soon-card .pic { font-size: 34px; }
 .soon-card .grow { display: flex; flex-direction: column; min-width: 0; }
-.soon-card b { font-size: var(--fs-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.soon-card .when { font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--muted); }
+.soon-card b { font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soon-card .when { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--muted); }
 .soon-card.near .when { color: var(--ok); }

@@ -27,7 +27,7 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
   return (
     <div className="more">
       <button type="button" className="more-toggle press" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
         <b>Mehr</b>
         <span className="hint">{summary || (isRemote ? 'Ort, Notiz' : toRemote ? 'Wiederholen, Ort, Notiz' : 'Wiederholen, Erinnerung, Ort, Notiz')}</span>
       </button>

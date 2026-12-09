@@ -35,8 +35,8 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
           <span className="hint">{PROVIDER_NAME[a.provider]} · lesen & schreiben{a.lastSync && ` · ${fmt(new Date(a.lastSync), 'HH:mm')}`}</span>
           {error && <span className="hint err-text"><AlertTriangle size={14} className="err-ico" aria-hidden /> {error}</span>}
         </div>
-        <button className="btn ghost icon sm-icon" aria-label="Kalender auswählen" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</button>
-        <button className="btn ghost icon sm-icon" aria-label="Konto trennen" onClick={remove}><Trash2 size={17} /></button>
+        <button className="btn ghost icon sm-icon" aria-label="Kalender auswählen" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}</button>
+        <button className="btn ghost icon sm-icon" aria-label="Konto trennen" onClick={remove}><Trash2 size={16} /></button>
       </div>
       {open && (
         <div className="sync-cals">
@@ -54,8 +54,8 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
             </Field>
           )}
           <div className="row">
-            <button className="btn ghost sm" onClick={() => reload.mutate()}><RefreshCw size={15} className={reload.isPending ? 'spin' : ''} /> Kalender neu laden</button>
-            {a.provider !== 'caldav' && <a className="btn ghost sm" href={api.connectUrl(a.provider, a.memberId)}><LogIn size={15} /> Neu anmelden</a>}
+            <button className="btn ghost sm" onClick={() => reload.mutate()}><RefreshCw size={16} className={reload.isPending ? 'spin' : ''} /> Kalender neu laden</button>
+            {a.provider !== 'caldav' && <a className="btn ghost sm" href={api.connectUrl(a.provider, a.memberId)}><LogIn size={16} /> Neu anmelden</a>}
           </div>
         </div>
       )}

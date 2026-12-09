@@ -25,12 +25,15 @@
   --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
   /* Rundung: klein (Chips), mittel (Karten, Knöpfe, Felder, Termine), groß (Spalten, Menüs, Fenster); Personen rund (50 %) */
   --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px;
-  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen) */
-  --fs-3xs: 10px; --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 16px;
-  --fs-xl: 17px; --fs-2xl: 18px; --fs-3xl: 20px; --fs-4xl: 22px; --fs-5xl: 28px; --fs-6xl: 32px;
+  /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
+  --stripe: 4px; --stripe-l: 6px;
+  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur für Zusatzinfos auf knappem Platz – nie in „Mein Tag“ oder für Kinder */
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 32px;
   /* Schriftstärke */
   --fw-light: 300; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
   /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */
+  /* Bewegung der Bedienung: kurz (Schalter, Menüs), normal (Fenster, Wischen, Blättern), langsam (Balken). Feiern in „Mein Tag“ und Ruhemodus haben eigene Zeiten */
+  --dur-fast: 0.15s; --dur: 0.2s; --dur-slow: 0.4s; --ease: ease-out;
   --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
   --family: #d9e1de;
   --school: #3a8fb7; /* Schulferien im Urlaubsplaner */
@@ -46,6 +49,10 @@
   --scrim: rgb(12 23 26 / 0.45);
   --quiet-text: #b89a5c;
 }
+/* Probe: weichere Kurve, an- und abschaltbar mit ?bewegung=weich / ?bewegung=normal (public/theme-boot.js) */
+:root[data-motion='soft'] { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* „Bewegung reduzieren“: alles, was über --dur-* läuft, springt sofort (Schalter, Haken, Wischen inklusive) */
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0.01s; --dur: 0.01s; --dur-slow: 0.01s; } }
 
 [data-theme='light'] {
   color-scheme: light;
@@ -118,7 +125,7 @@ body {
   overflow: hidden; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; touch-action: manipulation; -webkit-font-smoothing: antialiased;
 }
-input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: var(--fs-xl); }
+input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: var(--fs-md); }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 button:disabled { cursor: default; }
 .scroll { overflow-y: auto; }

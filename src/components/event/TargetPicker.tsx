@@ -11,7 +11,7 @@ export function TargetPicker({ options, value, onChange }: { options: TargetOpti
       <div className="targets" role="radiogroup">
         {options.map((o) => (
           <button key={o.key} type="button" role="radio" aria-checked={value === o.key} className={`chip-btn${value === o.key ? ' on' : ''}`} onClick={() => onChange(o.key)}>
-            {o.target ? <Cloud size={15} /> : <House size={15} />} {o.label}
+            {o.target ? <Cloud size={16} /> : <House size={16} />} {o.label}
           </button>
         ))}
       </div>

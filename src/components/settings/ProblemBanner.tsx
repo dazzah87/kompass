@@ -28,9 +28,9 @@ export function ProblemBanner({ tab, onLook, full, onAll }: { tab: string; onLoo
       )}
       {n > 0 && (
         <button className="card problems problems-line press" data-testid="problems-line" onClick={() => (restTab === 'general' ? onAll() : onLook(restTab))}>
-          <AlertTriangle size={18} className="clash-ico" aria-hidden />
+          <AlertTriangle size={20} className="clash-ico" aria-hidden />
           <b className="grow">{n === 1 ? rest[0]!.title : `${n} Hinweise: etwas klappt nicht`}</b>
-          <span className="muted">{LABEL[restTab]}</span><ChevronRight size={18} aria-hidden />
+          <span className="muted">{LABEL[restTab]}</span><ChevronRight size={20} aria-hidden />
         </button>
       )}
     </>
@@ -41,10 +41,10 @@ function ProblemRow({ p, tab, onLook }: { p: Problem; tab: string; onLook: (tab:
   const target = problemTab(p);
   return (
     <div className="problem">
-      <AlertTriangle size={18} className="clash-ico" />
+      <AlertTriangle size={20} className="clash-ico" />
       <div className="grow"><b>{p.title}</b><span className="hint">{p.detail}</span></div>
       {p.action === 'reconnect' && p.provider
-        ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={15} /> Neu verbinden</a>
+        ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={16} /> Neu verbinden</a>
         : target !== 'general' && target !== tab && <button className="btn ghost sm" onClick={() => onLook(target)}>Ansehen</button>}
     </div>
   );

@@ -54,7 +54,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
       {problem && <div className="note err">{problem}</div>}
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
       <div className="row">
-        <button className="btn ghost sm" disabled={!url || !!problem || test.isPending} onClick={() => test.mutate()}><RefreshCw size={15} className={test.isPending ? 'spin' : ''} /> Testen</button>
+        <button className="btn ghost sm" disabled={!url || !!problem || test.isPending} onClick={() => test.mutate()}><RefreshCw size={16} className={test.isPending ? 'spin' : ''} /> Testen</button>
         <button className="btn sm" disabled={!url || !!problem || add.isPending} onClick={() => add.mutate()}>Verknüpfen</button>
         <button className="btn ghost sm" onClick={onDone}>Abbrechen</button>
       </div>

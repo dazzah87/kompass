@@ -56,7 +56,7 @@ export function ReminderSettings() {
       ) : (
         <SetRow title="Auf diesem Gerät" hint={here ? 'Eingeschaltet' : 'Ausgeschaltet'}>
           <button className={`btn ${here ? 'ghost' : ''}`} onClick={() => toggle.mutate()} disabled={toggle.isPending}>
-            {here ? <><BellOff size={18} /> Ausschalten</> : <><Bell size={18} /> Einschalten</>}
+            {here ? <><BellOff size={20} /> Ausschalten</> : <><Bell size={20} /> Einschalten</>}
           </button>
         </SetRow>
       )}
@@ -88,7 +88,7 @@ export function ReminderSettings() {
               {d.id !== here && <button className="btn ghost sm" onClick={() => remove(d.id, `${d.device} bekommt keine Erinnerungen mehr`)}>Entfernen</button>}
             </div>
           ))}
-          <button className="btn ghost u-mt-4" onClick={() => test.mutate()} disabled={test.isPending}><Send size={18} /> Test senden</button>
+          <button className="btn ghost u-mt-4" onClick={() => test.mutate()} disabled={test.isPending}><Send size={20} /> Test senden</button>
         </>
       )}
     </Card>

@@ -4,36 +4,36 @@
 .kid-head { display: flex; align-items: center; gap: var(--space-lg); margin-bottom: var(--space-md); }
 .kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
-.kid-head h2 { margin: 0; font-size: var(--fs-5xl); }
-.kid-stars { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-5xl); font-weight: var(--fw-heavy); line-height: 1; }
-.kid-stars small { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-xs); }
-.kidday h3 { margin: var(--space-sm) var(--space-xs) var(--space-sm); font-size: var(--fs-2xl); color: var(--muted); }
+.kid-head h2 { margin: 0; font-size: var(--fs-2xl); }
+.kid-stars { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: 1; }
+.kid-stars small { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-xs); }
+.kidday h3 { margin: var(--space-sm) var(--space-xs) var(--space-sm); font-size: var(--fs-lg); color: var(--muted); }
 .kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr)); gap: var(--space-md); }
 .kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 140px; padding: var(--space-md) var(--space-sm); border-radius: var(--radius-lg);
   background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px var(--cr); text-align: center; }
 /* Offen = kräftig (3-px-Ring, Schatten); erledigt = ruhig (dünnerer Ring, getönte Fläche, leiser Text, Haken) – nicht umgekehrt */
 .kid-card .pic { font-size: 52px; line-height: 1; }
-.kid-card .label { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.kid-card .label { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
 /* Schild „für alle“: Text statt nur 16-px-Symbol */
 .kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-hair) var(--space-sm);
-  border-radius: var(--radius-lg); background: var(--soft); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-hair); font-size: var(--fs-2xl); letter-spacing: -2px; white-space: nowrap; }
-.kid-week small { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
-.kid-week b { font-size: var(--fs-md); letter-spacing: 0; }
+  border-radius: var(--radius-lg); background: var(--soft); color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-hair); font-size: var(--fs-lg); letter-spacing: -2px; white-space: nowrap; }
+.kid-week small { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
+.kid-week b { font-size: var(--fs-sm); letter-spacing: 0; }
 /* Großes Wand-iPad (13"): Karten für Kinderhände größer, aber mind. sechs (zwei Reihen) passen ganz auf den Schirm */
 @media (min-width: 1000px) {
   .kid-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-lg); }
   .kid-card { min-height: 140px; }
   .kid-card .pic { font-size: 56px; }
-  .kid-card .label { font-size: var(--fs-3xl); }
+  .kid-card .label { font-size: var(--fs-lg); }
 }
 .kid-card.done { background: color-mix(in srgb, var(--cr) 14%, var(--app)); box-shadow: inset 0 0 0 2px var(--cr); /* Rand bleibt: Felder sonst nicht abgegrenzt */ }
 .kid-card.done .label { color: var(--muted); }
 .kid-card.done .pic { filter: grayscale(0.6); opacity: 0.55; }
 /* Haken weiß auf Kreis in Personenfarbe: auch im hellen Design gut zu sehen (vorher Haken direkt in Farbe, 1,9:1) */
 .kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  font-size: var(--fs-3xl); font-weight: var(--fw-black); background: var(--cr); color: #fff; }
+  font-size: var(--fs-lg); font-weight: var(--fw-black); background: var(--cr); color: #fff; }
 /* Abhaken: Stern fliegt von der Karte zur Zahl oben (src/lib/starFlight.ts), die Zahl hüpft beim Hochzählen */
 .kid-fly { position: fixed; z-index: var(--z-party); width: 0; height: 0; display: flex; align-items: center; justify-content: center; /* Punkt in der Kartenmitte, Stern darum zentriert */ font-size: 44px; line-height: 1; pointer-events: none; }
 .kid-n { display: inline-block; }
@@ -52,15 +52,15 @@
 /* „Mein Tag“ über „+ Aufgabe“: so steht die letzte Reihe (Aufgabe, Vorlagen) in allen Spalten auf einer Höhe */
 .col-foot .kid-open { order: -1; flex-basis: 100%; }
 .add-todo { flex: 1; min-height: 48px; justify-content: center; }
-.kid-face.sm { width: 40px; height: 40px; font-size: var(--fs-4xl); }
+.kid-face.sm { width: 40px; height: 40px; font-size: var(--fs-xl); }
 /* Vorlagen (Aufgaben, „Mein Tag“) */
-.tpl h4 { margin: var(--space-xs) var(--space-hair) var(--space-sm); font-size: var(--fs-md); color: var(--muted); }
+.tpl h4 { margin: var(--space-xs) var(--space-hair) var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
 .tpl section + section { margin-top: var(--space-lg); }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-sm); }
 .tpl-item { display: flex; align-items: center; gap: var(--space-md); min-height: 52px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--soft); text-align: left; color: var(--text); }
-.tpl-item .pic { font-size: var(--fs-5xl); flex: none; }
-.tpl-item b { display: block; font-size: var(--fs-base); font-weight: var(--fw-semibold); line-height: 1.2; }
-.tpl-item small { color: var(--muted); font-size: var(--fs-xs); }
+.tpl-item .pic { font-size: var(--fs-2xl); flex: none; }
+.tpl-item b { display: block; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; }
+.tpl-item small { color: var(--muted); font-size: var(--fs-sm); }
 .tpl-item svg { flex: none; color: var(--pill); }
 .tpl-item.has { opacity: 0.55; }
 .tpl-item.has svg { color: var(--cs); }
@@ -70,8 +70,8 @@
 .kid-rank .pic { font-size: 40px; line-height: 1; }
 .kid-rank .grow { display: block; min-width: 0; }
 /* Aus der Ferne lesbar (Wand-iPad): Name groß, Beschriftung ab 17 px, Balken 16 px hoch */
-.kid-rank b { display: block; font-size: var(--fs-5xl); line-height: 1.15; }
-.kid-rank small { display: block; font-size: var(--fs-xl); color: var(--muted); font-weight: var(--fw-bold); }
+.kid-rank b { display: block; font-size: var(--fs-2xl); line-height: 1.15; }
+.kid-rank small { display: block; font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-bold); }
 .kid-rank-more { flex: none; color: var(--muted); }
 /* Fokus (z. B. zurück aus der Expeditionskarte): kein zweiter, dunkler Rahmen – der eigene Rand wird kräftig in der Personenfarbe */
 .kid-rank:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--cr); }
@@ -80,18 +80,18 @@
   .kid-rank { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-md); padding: var(--space-md); }
   .kid-rank .kid-week { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-sm); }
   .kid-rank-more { grid-column: 3; grid-row: 1 / span 2; }
-  .kid-rank small { font-size: var(--fs-lg); }
+  .kid-rank small { font-size: var(--fs-md); }
 }
 .kid-rank .bar { display: block; height: 16px; margin: var(--space-sm) 0; border-radius: var(--radius-sm); background: var(--soft-2); overflow: hidden; max-width: 560px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */
-.kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width 0.4s ease-out; }
-.kid-more { margin: var(--space-xl) auto var(--space-xs); display: flex; min-height: 52px; font-size: var(--fs-xl); }
+.kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width var(--dur-slow) var(--ease); }
+.kid-more { margin: var(--space-xl) auto var(--space-xs); display: flex; min-height: 52px; font-size: var(--fs-md); }
 .kid-party { position: fixed; inset: 0; z-index: var(--z-party); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); color: var(--text);
   background: color-mix(in srgb, var(--c) 35%, var(--app)); animation: party-in 0.35s ease-out; }
 .kid-party .pic { font-size: 140px; line-height: 1; animation: party-pop 0.7s ease-out; }
 .kid-party b { font-size: 44px; }
-.kid-party span { font-size: var(--fs-4xl); }
-.kid-party small { margin-top: var(--space-xl); color: var(--muted); font-size: var(--fs-base); }
+.kid-party span { font-size: var(--fs-xl); }
+.kid-party small { margin-top: var(--space-xl); color: var(--muted); font-size: var(--fs-md); }
 @keyframes party-in { from { opacity: 0; } }
 @keyframes party-pop { 0% { transform: scale(0.3) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .kid-party, .kid-party .pic { animation: none; } .kid-rank .bar i { transition: none; } }
@@ -120,9 +120,9 @@
 .rank-map ol { list-style: none; margin: 0; padding: 0; }
 .rank-map li { position: absolute; width: var(--col); display: flex; justify-content: center; }
 .rank-map button { width: calc(var(--col) - var(--space-sm)); display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: 0 var(--space-xs) var(--space-sm); border-radius: var(--radius-md); text-align: center; }
-.rank-map .pic { width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-6xl); background: var(--app); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--muted) 45%, transparent); -webkit-user-drag: none; }
-.rank-map b { font-size: var(--fs-lg); line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
-.rank-map small { font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-bold); white-space: nowrap; }
+.rank-map .pic { width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-2xl); background: var(--app); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--muted) 45%, transparent); -webkit-user-drag: none; }
+.rank-map b { font-size: var(--fs-md); line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.rank-map small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-bold); white-space: nowrap; }
 .rank-map .done .pic { box-shadow: inset 0 0 0 3px var(--cr); }
 .rank-map .here .pic { background: var(--cr); box-shadow: 0 0 0 5px color-mix(in srgb, var(--cr) 30%, transparent); }
 .rank-map .here small { color: var(--text); }

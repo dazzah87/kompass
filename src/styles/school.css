@@ -1,8 +1,8 @@
 /* ===== Stundenplan =================================================== */
 .tt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-md); }
 .tt-top { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
-.tt-name { font-size: var(--fs-2xl); }
-.tt-from { gap: var(--space-sm); font-weight: var(--fw-semibold); font-size: var(--fs-md); color: var(--muted); }
+.tt-name { font-size: var(--fs-lg); }
+.tt-from { gap: var(--space-sm); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--muted); }
 .tt-from input { height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--soft); padding: 0 var(--space-md); color: inherit; font: inherit; }
 .tt-kid { height: 44px; display: inline-flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-lg) 0 var(--space-sm); }
 .tt-grid {
@@ -12,35 +12,35 @@
   grid-template-rows: auto repeat(var(--rows), minmax(58px, 112px)); align-content: start;
 }
 .tt-row { display: contents; }
-.tt-day { grid-row: 1; font-weight: var(--fw-bold); font-size: var(--fs-xl); padding: var(--space-xs) var(--space-sm); display: flex; flex-direction: column; }
+.tt-day { grid-row: 1; font-weight: var(--fw-bold); font-size: var(--fs-md); padding: var(--space-xs) var(--space-sm); display: flex; flex-direction: column; }
 .tt-day small { font-weight: var(--fw-medium); color: var(--muted); font-size: var(--fs-sm); }
 .tt-day.today { color: var(--accent); }
 .tt-time { grid-column: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-hair); padding-right: var(--space-sm); font-variant-numeric: tabular-nums; }
-.tt-time b { font-size: var(--fs-xl); }
+.tt-time b { font-size: var(--fs-md); }
 .tt-time small { font-size: var(--fs-xs); color: var(--muted); }
 .tt-cell {
   border-radius: var(--radius-md); padding: var(--space-sm) var(--space-md); display: flex; flex-direction: column; justify-content: center; min-width: 0;
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); color: var(--evtext);
   border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
 }
-.tt-cell b { font-size: var(--fs-3xl); line-height: 1.15; overflow-wrap: anywhere; }
+.tt-cell b { font-size: var(--fs-lg); line-height: 1.15; overflow-wrap: anywhere; }
 .tt-cell small { font-size: var(--fs-sm); opacity: .9; font-weight: var(--fw-semibold); }
 .tt-cell.empty-cell { background: transparent; border: 1.5px dashed var(--line-2); }
 .tt-free {
-  border-radius: var(--radius-md); display: grid; place-content: center; text-align: center; gap: var(--space-xs); font-weight: var(--fw-bold); font-size: var(--fs-2xl); padding: var(--space-md);
+  border-radius: var(--radius-md); display: grid; place-content: center; text-align: center; gap: var(--space-xs); font-weight: var(--fw-bold); font-size: var(--fs-lg); padding: var(--space-md);
   background: repeating-linear-gradient(135deg, var(--soft) 0 12px, var(--app) 12px 24px); border: 1.5px solid var(--line-2);
 }
 .tt-free small { font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-sm); }
 .tt-empty { display: grid; gap: var(--space-md); justify-items: center; }
-.tt.editing .tt-time input { height: 44px; font-size: var(--fs-md); padding: 0 var(--space-xs); border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--app); width: 100%; }
+.tt.editing .tt-time input { height: 44px; font-size: var(--fs-sm); padding: 0 var(--space-xs); border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: var(--app); width: 100%; }
 .tt-cell.edit { padding: var(--space-sm); gap: var(--space-xs); }
 .tt-cell.edit input { border: 0; background: color-mix(in srgb, var(--app) 70%, transparent); border-radius: var(--radius-sm); height: 44px; padding: 0 var(--space-sm); font-weight: var(--fw-bold); width: 100%; min-width: 0; }
 .tt-cell.edit input.room { height: 44px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .tt-line { flex-direction: row; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-sm); padding: var(--space-md) var(--space-lg); }
-.tt-line b { font-size: var(--fs-2xl); flex: 1; }
+.tt-line b { font-size: var(--fs-lg); flex: 1; }
 .tt-line .tt-n { font-weight: var(--fw-bold); opacity: .85; width: 22px; }
 .tt-line .t { font-variant-numeric: tabular-nums; }
 .tt-free-row { padding: var(--space-lg); margin-bottom: var(--space-sm); }
 /* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */
-.tt-week { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.tt-week { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
 .tt-ab { flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xs) 0 var(--space-md); }

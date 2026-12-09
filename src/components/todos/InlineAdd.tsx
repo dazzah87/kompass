@@ -17,10 +17,10 @@ export function InlineAdd({ list, memberId, placeholder, withRepeat }: { list: T
       {withRepeat && (
         <button type="button" className={`btn sm repeat-btn${repeat === 'none' ? ' ghost' : ''}`} onClick={() => setRepeat(nextTodoRepeat)}
           title={`Wiederholung: ${TODO_REPEAT_LABEL[repeat]}`} aria-label={`Wiederholung: ${TODO_REPEAT_LABEL[repeat]}`}>
-          <Repeat size={15} />{TODO_REPEAT_SHORT[repeat]}
+          <Repeat size={16} />{TODO_REPEAT_SHORT[repeat]}
         </button>
       )}
-      <button className="btn icon" type="submit" disabled={!title.trim()} aria-label="Hinzufügen"><Plus size={22} /></button>
+      <button className="btn icon" type="submit" disabled={!title.trim()} aria-label="Hinzufügen"><Plus size={24} /></button>
     </form>
   );
 }

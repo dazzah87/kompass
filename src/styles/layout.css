@@ -49,7 +49,7 @@
   .hdr-right { order: 2; }
   .hdr-ctrl { order: 3; flex-basis: 100%; margin-top: 0; }
 }
-.hdr-title { font-size: var(--fs-6xl); font-weight: var(--fw-bold); letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; display: flex; align-items: baseline; gap: var(--space-md); }
+.hdr-title { font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; display: flex; align-items: baseline; gap: var(--space-md); }
 .hdr-title .clock { font-variant-numeric: tabular-nums; }
 .hdr-title .bar { display: none; }
 .hdr-title .clock { color: var(--text); }
@@ -69,7 +69,7 @@
 .ctl {
   flex: none;
   height: 48px; min-width: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-md); background: var(--soft); color: var(--text);
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); font-weight: var(--fw-semibold); font-size: var(--fs-lg);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); font-weight: var(--fw-semibold); font-size: var(--fs-md);
   /* Haarlinie + leichter Schatten: als Knopf erkennbar (Heute, Pfeile) */
   border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
 }
@@ -85,7 +85,7 @@
 .period-fit { display: inline-grid; justify-items: center; }
 .period-fit::before { content: attr(data-ghost); grid-area: 1 / 1; visibility: hidden; }
 .period-fit > span { grid-area: 1 / 1; }
-.period .pill.on { background: none; color: var(--text); font-size: var(--fs-xl); padding: 0; }
+.period .pill.on { background: none; color: var(--text); font-size: var(--fs-md); padding: 0; }
 .period .kw { color: var(--muted); font-weight: var(--fw-medium); }
 /* iPad hochkant/kleineres iPad: Knöpfe etwas schmaler, Zeitraum kurz (s. CalendarControls) */
 @media (min-width: 761px) and (max-width: 1050px) {
@@ -93,14 +93,14 @@
 }
 /* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); overflow: clip; min-width: 0; flex: 1; height: 40px; }
-.pill { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-md); font-size: var(--fs-base); font-weight: var(--fw-semibold); color: var(--muted); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-md); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); white-space: nowrap; }
 .pill.on { background: var(--pill); color: var(--pill-text); }
-.wx-chip { height: 48px; padding: 0 var(--space-lg) 0 var(--space-md); border-radius: var(--radius-lg); background: var(--line-2); color: var(--text); display: inline-flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); font-size: var(--fs-xl); }
+.wx-chip { height: 48px; padding: 0 var(--space-lg) 0 var(--space-md); border-radius: var(--radius-lg); background: var(--line-2); color: var(--text); display: inline-flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); font-size: var(--fs-md); }
 .wx-chip svg { color: var(--brass); }
 .ring-btn { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; }
 .ring-btn svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ring-btn .face {
-  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-5xl); line-height: 1;
+  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-2xl); line-height: 1;
   background: color-mix(in srgb, var(--c, var(--family)) 75%, var(--app)); color: var(--muted); border: 2px solid var(--app);
 }
 .ring-btn.dim { opacity: 0.38; }
@@ -114,14 +114,14 @@
 .family-bar { display: flex; align-items: center; gap: var(--space-sm); }
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }
 .family-bar .ring-btn.dim .face { transform: scale(0.88); }
-.ring-btn .face { transition: transform .15s ease, background-color .15s ease; }
+.ring-btn .face { transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
 .ring-btn.active .face { background: var(--pill); color: var(--pill-text); }
 .ring-btn .ring-badge {
   position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
   background: var(--pill); color: var(--pill-text); border: 2px solid var(--app);
 }
 @media (prefers-reduced-motion: reduce) { .ring-btn .face { transition: none; } }
-.ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); padding: 1px var(--space-xs); box-shadow: var(--shadow-sm); }
+.ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: 1px var(--space-xs); box-shadow: var(--shadow-sm); }
 .gear { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--line-2); }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
 
@@ -139,31 +139,31 @@
   .logo, .side .spacer, .side-tool { display: none; }
   /* Untere Leiste: Punkte teilen sich die Breite und schrumpfen – nie breiter als der Bildschirm (auch mit breiteren Schriften) */
   .side { min-width: 0; overflow: hidden; }
-  .nav-btn { border-radius: var(--radius-md); padding: var(--space-sm) var(--space-hair) var(--space-sm); flex: 1 1 0; min-width: 0; font-size: var(--fs-2xs); }
+  .nav-btn { border-radius: var(--radius-md); padding: var(--space-sm) 0; flex: 1 1 0; min-width: 0; font-size: var(--fs-xs); } /* „Aufgaben“ in 12 px braucht die volle Breite */
   .nav-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
   .nav-extra { display: none; }
   .nav-btn.active::after { right: auto; top: 0; left: 50%; translate: -50% 0; border: 8px solid transparent; border-top: 9px solid var(--brass); border-bottom: 0; }
   .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-fab); width: 60px; height: 60px; }
   .hdr { flex-wrap: wrap; gap: var(--space-sm); }
-  .hdr-title { font-size: var(--fs-4xl); }
+  .hdr-title { font-size: var(--fs-xl); }
   .hdr-ctrl { margin-top: var(--space-sm); gap: var(--space-sm); }
   .pill { padding: 0 var(--space-md); }
-  .ctl { height: 44px; min-width: 44px; padding: 0 var(--space-md); font-size: var(--fs-base); }
+  .ctl { height: 44px; min-width: 44px; padding: 0 var(--space-md); font-size: var(--fs-md); }
   .period { flex: 1; gap: var(--space-hair); }
   .period .pills { flex: 1; justify-content: center; min-width: 0; }
-  .period .pill.on { font-size: var(--fs-base); padding: 0 var(--space-xs); }
+  .period .pill.on { font-size: var(--fs-md); padding: 0; } /* 16 px Datum passt nur ohne Innenabstand neben die Pfeile */
   .hdr-sep { display: none; }
   .hdr-right { gap: var(--space-hair); }
   .ring-btn { width: 44px; height: 44px; }
-  .ring-btn .face { width: 34px; height: 34px; font-size: var(--fs-2xl); }
+  .ring-btn .face { width: 34px; height: 34px; font-size: var(--fs-lg); }
   .family-bar { gap: var(--space-hair); }
   /* iPhone: Tippfläche 44 px wie die Lupe, Bild etwas kleiner – sonst stoßen die Gesichter aneinander */
   .ring-btn.plain { width: 44px; height: 44px; }
   .ring-btn.plain .face { width: 38px; height: 38px; }
   .ring-btn .ring-badge { width: 16px; height: 16px; right: -2px; bottom: -2px; }
   .ring-btn .ring-badge svg { width: 10px; height: 10px; }
-  .wx-chip { height: 44px; font-size: var(--fs-base); padding: 0 var(--space-md) 0 var(--space-sm); }
+  .wx-chip { height: 44px; font-size: var(--fs-md); padding: 0 var(--space-md) 0 var(--space-sm); }
   .gear, .hide-compact { display: none; }
   .gear.always { display: grid; width: 44px; height: 44px; background: none; }
   .wx-chip { background: none; }
@@ -172,7 +172,7 @@
   .tg-body { padding-bottom: var(--fab-room); } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
   .month { padding-bottom: var(--fab-room); } /* ebenso: der Neu-Knopf verdeckt nicht die Zelle unten rechts */
   .dayhead { padding-left: var(--space-sm); }
-  .dayhead .num { height: 28px; min-width: 28px; font-size: var(--fs-xl); }
+  .dayhead .num { height: 28px; min-width: 28px; font-size: var(--fs-md); }
   .board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: hidden; overflow-y: auto; }
   .board .card { min-height: auto; } /* nicht schrumpfen lassen: sonst ueberlappen die Spalten */
   .board .card .scroll { flex: none; } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */
@@ -188,18 +188,18 @@
   .adv-toggle { margin-top: 0; padding: 0 var(--space-md); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .field-row { grid-template-columns: 1fr 1fr; }
-  .month .mchip { font-size: var(--fs-3xs); padding: 1px var(--space-hair); gap: var(--space-hair); }
+  .month .mchip { font-size: var(--fs-xs); padding: 1px var(--space-hair); gap: var(--space-hair); }
   .month .mchip .mt, .month .mchip .badges { display: none; } /* zu schmal: Titel geht vor */
   .month { --bar: 16px; }
-  .mkw { top: 3px; right: 3px; font-size: var(--fs-3xs); }
-  .month .mbar { font-size: var(--fs-3xs); padding: 0 var(--space-xs); margin-left: var(--space-hair); margin-right: var(--space-hair); }
+  .mkw { top: 3px; right: 3px; font-size: var(--fs-xs); }
+  .month .mbar { font-size: var(--fs-xs); padding: 0 var(--space-xs); margin-left: var(--space-hair); margin-right: var(--space-hair); }
 }
 
 /* Ruhemodus nachts: schwarz (OLED dunkel), gedaempfte Messing-Uhr, kein Rot */
 .quiet { position: fixed; inset: 0; z-index: var(--z-top); background: #000; color: var(--quiet-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); cursor: pointer; animation: quiet-in 1.2s ease-out; }
 .quiet-time { font-size: min(26vw, 260px); font-weight: var(--fw-light); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.55; }
-.quiet-date { font-size: var(--fs-4xl); opacity: 0.4; }
-.quiet-next { margin-top: var(--space-3xl); font-size: var(--fs-4xl); opacity: 0.5; max-width: 80vw; text-align: center; }
+.quiet-date { font-size: var(--fs-xl); opacity: 0.4; }
+.quiet-next { margin-top: var(--space-3xl); font-size: var(--fs-xl); opacity: 0.5; max-width: 80vw; text-align: center; }
 .quiet-next span { font-weight: var(--fw-bold); }
 @keyframes quiet-in { from { opacity: 0; } }
 /* Abendmodus: warmer Schleier, dämpft Helligkeit und Blauanteil; Berührungen gehen hindurch */
@@ -208,13 +208,13 @@
 
 /* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */
 .offline-bar { display: flex; align-items: center; gap: var(--space-md); margin: 0 0 var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
-  background: var(--soft); box-shadow: inset 4px 0 0 var(--brass); font-size: var(--fs-md); line-height: 1.35; }
+  background: var(--soft); box-shadow: inset var(--stripe-l) 0 0 var(--brass); font-size: var(--fs-sm); line-height: 1.35; }
 .offline-bar svg { flex: none; color: var(--muted); }
 .reminder-bars { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0 0 var(--space-md); }
 .reminder-bar { display: flex; align-items: center; gap: var(--space-xs); border-radius: var(--radius-md); color: var(--evtext);
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset 4px 0 0 var(--c); }
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset var(--stripe-l) 0 0 var(--c); }
 .reminder-open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-lg);
-  text-align: left; font-size: var(--fs-md); line-height: 1.35; background: none; border: 0; color: inherit; }
+  text-align: left; font-size: var(--fs-sm); line-height: 1.35; background: none; border: 0; color: inherit; }
 .reminder-open > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reminder-open svg { flex: none; }
 .reminder-place { opacity: .8; }

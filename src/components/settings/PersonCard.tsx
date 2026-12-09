@@ -37,7 +37,7 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin, own =
       <button className="person-head u-full u-left" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="avatar" style={cssVars({ '--s': '48px', '--c': m.color })}><Face member={m} /></span>
         <div className="grow">
-          <b className="u-fs-2xl">{m.name}</b>
+          <b className="u-fs-lg">{m.name}</b>
           <span className="hint u-block">
             {m.relative && <>Verwandte · </>}{m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}{pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} · {login ? <>Login <b>@{login}</b></> : 'ohne Login'}
           </span>
@@ -57,12 +57,12 @@ export function PersonCard({ m, login, defaultOpen = false, onCreateLogin, own =
           <FieldGroup label="Symbol (wenn kein Foto; „Aa“ = Anfangsbuchstabe)"><EmojiPicker value={m.emoji} photo={!!m.photo} onChange={(emoji) => upd.mutate({ emoji })} /></FieldGroup>
           <FieldGroup label="Lieblingsfarbe"><ColorPicker value={m.color} members={members} selfId={m.id} onChange={(color) => upd.mutate({ color })} /></FieldGroup>
           <div className="row u-mt-4">
-            {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={15} /> Login anlegen</button>}
-            {canManage && settings.features.school && (hasPlan || isKidAmong(m, members, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
+            {!login && isAdmin && onCreateLogin && <button className="btn ghost sm" onClick={onCreateLogin}><KeyRound size={16} /> Login anlegen</button>}
+            {canManage && settings.features.school && (hasPlan || isKidAmong(m, members, dayKey(new Date()))) && <a className="btn ghost sm" href={hasPlan ? '#/school' : schoolEditLink(m.id)}><Backpack size={16} /> {hasPlan ? 'Stundenplan ansehen' : 'Stundenplan anlegen'}</a>}
             <span className="grow" />
             {!own && (
               <button className="btn danger sm" onClick={remove}>
-                <Trash2 size={15} /> Person entfernen
+                <Trash2 size={16} /> Person entfernen
               </button>
             )}
           </div>

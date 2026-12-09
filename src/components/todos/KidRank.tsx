@@ -44,7 +44,7 @@ export function KidRank({ memberId, color, total, seen, week }: { memberId: stri
           <small>{`Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
         </span>
         <WeekRow week={week} />
-        <ChevronRight className="kid-rank-more" size={26} aria-hidden />
+        <ChevronRight className="kid-rank-more" size={28} aria-hidden />
       </button>
       {map && <RankMap total={total ?? 0} color={color} onClose={() => setMap(false)} />}
       {party && (

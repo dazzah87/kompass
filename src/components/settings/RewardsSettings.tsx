@@ -20,7 +20,7 @@ function RewardRow({ r }: { r: Reward }) {
       <input className="cost-in" type="number" min={1} max={2000} defaultValue={r.cost} aria-label={`Sterne für ${r.title}`}
         onBlur={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n !== r.cost) set({ cost: n }); }} />
       <span aria-hidden>⭐</span>
-      <button type="button" className="icon-btn press" onClick={remove} aria-label={`„${r.title}“ löschen`}><Trash2 size={18} /></button>
+      <button type="button" className="icon-btn press" onClick={remove} aria-label={`„${r.title}“ löschen`}><Trash2 size={20} /></button>
     </div>
   );
 }
@@ -46,12 +46,12 @@ export function RewardsSettings() {
           <button key={p.title} type="button" className="btn ghost sm" onClick={() => add.mutate([p])} aria-label={`Vorschlag übernehmen: ${p.title}`}>{p.icon} {p.title} · {p.cost} ⭐</button>
         ))}
       </div>
-      {(open.length > 0 || done.length > 0) && <h3 className="u-mt-8 u-mb-3 u-fs-base">Eingelöst</h3>}
+      {(open.length > 0 || done.length > 0) && <h3 className="u-mt-8 u-mb-3 u-fs-md">Eingelöst</h3>}
       {[...open, ...done].map((r) => (
         <div key={r.id} className="reward-row" style={r.doneAt ? { opacity: 0.55 } : undefined}>
           <span className="grow">{r.icon} <b>{r.title}</b> · {name(r.memberId)} · {new Date(r.at).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}{r.doneAt ? ' · erfüllt' : ''}</span>
           {!r.doneAt && <button type="button" className="btn sm" onClick={() => fulfill.mutate([r.id, true])}><Check size={16} /> Erfüllt</button>}
-          <button type="button" className="icon-btn press" onClick={() => undo.mutate([r.id])} aria-label={`„${r.title}“ zurücknehmen (Sterne zurück)`}><RotateCcw size={18} /></button>
+          <button type="button" className="icon-btn press" onClick={() => undo.mutate([r.id])} aria-label={`„${r.title}“ zurücknehmen (Sterne zurück)`}><RotateCcw size={20} /></button>
         </div>
       ))}
     </Card>

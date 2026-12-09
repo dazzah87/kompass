@@ -25,7 +25,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const dh = preview && drag?.mode === 'resize' ? ((+preview.end - +end) / 3600_000) * hourPx : 0;
   // kurz/eine Stunde: nur Beginn; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“
   const time = drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, mode !== 'tall');
-  const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={11} className="rep" aria-label="Serie" />;
+  const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />;
   return (
     <button {...handlers}
       className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}

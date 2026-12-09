@@ -33,7 +33,7 @@ export function ChoresView() {
   const cols: { id: string | null; name: string; color: string; face: React.ReactNode }[] = [
     ...members.filter((m) => filter.length === 0 || filter.includes(m.id)).map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
     // Spalte „Alle“ (Aufgaben ohne Person) – abschaltbar unter Einstellungen → Aufgaben
-    ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={22} /> }] : []),
+    ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={24} /> }] : []),
   ];
   return (
     <>
@@ -59,7 +59,7 @@ export function ChoresView() {
             </FadeScroll>
             <div className="col-foot">
               {canCreate && <button className="btn ghost add-todo press" onClick={() => setAddFor(col.id)}><Plus size={20} /> Aufgabe</button>}
-              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" aria-label="Vorlagen" onClick={() => setTplFor(col.id)}><ListPlus size={18} /> <span className="tpl-l">Vorlagen</span></button>}
+              {settings.todos.templates && canCreate && <button className="btn ghost tpl-open press" aria-label="Vorlagen" onClick={() => setTplFor(col.id)}><ListPlus size={20} /> <span className="tpl-l">Vorlagen</span></button>}
               {/* Kinder: große Bildkarten zum Abhaken – kurzer Text, im Namen für VoiceOver auch die Person */}
               {settings.todos.kidDay && member && isKidAmong(member, members, today) && (
                 <button className="kid-open press" onClick={() => openKidDay(member.id)} aria-label={`Mein Tag – ${member.name}`}><Sparkles size={20} /> Mein Tag</button>

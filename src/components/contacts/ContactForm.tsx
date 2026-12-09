@@ -57,7 +57,7 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
         {err && <div className="note err">{err}</div>}
         <div className="row sp">
           {contact
-            ? <button type="button" className="btn ghost" onClick={() => remove(contact)}><Trash2 size={18} /> Löschen</button>
+            ? <button type="button" className="btn ghost" onClick={() => remove(contact)}><Trash2 size={20} /> Löschen</button>
             : <span />}
           <div className="row">
             <button type="button" className="btn ghost" onClick={onClose}>Abbrechen</button>

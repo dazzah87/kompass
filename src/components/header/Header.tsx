@@ -39,8 +39,8 @@ export function Header({ online }: { online: boolean }) {
         {view !== 'settings' && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         <WeatherChip />
-        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={22} /></button>
-        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={toggleSettings} aria-pressed={view === 'settings'} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={22} /></button>
+        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={24} /></button>
+        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={toggleSettings} aria-pressed={view === 'settings'} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={24} /></button>
       </div>
     </header>
   );

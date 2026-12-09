@@ -21,7 +21,7 @@ export function SchoolSettings() {
           <div key={m.id} className="list-item">
             <span className="kid-face sm" style={cssVars({ '--c': m.color })}><Face member={m} /></span>
             <div className="grow"><b>{m.name}</b><span className="hint">{n ? `${n} ${n === 1 ? 'Plan' : 'Pläne'}` : 'Noch kein Plan'}</span></div>
-            <a className="btn ghost sm" href={n ? '#/school' : schoolEditLink(m.id)}><Backpack size={15} /> {n ? 'Ansehen' : 'Anlegen'}</a>
+            <a className="btn ghost sm" href={n ? '#/school' : schoolEditLink(m.id)}><Backpack size={16} /> {n ? 'Ansehen' : 'Anlegen'}</a>
           </div>
         );
       })}

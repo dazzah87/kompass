@@ -62,7 +62,7 @@ export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () 
 export function WarnNote({ title, children, alert, testId }: { title: string; children?: ReactNode; alert?: boolean; testId?: string }) {
   return (
     <div className="note warn" role={alert ? 'alert' : 'status'} data-testid={testId}>
-      <AlertTriangle size={15} aria-hidden /> <b>{title}</b>{children ? <> {children}</> : null}
+      <AlertTriangle size={16} aria-hidden /> <b>{title}</b>{children ? <> {children}</> : null}
     </div>
   );
 }

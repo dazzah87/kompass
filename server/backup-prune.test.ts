@@ -50,4 +50,11 @@ describe('alte einmalige Kopien', () => {
     dailyBackup(dir, join(dir, 'db.json'), now);
     expect(readdirSync(backupDir(dir)).filter((n) => n.startsWith('vor-update'))).toHaveLength(ONE_TIME_KEEP);
   });
+
+  it('beiseitegelegte Schlüssel ohne Kopie daneben (Zurückspielen in einen leeren Ordner) werden auch aufgeräumt', () => {
+    const dir = dataDir();
+    for (const d of [ago(1), ago(90), ago(100), ago(110)]) writeFileSync(join(dir, `secret.key.vor-wiederherstellung-${d}`), 'k');
+    expect(pruneOneTimeCopies(dir, now)).toEqual([`secret.key.vor-wiederherstellung-${ago(110)}`]);
+  });
+
 });

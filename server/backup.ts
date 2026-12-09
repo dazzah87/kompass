@@ -31,22 +31,30 @@ export const ONE_TIME_DAYS = 60;
 export const ONE_TIME_KEEP = 3;
 const ONE_TIME = [/^vor-update-v\d+-(\d{13})\.json$/, /^vor-wiederherstellung-(\d{13})(?:\.json|-fotos)$/];
 
-/** Räumt alte einmalige Kopien auf (samt beiseitegelegtem Schlüssel derselben Wiederherstellung). Gibt die gelöschten Namen zurück. */
+/** Beiseitegelegter Schlüssel einer Wiederherstellung (liegt in data/, nie neben den Sicherungen) */
+const OLD_KEY = /^secret\.key\.vor-wiederherstellung-(\d{13})$/;
+
+/** Räumt alte einmalige Kopien auf, auch beiseitegelegte Schlüssel (in data/). Scheitert etwas, bleibt es liegen und
+ *  wird gemeldet – nie ein Fehler nach außen (die Sicherung des Tages steht dann schon). Gibt die gelöschten Namen zurück. */
 export function pruneOneTimeCopies(dataDir: string, now = new Date()): string[] {
-  const dir = backupDir(dataDir);
-  if (!existsSync(dir)) return [];
-  const names = readdirSync(dir);
   const gone: string[] = [];
-  for (const re of ONE_TIME) {
+  const remove = (base: string, n: string) => {
+    try { rmSync(join(base, n), { recursive: true, force: true }); gone.push(n); } catch (e) { console.warn(`[backup] alte Kopie ${n} ließ sich nicht löschen: ${(e as Error).message}`); }
+  };
+  const list = (d: string) => { try { return existsSync(d) ? readdirSync(d) : []; } catch { return []; } };
+  const old = (names: string[], re: RegExp) => {
     const stamps = [...new Set(names.map((n) => re.exec(n)?.[1]).filter((s): s is string => !!s))].sort().reverse();
-    for (const stamp of stamps.slice(ONE_TIME_KEEP).filter((s) => +now - Number(s) > ONE_TIME_DAYS * 86400_000)) {
-      for (const n of names.filter((x) => re.exec(x)?.[1] === stamp)) {
-        try { rmSync(join(dir, n), { recursive: true, force: true }); gone.push(n); } catch (e) { console.warn(`[backup] alte Kopie ${n} ließ sich nicht löschen: ${(e as Error).message}`); }
-      }
-      const key = join(dataDir, `secret.key.vor-wiederherstellung-${stamp}`);
-      if (re === ONE_TIME[1] && existsSync(key)) { rmSync(key, { force: true }); gone.push(`secret.key.vor-wiederherstellung-${stamp}`); }
-    }
-  }
+    const drop = new Set(stamps.slice(ONE_TIME_KEEP).filter((s) => +now - Number(s) > ONE_TIME_DAYS * 86400_000));
+    return names.filter((n) => drop.has(re.exec(n)?.[1] ?? ''));
+  };
+  const dir = backupDir(dataDir);
+  const names = list(dir);
+  const droppedRestores = new Set<string>();
+  for (const re of ONE_TIME) for (const n of old(names, re)) { remove(dir, n); if (re === ONE_TIME[1]) droppedRestores.add(re.exec(n)![1]!); }
+  // Schlüssel gehen mit ihrer Wiederherstellung – oder für sich nach derselben Regel, wenn es keine Kopie daneben gibt
+  const keys = list(dataDir);
+  const oldKeys = new Set(old(keys, OLD_KEY));
+  for (const n of keys.filter((k) => oldKeys.has(k) || droppedRestores.has(OLD_KEY.exec(k)?.[1] ?? ''))) remove(dataDir, n);
   return gone;
 }
 

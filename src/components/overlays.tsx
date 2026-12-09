@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { hideToast, useToast } from '../appHooks';
 import { overlay } from './ui';
+import { hasNativePopover, placePopover } from '../lib/popoverPlace';
 
 /** Kleines Menü am Knopf: natives popover (oberste Ebene, Esc und Tippen daneben schließen), Lage per CSS Anchor
  *  Positioning am Knopf – klappt am Rand des Bildschirms selbst um (forms.css). */
@@ -15,6 +16,7 @@ export function Popover({ anchor, onClose, children, className, up }: {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!hasNativePopover(el)) return legacyPopover(el, anchor, up, () => close.current());
     el.showPopover({ source: anchor ?? undefined });
     // Tastatur/VoiceOver: Fokus ins Menü, beim Schließen zurück zum Knopf
     el.querySelector<HTMLElement>('button, a[href], input')?.focus({ preventScroll: true });
@@ -25,8 +27,22 @@ export function Popover({ anchor, onClose, children, className, up }: {
       if (el.matches(':popover-open')) el.hidePopover();
       if (anchor?.isConnected) anchor.focus({ preventScroll: true });
     };
-  }, [anchor]);
+  }, [anchor, up]);
   return overlay(<div ref={ref} popover="auto" className={`popover${up ? ' up' : ''} ${className ?? ''}`}>{children}</div>);
+}
+
+/** Safari vor iPadOS 17 kennt kein popover (showPopover fehlt, :popover-open ist ungültig): Menü fest am Knopf
+ *  platzieren, Tippen daneben und Esc schließen. Gibt das Aufräumen zurück. */
+function legacyPopover(el: HTMLElement, anchor: HTMLElement | null, up: boolean | undefined, onClose: () => void) {
+  el.removeAttribute('popover'); // sonst blendet ein Browser mit halber Unterstützung es aus
+  el.classList.add('legacy');
+  if (anchor) Object.assign(el.style, Object.fromEntries(Object.entries(placePopover(anchor.getBoundingClientRect(),
+    el.offsetWidth, el.offsetHeight, innerWidth, innerHeight, up)).map(([k, v]) => [k, `${v}px`])));
+  const outside = (e: Event) => { const t = e.target as Node; if (!el.contains(t) && !anchor?.contains(t)) onClose(); };
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+  document.addEventListener('pointerdown', outside, true);
+  document.addEventListener('keydown', esc);
+  return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc); };
 }
 
 /** Meldung unten am Bildschirm, optional mit "Rueckgaengig". VoiceOver hört sie über ariaNotify: eine Live-Region,

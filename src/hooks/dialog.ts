@@ -1,6 +1,9 @@
 // Fenster als natives <dialog> (showModal): der Browser hält den Fokus im Fenster, macht den Rest der Seite für
 // VoiceOver und Tab-Taste unerreichbar (inert), schließt mit Escape und gibt den Fokus danach zurück.
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { lastModality, returnFocus, trackModality } from '../lib/focusReturn';
+
+if (typeof window !== 'undefined') trackModality(window);
 
 /** Offene Fenster in Öffnungsreihenfolge (das letzte liegt oben) */
 const openDialogs: HTMLDialogElement[] = [];
@@ -15,6 +18,7 @@ export function useDialog(onClose: () => void) {
     const d = ref.current;
     if (!d) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const openedWith = lastModality();
     if (!d.open) d.showModal();
     openDialogs.push(d);
     changed();
@@ -30,8 +34,8 @@ export function useDialog(onClose: () => void) {
       if (d.open) d.close();
       openDialogs.splice(openDialogs.indexOf(d), 1);
       changed();
-      // Fokus zurück zum Knopf, der das Fenster geöffnet hat (falls es ihn noch gibt)
-      if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
+      // Fokus zurück zum Knopf, der das Fenster geöffnet hat (falls es ihn noch gibt); per Finger geöffnet ohne Ring
+      if (opener?.isConnected && !opener.closest('[inert]')) returnFocus(opener, openedWith);
     };
   }, []);
   return ref;

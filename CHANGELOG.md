@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Neu
+- **„Mein Tag“ – Sterne sammeln:** Beim Abhaken fliegt der Stern von der Karte zur Sternzahl oben, die kurz hüpft. Ist die letzte Aufgabe geschafft, regnet es Sterne und Kompass lobt laut (kein Extra-Stern). Die Stufe öffnet beim Antippen die „Expedition“: alle Stufen als Weg mit „Du bist hier“ und „noch N ⭐“; Antippen einer Station liest sie vor. Stufe, Balken und „Diese Woche“ sind größer und aus der Ferne lesbar. Bei „Bewegung reduzieren“ ohne Flug und Regen.
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
 
 - **Ungenutztes verschwindet von selbst:** Einkaufsliste, Essensplaner, Stundenplan, Wichtige Nummern und Urlaubsansicht schalten sich aus, wenn sie vier Wochen lang niemand geöffnet hat (Einkaufsliste: nichts eingetragen oder abgehakt; Stundenplan bleibt, solange ein Kind einen hat). Unter Einstellungen → Allgemein → Funktionen steht, was wann ausgeblendet wurde – Einschalten holt es mit allen Daten zurück. Die Frist beginnt mit dem Update.

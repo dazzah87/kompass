@@ -53,3 +53,16 @@ export function promotion(before: number, after: number, seen = -1): Rank | null
   const b = rankFor(after);
   return b.index > a && b.index > seen ? b.rank : null;
 }
+
+export interface Station { rank: Rank; state: 'done' | 'here' | 'next'; toGo: number }
+/** Expeditionskarte: alle Stufen als Weg – erreichte, die aktuelle („hier“) und kommende mit „noch N Sterne“.
+ *  Nach der letzten festen Stufe nur so weit, wie das Kind ist, plus eine weitere als nächstes Ziel. */
+export function rankPath(total: number): Station[] {
+  const s = rankFor(total);
+  const stars = s.next.from - s.toNext; // bereinigte Sternzahl wie in rankFor
+  const count = Math.max(RANKS.length, s.index + 2);
+  return Array.from({ length: count }, (_, i) => {
+    const rank = rankAt(i);
+    return { rank, state: i < s.index ? 'done' : i === s.index ? 'here' : 'next', toGo: Math.max(0, rank.from - stars) };
+  });
+}

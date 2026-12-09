@@ -6,7 +6,7 @@
 .kid-face .photo { width: 100%; height: 100%; object-fit: cover; }
 .kid-head h2 { margin: 0; font-size: var(--fs-5xl); }
 .kid-stars { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-5xl); font-weight: var(--fw-heavy); line-height: 1; }
-.kid-stars small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-2); }
+.kid-stars small { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); margin-top: var(--space-2); }
 .kidday h3 { margin: var(--space-4) var(--space-2) var(--space-3); font-size: var(--fs-2xl); color: var(--muted); }
 .kid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr)); gap: var(--space-6); }
 .kid-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-height: 140px; padding: var(--space-6) var(--space-4); border-radius: var(--radius-3xl);
@@ -18,8 +18,8 @@
 /* Schild „für alle“: Text statt nur 16-px-Symbol */
 .kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-3xl); background: var(--soft); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-base); letter-spacing: -2px; white-space: nowrap; }
-.kid-week small { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
+.kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); font-size: var(--fs-2xl); letter-spacing: -2px; white-space: nowrap; }
+.kid-week small { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
 .kid-week b { font-size: var(--fs-md); letter-spacing: 0; }
 /* Großes Wand-iPad (13"): Karten für Kinderhände größer, aber mind. sechs (zwei Reihen) passen ganz auf den Schirm */
 @media (min-width: 1000px) {
@@ -34,9 +34,18 @@
 /* Haken weiß auf Kreis in Personenfarbe: auch im hellen Design gut zu sehen (vorher Haken direkt in Farbe, 1,9:1) */
 .kid-card.done::after { content: '✓'; position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   font-size: var(--fs-3xl); font-weight: var(--fw-black); background: var(--cr); color: #fff; }
-.kid-card .burst { position: absolute; font-size: 48px; animation: burst 0.9s ease-out forwards; pointer-events: none; }
-@keyframes burst { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-90px) scale(1.4); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .kid-card .burst { animation: none; opacity: 0; } }
+/* Abhaken: Stern fliegt von der Karte zur Zahl oben (src/lib/starFlight.ts), die Zahl hüpft beim Hochzählen */
+.kid-fly { position: fixed; z-index: var(--z-party); width: 0; height: 0; display: flex; align-items: center; justify-content: center; /* Punkt in der Kartenmitte, Stern darum zentriert */ font-size: 44px; line-height: 1; pointer-events: none; }
+.kid-n { display: inline-block; }
+.kid-n.bump { animation: kid-bump 0.5s ease-out 0.6s; }
+@keyframes kid-bump { 40% { transform: scale(1.35); } }
+/* „Alles geschafft“: Sternenregen, Tippen geht durch */
+.kid-cheer { position: fixed; inset: 0; z-index: var(--z-party); pointer-events: none; overflow: hidden; display: grid; place-items: center; }
+.kid-cheer span { position: absolute; top: -60px; line-height: 1; animation: kid-rain 1.9s ease-in forwards; }
+.kid-cheer b { font-size: 140px; line-height: 1; animation: party-pop 0.7s ease-out, kid-fade 0.6s ease-in 2s forwards; }
+@keyframes kid-rain { to { transform: translateY(calc(100vh + 120px)) rotate(200deg); } }
+@keyframes kid-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kid-n.bump, .kid-cheer b { animation: none; } .kid-cheer span { display: none; } }
 .kid-open { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-7); border-radius: var(--radius-xl); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); font-weight: var(--fw-bold); white-space: nowrap; background: var(--pill); color: var(--pill-text); }
 /* „Mein Tag“ mit Text passt in schmalen Spalten nicht neben „+ Aufgabe“: dann eigene Zeile in voller Breite */
 .col-foot { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-5); }
@@ -56,12 +65,22 @@
 .tpl-item.has { opacity: 0.55; }
 .tpl-item.has svg { color: var(--cs); }
 /* „Mein Tag“: Stufe (befördert nach Sternen) */
-.kid-rank { display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-8); margin-bottom: var(--space-3); border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--app) 70%, transparent);
+.kid-rank { width: 100%; text-align: left; display: flex; align-items: center; gap: var(--space-7); padding: var(--space-5) var(--space-8); margin-bottom: var(--space-3); border-radius: var(--radius-2xl); background: color-mix(in srgb, var(--app) 70%, transparent);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cr) 45%, transparent); /* Rand wie Countdown-Karten */ }
 .kid-rank .pic { font-size: 40px; line-height: 1; }
-.kid-rank b { font-size: var(--fs-3xl); }
-.kid-rank small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
-.kid-rank .bar { height: 10px; margin: var(--space-2) 0 var(--space-2); border-radius: var(--radius-xs); background: var(--soft-2); overflow: hidden; max-width: 420px;
+.kid-rank .grow { display: block; min-width: 0; }
+/* Aus der Ferne lesbar (Wand-iPad): Name groß, Beschriftung ab 17 px, Balken 16 px hoch */
+.kid-rank b { display: block; font-size: var(--fs-5xl); line-height: 1.15; }
+.kid-rank small { display: block; font-size: var(--fs-xl); color: var(--muted); font-weight: var(--fw-bold); }
+.kid-rank-more { flex: none; color: var(--muted); }
+/* iPhone: Woche unter die Stufe (sonst bricht „Noch 7 ⭐ bis 🥾 Wanderer“ Wort für Wort um) */
+@media (max-width: 560px) {
+  .kid-rank { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); padding: var(--space-5); }
+  .kid-rank .kid-week { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-3); }
+  .kid-rank-more { grid-column: 3; grid-row: 1 / span 2; }
+  .kid-rank small { font-size: var(--fs-lg); }
+}
+.kid-rank .bar { display: block; height: 16px; margin: var(--space-3) 0; border-radius: var(--radius-sm); background: var(--soft-2); overflow: hidden; max-width: 560px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */
 .kid-rank .bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cr); transition: width 0.4s ease-out; }
 .kid-more { margin: var(--space-9) auto var(--space-2); display: flex; min-height: 52px; font-size: var(--fs-xl); }
@@ -81,3 +100,16 @@
 .kid-pick-btn .face { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; overflow: hidden;
   background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-pick-btn .face .photo { width: 100%; height: 100%; object-fit: cover; }
+/* Expeditionskarte: Stufen als Weg mit Stationen; erreichte farbig mit Haken, „Du bist hier“ hervorgehoben */
+.rank-map { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); position: relative; }
+.rank-map::before { content: ''; position: absolute; left: 35px; top: 30px; bottom: 30px; width: 4px; border-radius: var(--radius-xs); background: var(--soft-2); }
+.rank-map button { position: relative; width: 100%; display: flex; align-items: center; gap: var(--space-6); min-height: 60px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-xl); text-align: left; }
+.rank-map .pic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-5xl); background: var(--app); box-shadow: inset 0 0 0 3px var(--soft-2); }
+.rank-map .grow { display: block; }
+.rank-map b { display: block; font-size: var(--fs-2xl); }
+.rank-map small { display: block; font-size: var(--fs-lg); color: var(--muted); font-weight: var(--fw-semibold); }
+.rank-map .done .pic { box-shadow: inset 0 0 0 3px var(--cr); }
+.rank-map .here button { background: color-mix(in srgb, var(--cr) 16%, var(--app)); box-shadow: inset 0 0 0 3px var(--cr); }
+.rank-map .here .pic { background: var(--cr); box-shadow: none; }
+.rank-map .here small { color: var(--text); }
+.rank-map .next .pic { filter: grayscale(1); opacity: 0.5; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENDLESS_STEP, promotion, rankFor, RANKS } from './ranks.ts';
+import { ENDLESS_STEP, promotion, rankFor, rankPath, RANKS } from './ranks.ts';
 
 describe('rankFor', () => {
   it('beginnt als Entdecker und zeigt den Weg zur nächsten Stufe', () => {
@@ -47,5 +47,25 @@ describe('promotion', () => {
   it('jede Stufe nur einmal feiern (abhaken – öffnen – abhaken)', () => {
     expect(promotion(9, 10, 1)).toBeNull(); // Wanderer (1) schon gefeiert
     expect(promotion(29, 30, 1)?.name).toBe('Pfadfinder');
+  });
+});
+
+describe('rankPath', () => {
+  it('zeigt alle Stufen: erreichte, die aktuelle und kommende mit Abstand', () => {
+    const p = rankPath(12);
+    expect(p).toHaveLength(RANKS.length);
+    expect(p.map((s) => s.state).slice(0, 3)).toEqual(['done', 'here', 'next']);
+    expect(p[2]).toMatchObject({ rank: { name: 'Pfadfinder' }, toGo: 18 });
+    expect(p[0]!.toGo).toBe(0);
+  });
+  it('am Anfang ist der Entdecker „hier“, alles andere kommt noch', () => {
+    expect(rankPath(0).filter((s) => s.state === 'here').map((s) => s.rank.name)).toEqual(['Entdecker']);
+    expect(rankPath(0).filter((s) => s.state === 'done')).toHaveLength(0);
+  });
+  it('nach der letzten festen Stufe geht der Weg mit einer weiteren weiter', () => {
+    const p = rankPath(RANKS[RANKS.length - 1]!.from + ENDLESS_STEP + 3);
+    expect(p).toHaveLength(RANKS.length + 2);
+    expect(p.at(-2)).toMatchObject({ state: 'here', rank: { name: 'Weltentdecker 2' } });
+    expect(p.at(-1)).toMatchObject({ state: 'next', rank: { name: 'Weltentdecker 3' }, toGo: ENDLESS_STEP - 3 });
   });
 });

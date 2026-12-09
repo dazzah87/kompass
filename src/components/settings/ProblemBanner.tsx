@@ -1,43 +1,51 @@
 // Oben in den Einstellungen: was im Hintergrund nicht klappt, mit dem passenden Knopf (neu verbinden / ansehen).
-// Ganz nur unter „Allgemein“; auf den übrigen Reitern eine Zeile, die dorthin führt (am iPhone sonst ein großer Kasten überall).
+// Ganz unter „Allgemein“; auf den übrigen Reitern nur, was dort zu beheben ist, plus eine Zeile direkt zum passenden Reiter.
 import { AlertTriangle, ChevronRight, LogIn } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useProblems } from '../../hooks';
 import type { Problem } from '../../../shared/problems';
+import { problemTab, splitProblems, type LookTab } from '../../lib/problemTabs';
 
-export type LookTab = 'calendar' | 'admin' | 'account';
-const TAB: Partial<Record<Problem['action'], LookTab>> = { look: 'calendar', data: 'admin', account: 'account' };
+export type { LookTab };
 
-/** onLook(tab): passender Reiter; full = alle Hinweise, sonst eine Zeile mit onAll (→ Allgemein) */
-export function ProblemBanner({ onLook, full, onAll }: { onLook: (tab: LookTab) => void; full: boolean; onAll: () => void }) {
+const LABEL: Record<LookTab | 'general', string> = { calendar: 'Kalender', admin: 'Verwaltung', account: 'Konto', general: 'Allgemein' };
+
+/** tab = offener Reiter; full = alle Hinweise (Allgemein). Sonst ganz nur, was hier zu beheben ist, und eine Zeile,
+ *  die direkt zum Reiter der übrigen führt (onLook) – bei gemischten nach „Allgemein“ (onAll). */
+export function ProblemBanner({ tab, onLook, full, onAll }: { tab: string; onLook: (tab: LookTab) => void; full: boolean; onAll: () => void }) {
   const { canManage } = useApp();
   const problems = useProblems(canManage);
   if (!problems.length) return null;
-  if (!full) {
-    const n = problems.length;
-    return (
-      <button className="card problems problems-line press" data-testid="problems" onClick={onAll}>
-        <AlertTriangle size={18} className="clash-ico" aria-hidden />
-        <b className="grow">{n === 1 ? problems[0]!.title : `${n} Hinweise: etwas klappt nicht`}</b>
-        <span className="muted">Allgemein</span><ChevronRight size={18} aria-hidden />
-      </button>
-    );
-  }
+  const { here, rest, restTab } = full ? { here: problems, rest: [], restTab: 'general' as const } : splitProblems(problems, tab);
+  const n = rest.length;
   return (
-    <div className="card problems" role="status" data-testid="problems">
-      {problems.map((p) => {
-        const tab = TAB[p.action];
-        return (
-          <div key={p.id} className="problem">
-            <AlertTriangle size={18} className="clash-ico" />
-            <div className="grow"><b>{p.title}</b><span className="hint">{p.detail}</span></div>
-            {p.action === 'reconnect' && p.provider
-              ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={15} /> Neu verbinden</a>
-              : tab && <button className="btn ghost sm" onClick={() => onLook(tab)}>Ansehen</button>}
-          </div>
-        );
-      })}
+    <>
+      {here.length > 0 && (
+        <div className="card problems" role="status" data-testid="problems">
+          {here.map((p) => <ProblemRow key={p.id} p={p} tab={tab} onLook={onLook} />)}
+        </div>
+      )}
+      {n > 0 && (
+        <button className="card problems problems-line press" data-testid="problems-line" onClick={() => (restTab === 'general' ? onAll() : onLook(restTab))}>
+          <AlertTriangle size={18} className="clash-ico" aria-hidden />
+          <b className="grow">{n === 1 ? rest[0]!.title : `${n} Hinweise: etwas klappt nicht`}</b>
+          <span className="muted">{LABEL[restTab]}</span><ChevronRight size={18} aria-hidden />
+        </button>
+      )}
+    </>
+  );
+}
+
+function ProblemRow({ p, tab, onLook }: { p: Problem; tab: string; onLook: (tab: LookTab) => void }) {
+  const target = problemTab(p);
+  return (
+    <div className="problem">
+      <AlertTriangle size={18} className="clash-ico" />
+      <div className="grow"><b>{p.title}</b><span className="hint">{p.detail}</span></div>
+      {p.action === 'reconnect' && p.provider
+        ? <a className="btn sm" href={api.connectUrl(p.provider, p.memberId ?? null)}><LogIn size={15} /> Neu verbinden</a>
+        : target !== 'general' && target !== tab && <button className="btn ghost sm" onClick={() => onLook(target)}>Ansehen</button>}
     </div>
   );
 }

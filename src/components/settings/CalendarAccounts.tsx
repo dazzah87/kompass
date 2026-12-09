@@ -38,7 +38,7 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
       {synced.map((a) => <SyncAccountRow key={a.id} a={a} />)}
       {links.map((c) => <CalendarRow key={c.id} c={c} below={<CalendarWho c={c} />} />)}
       {used === 0 && !mode && <p className="hint">Noch kein Kalender verbunden. Termine kannst du trotzdem direkt in Kompass eintragen.</p>}
-      {!mode && !full && <button className="btn ghost sm" onClick={() => setMode('choose')}><Plus size={16} /> Kalender verbinden ({used}/{MAX_CALENDARS_PER_MEMBER})</button>}
+      {!mode && !full && <button className="btn ghost sm" onClick={() => setMode('choose')}><Plus size={16} /> Kalender verbinden (noch {MAX_CALENDARS_PER_MEMBER - used} frei)</button>}
       {full && <p className="hint">Maximal {MAX_CALENDARS_PER_MEMBER} Konten pro Person erreicht.</p>}
       {mode === 'choose' && (
         <div className="note form-box">

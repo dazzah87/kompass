@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridStartHour, timedSpans } from './gridScroll';
+import { gridScrollTop, gridStartHour, LABEL_ROOM_PX, timedSpans } from './gridScroll';
 
 describe('gridStartHour', () => {
   it('ohne Termine: 2 Stunden vor jetzt, nie vor Tagesbeginn', () => {
@@ -31,5 +31,12 @@ describe('timedSpans', () => {
     expect(timedSpans([{ start: at(22, 0, 6), end: at(2), allDay: false }], [day])).toEqual([[0, 2]]);
     expect(timedSpans([{ start: at(0), end: at(0, 0, 8), allDay: true }], [day])).toEqual([]);
     expect(timedSpans([{ start: at(9, 0, 9), end: at(10, 0, 9), allDay: false }], [day])).toEqual([]);
+  });
+});
+
+describe('gridScrollTop', () => {
+  it('knapp über der Stunde, damit ihre Zahl nicht halb unter der Ganztags-Zeile steht; nie über den Anfang hinaus', () => {
+    expect(gridScrollTop(9, 6, 60)).toBe(3 * 60 - LABEL_ROOM_PX);
+    expect(gridScrollTop(6, 6, 60)).toBe(0);
   });
 });

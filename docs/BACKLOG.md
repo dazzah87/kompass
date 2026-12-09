@@ -45,16 +45,11 @@ Die sechs Alltagsfehler (Google-Ort leeren, Serien-Ausnahmen, gelöschte Person,
 Nach B8, H5 und J8: Code-Review ohne offenen Fehler (der einzige Befund – Erinnerung beim Zusammenführen von Termin-Schreiber und B8 mitnehmen – ist erledigt). Offen aus UI und UX, nach Wirkung:
 
 **Sollte bald:**
-- **Zwei Felder ohne Gestaltung**: „Anspruch“ (`AllowanceCard.tsx`) und Routine-Uhrzeit (`RoutineSettings.tsx`) – Klasse `inline-input`.
-- **Woche: oberste Stunde halb verdeckt** unter der Ganztags-Zeile (`TimeGrid.tsx` scrollt genau auf die volle Stunde).
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
 - **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
 - **Push ohne Person**: Termin- und Aufgaben-Erinnerungen der Kinder nennen das Kind nicht (`shared/reminders.ts`, `shared/todoReminders.ts`); „Aufgabe für 18:00 Uhr – noch offen“ → „Noch offen (seit 18:00 Uhr)“.
-- **Hinweis-Zeile führt im Kreis**: auf „Kalender“ zeigt sie „→ Allgemein“, dort „Ansehen“ zurück zu Kalender (`ProblemBanner.tsx`) – bei einem Hinweis direkt zum passenden Reiter.
-- **„Mein Tag“: offene Karten blasser als erledigte** (Rand 1,43:1, Haken 2,66:1, `src/styles/kidday.css`).
-- **Aufgaben-Spalten**: Knöpfe unten nicht auf einer Höhe (Kinder-Spalten haben drei).
 
-**Später/klein:** sehr blasse Texte am Wand-iPad (erledigt, „nicht jetzt“), „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken), Einstellungs-Umschalter am iPhone mit 12 px und „2 Woc…“, Hinweistexte beginnen mit „– “, „PIN falsch – bitte noch einmal.“, Wochenvorschau „+2“ → „+2 weitere“, Aufgaben „Erinnern“ vs. Termine „Erinnerung aufs Handy“, Zähler „Kalender verbinden (0/5)“, Hinweis bei Online-Terminen „Erinnerung stellst du in Google/Outlook ein“. Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
+**Später/klein:** „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Für Tests: Screenshots mit `animations: 'disabled'`, Dunkel-Design in den Ansichten selbst fotografieren.
 
 ## Später (nach Nutzen sortiert)
 

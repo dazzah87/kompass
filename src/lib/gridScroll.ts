@@ -34,3 +34,8 @@ export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay
   }
   return out;
 }
+
+/** Platz über der ersten Stunde: ihre Zahl steht mittig auf der Linie und wäre sonst unter der Ganztags-Zeile halb verdeckt */
+export const LABEL_ROOM_PX = 14;
+/** Scroll-Position für Beginn `startHour` (ganze Stunde) – knapp darüber, damit die Stundenzahl ganz zu sehen ist */
+export const gridScrollTop = (startHour: number, from: number, hourPx: number) => Math.max(0, (startHour - from) * hourPx - LABEL_ROOM_PX);

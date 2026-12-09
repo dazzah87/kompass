@@ -33,7 +33,7 @@ describe('weekPreview', () => {
       ev('Letzte Woche', '2026-12-04T17:00:00.000Z'),
     ];
     expect(weekPreview(list, u, '2026-12-07', TZ)).toEqual({
-      title: 'Deine Woche ab Mo, 07.12.', body: '4 Termine · Mo 17:00 Fußball · Mi 19:00 Elternabend · Do Ausflug · +1', url: '/', tag: 'woche-2026-12-07',
+      title: 'Deine Woche ab Mo, 07.12.', body: '4 Termine · Mo 17:00 Fußball · Mi 19:00 Elternabend · Do Ausflug · +1 weitere', url: '/', tag: 'woche-2026-12-07',
     });
   });
   it('ruhige Woche', () => {

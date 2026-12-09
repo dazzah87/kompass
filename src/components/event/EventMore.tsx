@@ -43,35 +43,36 @@ export function EventMore({ f, setF, multi, setMulti, isRemote, toRemote, school
           </div>}
           {!toRemote && f.repeat !== 'none' && (
             <label className="row pause-row">
-              <span className="grow">In den Schulferien pausieren{!schoolHolidays && <small className="hint"> – Schulferien in Einstellungen → Kalender einschalten</small>}</span>
+              <span className="grow">In den Schulferien pausieren{!schoolHolidays && <small className="hint line">Schulferien in Einstellungen → Kalender einschalten</small>}</span>
               <Switch on={f.pauseInHolidays} onChange={(pauseInHolidays) => set({ pauseInHolidays })} label="In den Schulferien pausieren" />
             </label>
           )}
           {vacations && !toRemote && (
             <label className="row pause-row">
-              <span className="grow">Urlaub<small className="hint"> – erscheint in der Urlaubsansicht</small></span>
+              <span className="grow">Urlaub<small className="hint line">erscheint in der Urlaubsansicht</small></span>
               <Switch on={f.vacation} onChange={(vacation) => set({ vacation })} label="Urlaub" />
             </label>
           )}
           {joy && !toRemote && !isRemote && (
             <label className="row pause-row">
-              <span className="grow">Vorfreude<small className="hint"> – Countdown für die Kinder in „Mein Tag“</small></span>
+              <span className="grow">Vorfreude<small className="hint line">Countdown für die Kinder in „Mein Tag“</small></span>
               <Switch on={f.countdown} onChange={(countdown) => set({ countdown })} label="Vorfreude" />
             </label>
           )}
           {school && f.allDay && !toRemote && !isRemote && (
             <label className="row pause-row">
-              <span className="grow">Schulfrei<small className="hint"> – kein Stundenplan, keine Aufgaben „an Schultagen“</small></span>
+              <span className="grow">Schulfrei<small className="hint line">kein Stundenplan, keine Aufgaben „an Schultagen“</small></span>
               <Switch on={f.schoolFree} onChange={(schoolFree) => set({ schoolFree })} label="Schulfrei" />
             </label>
           )}
           {!toRemote && !isRemote && (
-            <Field label={<>Erinnerung aufs Handy<small className="hint"> – an alle, für die der Termin gilt</small></>}>
+            <Field label={<>Erinnerung aufs Handy<small className="hint line">an alle, für die der Termin gilt</small></>}>
               <select value={reminderValue(f.reminders, f.allDay)} onChange={(e) => set({ reminders: reminderFromValue(e.target.value) })}>
                 {reminderOptions(f.allDay).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </Field>
           )}
+          {(toRemote || isRemote) && <p className="hint">Erinnerungen für Online-Termine stellst du im jeweiligen Kalender ein (Google, Outlook, iCloud).</p>}
           <div className="field"><input value={f.location} onChange={(e) => set({ location: e.target.value })} placeholder="Ort" maxLength={120} aria-label="Ort" /></div>
           <div className="field"><textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Notiz" maxLength={1000} aria-label="Notiz" /></div>
           {!f.allDay && (

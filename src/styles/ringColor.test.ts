@@ -64,7 +64,7 @@ describe('Ringfarbe je Lieblingsfarbe', () => {
 it.each([
   ['layout.css', '.ring-btn.plain .face'], // Profilring Kopfzeile
   ['components.css', '.check'], ['components.css', '.item.done .check'], ['components.css', '.avatar.on'], // Haken, „Für wen?“
-  ['components.css', '.card.all-done'], ['kidday.css', '.kid-card.done'], ['kidday.css', '.kid-rank .bar i'],
+  ['components.css', '.card.all-done'], ['kidday.css', '.kid-card'], ['kidday.css', '.kid-card.done'], ['kidday.css', '.kid-rank .bar i'], // offene Karte: voller Ring
 ])('%s %s: Ring/Rahmen in --cr, nicht in der dunklen --cs', (file, sel) => {
   const src = css(file);
   const r = src.slice(src.indexOf(`${sel} {`), src.indexOf('}', src.indexOf(`${sel} {`)));

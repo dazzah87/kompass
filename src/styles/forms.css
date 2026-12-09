@@ -15,6 +15,7 @@
 .switch.on { background: var(--pill); }
 .switch.on::after { transform: translateX(22px); }
 .hint { font-size: var(--fs-md); color: var(--muted); line-height: 1.45; }
+.hint.line { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); } /* Erklärung unter einem Schalter, eigene Zeile statt „ – …“ */
 .note { font-size: var(--fs-md); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--soft); margin: var(--space-4) 0; }
 .note.ok { color: var(--ok); } .note.err { color: var(--danger); }
 .hint.err { color: var(--danger); }

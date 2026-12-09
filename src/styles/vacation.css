@@ -62,3 +62,6 @@
 .yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
 .vac-pick { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); display: flex; align-items: center; gap: var(--space-5); min-height: 32px; }
 .vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6); }
+/* Jahresanspruch: gestaltetes Feld wie überall (statt Browser-Standard) */
+.allowance-edit { display: flex; align-items: center; gap: var(--space-4); font-weight: var(--fw-semibold); color: var(--muted); }
+.allowance-edit .inline-input { width: 96px; color: var(--text); font: inherit; font-weight: var(--fw-semibold); }

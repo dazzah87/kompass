@@ -71,7 +71,7 @@ export async function unlockPin(c: Context, sessionId: string, pin: string, now 
   if (wait > 0) return fail(429, tooMany(Math.ceil(wait / 1000)), Math.ceil(wait / 1000));
   const ok = await verifyLimited(pin, hash);
   if (ok === 'busy') return fail(429, tooMany(2), 2);
-  if (!ok) return fail(401, 'PIN falsch');
+  if (!ok) return fail(401, 'PIN falsch – bitte noch einmal');
   halveKeys(keys);
   // Alter, schwächerer Hash ⇒ mit heutigen Werten neu – nur, wenn die PIN nicht inzwischen geändert wurde
   let mine = hash;

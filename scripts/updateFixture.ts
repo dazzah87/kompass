@@ -23,6 +23,8 @@ export function setupUpdate() {
     '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; t=$(date +%s); touch "data/backups/vor-update-v26-$(( t * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( t * 1000 + 1500 )).json"; }',
     '[ "$1 $2" = "run build:ui" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
   ].join('\n'));
+  // runuser (nur als root): protokolliert Nutzer und Datei der zurückgespielten Kopie
+  exe(join(root, 'bin', 'runuser'), 'echo "$2 $6" >> "$HOME/restored-as"');
   // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; mit SAVE_FAILS wie der Server bei voller
   // Platte (503, ok:false – curl -f gäbe dann nichts aus); sonst „gerade gestartet“
   exe(join(root, 'bin', 'curl'), `[ -f NO_START ] && exit 7; case " $* " in *" -f"*) [ -f SAVE_FAILS ] && exit 22;; esac; ok=true; [ -f SAVE_FAILS ] && ok=false; printf '{"ok":%s,"startedAt":"%s"}' "$ok" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"`);
@@ -45,10 +47,10 @@ export function setupUpdate() {
     git(dev, 'add', '-A'); git(dev, 'commit', '-qm', `neu ${flag ?? 'ok'}`); git(dev, 'push', '-q', 'origin', 'HEAD:main');
   };
   /** timeout: Update nach so vielen ms abbrechen (SIGTERM, wie Strg-C oder SSH weg) */
-  const update = (uid = '1000', timeout?: number) => {
+  const update = (uid = '1000', timeout?: number, dataOwner?: string) => {
     const r = spawnSync('bash', ['scripts/update.sh'], {
       cwd: work, encoding: 'utf8', timeout,
-      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid },
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };

@@ -42,7 +42,10 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.locator('.plan-item', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
-    await expect(page.locator('.plan-item', { hasText: 'Fr 7.5.' })).toContainText('Nutzer 2'); // Formular schlägt die eigene Person vor
+    // nur der neue Urlaub: mit Netz kommen echte Berliner Schuldaten dazu, z. B. „Unterrichtsfreier Tag“ am selben Freitag
+    const trip = page.locator('.plan-item', { has: page.locator('b', { hasText: /^Urlaub$/ }) });
+    await expect(trip).toContainText('Fr 7.5.');
+    await expect(trip).toContainText('Nutzer 2'); // Formular schlägt die eigene Person vor
   });
 
   test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {

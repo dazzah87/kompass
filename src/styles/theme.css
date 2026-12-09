@@ -21,12 +21,10 @@
   --hour: 58px;
   --gut: 40px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
-  /* Abstand: Stufe × 2 px */
-  --space-1: 2px; --space-2: 4px; --space-3: 6px; --space-4: 8px; --space-5: 10px; --space-6: 12px; --space-7: 14px;
-  --space-8: 16px; --space-9: 18px; --space-10: 20px; --space-11: 22px; --space-12: 24px; --space-13: 26px; --space-14: 28px;
-  /* Rundung */
-  --radius-xs: 4px; --radius-sm: 8px; --radius-md: 10px; --radius-lg: 12px; --radius-xl: 14px;
-  --radius-2xl: 18px; --radius-3xl: 24px; --radius-4xl: 28px;
+  /* Abstand: 4-px-Raster; --space-hair nur für enge Chips und Plaketten */
+  --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
+  /* Rundung: klein (Chips), mittel (Karten, Knöpfe, Felder, Termine), groß (Spalten, Menüs, Fenster); Personen rund (50 %) */
+  --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px;
   /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen) */
   --fs-3xs: 10px; --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 16px;
   --fs-xl: 17px; --fs-2xl: 18px; --fs-3xl: 20px; --fs-4xl: 22px; --fs-5xl: 28px; --fs-6xl: 32px;
@@ -121,7 +119,7 @@ button:disabled { cursor: default; }
 .scroll { overflow-y: auto; }
 .muted { color: var(--muted); }
 .grow { flex: 1; min-width: 0; }
-.row { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.row { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
 .row.sp { justify-content: space-between; }
 .press:active, .btn:active { transform: scale(0.95); }
 

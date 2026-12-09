@@ -1,25 +1,25 @@
 /* ===== Formulare, Fenster, Auswahl ================================== */
 /* ===== Formulare, Dialoge ============================================ */
-.field { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
+.field { display: grid; gap: var(--space-sm); margin-bottom: var(--space-md); }
 .field :is(label, .field-label) { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
 .field input, .field select, .field textarea {
-  height: 48px; border-radius: var(--radius-xl); border: 1px solid var(--line-2); background: var(--soft); padding: 0 var(--space-7); width: 100%;
+  height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--soft); padding: 0 var(--space-lg); width: 100%;
 }
-.field textarea { height: 84px; padding: var(--space-6) var(--space-7); resize: none; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-5); }
+.field textarea { height: 84px; padding: var(--space-md) var(--space-lg); resize: none; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md); }
 .field-row.date-time { grid-template-columns: 1.4fr 1fr; }
-.row.allday-switch { margin-left: auto; gap: var(--space-4); font-weight: var(--fw-semibold); }
-.switch { width: 54px; height: 32px; border-radius: var(--radius-xl); background: var(--soft-2); position: relative; flex: none; transition: background 0.15s; }
+.row.allday-switch { margin-left: auto; gap: var(--space-sm); font-weight: var(--fw-semibold); }
+.switch { width: 54px; height: 32px; border-radius: var(--radius-md); background: var(--soft-2); position: relative; flex: none; transition: background 0.15s; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); } /* Aus-Zustand mit sichtbarem Rand (sonst 1,18:1) */
 .switch.on { background: var(--pill); }
 .switch.on::after { transform: translateX(22px); }
 .hint { font-size: var(--fs-md); color: var(--muted); line-height: 1.45; }
 .hint.line { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); } /* Erklärung unter einem Schalter, eigene Zeile statt „ – …“ */
-.note { font-size: var(--fs-md); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--soft); margin: var(--space-4) 0; }
+.note { font-size: var(--fs-md); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); background: var(--soft); margin: var(--space-sm) 0; }
 .note.ok { color: var(--ok); } .note.err { color: var(--danger); }
 .hint.err { color: var(--danger); }
-.secret { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); word-break: break-all; background: var(--soft); padding: var(--space-5) var(--space-6); border-radius: var(--radius-md); -webkit-user-select: all; user-select: all; }
+.secret { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); word-break: break-all; background: var(--soft); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); -webkit-user-select: all; user-select: all; }
 /* Fenster und „Mein Tag“ sind <dialog> (showModal, oberste Ebene): Browser-Vorgaben für <dialog> aufheben,
    der Dialog selbst ist die abgedunkelte Fläche (daneben tippen schließt), ::backdrop bleibt durchsichtig */
 dialog:is(.modal-bg, .kidday) { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--text); }
@@ -28,27 +28,27 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 /* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 18, 25, 0.45); display: grid; place-items: safe center; backdrop-filter: blur(3px); overflow-y: auto;
   /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */
-  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-8), env(safe-area-inset-right)) max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-8), env(safe-area-inset-left)); }
+  padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-lg), env(safe-area-inset-right)) max(var(--space-lg), env(safe-area-inset-bottom)) max(var(--space-lg), env(safe-area-inset-left)); }
 /* Öffnen: Fläche blendet ein, Fenster gleitet leicht hoch (@starting-style: Startwerte beim ersten Zeichnen) */
 @media (prefers-reduced-motion: no-preference) {
   dialog.modal-bg[open] { transition: opacity 0.15s ease-out; @starting-style { opacity: 0; } }
   dialog.modal-bg[open] > .modal { transition: translate 0.18s ease-out, scale 0.18s ease-out; @starting-style { translate: 0 12px; scale: 0.98; } }
 }
-.modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-3xl); padding: var(--space-11); box-shadow: var(--shadow); }
+.modal { width: min(560px, 100%); background: var(--app); border-radius: var(--radius-lg); padding: var(--space-2xl); box-shadow: var(--shadow); }
 .modal.wide { width: min(960px, 100%); }
 .modal.roomy { width: min(800px, 100%); }
 .modal.search-modal { width: min(680px, 100%); }
 /* Schließen-Knopf oben im Fenster: Tippfläche 44 px */
 .btn.icon.close-btn { width: 44px; height: 44px; }
 .modal h3 { margin: 0; font-size: var(--fs-3xl); }
-.ev-detail { border-left: 5px solid var(--cs); padding: var(--space-2) 0 var(--space-2) var(--space-7); margin-bottom: var(--space-7); }
-.ev-notes { margin: 0 0 var(--space-7); padding: var(--space-1) 0 var(--space-1) var(--space-6); border-left: 3px solid var(--line-2); }
-.ev-notes-label { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
+.ev-detail { border-left: 5px solid var(--cs); padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
+.ev-notes { margin: 0 0 var(--space-lg); padding: var(--space-hair) 0 var(--space-hair) var(--space-md); border-left: 3px solid var(--line-2); }
+.ev-notes-label { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
 .ev-notes p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--fs-lg); line-height: 1.45; -webkit-user-select: text; user-select: text; }
 .ev-detail .t { font-size: var(--fs-4xl); font-weight: var(--fw-bold); }
 /* Menü am Knopf (natives popover, Ankerpunkt = Knopf über showPopover({ source })): unter dem Knopf, am Rand umgeklappt */
-.popover { inset: auto; margin: var(--space-4) 0; border: 0; color: var(--text); background: var(--app); border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: var(--space-4); min-width: 200px; max-height: calc(100dvh - 16px); overflow: auto;
+.popover { inset: auto; margin: var(--space-sm) 0; border: 0; color: var(--text); background: var(--app); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line-2); padding: var(--space-sm); min-width: 200px; max-height: calc(100dvh - 16px); overflow: auto;
   position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 .popover.up { position-area: block-start span-inline-end; }
 @media (prefers-reduced-motion: no-preference) {
@@ -58,68 +58,68 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 }
 /* Safari vor iPadOS 17 (kein popover): Lage rechnet overlays.tsx (legacyPopover), sonst wie oben */
 .popover.legacy { position: fixed; z-index: var(--z-popover); margin: 0; opacity: 1; translate: 0 0; }
-.menu-item { display: flex; align-items: center; gap: var(--space-6); width: 100%; padding: var(--space-6) var(--space-7); border-radius: var(--radius-lg); font-weight: var(--fw-semibold); text-align: left; font-size: var(--fs-lg); }
+.menu-item { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); font-weight: var(--fw-semibold); text-align: left; font-size: var(--fs-lg); }
 .menu-item.on { background: var(--pill); color: var(--pill-text); }
 .menu-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); margin-left: auto; }
-.wx-pop { padding: var(--space-8); width: 340px; }
-.wx-now { display: flex; align-items: center; gap: var(--space-7); }
+.wx-pop { padding: var(--space-lg); width: 340px; }
+.wx-now { display: flex; align-items: center; gap: var(--space-lg); }
 .wx-now .temp { font-size: 52px; font-weight: var(--fw-bold); letter-spacing: -0.03em; }
-.wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); margin-top: var(--space-6); }
-.wx-day { background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-2); display: grid; justify-items: center; gap: var(--space-1); font-size: var(--fs-md); }
+.wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-sm); margin-top: var(--space-md); }
+.wx-day { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-sm) var(--space-xs); display: grid; justify-items: center; gap: var(--space-hair); font-size: var(--fs-md); }
 .wx-day b { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; }
 
-.emojis { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.emojis button { width: 44px; height: 44px; border-radius: var(--radius-lg); font-size: var(--fs-4xl); background: var(--soft); border: 2px solid transparent; }
+.emojis { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.emojis button { width: 44px; height: 44px; border-radius: var(--radius-md); font-size: var(--fs-4xl); background: var(--soft); border: 2px solid transparent; }
 .emojis button.on { border-color: var(--pill); }
-.search-box { display: flex; align-items: center; gap: var(--space-5); background: var(--soft); border-radius: var(--radius-xl); padding: 0 var(--space-7); }
+.search-box { display: flex; align-items: center; gap: var(--space-md); background: var(--soft); border-radius: var(--radius-md); padding: 0 var(--space-lg); }
 .search-box input { flex: 1; height: 54px; border: 0; background: transparent; font-size: var(--fs-3xl); }
-.results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-6); }
-.res { display: flex; align-items: center; gap: var(--space-6); width: 100%; padding: var(--space-5); border-radius: var(--radius-lg); text-align: left; }
+.results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-md); }
+.res { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md); border-radius: var(--radius-md); text-align: left; }
 .res:active { background: var(--soft); }
-.res .dot { width: 12px; height: 34px; border-radius: var(--radius-xs); background: var(--c); border-left: 3px solid var(--cs); flex: none; }
+.res .dot { width: 12px; height: 34px; border-radius: var(--radius-sm); background: var(--c); border-left: 3px solid var(--cs); flex: none; }
 .res b { display: block; font-size: var(--fs-lg); }
 /* Umschalter (wie iOS) – überall dieselbe Klasse: Einstellungen (Seg), Stundenplan, Erinnerung, Ansicht in der Kopfzeile.
    Gewählt: .on (Auswahl) oder aria-selected (Reiter der Kopfzeile) */
-.seg { flex: none; display: flex; flex-wrap: wrap; padding: var(--space-1); border-radius: var(--radius-xl); background: var(--soft); }
-.seg button { min-height: 44px; padding: var(--space-4) var(--space-7); border-radius: var(--radius-md); font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-md); }
+.seg { flex: none; display: flex; flex-wrap: wrap; padding: var(--space-hair); border-radius: var(--radius-md); background: var(--soft); }
+.seg button { min-height: 44px; padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-md); }
 .seg button:is(.on, [aria-selected='true']) { background: var(--pill); color: var(--pill-text); }
 /* Gewählt = Pillenfarbe in jedem Design (wie Chips und Leiste): weiß auf hellgrauer Fläche hob sich nur 1,08:1 ab */
 .seg[role='tablist'] button { white-space: nowrap; }
-.set-row { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) 0; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+.set-row { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
 .set-row:last-child { border-bottom: 0; }
 .set-row .grow b { display: block; }
-.num-input { width: 76px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-5); text-align: center; }
+.num-input { width: 76px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-md); text-align: center; }
 /* Termin-Formular: Serie in den Schulferien pausieren */
-.pause-row { gap: var(--space-5); margin: calc(-1 * var(--space-1)) 0 var(--space-6); font-weight: var(--fw-semibold); min-height: 44px; }
+.pause-row { gap: var(--space-md); margin: calc(-1 * var(--space-hair)) 0 var(--space-md); font-weight: var(--fw-semibold); min-height: 44px; }
 .pause-row .hint { display: block; font-weight: var(--fw-medium); }
 /* Termin-Formular: „Wann?“ in einer Zeile, Rest unter „Mehr“ */
 .when-row { grid-template-columns: 1.5fr 1fr 1fr; }
-.more { border-radius: var(--radius-lg); background: var(--soft); margin: var(--space-2) 0 var(--space-6); }
-.more-toggle { display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: 48px; padding: var(--space-4) var(--space-6); text-align: left; }
+.more { border-radius: var(--radius-md); background: var(--soft); margin: var(--space-xs) 0 var(--space-md); }
+.more-toggle { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md); text-align: left; }
 .more-toggle .hint { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.more-body { padding: var(--space-2) var(--space-6) var(--space-4); }
+.more-body { padding: var(--space-xs) var(--space-md) var(--space-sm); }
 .note.warn { color: var(--text); background: color-mix(in srgb, var(--brass) 22%, var(--app)); }
 .note.warn svg { color: var(--brass); vertical-align: -2px; }
 /* Anleitung zum Kalender-Link: gut sichtbar mit Info-Zeichen */
-.how-to { display: flex; gap: var(--space-5); align-items: flex-start; margin: var(--space-2) 0 var(--space-6); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); background: var(--app); border: 1px solid var(--line-2); border-left: 4px solid var(--pill); font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
+.how-to { display: flex; gap: var(--space-md); align-items: flex-start; margin: var(--space-xs) 0 var(--space-md); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); background: var(--app); border: 1px solid var(--line-2); border-left: 4px solid var(--pill); font-size: var(--fs-md); line-height: 1.5; color: var(--text); }
 .how-to > svg { flex: none; margin-top: 1px; color: var(--pill); }
-.how-to b { display: block; margin-bottom: var(--space-1); }
+.how-to b { display: block; margin-bottom: var(--space-hair); }
 .how-to p { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .field-row.when-row { grid-template-columns: 1fr 1fr; }
   .field-row.when-row > :first-child { grid-column: 1 / -1; }
 }
-.remind-row { gap: var(--space-6); margin-top: var(--space-4); flex-wrap: wrap; }
+.remind-row { gap: var(--space-md); margin-top: var(--space-sm); flex-wrap: wrap; }
 .remind-row input[type='time'], .remind-row input[type='date'] { width: auto; }
 .remind-row .seg { display: flex; width: 100%; }
-.remind-row .seg button { flex: 1 1 0; padding: var(--space-4) 0; min-width: 0; }
+.remind-row .seg button { flex: 1 1 0; padding: var(--space-sm) 0; min-width: 0; }
 .emojis .initial-opt { font-weight: var(--fw-heavy); font-size: var(--fs-lg); }
 
 /* „Für wen?“ bei Serien: nur dieser Termin / ganze Serie (unter den Personen) */
-.series-scope { margin-top: var(--space-4); }
+.series-scope { margin-top: var(--space-sm); }
 .series-scope .seg { display: inline-flex; }
 /* Termin-Formular unten: am iPhone stehen Speichern/Abbrechen oben und „Löschen“ mit Abstand darunter – nicht direkt über „Speichern“ */
-.form-acts { row-gap: var(--space-12); }
+.form-acts { row-gap: var(--space-2xl); }
 @media (max-width: 760px) {
   .form-acts > .danger { order: 1; flex-basis: 100%; }
   .form-acts > .row { margin-left: auto; }

@@ -43,27 +43,14 @@ Beim Umstellen (Settings → General → Change visibility):
 - SECURITY.md: Abschnitt „solange privat“ entfernen; CONTRIBUTING: Hinweis „privat“ entfernen; README-Schnellstart: Hinweis `gh auth login` entfernen.
 - Alte `claude/*`-Zweige löschen, die schon übernommen sind.
 
-## Offen aus dem UX-Review (9.12.2026, Stand nach PR 161)
-Abläufe geprüft mit Testfamilie (zwei Eltern-Logins, ein Kind, Wand-Login mit PIN) am iPhone und iPad, abends und tagsüber. Optik-Punkte stehen beim UI-Review, hier nur Abläufe. Noch nichts umgesetzt.
-
-**Sollte bald:**
-- **„Mein Tag“ ohne Termine und Stundenplan**: Das Kind sieht dort nur Aufgaben und Countdowns, nicht „⚽ 8:00 Fußball“ oder „Schule bis 10:40, heute Sport“ – dafür muss es in den Familienkalender. Vorschlag: eine Zeile „Heute“ mit den eigenen Terminen und Schulzeit, abends „Morgen“ (passt zu „Ranzen packen“: „Morgen Sport“), mit Vorlesen. `KidDayHost.tsx` lädt die Termine schon (nur für Countdown und schulfrei genutzt).
-- **Eltern erfahren nichts aus „Mein Tag“** (erweitert „Eltern merken Einlösen nicht“ oben): Auch „Wochenziel erreicht – 3 € auszahlen“ steht nur als Hinweis unter Einstellungen → Kinder. Ein gemeinsamer Hinweis für Eltern (Eingelöstes, erreichtes Wochenziel, neue Stufe) statt drei Einzellösungen.
-- **Erinnerungen fehlen in der Ersteinrichtung am Handy**: Nach dem ersten Login kommen Profil und „Deine Kalender“, nicht die Erinnerungen – der Hauptnutzen am Handy liegt versteckt unter Konto → Erinnerungen. Dritter Schritt „Erinnerungen aufs Handy“ (in der Home-Bildschirm-App direkt einschalten, in Safari die Anleitung aus `PhoneSetup.tsx`).
-
-**Später/klein:**
-- **Belohnungen für Kinder, die nicht lesen**: Ob etwas erreichbar ist, steht nur klein als „noch 3 ⭐“; der Knopf „Belohnungen“ verrät es gar nicht. Besser: erreichbare Belohnung am Knopf zeigen, je Belohnung ein Fortschritt zum Sehen.
-- **Einkaufsliste anfangs aus**: „Listen“ zeigt bei neuer Einrichtung nur To-Do ohne Hinweis, wo die Einkaufsliste ist – kurzer Hinweis mit Link zu Allgemein → Funktionen.
-
-Gut gelöst (nicht anfassen): Abhaken durch erneutes Tippen zurück (Stern geht mit), Leerlauf schließt „Mein Tag“, Termine aus Online-Kalendern am Wand-iPad nur ansehen, „Für wen?“ mit eigener Person vorgewählt.
-Nicht prüfbar hier: echtes Safari am Wand-iPad, Push auf dem iPhone, Google/Microsoft-Anmeldung.
+## UX-Review (9.12.2026) – abgeschlossen
+Umgesetzt in PR 166/173. Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“.
 
 ## Offen aus den Prüfungen (8. und 9.12.2026)
 Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
 
 **Sollte bald:**
 - **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
-- **Eltern merken Einlösen nicht**: nur Hinweis „sag den Eltern Bescheid“ – Hinweis am Zahnrad/bei Aufgaben (optional Push).
 
 **Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Server: Das Bauen beim Update läuft noch als root – sauberer wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 

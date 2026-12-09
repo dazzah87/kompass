@@ -45,10 +45,10 @@ export interface Settings {
    *  weekGoals = Wochenziel statt einzelner Sterne je Kind (Person → Ziel, shared/weekGoal.ts); fehlt = Sterne */
   todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean; routines: Routine[]; weekGoals: Record<string, WeekGoal> };
   /** weather = Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt; schickt etwas nach
-   *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste (eigenständig, unabhängig
-   *  vom Essensplaner) · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
+   *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste
+   *  · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
    *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) */
-  features: { mealPlanner: boolean; weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
+  features: { weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
   /** Von Kompass ausgeblendet, weil vier Wochen niemand den Bereich benutzt hat (Tag YYYY-MM-DD; shared/featureUse.ts).
    *  Nur der Server setzt Einträge; Wiedereinschalten entfernt sie. */
   autoHidden: FeatureUse;
@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 8, dayEnd: 18, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} },
-  features: { mealPlanner: false, weather: false, vacation: false, shopping: false, contacts: false, school: true },
+  features: { weather: false, vacation: false, shopping: false, contacts: false, school: true },
   autoHidden: {},
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },

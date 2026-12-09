@@ -13,7 +13,7 @@ const MAX_QUERY = 100;
 export const fold = (s: string) => s.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 
 export const searchRoutes = new Hono<Env>()
-  /** Volltextsuche ueber Termine (-180 bis +365 Tage), Aufgaben/Listen und Essensplan */
+  /** Volltextsuche ueber Termine (-180 bis +365 Tage), Aufgaben und Listen */
   .get('/search', query({ q: f.string() }), async (c) => {
     const q = fold((c.req.valid('query').q ?? '').trim());
     if (q.length < 2) return bad(c, 'Mindestens 2 Zeichen');
@@ -39,7 +39,6 @@ export const searchRoutes = new Hono<Env>()
     const result: SearchResult = {
       events,
       todos: db.todos.filter((t) => hit(t.title)).slice(0, 50),
-      meals: db.meals.filter((m) => hit(m.title)).slice(0, 20),
     };
     return c.json(result);
   });

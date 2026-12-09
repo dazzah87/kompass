@@ -85,7 +85,6 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   };
   const pf = obj(p.features);
   next.features = {
-    mealPlanner: or(bool(pf.mealPlanner), cur.features.mealPlanner),
     weather: or(bool(pf.weather), cur.features.weather ?? DEFAULT_SETTINGS.features.weather),
     vacation: or(bool(pf.vacation), cur.features.vacation ?? DEFAULT_SETTINGS.features.vacation),
     shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),

@@ -93,10 +93,21 @@ export function newRoutine(routines: Routine[]): Routine {
 export const routineDay = (t: Pick<Todo, 'routine'>, routines: Routine[], ms: number, dayOf: (ms: number) => string) =>
   dayOf(ms - routineDayOffset(t, routines) * 60_000);
 
-/** Vorschlag fürs Ende beim Einschalten: drei Stunden nach dem Beginn (über Mitternacht weiter) */
-export function suggestUntil(from: string): string {
-  const m = (minutes(from) + 180) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/** Auswahl „bis“ in den Einstellungen: halbstündlich nach dem Beginn bis zum Beginn der nächsten Routine.
+ *  Der letzte Eintrag (value '') ist „kein eigenes Ende“ und zeigt, wann die Routine dann endet (z. B. 05:00, ohne andere 00:00);
+ *  ein gespeichertes Ende außerhalb des Rasters bleibt wählbar. */
+export function untilChoices(r: Routine, routines: Routine[]): { value: string; label: string }[] {
+  if (!r.from) return [];
+  const next = routineWindow({ ...r, until: null }, routines)!.end;
+  const start = minutes(r.from);
+  const span = ((next === '24:00' ? 1440 : minutes(next)) - start + 1440) % 1440 || 1440;
+  const out: { value: string; label: string }[] = [];
+  for (let m = 30 - (start % 30); m < span; m += 30) out.push({ value: clock(start + m), label: clock(start + m) });
+  if (r.until && !out.some((o) => o.value === r.until)) out.push({ value: r.until, label: r.until });
+  out.sort((a, b) => ((minutes(a.value) - start + 1440) % 1440) - ((minutes(b.value) - start + 1440) % 1440));
+  return [...out, { value: '', label: clock(start + span) }];
 }
 
 /** HH:MM aus einem Zeitpunkt (Ortszeit des Geräts) */

@@ -8,7 +8,7 @@ import { checkForUpdate } from '../lib/swUpdate';
 // users -> auch members: ein geaenderter Login aendert das „Eltern“-Kennzeichen der Personen
 const AFFECTS: Record<Topic, string[]> = {
   settings: ['settings', 'events', 'pin', 'problems'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events', 'problems'],
-  events: ['events'], todos: ['todos', 'stars'], meals: ['meals'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
+  events: ['events'], todos: ['todos', 'stars'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
   rewards: ['rewards', 'stars'], contacts: ['contacts'],
 };
 /** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */

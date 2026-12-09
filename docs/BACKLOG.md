@@ -73,13 +73,7 @@ Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell
 - **Abendmodus senkt den Kontrast zu stark**: Der Schleier (`.evening-dim`, `rgb(70 32 0 / 0.3)`) liegt ab 19 Uhr über jedem Design. Nebentexte (`--muted`) fallen dadurch unter 4,5:1 – hell 4,1 (auf `--soft` 3,8), Holz 4,2/3,9, dunkel nur noch 3,7/3,4, Leistenbeschriftung 3,6. Weil „Auto“ ab 20 Uhr dunkel schaltet, ist dunkel + Schleier zwischen 20 und 22 Uhr der Normalfall am Wand-iPad. Vorschlag: Schleier im dunklen Design deutlich schwächer oder aus, im Hellen `--muted` abends dunkler; Kontrast-Test (`e2e/kontrast.spec.ts`) um den Abendmodus ergänzen. Dabei klären, ob Abend (19 Uhr), Auto-dunkel (20 Uhr) und Ruhemodus (22 Uhr) als drei Stufen gewollt sind oder zusammengelegt werden.
 - **Hauptfarbe wechselt je Design**: Im Hellen sind gewählte Ansicht, Schalter und „Mein Tag“ Petrol (`--pill`), der Neu-Knopf aber Messing; im Dunklen ist alles Messing, auch die Uhrzeit. Das widerspricht dem Leitsatz „Messing als Zier“ in `theme.css`. Vorschlag: Rollen-Werte `--primary`/`--on-primary` (und `--on-brass` statt dreimal fest `#1d1606`) einführen und je Design festlegen, welche Farbe „gewählt/aktiv“ bedeutet.
 
-**Später/klein:**
-- **Skalen zu fein**: Abstand 14 Stufen im 2-px-Raster (`--space-9` bis `--space-13` zusammen nur ~20-mal genutzt), Rundung 8 Stufen (`--radius-md` 10 px neben `-lg` 12 px und `-xl` 14 px). Zusammen mit der Schriftskala (unten) auf ein 4-px-Raster mit ~8 Abständen und 4 Rundungen (klein, mittel, groß, rund) bringen.
-- **Symbole**: Lucide-Symbole in 17 Größen (11–30 px, am häufigsten 18, 20, 15) und mit Strichstärken von 1,6 bis 3,5. Drei Größen (16/20/24) als Werte festlegen, Strichstärke einheitlich.
-- **Bewegung ohne Werte**: rund 18 verschiedene Dauern (0,1–0,7 s) und 5 Kurven. `--dur-fast/-base/-slow` und eine Standardkurve einführen. Der Hinweis-Balken (`rise`, `calendar.css`) läuft auch bei „Bewegung reduzieren“.
-- **Personenfarb-Streifen**: Markierungen links sind 3, 4, 5 oder 6 px breit, mal als Rand, mal als Schatten, einmal oben. Eine Breite (4 px) und eine Technik.
-- **Feste Farben außerhalb der Themen**: Fenster-Schleier `rgba(15, 18, 25, …)` (Blaugrau statt Petrol), Haken `#1c2b2f`, Ruhemodus-Schrift `#b89a5c`, Familie-Zeichen `#17414a`. Als Werte in `theme.css` führen.
-- **Emojis neben Linien-Symbolen**: rund 250 Emojis (Kinder, Vorlagen, Hinweise) neben Lucide. Für Kinder gewollt; Regel in `docs/GUIDELINES.md` festhalten, wo Emojis erlaubt sind (Inhalte, Kinderbereich) und wo nur Symbole (Bedienelemente, Warnungen statt ⚠).
+Erledigt (PR 167–172): Skalen im 4-px-Raster, sechs Schriftgrößen, Symbolgrößen, Bewegungswerte, Personen-Streifen, feste Farben als Werte, Emoji-Regel.
 
 ## Später (nach Nutzen sortiert)
 Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link.
@@ -87,7 +81,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 
 ### 1. Fürs Wand-Display im Alltag
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
-- **Schriftskala** (5 Größen) statt 13 Stufen: Seit Audit F10 nutzt alles die Stufen `--fs-*` aus `src/styles/theme.css` (geprüft von `src/styles/scale.test.ts`) – zusammenlegen geht jetzt dort zentral. Eine eigene größere Schrift fürs Wand-iPad (Audit C4) wird bewusst nicht umgesetzt.
 
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.

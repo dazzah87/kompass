@@ -95,6 +95,8 @@ Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell
 - **Emojis neben Linien-Symbolen**: rund 250 Emojis (Kinder, Vorlagen, Hinweise) neben Lucide. Für Kinder gewollt; Regel in `docs/GUIDELINES.md` festhalten, wo Emojis erlaubt sind (Inhalte, Kinderbereich) und wo nur Symbole (Bedienelemente, Warnungen statt ⚠).
 
 ## Später (nach Nutzen sortiert)
+Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link.
+
 
 ### 1. Fürs Wand-Display im Alltag
 - **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
@@ -105,18 +107,13 @@ Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell
 - **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
 
 ### 3. Schneller eintragen
-- **Termin in einem Satz**: „Zahnarzt Nutzer 3 Di 15:30“ ⇒ Titel, Person, Tag, Uhrzeit vorausgefüllt (reine Erkennung in `shared/`, gut testbar). Passt zum Formular mit „Mehr“.
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
-- **Siri und Teilen** über iOS-Kurzbefehle und den vorhandenen API-Schlüssel („Hey Siri, trag Zahnarzt ein“).
 
 ### 4. Familienorganisation
 - **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren.
 - **Reisen**: Reise als durchgehender Block; Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
 - **Ferienbetreuung**: Wochenplan „wer ist wann bei den Kindern“, aus den Urlauben der Eltern vorgeschlagen.
-- **Resturlaub** mit Übertrag ins neue Jahr und Verfallsdatum.
-- **Jahresrückblick** im Dezember (erledigte Aufgaben, Sterne, gemeinsame Urlaubstage).
-- **Privater Kalender-Abo-Link** für Kompass-eigene Termine (nur lesen, standardmäßig aus, in README → Datenschutz).
 
 ### 5. Technik (erst bei Bedarf)
 - **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto, Termin-Schreiber, Eltern-PIN (`server/parentPin.ts`) und Hinweise (`server/problems.ts`) sind umgesetzt, offen:

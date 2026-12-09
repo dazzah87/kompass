@@ -99,7 +99,7 @@ cd /opt/kompass && npm run update
 ```
 
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
-Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert das Installieren (z. B. kein Internet), kommen sie zurück, und Kompass startet auch nach dem nächsten Neustart. Zwei Updates gleichzeitig gehen nicht; das zweite bricht mit „Es läuft schon ein Update“ ab.
+Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert das Installieren (z. B. kein Internet), kommen sie zurück, und Kompass startet auch nach dem nächsten Neustart. Zwei Updates gleichzeitig gehen nicht; das zweite bricht mit „Es läuft schon ein Update“ ab. Muss der Rückweg den Datenstand von vor dem Update zurücklegen, läuft das mit den Rechten des Dienstnutzers (dem `data/` gehört), nicht als root.
 
 **Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
 

@@ -117,6 +117,17 @@ main() {
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
   }
 
+  # Kopie zurückspielen – als root (kompass-update) mit den Rechten des Dienstnutzers, dem data/ gehört: sonst folgte
+  # ein Schritt mit allen Rechten Verknüpfungen, die der Dienst in data/ anlegen kann (Audit H5)
+  restore_copy() {
+    local owner; owner="${KOMPASS_TEST_DATA_OWNER:-$(stat -c %U "$data_dir" 2>/dev/null || echo root)}"
+    if [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && [ "$owner" != root ]; then
+      runuser -u "$owner" -- node server/restore-cli.ts "$1"
+    else
+      npm run restore -- "$1"
+    fi
+  }
+
   step "Neueste Version holen"
   git pull --ff-only || fail "Holen fehlgeschlagen (Internet? GitHub-Anmeldung: gh auth login)."
   local after; after="$(git rev-parse HEAD)"
@@ -154,7 +165,7 @@ main() {
   if [ -n "$copy" ]; then
     step "Datenstand von vor dem Update zurücklegen"
     bash scripts/service.sh stop || true
-    npm run restore -- "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+    restore_copy "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy "$install"; then
     cannot_save "$health" "Alte Version ${before:0:7} läuft wieder, kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true

@@ -132,11 +132,15 @@ export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' =
 }
 
 /** Betreuung planen: Kita-Schließzeiten und Schulferien. Schulferien, die nicht nach der letzten Schließzeit beginnen
- *  (Kind geht noch in die Kita), bleiben zur Übersicht stehen (info), zählen aber nicht. kitaUntil = letzter bekannter
+ *  (Kind geht noch in die Kita), bleiben zur Übersicht stehen (info, „Kita offen“), zählen aber nicht – außer sie
+ *  überschneiden sich mit einer Schließzeit, dann fehlen sie. kitaUntil = letzter bekannter
  *  Schließtag auch hinter dem sichtbaren Zeitraum – sonst hinge das Ergebnis vom Blättern ab. */
 export function careBlocks(kita: Block[], school: Block[], kitaUntil = ''): Block[] {
   const last = kita.reduce((a, b) => (b.to > a ? b.to : a), kitaUntil);
-  return [...kita, ...school.map((s) => (s.from > last ? s : { ...s, info: true }))].sort((a, b) => a.from.localeCompare(b.from));
+  // Übersichts-Ferien, die eine Schließzeit berühren, fehlen: dort ist die Kita zu, das zeigt schon deren Karte
+  const touchesKita = (s: Block) => kita.some((k) => k.from <= s.to && k.to >= s.from);
+  const info = school.filter((s) => s.from <= last && !touchesKita(s)).map((s) => ({ ...s, info: true }));
+  return [...kita, ...info, ...school.filter((s) => s.from > last)].sort((a, b) => a.from.localeCompare(b.from));
 }
 
 /** Letzter Tag mit „Kita geschlossen“ unter den Terminen ('' = keiner) */

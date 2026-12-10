@@ -99,3 +99,7 @@ export function readAloud(name: string, todos: (Pick<Todo, 'title' | 'done' | 'r
 /** Macht dieses Abhaken den Tag komplett (alle anderen schon erledigt, diese noch offen)? Dann feiern. */
 export const finishesDay = (todos: Pick<Todo, 'id' | 'done'>[], id: string) =>
   todos.some((t) => t.id === id && !t.done) && todos.every((t) => t.id === id || t.done);
+
+/** Unterzeile einer fertigen Spalte (Aufgaben). Kind: wie „Mein Tag“ – offene Aufgaben „für alle“ zählen mit */
+export const doneText = (kid: boolean, familyOpen: number) =>
+  kid && familyOpen > 0 ? `Deine erledigt – noch ${familyOpen} für alle` : `Alles erledigt – super!${kid ? ' ⭐' : ''}`;

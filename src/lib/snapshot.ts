@@ -14,12 +14,13 @@ const KEEP = new Set(['auth', 'settings', 'members', 'events', 'todos', 'timetab
 const FIRST = new Set(['auth', 'settings', 'members']);
 
 export interface Entry { key: readonly unknown[]; data: unknown; at: number }
-export interface Snapshot { v: 1; user: string; savedAt: number; entries: Entry[] }
+/** app = App-Stand beim Merken: nach einem Update passt das alte Datenformat evtl. nicht mehr ⇒ verwerfen */
+export interface Snapshot { v: 1; user: string; app: string; savedAt: number; entries: Entry[] }
 
 export const keeps = (key: readonly unknown[]) => typeof key[0] === 'string' && KEEP.has(key[0]);
 
 /** Stand bauen: Wichtiges zuerst, dann das zuletzt Geladene, bis die Größengrenze erreicht ist */
-export function makeSnapshot(user: string, all: Entry[], now: number, max = MAX_BYTES): Snapshot {
+export function makeSnapshot(user: string, all: Entry[], now: number, app = '', max = MAX_BYTES): Snapshot {
   const rank = (e: Entry) => (FIRST.has(e.key[0] as string) ? 0 : 1);
   const sorted = all.filter((e) => keeps(e.key) && e.data !== undefined).sort((a, b) => rank(a) - rank(b) || b.at - a.at);
   const entries: Entry[] = [];
@@ -30,18 +31,18 @@ export function makeSnapshot(user: string, all: Entry[], now: number, max = MAX_
     size += n;
     entries.push(e);
   }
-  return { v: 1, user, savedAt: now, entries };
+  return { v: 1, user, app, savedAt: now, entries };
 }
 
-/** Gespeicherten Stand lesen – kaputt, fremdes Format oder zu alt ⇒ null */
-export function readSnapshot(raw: string | null, now: number): Snapshot | null {
+/** Gespeicherten Stand lesen – kaputt, fremdes Format, anderer App-Stand oder zu alt ⇒ null */
+export function readSnapshot(raw: string | null, now: number, app = ''): Snapshot | null {
   if (!raw) return null;
   try {
     const s = JSON.parse(raw) as Partial<Snapshot>;
     if (s.v !== 1 || typeof s.user !== 'string' || typeof s.savedAt !== 'number' || !Array.isArray(s.entries)) return null;
-    if (now - s.savedAt > MAX_AGE_MS) return null;
+    if ((s.app ?? '') !== app || now - s.savedAt > MAX_AGE_MS) return null;
     const entries = s.entries.filter((e): e is Entry => Array.isArray(e?.key) && keeps(e.key) && typeof e.at === 'number');
-    return { v: 1, user: s.user, savedAt: s.savedAt, entries };
+    return { v: 1, user: s.user, app, savedAt: s.savedAt, entries };
   } catch {
     return null;
   }

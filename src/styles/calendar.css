@@ -78,6 +78,8 @@
 .blk.past { opacity: 0.45; }
 /* Woche ruhiger: Termine nur getönt (Farbleiste links = Person); der laufende voll in Farbe und leicht angehoben, heute leicht rot */
 .blk.running, .ag-item.running { --evtext: var(--evrun); background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase)); border-left-color: var(--cr); box-shadow: 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
+/* „für alle“ (Hellgrau): im Dunkeln weniger Farbe, sonst leuchtet der Block (Anteil: theme.css --evrunfam) */
+.blk.running.fam, .ag-item.running.fam { background: color-mix(in srgb, var(--c) var(--evrunfam, var(--evrunmix)), var(--evbase)); }
 .blk.running { z-index: 4; transform: scale(1.02); }
 .blk.running.clash, .ag-item.running.clash { box-shadow: inset 0 0 0 2px var(--clash), 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 .tcol.today { background-color: color-mix(in srgb, var(--accent) 4%, transparent); }
@@ -170,7 +172,7 @@
 .toast .btn { background: var(--app); color: var(--text); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
 .chip-btn { height: 36px; padding: 0 var(--space-lg); border-radius: var(--radius-lg); background: var(--soft); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--muted); }
-.chip-btn.on { background: var(--pill); color: var(--pill-text); }
+.chip-btn.on { background: var(--primary); color: var(--on-primary); }
 .ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .err-text { color: var(--danger); display: block; }
 .err-ico { vertical-align: -2px; }

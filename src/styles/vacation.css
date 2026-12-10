@@ -129,7 +129,7 @@
 .mini-cal .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
 .mini-cal .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
 .mini-cal .we { background: var(--soft-2); color: var(--text); }
-.mini-cal .take { background: var(--pill); color: var(--pill-text); }
+.mini-cal .take { background: var(--primary); color: var(--on-primary); }
 
 .plan-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: var(--space-lg); font-size: var(--fs-sm); padding-bottom: var(--space-lg); }
 .plan-side section { display: flex; flex-direction: column; gap: var(--space-sm); }

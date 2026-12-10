@@ -4,7 +4,7 @@
 // Überschneidung: Messing-Rahmen + ⚠ vor der Uhrzeit (ClashMark); die Erklärung steht im geöffneten Termin (ClashNote).
 import { Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
-import { eventColor, fmt, segmentLabel } from '../../lib/date';
+import { eventColor, FAMILY_COLOR, fmt, segmentLabel } from '../../lib/date';
 import { blockMode, type Placed } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { ClashMark } from './ClashMark';
@@ -23,6 +23,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const end = new Date(p.e.end);
   const { handlers, drag, preview, dayDelta } = useEventDrag({ enabled: draggable, start, end, hourPx, col, cols, onDrop: (s, e) => onDrop(p.e, s, e) });
   const mode = blockMode(p.height);
+  const color = eventColor(members, p.e);
   const short = mode === 'short';
   const shown = preview ?? { start, end };
   const dy = preview ? ((+preview.start - +start) / 3600_000) * hourPx - dayDelta * 24 * hourPx : 0;
@@ -37,10 +38,10 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />;
   return (
     <button {...handlers}
-      className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
-        ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--lines': lines, '--l': p.left, '--w': p.width }),
+        ...cssVars({ '--c': color, '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--lines': lines, '--l': p.left, '--w': p.width }),
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),
       }}
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>

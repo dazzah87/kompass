@@ -13,7 +13,7 @@
   background: var(--app); box-shadow: var(--shadow-sm), inset 0 0 0 3px var(--cr); text-align: center; }
 /* Offen = kräftig (3-px-Ring, Schatten); erledigt = ruhig (dünnerer Ring, getönte Fläche, leiser Text, Haken) – nicht umgekehrt */
 .kid-card .pic { font-size: 52px; line-height: 1; }
-.kid-card .label { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.kid-card .label { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-snug); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .kid-card .when { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
 /* Schild „für alle“: Text statt nur 16-px-Symbol */
 .kid-card .for-all { position: absolute; top: 10px; left: 12px; display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-hair) var(--space-sm);
@@ -61,7 +61,7 @@
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-sm); }
 .tpl-item { display: flex; align-items: center; gap: var(--space-md); min-height: 52px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--soft); text-align: left; color: var(--text); }
 .tpl-item .pic { font-size: var(--fs-2xl); flex: none; }
-.tpl-item b { display: block; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; }
+.tpl-item b { display: block; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
 .tpl-item small { color: var(--muted); font-size: var(--fs-sm); }
 .tpl-item svg { flex: none; color: var(--primary); }
 .tpl-item.has { opacity: 0.55; }
@@ -72,7 +72,7 @@
 .kid-rank .pic { font-size: 40px; line-height: 1; }
 .kid-rank .grow { display: block; min-width: 0; }
 /* Aus der Ferne lesbar (Wand-iPad): Name groß, Beschriftung ab 17 px, Balken 16 px hoch */
-.kid-rank b { display: block; font-size: var(--fs-2xl); line-height: 1.15; }
+.kid-rank b { display: block; font-size: var(--fs-2xl); line-height: var(--lh-tight); }
 .kid-rank small { display: block; font-size: var(--fs-md); color: var(--muted); font-weight: var(--fw-bold); }
 .kid-rank-more { flex: none; color: var(--muted); }
 /* Fokus (z. B. zurück aus der Expeditionskarte): kein zweiter, dunkler Rahmen – der eigene Rand wird kräftig in der Personenfarbe */
@@ -126,7 +126,7 @@
 .rank-map li { position: absolute; width: var(--col); display: flex; justify-content: center; }
 .rank-map button { width: calc(var(--col) - var(--space-sm)); display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: 0 var(--space-xs) var(--space-sm); border-radius: var(--radius-md); text-align: center; }
 .rank-map .pic { width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-2xl); background: var(--app); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--muted) 45%, transparent); -webkit-user-drag: none; }
-.rank-map b { font-size: var(--fs-md); line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.rank-map b { font-size: var(--fs-md); line-height: var(--lh-tight); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .rank-map small { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-bold); white-space: nowrap; }
 .rank-map .done .pic { box-shadow: inset 0 0 0 3px var(--cr); }
 .rank-map .here .pic { background: var(--cr); box-shadow: 0 0 0 5px color-mix(in srgb, var(--cr) 30%, transparent); }

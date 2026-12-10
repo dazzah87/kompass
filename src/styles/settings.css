@@ -55,13 +55,13 @@
 .connect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-sm); margin: var(--space-md) 0; }
 .btn.connect { justify-content: flex-start; min-height: var(--set-indent); gap: var(--space-md); }
 .btn.connect .grow { text-align: left; }
-.btn.connect .ro { display: block; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
+.btn.connect .ro { display: block; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); }
 .sync-cals { padding: var(--space-xs) 0 var(--space-md) var(--set-indent); display: grid; gap: var(--space-sm); }
 .sync-cals > label { min-height: 44px; gap: var(--space-md); }
 .region-chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-xs) 0 var(--space-sm); }
 .region-chips .chip-btn { height: 44px; }
 .region-chips.codes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); } /* 16 Kürzel (BW, BY …): zwei gleich breite Reihen */
-.region-chips.codes .chip-btn { justify-content: center; font-weight: var(--fw-bold); letter-spacing: .04em; }
+.region-chips.codes .chip-btn { justify-content: center; font-weight: var(--fw-bold); letter-spacing: var(--ls-wide); }
 /* Einstellungen: Zeilen passen sich der Breite an. Schmal (iPhone) steht eine Auswahl unter dem Titel
    und nutzt die volle Breite mit gleich breiten Knoepfen – statt in zwei Reihen umzubrechen. */
 .pane .card { container-type: inline-size; }

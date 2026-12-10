@@ -11,6 +11,10 @@ import { ClashMark } from './ClashMark';
 import { Badges } from './Badges';
 import { useEventDrag } from './useEventDrag';
 
+/** Rand oben/unten (2 × 4 px) + Uhrzeitzeile (12 px × 1,22 + 1 px) bzw. Titelzeile (14 px × 1,22) im „tall“-Termin */
+const TITLE_TOP = 8 + 12 * 1.22 + 1;
+const TITLE_LINE = 14 * 1.22;
+
 export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, clash, draggable, onOpen, onDrop }: {
   p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; running: boolean; clash: boolean; draggable: boolean;
   onOpen: (e: CalendarEvent) => void; onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
@@ -23,8 +27,10 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const shown = preview ?? { start, end };
   const dy = preview ? ((+preview.start - +start) / 3600_000) * hourPx - dayDelta * 24 * hourPx : 0;
   const dh = preview && drag?.mode === 'resize' ? ((+preview.end - +end) / 3600_000) * hourPx : 0;
-  // kurz/eine Stunde: nur Beginn; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“
-  const time = drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, mode !== 'tall');
+  // Titelzeilen unter der Uhrzeit, die ganz passen – der Rest endet mit „…“ statt halb abgeschnitten (Maße: calendar.css)
+  const lines = Math.max(1, Math.floor((p.height - 2 + dh - TITLE_TOP) / TITLE_LINE));
+  // kurz (einzeilig): nur Beginn; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“
+  const time = drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, short);
   // schmale Spalte: „11:00“ / „– 15:00“ statt Strich am Zeilenende
   const [from, to] = time.split(' – ');
   const when = to ? <>{from} <span className="bm-end">– {to}</span></> : time;
@@ -34,7 +40,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
       className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
-        ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--l': p.left, '--w': p.width }),
+        ...cssVars({ '--c': eventColor(members, p.e), '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--lines': lines, '--l': p.left, '--w': p.width }),
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),
       }}
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>

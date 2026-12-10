@@ -139,10 +139,10 @@ describe('weekBars (Monat: mehrtägige Termine als Balken)', () => {
 });
 
 describe('blockMode (Beschriftung im Zeitraster)', () => {
-  it('kurz: einzeilig, eine Stunde: Beginn vor dem Titel, ab ca. 1¾ Std.: Zeitspanne darüber', () => {
+  it('kurz: einzeilig, sonst einheitlich Zeitspanne über dem Titel', () => {
     expect(blockMode(23)).toBe('short');
-    expect(blockMode(44)).toBe('inline'); // 1 Std. bei „Normal“ (46 px) – Uhrzeit darf nicht abgeschnitten werden
-    expect(blockMode(79)).toBe('inline');
+    expect(blockMode(43)).toBe('short');
+    expect(blockMode(44)).toBe('tall'); // 1 Std. bei „Normal“ (46 px): Uhrzeit oben, eine Titelzeile passt darunter
     expect(blockMode(80)).toBe('tall');
   });
 });

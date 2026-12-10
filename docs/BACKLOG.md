@@ -25,7 +25,7 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: 9.12.2026 
 Gesamtblick auf `main` (697ef88): Architektur, Code, Tests/CI, Betrieb, Doku. Geprüft mit `npm run check` (grün: 182 Testdateien, 1613 Tests, Startpaket 132 von 136 KB), Sicherheits-Review der Server-Routen (keine ausnutzbare Lücke gefunden) und Störfall-Analyse des Betriebs. UI/UX liefen in eigenen Prüfungen.
 
 **Sollte bald:**
-- **Repository ist öffentlich** (GitHub zeigt `visibility: public`), Doku geht aber von „privat“ aus (README, SECURITY, CONTRIBUTING, Abschnitt unten). Entscheiden: zurück auf privat oder die Liste unten abarbeiten (Secret scanning ist aus, Private vulnerability reporting nicht eingerichtet, alte Commits über PR 6). PR-Beschreibungen enthalten den Vornamen des Superadmins in der Zuordnungszeile.
+- **Repository bleibt öffentlich** (entschieden am 10.12.2026: privat reichen die GitHub-Actions-Minuten nicht). Doku geht noch von „privat“ aus (README, SECURITY, CONTRIBUTING, Abschnitt unten). Offen: die Liste unten abarbeiten (Secret scanning ist aus, Private vulnerability reporting nicht eingerichtet, alte Commits über PR 6). PR-Beschreibungen enthalten den Vornamen des Superadmins in der Zuordnungszeile.
 - **`main` war am 9.12. rund 12 Stunden rot** (e2e-Fehler von 06:20 bis 17:55, gut 20 übernommene PRs dazwischen). Ursache: Browser-Tests laufen nur auf `main`, PR-Läufe für `claude/*`-Zweige werden übersprungen (Push-Lauf ohne e2e) – „grün“ heißt beim Übernehmen also nur `check` + Docker. Lösung: e2e auch für Pull Requests in `check.yml` (kostet Actions-Minuten) oder Regel „PR erst übernehmen, wenn `npm run e2e` lokal grün“ fest im Ablauf. Dazu bricht `cancel-in-progress` auf `main` Läufe ab, sodass manche Stände nie ganz geprüft werden.
 - **Niemand merkt, wenn Kompass ausfällt**: Alle Warnungen erscheinen nur in der App. Bleibt der Dienst nach zehn Startversuchen aus (`StartLimitBurst`, `scripts/install-linux-service.sh`) oder ist die Platte voll (Seedbox teilt sie mit Downloads), fällt das erst auf, wenn jemand aufs iPad schaut. Vorschlag: kleiner Zeitplan-Job (Mac oder Server), der `/api/health` und freien Platz prüft und eine Push-Nachricht/Mail schickt.
 - **Sicherung am zweiten Ort auf der Seedbox prüfen**: Ist `BACKUP_DIR` gesetzt und holt der Mac die Dateien wirklich ab? Nur diese Sicherung enthält `secret.key`. `BACKUP_PASSWORD` muss außerhalb des Servers aufbewahrt sein. Zusammen mit „Wiederherstellen einmal echt üben“ (unten) erledigen.
@@ -49,20 +49,13 @@ Umgesetzt in PR 166/173. Vom Nutzer gestrichen (nicht wieder vorschlagen): Termi
 ## Offen aus den Prüfungen (8. und 9.12.2026)
 Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
 
-**Sollte bald:**
-- **Server nicht erreichbar**: Text fragt nach WLAN (`settings/common.tsx`), unterwegs fehlt der Hinweis auf Tailscale (auch in der Offline-Leiste).
-
 **Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Server: Das Bauen beim Update läuft noch als root – sauberer wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
 
-## Offen aus dem UI-Review (9.12.2026, Stand nach PR 161)
-Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Erledigt sind Woche (laufender Termin verdeckte Nachbarn), Monat (Balken über Einträgen), Expedition, Aufgaben-Tafel, Überschneidungs-Rahmen und der laufende Termin im Dunkeln (siehe CHANGELOG). Offen, nach Wirkung sortiert:
+## Offen aus dem UI-Review (9.12.2026, Stand nach PR 188)
+Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Erledigt sind Woche (laufender Termin verdeckte Nachbarn, schmale Termine), Monat (Balken über Einträgen), Expedition, Aufgaben-Tafel, Überschneidungs-Rahmen, der laufende Termin im Dunkeln, Haken im Termin-Formular, Umbrüche in „Mein Tag“ am iPhone und der Kreis bei To-Dos für mehrere (siehe CHANGELOG). Offen, nach Wirkung sortiert:
 
 - **„Mein Tag“ am Wand-iPad**: Karten nur in einer Reihe, untere Hälfte bleibt leer – größere Karten bzw. zwei Reihen füllen den Platz und sind aus der Ferne lesbar (passt zu „Mein Tag aus der Ferne“).
 - **Uneinheitlich**: Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
-- **Termin-Formular**: Häkchen an der gewählten Person überdeckt das Kürzel.
-- **„Mein Tag“ iPhone**: „Noch 10 ⭐ bis 🥾 Wanderer“ bricht um; „Diese Woche ☆“ mit leerem Stern wirkt verloren.
-- **To-Do für mehrere Personen**: Kreis nur in der Farbe der ersten Person.
-- **Woche, schmaler Termin**: Zeit steht als „11:00 / 15:00“ in zwei Zeilen, der Strich hängt am Zeilenende.
 
 Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat („Wochenei-nkauf“ – Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
 

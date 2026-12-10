@@ -51,6 +51,8 @@ test.describe('Aufgaben & Listen', () => {
     await page.reload();
     await expect(row.locator('.who')).toContainText(names.join(', '));
     await expect(row.locator('.who .avatar')).toHaveCount(2);
+    // Kreis in der Familienfarbe, nicht nur in der Farbe der ersten Person
+    expect(await row.evaluate((e) => e.getAttribute('style'))).toContain('--c: var(--family)');
     await page.screenshot({ path: 'test-results/todo-mehrere-ipad.png' });
   });
 

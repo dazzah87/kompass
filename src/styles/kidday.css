@@ -21,6 +21,8 @@
 .kid-week { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-hair); font-size: var(--fs-lg); letter-spacing: -2px; white-space: nowrap; }
 .kid-week small { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); letter-spacing: 0; }
 .kid-week b { font-size: var(--fs-sm); letter-spacing: 0; }
+/* noch kein Stern diese Woche: blasser Stern statt verlorenem ☆ (auch ohne Lesen verständlich) */
+.kid-week-none { font-style: normal; opacity: .3; filter: grayscale(1); }
 /* Großes Wand-iPad (13"): Karten für Kinderhände größer, aber mind. sechs (zwei Reihen) passen ganz auf den Schirm */
 @media (min-width: 1000px) {
   .kid-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-lg); }
@@ -81,6 +83,9 @@
   .kid-rank .kid-week { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-sm); }
   .kid-rank-more { grid-column: 3; grid-row: 1 / span 2; }
   .kid-rank small { font-size: var(--fs-md); }
+  /* „10 ⭐ bis 🥾 Wanderer“ in einer Zeile: „Noch“ entfällt, zur Not „…“ (VoiceOver liest den ganzen Satz aus aria-label) */
+  .kid-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kid-next-pre { display: none; }
 }
 .kid-rank .bar { display: block; height: 16px; margin: var(--space-sm) 0; border-radius: var(--radius-sm); background: var(--soft-2); overflow: hidden; max-width: 560px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, transparent); } /* Kontur: Spur auch bei 0 Sternen sichtbar */

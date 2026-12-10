@@ -36,3 +36,13 @@ export function isoWeek(day: string): number {
   const jan1 = `${th.slice(0, 4)}-01-01`;
   return Math.floor((Date.parse(th) - Date.parse(jan1)) / 864e5 / 7) + 1;
 }
+
+const dmy = (d: string) => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;
+/** Kurzname im Überblick: „Weihnachtsferien“ ⇒ „Weihnachten“; einzelne schulfreie Tage („Variabler Ferientag“) fehlen (null);
+ *  Kita-Schließzeiten heißen nach ihrem Datum */
+export function careLabel(c: Pick<Care, 'name' | 'from' | 'to'>, basis: 'school' | 'kita'): string | null {
+  if (basis === 'kita') return c.from === c.to ? dmy(c.from) : `${dmy(c.from)}–${dmy(c.to)}`;
+  if (!/ferien$/i.test(c.name)) return null;
+  const base = c.name.replace(/ferien$/i, '');
+  return ({ Weihnachts: 'Weihnachten', Oster: 'Ostern', Pfingst: 'Pfingsten' } as Record<string, string>)[base] ?? base;
+}

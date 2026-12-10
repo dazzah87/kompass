@@ -79,6 +79,9 @@
 .feed-dot.bday { background: var(--app); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); }
 .feed-card.care { background: var(--app); box-shadow: inset var(--stripe-l) 0 0 var(--school), inset 0 0 0 1px var(--line-2); padding-left: var(--space-xl); }
 .feed-card.bridge { background: color-mix(in srgb, var(--brass) 14%, var(--app)); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
+.feed-card.bridge header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); }
+.bridge-tag { flex: none; font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--brass) 40%, var(--app)); color: var(--text); }
+.plan-basis { margin: 0 0 0 calc(var(--date-w) + var(--space-md)); font-size: var(--fs-xs); color: var(--muted); }
 .feed-card.bridge h4 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-heavy); }
 .feed-card.bridge h4 small { font-weight: var(--fw-semibold); color: var(--muted); margin-left: var(--space-xs); }
 .care-badge { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); white-space: nowrap;

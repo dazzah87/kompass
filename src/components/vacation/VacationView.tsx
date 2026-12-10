@@ -34,11 +34,13 @@ export function VacationView() {
     return {
       days, trips: trips(list, days).filter((t) => t.to >= today),
       bridges: bridges(days).filter((b) => b.take[0]! >= upcoming),
-      blocks: schoolBlocks(days).filter((s) => s.to >= upcoming), birthdays,
+      blocks: schoolBlocks(days).filter((s) => s.to >= upcoming), kita: schoolBlocks(days, 'kita').filter((s) => s.to >= upcoming), birthdays,
     };
   }, [events.data, from, to, today]);
   const parents = useMemo(() => careGivers(members, today), [members, today]);
-  const cares = useMemo(() => holidayCare(plan.days, plan.blocks, parents.map((m) => m.id)), [plan, parents]);
+  // Kita-Kind: Betreuung nach den Schließzeiten (Termine „Kita geschlossen“), sonst nach den Schulferien
+  const basis = plan.kita.length ? 'kita' : 'school';
+  const cares = useMemo(() => holidayCare(plan.days, basis === 'kita' ? plan.kita : plan.blocks, parents.map((m) => m.id)), [plan, parents, basis]);
   const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
   const add = addFor && ((a: string, b: string) => addFor(a, b));
@@ -76,7 +78,7 @@ export function VacationView() {
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
-        <PlanList feed={feed} cares={cares} days={plan.days} members={members} parents={parents} add={addFor} />
+        <PlanList feed={feed} cares={cares} basis={basis} days={plan.days} members={members} parents={parents} add={addFor} />
       )}
     </div>
   );

@@ -18,15 +18,15 @@ export function DateCol({ day }: { day: string }) {
   return <div className="feed-date" aria-hidden><b>{Number(day.slice(8))}.</b><span>{MONTHS[Number(day.slice(5, 7)) - 1]!.slice(0, 3)}</span></div>;
 }
 
-/** Eintragen für: je Elternteil ein Knopf (Vorschlag hervorgehoben) und „Gemeinsam“ (beide mit den Kindern) */
-export function WhoPick({ parents, suggest, add, from, to }: { parents: Member[]; suggest?: string | null; add: AddFor; from: string; to: string }) {
+/** Eintragen für: je Elternteil ein Knopf (nichts vorausgewählt; der Vorschlag steht im Text) und „Gemeinsam“ (beide mit den Kindern) */
+export function WhoPick({ parents, add, from, to }: { parents: Member[]; add: AddFor; from: string; to: string }) {
   if (!add) return null;
   const when = range(from, to);
   if (!parents.length) return <button type="button" className="btn sm" onClick={() => add(from, to)} aria-label={`Urlaub ${when} eintragen`}>Eintragen</button>;
   return (
     <div className="who-pick" role="group" aria-label={`Urlaub ${when} eintragen für`}>
       {parents.map((p) => (
-        <button key={p.id} type="button" className={`btn sm${p.id === suggest ? '' : ' ghost'}`} onClick={() => add(from, to, [p.id])}
+        <button key={p.id} type="button" className="btn ghost sm" onClick={() => add(from, to, [p.id])}
           aria-label={`${p.name} ${when} eintragen`}>{memberLabel(p)}</button>
       ))}
       <button type="button" className="btn ghost sm" onClick={() => add(from, to, [])} aria-label={`Gemeinsam ${when} eintragen`}>Gemeinsam</button>

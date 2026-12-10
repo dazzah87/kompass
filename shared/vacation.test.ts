@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bridges, daysOf, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips, vacationUsed } from './vacation';
+import { bridges, daysOf, isKitaClosed, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips, vacationUsed } from './vacation';
 
 type E = Parameters<typeof planDays>[0][number];
 const ev = (over: Partial<E>): E => ({ title: 'X', start: '2027-05-01', end: '2027-05-02', allDay: true, origin: 'local', memberIds: [], ...over });
@@ -14,6 +14,29 @@ describe('Urlaub erkennen', () => {
     expect(isVacation(ev({ title: 'Urlaub Ostsee', allDay: false }))).toBe(false);
     expect(isVacation(ev({ title: 'Urlaubstag (Feiertag)', origin: 'holiday' }))).toBe(false);
     expect(isVacation(ev({ title: 'Zahnarzt' }))).toBe(false);
+  });
+  it('„frei“ im Titel eines Ganztags-Termins für eine Person zählt als Urlaub – nicht Kita/Schule, nicht ohne Person, nicht „Freitag“', () => {
+    expect(isVacation(ev({ title: 'Nutzer 1 frei', memberIds: ['a'], origin: 'remote' }))).toBe(true);
+    expect(isVacation(ev({ title: 'Frei', memberIds: ['a'] }))).toBe(true);
+    expect(isVacation(ev({ title: 'frei (Überstunden)', memberIds: ['a'] }))).toBe(true);
+    expect(isVacation(ev({ title: 'Frei', memberIds: [] }))).toBe(false);
+    expect(isVacation(ev({ title: 'Kita frei', memberIds: ['k'] }))).toBe(false);
+    expect(isVacation(ev({ title: 'schulfrei', memberIds: ['k'] }))).toBe(false);
+    expect(isVacation(ev({ title: 'Freitagsrunde', memberIds: ['a'] }))).toBe(false);
+    expect(isVacation(ev({ title: 'Nutzer 1 frei', memberIds: ['a'], allDay: false }))).toBe(false);
+  });
+  it('Kita geschlossen: Ganztags-Termin mit Kita und geschlossen/Schließzeit/Betriebsferien – kein Urlaub', () => {
+    for (const t of ['Kita geschlossen', 'Kita Schließzeit', 'Betriebsferien Kita', 'Kita zu']) {
+      expect(isKitaClosed(ev({ title: t }))).toBe(true);
+      expect(isVacation(ev({ title: `${t} Urlaub` }))).toBe(false);
+    }
+    expect(isKitaClosed(ev({ title: 'Kita-Fest' }))).toBe(false);
+    expect(isKitaClosed(ev({ title: 'Kita geschlossen', allDay: false }))).toBe(false);
+  });
+  it('Kita-Schließzeiten als Abschnitte (statt Schulferien)', () => {
+    const days = planDays([ferien('2027-07-08', '2027-08-21', 'Sommerferien'), ev({ title: 'Kita geschlossen', start: '2027-07-05', end: '2027-07-26' })], '2027-07-01', '2027-08-31');
+    expect(schoolBlocks(days, 'kita').map((b) => [b.name, b.from, b.to, b.workdays])).toEqual([['Kita geschlossen', '2027-07-05', '2027-07-25', 15]]);
+    expect(schoolBlocks(days).map((b) => b.name)).toEqual(['Sommerferien']);
   });
   it('gemeinsam: ganze Familie oder mindestens zwei Personen', () => {
     expect(isShared({ memberIds: [] })).toBe(true);

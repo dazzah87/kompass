@@ -7,7 +7,7 @@ export function BridgeCard({ b, days }: { b: Bridge; days: Map<string, PlanDay> 
   const take = new Set(b.take);
   return (
     <article className="feed-card bridge">
-      <h4>{b.take.map(short).join(', ')} <small>{b.reason}</small></h4>
+      <header><h4>{b.take.map(short).join(', ')} <small>{b.reason}</small></h4><span className="bridge-tag">Vorschlag</span></header>
       <p className="bridge-gain">{n(b.take.length, 'Urlaubstag', 'Urlaubstage')} ⇒ {b.total} Tage frei{b.inSchoolHolidays ? ' · Kinder haben Ferien' : ''}</p>
       <div className="bridge-body">
         <div className="mini-cal week" aria-hidden>

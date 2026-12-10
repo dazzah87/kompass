@@ -6,9 +6,14 @@ import { addDay, localDay, weekday } from './zone.ts';
 
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
 
-/** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google). */
+const own = (e: Ev) => e.allDay && e.origin !== 'holiday' && e.origin !== 'birthday';
+/** Kita zu = Ganztags-Termin wie „Kita geschlossen“, „Kita Schließzeit“, „Betriebsferien Kita“ */
+export const isKitaClosed = (e: Ev) => own(e) && /kita|krippe|kindergarten|hort/i.test(e.title) && /geschlossen|schlie(ß|ss)|betriebsferien|\bzu\b/i.test(e.title);
+/** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google) –
+ *  oder „frei“ im Titel eines Ganztags-Termins für eine Person („Nutzer 1 frei“; nicht „Kita frei“/„schulfrei“) */
 export const isVacation = (e: Ev) =>
-  Boolean(e.local?.vacation) || (e.allDay && e.origin !== 'holiday' && e.origin !== 'birthday' && /urlaub/i.test(e.title));
+  Boolean(e.local?.vacation) || (own(e) && !isKitaClosed(e) && (/urlaub/i.test(e.title)
+    || (e.memberIds.length > 0 && /(^|[\s,(–-])frei([\s,).!–-]|$)/i.test(e.title) && !/kita|krippe|kindergarten|hort|schul/i.test(e.title))));
 
 /** Gemeinsam = für die ganze Familie (niemand gewählt) oder für mindestens zwei Personen */
 export const isShared = (e: Pick<CalendarEvent, 'memberIds'>) => e.memberIds.length !== 1;
@@ -33,6 +38,8 @@ export interface PlanDay {
   holiday?: string;
   /** Name der Schulferien */
   school?: string;
+  /** Kita geschlossen (Titel des Termins) */
+  kita?: string;
   vacation: { title: string; shared: boolean; memberIds: string[] }[];
   birthdays: string[];
 }
@@ -45,6 +52,7 @@ export function planDays(events: Ev[], from: string, to: string): Map<string, Pl
   for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], birthdays: [] });
   for (const e of events) {
     const vac = isVacation(e);
+    if (isKitaClosed(e)) { for (const d of daysOf(e)) { const p = map.get(d); if (p) p.kita ??= strip(e.title); } continue; }
     if (!vac && e.origin !== 'holiday' && e.origin !== 'birthday') continue;
     for (const d of daysOf(e)) {
       const p = map.get(d);
@@ -96,13 +104,14 @@ export function bridges(days: Map<string, PlanDay>): Bridge[] {
 
 export interface Block { name: string; from: string; to: string; workdays: number; covered: number }
 
-/** Schulferien als Abschnitte: wie viele Arbeitstage, wie viele davon mit (irgendeinem) Urlaub – hilft, Betreuung zu planen */
-export function schoolBlocks(days: Map<string, PlanDay>): Block[] {
+/** Schulferien (oder mit by = 'kita' die Kita-Schließzeiten) als Abschnitte: wie viele Arbeitstage, wie viele davon mit (irgendeinem) Urlaub – hilft, Betreuung zu planen */
+export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' = 'school'): Block[] {
   const out: Block[] = [];
   let cur: Block | null = null;
   for (const [d, p] of days) {
-    if (!p.school) { cur = null; continue; }
-    if (!cur || cur.name !== p.school || addDay(cur.to, 1) !== d) out.push((cur = { name: p.school, from: d, to: d, workdays: 0, covered: 0 }));
+    const name = p[by];
+    if (!name) { cur = null; continue; }
+    if (!cur || cur.name !== name || addDay(cur.to, 1) !== d) out.push((cur = { name, from: d, to: d, workdays: 0, covered: 0 }));
     cur.to = d;
     if (!off(p)) { cur.workdays++; if (p.vacation.length) cur.covered++; }
   }

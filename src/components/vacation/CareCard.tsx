@@ -41,7 +41,7 @@ function Gap({ g, parents, add }: { g: CareGap; parents: Member[]; add: AddFor }
       <i className="care-warn" aria-hidden>!</i>
       <p><b>{range(g.from, g.to)}</b> · {n(g.days, 'Tag', 'Tage')} niemand frei
         {g.suggest && <><br /><span className="muted">Vorschlag: {parents.find((p) => p.id === g.suggest)?.name}</span></>}</p>
-      <WhoPick parents={parents} suggest={g.suggest} add={add} from={g.from} to={g.to} />
+      <WhoPick parents={parents} add={add} from={g.from} to={g.to} />
     </div>
   );
 }

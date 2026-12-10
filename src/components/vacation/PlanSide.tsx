@@ -7,10 +7,11 @@ import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
 import { BridgeCard } from './BridgeCard';
+import { careLabel } from '../../../shared/vacationFeed';
 import { dm, short } from './planParts';
 
-export function PlanSide({ feed, cares, days, members, parents }: {
-  feed: FeedItem[]; cares: Care[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[];
+export function PlanSide({ feed, cares, basis, days, members, parents }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[];
 }) {
   const open = cares.reduce((a, c) => a + c.open, 0);
   const total = cares.reduce((a, c) => a + c.days.length, 0);
@@ -23,10 +24,10 @@ export function PlanSide({ feed, cares, days, members, parents }: {
     <aside className="plan-side">
       {parents.length > 0 && cares.length > 0 && <section className="side-box">
         <h3>Ferienbetreuung</h3>
-        <p className="plan-sum"><b>{open}</b> von {total} Ferientagen noch niemand frei</p>
-        {cares.map((c) => (
+        <p className="plan-sum"><b>{open}</b> von {total} {basis === 'kita' ? 'Schließtagen' : 'Ferientagen'} noch niemand frei</p>
+        {cares.map((c) => ({ c, label: careLabel(c, basis) })).filter((x) => x.label).map(({ c, label }) => (
           <div key={c.from} className="plan-bar">
-            <span>{c.name.replace(/ferien$/, '')}</span>
+            <span>{label}</span>
             <i aria-hidden><i style={cssVars({ '--p': `${((c.days.length - c.open) / Math.max(1, c.days.length)) * 100}%` })} /></i>
             <b className={c.open ? 'open' : 'ok'}>{c.open ? `${c.open} offen` : '✓'}</b>
           </div>

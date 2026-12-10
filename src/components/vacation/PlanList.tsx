@@ -8,8 +8,8 @@ import { CareCard } from './CareCard';
 import { PlanSide } from './PlanSide';
 import { DateCol, MONTHS, type AddFor } from './planParts';
 
-export function PlanList({ feed, cares, days, members, parents, add }: {
-  feed: FeedItem[]; cares: Care[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
+export function PlanList({ feed, cares, basis, days, members, parents, add }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
 }) {
   let month = '';
   // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
@@ -17,7 +17,10 @@ export function PlanList({ feed, cares, days, members, parents, add }: {
   return (
     <div className="plan">
       <div className="plan-feed">
-        {cares.length === 0 && <p className="hint">Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.</p>}
+        <p className="hint plan-basis">{basis === 'kita'
+          ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“).'
+          : 'Betreuung nach den Schulferien. Kind in der Kita? Schließzeiten als ganztägigen Termin „Kita geschlossen“ eintragen – dann zählen diese.'}</p>
+        {cares.length === 0 && <p className="hint">{basis === 'kita' ? 'Keine Kita-Schließzeiten in diesem Zeitraum.' : 'Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.'}</p>}
         {feed.map((it) => {
           if (it.kind !== 'care') return null;
           const m = it.day.slice(0, 7);
@@ -34,7 +37,7 @@ export function PlanList({ feed, cares, days, members, parents, add }: {
           );
         })}
       </div>
-      <PlanSide feed={feed} cares={cares} days={days} members={members} parents={parents} />
+      <PlanSide feed={feed} cares={cares} basis={basis} days={days} members={members} parents={parents} />
     </div>
   );
 }

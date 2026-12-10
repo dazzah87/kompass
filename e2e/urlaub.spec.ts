@@ -46,6 +46,7 @@ test.describe('Urlaubsansicht', () => {
     await page.waitForTimeout(300);
     await page.screenshot({ path: 'test-results/urlaub-ipad.png' });
     await expect(bridge.getByRole('button')).toHaveCount(0); // nur Vorschlag, eintragen über „Urlaub eintragen“
+    await expect(bridge.locator('.bridge-tag')).toHaveText('Vorschlag');
   });
 
   test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {
@@ -126,11 +127,12 @@ test.describe('Urlaubsansicht', () => {
     await summer.getByRole('button', { name: 'Sommerferien aufklappen' }).click();
     await expect(summer.locator('.mini-cal :is(.all, .one)')).toHaveCount(10);
     expect(await summer.locator('.care-gap').count()).toBeGreaterThan(1);
-    // der Vorschlag ist hervorgehoben, „Gemeinsam“ gibt es immer
+    // nichts vorausgewählt (Vorschlag nur im Text), „Gemeinsam“ gibt es immer
     await expect(summer.locator('.care-gap').first()).toContainText('Do 8.7. – Fr 9.7. · 2 Tage niemand frei');
     await expect(summer.getByRole('button', { name: 'Gemeinsam Do 8.7. – Fr 9.7. eintragen' })).toBeVisible();
     const suggested = summer.getByRole('button', { name: 'Nutzer 1 Do 8.7. – Fr 9.7. eintragen' });
-    await expect(suggested).not.toHaveClass(/ghost/);
+    await expect(summer.locator('.care-gap').first()).toContainText('Vorschlag: Nutzer 1');
+    await expect(summer.locator('.who-pick .btn:not(.ghost)')).toHaveCount(0);
     await expect(summer.locator('.mini-cal small').first()).toHaveText('KW 27');
     await suggested.click();
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
@@ -154,5 +156,21 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.feed-month').first()).toBeVisible();
     await expect(page.locator('.plan-side h3', { hasText: 'Ferienbetreuung' })).toBeVisible();
     await expect(page.locator('.plan-side h3', { hasText: 'Legende' })).toHaveCount(0); // bewusst ohne Legende
+  });
+
+  test('Kita-Kind: Betreuung nach den Kita-Schließzeiten statt nach den Schulferien', async ({ page }) => {
+    await prepare();
+    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
+    await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await page.getByRole('tab', { name: 'Planen' }).click();
+    await expect(page.locator('.plan-basis')).toContainText('Betreuung nach den Schulferien');
+    await adminApi('/events', { title: 'Kita geschlossen', start: '2027-07-05', end: '2027-07-26', allDay: true, memberIds: [] });
+    await expect(page.locator('.plan-basis')).toContainText('Kita-Schließzeiten');
+    await expect(page.locator('.feed-card.care')).toHaveCount(1);
+    await expect(page.locator('.feed-card.care')).toContainText('Kita geschlossen');
+    await expect(page.locator('.plan-bar')).toContainText('5.7.–25.7.');
+    await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0);
   });
 });

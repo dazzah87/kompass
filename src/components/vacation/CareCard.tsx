@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import type { Care, CareGap } from '../../../shared/vacationCare';
 import type { Member } from '../../../shared/types';
 import type { PlanDay, Trip } from '../../../shared/vacation';
-import { isoWeek, weekRows } from '../../../shared/vacationFeed';
+import { careTitle, isoWeek, weekRows } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
 import { dm, n, range, type AddFor, WhoPick } from './planParts';
 
@@ -47,8 +47,8 @@ function Gap({ g, parents, add }: { g: CareGap; parents: Member[]; add: AddFor }
 }
 
 /** Zugeklappt nur der Kopf (Name, Datum, offene Tage); aufgeklappt Kalender mit den Urlauben daneben und darunter jede Lücke */
-export function CareCard({ c, trips, days, parents, members, add, initialOpen = false }: {
-  c: Care; trips: Trip[]; days: Map<string, PlanDay>; parents: Member[]; members: Member[]; add: AddFor; initialOpen?: boolean;
+export function CareCard({ c, basis, trips, days, parents, members, add, initialOpen = false }: {
+  c: Care; basis: 'school' | 'kita'; trips: Trip[]; days: Map<string, PlanDay>; parents: Member[]; members: Member[]; add: AddFor; initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
   const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie');
@@ -57,7 +57,7 @@ export function CareCard({ c, trips, days, parents, members, add, initialOpen = 
   return (
     <article className={`feed-card care${open ? ' open' : ''}`}>
       <header>
-        <h3>{c.name} <small>{dm(c.from)}–{dm(c.to)}</small></h3>
+        <h3><span title={c.name}>{careTitle(c, basis)}</span> <small>{c.from === c.to ? dm(c.from) : `${dm(c.from)}–${dm(c.to)}`}</small></h3>
         {parents.length > 0 && <span className={`care-badge${c.open ? '' : ' ok'}`}>{c.open ? `${c.open}/${n(c.days.length, 'Tag', 'Tage')} offen` : 'alles betreut ✓'}</span>}
         <button type="button" className="btn ghost sm care-toggle press" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`${c.name} ${open ? 'zuklappen' : 'aufklappen'}`}>
           <ChevronDown size={24} strokeWidth={2.5} />

@@ -95,6 +95,11 @@
 .care-toggle svg { transition: transform var(--dur-fast) var(--ease); }
 .feed-card.care.open .care-toggle svg { transform: rotate(180deg); }
 .feed-card.care header .care-badge { order: 0; }
+/* Kopf der Ferienkarte immer einzeilig: Titel kürzt sich mit „…“, Datum, Stand und Pfeil bleiben ganz */
+.feed-card.care header { flex-wrap: nowrap; }
+.feed-card.care h3 { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
+.feed-card.care h3 span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.feed-card.care h3 small, .feed-card.care header .care-badge, .feed-card.care .care-toggle { flex: none; }
 .care-body { display: flex; gap: var(--space-xl); align-items: flex-start; }
 .care-body .care-trips { flex-direction: column; padding-top: var(--space-xl); }
 .care-trips { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-weight: var(--fw-bold); color: var(--muted); font-size: var(--fs-xs); }

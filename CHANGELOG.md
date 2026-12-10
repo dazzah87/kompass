@@ -59,6 +59,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16.4:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+- **Holz-Design entfernt:** Es gibt nur noch Hell, Dunkel und Auto. Wer Holz gewählt hatte, bekommt automatisch „Auto“ (tagsüber hell, nachts dunkel) – für die Familie wie für einzelne Geräte.
 - **„Mein Tag“ – Haken gut sichtbar:** Der Haken auf erledigten Kärtchen ist jetzt dunkel statt weiß – auch bei Gelb und Grün klar zu erkennen (vorher teils nur 2:1 Kontrast).
 - **Designsystem – Bewegung:** Menüs, Fenster, Blättern und Hinweise bewegen sich in drei einheitlichen Tempi (0,15 / 0,2 / 0,4 s) statt sechs. Der Rückgängig-Hinweis gleitet bei „Bewegung reduzieren“ nicht mehr herein. Die Bewegung läuft weich aus (am Wand-iPad ausgewählt).
 - **Designsystem – Symbole und Streifen:** Symbole in sechs festen Größen (12, 14, 16, 20, 24, 28 px statt 12 verschiedenen) und einheitlicher Strichstärke. Der Farbstreifen der Person ist an kleinen Kärtchen (Woche, Monat) 4 px, an großen Karten und Listen (Agenda, Termin-Details, Urlaub, Nummern, Erinnerungen) 6 px.

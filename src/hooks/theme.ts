@@ -2,7 +2,7 @@
 // (public/theme-boot.js setzt es dann schon vor dem ersten Bild).
 import { useEffect } from 'react';
 
-const THEME_META = { light: '#fbfcfb', dark: '#13232a', wood: '#5f3b20' } as Record<string, string> & { light: string };
+const THEME_META = { light: '#fbfcfb', dark: '#13232a' } as Record<string, string> & { light: string };
 
 /** theme = wirksames Design; null, solange die Einstellungen laden (dann bleibt das aus theme-boot.js – kein Blitz) */
 export function useApplyTheme(theme: string | null, familyColor: string) {

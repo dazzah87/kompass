@@ -22,7 +22,7 @@ const lum = (hex: string) => {
 };
 const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
-describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
+describe.each(['light', 'dark'])('Thema %s', (theme) => {
   const t = tokens(theme);
   const pairs: [string, string][] = [
     ['--muted', '--app'], ['--muted', '--soft'], ['--muted', '--soft-2'],
@@ -37,7 +37,7 @@ describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
   });
 });
 
-describe.each(['light', 'dark', 'wood'])('Abend-Schleier, Thema %s', (theme) => {
+describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
   const t = tokens(theme);
   const alpha = Number(/--evening-a:\s*([\d.]+)/.exec(block(`[data-theme='${theme}']`))?.[1] ?? /--evening-a:\s*([\d.]+)/.exec(block(':root {'))?.[1]);
   const dim = (hex: string) => `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha) + [70, 32, 0][k]! * alpha).toString(16).padStart(2, '0')).join('')}`;
@@ -58,7 +58,7 @@ it('Rot nur für Heute/Jetzt: die Nadel in der Leiste ist Messing', () => {
 });
 
 // Uhrzeit im Termin (Woche, Monat): Schrift `--evtext` zu `--evmeta` deckend auf der Personenfarbe (mit `--evmix` aufs Papier gemischt)
-describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) => {
+describe.each(['light', 'dark'])('Uhrzeit im Termin, Thema %s', (theme) => {
   const t = tokens(theme);
   const pct = (name: string) => {
     const m = [block(':root {'), block(`[data-theme='${theme}']`)].map((s) => new RegExp(`${name}:\\s*(\\d+)%`).exec(s)?.[1]).filter(Boolean).pop();
@@ -72,7 +72,7 @@ describe.each(['light', 'dark', 'wood'])('Uhrzeit im Termin, Thema %s', (theme) 
 });
 
 // Woche: Termine getönt (`--evtint`), der laufende voll in Personenfarbe mit Schrift `--evrun`
-describe.each(['light', 'dark', 'wood'])('Getönte Termine, Thema %s', (theme) => {
+describe.each(['light', 'dark'])('Getönte Termine, Thema %s', (theme) => {
   const t = tokens(theme);
   const tint = Number(/--evtint:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
   const mix = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * w + parseInt(b.slice(i, i + 2), 16) * (1 - w)).toString(16).padStart(2, '0')).join('')}`;
@@ -111,10 +111,10 @@ it('Wand-iPad: nichts lässt sich herunterziehen – Seite und alle Scrollfläch
 });
 
 it('Logo bleibt in jedem Thema gleich: Nadelfarben nur in :root', () => {
-  for (const theme of ['light', 'dark', 'wood']) expect(block(`[data-theme='${theme}']`)).not.toMatch(/--needle/);
+  for (const theme of ['light', 'dark']) expect(block(`[data-theme='${theme}']`)).not.toMatch(/--needle/);
 });
 
-// Leiste und Kartenblatt: deutlich getrennt, Leistenschrift lesbar (Holz hat keine eigene Leistenfarbe)
+// Leiste und Kartenblatt: deutlich getrennt, Leistenschrift lesbar
 describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
   const t = tokens(theme);
   it('hebt sich vom Kartenblatt ab', () => expect(ratio(t['--side']!, t['--app']!)).toBeGreaterThanOrEqual(1.4));
@@ -131,7 +131,7 @@ const mixHex = (a: string, b: string, w: number) => `#${[1, 3, 5].map((i) => Mat
 const pctOf = (theme: string, name: string) => Number(new RegExp(`${name}:\\s*(\\d+)%`).exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
 const opacityOf = (src: string, sel: string) => Number(/opacity:\s*([\d.]+)/.exec(rule(src, sel))?.[1] ?? 1);
 
-describe.each(['light', 'dark', 'wood'])('Schrift auf Personenfarben, Thema %s', (theme) => {
+describe.each(['light', 'dark'])('Schrift auf Personenfarben, Thema %s', (theme) => {
   const t = tokens(theme);
   // [Datei, Regel, Hintergrund: Mischanteil der Personenfarbe]
   const dimmed: [string, string, string][] = [
@@ -174,11 +174,15 @@ it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
 });
 
 // Audit F1: Fokusring in der Leiste. --primary ist im hellen Design die Farbe der Leiste (1:1), daher dort Messing ≥ 3:1 (WCAG 2.4.7/1.4.11)
+it('Holz-Design ist entfernt (keine Farbwerte, keine Regeln)', () => {
+  const all = ['theme.css', 'layout.css', 'components.css', 'settings.css'].map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8')).join('\n');
+  expect(all).not.toMatch(/data-theme='wood'/);
+});
+
 describe('Fokusring in der Leiste', () => {
   const brass = tokens('light')['--brass']!;
   it.each([
     ['hell', tokens('light')['--side']!], ['dunkel', tokens('dark')['--side']!],
-    ['Holz (Seite hinter der Leiste)', tokens('wood')['--page']!], ['Holz iPhone', '#3d2615'],
   ])('Messing auf der Leiste (%s) ≥ 3:1', (_n, side) => {
     expect(ratio(brass, side)).toBeGreaterThanOrEqual(3);
   });
@@ -195,5 +199,5 @@ describe('Fokusring in der Leiste', () => {
 it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
   const forms = readFileSync(new URL('./forms.css', import.meta.url), 'utf8');
   expect(forms).toContain('.switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); }');
-  for (const t of ['light', 'dark', 'wood']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
+  for (const t of ['light', 'dark']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
 });

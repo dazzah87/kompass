@@ -76,6 +76,13 @@ export function refreshHolidays(force = false): Promise<boolean> {
  * Schulferien: alles Gespeicherte fuer noch gewaehlte Laender – auch wenn neue Laender
  * (z. B. ohne Internet) noch fehlen.
  */
+/** Alle Jahre von f bis t (auch das mittlere bei Dez – Jan des übernächsten Jahres) */
+const yearsBetween = (f: string, t: string) => {
+  const out: number[] = [];
+  for (let y = Number(f.slice(0, 4)); y <= Number(t.slice(0, 4)); y++) out.push(y);
+  return out;
+};
+
 export function holidayItems(from: Date, to: Date): HolidayItem[] {
   const s = getDb().settings.holidays;
   const c = getDb().holidayCache;
@@ -83,7 +90,7 @@ export function holidayItems(from: Date, to: Date): HolidayItem[] {
   const f = today(from), t = today(to);
   const pub = c && c.publicRegion === s.region && f >= c.from && t <= c.to
     ? c.items.filter((i) => i.kind === 'public')
-    : [...new Set([Number(f.slice(0, 4)), Number(t.slice(0, 4))])].flatMap((y) => publicHolidays(y, s.region));
+    : yearsBetween(f, t).flatMap((y) => publicHolidays(y, s.region));
   const school = (c?.items ?? []).filter((i) => i.kind === 'school').flatMap((i) => {
     const regions = (i.regions ?? []).filter((r) => s.schoolRegions.includes(r));
     return regions.length ? [{ ...i, regions }] : [];

@@ -25,7 +25,9 @@ export function VacationView() {
   const today = dayKey(new Date());
   const months = monthsFrom(today, shift);
   const from = months[0]!;
-  const to = addDay(monthsFrom(months[11]!, 1)[0]!, -1);
+  // „Planen“ reicht einen Monat weiter (13 Monate): im Dezember stehen auch die Weihnachtsferien des nächsten Jahres drin
+  const last = page === 'plan' ? monthsFrom(months[11]!, 1)[0]! : months[11]!;
+  const to = addDay(monthsFrom(last, 1)[0]!, -1);
   const events = useEvents(atNoon(from), atNoon(to));
   // Ein Jahr voraus nur für „Kita geschlossen“: ob Schulferien schon zählen, hängt nicht vom Blättern ab
   const ahead = useEvents(atNoon(addDay(to, 1)), atNoon(addDay(to, 366)));
@@ -49,7 +51,7 @@ export function VacationView() {
   const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays, plan.business, both), [cares, plan, both]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
   const add = addFor && ((a: string, b: string) => addFor(a, b));
-  const title = `${fmtMonth(from)} – ${fmtMonth(months[11]!)}`;
+  const title = `${fmtMonth(from)} – ${fmtMonth(last)}`;
   return (
     <div className="vacation">
       <div className="vac-head">

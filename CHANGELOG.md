@@ -5,7 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Geändert
-- **Urlaub → Planen:** Kita-Karten heißen „Kita-Schließtag · Anlass“ (mehrere Tage „Kita-Schließzeit · …“); Überblick rechts kurz „x von y Schließtagen noch offen“.
+- **Urlaub → Planen:** Kita-Karten heißen nur „Kita-Schließtag“ (ein Tag) bzw. „Kita-Schließzeit“ (mehrere Tage); unter einer Lücke steht kein „Vorschlag: …“ mehr; Überblick rechts kurz „x von y Schließtagen noch offen“.
 - **Urlaub → Planen:** Kopf der Ferienkarte bleibt immer einzeilig. Lange Titel enden mit „…“; ein einzelner Tag zeigt nur ein Datum.
 
 ### Entfernt

@@ -40,14 +40,10 @@ export function isoWeek(day: string): number {
 const dmy = (d: string) => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;
 /** Kurzname im Überblick: „Weihnachtsferien“ ⇒ „Weihnachten“; einzelne schulfreie Tage („Variabler Ferientag“) fehlen (null);
  *  Kita-Schließzeiten heißen nach ihrem Datum */
-/** Kartentitel kurz halten: bei Kita-Schließzeiten „Kita-Schließtag“ (mehrere Tage „Kita-Schließzeit“) und der Anlass („Kita geschlossen (Jahreswechsel)“ ⇒ „Kita-Schließzeit · Jahreswechsel“), sonst der Name */
+/** Kartentitel: bei Kita-Schließzeiten nur „Kita-Schließtag“ (ein Tag) bzw. „Kita-Schließzeit“ (mehrere Tage), sonst der Name der Ferien */
 export function careTitle(c: Pick<Care, 'name' | 'from' | 'to'>, basis: 'school' | 'kita'): string {
   if (basis === 'school') return c.name;
-  const inner = /\(([^)]+)\)/.exec(c.name)?.[1]?.trim();
-  const rest = c.name.replace(/\b(kita|krippe|kindergarten|hort|geschlossen|schlie(ß|ss)\w*|betriebsferien|zu)\b/giu, '').replace(/[\s:,–-]+/g, ' ').trim();
-  const kind = c.from === c.to ? 'Kita-Schließtag' : 'Kita-Schließzeit';
-  const why = inner || rest;
-  return why ? `${kind} · ${why}` : kind;
+  return c.from === c.to ? 'Kita-Schließtag' : 'Kita-Schließzeit';
 }
 
 export function careLabel(c: Pick<Care, 'name' | 'from' | 'to'>, basis: 'school' | 'kita'): string | null {

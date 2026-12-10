@@ -10,7 +10,7 @@ async function prepare() {
   await adminApi('/test/holidays', [
     school('Weihnachtsferien', '2026-12-21', '2027-01-02'), school('Winterferien', '2027-02-01', '2027-02-06'),
     school('Osterferien', '2027-03-22', '2027-04-02'), school('Sommerferien', '2027-07-08', '2027-08-20'),
-    school('Herbstferien', '2027-10-11', '2027-10-23'),
+    school('Pfingstferien', '2027-05-18', '2027-05-18'), school('Herbstferien', '2027-10-11', '2027-10-23'),
   ]);
   const members = await adminApi('/members', undefined, 'GET') as { id: string }[];
   await adminApi('/events', { title: 'Urlaub Ostsee', start: '2027-07-12', end: '2027-07-25', allDay: true, memberIds: [], vacation: true });
@@ -172,6 +172,7 @@ test.describe('Urlaubsansicht', () => {
     const kita = page.locator('.feed-card.care:not(.info)').first();
     await expect(kita).toContainText('Kita-Schließzeit');
     await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toContainText('Kita offen');
+    await expect(page.locator('.feed-card.care.info', { hasText: 'Pfingstferien' }).locator('h3 small')).toHaveText('18.5.'); // ein Tag: kein „18.5.–18.5.“
     await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0); // berührt die Schließzeit
     await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toHaveCount(1);
     await expect(page.locator('.feed-card.care:not(.info)', { hasText: 'Herbstferien' })).toContainText('Tage offen');

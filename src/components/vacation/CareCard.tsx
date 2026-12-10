@@ -59,7 +59,7 @@ export function CareCard({ c, basis, trips, business = [], days, parents, member
   if (c.info) return (
     <article className="feed-card care info">
       <header>
-        <h3><span title={c.name}>{c.name}</span> <small>{dm(c.from)}–{dm(c.to)}</small></h3>
+        <h3><span title={c.name}>{c.name}</span> <small>{c.from === c.to ? dm(c.from) : `${dm(c.from)}–${dm(c.to)}`}</small></h3>
         <span className="care-badge info">Kita offen</span>
       </header>
     </article>

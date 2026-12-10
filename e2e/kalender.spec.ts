@@ -394,6 +394,20 @@ test.describe('Kalender', () => {
     await adminApi(`/events/${id}`, undefined, 'DELETE');
   });
 
+  test('Woche: Titel bricht nach der Uhrzeit um statt abgeschnitten zu werden (Safari 16 braucht ein echtes Leerzeichen)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const id = await addEventToday(page, 'Adventsmarktbesuch', 16, 0, 120);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const tx = page.locator('.blk', { hasText: 'Adventsmarktbesuch' }).locator('.tx');
+    await expect(tx).toBeVisible();
+    // ohne Leerzeichen ist „16:00Adventsmarktbesuch“ ein Wort: altes Safari bricht es nicht um, sondern schneidet ab
+    expect(await tx.evaluate((el) => /^\s+$/.test(el.querySelector('.bm')!.nextSibling?.textContent ?? ''))).toBe(true);
+    expect(await tx.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  });
+
   test('Woche öffnet ohne abgeschnittenen Termin; Monat ohne „Ganztag“-Etikett; iPhone: runder Knopf nicht über den Aufgaben', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

@@ -12,13 +12,13 @@
    abgeschnitten, ein Rand ginge verloren); dort öffnet auch Tippen auf den Tag. */
 
 /* Fokus sichtbar (iPad mit Tastatur, Mac): überall derselbe Ring; Tippen mit dem Finger zeigt ihn bei Knöpfen nicht */
-:focus-visible { outline: 3px solid var(--pill); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 :is(input, select, textarea):focus-visible { outline-offset: 0; }
-/* Leiste: --pill ist im hellen und im Holz-Design die Farbe der Leiste selbst (Ring unsichtbar) – dort Messing (theme.test.ts) */
+/* Leiste: --primary ist im hellen und im Holz-Design die Farbe der Leiste selbst (Ring unsichtbar) – dort Messing (theme.test.ts) */
 .side :focus-visible { outline-color: var(--brass); }
 /* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */
 .search-box input:focus-visible { outline: none; }
-.search-box:has(input:focus-visible) { outline: 3px solid var(--pill); }
+.search-box:has(input:focus-visible) { outline: 3px solid var(--primary); }
 /* Fokus nach Schließen eines per Finger geöffneten Fensters (src/lib/focusReturn.ts): kein Ring, Tastatur holt ihn zurück */
 [data-quiet-focus]:focus-visible { outline: none; }
 /* Fenster selbst nie umranden (bekommt den Fokus nur, wenn darin nichts antippbar ist) */

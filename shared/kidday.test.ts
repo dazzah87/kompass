@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, finishesDay, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import { choreIcon, doneText, finishesDay, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -154,5 +154,15 @@ describe('finishesDay', () => {
     expect(finishesDay([...list, { id: 'd', done: false }], 'b')).toBe(false);
     expect(finishesDay(list, 'a')).toBe(false);
     expect(finishesDay(list, 'x')).toBe(false);
+  });
+});
+
+describe('doneText', () => {
+  it('Kind mit offenen Aufgaben „für alle“: noch nicht „Alles erledigt“ (wie Mein Tag)', () => {
+    expect(doneText(true, 2)).toBe('Deine erledigt – noch 2 für alle');
+  });
+  it('sonst: Lob, Kind mit Stern', () => {
+    expect(doneText(true, 0)).toBe('Alles erledigt – super! ⭐');
+    expect(doneText(false, 3)).toBe('Alles erledigt – super!');
   });
 });

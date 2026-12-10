@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { homeCal } from './home';
+import { DEFAULT_SETTINGS } from '../../shared/settings';
+import { homeCal, viewOff } from './home';
 
 const now = new Date(2026, 11, 7, 9);
 const old = new Date(2026, 9, 1);
@@ -14,5 +15,18 @@ describe('homeCal', () => {
   });
   it('Leerlauf: zurück zur eingestellten Startansicht', () => {
     expect(homeCal({ anchor: old, mode: 'week' }, now, false)).toEqual({ anchor: now, mode: null });
+  });
+});
+
+describe('viewOff', () => {
+  const f = { ...DEFAULT_SETTINGS.features, school: false, vacation: false, contacts: true };
+  it('abgeschaltete Bereiche ⇒ umleiten', () => {
+    expect(viewOff('school', f)).toBe(true);
+    expect(viewOff('vacation', f)).toBe(true);
+  });
+  it('eingeschaltet, fest vorhanden oder Einstellungen noch nicht geladen ⇒ bleiben', () => {
+    expect(viewOff('contacts', f)).toBe(false);
+    expect(viewOff('chores', f)).toBe(false);
+    expect(viewOff('vacation', undefined)).toBe(false);
   });
 });

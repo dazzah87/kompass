@@ -3,6 +3,10 @@
 // der gemerkte Stand ist nur die Brücke, bis der Kompass-Rechner antwortet (oder wenn er gerade nicht erreichbar ist).
 import type { QueryClient } from '@tanstack/react-query';
 import { makeSnapshot, readSnapshot, SNAPSHOT_KEY, userOf, type Entry } from './snapshot';
+import { appTag } from './version';
+
+/** Eigener App-Stand (fehlt in Unit-Tests ohne Vite): gemerkter Stand gilt nur für genau diesen */
+const BUILD = typeof __APP_VERSION__ === 'string' ? appTag({ version: __APP_VERSION__, ...__APP_GIT__ }) : '';
 
 const store = {
   get: () => { try { return localStorage.getItem(SNAPSHOT_KEY); } catch { return null; } },
@@ -13,8 +17,8 @@ const store = {
 };
 
 /** Beim Start (vor dem ersten Zeichnen): gemerkten Stand zurücklegen, danach Änderungen laufend merken */
-export function keepOffline(qc: QueryClient, now = Date.now()) {
-  const snap = readSnapshot(store.get(), now);
+export function keepOffline(qc: QueryClient, now = Date.now(), app = BUILD) {
+  const snap = readSnapshot(store.get(), now, app);
   // als „alt“ markiert (updatedAt = damals) ⇒ alles wird beim Anzeigen sofort neu geladen
   if (snap) for (const e of snap.entries) qc.setQueryData(e.key, e.data, { updatedAt: e.at });
   else store.drop();
@@ -27,7 +31,7 @@ export function keepOffline(qc: QueryClient, now = Date.now()) {
     const entries: Entry[] = qc.getQueryCache().getAll()
       .filter((q) => q.state.status === 'success' && q.state.data !== undefined)
       .map((q) => ({ key: q.queryKey, data: q.state.data, at: q.state.dataUpdatedAt }));
-    store.set(JSON.stringify(makeSnapshot(user, entries, Date.now())));
+    store.set(JSON.stringify(makeSnapshot(user, entries, Date.now(), app)));
   };
   qc.getQueryCache().subscribe((ev) => {
     if (ev.type !== 'updated' || ev.action.type !== 'success') return;

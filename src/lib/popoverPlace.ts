@@ -5,7 +5,10 @@
 export interface Box { top: number; left: number; right: number; bottom: number }
 const GAP = 8;
 
-export const hasNativePopover = (el: HTMLElement) => typeof el.showPopover === 'function';
+/** Natives popover nur, wenn Safari es auch am Knopf platzieren kann (position-area, ab Safari 26) – Safari 17/18 kennen
+ *  popover, aber nicht die Lage: dort rechnet legacyPopover sie selbst (sonst säße das Menü am Bildrand) */
+export const hasNativePopover = (el: HTMLElement) =>
+  typeof el.showPopover === 'function' && typeof CSS !== 'undefined' && CSS.supports('position-area: block-end');
 
 export function placePopover(anchor: Box, w: number, h: number, vw: number, vh: number, up = false): { top: number; left: number } {
   const below = anchor.bottom + GAP, above = anchor.top - GAP - h;

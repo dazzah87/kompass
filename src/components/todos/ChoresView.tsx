@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ListPlus, Plus, Sparkles, Users } from 'lucide-react';
 import { isKidAmong } from '../../../shared/timetable';
+import { doneText } from '../../../shared/kidday';
 import { dayKey } from '../../lib/date';
 import { useApp } from '../../ctx';
 import { routineDue, routinesLater } from '../../../shared/routines';
@@ -35,6 +36,8 @@ export function ChoresView() {
     // Spalte „Alle“ (Aufgaben ohne Person) – abschaltbar unter Einstellungen → Aufgaben
     ...(settings.todos.familyColumn ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={24} /> }] : []),
   ];
+  // „Mein Tag“ eines Kindes zeigt auch Aufgaben „für alle“: Spalte sagt erst „Alles erledigt“, wenn die auch fertig sind
+  const familyOpen = settings.todos.familyColumn ? chores.filter((t) => t.memberId === null && !t.done && (pick ? t.routine === pick : due(t))).length : 0;
   return (
     <>
     <RoutineBar routines={used} value={pick} onChange={setPick} />
@@ -50,7 +53,7 @@ export function ChoresView() {
           <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'} style={cssVars({ '--c': col.color })}>
             <div className="card-head">
               <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>{col.face}</RingAvatar>
-              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? `Alles erledigt – super!${member && isKidAmong(member, members, today) ? ' ⭐' : ''}` : `${done} von ${mine.length} erledigt`}</div></div>
+              <div className="grow"><h2>{col.name}</h2><div className="sub">{allDone ? doneText(!!member && isKidAmong(member, members, today), familyOpen) : `${done} von ${mine.length} erledigt`}</div></div>
             </div>
             <FadeScroll>
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : later.length ? 'Gerade nichts zu tun' : 'Keine Aufgaben'}</div>}

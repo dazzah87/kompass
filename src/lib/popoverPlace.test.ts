@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { placePopover } from './popoverPlace';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { hasNativePopover, placePopover } from './popoverPlace';
 
 const btn = (left: number, top: number, w = 48, h = 48) => ({ left, top, right: left + w, bottom: top + h });
 
@@ -20,5 +20,22 @@ describe('placePopover (Safari ohne natives popover)', () => {
     const p = placePopover(btn(0, 0, 10, 10), 500, 900, 390, 844);
     expect(p.left).toBe(8);
     expect(p.top).toBe(18);
+  });
+});
+
+describe('hasNativePopover', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const el = (withPopover: boolean) => (withPopover ? { showPopover: () => undefined } : {}) as unknown as HTMLElement;
+  it('Safari 17/18: popover ja, position-area nein ⇒ selbst rechnen (sonst Menü am Bildrand)', () => {
+    vi.stubGlobal('CSS', { supports: () => false });
+    expect(hasNativePopover(el(true))).toBe(false);
+  });
+  it('Safari 26 / Chromium: beides ⇒ nativ', () => {
+    vi.stubGlobal('CSS', { supports: (q: string) => q.startsWith('position-area') });
+    expect(hasNativePopover(el(true))).toBe(true);
+  });
+  it('Safari 16: kein popover', () => {
+    vi.stubGlobal('CSS', { supports: () => true });
+    expect(hasNativePopover(el(false))).toBe(false);
   });
 });

@@ -31,7 +31,7 @@ export function Popover({ anchor, onClose, children, className, up }: {
   return overlay(<div ref={ref} popover="auto" className={`popover${up ? ' up' : ''} ${className ?? ''}`}>{children}</div>);
 }
 
-/** Safari vor iPadOS 17 kennt kein popover (showPopover fehlt, :popover-open ist ungültig): Menü fest am Knopf
+/** Safari vor iPadOS 17 kennt kein popover, 17/18 kein position-area (hasNativePopover): Menü fest am Knopf
  *  platzieren, Tippen daneben und Esc schließen. Gibt das Aufräumen zurück. */
 function legacyPopover(el: HTMLElement, anchor: HTMLElement | null, up: boolean | undefined, onClose: () => void) {
   el.removeAttribute('popover'); // sonst blendet ein Browser mit halber Unterstützung es aus

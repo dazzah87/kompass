@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import { APP_VERSION } from '../../shared/app';
 import { api } from '../api';
 import { AUTO_RELOAD_S, crashFilter, crashReport } from '../lib/crash';
+import { SNAPSHOT_KEY } from '../lib/snapshot';
 
 const shouldSend = crashFilter();
 
@@ -24,6 +25,8 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
 
   componentDidCatch(err: unknown) {
     reportCrash(err, this.props.area);
+    // ein gemerkter Stand mit unpassenden Daten darf nicht nach jedem Neuladen wieder abstürzen
+    try { localStorage.removeItem(SNAPSHOT_KEY); } catch { /* egal */ }
     this.timer = setTimeout(() => location.reload(), AUTO_RELOAD_S * 1000);
   }
 

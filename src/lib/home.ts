@@ -1,10 +1,18 @@
 // Zurück zur Startansicht (Logo-Knopf oder Leerlauf am Wand-iPad): Kalender, heute.
 // Logo: die zuletzt gewählte Ansicht (Tag/Woche/2 Wochen/Monat) bleibt – sonst springt man z. B. aus der Woche wieder in den Monat.
 // Leerlauf: zurück zur eingestellten Startansicht (mode null ⇒ Gerät > Familie).
+import type { Settings } from '../../shared/settings';
 import type { CalView } from '../../shared/types';
+import type { View } from '../ctx';
 
 export interface CalState { anchor: Date; mode: CalView | null }
 
 export function homeCal(cur: CalState, now: Date, keepView: boolean): CalState {
   return { anchor: now, mode: keepView ? cur.mode : null };
+}
+
+/** Bereich abgeschaltet (Allgemein → Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender – samt passendem Titel */
+export function viewOff(view: View, f: Settings['features'] | undefined): boolean {
+  if (!f) return false;
+  return (view === 'school' && !f.school) || (view === 'vacation' && !f.vacation) || (view === 'contacts' && !f.contacts);
 }

@@ -11,9 +11,10 @@ import { BridgeCard } from './BridgeCard';
 import { careLabel, tripColor, tripWho } from '../../../shared/vacationFeed';
 import { dm, short } from './planParts';
 
-export function PlanSide({ feed, cares, basis, days, members, parents, business }: {
+export function PlanSide({ feed, cares: all, basis, days, members, parents, business }: {
   feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; business: AwayTrip[];
 }) {
+  const cares = all.filter((c) => !c.info); // Schulferien während der Kita-Zeit zählen nicht
   const open = cares.reduce((a, c) => a + c.open, 0);
   const total = cares.reduce((a, c) => a + c.days.length, 0);
   const bridges = feed.flatMap((i) => (i.kind === 'bridge' ? [i.bridge] : []));

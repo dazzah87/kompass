@@ -13,6 +13,10 @@ describe('planFeed', () => {
     expect(feed.map((i) => [i.kind, i.day])).toEqual([['trip', '2027-03-01'], ['bridge', '2027-05-07'], ['birthday', '2027-06-14'], ['care', '2027-07-08']]);
     expect(feed[3]!.kind === 'care' && feed[3]!.trips.map((t) => t.from)).toEqual(['2027-07-06']);
   });
+  it('Urlaub in Schulferien nur zur Übersicht (Kita offen) steht einzeln', () => {
+    const feed = planFeed([{ ...care('2027-07-08', '2027-08-20'), info: true }], [], [trip('2027-07-12', '2027-07-17')], []);
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([['care', '2027-07-08'], ['trip', '2027-07-12']]);
+  });
   it('Dienstreisen: in der Ferienkarte, „Beide unterwegs“ als eigener Eintrag nach Datum', () => {
     const t = (from: string, to: string) => ({ title: 'Tagung', from, to, memberIds: ['m-2'] });
     const both = { from: '2027-03-17', to: '2027-03-18', days: 2, trips: [] };

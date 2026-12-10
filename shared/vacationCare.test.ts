@@ -11,6 +11,11 @@ const care = (events: object[], parents = ['m-1', 'm-2']) => {
 };
 
 describe('holidayCare', () => {
+  it('Schulferien nur zur Übersicht (Kita offen): keine Lücken, nichts offen', () => {
+    const days = planDays([school] as never, '2026-08-01', '2026-08-31');
+    const [c] = holidayCare(days, schoolBlocks(days).map((b) => ({ ...b, info: true })), ['m-1', 'm-2']);
+    expect(c).toMatchObject({ info: true, open: 0, gaps: [] });
+  });
   it('ohne Urlaub: alle Arbeitstage offen, eine Lücke am Stück über das Wochenende hinweg', () => {
     const [c] = care([school]);
     expect(c!.days).toHaveLength(10);

@@ -3,7 +3,7 @@
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Allgemein → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
-import { bridges, careBlocks, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
+import { bridges, careBlocks, lastKitaDay, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
 import { careGivers, holidayCare } from '../../../shared/vacationCare';
 import { planFeed } from '../../../shared/vacationFeed';
 import { awayTrips, bothAway } from '../../../shared/vacationAway';
@@ -27,6 +27,9 @@ export function VacationView() {
   const from = months[0]!;
   const to = addDay(monthsFrom(months[11]!, 1)[0]!, -1);
   const events = useEvents(atNoon(from), atNoon(to));
+  // Ein Jahr voraus nur für „Kita geschlossen“: ob Schulferien schon zählen, hängt nicht vom Blättern ab
+  const ahead = useEvents(atNoon(addDay(to, 1)), atNoon(addDay(to, 366)));
+  const kitaUntil = useMemo(() => lastKitaDay(ahead.data ?? []), [ahead.data]);
   const plan = useMemo(() => {
     const list = events.data ?? [];
     const days = planDays(list, from, to);
@@ -40,8 +43,8 @@ export function VacationView() {
   }, [events.data, from, to, today]);
   const parents = useMemo(() => careGivers(members, today), [members, today]);
   // Kita-Kind: Betreuung nach den Schließzeiten (Termine „Kita geschlossen“), sonst nach den Schulferien
-  const basis = plan.kita.length ? 'kita' : 'school';
-  const cares = useMemo(() => holidayCare(plan.days, careBlocks(plan.kita, plan.blocks), parents.map((m) => m.id)), [plan, parents]);
+  const basis = plan.kita.length || kitaUntil ? 'kita' : 'school';
+  const cares = useMemo(() => holidayCare(plan.days, careBlocks(plan.kita, plan.blocks, kitaUntil), parents.map((m) => m.id)), [plan, parents, kitaUntil]);
   const both = useMemo(() => bothAway(plan.days, parents.map((m) => m.id), plan.business).filter((b) => b.to >= today), [plan, parents, today]);
   const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays, plan.business, both), [cares, plan, both]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;

@@ -87,6 +87,10 @@
 .care-badge { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); white-space: nowrap;
   background: color-mix(in srgb, var(--danger) 12%, var(--app)); color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
 .care-badge.ok { background: color-mix(in srgb, var(--ok) 14%, var(--app)); color: var(--ok); }
+/* Schulferien während der Kita-Zeit: nur zur Übersicht – flach, ohne Ferienstreifen, neutrales Schild */
+.feed-card.care.info { box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; justify-content: center; }
+.feed-card.care.info h3 { color: var(--muted); }
+.care-badge.info { background: var(--line); color: var(--muted); font-weight: var(--fw-bold); }
 .bridge-gain { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--muted); }
 .bridge-body { display: flex; flex-direction: column; gap: var(--space-sm); }
 .feed-card.care { display: flex; flex-direction: column; gap: var(--space-sm); }

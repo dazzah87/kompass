@@ -74,8 +74,11 @@ case "${1:-}" in
     rm -f "$UNIT_FILE" "$LOGROTATE_FILE"; systemctl daemon-reload
     echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: npm run service:install"; exit 0 ;;
   stop)
-    if running; then systemctl stop "$UNIT"; echo "Dienst angehalten. Startet beim nächsten Hochfahren wieder (dauerhaft aus: npm run service:remove)."
-    else echo "Dienst läuft nicht."; fi
+    # Immer anhalten – auch einen Dienst, der gerade in der Neustart-Schleife hängt („activating“ ist nicht „active“)
+    was=running; running || was=""
+    systemctl stop "$UNIT" 2>/dev/null || true
+    if [ -n "$was" ]; then echo "Dienst angehalten. Startet beim nächsten Hochfahren wieder (dauerhaft aus: npm run service:remove)."
+    else echo "Dienst läuft nicht (angehalten, falls er gerade neu startete)."; fi
     exit 0 ;;
   start)
     [ -f "$UNIT_FILE" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
@@ -159,7 +162,7 @@ ProtectProc=invisible
 ProtectClock=yes
 ProtectHostname=yes
 SystemCallArchitectures=native
-ReadWritePaths=$DATA${BACKUP:+ $BACKUP}
+ReadWritePaths=$DATA${BACKUP:+ -$BACKUP}
 
 [Install]
 WantedBy=multi-user.target

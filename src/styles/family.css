@@ -9,12 +9,12 @@
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
 .contact-card { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg) var(--space-lg); border-radius: var(--radius-md); background: var(--soft); text-align: left; width: 100%; color: inherit; font: inherit; }
 .contact-card .grow { display: flex; flex-direction: column; gap: var(--space-hair); min-width: 0; }
-.contact-ico { font-size: var(--fs-2xl); line-height: 1.2; flex: none; }
+.contact-ico { font-size: var(--fs-2xl); line-height: var(--lh-snug); flex: none; }
 .contact-pen { flex: none; color: var(--muted); margin-top: var(--space-xs); }
 .contact-line { display: flex; gap: var(--space-sm); align-items: flex-start; white-space: pre-line; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .contact-line svg { flex: none; margin-top: var(--space-hair); color: var(--muted); }
 .contact-card b { font-size: var(--fs-md); }
-.contact-phone { font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.contact-phone { font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
 .contact-card small { color: var(--muted); font-weight: var(--fw-semibold); }
 .contact-group.emergency .contact-card { box-shadow: inset var(--stripe-l) 0 0 var(--brass); }
 .contacts-empty { align-items: center; gap: var(--space-sm); }
@@ -27,10 +27,10 @@
 .reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-md); }
 .reward-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg) var(--space-md); border-radius: var(--radius-md);
   background: var(--soft); text-align: center; font-weight: var(--fw-bold); min-height: 130px; justify-content: center; }
-.reward-card .pic { font-size: 40px; line-height: 1.1; }
+.reward-card .pic { font-size: 40px; line-height: 1; }
 .reward-card .cost { font-size: var(--fs-md); color: var(--muted); }
 .reward-card:disabled, .reward-card[aria-disabled="true"] { opacity: 0.45; }
-.reward-card .need { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
+.reward-card .need { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--muted); }
 .reward-pending { margin-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
 .reward-pending .note { margin: 0; display: flex; align-items: center; gap: var(--space-sm); }
 

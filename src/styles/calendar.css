@@ -51,12 +51,12 @@
   background: var(--ev-bg); border: 0; border-left: var(--stripe) solid var(--c); border-radius: var(--radius-md);
   padding: var(--space-sm) var(--space-sm) var(--space-xs); overflow: hidden; text-align: left; color: var(--evtext); display: flex; flex-direction: column; z-index: 1;
 }
-.blk .bt { color: var(--ev-title); font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.blk .bt { color: var(--ev-title); font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .blk .bm { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-hair); row-gap: var(--space-hair); font-size: var(--fs-xs); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); margin-top: 1px; font-variant-numeric: tabular-nums; }
 /* Uhrzeit fett: bei kurzen Terminen einzeilig vor dem Titel, sonst einheitlich „von – bis“ in eigener Zeile darueber; Titel eine Stufe kleiner, damit er meist ganz passt */
 .blk:not(.short) { padding: var(--space-xs) var(--space-sm); }
 /* word-break: break-word zusätzlich für Safari 16: dort greift overflow-wrap bei überlangen Wörtern im Termin nicht verlässlich */
-.blk .tx { display: block; font-size: var(--fs-sm); line-height: 1.22; overflow-wrap: break-word; word-break: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.blk .tx { display: block; font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: break-word; word-break: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .blk .tx .bt { display: inline; font-size: var(--fs-sm); line-height: inherit; }
 .blk .tx .bm { display: inline; margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--evtext); }
 .blk.tall .tx .bm { display: block; margin: 0 0 1px; }
@@ -64,8 +64,8 @@
 .blk.tall .tx .bt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
 /* enger gesetzt (1 Std. bei „Kompakt“): Uhrzeit und eine Titelzeile passen in 36 px */
 .blk.snug { padding-top: var(--space-hair); padding-bottom: var(--space-hair); }
-.blk.snug .tx .bm { line-height: 1.05; margin: 0; }
-.blk.snug .tx .bt { line-height: 1.15; }
+.blk.snug .tx .bm { line-height: 1; margin: 0; }
+.blk.snug .tx .bt { line-height: var(--lh-tight); }
 /* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn; Ziffern nie mitten in „15:00“ trennen */
 .blk .tx .bm { word-break: normal; overflow-wrap: normal; }
 @container (max-width: 80px) { .blk.snug .bm-end { display: none; } }
@@ -123,25 +123,24 @@
 .mcell.other .d { color: var(--muted); }
 /* Kalenderwoche oben rechts im Montag (Monat/2 Wochen) */
 .mcell { position: relative; }
-.mkw { position: absolute; top: 9px; right: 8px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--muted); letter-spacing: .02em; font-variant-numeric: tabular-nums; pointer-events: none; }
+.mkw { position: absolute; top: 9px; right: 8px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--muted); letter-spacing: var(--ls-wide); font-variant-numeric: tabular-nums; pointer-events: none; }
 .mcell .d { font-weight: var(--fw-semibold); font-size: var(--fs-md); display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: var(--radius-md); align-self: flex-start; flex: none; } /* volle Kachel: nicht schrumpfen, sonst liegen die Balken (--dlab) über dem ersten Eintrag */
 .mcell.today { box-shadow: inset 0 3px 0 var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--app)); }
 .mcell.today .d { color: var(--accent); font-weight: var(--fw-bold); }
 .mchip {
   flex: none; display: flex; align-items: baseline; gap: var(--space-xs); text-align: left; min-width: 0;
-  font-size: var(--fs-xs); line-height: 1.22; font-weight: var(--fw-semibold); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-sm);
+  font-size: var(--fs-xs); line-height: var(--lh-snug); font-weight: var(--fw-semibold); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-sm);
   /* ruhig wie die Woche: getönt mit Farbkante links */
   background: var(--ev-bg); border: 0; border-left: var(--stripe) solid var(--c); color: var(--evtext);
 }
 /* Uhrzeit leichter und enger als der Titel – sonst wirkt jeder Eintrag wie zwei gleich schwere Zeilen (vor 0.5 war sie 10 px) */
-.mchip .mt { flex: none; font-size: var(--fs-xs); line-height: 1.05; font-weight: var(--fw-medium); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
+.mchip .mt { flex: none; font-size: var(--fs-xs); line-height: 1; font-weight: var(--fw-medium); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
 /* Titel darf zwei Zeilen haben, dann „…“ */
 .mchip .mtt { color: var(--ev-title); min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .month.two-weeks { grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .month.two-weeks .mcell { padding: var(--space-sm); gap: var(--space-xs); }
 .month.two-weeks .d { font-size: var(--fs-md); min-width: auto; padding: 0 var(--space-sm); }
 .month.two-weeks .mchip { font-size: var(--fs-sm); padding: var(--space-xs) var(--space-sm); }
-.month.two-weeks .mchip .mt { font-size: var(--fs-xs); }
 /* Mehrtaegige Termine: Balken ueber den Kacheln einer Woche (--bar = Hoehe + Abstand, --dlab = Hoehe der Tageszahl) */
 /* --dlab = Innenabstand + Tageszahl (28px) + Abstand */
 .month { --bar: 21px; --dlab: 38px; }
@@ -244,14 +243,14 @@
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
 /* „Gleich“ ruhig wie die Woche (getönt, Farbleiste = Person) – volle Farbe nur für „Jetzt“ */
 .dn-card { padding: var(--space-lg) var(--space-xl); min-height: 44px; background: var(--ev-bg); border: 0; border-left: var(--stripe-l) solid var(--c); }
-.dn-card b { color: var(--ev-title); font-size: var(--fs-xl); line-height: 1.2; }
+.dn-card b { color: var(--ev-title); font-size: var(--fs-xl); line-height: var(--lh-snug); }
 .dn-meta { font-size: var(--fs-md); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; opacity: .85; }
 .dn-note { font-weight: var(--fw-semibold); }
 .dn-who { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--fs-md); opacity: .85; }
 .dn-person { display: inline-flex; align-items: center; gap: var(--space-sm); }
 .dn-person .avatar { font-size: var(--fs-sm); }
 .dn-now { flex: 1 0 auto !important; min-height: 320px; padding: var(--space-3xl); gap: var(--space-md); border-radius: var(--radius-lg); }
-.dn-title { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.015em; }
+.dn-title { font-size: clamp(30px, 3.6vw, 46px); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
 .dn-now .dn-who { font-size: var(--fs-lg); }
 .dn-place { font-size: var(--fs-lg); opacity: .85; }
 /* Restzeit in Terminschrift: Rot auf der Personenfarbe käme nur auf 2,2–3,9:1; Rot bleibt am Balken und an „Jetzt“ */

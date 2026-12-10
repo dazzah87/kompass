@@ -54,6 +54,15 @@ describe('Design-Skala', () => {
     const off = decls.filter((d) => d.prop === 'font-weight' && !/^(var\(--fw-[a-z]+\)|normal|inherit)( !important)?$/.test(d.value));
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
   });
+  it('Zeilenhöhe über --lh-* (1 für Symbole/Plaketten, px nur für feste Höhen)', () => {
+    const off = decls.filter((d) => d.prop === 'line-height' && !/^(var\(--lh-(tight|snug|body)\)|1|inherit|normal|\d+px|calc\(.*\))$/.test(d.value));
+    expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
+  });
+  it('Buchstabenabstand über --ls-* (PIN-Feld und Sterne-Reihe ausgenommen)', () => {
+    const own = new Set(['family.css: 0.2em', 'kidday.css: -2px']);
+    const off = decls.filter((d) => d.prop === 'letter-spacing' && !/^(var\(--ls-(tight|wide|caps)\)|0|inherit|normal)$/.test(d.value) && !own.has(`${d.f}: ${d.value}`));
+    expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
+  });
   it('Farbe der Schulferien kommt aus --school', () => {
     expect(readFileSync(new URL('vacation.css', dir), 'utf8')).not.toMatch(/#3a8fb7/i);
   });

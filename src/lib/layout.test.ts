@@ -140,8 +140,10 @@ describe('weekBars (Monat: mehrtägige Termine als Balken)', () => {
 
 describe('blockMode (Beschriftung im Zeitraster)', () => {
   it('kurz: einzeilig, sonst einheitlich Zeitspanne über dem Titel', () => {
-    expect(blockMode(23)).toBe('short');
-    expect(blockMode(43)).toBe('short');
+    expect(blockMode(23)).toBe('short'); // 30 Min. bei „Normal“
+    expect(blockMode(34)).toBe('short');
+    expect(blockMode(35)).toBe('snug'); // 1 Std. bei „Kompakt“ (36 px): Uhrzeit oben, Titel darunter, enger gesetzt
+    expect(blockMode(43)).toBe('snug');
     expect(blockMode(44)).toBe('tall'); // 1 Std. bei „Normal“ (46 px): Uhrzeit oben, eine Titelzeile passt darunter
     expect(blockMode(80)).toBe('tall');
   });

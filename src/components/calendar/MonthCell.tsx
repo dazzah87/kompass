@@ -79,7 +79,7 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
           <span className="mtt">{glueSymbol(e.title)}</span>
         </button>
       ))}
-      {visible.length < events.length && <span className="mmore">+{events.length - visible.length}</span>}
+      {visible.length < events.length && <span className={`mmore${shown === 0 && !lines ? ' top' : ''}`}>+{events.length - visible.length}</span>}
     </div>
   );
 }

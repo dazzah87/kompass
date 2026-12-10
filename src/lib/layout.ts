@@ -132,7 +132,9 @@ export function fitCount(bottoms: number[], limit: number, reserve: number): num
 }
 
 /** Wie ein Termin im Zeitraster beschriftet wird: einzeilig mit Beginn und „…“ („short“) oder, sobald Uhrzeit und eine
- *  Titelzeile untereinander passen, einheitlich „von – bis“ in eigener Zeile ueber dem Titel („tall“). */
-export function blockMode(height: number): 'short' | 'tall' {
-  return height < 44 ? 'short' : 'tall';
+ *  Titelzeile untereinander passen, einheitlich „von – bis“ in eigener Zeile ueber dem Titel („tall“).
+ *  „snug“: dasselbe wie „tall“, nur enger gesetzt – so hat auch 1 Std. bei „Kompakt“ (36 px) die Uhrzeit über dem Titel. */
+export function blockMode(height: number): 'short' | 'snug' | 'tall' {
+  if (height < 35) return 'short';
+  return height < 44 ? 'snug' : 'tall';
 }

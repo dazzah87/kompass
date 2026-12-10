@@ -38,7 +38,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />;
   return (
     <button {...handlers}
-      className={`blk press ${mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk press ${mode === 'snug' ? 'tall snug' : mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
         ...cssVars({ '--c': color, '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--lines': lines, '--l': p.left, '--w': p.width }),

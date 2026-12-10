@@ -171,7 +171,8 @@ test.describe('Urlaubsansicht', () => {
     // Kita-Schließzeit zählt; Schulferien davor/darin stehen nur zur Übersicht („Kita offen“), die danach zählen
     const kita = page.locator('.feed-card.care:not(.info)').first();
     await expect(kita).toContainText('Kita-Schließzeit');
-    await expect(page.locator('.feed-card.care.info', { hasText: 'Sommerferien' })).toContainText('Kita offen');
+    await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toContainText('Kita offen');
+    await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0); // berührt die Schließzeit
     await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toHaveCount(1);
     await expect(page.locator('.feed-card.care:not(.info)', { hasText: 'Herbstferien' })).toContainText('Tage offen');
     const head = kita.locator('header');

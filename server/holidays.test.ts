@@ -94,6 +94,14 @@ describe('Feiertage & Schulferien', () => {
     expect(holidayItems(...dec)).toEqual([]);
   });
 
+  it('ohne Netz über drei Kalenderjahre (Dez – Jan übernächsten Jahres): auch das mittlere Jahr hat Feiertage', async () => {
+    fail = true;
+    await expect(refreshHolidays()).rejects.toThrow();
+    const names = holidayItems(new Date('2026-12-01T12:00:00'), new Date('2028-01-01T12:00:00')).map((h) => h.start);
+    expect(names).toContain('2027-05-06'); // Christi Himmelfahrt 2027
+    expect(names).toContain('2028-01-01');
+  });
+
   it('Schulferien für mehrere Länder: gleiche Ferien nur einmal; Länder nur, wenn nicht alle frei haben', async () => {
     await refreshHolidays();
     await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BE', 'BB'] } } });

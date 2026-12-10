@@ -152,7 +152,12 @@ test.describe('Urlaubsansicht', () => {
     await expect(first).toHaveText(second); // genau ein Monat weiter, nicht ein Jahr
     await page.getByLabel('Einen Monat zurück').click();
     await expect(first).toHaveText(before);
+    // Jahr: 12 Monate; Planen: 13 Monate (im Dezember auch die Weihnachtsferien des nächsten Jahres)
+    const M = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sept', 'Okt', 'Nov', 'Dez'];
+    const ahead = (n: number) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return `${M[d.getMonth()]} ${d.getFullYear()}`; };
+    await expect(page.locator('.vac-head h2')).toHaveText(`${ahead(0)} – ${ahead(11)}`);
     await page.getByRole('tab', { name: 'Planen' }).click();
+    await expect(page.locator('.vac-head h2')).toHaveText(`${ahead(0)} – ${ahead(12)}`);
     await expect(page.locator('.feed-month').first()).toBeVisible();
     await expect(page.locator('.plan-side h3', { hasText: 'Ferienbetreuung' })).toBeVisible();
     await expect(page.locator('.plan-side h3', { hasText: 'Legende' })).toHaveCount(0); // bewusst ohne Legende

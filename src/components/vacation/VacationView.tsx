@@ -78,7 +78,7 @@ export function VacationView() {
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
-        <PlanList feed={feed} cares={cares} basis={basis} days={plan.days} members={members} parents={parents} add={addFor} />
+        <PlanList feed={feed} cares={cares} basis={basis} school={plan.blocks} days={plan.days} members={members} parents={parents} add={addFor} />
       )}
     </div>
   );

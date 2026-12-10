@@ -176,5 +176,7 @@ test.describe('Urlaubsansicht', () => {
     expect(Math.abs((t!.y + t!.height / 2) - (b!.y + b!.height / 2))).toBeLessThan(4);
     await expect(page.locator('.plan-bar')).toContainText('5.7.–25.7.');
     await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0);
+    // Schulferien stehen rechts weiter als Info
+    await expect(page.locator('.side-school')).toContainText('Sommerferien');
   });
 });

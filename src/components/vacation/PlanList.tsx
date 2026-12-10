@@ -1,15 +1,15 @@
 // Seite „Planen“: links die Ferien nach Datum (je Monat eine Überschrift) mit Betreuung,
 // rechts der Überblick und die kurzen Hinweise – Brückentage, Geburtstage, Urlaube außerhalb der Ferien. Eintragen nur für Eltern.
 import type { Member } from '../../../shared/types';
-import type { PlanDay } from '../../../shared/vacation';
+import type { Block, PlanDay } from '../../../shared/vacation';
 import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { CareCard } from './CareCard';
 import { PlanSide } from './PlanSide';
 import { DateCol, MONTHS, type AddFor } from './planParts';
 
-export function PlanList({ feed, cares, basis, days, members, parents, add }: {
-  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
+export function PlanList({ feed, cares, basis, school, days, members, parents, add }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; school: Block[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
 }) {
   let month = '';
   // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
@@ -37,7 +37,7 @@ export function PlanList({ feed, cares, basis, days, members, parents, add }: {
           );
         })}
       </div>
-      <PlanSide feed={feed} cares={cares} basis={basis} days={days} members={members} parents={parents} />
+      <PlanSide feed={feed} cares={cares} basis={basis} school={school} days={days} members={members} parents={parents} />
     </div>
   );
 }

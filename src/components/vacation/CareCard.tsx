@@ -1,5 +1,5 @@
 // Ferienkarte: Kopf (Name, Datum, offene Tage); links ein kleiner Kalender (Mo–Fr, je Kalenderwoche eine Zeile) – Tage in der Farbe des Elternteils mit Urlaub,
-// grün wenn beide frei sind, rot gestreift wenn niemand bei den Kindern ist; rechts die Urlaube darin und jede Lücke mit Vorschlag.
+// grün wenn beide frei sind, rot gestreift wenn niemand bei den Kindern ist; rechts die Urlaube darin, darunter jede Lücke mit Vorschlag.
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Care, CareGap } from '../../../shared/vacationCare';
@@ -38,14 +38,19 @@ function Cal({ c, days, parents }: { c: Care; days: Map<string, PlanDay>; parent
 function Gap({ g, parents, add }: { g: CareGap; parents: Member[]; add: AddFor }) {
   return (
     <div className="care-gap">
-      <p><b>{range(g.from, g.to)}</b><br /><span className="muted">{n(g.days, 'Tag', 'Tage')} niemand frei</span></p>
+      <i className="care-warn" aria-hidden>!</i>
+      <p><b>{range(g.from, g.to)}</b> · {n(g.days, 'Tag', 'Tage')} niemand frei
+        {g.suggest && <><br /><span className="muted">Vorschlag: {parents.find((p) => p.id === g.suggest)?.name}</span></>}</p>
       <WhoPick parents={parents} suggest={g.suggest} add={add} from={g.from} to={g.to} />
     </div>
   );
 }
 
-export function CareCard({ c, trips, days, parents, members, add }: { c: Care; trips: Trip[]; days: Map<string, PlanDay>; parents: Member[]; members: Member[]; add: AddFor }) {
-  const [open, setOpen] = useState(false);
+/** Zugeklappt nur der Kopf (Name, Datum, offene Tage); aufgeklappt Kalender mit den Urlauben daneben und darunter jede Lücke */
+export function CareCard({ c, trips, days, parents, members, add, initialOpen = false }: {
+  c: Care; trips: Trip[]; days: Map<string, PlanDay>; parents: Member[]; members: Member[]; add: AddFor; initialOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(initialOpen);
   const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie');
   const color = (ids: string[]) => (ids.length === 1 ? members.find((m) => m.id === ids[0])?.color : undefined);
   const gaps = parents.length ? c.gaps : [];
@@ -54,25 +59,22 @@ export function CareCard({ c, trips, days, parents, members, add }: { c: Care; t
       <header>
         <h3>{c.name} <small>{dm(c.from)}–{dm(c.to)}</small></h3>
         {parents.length > 0 && <span className={`care-badge${c.open ? '' : ' ok'}`}>{c.open ? `${c.open}/${n(c.days.length, 'Tag', 'Tage')} offen` : 'alles betreut ✓'}</span>}
-        {gaps.length > 1 && (
-          <button type="button" className="btn ghost sm care-toggle" aria-expanded={open} onClick={() => setOpen(!open)}
-            aria-label={`${c.name}: ${open ? 'weniger' : 'alle Lücken'} zeigen`}>
-            {open ? 'Weniger' : `+${gaps.length - 1} Lücke${gaps.length > 2 ? 'n' : ''}`}<ChevronDown size={16} />
-          </button>
-        )}
+        <button type="button" className="btn ghost sm care-toggle" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`${c.name} ${open ? 'zuklappen' : 'aufklappen'}`}>
+          {open ? 'Zuklappen' : 'Aufklappen'}<ChevronDown size={16} />
+        </button>
       </header>
-      <div className="care-body">
-        <Cal c={c} days={days} parents={parents} />
-        <div className="care-side">
+      {open && <>
+        <div className="care-body">
+          <Cal c={c} days={days} parents={parents} />
           {trips.length > 0 && (
             <div className="care-trips">
               {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{t.title} · {dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</span>)}
             </div>
           )}
-          {(open ? gaps : gaps.slice(0, 1)).map((g) => <Gap key={g.from} g={g} parents={parents} add={add} />)}
-          {parents.length > 0 && !gaps.length && <p className="care-done">Jeder Ferientag hat ein Elternteil mit Urlaub.</p>}
         </div>
-      </div>
+        {gaps.map((g) => <Gap key={g.from} g={g} parents={parents} add={add} />)}
+        {parents.length > 0 && !gaps.length && <p className="care-done">Jeder Ferientag hat ein Elternteil mit Urlaub.</p>}
+      </>}
     </article>
   );
 }

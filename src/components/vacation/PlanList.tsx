@@ -12,6 +12,8 @@ export function PlanList({ feed, cares, days, members, parents, add }: {
   feed: FeedItem[]; cares: Care[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
 }) {
   let month = '';
+  // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
+  const first = parents.length ? cares.find((c) => c.open > 0)?.from : cares[0]?.from;
   return (
     <div className="plan">
       <div className="plan-feed">
@@ -26,7 +28,7 @@ export function PlanList({ feed, cares, days, members, parents, add }: {
               {head}
               <div className="feed-row">
                 <DateCol day={it.day} />
-                <CareCard c={it.care} trips={it.trips} days={days} parents={parents} members={members} add={add} />
+                <CareCard c={it.care} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
               </div>
             </section>
           );

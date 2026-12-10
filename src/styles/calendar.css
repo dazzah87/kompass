@@ -284,3 +284,15 @@
 /* Volle Kachel im Monat: Titel einzeilig und enger, damit mehr Termine passen, bevor „+N“ kommt */
 .mcell.dense .mchip { padding-block: 0; }
 .mcell.dense .mchip .mtt { -webkit-line-clamp: 1; line-clamp: 1; }
+/* Dienstlich: Koffer/Besteck vor dem Titel; Dienstreise-Balken zusätzlich schräg gestreift in der Personenfarbe (Pseudo-Element mit Deckkraft statt color-mix: Safari 16.0) */
+.biz-mark { display: inline-block; vertical-align: -0.12em; margin-right: 0.3em; flex: none; }
+.adbar.trip, .mbar.trip { position: relative; isolation: isolate; }
+.adbar.trip::before, .mbar.trip::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.3;
+  background: repeating-linear-gradient(135deg, var(--c) 0 6px, transparent 6px 14px);
+}
+/* „… auch weg“: anderer Elternteil zur selben Zeit dienstlich weg */
+.blk .away-chip {
+  display: table; margin-top: var(--space-xs); padding: 1px var(--space-sm); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 14%, var(--app)); color: var(--danger); font-size: var(--fs-xs); font-weight: var(--fw-bold); white-space: nowrap;
+}

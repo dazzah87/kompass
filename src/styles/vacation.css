@@ -158,3 +158,16 @@
   .mini-cal i { height: 44px; }
 }
 
+/* Dienstreisen: Koffer am Tag im kleinen Kalender, in der Liste daneben und der Grund an der Lücke */
+.mini-cal i { position: relative; }
+.mini-cal i .biz { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c); color: #1c2b2f; /* dunkel auf heller Personenfarbe, in beiden Designs */ box-shadow: 0 0 0 1.5px var(--app); }
+.care-trips i.biz { width: 18px; height: 18px; display: grid; place-items: center; color: #1c2b2f; }
+.care-why { color: color-mix(in srgb, var(--danger) 85%, var(--text)); font-weight: var(--fw-semibold); }
+/* „Beide unterwegs“ */
+.feed-card.care.away { box-shadow: inset var(--stripe-l) 0 0 var(--danger), inset 0 0 0 1px var(--line-2); }
+.away-body { display: grid; gap: var(--space-sm); padding-top: var(--space-md); }
+.away-line { margin: 0; display: flex; align-items: center; gap: var(--space-sm); }
+.away-line b { min-width: 4.5em; }
+.away-body .hint { margin: 0; }
+.feed-dot.biz { color: #1c2b2f; }

@@ -1,5 +1,6 @@
 // Urlaubsansicht (rein): ein Jahr auf einen Blick – Urlaube, Schulferien, Feiertage, Geburtstage – und Tipps zum Planen
 // (Brückentage, Schulferien ohne Urlaub). Alle Tage als YYYY-MM-DD; Ganztags-Enden sind ausschließlich (wie im Kalender).
+import { isTrip } from './business.ts';
 import { isSchoolHoliday } from './holidays.ts';
 import type { CalendarEvent } from './types.ts';
 import { addDay, localDay, weekday } from './zone.ts';
@@ -47,6 +48,8 @@ export interface PlanDay {
   /** Kita geschlossen (Titel des Termins) */
   kita?: string;
   vacation: { title: string; shared: boolean; memberIds: string[] }[];
+  /** Dienstreisen (Tagung, Kongress …): diese Personen sind nicht da – auch wenn Urlaub eingetragen ist */
+  away: { title: string; memberIds: string[] }[];
   birthdays: string[];
 }
 
@@ -55,9 +58,10 @@ const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '');
 /** Jeder Tag im Zeitraum [from, to] mit allem, was für die Planung zählt */
 export function planDays(events: Ev[], from: string, to: string): Map<string, PlanDay> {
   const map = new Map<string, PlanDay>();
-  for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], birthdays: [] });
+  for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], away: [], birthdays: [] });
   for (const e of events) {
     const vac = isVacation(e);
+    if (isTrip(e)) { for (const d of daysOf(e)) map.get(d)?.away.push({ title: e.title, memberIds: e.memberIds }); continue; }
     if (isKitaClosed(e)) { for (const d of daysOf(e)) { const p = map.get(d); if (p) p.kita ??= strip(e.title); } continue; }
     if (!vac && e.origin !== 'holiday' && e.origin !== 'birthday') continue;
     for (const d of daysOf(e)) {

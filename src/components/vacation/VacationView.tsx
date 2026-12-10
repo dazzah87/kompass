@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { bridges, careBlocks, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
 import { careGivers, holidayCare } from '../../../shared/vacationCare';
 import { planFeed } from '../../../shared/vacationFeed';
+import { awayTrips, bothAway } from '../../../shared/vacationAway';
 import { addDay } from '../../../shared/zone';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
@@ -32,7 +33,7 @@ export function VacationView() {
     const upcoming = from > today ? from : today;
     const birthdays = [...days].filter(([d, p]) => d >= upcoming && p.birthdays.length).map(([d, p]) => [d, p.birthdays] as [string, string[]]);
     return {
-      days, trips: trips(list, days).filter((t) => t.to >= today),
+      days, trips: trips(list, days).filter((t) => t.to >= today), business: awayTrips(list).filter((t) => t.to >= today),
       bridges: bridges(days).filter((b) => b.take[0]! >= upcoming),
       blocks: schoolBlocks(days).filter((s) => s.to >= upcoming), kita: schoolBlocks(days, 'kita').filter((s) => s.to >= upcoming), birthdays,
     };
@@ -41,7 +42,8 @@ export function VacationView() {
   // Kita-Kind: Betreuung nach den Schließzeiten (Termine „Kita geschlossen“), sonst nach den Schulferien
   const basis = plan.kita.length ? 'kita' : 'school';
   const cares = useMemo(() => holidayCare(plan.days, careBlocks(plan.kita, plan.blocks), parents.map((m) => m.id)), [plan, parents]);
-  const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
+  const both = useMemo(() => bothAway(plan.days, parents.map((m) => m.id), plan.business).filter((b) => b.to >= today), [plan, parents, today]);
+  const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays, plan.business, both), [cares, plan, both]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
   const add = addFor && ((a: string, b: string) => addFor(a, b));
   const title = `${fmtMonth(from)} – ${fmtMonth(months[11]!)}`;
@@ -78,7 +80,7 @@ export function VacationView() {
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
-        <PlanList feed={feed} cares={cares} basis={basis} days={plan.days} members={members} parents={parents} add={addFor} />
+        <PlanList feed={feed} cares={cares} basis={basis} days={plan.days} members={members} parents={parents} business={plan.business} add={addFor} />
       )}
     </div>
   );

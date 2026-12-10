@@ -9,14 +9,16 @@ import { blockMode, type Placed } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { ClashMark } from './ClashMark';
 import { Badges } from './Badges';
+import { BizMark } from './BizMark';
 import { useEventDrag } from './useEventDrag';
 
 /** Rand oben/unten (2 × 4 px) + Uhrzeitzeile (12 px × 1,22 + 1 px) bzw. Titelzeile (14 px × 1,22) im „tall“-Termin */
 const TITLE_TOP = 8 + 12 * 1.22 + 1;
 const TITLE_LINE = 14 * 1.22;
 
-export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, clash, draggable, onOpen, onDrop }: {
-  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; running: boolean; clash: boolean; draggable: boolean;
+export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, clash, away, draggable, onOpen, onDrop }: {
+  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; running: boolean; clash: boolean;
+  /** Namen der anderen Eltern, die zur selben Zeit dienstlich weg sind (nur am dienstlichen Termin) */ away?: string; draggable: boolean;
   onOpen: (e: CalendarEvent) => void; onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
 }) {
   const start = new Date(p.e.start);
@@ -47,14 +49,15 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
       onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>
       {clash && <ClashMark />}
       {short ? <>
-        <span className="bt">{p.e.title}</span>
+        <span className="bt"><BizMark e={p.e} size={12} />{p.e.title}</span>
         <span className="bm">{when}{rep}</span>
       </> : (
         <span className="tx">
           {/* echtes Leerzeichen: ohne es ist „16:00Adventsmarktbesuch“ ein einziges Wort, das Safari 16 nicht umbricht, sondern abschneidet */}
           <span className="bm">{when}{rep}</span>{' '}
-          <span className="bt">{p.e.title}</span>
+          <span className="bt"><BizMark e={p.e} size={12} />{p.e.title}</span>
           {!drag && <Badges e={p.e} members={members} inline />}
+          {away && mode !== 'snug' && <span className="away-chip">{away} auch weg</span>}
         </span>
       )}
     </button>

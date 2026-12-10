@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Dienstreisen:** Termine mit „Dienstreise“, „Tagung“ (auch „Jahrestagung“), „Kongress“, „Konferenz“, „Fortbildung“, „DGP“, „Arbeitsessen“ oder „dienstlich“ im Titel zeigen im Kalender einen Koffer (Essen: Besteck); mehrtägige Reisen als schräg gestreifter Balken. Ist der andere Elternteil zur selben Zeit dienstlich weg, steht am Termin „… auch weg“. In der Urlaubsplanung zählen Reisetage nicht als betreut (auch nicht bei eingetragenem Urlaub), die Lücke nennt die Reise, und wer verreist ist, lässt sich dort nicht eintragen. Neu: Karte „Beide unterwegs“ (beide Eltern gleichzeitig weg, auch wenn die Kita offen ist) und rechts die Liste „Unterwegs“.
 - **Monat:** Uhrzeit in den Einträgen leichter gesetzt (wie vor dem Designsystem ruhiger als der Titel). Passt unter vielen mehrtägigen Balken kein Eintrag mehr, steht „+N“ neben der Tageszahl statt unten abgeschnitten.
 - **Woche:** Vergangener Termin über einem anderen ist ganz grau, auch die Uhrzeit. 1-Stunden-Termine zeigen auch bei „Kompakt“ die Uhrzeit über dem Titel.
 

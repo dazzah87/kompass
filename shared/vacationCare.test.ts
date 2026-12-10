@@ -15,13 +15,13 @@ describe('holidayCare', () => {
     const [c] = care([school]);
     expect(c!.days).toHaveLength(10);
     expect(c!.open).toBe(10);
-    expect(c!.gaps).toEqual([{ from: '2026-08-03', to: '2026-08-14', days: 10, suggest: 'm-1' }]);
+    expect(c!.gaps).toEqual([{ from: '2026-08-03', to: '2026-08-14', days: 10, suggest: 'm-1', away: [], blocked: [] }]);
   });
   it('Urlaub eines Elternteils deckt seine Tage; Vorschlag für den Rest ist das andere Elternteil', () => {
     const [c] = care([school, vac('2026-08-03', '2026-08-08', ['m-1'])]);
     expect(c!.days[0]!.free).toEqual(['m-1']);
     expect(c!.open).toBe(5);
-    expect(c!.gaps).toEqual([{ from: '2026-08-10', to: '2026-08-14', days: 5, suggest: 'm-2' }]);
+    expect(c!.gaps).toEqual([{ from: '2026-08-10', to: '2026-08-14', days: 5, suggest: 'm-2', away: [], blocked: [] }]);
   });
   it('Familien-Urlaub (niemand gewählt) zählt für beide Eltern; Urlaub eines Kindes deckt nichts', () => {
     const [c] = care([school, vac('2026-08-03', '2026-08-04', []), vac('2026-08-05', '2026-08-06', ['m-3'])]);
@@ -33,6 +33,21 @@ describe('holidayCare', () => {
     const [c] = care([school, vac('2026-08-06', '2026-08-07', ['m-2'])]);
     expect(c!.gaps.map((g) => g.suggest)).toEqual(['m-1', 'm-2']);
     expect(care([school], [])[0]!.gaps[0]!.suggest).toBeNull();
+  });
+});
+
+describe('holidayCare mit Dienstreisen', () => {
+  const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({ title, start: from, end: toExcl, allDay: true, origin: 'feed' as const, memberIds });
+  it('Reisetage zählen nicht als betreut, auch wenn Urlaub eingetragen ist; die Lücke nennt die Reise', () => {
+    const [c] = care([school, vac('2026-08-03', '2026-08-15', ['m-2']), trip('DGP Kongress', '2026-08-12', '2026-08-15', ['m-2'])]);
+    expect(c!.open).toBe(3);
+    expect(c!.gaps).toEqual([{ from: '2026-08-12', to: '2026-08-14', days: 3, suggest: 'm-1', away: [{ id: 'm-2', title: 'DGP Kongress' }], blocked: ['m-2'] }]);
+  });
+  it('Gegenprobe: ohne Reise ist alles betreut; Reise nur an einem Teil der Lücke sperrt nicht', () => {
+    expect(care([school, vac('2026-08-03', '2026-08-15', ['m-2'])])[0]!.open).toBe(0);
+    const [c] = care([school, trip('Tagung', '2026-08-03', '2026-08-04', ['m-1'])]);
+    expect(c!.gaps[0]!.blocked).toEqual([]);
+    expect(c!.gaps[0]!.away).toEqual([{ id: 'm-1', title: 'Tagung' }]);
   });
 });
 

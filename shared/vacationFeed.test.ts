@@ -13,6 +13,13 @@ describe('planFeed', () => {
     expect(feed.map((i) => [i.kind, i.day])).toEqual([['trip', '2027-03-01'], ['bridge', '2027-05-07'], ['birthday', '2027-06-14'], ['care', '2027-07-08']]);
     expect(feed[3]!.kind === 'care' && feed[3]!.trips.map((t) => t.from)).toEqual(['2027-07-06']);
   });
+  it('Dienstreisen: in der Ferienkarte, „Beide unterwegs“ als eigener Eintrag nach Datum', () => {
+    const t = (from: string, to: string) => ({ title: 'Tagung', from, to, memberIds: ['m-2'] });
+    const both = { from: '2027-03-17', to: '2027-03-18', days: 2, trips: [] };
+    const feed = planFeed([care('2027-07-08', '2027-08-20')], [], [], [], [t('2027-08-11', '2027-08-13'), t('2027-03-17', '2027-03-18')], [both]);
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([['away', '2027-03-17'], ['care', '2027-07-08']]);
+    expect(feed[1]!.kind === 'care' && feed[1]!.business.map((x) => x.from)).toEqual(['2027-08-11']);
+  });
 });
 
 describe('weekRows / isoWeek', () => {

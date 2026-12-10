@@ -3,9 +3,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CompassMark } from './CompassMark';
 import { ApiError, api } from '../api';
 import { Field } from './ui';
+import { REACH_HINT } from '../lib/contact';
 
 const msg = (e: unknown) => {
-  if (!(e instanceof ApiError)) return 'Server nicht erreichbar';
+  if (!(e instanceof ApiError)) return `Server nicht erreichbar. ${REACH_HINT}`;
   if (e.status === 429) return `Zu viele Versuche – bitte ${(e.data as { retryAfter?: number })?.retryAfter ?? 60} Sek. warten.`;
   return e.message;
 };

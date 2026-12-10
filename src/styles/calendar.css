@@ -62,6 +62,13 @@
 .blk.tall .tx .bm { display: block; margin: 0 0 1px; }
 /* nur so viele Titelzeilen, wie ganz passen (--lines aus TimeBlock), dann „…“ – -webkit-line-clamp kann auch Safari 16 */
 .blk.tall .tx .bt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+/* enger gesetzt (1 Std. bei „Kompakt“): Uhrzeit und eine Titelzeile passen in 36 px */
+.blk.snug { padding-top: var(--space-hair); padding-bottom: var(--space-hair); }
+.blk.snug .tx .bm { line-height: 1.05; margin: 0; }
+.blk.snug .tx .bt { line-height: 1.15; }
+/* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn; Ziffern nie mitten in „15:00“ trennen */
+.blk .tx .bm { word-break: normal; overflow-wrap: normal; }
+@container (max-width: 80px) { .blk.snug .bm-end { display: none; } }
 .blk .bm-end { white-space: nowrap; }
 .blk .tx .badges { margin-left: var(--space-xs); }
 .blk.short { flex-direction: row; align-items: center; gap: var(--space-sm); padding-top: var(--space-hair); padding-bottom: var(--space-hair); }
@@ -91,6 +98,8 @@
 .blk.over { z-index: 4; }
 /* vergangene Termine nicht durchscheinend, sonst schimmert der Text darunter durch */
 .blk.past.over { opacity: 1; filter: saturate(0.4) brightness(1.04); color: color-mix(in srgb, var(--evtext) 50%, transparent); }
+/* … auch die (sonst fette, volle) Uhrzeit und Symbole grau wie der Titel */
+.blk.past.over .bm, .blk.past.over .tx .bm { color: inherit; }
 .badges { position: absolute; right: 4px; bottom: 4px; display: flex; gap: var(--space-hair); }
 .badges .badge { position: static; }
 .adbar .badges { position: static; }
@@ -124,7 +133,8 @@
   /* ruhig wie die Woche: getönt mit Farbkante links */
   background: var(--ev-bg); border: 0; border-left: var(--stripe) solid var(--c); color: var(--evtext);
 }
-.mchip .mt { flex: none; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
+/* Uhrzeit leichter und enger als der Titel – sonst wirkt jeder Eintrag wie zwei gleich schwere Zeilen (vor 0.5 war sie 10 px) */
+.mchip .mt { flex: none; font-size: var(--fs-xs); line-height: 1.05; font-weight: var(--fw-medium); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
 /* Titel darf zwei Zeilen haben, dann „…“ */
 .mchip .mtt { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .month.two-weeks { grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -134,7 +144,7 @@
 .month.two-weeks .mchip .mt { font-size: var(--fs-xs); }
 /* Mehrtaegige Termine: Balken ueber den Kacheln einer Woche (--bar = Hoehe + Abstand, --dlab = Hoehe der Tageszahl) */
 /* --dlab = Innenabstand + Tageszahl (28px) + Abstand */
-.month { --bar: 21px; --dlab: 37px; }
+.month { --bar: 21px; --dlab: 38px; }
 .month.two-weeks { --bar: 25px; --dlab: 40px; }
 .mbar-space { flex: none; height: calc(var(--n) * var(--bar)); }
 .mbar {
@@ -151,6 +161,8 @@
 .month:has(.mline) .mcell { gap: var(--space-xs); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mmore { flex: none; font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-bold); padding-left: var(--space-xs); line-height: 16px; }
+/* Kein Termin passt unter die Balken: „+N“ neben die Tageszahl statt unten abgeschnitten */
+.mmore.top { position: absolute; top: var(--space-sm); left: 40px; line-height: 28px; padding-left: 0; }
 
 /* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
 .cal-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }

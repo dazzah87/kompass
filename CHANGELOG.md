@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Monat:** Uhrzeit in den Einträgen leichter gesetzt (wie vor dem Designsystem ruhiger als der Titel). Passt unter vielen mehrtägigen Balken kein Eintrag mehr, steht „+N“ neben der Tageszahl statt unten abgeschnitten.
+- **Woche:** Vergangener Termin über einem anderen ist ganz grau, auch die Uhrzeit. 1-Stunden-Termine zeigen auch bei „Kompakt“ die Uhrzeit über dem Titel.
+
 ## 0.5.0 – 2026-12-10
 
 ### Aus dem Audit vor 0.5

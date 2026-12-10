@@ -44,7 +44,7 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
         <span className="bm">{when}{rep}</span>
       </> : (
         <span className="tx">
-          {/* echtes Leerzeichen: ohne es ist „16:00Weihnachtshaus“ ein einziges Wort, das Safari 16 nicht umbricht, sondern abschneidet */}
+          {/* echtes Leerzeichen: ohne es ist „16:00Adventsmarktbesuch“ ein einziges Wort, das Safari 16 nicht umbricht, sondern abschneidet */}
           <span className="bm">{when}{rep}</span>{' '}
           <span className="bt">{p.e.title}</span>
           {!drag && <Badges e={p.e} members={members} inline />}

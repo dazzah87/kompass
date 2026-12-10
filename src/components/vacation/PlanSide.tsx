@@ -1,5 +1,5 @@
 // Rechts neben den Ferien: wie viele Ferientage noch ohne Elternteil sind (je Ferien ein Balken), darunter Brückentage,
-// Geburtstage und Urlaube außerhalb der Ferien, unten die Legende der Farben.
+// Geburtstage und Urlaube außerhalb der Ferien – ohne Legende (die Farben erklären die Karten selbst: Personenfarbe, grün = beide, rot gestreift = niemand).
 import { Cake, Plane } from 'lucide-react';
 import type { Member } from '../../../shared/types';
 import type { PlanDay } from '../../../shared/vacation';
@@ -44,16 +44,6 @@ export function PlanSide({ feed, cares, days, members, parents, add }: {
         <h3>Weitere Urlaube</h3>
         {trips.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot" style={cssVars({ '--c': color(t.memberIds) })}><Plane size={16} /></i><span><b>{t.title}</b><br /><small>{dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</small></span></p>)}
       </section>}
-      <section className="side-sec">
-        <h3>Legende</h3>
-        <div className="plan-legend">
-          {parents.length > 1 && <span><i className="all" />beide frei</span>}
-          {parents.map((p) => <span key={p.id}><i className="one" style={cssVars({ '--c': p.color })} />{p.name}</span>)}
-          {parents.length > 0 && <span><i className="none" />niemand frei</span>}
-          <span><i className="hol" />Feiertag</span>
-          {bridges.length > 0 && <span><i className="take" />Brückentag</span>}
-        </div>
-      </section>
     </aside>
   );
 }

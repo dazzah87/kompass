@@ -157,6 +157,6 @@ test.describe('Urlaubsansicht', () => {
     await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.feed-month').first()).toBeVisible();
     await expect(page.locator('.plan-side h3', { hasText: 'Ferienbetreuung' })).toBeVisible();
-    await expect(page.locator('.plan-side h3', { hasText: 'Legende' })).toBeVisible();
+    await expect(page.locator('.plan-side h3', { hasText: 'Legende' })).toHaveCount(0); // bewusst ohne Legende
   });
 });

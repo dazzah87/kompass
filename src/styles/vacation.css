@@ -26,7 +26,6 @@
 .y-legend { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); }
 .y-legend .yd { display: inline-block; width: 16px; height: 16px; line-height: 16px; vertical-align: -3px; margin-right: var(--space-xs); }
 
-/* Abschnitts-Köpfe rechts: Symbol in der Legenden-Farbe, Titel groß, Anzahl rechts */
 
 /* iPhone: alles untereinander, eine Bildlaufleiste */
 @media (max-width: 760px) {
@@ -114,16 +113,16 @@
  border-radius: var(--radius-sm); display: grid; place-items: center; font-style: normal; font-size: var(--fs-sm); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
 .mini-cal .out { visibility: hidden; }
 .mini-cal.week .out { visibility: visible; color: var(--muted); font-weight: var(--fw-semibold); }
-.mini-cal .all, .care-strip .all, .plan-legend .all { background: var(--ok); color: var(--on-ok); }
-.mini-cal .one, .care-strip .one, .plan-legend .one { background: var(--c); color: #3a3f4a; }
-.mini-cal .none, .care-strip .none, .plan-legend .none { color: color-mix(in srgb, var(--danger) 85%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+.mini-cal .all, .care-strip .all { background: var(--ok); color: var(--on-ok); }
+.mini-cal .one, .care-strip .one { background: var(--c); color: #3a3f4a; }
+.mini-cal .none, .care-strip .none { color: color-mix(in srgb, var(--danger) 85%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 10%, var(--app)) 0 5px, color-mix(in srgb, var(--danger) 22%, var(--app)) 5px 10px); }
-.mini-cal .hol, .care-strip .hol, .plan-legend .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
+.mini-cal .hol, .care-strip .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
 .mini-cal .plain, .care-strip .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
 .mini-cal .we { background: var(--soft-2); color: var(--text); }
 .plan-side .who-pick { flex-wrap: nowrap; }
 .plan-side .who-pick .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-sm); }
-.mini-cal .take, .plan-legend .take { background: var(--pill); color: var(--pill-text); }
+.mini-cal .take { background: var(--pill); color: var(--pill-text); }
 
 .plan-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: var(--space-lg); font-size: var(--fs-sm); padding-bottom: var(--space-lg); }
 .plan-side section { display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -139,9 +138,6 @@
 .plan-bar b { text-align: right; }
 .plan-bar .open { color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
 .plan-bar .ok { color: var(--ok); }
-.plan-legend { display: flex; flex-direction: column; gap: var(--space-sm); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.plan-legend span { display: flex; align-items: center; gap: var(--space-sm); }
-.plan-legend i { width: 18px; height: 18px; border-radius: var(--radius-sm); flex: none; }
 @media (max-width: 1000px) { .plan { flex-direction: column; align-items: stretch; } .plan-side { width: auto; } }
 @media (max-width: 760px) {
   .plan { overflow: visible; }

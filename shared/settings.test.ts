@@ -79,8 +79,6 @@ describe('Datenschutz-Standards', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
     expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true });
-    // frühere Essensplaner-Einstellung: Schalter fällt weg, die Einkaufsliste übernimmt dessen Stand
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features).toEqual({ weather: false, vacation: false, shopping: true, contacts: false, school: true });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { vacation: true } }).features.weather).toBe(true);
@@ -120,7 +118,6 @@ describe('Stundenplan', () => {
     const off = mergeSettings(DEFAULT_SETTINGS, { features: { school: false } });
     expect(off.features.school).toBe(false);
     expect(mergeSettings(off, { features: { weather: true } }).features.school).toBe(false);
-    expect(normalizeSettings({ features: { mealPlanner: true } }).features.school).toBe(true);
     expect(normalizeSettings(off).features.school).toBe(false);
     expect(mergeSettings(DEFAULT_SETTINGS, { features: { school: 'nein' } }).features.school).toBe(true);
   });

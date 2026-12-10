@@ -2,6 +2,7 @@
 // Urlaube außerhalb der Ferien, Geburtstage – plus Kalenderwochen für die kleinen Kalender in den Karten.
 import type { Bridge, Trip } from './vacation.ts';
 import type { Care } from './vacationCare.ts';
+import type { Member } from './types.ts';
 import { addDay, mondayKey } from './zone.ts';
 
 export type FeedItem =
@@ -52,3 +53,10 @@ export function careLabel(c: Pick<Care, 'name' | 'from' | 'to'>, basis: 'school'
   const base = c.name.replace(/ferien$/i, '');
   return ({ Weihnachts: 'Weihnachten', Oster: 'Ostern', Pfingst: 'Pfingsten' } as Record<string, string>)[base] ?? base;
 }
+
+/** Wer reist: Namen, ohne Personen „Familie“ */
+export const tripWho = (members: Pick<Member, 'id' | 'name'>[], ids: string[]) =>
+  ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie';
+/** Farbe nur, wenn genau eine Person reist (sonst Familienfarbe) */
+export const tripColor = (members: Pick<Member, 'id' | 'color'>[], ids: string[]) =>
+  ids.length === 1 ? members.find((m) => m.id === ids[0])?.color : undefined;

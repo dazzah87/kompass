@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bridge, Trip } from './vacation.ts';
 import type { Care } from './vacationCare.ts';
-import { careLabel, careTitle, isoWeek, planFeed, weekRows } from './vacationFeed.ts';
+import { careLabel, careTitle, isoWeek, planFeed, tripColor, tripWho, weekRows } from './vacationFeed.ts';
 
 const care = (from: string, to: string): Care => ({ name: 'Sommerferien', from, to, days: [], open: 0, gaps: [] });
 const trip = (from: string, to: string): Trip => ({ title: 'Urlaub', from, to, days: 1, shared: true, memberIds: [], workdays: 1 });
@@ -54,5 +54,18 @@ describe('careTitle', () => {
   });
   it('Schulferien behalten ihren Namen', () => {
     expect(careTitle(c('Sommerferien'), 'school')).toBe('Sommerferien');
+  });
+});
+
+describe('Reise: wer und welche Farbe', () => {
+  const members = [{ id: 'a', name: 'Nutzer 1', color: '#94cafe' }, { id: 'b', name: 'Nutzer 2', color: '#a8e6cf' }];
+  it('Namen, ohne Personen „Familie“, Unbekanntes fällt weg', () => {
+    expect(tripWho(members, ['a', 'b'])).toBe('Nutzer 1, Nutzer 2');
+    expect(tripWho(members, [])).toBe('Familie');
+    expect(tripWho(members, ['a', 'x'])).toBe('Nutzer 1');
+  });
+  it('Farbe nur bei genau einer Person', () => {
+    expect(tripColor(members, ['b'])).toBe('#a8e6cf');
+    expect(tripColor(members, ['a', 'b'])).toBeUndefined();
   });
 });

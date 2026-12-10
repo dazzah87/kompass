@@ -88,7 +88,7 @@ Schritt für Schritt, mit Tailscale (https für iPad und iPhones) und Umzug vom 
 
 ```bash
 brew install node                                   # einmalig (Node 22.18 oder neuer, empfohlen: 26 LTS)
-git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass   # privates Repository: vorher gh auth login
+git clone https://github.com/dazzah87/kompass.git ~/Developer/Kompass
 cd ~/Developer/Kompass
 npm install && npm run build
 npm run service:install                             # startet Kompass dauerhaft im Hintergrund

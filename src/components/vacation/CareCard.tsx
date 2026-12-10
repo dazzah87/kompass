@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import type { Care, CareGap } from '../../../shared/vacationCare';
 import type { Member } from '../../../shared/types';
 import type { PlanDay, Trip } from '../../../shared/vacation';
-import { careTitle, isoWeek, weekRows } from '../../../shared/vacationFeed';
+import { careTitle, isoWeek, tripColor, tripWho, weekRows } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
 import { dm, n, range, type AddFor, WhoPick } from './planParts';
 
@@ -50,8 +50,6 @@ export function CareCard({ c, basis, trips, days, parents, members, add, initial
   c: Care; basis: 'school' | 'kita'; trips: Trip[]; days: Map<string, PlanDay>; parents: Member[]; members: Member[]; add: AddFor; initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
-  const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie');
-  const color = (ids: string[]) => (ids.length === 1 ? members.find((m) => m.id === ids[0])?.color : undefined);
   const gaps = parents.length ? c.gaps : [];
   return (
     <article className={`feed-card care${open ? ' open' : ''}`}>
@@ -67,7 +65,7 @@ export function CareCard({ c, basis, trips, days, parents, members, add, initial
           <Cal c={c} days={days} parents={parents} />
           {trips.length > 0 && (
             <div className="care-trips">
-              {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{who(t.memberIds)} ({dm(t.from)}–{dm(t.to)})</span>)}
+              {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': tripColor(members, t.memberIds) })} />{tripWho(members, t.memberIds)} ({dm(t.from)}–{dm(t.to)})</span>)}
             </div>
           )}
         </div>

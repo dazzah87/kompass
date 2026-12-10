@@ -1,8 +1,8 @@
 // Zwölf kleine Monate: Wochenende, Feiertage, Schulferien, Urlaub und Geburtstage auf einen Blick (nur ansehen).
 import type { PlanDay } from '../../../shared/vacation';
 import { addDay, weekday } from '../../../shared/zone';
+import { MONTHS } from './planParts';
 
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /** Ein Tag als Klassen: Reihenfolge = was am meisten zählt, bekommt die Fläche (Urlaub > Feiertag > Ferien) */

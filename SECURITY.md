@@ -3,11 +3,9 @@
 Kompass speichert Familiendaten (Termine, Fotos, Passwort-Hashes, Kalender-Zugänge). Sicherheitsprobleme nehmen wir ernst.
 
 ## Lücke melden
-- **Solange das Repository privat ist:** ein Issue mit dem Titel-Anfang `[Sicherheit]` anlegen – das sehen nur Personen mit Zugriff aufs Repository.
-- **Sobald es öffentlich ist:** bitte **nicht** als öffentliches Issue, sondern privat über GitHub: **Security → Report a vulnerability**
-  („Private vulnerability reporting“, wird beim Veröffentlichen eingeschaltet – siehe [docs/BACKLOG.md](docs/BACKLOG.md)).
+Bitte **nicht** als öffentliches Issue, sondern privat über GitHub: **Security → Report a vulnerability** („Private vulnerability reporting“).
 
-Hilfreich: betroffene Version (steht unter Einstellungen, z. B. „Version 0.4.0 (abc1234)“), Schritte zum Nachstellen, mögliche Auswirkung.
+Hilfreich: betroffene Version (steht unter Einstellungen, z. B. „Version 0.5.0 (abc1234)“), Schritte zum Nachstellen, mögliche Auswirkung.
 Keine echten Namen, Termine, Kalender-Links oder Tokens mitschicken. Wir antworten so bald wie möglich und nennen dich auf Wunsch nach der Behebung.
 
 ## Unterstützte Version

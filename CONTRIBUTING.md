@@ -3,7 +3,7 @@
 Danke fürs Interesse! Kompass ist ein kleines, selbst gehostetes Familienprojekt – Ideen, Fehlermeldungen und Pull Requests sind willkommen.
 
 ## Fehler melden oder Wunsch äußern
-Über **Issues → New issue** (Vorlagen „Fehler“ bzw. „Wunsch“). Das Repository ist derzeit privat – mitmachen können nur eingeladene Personen. Bitte **keine echten Namen, Termine, Kalender-Links oder Tokens** in Issues, Screenshots oder Logs – Beispiele mit „Nutzer 1“.
+Über **Issues → New issue** (Vorlagen „Fehler“ bzw. „Wunsch“). Bitte **keine echten Namen, Termine, Kalender-Links oder Tokens** in Issues, Screenshots oder Logs – Beispiele mit „Nutzer 1“.
 Sicherheitslücken bitte **nicht** öffentlich, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 ## Entwickeln

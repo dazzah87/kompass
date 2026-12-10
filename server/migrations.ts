@@ -18,7 +18,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
   22: () => {},
   // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
-  // Schalter – wer den Essensplaner an hatte, behält die Liste (normalizeSettings übernimmt dessen Stand).
+  // Schalter – wer den Essensplaner an hatte, behält die Liste (Schritt 48 übernimmt dessen Stand).
   23: () => {},
   // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
   24: () => {},

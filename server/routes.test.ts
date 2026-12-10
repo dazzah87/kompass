@@ -1,4 +1,4 @@
-// API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Essen, Suche) ueber die echte App.
+// API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Suche) ueber die echte App.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from './store';
 import { maintainTodos } from './todoMaintenance.ts';
@@ -194,7 +194,6 @@ describe('Suche', () => {
     await send('POST', '/todos', { title: 'Soße kaufen', list: 'shopping' });
     const r = (await get('/search?q=sosse spatzle')).json;
     expect(r.todos).toHaveLength(1);
-    expect(r.meals).toBeUndefined();
   });
 });
 

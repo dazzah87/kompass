@@ -3,7 +3,7 @@
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Allgemein → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
-import { bridges, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
+import { bridges, careBlocks, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
 import { careGivers, holidayCare } from '../../../shared/vacationCare';
 import { planFeed } from '../../../shared/vacationFeed';
 import { addDay } from '../../../shared/zone';
@@ -40,7 +40,7 @@ export function VacationView() {
   const parents = useMemo(() => careGivers(members, today), [members, today]);
   // Kita-Kind: Betreuung nach den Schließzeiten (Termine „Kita geschlossen“), sonst nach den Schulferien
   const basis = plan.kita.length ? 'kita' : 'school';
-  const cares = useMemo(() => holidayCare(plan.days, basis === 'kita' ? plan.kita : plan.blocks, parents.map((m) => m.id)), [plan, parents, basis]);
+  const cares = useMemo(() => holidayCare(plan.days, careBlocks(plan.kita, plan.blocks), parents.map((m) => m.id)), [plan, parents]);
   const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
   const add = addFor && ((a: string, b: string) => addFor(a, b));
@@ -78,7 +78,7 @@ export function VacationView() {
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
       </> : (
-        <PlanList feed={feed} cares={cares} basis={basis} school={plan.blocks} days={plan.days} members={members} parents={parents} add={addFor} />
+        <PlanList feed={feed} cares={cares} basis={basis} days={plan.days} members={members} parents={parents} add={addFor} />
       )}
     </div>
   );

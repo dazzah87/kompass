@@ -7,7 +7,7 @@ import type { Member } from './types.ts';
 
 export interface CareDay { day: string; /** Eltern mit Urlaub an diesem Tag */ free: string[] }
 export interface CareGap { from: string; to: string; days: number; /** Elternteil, das diese Lücke übernehmen könnte */ suggest: string | null }
-export interface Care { name: string; from: string; to: string; days: CareDay[]; open: number; gaps: CareGap[] }
+export interface Care { name: string; from: string; to: string; kita?: boolean; days: CareDay[]; open: number; gaps: CareGap[] }
 
 const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
 /** Urlaub der ganzen Familie (niemand gewählt) zählt für alle Eltern */
@@ -34,7 +34,7 @@ export function holidayCare(days: Map<string, PlanDay>, blocks: Block[], parentI
       g.suggest = id;
       if (id) load.set(id, load.get(id)! + g.days);
     }
-    return { name: b.name, from: b.from, to: b.to, days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
+    return { name: b.name, from: b.from, to: b.to, ...(b.kita ? { kita: true } : {}), days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
   });
 }
 

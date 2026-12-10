@@ -1,15 +1,15 @@
 // Seite „Planen“: links die Ferien nach Datum (je Monat eine Überschrift) mit Betreuung,
 // rechts der Überblick und die kurzen Hinweise – Brückentage, Geburtstage, Urlaube außerhalb der Ferien. Eintragen nur für Eltern.
 import type { Member } from '../../../shared/types';
-import type { Block, PlanDay } from '../../../shared/vacation';
+import type { PlanDay } from '../../../shared/vacation';
 import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { CareCard } from './CareCard';
 import { PlanSide } from './PlanSide';
 import { DateCol, MONTHS, type AddFor } from './planParts';
 
-export function PlanList({ feed, cares, basis, school, days, members, parents, add }: {
-  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; school: Block[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
+export function PlanList({ feed, cares, basis, days, members, parents, add }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
 }) {
   let month = '';
   // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
@@ -18,7 +18,7 @@ export function PlanList({ feed, cares, basis, school, days, members, parents, a
     <div className="plan">
       <div className="plan-feed">
         <p className="hint plan-basis">{basis === 'kita'
-          ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“).'
+          ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“), danach nach den Schulferien.'
           : 'Betreuung nach den Schulferien. Kind in der Kita? Schließzeiten als ganztägigen Termin „Kita geschlossen“ eintragen – dann zählen diese.'}</p>
         {cares.length === 0 && <p className="hint">{basis === 'kita' ? 'Keine Kita-Schließzeiten in diesem Zeitraum.' : 'Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.'}</p>}
         {feed.map((it) => {
@@ -31,13 +31,13 @@ export function PlanList({ feed, cares, basis, school, days, members, parents, a
               {head}
               <div className="feed-row">
                 <DateCol day={it.day} />
-                <CareCard c={it.care} basis={basis} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
+                <CareCard c={it.care} basis={it.care.kita ? 'kita' : 'school'} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
               </div>
             </section>
           );
         })}
       </div>
-      <PlanSide feed={feed} cares={cares} basis={basis} school={school} days={days} members={members} parents={parents} />
+      <PlanSide feed={feed} cares={cares} basis={basis} days={days} members={members} parents={parents} />
     </div>
   );
 }

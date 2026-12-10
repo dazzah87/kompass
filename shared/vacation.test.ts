@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bridges, daysOf, isKitaClosed, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips, vacationUsed } from './vacation';
+import { bridges, careBlocks, daysOf, isKitaClosed, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips, vacationUsed } from './vacation';
 
 type E = Parameters<typeof planDays>[0][number];
 const ev = (over: Partial<E>): E => ({ title: 'X', start: '2027-05-01', end: '2027-05-02', allDay: true, origin: 'local', memberIds: [], ...over });
@@ -126,5 +126,15 @@ describe('Urlaubstage je Elternteil', () => {
     expect(vacationUsed(events, 'a', 2027)).toBe(9);
     expect(vacationUsed(events, 'b', 2027)).toBe(6);
     expect(vacationUsed(events, 'b', 2028)).toBe(1); // Sa 1.1./So 2.1. frei, Mo 3.1. Urlaub, 4.1. = Ende (ausschließlich)
+  });
+});
+
+describe('careBlocks', () => {
+  const b = (name: string, from: string, to: string, kita = false) => ({ name, from, to, workdays: 1, covered: 0, ...(kita ? { kita: true } : {}) });
+  it('erst Kita-Schließzeiten, danach nur Schulferien nach der letzten Schließzeit', () => {
+    const kita = [b('Kita geschlossen', '2027-05-07', '2027-05-07', true), b('Kita geschlossen', '2027-07-26', '2027-08-15', true)];
+    const school = [b('Osterferien', '2027-03-22', '2027-04-02'), b('Sommerferien', '2027-07-08', '2027-08-20'), b('Herbstferien', '2027-10-11', '2027-10-23')];
+    expect(careBlocks(kita, school).map((x) => x.name)).toEqual(['Kita geschlossen', 'Kita geschlossen', 'Herbstferien']);
+    expect(careBlocks([], school)).toHaveLength(3);
   });
 });

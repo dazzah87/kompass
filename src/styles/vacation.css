@@ -103,7 +103,7 @@
   background: color-mix(in srgb, var(--danger) 12%, var(--app)); color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
 .care-done { color: var(--ok); font-weight: var(--fw-bold); }
 .who-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.who-pick .btn, .bridge-body > .btn { min-height: 44px; }
+.who-pick .btn { min-height: 44px; }
 
 /* Kleiner Kalender in den Karten: Ferien Mo–Fr (Zeile = Kalenderwoche), Brückentag Mo–So */
 .mini-cal { --cell: 44px; flex: none; display: grid; grid-template-columns: 40px repeat(5, var(--cell)); gap: var(--space-xs); }
@@ -121,8 +121,6 @@
 .mini-cal .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
 .mini-cal .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
 .mini-cal .we { background: var(--soft-2); color: var(--text); }
-.plan-side .who-pick { flex-wrap: nowrap; }
-.plan-side .who-pick .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-sm); }
 .mini-cal .take { background: var(--pill); color: var(--pill-text); }
 
 .plan-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: var(--space-lg); font-size: var(--fs-sm); padding-bottom: var(--space-lg); }

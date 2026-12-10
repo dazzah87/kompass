@@ -2,6 +2,8 @@
 // der Eltern. Lücken = Arbeitstage ohne Elternteil im Urlaub; Vorschlag = wer in diesen Ferien bisher weniger übernimmt.
 import type { Block, PlanDay } from './vacation.ts';
 import { addDay } from './zone.ts';
+import { isKidAmong } from './timetable.ts';
+import type { Member } from './types.ts';
 
 export interface CareDay { day: string; /** Eltern mit Urlaub an diesem Tag */ free: string[] }
 export interface CareGap { from: string; to: string; days: number; /** Elternteil, das diese Lücke übernehmen könnte */ suggest: string | null }
@@ -34,4 +36,10 @@ export function holidayCare(days: Map<string, PlanDay>, blocks: Block[], parentI
     }
     return { name: b.name, from: b.from, to: b.to, days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
   });
+}
+
+/** Wer betreut: Eltern = Personen mit eigenem Login; hat niemand einen Login, alle Erwachsenen (keine Kinder, keine Verwandten) */
+export function careGivers<T extends Pick<Member, 'parent' | 'birthday' | 'relative'>>(members: readonly T[], today: string): T[] {
+  const parents = members.filter((m) => m.parent);
+  return parents.length ? parents : members.filter((m) => !m.relative && !isKidAmong(m, members, today));
 }

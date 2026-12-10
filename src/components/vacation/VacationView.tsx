@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { bridges, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
-import { holidayCare } from '../../../shared/vacationCare';
+import { careGivers, holidayCare } from '../../../shared/vacationCare';
 import { planFeed } from '../../../shared/vacationFeed';
 import { addDay } from '../../../shared/zone';
 import { useApp } from '../../ctx';
@@ -37,7 +37,7 @@ export function VacationView() {
       blocks: schoolBlocks(days).filter((s) => s.to >= upcoming), birthdays,
     };
   }, [events.data, from, to, today]);
-  const parents = useMemo(() => members.filter((m) => m.parent), [members]);
+  const parents = useMemo(() => careGivers(members, today), [members, today]);
   const cares = useMemo(() => holidayCare(plan.days, plan.blocks, parents.map((m) => m.id)), [plan, parents]);
   const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
   const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;

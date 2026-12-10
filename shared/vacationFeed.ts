@@ -15,13 +15,13 @@ export type FeedItem =
 
 const overlaps = (t: Pick<Trip, 'from' | 'to'>, c: Care) => t.from <= c.to && t.to >= c.from;
 
-/** Nach Datum sortiert; Urlaube, die in Ferien fallen, stehen in deren Karte statt einzeln */
+/** Nach Datum sortiert; Urlaube, die in Ferien fallen, stehen in deren Karte statt einzeln (nicht in reinen Übersichts-Ferien) */
 export function planFeed(cares: Care[], bridges: Bridge[], trips: Trip[], birthdays: [string, string[]][], business: AwayTrip[] = [], both: BothAway[] = []): FeedItem[] {
   const items: FeedItem[] = [
     ...cares.map((c) => ({ kind: 'care' as const, day: c.from, care: c, trips: trips.filter((t) => overlaps(t, c)), business: business.filter((t) => overlaps(t, c)) })),
     ...both.map((b) => ({ kind: 'away' as const, day: b.from, away: b })),
     ...bridges.map((b) => ({ kind: 'bridge' as const, day: b.take[0]!, bridge: b })),
-    ...trips.filter((t) => !cares.some((c) => overlaps(t, c))).map((t) => ({ kind: 'trip' as const, day: t.from, trip: t })),
+    ...trips.filter((t) => !cares.some((c) => !c.info && overlaps(t, c))).map((t) => ({ kind: 'trip' as const, day: t.from, trip: t })),
     ...birthdays.map(([day, names]) => ({ kind: 'birthday' as const, day, names })),
   ];
   return items.sort((a, b) => a.day.localeCompare(b.day));

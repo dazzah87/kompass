@@ -112,7 +112,10 @@ export function bridges(days: Map<string, PlanDay>): Bridge[] {
   return out;
 }
 
-export interface Block { name: string; from: string; to: string; workdays: number; covered: number; /** Kita-Schließzeit statt Schulferien */ kita?: boolean }
+export interface Block {
+  name: string; from: string; to: string; workdays: number; covered: number; /** Kita-Schließzeit statt Schulferien */ kita?: boolean;
+  /** Schulferien, während das Kind noch in die Kita geht: nur zur Übersicht, ohne Betreuung */ info?: boolean;
+}
 
 /** Schulferien (oder mit by = 'kita' die Kita-Schließzeiten) als Abschnitte: wie viele Arbeitstage, wie viele davon mit (irgendeinem) Urlaub – hilft, Betreuung zu planen */
 export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' = 'school'): Block[] {
@@ -128,10 +131,17 @@ export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' =
   return out;
 }
 
-/** Betreuung planen: erst die Kita-Schließzeiten, danach (Kind kommt in die Schule) die Schulferien nach der letzten Schließzeit */
-export function careBlocks(kita: Block[], school: Block[]): Block[] {
-  const last = kita.reduce((a, b) => (b.to > a ? b.to : a), '');
-  return [...kita, ...school.filter((s) => s.from > last)];
+/** Betreuung planen: Kita-Schließzeiten und Schulferien. Schulferien, die nicht nach der letzten Schließzeit beginnen
+ *  (Kind geht noch in die Kita), bleiben zur Übersicht stehen (info), zählen aber nicht. kitaUntil = letzter bekannter
+ *  Schließtag auch hinter dem sichtbaren Zeitraum – sonst hinge das Ergebnis vom Blättern ab. */
+export function careBlocks(kita: Block[], school: Block[], kitaUntil = ''): Block[] {
+  const last = kita.reduce((a, b) => (b.to > a ? b.to : a), kitaUntil);
+  return [...kita, ...school.map((s) => (s.from > last ? s : { ...s, info: true }))].sort((a, b) => a.from.localeCompare(b.from));
+}
+
+/** Letzter Tag mit „Kita geschlossen“ unter den Terminen ('' = keiner) */
+export function lastKitaDay(events: Ev[]): string {
+  return events.filter(isKitaClosed).flatMap((e) => daysOf(e)).reduce((a, d) => (d > a ? d : a), '');
 }
 
 export interface Trip { title: string; from: string; to: string; days: number; shared: boolean; memberIds: string[]; workdays: number }

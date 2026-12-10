@@ -15,12 +15,12 @@ export function PlanList({ feed, cares, basis, days, members, parents, business,
 }) {
   let month = '';
   // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
-  const first = parents.length ? cares.find((c) => c.open > 0)?.from : cares[0]?.from;
+  const first = parents.length ? cares.find((c) => c.open > 0)?.from : cares.find((c) => !c.info)?.from;
   return (
     <div className="plan">
       <div className="plan-feed">
         <p className="hint plan-basis">{basis === 'kita'
-          ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“), danach nach den Schulferien.'
+          ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“). Schulferien stehen zur Übersicht dabei und zählen erst nach der letzten Schließzeit.'
           : 'Betreuung nach den Schulferien. Kind in der Kita? Schließzeiten als ganztägigen Termin „Kita geschlossen“ eintragen – dann zählen diese.'}</p>
         {cares.length === 0 && <p className="hint">{basis === 'kita' ? 'Keine Kita-Schließzeiten in diesem Zeitraum.' : 'Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.'}</p>}
         {feed.map((it) => {

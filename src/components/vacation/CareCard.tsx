@@ -55,6 +55,15 @@ export function CareCard({ c, basis, trips, business = [], days, parents, member
 }) {
   const [open, setOpen] = useState(initialOpen);
   const gaps = parents.length ? c.gaps : [];
+  // Schulferien während der Kita-Zeit: nur Kopf mit „Kita offen“, nichts zu planen
+  if (c.info) return (
+    <article className="feed-card care info">
+      <header>
+        <h3><span title={c.name}>{c.name}</span> <small>{dm(c.from)}–{dm(c.to)}</small></h3>
+        <span className="care-badge info">Kita offen</span>
+      </header>
+    </article>
+  );
   return (
     <article className={`feed-card care${open ? ' open' : ''}`}>
       <header>

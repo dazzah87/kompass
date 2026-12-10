@@ -11,7 +11,7 @@ export interface CareGap {
   /** Eltern auf Dienstreise in dieser Lücke (Titel der Reise); blocked = an allen Tagen der Lücke weg */
   away: { id: string; title: string }[]; blocked: string[];
 }
-export interface Care { name: string; from: string; to: string; kita?: boolean; days: CareDay[]; open: number; gaps: CareGap[] }
+export interface Care { name: string; from: string; to: string; kita?: boolean; /** nur zur Übersicht (Kita offen) */ info?: boolean; days: CareDay[]; open: number; gaps: CareGap[] }
 
 const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
 const awayOn = (p: PlanDay | undefined, id: string) => Boolean(p?.away.some((a) => a.memberIds.includes(id)));
@@ -30,7 +30,7 @@ export function holidayCare(days: Map<string, PlanDay>, blocks: Block[], parentI
     const load = new Map(parentIds.map((id) => [id, list.filter((c) => c.free.includes(id)).length]));
     const gaps: CareGap[] = [];
     list.forEach((c, i) => {
-      if (c.free.length) return;
+      if (c.free.length || b.info) return;
       const last = gaps[gaps.length - 1];
       if (last && i > 0 && !list[i - 1]!.free.length) { last.to = c.day; last.days++; } else gaps.push({ from: c.day, to: c.day, days: 1, suggest: null, away: [], blocked: [] });
     });
@@ -40,7 +40,7 @@ export function holidayCare(days: Map<string, PlanDay>, blocks: Block[], parentI
       g.suggest = id;
       if (id) load.set(id, load.get(id)! + g.days);
     }
-    return { name: b.name, from: b.from, to: b.to, ...(b.kita ? { kita: true } : {}), days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
+    return { name: b.name, from: b.from, to: b.to, ...(b.kita ? { kita: true } : {}), ...(b.info ? { info: true } : {}), days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
   });
 }
 

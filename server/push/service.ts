@@ -3,13 +3,15 @@ import { dueReminders, eventWindow, forKids, LOOK_AHEAD_MS, reminderMessage } fr
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { todoPeople } from '../../shared/todos.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
+import { tripNoticeDue, tripNotices, type TripNotice } from '../../shared/tripNotice.ts';
+import { careGivers } from '../../shared/vacationCare.ts';
 import { addDay, zonedTime } from '../../shared/zone.ts';
 import { schoolFreeLocal } from '../../shared/schoolFree.ts';
 import { missedWindow, type Pause } from '../../shared/sleep.ts';
 import { getEvents } from '../calendar.ts';
-import { TZ } from '../config.ts';
+import { today, TZ } from '../config.ts';
 import { isFreeDay } from '../holidays.ts';
-import { kidIds } from '../people.ts';
+import { hasParentLogin, kidIds } from '../people.ts';
 import { getDb, save, saveLater } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
 import { hideUnused } from '../featureUse.ts';
@@ -40,7 +42,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   // aelteres als 15 Min. wird ohnehin nicht nachgeholt (nach langer Pause nicht Tage an Terminen laden)
   const { from, to } = eventWindow(last, now);
   let events: Awaited<ReturnType<typeof getEvents>>, due: ReturnType<typeof dueReminders>, todos: ReturnType<typeof dueTodoReminders>;
-  let weekly: typeof users, monday: string | null, week: typeof events;
+  let weekly: typeof users, monday: string | null, week: typeof events, trips: TripNotice[];
   const kids = kidIds();
   const missing: string[] = [];
   try {
@@ -56,6 +58,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
     monday = weekly[0] ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
     week = monday ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ))) : [];
+    trips = await tripsTomorrow(last, now, users, kids);
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
     if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
@@ -66,12 +69,23 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo, forKids(todoPeople(d.todo), kids, db.members)), true)),
   ];
   if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
+  sends.push(...trips.map((t) => sendToUser(t.userId, t.message, true)));
   if (sends.length) save();
   await Promise.allSettled(sends);
   // Was da war, ist verschickt. Fehlte ein Kalender ganz (kein Zwischenstand, z. B. direkt nach einem Update), wären
   // seine Erinnerungen still ausgefallen: als Fehler der Prüfung melden (Hinweis am Zahnrad nach 5 Min.)
   if (missing.length) throw new Error(`Kalender nicht geladen, deren Erinnerungen fallen aus: ${[...new Set(missing)].join(', ')}`);
   return sends.length;
+}
+
+/** Täglich 18 Uhr: beginnt morgen eine Dienstreise eines Elternteils, Nachricht an die Eltern (shared/tripNotice.ts). Nur mit Kindern. */
+async function tripsTomorrow(last: number, now: number, users: Parameters<typeof tripNotices>[1], kids: ReadonlySet<string>): Promise<TripNotice[]> {
+  const tomorrow = kids.size ? tripNoticeDue(last, now, TZ) : null;
+  if (!tomorrow) return [];
+  const members = getDb().members;
+  const parents = careGivers(members.map((m) => ({ ...m, parent: hasParentLogin(m.id) })), today(now)).map((m) => m.id);
+  const events = await getEvents(new Date(zonedTime(tomorrow, '00:00', TZ)), new Date(zonedTime(addDay(tomorrow, 1), '00:00', TZ)));
+  return tripNotices(events, users, tomorrow, parents, members, TZ);
 }
 
 /** Zuletzt bemerkte Pause (Mac schlief, Dienst aus) – nur im Speicher; für den Hinweis in den Einstellungen */

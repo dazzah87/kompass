@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  # Auf main jeden Stand zu Ende prüfen (sonst bleibt mancher übernommene Stand ungeprüft); auf Zweigen zählt nur der neueste
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # Aelteste unterstuetzte (22.18+) und empfohlene Node-Version (26 LTS)
@@ -48,8 +49,10 @@ jobs:
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
   # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
   e2e:
-    # Teuerster Teil: nur für main (und von Hand) – auf Zweigen vorher lokal: npm run e2e. Ohne Bildvergleich (freiwillig, bilder.yml)
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    # Auch in jedem Pull Request (vor dem Übernehmen – „grün“ heißt dann wirklich alles), auf main und von Hand.
+    # Nicht beim Push auf Zweige: der Pull Request prüft denselben Stand. Öffentliches Repository: Actions-Minuten kosten nichts.
+    # Ohne Bildvergleich (freiwillig, bilder.yml)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

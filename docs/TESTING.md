@@ -99,12 +99,12 @@ npm run e2e                        # baut die App und testet
 
 ## CI
 
-GitHub Actions führt drei Jobs aus: `check` (wie oben, Node 22 und 26), `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt) und `docker`.
+GitHub Actions führt drei Jobs aus (öffentliches Repository: Minuten kosten nichts): `check` (wie oben, Node 22 und 26), `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt) und `docker`.
 
 Sparsam mit Actions-Minuten (`.github/workflows/check.yml`):
 - Push oder Pull Request, der **nur Doku** ändert (`*.md`, `docs/`), startet keinen Lauf.
-- Ein neuer Push bricht den noch laufenden Lauf desselben Zweigs ab.
-- **Browser-Tests (`e2e`) laufen nur auf `main`** sowie bei „Run workflow“. Auf einem Zweig daher vorher lokal `npm run e2e` (mit `TZ=Europe/Berlin`, wie in GitHub).
+- Ein neuer Push bricht den noch laufenden Lauf desselben Zweigs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
+- **Browser-Tests (`e2e`) laufen in jedem Pull Request**, auf `main` und bei „Run workflow“, nicht beim bloßen Push auf einen Zweig. Ein PR ist also erst grün, wenn auch sie bestanden sind – erst dann übernehmen.
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine. Dependabot schlägt wöchentlich Updates vor.
 

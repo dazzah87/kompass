@@ -79,7 +79,7 @@ describe('npm run service:install (Linux)', () => {
     const backup = join(root, 'sicherung'); mkdirSync(backup);
     writeFileSync(join(work, '.env'), `BACKUP_DIR=${backup}\n`);
     expect(run().code).toBe(0);
-    expect(unit()).toMatch(new RegExp(`^ReadWritePaths=${join(work, 'data')} ${backup}$`, 'm'));
+    expect(unit()).toMatch(new RegExp(`^ReadWritePaths=${join(work, 'data')} -${backup}$`, 'm')); // „-“: fehlt der Ordner später, startet Kompass trotzdem (Hinweis statt Ausfall)
   });
 
   it('BACKUP_DIR fehlt oder ist relativ ⇒ klare Meldung, kein Dienst', () => {

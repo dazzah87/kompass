@@ -119,3 +119,19 @@ Danach `npm run service:install`. Der Ordner liegt noch auf demselben Server –
 ```
 
 `sicherung` ist ein eigener Nutzer auf dem Server, der den Ordner nur lesen darf – nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+
+## Notfall – kurz
+
+Alle Befehle als root im Ordner `/opt/kompass`.
+
+| Was passiert | Was tun |
+| --- | --- |
+| Kompass antwortet nicht | `npm run service:status` zeigt, ob der Dienst läuft. Hat systemd nach zehn Fehlstarts aufgegeben: Ursache im Protokoll (`tail -50 /var/log/kompass/server.log`), dann `npm run service:start`. |
+| „Kann db.json nicht speichern“ | Meist ist die Platte voll (`df -h /opt/kompass`). Platz schaffen (Seedbox: alte Downloads), dann speichert Kompass von selbst wieder – Änderungen bleiben bis dahin im Speicher, also den Dienst nicht neu starten. |
+| Update brach mittendrin ab (Strom, SSH weg) | `npm run update` erneut: Pakete aus `.update/` werden zurückgelegt, eine verwaiste Sperre wird erkannt. |
+| Update meldet „Kompass ist jetzt AUS“ | Die angezeigten Befehle ausführen (Datenstand zurücklegen, `npm run service:start`). |
+| Sicherung am zweiten Ort fehlt | Ordner (`BACKUP_DIR`) prüfen bzw. einhängen; Kompass läuft ohne ihn weiter und zeigt den Hinweis in den Einstellungen. |
+| Uhrzeiten stimmen nicht | `timedatectl` – Zeitabgleich muss an sein (`NTP service: active`). |
+| Daten kaputt oder versehentlich gelöscht | Probelauf `npm run restore -- --probe <Datei>`, dann `npm run restore -- <Datei>` (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
+
+Wo liegt `BACKUP_PASSWORD`? Nicht nur in `.env` auf dem Server – zusätzlich in einem Passwort-Manager, sonst ist die Sicherung am zweiten Ort nach einem Totalausfall wertlos.

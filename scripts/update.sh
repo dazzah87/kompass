@@ -165,7 +165,9 @@ main() {
   if [ -n "$copy" ]; then
     step "Datenstand von vor dem Update zurücklegen"
     bash scripts/service.sh stop || true
-    restore_copy "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+    restore_copy "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Kompass ist jetzt AUS.
+  Von Hand: npm run restore -- \"$copy\" und danach npm run service:start (beides im Ordner $(pwd)).
+  Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy "$install"; then
     cannot_save "$health" "Alte Version ${before:0:7} läuft wieder, kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
@@ -173,7 +175,9 @@ main() {
     echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."
     exit 2
   fi
-  fail "Auch die alte Version startet nicht mehr. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
+  fail "Auch die alte Version startet nicht mehr – Kompass ist jetzt AUS.
+  Zustand: npm run service:status · erneut starten: npm run service:start (im Ordner $(pwd)).
+  Bitte die Zeilen oben weitergeben (z. B. an Claude)."
 }
 
 main "$@"

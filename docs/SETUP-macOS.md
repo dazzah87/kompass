@@ -174,4 +174,4 @@ cd ~/Developer/Kompass && npm run restore -- --probe "<Pfad zur neuesten kompass
 ```
 
 Kommt „✔ Probelauf geklappt“ mit der richtigen Zahl an Personen und Fotos, ist die Sicherung in Ordnung. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
-Zusätzlich: Einstellungen → **Erweitert** → **Verwaltung** → **Daten & Sicherung** → JSON-Sicherung herunterladen.
+Zusätzlich: Einstellungen → **Erweitert** → **Verwaltung** → **Daten & Sicherung** → Daten exportieren (zum Ansehen, keine Sicherung zum Zurückspielen).

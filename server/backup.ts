@@ -79,9 +79,14 @@ function sameContent(a: string, b: string): boolean {
  *  bleibt keine halbe Sicherung liegen, die den Tag als „schon gesichert“ markiert. */
 function copySafely(from: string, to: string) {
   const tmp = `${to}.tmp`;
-  copyFileSync(from, tmp);
-  chmodSync(tmp, 0o600); // enthaelt Passwort-Hashes
-  renameSync(tmp, to);
+  try {
+    copyFileSync(from, tmp);
+    chmodSync(tmp, 0o600); // enthaelt Passwort-Hashes
+    renameSync(tmp, to);
+  } catch (e) {
+    try { rmSync(tmp, { force: true }); } catch { /* Grund steht schon in e */ } // halbe Kopie belegt sonst Platz
+    throw e;
+  }
 }
 
 /** Tageskopien (Name mit Datum), neueste zuerst. Kopien mit einem Datum nach heute entstehen nur bei falsch gehender
@@ -109,10 +114,14 @@ export function latestBackupAt(dataDir: string): string | null {
 }
 
 /** Neueste lesbare Sicherung (fuer eine defekte db.json) – oder null */
-export function latestReadableBackup(dataDir: string): { file: string; data: unknown } | null {
+export function latestReadableBackup(dataDir: string, usable: (data: unknown) => void = () => {}): { file: string; data: unknown } | null {
   for (const f of listBackups(dataDir)) {
     const file = join(backupDir(dataDir), f);
-    try { return { file, data: JSON.parse(readFileSync(file, 'utf8')) }; } catch { /* naechste probieren */ }
+    try {
+      const data: unknown = JSON.parse(readFileSync(file, 'utf8'));
+      usable(data); // wirft, wenn Kompass mit dieser Sicherung nicht starten könnte (z. B. Umwandlung scheitert)
+      return { file, data };
+    } catch (e) { console.warn(`[backup] Sicherung ${f} übersprungen: ${(e as Error).message}`); }
   }
   return null;
 }

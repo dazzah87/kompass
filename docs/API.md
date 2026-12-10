@@ -76,7 +76,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/search?q=…` | alle | `{events, todos}` |
 | GET | `/stream` | alle | Server-Sent Events: `hello` beim Start, `change` mit Bereich (`todos`, `events`, …), `ping` alle 25 s (Herzschlag) |
 | GET/POST/PATCH/DELETE | `/users[/:id]`, POST `/users/:id/revoke` | Admin | Logins |
-| GET | `/admin/export` | Admin | JSON-Sicherung (ohne Passwörter) |
+| GET | `/admin/export` | Admin | Datenexport als JSON (ohne Passwörter und Zugänge – keine Sicherung, Zurückspielen lehnt ihn ab) |
 
 **Ganztägige Termine**: `start`/`end` als `YYYY-MM-DD`, Ende **exklusiv** (ein Tag: `2026-12-24` bis `2026-12-25`). Sonst ISO-Zeitstempel.
 **Serien**: `repeat` = `none|daily|weekly|biweekly|monthly|yearly`, `repeatUntil` = `YYYY-MM-DD` (inklusive) oder `null`. `GET /events` liefert die einzelnen Vorkommen; das Feld `local` enthält die Serie. `pauseInHolidays: true` lässt Vorkommen in den Schulferien (eingestellte Bundesländer) weg.

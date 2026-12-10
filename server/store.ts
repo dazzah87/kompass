@@ -21,6 +21,11 @@ let timer: NodeJS.Timeout | null = null;
 let lazyTimer: NodeJS.Timeout | null = null;
 export let DATA_DIR = '';
 
+/** Stammt der Stand aus einer neueren Kompass-Version? (dann bricht der Start unten laut ab, statt älter zu laden) */
+function isNewer(raw: unknown): boolean {
+  try { assertNotNewer(raw); return false; } catch { return true; }
+}
+
 /** Laedt (oder erzeugt) die Datenbank. Tests uebergeben ein eigenes Verzeichnis. */
 export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
   restoredFrom = null;
@@ -32,10 +37,12 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
     try {
       raw = JSON.parse(readFileSync(dbFile, 'utf8'));
     } catch (e) {
-      const b = latestReadableBackup(DATA_DIR);
+      // Nur eine Sicherung, mit der Kompass wirklich starten kann: Umwandlung probeweise an einer Kopie – scheiterte sie erst
+      // nach dem Beiseitelegen, startete der nächste Versuch mit leerer Familie (und überschriebe alle Sicherungen)
+      const b = latestReadableBackup(DATA_DIR, (d) => { if (!isNewer(d)) migrate(structuredClone(d)); });
       // Ohne lesbare Sicherung NICHT leer starten und die Datei liegen lassen: sonst startet der nächste Versuch
       // (launchd) mit leerer Familie, die auch die Sicherung am zweiten Ort überschreiben würde
-      if (!b) throw new Error('db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)', { cause: e });
+      if (!b) throw new Error('db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/, mit der Kompass starten kann. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)', { cause: e });
       // Sicherung aus einer neueren Version: abbrechen, BEVOR die Datei beiseiteliegt – sonst startet der nächste Versuch leer
       assertNotNewer(b.data);
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
@@ -80,16 +87,23 @@ export const localBackupStatus = () => localBackupError;
 
 /** Sicherungen laufen nebenher: ihre Fehler landen nur im Log und stören Laden und Speichern nie */
 function backupQuietly() {
+  dailyQuietly();
+  void offsiteBackup(dbFile); // zweiter Ort, verschlüsselt, im Hintergrund (wenn BACKUP_DIR gesetzt) – Fehler nur im Status
+}
+function dailyQuietly() {
   try { dailyBackup(DATA_DIR, dbFile); localBackupError = null; } catch (e) {
-    console.error('Tägliche Sicherung fehlgeschlagen:', e);
+    // läuft vor jedem Speichern: derselbe Grund (volle Platte) nur einmal ins Protokoll, nicht bei jedem Versuch
+    if (localBackupError !== (e as Error).message) console.error('Tägliche Sicherung fehlgeschlagen:', e);
     localBackupError = (e as Error).message;
   }
-  void offsiteBackup(dbFile); // zweiter Ort, verschlüsselt, im Hintergrund (wenn BACKUP_DIR gesetzt) – Fehler nur im Status
 }
 
 /** Speichert sofort. Ein Fehler beendet den Dienst nicht: Meldung ins Log, neuer Versuch nach RETRY_SAVE_MS. */
 function persistNow(): boolean {
   if (lazyTimer) { clearTimeout(lazyTimer); lazyTimer = null; } // dieser Schreibvorgang nimmt den Status mit
+  // Tageskopie VOR dem ersten Schreiben des Tages: sie hält den Stand vor der ersten Änderung fest
+  // (sonst enthielte sie schon eine versehentliche Löschung vom Morgen); der zweite Ort folgt nach dem Schreiben
+  dailyQuietly();
   try {
     // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
     writeAtomic(dbFile, JSON.stringify(sealAccounts(db, secretKey(DATA_DIR))));
@@ -109,7 +123,7 @@ function persistNow(): boolean {
   }
   if (saveError) console.log('Speichern von db.json klappt wieder.');
   saveError = null;
-  backupQuietly();
+  void offsiteBackup(dbFile);
   return true;
 }
 

@@ -1,6 +1,6 @@
 // Hinweise am Zahnrad – fertig auf dem Server zusammengestellt: Kalender-Links und Konten (mit gespeichertem Grund),
 // Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage. Die App holt eine Liste statt fünf Abfragen.
-import { backupProblem, findProblems, type BackupStatus, type Problem } from '../shared/problems.ts';
+import { backupProblems, findProblems, saveProblem, type BackupStatus, type Problem } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
 import { TZ } from './config.ts';
@@ -23,15 +23,16 @@ export async function reminderHealth(): Promise<ReminderHealth> {
   return { sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, checkError: getCheckError() };
 }
 
-/** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server). Reihenfolge: Speichern/Sicherung,
+/** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server) – „kann nicht speichern“ für alle Eltern. Reihenfolge: Speichern/Sicherung,
  *  Erinnerungen, Ruhezustand, Ferien, Kalender. Schonfristen gelten ab `now` – die App fragt jede Minute neu. */
 export async function problemsFor(admin: boolean, now = Date.now()): Promise<Problem[]> {
   const db = getDb();
   const push = await reminderHealth();
-  const b = admin ? backupProblem(backupStatus(), now) : null;
+  const status = backupStatus();
+  const b = admin ? backupProblems(status, now) : status.saveError ? [saveProblem(null)] : [];
   const h = holidayProblem(holidayHealth(), now);
   return [
-    ...(b ? [b] : []), ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
+    ...b, ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
     ...findProblems(db.calendars, db.accounts, now),
   ];
 }

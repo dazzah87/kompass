@@ -53,14 +53,27 @@ export interface BackupStatus {
 /** Länger als das ohne neue Sicherung ⇒ Hinweis (gesichert wird täglich) */
 export const BACKUP_STALE_MS = 2 * 86_400_000;
 
-/** Speichern klappt nicht (immer) – sonst nur wenn eingerichtet: Fehler oder seit 2 Tagen keine neue Sicherung */
-export function backupProblem(s: BackupStatus | undefined, now = Date.now()): Problem | null {
-  if (s?.saveError) return { id: 'save', action: 'data', title: 'Kompass kann gerade nicht speichern', detail: `Änderungen gehen beim nächsten Neustart von Kompass verloren. Ursache: ${s.saveError}` };
-  if (s?.restoredFrom) return { id: 'restored', action: 'data', title: 'Daten aus einer Sicherung geladen', detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.` };
-  if (s?.localError) return { id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht', detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}` };
-  if (!s?.configured) return null;
-  if (!s.lastError && since(s.lastOkAt, now) < BACKUP_STALE_MS) return null;
-  return { id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' };
+/** Alle zutreffenden Hinweise zu Speichern und Sicherung (einer verdeckt nie die anderen): Speichern klappt nicht,
+ *  aus Sicherung geladen, tägliche Sicherung klappt nicht – und wenn eingerichtet: zweiter Ort mit Fehler oder seit 2 Tagen ohne neue Sicherung */
+export function backupProblems(s: BackupStatus | undefined, now = Date.now()): Problem[] {
+  const out: Problem[] = [];
+  if (s?.saveError) out.push(saveProblem(s.saveError));
+  if (s?.restoredFrom) out.push({ id: 'restored', action: 'data', title: 'Daten aus einer Sicherung geladen', detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.` });
+  if (s?.localError) out.push({ id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht', detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}` });
+  if (s?.configured && (s.lastError || since(s.lastOkAt, now) >= BACKUP_STALE_MS)) {
+    out.push({ id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' });
+  }
+  return out;
+}
+
+/** Der wichtigste Sicherungs-Hinweis (für die Kopfzeile eines Reiters) */
+export const backupProblem = (s: BackupStatus | undefined, now = Date.now()): Problem | null => backupProblems(s, now)[0] ?? null;
+
+/** Speichern klappt nicht: geht alle Eltern an (sie tragen sonst weiter ein); die Ursache nur für Verwalter */
+export function saveProblem(cause: string | null): Problem {
+  const detail = 'Änderungen gehen beim nächsten Neustart von Kompass verloren.';
+  return { id: 'save', action: cause ? 'data' : 'info', title: 'Kompass kann gerade nicht speichern',
+    detail: cause ? `${detail} Ursache: ${cause}` : `${detail} Bitte erst einmal nichts Neues eintragen und den Verwalter fragen.` };
 }
 
 export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[], now = Date.now()): Problem[] {

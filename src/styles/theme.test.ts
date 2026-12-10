@@ -159,6 +159,13 @@ describe.each(['light', 'dark', 'wood'])('Schrift auf Personenfarben, Thema %s',
   });
 });
 
+// Haken auf dem Ring in Personenfarbe (--cr): Weiß käme bei Gelb/Grün nur auf 2,1–3,2:1, dunkel (--on-person) auf ≥ 3,9:1
+it.each([['components.css', '.check'], ['kidday.css', '.kid-card.done::after']])('Haken in %s %s dunkel statt weiß', (name, sel) => {
+  const r = rule(file(name), sel);
+  expect(r).toMatch(/background:\s*var\(--cr\)|border:[^;]*var\(--cr\)/);
+  expect(/(?:^|[;{\s])color:\s*([^;]+);/.exec(r)?.[1]?.trim()).toBe('var(--on-person)');
+});
+
 it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
   const src = file('settings.css');
   const colors = [...src.matchAll(/\.prov\.(google|outlook|icloud|ics)\s*\{\s*background:\s*([^;]+);/g)].flatMap((m) => [...m[2]!.matchAll(/#[0-9a-f]{6}/gi)].map((c) => c[0]));

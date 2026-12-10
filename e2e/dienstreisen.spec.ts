@@ -61,6 +61,7 @@ test.describe('Dienstreisen', () => {
     await expect(both.locator('.away-line')).toHaveCount(2);
     const side = page.locator('.plan-side .side-sec', { hasText: 'Unterwegs' });
     for (const t of ['Dienstreise Berlin', 'Tagung Leipzig', 'DGP Kongress']) await expect(side).toContainText(t);
+    await expect(side.locator('small', { hasText: 'Nutzer' })).toHaveCount(0); // nur Datum, ohne Namen
     await page.screenshot({ path: 'test-results/dienstreisen-planen.png' });
   });
 });

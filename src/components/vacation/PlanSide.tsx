@@ -36,7 +36,7 @@ export function PlanSide({ feed, cares: all, basis, days, members, parents, busi
       </section>}
       {business.length > 0 && <section className="side-sec">
         <h3>Unterwegs</h3>
-        {business.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot biz" style={cssVars({ '--c': tripColor(members, t.memberIds) })}><Briefcase size={16} /></i><span><b>{t.title}</b><br /><small>{t.from === t.to ? dm(t.from) : `${dm(t.from)}–${dm(t.to)}`} · {tripWho(members, t.memberIds)}</small></span></p>)}
+        {business.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot biz" style={cssVars({ '--c': tripColor(members, t.memberIds) })}><Briefcase size={16} /></i><span><b>{t.title}</b><br /><small>{t.from === t.to ? dm(t.from) : `${dm(t.from)}–${dm(t.to)}`}</small></span></p>)}
       </section>}
       {bridges.length > 0 && <section className="side-sec">
         <h3>Brückentage</h3>

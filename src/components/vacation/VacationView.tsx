@@ -1,13 +1,15 @@
-// Urlaubsansicht: zwölf Monate auf einen Blick (Urlaube, Schulferien, Feiertage, Geburtstage) + Tipps zum Planen.
+// Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Schulferien, Feiertage, Geburtstage),
+// „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage (ohne Zählung von Urlaubstagen, siehe Backlog).
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Allgemein → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { bridges, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';
+import { holidayCare } from '../../../shared/vacationCare';
+import { planFeed } from '../../../shared/vacationFeed';
 import { addDay } from '../../../shared/zone';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { dayKey } from '../../lib/date';
-import { AllowanceCard } from './AllowanceCard';
 import { PlanList } from './PlanList';
 import { Legend, YearGrid } from './YearGrid';
 
@@ -16,6 +18,7 @@ const atNoon = (d: string) => new Date(`${d}T12:00:00`);
 export function VacationView() {
   const { members, canManage, openEvent, settings, go } = useApp();
   const [shift, setShift] = useState(0);
+  const [page, setPage] = useState<'year' | 'plan'>('year');
   // Urlaub direkt im Jahr: ersten Tag antippen, dann den letzten ⇒ Formular (Eltern)
   const [pick, setPick] = useState<string | null>(null);
   const today = dayKey(new Date());
@@ -34,7 +37,11 @@ export function VacationView() {
       blocks: schoolBlocks(days).filter((s) => s.to >= upcoming), birthdays,
     };
   }, [events.data, from, to, today]);
-  const add = canManage ? (a: string, b: string) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true }) : null;
+  const parents = useMemo(() => members.filter((m) => m.parent), [members]);
+  const cares = useMemo(() => holidayCare(plan.days, plan.blocks, parents.map((m) => m.id)), [plan, parents]);
+  const feed = useMemo(() => planFeed(cares, plan.bridges, plan.trips, plan.birthdays), [cares, plan]);
+  const addFor = canManage ? (a: string, b: string, memberIds?: string[]) => openEvent({ start: atNoon(a), end: atNoon(b), vacation: true, ...(memberIds ? { memberIds } : {}) }) : null;
+  const add = addFor && ((a: string, b: string) => addFor(a, b));
   const title = `${fmtMonth(from)} – ${fmtMonth(months[11]!)}`;
   return (
     <div className="vacation">
@@ -43,6 +50,10 @@ export function VacationView() {
         <h2>{title}</h2>
         <button className="btn ghost sm press" onClick={() => setShift(shift + 1)} aria-label="Einen Monat weiter"><ChevronRight size={20} /></button>
         {shift !== 0 && <button className="btn ghost sm" onClick={() => setShift(0)}>Ab heute</button>}
+        <div className="seg" role="tablist" aria-label="Seite">
+          <button role="tab" aria-selected={page === 'year'} className="press" onClick={() => setPage('year')}>Jahr</button>
+          <button role="tab" aria-selected={page === 'plan'} className="press" onClick={() => setPage('plan')}>Planen</button>
+        </div>
         <span className="grow" />
         {add && <button className="btn sm" onClick={() => add(today, addDay(today, 6))}><Plane size={16} /> Urlaub eintragen</button>}
       </div>
@@ -52,20 +63,21 @@ export function VacationView() {
           {canManage && <button className="btn ghost sm" onClick={() => go('settings')}>Einstellungen</button>}
         </div>
       )}
-      <Legend school={settings.holidays.school} />
-      {add && (
-        <div className={`vac-pick${pick ? ' on' : ''}`} role="status">
-          {pick ? <>Beginn {fmtDay(pick)} – jetzt den letzten Urlaubstag antippen <button className="btn ghost sm" onClick={() => setPick(null)}>Abbrechen</button></>
-            : 'Tipp: ersten und letzten Urlaubstag im Kalender antippen.'}
+      {page === 'year' ? <>
+        <div className="vac-bar">
+        <Legend school={settings.holidays.school} />
+        {add && (
+          <div className={`vac-pick${pick ? ' on' : ''}`} role="status">
+            {pick ? <>Beginn {fmtDay(pick)} – jetzt den letzten Urlaubstag antippen <button className="btn ghost sm" onClick={() => setPick(null)}>Abbrechen</button></>
+              : 'Tipp: ersten und letzten Urlaubstag im Kalender antippen.'}
+          </div>
+        )}
         </div>
-      )}
-      <div className="vac-body">
         <YearGrid months={months} days={plan.days} today={today} picked={pick}
           onDay={add ? (d) => { if (!pick) return setPick(d); setPick(null); add(d < pick ? d : pick, d < pick ? pick : d); } : undefined} />
-        <PlanList trips={plan.trips} bridges={plan.bridges} blocks={plan.blocks} birthdays={plan.birthdays} members={members} add={add}>
-          <AllowanceCard years={[...new Set(months.map((m) => Number(m.slice(0, 4))))]} />
-        </PlanList>
-      </div>
+      </> : (
+        <PlanList feed={feed} cares={cares} days={plan.days} members={members} parents={parents} add={addFor} />
+      )}
     </div>
   );
 }

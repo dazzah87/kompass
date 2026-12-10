@@ -41,7 +41,7 @@ export function KidRank({ memberId, color, total, seen, week }: { memberId: stri
         <span className="grow" aria-hidden>
           <b>{s.rank.name}</b>
           <span className="bar" style={cssVars({ '--p': s.progress })}><i /></span>
-          <small>{`Noch ${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
+          <small className="kid-next"><span className="kid-next-pre">Noch </span>{`${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
         </span>
         <WeekRow week={week} />
         <ChevronRight className="kid-rank-more" size={28} aria-hidden />
@@ -65,7 +65,7 @@ function WeekRow({ week }: { week: number }) {
   return (
     <span className="kid-week" aria-hidden>
       <small aria-hidden>Diese Woche</small>
-      <span aria-hidden>{stars ? '⭐'.repeat(stars) : '☆'}{more > 0 && <b> +{more}</b>}</span>
+      <span aria-hidden>{stars ? '⭐'.repeat(stars) : <i className="kid-week-none">⭐</i>}{more > 0 && <b> +{more}</b>}</span>
     </span>
   );
 }

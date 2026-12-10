@@ -25,6 +25,9 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const dh = preview && drag?.mode === 'resize' ? ((+preview.end - +end) / 3600_000) * hourPx : 0;
   // kurz/eine Stunde: nur Beginn; ueber Mitternacht: „ab 15:00“ / „bis 13:00“ statt „15:00 – 13:00“
   const time = drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, mode !== 'tall');
+  // schmale Spalte: „11:00“ / „– 15:00“ statt Strich am Zeilenende
+  const [from, to] = time.split(' – ');
+  const when = to ? <>{from} <span className="bm-end">– {to}</span></> : time;
   const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />;
   return (
     <button {...handlers}
@@ -38,10 +41,10 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
       {clash && <ClashMark />}
       {short ? <>
         <span className="bt">{p.e.title}</span>
-        <span className="bm">{time}{rep}</span>
+        <span className="bm">{when}{rep}</span>
       </> : (
         <span className="tx">
-          <span className="bm">{time}{rep}</span>
+          <span className="bm">{when}{rep}</span>
           <span className="bt">{p.e.title}</span>
           {!drag && <Badges e={p.e} members={members} inline />}
         </span>

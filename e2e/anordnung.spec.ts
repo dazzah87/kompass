@@ -109,5 +109,5 @@ test('Dunkel: Rückgängig-Hinweis hebt sich ab, „Mein Tag“ ruhig, leerer St
   const day = page.locator('.kidday');
   await expect(day).toBeVisible();
   expect(await day.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(19, 35, 42)'); // --app, nicht mit der Personenfarbe gemischt
-  await expect(day.locator('.kid-week')).toContainText('☆');
+  await expect(day.locator('.kid-week .kid-week-none')).toBeVisible(); // noch kein Stern: blasser Stern
 });

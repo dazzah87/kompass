@@ -40,7 +40,7 @@ export function TodoRow({ t, members, showMember = true, later = false }: { t: T
     <div className={`item-wrap${swipe.armed ? ' armed' : ''}`}>
       {swipe.offset < 0 && <span className="item-del" aria-hidden><Trash2 size={20} /> Löschen</span>}
       <div className={`item${t.done ? ' done' : ''}${later ? ' later' : ''}${swipe.offset < 0 ? ' swiping' : ''}`} {...swipe.handlers}
-        style={{ ...cssVars({ '--c': colorOf(members, t.memberId) }), ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : {}) }}>
+        style={{ ...cssVars({ '--c': colorOf(members, who.length > 1 ? null : t.memberId) }), /* mehrere Personen: Familienfarbe statt nur der ersten */ ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)` } : {}) }}>
         {/* Routine noch nicht dran: nicht abhakbar – sonst öffnet sie zu ihrer Uhrzeit wieder und der Stern ist schon vergeben */}
         <button className="check press" onClick={() => toggle.mutate({ id: t.id, done: !t.done })} disabled={later}
           aria-label={later ? `Erst ${routine?.from ? `ab ${routine.from}` : 'später'}` : t.done ? 'Wieder öffnen' : 'Erledigt'} aria-pressed={t.done}>

@@ -59,6 +59,7 @@
 .blk .tx .bt { display: inline; font-size: var(--fs-sm); line-height: inherit; }
 .blk .tx .bm { display: inline; margin: 0 var(--space-xs) 0 0; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--evtext); }
 .blk.tall .tx .bm { display: block; margin: 0 0 1px; }
+.blk .bm-end { white-space: nowrap; }
 .blk .tx .badges { margin-left: var(--space-xs); }
 .blk.short { flex-direction: row; align-items: center; gap: var(--space-sm); padding-top: var(--space-hair); padding-bottom: var(--space-hair); }
 .blk.short .bt { font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }

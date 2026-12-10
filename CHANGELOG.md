@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+### Geändert
+- **Urlaub → Planen:** Kopf der Ferienkarte bleibt immer einzeilig. Bei Kita-Schließzeiten steht nur der Anlass („Jahreswechsel“ statt „Kita geschlossen (Jahreswechsel)“), lange Titel enden mit „…“; ein einzelner Tag zeigt nur ein Datum.
+
 ### Entfernt
 - **Essensplaner:** Bereich „Essen“, sein Schalter unter Einstellungen → Allgemein und die Treffer in der Suche sind weg. Gespeicherte Mahlzeiten werden beim Update gelöscht (die Sicherung „vor-update“ enthält sie noch). Die Einkaufsliste bleibt unverändert.
 

@@ -31,7 +31,7 @@ export function PlanList({ feed, cares, basis, days, members, parents, add }: {
               {head}
               <div className="feed-row">
                 <DateCol day={it.day} />
-                <CareCard c={it.care} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
+                <CareCard c={it.care} basis={basis} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
               </div>
             </section>
           );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bridge, Trip } from './vacation.ts';
 import type { Care } from './vacationCare.ts';
-import { careLabel, isoWeek, planFeed, weekRows } from './vacationFeed.ts';
+import { careLabel, careTitle, isoWeek, planFeed, weekRows } from './vacationFeed.ts';
 
 const care = (from: string, to: string): Care => ({ name: 'Sommerferien', from, to, days: [], open: 0, gaps: [] });
 const trip = (from: string, to: string): Trip => ({ title: 'Urlaub', from, to, days: 1, shared: true, memberIds: [], workdays: 1 });
@@ -41,5 +41,18 @@ describe('careLabel', () => {
     expect(careLabel(c('Variabler Ferientag'), 'school')).toBeNull();
     expect(careLabel(c('Kita geschlossen', '2027-07-05', '2027-07-25'), 'kita')).toBe('5.7.–25.7.');
     expect(careLabel(c('Kita geschlossen', '2027-05-07', '2027-05-07'), 'kita')).toBe('7.5.');
+  });
+});
+
+describe('careTitle', () => {
+  const c = (name: string, from = '2027-07-26', to = '2027-08-15') => ({ name, from, to });
+  it('Kita: nur der Anlass, ohne „Kita geschlossen“', () => {
+    expect(careTitle(c('Kita geschlossen (Jahreswechsel)'), 'kita')).toBe('Jahreswechsel');
+    expect(careTitle(c('Kita geschlossen: Teamtag'), 'kita')).toBe('Teamtag');
+    expect(careTitle(c('Kita geschlossen', '2027-12-23', '2027-12-23'), 'kita')).toBe('Schließtag');
+    expect(careTitle(c('Kita Betriebsferien'), 'kita')).toBe('Schließzeit');
+  });
+  it('Schulferien behalten ihren Namen', () => {
+    expect(careTitle(c('Sommerferien'), 'school')).toBe('Sommerferien');
   });
 });

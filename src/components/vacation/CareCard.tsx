@@ -1,5 +1,5 @@
 // Ferienkarte: Kopf (Name, Datum, offene Tage); links ein kleiner Kalender (Mo–Fr, je Kalenderwoche eine Zeile) – Tage in der Farbe des Elternteils mit Urlaub,
-// grün wenn beide frei sind, rot gestreift wenn niemand bei den Kindern ist; rechts die Urlaube darin, darunter jede Lücke mit Vorschlag.
+// grün wenn beide frei sind, rot gestreift wenn niemand bei den Kindern ist; rechts die Urlaube darin, darunter jede Lücke.
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Care, CareGap } from '../../../shared/vacationCare';
@@ -39,8 +39,7 @@ function Gap({ g, parents, add }: { g: CareGap; parents: Member[]; add: AddFor }
   return (
     <div className="care-gap">
       <i className="care-warn" aria-hidden>!</i>
-      <p><b>{range(g.from, g.to)}</b> · {n(g.days, 'Tag', 'Tage')} niemand frei
-        {g.suggest && <><br /><span className="muted">Vorschlag: {parents.find((p) => p.id === g.suggest)?.name}</span></>}</p>
+      <p><b>{range(g.from, g.to)}</b> · {n(g.days, 'Tag', 'Tage')} niemand frei</p>
       <WhoPick parents={parents} add={add} from={g.from} to={g.to} />
     </div>
   );

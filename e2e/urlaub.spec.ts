@@ -127,11 +127,11 @@ test.describe('Urlaubsansicht', () => {
     await summer.getByRole('button', { name: 'Sommerferien aufklappen' }).click();
     await expect(summer.locator('.mini-cal :is(.all, .one)')).toHaveCount(10);
     expect(await summer.locator('.care-gap').count()).toBeGreaterThan(1);
-    // nichts vorausgewählt (Vorschlag nur im Text), „Gemeinsam“ gibt es immer
+    // nichts vorausgewählt, kein Vorschlag, „Gemeinsam“ gibt es immer
     await expect(summer.locator('.care-gap').first()).toContainText('Do 8.7. – Fr 9.7. · 2 Tage niemand frei');
     await expect(summer.getByRole('button', { name: 'Gemeinsam Do 8.7. – Fr 9.7. eintragen' })).toBeVisible();
     const suggested = summer.getByRole('button', { name: 'Nutzer 1 Do 8.7. – Fr 9.7. eintragen' });
-    await expect(summer.locator('.care-gap').first()).toContainText('Vorschlag: Nutzer 1');
+    await expect(summer.locator('.care-gap').first()).not.toContainText('Vorschlag');
     await expect(summer.locator('.who-pick .btn:not(.ghost)')).toHaveCount(0);
     await expect(summer.locator('.mini-cal small').first()).toHaveText('KW 27');
     await suggested.click();
@@ -168,13 +168,15 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.plan-basis')).toContainText('Betreuung nach den Schulferien');
     await adminApi('/events', { title: 'Kita geschlossen (Sommerschließzeit der Einrichtung, Turnus B)', start: '2027-07-05', end: '2027-07-26', allDay: true, memberIds: [] });
     await expect(page.locator('.plan-basis')).toContainText('Kita-Schließzeiten');
-    await expect(page.locator('.feed-card.care')).toHaveCount(1);
-    const head = page.locator('.feed-card.care header');
-    await expect(head.locator('h3 span')).toHaveText('Kita-Schließzeit · Sommerschließzeit der Einrichtung, Turnus B');
+    // erst die Kita-Schließzeit, danach nur Schulferien, die nach ihr beginnen (Sommerferien überlappen ⇒ fehlen)
+    await expect(page.locator('.feed-card.care').first()).toContainText('Kita-Schließzeit');
+    await expect(page.locator('.feed-card.care', { hasText: 'Herbstferien' })).toHaveCount(1);
+    const head = page.locator('.feed-card.care header').first();
+    await expect(head.locator('h3 span')).toHaveText('Kita-Schließzeit');
     // Kopf bleibt einzeilig: Titel, Stand und Pfeil auf einer Höhe
     const [t, b] = [await head.locator('h3').boundingBox(), await head.locator('.care-toggle').boundingBox()];
     expect(Math.abs((t!.y + t!.height / 2) - (b!.y + b!.height / 2))).toBeLessThan(4);
-    await expect(page.locator('.plan-bar')).toContainText('5.7.–25.7.');
+    await expect(page.locator('.plan-bar').first()).toContainText('5.7.–25.7.');
     await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0);
   });
 });

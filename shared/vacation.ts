@@ -102,7 +102,7 @@ export function bridges(days: Map<string, PlanDay>): Bridge[] {
   return out;
 }
 
-export interface Block { name: string; from: string; to: string; workdays: number; covered: number }
+export interface Block { name: string; from: string; to: string; workdays: number; covered: number; /** Kita-Schließzeit statt Schulferien */ kita?: boolean }
 
 /** Schulferien (oder mit by = 'kita' die Kita-Schließzeiten) als Abschnitte: wie viele Arbeitstage, wie viele davon mit (irgendeinem) Urlaub – hilft, Betreuung zu planen */
 export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' = 'school'): Block[] {
@@ -111,11 +111,17 @@ export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' =
   for (const [d, p] of days) {
     const name = p[by];
     if (!name) { cur = null; continue; }
-    if (!cur || cur.name !== name || addDay(cur.to, 1) !== d) out.push((cur = { name, from: d, to: d, workdays: 0, covered: 0 }));
+    if (!cur || cur.name !== name || addDay(cur.to, 1) !== d) out.push((cur = { name, from: d, to: d, workdays: 0, covered: 0, ...(by === 'kita' ? { kita: true } : {}) }));
     cur.to = d;
     if (!off(p)) { cur.workdays++; if (p.vacation.length) cur.covered++; }
   }
   return out;
+}
+
+/** Betreuung planen: erst die Kita-Schließzeiten, danach (Kind kommt in die Schule) die Schulferien nach der letzten Schließzeit */
+export function careBlocks(kita: Block[], school: Block[]): Block[] {
+  const last = kita.reduce((a, b) => (b.to > a ? b.to : a), '');
+  return [...kita, ...school.filter((s) => s.from > last)];
 }
 
 export interface Trip { title: string; from: string; to: string; days: number; shared: boolean; memberIds: string[]; workdays: number }

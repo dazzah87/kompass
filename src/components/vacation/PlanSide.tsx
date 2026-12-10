@@ -7,7 +7,7 @@ import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
 import { BridgeCard } from './BridgeCard';
-import { careLabel } from '../../../shared/vacationFeed';
+import { careLabel, tripColor, tripWho } from '../../../shared/vacationFeed';
 import { dm, short } from './planParts';
 
 export function PlanSide({ feed, cares, basis, days, members, parents }: {
@@ -18,9 +18,7 @@ export function PlanSide({ feed, cares, basis, days, members, parents }: {
   const bridges = feed.flatMap((i) => (i.kind === 'bridge' ? [i.bridge] : []));
   const bdays = feed.flatMap((i) => (i.kind === 'birthday' ? [i] : []));
   const trips = feed.flatMap((i) => (i.kind === 'trip' ? [i.trip] : []));
-  const who = (ids: string[]) => (ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie');
   const mixed = cares.some((c) => c.kita) && cares.some((c) => !c.kita);
-  const color = (ids: string[]) => (ids.length === 1 ? members.find((m) => m.id === ids[0])?.color : undefined);
   return (
     <aside className="plan-side">
       {parents.length > 0 && cares.length > 0 && <section className="side-box">
@@ -44,7 +42,7 @@ export function PlanSide({ feed, cares, basis, days, members, parents }: {
       </section>}
       {trips.length > 0 && <section className="side-sec">
         <h3>Weitere Urlaube</h3>
-        {trips.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot" style={cssVars({ '--c': color(t.memberIds) })}><Plane size={16} /></i><span><b>{t.title}</b><br /><small>{dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</small></span></p>)}
+        {trips.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot" style={cssVars({ '--c': tripColor(members, t.memberIds) })}><Plane size={16} /></i><span><b>{t.title}</b><br /><small>{dm(t.from)}–{dm(t.to)} · {tripWho(members, t.memberIds)}</small></span></p>)}
       </section>}
     </aside>
   );

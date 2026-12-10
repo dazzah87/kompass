@@ -118,9 +118,8 @@ function keepHidden(raw: unknown, features: Settings['features']): FeatureUse {
 export function normalizeSettings(raw: unknown): Settings {
   const r = obj(raw);
   const rf = obj(r.features);
-  // Einkaufsliste war früher an den Essensplaner gekoppelt ⇒ ohne eigenen Wert dessen Stand übernehmen
-  const features = 'shopping' in rf ? rf : { ...rf, shopping: rf.mealPlanner };
-  const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) }, features };
+  // früherer Essensplaner-Schalter: übernimmt Schritt 48 (server/migrations.ts) – hier nur noch Unbekanntes
+  const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) }, features: rf };
   const s = mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
   s.autoHidden = keepHidden(r.autoHidden, s.features);
   return s;

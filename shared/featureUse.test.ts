@@ -28,6 +28,6 @@ describe('unusedFeatures', () => {
 
 describe('featureOfView', () => {
   it('ordnet Ansichten ihren Bereich zu', () => {
-    expect(['meals', 'school', 'contacts', 'vacation', 'calendar', 'lists'].map(featureOfView)).toEqual([null, 'school', 'contacts', 'vacation', null, null]);
+    expect(['unbekannt', 'school', 'contacts', 'vacation', 'calendar', 'lists'].map(featureOfView)).toEqual([null, 'school', 'contacts', 'vacation', null, null]);
   });
 });

@@ -100,6 +100,7 @@
 /* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche.
    Relative Farben (oklch from …) kann Safari seit 18; für iPadOS 16/17 gilt die Näherung im @supports-Block darunter */
 *, *::before, *::after {
+  --ev-bg: color-mix(in srgb, var(--c) var(--evtint), var(--evbase)); /* getönter Termin (Woche, Monat, Liste, Jetzt) */
   --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
   --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
   /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */

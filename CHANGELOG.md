@@ -4,11 +4,29 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+## 0.5.0 – 2026-12-10
+
+### Aus dem Audit vor 0.5
+- **Sicherung zuverlässiger:** Ist `db.json` defekt, startet Kompass mit der neuesten Sicherung, die es wirklich lesen kann (nicht nur mit der neuesten Datei). Die Tageskopie entsteht vor der ersten Änderung des Tages. Ein Datenexport (JSON) wird beim Zurückspielen als „keine Sicherung“ erkannt; der Knopf heißt jetzt „Daten exportieren (JSON)“. Alle Sicherungs-Hinweise erscheinen am Zahnrad, nicht nur der erste.
+- **Erinnerungen trotz fehlendem Kalender:** Fehlt der Stand eines Kalenders, nennt die Erinnerungsprüfung ihn, statt still Erinnerungen auszulassen. Gekürzte Antworten von Google/Outlook (Seitengrenze) und fehlerhafte iCloud-Termine erscheinen als Hinweis am Kalender.
+- **Karte im Termin:** höchstens 120 Kartenkacheln je Stunde (Rücksicht auf OpenStreetMap), danach das zuletzt geladene Bild.
+- **Urlaub/Kita besser erkannt:** „Kita zu“, „Krippe geschlossen“, „Hort“ zählen als Schließtag; „Schulfrei-Eintritt“, „Parkplatz zu“ o. Ä. nicht mehr.
+- **Betrieb:** Browser-Tests laufen auch für Pull Requests; `main` bricht keine Prüfläufe mehr ab. Der Linux-Dienst darf auch in den Sicherungsordner schreiben. Notfall-Kurzanleitung in `docs/SETUP-Linux.md`; ein abgebrochenes Update sagt klar, dass Kompass aus ist und wie es wieder angeht.
+- **Oberfläche:** Menüs nutzen das native Popover nur, wenn Safari es samt Position kann (iPadOS 16/17 bekommen die bewährte Rückfallebene). Der „Letzte Stand“ für Ausfälle gilt nur für dieselbe App-Version. Abend-Schleier und laufender Termin „für alle“ im dunklen Design gedämpft. Abgeschaltete Bereiche führen über alte Links in den Kalender. In Aufgaben sagt die Spalte eines Kindes erst „Alles erledigt“, wenn auch die Aufgaben „für alle“ erledigt sind (wie in „Mein Tag“).
+- **Repository öffentlich:** Sicherheitslücken privat über GitHub melden (SECURITY.md), Secret scanning an.
+
 ### Geändert
 - **Keine Verbindung:** Die Hinweise „Kompass-Rechner nicht erreichbar“, „Keine Verbindung“ und „Server nicht erreichbar“ fragen jetzt „Ist das Gerät online und Tailscale an?“ – unterwegs ist ein ausgeschaltetes Tailscale der häufigste Grund.
 - **Kleine Darstellungsfehler (UI-Review):** Im Termin-Formular sitzt der Haken an der gewählten Person kleiner am Rand und verdeckt das Kürzel nicht mehr. „Mein Tag“ am iPhone zeigt „10 ⭐ bis 🥾 Wanderer“ in einer Zeile, und eine Woche ohne Stern zeigt einen blassen Stern statt „☆“. Schmale Termine in der Woche brechen als „11:00“ / „– 15:00“ um, der Strich hängt nicht mehr am Zeilenende. Ein To-Do für mehrere Personen hat seinen Kreis in der Familienfarbe statt in der Farbe der ersten Person.
 - **Urlaub → Planen:** Kita-Karten heißen nur „Kita-Schließtag“ (ein Tag) bzw. „Kita-Schließzeit“ (mehrere Tage); unter einer Lücke steht kein „Vorschlag: …“ mehr; links folgen nach der letzten Kita-Schließzeit die Schulferien (Kind kommt in die Schule); Überblick rechts kurz „x von y Schließtagen noch offen“.
 - **Urlaub → Planen:** Kopf der Ferienkarte bleibt immer einzeilig. Lange Titel enden mit „…“; ein einzelner Tag zeigt nur ein Datum.
+- **Kalenderkopf – Pfeile näher am Zeitraum:** „‹“ und „›“ sitzen jetzt dicht neben dem Datum statt mit fester Luft daneben. Der Zeitraum ist genau so breit wie seine längste mögliche Form, damit „›“ beim Blättern trotzdem an seinem Platz bleibt.
+- **Zwei Geräte ändern denselben Termin:** Wer zuletzt speichert (oder zieht), bekommt den Hinweis „Dieser Termin wurde inzwischen auf einem anderen Gerät geändert“, statt die andere Änderung still zu überschreiben; nochmal „Speichern“ ersetzt sie bewusst.
+- **Besser erkennbar:** Fokusring in der Leiste in Messing, Ringe offener Aufgaben im hellen Design dunkler (mind. 3:1), ausgeschalteter Schalter mit Rand, gewählter Einstellungs-Reiter für VoiceOver angesagt, „Mein Tag“-Knopf mit kurzem Text und Namen der Person.
+- **Ferien-Countdown in „Mein Tag“:** Das Symbol passt zur Jahreszeit – Weihnachts- und Winterferien ❄️, Oster- und Pfingstferien 🌷, Sommerferien 🌞, Herbstferien 🍂.
+- **Monat so ruhig wie die Woche:** Termine und mehrtägige Balken getönt mit Farbkante statt voll gefüllt.
+- **Symbol im Titel** („🛒 Wocheneinkauf“) bleibt im Monat beim ersten Wort statt allein in der Zeile.
+- **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Entfernt
 - **Essensplaner:** Bereich „Essen“, sein Schalter unter Einstellungen → Allgemein und die Treffer in der Suche sind weg. Gespeicherte Mahlzeiten werden beim Update gelöscht (die Sicherung „vor-update“ enthält sie noch). Die Einkaufsliste bleibt unverändert.
@@ -22,18 +40,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **„Mein Tag“ – Expedition:** Die Stationen liegen auf einem geschwungenen Weg (bis „Du bist hier“ in der Farbe des Kindes), Symbole lassen sich am iPad nicht mehr herausziehen. Nach dem Schließen hat das Stufen-Feld keinen zweiten dunklen Rahmen mehr.
 - **Sterne mit Augenmaß:** Ist eine Aufgabe schon Gewohnheit, lässt sie sich beim Bearbeiten „ohne Stern weiterführen“ (freiwillig, anfangs aus) – sie bleibt in „Mein Tag“, gibt aber keinen Stern mehr. Für ältere Kinder gibt es unter Einstellungen → Kinder ein **Wochenziel** statt einzelner Sterne (z. B. 15 Aufgaben von Montag bis Sonntag), auf Wunsch mit Taschengeld; „Mein Tag“ zeigt dann nur den Weg zum eigenen Ziel, ohne Stufen und Belohnungen. Geschwister werden nie miteinander verglichen.
 - **Erinnerung je Termin:** Unter „Mehr“ lässt sich für eigene Termine wählen, wann das Handy erinnert – auch „1 Tag vorher“ oder „Keine“; ganztägige Termine am Vorabend um 18 Uhr, am Vortag um 9 Uhr oder zwei Tage vorher. Ohne Wahl bleibt es wie im Login eingestellt.
-
-- **Ungenutztes verschwindet von selbst:** Einkaufsliste, Essensplaner, Stundenplan, Wichtige Nummern und Urlaubsansicht schalten sich aus, wenn sie vier Wochen lang niemand geöffnet hat (Einkaufsliste: nichts eingetragen oder abgehakt; Stundenplan bleibt, solange ein Kind einen hat). Unter Einstellungen → Allgemein → Funktionen steht, was wann ausgeblendet wurde – Einschalten holt es mit allen Daten zurück. Die Frist beginnt mit dem Update.
-- **Essensplaner:** Der Platzhalter „bald verfügbar“ ist weg; der Planer ist eine normale Funktion zum Einschalten.
+- **Ungenutztes verschwindet von selbst:** Einkaufsliste, Stundenplan, Wichtige Nummern und Urlaubsansicht schalten sich aus, wenn sie vier Wochen lang niemand geöffnet hat (Einkaufsliste: nichts eingetragen oder abgehakt; Stundenplan bleibt, solange ein Kind einen hat). Unter Einstellungen → Allgemein → Funktionen steht, was wann ausgeblendet wurde – Einschalten holt es mit allen Daten zurück. Die Frist beginnt mit dem Update.
 - **„Mein Tag“ aufgeräumt:** Der Countdown zeigt nur noch „noch 14-mal schlafen“ ohne Mondreihe; erledigte Aufgaben behalten einen dünnen Rand, damit die Felder getrennt bleiben. Auch die Countdown-Karten (Ferien, Geburtstag) und das Feld mit Stufe und Sternen haben jetzt einen leisen Rand in der Farbe des Kindes.
-
 - **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.
 
 ### Prüfungen
 - **Barrierefreiheit in allen Bereichen:** Die automatische Prüfung deckt jetzt auch Stundenplan, Urlaub, Nummern, „Mein Tag“ und alle wichtigen Fenster ab und schlägt an, sobald ein Knopf oder Feld keinen Namen für VoiceOver hat.
 
 ### Geräte
-- **Ab iPadOS 16:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
+- **Ab iPadOS 16.4:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
 - **Designsystem – Bewegung:** Menüs, Fenster, Blättern und Hinweise bewegen sich in drei einheitlichen Tempi (0,15 / 0,2 / 0,4 s) statt sechs. Der Rückgängig-Hinweis gleitet bei „Bewegung reduzieren“ nicht mehr herein. Die Bewegung läuft weich aus (am Wand-iPad ausgewählt).
@@ -92,7 +107,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
 - **Sicherungsordner unlesbar:** Die Statusabfrage meldet das als Fehler der Sicherung, statt selbst zu scheitern. Die Warnung „Kompass kann gerade nicht speichern“ bleibt dabei sichtbar.
 - **Google/Outlook bremst oder ist gestört** (429, 5xx, Kontingent): Kompass pausiert den Abgleich je Kalender 2, 4, 8 … höchstens 30 Minuten (oder so lange, wie der Anbieter verlangt) statt jede Minute weiter zu fragen; der letzte Stand bleibt sichtbar. Der Hinweis am Zahnrad kommt nach 30 Minuten statt nach 2 Stunden.
-- **Kalender-Link mit kaputten Terminen:** Fehlen einem Link Termine, weil sie fehlerhaft sind, steht das jetzt am Kalender („… fehlerhaft und fehlen“), statt still zu verschwinden Der Hinweis bleibt bis zum nächsten Abruf des Links stehen, statt je nach angezeigtem Zeitraum zu kommen und zu gehen.
+- **Kalender-Link mit kaputten Terminen:** Fehlen einem Link Termine, weil sie fehlerhaft sind, steht das jetzt am Kalender („… fehlerhaft und fehlen“), statt still zu verschwinden. Der Hinweis bleibt bis zum nächsten Abruf des Links stehen, statt je nach angezeigtem Zeitraum zu kommen und zu gehen.
 - **Online-Konto ohne Zugang:** Fehlt einem Google-/Microsoft-Konto das Token, heißt es „Zugang abgelaufen – bitte Konto neu verbinden“ statt eines Absturzes im Abgleich.
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
@@ -107,7 +122,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Termin zweimal kurz hintereinander verschoben:** Das zweite Ziehen meldet keinen Schein-Konflikt mehr („anderes Gerät hat geändert“), auch wenn die neue Terminliste noch nicht da ist.
 - **Zwei Updates kurz nacheinander nach einem Absturz:** Nur eines übernimmt die verwaiste Sperre; das andere bricht mit „Es läuft schon ein Update“ ab, statt parallel loszulaufen.
 - **Fremde oder beschädigte `db.json`:** Eine Datei ohne bekannte Datenversion wird nicht mehr still als aktuell übernommen; Kompass startet mit klarer Meldung nicht.
-- **Suchparameter geprüft:** Suche höchstens 100 Zeichen, Essensplan-Zeitraum nur als Datum; alle Suchparameter laufen über die zentrale Eingabeprüfung.
+- **Suchparameter geprüft:** Suche höchstens 100 Zeichen; alle Suchparameter laufen über die zentrale Eingabeprüfung.
 - **Schlüssel der Zweitsicherung:** zählt zur gemeinsamen Grenze von zwei gleichzeitigen scrypt-Berechnungen, damit Sicherung und viele Login-Versuche den Speicher nicht gemeinsam überlasten.
 - **Online-Kalender bremst, Termin gespeichert:** Die bekannten Termine des Kontos bleiben sichtbar (samt Erinnerungen), statt bis zum Ende der Pause zu verschwinden. Kompass fragt gleich danach einmal neu, damit der neue Termin erscheint; bremst der Anbieter weiter, verdoppelt sich die Pause wie gewohnt.
 - **Hinweise am Zahnrad auf dauerhaft offenen Geräten:** Ein gleichbleibender Ausfall (Erinnerungsprüfung, Konto, Sicherung, Ferien) erscheint jetzt, sobald seine Schonfrist um ist – vorher erst, wenn sich die Antwort des Servers änderte, am Wand-iPad also womöglich nie.
@@ -126,15 +141,6 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Eltern-PIN gesperrt** nach zu vielen Fehlversuchen am Wand-iPad: Eltern heben die Sperre am eigenen Handy auf (Einstellungen → Kinder), statt bis zu 60 Minuten zu warten.
 - **Uhr zurückgestellt** (Zeitabgleich): keine doppelten Erinnerungen mehr.
 - **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
-
-### Geändert
-- **Kalenderkopf – Pfeile näher am Zeitraum:** „‹“ und „›“ sitzen jetzt dicht neben dem Datum statt mit fester Luft daneben. Der Zeitraum ist genau so breit wie seine längste mögliche Form, damit „›“ beim Blättern trotzdem an seinem Platz bleibt.
-- **Zwei Geräte ändern denselben Termin:** Wer zuletzt speichert (oder zieht), bekommt den Hinweis „Dieser Termin wurde inzwischen auf einem anderen Gerät geändert“, statt die andere Änderung still zu überschreiben; nochmal „Speichern“ ersetzt sie bewusst.
-- **Besser erkennbar:** Fokusring in der Leiste in Messing, Ringe offener Aufgaben im hellen Design dunkler (mind. 3:1), ausgeschalteter Schalter mit Rand, gewählter Einstellungs-Reiter für VoiceOver angesagt, „Mein Tag“-Knopf mit kurzem Text und Namen der Person.
-- **Ferien-Countdown in „Mein Tag“:** Das Symbol passt zur Jahreszeit – Weihnachts- und Winterferien ❄️, Oster- und Pfingstferien 🌷, Sommerferien 🌞, Herbstferien 🍂.
-- **Monat so ruhig wie die Woche:** Termine und mehrtägige Balken getönt mit Farbkante statt voll gefüllt.
-- **Symbol im Titel** („🛒 Wocheneinkauf“) bleibt im Monat beim ersten Wort statt allein in der Zeile.
-- **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Behoben
 - **Probelauf beim Zurückspielen** prüft jetzt auch den Schlüssel der Sicherung (vorher „geklappt“, und das echte Zurückspielen brach ab) und nennt Kalender-Zugänge, die danach neu verbunden werden müssen.

@@ -28,12 +28,14 @@ import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useP
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { toggleMember } from './lib/filter';
+import { REACH_HINT } from './lib/contact';
 import { usageToReport } from './lib/usage';
 import { dayKey } from './lib/date';
 
-function Splash({ text }: { text: string }) {
-  return <div className="auth"><span className="muted">{text}</span></div>;
+function Splash({ text, hint }: { text: string; hint?: string }) {
+  return <div className="auth"><p className="muted u-center">{text}{hint && <><br />{hint}</>}</p></div>;
 }
+const Unreachable = () => <Splash text="Kompass-Rechner nicht erreichbar …" hint={REACH_HINT} />;
 
 export default function App() {
   const auth = useQuery({ queryKey: ['auth'], queryFn: api.authStatus, retry: 3 });
@@ -46,7 +48,7 @@ export default function App() {
   }, [loggedOut]);
   if (auth.isPending) return <Splash text="Lade …" />;
   // nur ohne gemerkten Stand: sonst zeigt die App den letzten Stand (Hinweis oben, src/components/OfflineBar.tsx)
-  if (auth.isError && !auth.data) return <Splash text="Kompass-Rechner nicht erreichbar …" />;
+  if (auth.isError && !auth.data) return <Unreachable />;
   if (auth.data.setupRequired) return <SetupScreen />;
   if (!auth.data.user) return <LoginScreen />;
   return <Shell me={auth.data.user} />;
@@ -125,7 +127,7 @@ function Shell({ me }: { me: User }) {
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
   } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal]);
 
-  if (!ctx) return <Splash text={settings.isError || members.isError ? 'Kompass-Rechner nicht erreichbar …' : 'Lade …'} />;
+  if (!ctx) return settings.isError || members.isError ? <Unreachable /> : <Splash text="Lade …" />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);
 
   return (

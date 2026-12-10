@@ -12,6 +12,9 @@ export function markContact(now = Date.now()) {
 }
 export const lastContact = () => last;
 
+/** Kompass ist nur über Tailscale erreichbar (docs/SETUP-Linux.md): unterwegs ist das ausgeschaltete Tailscale der häufigste Grund */
+export const REACH_HINT = 'Ist das Gerät online und Tailscale an?';
+
 /** „Stand von 20:45“, gestern „Stand von gestern, 20:45“, sonst mit Datum (rein) */
 export function standText(at: number, now: number): string {
   if (!at) return 'Stand unbekannt';

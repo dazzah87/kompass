@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 ### Geändert
+- **Keine Verbindung:** Die Hinweise „Kompass-Rechner nicht erreichbar“, „Keine Verbindung“ und „Server nicht erreichbar“ fragen jetzt „Ist das Gerät online und Tailscale an?“ – unterwegs ist ein ausgeschaltetes Tailscale der häufigste Grund.
 - **Urlaub → Planen:** Kita-Karten heißen nur „Kita-Schließtag“ (ein Tag) bzw. „Kita-Schließzeit“ (mehrere Tage); unter einer Lücke steht kein „Vorschlag: …“ mehr; links folgen nach der letzten Kita-Schließzeit die Schulferien (Kind kommt in die Schule); Überblick rechts kurz „x von y Schließtagen noch offen“.
 - **Urlaub → Planen:** Kopf der Ferienkarte bleibt immer einzeilig. Lange Titel enden mit „…“; ein einzelner Tag zeigt nur ein Datum.
 

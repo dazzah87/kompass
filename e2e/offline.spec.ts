@@ -29,6 +29,7 @@ test.describe('Letzter Stand bei Ausfall', () => {
       const bar = page.locator('.offline-bar').filter({ hasText: 'Keine Verbindung zum Kompass-Rechner' });
       await expect(bar).toBeVisible({ timeout: 10_000 });
       await expect(bar).toContainText(/Stand von \d\d:\d\d Uhr/);
+      await expect(bar).toContainText('Tailscale an?');
       await page.screenshot({ path: `test-results/offline-${name}.png` });
       // iPad (Woche): nächste Woche nie angesehen, aber im Vorrat (2 Monate)
       if (name === 'iPad') {
@@ -75,6 +76,7 @@ test.describe('Letzter Stand bei Ausfall', () => {
       await page.reload();
       // fertig geladen: Anmeldestatus nach drei Wiederholungen (1 + 2 + 4 s) aufgegeben, kein gemerkter Stand
       await expect(page.getByText('Kompass-Rechner nicht erreichbar …')).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText('Ist das Gerät online und Tailscale an?')).toBeVisible(); // unterwegs der häufigste Grund
       await expect(page.getByText('Offline heute')).toHaveCount(0);
       await page.unroute('**/api/**');
     } finally {

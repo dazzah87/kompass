@@ -4,7 +4,7 @@ import { errMsg, ROLE_LABEL } from './common';
 
 describe('errMsg', () => {
   it('sagt, was passiert ist und was zu tun ist – ohne Fachwörter', () => {
-    expect(errMsg(new TypeError('Failed to fetch'))).toBe('Der Kompass-Rechner antwortet nicht. Ist er an und im WLAN? Dann gleich noch einmal versuchen.');
+    expect(errMsg(new TypeError('Failed to fetch'))).toBe('Der Kompass-Rechner antwortet nicht. Ist das Gerät online und Tailscale an? Dann gleich noch einmal versuchen.');
     expect(errMsg(new Error('x'))).toBe('Das hat nicht geklappt. Bitte noch einmal tippen.');
   });
   it('Meldung des Servers bleibt', () => {

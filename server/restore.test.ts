@@ -114,3 +114,15 @@ describe('Schlüssel in der Sicherung (H10)', () => {
     expect(readFileSync(join(dir, 'secret.key'), 'utf8')).toBe(k.toString('base64'));
   });
 });
+
+describe('Datenexport ist keine Sicherung', () => {
+  it('Zurückspielen lehnt eine Datei aus „Daten exportieren“ ab, schon im Probelauf', () => {
+    const dir = tmp('daten');
+    writeFileSync(join(dir, 'db.json'), '{"alt":true}');
+    const file = join(tmp('quelle'), 'export.json');
+    writeFileSync(file, JSON.stringify({ ...seed(), exportedAt: '2026-12-10T10:00:00Z' }));
+    expect(() => restoreBackup(file, dir, '', { probe: true })).toThrow(/Datenexport, keine Sicherung/);
+    expect(() => restoreBackup(file, dir)).toThrow(/Datenexport/);
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"alt":true}');
+  });
+});

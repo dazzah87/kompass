@@ -76,6 +76,46 @@ describe('automatische Sicherungen', () => {
     expect(() => initStore(dir)).toThrow(/neueren Kompass-Version/); // auch beim nächsten Start keine leere Familie
   });
 
+  it('defekte db.json, neueste Sicherung lässt sich nicht umwandeln: ältere wird genommen, nie eine leere Familie', () => {
+    const dir = tmp();
+    mkdirSync(backupDir(dir), { recursive: true });
+    writeFileSync(join(backupDir(dir), 'db-2026-12-02.json'), JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }));
+    writeFileSync(join(backupDir(dir), 'db-2026-12-03.json'), JSON.stringify({ version: 30 })); // lesbar, aber Umwandlung wirft
+    writeFileSync(join(dir, 'db.json'), '{ kaputt');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    initStore(dir);
+    expect(getDb().settings.familyName).toBe('Familie Nutzer 1');
+    expect(restoredStatus()).toBe('db-2026-12-02.json');
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/db-2026-12-03\.json übersprungen/));
+    vi.restoreAllMocks();
+  });
+
+  it('defekte db.json, keine Sicherung lässt sich umwandeln: Start verweigert, db.json bleibt liegen', () => {
+    const dir = tmp();
+    mkdirSync(backupDir(dir), { recursive: true });
+    writeFileSync(join(backupDir(dir), 'db-2026-12-03.json'), JSON.stringify({ version: 30 }));
+    writeFileSync(join(dir, 'db.json'), '{ kaputt');
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(() => initStore(dir)).toThrow(/keine lesbare Sicherung/);
+    expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{ kaputt'); // nicht beiseitegelegt ⇒ nächster Start nicht leer
+    expect(() => initStore(dir)).toThrow(/keine lesbare Sicherung/);
+    vi.restoreAllMocks();
+  });
+
+  it('Tageskopie hält den Stand VOR der ersten Änderung des Tages fest', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T10:00:00'));
+    const dir = tmp();
+    writeFileSync(join(dir, 'db.json'), JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Vorher' } }));
+    initStore(dir);
+    vi.setSystemTime(new Date('2026-12-02T07:00:00'));
+    getDb().settings.familyName = 'Versehentlich geändert';
+    flush();
+    expect(JSON.parse(readFileSync(join(backupDir(dir), 'db-2026-12-02.json'), 'utf8')).settings.familyName).toBe('Vorher');
+    vi.useRealTimers();
+  });
+
   it('defekte db.json ohne lesbare Sicherung: Start verweigert statt leerer Familie', () => {
     const dir = tmp();
     writeFileSync(join(dir, 'db.json'), '{ kaputt');
@@ -156,11 +196,14 @@ describe('Speichern mit Fehler', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.useFakeTimers();
     save();
+    // Speicherfehler zählen (die Tagessicherung davor scheitert hier auch – mit eigener, ebenfalls einmaliger Zeile)
+    const saveErrors = () => err.mock.calls.filter(([m]) => String(m).startsWith('Speichern von db.json')).length;
     vi.advanceTimersByTime(300 + 3 * RETRY_SAVE_MS); // erster Versuch + drei Wiederholungen
-    expect(err).toHaveBeenCalledTimes(1);
+    expect(saveErrors()).toBe(1);
+    expect(err.mock.calls.filter(([m]) => m === 'Tägliche Sicherung fehlgeschlagen:').length).toBe(1);
     expect(existsSync(`${file}.tmp`)).toBe(false); // belegt auf voller Platte sonst Platz
     vi.advanceTimersByTime(SAVE_ERROR_REPEAT_MS); // hält es an, steht es stündlich wieder drin
-    expect(err).toHaveBeenCalledTimes(2);
+    expect(saveErrors()).toBe(2);
     rmSync(file, { recursive: true });
     vi.advanceTimersByTime(RETRY_SAVE_MS);
     expect(saveStatus()).toBeNull();

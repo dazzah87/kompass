@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCOUNT_STALE_MS, backupProblem, findProblems, kindFromText, plain, STALE_MS } from './problems.ts';
+import { ACCOUNT_STALE_MS, backupProblem, backupProblems, findProblems, saveProblem, kindFromText, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
@@ -62,5 +62,16 @@ describe('backupProblem', () => {
     expect(backupProblem({ ...off, localError: 'EACCES: permission denied' })).toMatchObject({ id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht' });
     expect(backupProblem({ ...off, localError: null })).toBeNull();
     expect(backupProblem({ ...off, restoredFrom: 'db-2026-12-02.json' })?.detail).toMatch(/db-2026-12-02\.json/);
+  });
+  it('mehrere Störungen: alle Hinweise, keiner verdeckt den anderen', () => {
+    const now = Date.parse('2026-12-10T12:00:00Z');
+    const all = backupProblems({ configured: true, dir: '/x', lastOkAt: null, lastError: 'Ordner fehlt', restoredFrom: 'db-2026-12-02.json', localError: 'EACCES' }, now);
+    expect(all.map((p) => p.id)).toEqual(['restored', 'local-backup', 'backup']);
+    expect(backupProblems({ ...off }, now)).toEqual([]);
+  });
+  it('„kann nicht speichern“ für Eltern ohne Verwalter-Rechte: ohne Ursache, nur Hinweis', () => {
+    expect(saveProblem(null)).toMatchObject({ id: 'save', action: 'info' });
+    expect(saveProblem(null).detail).not.toMatch(/Ursache/);
+    expect(saveProblem('ENOSPC').detail).toMatch(/Ursache: ENOSPC/);
   });
 });

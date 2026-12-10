@@ -46,11 +46,11 @@ describe('careLabel', () => {
 
 describe('careTitle', () => {
   const c = (name: string, from = '2027-07-26', to = '2027-08-15') => ({ name, from, to });
-  it('Kita: nur der Anlass, ohne „Kita geschlossen“', () => {
-    expect(careTitle(c('Kita geschlossen (Jahreswechsel)'), 'kita')).toBe('Jahreswechsel');
-    expect(careTitle(c('Kita geschlossen: Teamtag'), 'kita')).toBe('Teamtag');
-    expect(careTitle(c('Kita geschlossen', '2027-12-23', '2027-12-23'), 'kita')).toBe('Schließtag');
-    expect(careTitle(c('Kita Betriebsferien'), 'kita')).toBe('Schließzeit');
+  it('Kita: „Kita-Schließtag/-zeit“ und der Anlass', () => {
+    expect(careTitle(c('Kita geschlossen (Jahreswechsel)'), 'kita')).toBe('Kita-Schließzeit · Jahreswechsel');
+    expect(careTitle(c('Kita geschlossen: Teamtag'), 'kita')).toBe('Kita-Schließzeit · Teamtag');
+    expect(careTitle(c('Kita geschlossen', '2027-12-23', '2027-12-23'), 'kita')).toBe('Kita-Schließtag');
+    expect(careTitle(c('Kita Betriebsferien'), 'kita')).toBe('Kita-Schließzeit');
   });
   it('Schulferien behalten ihren Namen', () => {
     expect(careTitle(c('Sommerferien'), 'school')).toBe('Sommerferien');

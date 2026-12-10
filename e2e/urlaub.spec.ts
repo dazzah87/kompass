@@ -170,7 +170,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.plan-basis')).toContainText('Kita-Schließzeiten');
     await expect(page.locator('.feed-card.care')).toHaveCount(1);
     const head = page.locator('.feed-card.care header');
-    await expect(head.locator('h3 span')).toHaveText('Sommerschließzeit der Einrichtung, Turnus B');
+    await expect(head.locator('h3 span')).toHaveText('Kita-Schließzeit · Sommerschließzeit der Einrichtung, Turnus B');
     // Kopf bleibt einzeilig: Titel, Stand und Pfeil auf einer Höhe
     const [t, b] = [await head.locator('h3').boundingBox(), await head.locator('.care-toggle').boundingBox()];
     expect(Math.abs((t!.y + t!.height / 2) - (b!.y + b!.height / 2))).toBeLessThan(4);

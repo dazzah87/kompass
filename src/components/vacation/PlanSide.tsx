@@ -1,6 +1,7 @@
 // Rechts neben den Ferien: wie viele Ferientage noch ohne Elternteil sind (je Ferien ein Balken), darunter Brückentage,
 // Geburtstage und Urlaube außerhalb der Ferien – ohne Legende (die Farben erklären die Karten selbst: Personenfarbe, grün = beide, rot gestreift = niemand).
-import { Cake, Plane } from 'lucide-react';
+import { Briefcase, Cake, Plane } from 'lucide-react';
+import type { AwayTrip } from '../../../shared/vacationAway';
 import type { Member } from '../../../shared/types';
 import type { PlanDay } from '../../../shared/vacation';
 import type { Care } from '../../../shared/vacationCare';
@@ -10,8 +11,8 @@ import { BridgeCard } from './BridgeCard';
 import { careLabel, tripColor, tripWho } from '../../../shared/vacationFeed';
 import { dm, short } from './planParts';
 
-export function PlanSide({ feed, cares, basis, days, members, parents }: {
-  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[];
+export function PlanSide({ feed, cares, basis, days, members, parents, business }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; business: AwayTrip[];
 }) {
   const open = cares.reduce((a, c) => a + c.open, 0);
   const total = cares.reduce((a, c) => a + c.days.length, 0);
@@ -31,6 +32,10 @@ export function PlanSide({ feed, cares, basis, days, members, parents }: {
             <b className={c.open ? 'open' : 'ok'}>{c.open ? `${c.open} offen` : '✓'}</b>
           </div>
         ))}
+      </section>}
+      {business.length > 0 && <section className="side-sec">
+        <h3>Unterwegs</h3>
+        {business.map((t) => <p key={t.from + t.title} className="side-line"><i className="feed-dot biz" style={cssVars({ '--c': tripColor(members, t.memberIds) })}><Briefcase size={16} /></i><span><b>{t.title}</b><br /><small>{t.from === t.to ? dm(t.from) : `${dm(t.from)}–${dm(t.to)}`} · {tripWho(members, t.memberIds)}</small></span></p>)}
       </section>}
       {bridges.length > 0 && <section className="side-sec">
         <h3>Brückentage</h3>

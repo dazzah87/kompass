@@ -19,17 +19,18 @@ export function DateCol({ day }: { day: string }) {
 }
 
 /** Eintragen für: je Elternteil ein Knopf (nichts vorausgewählt; der Vorschlag steht im Text) und „Gemeinsam“ (beide mit den Kindern) */
-export function WhoPick({ parents, add, from, to }: { parents: Member[]; add: AddFor; from: string; to: string }) {
+/** blocked = Eltern, die in dieser Zeit auf Dienstreise sind: nicht wählbar (und damit auch nicht „Gemeinsam“) */
+export function WhoPick({ parents, add, from, to, blocked = [] }: { parents: Member[]; add: AddFor; from: string; to: string; blocked?: string[] }) {
   if (!add) return null;
   const when = range(from, to);
   if (!parents.length) return <button type="button" className="btn sm" onClick={() => add(from, to)} aria-label={`Urlaub ${when} eintragen`}>Eintragen</button>;
   return (
     <div className="who-pick" role="group" aria-label={`Urlaub ${when} eintragen für`}>
       {parents.map((p) => (
-        <button key={p.id} type="button" className="btn ghost sm" onClick={() => add(from, to, [p.id])}
+        <button key={p.id} type="button" className="btn ghost sm" onClick={() => add(from, to, [p.id])} disabled={blocked.includes(p.id)}
           aria-label={`${p.name} ${when} eintragen`}>{memberLabel(p)}</button>
       ))}
-      <button type="button" className="btn ghost sm" onClick={() => add(from, to, [])} aria-label={`Gemeinsam ${when} eintragen`}>Gemeinsam</button>
+      <button type="button" className="btn ghost sm" onClick={() => add(from, to, [])} disabled={blocked.length > 0} aria-label={`Gemeinsam ${when} eintragen`}>Gemeinsam</button>
     </div>
   );
 }

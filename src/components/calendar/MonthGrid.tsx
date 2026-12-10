@@ -8,6 +8,8 @@ import { weekBars } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { MonthCell } from './MonthCell';
 import { useClashes } from './ClashMark';
+import { BizMark } from './BizMark';
+import { isTrip } from '../../../shared/business';
 
 /**
  * Monat (kompakt) oder 2 Wochen (grosse Kacheln). Tippen auf einen Tag oeffnet die Tagesansicht.
@@ -43,9 +45,9 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
         );
       })}
       {weeks.flatMap(({ bars }, w) => bars.map((b) => (
-        <button key={`${w}-${b.e.id}`} className={`mbar press${b.cutStart ? ' cut-start' : ''}${b.cutEnd ? ' cut-end' : ''}`}
+        <button key={`${w}-${b.e.id}`} className={`mbar press${isTrip(b.e) ? ' trip' : ''}${b.cutStart ? ' cut-start' : ''}${b.cutEnd ? ' cut-end' : ''}`}
           style={{ gridRow: w + 1 + head, gridColumn: `${b.col} / span ${b.span}`, ...cssVars({ '--c': eventColor(members, b.e), '--lane': b.lane }) }}
-          onClick={() => openEvent(b.e)}>{b.e.title}</button>
+          onClick={() => openEvent(b.e)}><BizMark e={b.e} />{b.e.title}</button>
       )))}
     </div>
   );

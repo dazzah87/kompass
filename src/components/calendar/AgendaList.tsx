@@ -8,6 +8,7 @@ import { dayKey, dayTime, eventColor, eventsOn, FAMILY_COLOR, fmt, memberOf } fr
 import { isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
 import { ClashMark, useClashes } from './ClashMark';
+import { BizMark } from './BizMark';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
 export function AgendaList({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
@@ -41,7 +42,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
               aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': color })} onClick={() => openEvent(e)}>
               <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">
-                <b>{clashes.has(e.id) && <ClashMark size={14} />}{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={14} className="rep" aria-label="Serie" />}</b>
+                <b>{clashes.has(e.id) && <ClashMark size={14} />}<BizMark e={e} />{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={14} className="rep" aria-label="Serie" />}</b>
                 <span className="hint">
                   {e.memberIds.length ? e.memberIds.map((id) => memberOf(members, id)).filter(Boolean).map((m, i) => (
                     <span key={m!.id} className="ag-who">{i > 0 && ', '}<span className="avatar" style={cssVars({ '--s': '20px', '--c': m!.color })}><Face member={m!} /></span>{m!.name}</span>

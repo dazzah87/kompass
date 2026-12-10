@@ -4,12 +4,14 @@ import type { Member } from '../../../shared/types';
 import type { PlanDay } from '../../../shared/vacation';
 import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
+import type { AwayTrip } from '../../../shared/vacationAway';
+import { AwayCard } from './AwayCard';
 import { CareCard } from './CareCard';
 import { PlanSide } from './PlanSide';
 import { DateCol, MONTHS, type AddFor } from './planParts';
 
-export function PlanList({ feed, cares, basis, days, members, parents, add }: {
-  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
+export function PlanList({ feed, cares, basis, days, members, parents, business, add }: {
+  feed: FeedItem[]; cares: Care[]; basis: 'school' | 'kita'; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; business: AwayTrip[]; add: AddFor;
 }) {
   let month = '';
   // aufgeklappt: die nächsten Ferien mit offenen Tagen, die übrigen nur als Kopfzeile
@@ -22,22 +24,23 @@ export function PlanList({ feed, cares, basis, days, members, parents, add }: {
           : 'Betreuung nach den Schulferien. Kind in der Kita? Schließzeiten als ganztägigen Termin „Kita geschlossen“ eintragen – dann zählen diese.'}</p>
         {cares.length === 0 && <p className="hint">{basis === 'kita' ? 'Keine Kita-Schließzeiten in diesem Zeitraum.' : 'Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.'}</p>}
         {feed.map((it) => {
-          if (it.kind !== 'care') return null;
+          if (it.kind !== 'care' && it.kind !== 'away') return null;
           const m = it.day.slice(0, 7);
           const head = m !== month ? <h3 className="feed-month">{MONTHS[Number(m.slice(5)) - 1]}{!month || m.endsWith('-01') ? ` ${m.slice(0, 4)}` : ''}</h3> : null;
           month = m;
           return (
-            <section key={it.day} className="feed-row-wrap">
+            <section key={it.kind + it.day} className="feed-row-wrap">
               {head}
               <div className="feed-row">
                 <DateCol day={it.day} />
-                <CareCard c={it.care} basis={it.care.kita ? 'kita' : 'school'} trips={it.trips} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />
+                {it.kind === 'away' ? <AwayCard b={it.away} members={members} />
+                  : <CareCard c={it.care} basis={it.care.kita ? 'kita' : 'school'} trips={it.trips} business={it.business} days={days} parents={parents} members={members} add={add} initialOpen={it.day === first} />}
               </div>
             </section>
           );
         })}
       </div>
-      <PlanSide feed={feed} cares={cares} basis={basis} days={days} members={members} parents={parents} />
+      <PlanSide feed={feed} cares={cares} basis={basis} days={days} members={members} parents={parents} business={business} />
     </div>
   );
 }

@@ -1,0 +1,66 @@
+// Dienstreisen („Tagung“, „DGP“, „Dienstreise“, „Arbeitsessen“): Koffer im Kalender, „… auch weg“ am Arbeitsessen,
+// in der Urlaubsplanung zählen Reisetage nicht als betreut, „Beide unterwegs“ und die Liste „Unterwegs“.
+import { test, expect, auth, adminApi, IPAD, freshData, chooseView } from './helpers.ts';
+
+freshData();
+
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plus = (days: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days); return d; };
+/** Montag in etwa n Wochen */
+const monday = (weeks: number) => { const d = plus(weeks * 7); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+const at = (d: Date, days: number) => { const x = new Date(d); x.setDate(x.getDate() + days); return key(x); };
+
+/** Zweites Elternteil: Login für Person 1 (Person 2 ist der Verwalter) */
+async function twoParents() {
+  await adminApi('/users', { username: 'elternteil2', displayName: 'Elternteil 2', role: 'admin', password: 'geheim-passwort-2', memberId: 'm-1' });
+  await adminApi('/settings', { features: { vacation: true } }, 'PUT');
+}
+
+test.describe('Dienstreisen', () => {
+  test.use({ storageState: auth('admin') });
+  test.beforeAll(twoParents);
+
+  test('Kalender: Koffer am Tagungs-Balken, Besteck und „… auch weg“ am Arbeitsessen', async ({ page }) => {
+    await adminApi('/events', { title: 'Tagung Mannheim', start: key(plus(0)), end: key(plus(2)), allDay: true, memberIds: ['m-2'] });
+    const s = plus(0); s.setHours(19, 0, 0, 0);
+    await adminApi('/events', { title: 'Arbeitsessen', start: s.toISOString(), end: new Date(+s + 2 * 3600_000).toISOString(), allDay: false, memberIds: ['m-1'] });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const bar = page.locator('.adbar.trip', { hasText: 'Tagung Mannheim' });
+    await expect(bar.locator('.biz-mark')).toBeVisible();
+    await expect(bar).not.toContainText('unterwegs');
+    const dinner = page.locator('.blk', { hasText: 'Arbeitsessen' });
+    await expect(dinner.locator('.biz-mark')).toBeVisible();
+    await expect(dinner.locator('.away-chip')).toHaveText('Nutzer 2 auch weg');
+    await page.screenshot({ path: 'test-results/dienstreisen-woche.png' });
+  });
+
+  test('Urlaub planen: Reise im Urlaub ist eine Lücke mit Grund; „Beide unterwegs“ und „Unterwegs“', async ({ page }) => {
+    const kita = monday(8); // zwei Wochen Kita geschlossen
+    await adminApi('/events', { title: 'Kita geschlossen', start: at(kita, 0), end: at(kita, 12), allDay: true, memberIds: ['m-3'] });
+    await adminApi('/events', { title: 'Urlaub', start: at(kita, 0), end: at(kita, 12), allDay: true, memberIds: ['m-2'], vacation: true });
+    await adminApi('/events', { title: 'DGP Kongress', start: at(kita, 9), end: at(kita, 12), allDay: true, memberIds: ['m-2'] });
+    const trip = monday(3); // Di–Do beide weg
+    await adminApi('/events', { title: 'Dienstreise Berlin', start: at(trip, 1), end: at(trip, 4), allDay: true, memberIds: ['m-1'] });
+    await adminApi('/events', { title: 'Tagung Leipzig', start: at(trip, 2), end: at(trip, 4), allDay: true, memberIds: ['m-2'] });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    await page.getByRole('tab', { name: 'Planen' }).click();
+    const card = page.locator('.feed-card.care:not(.away)', { hasText: 'Kita-Schließzeit' });
+    await expect(card).toContainText('3/10 Tage offen');
+    const gap = card.locator('.care-gap');
+    await expect(gap).toContainText('Nutzer 2 auf DGP Kongress');
+    await expect(gap.getByRole('button', { name: /^Nutzer 2 / })).toBeDisabled();
+    await expect(gap.getByRole('button', { name: /^Gemeinsam / })).toBeDisabled();
+    await expect(gap.getByRole('button', { name: /^Nutzer 1 / })).toBeEnabled();
+    await expect(card.locator('.mini-cal .biz')).toHaveCount(3);
+    const both = page.locator('.feed-card.away');
+    await expect(both).toContainText('Beide unterwegs');
+    await expect(both).toContainText('2 Tage ohne Eltern');
+    await expect(both.locator('.away-line')).toHaveCount(2);
+    const side = page.locator('.plan-side .side-sec', { hasText: 'Unterwegs' });
+    for (const t of ['Dienstreise Berlin', 'Tagung Leipzig', 'DGP Kongress']) await expect(side).toContainText(t);
+    await page.screenshot({ path: 'test-results/dienstreisen-planen.png' });
+  });
+});

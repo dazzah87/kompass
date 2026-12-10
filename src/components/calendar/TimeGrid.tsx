@@ -12,6 +12,8 @@ import { cssVars } from '../ui';
 import { Badges } from './Badges';
 import { useClashes } from './ClashMark';
 import { TimeBlock } from './TimeBlock';
+import { BizMark, useAlsoAway } from './BizMark';
+import { isTrip } from '../../../shared/business';
 import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
 import { CrowdBlock } from './CrowdBlock';
@@ -48,6 +50,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   const [openAll, setOpenAll] = useState(false);
   const rows = useMemo(() => allDayRows(events, days, undefined, openAll), [events, days, openAll]);
   const clashes = useClashes(events);
+  const away = useAlsoAway(events, members);
   // Anordnung je Tag nur bei neuen Terminen/Tagen rechnen – nicht bei jedem Minutentakt der Jetzt-Linie
   const placed = useMemo(() => days.map((d) => crowds(layoutDay(events, d, H, from, to))), [events, days, H, from, to]);
 
@@ -95,8 +98,8 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         </div>
         <div className={`allday${openAll ? ' open' : ''}`} style={{ gridColumn: `2 / span ${n}` }}>
           {rows.bars.map(({ e, col, span, lane }) => (
-            <button key={e.id} className="adbar press" style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars({ '--c': eventColor(members, e) }) }} onClick={() => openEvent(e)}>
-              <span>{e.title}</span><Badges e={e} members={members} />
+            <button key={e.id} className={`adbar press${isTrip(e) ? ' trip' : ''}`} style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars({ '--c': eventColor(members, e) }) }} onClick={() => openEvent(e)}>
+              <span><BizMark e={e} />{e.title}</span><Badges e={e} members={members} />
             </button>
           ))}
           {rows.more.map(({ col, count }) => (
@@ -117,7 +120,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
                 {many.map((c) => <CrowdBlock key={c.items[0]!.e.id + dayKey(d)} c={c} members={members} onOpen={openEvent} />)}
                 {single.map((p) => (
                   <TimeBlock key={p.e.id + dayKey(d)} p={p} day={{ start: +startOfDay(d), end: +addDays(startOfDay(d), 1) }} members={members} hourPx={H} col={i} cols={n}
-                    past={dimPast && p.endMs < +now} running={isSameDay(d, now) && isRunning(p.e, now)} clash={clashes.has(p.e.id)} draggable={canDrag(p.e, canManage)}
+                    past={dimPast && p.endMs < +now} running={isSameDay(d, now) && isRunning(p.e, now)} clash={clashes.has(p.e.id)} away={away.get(p.e.id)} draggable={canDrag(p.e, canManage)}
                     onOpen={openEvent} onDrop={(e, s0, e0) => void move(e, s0, e0)} />
                 ))}
                 </>; })()}

@@ -1,5 +1,4 @@
-// Ferienkarte, zugeklappt: Kopf (Name, Datum, offene Tage), Vorschau als Tagesstreifen mit den Urlauben darin,
-// die erste Lücke mit „Eintragen für …“. Aufgeklappt: ein kleiner Kalender (Mo–Fr, je Kalenderwoche eine Zeile) – Tage in der Farbe des Elternteils mit Urlaub,
+// Ferienkarte: Kopf (Name, Datum, offene Tage); links ein kleiner Kalender (Mo–Fr, je Kalenderwoche eine Zeile) – Tage in der Farbe des Elternteils mit Urlaub,
 // grün wenn beide frei sind, rot gestreift wenn niemand bei den Kindern ist; rechts die Urlaube darin und jede Lücke mit Vorschlag.
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -17,20 +16,6 @@ function cellOf(d: string, c: Care, days: Map<string, PlanDay>, parents: Member[
   const free = c.days.find((x) => x.day === d)?.free ?? [];
   const who = parents.filter((p) => free.includes(p.id));
   return who.length > 1 ? { cls: 'all' } : who.length ? { cls: 'one', c: who[0]!.color } : { cls: 'none' };
-}
-
-/** Vorschau: alle Ferientage Mo–Fr als ein Streifen, Wochen mit Abstand */
-function Strip({ c, days, parents }: { c: Care; days: Map<string, PlanDay>; parents: Member[] }) {
-  return (
-    <div className="care-strip" aria-hidden>
-      {weekRows(c.from, c.to, 5).map((row) => (
-        <span key={row[0]}>{row.filter((d) => d >= c.from && d <= c.to).map((d) => {
-          const x = cellOf(d, c, days, parents);
-          return <i key={d} className={x.cls} title={x.title} style={x.c ? cssVars({ '--c': x.c }) : undefined}>{Number(d.slice(8))}</i>;
-        })}</span>
-      ))}
-    </div>
-  );
 }
 
 function Cal({ c, days, parents }: { c: Care; days: Map<string, PlanDay>; parents: Member[] }) {
@@ -69,21 +54,25 @@ export function CareCard({ c, trips, days, parents, members, add }: { c: Care; t
       <header>
         <h3>{c.name} <small>{dm(c.from)}–{dm(c.to)}</small></h3>
         {parents.length > 0 && <span className={`care-badge${c.open ? '' : ' ok'}`}>{c.open ? `${c.open}/${n(c.days.length, 'Tag', 'Tage')} offen` : 'alles betreut ✓'}</span>}
-        <button type="button" className="btn ghost sm care-toggle" aria-expanded={open} onClick={() => setOpen(!open)}
-          aria-label={`${c.name}: ${open ? 'weniger' : 'Kalender und alle Lücken'} zeigen`}>
-          {gaps.length > 1 && !open ? `+${gaps.length - 1} Lücke${gaps.length > 2 ? 'n' : ''}` : open ? 'Weniger' : 'Kalender'}<ChevronDown size={16} />
-        </button>
-      </header>
-      <div className="care-preview">
-        {open ? <Cal c={c} days={days} parents={parents} /> : <Strip c={c} days={days} parents={parents} />}
-        {trips.length > 0 && (
-          <div className="care-trips">
-            {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{t.title} · {dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</span>)}
-          </div>
+        {gaps.length > 1 && (
+          <button type="button" className="btn ghost sm care-toggle" aria-expanded={open} onClick={() => setOpen(!open)}
+            aria-label={`${c.name}: ${open ? 'weniger' : 'alle Lücken'} zeigen`}>
+            {open ? 'Weniger' : `+${gaps.length - 1} Lücke${gaps.length > 2 ? 'n' : ''}`}<ChevronDown size={16} />
+          </button>
         )}
+      </header>
+      <div className="care-body">
+        <Cal c={c} days={days} parents={parents} />
+        <div className="care-side">
+          {trips.length > 0 && (
+            <div className="care-trips">
+              {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{t.title} · {dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</span>)}
+            </div>
+          )}
+          {(open ? gaps : gaps.slice(0, 1)).map((g) => <Gap key={g.from} g={g} parents={parents} add={add} />)}
+          {parents.length > 0 && !gaps.length && <p className="care-done">Jeder Ferientag hat ein Elternteil mit Urlaub.</p>}
+        </div>
       </div>
-      {(open ? gaps : gaps.slice(0, 1)).map((g) => <Gap key={g.from} g={g} parents={parents} add={add} />)}
-      {parents.length > 0 && !gaps.length && <p className="care-done">Jeder Ferientag hat ein Elternteil mit Urlaub.</p>}
     </article>
   );
 }

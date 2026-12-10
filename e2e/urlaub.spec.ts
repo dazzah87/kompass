@@ -125,16 +125,16 @@ test.describe('Urlaubsansicht', () => {
     // Sommerferien Do 8.7. – Fr 20.8.2027 (32 Arbeitstage), Urlaub Ostsee Mo 12.7. – Sa 24.7. für alle (10 Arbeitstage)
     const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
     await expect(summer).toContainText('22/32 Tage offen');
-    await expect(summer.locator('.care-strip :is(.all, .one)')).toHaveCount(10);
-    // zugeklappt nur die erste Lücke; der Vorschlag ist hervorgehoben, „Gemeinsam“ gibt es immer
+    await expect(summer.locator('.mini-cal :is(.all, .one)')).toHaveCount(10);
+    // Kalender immer sichtbar; zugeklappt nur die erste Lücke; der Vorschlag ist hervorgehoben, „Gemeinsam“ gibt es immer
     await expect(summer.locator('.care-gap')).toHaveCount(1);
     await expect(summer.locator('.care-gap')).toContainText('Do 8.7. – Fr 9.7.2 Tage niemand frei');
     await expect(summer.getByRole('button', { name: 'Gemeinsam Do 8.7. – Fr 9.7. eintragen' })).toBeVisible();
     const suggested = summer.getByRole('button', { name: 'Nutzer 1 Do 8.7. – Fr 9.7. eintragen' });
     await expect(suggested).not.toHaveClass(/ghost/);
-    // aufgeklappt: Kalender (Mo–Fr je Woche) und alle Lücken
-    await summer.getByRole('button', { name: 'Sommerferien: Kalender und alle Lücken zeigen' }).click();
-    await expect(summer.locator('.mini-cal')).toBeVisible();
+    await expect(summer.locator('.mini-cal small').first()).toHaveText('KW 27');
+    // aufgeklappt: alle Lücken
+    await summer.getByRole('button', { name: 'Sommerferien: alle Lücken zeigen' }).click();
     expect(await summer.locator('.care-gap').count()).toBeGreaterThan(1);
     await suggested.click();
     await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();

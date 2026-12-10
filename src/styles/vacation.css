@@ -91,15 +91,14 @@
 .care-toggle svg { transition: transform var(--dur-fast) var(--ease); }
 .feed-card.care.open .care-toggle svg { transform: rotate(180deg); }
 .feed-card.care header .care-badge { order: 0; }
-.care-preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
-.care-preview .care-trips { flex-direction: column; align-items: flex-start; }
-.care-strip { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
-.care-strip span { display: flex; gap: var(--space-hair); }
-.care-strip i { width: 22px; height: 26px; border-radius: var(--radius-sm); display: grid; place-items: center; font-style: normal; font-size: var(--fs-xs); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
+.care-body { display: flex; gap: var(--space-xl); align-items: flex-start; }
+.care-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-md); }
 .care-trips { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-weight: var(--fw-bold); color: var(--muted); font-size: var(--fs-xs); }
 .care-trips span { display: flex; align-items: center; gap: var(--space-xs); }
 .care-trips i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--ok)); }
-.care-gap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
+.care-gap { display: flex; flex-direction: column; gap: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--line-2); }
+.care-trips + .care-gap { margin-top: 0; }
+.care-side > .care-gap:first-child { border-top: 0; padding-top: 0; }
 .care-done { color: var(--ok); font-weight: var(--fw-bold); }
 .who-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .who-pick .btn, .bridge-body > .btn { min-height: 44px; }
@@ -113,12 +112,12 @@
  border-radius: var(--radius-sm); display: grid; place-items: center; font-style: normal; font-size: var(--fs-sm); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
 .mini-cal .out { visibility: hidden; }
 .mini-cal.week .out { visibility: visible; color: var(--muted); font-weight: var(--fw-semibold); }
-.mini-cal .all, .care-strip .all { background: var(--ok); color: var(--on-ok); }
-.mini-cal .one, .care-strip .one { background: var(--c); color: #3a3f4a; }
-.mini-cal .none, .care-strip .none { color: color-mix(in srgb, var(--danger) 85%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+.mini-cal .all { background: var(--ok); color: var(--on-ok); }
+.mini-cal .one { background: var(--c); color: #3a3f4a; }
+.mini-cal .none { color: color-mix(in srgb, var(--danger) 85%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 10%, var(--app)) 0 5px, color-mix(in srgb, var(--danger) 22%, var(--app)) 5px 10px); }
-.mini-cal .hol, .care-strip .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
-.mini-cal .plain, .care-strip .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
+.mini-cal .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
+.mini-cal .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
 .mini-cal .we { background: var(--soft-2); color: var(--text); }
 .plan-side .who-pick { flex-wrap: nowrap; }
 .plan-side .who-pick .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-sm); }
@@ -145,7 +144,7 @@
   .feed-date b { font-size: var(--fs-lg); }
   .feed-card { padding: var(--space-md); }
   .feed-card.care { padding-left: var(--space-lg); }
-  .bridge-body { flex-direction: column; gap: var(--space-md); }
+  .bridge-body, .care-body { flex-direction: column; gap: var(--space-md); }
   .mini-cal { --cell: 1fr; width: 100%; grid-template-columns: 40px repeat(5, 1fr); }
   .mini-cal.week { grid-template-columns: repeat(7, 1fr); }
   .mini-cal i { height: 44px; }

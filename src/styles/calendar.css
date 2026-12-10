@@ -53,13 +53,15 @@
 }
 .blk .bt { font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .blk .bm { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-hair); row-gap: var(--space-hair); font-size: var(--fs-xs); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); margin-top: 1px; font-variant-numeric: tabular-nums; }
-/* Uhrzeit fett vor dem Titel (eine Stunde) bzw. in eigener Zeile darueber (laengere Termine); Titel eine Stufe kleiner, damit er meist ganz passt */
+/* Uhrzeit fett: bei kurzen Terminen einzeilig vor dem Titel, sonst einheitlich „von – bis“ in eigener Zeile darueber; Titel eine Stufe kleiner, damit er meist ganz passt */
 .blk:not(.short) { padding: var(--space-xs) var(--space-sm); }
 /* word-break: break-word zusätzlich für Safari 16: dort greift overflow-wrap bei überlangen Wörtern im Termin nicht verlässlich */
 .blk .tx { display: block; font-size: var(--fs-sm); line-height: 1.22; overflow-wrap: break-word; word-break: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .blk .tx .bt { display: inline; font-size: var(--fs-sm); line-height: inherit; }
 .blk .tx .bm { display: inline; margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--evtext); }
 .blk.tall .tx .bm { display: block; margin: 0 0 1px; }
+/* nur so viele Titelzeilen, wie ganz passen (--lines aus TimeBlock), dann „…“ – -webkit-line-clamp kann auch Safari 16 */
+.blk.tall .tx .bt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
 .blk .bm-end { white-space: nowrap; }
 .blk .tx .badges { margin-left: var(--space-xs); }
 .blk.short { flex-direction: row; align-items: center; gap: var(--space-sm); padding-top: var(--space-hair); padding-bottom: var(--space-hair); }

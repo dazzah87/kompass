@@ -404,7 +404,7 @@ test.describe('Kalender', () => {
     await expect(tx).toBeVisible();
     // ohne Leerzeichen ist „16:00Adventsmarktbesuch“ ein Wort: altes Safari bricht es nicht um, sondern schneidet ab
     expect(await tx.evaluate((el) => /^\s+$/.test(el.querySelector('.bm')!.nextSibling?.textContent ?? ''))).toBe(true);
-    expect(await tx.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await tx.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true); // ragt nicht aus dem Kasten
     await adminApi(`/events/${id}`, undefined, 'DELETE');
   });
 
@@ -666,7 +666,7 @@ test.describe('Kalender', () => {
     await expect(page.locator('.mkw')).toHaveCount(rows);
   });
 
-  test('Woche: einstündiger Termin zeigt Beginn vor dem Titel, nichts abgeschnitten; halbe Stunden gepunktet', async ({ page }) => {
+  test('Woche: einstündiger Termin zeigt wie alle „von – bis“ über dem Titel, nichts abgeschnitten; halbe Stunden gepunktet', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     // nächste Woche: dort liegen keine anderen Testtermine daneben (volle Spaltenbreite)
@@ -680,8 +680,8 @@ test.describe('Kalender', () => {
     await page.getByRole('button', { name: 'Weiter' }).click();
     const blk = page.locator('.blk', { hasText: 'Fussballtraining' });
     await blk.scrollIntoViewIfNeeded();
-    await expect(blk).toHaveClass(/\binline\b/);
-    await expect(blk.locator('.bm')).toHaveText('16:45');
+    await expect(blk).toHaveClass(/\btall\b/);
+    await expect(blk.locator('.bm')).toHaveText('16:45 – 17:45');
     // Uhrzeit und Titel passen ganz hinein (Text endet innerhalb des Kastens)
     const [txt, box] = await blk.evaluate((el) => [el.querySelector('.tx')!.getBoundingClientRect().bottom, el.getBoundingClientRect().bottom]);
     expect(txt).toBeLessThanOrEqual(box! - 1); // 1 px Rand
@@ -797,7 +797,7 @@ test.describe('Kalender', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + 10 + 46, { steps: 6 });
     await page.mouse.up();
     await expect(page.locator('.toast')).toContainText('nicht verschoben');
-    await expect(blk.locator('.bm')).toHaveText('08:00');
+    await expect(blk.locator('.bm')).toHaveText('08:00 – 09:00');
   });
 
   test('„Aktualisieren“ in der Leiste: scheitert der Abruf, sagt ein Hinweis es', async ({ page }) => {
@@ -859,7 +859,7 @@ test.describe('Kalender', () => {
     await expect(page.locator('.toast')).toHaveCount(0);
     await page.reload();
     await chooseView(page, 'Woche');
-    await expect(blk.locator('.bm')).toHaveText('09:00'); // eine Stunde: nur der Beginn vor dem Titel
+    await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
     // Rückgängig nach erneutem Ziehen
     await blk.scrollIntoViewIfNeeded();
     const b2 = (await blk.boundingBox())!;
@@ -872,7 +872,7 @@ test.describe('Kalender', () => {
     await page.waitForTimeout(500);
     await page.reload();
     await chooseView(page, 'Woche');
-    await expect(blk.locator('.bm')).toHaveText('09:00'); // eine Stunde: nur der Beginn vor dem Titel
+    await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
   });
 
   test('Wischen blättert (Pfeile bleiben)', async ({ page }) => {

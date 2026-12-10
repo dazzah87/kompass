@@ -38,9 +38,9 @@
 .sep { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: var(--space-lg) var(--space-xs) var(--space-sm); }
 .addbar { display: flex; gap: var(--space-sm); align-items: center; margin-top: var(--space-md); }
 .addbar input { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-lg); }
-.addbar input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--pill); }
+.addbar input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
 
-.btn { height: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); display: inline-flex; align-items: center; gap: var(--space-sm); justify-content: center; white-space: nowrap; }
+.btn { height: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-md); background: var(--primary); color: var(--on-primary); font-weight: var(--fw-bold); display: inline-flex; align-items: center; gap: var(--space-sm); justify-content: center; white-space: nowrap; }
 .btn.ghost { background: var(--soft); color: var(--text); }
 .card .btn.ghost { background: var(--app); }
 .only-compact { display: none !important; }
@@ -72,7 +72,7 @@ a.btn { text-decoration: none; }
 /* Spalte fertig: Rahmen und Text in der Personenfarbe (--c setzt ChoresView je Spalte) */
 .card.all-done { box-shadow: inset 0 0 0 3px var(--cr); }
 .card.all-done .card-head .sub { color: var(--cs); font-size: var(--fs-md); }
-.accent-text { color: var(--pill); font-weight: var(--fw-bold); }
+.accent-text { color: var(--primary); font-weight: var(--fw-bold); }
 /* Aufgaben-Spalten: in schmalen Spalten (4 Personen am iPad) etwas kompakter, damit Woerter seltener getrennt werden */
 .board > .card { container-type: inline-size; }
 /* Unten ausblenden, solange in der Spalte noch Aufgaben verborgen sind (src/hooks/scrollFade.ts) */
@@ -92,7 +92,7 @@ a.btn { text-decoration: none; }
 /* Etwas klappt nicht: Messing-Punkt am Zahnrad, Hinweis oben in den Einstellungen */
 .has-dot { position: relative; }
 .has-dot::before { content: ''; position: absolute; top: 6px; right: 6px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px var(--app); }
-.inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--pill)); }
+.inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--primary)); }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
 .initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: -0.01em; }
 

@@ -94,7 +94,7 @@
 /* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); overflow: clip; min-width: 0; flex: 1; height: 40px; }
 .pill { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-md); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); white-space: nowrap; }
-.pill.on { background: var(--pill); color: var(--pill-text); }
+.pill.on { background: var(--primary); color: var(--on-primary); }
 .wx-chip { height: 48px; padding: 0 var(--space-lg) 0 var(--space-md); border-radius: var(--radius-lg); background: var(--line-2); color: var(--text); display: inline-flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); font-size: var(--fs-md); }
 .wx-chip svg { color: var(--brass); }
 .ring-btn { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; }
@@ -115,10 +115,10 @@
 .family-bar .ring-btn.dim { opacity: 0.42; filter: grayscale(1); }
 .family-bar .ring-btn.dim .face { transform: scale(0.88); }
 .ring-btn .face { transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
-.ring-btn.active .face { background: var(--pill); color: var(--pill-text); }
+.ring-btn.active .face { background: var(--primary); color: var(--on-primary); }
 .ring-btn .ring-badge {
   position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--pill); color: var(--pill-text); border: 2px solid var(--app);
+  background: var(--primary); color: var(--on-primary); border: 2px solid var(--app);
 }
 @media (prefers-reduced-motion: reduce) { .ring-btn .face { transition: none; } }
 .ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: 1px var(--space-xs); box-shadow: var(--shadow-sm); }
@@ -178,12 +178,14 @@
   .board .card .scroll { flex: none; } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */
   .settings { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   /* Reiter wischen: Rand blendet aus, solange dort noch Reiter folgen (Scroll-Animation, Safari 26+) */
-  .tabs { flex-direction: row; overflow-x: auto; scroll-padding-inline: var(--fade-size);
-    --fade-size: 2.5rem;
-    mask: linear-gradient(#000, #000) no-clip subtract,
-      linear-gradient(to right, #000, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
-      linear-gradient(to right, transparent, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-    animation: tabs-fade linear both; animation-timeline: scroll(self inline); }
+  .tabs { flex-direction: row; overflow-x: auto; scroll-padding-inline: var(--fade-size); --fade-size: 2.5rem; }
+  /* älteres Safari (iPadOS 16) ohne Scroll-Animation: keine Maske, sonst bliebe ein Rand dauerhaft ausgeblendet */
+  @supports (animation-timeline: scroll()) {
+    .tabs { mask: linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to right, #000, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: tabs-fade linear both; animation-timeline: scroll(self inline); }
+  }
   .tab { white-space: nowrap; padding: var(--space-md) var(--space-md); }
   .adv-toggle { margin-top: 0; padding: 0 var(--space-md); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
@@ -203,7 +205,7 @@
 .quiet-next span { font-weight: var(--fw-bold); }
 @keyframes quiet-in { from { opacity: 0; } }
 /* Abendmodus: warmer Schleier, dämpft Helligkeit und Blauanteil; Berührungen gehen hindurch */
-.evening-dim { position: fixed; inset: 0; z-index: var(--z-top); pointer-events: none; background: rgb(70 32 0 / 0.3); /* Haupttext bleibt ≥ 4.5:1 */ animation: quiet-in 3s ease-out; }
+.evening-dim { position: fixed; inset: 0; z-index: var(--z-top); pointer-events: none; background: rgb(70 32 0 / var(--evening-a)); /* Stärke je Design: theme.css */ animation: quiet-in 3s ease-out; }
 @media (prefers-reduced-motion: reduce) { .quiet, .evening-dim { animation: none; } }
 
 /* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */

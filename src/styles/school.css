@@ -42,5 +42,5 @@
 .tt-line .t { font-variant-numeric: tabular-nums; }
 .tt-free-row { padding: var(--space-lg); margin-bottom: var(--space-sm); }
 /* A/B-Wochen: Kennzeichen der angezeigten Woche; Umschalter beim Bearbeiten */
-.tt-week { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--pill); color: var(--pill-text); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
+.tt-week { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--primary); color: var(--on-primary); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
 .tt-ab { flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xs) 0 var(--space-md); }

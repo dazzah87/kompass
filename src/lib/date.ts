@@ -100,7 +100,9 @@ export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo:
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);
 /** Farbe einer Person; ohne Person = Familienfarbe */
-export const colorOf = (members: Member[], id: string | null | undefined) => memberOf(members, id)?.color ?? 'var(--family)';
+/** Farbe „für alle“ (kein oder unbekannter Mitglied) */
+export const FAMILY_COLOR = 'var(--family)';
+export const colorOf = (members: Member[], id: string | null | undefined) => memberOf(members, id)?.color ?? FAMILY_COLOR;
 /** Farbe eines Termins = erste beteiligte Person */
 export const eventColor = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) => colorOf(members, e.memberIds[0]);
 /** Beteiligte Personen eines Termins (ohne Doppelte, unbekannte weggelassen); leer = Familie */

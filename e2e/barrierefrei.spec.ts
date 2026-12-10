@@ -68,7 +68,7 @@ test.describe('Barrierefreiheit', () => {
       const color = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
       expect(color, theme).toBe('rgb(212, 166, 74)');
     }
-    // Gegenprobe: außerhalb der Leiste bleibt der Ring in --pill
+    // Gegenprobe: außerhalb der Leiste bleibt der Ring in --primary
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await page.locator('.hdr-ctrl button').first().focus();
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor)).toBe('rgb(23, 65, 74)');

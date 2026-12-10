@@ -10,6 +10,10 @@ const tokens = (theme: string) => {
   for (const src of [block(':root {'), block(`[data-theme='${theme}']`)]) {
     for (const m of src.matchAll(/(--[\w-]+):\s*#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) out[m[1]!] = `#${m[2]!.length === 3 ? [...m[2]!].map((c) => c + c).join('') : m[2]}`;
   }
+  // Verweise auf feste Werte (z. B. --on-primary: var(--on-brass)) auflösen
+  for (const src of [block(':root {'), block(`[data-theme='${theme}']`)]) {
+    for (const m of src.matchAll(/(--[\w-]+):\s*var\((--[\w-]+)\)/g)) if (out[m[2]!]) out[m[1]!] = out[m[2]!]!;
+  }
   return out;
 };
 const lum = (hex: string) => {
@@ -22,7 +26,7 @@ describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
   const t = tokens(theme);
   const pairs: [string, string][] = [
     ['--muted', '--app'], ['--muted', '--soft'], ['--muted', '--soft-2'],
-    ['--accent', '--app'], ['--on-accent', '--accent'],
+    ['--accent', '--app'], ['--on-accent', '--accent'], ['--on-primary', '--primary'],
     ['--ok', '--app'], ['--on-ok', '--ok'], ['--on-danger', '--danger'], ['--danger', '--app'],
     ['--info', '--soft'], ['--info', '--app'],
   ];
@@ -30,6 +34,19 @@ describe.each(['light', 'dark', 'wood'])('Thema %s', (theme) => {
     expect(t[fg], `${fg} fehlt`).toBeDefined();
     expect(t[bg], `${bg} fehlt`).toBeDefined();
     expect(ratio(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each(['light', 'dark', 'wood'])('Abend-Schleier, Thema %s', (theme) => {
+  const t = tokens(theme);
+  const alpha = Number(/--evening-a:\s*([\d.]+)/.exec(block(`[data-theme='${theme}']`))?.[1] ?? /--evening-a:\s*([\d.]+)/.exec(block(':root {'))?.[1]);
+  const dim = (hex: string) => `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha) + [70, 32, 0][k]! * alpha).toString(16).padStart(2, '0')).join('')}`;
+  it('Stärke gesetzt', () => expect(alpha).toBeGreaterThan(0));
+  it('Haupttext unter dem Schleier ≥ 4,5:1', () => {
+    for (const bg of ['--app', '--soft', '--soft-2']) expect(ratio(dim(t['--text']!), dim(t[bg]!)), bg).toBeGreaterThanOrEqual(4.5);
+  });
+  it.runIf(theme === 'dark')('im Dunkeln auch Grautext auf dem Blatt ≥ 4,5:1', () => {
+    expect(ratio(dim(t['--muted']!), dim(t['--app']!))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -72,6 +89,11 @@ describe.each(['light', 'dark', 'wood'])('Getönte Termine, Thema %s', (theme) =
   it('laufender Termin: Anteil der Personenfarbe gesetzt, im Dunkeln gedämpft', () => {
     expect(runMix).toBeGreaterThan(0.5);
     if (theme === 'dark') expect(runMix).toBeLessThan(1);
+  });
+  const famMix = Number(/--evrunfam:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1] ?? runMix * 100) / 100;
+  it('laufender Termin „für alle“: im Dunkeln weniger Hellgrau, Schrift ≥ 4,5:1', () => {
+    if (theme === 'dark') expect(famMix).toBeLessThanOrEqual(0.6);
+    expect(ratio(t['--evrun']!, mix(t['--family']!, t['--evbase']!, famMix))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(PASTELS.map((p) => [p.name, p.hex]))('laufender Termin auf %s ≥ 4,5:1', (_name, hex) => {
     expect(t['--evrun'], '--evrun fehlt').toBeDefined();
@@ -144,7 +166,7 @@ it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
   for (const c of colors) expect(ratio('#ffffff', c), c).toBeGreaterThanOrEqual(4.5);
 });
 
-// Audit F1: Fokusring in der Leiste. --pill ist im hellen Design die Farbe der Leiste (1:1), daher dort Messing ≥ 3:1 (WCAG 2.4.7/1.4.11)
+// Audit F1: Fokusring in der Leiste. --primary ist im hellen Design die Farbe der Leiste (1:1), daher dort Messing ≥ 3:1 (WCAG 2.4.7/1.4.11)
 describe('Fokusring in der Leiste', () => {
   const brass = tokens('light')['--brass']!;
   it.each([
@@ -153,8 +175,8 @@ describe('Fokusring in der Leiste', () => {
   ])('Messing auf der Leiste (%s) ≥ 3:1', (_n, side) => {
     expect(ratio(brass, side)).toBeGreaterThanOrEqual(3);
   });
-  it('Gegenprobe: --pill auf der Leiste im hellen Design ist unsichtbar', () => {
-    expect(ratio(tokens('light')['--pill']!, tokens('light')['--side']!)).toBeLessThan(1.1);
+  it('Gegenprobe: --primary auf der Leiste im hellen Design ist unsichtbar', () => {
+    expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
   it('touch.css setzt Messing für die Leiste', () => {
     const touch = readFileSync(new URL('./touch.css', import.meta.url), 'utf8');

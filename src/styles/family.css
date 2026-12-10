@@ -37,7 +37,7 @@
 /* Belohnungen: Eltern */
 .reward-row { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--line); }
 .reward-row input { min-width: 0; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
-.reward-row input:focus { border-color: var(--pill); }
+.reward-row input:focus { border-color: var(--primary); }
 .reward-row .icon-in { width: 52px; text-align: center; font-size: var(--fs-lg); }
 .reward-row .cost-in { width: 76px; }
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
@@ -58,11 +58,11 @@
 .pin-dots { display: flex; justify-content: center; gap: var(--space-md); margin: var(--space-lg) 0; }
 .pin-dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); }
 .pin-dots span.req { border-color: var(--muted); }
-.pin-dots span.on { background: var(--pill); border-color: var(--pill); }
+.pin-dots span.on { background: var(--primary); border-color: var(--primary); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 300px; margin: 0 auto; }
 .pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
 .pin-pad .pin-del { color: var(--muted); }
-.pin-pad .pin-ok { background: var(--pill); color: var(--pill-text); font-size: var(--fs-lg); }
+.pin-pad .pin-ok { background: var(--primary); color: var(--on-primary); font-size: var(--fs-lg); }
 .pin-pad .pin-ok:disabled { opacity: 0.35; }
 .parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .parent-chip.on { background: var(--brass); color: var(--on-brass); }

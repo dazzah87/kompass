@@ -55,7 +55,6 @@ Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell
 
 **Sollte bald:**
 - **Abendmodus senkt den Kontrast zu stark**: Der Schleier (`.evening-dim`, `rgb(70 32 0 / 0.3)`) liegt ab 19 Uhr über jedem Design. Nebentexte (`--muted`) fallen dadurch unter 4,5:1 – hell 4,1 (auf `--soft` 3,8), Holz 4,2/3,9, dunkel nur noch 3,7/3,4, Leistenbeschriftung 3,6. Weil „Auto“ ab 20 Uhr dunkel schaltet, ist dunkel + Schleier zwischen 20 und 22 Uhr der Normalfall am Wand-iPad. Vorschlag: Schleier im dunklen Design deutlich schwächer oder aus, im Hellen `--muted` abends dunkler; Kontrast-Test (`e2e/kontrast.spec.ts`) um den Abendmodus ergänzen. Dabei klären, ob Abend (19 Uhr), Auto-dunkel (20 Uhr) und Ruhemodus (22 Uhr) als drei Stufen gewollt sind oder zusammengelegt werden.
-- **Hauptfarbe wechselt je Design**: Im Hellen sind gewählte Ansicht, Schalter und „Mein Tag“ Petrol (`--pill`), der Neu-Knopf aber Messing; im Dunklen ist alles Messing, auch die Uhrzeit. Das widerspricht dem Leitsatz „Messing als Zier“ in `theme.css`. Vorschlag: Rollen-Werte `--primary`/`--on-primary` (und `--on-brass` statt dreimal fest `#1d1606`) einführen und je Design festlegen, welche Farbe „gewählt/aktiv“ bedeutet.
 
 Erledigt (PR 167–172): Skalen im 4-px-Raster, sechs Schriftgrößen, Symbolgrößen, Bewegungswerte, Personen-Streifen, feste Farben als Werte, Emoji-Regel.
 

@@ -21,7 +21,7 @@ import { useHashView, viewFromHash } from './hooks/route';
 import { showToast, useDayChange, useIdle, useSyncReturn } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
-import { homeCal } from './lib/home';
+import { homeCal, viewOff } from './lib/home';
 import { mayCreate } from './lib/pinGate';
 import { Ctx, type AppCtx, type EventDraft, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
@@ -104,9 +104,9 @@ function Shell({ me }: { me: User }) {
   // Mitternacht: wer „heute“ ansah, sieht den neuen Tag; Aufgaben und Sterne laden neu
   useDayChange(hourNow, useCallback((prev: string) => setCalState((c) => ({ ...c, anchor: rollAnchor(c.anchor, prev, new Date()) })), []));
 
-  // Stundenplan abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen auf #/school landen im Kalender
-  const schoolOff = s?.features.school === false;
-  useEffect(() => { if (schoolOff && view === 'school') go('calendar'); }, [schoolOff, view, go]);
+  // Bereich abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen (#/school, #/vacation …) landen im Kalender
+  const off = viewOff(view, s?.features);
+  useEffect(() => { if (off) go('calendar'); }, [off, go]);
   // Bereich geöffnet ⇒ zählt als benutzt (vier Wochen ohne ⇒ ausgeblendet); Fehler egal, morgen wird erneut gemeldet
   useEffect(() => {
     const f = usageToReport(view, dayKey(new Date()), localStorage);

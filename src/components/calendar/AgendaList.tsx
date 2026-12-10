@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, dayTime, eventColor, eventsOn, fmt, memberOf } from '../../lib/date';
+import { dayKey, dayTime, eventColor, eventsOn, FAMILY_COLOR, fmt, memberOf } from '../../lib/date';
 import { isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
 import { ClashMark, useClashes } from './ClashMark';
@@ -36,9 +36,9 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
             {canCreate && <button className="add press" onClick={() => openEvent({ start: startOfDay(d), allDay: true })} aria-label={`Termin am ${fmt(d, 'd. MMMM')}`}><Plus size={20} /></button>}
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
-          {ev.map((e) => { const [time, sub] = dayTime(e, d); return (
-            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
-              aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
+          {ev.map((e) => { const [time, sub] = dayTime(e, d); const color = eventColor(members, e); return (
+            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
+              aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': color })} onClick={() => openEvent(e)}>
               <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">
                 <b>{clashes.has(e.id) && <ClashMark size={14} />}{e.title}{e.local && e.local.repeat !== 'none' && <Repeat size={14} className="rep" aria-label="Serie" />}</b>

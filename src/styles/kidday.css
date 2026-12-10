@@ -48,7 +48,7 @@
 @keyframes kid-rain { to { transform: translateY(calc(100vh + 120px)) rotate(200deg); } }
 @keyframes kid-fade { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kid-n.bump, .kid-cheer b { animation: none; } .kid-cheer span { display: none; } }
-.kid-open { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); font-weight: var(--fw-bold); white-space: nowrap; background: var(--pill); color: var(--pill-text); }
+.kid-open { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); font-weight: var(--fw-bold); white-space: nowrap; background: var(--primary); color: var(--on-primary); }
 /* „Mein Tag“ mit Text passt in schmalen Spalten nicht neben „+ Aufgabe“: dann eigene Zeile in voller Breite */
 .col-foot { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
 /* „Mein Tag“ über „+ Aufgabe“: so steht die letzte Reihe (Aufgabe, Vorlagen) in allen Spalten auf einer Höhe */
@@ -63,7 +63,7 @@
 .tpl-item .pic { font-size: var(--fs-2xl); flex: none; }
 .tpl-item b { display: block; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; }
 .tpl-item small { color: var(--muted); font-size: var(--fs-sm); }
-.tpl-item svg { flex: none; color: var(--pill); }
+.tpl-item svg { flex: none; color: var(--primary); }
 .tpl-item.has { opacity: 0.55; }
 .tpl-item.has svg { color: var(--cs); }
 /* „Mein Tag“: Stufe (befördert nach Sternen) */

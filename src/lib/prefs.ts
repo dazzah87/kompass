@@ -23,6 +23,7 @@ export function loadPrefs(): DevicePrefs {
     if (p.view !== 'family' && !CAL_VIEWS.includes(p.view)) p.view = 'family'; // Ansicht gibt es nicht mehr
     if (typeof p.awake !== 'boolean') p.awake = DEFAULT_PREFS.awake;
     if (!['auto', 'on', 'off'].includes(p.quiet)) p.quiet = DEFAULT_PREFS.quiet;
+    if (!['family', 'auto', 'light', 'dark'].includes(p.theme)) p.theme = DEFAULT_PREFS.theme; // Holz gibt es nicht mehr
     return p;
   } catch {
     return DEFAULT_PREFS;

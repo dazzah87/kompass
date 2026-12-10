@@ -77,7 +77,7 @@ it('Aufgabenring (Fortschritt) in --cr', () => {
 });
 
 // Audit F2: offene Aufgabe = leerer Ring. Auf hellem Papier braucht er ≥ 3:1 (WCAG 1.4.11), --cr schafft nur 2,1–3,1:1
-describe.each(['light', 'wood'])('Ring offener Aufgaben (--crl) im Design %s', (t) => {
+describe.each(['light'])('Ring offener Aufgaben (--crl) im Design %s', (t) => {
   const ring = variant('--crl');
   it.each(PASTELS.map((p) => [p.name, p.hex]))('%s: ≥ 3:1 auf dem Papier, gleicher Farbton', (_n, base) => {
     expect(ratio(ring(base), paper(t))).toBeGreaterThanOrEqual(3);
@@ -88,7 +88,7 @@ describe.each(['light', 'wood'])('Ring offener Aufgaben (--crl) im Design %s', (
   });
 });
 
-it('Helle Designs nutzen --crl für den offenen Ring, das dunkle bleibt bei --cr', () => {
+it('Das helle Design nutzt --crl für den offenen Ring, das dunkle bleibt bei --cr', () => {
   const src = css('components.css');
-  expect(src).toContain(":is([data-theme='light'], [data-theme='wood']) .item:not(.done) .check { border-color: var(--crl); }");
+  expect(src).toContain("[data-theme='light'] .item:not(.done) .check { border-color: var(--crl); }");
 });

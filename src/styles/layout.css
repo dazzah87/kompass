@@ -5,12 +5,6 @@
   position: fixed; inset: 0; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); background: var(--side);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-[data-theme='wood'] .app {
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='700'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.0025 0.28' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.08  0 0 0 0 0.02  0 0 0 1.1 -0.38'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    linear-gradient(135deg, #8d5d36 0%, #744a2a 45%, #5f3b20 100%);
-  background-size: 900px 700px, auto;
-}
 .side { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-lg) 0 var(--space-xl); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */ gap: var(--space-sm); min-height: 0; }
 .logo { display: grid; place-items: center; margin: 0 auto var(--space-lg); width: 56px; height: 56px; border-radius: var(--radius-md); }
 .nav-btn {
@@ -129,13 +123,11 @@
 @media (max-width: 760px) {
   :root { --hour: 54px; --gut: 38px; }
   .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; background: var(--app); }
-  [data-theme='wood'] .app { background: var(--app); }
   .main { grid-row: 1; padding: var(--space-md) var(--space-md) 0; }
   .side {
     grid-row: 2; flex-direction: row; align-items: center; justify-content: space-around; padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
     background: var(--side);
   }
-  [data-theme='wood'] .side { background: #3d2615; }
   .logo, .side .spacer, .side-tool { display: none; }
   /* Untere Leiste: Punkte teilen sich die Breite und schrumpfen – nie breiter als der Bildschirm (auch mit breiteren Schriften) */
   .side { min-width: 0; overflow: hidden; }

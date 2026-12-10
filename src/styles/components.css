@@ -19,7 +19,7 @@
 }
 .item.done .check { background: var(--cr); }
 /* Helle Designs: offener Ring dunkler, sonst nur 1,9–2,6:1 auf dem Papier (ringColor.test.ts) */
-:is([data-theme='light'], [data-theme='wood']) .item:not(.done) .check { border-color: var(--crl); }
+[data-theme='light'] .item:not(.done) .check { border-color: var(--crl); }
 .item .txt { flex: 1; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
 .item.done .txt { text-decoration: line-through; color: var(--muted); }
 .item.done { opacity: 0.65; box-shadow: none; }

@@ -8,12 +8,18 @@ type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 
 
 const own = (e: Ev) => e.allDay && e.origin !== 'holiday' && e.origin !== 'birthday';
 /** Kita zu = Ganztags-Termin wie „Kita geschlossen“, „Kita Schließzeit“, „Betriebsferien Kita“ */
-export const isKitaClosed = (e: Ev) => own(e) && /kita|krippe|kindergarten|hort/i.test(e.title) && /geschlossen|schlie(ß|ss)|betriebsferien|\bzu\b/i.test(e.title);
+export const isKitaClosed = (e: Ev) => own(e) && KITA.test(e.title) && CLOSED.test(e.title);
+/** Kita-Wörter; „Hort“ nur als eigenes Wort bzw. Wortanfang (nicht „Shorts“, „Kohorte“) */
+const KITA = /kita|krippe|kindergarten|(^|[^a-zäöüß])hort/i;
+/** „zu“ nur als „geschlossen“ – nicht als Richtung („Ausflug zu den Bauern“, „zu Oma“) */
+const CLOSED = /geschlossen|schlie(ß|ss)|betriebsferien|\bzu\b(?!\s+(den|der|dem|die|das|ein|eine|einem|einer|oma|opa|hause|besuch)\b)/i;
 /** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google) –
  *  oder „frei“ im Titel eines Ganztags-Termins für eine Person („Nutzer 1 frei“; nicht „Kita frei“/„schulfrei“) */
 export const isVacation = (e: Ev) =>
   Boolean(e.local?.vacation) || (own(e) && !isKitaClosed(e) && (/urlaub/i.test(e.title)
-    || (e.memberIds.length > 0 && /(^|[\s,(–-])frei([\s,).!–-]|$)/i.test(e.title) && !/kita|krippe|kindergarten|hort|schul/i.test(e.title))));
+    || (e.memberIds.length > 0 && /(^|[\s,(–-])frei([\s,).!–-]|$)/i.test(e.title) && !KITA.test(e.title) && !NOT_OFF.test(e.title))));
+/** „frei“, das kein freier Tag ist: Eintritt frei, schulfrei, Parkplatz frei, Weg frei … */
+const NOT_OFF = /schul|eintritt|zutritt|kostenlos|parkplatz|platz frei|bahn frei|weg frei|termin(e)? frei/i;
 
 /** Gemeinsam = für die ganze Familie (niemand gewählt) oder für mindestens zwei Personen */
 export const isShared = (e: Pick<CalendarEvent, 'memberIds'>) => e.memberIds.length !== 1;

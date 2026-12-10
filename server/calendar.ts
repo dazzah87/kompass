@@ -1,5 +1,8 @@
 // Kalender: alle Quellen zusammenfuehren (Links mit Cache, Sync, eigene Termine/Serien, Feiertage, Geburtstage).
 // Lesen von iCal-Text: server/ical.ts
+// Serien, Ganztags-Tage und Geburtstage rechnen mit date-fns in der Ortszeit des Prozesses: diese Zone erst festlegen
+// (TZ aus der Umgebung, sonst Europe/Berlin) – auch wenn dieses Modul ohne server/index.ts geladen wird (Skripte, Tests)
+import './config.ts';
 import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
@@ -95,13 +98,15 @@ export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: 
   })));
 }
 
-export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
+/** missing: hier landen die Namen der Kalender, von denen gerade gar kein Stand vorliegt (Abruf scheiterte, nichts
+ *  zwischengespeichert – typisch direkt nach einem Neustart). Für die Erinnerungen: deren Termine fehlen still. */
+export async function getEvents(from: Date, to: Date, missing?: string[]): Promise<CalendarEvent[]> {
   const db = getDb();
   const feeds = await Promise.all(db.calendars.filter((c) => c.enabled).map(async (src): Promise<CalendarEvent[]> => {
     if (src.provider === 'demo') return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
     try {
       const entry = await load(src);
-      if (!entry) return [];
+      if (!entry) { missing?.push(src.account || src.name); return []; }
       const { events, problem } = feedEventsChecked(src, entry, from, to);
       // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
       // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf
@@ -112,10 +117,11 @@ export async function getEvents(from: Date, to: Date): Promise<CalendarEvent[]> 
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
       setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden', errorKind(e));
+      missing?.push(src.account || src.name);
       return [];
     }
   }));
-  const remote = await remoteEvents(from, to);
+  const remote = await remoteEvents(from, to, missing);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
   // Derselbe Termin aus mehreren Kalendern nur einmal (z. B. Vereinskalender als Link und im Google-Kalender abonniert)
   return mergeDuplicates([...holidayEvents(from, to), ...birthdayEvents(from, to), ...remote, ...feeds.flat(), ...localEvents(db.events, from, to, schoolHolidays)]).sort((a, b) => a.start.localeCompare(b.start));

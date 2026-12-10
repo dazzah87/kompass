@@ -42,11 +42,12 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   let events: Awaited<ReturnType<typeof getEvents>>, due: ReturnType<typeof dueReminders>, todos: ReturnType<typeof dueTodoReminders>;
   let weekly: typeof users, monday: string | null, week: typeof events;
   const kids = kidIds();
+  const missing: string[] = [];
   try {
     // erledigte Wiederkehr-Aufgaben erst wieder öffnen – sonst fehlt morgens die Erinnerung, wenn kein Gerät
     // nach Mitternacht die Aufgaben geladen hat (Wand-iPad im Ruhemodus, Handys zu)
     maintainTodos(new Date(now));
-    events = await getEvents(from, to);
+    events = await getEvents(from, to, missing);
     await notePause(users, last, now, kids);
     due = dueReminders(events, users, last, now, kids, undefined, TZ);
     todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, freeFor);
@@ -67,6 +68,9 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
   if (sends.length) save();
   await Promise.allSettled(sends);
+  // Was da war, ist verschickt. Fehlte ein Kalender ganz (kein Zwischenstand, z. B. direkt nach einem Update), wären
+  // seine Erinnerungen still ausgefallen: als Fehler der Prüfung melden (Hinweis am Zahnrad nach 5 Min.)
+  if (missing.length) throw new Error(`Kalender nicht geladen, deren Erinnerungen fallen aus: ${[...new Set(missing)].join(', ')}`);
   return sends.length;
 }
 

@@ -1,10 +1,10 @@
 // CalDAV (iCloud, Nextcloud, Fastmail, …) mit Benutzername + (App-)Passwort.
 import { randomUUID } from 'node:crypto';
 import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
-import { eventsFromIcs } from '../ical.ts';
+import { eventsFromIcsChecked } from '../ical.ts';
 import { request, type RawResponse } from '../net.ts';
 import { TZ } from '../config.ts';
-import { SyncError, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
+import { SyncError, withProblem, writeKey, type Adapter, type RemoteEvent, type RemoteHandle } from './adapter.ts';
 import { addExdate, buildIcs, icsNotes, patchIcs } from './ics.ts';
 import { decode, first, has, responses } from './xml.ts';
 
@@ -90,17 +90,21 @@ export const caldav: Adapter = {
 <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${stamp(from)}" end="${stamp(to)}"/></c:comp-filter></c:comp-filter></c:filter>
 </c:calendar-query>`;
     const res = await dav(acc, cal, 'REPORT', body, { Depth: '1' });
-    return responses(res.body, ['getetag', 'calendar-data']).flatMap((r) => {
+    let problem: string | null = null;
+    const list = responses(res.body, ['getetag', 'calendar-data']).flatMap((r) => {
       const ics = decode(r.props['calendar-data']);
       if (!ics) return [];
       const recurring = /^RRULE:/m.test(ics);
       const uid = /^UID:(.+)$/m.exec(ics.replace(/\r?\n[ \t]/g, ''))?.[1]?.trim() ?? r.href;
-      return eventsFromIcs(ics, { id: 'caldav', name: '', memberIds: [] }, from, to).map((e): RemoteEvent => ({
+      const read = eventsFromIcsChecked(ics, { id: 'caldav', name: '', memberIds: [] }, from, to);
+      problem ??= read.problem;
+      return read.events.map((e): RemoteEvent => ({
         id: recurring ? `${uid}@${e.start}` : uid, seriesId: recurring ? uid : undefined, recurring,
         title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: icsNotes(ics),
         href: abs(r.href, cal), etag: decode(r.props.getetag) || undefined,
       }));
     });
+    return withProblem(list, problem);
   },
 
   // UID aus dem Schlüssel + „If-None-Match: *“: ein zweites Anlegen trifft dieselbe Datei und wird mit 412 abgelehnt

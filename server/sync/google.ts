@@ -1,6 +1,7 @@
 // Google Calendar API v3
 import { TZ } from '../config.ts';
-import { accessToken, api, SyncError, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { FEED_TRUNCATED } from '../ical.ts';
+import { accessToken, api, SyncError, withProblem, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { toRRule } from './rrule.ts';
 
 const BASE = 'https://www.googleapis.com/calendar/v3';
@@ -67,7 +68,8 @@ export const google: Adapter = {
       page = r.nextPageToken;
       if (!page) break;
     }
-    return out;
+    // Nach 5 Seiten noch mehr da: nicht still abschneiden, sondern am Konto melden
+    return withProblem(out, page ? FEED_TRUNCATED : null);
   },
 
   // Eigene Termin-ID aus dem Schlüssel: ein zweites Anlegen mit derselben ID lehnt Google mit 409 ab – der Termin

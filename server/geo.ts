@@ -80,6 +80,19 @@ const tileDir = () => join(DATA_DIR, 'tiles');
 const tileFile = (z: number, x: number, y: number) => join(tileDir(), `${z}-${x}-${y}.png`);
 let writes = 0;
 
+/** Höchstens so viele neue Kacheln je Stunde von OpenStreetMap: eine Karte im Termin braucht etwa 9, mehr wäre
+ *  Massenabruf – den untersagt die Kachel-Regel von OSM, und eine Sperre der Server-Adresse träfe alle Karten */
+export const TILE_BUDGET = 120;
+const TILE_WINDOW_MS = 3600_000;
+let fetched: number[] = [];
+export const resetTileBudget = () => { fetched = []; };
+function takeTileBudget(now = Date.now()): boolean {
+  fetched = fetched.filter((t) => now - t < TILE_WINDOW_MS);
+  if (fetched.length >= TILE_BUDGET) return false;
+  fetched.push(now);
+  return true;
+}
+
 export async function tile(z: number, x: number, y: number): Promise<{ data: Buffer; type: string } | null> {
   // nur die Zoomstufe, die die Karte im Termin braucht – der Server ist kein allgemeiner Kartendienst
   if (z !== MAP_ZOOM || !validTile(z, x, y)) return null;
@@ -87,6 +100,11 @@ export async function tile(z: number, x: number, y: number): Promise<{ data: Buf
   const age = existsSync(file) ? Date.now() - statSync(file).mtimeMs : Infinity;
   if (age < TILE_TTL) return { data: readFileSync(file), type: 'image/png' };
   const old = () => (age < Infinity ? { data: readFileSync(file), type: 'image/png' } : null);
+  if (!takeTileBudget()) {
+    const o = old();
+    if (o) return o;
+    throw new Error('Zu viele neue Kartenbilder in der letzten Stunde');
+  }
   let r;
   try {
     r = await request(new URL(`${TILES}/${z}/${x}/${y}.png`), { headers: { Accept: 'image/png' } });

@@ -1,5 +1,8 @@
 // iCal lesen: Feed-Text → Termine im Zeitraum (Serien aufgeloest). Rein, ohne Speicher und Netz –
 // genutzt von Kalender-Links (calendar.ts) und CalDAV (sync/caldav.ts).
+// Serien, Ganztags-Tage und Geburtstage rechnen mit date-fns in der Ortszeit des Prozesses: diese Zone erst festlegen
+// (TZ aus der Umgebung, sonst Europe/Berlin) – auch wenn dieses Modul ohne server/index.ts geladen wird (Skripte, Tests)
+import './config.ts';
 import ical, { type VEvent } from 'node-ical';
 import { calendarMembers } from '../shared/calendarMembers.ts';
 import { safeLink } from '../shared/eventLink.ts';
@@ -16,7 +19,11 @@ export type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberIds'> &
 
 /** Rein: iCal-Text -> Termine im Zeitraum (Wiederholungen aufgeloest). Gut testbar. */
 export function eventsFromIcs(ics: string, src: SrcInfo, from: Date, to: Date): CalendarEvent[] {
-  return feedEvents(src, { data: parseIcs(ics) }, from, to);
+  return eventsFromIcsChecked(ics, src, from, to).events;
+}
+/** Wie eventsFromIcs, mit Hinweis „zu groß“/„fehlerhaft“ (READ_PROBLEMS) – damit nichts still fehlt (iCloud/CalDAV) */
+export function eventsFromIcsChecked(ics: string, src: SrcInfo, from: Date, to: Date): { events: CalendarEvent[]; problem: string | null } {
+  return feedEventsChecked(src, { data: parseIcs(ics) }, from, to);
 }
 
 /** Grenzen je Feed und Abruf: ein fremder Feed darf den Server nicht lahmlegen (Serien, Masse, Rechenzeit). */

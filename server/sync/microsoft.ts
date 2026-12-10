@@ -1,6 +1,7 @@
 // Microsoft Graph (Outlook.com, Hotmail, Microsoft 365)
 import { TZ } from '../config.ts';
-import { accessToken, api, SyncError, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
+import { FEED_TRUNCATED } from '../ical.ts';
+import { accessToken, api, SyncError, withProblem, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { wallTime } from './icsZone.ts';
 
 const BASE = 'https://graph.microsoft.com/v1.0';
@@ -88,7 +89,8 @@ export const microsoft: Adapter = {
       out.push(...r.value.map(fromGraph).filter((e): e is RemoteEvent => e !== null));
       url = r['@odata.nextLink'];
     }
-    return out;
+    // Nach 10 Seiten noch mehr da: nicht still abschneiden, sondern am Konto melden
+    return withProblem(out, url ? FEED_TRUNCATED : null);
   },
 
   // transactionId: Outlook legt bei wiederholtem Senden desselben Schlüssels keinen zweiten Termin an

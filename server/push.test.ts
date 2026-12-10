@@ -138,6 +138,26 @@ describe('Erinnerungen', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('Kalender ohne jeden Stand (Abruf scheitert nach Neustart): Erinnerungen der übrigen kommen, der Ausfall wird gemeldet', async () => {
+    getDb().pushSubs = [];
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 7 * 3600_000);
+    const at = start.getTime() - 15 * 60_000;
+    const ev = await t.call('POST', '/events', { cookie: admin, body: { title: 'Trotzdem', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    getDb().calendars.push({ id: 'weg', name: 'Verein', account: 'verein.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
+      url: 'https://kalender.invalid/verein.ics', lastSync: null, lastError: null, lastErrorKind: null });
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    sent.length = 0;
+    try {
+      await expect(checkReminders(at)).rejects.toThrow(/Kalender nicht geladen.*verein\.ics/);
+      expect(sent).toHaveLength(1); // „Trotzdem“ ist raus
+      expect(getDb().remindersCheckedAt).toBe(new Date(at).toISOString()); // nicht doppelt
+    } finally {
+      getDb().calendars = getDb().calendars.filter((c) => c.id !== 'weg');
+      getDb().events = getDb().events.filter((e) => e.id !== (ev.json as { id: string }).id);
+    }
+  });
+
   it('Push-Dienst kurz gestört: die Erinnerung wird erneut versucht statt still verloren', async () => {
     getDb().pushSubs = [];
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });

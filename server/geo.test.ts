@@ -16,7 +16,7 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(mode === 'none' ? [] : [{ lat: '52.5163', lon: '13.3777', display_name: 'x' }]) };
   }),
 }));
-const { geocode, setGap, clearTiles, trimTiles } = await import('./geo');
+const { geocode, setGap, clearTiles, trimTiles, resetTileBudget, TILE_BUDGET } = await import('./geo');
 const { existsSync, readdirSync, utimesSync } = await import('node:fs');
 const { join } = await import('node:path');
 const store = await import('./store');
@@ -27,7 +27,7 @@ let t: ReturnType<typeof testApp>;
 let admin: string;
 beforeEach(async () => {
   t = testApp(); admin = await t.setupAdmin();
-  getDb().geoCache = {}; getDb().settings.calendar.map = true; clearTiles(); setGap(0);
+  getDb().geoCache = {}; getDb().settings.calendar.map = true; clearTiles(); setGap(0); resetTileBudget();
   calls.length = 0; mode = 'ok';
 });
 
@@ -108,6 +108,13 @@ describe('Kartenbilder', () => {
     utimesSync(f1, new Date(1000), new Date(1000));
     trimTiles(2);
     expect(readdirSync(tilesDir()).sort()).toEqual(['16-2-1.png', '16-3-1.png']);
+  });
+  it('höchstens TILE_BUDGET neue Kacheln je Stunde nach draußen (kein Massenabruf über den Server); Gespeichertes geht weiter', async () => {
+    for (let x = 0; x < TILE_BUDGET; x++) expect((await t.call('GET', `/geo/tile/16/${x}/7`, { cookie: admin })).status).toBe(200);
+    expect((await t.call('GET', `/geo/tile/16/${TILE_BUDGET}/7`, { cookie: admin })).status).toBe(502);
+    expect(calls).toHaveLength(TILE_BUDGET);
+    expect((await t.call('GET', '/geo/tile/16/0/7', { cookie: admin })).status).toBe(200); // schon da: ohne Abruf
+    expect(calls).toHaveLength(TILE_BUDGET);
   });
   it('ohne Anmeldung gesperrt', async () => {
     expect((await t.call('GET', '/geo?q=Musterstraße%201')).status).toBe(401);

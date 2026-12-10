@@ -23,6 +23,8 @@ describe('Urlaub erkennen', () => {
     expect(isVacation(ev({ title: 'Kita frei', memberIds: ['k'] }))).toBe(false);
     expect(isVacation(ev({ title: 'schulfrei', memberIds: ['k'] }))).toBe(false);
     expect(isVacation(ev({ title: 'Freitagsrunde', memberIds: ['a'] }))).toBe(false);
+    expect(isVacation(ev({ title: 'Museum – Eintritt frei', memberIds: ['a'] }))).toBe(false);
+    expect(isVacation(ev({ title: 'Hort frei', memberIds: ['k'] }))).toBe(false);
     expect(isVacation(ev({ title: 'Nutzer 1 frei', memberIds: ['a'], allDay: false }))).toBe(false);
   });
   it('Kita geschlossen: Ganztags-Termin mit Kita und geschlossen/Schließzeit/Betriebsferien – kein Urlaub', () => {
@@ -31,6 +33,10 @@ describe('Urlaub erkennen', () => {
       expect(isVacation(ev({ title: `${t} Urlaub` }))).toBe(false);
     }
     expect(isKitaClosed(ev({ title: 'Kita-Fest' }))).toBe(false);
+    expect(isKitaClosed(ev({ title: 'Kita: Ausflug zu den Bauern' }))).toBe(false); // „zu“ als Richtung
+    expect(isKitaClosed(ev({ title: 'Kinderkrippe geschlossen' }))).toBe(true);
+    expect(isKitaClosed(ev({ title: 'Hort geschlossen' }))).toBe(true);
+    expect(isKitaClosed(ev({ title: 'Shorts kaufen – Laden geschlossen' }))).toBe(false); // „hort“ mitten im Wort
     expect(isKitaClosed(ev({ title: 'Kita geschlossen', allDay: false }))).toBe(false);
   });
   it('Kita-Schließzeiten als Abschnitte (statt Schulferien)', () => {

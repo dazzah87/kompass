@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
-import { errorText, type Adapter, type RemoteEvent } from './adapter.ts';
+import { errorText, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { toCalendarEvent } from './toEvent.ts';
 import { clearPause, endPause, isThrottle, notePause, pausedError } from './backoff.ts';
@@ -21,7 +21,7 @@ const TTL = 60_000;
 /** Abgleich-Fenster: eine Woche zurueck, acht voraus – deckt Woche/2 Wochen/Monat ab */
 const windowNow = () => ({ from: new Date(Date.now() - 7 * DAY), to: new Date(Date.now() + 56 * DAY) });
 
-interface Entry { at: number; from: number; to: number; hash: string; events: RemoteEvent[] }
+interface Entry { at: number; from: number; to: number; hash: string; events: RemoteEvent[]; problem?: string }
 const cache = new Map<string, Entry>();
 const key = (accId: string, calId: string) => `${accId}\n${calId}`;
 /** Letzter Stand des Abgleich-Fensters je Kalender. Getrennt vom Zwischenspeicher: dort kann ein größeres Fenster liegen
@@ -56,42 +56,45 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
   // Anbieter bremst ⇒ bis zum Ende der Pause gar nicht fragen (remoteEvents zeigt dann den letzten Stand)
   const paused = pausedError(k);
   if (paused) throw paused;
-  let events: RemoteEvent[];
+  let events: RemoteList;
   try {
     events = await withAuth(acc, () => adapters[acc.provider].list(acc, calId, from, to));
   } catch (e) {
     throw isThrottle(e) ? notePause(k, e) : e;
   }
   endPause(k);
-  const entry = { at: Date.now(), from: +from, to: +to, events, hash: createHash('sha1').update(JSON.stringify(events)).digest('hex') };
+  const entry = { at: Date.now(), from: +from, to: +to, events: [...events], problem: events.problem, hash: createHash('sha1').update(JSON.stringify(events)).digest('hex') };
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);
   return { ...entry, fresh: true };
 }
 
 /** Alle synchronisierten Termine im Zeitraum. Fehler eines Kontos blockieren die anderen nicht. */
-export async function remoteEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
+export async function remoteEvents(from: Date, to: Date, missing?: string[]): Promise<CalendarEvent[]> {
   // Status je Konto erst nach allen Kalendern setzen: sonst wechselt ein Konto mit einem kaputten und einem guten
   // Kalender bei jedem Abruf zwischen „Fehler“ und „ok“ – und jede Änderung lädt alle Geräte neu.
   // „Ok“ nur nach echten Abrufen: ein Treffer im Zwischenspeicher sagt nichts über den Anbieter und darf einen
   // gerade vom Abgleich gemeldeten Fehler nicht wieder löschen.
   const out = await Promise.all(getDb().accounts.map(async (acc) => {
     let error: unknown = null;
+    let problem: string | undefined;
     let allFresh = true;
     const lists = await Promise.all(acc.calendars.filter((c) => c.enabled).map(async (cal) => {
       try {
         const entry = await load(acc, cal.id, from, to);
         if (!entry.fresh) allFresh = false;
+        problem ??= entry.problem;
         return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
       } catch (e) {
         error ??= e;
         // Kurzer Aussetzer beim Anbieter: letzten guten Stand zeigen statt alle Termine (und ihre Erinnerungen)
         // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
         const old = cache.get(key(acc.id, cal.id));
+        if (!old) missing?.push(`${acc.email} (${cal.name})`);
         return old ? old.events.filter((x) => Date.parse(x.end) >= +from && Date.parse(x.start) <= +to).map((x) => toCalendarEvent(acc, cal.id, x)) : [];
       }
     }));
-    if (error || (acc.lastError && allFresh)) setStatus(acc, error);
+    if (error || problem || (acc.lastError && allFresh)) setStatus(acc, error ?? (problem ? new SyncError(problem) : null));
     return lists.flat();
   }));
   return out.flat();
@@ -111,12 +114,14 @@ export async function pollOnce(): Promise<boolean> {
   let changed = false;
   for (const acc of getDb().accounts) {
     let error: unknown = null;
+    let problem: string | undefined;
     for (const cal of acc.calendars.filter((c) => c.enabled)) {
       const k = key(acc.id, cal.id);
       const before = pollHash.get(k);
       try {
         const entry = await load(acc, cal.id, from, to, true);
         pollHash.set(k, entry.hash);
+        problem ??= entry.problem;
         if (before !== undefined && before !== entry.hash) {
           changed = true;
           cache.set(k, entry); // ein größeres, älteres Fenster ist jetzt veraltet ⇒ beim nächsten Abruf neu laden
@@ -125,7 +130,7 @@ export async function pollOnce(): Promise<boolean> {
         error ??= e;
       }
     }
-    setStatus(acc, error); // einmal je Konto (erster Fehler zählt), siehe remoteEvents
+    setStatus(acc, error ?? (problem ? new SyncError(problem) : null)); // einmal je Konto (erster Fehler zählt), siehe remoteEvents
   }
   if (changed) notify('events');
   return changed;

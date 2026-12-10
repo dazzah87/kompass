@@ -23,11 +23,16 @@ export interface RemoteEvent {
   reminders?: number[];
 }
 
+/** Termine eines Abrufs; problem = nicht alle kamen an (zu viele Seiten, fehlerhafte Einträge) – steht dann am Konto */
+export type RemoteList = RemoteEvent[] & { problem?: string };
+export const withProblem = (list: RemoteEvent[], problem: string | null | undefined): RemoteList =>
+  (problem ? Object.assign(list, { problem }) : list);
+
 export type RemoteHandle = Pick<RemoteEvent, 'id' | 'seriesId' | 'href' | 'etag' | 'recurring' | 'start' | 'allDay'>;
 
 export interface Adapter {
   calendars(acc: SyncAccountPrivate): Promise<SyncCalendar[]>;
-  list(acc: SyncAccountPrivate, calendarId: string, from: Date, to: Date): Promise<RemoteEvent[]>;
+  list(acc: SyncAccountPrivate, calendarId: string, from: Date, to: Date): Promise<RemoteList>;
   /** `writeId`: Schlüssel gegen Doppelanlage – derselbe Schlüssel zweimal ergibt nur einen Termin */
   create(acc: SyncAccountPrivate, calendarId: string, ev: EventWrite, writeId?: string): Promise<void>;
   /** Aendert genau dieses Vorkommen bzw. diesen Termin */

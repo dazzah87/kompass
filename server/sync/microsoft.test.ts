@@ -56,6 +56,7 @@ describe('Outlook: Termine lesen', () => {
       : json({ value: [ev('a', { type: 'occurrence', seriesMasterId: 's1' })], '@odata.nextLink': 'https://graph.microsoft.com/next?page=2' })));
     const list = await microsoft.list(acc, 'cal/1', new Date('2026-12-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z'));
     expect(list.map((e) => e.id)).toEqual(['a', 'b']);
+    expect(list.problem).toBeUndefined();
     expect(list[0]).toMatchObject({ seriesId: 's1', recurring: true, start: '2026-12-07T09:00:00.000Z' });
     expect(calls[0]!.url).toContain('/me/calendars/cal%2F1/calendarView?');
     expect(calls[0]!.headers.Prefer).toBe('outlook.timezone="UTC"');
@@ -64,8 +65,9 @@ describe('Outlook: Termine lesen', () => {
 
   it('höchstens 10 Seiten, auch wenn Graph endlos weiterverweist', async () => {
     const calls = fakeGraph(() => json({ value: [], '@odata.nextLink': 'https://graph.microsoft.com/next' }));
-    await microsoft.list(acc, 'c1', new Date(0), new Date(1));
+    const list = await microsoft.list(acc, 'c1', new Date(0), new Date(1));
     expect(calls).toHaveLength(10);
+    expect(list.problem).toMatch(/zu groß/); // nicht still abgeschnitten: steht dann am Konto
   });
 });
 

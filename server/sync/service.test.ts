@@ -336,3 +336,17 @@ describe('Sync mit Google (simuliert)', () => {
   });
 });
 
+describe('Google: mehr als 5 Seiten', () => {
+  afterEach(() => { vi.unstubAllGlobals(); clearCache(); });
+  it('Termine bleiben, das Konto meldet „zu groß“ statt still abzuschneiden', async () => {
+    testApp();
+    vi.stubGlobal('fetch', (input: RequestInfo | URL) => Promise.resolve(new Response(JSON.stringify(String(input).includes('/events?')
+      ? { items: [{ id: 'e1', summary: 'Viel', start: { dateTime: new Date().toISOString() }, end: { dateTime: new Date(Date.now() + 3600_000).toISOString() } }], nextPageToken: 'weiter' }
+      : {}), { status: 200 })));
+    const acc = account({ calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }] });
+    getDb().accounts = [acc];
+    const events = await remoteEvents(new Date(Date.now() - DAY), new Date(Date.now() + DAY));
+    expect(events.length).toBeGreaterThan(0);
+    expect(acc.lastError).toMatch(/zu groß/);
+  });
+});

@@ -58,7 +58,7 @@ const setTheme = async (page: Page, theme: string) => {
   await page.waitForTimeout(250); // Übergänge der Farben abwarten
 };
 
-for (const theme of ['light', 'dark', 'wood']) {
+for (const theme of ['light', 'dark']) {
   test(`iPad, Design ${theme}: Kalender, Aufgaben und Einstellungen gut lesbar`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize(IPAD);

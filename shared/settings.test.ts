@@ -29,6 +29,7 @@ describe('normalizeSettings', () => {
   it('hebt alte Einstellungen (v2) auf das neue Schema', () => {
     const s = normalizeSettings({ familyName: 'Alt', theme: 'wood', showSeconds: true, features: { vacation: true } });
     expect(s.familyName).toBe('Alt');
+    expect(s.theme).toBe('auto'); // Holz gibt es nicht mehr ⇒ Standard
     expect(s.display.showSeconds).toBe(true);
     expect(s.features.vacation).toBe(true);
     expect(s.calendar).toEqual(DEFAULT_SETTINGS.calendar);

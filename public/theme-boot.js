@@ -3,7 +3,7 @@
 // Eigene Datei statt Inline-Skript: die CSP erlaubt nur Skripte vom eigenen Server (script-src 'self').
 try {
   var t = localStorage.getItem('pk.theme');
-  if (t && /^[a-z]+$/.test(t)) {
+  if (t === 'light' || t === 'dark') { // nur bekannte Designs (Holz gibt es nicht mehr)
     document.documentElement.dataset.theme = t;
     document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
   }

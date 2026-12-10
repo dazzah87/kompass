@@ -57,13 +57,13 @@ test.describe('Barrierefreiheit', () => {
     expect(ring).toEqual(['solid', '3px']);
   });
 
-  test('Fokusring in der Leiste in Messing, auch im hellen und im Holz-Design (Audit F1)', async ({ page }) => {
+  test('Fokusring in der Leiste in Messing, auch im hellen Design (Audit F1)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.hdr-ctrl')).toBeVisible();
     await page.keyboard.press('Tab'); // Tastatur benutzt ⇒ :focus-visible gilt auch für den nächsten Fokus
     await page.locator('.side .nav-btn').first().focus();
-    for (const theme of ['light', 'wood', 'dark']) {
+    for (const theme of ['light', 'dark']) {
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       const color = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
       expect(color, theme).toBe('rgb(212, 166, 74)');

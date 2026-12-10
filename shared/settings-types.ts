@@ -4,7 +4,7 @@ import type { Region } from './holidays.ts';
 import { DEFAULT_ROUTINES, type Routine } from './routines.ts';
 import type { WeekGoal } from './weekGoal.ts';
 
-export type ThemeName = 'auto' | 'light' | 'dark' | 'wood';
+export type ThemeName = 'auto' | 'light' | 'dark';
 /** Woche (Mo–So, Standard), zwei Wochen, Monat. Die Woche beginnt immer am Montag. */
 export type CalView = 'day' | 'week' | '2week' | 'month';
 export const CAL_VIEWS: CalView[] = ['day', 'week', '2week', 'month'];

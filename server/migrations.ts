@@ -119,6 +119,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     if (feats && !('shopping' in feats) && 'mealPlanner' in feats) feats.shopping = feats.mealPlanner;
     delete feats?.mealPlanner;
   },
+  // Holz-Design entfernt (auf Wunsch): wer es als Familien-Design gewählt hatte, bekommt „Auto“ (tagsüber hell, nachts
+  // dunkel) – wie neue Einrichtungen. Die Wahl je Gerät (localStorage) fängt src/lib/prefs.ts ab.
+  49: (db) => {
+    if ((db.settings as { theme?: string } | undefined)?.theme === 'wood') db.settings.theme = 'auto';
+  },
 };
 
 export function migrate(raw: Old): Db {

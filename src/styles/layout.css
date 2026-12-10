@@ -15,7 +15,7 @@
 .logo { display: grid; place-items: center; margin: 0 auto var(--space-lg); width: 56px; height: 56px; border-radius: var(--radius-md); }
 .nav-btn {
   display: grid; justify-items: center; gap: var(--space-xs); padding: var(--space-md) 0 var(--space-sm); color: var(--side-text);
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.01em; position: relative;
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); position: relative;
 }
 .nav-btn.active { color: var(--side-active); }
 /* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
@@ -49,7 +49,7 @@
   .hdr-right { order: 2; }
   .hdr-ctrl { order: 3; flex-basis: 100%; margin-top: 0; }
 }
-.hdr-title { font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; display: flex; align-items: baseline; gap: var(--space-md); }
+.hdr-title { font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); white-space: nowrap; display: flex; align-items: baseline; gap: var(--space-md); }
 .hdr-title .clock { font-variant-numeric: tabular-nums; }
 .hdr-title .bar { display: none; }
 .hdr-title .clock { color: var(--text); }
@@ -199,7 +199,7 @@
 
 /* Ruhemodus nachts: schwarz (OLED dunkel), gedaempfte Messing-Uhr, kein Rot */
 .quiet { position: fixed; inset: 0; z-index: var(--z-top); background: #000; color: var(--quiet-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); cursor: pointer; animation: quiet-in 1.2s ease-out; }
-.quiet-time { font-size: min(26vw, 260px); font-weight: var(--fw-light); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.55; }
+.quiet-time { font-size: min(26vw, 260px); font-weight: var(--fw-light); line-height: 1; letter-spacing: var(--ls-tight); font-variant-numeric: tabular-nums; opacity: 0.55; }
 .quiet-date { font-size: var(--fs-xl); opacity: 0.4; }
 .quiet-next { margin-top: var(--space-3xl); font-size: var(--fs-xl); opacity: 0.5; max-width: 80vw; text-align: center; }
 .quiet-next span { font-weight: var(--fw-bold); }
@@ -210,13 +210,13 @@
 
 /* Kompass-Rechner nicht erreichbar: ruhiger Hinweis (kein Rot – das ist Heute/Jetzt vorbehalten) */
 .offline-bar { display: flex; align-items: center; gap: var(--space-md); margin: 0 0 var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
-  background: var(--soft); box-shadow: inset var(--stripe-l) 0 0 var(--brass); font-size: var(--fs-sm); line-height: 1.35; }
+  background: var(--soft); box-shadow: inset var(--stripe-l) 0 0 var(--brass); font-size: var(--fs-sm); line-height: var(--lh-body); }
 .offline-bar svg { flex: none; color: var(--muted); }
 .reminder-bars { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0 0 var(--space-md); }
 .reminder-bar { display: flex; align-items: center; gap: var(--space-xs); border-radius: var(--radius-md); color: var(--evtext);
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset var(--stripe-l) 0 0 var(--c); }
 .reminder-open { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-lg);
-  text-align: left; font-size: var(--fs-sm); line-height: 1.35; background: none; border: 0; color: inherit; }
+  text-align: left; font-size: var(--fs-sm); line-height: var(--lh-body); background: none; border: 0; color: inherit; }
 .reminder-open > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reminder-open svg { flex: none; }
 .reminder-place { opacity: .8; }

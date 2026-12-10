@@ -23,7 +23,7 @@
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); color: var(--evtext);
   border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
 }
-.tt-cell b { font-size: var(--fs-lg); line-height: 1.15; overflow-wrap: anywhere; }
+.tt-cell b { font-size: var(--fs-lg); line-height: var(--lh-tight); overflow-wrap: anywhere; }
 .tt-cell small { font-size: var(--fs-sm); opacity: .9; font-weight: var(--fw-semibold); }
 .tt-cell.empty-cell { background: transparent; border: 1.5px dashed var(--line-2); }
 .tt-free {

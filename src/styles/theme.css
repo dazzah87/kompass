@@ -29,8 +29,12 @@
   --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px;
   /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
   --stripe: 4px; --stripe-l: 6px;
-  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur für Zusatzinfos auf knappem Platz – nie in „Mein Tag“ oder für Kinder */
+  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur an den Stellen in fontXs.test.ts – nie in „Mein Tag“ oder für Kinder */
   --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 32px;
+  /* Zeilenhöhe: eng (Überschriften, große Titel), knapp (Titel in Kärtchen und Listen), Fließtext (Hinweise, Notizen). 1 für Symbole, Zahlen und einzeilige Plaketten */
+  --lh-tight: 1.15; --lh-snug: 1.2; --lh-body: 1.45;
+  /* Buchstabenabstand: eng (große Überschriften, Uhr), weit (Ziffern, Kürzel), Großbuchstaben (Abschnittsnamen) */
+  --ls-tight: -0.015em; --ls-wide: 0.04em; --ls-caps: 0.08em;
   /* Schriftstärke */
   --fw-light: 300; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
   /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */

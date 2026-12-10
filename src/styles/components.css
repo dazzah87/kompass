@@ -20,7 +20,7 @@
 .item.done .check { background: var(--cr); }
 /* Helle Designs: offener Ring dunkler, sonst nur 1,9–2,6:1 auf dem Papier (ringColor.test.ts) */
 :is([data-theme='light'], [data-theme='wood']) .item:not(.done) .check { border-color: var(--crl); }
-.item .txt { flex: 1; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
+.item .txt { flex: 1; font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-snug); min-width: 0; overflow-wrap: break-word; }
 .item.done .txt { text-decoration: line-through; color: var(--muted); }
 .item.done { opacity: 0.65; box-shadow: none; }
 .item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-hair) var(--space-sm); font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-semibold); margin-top: var(--space-hair); }
@@ -35,7 +35,7 @@
 .item-del { position: absolute; inset: 0; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); padding-right: var(--space-xl);
   font-weight: var(--fw-bold); color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--app)); }
 .item-wrap.armed .item-del { background: var(--danger); color: var(--on-danger); }
-.sep { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: var(--space-lg) var(--space-xs) var(--space-sm); }
+.sep { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); margin: var(--space-lg) var(--space-xs) var(--space-sm); }
 .addbar { display: flex; gap: var(--space-sm); align-items: center; margin-top: var(--space-md); }
 .addbar input { flex: 1; min-width: 0; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-lg); }
 .addbar input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
@@ -94,7 +94,7 @@ a.btn { text-decoration: none; }
 .has-dot::before { content: ''; position: absolute; top: 6px; right: 6px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px var(--app); }
 .inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--primary)); }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
-.initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: -0.01em; }
+.initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: var(--ls-tight); }
 
 /* Routinen (Morgen/Abend): Auswahl über der Tafel, noch nicht erschienene Aufgaben blass, Hinweis „ab 18:00“ */
 .routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-sm); }
@@ -102,7 +102,7 @@ a.btn { text-decoration: none; }
 .item.later { opacity: 0.55; }
 .routine-later { width: 100%; height: auto; min-height: 44px; padding: var(--space-sm) var(--space-md); margin-top: var(--space-sm); color: var(--muted); white-space: normal; text-align: left; }
 .routine-later > span { display: flex; flex-direction: column; min-width: 0; }
-.routine-later small { font-weight: var(--fw-semibold); font-size: var(--fs-xs); }
+.routine-later small { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .routine-row { gap: var(--space-sm); flex-wrap: wrap; }
 .routine-row > .field { min-width: 8em; margin: 0; }
 .routine-row .inline-input { min-height: 44px; width: 7em; } /* „ab“ und „bis“ gleich breit, Name füllt den Rest */

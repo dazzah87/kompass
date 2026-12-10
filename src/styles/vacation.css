@@ -87,7 +87,7 @@
 .bridge-gain { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--muted); }
 .bridge-body { display: flex; flex-direction: column; gap: var(--space-sm); }
 .feed-card.care { display: flex; flex-direction: column; gap: var(--space-sm); }
-.care-toggle { margin-left: auto; min-height: 44px; gap: var(--space-xs); }
+.care-toggle { margin-left: auto; width: 44px; height: 44px; padding: 0; }
 .care-toggle svg { transition: transform var(--dur-fast) var(--ease); }
 .feed-card.care.open .care-toggle svg { transform: rotate(180deg); }
 .feed-card.care header .care-badge { order: 0; }

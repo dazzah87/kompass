@@ -59,8 +59,8 @@ export function CareCard({ c, trips, days, parents, members, add, initialOpen = 
       <header>
         <h3>{c.name} <small>{dm(c.from)}–{dm(c.to)}</small></h3>
         {parents.length > 0 && <span className={`care-badge${c.open ? '' : ' ok'}`}>{c.open ? `${c.open}/${n(c.days.length, 'Tag', 'Tage')} offen` : 'alles betreut ✓'}</span>}
-        <button type="button" className="btn ghost sm care-toggle" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`${c.name} ${open ? 'zuklappen' : 'aufklappen'}`}>
-          {open ? 'Zuklappen' : 'Aufklappen'}<ChevronDown size={16} />
+        <button type="button" className="btn ghost sm care-toggle press" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={`${c.name} ${open ? 'zuklappen' : 'aufklappen'}`}>
+          <ChevronDown size={20} />
         </button>
       </header>
       {open && <>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planDays, schoolBlocks } from './vacation.ts';
-import { holidayCare } from './vacationCare.ts';
+import { careGivers, holidayCare } from './vacationCare.ts';
 
 // Sommerferien Mo 3.8. – Fr 14.8.2026 (zwei Wochen, 10 Arbeitstage)
 const school = { title: 'Sommerferien', start: '2026-08-03', end: '2026-08-15', allDay: true, origin: 'holiday' as const, memberIds: [], calendarName: 'Schulferien' };
@@ -33,5 +33,15 @@ describe('holidayCare', () => {
     const [c] = care([school, vac('2026-08-06', '2026-08-07', ['m-2'])]);
     expect(c!.gaps.map((g) => g.suggest)).toEqual(['m-1', 'm-2']);
     expect(care([school], [])[0]!.gaps[0]!.suggest).toBeNull();
+  });
+});
+
+describe('careGivers', () => {
+  const m = (id: string, o: { parent?: boolean; birthday?: string; relative?: boolean }) => ({ id, ...o });
+  it('Eltern mit Login; ohne Login alle Erwachsenen (keine Kinder, keine Verwandten)', () => {
+    const fam = [m('a', { parent: true }), m('b', {}), m('k', { birthday: '2019-06-01' })];
+    expect(careGivers(fam, '2026-12-10').map((x) => x.id)).toEqual(['a']);
+    const noLogin = [m('a', { birthday: '1980-03-01' }), m('b', { birthday: '1982-05-01' }), m('k', { birthday: '2019-06-01' }), m('o', { relative: true })];
+    expect(careGivers(noLogin, '2026-12-10').map((x) => x.id)).toEqual(['a', 'b']);
   });
 });

@@ -34,7 +34,7 @@ export function PlanList({ feed, cares, days, members, parents, add }: {
           );
         })}
       </div>
-      <PlanSide feed={feed} cares={cares} days={days} members={members} parents={parents} add={add} />
+      <PlanSide feed={feed} cares={cares} days={days} members={members} parents={parents} />
     </div>
   );
 }

@@ -7,10 +7,10 @@ import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
 import { BridgeCard } from './BridgeCard';
-import { dm, short, type AddFor } from './planParts';
+import { dm, short } from './planParts';
 
-export function PlanSide({ feed, cares, days, members, parents, add }: {
-  feed: FeedItem[]; cares: Care[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[]; add: AddFor;
+export function PlanSide({ feed, cares, days, members, parents }: {
+  feed: FeedItem[]; cares: Care[]; days: Map<string, PlanDay>; members: Member[]; parents: Member[];
 }) {
   const open = cares.reduce((a, c) => a + c.open, 0);
   const total = cares.reduce((a, c) => a + c.days.length, 0);
@@ -34,7 +34,7 @@ export function PlanSide({ feed, cares, days, members, parents, add }: {
       </section>}
       {bridges.length > 0 && <section className="side-sec">
         <h3>Brückentage</h3>
-        {bridges.map((b) => <BridgeCard key={b.take.join()} b={b} days={days} parents={parents} add={add} />)}
+        {bridges.map((b) => <BridgeCard key={b.take.join()} b={b} days={days} />)}
       </section>}
       {bdays.length > 0 && <section className="side-sec">
         <h3>Geburtstage</h3>

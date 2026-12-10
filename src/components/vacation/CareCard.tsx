@@ -68,7 +68,7 @@ export function CareCard({ c, trips, days, parents, members, add, initialOpen = 
           <Cal c={c} days={days} parents={parents} />
           {trips.length > 0 && (
             <div className="care-trips">
-              {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{t.title} · {dm(t.from)}–{dm(t.to)} · {who(t.memberIds)}</span>)}
+              {trips.map((t) => <span key={t.from + t.title}><i style={cssVars({ '--c': color(t.memberIds) })} />{who(t.memberIds)} ({dm(t.from)}–{dm(t.to)})</span>)}
             </div>
           )}
         </div>

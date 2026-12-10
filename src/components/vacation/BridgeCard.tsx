@@ -1,10 +1,9 @@
-// Brückentag: Kalendervorschau der Woche(n) – Feiertag, Wochenende und der Urlaubstag dazwischen – plus „Eintragen für …“.
+// Brückentag: Kalendervorschau der Woche(n) – Feiertag, Wochenende und der Urlaubstag dazwischen (nur als Vorschlag, ohne Eintragen).
 import type { Bridge, PlanDay } from '../../../shared/vacation';
-import type { Member } from '../../../shared/types';
 import { weekRows } from '../../../shared/vacationFeed';
-import { n, short, type AddFor, WhoPick } from './planParts';
+import { n, short } from './planParts';
 
-export function BridgeCard({ b, days, parents, add }: { b: Bridge; days: Map<string, PlanDay>; parents: Member[]; add: AddFor }) {
+export function BridgeCard({ b, days }: { b: Bridge; days: Map<string, PlanDay> }) {
   const take = new Set(b.take);
   return (
     <article className="feed-card bridge">
@@ -19,7 +18,6 @@ export function BridgeCard({ b, days, parents, add }: { b: Bridge; days: Map<str
             return <i key={d} className={cls} title={p?.holiday}>{Number(d.slice(8))}</i>;
           })}
         </div>
-        <WhoPick parents={parents} add={add} from={b.take[0]!} to={b.take[b.take.length - 1]!} />
       </div>
     </article>
   );

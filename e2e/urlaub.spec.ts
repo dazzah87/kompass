@@ -35,7 +35,7 @@ test.describe('Urlaubsansicht', () => {
     const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
     const sToggle = summer.getByRole('button', { name: /^Sommerferien (auf|zu)klappen$/ });
     if (await sToggle.getAttribute('aria-expanded') === 'false') await sToggle.click();
-    await expect(summer.locator('.care-trips')).toContainText('Urlaub Ostsee');
+    await expect(summer.locator('.care-trips')).toContainText('Familie (12.7.–24.7.)'); // nur wer und wann
     await expect(summer).toContainText('22/32 Tage offen');
     await expect(page.locator('.plan')).not.toContainText('Urlaubstage');
     // rechts: Brückentag mit Kalendervorschau (Feiertag, der Urlaubstag, Wochenende)
@@ -45,15 +45,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(bridge.locator('.mini-cal .hol')).toHaveText('6');
     await page.waitForTimeout(300);
     await page.screenshot({ path: 'test-results/urlaub-ipad.png' });
-    // gemeinsam eintragen: Formular als Urlaub vorbelegt, speichern ⇒ Tipp verschwindet, Urlaub steht rechts
-    await bridge.getByRole('button', { name: 'Gemeinsam Fr 7.5. eintragen' }).click();
-    await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
-    await expect(page.getByRole('switch', { name: 'Urlaub' })).toBeChecked();
-    await page.getByRole('button', { name: 'Speichern' }).click();
-    await expect(page.locator('.feed-card.bridge', { hasText: 'Christi Himmelfahrt' })).toHaveCount(0);
-    // nur der neue Urlaub: mit Netz kommen echte Berliner Schuldaten dazu, z. B. „Unterrichtsfreier Tag“ am selben Freitag
-    const trip = page.locator('.side-line', { has: page.locator('b', { hasText: /^Urlaub$/ }) });
-    await expect(trip).toContainText('7.5.–7.5. · Familie');
+    await expect(bridge.getByRole('button')).toHaveCount(0); // nur Vorschlag, eintragen über „Urlaub eintragen“
   });
 
   test('iPhone: alles untereinander, ohne Überlauf; Wand-iPad sieht keinen „Eintragen“-Knopf', async ({ page, browser }) => {

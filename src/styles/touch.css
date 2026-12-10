@@ -14,7 +14,7 @@
 /* Fokus sichtbar (iPad mit Tastatur, Mac): überall derselbe Ring; Tippen mit dem Finger zeigt ihn bei Knöpfen nicht */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 :is(input, select, textarea):focus-visible { outline-offset: 0; }
-/* Leiste: --primary ist im hellen und im Holz-Design die Farbe der Leiste selbst (Ring unsichtbar) – dort Messing (theme.test.ts) */
+/* Leiste: --primary ist im hellen Design die Farbe der Leiste selbst (Ring unsichtbar) – dort Messing (theme.test.ts) */
 .side :focus-visible { outline-color: var(--brass); }
 /* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */
 .search-box input:focus-visible { outline: none; }

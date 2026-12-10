@@ -441,7 +441,12 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    for (const title of ['Design der Familie', 'Startansicht']) {
+    // „Design der Familie“ hat seit dem Aus für Holz nur drei Knöpfe ⇒ bleibt neben dem Titel, darf aber nicht überlaufen
+    const fam = page.locator('.set-row', { has: page.locator('b', { hasText: /^Design der Familie(Alle Geräte)?$/ }) });
+    const [famSeg, famCard] = [await fam.locator('.seg').boundingBox(), await page.locator('.card', { has: fam }).boundingBox()];
+    expect(famSeg!.x + famSeg!.width).toBeLessThanOrEqual(famCard!.x + famCard!.width);
+    expect(new Set(await fam.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)))).size).toBe(1);
+    for (const title of ['Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
       expect(new Set(tops).size, `${title}: höchstens zwei Reihen`).toBeLessThanOrEqual(2);
@@ -555,8 +560,9 @@ test.describe('Einstellungen', () => {
     for (const t of ['Größe im Kalender', 'Bildschirm wachhalten']) await expect(page.locator('.set-row', { hasText: t }).locator('.scope')).toHaveCount(0);
     // Design dieses Geräts: Kachel wählen, „Familie“ übernimmt wieder
     const tiles = page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' });
-    await tiles.getByRole('radio', { name: 'Holz' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'wood');
+    await expect(tiles.getByRole('radio')).toHaveText(['Familie', 'Hell', 'Dunkel', 'Auto']); // Holz gibt es nicht mehr
+    await tiles.getByRole('radio', { name: 'Dunkel' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await tiles.getByRole('radio', { name: 'Familie' }).click();
     await expect(tiles.getByRole('radio', { name: 'Familie' })).toHaveAttribute('aria-checked', 'true');
     // „Uhr“ und „Zurück zur Startansicht“ stehen nicht mehr unter „Allgemein“, die Startansicht nicht mehr unter „Kalender“

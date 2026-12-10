@@ -7,13 +7,14 @@ export const REPEAT_LABEL: Record<EventRepeat, string> = {
 };
 export const REPEATS = Object.keys(REPEAT_LABEL) as EventRepeat[];
 
-/** Liegt der Beginn (lokales Datum) in einem der Zeitraeume? Zeitraeume: YYYY-MM-DD, Ende inklusive. */
+/** Liegt der Beginn (lokales Datum) in einem der Zeitraeume? Zeitraeume: YYYY-MM-DD, Ende inklusive.
+ *  In fester Zone (Server): inRangesIn in shared/recurrenceZone.ts */
 export function inRanges(start: string, ranges: { start: string; end: string }[]): boolean {
   const day = start.length === 10 ? start : format(parseISO(start), 'yyyy-MM-dd');
   return ranges.some((r) => r.start <= day && day <= r.end);
 }
 
-const MAX_OCCURRENCES = 5000; // Schutz vor Endlosschleifen
+export const MAX_OCCURRENCES = 5000; // Schutz vor Endlosschleifen
 
 function step(d: Date, repeat: EventRepeat, n: number): Date {
   switch (repeat) {
@@ -31,6 +32,7 @@ const key = (d: Date) => format(d, 'yyyy-MM-dd');
 /**
  * Alle Vorkommen eines Termins im Zeitraum [from, to]. Arbeitet in Ortszeit (Sommerzeit bleibt 18:00 = 18:00).
  * Ganztaegig: start/end als 'YYYY-MM-DD' (Ende exklusiv), sonst ISO-Zeitstempel.
+ * Rechnet in der Zone des Prozesses bzw. Browsers; in fester Zone (Server): occurrencesIn in shared/recurrenceZone.ts.
  */
 export function occurrences(ev: Pick<LocalEvent, 'start' | 'end' | 'allDay' | 'repeat' | 'repeatUntil' | 'skip'>, from: Date, to: Date): { start: string; end: string }[] {
   const s0 = parseISO(ev.start);

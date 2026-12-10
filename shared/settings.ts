@@ -30,7 +30,7 @@ const familyColor = (v: unknown): string | undefined =>
 export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false): Settings {
   const p = obj(patchIn);
   const next: Settings = structuredClone(cur);
-  next.theme = or(pick(p.theme, ['auto', 'light', 'dark', 'wood'] as const), cur.theme);
+  next.theme = or(pick(p.theme, ['auto', 'light', 'dark'] as const), cur.theme);
   if (themeOnly) return next;
 
   if (cleanText(p.familyName, 40)) next.familyName = cleanText(p.familyName, 40);

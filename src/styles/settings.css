@@ -17,7 +17,7 @@
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
 .tile { border-radius: var(--radius-md); padding: var(--space-md) var(--space-sm); text-align: center; font-weight: var(--fw-semibold); border: 3px solid transparent; background: var(--app); font-size: var(--fs-sm); }
 .tile.on { border-color: var(--primary); }
-.tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: var(--space-sm); }
+.tiles.themes { margin-bottom: var(--space-sm); }
 .tile i { display: grid; place-items: center; color: #fff; height: 34px; border-radius: var(--radius-md); margin-bottom: var(--space-sm); box-shadow: inset 0 0 0 1px var(--line-2); }
 .tile i svg { box-sizing: content-box; padding: var(--space-xs); border-radius: 50%; background: var(--petrol); box-shadow: 0 0 0 2px #fff; } /* Familie-Zeichen auf jeder Vorschau lesbar */
 .inline-input { height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--app); padding: 0 var(--space-md); }
@@ -80,9 +80,9 @@
   .set-row > .seg:has(> button:nth-child(4)) { display: flex; flex-wrap: wrap; }
   .set-row > .seg:has(> button:nth-child(4)) button { flex: 1 1 auto; padding: var(--space-sm) var(--space-sm); font-size: var(--fs-sm); white-space: nowrap; }
   .set-row:has(> .hour-range) > .hour-range { margin-left: auto; }
-  .tiles.five { gap: var(--space-sm); }
+  .tiles.themes { gap: var(--space-sm); }
   .region-chips.codes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tiles.five .tile { font-size: var(--fs-xs); padding: var(--space-md) var(--space-hair); }
+  .tiles.themes .tile { padding: var(--space-md) var(--space-hair); }
 }
 .btn.logout { display: flex; width: 100%; max-width: 320px; margin: var(--space-xs) auto var(--space-lg); } /* zerstoererisch: zuletzt, nicht bildschirmbreit */
 .card.problems { background: color-mix(in srgb, var(--brass) 16%, var(--app)); gap: var(--space-md); margin-bottom: var(--space-lg); }

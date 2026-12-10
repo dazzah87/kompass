@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Dunkles Design – Termine in klaren Farben:** Termine sind nachts nur noch leicht getönt, der Titel steht in der Farbe der Person. Gelb und Orange wurden als Fläche vorher oliv und braun.
 - **Urlaub planen reicht 13 Monate:** „Planen“ zeigt einen Monat mehr als „Jahr“ (z. B. Dez 2026 – Dez 2027), damit im Dezember auch die Weihnachtsferien des nächsten Jahres dabei sind. Dabei behoben: Über drei Kalenderjahre fehlten ohne geladene Feiertage die Feiertage des mittleren Jahres.
 - **Urlaub planen, Kita-Kind:** Alle Schulferien stehen jetzt in „Planen“. Solange das Kind noch in die Kita geht, als flache Karte „Kita offen“ ohne Zählung (Ferien, die eine Schließzeit berühren, fehlen – dort ist die Kita ja zu); erst nach der letzten Kita-Schließzeit mit Betreuung. Vorher fehlten sie, und ob die Herbstferien erschienen, hing davon ab, wie weit man geblättert hatte.
 - **Dienstreisen:** Termine mit „Dienstreise“, „Tagung“ (auch „Jahrestagung“), „Kongress“, „Konferenz“, „Fortbildung“, „DGP“, „Arbeitsessen“ oder „dienstlich“ im Titel zeigen im Kalender einen Koffer (Essen: Besteck); mehrtägige Reisen als schräg gestreifter Balken. Ist der andere Elternteil zur selben Zeit dienstlich weg, steht am Termin „… auch weg“. In der Urlaubsplanung zählen Reisetage nicht als betreut (auch nicht bei eingetragenem Urlaub), die Lücke nennt die Reise, und wer verreist ist, lässt sich dort nicht eintragen. Neu: Karte „Beide unterwegs“ (beide Eltern gleichzeitig weg, auch wenn die Kita offen ist) und rechts die Liste „Unterwegs“. Am Vorabend um 18 Uhr kommt eine Erinnerung an den Elternteil, der da bleibt („Morgen bist du allein“), bzw. an beide, wenn beide unterwegs sind.
@@ -57,7 +58,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Ab iPadOS 16.4:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
-- **Dunkles Design – Termine in klaren Farben:** Termine sind nachts nur noch leicht getönt, der Titel steht in der Farbe der Person. Gelb und Orange wurden als Fläche vorher oliv und braun.
+- **Holz-Design entfernt:** Es gibt nur noch Hell, Dunkel und Auto. Wer Holz gewählt hatte, bekommt automatisch „Auto“ (tagsüber hell, nachts dunkel) – für die Familie wie für einzelne Geräte.
+- **„Mein Tag“ – Haken gut sichtbar:** Der Haken auf erledigten Kärtchen ist jetzt dunkel statt weiß – auch bei Gelb und Grün klar zu erkennen (vorher teils nur 2:1 Kontrast).
 - **Designsystem – Bewegung:** Menüs, Fenster, Blättern und Hinweise bewegen sich in drei einheitlichen Tempi (0,15 / 0,2 / 0,4 s) statt sechs. Der Rückgängig-Hinweis gleitet bei „Bewegung reduzieren“ nicht mehr herein. Die Bewegung läuft weich aus (am Wand-iPad ausgewählt).
 - **Designsystem – Symbole und Streifen:** Symbole in sechs festen Größen (12, 14, 16, 20, 24, 28 px statt 12 verschiedenen) und einheitlicher Strichstärke. Der Farbstreifen der Person ist an kleinen Kärtchen (Woche, Monat) 4 px, an großen Karten und Listen (Agenda, Termin-Details, Urlaub, Nummern, Erinnerungen) 6 px.
 - **Designsystem – Schrift:** sechs Größen (12, 14, 16, 18, 22, 32 px) statt 13. Viele Texte werden 1 px größer; 12 px nur noch für Zusatzinfos auf knappem Platz, in „Mein Tag“ ist 14 px das Kleinste.

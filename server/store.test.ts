@@ -23,6 +23,7 @@ describe('migrate', () => {
     expect(db.calendars.map((c) => c.id)).toEqual(['o']);
     expect(db.calendars[0]!.account).toBe('');
     expect(db.settings.display.showSeconds).toBe(true);
+    expect(db.settings.theme).toBe('auto'); // Holz gibt es nicht mehr
     expect(db.users).toEqual([]);
   });
 
@@ -520,6 +521,15 @@ describe('Migrationsschritte', () => {
     expect(db.featureUse).toEqual({ shopping: '2026-12-02' });
     expect('mealPlanner' in db.settings.features).toBe(false);
     expect(db.settings.features.shopping).toBe(true);
+  });
+
+  it('v49 → 50: Holz-Design entfernt – wird zu „Auto“, andere Designs bleiben', () => {
+    const wood = { ...seed(), version: 49 } as Record<string, unknown>;
+    (wood.settings as Record<string, unknown>).theme = 'wood';
+    expect(migrate(wood).settings.theme).toBe('auto');
+    const dark = { ...seed(), version: 49 } as Record<string, unknown>;
+    (dark.settings as Record<string, unknown>).theme = 'dark';
+    expect(migrate(dark).settings.theme).toBe('dark');
   });
 
   it('v36 → 37: App-Stand je Gerät – bestehende Sitzungen bleiben unverändert (Stand „noch nicht gemeldet“)', () => {

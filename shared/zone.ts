@@ -25,12 +25,30 @@ export function tzOffsetMinutes(utcMs: number, tz: string): number {
 
 /** Zeitpunkt (ms) fuer Ortsdatum + Uhrzeit, z. B. ('2026-03-29', '18:00', 'Europe/Berlin') */
 export function zonedTime(day: string, hhmm: string, tz: string): number {
-  const [y, mo, d] = dateParts(day);
   const [h, mi] = timeParts(hhmm);
-  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  return zonedMs(day, (h * 60 + mi) * 60_000, tz);
+}
+
+/** Zeitpunkt (ms) fuer Ortsdatum + Millisekunden seit Mitternacht (Ortszeit) */
+export function zonedMs(day: string, msOfDay: number, tz: string): number {
+  const [y, mo, d] = dateParts(day);
+  const guess = Date.UTC(y, mo - 1, d) + msOfDay;
   const first = guess - tzOffsetMinutes(guess, tz) * 60_000;
   // zweiter Durchgang: am Tag der Zeitumstellung stimmt der erste Abstand evtl. nicht
   return guess - tzOffsetMinutes(first, tz) * 60_000;
+}
+
+/** Millisekunden seit Mitternacht (Ortszeit) eines Zeitpunkts */
+export const msOfLocalDay = (ms: number, tz: string) => {
+  const local = ms + tzOffsetMinutes(ms, tz) * 60_000;
+  return ((local % 86_400_000) + 86_400_000) % 86_400_000;
+};
+
+/** Ortsdatum + n Monate; der 31. wird im kürzeren Monat zum Monatsletzten (wie date-fns addMonths) */
+export function addMonth(day: string, n: number): string {
+  const [y, m, d] = dateParts(day);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
 }
 
 /** Ortsdatum YYYY-MM-DD eines Zeitpunkts */

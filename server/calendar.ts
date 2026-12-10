@@ -2,12 +2,12 @@
 // Lesen von iCal-Text: server/ical.ts
 // Serien, Ganztags-Tage und Geburtstage rechnen mit date-fns in der Ortszeit des Prozesses: diese Zone erst festlegen
 // (TZ aus der Umgebung, sonst Europe/Berlin) – auch wenn dieses Modul ohne server/index.ts geladen wird (Skripte, Tests)
-import './config.ts';
+import { TZ } from './config.ts';
 import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
-import { inRanges, occurrences } from '../shared/recurrence.ts';
+import { inRangesIn, occurrencesIn } from '../shared/recurrenceZone.ts';
 import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { errorKind } from './errorKind.ts';
 import { birthdayEvents } from './birthdays.ts';
@@ -87,8 +87,9 @@ const ownReminders = (e: LocalEvent) => {
 /** Eigene Termine (inkl. Serien) als Vorkommen im Zeitraum */
 /** Eigene Termine im Zeitraum; Serien mit „in den Ferien pausieren“ entfallen in `pauses` (Schulferien). */
 export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: { start: string; end: string }[] = []): CalendarEvent[] {
-  return events.flatMap((e) => occurrences(e, from, to)
-    .filter((o) => !(e.pauseInHolidays && e.repeat !== 'none' && inRanges(o.start, pauses)))
+  // in der Zone des Haushalts (TZ), nicht in der des Prozesses – Serien bleiben auch bei abweichender Systemzeit richtig
+  return events.flatMap((e) => occurrencesIn(e, from, to, TZ)
+    .filter((o) => !(e.pauseInHolidays && e.repeat !== 'none' && inRangesIn(o.start, pauses, TZ)))
     .map((o) => ({
     id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
     title: e.title, start: o.start, end: o.end, allDay: e.allDay, location: e.location, notes: e.notes,

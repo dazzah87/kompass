@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDay, localDay, tzOffsetMinutes, weekday, zonedTime } from './zone.ts';
+import { addDay, addMonth, localDay, msOfLocalDay, tzOffsetMinutes, weekday, zonedMs, zonedTime } from './zone.ts';
 
 describe('zone', () => {
   it('Berlin: Winter +60, Sommer +120; Indien +330; New York -300', () => {
@@ -29,5 +29,19 @@ describe('zone', () => {
       for (let i = 0; i < 50; i++) { localDay(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); tzOffsetMinutes(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); }
     } finally { Intl.DateTimeFormat = Real; }
     expect(built).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('Monate und Uhrzeit in der Zone', () => {
+  it('addMonth: 31. -> Monatsende, Schaltjahr, Jahreswechsel', () => {
+    expect(addMonth('2027-01-31', 1)).toBe('2027-02-28');
+    expect(addMonth('2028-01-31', 1)).toBe('2028-02-29');
+    expect(addMonth('2027-11-15', 3)).toBe('2028-02-15');
+    expect(addMonth('2028-02-29', 12)).toBe('2029-02-28');
+  });
+  it('msOfLocalDay und zonedMs passen zusammen, auch am Tag der Zeitumstellung', () => {
+    const t = Date.parse('2027-03-28T16:00:00.000Z'); // 18:00 in Berlin (Sommerzeit seit heute)
+    expect(msOfLocalDay(t, 'Europe/Berlin')).toBe(18 * 3_600_000);
+    expect(zonedMs('2027-03-28', 18 * 3_600_000, 'Europe/Berlin')).toBe(t);
   });
 });

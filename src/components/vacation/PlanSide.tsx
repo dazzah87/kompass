@@ -24,7 +24,7 @@ export function PlanSide({ feed, cares, basis, days, members, parents }: {
     <aside className="plan-side">
       {parents.length > 0 && cares.length > 0 && <section className="side-box">
         <h3>Ferienbetreuung</h3>
-        <p className="plan-sum"><b>{open}</b> von {total} {basis === 'kita' ? 'Schließtagen' : 'Ferientagen'} noch niemand frei</p>
+        <p className="plan-sum"><b>{open}</b> von {total} {basis === 'kita' ? 'Schließtagen' : 'Ferientagen'} noch offen</p>
         {cares.map((c) => ({ c, label: careLabel(c, basis) })).filter((x) => x.label).map(({ c, label }) => (
           <div key={c.from} className="plan-bar">
             <span>{label}</span>

@@ -1,21 +1,25 @@
 // Eine Nummer eintragen, ändern oder löschen (Fenster, direkt unter „Nummern“). Prüfung wie am Server (shared/contacts.ts).
+// Sprechzeiten und Telefonsprechstunde je Wochentag (WeekEditor), dazu Webseite; „Für wen?“ entfällt (alle gehen zu denselben Ärzten).
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { hasHours } from '../../../shared/contactHours';
 import { CONTACT_ICONS, CONTACT_KINDS, CONTACT_LABEL, contactIcon, parseContact, type Contact, type ContactKind } from '../../../shared/contacts';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useFamilyMutation } from '../../hooks';
-import { Modal, MultiMemberPicker, FieldGroup } from '../ui';
+import { Modal, FieldGroup } from '../ui';
+import { WeekEditor } from './WeekEditor';
 import { errMsg, Seg } from '../settings/common';
 
 type Form = Omit<Contact, 'id'>;
-const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '' };
+const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
 
 export function ContactForm({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
   const { members, toast } = useApp();
   const [f, setF] = useState<Form>(() => (contact ? { ...empty, ...contact } : empty));
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   const [err, setErr] = useState('');
+  const [phoneOpen, setPhoneOpen] = useState(() => hasHours(f.phoneHours));
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const update = useFamilyMutation(familyApi.updateContact, CONTACT_KEYS);
   const del = useFamilyMutation(familyApi.deleteContact, CONTACT_KEYS);
@@ -33,15 +37,20 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
   };
   const auto = contactIcon({ ...f, icon: '' });
   return (
-    <Modal title={contact ? 'Nummer ändern' : 'Nummer eintragen'} onClose={onClose}>
+    <Modal title={contact ? 'Nummer ändern' : 'Nummer eintragen'} onClose={onClose} wide>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <FieldGroup label="Art">
           <Seg value={f.kind} options={CONTACT_KINDS.map((k) => [k, CONTACT_LABEL[k]] as [ContactKind, string])} onChange={(kind) => set({ kind })} />
         </FieldGroup>
         <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, z. B. Kinderarzt Dr. Muster" maxLength={80} aria-label="Name" /></div>
         <div className="field"><input value={f.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="Telefon, z. B. 030 123 456" inputMode="tel" maxLength={30} aria-label="Telefon" /></div>
-        <div className="field"><label htmlFor="ct-hours">Sprechzeiten (optional)</label>
-          <textarea id="ct-hours" rows={2} value={f.hours} onChange={(e) => set({ hours: e.target.value })} placeholder={'z. B. Mo–Fr 8–12 Uhr\nDi + Do 15–18 Uhr'} maxLength={300} /></div>
+        <div className="field"><input value={f.website} onChange={(e) => set({ website: e.target.value })} placeholder="Webseite, z. B. praxis-muster.de (optional)" inputMode="url" autoCapitalize="none" maxLength={200} aria-label="Webseite" /></div>
+        <FieldGroup label="Sprechzeiten (optional)"><WeekEditor label="Sprechzeiten" value={f.openHours} onChange={(openHours) => set({ openHours })} /></FieldGroup>
+        {phoneOpen
+          ? <FieldGroup label="Telefonsprechstunde"><WeekEditor label="Telefonsprechstunde" value={f.phoneHours} onChange={(phoneHours) => set({ phoneHours })} /></FieldGroup>
+          : <div className="field"><button type="button" className="btn ghost" onClick={() => setPhoneOpen(true)}><Plus size={16} /> Telefonsprechstunde</button></div>}
+        <div className="field"><label htmlFor="ct-hours">Weitere Hinweise zu den Zeiten (optional)</label>
+          <textarea id="ct-hours" rows={2} value={f.hours} onChange={(e) => set({ hours: e.target.value })} placeholder={'z. B. Akutsprechstunde ohne Termin 8–9 Uhr'} maxLength={300} /></div>
         <div className="field"><label htmlFor="ct-address">Adresse (optional)</label>
           <textarea id="ct-address" rows={2} value={f.address} onChange={(e) => set({ address: e.target.value })} placeholder={'z. B. Musterstraße 1\n12345 Musterstadt'} maxLength={160} /></div>
         <div className="field"><input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Notiz, z. B. Sekretariat, Vertretung" maxLength={160} aria-label="Notiz" /></div>
@@ -53,7 +62,6 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
             ))}
           </div>
         </FieldGroup>
-        <FieldGroup label="Für wen? (optional)"><MultiMemberPicker members={members} value={f.memberIds} onChange={(memberIds) => set({ memberIds })} /></FieldGroup>
         {err && <div className="note err">{err}</div>}
         <div className="row sp">
           {contact

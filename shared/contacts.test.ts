@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPhone, CONTACT_PRESETS, contactIcon, groupContacts, parseContact, type Contact } from './contacts';
+import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
+import { emptyWeek } from './contactHours';
 
-const base = { note: '', memberIds: [], hours: '', address: '', icon: '' };
+const base = { note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
 const c = (id: string, kind: Contact['kind'], name: string, phone: string): Contact => ({ id, kind, name, phone, ...base });
 
 describe('Wichtige Nummern', () => {
@@ -15,7 +16,7 @@ describe('Wichtige Nummern', () => {
   });
   it('Eingabe prüfen: Name, Nummer, Art; nur bekannte Personen; Teil-Änderung behält den Rest', () => {
     expect(parseContact({ name: 'Kinderarzt', phone: '030 1234', kind: 'doctor', memberIds: ['m1', 'weg', 'm1'] }, ['m1']))
-      .toEqual({ kind: 'doctor', name: 'Kinderarzt', phone: '030 1234', memberIds: ['m1'], ...{ note: '', hours: '', address: '', icon: '' } });
+      .toEqual({ kind: 'doctor', name: 'Kinderarzt', phone: '030 1234', memberIds: ['m1'], ...{ note: '', hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' } });
     expect(parseContact({ name: '', phone: '112' }, [])).toMatch(/Namen/);
     expect(parseContact({ name: 'X', phone: 'abc' }, [])).toMatch(/Telefonnummer/);
     expect(parseContact({ name: 'X', phone: '112', kind: 'hacker' }, [])).toMatch(/Art/);
@@ -46,5 +47,31 @@ describe('Wichtige Nummern', () => {
     for (const p of CONTACT_PRESETS) expect(parseContact(p, [])).toEqual(p);
     const list = [c('1', 'doctor', 'Zahnärztin', '111'), c('2', 'emergency', 'Notruf', '112'), c('3', 'doctor', 'Augenarzt', '222')];
     expect(groupContacts(list).map(([k, l]) => [k, l.map((x) => x.id)])).toEqual([['emergency', ['2']], ['doctor', ['3', '1']]]);
+  });
+  it('Webseite: nur http(s), ohne Schema ⇒ https; javascript:, Zugangsdaten, Unsinn ⇒ abgelehnt', () => {
+    expect(cleanWebsite('praxis-muster.de')).toBe('https://praxis-muster.de/');
+    expect(cleanWebsite('http://www.praxis.de/team')).toBe('http://www.praxis.de/team');
+    expect(cleanWebsite('')).toBe('');
+    expect(cleanWebsite('praxis.de:8080')).toBe('https://praxis.de:8080/');
+    for (const x of ['javascript:alert(1)', 'data:text/html,x', 'https://a:b@praxis.de', 'praxis', 'ftp://praxis.de', 'pra xis.de']) expect(cleanWebsite(x), x).toBeNull();
+    expect(websiteLabel('https://www.praxis.de/')).toBe('praxis.de');
+    expect(parseContact({ name: 'P', phone: '030 1', website: 'javascript:alert(1)' }, [])).toMatch(/Webseite/);
+    expect(parseContact({ name: 'P', phone: '030 1', website: 'praxis.de' }, [])).toMatchObject({ website: 'https://praxis.de/' });
+  });
+  it('Sprechzeiten je Tag: geprüft übernommen, Fehler mit Namen; Teil-Änderung behält sie', () => {
+    const w = emptyWeek(); w[4]!.slots = [['08:00', '11:30']];
+    const r = parseContact({ name: 'P', phone: '030 1', openHours: w }, []) as Contact;
+    expect(r.openHours[4]!.slots).toEqual([['08:00', '11:30']]);
+    expect(parseContact({ name: 'P', phone: '030 1', phoneHours: [1] }, [])).toMatch(/Telefonsprechstunde/);
+    expect(parseContact({ note: 'x' }, [], { ...r, id: 'c' })).toMatchObject({ openHours: r.openHours });
+  });
+  it('Details: nur mit mehr als Name und Nummer; Notfall nach Nummer (Polizei vor Feuerwehr)', () => {
+    const p = c('1', 'emergency', 'Polizei', '110');
+    expect(hasDetails(p)).toBe(false);
+    expect(hasDetails({ ...p, website: 'https://x.de/' })).toBe(true);
+    const w = emptyWeek(); w[0]!.note = 'nach Vereinbarung';
+    expect(hasDetails({ ...p, openHours: w })).toBe(true);
+    const list = [c('a', 'emergency', 'Giftnotruf', '030 19240'), c('b', 'emergency', 'Feuerwehr & Notarzt', '112'), c('c', 'emergency', 'Ärztl. Bereitschaft', '116 117'), p];
+    expect(groupContacts(list)[0]![1].map((x) => x.phone)).toEqual(['110', '112', '116 117', '030 19240']);
   });
 });

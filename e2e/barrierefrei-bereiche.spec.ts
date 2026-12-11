@@ -7,7 +7,7 @@ import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE,
 freshData();
 
 /** Bereich → woran man erkennt, dass er fertig gezeichnet ist */
-const AREAS = { calendar: '.hdr-ctrl', school: '.tt-cell', chores: '.card', lists: '.card', vacation: '.ym', contacts: '.contact-card', settings: '.pane .card' };
+const AREAS = { calendar: '.hdr-ctrl', school: '.tt-cell', chores: '.card', lists: '.card', vacation: '.ym', contacts: '.ct-row', settings: '.pane .card' };
 
 test.describe('Barrierefreiheit in allen Bereichen', () => {
   test.use({ storageState: auth('admin') });

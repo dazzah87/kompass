@@ -9,6 +9,7 @@ import { Card, SetRow } from './common';
 import { RewardsSettings } from './RewardsSettings';
 import { SchoolSettings } from './SchoolSettings';
 import { StarsSettings } from './StarsSettings';
+import { VoiceSetting } from './VoiceSetting';
 import { WallSettings } from './WallSettings';
 import { WeekGoalSettings } from './WeekGoalSettings';
 
@@ -34,6 +35,7 @@ export function KidsSettings() {
             <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
               <Switch on={t.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />
             </SetRow>
+            {me.role !== 'display' && <VoiceSetting />}
           </>
         )}
       </Card>}

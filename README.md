@@ -30,7 +30,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **Geburtstage** automatisch: Geburtsdatum bei der Person eintragen – „🎂 Name wird 6“ erscheint jedes Jahr im Kalender, das Alter steht bei der Person. Großeltern & Co. lassen sich als **„Verwandte“** markieren (zählen nie als Kind).
 - **Erinnerungen aufs iPhone** kurz vor Terminen und für offene Aufgaben (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https) – bei Kindern mit Namen („für Nutzer 3“).
 - **Aufgaben** pro Person mit Fortschrittsring, auch täglich, an Schultagen (ohne Wochenende, Feiertage und Ferien), wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; **Routinen** (Morgen, Abend) zeigen ihre Aufgaben nur zur passenden Zeit.
-- **„Mein Tag“** für Kinder am Wand-iPad, direkt aus der Leiste: Beim Abhaken fliegt ein Stern zur Sternzahl, bei „alles geschafft“ regnet es Sterne. Kinder steigen in **Stufen** auf – die **Expedition** zeigt den Weg vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen Sterne gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Für Ältere statt Sternen ein **Wochenziel** (auf Wunsch mit Taschengeld); Gewohntes lässt sich „ohne Stern weiterführen“. Geschwister werden nie verglichen. Ein Knopf **liest die Aufgaben vor** (eingebaute Sprachausgabe), ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
+- **„Mein Tag“** für Kinder am Wand-iPad, direkt aus der Leiste: Beim Abhaken fliegt ein Stern zur Sternzahl, bei „alles geschafft“ regnet es Sterne. Kinder steigen in **Stufen** auf – die **Expedition** zeigt den Weg vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen Sterne gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Für Ältere statt Sternen ein **Wochenziel** (auf Wunsch mit Taschengeld); Gewohntes lässt sich „ohne Stern weiterführen“. Geschwister werden nie verglichen. Ein Knopf **liest die Aufgaben vor** – mit der Stimme „Eva“ vom eigenen Rechner (Piper, ohne Internet) oder auf Wunsch einer natürlicheren Microsoft-Stimme, zur Not mit der Sprachausgabe des Geräts, ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
 - **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (was schon draufsteht, kommt nicht doppelt drauf) – einschaltbar unter Einstellungen → Allgemein.
 - **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse, eigenen Symbolen (🚓 Polizei, 🚒 Feuerwehr …), auch am Wand-iPad. Eltern tragen sie direkt dort ein und tippen zum Ändern einen Eintrag an.
 
@@ -70,7 +70,8 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
 | Erinnerungen aufs Handy (auch „Belohnung eingelöst“) | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
 | Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, Personenfotos und der Schlüssel zu den Kalender-Zugangsdaten, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
-| Update | GitHub, npm | Abruf von Code und Paketen | nur bei `npm run update` |
+| Vorlesen mit Microsoft-Stimme | Microsoft (Vorlesedienst des Edge-Browsers, vom Server) | der vorgelesene Satz aus „Mein Tag“, also auch Vornamen und Aufgaben | **standardmäßig aus** (dann liest Eva auf eurem Rechner); Einstellungen → Kinder → Vorlesestimme |
+| Update | GitHub, npm, Hugging Face | Abruf von Code und Paketen, einmalig Piper und die Stimme Eva | nur bei `npm run update` |
 
 ## Schnellstart
 
@@ -155,7 +156,7 @@ unter dem Konto des Maintainers; einige tragen zusätzlich „Claude“ als Comm
 - **Wie geprüft wird:** Jede Änderung muss `npm run check` (Typen, Lint ohne Warnungen, Unit-/API-Tests mit Mindestabdeckung, Build, Smoke-Test)
   und die Browser-Tests in GitHub Actions bestehen; dazu Sicherheits-Reviews und -Scans des Servers. Das senkt das Risiko, ersetzt aber keine
   vollständige menschliche Prüfung jeder Zeile – Fehler sind möglich. Fundstellen bitte wie in [SECURITY.md](SECURITY.md) melden.
-- **Keine KI im Betrieb:** Die laufende App enthält keine KI-Funktionen und schickt keine Familiendaten an KI-Dienste (siehe [Datenschutz](#datenschutz-was-verlässt-das-haus)).
+- **Keine KI im Betrieb:** Die laufende App enthält keine KI-Funktionen und schickt keine Familiendaten an KI-Dienste – Ausnahme nur auf Wunsch: Wer eine Microsoft-Vorlesestimme wählt, schickt die vorgelesenen Sätze an Microsofts Sprachausgabe (siehe [Datenschutz](#datenschutz-was-verlässt-das-haus)). Die Stimme „Eva“ läuft auf dem eigenen Rechner.
 - **Bilder:** Die Screenshots zeigen erfundene Beispieldaten, keine echte Familie.
 
 ## Lizenz

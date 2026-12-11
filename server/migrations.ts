@@ -144,6 +144,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   53: (db) => {
     for (const c of Array.isArray(db.contacts) ? db.contacts : []) if (c && typeof c === 'object') c.fullName ??= '';
   },
+  // Vorlesestimme (settings.todos.voice, normalizeSettings, Standard 'eva'): nichts umzustellen – die höhere Version
+  // schützt den Rückweg beim Update (eine ältere Version würde die gewählte Stimme beim nächsten Speichern verwerfen).
+  54: () => {},
 };
 
 export function migrate(raw: Old): Db {

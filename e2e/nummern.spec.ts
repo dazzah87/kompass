@@ -74,7 +74,8 @@ test.describe('Nummern', () => {
       await expect(pane.locator('.ct-side .ct-box').first()).toContainText('Telefon'); // Telefon über der Adresse
       await expect(pane.locator('.ct-side .ct-box').nth(1)).toContainText('Adresse');
       await expect(pane.locator('tr.today th')).toHaveText('Freitag'); // heute nur farbig, ohne Zusatz
-      await expect(pane.locator('tr.today')).toContainText('8:00–11:30 · nur Termin');
+      await expect(pane.locator('tr.today td')).toContainText('8:00–11:30');
+      await expect(pane.locator('tr.today .ct-day-note')).toHaveText('nur Termin'); // Zusatz in eigener Zeile
       await expect(pane.locator('tr').first()).toContainText('8:00–12:00 & 14:00–18:00');
       await expect(pane).toContainText('Mo–Fr');
       await expect(pane).toContainText('12:15–13:00');
@@ -172,6 +173,32 @@ test.describe('Nummern', () => {
       await expect(page.getByRole('dialog', { name: 'Nummer ändern' })).toBeVisible();
       await page.screenshot({ path: 'test-results/nummern-formular-iphone.png', fullPage: true });
       await page.keyboard.press('Escape');
+    });
+    test('iPhone: Fenster bleibt im Bildschirm bei zwei Zeiten und langem Zusatz', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12)); // Freitag
+      const day = { slots: [['08:00', '12:00'], ['14:00', '18:00']], note: '' };
+      const fri = { slots: [['08:00', '11:30']], note: 'Ausschließlich Terminsprechstunde' };
+      const off = { slots: [], note: '' };
+      const call = { slots: [['12:15', '13:00']], note: '' };
+      await adminApi('/contacts', {
+        kind: 'doctor', name: 'Hausarzt Muster', fullName: 'Hausarztpraxis Dr. med. Max Mustermann & Erika Mustermann', phone: '033220000000',
+        openHours: [day, day, day, day, fri, off, off], phoneHours: [call, call, call, call, call, off, off], address: 'Musterstraße 1a\n12345 Musterstadt', website: 'praxis-muster.de',
+      });
+      await page.setViewportSize(IPHONE);
+      await page.goto('/#/contacts');
+      await page.locator('.ct-row', { hasText: 'Hausarzt Muster' }).click();
+      const sheet = page.getByRole('dialog', { name: /Erika Mustermann/ });
+      const today = sheet.locator('tr.today td');
+      await expect(today).toContainText('Ausschließlich Terminsprechstunde');
+      await expect(today, 'Zusatz in eigener Zeile statt mit „·“').not.toContainText('·');
+      const vp = page.viewportSize()!;
+      for (const el of [sheet, sheet.getByRole('button', { name: 'Schließen' }), sheet.locator('.ct-hours')]) {
+        const b = (await el.boundingBox())!;
+        expect(b.x, 'nichts ragt links heraus').toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width, 'nichts ragt rechts heraus').toBeLessThanOrEqual(vp.width);
+      }
+      expect((await sheet.getByRole('button', { name: 'Schließen' }).boundingBox())!.width, 'Schließen-Knopf bleibt 44 px breit (Toleranz fürs Einblenden)').toBeGreaterThan(43);
+      await page.screenshot({ path: 'test-results/nummern-iphone-lang.png' });
     });
   });
 

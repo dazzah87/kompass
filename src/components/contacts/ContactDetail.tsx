@@ -5,8 +5,13 @@ import { ExternalLink, Pencil } from 'lucide-react';
 import { contactIcon, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
 import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours } from '../../../shared/contactHours';
 
-/** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten nie mitten drin umbrechen, der Zusatz darf umbrechen */
-const Parts = ({ text }: { text: string }) => <>{text.split(/( · )/).map((p, i) => (i % 2 || !/^\d/.test(p) ? p : <Fragment key={i}><span className="ct-nw">{p}</span></Fragment>))}</>;
+/** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten bleiben je Zeitraum zusammen und dürfen nur am „&“ umbrechen; ein Zusatz („nur Termin“) steht in eigener Zeile statt hinter „·“ */
+const Parts = ({ text }: { text: string }) => {
+  const [first = '', ...rest] = text.split(' · ');
+  const times = /^\d/.test(first) ? first : '';
+  const note = (times ? rest : [first, ...rest]).join(' · ');
+  return <>{times.split(' & ').filter(Boolean).map((t, i) => <Fragment key={i}>{i > 0 && ' & '}<span className="ct-nw">{t}</span></Fragment>)}{note && <>{' '}<span className={times ? 'ct-day-note' : undefined}>{note}</span></>}</>;
+};
 
 function Hours({ c, now }: { c: Contact; now: Date }) {
   const today = dayIndex(now);

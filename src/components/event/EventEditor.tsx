@@ -1,6 +1,7 @@
 // Termin anlegen/bearbeiten: oben das Wichtige (Was, Für wen, Wann), alles Seltene unter „Mehr“.
 import { useMemo, useState } from 'react';
 import { Cloud, Repeat, Trash2 } from 'lucide-react';
+import { kidDayOn } from '../../../shared/features';
 import { REPEAT_LABEL } from '../../../shared/recurrence';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp, type EventDraft } from '../../ctx';
@@ -67,7 +68,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         <EventWhen f={f} setF={setF} multi={multi} />
         <ClashNote slot={typeof draft === 'string' ? null : draft} ignore={{ id: existing?.id, localId: existing?.local?.id }} />
         <EventMore f={f} setF={setF} multi={multi} setMulti={setMulti} isRemote={isRemote} toRemote={toRemote}
-          schoolHolidays={settings.holidays.school} vacations={settings.features.vacation} joy={settings.todos.kidDay && settings.todos.countdown} school={settings.features.school} targets={!mustChoose && options.length > 1 ? targets : undefined} />
+          schoolHolidays={settings.holidays.school} vacations={settings.features.vacation} joy={kidDayOn(settings) && settings.todos.countdown} school={settings.features.school} targets={!mustChoose && options.length > 1 ? targets : undefined} />
 
         {err && <div className="note err" role="alert">{err}</div>}
         {askDelete && recurring ? (

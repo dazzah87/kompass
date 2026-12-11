@@ -32,7 +32,7 @@ const ADV_KEY = 'pk.advanced'; // Schalter „Erweitert“ (je Geraet)
  * Geoeffnet wird der zuletzt benutzte Reiter, sonst der erste sichtbare.
  */
 export function SettingsView() {
-  const { canManage, isAdmin } = useApp();
+  const { canManage, isAdmin, settings } = useApp();
   // null = erster sichtbarer Reiter (alphabetisch: „Allgemein“ fuer Eltern, sonst „Anzeige“)
   const [chosen, setChosen] = useState<Tab | null>(() => { try { const t = localStorage.getItem(TAB_KEY); return t ? OLD_TAB[t] ?? (t as Tab) : null; } catch { return null; } });
   const setTab = (t: Tab) => {
@@ -54,7 +54,7 @@ export function SettingsView() {
     // je Bereich ein Reiter (nur Eltern); „Verwaltung“ nur fuer den Verwalter mit „Erweitert“
     { id: 'general', label: 'Allgemein', icon: SlidersHorizontal, show: canManage },
     { id: 'calendar', label: 'Kalender', icon: CalendarDays, show: canManage },
-    { id: 'chores', label: 'Aufgaben', icon: CircleCheckBig, show: canManage },
+    { id: 'chores', label: 'Aufgaben', icon: CircleCheckBig, show: canManage && settings.features.chores },
     { id: 'kids', label: 'Kinder', icon: Baby, show: canManage },
     { id: 'admin', label: 'Verwaltung', icon: Shield, show: adminArea },
   ];

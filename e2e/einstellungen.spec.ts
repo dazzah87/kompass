@@ -296,6 +296,43 @@ test.describe('Einstellungen', () => {
     await expect.poll(() => asked.length).toBeGreaterThan(0);
   });
 
+  test('Aufgaben und Listen abschaltbar: verschwinden aus Leiste, Reitern und „Neu“; der Kalender bleibt', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const nav = page.locator('.side .nav-btn');
+    const chores = page.getByRole('switch', { name: 'Aufgaben', exact: true });
+    const lists = page.getByRole('switch', { name: 'Listen', exact: true });
+    await expect(chores).toBeChecked(); // anfangs an
+    await expect(lists).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Einkaufsliste' })).toBeVisible();
+    await chores.click();
+    await expect(nav.filter({ hasText: 'Aufgaben' })).toHaveCount(0);
+    await expect(page.locator('.tab', { hasText: 'Aufgaben' })).toHaveCount(0);
+    await page.locator('.tab', { hasText: 'Kinder' }).click();
+    await expect(page.locator('.card h2', { hasText: '„Mein Tag“' })).toHaveCount(0); // baut auf den Aufgaben auf
+    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await lists.click();
+    await expect(page.getByRole('switch', { name: 'Einkaufsliste' })).toHaveCount(0); // gehört zu den Listen
+    await expect(nav.filter({ hasText: 'Listen' })).toHaveCount(0);
+    await expect(nav.filter({ hasText: 'Kalender' })).toBeVisible();
+    // alte Adresse ⇒ Kalender statt leerer Seite; „Neu“ bietet nur noch den Termin an
+    await page.goto('/#/chores');
+    await expect(page.getByRole('group', { name: 'Wessen Termine anzeigen' })).toBeVisible();
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
+    const menu = page.getByRole('group', { name: 'Neu anlegen' });
+    await expect(menu.locator('.menu-item')).toHaveText(['Termin']);
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await expect(nav.filter({ hasText: 'Aufgaben' })).toHaveCount(0); // gespeichert
+    // wieder an: alles zurück
+    await page.goto('/#/settings');
+    await chores.click();
+    await lists.click();
+    await expect(nav.filter({ hasText: 'Aufgaben' })).toBeVisible();
+    await expect(nav.filter({ hasText: 'Listen' })).toBeVisible();
+    await expect(page.locator('.tab', { hasText: 'Aufgaben' })).toBeVisible();
+  });
+
   test('Bildschirm wachhalten lässt sich pro Gerät ausschalten (bleibt nach Neuladen aus)', async ({ page }) => {
     // Wachhalte-Funktion des Browsers durch einen Zaehler ersetzen
     await page.addInitScript(() => {

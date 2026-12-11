@@ -13,8 +13,9 @@ export function MainBody() {
       {/* Absturz in einem Bereich: nur dieser zeigt „Neu laden“, Leiste und Kopfzeile bleiben (key: neuer Bereich = neuer Versuch) */}
       <ErrorBoundary key={view} area={view} onHome={goHome}>
         {(view === 'calendar' || view === 'school') && <CalendarView />}
-        {view === 'chores' && <ChoresView />}
-        {view === 'lists' && <ListsView />}
+        {/* abgeschaltet (alte Adresse, Lesezeichen): Kalender statt leerer Seite */}
+        {view === 'chores' && (settings.features.chores ? <ChoresView /> : <CalendarView />)}
+        {view === 'lists' && (settings.features.lists ? <ListsView /> : <CalendarView />)}
         {view === 'vacation' && (settings.features.vacation ? <VacationView /> : <CalendarView />)}
         {view === 'contacts' && (settings.features.contacts ? <ContactsView /> : <CalendarView />)}
         {view === 'settings' && <SettingsView />}

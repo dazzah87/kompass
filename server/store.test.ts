@@ -457,6 +457,18 @@ describe('migrate v20 -> v21', () => {
     expect(db.timetables).toEqual(before);
   });
 
+  it('v51 → 52: Aufgaben und Listen abschaltbar – bestehende Einrichtungen behalten beides (an), Einträge bleiben', () => {
+    const old = { ...seed(), version: 51 } as Record<string, unknown>;
+    const st = old.settings as { features: Record<string, unknown> };
+    delete st.features.chores;
+    delete st.features.lists;
+    const before = structuredClone(old.todos);
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.features).toMatchObject({ chores: true, lists: true });
+    expect(db.todos).toEqual(before);
+  });
+
   it('v31 → 32: „Für wen?“ bei Online-Terminen – leere Zuordnung, Konten bleiben', () => {
     const old = { ...seed(), version: 31 } as Record<string, unknown>;
     delete old.eventPeople;

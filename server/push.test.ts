@@ -181,7 +181,10 @@ describe('Erinnerungen', () => {
     getDb().pushSubs = [];
     resetPause();
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
-    const base = Math.ceil(Date.now() / 60_000) * 60_000 + 30 * 86_400_000;
+    // Feste Uhrzeit (in 30 Tagen, 0:00 Ortszeit): die 8 Std. Pause dürfen nicht über 18 Uhr laufen, sonst kommen
+    // Vorabend-Hinweise dazu und das Ergebnis hinge von der Uhrzeit des Testlaufs ab
+    const day = new Date(Date.now() + 30 * 86_400_000); day.setHours(0, 0, 0, 0);
+    const base = day.getTime();
     const mk = (title: string, h: number) => t.call('POST', '/events', { cookie: admin, body: { title, start: new Date(base + h * 3600_000).toISOString(), end: new Date(base + (h + 1) * 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
     await mk('Verpasst 1', 2);
     await mk('Verpasst 2', 4);

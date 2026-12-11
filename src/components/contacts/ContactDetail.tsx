@@ -35,7 +35,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
 function Guide({ steps }: { steps: [string, string][] }) {
   return (
     <section className="ct-box ct-guide">
-      <h4>Beim Anruf: die 5 W</h4>
+      <h4>Beim Anruf: Die 5 W-Fragen</h4>
       <ol>{steps.map(([q, hint]) => <li key={q}><b>{q}</b><span>{hint}</span></li>)}</ol>
     </section>
   );

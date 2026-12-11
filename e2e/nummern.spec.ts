@@ -36,6 +36,7 @@ test.describe('Nummern', () => {
       await sos.nth(1).click();
       await expect(page.locator('.ct-pane .ct-guide')).toContainText('Welche Verletzungen oder Beschwerden?');
       await expect(page.locator('.ct-pane .ct-guide li')).toHaveCount(5);
+      await expect(page.locator('.ct-pane .ct-guide h4')).toHaveText('Beim Anruf: Die 5 W-Fragen');
       await page.screenshot({ path: 'test-results/nummern-112-ipad.png' });
 
       await page.getByRole('button', { name: 'Nummer eintragen' }).click();

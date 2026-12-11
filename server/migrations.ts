@@ -147,6 +147,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Vorlesestimme (settings.todos.voice, normalizeSettings, Standard 'eva'): nichts umzustellen – die höhere Version
   // schützt den Rückweg beim Update (eine ältere Version würde die gewählte Stimme beim nächsten Speichern verwerfen).
   54: () => {},
+  // Microsoft-Stimmen wieder entfernt, nur noch Eva: gewählte Stimme (settings.todos.voice) weg
+  55: (db) => {
+    const todos = (db.settings as { todos?: Record<string, unknown> } | undefined)?.todos;
+    if (todos && typeof todos === 'object') delete todos.voice;
+  },
 };
 
 export function migrate(raw: Old): Db {

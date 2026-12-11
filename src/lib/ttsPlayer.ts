@@ -1,9 +1,9 @@
-// Vorlesen mit der Stimme vom Kompass-Server (server/tts.ts: Microsoft-Stimme oder Eva). Klappt es nicht (offline, keine
+// Vorlesen mit der Stimme vom Kompass-Server (server/tts.ts: Eva über Piper). Klappt es nicht (offline, keine
 // Stimme eingerichtet, Fehler, hängt), ruft play() fallback – dann liest die Gerätestimme (src/lib/speak.ts).
 // Safari (iPad/iPhone) spielt Ton nur aus einem Tipp heraus: ein einziges <audio>, dessen play() direkt im Tipp startet.
 // Einmal so freigeschaltet, darf es später wieder spielen (z. B. „neue Stufe“ ohne Tipp).
 
-/** So lange darf der Server brauchen, bis der Ton läuft (Microsoft braucht etwa 1 s, Eva weniger) */
+/** So lange darf der Server brauchen, bis der Ton läuft (Eva braucht für einen neuen Satz meist unter 1 s) */
 export const WAIT_MS = 6000;
 /** Nach einem Fehler so lange gleich die Gerätestimme nehmen, dann wieder nachfragen */
 export const RECHECK_MS = 5 * 60_000;

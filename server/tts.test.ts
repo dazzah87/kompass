@@ -1,14 +1,12 @@
-// Vorlesen vom Server: Piper ist nachgestellt (kleines Skript), Microsoft ebenso – Reihenfolge, Zwischenspeicher,
-// Fehler, Warteschlange, Teilabruf.
+// Vorlesen vom Server: Piper ist nachgestellt (kleines Skript) – Zwischenspeicher, Fehler, Warteschlange, Teilabruf.
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NEW_LIMIT, resetTtsLimit, setTts } from './routes/tts.ts';
-import { getDb } from './store.ts';
 import { testApp } from './test-utils.ts';
 import { CACHE_MAX, cleanText, createTts, MAX_TEXT, MAX_WAITING, parseRange } from './tts.ts';
-import { EDGE_PAUSE_MS, edgeEngine, PIPER_VOICE, piperEngine } from './ttsEngines.ts';
+import { PIPER_VOICE, piperEngine, type Engine } from './ttsEngines.ts';
 
 /** Nachgestelltes Piper: schreibt Kopf + gelesenen Text als „WAV“ nach -f; zählt Aufrufe in calls */
 function fakePiper(body = 'printf "RIFF%080d" 0 > "$out"; cat >> "$out"') {
@@ -21,14 +19,14 @@ function fakePiper(body = 'printf "RIFF%080d" 0 > "$out"; cat >> "$out"') {
   const calls = () => { try { return readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').length; } catch { return 0; } };
   return { dir, calls, cache: join(dir, 'cache'), engine: (timeoutMs?: number) => piperEngine(dir, timeoutMs) };
 }
-/** Nachgestellte Microsoft-Stimme: ok ⇒ „MP3“, sonst Fehler */
-function fakeEdge(voice = 'de-DE-KatjaNeural') {
-  const s = { ok: true, calls: 0, at: 0 };
-  const engine = edgeEngine(() => voice, async (_v, text, out) => {
+/** Nachgestellte zweite Stimme (Reihenfolge prüfen): ok ⇒ „MP3“, sonst Fehler */
+function fakeEngine(id = 'zweite') {
+  const s = { ok: true, calls: 0 };
+  const engine: Engine = { id, ext: 'mp3', ready: () => true, make: async (text, out) => {
     s.calls++;
     if (!s.ok) throw new Error('Verbindung abgelehnt');
     writeFileSync(out, `ID3${'0'.repeat(80)}${text}`);
-  }, () => s.at);
+  } };
   return { s, engine };
 }
 
@@ -45,28 +43,15 @@ describe('Vorlesen vom Server (server/tts.ts)', () => {
     expect(readFileSync(a.file, 'utf8')).toContain('Super gemacht!');
     expect(readdirSync(p.cache).filter((f) => f.endsWith('.tmp'))).toEqual([]);
   });
-  it('Microsoft zuerst; scheitert es, liest Eva – und Microsoft wird eine Weile nicht mehr gefragt', async () => {
+  it('Stimmen der Reihe nach: scheitert die erste, liest die nächste; andere Stimme ⇒ eigener Eintrag', async () => {
     const p = fakePiper();
-    const e = fakeEdge();
+    const e = fakeEngine();
     const tts = createTts({ cacheDir: p.cache, engines: () => [e.engine, p.engine()] });
     expect((await tts.audio('Eins')).type).toBe('audio/mpeg');
     e.s.ok = false;
     expect((await tts.audio('Zwei')).type).toBe('audio/wav');
-    expect((await tts.audio('Drei')).type).toBe('audio/wav');
-    expect(e.s.calls).toBe(2); // bei „Drei“ in der Pause nicht gefragt
-    e.s.at += EDGE_PAUSE_MS; e.s.ok = true;
-    expect((await tts.audio('Vier')).type).toBe('audio/mpeg');
+    expect((await createTts({ cacheDir: p.cache, engines: () => [p.engine()] }).audio('Eins')).type).toBe('audio/wav');
     expect(p.calls()).toBe(2);
-  });
-  it('ohne gewählte Microsoft-Stimme nur Eva; andere Stimme ⇒ eigener Eintrag im Zwischenspeicher', async () => {
-    expect(edgeEngine(() => '').ready()).toBe(false);
-    const p = fakePiper();
-    const katja = fakeEdge('de-DE-KatjaNeural');
-    const conrad = fakeEdge('de-DE-ConradNeural');
-    const dir = p.cache;
-    await createTts({ cacheDir: dir, engines: () => [katja.engine] }).audio('Hallo');
-    await createTts({ cacheDir: dir, engines: () => [conrad.engine] }).audio('Hallo');
-    expect([katja.s.calls, conrad.s.calls]).toEqual([1, 1]);
   });
   it('gleichzeitige gleiche Anfragen ⇒ ein Lauf; nie zwei Piper zugleich', async () => {
     const p = fakePiper('[ -e "$(dirname "$out")/busy" ] && exit 9; touch "$(dirname "$out")/busy"; sleep 0.1; printf "RIFF%080d" 0 > "$out"; rm "$(dirname "$out")/busy"');
@@ -79,11 +64,11 @@ describe('Vorlesen vom Server (server/tts.ts)', () => {
     expect(none.available()).toBe(false);
     await expect(none.audio('Hallo')).rejects.toMatchObject({ kind: 'off' });
     const p = fakePiper('echo kaputt >&2; exit 3');
-    const e = fakeEdge(); e.s.ok = false;
+    const e = fakeEngine('erste'); e.s.ok = false;
     const tts = createTts({ cacheDir: p.cache, engines: () => [e.engine, p.engine()] });
     await expect(tts.audio('  ')).rejects.toMatchObject({ kind: 'bad' });
     await expect(tts.audio('x'.repeat(MAX_TEXT + 1))).rejects.toMatchObject({ kind: 'bad' });
-    await expect(tts.audio('Hallo')).rejects.toMatchObject({ kind: 'failed', message: expect.stringMatching(/edge: Verbindung abgelehnt · piper: .*kaputt/) });
+    await expect(tts.audio('Hallo')).rejects.toMatchObject({ kind: 'failed', message: expect.stringMatching(/erste: Verbindung abgelehnt · piper: .*kaputt/) });
     const empty = fakePiper('exit 0');
     await expect(createTts({ cacheDir: empty.cache, engines: () => [empty.engine()] }).audio('Hallo')).rejects.toMatchObject({ message: expect.stringContaining('kein Ton') });
     const slow = fakePiper('sleep 5');
@@ -127,17 +112,11 @@ describe('GET /api/tts', () => {
   let t: ReturnType<typeof testApp>;
   beforeEach(() => { t = testApp(); setTts(null); resetTtsLimit(); });
 
-  it('nur angemeldet; im Betrieb ohne Piper und ohne Microsoft-Stimme ⇒ 503 und Status „nicht da“', async () => {
+  it('nur angemeldet; im Betrieb ohne Piper ⇒ 503 und Status „nicht da“', async () => {
     expect((await t.call('GET', '/tts/status')).status).toBe(401);
     const admin = await t.setupAdmin();
-    expect(getDb().settings.todos.voice).toBe('eva');
     expect((await t.call('GET', '/tts/status', { cookie: admin })).json).toEqual({ available: false });
     expect((await t.call('GET', '/tts?text=Hallo', { cookie: admin })).status).toBe(503);
-  });
-  it('Microsoft-Stimme gewählt ⇒ verfügbar', async () => {
-    const admin = await t.setupAdmin();
-    getDb().settings.todos.voice = 'katja';
-    expect((await t.call('GET', '/tts/status', { cookie: admin })).json).toEqual({ available: true });
   });
   it('liefert den Ton, auch stückweise (Safari)', async () => {
     const admin = await t.setupAdmin();

@@ -29,7 +29,14 @@ test.describe('Nummern', () => {
       await expect(sos.first().locator('.ct-ico')).toHaveText('🚓');
       await expect(sos.nth(1).locator('.ct-ico')).toHaveText('🚒');
       await expect(sos.first()).toContainText('110');
-      await expect(page.locator('.ct-chev')).toHaveCount(0);
+      // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
+      await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
+      await sos.first().click();
+      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?');
+      await sos.nth(1).click();
+      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Welche Verletzungen oder Beschwerden?');
+      await expect(page.locator('.ct-pane .ct-guide li')).toHaveCount(5);
+      await page.screenshot({ path: 'test-results/nummern-112-ipad.png' });
 
       await page.getByRole('button', { name: 'Nummer eintragen' }).click();
       const dlg = page.getByRole('dialog', { name: 'Nummer eintragen' });
@@ -52,11 +59,13 @@ test.describe('Nummern', () => {
       await dlg.getByRole('button', { name: 'Speichern' }).click();
       await expect(dlg).toHaveCount(0);
 
-      // Liste: Status + Pfeil, keine Nummer; Details rechts (einziger Eintrag mit Details ⇒ schon gewählt)
+      // Liste: Status + Pfeil, keine Nummer; Antippen zeigt die Details rechts
       const row = page.locator('.ct-row', { hasText: 'Zahnärztin Dr. Muster' });
       await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
       await expect(row.locator('.ct-chev')).toHaveCount(1);
       await expect(row).not.toContainText('030 123 456');
+      await row.click();
+      await expect(row).toHaveAttribute('aria-current', 'true');
       const pane = page.locator('.ct-pane');
       await expect(pane.locator('.ct-num')).toHaveText('030 123 456');
       await expect(pane.locator('tr.today th')).toHaveText('Freitag'); // heute nur farbig, ohne Zusatz
@@ -76,9 +85,13 @@ test.describe('Nummern', () => {
       await edit.getByRole('button', { name: 'Speichern' }).click();
       await expect(row.locator('.ct-ico')).toHaveText('🏥');
 
-      // Eintrag ohne Details: Antippen öffnet direkt das Formular
-      await sos.first().click();
-      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name')).toHaveValue('Polizei');
+      // Eintrag ohne Details: Nummer steht in der Liste, Antippen öffnet direkt das Formular
+      await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '030 19240' });
+      const gift = page.locator('.ct-row', { hasText: 'Giftnotruf' });
+      await expect(gift).toContainText('030 19240');
+      await expect(gift.locator('.ct-chev')).toHaveCount(0);
+      await gift.click();
+      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name')).toHaveValue('Giftnotruf');
       await page.keyboard.press('Escape');
 
       // löschen im Formular, ohne Rückfrage – mit Rückgängig (alles kommt wieder, auch die Zeiten)
@@ -119,11 +132,12 @@ test.describe('Nummern', () => {
     test('Kinder sehen alles samt Details, können aber nichts ändern', async ({ page }) => {
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
-      await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toBeVisible();
+      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // zuerst Polizei mit den 5 W
+      await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');
       await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Ändern' })).toHaveCount(0);
-      await expect(page.locator('div.ct-row', { hasText: 'Polizei' })).toHaveCount(1); // ohne Details nicht antippbar
+      await expect(page.locator('div.ct-row', { hasText: 'Giftnotruf' })).toHaveCount(1); // ohne Details nicht antippbar
     });
   });
 });

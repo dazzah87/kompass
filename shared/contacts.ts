@@ -74,8 +74,32 @@ export function cleanWebsite(v: unknown): string | null {
 /** Webseite ohne „https://“ und Schrägstrich am Ende anzeigen */
 export const websiteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
+const digits = (s: string) => s.replace(/\D/g, '');
+/** Die 5 W-Fragen für den Notruf (112 Feuerwehr & Notarzt, 110 Polizei) – rechts in den Details, auch für Kinder lesbar.
+ *  Klassische Merkhilfe der Feuerwehren und Polizei; die Leitstelle führt ohnehin durchs Gespräch. */
+export const EMERGENCY_GUIDE: Record<'112' | '110', [string, string][]> = {
+  112: [
+    ['Wo ist es passiert?', 'Ort, Straße, Hausnummer, Stockwerk'],
+    ['Was ist passiert?', 'Feuer, Unfall, plötzlich krank …'],
+    ['Wie viele sind betroffen?', 'Verletzte oder Kranke'],
+    ['Welche Verletzungen oder Beschwerden?', 'z. B. blutet, atmet schwer, ist bewusstlos'],
+    ['Warten auf Rückfragen!', 'Nicht selbst auflegen'],
+  ],
+  110: [
+    ['Wo ist es passiert?', 'Ort, Straße, Hausnummer'],
+    ['Was ist passiert?', 'Einbruch, Unfall, Streit, Diebstahl …'],
+    ['Wann ist es passiert?', 'gerade eben oder vor einer Weile'],
+    ['Wer ist beteiligt?', 'Personen, Fahrzeuge, Fluchtrichtung'],
+    ['Warten auf Rückfragen!', 'Nicht selbst auflegen'],
+  ],
+};
+export const emergencyGuide = (c: Pick<Contact, 'phone'>) => {
+  const d = digits(c.phone);
+  return d === '112' || d === '110' ? EMERGENCY_GUIDE[d] : null;
+};
+
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
-export const hasDetails = (c: Contact) => !!(c.hours || c.address || c.note || c.website || hasHours(c.openHours) || hasHours(c.phoneHours));
+export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(c.openHours) || hasHours(c.phoneHours));
 
 /** Eingabe prüfen; Fehlertext oder geprüfte Werte. knownMembers: nur bekannte Personen übernehmen. */
 export function parseContact(v: Record<string, unknown>, knownMembers: string[], prev?: Contact): Omit<Contact, 'id'> | string {
@@ -106,7 +130,6 @@ export function parseContact(v: Record<string, unknown>, knownMembers: string[],
   };
 }
 
-const digits = (s: string) => s.replace(/\D/g, '');
 /** Notfall nach Nummer (kurze zuerst: 110, 112, 116 117, dann längere), sonst alphabetisch */
 const order = (k: ContactKind) => (a: Contact, b: Contact) => {
   if (k !== 'emergency') return a.name.localeCompare(b.name, 'de');

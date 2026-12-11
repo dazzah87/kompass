@@ -1,8 +1,8 @@
 // Details einer Nummer (rechts neben der Liste bzw. am iPhone im Fenster): Nummer mit Hörer-Symbol (kein Anruf-Knopf),
-// Sprechzeiten je Tag (heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
+// 5 W-Fragen bei 112/110, Sprechzeiten je Tag (heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
 import { Fragment } from 'react';
 import { ExternalLink, Pencil, Phone } from 'lucide-react';
-import { contactIcon, websiteLabel, type Contact } from '../../../shared/contacts';
+import { contactIcon, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
 import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours } from '../../../shared/contactHours';
 
 /** „8:00–12:00 · 14:00–18:00 · nur Termin“: umbrechen nur zwischen den Teilen, nie mitten in einer Uhrzeit */
@@ -32,8 +32,18 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
 }
 
 /** inSheet: im Fenster (iPhone) steht der Name schon als Fenstertitel */
+function Guide({ steps }: { steps: [string, string][] }) {
+  return (
+    <section className="ct-box ct-guide">
+      <h4>Beim Anruf: die 5 W</h4>
+      <ol>{steps.map(([q, hint]) => <li key={q}><b>{q}</b><span>{hint}</span></li>)}</ol>
+    </section>
+  );
+}
+
 export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Date; onEdit?: () => void; inSheet?: boolean }) {
   const times = hasHours(c.openHours) || hasHours(c.phoneHours) || !!c.hours;
+  const guide = emergencyGuide(c);
   return (
     <div className="ct-detail">
       <div className="ct-head">
@@ -45,6 +55,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         {onEdit && <button type="button" className="btn ghost icon" onClick={onEdit} aria-label="Ändern"><Pencil size={20} /></button>}
       </div>
       <div className={`ct-body${times ? '' : ' single'}`}>
+        {guide && <Guide steps={guide} />}
         {times && <Hours c={c} now={now} />}
         {(c.address || c.website) && (
           <div className="ct-side">

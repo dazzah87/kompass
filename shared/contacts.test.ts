@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
+import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, emergencyGuide, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
 import { emptyWeek } from './contactHours';
 
 const base = { note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
@@ -66,12 +66,17 @@ describe('Wichtige Nummern', () => {
     expect(parseContact({ note: 'x' }, [], { ...r, id: 'c' })).toMatchObject({ openHours: r.openHours });
   });
   it('Details: nur mit mehr als Name und Nummer; Notfall nach Nummer (Polizei vor Feuerwehr)', () => {
-    const p = c('1', 'emergency', 'Polizei', '110');
+    const p = c('1', 'emergency', 'Giftnotruf', '030 19240');
     expect(hasDetails(p)).toBe(false);
+    // 112 und 110 haben immer Details: die 5 W-Fragen (auch anders geschrieben)
+    expect(hasDetails(c('2', 'emergency', 'Polizei', '110'))).toBe(true);
+    expect(emergencyGuide({ phone: '1 1 2' })?.map(([q]) => q)).toEqual(['Wo ist es passiert?', 'Was ist passiert?', 'Wie viele sind betroffen?', 'Welche Verletzungen oder Beschwerden?', 'Warten auf Rückfragen!']);
+    expect(emergencyGuide({ phone: '110' })?.[3]?.[0]).toBe('Wer ist beteiligt?');
+    expect(emergencyGuide({ phone: '116 117' })).toBeNull();
     expect(hasDetails({ ...p, website: 'https://x.de/' })).toBe(true);
     const w = emptyWeek(); w[0]!.note = 'nach Vereinbarung';
     expect(hasDetails({ ...p, openHours: w })).toBe(true);
-    const list = [c('a', 'emergency', 'Giftnotruf', '030 19240'), c('b', 'emergency', 'Feuerwehr & Notarzt', '112'), c('c', 'emergency', 'Ärztl. Bereitschaft', '116 117'), p];
+    const list = [p, c('b', 'emergency', 'Feuerwehr & Notarzt', '112'), c('c', 'emergency', 'Ärztl. Bereitschaft', '116 117'), c('d', 'emergency', 'Polizei', '110')];
     expect(groupContacts(list)[0]![1].map((x) => x.phone)).toEqual(['110', '112', '116 117', '030 19240']);
   });
 });

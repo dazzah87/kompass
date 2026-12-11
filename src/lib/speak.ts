@@ -1,4 +1,4 @@
-// Vorlesen: zuerst mit der Stimme vom Kompass-Server (src/lib/ttsPlayer.ts – Eva oder die gewählte Microsoft-Stimme),
+// Vorlesen: zuerst mit Eva vom Kompass-Server (src/lib/ttsPlayer.ts, Piper),
 // sonst mit der eingebauten Sprachausgabe des Geräts (iPad/iPhone/Mac, läuft lokal).
 import { rankVoices } from './voice';
 import { player } from './ttsPlayer';

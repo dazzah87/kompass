@@ -1,5 +1,5 @@
-// Vorlesen mit einer Stimme vom Server (für „Mein Tag“): fertige Sätze als Ton-Datei. Die Stimmen (server/ttsEngines.ts)
-// werden der Reihe nach probiert – gewählte Microsoft-Stimme, dann Eva (Piper). Klappt keine, antwortet die API mit
+// Vorlesen mit Eva vom Server (für „Mein Tag“): fertige Sätze als Ton-Datei. Die Stimmen (server/ttsEngines.ts, heute
+// nur Eva über Piper) werden der Reihe nach probiert. Klappt keine, antwortet die API mit
 // Fehler und die App liest mit der Gerätestimme (src/lib/speak.ts). Fertige Sätze liegen in <DATA_DIR>/tts-cache –
 // wiederkehrende Sätze („Super gemacht!“) kommen sofort. Immer nur ein Satz zur Zeit wird erzeugt (schont die Seedbox).
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import type { Engine } from './ttsEngines.ts';
 
 /** Längster Text (Zeichen) – „Mein Tag“ vorlesen bleibt weit darunter */
 export const MAX_TEXT = 600;
-/** So viele fertige Sätze bleiben liegen (je etwa 20–300 KB); ältere zuerst weg */
+/** So viele fertige Sätze bleiben liegen (je etwa 50–300 KB); ältere zuerst weg */
 export const CACHE_MAX = 400;
 /** So viele Anfragen dürfen warten, sonst „gerade beschäftigt“ */
 export const MAX_WAITING = 6;

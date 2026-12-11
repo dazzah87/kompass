@@ -421,12 +421,14 @@ describe('migrate v20 -> v21', () => {
     expect(db.contacts[0]).toMatchObject({ name: 'Praxis', fullName: '' });
   });
 
-  it('v54 → 55: Vorlesestimme – bestehende Daten lesen weiter mit Eva auf dem eigenen Rechner', () => {
+  it('v54 → 56: Vorlesestimme kam und ging wieder – keine gewählte Stimme bleibt zurück', () => {
     const old = { ...seed(), version: 54 } as Record<string, unknown>;
-    delete (old.settings as { todos: Record<string, unknown> }).todos.voice;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.todos.voice).toBe('eva');
+    expect('voice' in db.settings.todos).toBe(false);
+    const withVoice = { ...seed(), version: 55 } as Record<string, unknown>;
+    (withVoice.settings as { todos: Record<string, unknown> }).todos.voice = 'katja';
+    expect('voice' in migrate(withVoice).settings.todos).toBe(false);
   });
 
   it('v50 → 51: Nummern bekommen leere Wochenzeiten und Webseite; alter 112-Vorschlag heißt „Feuerwehr & Notarzt“, eigene Namen bleiben', () => {

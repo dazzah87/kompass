@@ -1,21 +1,19 @@
-// API: Vorlesen mit Stimme vom Server (server/tts.ts) – Ton mit Teilabruf (Range), den Safari für Audio braucht.
+// API: Vorlesen mit Eva vom Server (server/tts.ts) – Ton mit Teilabruf (Range), den Safari für Audio braucht.
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Hono } from 'hono';
-import { edgeVoice } from '../../shared/voices.ts';
 import type { Env } from '../auth.ts';
-import { DATA_DIR, getDb } from '../store.ts';
+import { DATA_DIR } from '../store.ts';
 import { createTts, parseRange, TtsError, type Tts } from '../tts.ts';
-import { edgeEngine, piperEngine } from '../ttsEngines.ts';
+import { piperEngine } from '../ttsEngines.ts';
 import { f, query } from '../validate.ts';
 
 let tts: Tts | null = null;
-/** Gewählte Microsoft-Stimme (falls eine gewählt), dann Eva (Piper in .piper/ neben dem Code); Sätze bei den Daten */
+/** Eva (Piper in .piper/ neben dem Code); fertige Sätze bei den Daten */
 function getTts() {
   if (tts) return tts;
-  const edge = edgeEngine(() => edgeVoice(getDb().settings.todos.voice));
   const piper = piperEngine(resolve('.piper'));
-  return (tts = createTts({ cacheDir: join(DATA_DIR, 'tts-cache'), engines: () => [edge, piper] }));
+  return (tts = createTts({ cacheDir: join(DATA_DIR, 'tts-cache'), engines: () => [piper] }));
 }
 /** Nur für Tests: andere Stimmen/anderer Zwischenspeicher (null = wieder wie im Betrieb) */
 export const setTts = (t: Tts | null) => { tts = t; };

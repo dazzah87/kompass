@@ -36,6 +36,18 @@ describe('tripNotices', () => {
     expect(out.map((n) => n.userId)).toEqual(['u1', 'u2']);
     expect(out[0]!.message).toMatchObject({ title: 'Morgen seid ihr beide unterwegs', body: 'Wer betreut die Kinder? Nutzer 1: Dienstreise Berlin bis Do 10.12. · Nutzer 2: Tagung Leipzig bis Do 10.12.' });
   });
+  it('zweite Reise schließt an eine laufende an: keine neue Nachricht', () => {
+    const ts = [trip('Tagung X', '2026-12-07', '2026-12-12', ['m-2']), trip('Dienstreise Y', '2026-12-09', '2026-12-11', ['m-2'])];
+    expect(tripNotices(ts, users, '2026-12-09', P, members, TZ)).toEqual([]);
+  });
+  it('zwei Reisen ab morgen: die neue steht in der Nachricht', () => {
+    const ts = [trip('Tagung X', '2026-12-09', '2026-12-12', ['m-2']), trip('Dienstreise Y', '2026-12-10', '2026-12-11', ['m-2'])];
+    expect(tripNotices(ts, users, '2026-12-09', P, members, TZ)[0]!.message.body).toBe('Nutzer 2: Tagung X bis Fr 11.12.');
+  });
+  it('„Dienstreisen“ abgeschaltet: keine Nachricht für diesen Login', () => {
+    const off = [{ ...users[0]!, reminders: { ...DEFAULT_REMINDERS, trips: false } }, users[1]!];
+    expect(tripNotices([trip('Tagung', '2026-12-09', '2026-12-10', ['m-2'])], off, '2026-12-09', P, members, TZ)).toEqual([]);
+  });
   it('nur ein Elternteil: nichts', () => {
     expect(tripNotices([trip('Tagung', '2026-12-09', '2026-12-10', ['m-2'])], users, '2026-12-09', ['m-2'], members, TZ)).toEqual([]);
   });

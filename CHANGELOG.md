@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Behoben, Kita-Schließtage:** „Kita geschlossen (Fortbildung)“ (oder mit „Konferenz“, „Tagung“) galt seit den Dienstreisen als Dienstreise – der Schließtag fehlte in „Planen“, und im Kalender stand ein Koffer. Jetzt ist es wieder ein Schließtag.
+- **Behoben, Urlaub planen vor dem Schulstart:** Reichen die Sommerferien über die letzte Kita-Schließzeit hinaus, zählen die Tage danach jetzt als Ferien mit Betreuung. Vorher standen sie nirgends.
+- **Dienstreisen:** Der Hinweis am Vorabend lässt sich je Login abschalten (Einstellungen → Erinnerungen → „Dienstreisen“). Er kommt nur noch, wenn ein Elternteil morgen wegfährt, der heute noch da ist, und nennt die Reise, die morgen beginnt. Besteck statt Koffer nur noch bei „…essen“ wie „Arbeitsessen“, nicht bei der Stadt Essen.
 - **Kleinigkeiten aus dem Review:** Sind die Listen aus, schaltet sich die Einkaufsliste nicht mehr nach vier Wochen still mit ab. „Urlaub → Jahr“ lädt kein zusätzliches Jahr an Terminen mehr (nur „Planen“ braucht es). Nummern: Sprechzeiten am selben Tag dürfen sich nicht überschneiden; die frühere Zuordnung „Für wen?“ wird beim nächsten Speichern geleert statt unsichtbar behalten.
 - **Aufgaben und Listen abschaltbar:** Unter Einstellungen → Allgemein → Funktionen lassen sich jetzt auch „Aufgaben“ und „Listen“ ausschalten (anfangs an). Ausgeschaltetes verschwindet aus der Leiste, aus „Neu“ und der Suche und erinnert nicht mehr; die Einträge bleiben gespeichert. Ohne Aufgaben gibt es auch keinen Reiter „Aufgaben“ und kein „Mein Tag“; die Einkaufsliste gehört zu den Listen. Nur der Kalender ist immer an.
 - **Test behoben:** Ein Erinnerungs-Test schlug an Tagen fehl, an denen sein Zeitfenster auf Sonntag 18 Uhr fiel (Wochenvorschau kam als zweite Nachricht dazu).

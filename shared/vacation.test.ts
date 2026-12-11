@@ -143,17 +143,30 @@ describe('lastKitaDay', () => {
   });
 });
 
+describe('Kita-Schließtag mit Dienst-Wort', () => {
+  it('„Kita geschlossen (Fortbildung)“ zählt als Schließtag, nicht als Dienstreise', () => {
+    const d = planDays([ev({ title: 'Kita geschlossen (Fortbildung)', start: '2027-03-10', end: '2027-03-11' })], '2027-03-09', '2027-03-12');
+    expect(d.get('2027-03-10')).toMatchObject({ kita: 'Kita geschlossen (Fortbildung)', away: [] });
+  });
+});
+
 describe('careBlocks', () => {
   const b = (name: string, from: string, to: string, kita = false) => ({ name, from, to, workdays: 1, covered: 0, ...(kita ? { kita: true } : {}) });
   const kita = [b('Kita geschlossen', '2027-05-07', '2027-05-07', true), b('Kita geschlossen', '2027-07-26', '2027-08-15', true)];
   const school = [b('Osterferien', '2027-03-22', '2027-04-02'), b('Sommerferien', '2027-07-08', '2027-08-20'), b('Herbstferien', '2027-10-11', '2027-10-23')];
   const show = (bs: ReturnType<typeof careBlocks>) => bs.map((x) => `${x.name}${x.info ? ' (info)' : ''}`);
   it('alle Schulferien nach Datum; vor der letzten Schließzeit nur zur Übersicht', () => {
-    // Sommerferien berühren die Schließzeit ⇒ fehlen (nicht „Kita offen“, wo die Kita zu ist)
-    expect(show(careBlocks(kita, school))).toEqual(['Osterferien (info)', 'Kita geschlossen', 'Kita geschlossen', 'Herbstferien']);
+    // Sommerferien berühren die Schließzeit ⇒ nicht als „Kita offen“; der Rest nach der letzten Schließzeit (16.–20.8.) zählt
+    const all = careBlocks(kita, school);
+    expect(show(all)).toEqual(['Osterferien (info)', 'Kita geschlossen', 'Kita geschlossen', 'Sommerferien', 'Herbstferien']);
+    expect(all.find((x) => x.name === 'Sommerferien')).toMatchObject({ from: '2027-08-16', to: '2027-08-20' });
     const xmas = [b('Kita geschlossen', '2026-12-24', '2027-01-01', true)];
     expect(show(careBlocks(xmas, [b('Weihnachtsferien', '2026-12-23', '2027-01-02')], '2027-08-15'))).toEqual(['Kita geschlossen']);
     expect(careBlocks([], school).filter((x) => x.info)).toHaveLength(0);
+  });
+  it('Ferien über die letzte Schließzeit hinaus ohne Berührung: davor Übersicht, danach zählt', () => {
+    const r = careBlocks([], [b('Sommerferien', '2027-07-08', '2027-08-20')], '2027-07-30');
+    expect(r.map((x) => [x.from, x.to, !!x.info])).toEqual([['2027-07-08', '2027-07-30', true], ['2027-07-31', '2027-08-20', false]]);
   });
   it('Schließzeit hinter dem sichtbaren Zeitraum zählt mit (Ergebnis hängt nicht vom Blättern ab)', () => {
     expect(show(careBlocks(kita, school, '2027-12-31')).at(-1)).toBe('Herbstferien (info)');

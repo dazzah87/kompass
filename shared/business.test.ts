@@ -51,3 +51,17 @@ describe('alsoAway', () => {
     expect(alsoAway(ev('Tagung', { id: 'x', memberIds: ['m-1'] }), [ev('Tagung')], parents)).toEqual([]);
   });
 });
+
+describe('Review-Befunde', () => {
+  it('„Kita geschlossen (Fortbildung)“ ist ein Schließtag, keine Dienstreise', () => {
+    const e = { title: 'Kita geschlossen (Fortbildung)', origin: 'local' as const, allDay: true, start: '2027-03-10', end: '2027-03-11' };
+    expect(isBusiness(e)).toBe(false);
+    expect(isTrip(e)).toBe(false);
+    expect(isBusiness({ ...e, title: 'Fortbildung' })).toBe(true);
+  });
+  it('Besteck nur bei zusammengesetztem Essen, nicht bei der Stadt', () => {
+    expect(isMeal({ title: 'Arbeitsessen' })).toBe(true);
+    expect(isMeal({ title: 'Konferenz mit Abendessen' })).toBe(true);
+    expect(isMeal({ title: 'Kongress in Essen' })).toBe(false);
+  });
+});

@@ -8,7 +8,7 @@ const TZ = 'Europe/Berlin';
 const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({
   id: title, title, start, end: start, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p,
 });
-const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' } };
+const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00', trips: true } };
 
 describe('previewDue', () => {
   const sun = zonedTime('2026-12-06', '18:00', TZ);

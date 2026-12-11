@@ -75,6 +75,9 @@ export function ReminderSettings() {
         <Switch on={r.weekly} onChange={(weekly) => prefs.mutate({ ...r, weekly })} label="Wochenvorschau" />
         </span>
       </SetRow>
+      <SetRow title="Dienstreisen" hint={r.trips ? 'Am Vorabend um 18 Uhr, wenn der andere Elternteil verreist' : 'Hinweis am Vorabend einer Dienstreise – aus'}>
+        <Switch on={r.trips} onChange={(trips) => prefs.mutate({ ...r, trips })} label="Dienstreisen" />
+      </SetRow>
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`} role="status">{msg.text}</div>}
       {list.length > 0 && (
         <>

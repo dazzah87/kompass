@@ -178,7 +178,9 @@ test.describe('Urlaubsansicht', () => {
     await expect(kita).toContainText('Kita-Schließzeit');
     await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toContainText('Kita offen');
     await expect(page.locator('.feed-card.care.info', { hasText: 'Pfingstferien' }).locator('h3 small')).toHaveText('18.5.'); // ein Tag: kein „18.5.–18.5.“
-    await expect(page.locator('.feed-card.care', { hasText: 'Sommerferien' })).toHaveCount(0); // berührt die Schließzeit
+    // Sommerferien berühren die Schließzeit: keine „Kita offen“-Karte, aber der Rest nach der letzten Schließzeit zählt (bis Schulstart)
+    await expect(page.locator('.feed-card.care.info', { hasText: 'Sommerferien' })).toHaveCount(0);
+    await expect(page.locator('.feed-card.care:not(.info)', { hasText: 'Sommerferien' }).locator('h3 small')).toContainText('26.7.–');
     await expect(page.locator('.feed-card.care.info', { hasText: 'Osterferien' })).toHaveCount(1);
     await expect(page.locator('.feed-card.care:not(.info)', { hasText: 'Herbstferien' })).toContainText('Tage offen');
     const head = kita.locator('header');
@@ -187,7 +189,7 @@ test.describe('Urlaubsansicht', () => {
     const [t, b] = [await head.locator('h3').boundingBox(), await head.locator('.care-toggle').boundingBox()];
     expect(Math.abs((t!.y + t!.height / 2) - (b!.y + b!.height / 2))).toBeLessThan(4);
     await expect(page.locator('.plan-bar').first()).toContainText('5.7.–25.7.');
-    await expect(page.locator('.plan-bar', { hasText: 'Sommer' })).toHaveCount(0); // Übersichts-Ferien zählen nicht
+    await expect(page.locator('.plan-bar', { hasText: 'Oster' })).toHaveCount(0); // Übersichts-Ferien zählen nicht
     await page.screenshot({ path: 'test-results/kita-schulferien-ipad.png', fullPage: true });
     // Schließzeit erst hinter dem sichtbaren Jahr: Kind ist dann noch in der Kita ⇒ auch die Herbstferien nur zur Übersicht
     await adminApi('/events', { title: 'Kita geschlossen (Jahreswechsel)', start: '2027-12-24', end: '2028-01-03', allDay: true, memberIds: [] });

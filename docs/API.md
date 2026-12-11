@@ -71,8 +71,8 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/pin/unlock` `{pin}` | alle | Wand-iPad: Eltern-Modus für 2 Minuten (`{left}`) (gebremst wie der Login: 401 falsch, 429 + `retryAfter`) |
 | POST | `/pin/extend` | alle | Wand-iPad: läuft der Eltern-Modus noch, wieder volle 2 Minuten (`{left}`, sonst `{left: null}` – öffnet keinen abgelaufenen); höchstens 15 Min. nach der PIN, danach PIN erneut. Die App ruft das, während Eltern in einem Fenster tippen |
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
-| GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon}]` |
-| POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS` |
+| GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon, openHours, phoneHours, website}]` |
+| POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS`; `openHours`/`phoneHours`: `[]` oder 7 Tage (Mo–So) `{slots: [["08:00","12:00"]], note}` mit höchstens 2 Zeiten je Tag (`shared/contactHours.ts`); `website`: nur http(s) |
 | GET | `/search?q=…` | alle | `{events, todos}` |
 | GET | `/stream` | alle | Server-Sent Events: `hello` beim Start, `change` mit Bereich (`todos`, `events`, …), `ping` alle 25 s (Herzschlag) |
 | GET/POST/PATCH/DELETE | `/users[/:id]`, POST `/users/:id/revoke` | Admin | Logins |

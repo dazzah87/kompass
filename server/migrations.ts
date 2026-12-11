@@ -140,6 +140,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Schalter „Dienstreisen“ je Login (Hinweis am Vorabend). Standard an – ergänzt normalizeReminders unten; die höhere
   // Version schützt den Rückweg (eine ältere Version würde den Schalter beim Speichern still verwerfen).
   52: () => {},
+  // Nummern: ausführlicher Name für die Details (Contact.fullName, anfangs leer = wie der kurze Name in der Liste)
+  53: (db) => {
+    for (const c of Array.isArray(db.contacts) ? db.contacts : []) if (c && typeof c === 'object') c.fullName ??= '';
+  },
 };
 
 export function migrate(raw: Old): Db {

@@ -21,7 +21,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 /** „08:00“ ⇒ „8:00“ */
 export const fmtTime = (t: string) => t.replace(/^0(\d)/, '$1');
-export const fmtSlots = (slots: Slot[]) => slots.map(([a, b]) => `${fmtTime(a)}–${fmtTime(b)}`).join(' · ');
+export const fmtSlots = (slots: Slot[]) => slots.map(([a, b]) => `${fmtTime(a)}–${fmtTime(b)}`).join(' & ');
 export const hasHours = (w: Week) => w.some((d) => d.slots.length > 0 || d.note !== '');
 
 /** Eingabe prüfen: 7 Tage, je höchstens zwei gültige Fenster (Beginn vor Ende, nach Beginn sortiert). Nichts eingetragen ⇒ []. */

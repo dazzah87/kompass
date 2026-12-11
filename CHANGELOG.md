@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Nummern, Feinschliff:** Links ein kurzer Name („Hausarztpraxis“), rechts auf Wunsch ein ausführlicher (neues Feld „Ausführlicher Name“). Telefon steht rechts über der Adresse im gleichen Stil. Zeiten werden mit „&“ verbunden („8:00–12:00 & 14:00–18:00“), der heutige Tag ist als getönte Zeile sofort zu erkennen.
 - **Behoben, Kita-Schließtage:** „Kita geschlossen (Fortbildung)“ (oder mit „Konferenz“, „Tagung“) galt seit den Dienstreisen als Dienstreise – der Schließtag fehlte in „Planen“, und im Kalender stand ein Koffer. Jetzt ist es wieder ein Schließtag.
 - **Behoben, Urlaub planen vor dem Schulstart:** Reichen die Sommerferien über die letzte Kita-Schließzeit hinaus, zählen die Tage danach jetzt als Ferien mit Betreuung. Vorher standen sie nirgends.
 - **Dienstreisen:** Der Hinweis am Vorabend lässt sich je Login abschalten (Einstellungen → Erinnerungen → „Dienstreisen“). Er kommt nur noch, wenn ein Elternteil morgen wegfährt, der heute noch da ist, und nennt die Reise, die morgen beginnt. Besteck statt Koffer nur noch bei „…essen“ wie „Arbeitsessen“, nicht bei der Stadt Essen.

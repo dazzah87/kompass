@@ -12,7 +12,7 @@ import { WeekEditor } from './WeekEditor';
 import { errMsg, Seg } from '../settings/common';
 
 type Form = Omit<Contact, 'id'>;
-const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
+const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' };
 
 export function ContactForm({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
   const { toast } = useApp();
@@ -42,7 +42,8 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
         <FieldGroup label="Art">
           <Seg value={f.kind} options={CONTACT_KINDS.map((k) => [k, CONTACT_LABEL[k]] as [ContactKind, string])} onChange={(kind) => set({ kind })} />
         </FieldGroup>
-        <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, z. B. Kinderarzt Dr. Muster" maxLength={80} aria-label="Name" /></div>
+        <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name für die Liste, z. B. Kinderarzt" maxLength={80} aria-label="Name" /></div>
+        <div className="field"><input value={f.fullName} onChange={(e) => set({ fullName: e.target.value })} placeholder="Ausführlicher Name für die Details, z. B. Kinderarztpraxis Dr. Muster (optional)" maxLength={120} aria-label="Ausführlicher Name" /></div>
         <div className="field"><input value={f.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="Telefon, z. B. 030 123 456" inputMode="tel" maxLength={30} aria-label="Telefon" /></div>
         <div className="field"><input value={f.website} onChange={(e) => set({ website: e.target.value })} placeholder="Webseite, z. B. praxis-muster.de (optional)" inputMode="url" autoCapitalize="none" maxLength={200} aria-label="Webseite" /></div>
         <FieldGroup label="Sprechzeiten (optional)"><WeekEditor label="Sprechzeiten" value={f.openHours} onChange={(openHours) => set({ openHours })} /></FieldGroup>

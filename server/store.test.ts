@@ -412,7 +412,13 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' }]);
+    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' }]);
+  });
+
+  it('v53 → 54: Nummern bekommen einen leeren ausführlichen Namen; kaputte Einträge stören nicht', () => {
+    const old = { ...seed(), version: 53, contacts: [{ id: 'ct-1', kind: 'doctor', name: 'Praxis', phone: '030 1', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' }, null] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.contacts[0]).toMatchObject({ name: 'Praxis', fullName: '' });
   });
 
   it('v50 → 51: Nummern bekommen leere Wochenzeiten und Webseite; alter 112-Vorschlag heißt „Feuerwehr & Notarzt“, eigene Namen bleiben', () => {
@@ -420,7 +426,7 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 50, contacts: [ct('a', 'Notruf (Feuerwehr, Rettungsdienst)', '112'), ct('b', 'Feuerwehr & Rettungsdienst', '112'), ct('c', 'Rettungsdienst', '112'), ct('d', 'Polizei', '110')] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.contacts.map((c) => c.name)).toEqual(['Feuerwehr & Notarzt', 'Feuerwehr & Notarzt', 'Rettungsdienst', 'Polizei']);
-    expect(db.contacts[0]).toMatchObject({ hours: 'Mo 8–12', openHours: [], phoneHours: [], website: '' });
+    expect(db.contacts[0]).toMatchObject({ hours: 'Mo 8–12', openHours: [], phoneHours: [], website: '', fullName: '' });
   });
 
   it('v27 → 28: Platzhalter 🙂 wird zu „kein Symbol“ (Anfangsbuchstabe); gewählte Symbole bleiben', () => {

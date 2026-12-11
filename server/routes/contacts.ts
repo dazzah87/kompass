@@ -6,7 +6,7 @@ import { getDb, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
 
-const ContactIn = { kind: f.string(), name: f.string(), phone: f.string(), note: f.string(), memberIds: f.strings(), hours: f.string(), address: f.string(), icon: f.string(), website: f.string(), openHours: f.nested<unknown>(), phoneHours: f.nested<unknown>() };
+const ContactIn = { kind: f.string(), name: f.string(), phone: f.string(), note: f.string(), memberIds: f.strings(), hours: f.string(), address: f.string(), icon: f.string(), website: f.string(), fullName: f.string(), openHours: f.nested<unknown>(), phoneHours: f.nested<unknown>() };
 
 export const contactRoutes = new Hono<Env>()
   .get('/contacts', (c) => c.json(getDb().contacts, 200))

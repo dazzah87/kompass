@@ -11,6 +11,8 @@ export interface Contact {
   openHours: Week;
   /** Telefonsprechstunde je Wochentag, leer = keine */
   phoneHours: Week;
+  /** Ausführlicher Name für die Details (z. B. mit Ärzten), '' = wie `name` (kurz, für die Liste) */
+  fullName: string;
   /** Webseite (nur http/https), '' = keine */
   website: string;
   /** Adresse (mehrzeilig) */
@@ -45,7 +47,7 @@ export function contactIcon(c: Pick<Contact, 'icon' | 'name' | 'kind'>): string 
 }
 
 /** Bundesweite Nummern als Vorschlag (Deutschland). Eigene Ärzte/Schule tragen Eltern selbst ein. */
-const preset = (kind: ContactKind, name: string, phone: string, note = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' });
+const preset = (kind: ContactKind, name: string, phone: string, note = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
 export const CONTACT_PRESETS: Omit<Contact, 'id'>[] = [
   preset('emergency', 'Polizei', '110'),
   preset('emergency', 'Feuerwehr & Notarzt', '112'),
@@ -98,6 +100,9 @@ export const emergencyGuide = (c: Pick<Contact, 'phone'>) => {
   return d === '112' || d === '110' ? EMERGENCY_GUIDE[d] : null;
 };
 
+/** Name in den Details: der ausführliche, sonst der kurze aus der Liste */
+export const detailName = (c: Pick<Contact, 'name' | 'fullName'>) => c.fullName || c.name;
+
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
 export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(c.openHours) || hasHours(c.phoneHours));
 
@@ -126,6 +131,7 @@ export function parseContact(v: Record<string, unknown>, prev?: Contact): Omit<C
     address: pick('address', (x) => cleanText(x, 160, true), prev?.address ?? ''),
     icon: icon as string,
     openHours, phoneHours, website,
+    fullName: pick('fullName', (x) => cleanText(x, 120), prev?.fullName ?? ''),
   };
 }
 

@@ -41,7 +41,8 @@ test.describe('Nummern', () => {
 
       await page.getByRole('button', { name: 'Nummer eintragen' }).click();
       const dlg = page.getByRole('dialog', { name: 'Nummer eintragen' });
-      await dlg.getByLabel('Name').fill('Zahnärztin Dr. Muster');
+      await dlg.getByLabel('Name', { exact: true }).fill('Zahnärztin Dr. Muster');
+      await dlg.getByLabel('Ausführlicher Name').fill('Zahnarztpraxis Dr. Muster & Partner');
       await dlg.getByLabel('Telefon').fill('030 123 456');
       await dlg.getByLabel('Webseite').fill('praxis-muster.de');
       await dlg.getByRole('button', { name: 'Sprechzeiten Montag: Zeit hinzufügen' }).click(); // 8:00–12:00
@@ -68,9 +69,13 @@ test.describe('Nummern', () => {
       await row.click();
       await expect(row).toHaveAttribute('aria-current', 'true');
       const pane = page.locator('.ct-pane');
+      await expect(pane.locator('h2')).toHaveText('Zahnarztpraxis Dr. Muster & Partner'); // ausführlich nur rechts
       await expect(pane.locator('.ct-num')).toHaveText('030 123 456');
+      await expect(pane.locator('.ct-side .ct-box').first()).toContainText('Telefon'); // Telefon über der Adresse
+      await expect(pane.locator('.ct-side .ct-box').nth(1)).toContainText('Adresse');
       await expect(pane.locator('tr.today th')).toHaveText('Freitag'); // heute nur farbig, ohne Zusatz
       await expect(pane.locator('tr.today')).toContainText('8:00–11:30 · nur Termin');
+      await expect(pane.locator('tr').first()).toContainText('8:00–12:00 & 14:00–18:00');
       await expect(pane).toContainText('Mo–Fr');
       await expect(pane).toContainText('12:15–13:00');
       await expect(pane).toContainText('12345 Musterstadt');
@@ -92,7 +97,7 @@ test.describe('Nummern', () => {
       await expect(gift).toContainText('030 19240');
       await expect(gift.locator('.ct-chev')).toHaveCount(0);
       await gift.click();
-      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name')).toHaveValue('Giftnotruf');
+      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name', { exact: true })).toHaveValue('Giftnotruf');
       await page.keyboard.press('Escape');
 
       // löschen im Formular, ohne Rückfrage – mit Rückgängig (alles kommt wieder, auch die Zeiten)
@@ -118,7 +123,7 @@ test.describe('Nummern', () => {
       }
       await page.screenshot({ path: 'test-results/nummern-iphone.png' });
       await row.click();
-      const sheet = page.getByRole('dialog', { name: 'Zahnärztin Dr. Muster' });
+      const sheet = page.getByRole('dialog', { name: 'Zahnarztpraxis Dr. Muster & Partner' });
       await expect(sheet.locator('tr.today')).toContainText('8:00–11:30');
       await page.screenshot({ path: 'test-results/nummern-details-iphone.png' });
       await sheet.getByRole('button', { name: 'Ändern' }).click();

@@ -3,7 +3,7 @@
 // über den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117).
 import { useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
-import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, groupContacts, hasDetails, type Contact } from '../../../shared/contacts';
+import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, groupContacts, hasDetails, type Contact } from '../../../shared/contacts';
 import { openStatus, statusText } from '../../../shared/contactHours';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
@@ -98,7 +98,7 @@ export function ContactsView() {
           </div>
         )}
       {!wide && sheetC && (
-        <Modal title={sheetC.name} onClose={() => setSheet(null)}>
+        <Modal title={detailName(sheetC)} onClose={() => setSheet(null)}>
           <ContactDetail c={sheetC} now={now} inSheet onEdit={canManage ? () => { setSheet(null); setEdit(sheetC); } : undefined} />
         </Modal>
       )}

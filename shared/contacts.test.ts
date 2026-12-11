@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, emergencyGuide, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
+import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, detailName, emergencyGuide, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
 import { emptyWeek } from './contactHours';
 
-const base = { note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
+const base = { note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' };
 const c = (id: string, kind: Contact['kind'], name: string, phone: string): Contact => ({ id, kind, name, phone, ...base });
 
 describe('Wichtige Nummern', () => {
@@ -16,7 +16,7 @@ describe('Wichtige Nummern', () => {
   });
   it('Eingabe prüfen: Name, Nummer, Art; „Für wen?“ wird geleert (gibt es nicht mehr); Teil-Änderung behält den Rest', () => {
     expect(parseContact({ name: 'Kinderarzt', phone: '030 1234', kind: 'doctor', memberIds: ['m1', 'weg', 'm1'] }))
-      .toEqual({ kind: 'doctor', name: 'Kinderarzt', phone: '030 1234', memberIds: [], ...{ note: '', hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' } });
+      .toEqual({ kind: 'doctor', name: 'Kinderarzt', phone: '030 1234', memberIds: [], ...{ note: '', hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' } });
     expect(parseContact({ name: '', phone: '112' })).toMatch(/Namen/);
     expect(parseContact({ name: 'X', phone: 'abc' })).toMatch(/Telefonnummer/);
     expect(parseContact({ name: 'X', phone: '112', kind: 'hacker' })).toMatch(/Art/);
@@ -64,6 +64,13 @@ describe('Wichtige Nummern', () => {
     expect(r.openHours[4]!.slots).toEqual([['08:00', '11:30']]);
     expect(parseContact({ name: 'P', phone: '030 1', phoneHours: [1] })).toMatch(/Telefonsprechstunde/);
     expect(parseContact({ note: 'x' }, { ...r, id: 'c' })).toMatchObject({ openHours: r.openHours });
+  });
+  it('ausführlicher Name nur für die Details; leer ⇒ kurzer Name', () => {
+    const r = parseContact({ name: 'Hausarztpraxis', phone: '030 1', fullName: ' Hausarztpraxis Dr. Muster\n& Partner ' }) as Contact;
+    expect(r.fullName).toBe('Hausarztpraxis Dr. Muster & Partner');
+    expect(detailName(r)).toBe('Hausarztpraxis Dr. Muster & Partner');
+    expect(detailName({ name: 'Polizei', fullName: '' })).toBe('Polizei');
+    expect(parseContact({ note: 'x' }, { ...r, id: 'c' })).toMatchObject({ fullName: r.fullName });
   });
   it('Details: nur mit mehr als Name und Nummer; Notfall nach Nummer (Polizei vor Feuerwehr)', () => {
     const p = c('1', 'emergency', 'Giftnotruf', '030 19240');

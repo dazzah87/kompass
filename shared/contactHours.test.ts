@@ -32,8 +32,8 @@ describe('Sprechzeiten', () => {
     for (let i = 0; i < 5; i++) w[i]!.slots = [['12:15', '13:00']];
     expect(groupWeek(w)).toEqual([{ label: 'Mo–Fr', text: '12:15–13:00' }]);
     expect(groupWeek(week())).toEqual([
-      { label: 'Mo, Di', text: '8:00–12:00 · 14:00–18:00' }, { label: 'Mi', text: '14:00–17:30' },
-      { label: 'Do', text: '8:00–12:00 · 14:00–18:00' }, { label: 'Fr', text: '8:00–11:30 · nur Termin' },
+      { label: 'Mo, Di', text: '8:00–12:00 & 14:00–18:00' }, { label: 'Mi', text: '14:00–17:30' },
+      { label: 'Do', text: '8:00–12:00 & 14:00–18:00' }, { label: 'Fr', text: '8:00–11:30 · nur Termin' },
     ]);
   });
   it('Eingabe prüfen: 7 Tage, gültige Uhrzeiten, Beginn vor Ende, höchstens zwei Fenster; sortiert; leer ⇒ []', () => {

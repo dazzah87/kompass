@@ -47,8 +47,10 @@ export interface Settings {
   /** weather = Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt; schickt etwas nach
    *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste
    *  · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
-   *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) */
-  features: { weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean };
+   *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) ·
+   *  chores = Aufgaben (mit „Mein Tag“), lists = Listen (To-Do, Einkauf) – aus ⇒ Einträge bleiben gespeichert, nur unsichtbar
+   *  und ohne Erinnerung (shared/features.ts). Der Kalender ist immer an. */
+  features: { weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean; chores: boolean; lists: boolean };
   /** Von Kompass ausgeblendet, weil vier Wochen niemand den Bereich benutzt hat (Tag YYYY-MM-DD; shared/featureUse.ts).
    *  Nur der Server setzt Einträge; Wiedereinschalten entfernt sie. */
   autoHidden: FeatureUse;
@@ -69,7 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 8, dayEnd: 18, showWeekNumbers: true, dimPast: false, map: false },
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} },
-  features: { weather: false, vacation: false, shopping: false, contacts: false, school: true },
+  features: { weather: false, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true },
   autoHidden: {},
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },

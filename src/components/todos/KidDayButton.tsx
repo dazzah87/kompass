@@ -1,5 +1,6 @@
 // Leisten-Knopf „Mein Tag“ (nur am Wand-iPad): ein Kind ⇒ direkt öffnen; mehrere ⇒ Gesichter zum Antippen („Wer bist du?“).
 import { Sparkles } from 'lucide-react';
+import { kidDayOn } from '../../../shared/features';
 import { kidsAmong } from '../../../shared/timetable';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
@@ -12,7 +13,7 @@ export function KidDayButton() {
   const pick = usePopoverAnchor();
   const today = dayKey(new Date());
   const kids = kidsAmong(members, today);
-  if (me.role !== 'display' || !settings.todos.kidDay || kids.length === 0) return null;
+  if (me.role !== 'display' || !kidDayOn(settings) || kids.length === 0) return null;
   const only = kids.length === 1 ? kids[0] : undefined;
   const choose = (id: string) => { pick.close(); openKidDay(id); };
   return (

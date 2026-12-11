@@ -9,8 +9,16 @@ import { useDialog } from '../hooks/dialog';
 import { useApp } from '../ctx';
 import { eventColor, fmt, multiDay, timeRange } from '../lib/date';
 import { cssVars } from './ui';
+import { listOn } from '../../shared/features';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
+
+/** Was sich durchsuchen lässt – Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Allgemein → Funktionen) */
+function searchable(chores: boolean, lists: boolean) {
+  const parts = ['Termine', ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
+  const last = parts.pop()!;
+  return { placeholder: `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …`, todoHead: chores && lists ? 'Aufgaben & Listen' : chores ? 'Aufgaben' : 'Listen' };
+}
 
 /** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben und Listen */
 export function SearchOverlay({ onClose }: { onClose: () => void }) {
@@ -24,14 +32,16 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const showEvent = (e: CalendarEvent) => { onClose(); go('calendar'); setCal({ anchor: parseISO(e.start) }); openEvent(e); };
   const showTodo = (t: Todo) => { onClose(); go(t.list === 'chores' ? 'chores' : 'lists'); };
   const d = res.data;
-  const empty = d && d.events.length + d.todos.length === 0;
+  const todos = (d?.todos ?? []).filter((t) => listOn(settings, t.list));
+  const empty = d && d.events.length + todos.length === 0;
+  const { placeholder, todoHead } = searchable(settings.features.chores, settings.features.lists);
 
   return createPortal(
     <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal search-modal">
         <div className="search-box">
           <Search size={24} color="var(--muted)" />
-          <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={settings.features.shopping ? 'Termine, Aufgaben, Einkauf suchen …' : 'Termine und Aufgaben suchen …'} enterKeyHint="search" aria-label="Suchbegriff" />
+          <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} enterKeyHint="search" aria-label="Suchbegriff" />
           <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
         </div>
         <div className="results">
@@ -46,8 +56,8 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
               <div className="grow"><b>{e.title}</b><span className="hint">{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEE, d. MMM yyyy')} · ${timeRange(e)}`}{e.location ? ` · ${e.location}` : ''}</span></div>
             </button>
           ))}
-          {!!d?.todos.length && <div className="sep">Aufgaben & Listen</div>}
-          {d?.todos.map((t) => {
+          {!!todos.length && <div className="sep">{todoHead}</div>}
+          {todos.map((t) => {
             const Icon = LIST_ICON[t.list];
             return (
               <button key={t.id} className="res" onClick={() => showTodo(t)}>

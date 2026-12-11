@@ -133,6 +133,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
       if (typeof c.phone === 'string' && typeof c.name === 'string' && c.phone.replace(/\D/g, '') === '112' && /^(Feuerwehr & Rettungsdienst|Notruf \(Feuerwehr, Rettungsdienst\))$/.test(c.name)) c.name = 'Feuerwehr & Notarzt';
     }
   },
+  // Aufgaben und Listen abschaltbar (settings.features.chores/lists, normalizeSettings, Standard an ⇒ bestehende sehen
+  // beides weiter). Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Schalter
+  // beim nächsten Speichern still verwerfen und Ausgeschaltetes wieder zeigen).
+  51: () => {},
 };
 
 export function migrate(raw: Old): Db {

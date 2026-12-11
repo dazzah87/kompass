@@ -12,6 +12,7 @@ import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
 import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
+import { listOn } from '../../shared/features';
 
 export function Sidebar() {
   const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
@@ -58,9 +59,9 @@ export function Sidebar() {
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
             <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
-            <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>
-            <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>
-            {settings.features.shopping && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
+            {listOn(settings, 'chores') && <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>}
+            {listOn(settings, 'todo') && <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>}
+            {listOn(settings, 'shopping') && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
           </div>
         </Popover>
       )}

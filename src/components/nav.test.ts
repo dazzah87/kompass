@@ -15,3 +15,14 @@ describe('Leiste: Stundenplan', () => {
     expect(views(DEFAULT_SETTINGS, false)).not.toContain('school');
   });
 });
+
+describe('Leiste: Aufgaben und Listen', () => {
+  const off = (f: object) => views(mergeSettings(DEFAULT_SETTINGS, { features: f }));
+  it('einzeln abschaltbar', () => {
+    expect(off({ chores: false })).toEqual(['calendar', 'school', 'lists']);
+    expect(off({ lists: false })).toEqual(['calendar', 'school', 'chores']);
+  });
+  it('alles aus: der Kalender bleibt immer', () => {
+    expect(off({ chores: false, lists: false, school: false })).toEqual(['calendar']);
+  });
+});

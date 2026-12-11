@@ -90,6 +90,8 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),
     contacts: or(bool(pf.contacts), cur.features.contacts ?? DEFAULT_SETTINGS.features.contacts),
     school: or(bool(pf.school), cur.features.school ?? DEFAULT_SETTINGS.features.school),
+    chores: or(bool(pf.chores), cur.features.chores ?? DEFAULT_SETTINGS.features.chores),
+    lists: or(bool(pf.lists), cur.features.lists ?? DEFAULT_SETTINGS.features.lists),
   };
   next.autoHidden = keepHidden(cur.autoHidden, next.features);
   next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };

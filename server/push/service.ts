@@ -1,6 +1,7 @@
 // Erinnerungen: jede Minute fällige Termine, Aufgaben und die Wochenvorschau prüfen und verschicken (Versand: send.ts).
 import { dueReminders, eventWindow, forKids, LOOK_AHEAD_MS, reminderMessage } from '../../shared/reminders.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
+import { listOn } from '../../shared/features.ts';
 import { todoPeople } from '../../shared/todos.ts';
 import { previewDue, weekPreview } from '../../shared/weekPreview.ts';
 import { tripNoticeDue, tripNotices, type TripNotice } from '../../shared/tripNotice.ts';
@@ -52,7 +53,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     events = await getEvents(from, to, missing);
     await notePause(users, last, now, kids);
     due = dueReminders(events, users, last, now, kids, undefined, TZ);
-    todos = dueTodoReminders(db.todos, users, last, now, TZ, kids, freeFor);
+    todos = dueTodoReminders(shownTodos(), users, last, now, TZ, kids, freeFor);
     // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar.
     // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
     weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
@@ -93,6 +94,9 @@ let lastPause: Pause | null = null;
 export const getLastPause = () => lastPause;
 export const resetPause = () => { lastPause = null; };
 
+/** Aufgaben und Listen, die gerade an sind – Ausgeschaltetes erinnert nicht (shared/features.ts) */
+const shownTodos = () => { const db = getDb(); return db.todos.filter((t) => listOn(db.settings, t.list)); };
+
 /** Lag zwischen zwei Prüfungen mehr als 15 Min.: zählen, welche Erinnerungen nicht mehr nachgeholt werden */
 async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>) {
   const gap = missedWindow(last, now);
@@ -100,7 +104,7 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
   const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + LOOK_AHEAD_MS));
   let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity, TZ).length;
   // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
-  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(getDb().todos, users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
+  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(shownTodos(), users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
   lastPause = { from: new Date(last).toISOString(), to: new Date(now).toISOString(), missed };
   console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }

@@ -58,6 +58,24 @@ describe('Aufgaben mit Erinnerung', () => {
     expect(await checkReminders(at)).toBe(0); // erledigt ⇒ keine Erinnerung
   });
 
+  it('Aufgaben bzw. Listen ausgeschaltet: keine Erinnerung, Einträge bleiben; wieder an ⇒ erinnert wieder', async () => {
+    getDb().todos = [];
+    const day = localDay(Date.now() + 3 * 86_400_000, TZ);
+    const at = zonedTime(day, '18:15', TZ);
+    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Blumen gießen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } } });
+    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Arzt anrufen', list: 'todo', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } } });
+    const check = async () => { sent.length = 0; getDb().remindersCheckedAt = new Date(at - 60_000).toISOString(); return checkReminders(at); };
+    expect(await check()).toBe(2);
+    await t.call('PUT', '/settings', { cookie: admin, body: { features: { chores: false } } });
+    expect(await check()).toBe(1);
+    expect(decrypt(sent[0]!, dev)).toMatchObject({ title: '☑︎ Arzt anrufen' });
+    await t.call('PUT', '/settings', { cookie: admin, body: { features: { lists: false } } });
+    expect(await check()).toBe(0);
+    expect(getDb().todos).toHaveLength(2);
+    await t.call('PUT', '/settings', { cookie: admin, body: { features: { chores: true, lists: true } } });
+    expect(await check()).toBe(2);
+  });
+
   it('gestern erledigt, heute kein Gerät offen: die tägliche Aufgabe öffnet sich trotzdem und erinnert', async () => {
     getDb().todos = [];
     const day = localDay(Date.now() + 2 * 86_400_000, TZ);

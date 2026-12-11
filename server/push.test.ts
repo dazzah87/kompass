@@ -1,5 +1,5 @@
 // Erinnerungen Ende-zu-Ende: Geraet anmelden, Termin anlegen, Minute pruefen, Nachricht wie ein iPhone entschluesseln.
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sendTo, setRetryDelays, setSender } from './push/send.ts';
 import { checkReminders, getLastPause, resetPause } from './push/service.ts';
 import { readFileSync } from 'node:fs';
@@ -181,10 +181,12 @@ describe('Erinnerungen', () => {
     getDb().pushSubs = [];
     resetPause();
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
-    // Feste Uhrzeit (in 30 Tagen, 0:00 Ortszeit): die 8 Std. Pause dürfen nicht über 18 Uhr laufen, sonst kommen
-    // Vorabend-Hinweise dazu und das Ergebnis hinge von der Uhrzeit des Testlaufs ab
-    const day = new Date(Date.now() + 30 * 86_400_000); day.setHours(0, 0, 0, 0);
-    const base = day.getTime();
+    // Wochenvorschau aus: fällt das 8-Std.-Fenster auf Sonntag 18 Uhr, käme sie sonst als zweite Nachricht dazu (je nach Testtag rot)
+    const me = getDb().users.find((u) => u.memberId === parent.user.memberId)!;
+    const weekly = me.reminders.weekly;
+    me.reminders.weekly = false;
+    onTestFinished(() => { me.reminders.weekly = weekly; });
+    const base = Math.ceil(Date.now() / 60_000) * 60_000 + 30 * 86_400_000;
     const mk = (title: string, h: number) => t.call('POST', '/events', { cookie: admin, body: { title, start: new Date(base + h * 3600_000).toISOString(), end: new Date(base + (h + 1) * 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
     await mk('Verpasst 1', 2);
     await mk('Verpasst 2', 4);

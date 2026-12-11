@@ -122,7 +122,9 @@
 /* ===== iPhone / schmale Displays ===================================== */
 @media (max-width: 760px) {
   :root { --hour: 54px; --gut: 38px; }
-  .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; background: var(--app); }
+  /* unten kein Rand: die Leiste reicht bis zum Bildschirmrand und hält selbst Abstand zum Home-Balken –
+     sonst zählte er doppelt (heller Streifen unter der Leiste, Neu-Knopf über „Mehr“) */
+  .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; background: var(--app); padding-bottom: 0; }
   .main { grid-row: 1; padding: var(--space-md) var(--space-md) 0; }
   .side {
     grid-row: 2; flex-direction: row; align-items: center; justify-content: space-around; padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));

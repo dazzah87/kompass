@@ -101,6 +101,8 @@ cd /opt/kompass && npm run update
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
 Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert das Installieren (z. B. kein Internet), kommen sie zurück, und Kompass startet auch nach dem nächsten Neustart. Zwei Updates gleichzeitig gehen nicht; das zweite bricht mit „Es läuft schon ein Update“ ab. Muss der Rückweg den Datenstand von vor dem Update zurücklegen, läuft das mit den Rechten des Dienstnutzers (dem `data/` gehört), nicht als root.
 
+Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/piper.sh`: Piper von GitHub und die Stimme von Hugging Face, beides mit festem Prüfwert, nach `.piper/`). Klappt das nicht, läuft Kompass trotzdem und liest mit der Gerätestimme; das nächste Update versucht es erneut.
+
 **Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
 
 ## Sicherung

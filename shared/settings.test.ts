@@ -66,16 +66,21 @@ describe('Abendmodus', () => {
 
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
-    const on = { templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} };
+    const on = { templates: true, ranks: true, rewards: false, countdown: true, voice: 'eva', routines: DEFAULT_ROUTINES, weekGoals: {} };
     expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true, ...on });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true, ...on });
     expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true, ...on });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { templates: false, ranks: false } }).todos).toMatchObject({ templates: false, ranks: false, kidDay: true });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: 'nein' } }).todos.familyColumn).toBe(true);
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { voice: 'katja' } }).todos.voice).toBe('katja');
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { voice: 'hal9000' } }).todos.voice).toBe('eva');
   });
 });
 
 describe('Datenschutz-Standards', () => {
+  it('Vorlesen anfangs mit Eva auf dem eigenen Rechner (Microsoft-Stimmen erst nach Wahl)', () => {
+    expect(DEFAULT_SETTINGS.todos.voice).toBe('eva');
+  });
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus

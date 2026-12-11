@@ -105,6 +105,8 @@ const ROUTES: Record<string, Level> = {
   'GET /api/admin/status': 'admin',
   'GET /api/geo': 'any', // Karte im Termin – auch am Wand-Display
   'GET /api/geo/tile/:z/:x/:y': 'any',
+  'GET /api/tts': 'any', // Vorlesen in „Mein Tag“ – vor allem am Wand-iPad
+  'GET /api/tts/status': 'any',
   'GET /api/stream': 'any',
 };
 

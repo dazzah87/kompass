@@ -28,3 +28,6 @@ CLAUDE-SECURITY-*
 
 # Python-Cache der Skill-Skripte (ui-ux-pro-max)
 __pycache__/
+.piper/
+.piper.new/
+.piper.old/

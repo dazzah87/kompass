@@ -24,6 +24,17 @@ describe('npm run update', () => {
     expect(calls()[1]).toBe('ci --no-fund --no-audit');
   });
 
+  it('Vorlesestimme lässt sich nicht einrichten ⇒ Update trotzdem erfolgreich (Kompass liest mit der Gerätestimme)', () => {
+    const dev = join(root, 'dev');
+    writeFileSync(join(dev, 'scripts', 'piper.sh'), 'echo "Piper-Versuch"; exit 1\n');
+    publish();
+    const r = update();
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('Piper-Versuch');
+    expect(r.out).toContain('Gerätestimme');
+    expect(r.out).toContain('✔ Kompass läuft');
+  });
+
   it('neue Version läuft ⇒ bleibt', () => {
     publish();
     const before = git(work, 'rev-parse', 'HEAD');

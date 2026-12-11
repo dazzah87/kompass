@@ -138,6 +138,11 @@ main() {
   if deploy; then
     rm -rf "$kept"
     cannot_save "$health" "Kompass läuft (Stand ${after:0:7}), kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
+    # Vorlesestimme Eva (Piper): darf scheitern – Kompass liest dann mit der Gerätestimme, beim nächsten Update neuer Versuch
+    if [ -f scripts/piper.sh ]; then
+      step "Vorlesestimme Eva"
+      PIPER_AS="$(stat -c %U "$data_dir" 2>/dev/null || true)" bash scripts/piper.sh || echo "(Vorlesestimme Eva gerade nicht eingerichtet – Kompass liest solange mit der Gerätestimme.)"
+    fi
     printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
     echo "  Offene Geräte holen sich die neue Version selbst (in Ruhepausen; beim Öffnen sofort)."
     return 0

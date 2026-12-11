@@ -21,6 +21,7 @@ import { syncRoutes } from './sync.ts';
 import { syncEventRoutes } from './syncEvents.ts';
 import { timetableRoutes } from './timetables.ts';
 import { todoRoutes } from './todos.ts';
+import { ttsRoutes } from './tts.ts';
 
 export const apiRoutes = new Hono<Env>()
   .route('/', authRoutes)
@@ -42,6 +43,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', problemRoutes)
   .route('/', searchRoutes)
   .route('/', geoRoutes)
+  .route('/', ttsRoutes)
   .route('/', streamRoutes);
 
 /** Vertrag App ↔ Server: nur als Typ in src/api.ts benutzt */

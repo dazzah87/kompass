@@ -82,6 +82,16 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('switch', { name: 'Stufen' })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Mein Tag' }).click();
     await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
+    // Vorlesestimme: anfangs Eva (nichts geht nach draußen); Microsoft-Stimme sagt offen, dass der Text an Microsoft geht
+    const voice = page.getByRole('combobox', { name: 'Vorlesestimme' });
+    await expect(voice).toHaveValue('eva');
+    await expect(page.locator('.set-row', { hasText: 'Vorlesestimme' })).toContainText('nichts geht nach draußen');
+    await voice.selectOption('katja');
+    await expect(page.locator('.set-row', { hasText: 'Vorlesestimme' })).toContainText('an Microsoft');
+    await page.locator('.card', { has: page.locator('h2', { hasText: '„Mein Tag“' }) }).screenshot({ path: 'test-results/vorlesestimme-ipad.png' });
+    await expect(page.getByRole('button', { name: 'Probehören' })).toBeEnabled();
+    await voice.selectOption('eva');
+    await expect(page.getByRole('button', { name: 'Probehören' })).toBeEnabled();
     // „Allgemein“: Wetter-Schalter in der Karte „Wetter“ (nicht unter Funktionen), Ort erst, wenn an
     await page.locator('.tab', { hasText: 'Allgemein' }).click();
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toHaveCount(0);

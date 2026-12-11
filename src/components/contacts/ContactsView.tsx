@@ -23,8 +23,8 @@ function Row({ c, now, selected, onOpen }: { c: Contact; now: Date; selected: bo
       <span className="ct-main">
         <b>{c.name}</b>
         {st && <span className={`ct-status ${st.kind}`}>{statusText(st)}</span>}
+        {(!details || c.kind === 'emergency') && <span className="ct-row-num">{c.phone}</span>}
       </span>
-      {(!details || c.kind === 'emergency') && <span className="ct-row-num">{c.phone}</span>}
       {details && <ChevronRight size={20} className="ct-chev" aria-label="Details" />}
     </>
   );

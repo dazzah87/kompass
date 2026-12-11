@@ -109,6 +109,22 @@ test.describe('Nummern', () => {
       await expect(row.locator('.ct-ico')).toHaveText('🏥');
     });
 
+    test('schmaleres iPad (1024 px): nichts lässt sich seitlich schieben, Kontaktkästen unter den Sprechzeiten', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
+      await adminApi('/contacts', { kind: 'doctor', name: 'Kinderarztpraxis (Dr. Mustermann-Beispiel)', phone: '03322274200' });
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.goto('/#/contacts');
+      await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
+      const pane = page.locator('.ct-pane');
+      await expect(pane.locator('tr.today')).toBeVisible();
+      const wide = await page.locator('.contacts').evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(wide, 'kein seitliches Schieben').toBeLessThanOrEqual(0);
+      const hours = (await pane.locator('.ct-hours').boundingBox())!;
+      const tel = (await pane.locator('.ct-side .ct-box').first().boundingBox())!;
+      expect(tel.y, 'Telefon/Adresse/Webseite unter den Sprechzeiten').toBeGreaterThan(hours.y + hours.height - 1);
+      await page.screenshot({ path: 'test-results/nummern-ipad-1024.png' });
+    });
+
     test('iPhone: Liste volle Breite, Details im Fenster', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
       await page.setViewportSize(IPHONE);

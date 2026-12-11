@@ -6,18 +6,18 @@
 .contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
 /* Liste links, Details rechts (iPhone: nur Liste, Details im Fenster) */
-.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: var(--space-lg); align-items: start; }
-.ct-list, .ct-pane { background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm); }
+.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.ct-list, .ct-pane { min-width: 0; background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm); }
 .ct-pane { padding: var(--space-xl) var(--space-2xl); position: sticky; top: 0; }
 .ct-group h3 { margin: var(--space-md) var(--space-md) var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
 .ct-row { display: flex; align-items: center; gap: var(--space-md); width: 100%; min-height: 56px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); text-align: left; color: inherit; font: inherit; }
 .ct-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
-.ct-main b { flex: 1 1 auto; min-width: 0; font-size: var(--fs-md); line-height: var(--lh-snug); overflow-wrap: break-word; }
+.ct-main b { flex: 1 1 auto; min-width: 0; -webkit-hyphens: auto; hyphens: auto; font-size: var(--fs-md); line-height: var(--lh-snug); overflow-wrap: break-word; }
 .ct-row.sel { background: var(--app); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 .ct-group.emergency .ct-row { background: var(--app); box-shadow: inset var(--stripe-l) 0 0 var(--brass); margin-bottom: var(--space-xs); }
 .ct-group.emergency .ct-row.sel { box-shadow: inset var(--stripe-l) 0 0 var(--brass), inset 0 0 0 2px var(--primary); }
 .ct-ico { font-size: var(--fs-xl); line-height: 1; width: 32px; text-align: center; flex: none; }
-.ct-row-num { flex: none; font-size: var(--fs-lg); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
+.ct-row-num { flex: none; margin-left: auto; /* rechtsbündig; passt es nicht neben den Namen, rutscht die Nummer darunter */ font-size: var(--fs-md); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
 .ct-chev { flex: none; color: var(--muted); }
 .ct-row.sel .ct-chev { color: var(--primary); }
 .ct-status { flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-lg); font-size: var(--fs-sm); font-weight: var(--fw-bold); white-space: nowrap; background: var(--soft-2); color: var(--muted); }
@@ -31,11 +31,10 @@
 .ct-head .ct-ico { font-size: 44px; width: auto; }
 .ct-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .ct-box p.ct-num { font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); white-space: nowrap; }
-.ct-body { display: grid; grid-template-columns: auto minmax(210px, 1fr); gap: var(--space-md); align-items: start; }
-.ct-body.single { grid-template-columns: 1fr; }
-.ct-side { display: flex; flex-direction: column; gap: var(--space-md); }
-.ct-body.single .ct-side { display: grid; grid-template-columns: 1fr 1fr; }
-.ct-note, .ct-guide { grid-column: 1 / -1; }
+/* Untereinander: Notruf-Hilfe bzw. Sprechzeiten in voller Breite, darunter Telefon, Adresse, Webseite nebeneinander (so viele
+   passen), dann die Notiz – nichts ragt seitlich heraus, auch auf schmaleren iPads (1024 px) */
+.ct-body { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.ct-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-md); }
 .ct-guide ol { margin: 0; padding: 0; list-style: none; counter-reset: w; display: flex; flex-direction: column; gap: var(--space-md); }
 .ct-guide li { counter-increment: w; display: grid; grid-template-columns: 36px 1fr; column-gap: var(--space-md); align-items: center; }
 .ct-guide li::before { content: counter(w); grid-row: span 2; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--on-brass); font-weight: var(--fw-heavy); }
@@ -57,7 +56,6 @@
 .ct-web { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-weight: var(--fw-bold); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .ct-split { grid-template-columns: minmax(0, 1fr); }
-  .ct-body, .ct-body.single .ct-side { grid-template-columns: 1fr; }
 }
 /* Formular: Zeiten je Wochentag */
 .week-edit { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }

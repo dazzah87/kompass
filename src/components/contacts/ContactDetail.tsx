@@ -5,8 +5,8 @@ import { ExternalLink, Pencil } from 'lucide-react';
 import { contactIcon, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
 import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours } from '../../../shared/contactHours';
 
-/** „8:00–12:00 & 14:00–18:00 · nur Termin“: umbrechen nur vor dem Zusatz, nie mitten in den Zeiten */
-const Parts = ({ text }: { text: string }) => <>{text.split(/( · )/).map((p, i) => (i % 2 ? p : <Fragment key={i}><span className="ct-nw">{p}</span></Fragment>))}</>;
+/** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten nie mitten drin umbrechen, der Zusatz darf umbrechen */
+const Parts = ({ text }: { text: string }) => <>{text.split(/( · )/).map((p, i) => (i % 2 || !/^\d/.test(p) ? p : <Fragment key={i}><span className="ct-nw">{p}</span></Fragment>))}</>;
 
 function Hours({ c, now }: { c: Contact; now: Date }) {
   const today = dayIndex(now);
@@ -52,7 +52,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         {inSheet && <span className="grow" />}
         {onEdit && <button type="button" className="btn ghost icon" onClick={onEdit} aria-label="Ändern"><Pencil size={20} /></button>}
       </div>
-      <div className={`ct-body${times ? '' : ' single'}`}>
+      <div className="ct-body">
         {guide && <Guide steps={guide} />}
         {times && <Hours c={c} now={now} />}
         <div className="ct-side">

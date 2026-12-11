@@ -27,6 +27,8 @@ export function hideUnused(now = Date.now()): AutoFeature[] {
   const day = today(now);
   // Ohne Eintrag (neue Einrichtung, frisch eingeschaltet) beginnt die Frist heute
   for (const k of AUTO_FEATURES) if (db.settings.features[k] && !db.featureUse[k]) { db.featureUse[k] = day; saveLater(); }
+  // Listen aus: die Einkaufsliste kann niemand öffnen – Frist anhalten, sonst wäre sie beim Wiedereinschalten still weg
+  if (!db.settings.features.lists && db.settings.features.shopping && db.featureUse.shopping !== day) { db.featureUse.shopping = day; saveLater(); }
   const hide = unusedFeatures(db.settings.features, db.featureUse, day, inUse());
   if (!hide.length) return hide;
   for (const k of hide) {

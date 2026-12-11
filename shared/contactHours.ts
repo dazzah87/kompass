@@ -41,6 +41,7 @@ export function parseWeek(v: unknown, what: string): Week | string {
       slots.push([a, b]);
     }
     slots.sort((x, y) => mins(x[0]) - mins(y[0]));
+    if (slots.length > 1 && mins(slots[1]![0]) < mins(slots[0]![1])) return `${what}: Zeiten überschneiden sich (${short(i)})`;
     week.push({ slots, note: cleanText(day.note, DAY_NOTE_MAX) });
   }
   return hasHours(week) ? week : [];

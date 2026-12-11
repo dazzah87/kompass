@@ -29,8 +29,9 @@ export function VacationView() {
   const last = page === 'plan' ? monthsFrom(months[11]!, 1)[0]! : months[11]!;
   const to = addDay(monthsFrom(last, 1)[0]!, -1);
   const events = useEvents(atNoon(from), atNoon(to));
-  // Ein Jahr voraus nur für „Kita geschlossen“: ob Schulferien schon zählen, hängt nicht vom Blättern ab
-  const ahead = useEvents(atNoon(addDay(to, 1)), atNoon(addDay(to, 366)));
+  // Ein Jahr voraus nur für „Kita geschlossen“: ob Schulferien schon zählen, hängt nicht vom Blättern ab.
+  // Nur auf „Planen“ laden – „Jahr“ braucht es nicht (spart dem Wand-iPad ein Jahr Termine)
+  const ahead = useEvents(atNoon(addDay(to, 1)), atNoon(addDay(to, 366)), page === 'plan');
   const kitaUntil = useMemo(() => lastKitaDay(ahead.data ?? []), [ahead.data]);
   const plan = useMemo(() => {
     const list = events.data ?? [];

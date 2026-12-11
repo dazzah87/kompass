@@ -124,6 +124,15 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   49: (db) => {
     if ((db.settings as { theme?: string } | undefined)?.theme === 'wood') db.settings.theme = 'auto';
   },
+  // Nummern als Liste mit Details: Sprechzeiten und Telefonsprechstunde je Wochentag, Webseite (alle anfangs leer; der
+  // alte Freitext bleibt als „Weitere Hinweise“). Der frühere Vorschlag für die 112 heißt jetzt „Feuerwehr & Notarzt“.
+  50: (db) => {
+    for (const c of Array.isArray(db.contacts) ? db.contacts : []) {
+      if (!c || typeof c !== 'object') continue;
+      c.openHours ??= []; c.phoneHours ??= []; c.website ??= '';
+      if (typeof c.phone === 'string' && typeof c.name === 'string' && c.phone.replace(/\D/g, '') === '112' && /^(Feuerwehr & Rettungsdienst|Notruf \(Feuerwehr, Rettungsdienst\))$/.test(c.name)) c.name = 'Feuerwehr & Notarzt';
+    }
+  },
 };
 
 export function migrate(raw: Old): Db {

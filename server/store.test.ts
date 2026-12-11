@@ -412,7 +412,15 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '' }]);
+    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' }]);
+  });
+
+  it('v50 → 51: Nummern bekommen leere Wochenzeiten und Webseite; alter 112-Vorschlag heißt „Feuerwehr & Notarzt“, eigene Namen bleiben', () => {
+    const ct = (id: string, name: string, phone: string) => ({ id, kind: 'emergency', name, phone, note: '', memberIds: [], hours: 'Mo 8–12', address: '', icon: '' });
+    const old = { ...seed(), version: 50, contacts: [ct('a', 'Notruf (Feuerwehr, Rettungsdienst)', '112'), ct('b', 'Feuerwehr & Rettungsdienst', '112'), ct('c', 'Rettungsdienst', '112'), ct('d', 'Polizei', '110')] } as Record<string, unknown>;
+    const db = migrate(old);
+    expect(db.contacts.map((c) => c.name)).toEqual(['Feuerwehr & Notarzt', 'Feuerwehr & Notarzt', 'Rettungsdienst', 'Polizei']);
+    expect(db.contacts[0]).toMatchObject({ hours: 'Mo 8–12', openHours: [], phoneHours: [], website: '' });
   });
 
   it('v27 → 28: Platzhalter 🙂 wird zu „kein Symbol“ (Anfangsbuchstabe); gewählte Symbole bleiben', () => {

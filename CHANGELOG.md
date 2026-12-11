@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Behoben, Nummern am iPhone:** Bei zwei Zeiten am Tag und langem Zusatz („Ausschließlich Terminsprechstunde“) war das Fenster breiter als der Bildschirm, der Schließen-Knopf abgeschnitten. Zeiten brechen jetzt am „&“ um, der Zusatz steht in eigener Zeile statt hinter „·“, die Tagesspalte ist am iPhone schmaler. Der Schließen-Knopf behält in allen Fenstern seine volle Größe.
 - **Nummern, breitere Liste:** Links ist auf großen Bildschirmen mehr Platz (bis 420 px), damit „Hausarztpraxis“ und „geschlossen“ bzw. „bis 11:30 offen“ in eine Zeile passen. Der heutige Tag in den Sprechzeiten ist jetzt sanft grün hinterlegt.
 - **Nummern auf schmaleren iPads:** Die Ansicht ließ sich seitlich schieben, links war die Liste abgeschnitten. Telefon, Adresse und Webseite stehen jetzt unter den Sprechzeiten, lange Namen trennen sauber und die Nummer rutscht bei Bedarf unter den Namen.
 - **Behoben, iPhone-Leiste unten:** Der Abstand zum Home-Balken zählte doppelt. Die Leiste saß dadurch zu hoch, darunter blieb ein heller Streifen, und der runde Neu-Knopf verdeckte „Mehr“. Jetzt reicht die Leiste bis zum unteren Rand, der Knopf liegt darüber.

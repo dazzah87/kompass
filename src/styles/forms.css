@@ -39,7 +39,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .modal.roomy { width: min(800px, 100%); }
 .modal.search-modal { width: min(680px, 100%); }
 /* Schließen-Knopf oben im Fenster: Tippfläche 44 px */
-.btn.icon.close-btn { width: 44px; height: 44px; }
+.btn.icon.close-btn { width: 44px; height: 44px; flex: none; /* lange Titel drücken den Knopf nicht schmal */ }
 .modal h3 { margin: 0; font-size: var(--fs-lg); }
 .ev-detail { border-left: var(--stripe-l) solid var(--cs); padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
 .ev-notes { margin: 0 0 var(--space-lg); padding: var(--space-hair) 0 var(--space-hair) var(--space-md); border-left: var(--stripe) solid var(--line-2); }

@@ -111,3 +111,16 @@ test('Dunkel: Rückgängig-Hinweis hebt sich ab, „Mein Tag“ ruhig, leerer St
   expect(await day.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(19, 35, 42)'); // --app, nicht mit der Personenfarbe gemischt
   await expect(day.locator('.kid-week .kid-week-none')).toBeVisible(); // noch kein Stern: blasser Stern
 });
+
+test('iPhone mit Home-Balken: der Neu-Knopf liegt über der unteren Leiste, die Leiste reicht bis zum Rand', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  // Home-Balken wie am echten iPhone (34 px unten) – Chromium kennt env(safe-area-inset-*) nur über diese Nachbildung
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as 'Emulation.setDeviceMetricsOverride', { insets: { bottom: 34 } } as never);
+  await page.goto('/');
+  const fab = await box(page.locator('.fab'));
+  const side = await box(page.locator('.side'));
+  // vorher zählte der Home-Balken doppelt: Leiste 34 px zu hoch, der Knopf verdeckte „Mehr“, darunter ein heller Streifen
+  expect(fab.y + fab.height).toBeLessThanOrEqual(side.y);
+  expect(side.y + side.height).toBe(IPHONE.height);
+});

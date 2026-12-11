@@ -124,6 +124,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   49: (db) => {
     if ((db.settings as { theme?: string } | undefined)?.theme === 'wood') db.settings.theme = 'auto';
   },
+  // Aufgaben und Listen abschaltbar (settings.features.chores/lists, normalizeSettings, Standard an ⇒ bestehende sehen
+  // beides weiter). Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Schalter
+  // beim nächsten Speichern still verwerfen und Ausgeschaltetes wieder zeigen).
+  50: () => {},
 };
 
 export function migrate(raw: Old): Db {

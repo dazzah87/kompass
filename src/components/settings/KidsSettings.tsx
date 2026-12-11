@@ -1,5 +1,7 @@
 // Reiter „Kinder“: alles, was die Kinder betrifft, an einem Ort – Wand-iPad (Eltern-PIN), „Mein Tag“ mit Stufen,
-// Countdown und Belohnungen, Stundenpläne (nur, wenn unter Allgemein → Funktionen an). Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist.
+// Countdown und Belohnungen, Stundenpläne (nur, wenn unter Allgemein → Funktionen an). Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist;
+// „Mein Tag“ selbst nur, wenn die Aufgaben an sind (baut auf ihnen auf).
+import { kidDayOn } from '../../../shared/features';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
@@ -14,9 +16,10 @@ export function KidsSettings() {
   const { settings: s, me } = useApp();
   const save = useSaveSettings();
   const t = s.todos;
+  const day = kidDayOn(s);
   return (
     <>
-      <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: große Bildkarten zum Abhaken, Sterne der Woche, Vorlesen.">
+      {s.features.chores && <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: große Bildkarten zum Abhaken, Sterne der Woche, Vorlesen.">
         <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'An – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'Aus'}>
           <Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />
         </SetRow>
@@ -33,10 +36,10 @@ export function KidsSettings() {
             </SetRow>
           </>
         )}
-      </Card>
-      {t.kidDay && t.rewards && <RewardsSettings />}
-      {t.kidDay && me.role !== 'display' && <WeekGoalSettings />}
-      {t.kidDay && me.role !== 'display' && <StarsSettings />}
+      </Card>}
+      {day && t.rewards && <RewardsSettings />}
+      {day && me.role !== 'display' && <WeekGoalSettings />}
+      {day && me.role !== 'display' && <StarsSettings />}
       {me.role !== 'display' && <WallSettings />}
       {s.features.school && <SchoolSettings />}
     </>

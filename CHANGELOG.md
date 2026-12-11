@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Aufgaben und Listen abschaltbar:** Unter Einstellungen → Allgemein → Funktionen lassen sich jetzt auch „Aufgaben“ und „Listen“ ausschalten (anfangs an). Ausgeschaltetes verschwindet aus der Leiste, aus „Neu“ und der Suche und erinnert nicht mehr; die Einträge bleiben gespeichert. Ohne Aufgaben gibt es auch keinen Reiter „Aufgaben“ und kein „Mein Tag“; die Einkaufsliste gehört zu den Listen. Nur der Kalender ist immer an.
+- **Test behoben:** Ein Erinnerungs-Test schlug an Tagen fehl, an denen sein Zeitfenster auf Sonntag 18 Uhr fiel (Wochenvorschau kam als zweite Nachricht dazu).
 - **Dunkles Design – Termine in klaren Farben:** Termine sind nachts nur noch leicht getönt, der Titel steht in der Farbe der Person. Gelb und Orange wurden als Fläche vorher oliv und braun.
 - **Schrift:** Kleinste Schrift (12 px) nur noch dort, wo der Platz wirklich knapp ist (Kalender-Raster, Jahreskalender, Plaketten). In der Urlaubsplanung (Legende, Hinweise, Reisen, Seitenleiste), bei „Später“-Routinen, Belohnungen und „nur lesen“ jetzt 14 px. Eine feste Liste im Test verhindert, dass 12 px sich wieder ausbreitet.
 - **Schrift, feste Stufen:** Zeilenhöhe (eng, knapp, Fließtext) und Buchstabenabstand (eng, weit, Großbuchstaben) kommen aus je drei Stufen statt zwölf bzw. elf Einzelwerten; kaum sichtbar, aber einheitlich.

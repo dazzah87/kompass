@@ -79,7 +79,7 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { vacation: true } }).features.weather).toBe(true);
@@ -151,5 +151,20 @@ describe('Ausgeblendet, weil ungenutzt (autoHidden)', () => {
   it('übersteht das Laden, Unsinn fällt weg', () => {
     const s = normalizeSettings({ ...hidden, autoHidden: { ...hidden.autoHidden, weather: '2026-12-09', school: 'gestern' } });
     expect(s.autoHidden).toEqual(hidden.autoHidden);
+  });
+});
+
+describe('Aufgaben und Listen abschaltbar', () => {
+  it('sind anfangs an und lassen sich einzeln aus- und wieder einschalten', () => {
+    expect(DEFAULT_SETTINGS.features).toMatchObject({ chores: true, lists: true });
+    const off = mergeSettings(DEFAULT_SETTINGS, { features: { chores: false } });
+    expect(off.features).toMatchObject({ chores: false, lists: true });
+    expect(mergeSettings(off, { features: { lists: false } }).features).toMatchObject({ chores: false, lists: false });
+    expect(mergeSettings(off, { features: { chores: true } }).features.chores).toBe(true);
+  });
+
+  it('alte Einstellungen ohne Schalter: beides an; Unsinn wird ignoriert', () => {
+    expect(normalizeSettings({ features: { school: false } }).features).toMatchObject({ chores: true, lists: true, school: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { chores: 'nein', lists: 0 } }).features).toMatchObject({ chores: true, lists: true });
   });
 });

@@ -1,5 +1,5 @@
 // Details einer Nummer (rechts neben der Liste bzw. am iPhone im Fenster): Nummer mit Hörer-Symbol (kein Anruf-Knopf),
-// Sprechzeiten je Tag (heute hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
+// Sprechzeiten je Tag (heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
 import { Fragment } from 'react';
 import { ExternalLink, Pencil, Phone } from 'lucide-react';
 import { contactIcon, websiteLabel, type Contact } from '../../../shared/contacts';
@@ -19,8 +19,8 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
       {open && (
         <table><tbody>
           {days.map((d) => (
-            <tr key={d.i} className={d.i === today ? 'today' : undefined}>
-              <th scope="row">{DAY_LONG[d.i]}{d.i === today && ' · heute'}</th><td><Parts text={d.text || 'geschlossen'} /></td>
+            <tr key={d.i} className={d.i === today ? 'today' : undefined} aria-current={d.i === today ? 'date' : undefined}>
+              <th scope="row">{DAY_LONG[d.i]}</th><td><Parts text={d.text || 'geschlossen'} /></td>
             </tr>
           ))}
         </tbody></table>
@@ -40,7 +40,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         <span className="ct-ico" aria-hidden>{contactIcon(c)}</span>
         <div className="grow">
           {!inSheet && <h2>{c.name}</h2>}
-          <div className="ct-tel"><span className="ct-tel-ico" aria-label="Telefon"><Phone size={20} /></span><span className="ct-num">{c.phone}</span></div>
+          <div className="ct-tel"><span className="ct-tel-ico" aria-label="Telefon"><Phone size={16} /></span><span className="ct-num">{c.phone}</span></div>
         </div>
         {onEdit && <button type="button" className="btn ghost icon" onClick={onEdit} aria-label="Ändern"><Pencil size={20} /></button>}
       </div>

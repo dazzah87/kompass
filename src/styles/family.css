@@ -29,9 +29,9 @@
 .ct-head .ct-ico { font-size: 44px; width: auto; }
 .ct-head .grow { min-width: 0; }
 .ct-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
-.ct-tel { display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-sm); }
-.ct-tel-ico { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--soft-2); color: var(--primary); }
-.ct-num { font-size: var(--fs-2xl); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); line-height: var(--lh-tight); white-space: nowrap; }
+.ct-tel { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.ct-tel-ico { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--soft-2); color: var(--primary); }
+.ct-num { font-size: var(--fs-lg); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); line-height: var(--lh-tight); white-space: nowrap; }
 .ct-body { display: grid; grid-template-columns: auto minmax(210px, 1fr); gap: var(--space-md); align-items: start; }
 .ct-body.single { grid-template-columns: 1fr; }
 .ct-side { display: flex; flex-direction: column; gap: var(--space-md); }
@@ -51,7 +51,6 @@
 @media (max-width: 760px) {
   .ct-split { grid-template-columns: minmax(0, 1fr); }
   .ct-body, .ct-body.single .ct-side { grid-template-columns: 1fr; }
-  .ct-num { font-size: var(--fs-xl); }
 }
 /* Formular: Zeiten je Wochentag */
 .week-edit { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }

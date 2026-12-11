@@ -59,7 +59,7 @@ test.describe('Nummern', () => {
       await expect(row).not.toContainText('030 123 456');
       const pane = page.locator('.ct-pane');
       await expect(pane.locator('.ct-num')).toHaveText('030 123 456');
-      await expect(pane.locator('tr.today')).toContainText('Freitag · heute');
+      await expect(pane.locator('tr.today th')).toHaveText('Freitag'); // heute nur farbig, ohne Zusatz
       await expect(pane.locator('tr.today')).toContainText('8:00–11:30 · nur Termin');
       await expect(pane).toContainText('Mo–Fr');
       await expect(pane).toContainText('12:15–13:00');

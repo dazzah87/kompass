@@ -6,7 +6,7 @@ import { zonedTime } from './zone.ts';
 
 const TZ = 'Europe/Berlin';
 const todo = (p: Partial<Todo>): Todo => ({ id: 't1', title: 'Müll rausbringen', list: 'chores', memberId: 'm-1', done: false, doneAt: null, repeat: 'weekly', remind: { time: '18:00', weekday: 2 }, createdAt: '', createdBy: null, ...p });
-const user = (p: Partial<ReminderUser> = {}): ReminderUser => ({ id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' }, ...p });
+const user = (p: Partial<ReminderUser> = {}): ReminderUser => ({ id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00', trips: true }, ...p });
 const at = zonedTime('2026-03-10', '18:00', TZ); // Dienstag
 
 describe('normalizeRemind', () => {
@@ -90,7 +90,7 @@ describe('Beschriftung und Nachricht', () => {
     const asked: (string | null)[] = [];
     const freeFor = (_day: string, m: string | null) => { asked.push(m); return m === 'm-1'; };
     expect(dueTodoReminders([school], [user()], at - 60_000, at, TZ, undefined, freeFor)).toHaveLength(0);
-    expect(dueTodoReminders([{ ...school, memberId: 'm-2' }], [user({ reminders: { lead: 15, scope: 'all', weekly: true, weeklyAt: '18:00' } })], at - 60_000, at, TZ, undefined, freeFor)).toHaveLength(1);
+    expect(dueTodoReminders([{ ...school, memberId: 'm-2' }], [user({ reminders: { lead: 15, scope: 'all', weekly: true, weeklyAt: '18:00', trips: true } })], at - 60_000, at, TZ, undefined, freeFor)).toHaveLength(1);
     dueTodoReminders([{ ...school, memberId: null }], [user()], at - 60_000, at, TZ, undefined, freeFor);
     expect(asked.at(-1)).toBeNull();
   });

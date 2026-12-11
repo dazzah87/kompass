@@ -8,7 +8,7 @@ import type { CalendarEvent, Member } from '../../../shared/types';
 import { careGivers } from '../../../shared/vacationCare';
 import { dayKey } from '../../lib/date';
 
-export function BizMark({ e, size = 14 }: { e: Pick<CalendarEvent, 'title' | 'origin'>; size?: number }) {
+export function BizMark({ e, size = 14 }: { e: Pick<CalendarEvent, 'title' | 'origin' | 'allDay'>; size?: number }) {
   if (!isBusiness(e)) return null;
   const Icon = isMeal(e) ? Utensils : Briefcase;
   return <Icon size={size} strokeWidth={2.4} className="biz-mark" aria-label="dienstlich" role="img" />;

@@ -1,6 +1,7 @@
 // Urlaubsansicht (rein): ein Jahr auf einen Blick – Urlaube, Schulferien, Feiertage, Geburtstage – und Tipps zum Planen
 // (Brückentage, Schulferien ohne Urlaub). Alle Tage als YYYY-MM-DD; Ganztags-Enden sind ausschließlich (wie im Kalender).
 import { isTrip } from './business.ts';
+import { isKitaClosed, KITA } from './kita.ts';
 import { isSchoolHoliday } from './holidays.ts';
 import type { CalendarEvent } from './types.ts';
 import { addDay, localDay, weekday } from './zone.ts';
@@ -8,12 +9,7 @@ import { addDay, localDay, weekday } from './zone.ts';
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
 
 const own = (e: Ev) => e.allDay && e.origin !== 'holiday' && e.origin !== 'birthday';
-/** Kita zu = Ganztags-Termin wie „Kita geschlossen“, „Kita Schließzeit“, „Betriebsferien Kita“ */
-export const isKitaClosed = (e: Ev) => own(e) && KITA.test(e.title) && CLOSED.test(e.title);
-/** Kita-Wörter; „Hort“ nur als eigenes Wort bzw. Wortanfang (nicht „Shorts“, „Kohorte“) */
-const KITA = /kita|krippe|kindergarten|(^|[^a-zäöüß])hort/i;
-/** „zu“ nur als „geschlossen“ – nicht als Richtung („Ausflug zu den Bauern“, „zu Oma“) */
-const CLOSED = /geschlossen|schlie(ß|ss)|betriebsferien|\bzu\b(?!\s+(den|der|dem|die|das|ein|eine|einem|einer|oma|opa|hause|besuch)\b)/i;
+export { isKitaClosed };
 /** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google) –
  *  oder „frei“ im Titel eines Ganztags-Termins für eine Person („Nutzer 1 frei“; nicht „Kita frei“/„schulfrei“) */
 export const isVacation = (e: Ev) =>
@@ -61,8 +57,8 @@ export function planDays(events: Ev[], from: string, to: string): Map<string, Pl
   for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], away: [], birthdays: [] });
   for (const e of events) {
     const vac = isVacation(e);
-    if (isTrip(e)) { for (const d of daysOf(e)) map.get(d)?.away.push({ title: e.title, memberIds: e.memberIds }); continue; }
     if (isKitaClosed(e)) { for (const d of daysOf(e)) { const p = map.get(d); if (p) p.kita ??= strip(e.title); } continue; }
+    if (isTrip(e)) { for (const d of daysOf(e)) map.get(d)?.away.push({ title: e.title, memberIds: e.memberIds }); continue; }
     if (!vac && e.origin !== 'holiday' && e.origin !== 'birthday') continue;
     for (const d of daysOf(e)) {
       const p = map.get(d);
@@ -139,8 +135,12 @@ export function careBlocks(kita: Block[], school: Block[], kitaUntil = ''): Bloc
   const last = kita.reduce((a, b) => (b.to > a ? b.to : a), kitaUntil);
   // Übersichts-Ferien, die eine Schließzeit berühren, fehlen: dort ist die Kita zu, das zeigt schon deren Karte
   const touchesKita = (s: Block) => kita.some((k) => k.from <= s.to && k.to >= s.from);
-  const info = school.filter((s) => s.from <= last && !touchesKita(s)).map((s) => ({ ...s, info: true }));
-  return [...kita, ...info, ...school.filter((s) => s.from > last)].sort((a, b) => a.from.localeCompare(b.from));
+  const before = school.filter((s) => s.from <= last);
+  const info = before.filter((s) => !touchesKita(s)).map((s) => ({ ...s, to: s.to > last ? last : s.to, info: true }));
+  // Ferien, die über die letzte Schließzeit hinausreichen (Sommer vor dem Schulstart): der Rest danach zählt –
+  // sonst stünden die Tage zwischen Kita-Ende und Schulbeginn nirgends
+  const rest = before.filter((s) => s.to > last).map((s) => ({ ...s, from: addDay(last, 1) }));
+  return [...kita, ...info, ...rest, ...school.filter((s) => s.from > last)].sort((a, b) => a.from.localeCompare(b.from));
 }
 
 /** Letzter Tag mit „Kita geschlossen“ unter den Terminen ('' = keiner) */

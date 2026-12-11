@@ -206,9 +206,9 @@ describe('Erinnerungen', () => {
 
   it('Vorlauf und Umfang einstellbar; unbekannte Werte werden Standard', async () => {
     const r = await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 60, scope: 'all' } });
-    expect(r.json.reminders).toEqual({ lead: 60, scope: 'all', weekly: true, weeklyAt: '18:00' });
+    expect(r.json.reminders).toEqual({ lead: 60, scope: 'all', weekly: true, weeklyAt: '18:00', trips: true });
     expect(r.json.passwordHash).toBeUndefined();
-    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3, weekly: false, weeklyAt: '18:00' } })).json.reminders).toEqual({ lead: 15, scope: 'mine', weekly: false, weeklyAt: '18:00' });
+    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3, weekly: false, weeklyAt: '18:00' } })).json.reminders).toEqual({ lead: 15, scope: 'mine', weekly: false, weeklyAt: '18:00', trips: true });
   });
 
   it('Testnachricht; abgelaufenes Geraet (410) wird entfernt', async () => {

@@ -60,6 +60,8 @@ export interface ReminderPrefs {
   weekly: boolean;
   /** … um diese Uhrzeit (HH:MM) */
   weeklyAt: string;
+  /** Am Vorabend einer Dienstreise (18 Uhr): „Morgen bist du allein“ (shared/tripNotice.ts) */
+  trips: boolean;
 }
 
 /** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */

@@ -137,6 +137,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // beides weiter). Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Schalter
   // beim nächsten Speichern still verwerfen und Ausgeschaltetes wieder zeigen).
   51: () => {},
+  // Schalter „Dienstreisen“ je Login (Hinweis am Vorabend). Standard an – ergänzt normalizeReminders unten; die höhere
+  // Version schützt den Rückweg (eine ältere Version würde den Schalter beim Speichern still verwerfen).
+  52: () => {},
 };
 
 export function migrate(raw: Old): Db {

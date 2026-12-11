@@ -90,7 +90,7 @@ describe('migrate v15 -> v16', () => {
     const old = { ...seed(), version: 15, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all', weekly: false } }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00' });
+    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00', trips: true });
   });
 });
 
@@ -119,7 +119,7 @@ describe('migrate v12 -> v13', () => {
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0]!.remind).toBeNull();
-    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: true, weeklyAt: '18:00' });
+    expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: true, weeklyAt: '18:00', trips: true });
   });
 });
 
@@ -143,7 +143,7 @@ describe('migrate v10 -> v11', () => {
     expect(db.pushSubs).toEqual([]);
     expect(db.vapid).toBeNull();
     expect(db.remindersCheckedAt).toBeNull();
-    expect(db.users[0]!.reminders).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' });
+    expect(db.users[0]!.reminders).toEqual({ lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00', trips: true });
     expect(db.users[0]!.passwordHash).toBe('x');
   });
 });
@@ -467,6 +467,15 @@ describe('migrate v20 -> v21', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.settings.features).toMatchObject({ chores: true, lists: true });
     expect(db.todos).toEqual(before);
+  });
+
+  it('v52 → 53: Schalter „Dienstreisen“ je Login – bestehende Logins bekommen ihn eingeschaltet, Rest bleibt', () => {
+    const old = { ...seed(), version: 52 } as Record<string, unknown>;
+    const us = old.users as { reminders: Record<string, unknown> }[];
+    for (const u of us) { u.reminders = { lead: 30, scope: 'all', weekly: false, weeklyAt: '19:00' }; }
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    for (const u of db.users) expect(u.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '19:00', trips: true });
   });
 
   it('v31 → 32: „Für wen?“ bei Online-Terminen – leere Zuordnung, Konten bleiben', () => {

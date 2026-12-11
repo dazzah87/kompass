@@ -41,7 +41,7 @@ export function holidayCare(days: Map<string, PlanDay>, blocks: Block[], parentI
       if (id) load.set(id, load.get(id)! + g.days);
     }
     return { name: b.name, from: b.from, to: b.to, ...(b.kita ? { kita: true } : {}), ...(b.info ? { info: true } : {}), days: list, open: gaps.reduce((a, g) => a + g.days, 0), gaps };
-  });
+  }).filter((c) => c.days.length > 0); // z. B. Ferienrest nach der Kita-Zeit nur am Wochenende
 }
 
 /** Dienstreisen der Eltern in einer Lücke (je Person und Reise einmal) und wer an allen Tagen der Lücke weg ist */

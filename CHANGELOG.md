@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Dunkles Design – Termine in klaren Farben:** Termine sind nachts nur noch leicht getönt, der Titel steht in der Farbe der Person. Gelb und Orange wurden als Fläche vorher oliv und braun.
 - **Schrift:** Kleinste Schrift (12 px) nur noch dort, wo der Platz wirklich knapp ist (Kalender-Raster, Jahreskalender, Plaketten). In der Urlaubsplanung (Legende, Hinweise, Reisen, Seitenleiste), bei „Später“-Routinen, Belohnungen und „nur lesen“ jetzt 14 px. Eine feste Liste im Test verhindert, dass 12 px sich wieder ausbreitet.
 - **Schrift, feste Stufen:** Zeilenhöhe (eng, knapp, Fließtext) und Buchstabenabstand (eng, weit, Großbuchstaben) kommen aus je drei Stufen statt zwölf bzw. elf Einzelwerten; kaum sichtbar, aber einheitlich.
 - **Urlaub planen reicht 13 Monate:** „Planen“ zeigt einen Monat mehr als „Jahr“ (z. B. Dez 2026 – Dez 2027), damit im Dezember auch die Weihnachtsferien des nächsten Jahres dabei sind. Dabei behoben: Über drei Kalenderjahre fehlten ohne geladene Feiertage die Feiertage des mittleren Jahres.

@@ -76,7 +76,7 @@
   --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #e6eeec; --muted: #8ba1a4;
   --accent: #ff6b5e; --on-accent: #1d1606; --primary: #e3b25a; --on-primary: var(--on-brass);
   --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 36%; --evtext: #f1f6f4; --evmeta: 100%;
-  --evtint: 30%; --evrun: #13232a; --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */ --evrunfam: 60%; /* „für alle“ noch weniger */
+  --evtint: 12%; --evtitle: 100%; /* nachts: leise Tönung, Titel in der Personenfarbe (Gelb und Orange würden als Fläche oliv/braun) */ --evrun: #13232a; --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */ --evrunfam: 60%; /* „für alle“ noch weniger */
   --evbase: #1b1d21; /* neutrales Dunkel statt Petrol: Personenfarben bleiben klar statt trüb */
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --info: #7ab0ff; --danger: #ff7a6e; --ok: #5fd39a; --on-danger: #1d1606; --on-ok: #0c171a;
@@ -93,6 +93,7 @@
    Relative Farben (oklch from …) kann Safari seit 18; für iPadOS 16/17 gilt die Näherung im @supports-Block darunter */
 *, *::before, *::after {
   --ev-bg: color-mix(in srgb, var(--c) var(--evtint), var(--evbase)); /* getönter Termin (Woche, Monat, Liste, Jetzt) */
+  --ev-title: color-mix(in srgb, var(--c) var(--evtitle, 0%), var(--evtext)); /* Titel: im Dunkeln in der Personenfarbe, sonst wie der Text */
   --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
   --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
   /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */

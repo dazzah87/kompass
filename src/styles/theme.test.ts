@@ -85,6 +85,15 @@ describe.each(['light', 'dark'])('Getönte Termine, Thema %s', (theme) => {
     const bg = mix(hex, t['--evbase']!, tint);
     expect(ratio(t['--evtext']!, bg)).toBeGreaterThanOrEqual(4.5);
   });
+  // Titel: im Dunkeln in der Personenfarbe (getönte Fläche bliebe bei Gelb/Orange oliv/braun), hell/Holz wie der Text
+  const titleMix = Number(/--evtitle:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1] ?? 0) / 100;
+  it('Titel in Personenfarbe nur im Dunkeln, dort leise Tönung', () => {
+    expect(titleMix).toBe(theme === 'dark' ? 1 : 0);
+    if (theme === 'dark') expect(tint).toBeLessThanOrEqual(0.15);
+  });
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('Titel auf getöntem %s ≥ 4,5:1', (_name, hex) => {
+    expect(ratio(mix(hex, t['--evtext']!, titleMix), mix(hex, t['--evbase']!, tint))).toBeGreaterThanOrEqual(4.5);
+  });
   const runMix = Number(/--evrunmix:\s*(\d+)%/.exec(block(`[data-theme='${theme}']`))?.[1]) / 100;
   it('laufender Termin: Anteil der Personenfarbe gesetzt, im Dunkeln gedämpft', () => {
     expect(runMix).toBeGreaterThan(0.5);

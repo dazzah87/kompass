@@ -88,6 +88,7 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.set-row', { hasText: 'Vorlesestimme' })).toContainText('nichts geht nach draußen');
     await voice.selectOption('katja');
     await expect(page.locator('.set-row', { hasText: 'Vorlesestimme' })).toContainText('an Microsoft');
+    await page.locator('.card', { has: page.locator('h2', { hasText: '„Mein Tag“' }) }).screenshot({ path: 'test-results/vorlesestimme-ipad.png' });
     await expect(page.getByRole('button', { name: 'Probehören' })).toBeEnabled();
     await voice.selectOption('eva');
     await expect(page.getByRole('button', { name: 'Probehören' })).toBeEnabled();

@@ -125,6 +125,32 @@ test.describe('Nummern', () => {
       await page.screenshot({ path: 'test-results/nummern-ipad-1024.png' });
     });
 
+    test('Liste: kurzer Name und „geschlossen“ / „bis … offen“ in einer Zeile (iPad, Browser)', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12)); // Freitag
+      const day = { slots: [['08:00', '12:00'], ['14:00', '18:00']], note: '' };
+      const off = { slots: [], note: '' };
+      const fri = { slots: [['08:00', '11:30']], note: '' };
+      await adminApi('/contacts', { kind: 'doctor', name: 'Hausarztpraxis', phone: '03322000000', openHours: [day, day, day, day, off, off, off] });
+      await adminApi('/contacts', { kind: 'doctor', name: 'Kinderarzt', phone: '03322000001', openHours: [day, day, day, day, fri, off, off] });
+      await page.goto('/#/contacts');
+      for (const vp of [{ width: 1024, height: 768 }, IPAD, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(vp);
+        for (const [name, text] of [['Hausarztpraxis', 'geschlossen'], ['Kinderarzt', 'bis 11:30 offen']] as const) {
+          const row = page.locator('.ct-row', { has: page.locator('b', { hasText: new RegExp(`^${name}$`) }) });
+          await expect(row.locator('.ct-status')).toHaveText(text);
+          const b = (await row.locator('.ct-main b').boundingBox())!;
+          const st = (await row.locator('.ct-status').boundingBox())!;
+          expect(Math.abs(st.y + st.height / 2 - (b.y + b.height / 2)), `${name} bei ${vp.width} px: Status neben dem Namen`).toBeLessThan(8);
+        }
+      }
+      // heute grün hinterlegt
+      await page.locator('.ct-row', { has: page.locator('b', { hasText: /^Kinderarzt$/ }) }).click();
+      await expect(page.locator('.ct-pane tr.today th')).toHaveText('Freitag');
+      await page.screenshot({ path: 'test-results/nummern-browser-1440.png' });
+      await page.setViewportSize(IPAD);
+      await page.screenshot({ path: 'test-results/nummern-ipad-1180.png' });
+    });
+
     test('iPhone: Liste volle Breite, Details im Fenster', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
       await page.setViewportSize(IPHONE);

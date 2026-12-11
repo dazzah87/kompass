@@ -6,7 +6,8 @@
 .contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
 /* Liste links, Details rechts (iPhone: nur Liste, Details im Fenster) */
-.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, min(420px, 43%)) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+/* Liste: wächst mit der Breite (bis 420 px), damit Name und „bis 11:30 offen“ / „geschlossen“ in eine Zeile passen; rechts bleibt genug für die Sprechzeiten */
 .ct-list, .ct-pane { min-width: 0; background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm); }
 .ct-pane { padding: var(--space-xl) var(--space-2xl); position: sticky; top: 0; }
 .ct-group h3 { margin: var(--space-md) var(--space-md) var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
@@ -49,10 +50,10 @@
 .ct-hours table { border-collapse: separate; border-spacing: 0; margin-left: calc(-1 * var(--space-sm)); width: 100%; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .ct-hours th { text-align: left; font-weight: var(--fw-bold); color: var(--muted); padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm); white-space: nowrap; width: 1%; min-width: 8.5em; }
 .ct-hours td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; }
-/* Heute: getönte Zeile wie eine Markierung, sofort zu sehen (ohne Wort „heute“) */
-.ct-hours tr.today th, .ct-hours tr.today td { color: var(--primary); font-weight: var(--fw-heavy); background: var(--soft-2); background: color-mix(in srgb, var(--primary) 14%, transparent); }
-.ct-hours tr.today th { border-radius: var(--radius-sm) 0 0 var(--radius-sm); box-shadow: inset var(--stripe) 0 0 var(--primary); }
-.ct-hours tr.today td { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+/* Heute: sanft grün hinterlegt, Tag in Grün (ohne Wort „heute“); Rückfall ohne color-mix: grau getönt */
+.ct-hours tr.today th, .ct-hours tr.today td { font-weight: var(--fw-heavy); background: var(--soft-2); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.ct-hours tr.today th { color: var(--ok); color: color-mix(in srgb, var(--ok) 75%, var(--text)); /* etwas dunkler: Kontrast ≥ 4,5 auf dem Grün */ border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.ct-hours tr.today td { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 .ct-web { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-weight: var(--fw-bold); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .ct-split { grid-template-columns: minmax(0, 1fr); }

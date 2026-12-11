@@ -15,7 +15,7 @@ type Form = Omit<Contact, 'id'>;
 const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' };
 
 export function ContactForm({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
-  const { members, toast } = useApp();
+  const { toast } = useApp();
   const [f, setF] = useState<Form>(() => (contact ? { ...empty, ...contact } : empty));
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   const [err, setErr] = useState('');
@@ -24,7 +24,7 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
   const update = useFamilyMutation(familyApi.updateContact, CONTACT_KEYS);
   const del = useFamilyMutation(familyApi.deleteContact, CONTACT_KEYS);
   const submit = () => {
-    const v = parseContact(f, members.map((m) => m.id));
+    const v = parseContact(f);
     if (typeof v === 'string') return setErr(v);
     const done = { onSuccess: onClose, onError: (e: unknown) => setErr(errMsg(e)) };
     if (contact) update.mutate([contact.id, v], done);

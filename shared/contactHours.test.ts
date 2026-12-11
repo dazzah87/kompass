@@ -52,3 +52,12 @@ describe('Sprechzeiten', () => {
     expect(bad('x')).toEqual([]); // kein Feld ⇒ kein Fenster
   });
 });
+
+describe('überschneidende Zeiten', () => {
+  it('zwei Fenster am selben Tag dürfen sich nicht überschneiden; direkt anschließend ist erlaubt', () => {
+    const w = (slots: [string, string][]) => [{ slots, note: '' }, ...Array.from({ length: 6 }, () => ({ slots: [], note: '' }))];
+    expect(parseWeek(w([['08:00', '12:00'], ['11:00', '13:00']]), 'Sprechzeiten')).toMatch(/überschneiden.*Mo/);
+    expect(parseWeek(w([['14:00', '18:00'], ['08:00', '14:30']]), 'Sprechzeiten')).toMatch(/überschneiden/);
+    expect(typeof parseWeek(w([['08:00', '12:00'], ['12:00', '13:00']]), 'Sprechzeiten')).toBe('object');
+  });
+});

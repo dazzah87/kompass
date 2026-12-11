@@ -101,8 +101,8 @@ export const emergencyGuide = (c: Pick<Contact, 'phone'>) => {
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
 export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(c.openHours) || hasHours(c.phoneHours));
 
-/** Eingabe prüfen; Fehlertext oder geprüfte Werte. knownMembers: nur bekannte Personen übernehmen. */
-export function parseContact(v: Record<string, unknown>, knownMembers: string[], prev?: Contact): Omit<Contact, 'id'> | string {
+/** Eingabe prüfen; Fehlertext oder geprüfte Werte */
+export function parseContact(v: Record<string, unknown>, prev?: Contact): Omit<Contact, 'id'> | string {
   const pick = <T>(k: string, clean: (x: unknown) => T, fallback: T): T => (v[k] !== undefined ? clean(v[k]) : fallback);
   const name = pick('name', (x) => cleanText(x, 80), prev?.name ?? '');
   if (!name) return 'Bitte einen Namen eingeben';
@@ -118,11 +118,10 @@ export function parseContact(v: Record<string, unknown>, knownMembers: string[],
   if (typeof openHours === 'string') return openHours;
   const phoneHours = v.phoneHours !== undefined ? parseWeek(v.phoneHours, 'Telefonsprechstunde') : prev?.phoneHours ?? [];
   if (typeof phoneHours === 'string') return phoneHours;
-  const ids = Array.isArray(v.memberIds) ? v.memberIds : prev?.memberIds ?? [];
   return {
     kind: kind as ContactKind, name, phone,
     note: pick('note', (x) => cleanText(x, 160), prev?.note ?? ''),
-    memberIds: [...new Set(ids.filter((x): x is string => typeof x === 'string' && knownMembers.includes(x)))],
+    memberIds: [], // „Für wen?“ gibt es nicht mehr (alle gehen zu denselben Ärzten) – beim Speichern leeren statt unsichtbar behalten
     hours: pick('hours', (x) => cleanText(x, 300, true), prev?.hours ?? ''),
     address: pick('address', (x) => cleanText(x, 160, true), prev?.address ?? ''),
     icon: icon as string,

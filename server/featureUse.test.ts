@@ -52,6 +52,19 @@ describe('Ungenutztes ausblenden', () => {
     expect(getDb().featureUse.shopping).toBe('2026-01-01');
   });
 
+  it('Listen aus: Einkaufsliste wird nicht still ausgeblendet; wieder an ⇒ volle Frist', () => {
+    const db = getDb();
+    db.settings.features.shopping = true;
+    db.settings.features.lists = false;
+    db.featureUse.shopping = '2026-01-01';
+    expect(hideUnused(now)).toEqual([]);
+    expect(db.settings.features.shopping).toBe(true);
+    db.settings.features.lists = true; // wieder eingeschaltet: Frist läuft ab dem letzten Tag mit Listen aus
+    expect(hideUnused(now + 27 * DAY)).toEqual([]);
+    // Gegenprobe: Listen an und lange nicht benutzt ⇒ aus
+    expect(hideUnused(now + 29 * DAY)).toContain('shopping');
+  });
+
   it('Stundenplan eines Kindes bleibt, auch ungeöffnet (erscheint in „Mein Tag“)', () => {
     const kid = getDb().members[2]!.id;
     getDb().settings.features.school = true;

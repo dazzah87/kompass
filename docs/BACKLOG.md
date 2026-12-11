@@ -56,10 +56,7 @@ Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell
 **Sollte bald:**
 - **Abendmodus senkt den Kontrast zu stark**: Der Schleier (`.evening-dim`, `rgb(70 32 0 / 0.3)`) liegt ab 19 Uhr über jedem Design. Nebentexte (`--muted`) fallen dadurch unter 4,5:1 – hell 4,1 (auf `--soft` 3,8), dunkel nur noch 3,7/3,4, Leistenbeschriftung 3,6. Weil „Auto“ ab 20 Uhr dunkel schaltet, ist dunkel + Schleier zwischen 20 und 22 Uhr der Normalfall am Wand-iPad. Vorschlag: Schleier im dunklen Design deutlich schwächer oder aus, im Hellen `--muted` abends dunkler; Kontrast-Test (`e2e/kontrast.spec.ts`) um den Abendmodus ergänzen. Dabei klären, ob Abend (19 Uhr), Auto-dunkel (20 Uhr) und Ruhemodus (22 Uhr) als drei Stufen gewollt sind oder zusammengelegt werden.
 
-**Aus Runde 2 (10.12.2026, Stand nach PR 181):**
-- **Sollte bald – Gelb und Orange im Dunkeln trüb**: Termine mischen die Personenfarbe zu 30 % auf `--evbase` (`#1b1d21`) in sRGB. Vanille wird dadurch Oliv (`#5e5438`), Pfirsich Braun – die Farbe der Person ist nachts kaum wiederzuerkennen, Blau und Türkis bleiben klar. Vorschlag: in `oklch` mischen (behält die Buntheit) oder die warmen Farben etwas höher tönen; mit Kontrast-Test (`e2e/kontrast.spec.ts`) absichern.
-
-Erledigt aus Runde 2: Haken in „Mein Tag“ (PR 204), Holz-Design entfernt (PR 207), 12 px nur an festen Stellen, Zeilenhöhe/Buchstabenabstand in Stufen.
+**Runde 2 (10.12.2026)** – alles erledigt: Haken in „Mein Tag“ (PR 204), dunkles Design mit klaren Terminfarben (PR 206), Holz-Design entfernt (PR 207), 12 px nur an festen Stellen, Zeilenhöhe/Buchstabenabstand in Stufen.
 
 Erledigt (PR 167–172): Skalen im 4-px-Raster, sechs Schriftgrößen, Symbolgrößen, Bewegungswerte, Personen-Streifen, feste Farben als Werte, Emoji-Regel.
 

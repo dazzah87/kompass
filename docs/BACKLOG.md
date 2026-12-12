@@ -38,7 +38,7 @@ Umgesetzt in PR 166/173. Vom Nutzer gestrichen (nicht wieder vorschlagen): Termi
 ## Offen aus den Prüfungen (8. und 9.12.2026)
 Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
 
-**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken). Server: Das Bauen beim Update läuft noch als root – sauberer wäre ein eigener Bau-Nutzer (Ordner-Besitz auf dem Server ändern).
+**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken).
 
 ## Offen aus dem UI-Review (9.12.2026, Stand nach PR 188)
 Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Erledigt sind Woche (laufender Termin verdeckte Nachbarn, schmale Termine), Monat (Balken über Einträgen), Expedition, Aufgaben-Tafel, Überschneidungs-Rahmen, der laufende Termin im Dunkeln, Haken im Termin-Formular, Umbrüche in „Mein Tag“ am iPhone und der Kreis bei To-Dos für mehrere (siehe CHANGELOG). Offen, nach Wirkung sortiert:

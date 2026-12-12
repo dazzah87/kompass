@@ -14,14 +14,29 @@ let update: (uid?: string, timeout?: number, dataOwner?: string) => { code: numb
 beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
 
 describe('npm run update', () => {
-  it('als root ohne Installationsskripte der Pakete, als normaler Nutzer wie gewohnt', () => {
+  it('als root: Installieren und Bauen als eigener Nutzer ohne Rechte, ohne Installationsskripte; als normaler Nutzer wie gewohnt', () => {
     publish();
     expect(update('0').code).toBe(0);
-    const calls = () => execFileSync('cat', [join(root, 'npm-calls')], { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('ci'));
+    const read = (f: string) => { try { return execFileSync('cat', [join(root, f)], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; } };
+    const calls = () => read('npm-calls').filter((l) => l.startsWith('ci'));
     expect(calls()).toEqual(['ci --no-fund --no-audit --ignore-scripts']);
+    expect(read('build-as')).toEqual(['kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts', 'kompass-bau-test npm run build:ui']);
+    expect(read('system-calls')).toContain(`chown -R kompass-bau-test: ${join(root, 'bau')} node_modules dist`);
     publish();
     expect(update().code).toBe(0);
     expect(calls()[1]).toBe('ci --no-fund --no-audit');
+    expect(read('build-as')).toHaveLength(2); // als normaler Nutzer kein Nutzerwechsel
+  });
+
+  it('Version ohne scripts/build.sh (z. B. beim Zurückkehren zu einer älteren) ⇒ baut wie früher', () => {
+    execFileSync('git', ['rm', '-q', 'scripts/build.sh'], { cwd: join(root, 'dev') });
+    publish();
+    const r = update('0');
+    expect(r.code, r.out).toBe(0);
+    const npm = execFileSync('cat', [join(root, 'npm-calls')], { encoding: 'utf8' });
+    expect(npm).toContain('ci --no-fund --no-audit --ignore-scripts');
+    expect(npm).toContain('run build:ui');
+    expect(existsSync(join(root, 'build-as'))).toBe(false);
   });
 
   it('Vorlesestimme lässt sich nicht einrichten ⇒ Update trotzdem erfolgreich (Kompass liest mit der Gerätestimme)', () => {

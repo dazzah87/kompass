@@ -77,7 +77,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 **Linux-Server** (Debian, z. B. Seedbox oder VPS – empfohlen, läuft rund um die Uhr): Node 26 LTS installieren, Kompass nach `/opt/kompass` holen, `.env` anlegen, dann als root:
 
 ```bash
-cd /opt/kompass && npm install && npm run build
+cd /opt/kompass && bash scripts/build.sh            # als Nutzer „kompass-bau“ ohne Rechte
 npm run service:install                             # systemd-Dienst mit Autostart
 grep Einrichtungscode /var/log/kompass/server.log
 ```

@@ -25,10 +25,10 @@ Das Repository ist öffentlich, Holen braucht keine Anmeldung:
 ```bash
 git clone https://github.com/dazzah87/kompass.git /opt/kompass
 cd /opt/kompass
-npm ci --ignore-scripts && npm run build
+bash scripts/build.sh
 ```
 
-Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. `--ignore-scripts`: Installationsskripte der Pakete laufen so nicht als root (Kompass braucht keine); `npm run update` macht das als root genauso.
+Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. Installieren und Bauen (`scripts/build.sh`) laufen als eigener Nutzer `kompass-bau` ohne Rechte, der nur `node_modules/` und `dist/` beschreiben darf, und ohne Installationsskripte der Pakete: Bau-Werkzeuge aus npm laufen so nie als root. `npm run update` macht das genauso; nur der Neustart des Dienstes läuft als root.
 Bitte nicht unter `/root` oder einem Home-Ordner ablegen – dort kann der Dienst-Nutzer nicht lesen.
 Ältere Installationen holen noch über einen Deploy-Key (`git remote -v` zeigt `github-kompass:`); das funktioniert weiter. Umstellen ist möglich, aber nicht nötig: `git -C /opt/kompass remote set-url origin https://github.com/dazzah87/kompass.git`.
 

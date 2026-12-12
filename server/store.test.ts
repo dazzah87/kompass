@@ -108,7 +108,7 @@ describe('migrate v13 -> v14', () => {
     const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } });
+    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } });
   });
 });
 
@@ -215,7 +215,7 @@ describe('migrate v37 -> v38', () => {
     const old = { ...seed(), version: 37, settings: { ...seed().settings, display } } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.display).toEqual({ ...display, evening: { on: true, from: 19 } });
+    expect(db.settings.display).toEqual({ ...display, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } });
   });
 });
 
@@ -419,6 +419,15 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 53, contacts: [{ id: 'ct-1', kind: 'doctor', name: 'Praxis', phone: '030 1', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' }, null] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.contacts[0]).toMatchObject({ name: 'Praxis', fullName: '' });
+  });
+
+  it('v56 → 57: Familienfotos anfangs aus und ohne Fotos, bestehende Einstellungen bleiben', () => {
+    const old = { ...seed(), version: 56 } as Record<string, unknown>;
+    (old.settings as { display: Record<string, unknown> }).display.quiet = { from: 21, to: 7 };
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.display.photos).toEqual({ on: false, ids: [] });
+    expect(db.settings.display.quiet).toEqual({ from: 21, to: 7 });
   });
 
   it('v54 → 56: Vorlesestimme kam und ging wieder – keine gewählte Stimme bleibt zurück', () => {

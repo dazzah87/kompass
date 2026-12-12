@@ -1,5 +1,6 @@
 // Familienweite Einstellungen: Pruefung und Zusammenfuehren (rein, ohne Seiteneffekte -> gut testbar).
 // Aufbau und Standardwerte: shared/settings-types.ts (hier weiter exportiert).
+import { cleanAlbumIds } from './album.ts';
 import { isAutoFeature, type FeatureUse } from './featureUse.ts';
 import { isRegion } from './holidays.ts';
 import { cleanText } from './text.ts';
@@ -68,6 +69,8 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
       on: or(bool(obj(d.evening).on), cur.display.evening?.on ?? DEFAULT_SETTINGS.display.evening.on),
       from: or(int(obj(d.evening).from, 0, 23), cur.display.evening?.from ?? DEFAULT_SETTINGS.display.evening.from),
     },
+    // Fotos selbst nie über die Einstellungen (nur routes/album.ts) – sonst blieben Dateien ohne Eintrag liegen
+    photos: { on: or(bool(obj(d.photos).on), cur.display.photos?.on ?? DEFAULT_SETTINGS.display.photos.on), ids: [...(cur.display.photos?.ids ?? [])] },
   };
   const td = obj(p.todos);
   const ct = { ...DEFAULT_SETTINGS.todos, ...cur.todos };
@@ -124,5 +127,6 @@ export function normalizeSettings(raw: unknown): Settings {
   const legacy = { display: { showSeconds: r.showSeconds, ...obj(r.display) }, features: rf };
   const s = mergeSettings(DEFAULT_SETTINGS, { ...r, ...legacy });
   s.autoHidden = keepHidden(r.autoHidden, s.features);
+  s.display.photos.ids = cleanAlbumIds(obj(obj(r.display).photos).ids);
   return s;
 }

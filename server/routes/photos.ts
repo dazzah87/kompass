@@ -1,18 +1,28 @@
 // API: Profilfotos der Personen (Typ per Magic Bytes geprueft, max. 2 MB).
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { IMAGE_MIME, MAX_PHOTO_BYTES, imageType, type ImageType } from '../../shared/image.ts';
 import type { Env } from '../auth.ts';
 import { DATA_DIR, getDb, save, uid } from '../store.ts';
 import { bad, manage, notFound } from './util.ts';
 
 /** Ablage: data/photos/<personId>.<jpg|png|webp> */
-const dir = () => join(DATA_DIR, 'photos');
-const fileOf = (id: string): { path: string; type: ImageType } | null => {
+export const photoDir = () => join(DATA_DIR, 'photos');
+const dir = photoDir;
+/** Datei zu einem Namen ohne Endung (Personenfoto `<personId>`, Familienfoto `album-<id>`) */
+export const fileOf = (id: string): { path: string; type: ImageType } | null => {
   const name = (() => { try { return readdirSync(dir()).find((f) => f.startsWith(`${id}.`)); } catch { return undefined; } })();
   return name ? { path: join(dir(), name), type: name.split('.').pop() as ImageType } : null;
 };
+/** Rohdaten einer Anfrage lesen und prüfen: Größe (vor und nach dem Lesen) und echtes Bildformat */
+export async function readImage(c: Context<Env>): Promise<{ buf: Uint8Array; type: ImageType } | string> {
+  if (Number(c.req.header('content-length') ?? 0) > MAX_PHOTO_BYTES) return 'Foto ist zu groß (max. 2 MB)';
+  const buf = new Uint8Array(await c.req.arrayBuffer());
+  if (buf.length > MAX_PHOTO_BYTES) return 'Foto ist zu groß (max. 2 MB)';
+  const type = imageType(buf);
+  return type ? { buf, type } : 'Bitte ein JPEG-, PNG- oder WebP-Bild wählen';
+}
 /** Beim Loeschen einer Person mit aufrufen */
 export function removePhoto(id: string) {
   const f = fileOf(id);
@@ -21,7 +31,9 @@ export function removePhoto(id: string) {
 
 export const photoRoutes = new Hono<Env>()
   .get('/members/:id/photo', (c) => {
-    const f = fileOf(c.req.param('id'));
+    // nur echte Personen – sonst wären über diesen Weg auch Familienfotos (album-…) erreichbar
+    const m = getDb().members.find((x) => x.id === c.req.param('id'));
+    const f = m ? fileOf(m.id) : null;
     if (!f) return notFound(c);
     // URL enthaelt ?v=<version>, daher darf der Browser lange zwischenspeichern
     return c.body(readFileSync(f.path), 200, { 'Content-Type': IMAGE_MIME[f.type], 'Cache-Control': 'private, max-age=31536000, immutable' });
@@ -29,11 +41,9 @@ export const photoRoutes = new Hono<Env>()
   .put('/members/:id/photo', manage, async (c) => {
     const m = getDb().members.find((x) => x.id === c.req.param('id'));
     if (!m) return notFound(c);
-    if (Number(c.req.header('content-length') ?? 0) > MAX_PHOTO_BYTES) return bad(c, 'Foto ist zu groß (max. 2 MB)');
-    const buf = new Uint8Array(await c.req.arrayBuffer());
-    if (buf.length > MAX_PHOTO_BYTES) return bad(c, 'Foto ist zu groß (max. 2 MB)');
-    const type = imageType(buf);
-    if (!type) return bad(c, 'Bitte ein JPEG-, PNG- oder WebP-Bild wählen');
+    const img = await readImage(c);
+    if (typeof img === 'string') return bad(c, img);
+    const { buf, type } = img;
     mkdirSync(dir(), { recursive: true, mode: 0o700 });
     removePhoto(m.id);
     writeFileSync(join(dir(), `${m.id}.${type}`), buf, { mode: 0o600 });

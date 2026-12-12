@@ -24,7 +24,9 @@ const CSP = [
 export const MAX_JSON_BYTES = 256 * 1024;
 const tooLarge = bodyLimit({ maxSize: MAX_JSON_BYTES, onError: (c) => c.json({ error: 'Anfrage zu groß' }, 413) });
 /** Einzige Route mit großem Inhalt: PUT /api/members/:id/photo */
-export const isPhotoUpload = (method: string, path: string) => method === 'PUT' && /^\/api\/members\/[^/]+\/photo$/.test(path);
+/** Rohe Bilddaten (Personenfoto, Familienfoto) dürfen größer sein als JSON – bis 2 MB */
+export const isPhotoUpload = (method: string, path: string) =>
+  (method === 'PUT' && /^\/api\/members\/[^/]+\/photo$/.test(path)) || (method === 'POST' && path === '/api/album');
 const photoLimit = bodyLimit({ maxSize: MAX_PHOTO_BYTES + 64 * 1024, onError: (c) => c.json({ error: 'Foto ist zu groß (max. 2 MB)' }, 413) });
 
 /** Startzeit des Servers (zeigt nach einem Update, dass wirklich neu gestartet wurde) */

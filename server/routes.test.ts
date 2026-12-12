@@ -1,5 +1,8 @@
 // API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Suche) ueber die echte App.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { photoDir } from './routes/photos.ts';
 import { getDb } from './store';
 import { maintainTodos } from './todoMaintenance.ts';
 import { testApp } from './test-utils';
@@ -227,6 +230,48 @@ describe('Profilfotos', () => {
     await put(jpg);
     await send('DELETE', '/members/m-1');
     expect((await get('/members/m-1/photo')).status).toBe(404);
+  });
+});
+
+describe('Familienfotos (Ruhemodus)', () => {
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 4, 5, 6]);
+  const post = (body: BodyInit, cookie = admin) => t.app.request('/api/album', { method: 'POST', headers: { cookie, 'content-type': 'image/jpeg' }, body });
+
+  it('hochladen, abrufen (gleiche Bytes), löschen – Liste steht in den Einstellungen', async () => {
+    const r = await post(jpg);
+    expect(r.status).toBe(200);
+    const [id] = (await r.json()).display.photos.ids;
+    expect(id).toMatch(/^[a-z0-9]{12}$/);
+    const img = await t.app.request(`/api/album/${id}`, { headers: { cookie: admin } });
+    expect(img.headers.get('content-type')).toBe('image/jpeg');
+    expect(new Uint8Array(await img.arrayBuffer())).toEqual(jpg);
+    expect(existsSync(join(photoDir(), `album-${id}.jpg`))).toBe(true);
+    expect((await send('DELETE', `/album/${id}`)).json.display.photos.ids).toEqual([]);
+    expect(existsSync(join(photoDir(), `album-${id}.jpg`))).toBe(false);
+    expect((await get(`/album/${id}`)).status).toBe(404);
+    expect((await send('DELETE', `/album/${id}`)).status).toBe(404);
+  });
+
+  it('Einstellungen speichern ändert die Liste nie; Personenfotos sind über /album nicht erreichbar', async () => {
+    const ids = (await (await post(jpg)).json()).display.photos.ids;
+    await send('PUT', '/settings', { display: { photos: { on: true, ids: [] } } });
+    expect(getDb().settings.display.photos).toEqual({ on: true, ids });
+    await t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: admin, 'content-type': 'image/jpeg' }, body: jpg });
+    expect((await get('/album/m-1')).status).toBe(404);
+    expect((await get('/album/..%2Fx')).status).toBe(404);
+  });
+
+  it('lehnt Nicht-Bilder und mehr als 40 Fotos ab, Wand-iPad darf nicht hochladen', async () => {
+    expect((await post('<svg/>')).status).toBe(400);
+    // echte Fotos sind ~0,5 MB – größer als die Grenze für JSON (256 KB), bis 2 MB erlaubt
+    const half = new Uint8Array(512 * 1024); half.set(jpg);
+    expect((await post(half)).status).toBe(200);
+    const over = new Uint8Array(2 * 1024 * 1024 + 1); over.set(jpg);
+    expect((await post(over)).status).toBe(400);
+    const ipad = await t.userCookie(admin, 'ipad', 'display');
+    expect((await post(jpg, ipad.cookie)).status).toBe(403);
+    getDb().settings.display.photos.ids = Array.from({ length: 40 }, (_, i) => `foto${String(i).padStart(4, '0')}`);
+    expect((await post(jpg)).status).toBe(400);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useApp } from '../ctx';
 import { CalendarView } from './calendar';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ContactsView, SettingsView, VacationView } from './lazy';
+import { ContactsView, HomeView, SettingsView, VacationView } from './lazy';
 import { ChoresView } from './todos/ChoresView';
 import { ListsView } from './todos/ListsView';
 
@@ -18,6 +18,7 @@ export function MainBody() {
         {view === 'lists' && (settings.features.lists ? <ListsView /> : <CalendarView />)}
         {view === 'vacation' && (settings.features.vacation ? <VacationView /> : <CalendarView />)}
         {view === 'contacts' && (settings.features.contacts ? <ContactsView /> : <CalendarView />)}
+        {view === 'home' && (settings.features.home ? <HomeView /> : <CalendarView />)}
         {view === 'settings' && <SettingsView />}
       </ErrorBoundary>
     </div>

@@ -15,9 +15,13 @@ test.describe('Home', () => {
     const music = page.getByRole('region', { name: 'Musik' });
     await expect(music.getByText('radioeins').first()).toBeVisible();
     await music.getByRole('button', { name: 'Pause' }).click();
-    await expect(music.getByText('Pausiert · Wohnzimmer')).toBeVisible();
-    await music.getByRole('button', { name: /rbb24 Inforadio/ }).click();
-    await expect(music.getByText('Läuft · Wohnzimmer')).toBeVisible();
+    await expect(music.getByText('Pausiert')).toBeVisible();
+    await music.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    await expect(music.locator('.home-now b')).toHaveText('rbb24 Inforadio');
+    await expect(music.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await music.getByRole('button', { name: 'Lautsprecher: Wohnzimmer' }).click();
+    await page.getByRole('button', { name: 'Küche' }).click();
+    await expect(music.getByRole('button', { name: 'Lautsprecher: Küche' })).toBeVisible();
     await music.getByRole('button', { name: 'Lauter' }).click();
     await expect(music.getByRole('slider', { name: 'Lautstärke' })).toHaveValue('40');
     await expect(page.getByRole('article', { name: 'Waschmaschine' })).toContainText('noch 1 Std. 12 Min.');

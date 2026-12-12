@@ -1,0 +1,31 @@
+# Vorlesestimme Eva: Piper (OHF-Voice/piper1-gpl, GPL-3.0) mit allen Abhängigkeiten, nur fertige Pakete mit festem Prüfwert.
+# Installiert von scripts/piper.sh (pip --require-hashes --only-binary=:all:) in .piper/venv – Python 3.11 bis 3.13, x86_64 und aarch64.
+# Neu erzeugen (Version anheben): je Python-Version und Prozessor „pip download --only-binary=:all: --python-version 3.x
+#   --platform manylinux_2_28_<arch> … piper-tts==<neu>“, dann die SHA-256 der geladenen Dateien hier eintragen.
+piper-tts==1.9.1 \
+    --hash=sha256:3e836518b8d8d2567d639399b974a99f97c9d0e990c3ca79470c837e21201224 \
+    --hash=sha256:caf5a2daf52232266ba32e3f6084bec162ad1a56d81e72f5bae27bdee1ef5b63
+onnxruntime==1.32.0 \
+    --hash=sha256:02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba \
+    --hash=sha256:2303372a85299b6757b0e11e1cbf13e410ddf7e10c37f4b37e99d1c90e7daf7c \
+    --hash=sha256:54d02baff2df38777b4c3cc7af326406fe8b8a48f54720f4c446d2d327920a79 \
+    --hash=sha256:5a34fc4dfeb5a7b4a74c95dcba1e773d722abda720b474edf1b0c419dc6d163d \
+    --hash=sha256:99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8 \
+    --hash=sha256:e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054
+numpy==2.4.6 ; python_version < "3.12" \
+    --hash=sha256:0ab0a9c4ffb1a6d95ef519fe4247dba8eb6b18ad93999f76b7f657039acabd47 \
+    --hash=sha256:89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93
+numpy==2.5.5 ; python_version >= "3.12" \
+    --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507 \
+    --hash=sha256:824025655df929268bfe6b47ed91a00d14209a6f760847cf150be446829e1ce4 \
+    --hash=sha256:a0750f2156d53446caca85663d0b65d67214e1664b9050454a731ea1418d176a \
+    --hash=sha256:ae2b8285d0b4eed24739c3ca9ec0fa424a0247489c01e1d5fe2815a599e11d33
+protobuf==7.37.0 \
+    --hash=sha256:368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c \
+    --hash=sha256:b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7
+flatbuffers==26.12.11 \
+    --hash=sha256:d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pathvalidate==3.3.1 \
+    --hash=sha256:5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f

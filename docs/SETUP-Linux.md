@@ -12,7 +12,7 @@ Vorher prüfen, dass Port 8787 frei ist: `ss -ltn | grep 8787` (keine Ausgabe = 
 Debian 12 bringt nur Node 18 mit – zu alt (nötig: 22.18 oder neuer).
 
 ```bash
-apt-get update && apt-get install -y curl git ca-certificates
+apt-get update && apt-get install -y curl git ca-certificates python3-venv
 curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
 apt-get install -y nodejs
 node -v                                        # v26.…
@@ -93,7 +93,7 @@ cd /opt/kompass && npm run update
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
 Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert das Installieren (z. B. kein Internet), kommen sie zurück, und Kompass startet auch nach dem nächsten Neustart. Zwei Updates gleichzeitig gehen nicht; das zweite bricht mit „Es läuft schon ein Update“ ab. Muss der Rückweg den Datenstand von vor dem Update zurücklegen, läuft das mit den Rechten des Dienstnutzers (dem `data/` gehört), nicht als root.
 
-Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/piper.sh`: Piper von GitHub und die Stimme von Hugging Face, beides mit festem Prüfwert, nach `.piper/`). Klappt das nicht, läuft Kompass trotzdem und liest mit der Gerätestimme; das nächste Update versucht es erneut.
+Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/piper.sh`: Piper aus dem weitergeführten Projekt OHF-Voice/piper1-gpl als Python-Paket von PyPI und die Stimme von Hugging Face, alles mit festem Prüfwert, nach `.piper/`; braucht `python3-venv`). Klappt das nicht, läuft Kompass trotzdem und liest mit der Gerätestimme; das nächste Update versucht es erneut.
 
 **Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
 

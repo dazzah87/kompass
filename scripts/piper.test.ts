@@ -29,13 +29,31 @@ describe('npm run update → Vorlesestimme Eva (scripts/piper.sh)', () => {
   });
   it('schon eingerichtet ⇒ nichts laden', () => {
     const s = setup();
-    mkdirSync(join(s.root, '.piper', 'piper'), { recursive: true }); mkdirSync(join(s.root, '.piper', 'voices'));
-    writeFileSync(join(s.root, '.piper', 'piper', 'piper'), ''); chmodSync(join(s.root, '.piper', 'piper', 'piper'), 0o755);
+    mkdirSync(join(s.root, '.piper', 'venv', 'bin'), { recursive: true }); mkdirSync(join(s.root, '.piper', 'voices'));
+    writeFileSync(join(s.root, '.piper', 'venv', 'bin', 'python'), ''); chmodSync(join(s.root, '.piper', 'venv', 'bin', 'python'), 0o755);
     writeFileSync(join(s.root, '.piper', 'voices', 'de_DE-eva_k-x_low.onnx'), '');
-    writeFileSync(join(s.root, '.piper', 'stand'), '2023.11.14-2 de_DE-eva_k-x_low\n');
+    const py = spawnSync('python3', ['-c', 'import sys; print("%d.%d" % sys.version_info[:2])'], { encoding: 'utf8' }).stdout.trim();
+    writeFileSync(join(s.root, '.piper', 'stand'), `piper-tts 1.9.1 de_DE-eva_k-x_low py${py}\n`);
     const r = s.run();
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain('ist eingerichtet');
+    expect(s.curled()).toBe(false);
+  });
+  it('alte Fassung (rhasspy/piper) oder andere Python-Version ⇒ neu einrichten', () => {
+    const s = setup();
+    mkdirSync(join(s.root, '.piper', 'piper'), { recursive: true }); mkdirSync(join(s.root, '.piper', 'voices'));
+    writeFileSync(join(s.root, '.piper', 'stand'), '2023.11.14-2 de_DE-eva_k-x_low\n');
+    const r = s.run();
+    expect(r.out).not.toContain('ist eingerichtet');
+    expect(s.curled()).toBe(true);
+    expect(existsSync(join(s.root, '.piper', 'piper'))).toBe(true); // bisherige Fassung bleibt, bis die neue fertig ist
+  });
+  it('Python ohne venv (Debian: python3-venv fehlt) ⇒ klarer Hinweis, nichts geladen', () => {
+    const s = setup();
+    writeFileSync(join(s.root, 'bin', 'python3'), '#!/usr/bin/env bash\nexit 1\n'); chmodSync(join(s.root, 'bin', 'python3'), 0o755);
+    const r = s.run();
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('python3-venv');
     expect(s.curled()).toBe(false);
   });
   it('Prüfwert passt nicht ⇒ Fehler, nichts übernommen, keine Reste', () => {

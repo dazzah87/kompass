@@ -1,7 +1,7 @@
 // Sicherung an einem zweiten Ort (z. B. iCloud Drive, USB-Stick): db.json + Fotos, je Tag eine Datei, stündlich aufgefrischt, verschlüsselt (AES-256-GCM, Schlüssel per scrypt
 // aus BACKUP_PASSWORD, Werte nach OWASP; ältere Dateien mit schwächeren Werten bleiben lesbar). Stirbt die Festplatte des Macs, bleiben die Familiendaten erhalten. Ohne BACKUP_DIR: aus.
 // Wiederherstellen: npm run restore -- <datei>   (server/restore-cli.ts)
-import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pack } from './bundle.ts';
@@ -80,6 +80,9 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     // Mit den Personenfotos (data/photos/ neben db.json) – sonst wären sie bei einem Plattenschaden weg
     const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos'), keyText(dirname(dbFile))));
     await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
+    // Gruppe darf lesen (Abholen durch einen anderen Rechner, Gruppe „kompass-sicherung“ – scripts/install-linux-service.sh).
+    // Ausdrücklich setzen: die UMask des Dienstes (0077) nähme das Leserecht beim Anlegen sonst wieder weg. Inhalt ist verschlüsselt.
+    await chmod(tmp, 0o640);
     await rename(tmp, file);
     await pruneOld(cfg.dir, now);
     lastError = null;

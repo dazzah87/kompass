@@ -106,13 +106,25 @@ BACKUP_DIR=/srv/kompass-sicherung              # vorher: mkdir -p /srv/kompass-s
 BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
 ```
 
-Danach `npm run service:install`. Der Ordner liegt noch auf demselben Server – also von dort regelmäßig wegholen, z. B. am Mac (Terminal, einmal `crontab -e`):
+Danach `npm run service:install`. Das gibt den Ordner dem Dienst (schreiben) und der Gruppe `kompass-sicherung` (nur lesen).
+Der Ordner liegt noch auf demselben Server – also von dort regelmäßig wegholen. Dafür einmal einen eigenen Nutzer `sicherung` anlegen, der nur diesen Ordner lesen darf:
 
 ```bash
-0 9 * * * rsync -a sicherung@seedbox:/srv/kompass-sicherung/ "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
+useradd --create-home --shell /bin/sh --groups kompass-sicherung sicherung
+command -v rrsync                              # muss einen Pfad zeigen (gehört zu rsync)
+install -d -m 700 -o sicherung -g sicherung /home/sicherung/.ssh
+# den öffentlichen Schlüssel des Mac (Inhalt von ~/.ssh/id_ed25519.pub) hinter „restrict “ einsetzen:
+echo 'command="rrsync -ro /srv/kompass-sicherung",restrict ssh-ed25519 AAAA… mac' > /home/sicherung/.ssh/authorized_keys
+chown sicherung: /home/sicherung/.ssh/authorized_keys && chmod 600 /home/sicherung/.ssh/authorized_keys
 ```
 
-`sicherung` ist ein eigener Nutzer auf dem Server, der den Ordner nur lesen darf – nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+Am Mac (Terminal, einmal `crontab -e`), täglich um 9 Uhr in die iCloud:
+
+```bash
+0 9 * * * rsync -a sicherung@seedbox: "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
+```
+
+`rrsync -ro` erlaubt dem Schlüssel nur das Lesen genau dieses Ordners – kein Anmelden, kein Schreiben. Bewusst nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
 
 ## Notfall – kurz
 

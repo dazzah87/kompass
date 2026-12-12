@@ -1,6 +1,6 @@
 // Sicherung am zweiten Ort (verschlüsselt) und Zurückspielen – inkl. vollständigem Rückspiel-Test.
 import { createCipheriv, randomBytes, scryptSync } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +68,13 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     expect(await offsiteBackup(f)).toBe(first); // nach über einer Stunde: dieselbe Tagesdatei aufgefrischt
     const file = join(target, readdirSync(target)[0] ?? '');
     expect(readFileSync(file).subarray(0, 8).toString()).toBe('KOMPASS2');
+    // Gruppe darf lesen (Abholen von einem anderen Rechner), auch unter der strengen UMask des Dienstes
+    const mask = process.umask(0o077);
+    try {
+      utimesSync(first, hoursAgo, hoursAgo);
+      await offsiteBackup(f);
+    } finally { process.umask(mask); }
+    expect(statSync(file).mode & 0o777).toBe(0o640);
     for (let d = 1; d <= 40; d++) await offsiteBackup(f, new Date(2027, 0, d, 12));
     expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);
     expect(offsiteStatus()).toMatchObject({ configured: true, lastError: null });

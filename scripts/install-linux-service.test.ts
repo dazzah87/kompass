@@ -1,7 +1,7 @@
 // Linux-Dienst (systemd): Unit-Datei mit Haertung, nur lokal lauschen, schreiben nur in data/.
 // root, systemctl, useradd usw. sind nachgestellt; die Unit landet in einem Temp-Ordner.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -34,7 +34,7 @@ beforeEach(() => {
   copyFileSync(join(import.meta.dirname, 'rotate-log.sh'), join(work, 'scripts', 'rotate-log.sh'));
   // „root“ sein; alles, was das System verändert, wird nur mitprotokolliert
   exe(join(root, 'bin', 'id'), '[ "$1" = "-gn" ] && { echo kompass; exit 0; }; echo 0');
-  for (const cmd of ['useradd', 'runuser', 'chown']) exe(join(root, 'bin', cmd), `echo "${cmd} $*" >> "${join(root, 'calls')}"; exit 0`);
+  for (const cmd of ['useradd', 'groupadd', 'runuser', 'chown', 'chgrp']) exe(join(root, 'bin', cmd), `echo "${cmd} $*" >> "${join(root, 'calls')}"; exit 0`);
   systemd(true);
   // Node liegt (wie empfohlen) systemweit – hier im Temp-Ordner, egal wo das echte Node des Testlaufs liegt
   exe(join(root, 'bin', 'node'), `exec "${process.execPath}" "$@"`);
@@ -80,6 +80,19 @@ describe('npm run service:install (Linux)', () => {
     writeFileSync(join(work, '.env'), `BACKUP_DIR=${backup}\n`);
     expect(run().code).toBe(0);
     expect(unit()).toMatch(new RegExp(`^ReadWritePaths=${join(work, 'data')} -${backup}$`, 'm')); // „-“: fehlt der Ordner später, startet Kompass trotzdem (Hinweis statt Ausfall)
+  });
+
+  it('BACKUP_DIR: Dienst schreibt, Gruppe „kompass-sicherung“ darf lesen (Abholen von einem anderen Rechner)', () => {
+    const backup = join(root, 'sicherung'); mkdirSync(backup);
+    writeFileSync(join(backup, 'kompass-2026-12-01.json.enc'), 'x', { mode: 0o600 });
+    writeFileSync(join(work, '.env'), `BACKUP_DIR=${backup}\n`);
+    const r = run();
+    expect(r.code, r.out).toBe(0);
+    expect(r.calls).toContain('groupadd --system kompass-sicherung');
+    expect(r.calls).toContain(`chown kompass:kompass-sicherung ${backup}`);
+    expect(statSync(backup).mode & 0o7777).toBe(0o2750);
+    expect(r.calls).toContain(`chgrp kompass-sicherung ${join(backup, 'kompass-2026-12-01.json.enc')}`);
+    expect(statSync(join(backup, 'kompass-2026-12-01.json.enc')).mode & 0o777).toBe(0o640);
   });
 
   it('BACKUP_DIR fehlt oder ist relativ ⇒ klare Meldung, kein Dienst', () => {

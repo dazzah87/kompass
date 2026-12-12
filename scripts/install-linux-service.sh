@@ -113,7 +113,14 @@ id -u "$RUN_USER" >/dev/null 2>&1 || {
   echo "Nutzer „$RUN_USER“ für den Dienst angelegt."
 }
 own_data
-[ -n "$BACKUP" ] && chown "$RUN_USER:" "$BACKUP"
+# Sicherungsordner: der Dienst schreibt, die Gruppe „kompass-sicherung“ darf nur lesen – z. B. der Nutzer „sicherung“, über den
+# ein anderer Rechner die (verschlüsselten) Dateien abholt (docs/SETUP-Linux.md). setgid: neue Dateien erben die Gruppe.
+# Dateien darin fasst root bewusst nicht an: der Dienst könnte sie gegen Verknüpfungen auf Systemdateien tauschen.
+# Ältere Dateien bekommen die Leserechte, sobald die Sicherung sie neu schreibt.
+if [ -n "$BACKUP" ]; then
+  getent group kompass-sicherung >/dev/null || groupadd --system kompass-sicherung
+  chown "$RUN_USER:kompass-sicherung" "$BACKUP"; chmod 2750 "$BACKUP"
+fi
 # .env enthält Geheimnisse: nur root schreibt, der Dienst liest
 [ -f .env ] && { chown "root:$(id -gn "$RUN_USER")" .env; chmod 640 .env; }
 runuser -u "$RUN_USER" -- test -r server/index.ts \

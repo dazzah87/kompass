@@ -67,7 +67,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
         <span className="kid-face"><Face member={member} /></span>
         <div className="grow">
           <h2>Mein Tag</h2>
-          <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? <>Alles geschafft! <span aria-hidden>🎉</span></> : `Noch ${open} von ${todos.length}`}</div>
+          <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? <>Alles geschafft! <span aria-hidden>🎉</span></> : `Noch ${open} ${open === 1 ? 'Aufgabe' : 'Aufgaben'}`}</div>
         </div>
         <div className="kid-stars">
           <span className="sr-only">{head.say}</span>

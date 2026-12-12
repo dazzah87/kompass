@@ -88,8 +88,9 @@ export function periodLabel(view: CalView, anchor: Date, short = false): string 
   if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
   if (view === 'day') return fmt(anchor, short ? 'EE d.M.' : 'EEEE, d. MMMM');
   const [a, b] = ends(periodDays(view, anchor), anchor);
-  const f = short ? 'd.M.' : 'd. MMM';
-  return `${fmt(a, f)}${short ? '–' : ' – '}${fmt(b, f)}`;
+  // iPhone/schmales iPad im selben Monat: „7.–13.12.“ statt „7.12.–13.12.“ – lässt Luft neben den Pfeilen
+  if (short) return `${fmt(a, a.getMonth() === b.getMonth() ? 'd.' : 'd.M.')}–${fmt(b, 'd.M.')}`;
+  return `${fmt(a, 'd. MMM')} – ${fmt(b, 'd. MMM')}`;
 }
 
 /** Beschriftung in der Kopfzeile: Zeitraum, bei Tag/Woche/2 Wochen auf Wunsch mit Kalenderwoche dahinter */

@@ -28,6 +28,8 @@
 .item .meta > span { white-space: nowrap; }
 .item .meta .who { display: inline-flex; align-items: center; gap: var(--space-xs); } /* Person: Bild (Foto, sonst Symbol) + Name */
 .item .meta .who .avatar { border-width: 1px; }
+/* Kleine Punkte neben dem Namen: Kürzel wären unter 10 px unlesbar – Farbe (oder Foto/Symbol) reicht, der Name steht daneben */
+:is(.item .meta .who, .ag-who) .avatar .initial { display: none; }
 /* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
 .item-wrap { position: relative; margin-bottom: var(--space-sm); }
 .item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform var(--dur) var(--ease); }

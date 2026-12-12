@@ -32,7 +32,8 @@ export function Header({ online }: { online: boolean }) {
         </div>
         {view === 'calendar' || view === 'school'
           ? <CalendarControls />
-          : <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
+          // Einstellungen: kein Datum – es sagt dort nichts
+          : view !== 'settings' && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}

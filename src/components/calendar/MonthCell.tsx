@@ -3,7 +3,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventColor, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
-import { glueSymbol } from '../../lib/titles';
+import { splitSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
 import { ClashMark } from './ClashMark';
@@ -76,10 +76,17 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
             <Badges e={e} members={members} size={14} max={2} inline />
           </span>
-          <span className="mtt">{glueSymbol(e.title)}</span>
+          <span className="mtt"><Title text={e.title} /></span>
         </button>
       ))}
       {visible.length < events.length && <span className={`mmore${shown === 0 && !lines ? ' top' : ''}`}>+{events.length - visible.length}</span>}
     </div>
   );
+}
+
+/** Titel mit Symbol vorn: Symbol samt geschützter Leerstelle in eigenem Element, das Wort danach trennt normal */
+function Title({ text }: { text: string }) {
+  const parts = splitSymbol(text);
+  if (!parts) return <>{text}</>;
+  return <><span className="sym">{parts[0]}{'\u00A0'}</span>{parts[1]}</>;
 }

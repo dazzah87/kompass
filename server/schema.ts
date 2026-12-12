@@ -9,7 +9,7 @@ import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-export const DB_VERSION = 56;
+export const DB_VERSION = 57;
 
 export interface Session {
   id: string;
@@ -64,12 +64,18 @@ export interface Db {
   contacts: Contact[];
   /** Wann ein abschaltbarer Bereich zuletzt benutzt wurde (Tag) – nach vier Wochen ohne blendet Kompass ihn aus (server/featureUse.ts) */
   featureUse: FeatureUse;
+  /** Bereich „Home“: Verbindung zu Sonos und Home Connect (Zugangsdaten verschlüsselt wie bei den Kalendern, server/home/links.ts) */
+  home: HomeLinks;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
 
 /** sessionId: Anmeldung des Geraets – endet sie (Abmelden, Passwortwechsel, Ablauf), endet auch die Erinnerung */
 export interface PushSub { id: string; userId: string; sessionId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
+
+/** Verbindung zu einem Dienst im Bereich „Home“. `secret`: Tokens (in db.json verschlüsselt); `householdId`: Sonos-Haushalt */
+export interface HomeLink { secret: SyncAccountPrivate['secret']; connectedAt: string; householdId: string | null }
+export interface HomeLinks { sonos: HomeLink | null; homeConnect: HomeLink | null }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
 export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
@@ -113,6 +119,7 @@ export function seed(): Db {
     geoCache: {},
     remindersCheckedAt: null,
     featureUse: {},
+    home: { sonos: null, homeConnect: null },
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),

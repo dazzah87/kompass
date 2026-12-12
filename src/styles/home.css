@@ -1,12 +1,14 @@
 /* Bereich „Home“ (src/components/home): Musik links, Haushalt rechts; am iPhone untereinander.
    Safari 16: nur Grid/Flex, keine Verschachtelung, Füllung des Reglers über --fill (kein progress()/attr()). */
 .home { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-lg); }
-.home-preview { margin: 0; align-self: flex-start; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--soft); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.home-note { margin: 0; align-self: flex-start; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--soft); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
 
 
 .home-music { gap: var(--space-xl); }
 .home-music .card-head, .home-devices .card-head { margin-bottom: 0; }
+.home-room { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-vol-hint { margin: 0; font-size: var(--fs-sm); }
 
 .home-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); min-width: 0; }
 .home-now-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: var(--space-hair); }
@@ -41,6 +43,8 @@
 .home-app { display: flex; gap: var(--space-md); padding: var(--space-md); border-radius: var(--radius-md); background: var(--app); }
 .home-app-ico { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--muted); }
 .home-app.running .home-app-ico { background: color-mix(in srgb, var(--info) 16%, var(--app)); color: var(--info); }
+.home-app.error .home-app-ico, .home-app.action .home-app-ico { background: color-mix(in srgb, var(--clash) 18%, var(--app)); color: var(--clash); }
+.home-app.offline { opacity: 0.7; }
 .home-app.done .home-app-ico { background: color-mix(in srgb, var(--ok) 18%, var(--app)); color: var(--ok); }
 .home-app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
 .home-app-left { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-md); }

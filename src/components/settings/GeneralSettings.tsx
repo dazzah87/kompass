@@ -5,6 +5,7 @@ import { useSaveSettings } from '../../hooks';
 import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
+import { HomeSettings } from './HomeSettings';
 
 /** Zusatz, wenn Kompass den Bereich ausgeblendet hat (vier Wochen ungenutzt, shared/featureUse.ts) */
 const withHidden = (hint: string, day: string | undefined) =>
@@ -36,6 +37,8 @@ export function GeneralSettings() {
         <SetRow title="Urlaubsansicht" hint={withHidden("Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen", s.autoHidden.vacation)}><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
         <SetRow title="Home" hint="Musik (Sonos, Radio) steuern und sehen, wie lange Waschmaschine und Trockner noch laufen"><Switch on={s.features.home} onChange={(v) => save.mutate({ features: { home: v } })} label="Home" /></SetRow>
       </Card>
+
+      {s.features.home && <HomeSettings />}
 
       <Card title="Wetter">
         <SetRow title="Wetter anzeigen" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>

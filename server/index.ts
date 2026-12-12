@@ -38,6 +38,8 @@ const { startPolling } = await import('./sync/service.ts');
 startPolling();
 const { startReminders } = await import('./push/service.ts');
 startReminders();
+const { ensureHomeConnect } = await import('./home/homeConnect.ts');
+ensureHomeConnect(); // Bereich „Home“: Waschmaschine/Trockner live, wenn eingeschaltet und verbunden
 const port = Number(process.env.PORT ?? 8787);
 
 const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.0.0.0' }, (i) => {

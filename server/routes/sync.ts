@@ -14,7 +14,7 @@ import { withoutSource } from '../../shared/eventPeople.ts';
 
 /** Zwei-Wege-Sync: Konten verbinden (OAuth / CalDAV) und verwalten. Termine schreiben: syncEvents.ts */
 
-const origin = (c: Context) => {
+export const origin = (c: Context) => {
   const proto = c.req.header('x-forwarded-proto') ?? new URL(c.req.url).protocol.replace(':', '');
   return `${proto}://${c.req.header('x-forwarded-host') ?? c.req.header('host') ?? new URL(c.req.url).host}`;
 };

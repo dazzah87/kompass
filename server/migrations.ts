@@ -152,6 +152,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const todos = (db.settings as { todos?: Record<string, unknown> } | undefined)?.todos;
     if (todos && typeof todos === 'object') delete todos.voice;
   },
+  // Bereich „Home“ (Sonos, Home Connect): Schalter settings.features.home (normalizeSettings, Standard aus) und
+  // Verbindungen db.home (unten leer angelegt)
+  56: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -173,6 +176,7 @@ export function migrate(raw: Old): Db {
   db.eventPeople ??= {};
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
+  db.home ??= { sonos: null, homeConnect: null };
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);

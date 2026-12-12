@@ -16,7 +16,7 @@ export const IPHONE = { width: 390, height: 844 };
  *  Uhr im Browser: heute 12:00, läuft von dort normal weiter – kein Test hängt von der Tageszeit ab
  *  (abends ginge z. B. ein neuer Termin über Mitternacht). Tests mit eigener Uhr stellen sie selbst. */
 /** Uhrzeit im Browser beim Start jedes Tests (heute 12:00) */
-/** Schalter „Erweitert“ an (Konto und Verwaltung des Verwalters), solange der Test ihn nicht selbst umlegt */
+/** Schalter „Erweitert“ an (Verwaltung des Verwalters), solange der Test ihn nicht selbst umlegt */
 export const erweitert = (page: Page) => page.addInitScript(() => { if (localStorage.getItem('pk.advanced') === null) localStorage.setItem('pk.advanced', '1'); });
 /** Heute 12:00 in der Zone der Tests (playwright.config.ts stellt TZ für Testlauf, Server und Browser gleich) */
 export const noon = () => new Date(new Date().setHours(12, 0, 0, 0));

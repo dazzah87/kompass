@@ -22,6 +22,7 @@ test.describe('Altes Safari ohne popover', () => {
     });
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     const sw = page.getByRole('switch', { name: 'Wetter anzeigen' });
     if (!(await sw.isChecked())) await sw.click();
     await expect(sw).toBeChecked();
@@ -55,6 +56,7 @@ test.describe('Menü-Knöpfe mit natürlichem popover', () => {
   test('Nochmal auf den Knopf tippen klappt Wetter und „Neu“ wieder zu', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     const sw = page.getByRole('switch', { name: 'Wetter anzeigen' });
     if (!(await sw.isChecked())) await sw.click();
     await expect(sw).toBeChecked();

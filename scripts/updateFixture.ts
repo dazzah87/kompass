@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const SCRIPT = join(import.meta.dirname, 'update.sh');
+const BUILD = join(import.meta.dirname, 'build.sh');
 export const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).trim();
 const exe = (file: string, body: string) => { writeFileSync(file, `#!/usr/bin/env bash\n${body}\n`); chmodSync(file, 0o755); };
 
@@ -23,8 +24,14 @@ export function setupUpdate() {
     '[ "$1" = "ci" ] && [ -f MIGRATES ] && { mkdir -p data/backups; t=$(date +%s); touch "data/backups/vor-update-v26-$(( t * 1000 + 1900 )).json" "data/backups/vor-update-v25-$(( t * 1000 + 1500 )).json"; }',
     '[ "$1 $2" = "run build:ui" ] && [ -f BUILD_FAILS ] && { echo "Fehler beim Bauen" >&2; exit 1; }; exit 0',
   ].join('\n'));
-  // runuser (nur als root): protokolliert Nutzer und Datei der zurückgespielten Kopie
-  exe(join(root, 'bin', 'runuser'), 'echo "$2 $6" >> "$HOME/restored-as"');
+  // runuser (nur als root): Bauen (… -- env …) läuft weiter und wird mit Nutzer protokolliert;
+  // sonst protokolliert es Nutzer und Datei der zurückgespielten Kopie
+  exe(join(root, 'bin', 'runuser'), [
+    'if [ "$3 $4" = "-- env" ]; then u="$2"; shift 4; [ "$1" = -i ] && shift; while [ "${1#*=}" != "$1" ]; do shift; done; echo "$u $*" >> "$HOME/build-as"; exec "$@"; fi',
+    'echo "$2 $6" >> "$HOME/restored-as"',
+  ].join('\n'));
+  // Nutzer anlegen und Besitz ändern (scripts/build.sh als root): nur protokollieren
+  for (const cmd of ['useradd', 'chown']) exe(join(root, 'bin', cmd), `echo "${cmd} $*" >> "$HOME/system-calls"`);
   // curl (/api/health): antwortet nicht, wenn NO_START im Stand liegt; mit SAVE_FAILS wie der Server bei voller
   // Platte (503, ok:false – curl -f gäbe dann nichts aus); sonst „gerade gestartet“
   exe(join(root, 'bin', 'curl'), `[ -f NO_START ] && exit 7; case " $* " in *" -f"*) [ -f SAVE_FAILS ] && exit 22;; esac; ok=true; [ -f SAVE_FAILS ] && ok=false; printf '{"ok":%s,"startedAt":"%s"}' "$ok" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"`);
@@ -33,6 +40,7 @@ export function setupUpdate() {
   const dev = join(root, 'dev');
   mkdirSync(join(dev, 'scripts'));
   copyFileSync(SCRIPT, join(dev, 'scripts', 'update.sh'));
+  copyFileSync(BUILD, join(dev, 'scripts', 'build.sh'));
   exe(join(dev, 'scripts', 'service.sh'), 'exit 0');
   writeFileSync(join(dev, '.gitignore'), 'data/\nnode_modules/\n.update/\n');
   git(dev, 'checkout', '-qb', 'main'); git(dev, 'add', '-A'); git(dev, 'commit', '-qm', 'start'); git(dev, 'push', '-q', 'origin', 'main');
@@ -50,7 +58,7 @@ export function setupUpdate() {
   const update = (uid = '1000', timeout?: number, dataOwner?: string) => {
     const r = spawnSync('bash', ['scripts/update.sh'], {
       cwd: work, encoding: 'utf8', timeout,
-      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), KOMPASS_TEST_OWNER: 'root', ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };

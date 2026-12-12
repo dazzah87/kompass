@@ -106,7 +106,7 @@ NODE="$(command -v node)" || { echo "Node.js fehlt – Anleitung: docs/SETUP-Lin
 NODE_REAL="$(realpath -e "$NODE")"
 hidden_home "$NODE_REAL" && { echo "✘ Node.js liegt unter /home oder /root ($NODE_REAL, z. B. über nvm) – das sieht der Dienst nicht. Node systemweit installieren (docs/SETUP-Linux.md, Schritt 1)."; exit 1; }
 check_paths
-[ -f dist/index.html ] || npm run build
+[ -f dist/index.html ] || bash scripts/build.sh # als Nutzer „kompass-bau“, nicht als root
 
 id -u "$RUN_USER" >/dev/null 2>&1 || {
   useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$RUN_USER"

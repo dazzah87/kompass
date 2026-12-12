@@ -10,10 +10,10 @@ import { Card, Seg, SetRow } from './common';
 const withHidden = (hint: string, day: string | undefined) =>
   day ? `${hint} · Ausgeblendet am ${Number(day.slice(8))}.${Number(day.slice(5, 7))}., weil ihn vier Wochen niemand benutzt hat` : hint;
 
-/** Reiter „Allgemein“: Familienname; welche Bereiche es gibt (Funktionen); (Uhr, Rueckkehr: Reiter „Anzeige“)
+/** Reiter „Funktionen“: welche Bereiche es gibt, dazu das Wetter (Familienname: Reiter „Familie“; Uhr, Rueckkehr: Reiter „Anzeige“)
  *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
  *  Jede Aenderung wird sofort gespeichert. */
-export function GeneralSettings() {
+export function FeaturesSettings() {
   const { settings: s } = useApp();
   const save = useSaveSettings();
   const [q, setQ] = useState('');
@@ -22,11 +22,6 @@ export function GeneralSettings() {
 
   return (
     <>
-      <Card title="Familienname">
-        <div className="field"><label htmlFor="fn">Name der Familie (oben im Kalender)</label>
-          <input id="fn" key={s.familyName} defaultValue={s.familyName} maxLength={40} onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })} /></div>
-      </Card>
-
       <Card title="Funktionen" hint="Was es in Kompass gibt. Der Kalender ist immer da. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert. Was vier Wochen niemand öffnet, schaltet Kompass von selbst aus.">
         <SetRow title="Aufgaben" hint={s.features.chores ? 'Die Tafel mit einer Spalte je Person, dazu „Mein Tag“ für die Kinder' : 'Aus – Aufgaben bleiben gespeichert, ohne Erinnerung; „Mein Tag“ ist mit aus'}><Switch on={s.features.chores} onChange={(v) => save.mutate({ features: { chores: v } })} label="Aufgaben" /></SetRow>
         <SetRow title="Listen" hint={s.features.lists ? 'To-Do und Einkauf – Dinge, die nicht an einer Person hängen' : 'Aus – Einträge bleiben gespeichert, ohne Erinnerung'}><Switch on={s.features.lists} onChange={(v) => save.mutate({ features: { lists: v } })} label="Listen" /></SetRow>

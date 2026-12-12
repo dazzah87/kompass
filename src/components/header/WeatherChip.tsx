@@ -8,7 +8,7 @@ import { Popover } from '../overlays';
 /** Aktuelles Wetter; Tippen zeigt die Vorhersage. */
 export function WeatherChip() {
   const { settings } = useApp();
-  // Wetter aus (Einstellungen → Allgemein): kein Abruf bei Open-Meteo
+  // Wetter aus (Einstellungen → Funktionen): kein Abruf bei Open-Meteo
   const on = settings.features.weather;
   const w = useWeather(on ? settings.location.lat : undefined, on ? settings.location.lon : undefined, settings.tempUnit);
   const pop = usePopoverAnchor();

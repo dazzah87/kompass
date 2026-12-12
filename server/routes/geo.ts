@@ -1,11 +1,20 @@
 // API: Karte im Termin – Ort nachschlagen und Kartenbilder (über den eigenen Server, siehe server/geo.ts).
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { geocodable } from '../../shared/geo.ts';
 import type { Env } from '../auth.ts';
 import { geocode, tile } from '../geo.ts';
 import { getDb } from '../store.ts';
 import { f, query } from '../validate.ts';
 import { bad } from './util.ts';
+
+/** Karte nicht erreichbar: Grund ins Protokoll (gesperrt von OpenStreetMap? Platte voll?), aber nur bei neuem Grund */
+let lastWhy = '';
+function unreachable(c: Context<Env>, what: string, e: unknown) {
+  const why = `${what}: ${e instanceof Error ? e.message : String(e)}`;
+  if (why !== lastWhy) console.warn('[karte]', why);
+  lastWhy = why;
+  return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);
+}
 
 export const geoRoutes = new Hono<Env>()
   /** Ort → {lat, lon}; nicht gefunden oder Karte aus ⇒ {lat: null, lon: null} */
@@ -16,8 +25,8 @@ export const geoRoutes = new Hono<Env>()
     try {
       const p = await geocode(q);
       return c.json(p ?? { lat: null, lon: null });
-    } catch {
-      return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);
+    } catch (e) {
+      return unreachable(c, 'Ort', e);
     }
   })
   .get('/geo/tile/:z/:x/:y', async (c) => {
@@ -27,7 +36,7 @@ export const geoRoutes = new Hono<Env>()
       const t = await tile(z, x, y);
       if (!t) return bad(c, 'Ungültige Kachel');
       return c.body(new Uint8Array(t.data), 200, { 'Content-Type': t.type, 'Cache-Control': 'private, max-age=604800' });
-    } catch {
-      return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);
+    } catch (e) {
+      return unreachable(c, 'Kachel', e);
     }
   });

@@ -88,6 +88,8 @@ describe('Fehlertexte', async () => {
     // Programmfehler bleiben sichtbar statt als Netzfehler zu verschwinden
     expect(errorText(new TypeError("Cannot read properties of undefined (reading 'id')"))).toMatch(/Cannot read properties/);
     expect(errorText(Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }))).toMatch(/nicht erreichbar/);
+    // Programmfehler bzw. kaputte Adresse vom Anbieter: Text bleiben, nicht als Netzausfall tarnen
+    expect(errorText(Object.assign(new TypeError('Invalid URL'), { code: 'ERR_INVALID_URL' }))).toBe('Invalid URL');
     expect(errorText(new SyncError('Bitte neu anmelden', 401, true))).toBe('Bitte neu anmelden');
   });
   it('„neuer Versuch in 1 Minute“ nur beim Abgleich, der wirklich jede Minute läuft', () => {

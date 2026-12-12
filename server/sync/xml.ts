@@ -6,12 +6,15 @@ export interface DavResponse<K extends string = string> { href: string; props: R
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
+/** Zeichen zur Nummer; ungültige (z. B. &#x110000;) bleiben als Text stehen, statt den ganzen Abgleich abzubrechen */
+const codePoint = (n: number, raw: string) => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : raw);
+
 /** Text eines Elements: CDATA auspacken, Entities dekodieren */
 export function decode(raw: string): string {
   return raw
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, c: string) => c.replace(/&/g, '&amp;')) // CDATA-Inhalt unveraendert lassen
     .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) =>
-      e.startsWith('#') ? String.fromCodePoint(e.charAt(1).toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITIES[e] ?? m)
+      e.startsWith('#') ? codePoint(e.charAt(1).toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)), m) : ENTITIES[e] ?? m)
     .trim();
 }
 

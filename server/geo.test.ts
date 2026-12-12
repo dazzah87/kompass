@@ -63,7 +63,10 @@ describe('Ort nachschlagen', () => {
     await t.call('GET', '/geo?q=Nirgendwo%20123', { cookie: admin });
     expect(calls).toHaveLength(1);
     mode = 'down';
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect((await t.call('GET', '/geo?q=Anderswo', { cookie: admin })).status).toBe(502);
+    expect(warn).toHaveBeenCalledWith('[karte]', expect.stringMatching(/^Ort: /)); // Grund im Protokoll, nicht still
+    warn.mockRestore();
     mode = 'ok';
     expect((await t.call('GET', '/geo?q=Anderswo', { cookie: admin })).json.lat).toBe(52.5163);
   });

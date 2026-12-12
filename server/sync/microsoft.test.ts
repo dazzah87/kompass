@@ -51,9 +51,9 @@ describe('Outlook: Kalenderliste', () => {
 
 describe('Outlook: Termine lesen', () => {
   it('blättert über @odata.nextLink, lässt Abgesagtes weg, fragt in UTC', async () => {
-    const calls = fakeGraph((url) => (url.startsWith('https://graph.microsoft.com/next')
+    const calls = fakeGraph((url) => (url.startsWith('https://graph.microsoft.com/v1.0/next')
       ? json({ value: [ev('b'), ev('x', { isCancelled: true })] })
-      : json({ value: [ev('a', { type: 'occurrence', seriesMasterId: 's1' })], '@odata.nextLink': 'https://graph.microsoft.com/next?page=2' })));
+      : json({ value: [ev('a', { type: 'occurrence', seriesMasterId: 's1' })], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/next?page=2' })));
     const list = await microsoft.list(acc, 'cal/1', new Date('2026-12-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z'));
     expect(list.map((e) => e.id)).toEqual(['a', 'b']);
     expect(list.problem).toBeUndefined();
@@ -64,10 +64,16 @@ describe('Outlook: Termine lesen', () => {
   });
 
   it('höchstens 10 Seiten, auch wenn Graph endlos weiterverweist', async () => {
-    const calls = fakeGraph(() => json({ value: [], '@odata.nextLink': 'https://graph.microsoft.com/next' }));
+    const calls = fakeGraph(() => json({ value: [], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/next' }));
     const list = await microsoft.list(acc, 'c1', new Date(0), new Date(1));
     expect(calls).toHaveLength(10);
     expect(list.problem).toMatch(/zu groß/); // nicht still abgeschnitten: steht dann am Konto
+  });
+
+  it('folgt keiner Folgeseite außerhalb von Microsoft Graph (Zugangsschlüssel bliebe sonst nicht bei Microsoft)', async () => {
+    const calls = fakeGraph(() => json({ value: [ev('a')], '@odata.nextLink': 'https://fremd.invalid/v1.0/next' }));
+    await expect(microsoft.list(acc, 'c1', new Date(0), new Date(1))).rejects.toThrow(/Folgeseite/);
+    expect(calls).toHaveLength(1);
   });
 });
 

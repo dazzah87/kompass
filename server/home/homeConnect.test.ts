@@ -31,6 +31,37 @@ describe('Home Connect', () => {
   });
   afterEach(() => { forgetHomeConnect(); vi.unstubAllGlobals(); });
 
+  it('„Home“ ausgeschaltet ⇒ der laufende Ereignis-Strom endet beim nächsten Lebenszeichen', async () => {
+    const s = stream();
+    let cancelled = false;
+    const body = s.res.body!;
+    const res = new Response(new ReadableStream({ pull: async (c) => { const r = await reader.read(); if (r.done) c.close(); else c.enqueue(r.value); }, cancel: () => { cancelled = true; } }), { status: 200 });
+    const reader = body.getReader();
+    const seen = fakeFetch([[/GET .*\/homeappliances$/, ok({ data: { homeappliances: [] } })], [/GET .*\/events$/, () => res]]);
+    ensureHomeConnect();
+    await until(() => seen.some((x) => x.url.endsWith('/events')));
+    getDb().settings.features.home = false;
+    s.send('event: KEEP-ALIVE\ndata: \n\n');
+    await until(() => cancelled);
+  });
+
+  it('Zugang abgelehnt ⇒ fragt erst nach neuem Verbinden wieder beim Anbieter an (nicht bei jedem Abruf der App)', async () => {
+    setLink('homeconnect', { secret: { accessToken: 'alt', refreshToken: 'r', expiresAt: Date.now() - 1000 }, connectedAt: '2026-12-12T10:00:00Z', householdId: null });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const seen = fakeFetch([[/^POST /, ok({ error: 'invalid_grant' }, 400)], [/GET .*\/homeappliances$/, ok({ error: { key: 'invalid_token' } }, 401)]]);
+    ensureHomeConnect();
+    await until(() => homeConnectError() !== null);
+    const calls = seen.length;
+    for (let i = 0; i < 3; i++) ensureHomeConnect();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(seen.length).toBe(calls);
+    expect(homeConnectError()).toMatch(/neu verbinden/);
+    forgetHomeConnect(); // neu verbunden ⇒ wieder erlaubt
+    ensureHomeConnect();
+    await until(() => seen.length > calls);
+    warn.mockRestore();
+  });
+
   it('lädt Waschmaschine und Trockner und folgt dem Ereignis-Strom', async () => {
     const s = stream();
     const seen = fakeFetch([

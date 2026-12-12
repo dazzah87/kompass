@@ -87,7 +87,10 @@ export const microsoft: Adapter = {
     for (let i = 0; url && i < 10; i++) {
       const r: { value: GraphEvent[]; '@odata.nextLink'?: string } = await api(url, accessToken(acc), { headers: { Prefer: 'outlook.timezone="UTC"' } });
       out.push(...r.value.map(fromGraph).filter((e): e is RemoteEvent => e !== null));
-      url = r['@odata.nextLink'];
+      // Nächste Seite nur bei Microsoft holen – sonst ginge der Zugangsschlüssel an eine fremde Adresse
+      const next = r['@odata.nextLink'];
+      if (next && !next.startsWith(`${BASE}/`)) throw new SyncError('Unerwartete Folgeseite von Microsoft', 502);
+      url = next;
     }
     // Nach 10 Seiten noch mehr da: nicht still abschneiden, sondern am Konto melden
     return withProblem(out, url ? FEED_TRUNCATED : null);

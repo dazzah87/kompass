@@ -79,11 +79,17 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     const tmp = `${file}.tmp`;
     // Mit den Personenfotos (data/photos/ neben db.json) – sonst wären sie bei einem Plattenschaden weg
     const plain = Buffer.from(pack(await readFile(dbFile, 'utf8'), join(dirname(dbFile), 'photos'), keyText(dirname(dbFile))));
-    await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
-    // Gruppe darf lesen (Abholen durch einen anderen Rechner, Gruppe „kompass-sicherung“ – scripts/install-linux-service.sh).
-    // Ausdrücklich setzen: die UMask des Dienstes (0077) nähme das Leserecht beim Anlegen sonst wieder weg. Inhalt ist verschlüsselt.
-    await chmod(tmp, 0o640);
-    await rename(tmp, file);
+    try {
+      await writeFile(tmp, await encrypt(plain, cfg.password), { mode: 0o600 });
+      // Gruppe darf lesen (Abholen durch einen anderen Rechner, Gruppe „kompass-sicherung“ – scripts/install-linux-service.sh).
+      // Ausdrücklich setzen: die UMask des Dienstes (0077) nähme das Leserecht beim Anlegen sonst wieder weg. Inhalt ist verschlüsselt.
+      await chmod(tmp, 0o640);
+      await rename(tmp, file);
+    } catch (e) {
+      // halbe Zwischendatei nicht liegen lassen (voller USB-Stick: sonst bleibt dort Müll in voller Größe)
+      await unlink(tmp).catch(() => {});
+      throw e;
+    }
     await pruneOld(cfg.dir, now);
     lastError = null;
     return file;

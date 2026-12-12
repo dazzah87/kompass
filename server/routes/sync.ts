@@ -4,7 +4,7 @@ import { Hono, type Context } from 'hono';
 import { MAX_CALENDARS_PER_MEMBER, type SyncAccountPrivate, type SyncStatus } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { getDb, save } from '../store.ts';
-import { SyncError, errorText } from '../sync/adapter.ts';
+import { SyncError, errorText, isNetworkError } from '../sync/adapter.ts';
 import { ICLOUD_URL } from '../sync/caldav.ts';
 import { finish, isConfigured, isOAuthProvider, redirectUri, startUrl } from '../sync/oauth.ts';
 import { clearCache, loadCalendars, publicAccount } from '../sync/service.ts';
@@ -65,7 +65,9 @@ export const syncRoutes = new Hono<Env>()
       save('calendars', 'events');
       return back('ok');
     } catch (e) {
-      return back(e instanceof Error ? e.message : 'Verbindung fehlgeschlagen');
+      // Ins Protokoll immer das Original; an die App nur eigene Meldungen bzw. „nicht erreichbar“ statt „fetch failed“ oder Programmfehler
+      console.warn(`[sync] Verbinden ${p}:`, e);
+      return back(e instanceof SyncError ? e.message : isNetworkError(e) ? errorText(e) : 'Verbindung fehlgeschlagen');
     }
   })
   /** iCloud (oder anderer CalDAV-Server) mit App-spezifischem Passwort */

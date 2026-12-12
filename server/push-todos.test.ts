@@ -144,4 +144,20 @@ describe('Wochenvorschau', () => {
     expect(await tags('09:00')).toEqual([`woche-${addDay(sun, 1)}`]);
     expect(await tags('18:00')).toEqual([]);
   });
+
+  it('fehlt ein Kalender ganz, verspricht die Vorschau keine ruhige Woche, sondern nennt ihn', async () => {
+    await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' } });
+    getDb().calendars.push({ id: 'weg', name: 'Verein', account: 'verein.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
+      url: 'https://kalender.invalid/verein.ics', lastSync: null, lastError: null, lastErrorKind: null });
+    const at = zonedTime(nextSunday(), '18:00', TZ);
+    sent.length = 0;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    try {
+      await expect(checkReminders(at)).rejects.toThrow(/Kalender nicht geladen.*verein\.ics/);
+      const week = sent.map((b) => decrypt(b, dev)).find((m) => m.tag?.startsWith('woche-'));
+      expect(week.body).toMatch(/ · Ohne verein\.ics \(nicht geladen\)$/);
+    } finally {
+      getDb().calendars = getDb().calendars.filter((c) => c.id !== 'weg');
+    }
+  });
 });

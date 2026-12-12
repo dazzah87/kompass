@@ -61,9 +61,11 @@ export function accessToken(acc: SyncAccountPrivate): string {
 }
 
 /** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …).
- *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden. */
+ *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden.
+ *  Das gilt auch für Node-Fehler wie ERR_INVALID_URL (kaputte Adresse vom Anbieter) oder ERR_INVALID_ARG_TYPE. */
 export const isNetworkError = (e: unknown) =>
-  (e instanceof TypeError && e.message === 'fetch failed') || (e instanceof Error && 'code' in e) || (e instanceof Error && e.name === 'TimeoutError');
+  (e instanceof TypeError && e.message === 'fetch failed') || (e instanceof Error && e.name === 'TimeoutError')
+  || (e instanceof Error && 'code' in e && !String(e.code).startsWith('ERR_INVALID'));
 
 /** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. „Neuer Versuch in 1 Minute“
  *  nur beim Abgleich (`polling`, der laeuft wirklich jede Minute) – nach einem Tipp (Verbinden, Neu laden) wiederholt nichts. */

@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Server, Update ohne root-Rechte beim Bauen:** `kompass-update` installiert die Pakete und baut die Oberfläche jetzt als eigener Nutzer `kompass-bau` ohne Rechte (`scripts/build.sh`, legt ihn beim ersten Mal selbst an). Ein manipuliertes Bau-Werkzeug aus npm könnte so nicht mehr den ganzen Server übernehmen. Nur der Neustart des Dienstes läuft weiter als root.
 - **Monat, ein Eintrag mehr:** „+N“ steht jetzt immer neben der Tageszahl statt in einer eigenen Zeile unter den Einträgen. Volle Kacheln zeigen dadurch meist einen Termin mehr. Am schmalen iPad (hochkant) steht in solchen Kacheln nur die Wochennummer statt „KW 51“.
 - **Monat, Koffer auch bei eintägigen Dienstreisen:** Eine ganztägige Dienstreise an einem Tag zeigte im Monat keinen Koffer (nur die mehrtägigen Balken hatten ihn). Der Koffer steht jetzt bei der Uhrzeit, so bleibt der Titel auch in schmalen Kacheln lesbar.
 - **Vorlesestimme Eva auf dem weitergeführten Piper:** Das bisherige Piper-Projekt ist eingestellt; Kompass nutzt jetzt die Nachfolge OHF-Voice/piper1-gpl (1.9.1). Gleiche Stimme, gleiche Geschwindigkeit. Auf dem Server einmalig `apt-get install -y python3-venv`, dann `kompass-update`. Bis die neue Fassung eingerichtet ist, liest die alte weiter.

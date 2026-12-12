@@ -645,7 +645,7 @@ test.describe('Kalender', () => {
     await adminApi(`/calendars/${demo.id}`, { enabled: false }, 'PATCH');
   });
 
-  test('Monat zeigt Kalenderwochen (abschaltbar unter Allgemein)', async ({ page }) => {
+  test('Monat zeigt Kalenderwochen (abschaltbar unter Kalender)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await chooseView(page, 'Monat');

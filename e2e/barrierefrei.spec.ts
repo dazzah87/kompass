@@ -24,7 +24,7 @@ test.describe('Barrierefreiheit', () => {
         expect(await tooSmall(page), v).toEqual([]);
       }
       await page.goto('/#/settings');
-      for (const tab of ['Allgemein', 'Anzeige', 'Aufgaben', 'Kalender', 'Kinder', 'Konto', 'Verwaltung']) {
+      for (const tab of ['Anzeige', 'Aufgaben', 'Familie', 'Funktionen', 'Kalender', 'Kinder', 'Konto', 'Verwaltung']) {
         await page.locator('.tab', { hasText: tab }).click();
         await expect(page.locator('.pane .card').first()).toBeVisible();
         expect(await tooSmall(page), `Einstellungen ${tab}`).toEqual([]);

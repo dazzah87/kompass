@@ -20,10 +20,10 @@ test.describe('Stundenplan', () => {
     await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
   });
 
-  test('Stundenplan lässt sich unter Allgemein → Funktionen abschalten: weg aus Leiste und Einstellungen, Plan bleibt', async ({ page }) => {
+  test('Stundenplan lässt sich unter Funktionen abschalten: weg aus Leiste und Einstellungen, Plan bleibt', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     const sw = page.getByRole('switch', { name: 'Stundenplan' });
     await expect(sw).toBeChecked();
     await sw.click();
@@ -36,7 +36,7 @@ test.describe('Stundenplan', () => {
       await expect(page).toHaveURL(/#\/calendar$/);
     } finally {
       await page.goto('/#/settings');
-      await page.locator('.tab', { hasText: 'Allgemein' }).click();
+      await page.locator('.tab', { hasText: 'Funktionen' }).click();
       await page.getByRole('switch', { name: 'Stundenplan' }).click();
     }
     await expect(page.locator('.nav-btn:visible', { hasText: 'Schule' })).toHaveCount(1);

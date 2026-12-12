@@ -18,6 +18,7 @@ test('Öffnen wird gemeldet; vier Wochen ungenutzt ⇒ ausgeblendet mit Hinweis,
 
   expect(await adminApi('/test/hide-unused', { feature: 'contacts' })).toEqual(['contacts']);
   await page.goto('/#/settings');
+  await page.locator('.tab', { hasText: 'Funktionen' }).click();
   await expect(page.getByRole('navigation', { name: 'Navigation' }).getByText('Nummern', { exact: true })).toHaveCount(0);
   const row = page.locator('.set-row', { hasText: 'Wichtige Nummern' });
   await expect(row).toContainText('weil ihn vier Wochen niemand benutzt hat');

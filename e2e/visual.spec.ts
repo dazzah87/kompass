@@ -80,7 +80,7 @@ test.describe('Bildvergleich', () => {
   test('Einstellungen am iPad', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
     // Versionsstand ändert sich mit jedem Commit ⇒ abdecken
     await fontsReady(page);
     await expect(page).toHaveScreenshot('einstellungen-ipad.png', { ...same, mask: [page.locator('.version-info, [data-testid="version"]')] });

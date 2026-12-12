@@ -1,5 +1,5 @@
 // Reiter „Kinder“: alles, was die Kinder betrifft, an einem Ort – Wand-iPad (Eltern-PIN), „Mein Tag“ mit Stufen,
-// Countdown und Belohnungen, Stundenpläne (nur, wenn unter Allgemein → Funktionen an). Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist;
+// Countdown und Belohnungen, Stundenpläne (nur, wenn unter Funktionen an). Unteroptionen von „Mein Tag“ erscheinen nur, wenn es an ist;
 // „Mein Tag“ selbst nur, wenn die Aufgaben an sind (baut auf ihnen auf).
 import { kidDayOn } from '../../../shared/features';
 import { useApp } from '../../ctx';

@@ -1,5 +1,5 @@
 // Darstellung der Termine: 1 Std. bei „Kompakt“, vergangene Termine über anderen, „+N“ im Monat unter vielen Balken.
-import { test, expect, auth, chooseView, adminApi, freshData } from './helpers.ts';
+import { test, expect, auth, chooseView, adminApi, freshData, IPAD } from './helpers.ts';
 
 freshData();
 test.beforeEach(async () => { await adminApi('/test/reset'); });
@@ -51,4 +51,19 @@ test('Monat: unter vielen Balken steht „+N“ ganz sichtbar neben der Tageszah
   const [m, cell, d] = await more.evaluate((el) => [el, el.parentElement!, el.parentElement!.querySelector('.d')!].map((x) => x.getBoundingClientRect()));
   expect(m!.bottom).toBeLessThanOrEqual(cell!.bottom);
   expect(Math.abs(m!.top + m!.height / 2 - (d!.top + d!.height / 2))).toBeLessThan(3); // auf Höhe der Tageszahl
+});
+
+test('Monat: in voller Kachel steht „+N“ neben der Tageszahl, die Zeile darunter bekommt ein Eintrag', async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/calendar');
+  await chooseView(page, 'Monat');
+  const cell = page.locator('.mcell.today'); // setup.ts: zwölf Termine heute
+  const more = cell.locator('.mmore');
+  await expect(more).toHaveClass(/\btop\b/);
+  const [m, d] = await Promise.all([more.boundingBox(), cell.locator('.d').boundingBox()]);
+  expect(Math.abs(m!.y + m!.height / 2 - (d!.y + d!.height / 2))).toBeLessThan(3);
+  // Kein Platz mehr für „+N“ unten nötig: der letzte Eintrag reicht bis knapp an den unteren Rand
+  const box = (await cell.boundingBox())!;
+  const last = (await cell.locator('.mchip').last().boundingBox())!;
+  expect(box.y + box.height - (last.y + last.height)).toBeLessThan(24);
 });

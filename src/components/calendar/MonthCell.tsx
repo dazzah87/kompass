@@ -6,6 +6,7 @@ import { fitCount } from '../../lib/layout';
 import { glueSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
+import { BizMark } from './BizMark';
 import { ClashMark } from './ClashMark';
 
 const MORE_H = 16;
@@ -54,7 +55,8 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
     const box = el.getBoundingClientRect();
     const k = box.height > 0 ? el.offsetHeight / box.height : 1;
     const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => (c.getBoundingClientRect().bottom - box.top) * k);
-    const fit = fitCount(bottoms, el.clientHeight - 4, MORE_H);
+    // „+N“ steht neben der Tageszahl (kostet keine Zeile); nur am iPhone (Farbbalken) unten und braucht dort Platz
+    const fit = fitCount(bottoms, el.clientHeight - 4, lines ? MORE_H : 0);
     if (fit < bottoms.length && !dense && !lines) { setDense(true); return; } // eng neu messen
     setShown(fit);
   }, [shown, dense, lines]);
@@ -74,12 +76,14 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
           <span className="mwhen">
             {clashes?.has(e.id) && <ClashMark size={12} />}
             {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
+            {/* Koffer bei der Uhrzeit statt im Titel: in schmalen Kacheln bliebe sonst nur „💼 …“ */}
+            <BizMark e={e} size={12} />
             <Badges e={e} members={members} size={14} max={2} inline />
           </span>
           <span className="mtt">{glueSymbol(e.title)}</span>
         </button>
       ))}
-      {visible.length < events.length && <span className={`mmore${shown === 0 && !lines ? ' top' : ''}`}>+{events.length - visible.length}</span>}
+      {visible.length < events.length && <span className={`mmore${lines ? '' : ' top'}`}>+{events.length - visible.length}</span>}
     </div>
   );
 }

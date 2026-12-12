@@ -203,7 +203,9 @@
 @container (max-width: 125px) {
   .mchip { flex-direction: column; align-items: stretch; gap: 0; }
   .mchip .mtt { hyphens: manual; -webkit-hyphens: manual; } /* „Yoga…“ statt „Yog-…“ */
+  .mcell:has(.mmore.top) .mkw-l { display: none; } /* „+N“ neben der Tageszahl: nur „51“ statt „KW 51“, sonst stoßen sie zusammen */
 }
+.mchip .mwhen .biz-mark { margin-right: 0; }
 .mchip .mwhen:empty { display: none; } /* ganztägig: keine Zeile für die Uhrzeit */
 
 /* Ziehen: lange halten, dann verschieben; Griff unten = Dauer ändern */

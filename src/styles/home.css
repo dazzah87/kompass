@@ -15,9 +15,10 @@
 .home-now-txt .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-now-src { font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: var(--ls-wide); text-transform: uppercase; color: var(--ok); }
 
-.home-cover { flex: none; width: 96px; height: 96px; border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-xl); font-weight: var(--fw-black); letter-spacing: var(--ls-tight); background: var(--soft-2); color: var(--muted); }
-.home-cover.info { background: var(--petrol); color: #ffffff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
-.home-cover.eins { background: var(--brass); color: var(--on-brass); }
+.home-cover { flex: none; width: 120px; height: 96px; border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-xl); font-weight: var(--fw-black); letter-spacing: var(--ls-tight); background: var(--soft-2); color: var(--muted); }
+.home-cover img { display: block; width: 82%; height: 70%; object-fit: contain; }
+.home-cover[class*='st-'] { background: #ffffff; color: #1c2b2f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.home-cover.st-888 { background: #1c2b2f; color: #ffffff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22); } /* „88.8“ im Logo ist weiß */
 
 .home-ctrl { display: flex; align-items: center; justify-content: center; gap: var(--space-2xl); }
 .home-ctrl .btn.icon { width: 56px; height: 56px; border-radius: 50%; }
@@ -34,12 +35,13 @@
 .home-vol input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--app); box-shadow: 0 0 0 2px var(--primary); }
 .home-vol input[type='range']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-.home-stations { display: flex; justify-content: center; gap: var(--space-3xl); }
-.home-station { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); min-width: 0; max-width: 160px; padding: var(--space-xs); border-radius: var(--radius-md); text-align: center; }
-.home-cover.round { width: 80px; height: 80px; border-radius: 50%; font-size: var(--fs-lg); margin-bottom: var(--space-xs); }
+.home-stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+.home-station { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); min-width: 0; padding: var(--space-xs); border-radius: var(--radius-md); text-align: center; }
+.home-cover.round { width: 112px; height: 112px; border-radius: 50%; font-size: var(--fs-lg); margin-bottom: var(--space-xs); }
+.home-cover.round img { width: 78%; }
 .home-station.on .home-cover.round { box-shadow: 0 0 0 3px var(--soft), 0 0 0 6px var(--primary); }
 .home-station-txt { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
-.home-station-txt b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-station-txt b { max-width: 100%; font-size: var(--fs-sm); line-height: var(--lh-snug); }
 .home-station-txt span { font-size: var(--fs-sm); color: var(--muted); }
 .home-station.on .home-station-txt span { color: var(--ok); font-weight: var(--fw-bold); }
 
@@ -62,5 +64,7 @@
 @media (max-width: 760px) {
   .home { padding-bottom: var(--fab-room); }
   .home-grid { grid-template-columns: minmax(0, 1fr); }
-  .home-cover { width: 80px; height: 80px; }
+  .home-cover { width: 100px; height: 80px; }
+  .home-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-lg); }
+  .home-cover.round { width: 100px; height: 100px; }
 }

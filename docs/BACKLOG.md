@@ -1,8 +1,67 @@
 # Backlog
 
-Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: 9.12.2026 – Version 0.4.0 plus alles unter „Unveröffentlicht“ im CHANGELOG (Kandidat für 0.4.1, bewusst noch nicht veröffentlicht). Neues passend einsortieren, Erledigtes löschen. Bedingungen unter „Wartet auf andere“ zuletzt geprüft: 8.12.2026 (unverändert: workbox-build 7.4.1 verlangt glob ^11, typescript-eslint 8.75 erlaubt TypeScript < 6.1; IServ nicht erneut geprüft).
+Ist-Stand, was als Nächstes kommen kann, und bewusst verschobene Ideen – jeweils mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen (es steht im CHANGELOG).
+
+Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter „Unveröffentlicht“ im CHANGELOG.
+
+## Ist-Stand (Projekt-Review 12.12.2026)
+
+**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „Home“ (Sonos, Radio, Waschmaschine/Trockner).
+
+**Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern; Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
+
+**Qualität (gemessen am 12.12.2026 mit `npm run check`):**
+- rund 21 000 Zeilen Code (Server 7 200, gemeinsam 3 500, App 10 300) und 213 Testdateien mit gut 1 800 Tests (Stand mit PR 230); Abdeckung 96 % der Anweisungen, 91 % der Verzweigungen.
+- 27 Browser-Testdateien (iPad und iPhone) in GitHub Actions, fünf Pflichtprüfungen vor jedem Übernehmen.
+- `npm audit`: 0 Lücken, keine offenen Dependabot-Meldungen.
+- Startpaket 135 von 136 KB – **fast voll**: Neues in der Startansicht muss über `lazy.tsx` nachgeladen werden.
+
+**Code-Review 12.12.2026** (Sicherheits-Review der Server-Routen und des neuen Bereichs „Home“, Suche nach still verschluckten Fehlern, Frontend-Review mit Blick auf Safari 16, Störfall-Analyse des Betriebs): keine ausnutzbare Lücke gefunden. Die Kleinigkeiten sind in PR 230 behoben, u. a. ein echter Fehler am Wand-iPad: Fenster standen auf iPadOS 16 nicht mittig (CSS, das Safari erst ab 17.6 kennt). Was größer ist oder eine Entscheidung braucht, steht unten.
+
+**Stärken:** klare Produktregeln (`docs/PRODUKT.md`), konsequente Tests (Fehlerbehebung nur mit Test, der vorher rot war), Datenschutz als Standard (alles nach draußen anfangs aus), sorgfältige Rückfallebenen für Safari 16, Sicherung und Update mit Rücknahme.
+**Schwächen:** Ausfälle bemerkt nur, wer in die App schaut; viel Unveröffentlichtes seit 0.5.0; die Sicherung am zweiten Ort wurde noch nie echt zurückgespielt.
+
+## Als Nächstes (Empfehlung, nach Wirkung)
+1. **Ausfall-Alarm von außen.** Alle Warnungen erscheinen nur in der App. Bleibt der Dienst nach zehn Startversuchen aus (`StartLimitBurst` in `scripts/install-linux-service.sh`), ist die Platte voll (Seedbox teilt sie mit Downloads) oder ist Tailscale weg, fällt das erst am iPad auf – und Erinnerungen bleiben still aus. Vorschlag: kleiner systemd-Timer (alle 5 Min.), der `/api/health`, freien Platz (z. B. < 500 MB) und die Zeit-Synchronisierung prüft und dann eine Push-Nachricht (z. B. ntfy) oder einen Ping an healthchecks.io schickt. Dazu Tailscale-Schlüsselablauf für den Server abschalten (Tailscale-Verwaltung).
+2. **Sicherung einmal echt zurückspielen.** Eine echte Sicherung vom zweiten Ort in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Dabei prüfen: kommt die Datei wirklich beim Abholer an, ist `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt, ist `secret.key` dabei. Danach: Punkt am Zahnrad, wenn die Sicherung am zweiten Ort fehlt (heute steht „Noch nicht eingerichtet“ nur unter Daten & Sicherung).
+3. **Version 0.6.0 veröffentlichen.** Rund 30 Einträge seit 0.5.0 (Home, Nummern, Dienstreisen, Familienfotos, Vorlesestimme, Einstellungen neu geordnet). Vorher `/claude-security` laufen lassen (Pflicht vor Releases).
+4. **Abendmodus senkt den Kontrast zu stark.** Der Schleier (`.evening-dim`) liegt ab 19 Uhr über jedem Design; Nebentexte (`--muted`) fallen unter 4,5:1 (hell 4,1, dunkel 3,7). Weil „Auto“ ab 20 Uhr dunkel schaltet, ist dunkel + Schleier zwischen 20 und 22 Uhr der Normalfall am Wand-iPad. Vorschlag: im Dunkeln deutlich schwächer oder aus, im Hellen `--muted` abends dunkler, `e2e/kontrast.spec.ts` um den Abendmodus ergänzen. Dabei klären, ob Abend (19 Uhr), Auto-dunkel (20 Uhr) und Ruhemodus (22 Uhr) drei Stufen bleiben sollen.
+5. **„Mein Tag“ am Wand-iPad aus der Ferne lesbar.** Karten nur in einer Reihe, die untere Hälfte bleibt leer; 12-px-Beschriftung und dünner Balken. Größere Karten bzw. zwei Reihen.
+
+## Offen aus dem Code-Review (12.12.2026)
+Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt.
+
+**Braucht eine Entscheidung:**
+- **Eltern-Modus am Wand-iPad ohne Obergrenze:** Jedes Speichern gibt wieder volle 2 Minuten (so gewollt, `docs/PRODUKT.md`); die 15-Minuten-Grenze gilt nur fürs Tippen ohne Speichern. Ein Kind, das alle 2 Minuten etwas speichert, hält den Eltern-Modus beliebig lange offen. Vorschlag: feste Obergrenze ab der PIN (z. B. 15 Min.), danach PIN neu (`server/elevation.ts`).
+- **Wand-iPad im Eltern-Modus darf „Mein Profil“ ändern** (`PUT /me/profile` legt eine Person an und benennt das Wand-Login um) und Kalender-Konten verbinden. Klären, ob das am Wand-iPad gewollt ist; sonst `notWall` wie bei Passwort und Kurzbefehlen.
+- **Einkaufsliste schaltet sich trotz Erinnerungen ab:** Nach vier Wochen ohne Öffnen geht „Einkauf“ aus – auch wenn darin Erinnerungen stehen, die dann still ausbleiben (`server/featureUse.ts`). Vorschlag: Bereiche mit offenen Erinnerungen nicht automatisch ausschalten.
+- **Erinnerungen enden still, wenn die Anmeldung abläuft** (Verwalter 30 Tage, Eltern 90 Tage ohne Öffnen der App). Jetzt steht es im Protokoll; besser zusätzlich ein Hinweis am Zahnrad („Erinnerungen auf iPhone beendet – bitte neu anmelden“) oder eine Woche vorher warnen.
+
+**Verlässlichkeit:**
+- **Zwei Kompass-Dienste auf denselben Daten** (alter Mac-Dienst kommt zurück, zweiter Start von Hand) schreiben sich gegenseitig `db.json` kaputt – der zweite speichert schon vor dem Fehler „Port belegt“. Vorschlag: Sperrdatei `data/.lock` beim Start.
+- **Update bricht ab, wenn die SSH-Verbindung abreißt:** zwischen Stopp und Start bleibt der Dienst aus. Vorschlag: `kompass-update` über `systemd-run` starten, dann läuft es unabhängig von der Sitzung.
+- **Hängende Abfrage blockiert die Erinnerungsprüfung still** (kein Zeitlimit für die ganze Runde, keine Überlappungssperre). Vorschlag: Runde mit Zeitlimit, „letzte geklappte Prüfung“ in `/api/health`.
+- **Leere Antwort von OpenHolidays ersetzt die Schulferien** ohne Hinweis (`server/holidays.ts`). Vorschlag: bei 0 Einträgen den alten Stand behalten und melden.
+- **Kalender fehlt nach Neustart bis zu 2 Stunden unbemerkt:** `GET /events` sagt der App nicht, dass ein Kalender gerade gar nicht geladen ist; der Hinweis wartet die Schonfrist ab. Ebenso liefert ein Konto bei Ausfall außerhalb seines Abgleich-Fensters (−7 bis +56 Tage) still nichts (Suche, Urlaubsplanung).
+- **Kaputte Termine in Kalender-Links:** der Grund steht nirgends im Protokoll (`server/ical.ts`), nur „einzelne Termine fehlerhaft“.
+- Speicherbedarf: die Sicherung am zweiten Ort packt alle Fotos in den Speicher; keine `MemoryMax` im Dienst. Erst bei vielen Fotos relevant.
+
+**Sicherheit (gering, Angreifer bräuchte Zugang zum Tailnet):**
+- Anmelde-Flut: Versuche, die wegen „gerade zu viele“ abgewiesen werden, zählen trotzdem als Fehlversuch; vier gleichzeitige Anmeldungen bremsen alle anderen aus (`server/credentials.ts`, `server/throttle.ts`). Ebenso sperren sechs Tailnet-Geräte mit je fünf Fehlversuchen ein Konto für alle Geräte bis zu einer Stunde.
+- `HOST` steht ohne `.env` auf `0.0.0.0` (Mac-Testbetrieb im WLAN erreichbar). Linux-Installer und Docker setzen es richtig.
+- Kartenkacheln: ein Login kann das Stundenbudget (120 Kacheln) für alle verbrauchen.
+- Home: Sonos-Befehle zählen nicht gegen das Tageskontingent; gleichzeitige Abfragen mehrerer Geräte werden nicht zusammengelegt; Trennen widerruft den Zugang nicht beim Anbieter (in `docs/HOME.md` erwähnen); Fehler einzelner Räume erscheinen als „nichts läuft“; Sonos zeigt unter Funktionen nie einen Fehler.
+
+**App (klein):** Fotos hochladen am Wand-iPad fragt nach Ablauf des Eltern-Modus nicht nach der PIN, sondern zeigt einen Fehler (`src/api.ts`). An den zwei Tagen der Zeitumstellung kann der Startpunkt beim Scrollen der Woche eine Stunde daneben liegen (`src/lib/gridScroll.ts`).
+
+## Offen aus früheren Prüfungen (8.–10.12.2026)
+- **Uneinheitlich:** Die Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
+- **Neue Einrichtung:** Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich), eher über die Ersteinrichtung.
+- Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat (Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
+- Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“.
 
 ## Wartet auf andere
+Zuletzt geprüft: 12.12.2026 (unverändert).
 
 ### IServ-Anbindung (Stundenplan)
 - **Ziel:** Stundenplan des Kindes automatisch aus IServ statt von Hand.
@@ -12,78 +71,38 @@ Bewusst verschobene Ideen – mit dem Grund, warum sie warten. Stand: 9.12.2026 
 - **Kleine Vorstufen (optional):** „IServ“ als eigene Auswahl im Verbinden-Dialog mit Anleitung; Knopf „Vertretungsplan“ im Stundenplan, der den öffentlichen Plan-Link der Schule öffnet.
 
 ### Build-Werkzeuge: erzwungene glob-Version wieder entfernen
-- `workbox-build` (über `vite-plugin-pwa`) verlangt `glob` 11 mit bekannten Lücken (GHSA-3g3m-2fjr-6pw4, minimatch GHSA-g3hv-75wg-m249 / GHSA-c859-jr93-m5j4). Nur beim Bauen, nicht in der App.
-- Übergangslösung: `overrides` in `package.json` erzwingt `glob` ^14.0.7 (workbox nutzt nur `globSync`; Offline-Dateien beim Bauen geprüft: unverändert). `npm audit`: 0 Lücken.
+- `workbox-build` (über `vite-plugin-pwa`, zuletzt 7.4.1) verlangt `glob` ^11 mit bekannten Lücken (GHSA-3g3m-2fjr-6pw4, minimatch GHSA-g3hv-75wg-m249 / GHSA-c859-jr93-m5j4). Nur beim Bauen, nicht in der App.
+- Übergangslösung: `overrides` in `package.json` erzwingt `glob` ^14.0.7 (workbox nutzt nur `globSync`). `npm audit`: 0 Lücken.
 - **Weiter, sobald:** `npm view workbox-build@latest dependencies.glob` ≥ 14 verlangt. Dann `overrides` entfernen, `npm install`, `npm audit`, `npm run check`.
 
 ### TypeScript 7
-- Dependabot-Vorschlag (PR #4) scheiterte: `typescript-eslint` (zuletzt 8.75) unterstützt nur TypeScript < 6.1.
-- In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
+- TypeScript 7.0 ist erschienen, aber `typescript-eslint` (zuletzt 8.75) unterstützt nur TypeScript < 6.1. In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
-## Offen aus dem Projekt-Review (9.12.2026)
-Gesamtblick auf `main` (697ef88): Architektur, Code, Tests/CI, Betrieb, Doku. Geprüft mit `npm run check` (grün: 182 Testdateien, 1613 Tests, Startpaket 132 von 136 KB), Sicherheits-Review der Server-Routen (keine ausnutzbare Lücke gefunden) und Störfall-Analyse des Betriebs. UI/UX liefen in eigenen Prüfungen.
+### Git-Verlauf bei GitHub bereinigen lassen
+Das Repository ist seit 10.12.2026 öffentlich (Schutz, Prüfungen und Dependabot sind eingerichtet). Der Git-Verlauf wurde am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“). Nur im GitHub-Konto möglich.
 
-**Sollte bald:**
-- **Niemand merkt, wenn Kompass ausfällt**: Alle Warnungen erscheinen nur in der App. Bleibt der Dienst nach zehn Startversuchen aus (`StartLimitBurst`, `scripts/install-linux-service.sh`) oder ist die Platte voll (Seedbox teilt sie mit Downloads), fällt das erst auf, wenn jemand aufs iPad schaut. Vorschlag: kleiner Zeitplan-Job (Mac oder Server), der `/api/health` und freien Platz prüft und eine Push-Nachricht/Mail schickt.
-- **Sicherung am zweiten Ort auf der Seedbox prüfen**: Ist `BACKUP_DIR` gesetzt und holt der Mac die Dateien wirklich ab? Nur diese Sicherung enthält `secret.key`. `BACKUP_PASSWORD` muss außerhalb des Servers aufbewahrt sein. Zusammen mit „Wiederherstellen einmal echt üben“ (unten) erledigen.
+## Ideen für später (nach Nutzen sortiert)
+Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad.
 
-## Repository ist öffentlich – Nacharbeiten
-Öffentlich seit 10.12.2026 (privat reichen die GitHub-Actions-Minuten nicht). Erledigt: Private vulnerability reporting, Secret scanning mit Push protection, Dependabot, Doku (README, SECURITY, CONTRIBUTING, Setup ohne Deploy-Key), Ruleset „main schützen“ mit den fünf Pflichtprüfungen, alte Zweige gelöscht, automatisches Löschen nach dem Übernehmen. Jeder Pull Request prüft alles inkl. Browser-Tests (auch Doku-PRs, sonst fehlten die Pflichtprüfungen). Offen (nur im GitHub-Konto möglich):
-- Git-Verlauf am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“).
-
-## UX-Review (9.12.2026) – abgeschlossen
-Umgesetzt in PR 166/173. Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“.
-
-## Offen aus den Prüfungen (8. und 9.12.2026)
-Nach Wirkung sortiert; alles andere aus diesen Prüfungen ist erledigt (siehe CHANGELOG).
-
-**Später/klein:** Neue Einrichtung: Platzhalter-Personen gelten als Kinder, bis Personen eingerichtet sind – nicht über verknüpfte Logins lösen (Verwalter ohne eigene Person ist üblich; das nahm am 9.12. einer Familie „Mein Tag“), eher über die Ersteinrichtung. „Mein Tag“ aus der Ferne (12-px-Beschriftung, dünner Balken).
-
-## Offen aus dem UI-Review (9.12.2026, Stand nach PR 188)
-Geprüft auf iPad (hell, dunkel) und iPhone mit Testdaten. Erledigt sind Woche (laufender Termin verdeckte Nachbarn, schmale Termine), Monat (Balken über Einträgen), Expedition, Aufgaben-Tafel, Überschneidungs-Rahmen, der laufende Termin im Dunkeln, Haken im Termin-Formular, Umbrüche in „Mein Tag“ am iPhone und der Kreis bei To-Dos für mehrere (siehe CHANGELOG). Offen, nach Wirkung sortiert:
-
-- **„Mein Tag“ am Wand-iPad**: Karten nur in einer Reihe, untere Hälfte bleibt leer – größere Karten bzw. zwei Reihen füllen den Platz und sind aus der Ferne lesbar (passt zu „Mein Tag aus der Ferne“).
-- **Uneinheitlich**: Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
-
-Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat („Wochenei-nkauf“ – Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
-
-## Offen aus dem Design-Review (9.12.2026)
-Prüft das Designsystem als Ganzes (Werte in `src/styles/theme.css`, Themen hell/dunkel, Abendmodus). Darstellungsfehler einzelner Ansichten stehen beim UI-Review. Stärken: Design-Werte werden fast überall genutzt (`scale.test.ts`), Kontrast-Tests, „Kontrast erhöhen“, Rückfallebenen für Safari 16, Rücksicht auf „Bewegung reduzieren“.
-
-**Sollte bald:**
-- **Abendmodus senkt den Kontrast zu stark**: Der Schleier (`.evening-dim`, `rgb(70 32 0 / 0.3)`) liegt ab 19 Uhr über jedem Design. Nebentexte (`--muted`) fallen dadurch unter 4,5:1 – hell 4,1 (auf `--soft` 3,8), dunkel nur noch 3,7/3,4, Leistenbeschriftung 3,6. Weil „Auto“ ab 20 Uhr dunkel schaltet, ist dunkel + Schleier zwischen 20 und 22 Uhr der Normalfall am Wand-iPad. Vorschlag: Schleier im dunklen Design deutlich schwächer oder aus, im Hellen `--muted` abends dunkler; Kontrast-Test (`e2e/kontrast.spec.ts`) um den Abendmodus ergänzen. Dabei klären, ob Abend (19 Uhr), Auto-dunkel (20 Uhr) und Ruhemodus (22 Uhr) als drei Stufen gewollt sind oder zusammengelegt werden.
-
-**Runde 2 (10.12.2026)** – alles erledigt: Haken in „Mein Tag“ (PR 204), dunkles Design mit klaren Terminfarben (PR 206), Holz-Design entfernt (PR 207), 12 px nur an festen Stellen, Zeilenhöhe/Buchstabenabstand in Stufen.
-
-Erledigt (PR 167–172): Skalen im 4-px-Raster, sechs Schriftgrößen, Symbolgrößen, Bewegungswerte, Personen-Streifen, feste Farben als Werte, Emoji-Regel.
-
-## Später (nach Nutzen sortiert)
-Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link.
-
-
-### 1. Fürs Wand-Display im Alltag
-
-### 2. Verlässlichkeit im Alltag
-- **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.
-- **Warnung, wenn die Sicherung am zweiten Ort fehlt** (Audit A7): heute steht „Noch nicht eingerichtet“ nur bei Daten & Sicherung; besser ein Punkt am Zahnrad wie bei verpassten Erinnerungen.
-
-### 3. Schneller eintragen
+### Schneller eintragen
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
 
-### 4. Familienorganisation
-- **Urlaubstage zählen** (Jahresanspruch je Elternteil, verplant/übrig, „N Urlaubstage“ an den Urlauben) in der Urlaubsansicht: am 9.12.2026 ausgeblendet, noch nicht gewollt. Daten und Rechnung bleiben (`Member.vacationDays`, `vacationUsed` in `shared/vacation.ts`); die Karte „Urlaubstage“ steht im Git-Verlauf (PR 179).
+### Familienorganisation
 - **Wer fährt, wer holt ab?** Bei Kinderterminen einen Elternteil als Fahrer eintragen, am Termin und in der Woche sichtbar.
-- **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren.
-- **Reisen**: Reise als durchgehender Block; Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
+- **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren. Passend vor dem Sommer 2027.
+- **Reisen**: Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
+- **Urlaubstage zählen** (Jahresanspruch je Elternteil, verplant/übrig): am 9.12.2026 ausgeblendet, noch nicht gewollt. Daten und Rechnung bleiben (`Member.vacationDays`, `vacationUsed` in `shared/vacation.ts`); die Karte steht im Git-Verlauf (PR 179).
 
-### 5. Technik (erst bei Bedarf)
-- **Tiefere Module aus dem Architektur-Bericht (Audit J8, Rest)** – Sterne-Konto, Termin-Schreiber, Eltern-PIN (`server/parentPin.ts`) und Hinweise (`server/problems.ts`) sind umgesetzt, offen:
-  - **Kalenderquelle**: Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien und Text-Schlüsseln `konto\nkalender`.
-- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel (in den Ansichten selbst), iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
+### Home
+- Weitere Geräte erst bei Bedarf (z. B. Geschirrspüler über Home Connect); „Waschmaschine fertig“ als Push-Nachricht.
 
-### 6. Betrieb auf einem Server
-Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur noch, was für andere Haushalte oder einen Umzug wichtig ist.
+### Technik (erst bei Bedarf)
+- **Kalenderquelle als ein Modul** (Rest aus dem Architektur-Bericht, Audit J8): Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien. Würde auch zwei Punkte aus dem Code-Review oben (fehlender Kalender, Abgleich-Fenster) an einer Stelle lösen.
+- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
+
+## Betrieb auf einem Server
+Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur, was für andere Haushalte oder einen Umzug wichtig ist.
 - **Docker-Variante:** `docker-compose.yml` nutzt `env_file` mit `required: false` – braucht Docker Compose 2.24 oder neuer (`docker compose version`).
 - **Grundsatz:** weiter **nur über Tailscale** erreichbar, nicht offen ins Internet (siehe `SECURITY.md`). Dafür braucht es **keine Domain** – Tailscale liefert die https-Adresse `*.ts.net`. Der Gratis-Tarif reicht (bis 6 Personen, Geräte unbegrenzt; Stand 12/2026).
 - **Für andere Haushalte (Preise Stand 7.12.2026):**
@@ -95,4 +114,4 @@ Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur noch, was 
   | Oracle Cloud „Always Free“ (ARM) | 0 € | Nicht empfohlen: Gratis-Grenzen im Juni 2026 ohne Ankündigung halbiert. |
   | Öffentlich mit eigener Domain über Cloudflare Tunnel + Cloudflare Access (Login-Schranke) | Cloudflare gratis bis 50 Nutzer, Domain wenige €/Jahr | Nur wenn jemand **ohne** Tailscale-App zugreifen soll; Cloudflare sieht den Verkehr. `cloudflared` auf demselben Rechner erkennt der Server schon als Proxy. |
 - **Nie:** Port im Router öffnen oder Tailscale Funnel – stellt Kompass ohne Schranke ins Internet.
-- **Prüfliste nach einem Umzug:** `data/` und `.env` mitnehmen (enthält Push-Schlüssel), `PUBLIC_URL` auf die neue Adresse, Rückleitungs-Adressen bei Google/Microsoft anpassen (`docs/SYNC.md`), Sicherung verschlüsselt an einen **zweiten Ort** (`BACKUP_DIR`), auf dem VPS keine offenen Ports außer SSH (besser SSH nur über Tailscale) und automatische Sicherheitsupdates.
+- **Prüfliste nach einem Umzug:** `data/` und `.env` mitnehmen (enthält Push-Schlüssel), `PUBLIC_URL` auf die neue Adresse, Rückleitungs-Adressen bei Google/Microsoft/Sonos/Home Connect anpassen (`docs/SYNC.md`, `docs/HOME.md`), Sicherung verschlüsselt an einen **zweiten Ort** (`BACKUP_DIR`), auf dem VPS keine offenen Ports außer SSH (besser SSH nur über Tailscale) und automatische Sicherheitsupdates.

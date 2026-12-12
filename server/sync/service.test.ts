@@ -184,7 +184,9 @@ describe('Sync mit Google (simuliert)', () => {
   it('Abgleich erkennt Änderungen von außen (z. B. am Handy eingetragen)', async () => {
     await pollOnce();
     expect(await pollOnce()).toBe(false);
-    googleEvents = [...googleEvents, { id: 'g2', summary: 'Neu vom Handy', start: { date: '2026-12-05' }, end: { date: '2026-12-06' } }];
+    // relativ zu heute: ein festes Datum fällt irgendwann aus dem Abgleich-Fenster (rund um jetzt) heraus
+    const soon = new Date(Date.now() + 3 * DAY).toISOString().slice(0, 10);
+    googleEvents = [...googleEvents, { id: 'g2', summary: 'Neu vom Handy', start: { date: soon }, end: { date: soon } }];
     expect(await pollOnce()).toBe(true);
   });
 

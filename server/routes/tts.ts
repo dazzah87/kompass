@@ -46,7 +46,8 @@ export const ttsRoutes = new Hono<Env>()
     } catch (e) {
       if (!(e instanceof TtsError)) throw e;
       if (e.kind === 'failed') console.error('[vorlesen]', e.message);
-      return c.json({ error: e.message }, STATUS[e.kind]);
+      // Fehlertext der Stimme (Pfade, Python-Ausgabe) nur ins Protokoll, nicht an die App
+      return c.json({ error: e.kind === 'failed' ? 'Vorlesen klappt gerade nicht' : e.message }, STATUS[e.kind]);
     }
     const data = new Uint8Array(readFileSync(a.file));
     const head = { 'Content-Type': a.type, 'Accept-Ranges': 'bytes' };

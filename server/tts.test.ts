@@ -149,6 +149,8 @@ describe('GET /api/tts', () => {
     const admin = await t.setupAdmin();
     const p = fakePiper('exit 1');
     setTts(createTts({ cacheDir: p.cache, engines: () => [p.engine()] }));
-    expect((await t.call('GET', '/tts?text=Hallo', { cookie: admin })).status).toBe(502);
+    const r = await t.call('GET', '/tts?text=Hallo', { cookie: admin });
+    expect(r.status).toBe(502);
+    expect(r.json.error).toBe('Vorlesen klappt gerade nicht'); // Ausgabe von Piper (Pfade) nur im Protokoll
   });
 });

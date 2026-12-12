@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
 import { QueryClient } from '@tanstack/react-query';
-import { covered, coveredEvents, keepFromCache, type Range } from './eventCache';
+import { covered, coveredEvents, keepFromCache, patchCachedEvent, type Range } from './eventCache';
 
 const day = (d: number) => new Date(2027, 2, d).getTime(); // März 2027, Ortszeit
 const ev = (id: string, start: string, end: string, allDay = false, title = id): CalendarEvent =>
@@ -58,5 +58,21 @@ describe('Ausfall: Termine aus Geladenem behalten ihr Alter', () => {
     // Gegenprobe: nicht abgedeckt ⇒ nichts eingesetzt
     expect(keepFromCache(qc, ['events', day(30), day(37)])).toBe(false);
     expect(qc.getQueryData(['events', day(30), day(37)])).toBeUndefined();
+  });
+});
+
+describe('patchCachedEvent (Termin ziehen)', () => {
+  it('ändert den Termin überall, erneuert aber keine Ladezeit; fremde Zeiträume bleiben dieselben', () => {
+    const qc = new QueryClient();
+    const old = Date.now() - 2 * 86_400_000, fresh = Date.now() - 60_000;
+    const month = ['events', day(1), day(32)], other = ['events', day(32), day(60)];
+    qc.setQueryData(month, [ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z')], { updatedAt: fresh });
+    const otherData = [ev('b', '2027-04-02T09:00:00Z', '2027-04-02T10:00:00Z')];
+    qc.setQueryData(other, otherData, { updatedAt: old });
+    patchCachedEvent(qc, 'a', (e) => ({ ...e, start: '2027-03-02T11:00:00Z' }));
+    expect(qc.getQueryData<CalendarEvent[]>(month)?.[0]?.start).toBe('2027-03-02T11:00:00Z');
+    expect(qc.getQueryState(month)?.dataUpdatedAt).toBe(fresh);
+    expect(qc.getQueryData(other)).toBe(otherData);
+    expect(qc.getQueryState(other)?.dataUpdatedAt).toBe(old);
   });
 });

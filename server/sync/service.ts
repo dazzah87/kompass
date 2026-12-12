@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
 import { getDb, nowIso, save, saveLater } from '../store.ts';
-import { errorText, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
+import { errorText, isNetworkError, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { toCalendarEvent } from './toEvent.ts';
 import { clearPause, endPause, isThrottle, notePause, pausedError } from './backoff.ts';
@@ -37,10 +37,17 @@ export const markStale = (accountId: string) => {
   for (const [k, e] of cache) if (k.startsWith(`${accountId}\n`)) e.at = 0;
 };
 
+/** Ursprünglicher Netzfehler fürs Protokoll (Name, Text, Code – z. B. ECONNRESET oder CERT_HAS_EXPIRED) */
+const original = (e: unknown) => {
+  const err = e as Error & { code?: string; cause?: { code?: string } };
+  return cleanText([err.name, err.message, err.code ?? err.cause?.code].filter(Boolean).join(' '), 200);
+};
+
 function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const msg = error ? errorText(error, true) : null;
   const changed = acc.lastError !== msg || acc.lastErrorKind !== (error ? errorKind(error) : null);
-  if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}`); // nur bei Wechsel, sonst jede Minute dieselbe Zeile
+  // nur bei Wechsel, sonst jede Minute dieselbe Zeile; bei übersetzten Netzfehlern auch das Original (sonst fehlt der Grund im Protokoll)
+  if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}${isNetworkError(error) ? ` (${original(error)})` : ''}`);
   acc.lastError = msg;
   acc.lastErrorKind = error ? errorKind(error) : null;
   if (!msg) acc.lastSync = nowIso();

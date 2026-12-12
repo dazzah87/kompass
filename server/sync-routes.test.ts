@@ -1,5 +1,5 @@
 // Konten verbinden/verwalten – ohne Netz: alles, was VOR einem Anbieter-Aufruf geprueft werden muss
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MAX_CALENDARS_PER_MEMBER } from '../shared/types';
 import { getDb } from './store';
 import { testApp } from './test-utils';
@@ -40,6 +40,20 @@ describe('Google/Microsoft verbinden (OAuth)', () => {
     // Mit dem Google-state bei Microsoft zurueckkommen -> abgelehnt und verbraucht
     expect(syncMsg(await raw(`/sync/oauth/microsoft/callback?state=${state}&code=x`))).toMatch(/abgelaufen/);
     expect(syncMsg(await raw(`/sync/oauth/google/callback?state=${state}&code=x`))).toMatch(/abgelaufen/);
+  });
+});
+
+describe('Google verbinden scheitert unterwegs', () => {
+  const state = async () => new URL((await raw('/sync/oauth/google/start')).headers.get('location')!).searchParams.get('state')!;
+  it('Netzfehler ⇒ „nicht erreichbar“, Programmfehler ⇒ allgemeine Meldung; das Original steht im Protokoll', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      vi.stubGlobal('fetch', async () => { throw new TypeError('fetch failed'); });
+      expect(syncMsg(await raw(`/sync/oauth/google/callback?state=${await state()}&code=x`))).toMatch(/nicht erreichbar/);
+      vi.stubGlobal('fetch', async () => { throw new TypeError("Cannot read properties of undefined (reading 'x')"); });
+      expect(syncMsg(await raw(`/sync/oauth/google/callback?state=${await state()}&code=x`))).toBe('Verbindung fehlgeschlagen');
+      expect(warn).toHaveBeenCalledWith('[sync] Verbinden google:', expect.objectContaining({ message: expect.stringMatching(/Cannot read/) }));
+    } finally { vi.unstubAllGlobals(); warn.mockRestore(); }
   });
 });
 

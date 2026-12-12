@@ -1,5 +1,5 @@
 // Erinnerungen: jede Minute fällige Termine, Aufgaben und die Wochenvorschau prüfen und verschicken (Versand: send.ts).
-import { dueReminders, eventWindow, forKids, LOOK_AHEAD_MS, reminderMessage } from '../../shared/reminders.ts';
+import { dueReminders, eventWindow, forKids, LOOK_AHEAD_MS, reminderMessage, type PushMessage } from '../../shared/reminders.ts';
 import { dueTodoReminders, todoMessage } from '../../shared/todoReminders.ts';
 import { listOn } from '../../shared/features.ts';
 import { todoPeople } from '../../shared/todos.ts';
@@ -46,6 +46,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   let weekly: typeof users, monday: string | null, week: typeof events, trips: TripNotice[];
   const kids = kidIds();
   const missing: string[] = [];
+  const weekMissing: string[] = [];
   try {
     // erledigte Wiederkehr-Aufgaben erst wieder öffnen – sonst fehlt morgens die Erinnerung, wenn kein Gerät
     // nach Mitternacht die Aufgaben geladen hat (Wand-iPad im Ruhemodus, Handys zu)
@@ -58,8 +59,9 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
     weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
     monday = weekly[0] ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
-    week = monday ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ))) : [];
-    trips = await tripsTomorrow(last, now, users, kids);
+    // Fehlt ein Kalender auch hier, sagt die Vorschau es (statt „eine ruhige Woche“ zu versprechen)
+    week = monday ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)), weekMissing) : [];
+    trips = await tripsTomorrow(last, now, users, kids, missing);
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
     if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
@@ -69,7 +71,8 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     ...due.map((d) => sendToUser(d.userId, reminderMessage(d.event, now, TZ, forKids(d.event.memberIds, kids, db.members)), true)),
     ...todos.map((d) => sendToUser(d.userId, todoMessage(d.todo, forKids(todoPeople(d.todo), kids, db.members)), true)),
   ];
-  if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, weekPreview(week, u, monday, TZ, kids), true)));
+  if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, incomplete(weekPreview(week, u, monday, TZ, kids), weekMissing), true)));
+  missing.push(...weekMissing);
   sends.push(...trips.map((t) => sendToUser(t.userId, t.message, true)));
   if (sends.length) save();
   await Promise.allSettled(sends);
@@ -80,14 +83,18 @@ export async function checkReminders(now = Date.now()): Promise<number> {
 }
 
 /** Täglich 18 Uhr: beginnt morgen eine Dienstreise eines Elternteils, Nachricht an die Eltern (shared/tripNotice.ts). Nur mit Kindern. */
-async function tripsTomorrow(last: number, now: number, users: Parameters<typeof tripNotices>[1], kids: ReadonlySet<string>): Promise<TripNotice[]> {
+async function tripsTomorrow(last: number, now: number, users: Parameters<typeof tripNotices>[1], kids: ReadonlySet<string>, missing: string[]): Promise<TripNotice[]> {
   const tomorrow = kids.size ? tripNoticeDue(last, now, TZ) : null;
   if (!tomorrow) return [];
   const members = getDb().members;
   const parents = careGivers(members.map((m) => ({ ...m, parent: hasParentLogin(m.id) })), today(now)).map((m) => m.id);
-  const events = await getEvents(new Date(zonedTime(tomorrow, '00:00', TZ)), new Date(zonedTime(addDay(tomorrow, 1), '00:00', TZ)));
+  const events = await getEvents(new Date(zonedTime(tomorrow, '00:00', TZ)), new Date(zonedTime(addDay(tomorrow, 1), '00:00', TZ)), missing);
   return tripNotices(events, users, tomorrow, parents, members, TZ);
 }
+
+/** Vorschau mit fehlendem Kalender: Hinweis anhängen, damit „Keine Termine“ nicht täuscht */
+const incomplete = (msg: PushMessage, missing: string[]): PushMessage =>
+  missing.length ? { ...msg, body: `${msg.body} · Ohne ${[...new Set(missing)].join(', ')} (nicht geladen)` } : msg;
 
 /** Zuletzt bemerkte Pause (Mac schlief, Dienst aus) – nur im Speicher; für den Hinweis in den Einstellungen */
 let lastPause: Pause | null = null;

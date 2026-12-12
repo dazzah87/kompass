@@ -59,3 +59,13 @@ export function keepFromCache(qc: QueryClient, key: readonly ['events', number, 
   if (kept) qc.setQueryData(key, kept.events, { updatedAt: kept.at });
   return Boolean(kept);
 }
+
+/** Einen Termin in allen geladenen Zeiträumen sofort ändern (Ziehen, Rückgängig), ohne deren Ladezeit zu erneuern:
+ *  sonst gälte ein seit Tagen nicht geladener Monat als frisch und verdrängte beim Ausfall den neueren Vorrat
+ *  (coveredEvents „neuester gewinnt“). Zeiträume ohne den Termin bleiben ganz unberührt. */
+export function patchCachedEvent(qc: QueryClient, id: string, fn: (e: CalendarEvent) => CalendarEvent): void {
+  for (const [key, data] of qc.getQueriesData<CalendarEvent[]>({ queryKey: ['events'] })) {
+    if (!data?.some((x) => x.id === id)) continue;
+    qc.setQueryData(key, data.map((x) => (x.id === id ? fn(x) : x)), { updatedAt: qc.getQueryState(key)?.dataUpdatedAt });
+  }
+}

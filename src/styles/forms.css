@@ -25,8 +25,10 @@
 dialog:is(.modal-bg, .kidday) { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--text); }
 dialog:is(.modal-bg, .kidday):not([open]) { display: none; }
 dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
-/* Fenster immer mittig (safe: ein langes Fenster beginnt oben und scrollt) */
-.modal-bg { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: safe center; backdrop-filter: blur(3px); overflow-y: auto;
+/* Fenster immer mittig, ein langes beginnt oben und scrollt: über margin: auto statt „place-items: safe center“
+   (das kennt Safari erst ab 17.6 – auf iPadOS 16 fiel die Zeile weg, das Fenster klebte links und war gestreckt) */
+.modal-bg > * { margin: auto; }
+.modal-bg { position: fixed; inset: 0; background: var(--scrim); display: grid; backdrop-filter: blur(3px); overflow-y: auto;
   /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */
   padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-lg), env(safe-area-inset-right)) max(var(--space-lg), env(safe-area-inset-bottom)) max(var(--space-lg), env(safe-area-inset-left)); }
 /* Öffnen: Fläche blendet ein, Fenster gleitet leicht hoch (@starting-style: Startwerte beim ersten Zeichnen) */

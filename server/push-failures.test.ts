@@ -60,6 +60,18 @@ describe('Zustellung scheitert dauerhaft', () => {
     expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing).toEqual([]);
     expect((await t.call('GET', '/push/subscriptions', { cookie: parent.cookie })).json[0].failedSince).toBeNull();
   });
+  it('unbrauchbarer Geräteschlüssel ⇒ „abgelehnt“ ohne Versand (nicht „Dienst nicht erreichbar“)', async () => {
+    getDb().pushSubs = []; resetPushFailures();
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    getDb().pushSubs[0]!.p256dh = 'AAAA';
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const before = sent;
+    expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json.sent).toBe(0);
+    warn.mockRestore();
+    expect(sent).toBe(before);
+    expect((await t.call('GET', '/push/health', { cookie: admin })).json.failing[0]).toMatchObject({ kind: 'rejected', reason: expect.stringMatching(/^Geräteschlüssel unbrauchbar/) });
+    getDb().pushSubs = []; resetPushFailures();
+  });
 });
 
 describe('Prüfung scheitert', () => {

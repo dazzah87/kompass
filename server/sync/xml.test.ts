@@ -30,6 +30,8 @@ describe('DAV-XML', () => {
   });
   it('dekodiert Entities und erkennt leere Elemente', () => {
     expect(decode('&lt;a&gt; &#228; &#xFC; &quot;')).toBe('<a> ä ü "');
+    // ungültige Nummer: bleibt stehen, statt den Abgleich mit RangeError abzubrechen
+    expect(decode('a &#x110000; b &#99999999999;')).toBe('a &#x110000; b &#99999999999;');
     expect(elements('<a:x/><b:x>1</b:x>', 'x')).toEqual(['', '1']);
   });
 

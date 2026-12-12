@@ -36,15 +36,20 @@ export const resetPushFailures = () => failures.clear();
 
 /** Schickt eine Nachricht an ein Geraet. gone = Abo ist abgelaufen und wurde entfernt. */
 export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promise<'ok' | 'gone' | 'failed'> {
-  let status: number;
+  let status: number, body: Buffer, authorization: string;
   try {
-    // Verschlüsseln im try: ein unbrauchbarer Geräteschlüssel ist ein fehlgeschlagener Versand, kein Absturz
-    const body = encrypt(Buffer.from(JSON.stringify(msg)), fromB64u(sub.p256dh), fromB64u(sub.auth));
+    // Verschlüsseln im try: ein unbrauchbarer Geräteschlüssel ist ein fehlgeschlagener Versand, kein Absturz –
+    // aber „abgelehnt“, nicht „nicht erreichbar“: ein neuer Versuch hilft hier nicht
+    body = encrypt(Buffer.from(JSON.stringify(msg)), fromB64u(sub.p256dh), fromB64u(sub.auth));
+    authorization = vapidHeader(sub.endpoint, vapidKeys(), SUBJECT);
+  } catch (e) {
+    return fail(sub, `Geräteschlüssel unbrauchbar: ${(e as Error).message}`, 'rejected');
+  }
+  try {
     ({ status } = await sender(sub.endpoint, {
       method: 'POST', body: new Uint8Array(body),
       headers: {
-        authorization: vapidHeader(sub.endpoint, vapidKeys(), SUBJECT),
-        'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream',
+        authorization, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream',
         ttl: String(ttl), urgency: 'high', topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'kompass',
       },
     }));
@@ -53,7 +58,10 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   }
   const db = getDb();
   // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
-  if (status === 404 || status === 410) { failures.delete(sub.id); db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone'; }
+  if (status === 404 || status === 410) {
+    console.warn(`Erinnerungen an ${sub.device} beendet: Push-Dienst kennt das Gerät nicht mehr (${status})`);
+    failures.delete(sub.id); db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone';
+  }
   if (status >= 200 && status < 300) { failures.delete(sub.id); sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
   // 429 und 5xx: Dienst gestört oder überlastet (vorübergehend); übrige 4xx: lehnt dieses Gerät ab (z. B. 403)
   return fail(sub, `Push-Dienst antwortet ${status}`, status === 429 || status >= 500 ? 'unreachable' : 'rejected');
@@ -64,7 +72,11 @@ export function pruneDevices(): PushSub[] {
   const db = getDb();
   const ok = new Set(db.users.filter((u) => u.role !== 'display').map((u) => u.id));
   const keep = db.pushSubs.filter((s) => ok.has(s.userId) && sessionAlive(s.sessionId));
-  if (keep.length !== db.pushSubs.length) { db.pushSubs = keep; save(); }
+  if (keep.length !== db.pushSubs.length) {
+    // nicht still: sonst bleiben Erinnerungen aus und niemand weiß, warum (z. B. Anmeldung nach 30 Tagen abgelaufen)
+    for (const s of db.pushSubs) if (!keep.includes(s)) console.warn(`Erinnerungen an ${s.device} beendet: Anmeldung abgelaufen oder abgemeldet`);
+    db.pushSubs = keep; save();
+  }
   return keep;
 }
 

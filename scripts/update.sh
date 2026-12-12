@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Kompass aktualisieren (macOS und Linux): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
+# Installieren und Bauen laufen auf dem Linux-Server als Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh).
 #   npm run update
 # Bricht bei jedem Fehler mit klarer Meldung ab. .env wird nie angefasst, Familiendaten (data/) nur im Notfall unten.
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
@@ -101,18 +102,20 @@ main() {
     done
     return 1
   }
+  # Zurück zu einer Version von vor scripts/build.sh: dort wie früher (als root ohne Installationsskripte der Pakete)
+  build() {
+    if [ -f scripts/build.sh ]; then bash scripts/build.sh "$@"; return; fi
+    local flags=(--no-fund --no-audit); [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && flags+=(--ignore-scripts)
+    if [ "${1:-}" != reuse ]; then npm ci "${flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }; fi
+    npm run build:ui || { echo "Bauen fehlgeschlagen." >&2; return 1; }
+  }
   # installieren → bauen → neu starten → pruefen; Rueckgabe ≠ 0 mit Grund auf stderr
   # $1 = reuse: Pakete nicht neu installieren (die zurückgelegten der vorherigen Version passen schon)
   deploy() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    # Als root (Linux-Server, kompass-update): keine Installationsskripte der Pakete – die liefen sonst mit allen
-    # Rechten. Kompass braucht keine (esbuild bringt sein Programm als eigenes Paket mit).
-    local ci_flags=(--no-fund --no-audit)
-    [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && ci_flags+=(--ignore-scripts)
-    if [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"
-    else step "Pakete installieren"; npm ci "${ci_flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; return 1; }; fi
-    # nur die Oberfläche: die Typprüfung (tsc) lief schon in GitHub Actions, bevor der Stand in main kam – spart auf der Seedbox Zeit
-    step "Oberfläche bauen";     npm run build:ui || { echo "Bauen fehlgeschlagen." >&2; return 1; }
+    # Installieren und Bauen: als root (Linux-Server, kompass-update) über den Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh)
+    if [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"; step "Oberfläche bauen"; build reuse || return 1
+    else step "Pakete installieren und Oberfläche bauen"; build || return 1; fi
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
   }

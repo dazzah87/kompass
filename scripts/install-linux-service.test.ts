@@ -91,8 +91,9 @@ describe('npm run service:install (Linux)', () => {
     expect(r.calls).toContain('groupadd --system kompass-sicherung');
     expect(r.calls).toContain(`chown kompass:kompass-sicherung ${backup}`);
     expect(statSync(backup).mode & 0o7777).toBe(0o2750);
-    expect(r.calls).toContain(`chgrp kompass-sicherung ${join(backup, 'kompass-2026-12-01.json.enc')}`);
-    expect(statSync(join(backup, 'kompass-2026-12-01.json.enc')).mode & 0o777).toBe(0o640);
+    // Dateien darin fasst root nicht an (Verknüpfungen des Dienstes könnten auf Systemdateien zeigen)
+    expect(r.calls).not.toContain('chgrp');
+    expect(statSync(join(backup, 'kompass-2026-12-01.json.enc')).mode & 0o777).toBe(0o600);
   });
 
   it('BACKUP_DIR fehlt oder ist relativ ⇒ klare Meldung, kein Dienst', () => {

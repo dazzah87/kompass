@@ -106,7 +106,7 @@ BACKUP_DIR=/srv/kompass-sicherung              # vorher: mkdir -p /srv/kompass-s
 BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
 ```
 
-Danach `npm run service:install`. Das gibt den Ordner dem Dienst (schreiben) und der Gruppe `kompass-sicherung` (nur lesen).
+Danach `npm run service:install`. Das gibt den Ordner dem Dienst (schreiben) und der Gruppe `kompass-sicherung` (nur lesen); neue Sicherungsdateien sind für diese Gruppe lesbar.
 Der Ordner liegt noch auf demselben Server – also von dort regelmäßig wegholen. Dafür einmal einen eigenen Nutzer `sicherung` anlegen, der nur diesen Ordner lesen darf:
 
 ```bash

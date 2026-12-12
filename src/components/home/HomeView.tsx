@@ -15,7 +15,7 @@ export function HomeView() {
         <NowPlaying />
         <section className="card home-devices" aria-labelledby="home-dev">
           <div className="card-head"><h2 id="home-dev" className="grow">Haushalt</h2></div>
-          <Appliance kind="washer" name="Waschmaschine" state={{ kind: 'running', program: 'Baumwolle 40 °C', phase: 'Spülen', left: 72, total: 178, end: at(72) }} />
+          <Appliance kind="washer" name="Waschmaschine" state={{ kind: 'running', left: 72, total: 178, end: at(72) }} />
           <Appliance kind="dryer" name="Trockner" state={{ kind: 'done', since: at(-14) }} />
         </section>
       </div>

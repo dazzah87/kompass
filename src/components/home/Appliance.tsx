@@ -2,7 +2,7 @@
 import { Shirt, WashingMachine } from 'lucide-react';
 
 export type ApplianceState =
-  | { kind: 'running'; program: string; phase: string; left: number; total: number; end: Date }
+  | { kind: 'running'; left: number; total: number; end: Date }
   | { kind: 'done'; since: Date }
   | { kind: 'off' };
 
@@ -22,10 +22,7 @@ export function Appliance({ kind, name, state }: { kind: 'washer' | 'dryer'; nam
     <article className={`home-app ${state.kind}`} aria-label={name}>
       <span className="home-app-ico" aria-hidden><Icon size={28} /></span>
       <div className="home-app-main">
-        <div className="home-app-top">
-          <b>{name}</b>
-          {state.kind === 'running' && <span className="home-app-prog">{state.program} · {state.phase}</span>}
-        </div>
+        <b>{name}</b>
         {state.kind === 'running' && <>
           <div className="home-app-left"><strong>noch {leftText(state.left)}</strong><span>fertig um {hm(state.end)}</span></div>
           <div className="home-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${name}: ${pct} % geschafft`}>

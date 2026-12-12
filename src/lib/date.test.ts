@@ -23,6 +23,8 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(periodLabel('week', thu)).toBe('30. Nov. – 6. Dez.');
     expect(periodLabel('2week', thu)).toBe('30. Nov. – 13. Dez.');
     expect(periodLabel('week', thu, true)).toBe('30.11.–6.12.');
+    expect(periodLabel('week', new Date(2026, 11, 10), true)).toBe('7.–13.12.'); // selber Monat: Monat nur einmal
+    expect(periodLabel('2week', new Date(2026, 11, 10), true)).toBe('7.–20.12.');
     expect(periodLabel('month', thu, true)).toBe('Dez. 2026');
     expect(periodLabel('month', thu)).toBe('Dezember 2026');
   });

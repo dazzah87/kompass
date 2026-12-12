@@ -1,0 +1,63 @@
+/* Bereich „Home“ (src/components/home): Musik links, Haushalt rechts; am iPhone untereinander.
+   Safari 16: nur Grid/Flex, keine Verschachtelung, Füllung des Reglers über --fill (kein progress()/attr()). */
+.home { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-lg); }
+.home-note { margin: 0; align-self: flex-start; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--soft); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+
+
+.home-music { gap: var(--space-xl); }
+.home-music .card-head, .home-devices .card-head { margin-bottom: 0; }
+.home-room { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-vol-hint { margin: 0; font-size: var(--fs-sm); }
+
+.home-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); min-width: 0; }
+.home-now-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: var(--space-hair); }
+.home-now-txt b { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-now-txt .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.home-cover { flex: none; width: 88px; height: 72px; border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-md); font-weight: var(--fw-black); letter-spacing: var(--ls-tight); background: var(--soft-2); color: var(--muted); }
+.home-cover img { display: block; width: 82%; height: 70%; object-fit: contain; }
+.home-cover.logo { background: #ffffff; color: #1c2b2f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.home-cover.round { width: 88px; height: 88px; border-radius: 50%; }
+.home-cover.round img { width: 76%; }
+
+.home-ctrl { flex: none; display: flex; align-items: center; gap: var(--space-md); }
+.home-ctrl .btn.icon { width: 48px; height: 48px; border-radius: 50%; }
+.home-ctrl .btn.home-play { width: 60px; height: 60px; }
+
+.home-vol { display: flex; align-items: center; gap: var(--space-xs); }
+.home-vol-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+.home-vol input[type='range'] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.home-vol input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-sm); background: linear-gradient(to right, var(--primary) var(--fill, 50%), var(--line-2) var(--fill, 50%)); }
+.home-vol input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: calc(var(--space-2xl) / -2 + var(--space-xs) - 1px); border-radius: 50%; background: var(--app); box-shadow: 0 0 0 2px var(--primary), var(--shadow-sm); }
+.home-vol input[type='range']::-moz-range-track { height: 6px; border-radius: var(--radius-sm); background: var(--line-2); }
+.home-vol input[type='range']::-moz-range-progress { height: 6px; border-radius: var(--radius-sm); background: var(--primary); }
+.home-vol input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--app); box-shadow: 0 0 0 2px var(--primary); }
+.home-vol input[type='range']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+.home-stations { display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-md); }
+.home-station { padding: var(--space-xs); border-radius: 50%; }
+.home-station.on .home-cover.round { box-shadow: 0 0 0 3px var(--soft), 0 0 0 6px var(--primary); }
+
+.home-devices { gap: var(--space-md); }
+.home-app { display: flex; gap: var(--space-md); padding: var(--space-md); border-radius: var(--radius-md); background: var(--app); }
+.home-app-ico { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--muted); }
+.home-app.running .home-app-ico { background: color-mix(in srgb, var(--info) 16%, var(--app)); color: var(--info); }
+.home-app.error .home-app-ico, .home-app.action .home-app-ico { background: color-mix(in srgb, var(--clash) 18%, var(--app)); color: var(--clash); }
+.home-app.offline { opacity: 0.7; }
+.home-app.done .home-app-ico { background: color-mix(in srgb, var(--ok) 18%, var(--app)); color: var(--ok); }
+.home-app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.home-app-left { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-md); }
+.home-app-left strong { font-size: var(--fs-xl); font-weight: var(--fw-heavy); }
+.home-app.done .home-app-left strong { font-size: var(--fs-lg); color: var(--ok); }
+.home-app-left span { color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.home-bar { height: 8px; border-radius: var(--radius-sm); background: var(--line-2); overflow: hidden; margin-top: var(--space-xs); }
+.home-bar span { display: block; height: 100%; border-radius: inherit; background: var(--info); }
+
+/* iPhone: untereinander (am Ende, damit es die Regeln oben überschreibt) */
+@media (max-width: 760px) {
+  .home { padding-bottom: var(--fab-room); }
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-ctrl { width: 100%; justify-content: center; gap: var(--space-2xl); }
+  .home-cover.round { width: 64px; height: 64px; }
+}

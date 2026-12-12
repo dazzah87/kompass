@@ -287,6 +287,7 @@ test.describe('Aufgaben & Listen', () => {
     await kidCol.getByRole('button', { name: 'Mein Tag' }).click();
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await expect(day.locator('.kid-rank')).toContainText('Entdecker');
+    await expect(day.locator('.sub').first()).toHaveText(/^(Noch \d+ Aufgaben?|Alles geschafft!.*|Heute nichts zu tun)$/); // nicht mehr „Noch 5 von 5“
     await expect(day.locator('.kid-rank')).toContainText('Noch 1 ⭐ bis 🥾 Wanderer');
     await expect(page.locator('.kid-party')).toHaveCount(0); // Öffnen allein feiert nicht
     total = 10;

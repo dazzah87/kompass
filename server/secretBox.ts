@@ -88,19 +88,25 @@ export function unseal(stored: unknown, key: Buffer): Secret {
   }
 }
 
+/** Einzelne Zugangsdaten zum Speichern verschlüsseln – nicht lesbare (fremder Schlüssel) bleiben als alter Text */
+export const sealSecret = (secret: Secret, key: Buffer): string => unreadable.get(secret) ?? seal(secret, key);
+
+/** Einzelne Zugangsdaten nach dem Laden öffnen (wie bei den Konten: nicht lesbar ⇒ leer, alter Text bleibt gemerkt) */
+export function unsealSecret(stored: unknown, key: Buffer): Secret {
+  const secret = unseal(stored, key);
+  if (typeof stored === 'string' && !Object.keys(secret).length) unreadable.set(secret, stored);
+  return secret;
+}
+
 /** So steht ein Konto in db.json: Zugangsdaten als verschlüsselter Text */
 export type SealedAccount = Omit<SyncAccountPrivate, 'secret'> & { secret: string };
 /** db.json-Text mit verschlüsselten Zugangsdaten (das Objekt im Speicher bleibt unverändert) */
 export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(db: T, key: Buffer): Omit<T, 'accounts'> & { accounts: SealedAccount[] } =>
-  ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: unreadable.get(a.secret) ?? seal(a.secret, key) })) });
+  ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: sealSecret(a.secret, key) })) });
 
 /** Nach dem Laden: Zugangsdaten wieder im Klartext im Speicher */
 export function unsealAccounts(db: { accounts?: unknown }, key: Buffer) {
   if (!Array.isArray(db.accounts)) return;
-  for (const a of db.accounts as { secret?: unknown }[]) {
-    const stored = a.secret;
-    a.secret = unseal(stored, key);
-    // leeres Ergebnis aus verschlüsseltem Text = nicht lesbar ⇒ diesen (leeren) Platzhalter an den alten Text binden
-    if (typeof stored === 'string' && !Object.keys(a.secret as object).length) unreadable.set(a.secret as object, stored);
-  }
+  // leeres Ergebnis aus verschlüsseltem Text = nicht lesbar ⇒ der (leere) Platzhalter bleibt an den alten Text gebunden
+  for (const a of db.accounts as { secret?: unknown }[]) a.secret = unsealSecret(a.secret, key);
 }

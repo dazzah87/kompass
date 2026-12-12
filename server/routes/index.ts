@@ -10,6 +10,7 @@ import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
 import { geoRoutes } from './geo.ts';
 import { albumRoutes } from './album.ts';
+import { homeRoutes } from './home.ts';
 import { photoRoutes } from './photos.ts';
 import { pinRoutes } from './pin.ts';
 import { problemRoutes } from './problems.ts';
@@ -46,6 +47,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', searchRoutes)
   .route('/', geoRoutes)
   .route('/', ttsRoutes)
+  .route('/', homeRoutes)
   .route('/', streamRoutes);
 
 /** Vertrag App ↔ Server: nur als Typ in src/api.ts benutzt */

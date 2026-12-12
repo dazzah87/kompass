@@ -7,7 +7,7 @@ import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from './WeatherChip';
 
-const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaub', contacts: 'Wichtige Nummern', settings: 'Einstellungen' } as const;
+const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaub', contacts: 'Wichtige Nummern', home: 'Home', settings: 'Einstellungen' } as const;
 
 /** Uhr oben links: eigene Komponente, damit der Sekundentakt nur sie neu zeichnet */
 function Clock({ secs }: { secs: boolean }) {
@@ -32,7 +32,8 @@ export function Header({ online }: { online: boolean }) {
         </div>
         {view === 'calendar' || view === 'school'
           ? <CalendarControls />
-          : <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
+          // Einstellungen: kein Datum – es sagt dort nichts
+          : view !== 'settings' && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}

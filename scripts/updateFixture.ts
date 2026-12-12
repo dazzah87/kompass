@@ -27,7 +27,7 @@ export function setupUpdate() {
   // runuser (nur als root): Bauen (… -- env …) läuft weiter und wird mit Nutzer protokolliert;
   // sonst protokolliert es Nutzer und Datei der zurückgespielten Kopie
   exe(join(root, 'bin', 'runuser'), [
-    'if [ "$3 $4" = "-- env" ]; then u="$2"; shift 4; while [ "${1#*=}" != "$1" ]; do shift; done; echo "$u $*" >> "$HOME/build-as"; exec "$@"; fi',
+    'if [ "$3 $4" = "-- env" ]; then u="$2"; shift 4; [ "$1" = -i ] && shift; while [ "${1#*=}" != "$1" ]; do shift; done; echo "$u $*" >> "$HOME/build-as"; exec "$@"; fi',
     'echo "$2 $6" >> "$HOME/restored-as"',
   ].join('\n'));
   // Nutzer anlegen und Besitz ändern (scripts/build.sh als root): nur protokollieren
@@ -58,7 +58,7 @@ export function setupUpdate() {
   const update = (uid = '1000', timeout?: number, dataOwner?: string) => {
     const r = spawnSync('bash', ['scripts/update.sh'], {
       cwd: work, encoding: 'utf8', timeout,
-      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), KOMPASS_TEST_OWNER: 'root', ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };

@@ -21,7 +21,7 @@ describe('npm run update', () => {
     const calls = () => read('npm-calls').filter((l) => l.startsWith('ci'));
     expect(calls()).toEqual(['ci --no-fund --no-audit --ignore-scripts']);
     expect(read('build-as')).toEqual(['kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts', 'kompass-bau-test npm run build:ui']);
-    expect(read('system-calls')).toContain(`chown -R kompass-bau-test: ${join(root, 'bau')} node_modules dist`);
+    expect(read('system-calls')).toEqual(expect.arrayContaining([`chown kompass-bau-test: ${join(root, 'bau')}`, 'chown -R kompass-bau-test: node_modules', 'chown -R kompass-bau-test: dist']));
     publish();
     expect(update().code).toBe(0);
     expect(calls()[1]).toBe('ci --no-fund --no-audit');

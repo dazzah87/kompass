@@ -17,13 +17,24 @@ if [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ]; then
     useradd --system --no-create-home --home-dir "$BUILD_HOME" --shell /usr/sbin/nologin "$BUILD_USER"
     echo "Nutzer „$BUILD_USER“ zum Bauen angelegt."
   }
-  mkdir -p "$BUILD_HOME" node_modules dist
-  # -R ohne -L folgt keinen Verknüpfungen: was der Bau-Nutzer dort anlegt, kann root nicht auf Systemdateien umlenken
-  chown -R "$BUILD_USER:" "$BUILD_HOME" node_modules dist
-  chmod 700 "$BUILD_HOME"; chmod 755 node_modules dist # der Dienst-Nutzer liest beides
+  # Zuhause (npm-Zwischenspeicher) nur für ihn
+  mkdir -p "$BUILD_HOME"; chown "$BUILD_USER:" "$BUILD_HOME"; chmod 700 "$BUILD_HOME"
+  # node_modules/ und dist/ bekommt er. Rekursiv nur, solange sie noch root gehören (Stand vor diesem Skript): in einem
+  # Ordner, den er schon hatte, könnte er Verknüpfungen angelegt haben, über die root sonst fremde Dateien ändern würde
+  owner() { echo "${KOMPASS_TEST_OWNER:-$(stat -c %U "$1")}"; }
+  for d in node_modules dist; do
+    [ -L "$d" ] && { echo "✘ $d ist eine Verknüpfung – bitte prüfen und entfernen." >&2; exit 1; }
+    mkdir -p "$d"
+    case "$(owner "$d")" in
+      "$BUILD_USER") ;;
+      root) chown -R "$BUILD_USER:" "$d" ;;
+      *) echo "✘ $d gehört weder root noch $BUILD_USER – bitte prüfen." >&2; exit 1 ;;
+    esac
+    chmod 755 "$d" # der Dienst-Nutzer liest beides
+  done
   umask 022
-  # git (Stand für die Anzeige) soll den root gehörenden Ordner lesen dürfen
-  as=(runuser -u "$BUILD_USER" -- env HOME="$BUILD_HOME" npm_config_cache="$BUILD_HOME/.npm"
+  # Mit frischer Umgebung (keine Zugangsdaten, kein SSH-Agent von root); git soll den root gehörenden Ordner lesen dürfen
+  as=(runuser -u "$BUILD_USER" -- env -i PATH="$PATH" HOME="$BUILD_HOME" npm_config_cache="$BUILD_HOME/.npm" LANG=C.UTF-8
       GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$(pwd)")
   # keine Installationsskripte der Pakete (Kompass braucht keine; esbuild bringt sein Programm als eigenes Paket mit)
   flags+=(--ignore-scripts)
@@ -33,3 +44,7 @@ if [ "${1:-}" != reuse ]; then
 fi
 # nur die Oberfläche: die Typprüfung (tsc) lief schon in GitHub Actions, bevor der Stand in main kam
 ${as[@]+"${as[@]}"} npm run build:ui || { echo "Bauen fehlgeschlagen." >&2; exit 1; }
+# Die Oberfläche liefert der Dienst aus: Verknüpfungen in dist/ könnten auf Familiendaten zeigen – dann lieber nicht weiter
+if [ ${#as[@]} -gt 0 ] && [ -n "$(find dist -type l -print -quit)" ]; then
+  echo "✘ dist/ enthält Verknüpfungen – das macht der normale Bau nie. Nicht übernommen, bitte prüfen." >&2; exit 1
+fi

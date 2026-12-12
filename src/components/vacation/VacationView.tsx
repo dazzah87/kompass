@@ -1,6 +1,6 @@
 // Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Schulferien, Feiertage, Geburtstage),
 // „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage (ohne Zählung von Urlaubstagen, siehe Backlog).
-// Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Allgemein → Urlaubsansicht).
+// Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Funktionen → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { bridges, careBlocks, lastKitaDay, monthsFrom, planDays, schoolBlocks, trips } from '../../../shared/vacation';

@@ -5,9 +5,10 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { Card } from './common';
 import { FamilyColor } from './FamilyColor';
+import { FamilyName } from './FamilyName';
 import { PersonCard } from './PersonCard';
 
-/** Reiter „Familie“: Personen (auch Kinder ohne Login) – Name, Geburtstag, Foto, Farbe, Login – und die Farbe für „Alle“. Kalender verbinden: Reiter „Kalender“. */
+/** Reiter „Familie“: Familienname, Personen (auch Kinder ohne Login) – Name, Geburtstag, Foto, Farbe, Login – und die Farbe für „Alle“. Kalender verbinden: Reiter „Kalender“. */
 export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: string) => void }) {
   const { members, isAdmin } = useApp();
   const qc = useQueryClient();
@@ -17,6 +18,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
   const loginOf = (id: string) => users.data?.find((u) => u.memberId === id)?.username;
   return (
     <>
+    <FamilyName />
     <Card title="Familie" hint="Tippe auf eine Person: Name, Geburtstag, Foto und Lieblingsfarbe. Kalender verbindest du unter „Kalender“.">
       {members.map((m) => <PersonCard key={m.id} m={m} login={loginOf(m.id)} onCreateLogin={() => onCreateLogin(m.id)} />)}
       {members.length < 10 && (

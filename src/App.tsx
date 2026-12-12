@@ -104,7 +104,7 @@ function Shell({ me }: { me: User }) {
   // Mitternacht: wer „heute“ ansah, sieht den neuen Tag; Aufgaben und Sterne laden neu
   useDayChange(hourNow, useCallback((prev: string) => setCalState((c) => ({ ...c, anchor: rollAnchor(c.anchor, prev, new Date()) })), []));
 
-  // Bereich abgeschaltet (Allgemein → Funktionen): alte Links/Lesezeichen (#/school, #/vacation …) landen im Kalender
+  // Bereich abgeschaltet (Funktionen): alte Links/Lesezeichen (#/school, #/vacation …) landen im Kalender
   const off = viewOff(view, s?.features);
   useEffect(() => { if (off) go('calendar'); }, [off, go]);
   // Bereich geöffnet ⇒ zählt als benutzt (vier Wochen ohne ⇒ ausgeblendet); Fehler egal, morgen wird erneut gemeldet

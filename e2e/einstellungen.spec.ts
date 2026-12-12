@@ -66,10 +66,12 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
     const labels = (await page.locator('.tabs .tab').allInnerTexts()).map((t) => t.trim());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'de')));
-    expect(labels).toEqual(expect.arrayContaining(['Allgemein', 'Aufgaben', 'Familie', 'Kalender', 'Kinder']));
+    expect(labels).toEqual(expect.arrayContaining(['Anzeige', 'Aufgaben', 'Familie', 'Funktionen', 'Kalender', 'Kinder', 'Konto']));
+    expect(labels).not.toContain('Allgemein');
     for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
-    // Kalender verbinden unter „Kalender“ (nicht mehr unter „Familie“)
+    // Kalender verbinden unter „Kalender“ (nicht mehr unter „Familie“); Familienname steht unter „Familie“
     await page.locator('.tab', { hasText: 'Familie' }).click();
+    await expect(page.locator('.pane .card h2')).toHaveText(['Familienname', 'Familie', 'Farbe für „Alle“']);
     await expect(page.getByRole('button', { name: /Kalender verbinden/ })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
     await expect(page.locator('.pane .card h2')).toHaveText(['Kalender verbinden', 'Kalender für die ganze Familie', 'Darstellung', 'Feiertage & Schulferien']);
@@ -82,8 +84,9 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('switch', { name: 'Stufen' })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Mein Tag' }).click();
     await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
-    // „Allgemein“: Wetter-Schalter in der Karte „Wetter“ (nicht unter Funktionen), Ort erst, wenn an
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    // „Funktionen“: Schalter der Bereiche, Wetter-Schalter in der eigenen Karte „Wetter“, Ort erst, wenn an
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
+    await expect(page.locator('.pane .card h2')).toHaveText(['Funktionen', 'Wetter']);
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toHaveCount(0);
     await expect(page.locator('.card', { hasText: 'Funktionen' }).getByRole('switch', { name: 'Wetter anzeigen' })).toHaveCount(0);
     await page.locator('.card', { has: page.locator('h2', { hasText: /^Wetter$/ }) }).getByRole('switch', { name: 'Wetter anzeigen' }).click();
@@ -242,7 +245,7 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/calendar');
     await page.reload();
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await page.locator('.tab', { hasText: 'Anzeige' }).click(); // erster Reiter: alle Hinweise
     const banner = page.getByTestId('problems');
     await expect(banner).toContainText('Sicherung am zweiten Ort klappt nicht');
     await banner.getByRole('button', { name: 'Ansehen' }).click();
@@ -289,9 +292,10 @@ test.describe('Einstellungen', () => {
     await expect(page.getByLabel(/Wetter/)).toHaveCount(0);
     expect(asked).toEqual([]);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
     await expect(page.getByRole('switch', { name: 'Wetter anzeigen' })).toBeChecked();
-    await page.reload();
+    await page.reload(); // zuletzt benutzter Reiter bleibt
     await expect(page.getByRole('switch', { name: 'Wetter anzeigen' })).toBeChecked(); // gespeichert
     await expect.poll(() => asked.length).toBeGreaterThan(0);
   });
@@ -299,6 +303,7 @@ test.describe('Einstellungen', () => {
   test('Aufgaben und Listen abschaltbar: verschwinden aus Leiste, Reitern und „Neu“; der Kalender bleibt', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     const nav = page.locator('.side .nav-btn');
     const chores = page.getByRole('switch', { name: 'Aufgaben', exact: true });
     const lists = page.getByRole('switch', { name: 'Listen', exact: true });
@@ -310,7 +315,7 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab', { hasText: 'Aufgaben' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kinder' }).click();
     await expect(page.locator('.card h2', { hasText: '„Mein Tag“' })).toHaveCount(0); // baut auf den Aufgaben auf
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await lists.click();
     await expect(page.getByRole('switch', { name: 'Einkaufsliste' })).toHaveCount(0); // gehört zu den Listen
     await expect(nav.filter({ hasText: 'Listen' })).toHaveCount(0);
@@ -557,17 +562,17 @@ test.describe('Einstellungen', () => {
     await adminApi(`/users/${u.id}`, undefined, 'DELETE');
   });
 
-  test('Einstellungen: „Erweitert“ zeigt Konto und Verwaltung; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
+  test('Einstellungen: Konto immer da, „Erweitert“ zeigt Verwaltung; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
     for (const size of [IPAD, IPHONE]) {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
       const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
       await expect(adv).toBeVisible(); // auch am iPhone erreichbar
       if ((await adv.getAttribute('aria-checked')) === 'true') await adv.click();
-      // ohne „Erweitert“: nur die Familien-Reiter, kein Konto, keine Verwaltung
-      await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/]);
+      // ohne „Erweitert“: alle Reiter samt eigenem Konto, nur keine Verwaltung
+      await expect(page.locator('.tab')).toHaveText([/Anzeige/, /Aufgaben/, /Familie/, /Funktionen/, /Kalender/, /Kinder/, /Konto/]);
       await adv.click();
-      await expect(page.locator('.tab')).toHaveText([/Allgemein/, /Anzeige/, /Aufgaben/, /Familie/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
+      await expect(page.locator('.tab')).toHaveText([/Anzeige/, /Aufgaben/, /Familie/, /Funktionen/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
       if (size === IPHONE) await page.screenshot({ path: 'test-results/erweitert-iphone.png' });
     }
     await page.setViewportSize(IPAD);
@@ -602,8 +607,8 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await tiles.getByRole('radio', { name: 'Familie' }).click();
     await expect(tiles.getByRole('radio', { name: 'Familie' })).toHaveAttribute('aria-checked', 'true');
-    // „Uhr“ und „Zurück zur Startansicht“ stehen nicht mehr unter „Allgemein“, die Startansicht nicht mehr unter „Kalender“
-    await page.locator('.tab', { hasText: 'Allgemein' }).click();
+    // „Uhr“ und „Zurück zur Startansicht“ stehen nicht unter „Funktionen“, die Startansicht nicht unter „Kalender“
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await expect(page.getByRole('switch', { name: 'Uhr mit Sekunden' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
     await expect(page.locator('.set-row', { hasText: 'Startansicht' })).toHaveCount(0);
@@ -660,11 +665,11 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Einstellungen – etwas klappt nicht' })).toHaveClass(/has-dot/);
     await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await page.locator('.tab', { hasText: 'Familie' }).click();
     const line = page.getByTestId('problems-line');
     await expect(line).toContainText('„schule.ics“ lädt nicht'); // auf anderen Reitern nur eine Zeile …
     await expect(line).toContainText('Kalender');
-    await line.click(); // … die direkt zum passenden Reiter führt, nicht über „Allgemein“ im Kreis
+    await line.click(); // … die direkt zum passenden Reiter führt, nicht über „Anzeige“ im Kreis
     await expect(page.locator('.tab.on')).toHaveText(/Kalender/);
     const here = page.getByTestId('problems');
     await expect(here).toContainText('„schule.ics“ lädt nicht'); // hier ganz, ohne „Ansehen“ zurück
@@ -706,7 +711,7 @@ test.describe('Einstellungen', () => {
       await expect(banner).not.toContainText('403'); // kein Statuscode
       await page.screenshot({ path: `test-results/ausfaelle-${name}.png` });
     }
-    // auf „Kalender“: Ferien-Hinweis ganz (hier zu beheben), die übrigen als eine Zeile nach „Allgemein“; „Ansehen“ beim Gerät führt zum Konto
+    // auf „Kalender“: Ferien-Hinweis ganz (hier zu beheben), die übrigen als eine Zeile nach „Anzeige“; „Ansehen“ beim Gerät führt zum Konto
     await page.locator('.tab', { hasText: 'Kalender' }).click();
     await expect(page.getByTestId('problems')).toContainText('Schulferien fehlen');
     const line = page.getByTestId('problems-line');
@@ -714,7 +719,7 @@ test.describe('Einstellungen', () => {
     expect((await line.boundingBox())!.height).toBeLessThan(80);
     await page.screenshot({ path: 'test-results/ausfaelle-zeile.png' });
     await line.click();
-    await expect(page.locator('.tab.on')).toContainText('Allgemein');
+    await expect(page.locator('.tab.on')).toContainText('Anzeige');
     await page.getByTestId('problems').locator('.problem', { hasText: 'Erinnerungen kommen' }).getByRole('button', { name: 'Ansehen' }).click();
     await expect(page.locator('.tab.on')).toContainText('Konto');
   });
@@ -728,7 +733,7 @@ test.describe('Einstellungen', () => {
     await withProblems(page, () => deliveryProblems(health, at, TZ));
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await expect(page.locator('.tab', { hasText: 'Allgemein' })).toBeVisible();
+    await expect(page.locator('.tab', { hasText: 'Funktionen' })).toBeVisible();
     await expect(page.getByText('Erinnerungen werden gerade nicht geprüft')).toHaveCount(0);
     at += 5 * 60_000;
     await page.clock.runFor(61_000); // ohne Neuladen: die App fragt jede Minute
@@ -755,10 +760,10 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/handy-ipad.png' });
   });
 
-  test('Einstellungen: zuerst „Allgemein“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
+  test('Einstellungen: zuerst „Anzeige“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
     const adv = page.getByRole('switch', { name: 'Erweiterte Einstellungen' });
     await expect(adv).toHaveAttribute('aria-checked', 'false'); // „Erweitert“ ist anfangs aus
     await expect(page.locator('.tab', { hasText: 'Verwaltung' })).toHaveCount(0);
@@ -770,8 +775,12 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
     await page.reload();
     await expect(page.locator('.tab.on')).toHaveText(/Verwaltung/);
-    await adv.click(); // aus ⇒ Verwaltung verschwindet ⇒ Allgemein
-    await expect(page.locator('.tab.on')).toHaveText(/Allgemein/);
+    await adv.click(); // aus ⇒ Verwaltung verschwindet ⇒ der erste Reiter
+    await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
+    // früher „Allgemein“ gemerkt ⇒ heute „Funktionen“
+    await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'general'));
+    await page.reload();
+    await expect(page.locator('.tab.on')).toHaveText(/Funktionen/);
     // gemerkter Reiter aus früheren Versionen (z. B. „Stundenplan“) ⇒ der heutige („Kinder“)
     await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'school'));
     await page.reload();

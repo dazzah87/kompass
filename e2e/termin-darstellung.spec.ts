@@ -54,11 +54,12 @@ test('Monat: unter vielen Balken steht „+N“ ganz sichtbar neben der Tageszah
 });
 
 test('Monat: Symbol vorn hängt am Titel, das Wort darf trotzdem trennen (kein „Wochenein / kauf“)', async ({ page }) => {
-  await timed('🛒 Wocheneinkauf', at(0, 9), 60);
+  await timed('🛒 Wocheneinkauf', at(new Date().getDate() > 1 ? -1 : 1, 9), 60); // nicht heute: die Kachel ist voll (setup.ts)
   await page.goto('/#/calendar');
   await chooseView(page, 'Monat');
-  const title = page.locator('.mcell.today .mchip .mtt', { hasText: 'Wocheneinkauf' }).first();
-  await expect(title.locator('.sym')).toHaveText('🛒\u00A0'); // Symbol mit geschützter Leerstelle in eigenem Element …
+  const title = page.locator('.mchip .mtt', { hasText: 'Wocheneinkauf' }).first();
+  await expect(title.locator('.sym')).toBeVisible();
+  expect(await title.locator('.sym').evaluate((el) => el.textContent)).toBe('🛒\u00A0'); // Symbol mit geschützter Leerstelle in eigenem Element …
   expect(await title.evaluate((el) => el.lastChild?.textContent)).toBe('Wocheneinkauf'); // … das Wort steht frei
 });
 

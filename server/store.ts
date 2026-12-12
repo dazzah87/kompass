@@ -10,6 +10,7 @@ import { assertNotNewer, migrate } from './migrations.ts';
 import { DB_VERSION, seed, type Db } from './schema.ts';
 import { writeAtomic } from './writeAtomic.ts';
 import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
+import { sealHome, unsealHome } from './home/sealHome.ts';
 
 export { assertNotNewer, migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
@@ -59,6 +60,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       if (v < DB_VERSION && existsSync(dbFile)) backupBeforeMigration(DATA_DIR, dbFile, v);
       db = migrate(raw);
       unsealAccounts(db, secretKey(DATA_DIR));
+      unsealHome(db, secretKey(DATA_DIR));
       persistNow();
       return db;
     }
@@ -106,7 +108,7 @@ function persistNow(): boolean {
   dailyQuietly();
   try {
     // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
-    writeAtomic(dbFile, JSON.stringify(sealAccounts(db, secretKey(DATA_DIR))));
+    writeAtomic(dbFile, JSON.stringify(sealHome(sealAccounts(db, secretKey(DATA_DIR)), secretKey(DATA_DIR))));
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();

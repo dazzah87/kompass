@@ -155,6 +155,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
   56: () => {},
+  // Bereich „Home“ (Sonos, Home Connect): Schalter settings.features.home (normalizeSettings, Standard aus) und
+  // Verbindungen db.home (unten leer angelegt)
+  57: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -176,6 +179,7 @@ export function migrate(raw: Old): Db {
   db.eventPeople ??= {};
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
+  db.home ??= { sonos: null, homeConnect: null };
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);

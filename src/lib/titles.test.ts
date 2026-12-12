@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { glueSymbol } from './titles';
+import { splitSymbol } from './titles';
 
-describe('glueSymbol', () => {
-  it('bindet ein Symbol am Anfang an das erste Wort', () => {
-    expect(glueSymbol('🛒 Wocheneinkauf')).toBe('🛒\u00A0Wocheneinkauf');
-    expect(glueSymbol('👨‍👩‍👧 Ausflug')).toBe('👨‍👩‍👧\u00A0Ausflug'); // zusammengesetztes Symbol bleibt ganz
-    expect(glueSymbol('⚽️  Training')).toBe('⚽️\u00A0Training');
-    expect(glueSymbol('🇩🇪 Feiertag')).toBe('🇩🇪\u00A0Feiertag');
+describe('splitSymbol', () => {
+  it('trennt ein Symbol am Anfang vom Titel', () => {
+    expect(splitSymbol('🛒 Wocheneinkauf')).toEqual(['🛒', 'Wocheneinkauf']);
+    expect(splitSymbol('👨‍👩‍👧 Ausflug')).toEqual(['👨‍👩‍👧', 'Ausflug']); // zusammengesetztes Symbol bleibt ganz
+    expect(splitSymbol('⚽️  Training')).toEqual(['⚽️', 'Training']);
+    expect(splitSymbol('🇩🇪 Feiertag')).toEqual(['🇩🇪', 'Feiertag']);
   });
-  it('lässt Titel ohne Symbol am Anfang unverändert', () => {
-    expect(glueSymbol('Zahnarzt 🦷')).toBe('Zahnarzt 🦷');
-    expect(glueSymbol('Elternabend Klasse 3')).toBe('Elternabend Klasse 3');
-    expect(glueSymbol('')).toBe('');
+  it('null bei Titeln ohne Symbol am Anfang', () => {
+    expect(splitSymbol('Zahnarzt 🦷')).toBeNull();
+    expect(splitSymbol('Elternabend Klasse 3')).toBeNull();
+    expect(splitSymbol('🦷Zahnarzt')).toBeNull(); // ohne Leerzeichen: nichts zu binden
+    expect(splitSymbol('')).toBeNull();
   });
 });

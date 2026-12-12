@@ -117,6 +117,7 @@
 @media (prefers-reduced-motion: reduce) { .ring-btn .face { transition: none; } }
 .ring-btn .tag { position: absolute; right: -2px; bottom: 2px; background: var(--app); border-radius: var(--radius-md); font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: 1px var(--space-xs); box-shadow: var(--shadow-sm); }
 .gear { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--line-2); }
+.gear[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); } /* in den Einstellungen: „hier bist du“ wie die gewählte Ansicht */
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); display: inline-block; }
 
 /* ===== iPhone / schmale Displays ===================================== */

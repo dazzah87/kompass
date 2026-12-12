@@ -23,8 +23,12 @@ test.describe('Einstellungen', () => {
     await gear.click();
     await expect(page).toHaveURL(/#\/settings$/);
     await expect(gear).toHaveAttribute('aria-pressed', 'true');
+    // sichtbar „hier bist du“: Knopffarbe wie die gewählte Ansicht; Datum fehlt in den Einstellungen
+    expect(await gear.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await page.locator('.hdr-right button[aria-label="Suche"]').evaluate((el) => getComputedStyle(el).backgroundColor));
+    await expect(page.locator('.hdr-date')).toHaveCount(0);
     await gear.click();
     await expect(page).toHaveURL(/#\/chores$/);
+    await expect(page.locator('.hdr-date')).toBeVisible(); // in Aufgaben bleibt das Datum
   });
 
   test('App füllt den Bildschirm bis ganz unten (kein heller Streifen am iPad)', async ({ page }) => {

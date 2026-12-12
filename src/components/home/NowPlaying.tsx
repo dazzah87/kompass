@@ -49,7 +49,7 @@ export function NowPlaying() {
       <div className="home-stations">
         {STATIONS.map((s) => (
           <button key={s.id} type="button" className={`home-station${station === s.id ? ' on' : ''}`} onClick={() => start(s.id)} aria-pressed={station === s.id}>
-            <span className={`home-cover sm ${s.id}`} aria-hidden>{s.short}</span>
+            <span className={`home-cover round ${s.id}`} aria-hidden>{s.short}</span>
             <span className="home-station-txt"><b>{s.name}</b><span>{station === s.id && playing ? 'läuft' : 'Starten'}</span></span>
           </button>
         ))}

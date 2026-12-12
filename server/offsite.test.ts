@@ -10,6 +10,7 @@ import { unpack } from './bundle.ts';
 import { restoreBackup } from './restore.ts';
 import { seed } from './schema.ts';
 import { DB_VERSION, flush, getDb, initStore } from './store.ts';
+import { today } from './config.ts';
 
 const PW = 'richtig-langes-passwort';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
@@ -115,6 +116,17 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     rmSync(`${file}.tmp`, { recursive: true });
     expect(await offsiteBackup(f)).toBe(file); // danach klappt es wieder, ohne Reste
     expect(readdirSync(target).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+  });
+  it('Umbenennen scheitert ⇒ keine halbe Zwischendatei bleibt liegen', async () => {
+    const f = db();
+    const file = join(target, `kompass-${today(new Date())}.json.enc`);
+    mkdirSync(join(file, 'belegt'), { recursive: true }); // Ziel ist ein voller Ordner ⇒ rename scheitert
+    const hoursAgo = new Date(Date.now() - 2 * 3600_000);
+    utimesSync(file, hoursAgo, hoursAgo);
+    expect(await offsiteBackup(f)).toBeNull();
+    expect(offsiteStatus().lastError).toBeTruthy();
+    expect(readdirSync(target).filter((n) => n.endsWith('.tmp'))).toEqual([]);
+    rmSync(file, { recursive: true });
   });
   it('Ordner unlesbar (Datei statt Ordner) ⇒ Status meldet den Fehler, statt selbst zu scheitern', () => {
     const file = join(target, 'keine-mappe');

@@ -20,6 +20,8 @@ let running: AbortController | null = null;
 let retryMs = MIN_RETRY;
 let timer: NodeJS.Timeout | null = null;
 let lastError: string | null = null;
+/** Zugang abgelehnt: erst nach neuem Verbinden wieder versuchen – sonst fragte jeder Abruf der App erneut beim Anbieter an */
+let needsReconnect = false;
 const hcBudget = budget(800);
 const enc = encodeURIComponent;
 
@@ -77,6 +79,8 @@ async function listen(signal: AbortSignal) {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) return;
+      // „Home“ ausgeschaltet oder getrennt: Verbindung zu Home Connect gleich beenden, nicht erst beim nächsten Abriss
+      if (!on()) { void reader.cancel(); return; }
       clearTimeout(silence);
       silence = setTimeout(() => reader.cancel(), SILENCE_MS); // still abgerissen ⇒ neu verbinden
       retryMs = MIN_RETRY; // Strom läuft ⇒ nächstes Mal wieder schnell verbinden
@@ -97,7 +101,7 @@ async function run(ctrl: AbortController) {
     if (ctrl.signal.aborted) return;
     lastError = e instanceof HomeError ? e.message : 'Home Connect gerade nicht erreichbar';
     console.warn(`[home] Home Connect: ${lastError}`);
-    if (e instanceof HomeError && e.reconnect) { stopHomeConnect(); notify('home'); return; } // erst nach neuem Verbinden
+    if (e instanceof HomeError && e.reconnect) { needsReconnect = true; stopHomeConnect(); notify('home'); return; } // erst nach neuem Verbinden
   }
   if (ctrl.signal.aborted || running !== ctrl) return;
   timer = setTimeout(() => { if (running === ctrl && on()) void run(ctrl); else stopHomeConnect(); }, retryMs);
@@ -106,7 +110,7 @@ async function run(ctrl: AbortController) {
 
 /** Läuft, wenn „Home“ an und Home Connect verbunden ist (Serverstart, Verbinden, Abruf durch die App) */
 export function ensureHomeConnect() {
-  if (running || !on()) return;
+  if (running || needsReconnect || !on()) return;
   running = new AbortController();
   void run(running);
 }
@@ -120,4 +124,4 @@ export function stopHomeConnect() {
 }
 
 /** Nach dem Trennen: nichts Altes mehr zeigen */
-export function forgetHomeConnect() { stopHomeConnect(); devices = new Map(); lastError = null; }
+export function forgetHomeConnect() { stopHomeConnect(); devices = new Map(); lastError = null; needsReconnect = false; }

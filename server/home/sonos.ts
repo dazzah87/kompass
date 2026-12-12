@@ -55,7 +55,8 @@ async function room(g: Group): Promise<SonosRoom> {
 /** Alle Räume (höchstens 8), kurz zwischengespeichert: mehrere Geräte mit offenem „Home“ fragen Sonos nur einmal */
 export async function sonosView(fresh = false): Promise<SonosView> {
   if (!fresh && cache && Date.now() - cache.at < CACHE_MS) return cache.view;
-  if (!sonosBudget.take(1 + 2 * MAX_ROOMS)) return cache?.view ?? { rooms: [], error: 'Für heute genug abgefragt – morgen geht es weiter' };
+  // Budget aufgebraucht: alten Stand nur mit Hinweis zeigen (sonst wirkt er bis Mitternacht wie aktuell)
+  if (!sonosBudget.take(1 + 2 * MAX_ROOMS)) return cache ? { ...cache.view, error: 'Für heute genug abgefragt – Anzeige evtl. veraltet' } : { rooms: [], error: 'Für heute genug abgefragt – morgen geht es weiter' };
   const h = await household();
   const r = await homeJson<{ groups?: Group[] }>('sonos', `${API}/households/${enc(h)}/groups`);
   const groups = (r.groups ?? []).filter((g) => typeof g.id === 'string' && typeof g.name === 'string').slice(0, MAX_ROOMS);

@@ -29,10 +29,8 @@ Gesamtblick auf `main` (697ef88): Architektur, Code, Tests/CI, Betrieb, Doku. Ge
 - **Sicherung am zweiten Ort auf der Seedbox prüfen**: Ist `BACKUP_DIR` gesetzt und holt der Mac die Dateien wirklich ab? Nur diese Sicherung enthält `secret.key`. `BACKUP_PASSWORD` muss außerhalb des Servers aufbewahrt sein. Zusammen mit „Wiederherstellen einmal echt üben“ (unten) erledigen.
 
 ## Repository ist öffentlich – Nacharbeiten
-Öffentlich seit 10.12.2026 (privat reichen die GitHub-Actions-Minuten nicht). Erledigt: Private vulnerability reporting, Secret scanning mit Push protection, Dependabot, Doku (README, SECURITY, CONTRIBUTING). e2e laufen auch für Pull Requests. Offen (nur im GitHub-Konto möglich):
+Öffentlich seit 10.12.2026 (privat reichen die GitHub-Actions-Minuten nicht). Erledigt: Private vulnerability reporting, Secret scanning mit Push protection, Dependabot, Doku (README, SECURITY, CONTRIBUTING, Setup ohne Deploy-Key), Ruleset „main schützen“ mit den fünf Pflichtprüfungen, alte Zweige gelöscht, automatisches Löschen nach dem Übernehmen. Jeder Pull Request prüft alles inkl. Browser-Tests (auch Doku-PRs, sonst fehlten die Pflichtprüfungen). Offen (nur im GitHub-Konto möglich):
 - Git-Verlauf am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“).
-- Settings → Branches: Schutz für `main` (Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)`).
-- Alte `claude/*`-Zweige löschen, die schon übernommen sind.
 
 ## UX-Review (9.12.2026) – abgeschlossen
 Umgesetzt in PR 166/173. Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“.
@@ -65,7 +63,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 
 
 ### 1. Fürs Wand-Display im Alltag
-- **Familienfotos im Ruhemodus**: abends ruhige Diashow aus eigenen Fotos statt dunklem Bildschirm (bleibt lokal).
 
 ### 2. Verlässlichkeit im Alltag
 - **Wiederherstellen einmal echt üben**: eine echte Sicherung in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Eine Sicherung, die nie zurückgespielt wurde, ist keine.

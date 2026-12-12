@@ -22,8 +22,8 @@ describe('Home: Verbindungen', () => {
     expect(getDb().settings.features.home).toBe(false);
   });
 
-  it('v56 → 57: leere Verbindungen, Schalter aus', () => {
-    const old = { ...seed(), version: 56 } as Record<string, unknown>;
+  it('v57 → 58: leere Verbindungen, Schalter aus', () => {
+    const old = { ...seed(), version: 57 } as Record<string, unknown>;
     delete old.home;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);

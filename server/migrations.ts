@@ -152,9 +152,12 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const todos = (db.settings as { todos?: Record<string, unknown> } | undefined)?.todos;
     if (todos && typeof todos === 'object') delete todos.voice;
   },
+  // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
+  // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
+  56: () => {},
   // Bereich „Home“ (Sonos, Home Connect): Schalter settings.features.home (normalizeSettings, Standard aus) und
   // Verbindungen db.home (unten leer angelegt)
-  56: () => {},
+  57: () => {},
 };
 
 export function migrate(raw: Old): Db {

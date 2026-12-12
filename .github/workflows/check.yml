@@ -1,14 +1,17 @@
-# Prueft jeden Push und jeden Pull Request: Typen, Lint, Tests, Build, Smoke-Test, Browser-Tests, Docker.
+# Prueft jeden Pull Request und jeden Stand auf main: Typen, Lint, Tests, Build, Smoke-Test, Browser-Tests, Docker.
+# Alle Jobs laufen im Pull Request – so ist ein PR erst gruen, wenn auch die Browser-Tests bestanden sind,
+# und die Pflichtpruefungen fuer main (Ruleset „main schützen“) sind immer vorhanden, auch bei reinen Doku-PRs.
 # Actions sind auf feste Commits gepinnt (Lieferketten-Schutz); Dependabot haelt sie aktuell.
 name: Check
 
 on:
-  # Nur Doku geändert ⇒ kein Lauf (spart Actions-Minuten). Achtung: server/docs.test.ts prüft Doku gegen Code –
-  # läuft dann beim nächsten Code-Push mit.
+  # Push nur auf main (Zweige prüft ihr Pull Request). Nur Doku direkt auf main ⇒ kein Lauf.
+  # Achtung: server/docs.test.ts prüft Doku gegen Code – läuft dann beim nächsten Code-Stand mit.
   push:
+    branches: [main]
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
+  # Jeder Pull Request, auch reine Doku: sonst fehlen die Pflichtprüfungen und er ließe sich nicht übernehmen
   pull_request:
-    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/pull_request_template.md']
   # Von Hand (z. B. um die Browser-Tests auf einem Zweig laufen zu lassen)
   workflow_dispatch:
 
@@ -23,8 +26,6 @@ concurrency:
 jobs:
   # Aelteste unterstuetzte (22.18+) und empfohlene Node-Version (26 LTS)
   check:
-    # Pull Request aus diesem Repository: der Push-Lauf prueft denselben Stand schon – nicht doppelt (spart Minuten)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -49,10 +50,8 @@ jobs:
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
   # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
   e2e:
-    # Auch in jedem Pull Request (vor dem Übernehmen – „grün“ heißt dann wirklich alles), auf main und von Hand.
-    # Nicht beim Push auf Zweige: der Pull Request prüft denselben Stand. Öffentliches Repository: Actions-Minuten kosten nichts.
+    # In jedem Pull Request (vor dem Übernehmen – „grün“ heißt dann wirklich alles), auf main und von Hand.
     # Ohne Bildvergleich (freiwillig, bilder.yml)
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -81,8 +80,6 @@ jobs:
 
   # Docker-Image bauen und starten: antwortet es, und sind keine Familiendaten/Geheimnisse drin?
   docker:
-    # Pull Request aus diesem Repository: der Push-Lauf prueft denselben Stand schon – nicht doppelt (spart Minuten)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

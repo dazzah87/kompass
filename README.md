@@ -23,7 +23,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **Karte im Termin** (standardmäßig aus): Termine mit Ort zeigen eine kleine Karte – direkt in der App. Google & Co. liefern nur den Ortstext; eingeschaltet schlägt Kompass ihn einmal bei [OpenStreetMap](https://www.openstreetmap.org) nach (nur beim Öffnen, nach deren [Regeln](https://operations.osmfoundation.org/policies/nominatim/): max. 1 Anfrage/s, alles gespeichert). Einschalten unter Einstellungen → Kalender.
 - **Erinnerung je Termin** („1 Tag vorher“, ganztags am Vorabend …); Erinnerungen aus Google erscheinen oben als Hinweis.
 - **Feiertage & Schulferien** fürs eigene Bundesland (auch mehrere, z. B. Berlin + Brandenburg) aus [OpenHolidays](https://www.openholidaysapi.org).
-- **Urlaubsansicht** (einschaltbar unter Einstellungen → Allgemein): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage. Dazu Tipps: **Brückentage** („1 Urlaubstag ⇒ 4 Tage frei“), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen, oder direkt im Jahr ersten und letzten Tag antippen. **Urlaubstage je Elternteil**: Jahresanspruch eintragen, „noch 12 übrig“. Trägt der andere Elternteil Urlaub für dieselben Tage ein, wird daraus ein Eintrag **„Urlaub gemeinsam“** statt zwei.
+- **Urlaubsansicht** (einschaltbar unter Einstellungen → Funktionen): zwölf Monate auf einen Blick – gemeinsame und eigene Urlaube, Schulferien, Feiertage, Geburtstage. Dazu Tipps: **Brückentage** („1 Urlaubstag ⇒ 4 Tage frei“), Schulferien noch ohne Urlaub, verplante Urlaubstage – jeweils mit einem Tipp als Urlaub eintragen, oder direkt im Jahr ersten und letzten Tag antippen. **Urlaubstage je Elternteil**: Jahresanspruch eintragen, „noch 12 übrig“. Trägt der andere Elternteil Urlaub für dieselben Tage ein, wird daraus ein Eintrag **„Urlaub gemeinsam“** statt zwei.
 
 **Schule & Kinder**
 - **Stundenplan** pro Kind, von Hand eingetragen, auch mit **A/B-Wochen** im Wechsel; Ferien und Feiertage erscheinen als „schulfrei“. Mit **„gilt ab“** für Einschulung oder das neue Schuljahr schon vorher vorbereiten. Ein Ganztags-Termin mit Schalter **„Schulfrei“** (krank, Brückentag) setzt Stundenplan und Schultags-Aufgaben aus.
@@ -31,7 +31,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 - **Erinnerungen aufs iPhone** kurz vor Terminen und für offene Aufgaben (Web-Push, ohne Zusatzdienst; App vom Home-Bildschirm, https) – bei Kindern mit Namen („für Nutzer 3“).
 - **Aufgaben** pro Person mit Fortschrittsring, auch täglich, an Schultagen (ohne Wochenende, Feiertage und Ferien), wöchentlich oder monatlich wiederkehrend; Kinder haken am Wand-Display selbst ab (dort ohne Löschen), Lob bei „alles erledigt“. **Vorlagen** für Übliches mit einem Tipp; **Routinen** (Morgen, Abend) zeigen ihre Aufgaben nur zur passenden Zeit.
 - **„Mein Tag“** für Kinder am Wand-iPad, direkt aus der Leiste: Beim Abhaken fliegt ein Stern zur Sternzahl, bei „alles geschafft“ regnet es Sterne. Kinder steigen in **Stufen** auf – die **Expedition** zeigt den Weg vom Entdecker bis zum Weltentdecker und darüber hinaus (abschaltbar) – und tauschen Sterne gegen **Belohnungen**, die ihr festlegt (mit Vorschlägen, einschaltbar). Für Ältere statt Sternen ein **Wochenziel** (auf Wunsch mit Taschengeld); Gewohntes lässt sich „ohne Stern weiterführen“. Geschwister werden nie verglichen. Ein Knopf **liest die Aufgaben vor** – mit der Stimme „Eva“ vom eigenen Rechner (Piper, ohne Internet), zur Not mit der Sprachausgabe des Geräts, ein **Countdown** zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien.
-- **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (was schon draufsteht, kommt nicht doppelt drauf) – einschaltbar unter Einstellungen → Allgemein.
+- **To-Do-Liste**; neue Einträge unterwegs per iPhone. **Einkaufsliste** (was schon draufsteht, kommt nicht doppelt drauf) – einschaltbar unter Einstellungen → Funktionen.
 - **Wichtige Nummern** (einschaltbar): Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse, eigenen Symbolen (🚓 Polizei, 🚒 Feuerwehr …), auch am Wand-iPad. Eltern tragen sie direkt dort ein und tippen zum Ändern einen Eintrag an.
 
 **Alltag**
@@ -66,11 +66,11 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 | Kalender lesen & schreiben | Google, Microsoft, Apple (iCloud) | die Termine der verbundenen Kalender | nur, wenn ihr ein Konto verbindet (Einstellungen → Kalender) |
 | Kalender-Links (iCal) | der jeweilige Anbieter | Abruf des Links | nur eingetragene Links |
 | Feiertage & Schulferien | [OpenHolidays](https://www.openholidaysapi.org) (vom Server) | nur das Bundesland-Kürzel, z. B. „BE“ | Einstellungen → Kalender (Feiertage/Ferien aus) |
-| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Allgemein → Karte „Wetter“ |
+| Wetter | [Open-Meteo](https://open-meteo.com) (direkt vom Gerät) | Koordinaten der eingestellten Stadt; der Dienst sieht dabei die Internet-Adresse des Geräts | **bei neuer Einrichtung aus**; Einstellungen → Funktionen → Karte „Wetter“ |
 | Karte im Termin | [OpenStreetMap](https://www.openstreetmap.org) (vom Server) | nur der Ortstext eines Termins, keine Namen/Uhrzeiten | **standardmäßig aus**; Einstellungen → Kalender |
 | Erinnerungen aufs Handy (auch „Belohnung eingelöst“) | Push-Dienst von Apple/Google/Mozilla/Microsoft | verschlüsselte Nachricht – der Dienst kann sie nicht lesen | nur eingeschaltete Geräte (Einstellungen → Konto) |
 | Sicherung am zweiten Ort | euer gewählter Ordner (z. B. iCloud Drive) | ganze Datenbank, Personenfotos und der Schlüssel zu den Kalender-Zugangsdaten, **verschlüsselt** mit eurem Passwort | nur mit `BACKUP_DIR` in `.env` |
-| Update | GitHub, npm, Hugging Face | Abruf von Code und Paketen, einmalig Piper und die Stimme Eva | nur bei `npm run update` |
+| Update | GitHub, npm, PyPI, Hugging Face | Abruf von Code und Paketen, einmalig Piper und die Stimme Eva | nur bei `npm run update` |
 
 ## Schnellstart
 

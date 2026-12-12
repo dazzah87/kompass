@@ -1,6 +1,6 @@
 # Bereich „Home“: Sonos, Radio, Waschmaschine und Trockner
 
-„Home“ ist anfangs aus. Einschalten: Einstellungen → Allgemein → Funktionen → **Home**. Das Radio (rbb24 Inforadio,
+„Home“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **Home**. Das Radio (rbb24 Inforadio,
 radioeins, JAM FM, 94,3 rs2) spielt sofort auf dem Gerät, auf dem man es antippt – dafür braucht es keine Verbindung.
 Für Sonos und Home Connect braucht der Kompass-Rechner je einen kostenlosen **Entwicklerzugang** (einmalig, 10 Minuten).
 
@@ -19,7 +19,7 @@ Damit das immer dieselbe Adresse ist, in `.env` `PUBLIC_URL=https://<deine-tails
 1. Auf https://integration.sonos.com ein Konto anlegen, **New Control Integration** erstellen, darin einen **API-Schlüssel**.
 2. Als **Redirect URI** die Rückkehr-Adresse oben eintragen (`…/api/home/oauth/sonos/callback`).
 3. „Key“ und „Secret“ in `.env` eintragen: `SONOS_CLIENT_ID=…` und `SONOS_CLIENT_SECRET=…`, dann `kompass-update` (startet neu).
-4. Einstellungen → Allgemein → Home → Sonos → **Verbinden**, mit dem Sonos-Konto anmelden.
+4. Einstellungen → Funktionen → Home → Sonos → **Verbinden**, mit dem Sonos-Konto anmelden.
 
 Hinweise:
 - Sonos verlangt laut Anleitung eine öffentlich erreichbare https-Adresse als Redirect URI. Die Tailscale-Adresse ist https;
@@ -33,7 +33,7 @@ Hinweise:
 1. Auf https://developer.home-connect.com registrieren, unter **Applications** eine neue anlegen (OAuth Flow: *Authorization Code Grant Flow*).
 2. **Redirect URI**: `…/api/home/oauth/homeconnect/callback` (siehe oben).
 3. „Client ID“ und „Client Secret“ in `.env`: `HOMECONNECT_CLIENT_ID=…`, `HOMECONNECT_CLIENT_SECRET=…`, dann `kompass-update`.
-4. Einstellungen → Allgemein → Home → Home Connect → **Verbinden**, mit dem Konto aus der Home-Connect-App anmelden.
+4. Einstellungen → Funktionen → Home → Home Connect → **Verbinden**, mit dem Konto aus der Home-Connect-App anmelden.
 
 Kompass liest nur (Berechtigung `IdentifyAppliance Monitor`): Waschmaschine, Trockner und Waschtrockner mit Zustand, Restzeit
 und Fortschritt. Es hält dafür einen Ereignis-Strom offen – Änderungen erscheinen sofort, und das Tageslimit von Home Connect

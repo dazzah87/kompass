@@ -116,3 +116,12 @@
 .crop-stage:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 .crop-zoom { flex-wrap: nowrap; margin-bottom: var(--space-lg); color: var(--muted); }
 .crop-zoom input { min-height: 44px; accent-color: var(--primary); }
+
+/* Familienfotos (Anzeige → Nachts): kleine Vorschau, Entfernen-Knopf mit voller Tippfläche in der Ecke */
+.album { padding: 0 0 var(--space-md); border-bottom: 1px solid var(--line-2); }
+.album:last-child { border-bottom: 0; }
+.album-grid { list-style: none; margin: 0 0 var(--space-sm); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-sm); }
+.album-grid li { position: relative; aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; background: var(--soft-2); }
+.album-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-del { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: #fff; cursor: pointer; }
+.album-del svg { width: 20px; height: 20px; padding: var(--space-xs); border-radius: 50%; background: rgb(0 0 0 / 0.55); box-sizing: content-box; }

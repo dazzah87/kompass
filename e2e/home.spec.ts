@@ -36,11 +36,12 @@ test.describe('Home', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     const music = page.getByRole('region', { name: 'Musik' });
-    await expect(page.getByRole('note')).toContainText('Einstellungen → Allgemein → Home');
+    await expect(page.getByRole('note')).toContainText('Einstellungen → Funktionen → Home');
     await expect(music.getByRole('button', { name: /Lautsprecher/ })).toHaveCount(0); // nur dieses Gerät
     await expect(music.getByRole('button', { name: 'radioeins' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Haushalt' })).toHaveCount(0);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await expect(page.getByText('Auf dem Kompass-Rechner noch nicht eingerichtet').first()).toBeVisible();
   });
 
@@ -80,6 +81,7 @@ test.describe('Home', () => {
     }
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await page.getByRole('heading', { name: 'Home', exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${SHOTS}/einstellung-ipad.png` });

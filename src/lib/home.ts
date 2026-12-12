@@ -11,7 +11,7 @@ export function homeCal(cur: CalState, now: Date, keepView: boolean): CalState {
   return { anchor: now, mode: keepView ? cur.mode : null };
 }
 
-/** Bereich abgeschaltet (Allgemein → Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender – samt passendem Titel */
+/** Bereich abgeschaltet (Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender – samt passendem Titel */
 export function viewOff(view: View, f: Settings['features'] | undefined): boolean {
   if (!f) return false;
   return (view === 'school' && !f.school) || (view === 'vacation' && !f.vacation) || (view === 'contacts' && !f.contacts);

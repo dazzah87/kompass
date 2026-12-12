@@ -1,4 +1,4 @@
-// Einstellungen → Allgemein, Karte „Home“ (nur, wenn „Home“ an ist): Sonos und Home Connect verbinden oder trennen.
+// Einstellungen → Funktionen, Karte „Home“ (nur, wenn „Home“ an ist): Sonos und Home Connect verbinden oder trennen.
 // Fehlen dem Kompass-Rechner die Zugangsdaten des Entwicklerzugangs, steht dort, wo es erklärt ist.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { HomeLinkStatus, HomeProvider } from '../../../shared/home';

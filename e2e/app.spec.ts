@@ -170,6 +170,64 @@ test.describe('App', () => {
     await expect(page.locator('.modal')).toHaveCount(0); // Wecken löst darunter nichts aus
   });
 
+  test('Familienfotos: in den Einstellungen anschalten und hochladen, im Ruhemodus nur in der ersten Stunde', async ({ page }) => {
+    const night = new Date(); night.setHours(22, 0, 0, 0);
+    await page.clock.install({ time: night });
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const row = page.locator('.set-row', { hasText: 'Familienfotos' });
+    await expect(row.locator('.scope')).toHaveText('Alle Geräte');
+    const album = page.getByTestId('album');
+    await expect(album).toHaveCount(0); // anfangs aus
+    await row.getByRole('switch', { name: 'Familienfotos' }).click();
+    await expect(album).toContainText('Noch keine Fotos');
+    // Querformat 3000×2000 wie vom Handy (Himmel, Sonne, Hügel) – die App verkleinert vor dem Hochladen
+    const b64 = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 3000; c.height = 2000;
+      const x = c.getContext('2d')!;
+      const sky = x.createLinearGradient(0, 0, 0, 2000); sky.addColorStop(0, '#f6a95c'); sky.addColorStop(0.6, '#f7d9a8'); sky.addColorStop(1, '#6f8f5a');
+      x.fillStyle = sky; x.fillRect(0, 0, 3000, 2000);
+      x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(2100, 800, 220, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#4f6b3e'; x.beginPath(); x.moveTo(0, 1500); x.quadraticCurveTo(900, 1100, 1800, 1450); x.quadraticCurveTo(2500, 1700, 3000, 1350); x.lineTo(3000, 2000); x.lineTo(0, 2000); x.fill();
+      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
+      return new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1] ?? ''); f.readAsDataURL(blob); });
+    });
+    const post = page.waitForResponse((r) => r.url().endsWith('/api/album') && r.request().method() === 'POST');
+    await album.locator('input[type=file]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') });
+    const res = await post;
+    expect(res.status()).toBe(200);
+    expect((await res.request().postDataBuffer())!.length).toBeLessThan(2 * 1024 * 1024);
+    await expect(album.locator('img')).toHaveCount(1);
+    await expect(album).toContainText('1 von 40');
+    await page.locator('.card', { has: page.getByRole('heading', { name: 'Nachts' }) }).screenshot({ path: 'test-results/familienfotos-einstellung-ipad.png' });
+
+    await page.goto('/#/calendar');
+    await expect(page.locator('.nav-btn').first()).toBeVisible();
+    await page.clock.fastForward('02:10');
+    const quiet = page.getByTestId('quiet');
+    await expect(quiet.getByTestId('quiet-photo')).toBeVisible();
+    await expect(quiet).toContainText('22:02');
+    await page.clock.runFor(3000); // Einblenden abwarten
+    await page.screenshot({ path: 'test-results/familienfotos-ruhemodus-ipad.png', animations: 'disabled' });
+    await page.clock.fastForward('58:00'); // 23 Uhr: erste Stunde vorbei ⇒ nur noch die Uhr
+    await expect(quiet).toContainText('23:00');
+    await expect(quiet.getByTestId('quiet-photo')).toHaveCount(0);
+    await quiet.click();
+
+    // Entfernen mit „Rückgängig“-Frist, danach ist das Foto weg; Schalter wieder aus für die übrigen Tests
+    await page.goto('/#/settings');
+    await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    const del = page.waitForResponse((r) => r.url().includes('/api/album/') && r.request().method() === 'DELETE');
+    await album.getByRole('button', { name: 'Foto entfernen' }).click();
+    await expect(album.locator('img')).toHaveCount(0);
+    await page.clock.runFor(7000);
+    expect((await del).status()).toBe(200);
+    await row.getByRole('switch', { name: 'Familienfotos' }).click();
+    await expect(album).toHaveCount(0);
+  });
+
   test('Abendmodus ab 19 Uhr: warmer Schleier, Tippen geht hindurch; in den Einstellungen abschaltbar', async ({ page }) => {
     const evening = new Date(); evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });

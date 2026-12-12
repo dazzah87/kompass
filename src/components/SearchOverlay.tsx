@@ -13,7 +13,7 @@ import { listOn } from '../../shared/features';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
 
-/** Was sich durchsuchen lässt – Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Allgemein → Funktionen) */
+/** Was sich durchsuchen lässt – Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Funktionen) */
 function searchable(chores: boolean, lists: boolean) {
   const parts = ['Termine', ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
   const last = parts.pop()!;

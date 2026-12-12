@@ -20,25 +20,17 @@ node -v                                        # v26.…
 
 ## 2. Kompass holen
 
-Das Repository ist privat. Am sichersten mit einem **Deploy-Key** (nur lesen, nur dieses Repository):
+Das Repository ist öffentlich, Holen braucht keine Anmeldung:
 
 ```bash
-ssh-keygen -t ed25519 -N "" -C kompass-server -f /root/.ssh/kompass_deploy
-cat /root/.ssh/kompass_deploy.pub              # auf GitHub eintragen: Repository → Settings → Deploy keys → Add (ohne „write access“)
-cat >> /root/.ssh/config <<'EOF'
-Host github-kompass
-  HostName github.com
-  User git
-  IdentityFile /root/.ssh/kompass_deploy
-  IdentitiesOnly yes
-EOF
-git clone github-kompass:dazzah87/kompass.git /opt/kompass
+git clone https://github.com/dazzah87/kompass.git /opt/kompass
 cd /opt/kompass
 npm ci --ignore-scripts && npm run build
 ```
 
 Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. `--ignore-scripts`: Installationsskripte der Pakete laufen so nicht als root (Kompass braucht keine); `npm run update` macht das als root genauso.
 Bitte nicht unter `/root` oder einem Home-Ordner ablegen – dort kann der Dienst-Nutzer nicht lesen.
+Ältere Installationen holen noch über einen Deploy-Key (`git remote -v` zeigt `github-kompass:`); das funktioniert weiter. Umstellen ist möglich, aber nicht nötig: `git -C /opt/kompass remote set-url origin https://github.com/dazzah87/kompass.git`.
 
 ## 3. Einstellungen (`.env`)
 

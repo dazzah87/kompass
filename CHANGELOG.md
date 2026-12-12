@@ -36,7 +36,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Urlaub/Kita besser erkannt:** „Kita zu“, „Krippe geschlossen“, „Hort“ zählen als Schließtag; „Schulfrei-Eintritt“, „Parkplatz zu“ o. Ä. nicht mehr.
 - **Betrieb:** Browser-Tests laufen auch für Pull Requests; `main` bricht keine Prüfläufe mehr ab. Der Linux-Dienst darf auch in den Sicherungsordner schreiben. Notfall-Kurzanleitung in `docs/SETUP-Linux.md`; ein abgebrochenes Update sagt klar, dass Kompass aus ist und wie es wieder angeht.
 - **Oberfläche:** Menüs nutzen das native Popover nur, wenn Safari es samt Position kann (iPadOS 16/17 bekommen die bewährte Rückfallebene). Der „Letzte Stand“ für Ausfälle gilt nur für dieselbe App-Version. Abend-Schleier und laufender Termin „für alle“ im dunklen Design gedämpft. Abgeschaltete Bereiche führen über alte Links in den Kalender. In Aufgaben sagt die Spalte eines Kindes erst „Alles erledigt“, wenn auch die Aufgaben „für alle“ erledigt sind (wie in „Mein Tag“).
-- **Repository öffentlich:** Sicherheitslücken privat über GitHub melden (SECURITY.md), Secret scanning an.
+- **Repository öffentlich:** Sicherheitslücken privat über GitHub melden (SECURITY.md), Secret scanning an. Jeder Pull Request prüft jetzt alles samt Browser-Tests, auch reine Doku-Änderungen (vorher fehlten dort die Pflichtprüfungen für `main`); ein Push auf einen Zweig ohne PR startet keinen Lauf mehr. Anleitungen holen ohne Deploy-Key bzw. `gh auth login`.
 
 ### Geändert
 - **Keine Verbindung:** Die Hinweise „Kompass-Rechner nicht erreichbar“, „Keine Verbindung“ und „Server nicht erreichbar“ fragen jetzt „Ist das Gerät online und Tailscale an?“ – unterwegs ist ein ausgeschaltetes Tailscale der häufigste Grund.

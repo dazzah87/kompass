@@ -152,6 +152,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const todos = (db.settings as { todos?: Record<string, unknown> } | undefined)?.todos;
     if (todos && typeof todos === 'object') delete todos.voice;
   },
+  // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
+  // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
+  56: () => {},
 };
 
 export function migrate(raw: Old): Db {

@@ -73,4 +73,4 @@ export interface UserPrivate extends User {
 }
 
 /** Live-Aktualisierung: Server meldet, welcher Bereich sich geaendert hat */
-export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'users' | 'timetables' | 'rewards' | 'contacts';
+export type Topic = 'settings' | 'members' | 'calendars' | 'events' | 'todos' | 'users' | 'timetables' | 'rewards' | 'contacts' | 'home';

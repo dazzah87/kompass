@@ -92,6 +92,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     school: or(bool(pf.school), cur.features.school ?? DEFAULT_SETTINGS.features.school),
     chores: or(bool(pf.chores), cur.features.chores ?? DEFAULT_SETTINGS.features.chores),
     lists: or(bool(pf.lists), cur.features.lists ?? DEFAULT_SETTINGS.features.lists),
+    home: or(bool(pf.home), cur.features.home ?? DEFAULT_SETTINGS.features.home),
   };
   next.autoHidden = keepHidden(cur.autoHidden, next.features);
   next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };

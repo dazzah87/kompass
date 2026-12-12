@@ -79,7 +79,7 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true, home: false });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { vacation: true } }).features.weather).toBe(true);

@@ -34,6 +34,7 @@ export function GeneralSettings() {
         <SetRow title="Stundenplan" hint={withHidden("Schulstunden der Kinder als eigener Bereich in der Leiste", s.autoHidden.school)}><Switch on={s.features.school} onChange={(v) => save.mutate({ features: { school: v } })} label="Stundenplan" /></SetRow>
         <SetRow title="Wichtige Nummern" hint={withHidden("Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort", s.autoHidden.contacts)}><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
         <SetRow title="Urlaubsansicht" hint={withHidden("Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen", s.autoHidden.vacation)}><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
+        <SetRow title="Home" hint="Musik (Sonos, Radio) steuern und sehen, wie lange Waschmaschine und Trockner noch laufen"><Switch on={s.features.home} onChange={(v) => save.mutate({ features: { home: v } })} label="Home" /></SetRow>
       </Card>
 
       <Card title="Wetter">

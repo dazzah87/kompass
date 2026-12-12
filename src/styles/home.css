@@ -18,7 +18,6 @@
 .home-cover { flex: none; width: 120px; height: 96px; border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-xl); font-weight: var(--fw-black); letter-spacing: var(--ls-tight); background: var(--soft-2); color: var(--muted); }
 .home-cover img { display: block; width: 82%; height: 70%; object-fit: contain; }
 .home-cover[class*='st-'] { background: #ffffff; color: #1c2b2f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
-.home-cover.st-888 { background: #1c2b2f; color: #ffffff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22); } /* „88.8“ im Logo ist weiß */
 
 .home-ctrl { display: flex; align-items: center; justify-content: center; gap: var(--space-2xl); }
 .home-ctrl .btn.icon { width: 56px; height: 56px; border-radius: 50%; }

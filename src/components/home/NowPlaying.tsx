@@ -6,8 +6,8 @@ import { Pause, Play, Radio, SkipForward, Square, Volume1, Volume2 } from 'lucid
 const STATIONS = [
   { id: 'info', name: 'rbb24 Inforadio', short: 'Info', show: 'Nachrichten im 20-Minuten-Takt', logo: 'rbbInforadio' },
   { id: 'eins', name: 'radioeins', short: 'eins', show: 'Musik für Erwachsene', logo: 'radioeins' },
-  { id: '888', name: 'rbb 88.8', short: '88.8', show: 'Berlin', logo: 'rbb888' },
-  { id: 'antenne', name: 'Antenne Brandenburg', short: 'Antenne', show: 'Brandenburg', logo: 'antennebrandenburg' },
+  { id: 'jam', name: 'JAM FM', short: 'JAM FM', show: 'Black Music', logo: 'jamfm' },
+  { id: 'rs2', name: '94,3 rs2', short: '94,3 rs2', show: 'Hits für Berlin und Brandenburg', logo: 'rs2' },
 ] as const;
 type Station = (typeof STATIONS)[number];
 

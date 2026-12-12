@@ -36,6 +36,16 @@ test.describe('Dienstreisen', () => {
     await page.screenshot({ path: 'test-results/dienstreisen-woche.png' });
   });
 
+  test('Monat: eintägige ganztägige Dienstreise zeigt den Koffer auch als Eintrag (nicht nur als Balken)', async ({ page }) => {
+    const d = plus(new Date().getDate() > 1 ? -1 : 1); // im laufenden Monat, nicht heute (dort ist die Kachel voll)
+    await adminApi('/events', { title: 'Dienstreise Köln', start: key(d), end: at(d, 1), allDay: true, memberIds: ['m-2'] });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Monat');
+    const chip = page.locator('.mchip', { hasText: 'Dienstreise Köln' });
+    await expect(chip.locator('.biz-mark')).toBeVisible();
+  });
+
   test('Urlaub planen: Reise im Urlaub ist eine Lücke mit Grund; „Beide unterwegs“ und „Unterwegs“', async ({ page }) => {
     const kita = monday(8); // zwei Wochen Kita geschlossen
     await adminApi('/events', { title: 'Kita geschlossen', start: at(kita, 0), end: at(kita, 12), allDay: true, memberIds: ['m-3'] });

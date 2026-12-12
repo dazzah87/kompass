@@ -16,15 +16,28 @@ export const PIPER_VOICE = 'de_DE-eva_k-x_low';
 /** Etwas langsamer als normal – für Kinder (wie rate 0.9 bei der Gerätestimme) */
 const PIPER_LENGTH = '1.1';
 
+/** Wie Piper gestartet wird: neu (OHF-Voice/piper1-gpl, Python-Umgebung .piper/venv) oder – bis das Update die neue
+ *  Fassung eingerichtet hat – das alte Programm (rhasspy/piper, .piper/piper/piper). Beide lesen den Text von stdin. */
+export function piperCommand(piperDir: string): { bin: string; args: string[] } | null {
+  const python = join(piperDir, 'venv', 'bin', 'python');
+  if (existsSync(python)) return { bin: python, args: ['-m', 'piper_tts'] };
+  const legacy = join(piperDir, 'piper', 'piper');
+  if (existsSync(legacy)) return { bin: legacy, args: ['-q'] };
+  return null;
+}
+
 export function piperEngine(piperDir: string, timeoutMs = 20_000): Engine {
-  const bin = join(piperDir, 'piper', 'piper');
   const model = join(piperDir, 'voices', `${PIPER_VOICE}.onnx`);
   return {
     id: `piper|${PIPER_VOICE}|${PIPER_LENGTH}`,
     ext: 'wav',
-    ready: () => existsSync(bin) && existsSync(model),
+    ready: () => piperCommand(piperDir) !== null && existsSync(model),
     make: (text, out) => new Promise((resolve, reject) => {
-      const child = spawn(bin, ['-q', '-m', model, '-f', out, '--length_scale', PIPER_LENGTH], { stdio: ['pipe', 'ignore', 'pipe'] });
+      const cmd = piperCommand(piperDir);
+      if (!cmd) { reject(new Error('Piper fehlt')); return; }
+      // Code-Ordner ist für den Dienst nur lesbar: Python soll keine Zwischendateien (__pycache__) anlegen wollen
+      const child = spawn(cmd.bin, [...cmd.args, '-m', model, '-f', out, '--length_scale', PIPER_LENGTH],
+        { stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
       let err = '';
       const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
       child.stderr.on('data', (d: Buffer) => { err = (err + d.toString()).slice(-400); });

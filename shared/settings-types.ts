@@ -36,6 +36,9 @@ export interface Settings {
     quiet: { from: number; to: number };
     /** Abendmodus: ab `from` Uhr gedimmt und warm, bis die Ruhezeit morgens endet (quiet.to); gilt wie der Ruhemodus je Gerät */
     evening: { on: boolean; from: number };
+    /** Familienfotos im Ruhemodus (erste Stunde der Ruhezeit, shared/album.ts): on = an/aus für die Familie;
+     *  ids = Fotos in Reihenfolge – schreibt nur der Server (server/routes/album.ts), PUT /settings ändert sie nie */
+    photos: { on: boolean; ids: string[] };
   };
   /** familyColumn = Spalte „Alle“ bei Aufgaben · kidDay = Knopf „Mein Tag“ bei Kindern ·
    *  templates = Vorlagen zum schnellen Hinzufuegen · ranks = Stufen fuer Kinder (befoerdert nach Sternen) ·
@@ -69,7 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 8, dayEnd: 18, showWeekNumbers: true, dimPast: false, map: false },
-  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 } },
+  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} },
   features: { weather: false, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true },
   autoHidden: {},

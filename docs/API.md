@@ -45,6 +45,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/calendars/test` · `/calendars/refresh` | Eltern / alle | Link prüfen, neu abgleichen |
 | GET | `/holidays/health` | Eltern | Stand der Schulferien/Feiertage `{schoolMissing, error, fetchedAt}` (Hinweis am Zahnrad) |
 | GET/PUT/DELETE | `/members/:id/photo` | alle / Eltern | Foto (JPEG/PNG/WebP, max. 2 MB, Rohdaten mit `Content-Type`) |
+| POST · GET/DELETE | `/album` · `/album/:id` | Eltern · alle / Eltern | Familienfotos für den Ruhemodus (Rohdaten wie oben, max. 40); Antwort auf POST/DELETE: Einstellungen, Liste in `display.photos.ids` (nur so änderbar, nie über `PUT /settings`) |
 | GET | `/sync/status` · `/sync/accounts` | alle | eingerichtete Anbieter + Weiterleitungs-Adressen · verbundene Konten (ohne Zugangsdaten) |
 | GET | `/sync/oauth/:google\|microsoft/start?memberId=` | Eltern | Anmeldung beim Anbieter (Seitenwechsel, zurück auf `#/settings?sync=ok`) |
 | POST | `/sync/caldav` `{memberId, email, password, serverUrl?}` | Eltern | iCloud/CalDAV verbinden |

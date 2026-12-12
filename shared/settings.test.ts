@@ -64,6 +64,22 @@ describe('Abendmodus', () => {
   });
 });
 
+describe('Familienfotos im Ruhemodus', () => {
+  it('anfangs aus; Schalter änderbar, die Fotoliste aber nie über die Einstellungen', () => {
+    expect(DEFAULT_SETTINGS.display.photos).toEqual({ on: false, ids: [] });
+    const cur = structuredClone(DEFAULT_SETTINGS);
+    cur.display.photos.ids = ['abc123def456'];
+    expect(mergeSettings(cur, { display: { photos: { on: true, ids: [] } } }).display.photos).toEqual({ on: true, ids: ['abc123def456'] });
+    expect(mergeSettings(cur, { display: { photos: { on: 'ja' } } }).display.photos.on).toBe(false);
+  });
+
+  it('beim Laden: gespeicherte Liste bleibt (gesäubert), alte Daten ohne Fotos bekommen „aus“', () => {
+    const loaded = normalizeSettings({ display: { photos: { on: true, ids: ['abc123def456', '../x', 'abc123def456'] } } });
+    expect(loaded.display.photos).toEqual({ on: true, ids: ['abc123def456'] });
+    expect(normalizeSettings({ display: { quiet: { from: 22, to: 6 } } }).display.photos).toEqual({ on: false, ids: [] });
+  });
+});
+
 describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
     const on = { templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} };

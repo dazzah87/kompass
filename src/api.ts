@@ -2,7 +2,7 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt. Anschluss: src/apiClient.ts
 import { client, ok, read } from './apiClient';
 import { fetchWithin, timeoutFor } from './lib/timeout';
-import type { EventInput, EventPatch, Member, ReminderPrefs, RemoteRef, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type { EventInput, EventPatch, Member, ReminderPrefs, RemoteRef, Settings, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
 
 export type { DeepPartial, EventInput } from '../shared/types';
@@ -66,6 +66,10 @@ export const api = {
   uploadPhoto: async (id: string, photo: Blob) =>
     (await read(await fetchWithin(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }, timeoutFor('PUT')))) as Member,
   deletePhoto: (id: string) => ok(client.members[':id'].photo.$delete({ param: { id } })),
+  /** Familienfoto für den Ruhemodus (rohe Bilddaten) – Antwort: Einstellungen mit der neuen Fotoliste */
+  addAlbumPhoto: async (photo: Blob) =>
+    (await read(await fetchWithin('/api/album', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': photo.type }, body: photo }, timeoutFor('POST')))) as Settings,
+  deleteAlbumPhoto: (id: string) => ok(client.album[':id'].$delete({ param: { id } })),
 
   // Kalender
   calendars: () => ok(client.calendars.$get()),

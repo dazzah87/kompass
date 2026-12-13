@@ -251,7 +251,18 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.tg')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Neu' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Termin am / })).toHaveCount(0);
-    await page.locator('.tcol').last().click({ position: { x: 20, y: 200 } }); // leere Stelle im Raster legt nichts an
+    // leere Stelle im Raster legt nichts an – freie Stelle suchen (sonntags ist die letzte Spalte heute, mit Beispielterminen)
+    const col = page.locator('.tcol').last();
+    const spot = await col.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      for (let y = r.top + 10; y < r.bottom - 10; y += 10) {
+        const hit = document.elementFromPoint(r.left + 20, y);
+        if (hit && el.contains(hit) && !hit.closest('.blk, button, a')) return { x: 20, y: y - r.top };
+      }
+      return null;
+    });
+    expect(spot).not.toBeNull();
+    await col.click({ position: spot! });
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/#/chores');
     await expect(page.locator('.board .card').first()).toBeVisible();

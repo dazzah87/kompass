@@ -62,6 +62,8 @@ export const familyRoutes = new Hono<Env>()
     const m = getDb().members.find((x) => x.id === c.req.param('id'));
     if (!m) return notFound(c);
     const b = c.req.valid('json');
+    const wasPlaceholder = m.placeholder; // bearbeitet ⇒ keine Platzhalter-Person mehr (kann damit zum Kind werden)
+    delete m.placeholder;
     if (str(b.name, 30)) m.name = str(b.name, 30);
     if (isColor(b.color)) m.color = b.color.toLowerCase();
     if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
@@ -78,7 +80,7 @@ export const familyRoutes = new Hono<Env>()
     // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
     if (b.relative !== undefined) { if (b.relative) m.relative = true; else delete m.relative; }
     // „Verwandte“ ändert „Mein Tag“, Sterne und Stundenplan – offene Geräte sollen das sofort sehen
-    save('members', 'events', ...(b.relative !== undefined ? (['todos', 'timetables'] as const) : []));
+    save('members', 'events', ...(b.relative !== undefined || wasPlaceholder ? (['todos', 'timetables'] as const) : []));
     return c.json(m, 200);
   })
 

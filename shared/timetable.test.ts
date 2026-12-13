@@ -97,6 +97,12 @@ describe('Kinder unabhängig von verknüpften Logins', () => {
     expect(kidsAmong(all, today).map((m) => m.name)).toEqual(['a', 'k']);
     expect(isKidAmong(all[1]!, all, today)).toBe(true);
   });
+  it('Platzhalter der Ersteinrichtung: erst Kinder, wenn ein Elternteil verknüpft ist', () => {
+    const fresh = [{ name: 'n1', placeholder: true }, { name: 'n2', placeholder: true }, { name: 'k' }];
+    expect(kidsAmong(fresh, today).map((m) => m.name)).toEqual(['k']);
+    const linked = [{ name: 'n1', placeholder: true, parent: true }, { name: 'n2', placeholder: true }];
+    expect(kidsAmong(linked, today).map((m) => m.name)).toEqual(['n2']);
+  });
   it('mit Elternteil: die übrigen (nicht Verwandte, nicht volljährig) sind Kinder', () => {
     const all = [{ name: 'p', parent: true }, { name: 'k' }, { name: 'r', relative: true }];
     expect(kidsAmong(all, today).map((m) => m.name)).toEqual(['k']);

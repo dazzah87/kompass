@@ -9,7 +9,7 @@ import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-export const DB_VERSION = 59;
+export const DB_VERSION = 60;
 
 export interface Session {
   id: string;
@@ -86,10 +86,11 @@ export const nowIso = () => new Date().toISOString();
 export function seed(): Db {
   const now = nowIso();
   const members: Member[] = [
-    // Platzhalter – jede Person gibt beim ersten Login Namen, Symbol und Farbe selbst an (anfangs ohne Rotton: Rot heißt „Heute“)
-    { id: 'm-1', name: 'Nutzer 1', color: '#94cafe', emoji: '' },
-    { id: 'm-2', name: 'Nutzer 2', color: '#80d6d0', emoji: '' },
-    { id: 'm-3', name: 'Nutzer 3', color: '#fbd46d', emoji: '' },
+    // Platzhalter – jede Person gibt beim ersten Login Namen, Symbol und Farbe selbst an (anfangs ohne Rotton: Rot heißt „Heute“).
+    // Kinder erst, wenn ein Eltern-Login mit einer Person verknüpft ist oder jemand die Person bearbeitet (Member.placeholder)
+    { id: 'm-1', name: 'Nutzer 1', color: '#94cafe', emoji: '', placeholder: true },
+    { id: 'm-2', name: 'Nutzer 2', color: '#80d6d0', emoji: '', placeholder: true },
+    { id: 'm-3', name: 'Nutzer 3', color: '#fbd46d', emoji: '', placeholder: true },
   ];
   const t = (title: string, list: Todo['list'], memberId: string | null, repeat: Todo['repeat'] = 'none'): Todo => ({
     id: uid(), title, list, memberId, done: false, doneAt: null, repeat, remind: null, createdAt: now, createdBy: null,

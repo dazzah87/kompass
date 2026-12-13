@@ -107,12 +107,12 @@ export const samePlan = (a: Pick<Timetable, 'memberId' | 'validFrom'>, b: Pick<T
 export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday' | 'relative'>, today: string) =>
   !m.parent && !m.relative && !(m.birthday && ageOn(m.birthday, today) >= 18);
 
-/** Kind in dieser Familie? Dieselbe Regel wie beim Stundenplan. `members` bleibt für die Aufrufer gleich.
- *  Nicht an ein verknüpftes Elternteil koppeln: Logins ohne eigene Person sind üblich (z. B. der Verwalter aus der
- *  Ersteinrichtung) – sonst gäbe es in solchen Familien gar keine Kinder mehr („Mein Tag“, Sterne, Stundenplan weg). */
-export const isKidAmong = (m: Pick<Member, 'parent' | 'birthday' | 'relative'>, _members: readonly Pick<Member, 'parent'>[], today: string) =>
-  canHaveTimetable(m, today);
+/** Kind in dieser Familie? Dieselbe Regel wie beim Stundenplan. Nicht allgemein an ein verknüpftes Elternteil koppeln:
+ *  Logins ohne eigene Person sind üblich (z. B. der Verwalter aus der Ersteinrichtung) – sonst gäbe es in solchen
+ *  Familien gar keine Kinder mehr. Nur unbearbeitete Platzhalter der Ersteinrichtung warten auf ein verknüpftes Elternteil. */
+export const isKidAmong = (m: Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>, members: readonly Pick<Member, 'parent'>[], today: string) =>
+  canHaveTimetable(m, today) && (!m.placeholder || members.some((x) => x.parent));
 
 /** Alle Kinder der Familie */
-export const kidsAmong = <T extends Pick<Member, 'parent' | 'birthday' | 'relative'>>(members: readonly T[], today: string): T[] =>
+export const kidsAmong = <T extends Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>>(members: readonly T[], today: string): T[] =>
   members.filter((m) => isKidAmong(m, members, today));

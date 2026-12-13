@@ -16,6 +16,8 @@ export interface Player {
   volume: number | null; error: string | null;
   play: () => void; pause: () => void; stop: () => void; next: () => void; start: (id: StationId) => void; setVolume: (v: number) => void;
   canNext: boolean;
+  /** nur „Dieses Gerät“ in Safari mit AirPlay-Boxen in der Nähe */
+  airplay: { wireless: boolean; pick: () => void } | null;
 }
 
 export function usePlayer(sonosOn: boolean): Player {
@@ -40,6 +42,7 @@ export function usePlayer(sonosOn: boolean): Player {
     return {
       rooms, room: LOCAL, setRoom, station, title: station?.name ?? null, subtitle: local.error ? 'Sender gerade nicht erreichbar' : null,
       playing: local.playing, volume: local.volumeWorks ? local.volume : null, error: null, canNext: !!station,
+      airplay: local.airplay ? { wireless: local.wireless, pick: () => radio.pickTarget() } : null,
       play: () => radio.resume(), pause: () => radio.pause(), stop: () => radio.stop(),
       next: () => radio.play(nextStation(local.stationId).id), start: (id) => radio.play(id), setVolume: (v) => radio.setVolume(v),
     };
@@ -50,7 +53,7 @@ export function usePlayer(sonosOn: boolean): Player {
     rooms, room, setRoom, station, title: sr.title, subtitle: sr.subtitle,
     playing: sr.state === 'playing' || sr.state === 'buffering', volume: sr.fixedVolume ? null : sr.volume,
     error: (cmd.error as Error | null)?.message ?? sonos.data?.error ?? (sonos.error as Error | null)?.message ?? null,
-    canNext: loaded,
+    canNext: loaded, airplay: null,
     // Radio auf Sonos steht nach Pause auf „idle“: Weiterspielen heißt dann, den Sender neu zu laden
     play: () => send(station && sr.state === 'idle' ? { action: 'station', station: station.id } : { action: 'play' }),
     pause: () => send({ action: 'pause' }), stop: () => send({ action: 'pause' }), // Sonos kennt kein Stopp

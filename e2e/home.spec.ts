@@ -65,6 +65,34 @@ test.describe('Home', () => {
     await expect(page.getByRole('article', { name: 'Trockner' })).toContainText('Fertig – bitte ausräumen');
   });
 
+  test('AirPlay: Knopf nur in Safari mit Boxen in der Nähe, öffnet die Apple-Auswahl', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/home');
+    await expect(page.getByRole('button', { name: 'radioeins' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /AirPlay/ })).toHaveCount(0); // Chromium: keine AirPlay-Auswahl
+    // Safari nachbilden: Auswahl vorhanden, Boxen gefunden; Auswahl schaltet auf AirPlay
+    await page.addInitScript(() => {
+      const w = window as unknown as { picked: number };
+      w.picked = 0;
+      const proto = HTMLMediaElement.prototype as HTMLMediaElement & { webkitShowPlaybackTargetPicker: () => void; webkitCurrentPlaybackTargetIsWireless: boolean };
+      proto.webkitShowPlaybackTargetPicker = function () {
+        w.picked++;
+        Object.defineProperty(this, 'webkitCurrentPlaybackTargetIsWireless', { value: true });
+        this.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'));
+      };
+      const add = proto.addEventListener;
+      proto.addEventListener = function (this: HTMLMediaElement, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
+        add.call(this, type, fn, o);
+        if (type === 'webkitplaybacktargetavailabilitychanged') setTimeout(() => this.dispatchEvent(Object.assign(new Event(type), { availability: 'available' })), 50);
+      } as typeof proto.addEventListener;
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Über AirPlay abspielen' }).click();
+    await expect(page.getByRole('button', { name: 'AirPlay: Box wechseln' })).toBeVisible();
+    if (SHOTS) await page.locator('.home-music').screenshot({ path: `${SHOTS}/airplay-iphone.png` });
+    expect(await page.evaluate(() => (window as unknown as { picked: number }).picked)).toBe(1);
+  });
+
   test('Bilder iPad und iPhone, hell und dunkel', async ({ page }) => {
     test.skip(!SHOTS, 'nur mit HOME_SHOTS');
     await simulate(page, []);

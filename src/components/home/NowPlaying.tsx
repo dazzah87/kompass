@@ -1,7 +1,8 @@
 // Musik-Karte: oben rechts der Lautsprecher (Menü), darunter was läuft mit Stopp/Pause/Weiter, Lautstärke, Sender-Schnellstart.
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Pause, Play, SkipForward, Speaker, Square, Volume1, Volume2 } from 'lucide-react';
+import { Airplay, ChevronDown, Pause, Play, SkipForward, Speaker, Square, Volume1, Volume2 } from 'lucide-react';
 import { usePopoverAnchor } from '../../hooks';
+import { radio } from '../../lib/radio';
 import { Popover } from '../overlays';
 import { Cover, StationPicks } from './stations';
 import { usePlayer, type Player } from './usePlayer';
@@ -33,6 +34,7 @@ export function NowPlaying({ sonosOn }: { sonosOn: boolean }) {
   const menu = usePopoverAnchor();
   const roomName = p.rooms.find((r) => r.id === p.room)?.name ?? '';
   const loaded = p.title !== null;
+  useEffect(() => { radio.watchTargets(); }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
   return (
     <section className="card home-music" aria-labelledby="home-music">
       <div className="card-head">
@@ -40,6 +42,11 @@ export function NowPlaying({ sonosOn }: { sonosOn: boolean }) {
         {p.rooms.length > 1 && (
           <button type="button" className="btn ghost sm" onPointerDown={menu.onPointerDown} onClick={menu.toggle} aria-expanded={!!menu.anchor} aria-label={`Lautsprecher: ${roomName}`}>
             <Speaker size={16} /> <span className="home-room">{roomName}</span> <ChevronDown size={16} />
+          </button>
+        )}
+        {p.airplay && (
+          <button type="button" className={`btn ghost sm${p.airplay.wireless ? ' home-airplay-on' : ''}`} onClick={p.airplay.pick} aria-label={p.airplay.wireless ? 'AirPlay: Box wechseln' : 'Über AirPlay abspielen'}>
+            <Airplay size={16} /> AirPlay
           </button>
         )}
       </div>

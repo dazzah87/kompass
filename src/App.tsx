@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PinHost } from './components/PinHost';
 import { useQuery } from '@tanstack/react-query';
 import type { CalView, CalendarEvent, TodoList, User } from '../shared/types';
@@ -31,6 +31,7 @@ import { toggleMember } from './lib/filter';
 import { REACH_HINT } from './lib/contact';
 import { usageToReport } from './lib/usage';
 import { dayKey } from './lib/date';
+import { schoolEntry, schoolStep, schoolToday } from './lib/schoolWeek';
 
 function Splash({ text, hint }: { text: string; hint?: string }) {
   return <div className="auth"><p className="muted u-center">{text}{hint && <><br />{hint}</>}</p></div>;
@@ -87,7 +88,13 @@ function Shell({ me }: { me: User }) {
   // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
   const lastView = useRef<View>(view);
   useEffect(() => { if (view !== 'settings') lastView.current = view; }, [view]);
-  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => setCalState((c) => ({ ...c, ...p })), []);
+  // Stundenplan blättert für sich (am Wochenende beginnt er mit der kommenden Woche, src/lib/schoolWeek.ts)
+  const [schoolAnchor, setSchoolAnchor] = useState(() => schoolToday(new Date()));
+  useLayoutEffect(() => { if (school) setSchoolAnchor(schoolEntry(cal.anchor, new Date())); }, [school]); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen
+  const setCal = useCallback((p: Partial<{ anchor: Date; mode: CalView }>) => {
+    if (!school) setCalState((c) => ({ ...c, ...p }));
+    else if (p.anchor) setSchoolAnchor(schoolStep(p.anchor, new Date()));
+  }, [school]);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
   useApplyTheme(s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : null, s?.familyColor ?? '');
@@ -123,9 +130,9 @@ function Shell({ me }: { me: User }) {
     filter,
     toggleFilter: (id) => setFilter((f) => toggleMember(f, id, members.data!.map((m) => m.id))),
     clearFilter: () => setFilter([]),
-    view, go, goHome, toggleSettings: () => go(gearTarget(view, lastView.current)), cal: { anchor: cal.anchor, mode, school }, setCal,
+    view, go, goHome, toggleSettings: () => go(gearTarget(view, lastView.current)), cal: { anchor: school ? schoolAnchor : cal.anchor, mode, school }, setCal,
     openEvent: setEventSrc, quickAdd: setQuick, openSearch: () => setSearch(true), openKidDay: setKidDay, toast: showToast,
-  } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, school, mode, setCal]);
+  } : null), [me, s, members.data, prefs, setPrefs, parent.unlocked, compact, filter, view, go, goHome, cal.anchor, schoolAnchor, school, mode, setCal]);
 
   if (!ctx) return settings.isError || members.isError ? <Unreachable /> : <Splash text="Lade …" />;
   const myPerson = ctx.members.find((m) => m.id === me.memberId);

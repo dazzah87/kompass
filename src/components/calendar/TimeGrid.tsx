@@ -17,6 +17,7 @@ import { isTrip } from '../../../shared/business';
 import { canDrag } from '../../lib/drag';
 import { useMoveEvent } from './useMoveEvent';
 import { CrowdBlock } from './CrowdBlock';
+import { EarlierHint } from './EarlierHint';
 import { crowds } from '../../lib/crowd';
 import { gridScrollTop, gridStartHour, timedSpans } from '../../lib/gridScroll';
 import { isRunning } from '../../lib/nowNext';
@@ -109,6 +110,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
         </div>
       </div>
       <div className="tg-body" ref={body} onPointerDown={touch} onTouchStart={touch} onWheel={touch} onKeyDown={touch}>
+        <EarlierHint body={body} spans={spans} from={from} hourPx={H} onUse={touch} />
         <div className="tg-inner">
           <div className="tg-cols">
             <div className="hours">

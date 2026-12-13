@@ -20,6 +20,8 @@ export const IPHONE = { width: 390, height: 844 };
 export const erweitert = (page: Page) => page.addInitScript(() => { if (localStorage.getItem('pk.advanced') === null) localStorage.setItem('pk.advanced', '1'); });
 /** Heute 12:00 in der Zone der Tests (playwright.config.ts stellt TZ für Testlauf, Server und Browser gleich) */
 export const noon = () => new Date(new Date().setHours(12, 0, 0, 0));
+/** Mittwoch dieser Woche 12:00 – für Tests, die „diese Schulwoche“ meinen (am Wochenende zeigt der Stundenplan schon die nächste) */
+export const midweek = () => { const d = noon(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2); return d; };
 
 export const test = base.extend<{ stable: void }>({
   stable: [async ({ page }, use) => {

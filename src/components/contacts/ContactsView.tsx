@@ -63,7 +63,7 @@ export function ContactsView() {
           <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={20} /> Nummer eintragen</button>
           {presets.map((p) => (
             <button key={p.phone} type="button" className="btn ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
-              <Plus size={16} /> {contactIcon(p)} {p.name} ({p.phone})
+              <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
             </button>
           ))}
         </div>

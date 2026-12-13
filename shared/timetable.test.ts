@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
+import { PASTELS } from './palette';
 import { DEFAULT_PERIODS, canHaveTimetable, isKidAmong, kidsAmong, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, weekLetter } from './timetable';
 import { mondayKey } from './zone';
 
@@ -23,6 +24,11 @@ describe('Stundenplan', () => {
   it('gleiches Fach bekommt immer dieselbe Farbe', () => {
     expect(subjectColor('Mathe')).toBe(subjectColor('📐 mathe'));
     expect(subjectColor('Mathe')).toMatch(/^#[0-9a-f]{6}$/);
+  });
+  it('Fächer nie in Koralle (wirkt rot; Rot nur für Heute/Jetzt)', () => {
+    const coral = PASTELS.find((p) => p.name === 'Koralle')!.hex;
+    const subjects = ['Mathe', 'Deutsch', 'Englisch', 'Sport', 'Musik', 'Kunst', 'Sachkunde', 'Religion', 'Ethik', 'Bio', 'Physik', 'Chemie', 'Erdkunde', 'Geschichte', 'Französisch', 'Latein', 'Informatik', 'Werken'];
+    expect(subjects.map(subjectColor)).not.toContain(coral);
   });
 });
 

@@ -22,12 +22,15 @@ export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
 const text = (v: unknown, max: number) => cleanText(v, max);
 
+/** Fächerfarben: die Pastelltöne ohne Koralle – volle Kacheln in Koralle wirken rot, und Rot steht nur für Heute/Jetzt (docs/PRODUKT.md) */
+const SUBJECT_COLORS = PASTELS.filter((p) => p.name !== 'Koralle') as unknown as typeof PASTELS;
+
 /** Gleiches Fach = gleiche Farbe (Gross/Klein und Emoji egal) */
 export function subjectColor(subject: string): string {
   const k = subject.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   let h = 0;
   for (const ch of k) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return cyclic(PASTELS, h).hex;
+  return cyclic(SUBJECT_COLORS, h).hex;
 }
 
 export type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { ok: false; error: string };

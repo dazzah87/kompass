@@ -5,6 +5,8 @@
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-lg); padding-bottom: var(--space-lg); }
 .contacts-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 44px; }
+/* Vorschläge: eine Nummer wird nie mitten drin umbrochen („116 117“) */
+.contacts-bar .ct-nobreak { white-space: nowrap; }
 /* Liste links, Details rechts (iPhone: nur Liste, Details im Fenster) */
 .ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, min(420px, 43%)) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
 /* Liste: wächst mit der Breite (bis 420 px), damit Name und „bis 11:30 offen“ / „geschlossen“ in eine Zeile passen; rechts bleibt genug für die Sprechzeiten */

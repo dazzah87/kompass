@@ -18,10 +18,15 @@
 .home-now-txt .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .home-cover { flex: none; width: 88px; height: 72px; border-radius: var(--radius-md); display: grid; place-items: center; font-size: var(--fs-md); font-weight: var(--fw-black); letter-spacing: var(--ls-tight); background: var(--soft-2); color: var(--muted); }
-.home-cover img { display: block; width: 82%; height: 70%; object-fit: contain; }
-.home-cover.logo { background: #ffffff; color: #1c2b2f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
-.home-cover.round { width: 88px; height: 88px; border-radius: 50%; }
+.home-cover img { display: block; }
+.home-cover.logo { overflow: hidden; background: #ffffff; color: #1c2b2f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+/* Hintergrund = Eckfarbe des Logos (src/lib/logoFill.ts); quadratische Logos füllen die Fläche ganz, breite stehen davor */
+.home-cover.logo img { width: 82%; height: 70%; object-fit: contain; }
 .home-cover.round img { width: 76%; }
+.home-cover.logo.full img { width: 100%; height: 100%; object-fit: cover; }
+.home-cover.logo.full:not(.round) { width: 72px; }
+/* Senderknöpfe: Haarlinie und leichter Schatten ⇒ sieht antippbar aus */
+.home-cover.round { width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(0 0 0 / 0.14); }
 
 .home-ctrl { flex: none; display: flex; align-items: center; gap: var(--space-md); }
 .home-ctrl .btn.icon { width: 48px; height: 48px; border-radius: 50%; }

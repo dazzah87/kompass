@@ -17,6 +17,7 @@ import { getDb, save, saveLater } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
 import { hideUnused } from '../featureUse.ts';
 import { pruneDevices, sendToUser } from './send.ts';
+import { expiryNotices } from './expiry.ts';
 import { errorKind } from '../errorKind.ts';
 import type { ErrorKind } from '../../shared/types.ts';
 
@@ -35,7 +36,8 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   if (now < last && last - now <= CLOCK_BACK_MAX_MS) return 0;
   // nur im Speicher fortschreiben; auf die Platte erst, wenn es Geraete gibt (sonst jede Minute ein Schreibvorgang)
   db.remindersCheckedAt = new Date(now).toISOString();
-  const userIds = new Set(pruneDevices().map((s) => s.userId));
+  const subs = pruneDevices();
+  const userIds = new Set(subs.map((s) => s.userId));
   if (!userIds.size || now <= last) return 0;
   // Prüfzeit nur später auf die Platte; wurde etwas verschickt, gleich mit dem nächsten Speichern (sonst käme es nach einem Absturz doppelt)
   saveLater();
@@ -73,7 +75,7 @@ export async function checkReminders(now = Date.now()): Promise<number> {
   ];
   if (monday) sends.push(...weekly.map((u) => sendToUser(u.id, incomplete(weekPreview(week, u, monday, TZ, kids), weekMissing), true)));
   missing.push(...weekMissing);
-  sends.push(...trips.map((t) => sendToUser(t.userId, t.message, true)));
+  sends.push(...trips.map((t) => sendToUser(t.userId, t.message, true)), ...expiryNotices(subs, last, now));
   if (sends.length) save();
   await Promise.allSettled(sends);
   // Was da war, ist verschickt. Fehlte ein Kalender ganz (kein Zwischenstand, z. B. direkt nach einem Update), wären

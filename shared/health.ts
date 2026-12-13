@@ -47,6 +47,10 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
     out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'account', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
       detail: `Seit ${when(f.since, timeZone)}. ${why}. Abhilfe am „${f.device}“ selbst: Einstellungen → Konto → Erinnerungen aus- und wieder einschalten.` });
   }
+  for (const e of h.ended ?? []) {
+    out.push({ id: `push-ended:${e.owner}:${e.device}:${e.at}`, action: 'account', title: `Erinnerungen auf „${e.device}“ (${e.owner}) beendet`,
+      detail: `Seit ${when(e.at, timeZone)}: Die Anmeldung auf diesem Gerät ist abgelaufen. Abhilfe am „${e.device}“: neu anmelden, dann Einstellungen → Konto → Erinnerungen einschalten.` });
+  }
   return out;
 }
 

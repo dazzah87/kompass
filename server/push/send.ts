@@ -67,6 +67,17 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   return fail(sub, `Push-Dienst antwortet ${status}`, status === 429 || status >= 500 ? 'unreachable' : 'rejected');
 }
 
+/** Geräte, deren Erinnerungen endeten, weil die Anmeldung ablief (nur im Speicher) – für den Hinweis am Zahnrad */
+const ended = new Map<string, { device: string; userId: string; at: string }>();
+const ENDED_NOTICE_MS = 7 * 86_400_000;
+/** Abgelaufene Geräte der letzten 7 Tage, die nicht schon wieder angemeldet sind */
+export function endedDevices(now = Date.now()): { device: string; userId: string; at: string }[] {
+  const back = (e: { device: string; userId: string }) => getDb().pushSubs.some((s) => s.userId === e.userId && s.device === e.device);
+  for (const [id, e] of ended) if (now - Date.parse(e.at) > ENDED_NOTICE_MS || back(e)) ended.delete(id);
+  return [...ended.values()];
+}
+export const resetEnded = () => ended.clear();
+
 /** Geraete ohne gueltige Anmeldung (abgemeldet, Passwort geaendert, abgelaufen) oder von Wand-Display-Logins entfernen */
 export function pruneDevices(): PushSub[] {
   const db = getDb();
@@ -74,7 +85,13 @@ export function pruneDevices(): PushSub[] {
   const keep = db.pushSubs.filter((s) => ok.has(s.userId) && sessionAlive(s.sessionId));
   if (keep.length !== db.pushSubs.length) {
     // nicht still: sonst bleiben Erinnerungen aus und niemand weiß, warum (z. B. Anmeldung nach 30 Tagen abgelaufen)
-    for (const s of db.pushSubs) if (!keep.includes(s)) console.warn(`Erinnerungen an ${s.device} beendet: Anmeldung abgelaufen oder abgemeldet`);
+    for (const s of db.pushSubs) {
+      if (keep.includes(s)) continue;
+      // abgelaufen (nicht abgemeldet): die Sitzung gibt es noch, nur ihre Zeit ist um ⇒ Hinweis für die Eltern
+      const expired = ok.has(s.userId) && db.sessions.some((x) => x.id === s.sessionId && x.expiresAt && Date.parse(x.expiresAt) <= Date.now());
+      if (expired) ended.set(s.id, { device: s.device, userId: s.userId, at: nowIso() });
+      console.warn(`Erinnerungen an ${s.device} beendet: ${expired ? 'Anmeldung abgelaufen' : 'abgemeldet'}`);
+    }
     db.pushSubs = keep; save();
   }
   return keep;

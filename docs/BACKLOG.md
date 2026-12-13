@@ -37,7 +37,7 @@ Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt.
 - **Update bricht ab, wenn die SSH-Verbindung abreißt:** zwischen Stopp und Start bleibt der Dienst aus. Vorschlag: `kompass-update` über `systemd-run` starten, dann läuft es unabhängig von der Sitzung.
 - **Hängende Abfrage blockiert die Erinnerungsprüfung still** (kein Zeitlimit für die ganze Runde, keine Überlappungssperre). Vorschlag: Runde mit Zeitlimit, „letzte geklappte Prüfung“ in `/api/health`.
 - **Leere Antwort von OpenHolidays ersetzt die Schulferien** ohne Hinweis (`server/holidays.ts`). Vorschlag: bei 0 Einträgen den alten Stand behalten und melden.
-- **Kalender fehlt nach Neustart bis zu 2 Stunden unbemerkt:** `GET /events` sagt der App nicht, dass ein Kalender gerade gar nicht geladen ist; der Hinweis wartet die Schonfrist ab. Ebenso liefert ein Konto bei Ausfall außerhalb seines Abgleich-Fensters (−7 bis +56 Tage) still nichts (Suche, Urlaubsplanung).
+- **Kalender fehlt nach Neustart bis zu 2 Stunden unbemerkt:** `GET /events` sagt der App nicht, dass ein Kalender gerade gar nicht geladen ist; der Hinweis wartet die Schonfrist ab. Fällt ein Konto aus, gilt ein Zeitraum außerhalb seines letzten Stands jetzt als fehlend (Erinnerungen nennen ihn, `server/sourceStatus.ts`); Suche und Urlaubsplanung zeigen das noch nicht an.
 - **Kaputte Termine in Kalender-Links:** der Grund steht nirgends im Protokoll (`server/ical.ts`), nur „einzelne Termine fehlerhaft“.
 - Speicherbedarf: die Sicherung am zweiten Ort packt alle Fotos in den Speicher; keine `MemoryMax` im Dienst. Erst bei vielen Fotos relevant.
 
@@ -92,7 +92,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - Weitere Geräte erst bei Bedarf (z. B. Geschirrspüler über Home Connect); „Waschmaschine fertig“ als Push-Nachricht.
 
 ### Technik (erst bei Bedarf)
-- **Kalenderquelle als ein Modul** (Rest aus dem Architektur-Bericht, Audit J8): Zwischenspeicher, letzter guter Stand, Pause und Status für Kalender-Links (`server/calendar.ts`) und Konten (`server/sync/service.ts`, `backoff.ts`) in einem Modul mit Adaptern statt zweier Kopien. Würde auch zwei Punkte aus dem Code-Review oben (fehlender Kalender, Abgleich-Fenster) an einer Stelle lösen.
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 
 ## Betrieb auf einem Server

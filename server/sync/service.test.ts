@@ -302,6 +302,20 @@ describe('Sync mit Google (simuliert)', () => {
     } finally { vi.restoreAllMocks(); }
   });
 
+  it('Anbieter gestört, gefragt ist mehr als der letzte Stand (z. B. ein Jahr): Termine bleiben, der Kalender gilt als fehlend', async () => {
+    await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 503 }))));
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 10 * 60_000);
+    try {
+      const week: string[] = [];
+      expect((await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'), week)).map((e) => e.title)).toContain('Zahnarzt');
+      expect(week).toEqual([]); // Woche ist ganz im letzten Stand
+      const year: string[] = [];
+      expect((await remoteEvents(new Date('2026-01-01'), new Date('2027-01-01'), year)).map((e) => e.title)).toContain('Zahnarzt');
+      expect(year).toContain('nutzer@gmail.com (Hauptkalender)');
+    } finally { vi.restoreAllMocks(); }
+  });
+
   it('zwischengespeichert: zweiter Abruf im selben Zeitraum fragt Google nicht erneut', async () => {
     await remoteEvents(new Date('2026-12-01'), new Date('2026-12-08'));
     const n = calls.length;

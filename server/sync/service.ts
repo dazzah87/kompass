@@ -2,7 +2,8 @@
 import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
-import { getDb, nowIso, save, saveLater } from '../store.ts';
+import { getDb } from '../store.ts';
+import { inRange, lastGood, noteStatus } from '../sourceStatus.ts';
 import { errorText, isNetworkError, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { toCalendarEvent } from './toEvent.ts';
@@ -48,11 +49,7 @@ function setStatus(acc: SyncAccountPrivate, error: unknown) {
   const changed = acc.lastError !== msg || acc.lastErrorKind !== (error ? errorKind(error) : null);
   // nur bei Wechsel, sonst jede Minute dieselbe Zeile; bei übersetzten Netzfehlern auch das Original (sonst fehlt der Grund im Protokoll)
   if (changed && msg) console.warn(`[sync] ${acc.provider}: ${cleanText(msg, 300)}${isNetworkError(error) ? ` (${original(error)})` : ''}`);
-  acc.lastError = msg;
-  acc.lastErrorKind = error ? errorKind(error) : null;
-  if (!msg) acc.lastSync = nowIso();
-  // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; „zuletzt abgeglichen“ jede Minute nur später
-  if (changed) save('calendars'); else saveLater();
+  noteStatus(acc, msg, error ? errorKind(error) : null);
 }
 
 /** `fresh`: wirklich beim Anbieter abgefragt (nicht aus dem Zwischenspeicher) – nur das belegt, dass das Konto wieder geht */
@@ -91,14 +88,14 @@ export async function remoteEvents(from: Date, to: Date, missing?: string[]): Pr
         const entry = await load(acc, cal.id, from, to);
         if (!entry.fresh) allFresh = false;
         problem ??= entry.problem;
-        return entry.events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to).map((e) => toCalendarEvent(acc, cal.id, e));
+        return inRange(entry.events, from, to).map((e) => toCalendarEvent(acc, cal.id, e));
       } catch (e) {
         error ??= e;
         // Kurzer Aussetzer beim Anbieter: letzten guten Stand zeigen statt alle Termine (und ihre Erinnerungen)
         // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
         const old = cache.get(key(acc.id, cal.id));
-        if (!old) missing?.push(`${acc.email} (${cal.name})`);
-        return old ? old.events.filter((x) => Date.parse(x.end) >= +from && Date.parse(x.start) <= +to).map((x) => toCalendarEvent(acc, cal.id, x)) : [];
+        const span = old && { from: old.from, to: old.to };
+        return lastGood(old && { events: old.events, span }, from, to, `${acc.email} (${cal.name})`, missing).map((x) => toCalendarEvent(acc, cal.id, x));
       }
     }));
     if (error || problem || (acc.lastError && allFresh)) setStatus(acc, error ?? (problem ? new SyncError(problem) : null));

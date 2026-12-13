@@ -6,7 +6,6 @@ import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
 import { FeatureList } from './FeatureList';
-import { HomeSettings } from './HomeSettings';
 import { CookidooSettings } from './CookidooSettings';
 import { listOn } from '../../../shared/features';
 
@@ -26,7 +25,6 @@ export function FeaturesSettings() {
 
       {listOn(s, 'shopping') && <CookidooSettings />}
 
-      {s.features.home && <HomeSettings />}
 
       <Card title="Wetter">
         <SetRow title="Wetter anzeigen" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten"><Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" /></SetRow>

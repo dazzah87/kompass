@@ -97,14 +97,7 @@ const ROUTES: Record<string, Level> = {
   'POST /api/pin/reset-lock': 'manage', // Sperre nach Fehlversuchen heben nur Eltern (am eigenen Gerät)
   'POST /api/pin/lock': 'any',
   'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
-  'GET /api/home/status': 'any', // Bereich „Home“ – nur, wenn eingeschaltet (sonst 404)
-  'GET /api/home/oauth/:provider/start': 'manage', // Sonos/Home Connect verbinden nur Eltern
-  'GET /api/home/oauth/:provider/callback': 'manage',
-  'DELETE /api/home/oauth/:provider': 'manage',
-  'GET /api/home/sonos': 'any',
-  'POST /api/home/sonos/:roomId': 'any', // Musik steuern auch am Wand-iPad
-  'GET /api/home/appliances': 'any',
-  'GET /api/home/logo/:id': 'any',
+  'GET /api/home/logo/:id': 'any', // Bereich „HomeKit“ – nur, wenn eingeschaltet (sonst 404)
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
   'POST /api/cookidoo/connect': 'manage',
   'POST /api/cookidoo/sync': 'manage',

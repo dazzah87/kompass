@@ -9,7 +9,7 @@ import { checkForUpdate } from '../lib/swUpdate';
 const AFFECTS: Record<Topic, string[]> = {
   settings: ['settings', 'events', 'pin', 'problems'], members: ['members', 'todos', 'events'], calendars: ['calendars', 'sync', 'events', 'problems'],
   events: ['events'], todos: ['todos', 'stars'], users: ['users', 'auth', 'members'], timetables: ['timetables'],
-  rewards: ['rewards', 'stars'], contacts: ['contacts'], home: ['home'],
+  rewards: ['rewards', 'stars'], contacts: ['contacts'],
 };
 /** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
 export function useLive() {

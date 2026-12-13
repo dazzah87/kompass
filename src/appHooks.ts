@@ -41,15 +41,13 @@ export function useIdle(minutes: number, onIdle: () => void) {
   }, [minutes, onIdle]);
 }
 
-/** Rueckkehr von der Google/Microsoft-Anmeldung (#/settings?sync=ok|Fehlertext) und von Sonos/Home Connect (?home=…) */
+/** Rueckkehr von der Google/Microsoft-Anmeldung (#/settings?sync=ok|Fehlertext) */
 export function useSyncReturn(show: (t: Toast) => void) {
   useEffect(() => {
     const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
     const r = q.get('sync');
-    const h = q.get('home'); // Rückkehr von Sonos/Home Connect (Bereich „Home“)
-    if (!r && !h) return;
-    if (r) show({ text: r === 'ok' ? '✓ Kalender verbunden' : `Kalender nicht verbunden: ${r}. Bitte noch einmal versuchen.` });
-    else show({ text: h === 'ok' ? '✓ Verbunden' : `Nicht verbunden: ${h}` });
+    if (!r) return;
+    show({ text: r === 'ok' ? '✓ Kalender verbunden' : `Kalender nicht verbunden: ${r}. Bitte noch einmal versuchen.` });
     history.replaceState(null, '', '#/settings');
   }, [show]);
 }

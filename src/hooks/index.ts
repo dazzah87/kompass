@@ -9,5 +9,4 @@ export * from './family';
 export * from './taps';
 export * from './routines';
 export * from './popover';
-export * from './home';
 export * from './scrollFade';

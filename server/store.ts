@@ -10,7 +10,6 @@ import { assertNotNewer, migrate } from './migrations.ts';
 import { DB_VERSION, seed, type Db } from './schema.ts';
 import { writeAtomic } from './writeAtomic.ts';
 import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
-import { sealHome, unsealHome } from './home/sealHome.ts';
 import { sealCookidoo, unsealCookidoo } from './cookidoo/seal.ts';
 
 export { assertNotNewer, migrate } from './migrations.ts';
@@ -61,7 +60,6 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       if (v < DB_VERSION && existsSync(dbFile)) backupBeforeMigration(DATA_DIR, dbFile, v);
       db = migrate(raw);
       unsealAccounts(db, secretKey(DATA_DIR));
-      unsealHome(db, secretKey(DATA_DIR));
       unsealCookidoo(db, secretKey(DATA_DIR));
       persistNow();
       return db;
@@ -111,7 +109,7 @@ function persistNow(): boolean {
   try {
     // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
     const key = secretKey(DATA_DIR);
-    writeAtomic(dbFile, JSON.stringify(sealCookidoo(sealHome(sealAccounts(db, key), key), key)));
+    writeAtomic(dbFile, JSON.stringify(sealCookidoo(sealAccounts(db, key), key)));
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();

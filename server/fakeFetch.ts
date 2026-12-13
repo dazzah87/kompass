@@ -1,4 +1,4 @@
-// Test-Hilfe: fetch durch eine Liste fester Antworten ersetzen (Sonos, Home Connect). Merkt sich jede Anfrage.
+// Test-Hilfe: fetch durch eine Liste fester Antworten ersetzen (z. B. Cookidoo). Merkt sich jede Anfrage.
 import { vi } from 'vitest';
 
 export interface Seen { method: string; url: string; body: string; headers: Record<string, string> }

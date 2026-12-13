@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetPaths } from '../cookidoo/api.ts';
 import { forgetDiscovery, requestIdOf } from '../cookidoo/login.ts';
 import { syncCookidoo } from '../cookidoo/service.ts';
-import { fakeFetch, ok, type Seen } from '../home/fakeFetch.ts';
+import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from '../store.ts';

@@ -10,7 +10,7 @@ import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/cookidoo.ts';
-export const DB_VERSION = 61;
+export const DB_VERSION = 62;
 
 export interface Session {
   id: string;
@@ -65,8 +65,6 @@ export interface Db {
   contacts: Contact[];
   /** Wann ein abschaltbarer Bereich zuletzt benutzt wurde (Tag) – nach vier Wochen ohne blendet Kompass ihn aus (server/featureUse.ts) */
   featureUse: FeatureUse;
-  /** Bereich „Home“: Verbindung zu Sonos und Home Connect (Zugangsdaten verschlüsselt wie bei den Kalendern, server/home/links.ts) */
-  home: HomeLinks;
   /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
   cookidoo: CookidooState;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
@@ -75,10 +73,6 @@ export interface Db {
 
 /** sessionId: Anmeldung des Geraets – endet sie (Abmelden, Passwortwechsel, Ablauf), endet auch die Erinnerung */
 export interface PushSub { id: string; userId: string; sessionId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
-
-/** Verbindung zu einem Dienst im Bereich „Home“. `secret`: Tokens (in db.json verschlüsselt); `householdId`: Sonos-Haushalt */
-export interface HomeLink { secret: SyncAccountPrivate['secret']; connectedAt: string; householdId: string | null }
-export interface HomeLinks { sonos: HomeLink | null; homeConnect: HomeLink | null }
 
 /** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/cookidoo.ts) */
 export interface CookidooLink { secret: SyncAccountPrivate['secret']; email: string; connectedAt: string }
@@ -127,7 +121,6 @@ export function seed(): Db {
     geoCache: {},
     remindersCheckedAt: null,
     featureUse: {},
-    home: { sonos: null, homeConnect: null },
     cookidoo: { link: null, items: {} },
     events: [],
     todos: [

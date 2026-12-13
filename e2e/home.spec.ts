@@ -92,6 +92,15 @@ test.describe('Home', () => {
     expect(await page.evaluate(() => (window as unknown as { picked: number }).picked)).toBe(1);
   });
 
+  test('Senderknopf: Fokus-Ring liegt rund um das Logo (Knopf so hoch wie breit)', async ({ page }) => {
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
+      await page.goto('/#/home');
+      const b = await page.getByRole('button', { name: 'radioeins' }).boundingBox();
+      expect(Math.abs(b!.width - b!.height)).toBeLessThan(1);
+    }
+  });
+
   test('Bilder iPad und iPhone, hell und dunkel', async ({ page }) => {
     test.skip(!SHOTS, 'nur mit HOME_SHOTS');
     await simulate(page, []);

@@ -28,7 +28,7 @@ describe('Radio auf diesem Gerät', () => {
     ok.setVolume(30);
     expect(ok.get()).toMatchObject({ volume: 30, volumeWorks: true });
   });
-  it('AirPlay: nur mit Safari-Auswahl; Boxen da ⇒ airplay, Ton über AirPlay ⇒ wireless', () => {
+  it('AirPlay: nur mit Safari-Auswahl; Auswahl da ⇒ airplay, Ton über AirPlay ⇒ wireless', () => {
     const plain = createRadio(() => fakeAudio() as never);
     plain.watchTargets();
     plain.pickTarget(); // ohne Safari-Auswahl: nichts passiert
@@ -40,14 +40,11 @@ describe('Radio auf diesem Gerät', () => {
     const r = createRadio(() => a as never);
     r.watchTargets();
     expect(a.setAttribute).toHaveBeenCalledWith('x-webkit-airplay', 'allow');
-    on.webkitplaybacktargetavailabilitychanged!({ availability: 'available' });
     expect(r.get().airplay).toBe(true);
     r.pickTarget();
     expect(a.webkitShowPlaybackTargetPicker).toHaveBeenCalledOnce();
     a.webkitCurrentPlaybackTargetIsWireless = true;
     on.webkitcurrentplaybacktargetiswirelesschanged!({});
     expect(r.get().wireless).toBe(true);
-    on.webkitplaybacktargetavailabilitychanged!({ availability: 'not-available' });
-    expect(r.get().airplay).toBe(false);
   });
 });

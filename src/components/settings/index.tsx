@@ -34,7 +34,12 @@ const ADV_KEY = 'pk.advanced'; // Schalter „Erweitert“ (je Geraet)
 export function SettingsView() {
   const { canManage, isAdmin, settings } = useApp();
   // null = erster sichtbarer Reiter (alphabetisch: „Anzeige“)
-  const [chosen, setChosen] = useState<Tab | null>(() => { try { const t = localStorage.getItem(TAB_KEY); return t ? OLD_TAB[t] ?? (t as Tab) : null; } catch { return null; } });
+  // Direktlink (#/settings?tab=features) geht vor dem zuletzt benutzten Reiter
+  const [chosen, setChosen] = useState<Tab | null>(() => {
+    const linked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab');
+    if (linked) return linked as Tab;
+    try { const t = localStorage.getItem(TAB_KEY); return t ? OLD_TAB[t] ?? (t as Tab) : null; } catch { return null; }
+  });
   const setTab = (t: Tab) => {
     setChosen(t);
     try { localStorage.setItem(TAB_KEY, t); } catch { /* privater Modus: dann eben nicht merken */ }

@@ -1,5 +1,6 @@
 // Einstellungen → Funktionen, Karte „Home“ (nur, wenn „Home“ an ist): Sonos und Home Connect verbinden oder trennen.
 // Fehlen dem Kompass-Rechner die Zugangsdaten des Entwicklerzugangs, steht dort, wo es erklärt ist.
+import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { HomeLinkStatus, HomeProvider } from '../../../shared/home';
 import { connectUrl, homeApi } from '../../apiHome';
@@ -29,9 +30,14 @@ function Row({ p, s }: { p: HomeProvider; s: HomeLinkStatus | undefined }) {
 export function HomeSettings() {
   const { canManage } = useApp();
   const st = useHomeStatus();
+  useEffect(() => { // Direktlink aus „Home“ (#/settings?tab=features&card=home): Karte zeigen
+    if (!/[?&]card=home\b/.test(location.hash)) return;
+    document.getElementById('home-settings')?.scrollIntoView({ block: 'start' });
+    history.replaceState(null, '', '#/settings');
+  }, []);
   if (!canManage) return null;
   return (
-    <Card title="Home" hint="Musik und Hausgeräte für alle im Bereich „Home“. Das Radio auf diesem Gerät braucht keine Verbindung.">
+    <Card id="home-settings" title="Home" hint="Musik und Hausgeräte für alle im Bereich „Home“. Das Radio auf diesem Gerät braucht keine Verbindung.">
       <Row p="sonos" s={st.data?.sonos} />
       <Row p="homeconnect" s={st.data?.homeConnect} />
     </Card>

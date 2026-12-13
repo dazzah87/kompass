@@ -8,9 +8,9 @@ export const errMsg = (e: unknown) => (e instanceof ApiError ? e.message
   : e instanceof TypeError ? `Der Kompass-Rechner antwortet nicht. ${REACH_HINT} Dann gleich noch einmal versuchen.` : 'Das hat nicht geklappt. Bitte noch einmal tippen.');
 export const ROLE_LABEL: Record<Role, string> = { admin: 'Verwalter', member: 'Elternteil', display: 'Wand-iPad' };
 
-export function Card({ title, children, hint }: { title: string; children: ReactNode; hint?: ReactNode }) {
+export function Card({ title, children, hint, id }: { title: string; children: ReactNode; hint?: ReactNode; id?: string }) {
   return (
-    <section className="card">
+    <section className="card" id={id}>
       <div className="card-head"><h2>{title}</h2></div>
       {hint && <p className="hint u-mt-n2">{hint}</p>}
       {children}

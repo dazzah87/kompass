@@ -11,8 +11,9 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const timed = (title: string, s: Date, min: number) => adminApi('/events', { title, start: s.toISOString(), end: new Date(+s + min * 60_000).toISOString(), allDay: false, memberIds: [] }) as Promise<{ id: string }>;
 
 test('Woche „Kompakt“: 1 Std. mit „von – bis“ über dem Titel, nichts abgeschnitten', async ({ page }) => {
-  await timed('Fussballtraining', at(7, 16, 45), 60); // nächste Woche: volle Spaltenbreite
-  await timed('Früh', at(8, 5), 60); await timed('Spät', at(8, 22), 60); // langer Tag ⇒ Stunden nicht gestreckt
+  const mon = 8 - (day(0).getDay() || 7); // Montag der nächsten Woche (sonntags +1, sonst lagen Früh/Spät eine Woche weiter)
+  await timed('Fussballtraining', at(mon + 2, 16, 45), 60); // nächste Woche: volle Spaltenbreite
+  await timed('Früh', at(mon + 3, 5), 60); await timed('Spät', at(mon + 3, 22), 60); // langer Tag ⇒ Stunden nicht gestreckt
   await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ density: 'compact' })));
   await page.goto('/#/calendar');
   await chooseView(page, 'Woche');

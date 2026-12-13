@@ -251,7 +251,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.tg')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Neu' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Termin am / })).toHaveCount(0);
-    await page.locator('.tcol').last().click({ position: { x: 20, y: 200 } }); // leere Stelle im Raster legt nichts an
+    await page.locator('.tcol:not(:has(.blk))').first().click({ position: { x: 20, y: 200 } }); // leere Stelle im Raster legt nichts an (Spalte ohne Termine – sonntags ist die letzte Spalte heute voller Testtermine)
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/#/chores');
     await expect(page.locator('.board .card').first()).toBeVisible();

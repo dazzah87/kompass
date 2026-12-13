@@ -14,7 +14,8 @@ beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
 const stand = () => readFileSync(join(work, 'node_modules', 'stand'), 'utf8').trim();
 const ciCalls = () => readFileSync(join(root, 'npm-calls'), 'utf8').split('\n').filter((l) => l.startsWith('ci')).length;
 const lockTo = (pid: number | string) => { mkdirSync(join(work, '.update'), { recursive: true }); symlinkSync(String(pid), join(work, '.update', 'lock')); };
-const left = () => (existsSync(join(work, '.update')) ? readdirSync(join(work, '.update')) : []);
+// „fertig“ merkt sich den zuletzt fertig gebauten Stand (bleibt absichtlich)
+const left = () => (existsSync(join(work, '.update')) ? readdirSync(join(work, '.update')).filter((f) => f !== 'fertig') : []);
 
 describe('npm run update: Pakete und Sperre', () => {
   it('neue Version läuft ⇒ neue Pakete, nichts bleibt in .update/ liegen', () => {

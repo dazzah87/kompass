@@ -46,8 +46,10 @@ if [ "${1:-}" != reuse ]; then
   ${as[@]+"${as[@]}"} npm ci "${flags[@]}" || { echo "Installieren fehlgeschlagen (npm ci)." >&2; exit 1; }
 fi
 # nur die Oberfläche: die Typprüfung (tsc) lief schon in GitHub Actions, bevor der Stand in main kam
-${as[@]+"${as[@]}"} npm run build:ui || { echo "Bauen fehlgeschlagen." >&2; exit 1; }
+# ohne Vites lange Dateiliste – Fehler und Warnungen erscheinen weiter
+${as[@]+"${as[@]}"} npm run build:ui -- --logLevel warn || { echo "Bauen fehlgeschlagen." >&2; exit 1; }
 # Die Oberfläche liefert der Dienst aus: Verknüpfungen in dist/ könnten auf Familiendaten zeigen – dann lieber nicht weiter
 if [ ${#as[@]} -gt 0 ] && [ -n "$(find dist -type l -print -quit)" ]; then
   echo "✘ dist/ enthält Verknüpfungen – das macht der normale Bau nie. Nicht übernommen, bitte prüfen." >&2; exit 1
 fi
+echo "Oberfläche gebaut."

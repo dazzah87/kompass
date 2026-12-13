@@ -199,4 +199,5 @@ systemctl reset-failed "$UNIT" 2>/dev/null || true # nach zu vielen Fehlstarts s
 systemctl enable --now "$UNIT" >/dev/null 2>&1 || { echo "✘ Dienst ließ sich nicht starten: systemctl status $UNIT"; exit 1; }
 started || not_started
 echo "✔ Dienst läuft (nur auf diesem Rechner: http://localhost:$PORT). Log: $LOGDIR/server.log"
-echo "  Einrichtungscode (beim ersten Start): grep Einrichtungscode $LOGDIR/server.log"
+# Den Einrichtungscode gibt es nur, solange noch niemand eingerichtet ist (dann steht er beim Start im Protokoll)
+if tail -n 200 "$LOGDIR/server.log" 2>/dev/null | grep -q Einrichtungscode; then echo "  Einrichtungscode (Ersteinrichtung): grep Einrichtungscode $LOGDIR/server.log"; fi

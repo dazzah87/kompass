@@ -95,7 +95,9 @@ Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert da
 
 Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/piper.sh`: Piper aus dem weitergeführten Projekt OHF-Voice/piper1-gpl als Python-Paket von PyPI und die Stimme von Hugging Face, alles mit festem Prüfwert, nach `.piper/`; braucht `python3-venv`). Klappt das nicht, läuft Kompass trotzdem und liest mit der Gerätestimme; das nächste Update versucht es erneut.
 
-**Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update'` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update`.
+Gibt es nichts Neues und läuft Kompass mit genau diesem Stand, endet das Update gleich mit „nichts zu tun“ (kein Installieren, Bauen, Neustart). Sind die Pakete gleich geblieben (`package.json`, `package-lock.json`), wird nur die Oberfläche neu gebaut, ohne `npm ci`. Alles trotzdem neu (z. B. zum Reparieren): `npm run update -- --neu`.
+
+**Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update -- "$@"' kompass-update "$@"` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update` (oder `kompass-update --neu`).
 
 ## Sicherung
 

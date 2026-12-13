@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { Radio } from 'lucide-react';
 import { STATIONS, type Station, type StationId } from '../../../shared/home';
 import { logoUrl } from '../../apiHome';
+import { logoFill, type LogoFill } from '../../lib/logoFill';
 
 export function Cover({ s, round, label }: { s: Station | undefined; round?: boolean; label?: string | null }) {
   const [broken, setBroken] = useState(false);
+  const [fill, setFill] = useState<LogoFill | null>(null);
   return (
-    <span className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}`} aria-hidden>
-      {!s ? (label ? label.slice(0, 2) : <Radio size={28} />) : broken ? s.short : <img src={logoUrl(s.id)} alt="" onError={() => setBroken(true)} />}
+    <span className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}${fill?.square ? ' full' : ''}`} style={fill ? { background: fill.bg } : undefined} aria-hidden>
+      {!s ? (label ? label.slice(0, 2) : <Radio size={28} />) : broken ? s.short : <img src={logoUrl(s.id)} alt="" onLoad={(e) => setFill(logoFill(e.currentTarget))} onError={() => setBroken(true)} />}
     </span>
   );
 }

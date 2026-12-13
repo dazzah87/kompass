@@ -1,6 +1,7 @@
 // Bereich „Home“: über Einstellungen an/aus; ohne Verbindungen Radio auf diesem Gerät; mit Sonos und Home Connect
 // (hier simuliert: die Testumgebung erreicht beide Dienste nicht) Räume, Befehle, Lautstärke, Restzeit der Geräte.
 import { existsSync, readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
@@ -27,6 +28,16 @@ async function simulate(page: Page, sent: unknown[]) {
   });
 }
 
+/** Einfarbiges PNG (w×h) – wie die quadratischen Senderlogos mit eigener Hintergrundfarbe */
+function png(w: number, h: number, [r, g, b]: [number, number, number]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf: Buffer) => { let c = 0xffffffff; for (const x of buf) c = crcTable[(c ^ x) & 0xff]! ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type: string, data: Buffer) => { const t = Buffer.from(type); const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const c = Buffer.alloc(4); c.writeUInt32BE(crc(Buffer.concat([t, data]))); return Buffer.concat([len, t, data, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w }, () => [r, g, b]).flat())]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: h }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
+}
+
 test.describe('Home', () => {
   test.use({ storageState: auth('admin') });
   test.beforeAll(async () => { await adminApi('/settings', { features: { home: true } }, 'PUT'); });
@@ -42,7 +53,7 @@ test.describe('Home', () => {
     await expect(page.getByRole('region', { name: 'Haushalt' })).toHaveCount(0);
     // Direktlink: öffnet Einstellungen → Funktionen bei der Karte „Home“, auch wenn zuletzt ein anderer Reiter offen war
     await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'display'));
-    await page.getByRole('link', { name: 'Einstellungen → Home' }).click();
+    await page.getByRole('link', { name: 'Einstellungen → HomeKit' }).click();
     await expect(page.locator('.tab.on')).toContainText('Funktionen');
     await expect(page.locator('#home-settings')).toBeInViewport();
     await expect(page.getByText('Auf dem Kompass-Rechner noch nicht eingerichtet').first()).toBeVisible();
@@ -101,6 +112,22 @@ test.describe('Home', () => {
     }
   });
 
+  test('Senderlogo füllt den Knopf: quadratisch ganz in seiner Farbe, breit auf seiner Eckfarbe', async ({ page }) => {
+    await page.route('**/api/home/logo/*', (r) => {
+      const id = r.request().url().split('/').pop();
+      return r.fulfill({ body: id === 'info' ? png(180, 180, [34, 85, 160]) : png(300, 100, [255, 255, 255]), contentType: 'image/png' });
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    const info = page.getByRole('button', { name: 'rbb24 Inforadio' }).locator('.home-cover');
+    await expect(info).toHaveClass(/full/);
+    await expect(info).toHaveCSS('background-color', 'rgb(34, 85, 160)');
+    const eins = page.getByRole('button', { name: 'radioeins' }).locator('.home-cover');
+    await expect(eins).not.toHaveClass(/full/);
+    await expect(eins).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    if (SHOTS) await page.locator('.home-stations').screenshot({ path: `${SHOTS}/sender-fuellen.png` });
+  });
+
   test('Bilder iPad und iPhone, hell und dunkel', async ({ page }) => {
     test.skip(!SHOTS, 'nur mit HOME_SHOTS');
     await simulate(page, []);
@@ -119,7 +146,7 @@ test.describe('Home', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
-    await page.getByRole('heading', { name: 'Home', exact: true }).scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: 'HomeKit', exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${SHOTS}/einstellung-ipad.png` });
   });
 });

@@ -1,4 +1,4 @@
-// Einstellungen → Funktionen, Karte „Home“ (nur, wenn „Home“ an ist): Sonos und Home Connect verbinden oder trennen.
+// Einstellungen → Funktionen, Karte „HomeKit“ (nur, wenn „HomeKit“ an ist): Sonos und Home Connect verbinden oder trennen.
 // Fehlen dem Kompass-Rechner die Zugangsdaten des Entwicklerzugangs, steht dort, wo es erklärt ist.
 import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -37,7 +37,7 @@ export function HomeSettings() {
   }, []);
   if (!canManage) return null;
   return (
-    <Card id="home-settings" title="Home" hint="Musik und Hausgeräte für alle im Bereich „Home“. Das Radio auf diesem Gerät braucht keine Verbindung.">
+    <Card id="home-settings" title="HomeKit" hint="Musik und Hausgeräte für alle im Bereich „HomeKit“. Das Radio auf diesem Gerät braucht keine Verbindung.">
       <Row p="sonos" s={st.data?.sonos} />
       <Row p="homeconnect" s={st.data?.homeConnect} />
     </Card>

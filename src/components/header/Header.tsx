@@ -7,7 +7,7 @@ import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from './WeatherChip';
 
-const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaub', contacts: 'Wichtige Nummern', home: 'Home', settings: 'Einstellungen' } as const;
+const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaub', contacts: 'Wichtige Nummern', home: 'HomeKit', settings: 'Einstellungen' } as const;
 
 /** Uhr oben links: eigene Komponente, damit der Sekundentakt nur sie neu zeichnet */
 function Clock({ secs }: { secs: boolean }) {

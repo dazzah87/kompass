@@ -16,7 +16,7 @@ export function HomeView() {
   const nothing = status.data && !status.data.sonos.connected && !hc?.connected;
   return (
     <div className="home">
-      {nothing && canManage && <p className="home-note" role="note">Sonos und Home Connect verbinden: <a href="#/settings?tab=features&card=home">Einstellungen → Home</a></p>}
+      {nothing && canManage && <p className="home-note" role="note">Sonos und Home Connect verbinden: <a href="#/settings?tab=features&card=home">Einstellungen → HomeKit</a></p>}
       <div className="home-grid">
         <NowPlaying sonosOn={!!status.data?.sonos.connected} />
         {hc?.connected && (

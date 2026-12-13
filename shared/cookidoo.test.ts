@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ingredientTitle, planSync, type CookidooBase, type RemoteItem } from './cookidoo';
+import { ingredientTitle, pairCreated, planSync, type CookidooBase, type RemoteItem } from './cookidoo';
 import type { Todo } from './types';
 
 let n = 0;
@@ -77,5 +77,15 @@ describe('ingredientTitle', () => {
     expect(ingredientTitle('Mehl', { value: 200 }, 'g')).toBe('Mehl (200 g)');
     expect(ingredientTitle('Eier', { from: 2, to: 3 }, null)).toBe('Eier (2–3)');
     expect(ingredientTitle('Salz', null, null)).toBe('Salz');
+  });
+});
+
+describe('pairCreated', () => {
+  it('ordnet über den Namen zu, auch wenn Cookidoo die Reihenfolge ändert; Rest über die Stelle', () => {
+    const created = [{ id: 'b', name: 'brot' }, { id: 'm', name: 'Milch' }];
+    expect(pairCreated(['Milch', 'Brot'], created).map((c) => c?.id)).toEqual(['m', 'b']);
+    // anders geschriebener Name: über die Stelle; fehlt ein Eintrag, bleibt der Titel ohne
+    expect(pairCreated(['Äpfel', 'Milch'], [{ id: 'a', name: 'Aepfel' }, { id: 'm', name: 'Milch' }]).map((c) => c?.id)).toEqual(['a', 'm']);
+    expect(pairCreated(['Milch', 'Brot'], [{ id: 'b', name: 'Brot' }]).map((c) => c?.id)).toEqual([undefined, 'b']);
   });
 });

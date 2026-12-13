@@ -1,6 +1,6 @@
 // Abgleich Einkaufsliste ⇄ Cookidoo: alle paar Minuten und kurz nach jeder Änderung an der Einkaufsliste in Kompass.
 // Immer nur einer gleichzeitig. Die Entscheidung trifft shared/cookidoo.ts (planSync), hier nur Netz und Speichern.
-import { planSync, type CookidooOp } from '../../shared/cookidoo.ts';
+import { pairCreated, planSync, type CookidooOp } from '../../shared/cookidoo.ts';
 import { listOn } from '../../shared/features.ts';
 import type { Todo } from '../../shared/types.ts';
 import { bus } from '../bus.ts';
@@ -16,6 +16,8 @@ let running: Promise<void> | null = null;
 let lastSync: string | null = null;
 let lastError: string | null = null;
 let reconnect = false;
+/** Seit wann der Abgleich ohne Erfolg bleibt (für den Hinweis am Zahnrad, shared/problems.ts) */
+let failingSince: string | null = null;
 /** Einkaufsliste beim letzten Abgleich (Titel, abgehakt) – ändert sie sich in Kompass, gleich abgleichen */
 let seenShape = '';
 let selfSave = false;
@@ -25,6 +27,8 @@ export const cookidooStatus = (): CookidooStatus => {
   const l = getDb().cookidoo.link;
   return { connected: !!l, email: l?.email ?? null, lastSync: l ? lastSync : null, error: l ? lastError : null, reconnect: !!l && reconnect };
 };
+/** Für die Hinweise am Zahnrad: Status und seit wann es nicht klappt (null = klappt) */
+export const cookidooHealth = () => ({ ...cookidooStatus(), failingSince: getDb().cookidoo.link ? failingSince : null });
 
 const shape = () => JSON.stringify(getDb().todos.filter((t) => t.list === 'shopping').map((t) => [t.id, t.title, t.done]));
 const active = () => { const db = getDb(); return !!db.cookidoo.link && listOn(db.settings, 'shopping') && !reconnect; };
@@ -49,7 +53,7 @@ async function apply(ops: CookidooOp[]) {
   if (rename.length) { await renameItems(rename.map((o) => ({ id: o.id, name: o.title }))); for (const o of rename) { const b = items()[o.key]; if (b) b.title = o.title; } }
   const add = of('add');
   if (!add.length) return;
-  const created = await addItems(add.map((o) => o.title));
+  const created = pairCreated(add.map((o) => o.title), await addItems(add.map((o) => o.title)));
   let linked = false;
   add.forEach((o, i) => {
     const c = created[i];
@@ -65,6 +69,7 @@ async function apply(ops: CookidooOp[]) {
 
 async function run() {
   if (!active()) return;
+  const before = JSON.stringify(getDb().cookidoo.items);
   try {
     const remote = await fetchList();
     const db = getDb();
@@ -75,14 +80,17 @@ async function run() {
     await apply(ops);
     lastSync = nowIso();
     lastError = null;
+    failingSince = null;
   } catch (e) {
     const ce = e instanceof CookidooError ? e : null;
     if (!ce) console.warn('[cookidoo]', (e as Error).message);
     lastError = ce?.message ?? 'Cookidoo gerade nicht erreichbar';
     reconnect = !!ce?.reconnect;
+    failingSince ??= nowIso();
   } finally {
     seenShape = shape();
-    save();
+    // db.json nur neu schreiben, wenn sich der abgeglichene Stand geändert hat (Einkaufsliste und Tokens speichern selbst)
+    if (JSON.stringify(getDb().cookidoo.items) !== before) save();
   }
 }
 
@@ -93,7 +101,7 @@ export function syncCookidoo(): Promise<void> {
 }
 
 /** Nach dem Verbinden oder Trennen: Fehler vergessen, Abgleich wieder erlauben */
-export function resetCookidoo() { lastError = null; reconnect = false; lastSync = null; seenShape = ''; }
+export function resetCookidoo() { lastError = null; reconnect = false; lastSync = null; seenShape = ''; failingSince = null; }
 
 let soon: ReturnType<typeof setTimeout> | null = null;
 /** Abgleich alle POLL_MS und kurz nach Änderungen an der Einkaufsliste (nicht nach eigenen) */

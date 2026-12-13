@@ -1,9 +1,11 @@
 // Hinweise am Zahnrad – fertig auf dem Server zusammengestellt: Kalender-Links und Konten (mit gespeichertem Grund),
-// Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage. Die App holt eine Liste statt fünf Abfragen.
-import { backupProblems, findProblems, saveProblem, type BackupStatus, type Problem } from '../shared/problems.ts';
+// Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage, Cookidoo. Die App holt eine Liste statt fünf Abfragen.
+import { backupProblems, cookidooProblem, findProblems, saveProblem, type BackupStatus, type Problem } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
+import { listOn } from '../shared/features.ts';
 import { TZ } from './config.ts';
+import { cookidooHealth } from './cookidoo/service.ts';
 import { holidayHealth } from './holidays.ts';
 import { macSleepMinutes } from './macSleep.ts';
 import { offsiteStatus } from './offsite.ts';
@@ -25,15 +27,16 @@ export async function reminderHealth(): Promise<ReminderHealth> {
 }
 
 /** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server) – „kann nicht speichern“ für alle Eltern. Reihenfolge: Speichern/Sicherung,
- *  Erinnerungen, Ruhezustand, Ferien, Kalender. Schonfristen gelten ab `now` – die App fragt jede Minute neu. */
+ *  Erinnerungen, Ruhezustand, Ferien, Kalender, Cookidoo. Schonfristen gelten ab `now` – die App fragt jede Minute neu. */
 export async function problemsFor(admin: boolean, now = Date.now()): Promise<Problem[]> {
   const db = getDb();
   const push = await reminderHealth();
   const status = backupStatus();
   const b = admin ? backupProblems(status, now) : status.saveError ? [saveProblem(null)] : [];
   const h = holidayProblem(holidayHealth(), now);
+  const ck = db.cookidoo.link && listOn(db.settings, 'shopping') ? cookidooProblem(cookidooHealth(), now) : null;
   return [
     ...b, ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
-    ...findProblems(db.calendars, db.accounts, now),
+    ...findProblems(db.calendars, db.accounts, now), ...(ck ? [ck] : []),
   ];
 }

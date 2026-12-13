@@ -9,8 +9,8 @@ export const ACCOUNT_STALE_MS = 30 * 60_000;
 export interface Problem {
   id: string;
   /** reconnect = neu anmelden (Google/Microsoft); look = in Einstellungen → Kalender ansehen; data = → Verwaltung (Daten & Sicherung);
-   *  account = → Konto (Geräte mit Erinnerungen); sleep = am Rechner beheben, info = nur Hinweis (beide ohne Knopf) */
-  action: 'reconnect' | 'look' | 'data' | 'account' | 'sleep' | 'info';
+   *  account = → Konto (Geräte mit Erinnerungen); features = → Funktionen (Cookidoo); sleep = am Rechner beheben, info = nur Hinweis (beide ohne Knopf) */
+  action: 'reconnect' | 'look' | 'data' | 'account' | 'features' | 'sleep' | 'info';
   title: string;
   detail: string;
   provider?: 'google' | 'microsoft';
@@ -92,4 +92,13 @@ export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[
     out.push({ id: `cal:${c.id}`, action: 'look', title: `„${c.account || c.name}“ lädt nicht`, detail: plain(c.lastError, c.lastErrorKind) });
   }
   return out;
+}
+
+/** Einkaufsliste ⇄ Cookidoo (server/cookidoo/service.ts) */
+export interface CookidooHealth { reconnect: boolean; error: string | null; failingSince: string | null }
+/** Anmeldung abgelaufen ⇒ sofort (der Abgleich ruht bis zum neuen Verbinden); andere Fehler erst nach 30 Min. ohne Erfolg */
+export function cookidooProblem(h: CookidooHealth, now = Date.now()): Problem | null {
+  if (h.reconnect) return { id: 'cookidoo', action: 'features', title: 'Cookidoo: Anmeldung abgelaufen', detail: 'Die Einkaufsliste gleicht nicht mehr ab – unter Funktionen → Cookidoo neu verbinden' };
+  if (!h.error || since(h.failingSince, now) < ACCOUNT_STALE_MS) return null;
+  return { id: 'cookidoo', action: 'features', title: 'Cookidoo: Abgleich klappt nicht', detail: h.error };
 }

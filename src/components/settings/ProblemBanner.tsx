@@ -9,7 +9,7 @@ import { problemTab, splitProblems, type LookTab } from '../../lib/problemTabs';
 
 export type { LookTab };
 
-const LABEL: Record<LookTab | 'display', string> = { calendar: 'Kalender', admin: 'Verwaltung', account: 'Konto', display: 'Anzeige' };
+const LABEL: Record<LookTab | 'display', string> = { calendar: 'Kalender', admin: 'Verwaltung', account: 'Konto', features: 'Funktionen', display: 'Anzeige' };
 
 /** tab = offener Reiter; full = alle Hinweise (Anzeige). Sonst ganz nur, was hier zu beheben ist, und eine Zeile,
  *  die direkt zum Reiter der übrigen führt (onLook) – bei gemischten nach „Anzeige“ (onAll). */

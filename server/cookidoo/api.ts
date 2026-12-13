@@ -74,14 +74,22 @@ export async function fetchList(): Promise<RemoteItem[]> {
   const d = await call('GET', 'home');
   if (!isObj(d) || !Array.isArray(d.additionalItems) || !Array.isArray(d.recipes)) throw new CookidooError('Cookidoo-Einkaufsliste hat ein unbekanntes Format');
   const out: RemoteItem[] = [];
+  // Eintrag ohne lesbare ID oder Namen ⇒ Fehler statt überspringen: übersprungen gälte er als in Cookidoo gelöscht
+  const unknown = () => new CookidooError('Cookidoo-Einkaufsliste hat ein unbekanntes Format');
   const push = (kind: CookidooKind, id: unknown, title: string, owned: unknown) => {
-    if (typeof id === 'string' && id && title.trim()) out.push({ key: cookidooKey(kind, id), kind, id, title: title.trim(), owned: owned === true });
+    if (typeof id !== 'string' || !id) throw unknown();
+    if (title.trim()) out.push({ key: cookidooKey(kind, id), kind, id, title: title.trim(), owned: owned === true });
   };
-  for (const a of d.additionalItems as RawItem[]) if (isObj(a)) push('a', a.id, typeof a.name === 'string' ? a.name.slice(0, 120) : '', a.isOwned);
-  const recipes = [...d.recipes, ...(Array.isArray(d.customerRecipes) ? d.customerRecipes : [])] as { recipeIngredientGroups?: unknown }[];
+  for (const a of d.additionalItems as RawItem[]) {
+    if (!isObj(a) || typeof a.name !== 'string') throw unknown();
+    push('a', a.id, a.name.slice(0, 120), a.isOwned);
+  }
+  const recipes = [...d.recipes, ...(Array.isArray(d.customerRecipes) ? d.customerRecipes : [])] as unknown[];
   for (const r of recipes) {
-    for (const g of (isObj(r) && Array.isArray(r.recipeIngredientGroups) ? r.recipeIngredientGroups : []) as RawIngredient[]) {
-      if (isObj(g) && typeof g.ingredientNotation === 'string') push('i', g.id, ingredientTitle(g.ingredientNotation, g.quantity, typeof g.unitNotation === 'string' ? g.unitNotation : null), g.isOwned);
+    if (!isObj(r) || !Array.isArray(r.recipeIngredientGroups)) throw unknown();
+    for (const g of r.recipeIngredientGroups as RawIngredient[]) {
+      if (!isObj(g) || typeof g.ingredientNotation !== 'string') throw unknown();
+      push('i', g.id, ingredientTitle(g.ingredientNotation, g.quantity, typeof g.unitNotation === 'string' ? g.unitNotation : null), g.isOwned);
     }
   }
   return out;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCOUNT_STALE_MS, backupProblem, backupProblems, findProblems, saveProblem, kindFromText, plain, STALE_MS } from './problems.ts';
+import { ACCOUNT_STALE_MS, backupProblem, backupProblems, cookidooProblem, findProblems, saveProblem, kindFromText, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
@@ -73,5 +73,15 @@ describe('backupProblem', () => {
     expect(saveProblem(null)).toMatchObject({ id: 'save', action: 'info' });
     expect(saveProblem(null).detail).not.toMatch(/Ursache/);
     expect(saveProblem('ENOSPC').detail).toMatch(/Ursache: ENOSPC/);
+  });
+});
+
+describe('cookidooProblem', () => {
+  const at = (ms: number) => new Date(now - ms).toISOString();
+  it('Anmeldung abgelaufen sofort, andere Fehler erst nach 30 Min. ohne Erfolg – führt zu „Funktionen“', () => {
+    expect(cookidooProblem({ reconnect: true, error: 'x', failingSince: at(0) }, now)).toMatchObject({ action: 'features', title: 'Cookidoo: Anmeldung abgelaufen' });
+    expect(cookidooProblem({ reconnect: false, error: 'Cookidoo: gerade zu viele Anfragen', failingSince: at(ACCOUNT_STALE_MS - 1) }, now)).toBeNull();
+    expect(cookidooProblem({ reconnect: false, error: 'Cookidoo: gerade zu viele Anfragen', failingSince: at(ACCOUNT_STALE_MS) }, now)).toMatchObject({ title: 'Cookidoo: Abgleich klappt nicht', detail: 'Cookidoo: gerade zu viele Anfragen' });
+    expect(cookidooProblem({ reconnect: false, error: null, failingSince: null }, now)).toBeNull();
   });
 });

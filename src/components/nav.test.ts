@@ -26,3 +26,14 @@ describe('Leiste: Aufgaben und Listen', () => {
     expect(off({ chores: false, lists: false, school: false })).toEqual(['calendar']);
   });
 });
+
+describe('Leiste: eigene Reihenfolge', () => {
+  it('folgt der Reihenfolge aus Funktionen, Kalender bleibt oben', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { navOrder: ['lists', 'home', 'chores', 'school'], features: { home: true } });
+    expect(views(s)).toEqual(['calendar', 'lists', 'home', 'chores', 'school']);
+  });
+  it('„calendar“ in der Reihenfolge wird ignoriert – nie doppelt, nie woanders', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { navOrder: ['chores', 'calendar'] });
+    expect(views(s)).toEqual(['calendar', 'chores', 'school', 'lists']);
+  });
+});

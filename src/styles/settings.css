@@ -125,3 +125,11 @@
 .album-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .album-del { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: #fff; cursor: pointer; }
 .album-del svg { width: 20px; height: 20px; padding: var(--space-xs); border-radius: 50%; background: rgb(0 0 0 / 0.55); box-sizing: content-box; }
+
+/* Funktionen: Pfeile zum Sortieren neben dem Schalter (FeatureList.tsx); die Einkaufsliste hängt eingerückt an „Listen“ */
+.feature-row { border-bottom: 1px solid var(--line-2); }
+.feature-row:last-child { border-bottom: 0; }
+.feature-row > .set-row { border-bottom: 0; flex-wrap: nowrap; } /* Pfeile und Schalter bleiben auch am iPhone neben dem Text */
+.feature-row > .set-row + .set-row { padding-top: 0; padding-left: var(--space-lg); }
+.feature-move { display: flex; gap: var(--space-xs); }
+.feature-move .btn:disabled { opacity: 0.35; }

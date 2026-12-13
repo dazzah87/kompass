@@ -3,6 +3,7 @@
 import { cleanAlbumIds } from './album.ts';
 import { isAutoFeature, type FeatureUse } from './featureUse.ts';
 import { isRegion } from './holidays.ts';
+import { cleanNavOrder } from './navOrder.ts';
 import { cleanText } from './text.ts';
 import { normalizeRoutines } from './routines.ts';
 import { parseWeekGoals } from './weekGoal.ts';
@@ -97,6 +98,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     lists: or(bool(pf.lists), cur.features.lists ?? DEFAULT_SETTINGS.features.lists),
     home: or(bool(pf.home), cur.features.home ?? DEFAULT_SETTINGS.features.home),
   };
+  next.navOrder = cleanNavOrder(p.navOrder) ?? cleanNavOrder(cur.navOrder) ?? [...DEFAULT_SETTINGS.navOrder];
   next.autoHidden = keepHidden(cur.autoHidden, next.features);
   next.wall = { kidsCreate: or(bool(obj(p.wall).kidsCreate), cur.wall?.kidsCreate ?? DEFAULT_SETTINGS.wall.kidsCreate) };
   const h = obj(p.holidays);

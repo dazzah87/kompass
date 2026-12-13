@@ -430,6 +430,16 @@ describe('migrate v20 -> v21', () => {
     expect(db.settings.display.quiet).toEqual({ from: 21, to: 7 });
   });
 
+  it('v58 → 59: Leiste in der bisherigen Reihenfolge, Schalter bleiben', () => {
+    const old = { ...seed(), version: 58 } as Record<string, unknown>;
+    delete (old.settings as Record<string, unknown>).navOrder;
+    (old.settings as { features: Record<string, unknown> }).features.home = true;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.navOrder).toEqual(['school', 'chores', 'lists', 'vacation', 'contacts', 'home']);
+    expect(db.settings.features.home).toBe(true);
+  });
+
   it('v54 → 56: Vorlesestimme kam und ging wieder – keine gewählte Stimme bleibt zurück', () => {
     const old = { ...seed(), version: 54 } as Record<string, unknown>;
     const db = migrate(old);

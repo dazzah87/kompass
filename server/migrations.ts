@@ -158,6 +158,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Bereich „Home“ (Sonos, Home Connect): Schalter settings.features.home (normalizeSettings, Standard aus) und
   // Verbindungen db.home (unten leer angelegt)
   57: () => {},
+  // Bereiche in der Leiste sortierbar (settings.navOrder, normalizeSettings: Standard-Reihenfolge wie bisher).
+  // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Reihenfolge still verwerfen).
+  58: () => {},
 };
 
 export function migrate(raw: Old): Db {

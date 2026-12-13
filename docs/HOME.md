@@ -2,6 +2,8 @@
 
 „Home“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **Home**. Das Radio (rbb24 Inforadio,
 radioeins, JAM FM, 94,3 rs2) spielt sofort auf dem Gerät, auf dem man es antippt – dafür braucht es keine Verbindung.
+Läuft das Radio auf dem Gerät, zeigt Safari (iPad, iPhone, Mac) oben in der Musik-Karte **AirPlay**, sobald AirPlay-Boxen
+im WLAN sind (auch Sonos mit AirPlay 2): Antippen öffnet die Apple-Auswahl. Der Kompass-Rechner ist dafür nicht nötig.
 Für Sonos und Home Connect braucht der Kompass-Rechner je einen kostenlosen **Entwicklerzugang** (einmalig, 10 Minuten).
 
 Beide Dienste laufen über ihre offizielle Cloud. Der Kompass-Rechner muss also **nicht** im Heimnetz stehen

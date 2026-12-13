@@ -7,6 +7,7 @@
 
 .home-music { gap: var(--space-xl); }
 .home-music .card-head, .home-devices .card-head { margin-bottom: 0; }
+.btn.home-airplay-on { color: var(--accent); }
 .home-room { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-vol-hint { margin: 0; font-size: var(--fs-sm); }
 

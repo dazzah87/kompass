@@ -6,7 +6,7 @@ Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter �
 
 ## Ist-Stand (Projekt-Review 12.12.2026)
 
-**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „Home“ (Sonos, Radio, Waschmaschine/Trockner).
+**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „HomeKit“ (Radio, per AirPlay auf Boxen).
 
 **Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern; Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
 
@@ -45,7 +45,6 @@ Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt.
 - Anmelde-Flut: Versuche, die wegen „gerade zu viele“ abgewiesen werden, zählen trotzdem als Fehlversuch; vier gleichzeitige Anmeldungen bremsen alle anderen aus (`server/credentials.ts`, `server/throttle.ts`). Ebenso sperren sechs Tailnet-Geräte mit je fünf Fehlversuchen ein Konto für alle Geräte bis zu einer Stunde.
 - `HOST` steht ohne `.env` auf `0.0.0.0` (Mac-Testbetrieb im WLAN erreichbar). Linux-Installer und Docker setzen es richtig.
 - Kartenkacheln: ein Login kann das Stundenbudget (120 Kacheln) für alle verbrauchen.
-- Home: Sonos-Befehle zählen nicht gegen das Tageskontingent; gleichzeitige Abfragen mehrerer Geräte werden nicht zusammengelegt; Trennen widerruft den Zugang nicht beim Anbieter (in `docs/HOME.md` erwähnen); Fehler einzelner Räume erscheinen als „nichts läuft“; Sonos zeigt unter Funktionen nie einen Fehler.
 
 **App (klein):** Fotos hochladen am Wand-iPad fragt nach Ablauf des Eltern-Modus nicht nach der PIN, sondern zeigt einen Fehler (`src/api.ts`). An den zwei Tagen der Zeitumstellung kann der Startpunkt beim Scrollen der Woche eine Stunde daneben liegen (`src/lib/gridScroll.ts`).
 
@@ -88,9 +87,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - **Reisen**: Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
 - **Urlaubstage zählen** (Jahresanspruch je Elternteil, verplant/übrig): am 9.12.2026 ausgeblendet, noch nicht gewollt. Daten und Rechnung bleiben (`Member.vacationDays`, `vacationUsed` in `shared/vacation.ts`); die Karte steht im Git-Verlauf (PR 179).
 
-### Home
-- Weitere Geräte erst bei Bedarf (z. B. Geschirrspüler über Home Connect); „Waschmaschine fertig“ als Push-Nachricht.
-
 ### Technik (erst bei Bedarf)
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 
@@ -107,4 +103,4 @@ Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur, was für 
   | Oracle Cloud „Always Free“ (ARM) | 0 € | Nicht empfohlen: Gratis-Grenzen im Juni 2026 ohne Ankündigung halbiert. |
   | Öffentlich mit eigener Domain über Cloudflare Tunnel + Cloudflare Access (Login-Schranke) | Cloudflare gratis bis 50 Nutzer, Domain wenige €/Jahr | Nur wenn jemand **ohne** Tailscale-App zugreifen soll; Cloudflare sieht den Verkehr. `cloudflared` auf demselben Rechner erkennt der Server schon als Proxy. |
 - **Nie:** Port im Router öffnen oder Tailscale Funnel – stellt Kompass ohne Schranke ins Internet.
-- **Prüfliste nach einem Umzug:** `data/` und `.env` mitnehmen (enthält Push-Schlüssel), `PUBLIC_URL` auf die neue Adresse, Rückleitungs-Adressen bei Google/Microsoft/Sonos/Home Connect anpassen (`docs/SYNC.md`, `docs/HOME.md`), Sicherung verschlüsselt an einen **zweiten Ort** (`BACKUP_DIR`), auf dem VPS keine offenen Ports außer SSH (besser SSH nur über Tailscale) und automatische Sicherheitsupdates.
+- **Prüfliste nach einem Umzug:** `data/` und `.env` mitnehmen (enthält Push-Schlüssel), `PUBLIC_URL` auf die neue Adresse, Rückleitungs-Adressen bei Google/Microsoft anpassen (`docs/SYNC.md`), Sicherung verschlüsselt an einen **zweiten Ort** (`BACKUP_DIR`), auf dem VPS keine offenen Ports außer SSH (besser SSH nur über Tailscale) und automatische Sicherheitsupdates.

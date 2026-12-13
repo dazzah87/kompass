@@ -75,13 +75,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon, openHours, phoneHours, website, fullName}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS`; `openHours`/`phoneHours`: `[]` oder 7 Tage (Mo–So) `{slots: [["08:00","12:00"]], note}` mit höchstens 2 Zeiten je Tag (`shared/contactHours.ts`); `website`: nur http(s); `fullName`: ausführlicher Name für die Details (≤ 120, leer = `name`) |
-| GET | `/home/status` | alle | Bereich „Home“ (nur, wenn eingeschaltet, sonst 404): `{sonos, homeConnect}` je `{configured, connected, error}` |
-| GET | `/home/oauth/:provider/start` · `/home/oauth/:provider/callback` | Eltern | Sonos (`sonos`) bzw. Home Connect (`homeconnect`) verbinden (OAuth, Rückkehr nach `#/settings?home=…`) |
-| DELETE | `/home/oauth/:provider` | Eltern | Verbindung trennen (Zugangsdaten gelöscht) |
-| GET | `/home/sonos` | alle | Sonos-Räume `{rooms: [{id, name, state, title, subtitle, stationId, volume, fixedVolume}], error}` (8 s zwischengespeichert, Tagesbudget) |
-| POST | `/home/sonos/:roomId` | alle | Befehl `{action: 'play'/'pause'/'next'/'volume'/'station', volume?, station?}` – nur Räume aus der letzten Abfrage; `station` = Sender-ID aus `shared/home.ts` |
-| GET | `/home/appliances` | alle | Waschmaschine/Trockner `{now, items: [{id, name, kind, connected, state, left, progress, at}]}` (`at`/`now`: Uhr des Servers) – live über den Ereignis-Strom von Home Connect, Änderungen per Thema `home` |
-| GET | `/home/logo/:id` | alle | Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
+| GET | `/home/logo/:id` | alle | Bereich „HomeKit“ (nur, wenn eingeschaltet, sonst 404): Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
 | GET | `/cookidoo` | Eltern | Einkaufsliste ⇄ Cookidoo: `{connected, email, lastSync, error, reconnect}` (`reconnect`: Anmeldung abgelaufen, Abgleich ruht bis zum neuen Verbinden) |
 | POST | `/cookidoo/connect` `{email, password}` | Eltern | Mit dem Cookidoo-Konto verbinden (inoffiziell wie die Cookidoo-App, `server/cookidoo/login.ts`); gespeichert werden nur die Tokens (verschlüsselt), nie das Passwort. Danach sofort ein Abgleich, Antwort wie `GET /cookidoo` (400 = Anmeldung abgelehnt) |
 | POST | `/cookidoo/sync` | Eltern | Jetzt abgleichen (sonst jede Minute und 5 s nach jeder Änderung an der Einkaufsliste), Antwort wie `GET /cookidoo`; 409 = nicht verbunden |

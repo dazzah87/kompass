@@ -21,7 +21,7 @@ function hint(k: NavFeature, s: Settings): string {
     case 'school': return withHidden('Schulstunden der Kinder, in der Leiste „Schule“', s.autoHidden.school);
     case 'contacts': return withHidden('Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort', s.autoHidden.contacts);
     case 'vacation': return withHidden('Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen', s.autoHidden.vacation);
-    case 'home': return 'Musik (Sonos, Radio) steuern und sehen, wie lange Waschmaschine und Trockner noch laufen';
+    case 'home': return 'Radio auf diesem Gerät hören, per AirPlay auch auf Boxen';
   }
 }
 

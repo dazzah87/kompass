@@ -155,8 +155,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
   56: () => {},
-  // Bereich „Home“ (Sonos, Home Connect): Schalter settings.features.home (normalizeSettings, Standard aus) und
-  // Verbindungen db.home (unten leer angelegt)
+  // Bereich „Home“ (heute „HomeKit“): Schalter settings.features.home (normalizeSettings, Standard aus); die damaligen
+  // Verbindungen zu Sonos/Home Connect (db.home) entfernt Schritt 61
   57: () => {},
   // Bereiche in der Leiste sortierbar (settings.navOrder, normalizeSettings: Standard-Reihenfolge wie bisher).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Reihenfolge still verwerfen).
@@ -173,6 +173,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Einkaufsliste ⇄ Cookidoo: Verbindung db.cookidoo (unten leer angelegt) und Todo.cookidoo (optional). Die höhere
   // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
   60: () => {},
+  // Sonos und Home Connect wieder entfernt (HomeKit = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
+  61: (db) => { delete (db as unknown as Record<string, unknown>).home; },
 };
 
 export function migrate(raw: Old): Db {
@@ -194,7 +196,6 @@ export function migrate(raw: Old): Db {
   db.eventPeople ??= {};
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
-  db.home ??= { sonos: null, homeConnect: null };
   db.cookidoo ??= { link: null, items: {} };
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));

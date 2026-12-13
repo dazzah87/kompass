@@ -3,7 +3,9 @@ import { forgetPaths } from '../cookidoo/api.ts';
 import { forgetDiscovery, requestIdOf } from '../cookidoo/login.ts';
 import { syncCookidoo } from '../cookidoo/service.ts';
 import { fakeFetch, ok, type Seen } from '../home/fakeFetch.ts';
-import { getDb } from '../store.ts';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
 
 const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
@@ -106,6 +108,54 @@ describe('API: Cookidoo', () => {
     expect(off.json).toMatchObject({ connected: false, reconnect: false });
     expect(getDb().todos.some((x) => x.cookidoo)).toBe(false);
     expect(shopping()).toContain('Milch');
+  });
+
+  it('Anmeldung abgelaufen ⇒ Hinweis am Zahnrad; Neu verbinden mit gleichem Konto legt nichts doppelt an', async () => {
+    const first = cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const before = shopping();
+    getDb().cookidoo.link!.secret.expiresAt = 0;
+    fakeFetch([[/POST .*\/oauth2\/token$/, () => new Response('{"error":"invalid_grant"}', { status: 400 })]]);
+    await syncCookidoo();
+    const problems = (await t.call('GET', '/problems', { cookie: admin })).json as { id: string; action: string; title: string }[];
+    expect(problems).toContainEqual(expect.objectContaining({ id: 'cookidoo', action: 'features', title: 'Cookidoo: Anmeldung abgelaufen' }));
+    cookidoo().list.additionalItems = first.list.additionalItems; // dieselbe Liste bei Cookidoo
+    const r = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'Nutzer1@example.org', password: 'geheim' } });
+    expect(r.json).toMatchObject({ reconnect: false, error: null });
+    expect(shopping()).toEqual(before);
+    expect(((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).some((p) => p.id === 'cookidoo')).toBe(false);
+  });
+
+  it('anderes Konto verbunden ⇒ alte Verknüpfungen weg, gleichnamige Einträge neu verknüpft statt doppelt', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const { list } = cookidoo();
+    list.additionalItems = [{ id: 'y1', name: 'Milch', isOwned: false }];
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer2@example.org', password: 'geheim' } });
+    expect(shopping().filter((x) => x.startsWith('Milch'))).toEqual(['Milch [a:y1]']);
+    expect(shopping().filter((x) => x.startsWith('Eier'))).toHaveLength(1);
+  });
+
+  it('Eintrag ohne lesbaren Namen ⇒ Fehler, verknüpfte Einträge bleiben in Kompass', async () => {
+    const { list } = cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const before = shopping();
+    (list.recipes[0]!.recipeIngredientGroups[0] as Record<string, unknown>).ingredientNotation = undefined;
+    await syncCookidoo();
+    expect(shopping()).toEqual(before);
+    expect((await t.call('GET', '/cookidoo', { cookie: admin })).json.error).toBe('Cookidoo-Einkaufsliste hat ein unbekanntes Format');
+  });
+
+  it('Abgleich ohne Änderung schreibt db.json nicht neu', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    await syncCookidoo(); // Stand nach dem ersten Abgleich festhalten
+    flush();
+    const file = join(DATA_DIR, 'db.json');
+    const before = statSync(file).mtimeMs;
+    await syncCookidoo();
+    await new Promise((r) => setTimeout(r, 400)); // gebündeltes Speichern wartet 300 ms
+    expect(statSync(file).mtimeMs).toBe(before);
   });
 
   it('nur Eltern; Eingaben werden geprüft', async () => {

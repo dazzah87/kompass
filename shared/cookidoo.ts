@@ -17,8 +17,17 @@ export type CookidooOp =
   | { op: 'remove'; key: string; id: string };
 
 export const cookidooKey = (kind: CookidooKind, id: string) => `${kind}:${id}`;
+
 const TITLE_MAX = 120;
 const same = (a: string, b: string) => a.trim().toLocaleLowerCase('de') === b.trim().toLocaleLowerCase('de');
+
+/** Neu angelegte Einträge den gesendeten Titeln zuordnen: über den Namen (Cookidoo muss die Reihenfolge nicht halten),
+ *  was keinen gleichen Namen hat, über die Stelle (z. B. wenn Cookidoo den Namen anders schreibt). Ergebnis: je Titel der Eintrag oder undefined. */
+export function pairCreated<T extends { name: string }>(titles: string[], created: T[]): (T | undefined)[] {
+  const free = new Set(created);
+  const byName = titles.map((t) => { const c = created.find((x) => free.has(x) && x.name && same(x.name, t)); if (c) free.delete(c); return c; });
+  return byName.map((c, i) => { if (c) return c; const at = created[i]; if (at && free.has(at)) { free.delete(at); return at; } return undefined; });
+}
 
 /** Zutat lesbar: „Mehl (200 g)“; Menge aus Cookidoo (Wert oder Spanne, dazu die Einheit) */
 export function ingredientTitle(name: string, quantity: unknown, unit?: string | null): string {

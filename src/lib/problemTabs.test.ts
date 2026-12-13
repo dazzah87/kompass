@@ -18,4 +18,7 @@ describe('splitProblems', () => {
   it('Neu verbinden gehört zum Kalender', () => {
     expect(problemTab(acc)).toBe('calendar');
   });
+  it('Cookidoo gehört zu „Funktionen“', () => {
+    expect(problemTab({ id: 'cookidoo', action: 'features', title: '', detail: '' })).toBe('features');
+  });
 });

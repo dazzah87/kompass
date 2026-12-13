@@ -35,8 +35,8 @@ describe('npm run update', () => {
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/unabhängig von dieser Verbindung/);
     expect(ok.out).toMatch(/Kompass läuft/); // Protokoll wird mitgelesen
-    publish();
-    const cut = update('1000', 150, undefined, { KOMPASS_TEST_DETACH: '1' }); // „SSH weg“: die Sitzung endet sofort
+    publish('CI_HANGS'); // Installieren braucht 2 s – genug Zeit, die Sitzung vorher zu beenden
+    const cut = update('1000', 500, undefined, { KOMPASS_TEST_DETACH: '1' }); // „SSH weg“: die Sitzung endet mitten im Update
     expect(cut.code).toBeNull();
     const log = join(work, '.update', 'letztes-update.log');
     const read = () => (existsSync(log) ? execFileSync('cat', [log], { encoding: 'utf8' }) : '');

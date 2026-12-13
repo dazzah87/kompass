@@ -5,6 +5,7 @@ import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, symlinkS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import viteConfig from '../vite.config.ts';
 
 const exe = (file: string, body: string) => { writeFileSync(file, `#!/usr/bin/env bash\n${body}\n`); chmodSync(file, 0o755); };
 
@@ -54,5 +55,11 @@ describe('scripts/build.sh als root', () => {
     const r = s.run('kompass-bau-test');
     expect(r.code).toBe(1);
     expect(r.out).toContain('Verknüpfungen');
+  });
+});
+
+describe('Bauen ohne Zugriff auf .env', () => {
+  it('Vite liest keine .env (die darf der Bau-Nutzer nicht lesen – sonst scheitert jedes Update)', () => {
+    expect((viteConfig as { envDir?: unknown }).envDir).toBe(false);
   });
 });

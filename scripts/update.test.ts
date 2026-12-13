@@ -70,6 +70,17 @@ describe('npm run update', () => {
     expect(execFileSync('cat', [join(work, 'data', 'db.json')], { encoding: 'utf8' })).toBe('{"familie":true}');
   });
 
+  it('Bauen scheitert auch für die alte Version ⇒ Rückweg nimmt die schon gebaute Oberfläche, baut nicht neu', () => {
+    mkdirSync(join(work, 'dist')); writeFileSync(join(work, 'dist', 'index.html'), 'alt');
+    writeFileSync(join(root, 'BUILD_ALWAYS_FAILS'), 'x');
+    publish();
+    const r = update();
+    expect(r.code, r.out).toBe(2);
+    expect(r.out).toContain('Oberfläche der vorherigen Version wiederverwenden');
+    expect(execFileSync('cat', [join(work, 'dist', 'index.html')], { encoding: 'utf8' })).toBe('alt');
+    expect(execFileSync('cat', [join(root, 'npm-calls')], { encoding: 'utf8' }).match(/run build:ui/g)).toHaveLength(1);
+  });
+
   it('Server antwortet nach dem Start nicht ⇒ ebenfalls zurück', () => {
     const before = git(work, 'rev-parse', 'HEAD');
     publish('NO_START');

@@ -34,6 +34,9 @@ function guardPrivate(): Plugin {
 }
 
 export default defineConfig({
+  // .env gehört dem Server (Geheimnisse, nur root und der Dienst dürfen lesen) – die Oberfläche braucht nichts daraus.
+  // Der Bau-Nutzer „kompass-bau“ (scripts/build.sh) darf die Datei nicht lesen; Vite soll es gar nicht erst versuchen.
+  envDir: false,
   define: { __APP_VERSION__: JSON.stringify(APP_VERSION), __APP_GIT__: JSON.stringify(gitInfo()) },
   plugins: [
     guardPrivate(),

@@ -15,7 +15,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Thema | Dateien |
 |---|---|
 | Typen, Datenmodell | `shared/types.ts` (+ `shared/*-types.ts`, Termine `shared/event-types.ts`), `shared/settings.ts` (+ `shared/settings-types.ts`); `server/schema.ts` (`DB_VERSION`), `server/migrations.ts` (`STEPS`, `assertNotNewer`, 1–20 in `server/migrationsLegacy.ts`), `server/store.ts`, `server/people.ts` (Kind ja/nein: nur `isKid`/`kidIds`) |
-| Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
+| Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`; Status/letzter Stand aller Quellen `server/sourceStatus.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
 | Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `auth.ts` Token, `toEvent.ts` Umwandlung, `write.ts` schreiben, `backoff.ts` Pause bei Drosselung, `ics.ts`/`icsZone.ts` iCal), Zugangsdaten verschlüsselt `server/secretBox.ts`, `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` (Abruf `server/openHolidays.ts`) |
 | Stundenplan | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |

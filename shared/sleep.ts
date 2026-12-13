@@ -10,6 +10,8 @@ export interface ReminderHealth {
   sleepMinutes: number | null; pause: Pause | null; devices: number;
   /** Geräte, an die zuletzt nichts zugestellt werden konnte (shared/health.ts) */
   failing?: PushFailure[];
+  /** Geräte, deren Erinnerungen endeten, weil die Anmeldung ablief (at = seit wann) */
+  ended?: { device: string; owner: string; at: string }[];
   /** Die minütliche Prüfung scheitert seit `since` */
   /** kind: Grund der Störung (server/errorKind.ts) */
   checkError?: { since: string; message: string; kind?: ErrorKind } | null;

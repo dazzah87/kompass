@@ -31,11 +31,7 @@ Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter �
 ## Offen aus dem Code-Review (12.12.2026)
 Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt.
 
-**Braucht eine Entscheidung:**
-- **Eltern-Modus am Wand-iPad ohne Obergrenze:** Jedes Speichern gibt wieder volle 2 Minuten (so gewollt, `docs/PRODUKT.md`); die 15-Minuten-Grenze gilt nur fürs Tippen ohne Speichern. Ein Kind, das alle 2 Minuten etwas speichert, hält den Eltern-Modus beliebig lange offen. Vorschlag: feste Obergrenze ab der PIN (z. B. 15 Min.), danach PIN neu (`server/elevation.ts`).
-- **Wand-iPad im Eltern-Modus darf „Mein Profil“ ändern** (`PUT /me/profile` legt eine Person an und benennt das Wand-Login um) und Kalender-Konten verbinden. Klären, ob das am Wand-iPad gewollt ist; sonst `notWall` wie bei Passwort und Kurzbefehlen.
-- **Einkaufsliste schaltet sich trotz Erinnerungen ab:** Nach vier Wochen ohne Öffnen geht „Einkauf“ aus – auch wenn darin Erinnerungen stehen, die dann still ausbleiben (`server/featureUse.ts`). Vorschlag: Bereiche mit offenen Erinnerungen nicht automatisch ausschalten.
-- **Erinnerungen enden still, wenn die Anmeldung abläuft** (Verwalter 30 Tage, Eltern 90 Tage ohne Öffnen der App). Jetzt steht es im Protokoll; besser zusätzlich ein Hinweis am Zahnrad („Erinnerungen auf iPhone beendet – bitte neu anmelden“) oder eine Woche vorher warnen.
+**Entschieden am 13.12.2026 (nicht wieder vorschlagen):** Eltern-Modus am Wand-iPad bleibt offen, solange gespeichert wird; er darf dort auch das eigene Profil ändern und Kalender verbinden; die Einkaufsliste schaltet sich auch mit Erinnerungen nach vier Wochen ab. Umgesetzt: Hinweis, bevor bzw. wenn die Anmeldung eines Handys abläuft (`docs/PRODUKT.md`).
 
 **Verlässlichkeit:**
 - **Zwei Kompass-Dienste auf denselben Daten** (alter Mac-Dienst kommt zurück, zweiter Start von Hand) schreiben sich gegenseitig `db.json` kaputt – der zweite speichert schon vor dem Fehler „Port belegt“. Vorschlag: Sperrdatei `data/.lock` beim Start.

@@ -7,7 +7,7 @@ import { TZ } from './config.ts';
 import { holidayHealth } from './holidays.ts';
 import { macSleepMinutes } from './macSleep.ts';
 import { offsiteStatus } from './offsite.ts';
-import { pruneDevices, pushFailure } from './push/send.ts';
+import { endedDevices, pruneDevices, pushFailure } from './push/send.ts';
 import { getCheckError, getLastPause } from './push/service.ts';
 import { getDb, localBackupStatus, restoredStatus, saveStatus } from './store.ts';
 
@@ -20,7 +20,8 @@ export async function reminderHealth(): Promise<ReminderHealth> {
   const subs = pruneDevices();
   const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';
   const failing = subs.flatMap((s) => { const f = pushFailure(s.id); return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : []; });
-  return { sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, checkError: getCheckError() };
+  const ended = endedDevices().map((e) => ({ device: e.device, owner: owner(e.userId), at: e.at }));
+  return { sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, ended, checkError: getCheckError() };
 }
 
 /** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server) – „kann nicht speichern“ für alle Eltern. Reihenfolge: Speichern/Sicherung,

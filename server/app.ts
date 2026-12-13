@@ -14,8 +14,9 @@ import { testingRoutes } from './routes/testing.ts';
 import { saveStatus } from './store.ts';
 
 // img-src blob:: Foto-Vorschau beim Zuschneiden (lokale blob:-Adresse, nur aus eigenem Skript erzeugbar)
+// media-src https:: Radio im Browser („Home“) – die Sender-Streams leiten auf wechselnde Server weiter, daher kein fester Host
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' https:",
   "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
   "worker-src 'self'", "manifest-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'",
 ].join('; ');

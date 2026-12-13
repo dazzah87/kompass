@@ -1,7 +1,7 @@
 // Radio auf diesem Gerät (ein <audio> für die ganze App: läuft weiter, wenn man den Bereich wechselt).
 // iPad/iPhone: Lautstärke lässt sich nicht per Seite ändern (nur mit den Tasten am Gerät) – `volumeWorks` sagt das der Karte.
-// AirPlay: nur Safari kennt die Boxen-Auswahl (webkitShowPlaybackTargetPicker); `airplay` sagt, ob gerade Boxen da sind,
-// `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false, Knopf bleibt weg.
+// AirPlay: nur Safari kennt die Boxen-Auswahl (webkitShowPlaybackTargetPicker); `airplay` sagt, ob es sie gibt (dann immer
+// zeigen – Safari meldet gefundene Boxen für ein Radio ohne Seite nicht verlässlich), `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false, Knopf bleibt weg.
 import { stationById, type StationId } from '../../shared/home';
 
 export interface RadioState { stationId: StationId | null; playing: boolean; volume: number; volumeWorks: boolean; error: boolean; airplay: boolean; wireless: boolean }
@@ -25,7 +25,7 @@ export function createRadio(make: () => AudioLike) {
     if (typeof audio.webkitShowPlaybackTargetPicker === 'function') {
       const a = audio;
       a.setAttribute('x-webkit-airplay', 'allow');
-      a.addEventListener('webkitplaybacktargetavailabilitychanged', (e) => set({ airplay: (e as Event & { availability?: string }).availability === 'available' }));
+      set({ airplay: true });
       a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => set({ wireless: a.webkitCurrentPlaybackTargetIsWireless === true }));
     }
     return audio;

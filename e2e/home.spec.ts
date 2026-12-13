@@ -36,13 +36,17 @@ test.describe('Home', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     const music = page.getByRole('region', { name: 'Musik' });
-    await expect(page.getByRole('note')).toContainText('Einstellungen → Funktionen → Home');
+    await expect(page.getByRole('note')).not.toContainText('Radio spielt'); // nichts behaupten, was nicht läuft
     await expect(music.getByRole('button', { name: /Lautsprecher/ })).toHaveCount(0); // nur dieses Gerät
     await expect(music.getByRole('button', { name: 'radioeins' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Haushalt' })).toHaveCount(0);
-    await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Funktionen' }).click();
+    // Direktlink: öffnet Einstellungen → Funktionen bei der Karte „Home“, auch wenn zuletzt ein anderer Reiter offen war
+    await page.evaluate(() => localStorage.setItem('pk.settingsTab', 'display'));
+    await page.getByRole('link', { name: 'Einstellungen → Home' }).click();
+    await expect(page.locator('.tab.on')).toContainText('Funktionen');
+    await expect(page.locator('#home-settings')).toBeInViewport();
     await expect(page.getByText('Auf dem Kompass-Rechner noch nicht eingerichtet').first()).toBeVisible();
+    await expect(page).toHaveURL(/#\/settings$/);
   });
 
   test('mit Sonos und Home Connect: Raum wechseln, Pause, Sender, Lautstärke; Restzeit der Geräte', async ({ page }) => {
@@ -65,12 +69,12 @@ test.describe('Home', () => {
     await expect(page.getByRole('article', { name: 'Trockner' })).toContainText('Fertig – bitte ausräumen');
   });
 
-  test('AirPlay: Knopf nur in Safari mit Boxen in der Nähe, öffnet die Apple-Auswahl', async ({ page }) => {
+  test('AirPlay: Knopf nur in Safari, öffnet die Apple-Auswahl', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/home');
     await expect(page.getByRole('button', { name: 'radioeins' })).toBeVisible();
     await expect(page.getByRole('button', { name: /AirPlay/ })).toHaveCount(0); // Chromium: keine AirPlay-Auswahl
-    // Safari nachbilden: Auswahl vorhanden, Boxen gefunden; Auswahl schaltet auf AirPlay
+    // Safari nachbilden: Auswahl vorhanden; Auswahl schaltet auf AirPlay
     await page.addInitScript(() => {
       const w = window as unknown as { picked: number };
       w.picked = 0;
@@ -80,11 +84,6 @@ test.describe('Home', () => {
         Object.defineProperty(this, 'webkitCurrentPlaybackTargetIsWireless', { value: true });
         this.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'));
       };
-      const add = proto.addEventListener;
-      proto.addEventListener = function (this: HTMLMediaElement, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
-        add.call(this, type, fn, o);
-        if (type === 'webkitplaybacktargetavailabilitychanged') setTimeout(() => this.dispatchEvent(Object.assign(new Event(type), { availability: 'available' })), 50);
-      } as typeof proto.addEventListener;
     });
     await page.reload();
     await page.getByRole('button', { name: 'Über AirPlay abspielen' }).click();

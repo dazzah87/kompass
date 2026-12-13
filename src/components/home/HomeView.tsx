@@ -1,5 +1,5 @@
 // Bereich „Home“: Musik (Sonos-Räume oder Radio auf diesem Gerät) und Hausgeräte (Home Connect).
-// Ohne Verbindungen läuft das Radio trotzdem – Eltern sehen, wo sie Sonos und Home Connect verbinden.
+// Ohne Verbindungen läuft das Radio trotzdem – Eltern bekommen einen Direktlink, wo sie Sonos und Home Connect verbinden.
 import { useApp } from '../../ctx';
 import { useAppliances, useHomeStatus, useNow } from '../../hooks';
 import { ApplianceCard } from './Appliance';
@@ -16,7 +16,7 @@ export function HomeView() {
   const nothing = status.data && !status.data.sonos.connected && !hc?.connected;
   return (
     <div className="home">
-      {nothing && canManage && <p className="home-note" role="note">Sonos und Home Connect verbinden: Einstellungen → Funktionen → Home. Das Radio spielt schon jetzt auf diesem Gerät.</p>}
+      {nothing && canManage && <p className="home-note" role="note">Sonos und Home Connect verbinden: <a href="#/settings?tab=features&card=home">Einstellungen → Home</a></p>}
       <div className="home-grid">
         <NowPlaying sonosOn={!!status.data?.sonos.connected} />
         {hc?.connected && (

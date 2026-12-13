@@ -17,7 +17,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
-  --evening-a: 0.3; /* Abend-Schleier (layout.css .evening-dim): Haupttext bleibt ≥ 4,5:1 */
+  --evening-a: 0.15; /* Abend-Schleier (layout.css .evening-dim): Haupt- und Grautext bleiben ≥ 4,5:1 (theme.test.ts) */
   --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
   --side-w: 82px;
   --hour: 58px;
@@ -80,7 +80,7 @@
   --evbase: #1b1d21; /* neutrales Dunkel statt Petrol: Personenfarben bleiben klar statt trüb */
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --info: #7ab0ff; --danger: #ff7a6e; --ok: #5fd39a; --on-danger: #1d1606; --on-ok: #0c171a;
-  --evening-a: 0.15; /* Abend-Schleier schwächer: Grautext bleibt auf dem Blatt ≥ 4,5:1 */
+  --evening-a: 0; /* kein Schleier: das dunkle Design ist schon gedämpft, jeder Schleier drückte Grautext unter 4,5:1 */
   --on-person: #000000; /* Kreis ist im Dunkeln mit dem Blatt gemischt: #20363b käme nur auf 3,1:1 */
 }
 
@@ -129,6 +129,10 @@ button:disabled { cursor: default; }
 .row { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
 .row.sp { justify-content: space-between; }
 .press:active, .btn:active { transform: scale(0.95); }
+
+/* Abends (data-evening, EveningDim.tsx) Grautext im Hellen dunkler, damit er unter dem Schleier ≥ 4,5:1 bleibt.
+   :where hält die Gewichtung niedrig – „Kontrast erhöhen“ (darunter) gewinnt weiter. */
+[data-theme='light']:where([data-evening]) { --muted: #4d5e62; }
 
 /* iPadOS „Kontrast erhöhen“: Nebentexte in voller Schriftfarbe, Linien und Ränder kräftiger */
 @media (prefers-contrast: more) {

@@ -1,5 +1,6 @@
 // Abendmodus: ab der eingestellten Stunde liegt ein warmer, halbdunkler Schleier über allem (auch über Fenstern).
 // Er fängt keine Berührungen ab. Eine Webseite kann die Beleuchtung des iPads nicht regeln – nur das Bild dämpfen.
+import { useEffect } from 'react';
 import { DEFAULT_SETTINGS } from '../../shared/settings';
 import { useApp } from '../ctx';
 import { hourStep, useNow } from '../hooks';
@@ -11,6 +12,13 @@ export function EveningDim() {
   const now = useNow(60_000, hourStep);
   // gemerkter Stand von vor dem Update (offline) kennt den Abendmodus noch nicht
   const { evening = DEFAULT_SETTINGS.display.evening, quiet } = settings.display;
-  if (!quietEnabled(prefs.quiet, me.role) || !inEvening(now.getHours(), evening, quiet)) return null;
+  const on = quietEnabled(prefs.quiet, me.role) && inEvening(now.getHours(), evening, quiet);
+  // Grautext abends dunkler (theme.css [data-evening]), damit er unter dem Schleier lesbar bleibt
+  useEffect(() => {
+    const root = document.documentElement;
+    if (on) root.dataset.evening = ''; else delete root.dataset.evening;
+    return () => { delete root.dataset.evening; };
+  }, [on]);
+  if (!on) return null;
   return overlay(<div className="evening-dim" aria-hidden="true" data-testid="evening" />);
 }

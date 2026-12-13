@@ -236,6 +236,9 @@ test.describe('App', () => {
     await page.goto('/#/calendar');
     const dim = page.getByTestId('evening');
     await expect(dim).toHaveCount(1);
+    // Grautext abends dunkler, damit er unter dem Schleier lesbar bleibt (theme.css [data-evening])
+    await expect(page.locator('html')).toHaveAttribute('data-evening', '');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--muted').trim())).toBe('#4d5e62');
     await page.clock.runFor(3500); // Einblenden abwarten
     await page.screenshot({ path: 'test-results/abendmodus-ipad.png', animations: 'disabled' });
     await page.locator('.nav-btn', { hasText: 'Aufgaben' }).first().click(); // Schleier fängt nichts ab

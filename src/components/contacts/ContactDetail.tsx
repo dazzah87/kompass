@@ -1,9 +1,9 @@
 // Details einer Nummer (rechts neben der Liste bzw. am iPhone im Fenster): ausführlicher Name, Telefon über der Adresse (kein Anruf-Knopf),
-// 5 W-Fragen bei 112/110, Sprechzeiten je Tag (heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
+// 5 W-Fragen bei 112/110, Sprechzeiten je Tag Mo–Fr (Wochenende entfällt, heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
 import { Fragment } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { contactIcon, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
-import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours } from '../../../shared/contactHours';
+import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours, weekdays } from '../../../shared/contactHours';
 
 /** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten bleiben je Zeitraum zusammen und dürfen nur am „&“ umbrechen; ein Zusatz („nur Termin“) steht in eigener Zeile statt hinter „·“ */
 const Parts = ({ text }: { text: string }) => {
@@ -15,8 +15,8 @@ const Parts = ({ text }: { text: string }) => {
 
 function Hours({ c, now }: { c: Contact; now: Date }) {
   const today = dayIndex(now);
-  const open = hasHours(c.openHours);
-  const days = open ? c.openHours.map((d, i) => ({ i, text: [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ') })).filter((d) => d.text || d.i === today) : [];
+  const open = hasHours(weekdays(c.openHours));
+  const days = open ? weekdays(c.openHours).map((d, i) => ({ i, text: [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ') })).filter((d) => d.text || d.i === today) : [];
   const phone = groupWeek(c.phoneHours);
   return (
     <section className="ct-box ct-hours">
@@ -47,7 +47,7 @@ function Guide({ steps }: { steps: [string, string][] }) {
 }
 
 export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Date; onEdit?: () => void; inSheet?: boolean }) {
-  const times = hasHours(c.openHours) || hasHours(c.phoneHours) || !!c.hours;
+  const times = hasHours(weekdays(c.openHours)) || hasHours(weekdays(c.phoneHours)) || !!c.hours;
   const guide = emergencyGuide(c);
   return (
     <div className="ct-detail">

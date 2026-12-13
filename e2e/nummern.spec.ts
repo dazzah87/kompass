@@ -152,6 +152,26 @@ test.describe('Nummern', () => {
       await page.screenshot({ path: 'test-results/nummern-ipad-1180.png' });
     });
 
+    test('Wochenende: alle Praxen „geschlossen“ (auch mit Sa-Zeiten), Sa/So nicht in den Details, Bereitschaftsdienst ohne Stand', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 12, 10, 0)); // Samstag 10:00
+      const day = { slots: [['08:00', '12:00']], note: '' };
+      const off = { slots: [], note: '' };
+      await adminApi('/contacts', { kind: 'doctor', name: 'Samstagspraxis', phone: '03322000002', openHours: [day, day, day, day, day, day, off], address: 'Musterstraße 2' });
+      await adminApi('/contacts', { kind: 'doctor', name: 'Bereitschaft Muster', phone: '03322000003', hours: 'rund um die Uhr' });
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/contacts');
+      const row = (name: string) => page.locator('.ct-row', { has: page.locator('b', { hasText: new RegExp(`^${name}$`) }) });
+      await expect(row('Samstagspraxis').locator('.ct-status')).toHaveText('geschlossen');
+      await expect(row('Kinderarzt').locator('.ct-status')).toHaveText('geschlossen');
+      await expect(row('Bereitschaft Muster').locator('.ct-status')).toHaveCount(0);
+      await expect(page.locator('.ct-group.emergency .ct-status')).toHaveCount(0);
+      await row('Samstagspraxis').click();
+      const pane = page.locator('.ct-pane');
+      await expect(pane.locator('tbody th')).toHaveText(['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']);
+      await expect(pane.locator('tr.today')).toHaveCount(0);
+      await page.screenshot({ path: 'test-results/nummern-wochenende-ipad.png' });
+    });
+
     test('iPhone: Liste volle Breite, Details im Fenster', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
       await page.setViewportSize(IPHONE);

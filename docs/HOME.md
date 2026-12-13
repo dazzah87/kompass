@@ -8,7 +8,8 @@ Für Sonos und Home Connect braucht der Kompass-Rechner je einen kostenlosen **E
 
 Beide Dienste laufen über ihre offizielle Cloud. Der Kompass-Rechner muss also **nicht** im Heimnetz stehen
 (die Seedbox reicht, Zugang nur über Tailscale). Tokens liegen verschlüsselt in `data/db.json` (wie die Kalender-Konten,
-`server/secretBox.ts`).
+`server/secretBox.ts`). **Trennen** in Kompass löscht nur die Tokens hier – der Zugang beim Anbieter bleibt bestehen.
+Ganz entziehen: im Sonos-Konto bzw. in der Home-Connect-App unter den verbundenen Apps Kompass entfernen.
 
 ## Rückkehr-Adresse
 

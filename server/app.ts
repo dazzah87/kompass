@@ -12,6 +12,7 @@ import { authenticate, isHttps, resolve, type Env } from './auth.ts';
 import { apiRoutes } from './routes/index.ts';
 import { testingRoutes } from './routes/testing.ts';
 import { saveStatus } from './store.ts';
+import { lastCheckOk } from './push/round.ts';
 
 // img-src blob:: Foto-Vorschau beim Zuschneiden (lokale blob:-Adresse, nur aus eigenem Skript erzeugbar)
 // media-src https:: Radio im Browser („Home“) – die Sender-Streams leiten auf wechselnde Server weiter, daher kein fester Host
@@ -61,7 +62,9 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // ok = Daten lassen sich speichern; sonst 503, damit Docker und Dienst-Prüfung „krank“ sehen statt still Daten zu verlieren
   app.get('/api/health', (c) => {
     const ok = saveStatus() === null;
-    return c.json(resolve(c) ? { ok, startedAt: STARTED_AT, version: APP_VERSION, ...GIT } : { ok, startedAt: STARTED_AT }, ok ? 200 : 503);
+    // remindersAt: zuletzt ganz durchgelaufene Erinnerungsprüfung (null = seit dem Start noch keine) – steht sie, fällt das auch von außen auf
+    const base = { ok, startedAt: STARTED_AT, remindersAt: lastCheckOk() };
+    return c.json(resolve(c) ? { ...base, version: APP_VERSION, ...GIT } : base, ok ? 200 : 503);
   });
 
   // Alles unter /api ausser /api/auth/* und /api/health verlangt eine Anmeldung

@@ -156,6 +156,17 @@ describe('Feiertage & Schulferien', () => {
     expect(holidayItems(...dec).filter((i) => i.kind === 'public').map((i) => i.name)).toEqual(['1. Weihnachtstag']);
   });
 
+  it('leere Antwort von OpenHolidays: alte Schulferien bleiben, Hinweis nennt die Störung', async () => {
+    expect(await refreshHolidays()).toBe(true);
+    const saved = SCHOOL['DE-BE']!;
+    SCHOOL['DE-BE'] = [];
+    try {
+      await expect(refreshHolidays(true)).rejects.toThrow(/keine Einträge \(Schulferien BE\)/);
+    } finally { SCHOOL['DE-BE'] = saved; }
+    expect(holidayItems(...dec).map((h) => h.name)).toContain('Weihnachtsferien');
+    expect(holidayHealth().error).toMatch(/bisherige Stand bleibt/);
+  });
+
   it('mergeSchool: gleiche Ferien zusammen, verschiedene getrennt, sortiert', () => {
     const w = { start: '2026-12-21', end: '2027-01-02', name: 'Weihnachtsferien', kind: 'school' as const };
     const h = { start: '2026-10-19', end: '2026-10-31', name: 'Herbstferien', kind: 'school' as const };

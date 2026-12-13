@@ -30,6 +30,10 @@ const { setupCode, setupRequired } = await import('./auth.ts');
 const { createApp } = await import('./app.ts');
 const { APP_NAME, APP_VERSION } = await import('../shared/app.ts');
 
+// Nur ein Kompass je Datenordner (server/dataLock.ts) – vor dem Öffnen, denn schon initStore speichert
+const { lockDataDir } = await import('./dataLock.ts');
+const unlock = lockDataDir(process.env.DATA_DIR ?? './data');
+process.on('exit', unlock);
 initStore();
 // Vergleichs-Hash für unbekannte Benutzer gleich vorrechnen (sonst dauert der erste Fehlversuch doppelt so lange)
 void (await import('./passwords.ts')).dummyHash();
@@ -44,7 +48,7 @@ const { startCookidoo } = await import('./cookidoo/service.ts');
 startCookidoo(); // Einkaufsliste ⇄ Cookidoo, wenn verbunden
 const port = Number(process.env.PORT ?? 8787);
 
-const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST ?? '0.0.0.0' }, (i) => {
+const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST || '127.0.0.1' }, (i) => {
   console.log(`${APP_NAME} ${APP_VERSION} läuft auf http://localhost:${i.port}`);
   if (setupRequired()) console.log(`\n  ► Ersteinrichtung – Einrichtungscode: ${setupCode}\n`);
 });

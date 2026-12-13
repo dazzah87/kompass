@@ -4,6 +4,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Verlässlicher Betrieb (Code-Review):**
+  - **Zwei Kompass auf denselben Daten:** Der zweite startet nicht mehr. Bisher überschrieben sich zwei Dienste gegenseitig `db.json` (z. B. wenn der alte Mac-Dienst wiederkommt). Eine Sperrdatei `data/.lock` verhindert das. Eine Sperre von einem Absturz wird erkannt und übernommen.
+  - **Update übersteht eine abreißende SSH-Verbindung:** Am Linux-Terminal läuft `kompass-update` in einer eigenen Sitzung zu Ende, auch wenn die Verbindung abbricht oder man Strg-C drückt. Das Protokoll steht in `.update/letztes-update.log`.
+  - **Erinnerungsprüfung hängt nicht mehr still:** Eine Runde darf höchstens 50 Sekunden dauern, sonst meldet das der Hinweis am Zahnrad. Solange eine Runde noch läuft, startet keine zweite daneben. `/api/health` nennt die letzte geklappte Prüfung (`remindersAt`).
+  - **Schulferien bleiben bei einer Störung:** Liefert OpenHolidays für ein Land gar nichts, bleibt der bisherige Stand stehen und die Störung wird gemeldet, statt dass alle Ferien still verschwinden.
+  - **Kaputte Termine in Kalender-Links:** Der Grund steht jetzt einmal je Abruf im Protokoll.
+  - **Ohne `.env` nur am Rechner selbst erreichbar:** Fehlt `HOST`, lauscht Kompass nur auf diesem Rechner statt im ganzen Netz. `.env.example` und Docker setzen die Adresse weiter ausdrücklich.
+  - **Kartenbilder fair verteilt:** Ein Login darf höchstens 40 der 120 neuen Kartenbilder pro Stunde holen.
+  - **Fotos hochladen am Wand-iPad:** Ist der Eltern-Modus abgelaufen, fragt Kompass nach der PIN, statt einen Fehler zu zeigen.
+  - **Doku:** `docs/HOME.md` erklärt, dass „Trennen“ den Zugang beim Anbieter nicht entzieht.
 - **Einkaufsliste mit Cookidoo abgleichen:** Unter Einstellungen → Funktionen gibt es (bei eingeschalteter Einkaufsliste) die Karte „Cookidoo“. Nach dem Verbinden mit dem Cookidoo-Konto gleicht sich die Einkaufsliste in beide Richtungen ab, alle 3 Minuten und kurz nach jeder Änderung in Kompass: Eintragen, Abhaken, Umbenennen und Löschen. Zutaten aus Rezepten erscheinen mit Menge („Mehl (200 g)“); löscht man eine in Kompass, wird sie in Cookidoo als „habe ich“ abgehakt. Das Passwort geht nur beim Verbinden an Vorwerk und wird nicht gespeichert. Vorwerk bietet keine offizielle Schnittstelle: Kompass meldet sich so an wie die Cookidoo-App. Ändert Vorwerk etwas, steht der Fehler in der Karte.
 - **Kalender, ein gemeinsamer Teil für Links und Konten:** Status und letzter guter Stand der Kalenderquellen stehen jetzt an einer Stelle (`server/sourceStatus.ts`) statt doppelt. Dabei behoben: Fiel ein verbundenes Konto aus und war ein längerer Zeitraum gefragt als der letzte Stand (z. B. ein Jahr), fehlten dessen übrige Termine still. Jetzt gilt der Kalender dort als „nicht geladen“, wie bei Kalender-Links.
 - **Neue Einrichtung ohne falsche Kinder:** Die drei vorläufigen Personen („Nutzer 1“ bis „Nutzer 3“) zählen nicht mehr als Kinder, solange niemand sie bearbeitet hat und kein Eltern-Login mit einer Person verknüpft ist. So erscheinen bei einer frischen Einrichtung kein „Mein Tag“, keine Sterne und keine Kinder-Erinnerungen für Platzhalter. Bestehende Familien ändert das nicht.

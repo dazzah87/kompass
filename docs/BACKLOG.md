@@ -22,37 +22,28 @@ Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter �
 **Schwächen:** Ausfälle bemerkt nur, wer in die App schaut; viel Unveröffentlichtes seit 0.5.0; die Sicherung am zweiten Ort wurde noch nie echt zurückgespielt.
 
 ## Als Nächstes (Empfehlung, nach Wirkung)
-1. **Ausfall-Alarm von außen.** Alle Warnungen erscheinen nur in der App. Bleibt der Dienst nach zehn Startversuchen aus (`StartLimitBurst` in `scripts/install-linux-service.sh`), ist die Platte voll (Seedbox teilt sie mit Downloads) oder ist Tailscale weg, fällt das erst am iPad auf – und Erinnerungen bleiben still aus. Vorschlag: kleiner systemd-Timer (alle 5 Min.), der `/api/health`, freien Platz (z. B. < 500 MB) und die Zeit-Synchronisierung prüft und dann eine Push-Nachricht (z. B. ntfy) oder einen Ping an healthchecks.io schickt. Dazu Tailscale-Schlüsselablauf für den Server abschalten (Tailscale-Verwaltung).
-2. **Sicherung einmal echt zurückspielen.** Eine echte Sicherung vom zweiten Ort in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Dabei prüfen: kommt die Datei wirklich beim Abholer an, ist `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt, ist `secret.key` dabei. Danach: Punkt am Zahnrad, wenn die Sicherung am zweiten Ort fehlt (heute steht „Noch nicht eingerichtet“ nur unter Daten & Sicherung).
-3. **Version 0.6.0 veröffentlichen.** Rund 30 Einträge seit 0.5.0 (Home, Nummern, Dienstreisen, Familienfotos, Vorlesestimme, Einstellungen neu geordnet). Vorher `/claude-security` laufen lassen (Pflicht vor Releases).
-4. **„Mein Tag“ am Wand-iPad aus der Ferne lesbar.** Karten nur in einer Reihe, die untere Hälfte bleibt leer; 12-px-Beschriftung und dünner Balken. Größere Karten bzw. zwei Reihen.
+1. **Sicherung einmal echt zurückspielen.** Eine echte Sicherung vom zweiten Ort in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Dabei prüfen: kommt die Datei wirklich beim Abholer an, ist `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt, ist `secret.key` dabei.
+2. **Version 0.6.0 veröffentlichen.** Rund 30 Einträge seit 0.5.0 (Home, Nummern, Dienstreisen, Familienfotos, Vorlesestimme, Einstellungen neu geordnet). Vorher `/claude-security` laufen lassen (Pflicht vor Releases).
 
 ## Offen aus dem Code-Review (12.12.2026)
-Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt.
+Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt, die meisten übrigen Punkte am 13.12. (CHANGELOG).
 
 **Entschieden am 13.12.2026 (nicht wieder vorschlagen):** Eltern-Modus am Wand-iPad bleibt offen, solange gespeichert wird; er darf dort auch das eigene Profil ändern und Kalender verbinden; die Einkaufsliste schaltet sich auch mit Erinnerungen nach vier Wochen ab. Umgesetzt: Hinweis, bevor bzw. wenn die Anmeldung eines Handys abläuft (`docs/PRODUKT.md`).
 
 **Verlässlichkeit:**
-- **Zwei Kompass-Dienste auf denselben Daten** (alter Mac-Dienst kommt zurück, zweiter Start von Hand) schreiben sich gegenseitig `db.json` kaputt – der zweite speichert schon vor dem Fehler „Port belegt“. Vorschlag: Sperrdatei `data/.lock` beim Start.
-- **Update bricht ab, wenn die SSH-Verbindung abreißt:** zwischen Stopp und Start bleibt der Dienst aus. Vorschlag: `kompass-update` über `systemd-run` starten, dann läuft es unabhängig von der Sitzung.
-- **Hängende Abfrage blockiert die Erinnerungsprüfung still** (kein Zeitlimit für die ganze Runde, keine Überlappungssperre). Vorschlag: Runde mit Zeitlimit, „letzte geklappte Prüfung“ in `/api/health`.
-- **Leere Antwort von OpenHolidays ersetzt die Schulferien** ohne Hinweis (`server/holidays.ts`). Vorschlag: bei 0 Einträgen den alten Stand behalten und melden.
 - **Kalender fehlt nach Neustart bis zu 2 Stunden unbemerkt:** `GET /events` sagt der App nicht, dass ein Kalender gerade gar nicht geladen ist; der Hinweis wartet die Schonfrist ab. Fällt ein Konto aus, gilt ein Zeitraum außerhalb seines letzten Stands jetzt als fehlend (Erinnerungen nennen ihn, `server/sourceStatus.ts`); Suche und Urlaubsplanung zeigen das noch nicht an.
-- **Kaputte Termine in Kalender-Links:** der Grund steht nirgends im Protokoll (`server/ical.ts`), nur „einzelne Termine fehlerhaft“.
 - Speicherbedarf: die Sicherung am zweiten Ort packt alle Fotos in den Speicher; keine `MemoryMax` im Dienst. Erst bei vielen Fotos relevant.
 
 **Sicherheit (gering, Angreifer bräuchte Zugang zum Tailnet):**
-- Anmelde-Flut: Versuche, die wegen „gerade zu viele“ abgewiesen werden, zählen trotzdem als Fehlversuch; vier gleichzeitige Anmeldungen bremsen alle anderen aus (`server/credentials.ts`, `server/throttle.ts`). Ebenso sperren sechs Tailnet-Geräte mit je fünf Fehlversuchen ein Konto für alle Geräte bis zu einer Stunde.
-- `HOST` steht ohne `.env` auf `0.0.0.0` (Mac-Testbetrieb im WLAN erreichbar). Linux-Installer und Docker setzen es richtig.
-- Kartenkacheln: ein Login kann das Stundenbudget (120 Kacheln) für alle verbrauchen.
-- Home: Sonos-Befehle zählen nicht gegen das Tageskontingent; gleichzeitige Abfragen mehrerer Geräte werden nicht zusammengelegt; Trennen widerruft den Zugang nicht beim Anbieter (in `docs/HOME.md` erwähnen); Fehler einzelner Räume erscheinen als „nichts läuft“; Sonos zeigt unter Funktionen nie einen Fehler.
+- Anmelde-Flut (bewusst so, Schutz vor Überlast): vier gleichzeitige Anmeldungen bremsen alle anderen kurz aus (`server/credentials.ts`, `server/throttle.ts`); sechs Tailnet-Geräte mit je fünf Fehlversuchen sperren ein Konto für alle Geräte bis zu einer Stunde. Geprüft am 13.12.: wegen „gerade zu viele“ abgewiesene Versuche zählen nicht als Fehlversuch (`server/throttle.test.ts`).
+- Home: Sonos-Befehle zählen nicht gegen das Tageskontingent; gleichzeitige Abfragen mehrerer Geräte werden nicht zusammengelegt; Fehler einzelner Räume erscheinen als „nichts läuft“; Sonos zeigt unter Funktionen nie einen Fehler.
 
-**App (klein):** Fotos hochladen am Wand-iPad fragt nach Ablauf des Eltern-Modus nicht nach der PIN, sondern zeigt einen Fehler (`src/api.ts`). An den zwei Tagen der Zeitumstellung kann der Startpunkt beim Scrollen der Woche eine Stunde daneben liegen (`src/lib/gridScroll.ts`).
+**App (klein):** An den zwei Tagen der Zeitumstellung kann der Startpunkt beim Scrollen der Woche eine Stunde daneben liegen (`src/lib/gridScroll.ts`).
 
 ## Offen aus früheren Prüfungen (8.–10.12.2026)
 - **Uneinheitlich:** Die Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
 - Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat (Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
-- Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“, Warnung am Zahnrad ohne Sicherung am zweiten Ort (Audit A7).
+- Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“, Warnung am Zahnrad ohne Sicherung am zweiten Ort (Audit A7), Ausfall-Alarm von außen und „Mein Tag“ am Wand-iPad größer (beide 13.12.).
 
 ## Wartet auf andere
 Zuletzt geprüft: 12.12.2026 (unverändert).

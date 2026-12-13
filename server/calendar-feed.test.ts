@@ -117,7 +117,14 @@ describe('Kalender-Links', () => {
 
   it('kaputter Termin im Feed (ohne Beginn) reißt nichts mit: eigene Termine und übrige Einträge bleiben', async () => {
     body = ICS('Training').replace('END:VCALENDAR', 'BEGIN:VEVENT\r\nUID:kaputt\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:k2\r\nDTSTART:20261204T090000Z\r\nRRULE:FREQ=SECONDLY;COUNT=999999\r\nSUMMARY:y\r\nEND:VEVENT\r\nEND:VCALENDAR');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
+    await getEvents(from, to);
+    // Grund steht im Protokoll – je abgerufenem Stand einmal, nicht bei jedem Lesen
+    const lines = warn.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('fehlerhaft, übersprungen'));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/\d+ Termin\(e\) fehlerhaft, übersprungen – z\. B\. \S/);
+    warn.mockRestore();
     expect(ev.map((e) => e.title)).toContain('Training');
     // … fehlt aber nicht mehr still: Hinweis am Kalender, bis der Link wieder sauber ist
     expect(getDb().calendars[0]!.lastError).toMatch(/fehlerhaft und fehlen/);

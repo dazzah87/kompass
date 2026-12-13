@@ -55,10 +55,10 @@ export function setupUpdate() {
     git(dev, 'add', '-A'); git(dev, 'commit', '-qm', `neu ${flag ?? 'ok'}`); git(dev, 'push', '-q', 'origin', 'HEAD:main');
   };
   /** timeout: Update nach so vielen ms abbrechen (SIGTERM, wie Strg-C oder SSH weg) */
-  const update = (uid = '1000', timeout?: number, dataOwner?: string) => {
+  const update = (uid = '1000', timeout?: number, dataOwner?: string, extra: Record<string, string> = {}) => {
     const r = spawnSync('bash', ['scripts/update.sh'], {
       cwd: work, encoding: 'utf8', timeout,
-      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), KOMPASS_TEST_BUILD_UID: '99998', KOMPASS_TEST_ROOT_UID: String(process.getuid?.() ?? 0), ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}) },
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), KOMPASS_TEST_BUILD_UID: '99998', KOMPASS_TEST_ROOT_UID: String(process.getuid?.() ?? 0), ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}), ...extra },
     });
     return { code: r.status, out: r.stdout + r.stderr };
   };

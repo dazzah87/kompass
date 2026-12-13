@@ -82,7 +82,7 @@ Voraussetzung: **iPadOS 16 oder neuer**; iPhones ebenso ab iOS 16. Die App wird 
 
 - Mac-Adresse anzeigen: `ipconfig getifaddr en0` (leer? dann `en1`) – ergibt z. B. `192.168.1.20`.
 - Am iPad öffnen: `http://192.168.1.20:8787` (oder `http://<Mac-Name>.local:8787`; den Namen zeigt `scutil --get LocalHostName`).
-- Der Server hört dafür auf allen Netzwerkkarten (`HOST=0.0.0.0` in `.env`, Standard). Fragt macOS beim Start „eingehende Verbindungen erlauben?“, mit **Erlauben** antworten.
+- Der Server hört dafür auf allen Netzwerkkarten (`HOST=0.0.0.0` in `.env`, steht so in `.env.example`; ohne `.env` lauscht Kompass nur am Mac selbst). Fragt macOS beim Start „eingehende Verbindungen erlauben?“, mit **Erlauben** antworten.
 - Ohne https fehlen: Offline-Start, Erinnerungen und Bildschirm wachhalten (dann Automatische Sperre **Nie**). Für alles: Tailscale (Schritt 4).
 - `npm run dev` (Port 5173) ist absichtlich nur am Mac erreichbar; fürs iPad immer den Dienst auf Port 8787 nutzen.
 

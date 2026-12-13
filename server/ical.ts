@@ -7,6 +7,7 @@ import ical, { type VEvent } from 'node-ical';
 import { calendarMembers } from '../shared/calendarMembers.ts';
 import { safeLink } from '../shared/eventLink.ts';
 import type { CalendarEvent, CalendarSourcePrivate } from '../shared/types.ts';
+import { cleanText } from '../shared/text.ts';
 
 export type ParsedIcs = ReturnType<typeof ical.parseICS>;
 export const parseIcs = (text: string): ParsedIcs => ical.parseICS(text);
@@ -48,14 +49,25 @@ export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from
   const until = Date.now() + limits.ms;
   let seen = 0;
   let broken = 0;
+  let firstError = '';
   for (const comp of Object.values(entry.data)) {
     if (!comp || comp.type !== 'VEVENT') continue;
     if (outside(comp as VEvent, from, to)) continue;
     if (++seen > limits.events || events.length >= limits.instances || Date.now() > until) return { events, problem: FEED_TRUNCATED };
     // einzelner kaputter Termin: überspringen (reißt den Rest nicht mit), aber als Hinweis am Kalender melden
-    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch { broken++; }
+    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch (e) { if (!broken++) firstError = (e as Error).message; }
   }
+  if (broken) logBroken(src, entry.data, broken, firstError);
   return { events, problem: broken ? FEED_UNREADABLE : null };
+}
+
+/** Stände eines Kalenders, deren kaputte Termine schon im Protokoll stehen (je abgerufenem Stand einmal, nicht bei jedem Lesen) */
+const logged = new WeakSet<object>();
+function logBroken(src: SrcInfo, data: ParsedIcs, count: number, message: string) {
+  if (logged.has(data)) return;
+  logged.add(data);
+  // Grund ohne Steuerzeichen (fremder Text), ohne Titel oder Inhalt der Termine
+  console.warn(`[calendar] ${cleanText(src.name, 60)}: ${count} Termin(e) fehlerhaft, übersprungen – z. B. ${cleanText(message, 200) || 'unbekannter Fehler'}`);
 }
 
 /** Einzeltermin klar außerhalb des Zeitraums (billig zu prüfen, zählt nicht gegen die Grenze) */

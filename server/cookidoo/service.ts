@@ -9,7 +9,7 @@ import { getDb, nowIso, save, uid } from '../store.ts';
 import { addItems, fetchList, ownItems, removeItems, renameItems } from './api.ts';
 import { CookidooError } from './login.ts';
 
-export const POLL_MS = 3 * 60_000;
+export const POLL_MS = 60_000; // eine kleine Abfrage je Minute: Einträge aus der Cookidoo-App erscheinen bald
 export const SOON_MS = 5_000;
 
 let running: Promise<void> | null = null;

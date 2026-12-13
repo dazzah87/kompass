@@ -105,6 +105,10 @@ const ROUTES: Record<string, Level> = {
   'POST /api/home/sonos/:roomId': 'any', // Musik steuern auch am Wand-iPad
   'GET /api/home/appliances': 'any',
   'GET /api/home/logo/:id': 'any',
+  'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
+  'POST /api/cookidoo/connect': 'manage',
+  'POST /api/cookidoo/sync': 'manage',
+  'DELETE /api/cookidoo': 'manage',
   'GET /api/contacts': 'any',
   'POST /api/contacts': 'manage',
   'PATCH /api/contacts/:id': 'manage',

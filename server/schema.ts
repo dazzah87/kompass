@@ -9,7 +9,8 @@ import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-export const DB_VERSION = 59;
+import type { CookidooBase } from '../shared/cookidoo.ts';
+export const DB_VERSION = 60;
 
 export interface Session {
   id: string;
@@ -66,6 +67,8 @@ export interface Db {
   featureUse: FeatureUse;
   /** Bereich „Home“: Verbindung zu Sonos und Home Connect (Zugangsdaten verschlüsselt wie bei den Kalendern, server/home/links.ts) */
   home: HomeLinks;
+  /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
+  cookidoo: CookidooState;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -76,6 +79,10 @@ export interface PushSub { id: string; userId: string; sessionId: string; endpoi
 /** Verbindung zu einem Dienst im Bereich „Home“. `secret`: Tokens (in db.json verschlüsselt); `householdId`: Sonos-Haushalt */
 export interface HomeLink { secret: SyncAccountPrivate['secret']; connectedAt: string; householdId: string | null }
 export interface HomeLinks { sonos: HomeLink | null; homeConnect: HomeLink | null }
+
+/** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/cookidoo.ts) */
+export interface CookidooLink { secret: SyncAccountPrivate['secret']; email: string; connectedAt: string }
+export interface CookidooState { link: CookidooLink | null; items: Record<string, CookidooBase> }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
 export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
@@ -120,6 +127,7 @@ export function seed(): Db {
     remindersCheckedAt: null,
     featureUse: {},
     home: { sonos: null, homeConnect: null },
+    cookidoo: { link: null, items: {} },
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),

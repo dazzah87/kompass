@@ -21,6 +21,8 @@ export interface Todo {
   /** Ohne Stern weiterführen (schon Gewohnheit): bleibt in „Mein Tag“, gibt aber keinen Stern und zählt nicht zum Wochenziel.
    *  Freiwillig, je Aufgabe; fehlt/false = mit Stern */
   noStar?: boolean;
+  /** Einkaufsliste mit Cookidoo verbunden: Art + Cookidoo-ID („a:…“ eigener Eintrag, „i:…“ Zutat), shared/cookidoo.ts */
+  cookidoo?: string;
   createdAt: string;
   createdBy: string | null;
 }

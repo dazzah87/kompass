@@ -82,6 +82,10 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/home/sonos/:roomId` | alle | Befehl `{action: 'play'/'pause'/'next'/'volume'/'station', volume?, station?}` – nur Räume aus der letzten Abfrage; `station` = Sender-ID aus `shared/home.ts` |
 | GET | `/home/appliances` | alle | Waschmaschine/Trockner `{now, items: [{id, name, kind, connected, state, left, progress, at}]}` (`at`/`now`: Uhr des Servers) – live über den Ereignis-Strom von Home Connect, Änderungen per Thema `home` |
 | GET | `/home/logo/:id` | alle | Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
+| GET | `/cookidoo` | Eltern | Einkaufsliste ⇄ Cookidoo: `{connected, email, lastSync, error, reconnect}` (`reconnect`: Anmeldung abgelaufen, Abgleich ruht bis zum neuen Verbinden) |
+| POST | `/cookidoo/connect` `{email, password}` | Eltern | Mit dem Cookidoo-Konto verbinden (inoffiziell wie die Cookidoo-App, `server/cookidoo/login.ts`); gespeichert werden nur die Tokens (verschlüsselt), nie das Passwort. Danach sofort ein Abgleich, Antwort wie `GET /cookidoo` (400 = Anmeldung abgelehnt) |
+| POST | `/cookidoo/sync` | Eltern | Jetzt abgleichen (sonst alle 3 Min. und 5 s nach jeder Änderung an der Einkaufsliste), Antwort wie `GET /cookidoo`; 409 = nicht verbunden |
+| DELETE | `/cookidoo` | Eltern | Trennen: Tokens und Verknüpfungen weg, die Einträge bleiben in Kompass und in Cookidoo |
 | GET | `/search?q=…` | alle | `{events, todos}` |
 | GET | `/stream` | alle | Server-Sent Events: `hello` beim Start, `change` mit Bereich (`todos`, `events`, …), `ping` alle 25 s (Herzschlag) |
 | GET/POST/PATCH/DELETE | `/users[/:id]`, POST `/users/:id/revoke` | Admin | Logins |

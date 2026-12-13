@@ -27,6 +27,14 @@ describe('Sprechzeiten', () => {
     const w = emptyWeek(); w[0]!.note = 'nach Vereinbarung';
     expect(openStatus(w, fri(9))).toBeNull();
   });
+  it('Wochenende: immer geschlossen, Sa/So-Zeiten zählen nicht; nur Sa/So eingetragen ⇒ kein Stand', () => {
+    const w = week(); w[5]!.slots = [['09:00', '12:00']]; w[6]!.slots = [['09:00', '12:00']];
+    expect(openStatus(w, new Date(2026, 11, 12, 10))).toEqual({ kind: 'closed' }); // Samstag 10:00
+    expect(openStatus(w, new Date(2026, 11, 13, 8))).toEqual({ kind: 'closed' }); // Sonntag 8:00
+    const onlyWeekend = emptyWeek(); onlyWeekend[5]!.slots = [['09:00', '12:00']];
+    expect(openStatus(onlyWeekend, new Date(2026, 11, 12, 10))).toBeNull();
+    expect(groupWeek(w).map((g) => g.label)).toEqual(['Mo, Di', 'Mi', 'Do', 'Fr']);
+  });
   it('gleiche Tage zusammenfassen, leere Tage weglassen', () => {
     const w = emptyWeek();
     for (let i = 0; i < 5; i++) w[i]!.slots = [['12:15', '13:00']];

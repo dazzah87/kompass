@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Nummern, Wochenende vereinfacht:** Samstag und Sonntag stehen nicht mehr in den Sprechzeiten (auch nicht „Sonntag geschlossen“), und im Formular fehlen sie. Am Wochenende zeigt die Liste bei allen Praxen „geschlossen“. Notrufnummern und Einträge ohne Sprechzeiten (z. B. Bereitschaftsdienst) bekommen weiter keinen Stand.
 - **Behoben, Update nach Bauen von Hand:** Lagen in `dist/` oder `node_modules/` Dateien, die root gehören (z. B. nach einem Bau von Hand als root), scheiterte `kompass-update` mit „keine Berechtigung“. Gehört ein Ordner ganz root, übernimmt der Bau-Nutzer ihn; sind die Besitzer gemischt, wird er neu angelegt.
 - **Behoben, Update auf dem Linux-Server:** Seit dem Bauen ohne root-Rechte scheiterte `kompass-update` beim Bauen der Oberfläche, weil Vite die Datei `.env` lesen wollte, die der Bau-Nutzer nicht lesen darf. Vite liest `.env` jetzt gar nicht mehr (die Oberfläche braucht nichts daraus). Außerdem nimmt der Rückweg eines gescheiterten Updates jetzt die schon gebaute Oberfläche der vorherigen Version, statt sie neu zu bauen – so bleibt Kompass auch dann an, wenn das Bauen selbst nicht klappt.
 - **Abendmodus lesbar:** Im hellen Design ist der warme Schleier halb so stark und Nebentexte werden abends etwas dunkler – alles bleibt bei mindestens 4,5:1. Im dunklen Design gibt es keinen Schleier mehr (es ist ab 20 Uhr ohnehin gedämpft; der Schleier drückte Grautext auf 3,7:1).

@@ -1,6 +1,6 @@
 // Wichtige Nummern (rein): Ärzte, Schule/Kita, Notfall – von Eltern gepflegt, für alle sichtbar (auch am Wand-iPad).
 import { cleanText } from './text.ts';
-import { hasHours, parseWeek, type Week } from './contactHours.ts';
+import { hasHours, parseWeek, weekdays, type Week } from './contactHours.ts';
 
 export type ContactKind = 'emergency' | 'doctor' | 'school' | 'other';
 export interface Contact {
@@ -104,7 +104,7 @@ export const emergencyGuide = (c: Pick<Contact, 'phone'>) => {
 export const detailName = (c: Pick<Contact, 'name' | 'fullName'>) => c.fullName || c.name;
 
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
-export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(c.openHours) || hasHours(c.phoneHours));
+export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(weekdays(c.openHours)) || hasHours(weekdays(c.phoneHours)));
 
 /** Eingabe prüfen; Fehlertext oder geprüfte Werte */
 export function parseContact(v: Record<string, unknown>, prev?: Contact): Omit<Contact, 'id'> | string {

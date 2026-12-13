@@ -16,6 +16,10 @@ export const DAY_NOTE_MAX = 40;
 export const emptyWeek = (): Week => DAY_SHORT.map(() => ({ slots: [], note: '' }));
 /** Montag = 0 … Sonntag = 6 */
 export const dayIndex = (d: Date) => (d.getDay() + 6) % 7;
+/** Sa/So: Praxen, Schule & Kita haben zu – Zeiten dort werden weder angezeigt noch gerechnet (Notrufnummern haben keine Zeiten, also keinen Stand) */
+export const isWeekend = (i: number) => i >= 5;
+/** Nur Mo–Fr (für Anzeige und Stand) */
+export const weekdays = (w: Week): Week => w.slice(0, 5);
 const short = (i: number) => DAY_SHORT[i] ?? '';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -48,11 +52,12 @@ export function parseWeek(v: unknown, what: string): Week | string {
 }
 
 export type OpenStatus = { kind: 'open'; until: string } | { kind: 'later'; from: string } | { kind: 'closed' };
-/** Stand zum Zeitpunkt `now` (Ortszeit des Geräts); ohne eingetragene Zeiten null */
+/** Stand zum Zeitpunkt `now` (Ortszeit des Geräts), am Wochenende immer „geschlossen“; ohne Zeiten an Mo–Fr null */
 export function openStatus(w: Week, now: Date): OpenStatus | null {
-  if (!w.some((d) => d.slots.length)) return null;
+  if (!weekdays(w).some((d) => d.slots.length)) return null;
   const m = now.getHours() * 60 + now.getMinutes();
-  const today = w[dayIndex(now)]?.slots ?? [];
+  const i = dayIndex(now);
+  const today = isWeekend(i) ? [] : w[i]?.slots ?? [];
   const cur = today.find(([a, b]) => mins(a) <= m && m < mins(b));
   if (cur) return { kind: 'open', until: fmtTime(cur[1]) };
   const next = today.find(([a]) => mins(a) > m);
@@ -60,10 +65,10 @@ export function openStatus(w: Week, now: Date): OpenStatus | null {
 }
 export const statusText = (s: OpenStatus) => (s.kind === 'open' ? `bis ${s.until} offen` : s.kind === 'later' ? `ab ${s.from} offen` : 'geschlossen');
 
-/** Gleiche Tage hintereinander zusammenfassen: „Mo–Fr 12:15–13:00“; leere Tage fallen weg */
+/** Gleiche Tage hintereinander zusammenfassen: „Mo–Fr 12:15–13:00“; leere Tage und das Wochenende fallen weg */
 export function groupWeek(w: Week): { label: string; text: string }[] {
   const out: { from: number; to: number; text: string }[] = [];
-  w.forEach((d, i) => {
+  weekdays(w).forEach((d, i) => {
     const text = [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ');
     if (!text) return;
     const last = out.at(-1);

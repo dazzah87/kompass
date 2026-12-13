@@ -1,7 +1,7 @@
 // Zeiten je Wochentag eintragen (Sprechzeiten, Telefonsprechstunde): bis zu zwei Zeitfenster und ein kurzer Zusatz je Tag.
-// „Montag für Di–Fr übernehmen“ spart das Abtippen gleicher Tage. Prüfung wie am Server (shared/contactHours.ts).
+// Sa/So nur, wenn dort noch alte Zeiten stehen (zum Löschen) – am Wochenende gilt „geschlossen“. „Montag für Di–Fr übernehmen“ spart das Abtippen gleicher Tage. Prüfung wie am Server (shared/contactHours.ts).
 import { Copy, Plus, X } from 'lucide-react';
-import { DAY_LONG, DAY_NOTE_MAX, emptyWeek, MAX_SLOTS, type Slot, type Week } from '../../../shared/contactHours';
+import { DAY_LONG, DAY_NOTE_MAX, emptyWeek, isWeekend, MAX_SLOTS, type Slot, type Week } from '../../../shared/contactHours';
 
 const NEW_SLOT: [Slot, Slot] = [['08:00', '12:00'], ['14:00', '18:00']];
 
@@ -14,7 +14,7 @@ export function WeekEditor({ label, value, onChange }: { label: string; value: W
   const copyMonday = () => onChange(week.map((d, i) => (i >= 1 && i <= 4 ? { slots: mon.slots.map((s) => [...s] as Slot), note: mon.note } : d)));
   return (
     <div className="week-edit" role="group" aria-label={label}>
-      {week.map((d, i) => (
+      {week.map((d, i) => (isWeekend(i) && !d.slots.length && !d.note ? null : (
         <div key={DAY_LONG[i]} className="week-day">
           <span className="week-name">{DAY_LONG[i]}</span>
           <div className="week-slots">
@@ -35,7 +35,7 @@ export function WeekEditor({ label, value, onChange }: { label: string; value: W
               placeholder="Zusatz, z. B. nur Termin" aria-label={`${label} ${DAY_LONG[i]}: Zusatz`} />
           </div>
         </div>
-      ))}
+      )))}
       <button type="button" className="btn ghost" onClick={copyMonday} disabled={!mon.slots.length && !mon.note}><Copy size={16} /> Montag für Di–Fr übernehmen</button>
     </div>
   );

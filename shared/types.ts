@@ -33,6 +33,9 @@ export interface Member {
   vacationDays?: number;
   /** Verwandte (z. B. Großeltern, optional): zählt nie als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan, Termine nicht wie Kindertermine bei den Erinnerungen. Fehlt = nein */
   relative?: boolean;
+  /** Platzhalter aus der Ersteinrichtung („Nutzer 1“ …): zählt erst als Kind, wenn ein Eltern-Login mit einer Person
+   *  verknüpft ist. Fällt weg, sobald jemand die Person bearbeitet. Fehlt = keine Platzhalter-Person */
+  placeholder?: boolean;
   /** Nur in API-Antworten (nicht gespeichert): Person hat einen Eltern-Login (Superadmin/Eltern) */
   parent?: boolean;
 }

@@ -93,6 +93,7 @@ export const authRoutes = new Hono<Env>()
       m = createMember(str(b.name, 30) || user.displayName);
       user.memberId = m.id;
     }
+    delete m.placeholder; // bearbeitet ⇒ keine Platzhalter-Person mehr
     if (str(b.name, 30)) { m.name = str(b.name, 30); user.displayName = m.name; }
     if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
     if (isColor(b.color)) m.color = b.color.toLowerCase();

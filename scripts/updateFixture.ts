@@ -43,20 +43,24 @@ export function setupUpdate() {
   copyFileSync(BUILD, join(dev, 'scripts', 'build.sh'));
   exe(join(dev, 'scripts', 'service.sh'), 'exit 0');
   writeFileSync(join(dev, '.gitignore'), 'data/\nnode_modules/\n.update/\n');
+  writeFileSync(join(dev, 'package-lock.json'), '{"stand":0}\n');
   git(dev, 'checkout', '-qb', 'main'); git(dev, 'add', '-A'); git(dev, 'commit', '-qm', 'start'); git(dev, 'push', '-q', 'origin', 'main');
   git(root, 'clone', '-q', join(root, 'origin.git'), 'work');
   const work = join(root, 'work');
   mkdirSync(join(work, 'data')); writeFileSync(join(work, 'data', 'db.json'), '{"familie":true}');
   mkdirSync(join(work, 'node_modules')); writeFileSync(join(work, 'node_modules', 'stand'), 'alt\n');
 
-  /** Neue Version im „GitHub“ (origin) – mit Datei, die einen Fehler auslöst */
-  const publish = (flag?: string) => {
-    if (flag) writeFileSync(join(dev, flag), 'x'); else writeFileSync(join(dev, 'ok.txt'), String(Date.now()));
+  /** Neue Version im „GitHub“ (origin) – mit Datei, die einen Fehler auslöst; packages = false: Pakete unverändert */
+  let n = 0;
+  const publish = (flag?: string, packages = true) => {
+    n++;
+    if (packages) writeFileSync(join(dev, 'package-lock.json'), `{"stand":${n}}\n`);
+    if (flag) writeFileSync(join(dev, flag), 'x'); else writeFileSync(join(dev, 'ok.txt'), String(n));
     git(dev, 'add', '-A'); git(dev, 'commit', '-qm', `neu ${flag ?? 'ok'}`); git(dev, 'push', '-q', 'origin', 'HEAD:main');
   };
   /** timeout: Update nach so vielen ms abbrechen (SIGTERM, wie Strg-C oder SSH weg) */
-  const update = (uid = '1000', timeout?: number, dataOwner?: string, extra: Record<string, string> = {}) => {
-    const r = spawnSync('bash', ['scripts/update.sh'], {
+  const update = (uid = '1000', timeout?: number, dataOwner?: string, extra: Record<string, string> = {}, args: string[] = []) => {
+    const r = spawnSync('bash', ['scripts/update.sh', ...args], {
       cwd: work, encoding: 'utf8', timeout,
       env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: root, KOMPASS_HEALTH_TRIES: '2', KOMPASS_HEALTH_SLEEP: '0', KOMPASS_TEST_UID: uid, KOMPASS_BUILD_USER: 'kompass-bau-test', KOMPASS_BUILD_HOME: join(root, 'bau'), KOMPASS_TEST_BUILD_UID: '99998', KOMPASS_TEST_ROOT_UID: String(process.getuid?.() ?? 0), ...(dataOwner ? { KOMPASS_TEST_DATA_OWNER: dataOwner } : {}), ...extra },
     });

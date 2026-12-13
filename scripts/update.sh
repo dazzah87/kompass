@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Kompass aktualisieren (macOS und Linux): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
+# Gibt es nichts Neues und Kompass läuft mit genau diesem Stand, endet es gleich („nichts zu tun“). Sind die Pakete
+# (package.json, package-lock.json) unverändert, wird nur die Oberfläche neu gebaut, ohne npm ci.
+#   npm run update -- --neu   trotzdem alles neu installieren, bauen und starten (z. B. zum Reparieren)
 # Am Linux-Terminal läuft es in einer eigenen Sitzung und übersteht eine abreißende SSH-Verbindung (setsid, unten).
 # Installieren und Bauen laufen auf dem Linux-Server als Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh).
 #   npm run update
@@ -22,6 +25,12 @@ main() {
   local log; log="$(bash scripts/service.sh logfile 2>/dev/null || true)"
   step() { printf '\n\033[1;34m▶ %s\033[0m\n' "$1"; }
   fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
+  local fresh=""
+  case "${1:-}" in
+    --neu) fresh=1 ;;
+    "") ;;
+    *) fail "Unbekannte Angabe „$1“. Möglich ist nur --neu (alles neu installieren, bauen und starten)." ;;
+  esac
 
   [ -d .git ] || fail "Dieser Ordner ist keine Git-Kopie – Anleitung: docs/SETUP-macOS.md (Abschnitt „Aktualisieren“)."
   # Reißt die SSH-Verbindung mitten im Update ab, endete es bisher zwischen Stopp und Start – Kompass blieb aus. Darum am
@@ -71,7 +80,8 @@ main() {
   # Pakete der laufenden Version: beiseitelegen, zurücklegen, verwerfen
   local kept=.update/node_modules
   # Die gebaute Oberfläche (dist/) ebenso: der Rückweg braucht dann weder Internet noch einen neuen Bau
-  keep_modules() { rm -rf "$kept" .update/dist; if [ -d node_modules ]; then mv node_modules "$kept"; fi; if [ -d dist ]; then mv dist .update/dist; fi; }
+  # Pakete unverändert ($same_lock): sie bleiben, wo sie sind – nur dist/ wird beiseitegelegt
+  keep_modules() { rm -rf "$kept" .update/dist; if [ -z "$same_lock" ] && [ -d node_modules ]; then mv node_modules "$kept"; fi; if [ -d dist ]; then mv dist .update/dist; fi; }
   restore_modules() {
     if [ -d .update/dist ]; then rm -rf dist; mv .update/dist dist; fi
     [ -d .update/node_modules ] || return 1; rm -rf node_modules; mv .update/node_modules node_modules
@@ -106,7 +116,8 @@ main() {
     exit 3
   }
   # Schon VOR dem Update: ein Neustart jetzt verlöre alles seit dem letzten Speichern
-  cannot_save "$(curl -sS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)" \
+  local running; running="$(curl -sS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
+  cannot_save "$running" \
     "Kompass kann gerade db.json nicht speichern (Platte voll?). Erst Platz schaffen, dann erneut: npm run update – ein Neustart jetzt verlöre die letzten Änderungen." || true
 
   # Antwortet der NEU gestartete Server? (Startzeit nach $1, sekundengenau – Server liefert ms, „date“ nicht)
@@ -134,6 +145,7 @@ main() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     # Installieren und Bauen: als root (Linux-Server, kompass-update) über den Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh)
     if [ "${1:-}" = reuse ] && [ -f dist/index.html ]; then step "Pakete und Oberfläche der vorherigen Version wiederverwenden"
+    elif [ "${1:-}" = reuse ] && [ -n "$same_lock" ]; then step "Oberfläche bauen (Pakete unverändert)"; build reuse || return 1
     elif [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"; step "Oberfläche bauen"; build reuse || return 1
     else step "Pakete installieren und Oberfläche bauen"; build || return 1; fi
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
@@ -156,21 +168,42 @@ main() {
   local after; after="$(git rev-parse HEAD)"
   [ "$before" = "$after" ] && echo "Schon aktuell (${after:0:7})." || echo "${before:0:7} → ${after:0:7}"
 
+  # Vorlesestimme Eva (Piper): darf scheitern – Kompass liest dann mit der Gerätestimme, beim nächsten Update neuer Versuch
+  voice() {
+    [ -f scripts/piper.sh ] || return 0
+    step "Vorlesestimme Eva"
+    PIPER_AS="$(stat -c %U "$data_dir" 2>/dev/null || true)" bash scripts/piper.sh || echo "(Vorlesestimme Eva gerade nicht eingerichtet – Kompass liest solange mit der Gerätestimme.)"
+  }
+  # .update/fertig: Stand, für den Pakete und Oberfläche zuletzt fertig gebaut wurden und der Dienst lief
+  local mark=.update/fertig last
+  last="$(cat "$mark" 2>/dev/null || true)"
+  [[ "$last" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$last^{commit}" 2>/dev/null || last=""
+  local have_modules=""; [ -n "$(ls -A node_modules 2>/dev/null)" ] && have_modules=1
+  # Nichts Neues, und Kompass läuft mit genau diesem Stand: kein Installieren, Bauen und Neustart nötig
+  if [ -z "$fresh" ] && [ "$before" = "$after" ] && [ "$last" = "$after" ] && [ -n "$have_modules" ] && [ -f dist/index.html ] \
+     && printf '%s' "$running" | grep -q '"startedAt"'; then
+    voice
+    printf '\n\033[1;32m✔ Kompass läuft schon mit dem neuesten Stand (%s) – nichts zu tun.\033[0m\n' "${after:0:7}"
+    echo "  Trotzdem alles neu installieren, bauen und starten: npm run update -- --neu"
+    return 0
+  fi
+  # Pakete seit dem letzten fertigen Stand unverändert: kein npm ci (spart Zeit und Internet), nur neu bauen
+  local same_lock=""
+  if [ -z "$fresh" ] && [ -n "$last" ] && [ -n "$have_modules" ] && git diff --quiet "$last" "$after" -- package.json package-lock.json; then same_lock=1; fi
+
   local health=""
   keep_modules
-  if deploy; then
+  if deploy ${same_lock:+reuse}; then
     rm -rf "$kept" .update/dist
+    printf '%s\n' "$after" > "$mark"
     cannot_save "$health" "Kompass läuft (Stand ${after:0:7}), kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
-    # Vorlesestimme Eva (Piper): darf scheitern – Kompass liest dann mit der Gerätestimme, beim nächsten Update neuer Versuch
-    if [ -f scripts/piper.sh ]; then
-      step "Vorlesestimme Eva"
-      PIPER_AS="$(stat -c %U "$data_dir" 2>/dev/null || true)" bash scripts/piper.sh || echo "(Vorlesestimme Eva gerade nicht eingerichtet – Kompass liest solange mit der Gerätestimme.)"
-    fi
+    voice
     printf '\n\033[1;32m✔ Kompass läuft auf http://localhost:%s (Stand %s)\033[0m\n' "$port" "${after:0:7}"
     echo "  Offene Geräte holen sich die neue Version selbst (in Ruhepausen; beim Öffnen sofort)."
     return 0
   fi
 
+  rm -f "$mark" # Stand unklar: beim nächsten Mal alles neu
   echo "Letzte Zeilen aus dem Server-Protokoll:"; tail -15 "$log" 2>/dev/null | LC_ALL=C tr -d '\000-\010\013-\037\177' || true
   [ "$before" = "$after" ] && restore_modules && echo "(Pakete der laufenden Version zurückgelegt – sie startet auch nach einem Neustart)"
   [ "$before" = "$after" ] && fail "Kompass läuft nicht richtig – es gab keine neue Version, zu der man zurückkehren könnte. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
@@ -180,6 +213,8 @@ main() {
   git reset --hard -q "$before" || fail "Zurücksetzen fehlgeschlagen. Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   local install=""
   restore_modules && install=reuse
+  # Pakete blieben an Ort und Stelle: passen sie auch zur vorherigen Version, wiederverwenden
+  [ -n "$same_lock" ] && git diff --quiet "$before" "$after" -- package.json package-lock.json && install=reuse
   # Hat die neue Version den Datenstand schon angehoben? Dann startet die alte nicht mehr („Daten aus einer neueren
   # Version“) – also die Kopie von vor dem Update zurücklegen (der Stand danach bleibt als Sicherung liegen).
   local copy="" copy_ms=0 f ms
@@ -198,6 +233,7 @@ main() {
   Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy "$install"; then
+    printf '%s\n' "$before" > "$mark"
     cannot_save "$health" "Alte Version ${before:0:7} läuft wieder, kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     printf '\n\033[1;33m✔ Alte Version %s läuft wieder (http://localhost:%s). Das Update wurde zurückgenommen.\033[0m\n' "${before:0:7}" "$port"
     echo "  Die Zeilen oben zeigen, was an der neuen Version nicht ging – bitte weitergeben (z. B. an Claude)."

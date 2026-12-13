@@ -20,7 +20,7 @@ describe('npm run update', () => {
     const read = (f: string) => { try { return execFileSync('cat', [join(root, f)], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; } };
     const calls = () => read('npm-calls').filter((l) => l.startsWith('ci'));
     expect(calls()).toEqual(['ci --no-fund --no-audit --ignore-scripts']);
-    expect(read('build-as')).toEqual(['kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts', 'kompass-bau-test npm run build:ui']);
+    expect(read('build-as')).toEqual(['kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts', 'kompass-bau-test npm run build:ui -- --logLevel warn']);
     expect(read('system-calls')).toEqual(expect.arrayContaining([`chown kompass-bau-test: ${join(root, 'bau')}`, 'chown kompass-bau-test: node_modules', 'chown kompass-bau-test: dist']));
     publish();
     expect(update().code).toBe(0);

@@ -1,0 +1,49 @@
+// API: Einkaufsliste mit Cookidoo verbinden, abgleichen, trennen – nur Eltern. Das Passwort geht nur an Vorwerk.
+import { Hono, type Context } from 'hono';
+import type { Env } from '../auth.ts';
+import { CookidooError, login } from '../cookidoo/login.ts';
+import { cookidooStatus, resetCookidoo, syncCookidoo } from '../cookidoo/service.ts';
+import { getDb, nowIso, save } from '../store.ts';
+import { f, json } from '../validate.ts';
+import { bad, manage } from './util.ts';
+
+/** Fehler ⇒ verständliche Antwort (nie Zugangsdaten oder Text von Vorwerk); nie 401 – das hieße für die App „Kompass-Anmeldung abgelaufen“ */
+const fail = (c: Context, e: unknown) => {
+  const ce = e instanceof CookidooError ? e : new CookidooError('Cookidoo gerade nicht erreichbar');
+  if (!(e instanceof CookidooError)) console.warn('[cookidoo]', (e as Error).message);
+  return c.json({ error: ce.message }, ([400, 409, 429].includes(ce.status) ? ce.status : ce.status === 401 ? 400 : 502) as 400);
+};
+
+export const cookidooRoutes = new Hono<Env>()
+  .get('/cookidoo', manage, (c) => c.json(cookidooStatus()))
+
+  .post('/cookidoo/connect', manage, json({ email: f.string(), password: f.string() }), async (c) => {
+    const { email = '', password = '' } = c.req.valid('json');
+    const mail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+$/.test(mail) || mail.length > 200) return bad(c, 'Bitte die E-Mail-Adresse des Cookidoo-Kontos angeben');
+    if (!password || password.length > 200) return bad(c, 'Bitte das Cookidoo-Passwort angeben');
+    try {
+      const secret = await login(mail, password);
+      getDb().cookidoo = { link: { secret, email: mail, connectedAt: nowIso() }, items: {} };
+      resetCookidoo();
+      save();
+    } catch (e) { return fail(c, e); }
+    await syncCookidoo(); // gleich abgleichen: die App zeigt danach Ergebnis oder Fehler
+    return c.json(cookidooStatus());
+  })
+
+  .post('/cookidoo/sync', manage, async (c) => {
+    if (!getDb().cookidoo.link) return c.json({ error: 'Nicht verbunden' }, 409);
+    await syncCookidoo();
+    return c.json(cookidooStatus());
+  })
+
+  /** Trennen: Anmeldung und Verknüpfungen weg, die Einträge selbst bleiben in Kompass und in Cookidoo */
+  .delete('/cookidoo', manage, (c) => {
+    const db = getDb();
+    db.cookidoo = { link: null, items: {} };
+    for (const t of db.todos) delete t.cookidoo;
+    resetCookidoo();
+    save('todos');
+    return c.json(cookidooStatus());
+  });

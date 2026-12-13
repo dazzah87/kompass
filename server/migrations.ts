@@ -170,6 +170,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
       if (n && m.name === `Nutzer ${n}` && !m.emoji && !m.photo && !m.birthday && !m.relative && !linked.has(m.id)) m.placeholder = true;
     }
   },
+  // Einkaufsliste ⇄ Cookidoo: Verbindung db.cookidoo (unten leer angelegt) und Todo.cookidoo (optional). Die höhere
+  // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
+  60: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -192,6 +195,7 @@ export function migrate(raw: Old): Db {
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
   db.home ??= { sonos: null, homeConnect: null };
+  db.cookidoo ??= { link: null, items: {} };
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);

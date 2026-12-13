@@ -5,6 +5,7 @@ import { adminRoutes } from './admin.ts';
 import { authRoutes } from './auth.ts';
 import { calendarRoutes } from './calendars.ts';
 import { contactRoutes } from './contacts.ts';
+import { cookidooRoutes } from './cookidoo.ts';
 import { diagRoutes } from './diag.ts';
 import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
@@ -48,6 +49,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', geoRoutes)
   .route('/', ttsRoutes)
   .route('/', homeRoutes)
+  .route('/', cookidooRoutes)
   .route('/', streamRoutes);
 
 /** Vertrag App ↔ Server: nur als Typ in src/api.ts benutzt */

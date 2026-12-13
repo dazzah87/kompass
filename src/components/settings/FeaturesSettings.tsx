@@ -7,6 +7,8 @@ import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
 import { FeatureList } from './FeatureList';
 import { HomeSettings } from './HomeSettings';
+import { CookidooSettings } from './CookidooSettings';
+import { listOn } from '../../../shared/features';
 
 /** Reiter „Funktionen“: welche Bereiche es gibt und ihre Reihenfolge (FeatureList.tsx), dazu das Wetter (Familienname: Reiter „Familie“; Uhr, Rueckkehr: Reiter „Anzeige“)
  *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
@@ -21,6 +23,8 @@ export function FeaturesSettings() {
   return (
     <>
       <FeatureList />
+
+      {listOn(s, 'shopping') && <CookidooSettings />}
 
       {s.features.home && <HomeSettings />}
 

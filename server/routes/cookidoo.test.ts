@@ -1,0 +1,122 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetPaths } from '../cookidoo/api.ts';
+import { forgetDiscovery, requestIdOf } from '../cookidoo/login.ts';
+import { syncCookidoo } from '../cookidoo/service.ts';
+import { fakeFetch, ok, type Seen } from '../home/fakeFetch.ts';
+import { getDb } from '../store.ts';
+import { testApp } from '../test-utils.ts';
+
+const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
+const LIST = 'https://cookidoo.de/shopping/de-DE';
+const redirect = (location: string, cookie?: string) => new Response(null, { status: 302, headers: { location, ...(cookie ? { 'set-cookie': cookie } : {}) } });
+
+/** Cookidoo zum Nachstellen: Liste im Speicher, Anmeldung wie bei Vorwerk (Formular, Weiterleitungen, Code, Tokens) */
+function cookidoo(password = 'geheim') {
+  const list = { additionalItems: [{ id: 'x1', name: 'Eier', isOwned: false }], recipes: [{ title: 'Kuchen', recipeIngredientGroups: [{ id: 'g1', ingredientNotation: 'Mehl', isOwned: false, quantity: { value: 200 }, unitNotation: 'g' }] }] };
+  let state = '';
+  let n = 0;
+  const seen = fakeFetch([
+    [/GET .*openid-configuration$/, () => ok({ authorization_endpoint: `${CIAM}/oauth2/authorize`, token_endpoint: `${CIAM}/oauth2/token` })],
+    [/GET .*\/oauth2\/authorize\?/, (s) => { state = new URL(s.url).searchParams.get('state')!; return redirect('/login-page', 'sid=abc; Path=/; HttpOnly'); }],
+    [/GET .*\/login-page$/, () => new Response('<form><input type="hidden" name="requestId" value="req-1"></form>', { status: 200 })],
+    [/POST .*\/login-srv\/login$/, (s) => (new URLSearchParams(s.body).get('password') === password && s.headers.cookie === 'sid=abc' ? redirect('/oauth2/continue') : new Response('falsch', { status: 200 }))],
+    [/GET .*\/oauth2\/continue$/, () => redirect(`com.vorwerk.cookidoo://code-grant?code=c1&state=${state}`)],
+    [/POST .*\/oauth2\/token$/, () => ok({ access_token: 'at', refresh_token: 'rt', expires_in: 43200 })],
+    [/GET .*\/shopping\/\.well-known\/home$/, () => ok({ _links: { 'pantry:home': { href: 'https://cookidoo.de/shopping/{lang}' } } })],
+    [/GET https:\/\/cookidoo\.de\/shopping\/de-DE$/, () => ok(list)],
+    [/POST .*additional-items\/add$/, (s) => {
+      const names = (JSON.parse(s.body) as { itemsValue: string[] }).itemsValue;
+      const data = names.map((name) => ({ id: `n${++n}`, name, isOwned: false }));
+      list.additionalItems.push(...data);
+      return ok({ data });
+    }],
+    [/POST .*additional-items\/ownership\/edit$/, (s) => {
+      for (const x of (JSON.parse(s.body) as { additionalItems: { id: string; isOwned: boolean }[] }).additionalItems) list.additionalItems.find((a) => a.id === x.id)!.isOwned = x.isOwned;
+      return ok({ data: [] });
+    }],
+    [/POST .*additional-items\/remove$/, (s) => {
+      const ids = (JSON.parse(s.body) as { additionalItemIDs: string[] }).additionalItemIDs;
+      list.additionalItems = list.additionalItems.filter((a) => !ids.includes(a.id));
+      return new Response(null, { status: 204 });
+    }],
+  ]);
+  return { list, seen };
+}
+const shopping = () => getDb().todos.filter((t) => t.list === 'shopping').map((t) => `${t.title}${t.done ? ' ✓' : ''}${t.cookidoo ? ` [${t.cookidoo}]` : ''}`);
+
+describe('API: Cookidoo', () => {
+  let t: ReturnType<typeof testApp>;
+  let admin: string;
+  beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); forgetDiscovery(); forgetPaths(); getDb().settings.features.shopping = true; });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('Verbinden: Passwort falsch ⇒ 400, nichts gespeichert; richtig ⇒ Tokens (ohne Passwort) und erster Abgleich in beide Richtungen', async () => {
+    const { list, seen } = cookidoo();
+    const wrong = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'falsch' } });
+    expect(wrong).toMatchObject({ status: 400, json: { error: 'E-Mail oder Passwort stimmt nicht' } });
+    expect(getDb().cookidoo.link).toBeNull();
+
+    const r = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ connected: true, email: 'nutzer1@example.org', error: null, reconnect: false });
+    expect(getDb().cookidoo.link?.secret).toMatchObject({ accessToken: 'at', refreshToken: 'rt' });
+    expect(JSON.stringify(getDb().cookidoo)).not.toContain('geheim');
+    const token = seen.find((s: Seen) => s.url.endsWith('/oauth2/token'))!;
+    expect(new URLSearchParams(token.body).get('code_verifier')).toBeTruthy();
+    // Startdaten „Milch“, „Brot“ gehen zu Cookidoo; „Eier“ und die Zutat kommen nach Kompass
+    expect(shopping()).toEqual(['Milch [a:n1]', 'Brot [a:n2]', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
+    expect(list.additionalItems.map((a) => a.name)).toEqual(['Eier', 'Milch', 'Brot']);
+    expect(seen.find((s) => s.url.startsWith(LIST))!.headers.authorization).toBe('Bearer at');
+  });
+
+  it('Abhaken und Löschen in Kompass kommen in Cookidoo an; Abhaken in Cookidoo kommt in Kompass an', async () => {
+    const { list } = cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const milk = getDb().todos.find((x) => x.title === 'Milch')!;
+    const eggs = getDb().todos.find((x) => x.title === 'Eier')!;
+    expect((await t.call('PATCH', `/todos/${milk.id}`, { cookie: admin, body: { done: true } })).status).toBe(200);
+    expect((await t.call('DELETE', `/todos/${eggs.id}`, { cookie: admin })).status).toBe(200);
+    list.additionalItems.find((a) => a.name === 'Brot')!.isOwned = true;
+    const r = await t.call('POST', '/cookidoo/sync', { cookie: admin });
+    expect(r.json.error).toBeNull();
+    expect(list.additionalItems.map((a) => `${a.name}${a.isOwned ? ' ✓' : ''}`)).toEqual(['Milch ✓', 'Brot ✓']);
+    expect(shopping()).toEqual(['Milch ✓ [a:n1]', 'Brot ✓ [a:n2]', 'Mehl (200 g) [i:g1]']);
+  });
+
+  it('unbekanntes Format ⇒ Fehler, Kompass bleibt unverändert', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const before = shopping();
+    fakeFetch([[/GET https:\/\/cookidoo\.de\/shopping\/de-DE$/, ok({ items: [] })]]);
+    await syncCookidoo();
+    expect(shopping()).toEqual(before);
+    expect((await t.call('GET', '/cookidoo', { cookie: admin })).json.error).toBe('Cookidoo-Einkaufsliste hat ein unbekanntes Format');
+  });
+
+  it('abgelaufene Anmeldung ⇒ Hinweis „neu verbinden“, kein weiterer Abgleich; Trennen löst die Verknüpfungen', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    getDb().cookidoo.link!.secret.expiresAt = 0;
+    const seen = fakeFetch([[/POST .*\/oauth2\/token$/, () => new Response('{"error":"invalid_grant"}', { status: 400 })]]);
+    const r = await t.call('POST', '/cookidoo/sync', { cookie: admin });
+    expect(r.json).toMatchObject({ reconnect: true, error: 'Cookidoo-Anmeldung abgelaufen – bitte neu verbinden' });
+    await syncCookidoo();
+    expect(seen).toHaveLength(1);
+    const off = await t.call('DELETE', '/cookidoo', { cookie: admin });
+    expect(off.json).toMatchObject({ connected: false, reconnect: false });
+    expect(getDb().todos.some((x) => x.cookidoo)).toBe(false);
+    expect(shopping()).toContain('Milch');
+  });
+
+  it('nur Eltern; Eingaben werden geprüft', async () => {
+    const kid = await t.userCookie(admin, 'wand', 'display');
+    expect((await t.call('GET', '/cookidoo', { cookie: kid.cookie })).status).toBe(403);
+    expect((await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'keine-mail', password: 'x' } })).status).toBe(400);
+    expect((await t.call('POST', '/cookidoo/sync', { cookie: admin })).status).toBe(409);
+  });
+
+  it('requestId aus dem Anmeldeformular, auch in anderer Reihenfolge', () => {
+    expect(requestIdOf('<input value="0b6c2f3e-1111-2222-3333-444455556666" name="requestId">')).toBe('0b6c2f3e-1111-2222-3333-444455556666');
+    expect(() => requestIdOf('<form></form>')).toThrow('geändert');
+  });
+});

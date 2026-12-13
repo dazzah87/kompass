@@ -454,6 +454,15 @@ describe('migrate v20 -> v21', () => {
     expect(db.settings.features.home).toBe(true);
   });
 
+  it('v60 → 61: Cookidoo anfangs nicht verbunden, Einkaufsliste bleibt', () => {
+    const old = { ...seed(), version: 60 } as Record<string, unknown>;
+    delete old.cookidoo;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.cookidoo).toEqual({ link: null, items: {} });
+    expect(db.todos.filter((t) => t.list === 'shopping').map((t) => t.title)).toEqual(['Milch', 'Brot']);
+  });
+
   it('v54 → 56: Vorlesestimme kam und ging wieder – keine gewählte Stimme bleibt zurück', () => {
     const old = { ...seed(), version: 54 } as Record<string, unknown>;
     const db = migrate(old);

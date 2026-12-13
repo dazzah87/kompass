@@ -145,11 +145,15 @@
   .hdr-ctrl { margin-top: var(--space-sm); gap: var(--space-sm); }
   .pill { padding: 0 var(--space-md); }
   .ctl { height: 44px; min-width: 44px; padding: 0 var(--space-md); font-size: var(--fs-md); }
-  .period { flex: 1; gap: var(--space-hair); }
+  .hdr-left:has(.hdr-ctrl) { flex-basis: 100%; } /* Steuerung über die volle Breite: das Datum steht mittig zwischen den Pfeilen, nie direkt daran */
+  .period { flex: 1; gap: var(--space-xs); }
   .period .pills { flex: 1; justify-content: center; min-width: 0; }
   .period .pill.on { font-size: var(--fs-md); padding: 0; } /* 16 px Datum passt nur ohne Innenabstand neben die Pfeile */
   .hdr-sep { display: none; }
   .hdr-right { gap: var(--space-hair); }
+  /* Personen links, Suche rechts – keine halb leere Zeile (ohne Personen, z. B. Einstellungen, bleibt die Suche neben dem Titel) */
+  .hdr-right:has(.family-bar) { flex-basis: 100%; margin-left: 0; }
+  .hdr-right .family-bar { margin-right: auto; }
   .ring-btn { width: 44px; height: 44px; }
   .ring-btn .face { width: 34px; height: 34px; font-size: var(--fs-lg); }
   .family-bar { gap: var(--space-hair); }

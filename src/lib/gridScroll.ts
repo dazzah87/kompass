@@ -43,3 +43,9 @@ export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay
 export const LABEL_ROOM_PX = 14;
 /** Scroll-Position für Beginn `startHour` (ganze Stunde) – knapp darüber, damit die Stundenzahl ganz zu sehen ist */
 export const gridScrollTop = (startHour: number, from: number, hourPx: number) => Math.max(0, (startHour - from) * hourPx - LABEL_ROOM_PX);
+
+/** Wie viele Termine oben verborgen beginnen (ganz oder angeschnitten), wenn das Raster bei `scrollTop` steht */
+export function hiddenAbove(spans: readonly (readonly [number, number])[], from: number, scrollTop: number, hourPx: number): number {
+  const top = from + scrollTop / hourPx;
+  return spans.filter(([s]) => s < top - 0.01).length;
+}

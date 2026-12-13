@@ -4,6 +4,12 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Feinschliff aus der UI-Review (Dez. 2026):**
+  - **Woche:** Liegen Termine über dem sichtbaren Teil des Rasters (z. B. 6:30 am Abend), steht oben „↑ 2 früher“. Antippen scrollt nach oben.
+  - **Schule am Wochenende:** Samstags und sonntags zeigt der Stundenplan gleich die kommende Woche; „Heute“ führt auch dorthin, zurückblättern geht weiter.
+  - **iPhone:** Das Datum in der Kopfzeile steht mittig mit Abstand zu den Pfeilen, die Personen links in ihrer Zeile. Bei Hinweisen in den Einstellungen steht der Knopf unter dem Text. Nummern-Vorschläge wie „116 117“ brechen nicht mehr mitten in der Nummer um.
+  - **Monat:** Einzeilig gekürzte Titel ohne Trennstrich („Hausaufg…“ statt „Hausauf-…“).
+  - **Stundenplan:** Fächer nie mehr in Koralle – volle Kacheln wirkten rot, und Rot steht nur für Heute/Jetzt. Manche Fächer bekommen dadurch eine andere Farbe.
 - **Schnelleres Update:** Gibt es nichts Neues und Kompass läuft, endet `kompass-update` sofort mit „nichts zu tun“, statt alles neu zu installieren, zu bauen und den Dienst neu zu starten. Bleiben die Pakete gleich, entfällt das Neu-Installieren (`npm ci`), nur die Oberfläche wird gebaut. Die lange Dateiliste beim Bauen und der Hinweis auf den Einrichtungscode erscheinen nicht mehr bei jedem Update. Alles trotzdem neu: `kompass-update --neu`.
 - **HomeKit, „Läuft gerade“ und „Heute“:** Beim Radio stehen Interpret und Titel des laufenden Songs unter dem Sender, wenn der Sender sie mitschickt (der Kompass-Rechner liest sie aus dem Stream). Neben der Musik zeigt die Karte „Heute“ Wetter, Ganztägiges, was gerade läuft, die nächsten Termine und offene Aufgaben – nur zum Ansehen.
 - **HomeKit nur noch Radio und AirPlay:** Sonos und Home Connect (Waschmaschine, Trockner) sind wieder entfernt – samt Raumwahl, Haushalt-Karte und Einstellungskarte. Gespeicherte Verbindungen werden beim Update gelöscht. Das Radio spielt weiter auf dem Gerät, in Safari per AirPlay auf Boxen (auch Sonos mit AirPlay 2). Die Zeilen `SONOS_*` und `HOMECONNECT_*` in `.env` werden nicht mehr gebraucht.

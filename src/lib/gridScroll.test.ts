@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridScrollTop, gridStartHour, LABEL_ROOM_PX, timedSpans } from './gridScroll';
+import { gridScrollTop, gridStartHour, hiddenAbove, LABEL_ROOM_PX, timedSpans } from './gridScroll';
 
 describe('gridStartHour', () => {
   it('ohne Termine: 2 Stunden vor jetzt, nie vor Tagesbeginn', () => {
@@ -43,5 +43,17 @@ describe('gridScrollTop', () => {
   it('knapp über der Stunde, damit ihre Zahl nicht halb unter der Ganztags-Zeile steht; nie über den Anfang hinaus', () => {
     expect(gridScrollTop(9, 6, 60)).toBe(3 * 60 - LABEL_ROOM_PX);
     expect(gridScrollTop(6, 6, 60)).toBe(0);
+  });
+});
+
+describe('hiddenAbove', () => {
+  const spans: [number, number][] = [[5.75, 6.5], [6.5, 8], [7, 11], [9, 10]];
+  it('zählt Termine, die über dem sichtbaren Teil beginnen (auch angeschnittene)', () => {
+    // Raster ab 5 Uhr, 50 px je Stunde, um 2,5 Std. gescrollt ⇒ sichtbar ab 7:30
+    expect(hiddenAbove(spans, 5, 125, 50)).toBe(3);
+  });
+  it('ganz oben: nichts verborgen; Beginn genau am oberen Rand zählt nicht', () => {
+    expect(hiddenAbove(spans, 5, 0, 50)).toBe(0);
+    expect(hiddenAbove([[7, 8]], 5, 100, 50)).toBe(0);
   });
 });

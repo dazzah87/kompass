@@ -5,6 +5,7 @@ import { useMedia, usePopoverAnchor } from '../../hooks';
 import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { periodGhost } from '../../lib/periodGhost';
 import { Popover } from '../overlays';
+import { schoolToday } from '../../lib/schoolWeek';
 
 const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 
@@ -12,7 +13,7 @@ const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 export function CalendarControls() {
   const { cal, setCal, compact, settings } = useApp();
   const menu = usePopoverAnchor();
-  const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, new Date());
+  const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date());
   // iPad hochkant/kleineres iPad: kurzer Zeitraum (30.11.–6.12. · KW 49), sonst passt die Zeile nicht
   const narrow = useMedia('(max-width: 1050px)');
   const weekNo = settings.calendar.showWeekNumbers && !compact; // iPhone: kein Platz für die KW

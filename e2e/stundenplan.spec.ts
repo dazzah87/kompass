@@ -1,5 +1,5 @@
 // Stundenplan: eigener Punkt in der Leiste, Pläne je Kind.
-import { test, expect, auth, IPAD, IPHONE, freshData, adminApi } from './helpers.ts';
+import { test, expect, auth, IPAD, IPHONE, freshData, adminApi, midweek } from './helpers.ts';
 
 freshData();
 
@@ -72,6 +72,7 @@ test.describe('Stundenplan', () => {
   });
 
   test('A/B-Wochen: B-Woche bearbeiten, „Diese Woche ist A“; Anzeige wechselt mit der Woche', async ({ page }) => {
+    await page.clock.setSystemTime(midweek()); // diese Schulwoche – am Wochenende zeigt „Schule“ die nächste
     await page.setViewportSize(IPAD);
     await page.goto('/#/school');
     await page.getByRole('button', { name: 'Bearbeiten' }).click();
@@ -90,6 +91,7 @@ test.describe('Stundenplan', () => {
   });
 
   test('„Schulfrei“ am Ganztags-Termin: Schalter nur bei ganztägig, Stundenplan zeigt den Tag als frei', async ({ page }) => {
+    await page.clock.setSystemTime(midweek()); // diese Schulwoche – am Wochenende zeigt „Schule“ die nächste
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.getByRole('button', { name: 'Neu', exact: true }).click();

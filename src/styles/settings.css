@@ -133,3 +133,9 @@
 .feature-row > .set-row + .set-row { padding-top: 0; padding-left: var(--space-lg); }
 .feature-move { display: flex; gap: var(--space-xs); }
 .feature-move .btn:disabled { opacity: 0.35; }
+/* iPhone: Knopf eines Hinweises unter den Text (sonst wird der Text sehr schmal und lang), bündig mit ihm */
+@media (max-width: 760px) {
+  .problem { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; }
+  .problem > svg { margin-top: var(--space-hair); } /* Zeichen auf Höhe der Überschrift */
+  .problem > .btn { grid-column: 2; justify-self: start; }
+}

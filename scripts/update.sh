@@ -55,8 +55,12 @@ main() {
   fi
   # Pakete der laufenden Version: beiseitelegen, zurücklegen, verwerfen
   local kept=.update/node_modules
-  keep_modules() { rm -rf "$kept"; if [ -d node_modules ]; then mv node_modules "$kept"; fi; }
-  restore_modules() { [ -d .update/node_modules ] || return 1; rm -rf node_modules; mv .update/node_modules node_modules; }
+  # Die gebaute Oberfläche (dist/) ebenso: der Rückweg braucht dann weder Internet noch einen neuen Bau
+  keep_modules() { rm -rf "$kept" .update/dist; if [ -d node_modules ]; then mv node_modules "$kept"; fi; if [ -d dist ]; then mv dist .update/dist; fi; }
+  restore_modules() {
+    if [ -d .update/dist ]; then rm -rf dist; mv .update/dist dist; fi
+    [ -d .update/node_modules ] || return 1; rm -rf node_modules; mv .update/node_modules node_modules
+  }
   # Endet das Skript unterwegs (Fehler, Strg-C, SSH weg): beiseitegelegte Pakete zurück, sonst fehlen sie beim nächsten
   # Neustart des Dienstes. Nach Erfolg sind sie schon verworfen. Die Sperre nur entfernen, wenn sie noch die eigene ist.
   trap 'restore_modules || true; [ "$(readlink .update/lock 2>/dev/null)" = "$$" ] && rm -f .update/lock' EXIT
@@ -114,7 +118,8 @@ main() {
   deploy() {
     local since; since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     # Installieren und Bauen: als root (Linux-Server, kompass-update) über den Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh)
-    if [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"; step "Oberfläche bauen"; build reuse || return 1
+    if [ "${1:-}" = reuse ] && [ -f dist/index.html ]; then step "Pakete und Oberfläche der vorherigen Version wiederverwenden"
+    elif [ "${1:-}" = reuse ]; then step "Pakete der vorherigen Version wiederverwenden"; step "Oberfläche bauen"; build reuse || return 1
     else step "Pakete installieren und Oberfläche bauen"; build || return 1; fi
     step "Dienst neu starten";   bash scripts/service.sh || { echo "Dienst ließ sich nicht starten." >&2; return 1; }
     step "Prüfen";               healthy "$since" || { echo "Der neu gestartete Server antwortet nicht." >&2; return 1; }
@@ -139,7 +144,7 @@ main() {
   local health=""
   keep_modules
   if deploy; then
-    rm -rf "$kept"
+    rm -rf "$kept" .update/dist
     cannot_save "$health" "Kompass läuft (Stand ${after:0:7}), kann aber db.json nicht speichern – Änderungen gehen verloren. Platte voll?" || true
     # Vorlesestimme Eva (Piper): darf scheitern – Kompass liest dann mit der Gerätestimme, beim nächsten Update neuer Versuch
     if [ -f scripts/piper.sh ]; then

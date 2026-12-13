@@ -2,6 +2,7 @@
    Safari 16: nur Grid/Flex, keine Verschachtelung, Füllung des Reglers über --fill (kein progress()/attr()). */
 .home { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-lg); }
 .home-note { margin: 0; align-self: flex-start; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); background: var(--soft); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.home-note a { color: var(--primary); }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
 
 
@@ -36,8 +37,9 @@
 .home-vol input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--app); box-shadow: 0 0 0 2px var(--primary); }
 .home-vol input[type='range']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-.home-stations { display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-md); }
-.home-station { padding: var(--space-xs); border-radius: 50%; }
+.home-stations { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: var(--space-md); }
+/* feste Größe (Logo + Rand): Knopf so hoch wie breit ⇒ Fokus-Ring rund um das Logo */
+.home-station { display: grid; place-items: center; width: calc(88px + 2 * var(--space-xs)); height: calc(88px + 2 * var(--space-xs)); padding: 0; border-radius: 50%; }
 .home-station.on .home-cover.round { box-shadow: 0 0 0 3px var(--soft), 0 0 0 6px var(--primary); }
 
 .home-devices { gap: var(--space-md); }
@@ -61,4 +63,5 @@
   .home-grid { grid-template-columns: minmax(0, 1fr); }
   .home-ctrl { width: 100%; justify-content: center; gap: var(--space-2xl); }
   .home-cover.round { width: 64px; height: 64px; }
+  .home-station { width: calc(64px + 2 * var(--space-xs)); height: calc(64px + 2 * var(--space-xs)); }
 }

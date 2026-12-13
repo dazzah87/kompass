@@ -1,5 +1,6 @@
 // Verschlüsselung der Sicherung am zweiten Ort (server/offsite.ts): AES-256-GCM, Schlüssel per scrypt aus BACKUP_PASSWORD.
 import { createCipheriv, createDecipheriv, randomBytes, type BinaryLike } from 'node:crypto';
+import { open } from 'node:fs/promises';
 import { scryptAsync, scryptBlocking, type Cost } from './kdf.ts';
 
 /** OWASP (Password Storage Cheat Sheet): N=2^17 (128 MiB), r=8, p=1 */
@@ -23,13 +24,34 @@ const keyAsync = (password: BinaryLike, salt: Buffer, c: Cost) => scryptAsync(pa
 /** Aufbau: KOMPASS2 | log2(N), r, p (je 1 Byte) | Salz (16) | IV (12) | Prüfwert (16) | verschlüsselte Daten.
  *  Kopf (Kennung + Werte) ist als „zusätzliche Daten“ im Prüfwert enthalten. */
 export async function encrypt(plain: Buffer, password: string, c: Cost = cost): Promise<Buffer> {
+  const { start, cipher } = await begin(password, c);
+  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return Buffer.concat([start, cipher.getAuthTag(), body]);
+}
+
+async function begin(password: string, c: Cost) {
   const head = Buffer.concat([V2, Buffer.from([Math.log2(c.N), c.r, c.p])]);
   const salt = randomBytes(16);
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', await keyAsync(password, salt, c), iv);
   cipher.setAAD(head);
-  const body = Buffer.concat([cipher.update(plain), cipher.final()]);
-  return Buffer.concat([head, salt, iv, cipher.getAuthTag(), body]);
+  return { start: Buffer.concat([head, salt, iv]), cipher };
+}
+
+/** Wie encrypt, aber Stück für Stück direkt in eine Datei (nur für den Besitzer lesbar): der Inhalt liegt nie ganz im
+ *  Speicher. Der Prüfwert steht vor den Daten – er wird erst zum Schluss an seine Stelle geschrieben. */
+export async function encryptToFile(parts: Iterable<Buffer>, password: string, file: string, c: Cost = cost): Promise<void> {
+  const { start, cipher } = await begin(password, c);
+  const fh = await open(file, 'w', 0o600);
+  try {
+    await fh.write(Buffer.concat([start, Buffer.alloc(16)]));
+    for (const p of parts) await fh.write(cipher.update(p));
+    await fh.write(cipher.final());
+    await fh.write(cipher.getAuthTag(), 0, 16, start.length);
+    await fh.sync(); // erst ganz auf der Platte, dann umbenennen (Strom weg: sonst ersetzt evtl. eine halbe Datei die gute)
+  } finally {
+    await fh.close();
+  }
 }
 
 /** Kopf lesen: Format 1 (alt, feste Werte) oder 2 (Werte in der Datei) */

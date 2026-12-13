@@ -88,7 +88,7 @@ describe('API: Home', () => {
     const r = await t.call('GET', '/home/sonos', { cookie: admin });
     expect(r.json.error).toBeNull();
     expect(r.json.rooms).toEqual([
-      { id: 'G1', name: 'Bad', state: 'idle', stationId: null, title: null, subtitle: null, volume: null, fixedVolume: true },
+      { id: 'G1', name: 'Bad', state: 'idle', stationId: null, title: null, subtitle: null, volume: null, fixedVolume: true, error: 'Was hier läuft, ist gerade nicht abrufbar' },
       { id: 'G2', name: 'Wohnzimmer', state: 'playing', stationId: 'eins', title: 'radioeins', subtitle: 'Lied · Band', volume: 30, fixedVolume: false },
     ]);
     expect(linkOf('sonos')?.householdId).toBe('H1');

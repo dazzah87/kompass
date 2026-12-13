@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeFetch, ok } from './fakeFetch.ts';
 import { setLink } from './links.ts';
-import { sonosView } from './sonos.ts';
+import { sonosCommand, sonosView } from './sonos.ts';
 import { getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
 
@@ -25,5 +25,10 @@ describe('Sonos: Tagesbudget', () => {
     for (let i = 0; i < 2000 && !v.error; i++) v = await sonosView(true);
     expect(v.error).toMatch(/evtl\. veraltet/);
     expect(v.rooms.map((r) => r.id)).toEqual(['G1']);
+    // Bedienen geht danach noch – zählt aber mit, bis zur Grenze
+    fakeFetch([[/POST .*\/groups\/G1\/playback\/pause$/, ok({})]]);
+    let refused: unknown = null;
+    for (let i = 0; i < 5000 && !refused; i++) await sonosCommand('G1', { action: 'pause' }).catch((e: unknown) => { refused = e; });
+    expect(refused).toMatchObject({ status: 429, message: expect.stringMatching(/genug an Sonos geschickt/) });
   });
 });

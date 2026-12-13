@@ -10,14 +10,24 @@ export const PHOTO_NAME = /^[A-Za-z0-9_-]{1,64}\.(jpg|png|webp)$/;
 /** `key`: Schlüssel der Zugangsdaten in db.json (server/secretBox.ts) – fehlt in älteren Sicherungen */
 export interface Bundle { db: string; photos: Record<string, string>; key?: string }
 
-/** db.json + Fotos (Base64) + Schlüssel der Zugangsdaten als ein Text */
-export function pack(dbText: string, photosDir: string, key: string | null = null): string {
-  const photos: Record<string, string> = {};
-  if (existsSync(photosDir)) {
-    for (const f of readdirSync(photosDir).filter((n) => PHOTO_NAME.test(n)).sort()) photos[f] = readFileSync(join(photosDir, f)).toString('base64');
+/** db.json + Fotos (Base64) + Schlüssel der Zugangsdaten als ein Text – in Stücken: je Foto wird erst beim Weiterlesen
+ *  gelesen, so liegt beim Sichern nie alles auf einmal im Speicher (bis zu 40 Familienfotos à 2 MB + Personenfotos) */
+export function* packParts(dbText: string, photosDir: string, key: string | null = null): Generator<Buffer> {
+  const str = (v: string) => Buffer.from(JSON.stringify(v));
+  yield Buffer.from(`{"kind":${JSON.stringify(KIND)},"version":1,"db":`);
+  yield str(dbText);
+  yield Buffer.from(',"photos":{');
+  const names = existsSync(photosDir) ? readdirSync(photosDir).filter((n) => PHOTO_NAME.test(n)).sort() : [];
+  for (const [i, f] of names.entries()) {
+    yield Buffer.from(`${i ? ',' : ''}${JSON.stringify(f)}:`);
+    yield str(readFileSync(join(photosDir, f)).toString('base64'));
   }
-  return JSON.stringify({ kind: KIND, version: 1, db: dbText, photos, ...(key ? { key } : {}) });
+  yield Buffer.from(key ? `},"key":${JSON.stringify(key)}}` : '}}');
 }
+
+/** Dasselbe als ein Text (Tests, kleine Daten) */
+export const pack = (dbText: string, photosDir: string, key: string | null = null): string =>
+  Buffer.concat([...packParts(dbText, photosDir, key)]).toString();
 
 /** Text aus einer Sicherung → db.json-Text + Fotos (alte Sicherungen: nur db.json, keine Fotos) */
 export function unpack(text: string): Bundle {

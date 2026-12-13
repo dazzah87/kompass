@@ -24,6 +24,11 @@ describe('gridStartHour', () => {
 });
 
 describe('timedSpans', () => {
+  it('Zeitumstellung: Uhrzeit wie auf der Uhr, nicht vergangene Stunden seit Mitternacht', () => {
+    const spring = new Date(2026, 2, 29), autumn = new Date(2026, 9, 25); // Sommerzeit an / aus
+    expect(timedSpans([{ start: new Date(2026, 2, 29, 9).toISOString(), end: new Date(2026, 2, 29, 10, 30).toISOString(), allDay: false }], [spring])).toEqual([[9, 10.5]]);
+    expect(timedSpans([{ start: new Date(2026, 9, 25, 9).toISOString(), end: new Date(2026, 9, 25, 10, 30).toISOString(), allDay: false }], [autumn])).toEqual([[9, 10.5]]);
+  });
   const day = new Date(2026, 11, 7);
   const at = (h: number, m = 0, d = 7) => new Date(2026, 11, d, h, m).toISOString();
   it('Stunden je gezeigtem Tag; über Mitternacht abgeschnitten; Ganztägiges zählt nicht', () => {

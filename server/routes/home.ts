@@ -8,7 +8,7 @@ import { appliances, ensureHomeConnect, forgetHomeConnect, homeConnectError } fr
 import { linkOf, setLink } from '../home/links.ts';
 import { stationLogo } from '../home/logos.ts';
 import { HomeError, finish, isConfigured, startUrl } from '../home/oauth.ts';
-import { forgetSonos, isKnownRoom, sonosCommand, sonosView, type SonosCommand } from '../home/sonos.ts';
+import { forgetSonos, isKnownRoom, sonosCommand, sonosError, sonosView, type SonosCommand } from '../home/sonos.ts';
 import { getDb, save } from '../store.ts';
 import { f, json, query } from '../validate.ts';
 import { origin } from './sync.ts';
@@ -27,7 +27,7 @@ const back = (c: Context, msg: string) => c.redirect(`/#/settings?home=${encodeU
 export const homeRoutes = new Hono<Env>()
   .get('/home/status', homeOn, (c) => {
     ensureHomeConnect();
-    return c.json({ sonos: status('sonos', null), homeConnect: status('homeconnect', homeConnectError()) } satisfies HomeStatus);
+    return c.json({ sonos: status('sonos', linkOf('sonos') ? sonosError() : null), homeConnect: status('homeconnect', homeConnectError()) } satisfies HomeStatus);
   })
   .get('/home/oauth/:provider/start', manage, homeOn, (c) => {
     const p = c.req.param('provider');

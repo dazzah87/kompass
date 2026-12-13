@@ -18,7 +18,7 @@ import { feedEventsChecked, parseIcs, READ_PROBLEMS, type ParsedIcs } from './ic
 import { cleanText } from '../shared/text.ts';
 import { fetchIcs } from './net.ts';
 import { getDb } from './store.ts';
-import { lastGood, noteStatus } from './sourceStatus.ts';
+import { lastGood, markLoaded, noteStatus } from './sourceStatus.ts';
 
 const TTL_MS = 5 * 60 * 1000;
 
@@ -101,7 +101,8 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
     if (src.provider === 'demo') return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
     try {
       const entry = await load(src);
-      if (!entry) return lastGood(undefined, from, to, src.account || src.name, missing);
+      if (!entry) return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
+      markLoaded(src.id);
       const { events, problem } = feedEventsChecked(src, entry, from, to);
       // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
       // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf
@@ -112,8 +113,7 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
     } catch (e) {
       // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
       setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden', errorKind(e));
-      missing?.push(src.account || src.name);
-      return [];
+      return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
     }
   }));
   const remote = await remoteEvents(from, to, missing);

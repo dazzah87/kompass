@@ -1,6 +1,6 @@
 // npm run update: läuft die neue Version nicht, geht es automatisch zur vorherigen zurück.
 // Aufbau (Git-Kopie, nachgestelltes npm/curl/Dienst): scripts/updateFixture.ts
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -9,7 +9,7 @@ import { git, setupUpdate } from './updateFixture.ts';
 let root = '';
 let work = '';
 let publish: (flag?: string) => void;
-let update: (uid?: string, timeout?: number, dataOwner?: string) => { code: number | null; out: string };
+let update: (uid?: string, timeout?: number, dataOwner?: string, extra?: Record<string, string>) => { code: number | null; out: string };
 
 beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
 
@@ -26,6 +26,22 @@ describe('npm run update', () => {
     expect(update().code).toBe(0);
     expect(calls()[1]).toBe('ci --no-fund --no-audit');
     expect(read('build-as')).toHaveLength(2); // als normaler Nutzer kein Nutzerwechsel
+  });
+
+  it('am Terminal (Linux): läuft in eigener Sitzung; reißt die Verbindung ab, wird das Update trotzdem fertig', async () => {
+    if (spawnSync('setsid', ['--help'], { encoding: 'utf8' }).stdout?.includes('--wait') !== true) return; // ohne setsid (Mac): wie bisher
+    publish();
+    const ok = update('1000', undefined, undefined, { KOMPASS_TEST_DETACH: '1' });
+    expect(ok.code).toBe(0);
+    expect(ok.out).toMatch(/unabhängig von dieser Verbindung/);
+    expect(ok.out).toMatch(/Kompass läuft/); // Protokoll wird mitgelesen
+    publish('CI_HANGS'); // Installieren braucht 2 s – genug Zeit, die Sitzung vorher zu beenden
+    const cut = update('1000', 500, undefined, { KOMPASS_TEST_DETACH: '1' }); // „SSH weg“: die Sitzung endet mitten im Update
+    expect(cut.code).toBeNull();
+    const log = join(work, '.update', 'letztes-update.log');
+    const read = () => (existsSync(log) ? execFileSync('cat', [log], { encoding: 'utf8' }) : '');
+    for (let i = 0; i < 100 && !/Kompass läuft auf/.test(read()); i++) await new Promise((r) => setTimeout(r, 100));
+    expect(read()).toMatch(/Kompass läuft auf/);
   });
 
   it('Version ohne scripts/build.sh (z. B. beim Zurückkehren zu einer älteren) ⇒ baut wie früher', () => {

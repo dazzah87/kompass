@@ -1,5 +1,6 @@
 // Hinweise am Zahnrad – fertig auf dem Server zusammengestellt: Kalender-Links und Konten (mit gespeichertem Grund),
 // Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage, Cookidoo. Die App holt eine Liste statt fünf Abfragen.
+import { isAbsent } from './sourceStatus.ts';
 import { backupProblems, cookidooProblem, findProblems, saveProblem, type BackupStatus, type Problem } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
@@ -37,6 +38,6 @@ export async function problemsFor(admin: boolean, now = Date.now()): Promise<Pro
   const ck = db.cookidoo.link && listOn(db.settings, 'shopping') ? cookidooProblem(cookidooHealth(), now) : null;
   return [
     ...b, ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
-    ...findProblems(db.calendars, db.accounts, now), ...(ck ? [ck] : []),
+    ...findProblems(db.calendars, db.accounts, now, isAbsent), ...(ck ? [ck] : []),
   ];
 }

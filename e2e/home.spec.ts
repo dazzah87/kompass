@@ -15,6 +15,7 @@ async function simulate(page: Page, sent: unknown[]) {
   await page.route('**/api/home/sonos', (r) => r.fulfill({ json: { error: null, rooms: [
     { id: 'g1', name: 'Wohnzimmer', state: 'playing', title: 'radioeins', subtitle: null, stationId: 'eins', volume: 35, fixedVolume: false },
     { id: 'g2', name: 'Küche', state: 'idle', title: null, subtitle: null, stationId: null, volume: 20, fixedVolume: false },
+    { id: 'g3', name: 'Bad', state: 'idle', title: null, subtitle: null, stationId: null, volume: 15, fixedVolume: false, error: 'Was hier läuft, ist gerade nicht abrufbar' },
   ] } }));
   await page.route('**/api/home/sonos/*', (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); });
   await page.route('**/api/home/appliances', (r) => r.fulfill({ json: { now, items: [
@@ -81,6 +82,11 @@ test.describe('Home', () => {
     await page.getByRole('button', { name: 'Küche' }).click();
     await expect(music.getByRole('button', { name: 'Lautsprecher: Küche' })).toBeVisible();
     await expect(music.locator('.home-now b')).toHaveText('Nichts läuft');
+    // Raum antwortet nicht: nicht „Nichts läuft“ behaupten
+    await music.getByRole('button', { name: 'Lautsprecher: Küche' }).click();
+    await page.getByRole('button', { name: 'Bad' }).click();
+    await expect(music.locator('.home-now b')).toHaveText('Unbekannt');
+    await expect(music.locator('.home-now-txt')).toContainText('gerade nicht abrufbar');
     await expect(page.getByRole('article', { name: 'Waschmaschine' })).toContainText(/noch 1 Std\. 1[12] Min\./);
     await expect(page.getByRole('article', { name: 'Trockner' })).toContainText('Fertig – bitte ausräumen');
   });

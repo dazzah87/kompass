@@ -83,24 +83,28 @@ let writes = 0;
 /** Höchstens so viele neue Kacheln je Stunde von OpenStreetMap: eine Karte im Termin braucht etwa 9, mehr wäre
  *  Massenabruf – den untersagt die Kachel-Regel von OSM, und eine Sperre der Server-Adresse träfe alle Karten */
 export const TILE_BUDGET = 120;
+/** Davon höchstens so viele je Login: einer allein (z. B. ein Gerät, das wild über die Karte wischt) verbraucht nicht
+ *  das Kontingent der ganzen Familie */
+export const TILE_USER_BUDGET = 40;
 const TILE_WINDOW_MS = 3600_000;
-let fetched: number[] = [];
+let fetched: { at: number; who: string }[] = [];
 export const resetTileBudget = () => { fetched = []; };
-function takeTileBudget(now = Date.now()): boolean {
-  fetched = fetched.filter((t) => now - t < TILE_WINDOW_MS);
-  if (fetched.length >= TILE_BUDGET) return false;
-  fetched.push(now);
+function takeTileBudget(who: string, now = Date.now()): boolean {
+  fetched = fetched.filter((t) => now - t.at < TILE_WINDOW_MS);
+  if (fetched.length >= TILE_BUDGET || fetched.filter((t) => t.who === who).length >= TILE_USER_BUDGET) return false;
+  fetched.push({ at: now, who });
   return true;
 }
 
-export async function tile(z: number, x: number, y: number): Promise<{ data: Buffer; type: string } | null> {
+/** `who`: Login, der die Kachel braucht (eigener Anteil am Stundenkontingent) */
+export async function tile(z: number, x: number, y: number, who = ''): Promise<{ data: Buffer; type: string } | null> {
   // nur die Zoomstufe, die die Karte im Termin braucht – der Server ist kein allgemeiner Kartendienst
   if (z !== MAP_ZOOM || !validTile(z, x, y)) return null;
   const file = tileFile(z, x, y);
   const age = existsSync(file) ? Date.now() - statSync(file).mtimeMs : Infinity;
   if (age < TILE_TTL) return { data: readFileSync(file), type: 'image/png' };
   const old = () => (age < Infinity ? { data: readFileSync(file), type: 'image/png' } : null);
-  if (!takeTileBudget()) {
+  if (!takeTileBudget(who)) {
     const o = old();
     if (o) return o;
     throw new Error('Zu viele neue Kartenbilder in der letzten Stunde');

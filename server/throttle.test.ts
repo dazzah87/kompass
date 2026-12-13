@@ -45,6 +45,13 @@ describe('Login-Bremse', () => {
     const busy = all.filter((r) => r.status === 429 && r.json.retryAfter === 2);
     expect(busy.length).toBeGreaterThanOrEqual(8);
   });
+
+  it('„gerade zu viele“ abgewiesene Versuche zählen nicht als Fehlversuch (Code-Review 12.12.)', async () => {
+    const all = await Promise.all(Array.from({ length: 12 }, () => login('falsch-falsch', '100.64.0.77')));
+    const checked = all.filter((r) => r.status === 401).length;
+    expect(checked).toBeLessThan(5); // nur geprüfte zählen – unter der Grenze von 5 je Gerät
+    expect((await login(ADMIN.password, '100.64.0.77')).status).toBe(200);
+  });
 });
 
 describe('Flut und IPv6', () => {

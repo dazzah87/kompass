@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Kompass aktualisieren (macOS und Linux): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
+# Am Linux-Terminal läuft es in einer eigenen Sitzung und übersteht eine abreißende SSH-Verbindung (setsid, unten).
 # Installieren und Bauen laufen auf dem Linux-Server als Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh).
 #   npm run update
 # Bricht bei jedem Fehler mit klarer Meldung ab. .env wird nie angefasst, Familiendaten (data/) nur im Notfall unten.
@@ -23,6 +24,20 @@ main() {
   fail() { printf '\n\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
 
   [ -d .git ] || fail "Dieser Ordner ist keine Git-Kopie – Anleitung: docs/SETUP-macOS.md (Abschnitt „Aktualisieren“)."
+  # Reißt die SSH-Verbindung mitten im Update ab, endete es bisher zwischen Stopp und Start – Kompass blieb aus. Darum am
+  # Terminal (Linux, setsid aus util-linux) in einer eigenen Sitzung weiterlaufen lassen und nur das Protokoll mitlesen:
+  # fällt die Verbindung weg (oder Strg-C), läuft das Update trotzdem zu Ende.
+  if [ -z "${KOMPASS_DETACHED:-}" ] && { [ -t 0 ] || [ -n "${KOMPASS_TEST_DETACH:-}" ]; } && setsid --help 2>&1 | grep -q -- '--wait'; then
+    mkdir -p .update
+    local out=.update/letztes-update.log pid code=0
+    : > "$out"
+    echo "(Update läuft unabhängig von dieser Verbindung weiter; Protokoll: $(pwd)/$out)"
+    KOMPASS_DETACHED=1 setsid --wait bash scripts/update.sh "$@" < /dev/null > "$out" 2>&1 &
+    pid=$!
+    tail -n +1 -f --pid="$pid" "$out" 2>/dev/null || true
+    wait "$pid" || code=$?
+    exit "$code"
+  fi
   # Sperre: ein Symlink auf die eigene Prozessnummer – „ln -s“ legt ihn in einem Schritt an oder scheitert (flock fehlt
   # am Mac). Lebt der Prozess nicht mehr (Absturz, Neustart des Rechners), ist sie verwaist und wird übernommen.
   mkdir -p .update

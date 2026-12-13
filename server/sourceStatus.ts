@@ -24,13 +24,25 @@ interface Dated { start: string; end: string }
 export const inRange = <T extends Dated>(events: readonly T[], from: Date, to: Date): T[] =>
   events.filter((e) => Date.parse(e.end) >= +from && Date.parse(e.start) <= +to);
 
+/** Quellen (Kalender-Link: Id, Konto: `Konto-Id\nKalender-Id`), von denen seit dem Start gar kein Stand vorliegt –
+ *  ihre Termine fehlen ganz. Der Hinweis wartet dann nicht die Schonfrist ab (gleich nach einem Neustart zählte sonst
+ *  der gespeicherte „zuletzt geladen“-Zeitpunkt von vorher, und der Kalender fehlte bis zu 2 Std. unbemerkt). */
+const absent = new Set<string>();
+/** Stand liegt (wieder) vor */
+export const markLoaded = (key: string) => void absent.delete(key);
+/** Fehlt von dieser Quelle (bzw. einem Kalender dieses Kontos) gerade jeder Stand? */
+export const isAbsent = (id: string) => absent.has(id) || [...absent].some((k) => k.startsWith(`${id}\n`));
+/** Nur für Tests */
+export const resetAbsent = () => absent.clear();
+
 /** Letzter guter Stand einer Quelle, die gerade nicht antwortet. Deckt er den gefragten Zeitraum nicht ganz ab (kein Stand,
  *  oder nur das Abgleich-Fenster, gefragt ist aber z. B. ein Jahr), kommt die Quelle in `missing` – sonst fehlten ihre
  *  Termine dort still (Erinnerungen, Urlaubsplanung, Suche). `span` fehlt = der Stand gilt für jeden Zeitraum. */
 export function lastGood<T extends Dated>(
   old: { events: readonly T[]; span?: { from: number; to: number } } | undefined,
-  from: Date, to: Date, name: string, missing?: string[],
+  from: Date, to: Date, name: string, missing?: string[], key?: string,
 ): T[] {
+  if (!old && key) absent.add(key);
   if (!old || (old.span && (old.span.from > +from || old.span.to < +to))) missing?.push(name);
   return old ? inRange(old.events, from, to) : [];
 }

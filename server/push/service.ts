@@ -18,8 +18,8 @@ import { maintainTodos } from '../todoMaintenance.ts';
 import { hideUnused } from '../featureUse.ts';
 import { pruneDevices, sendToUser } from './send.ts';
 import { expiryNotices } from './expiry.ts';
-import { errorKind } from '../errorKind.ts';
-import type { ErrorKind } from '../../shared/types.ts';
+export { getCheckError, lastCheckOk, runCheck } from './round.ts';
+import { runCheck } from './round.ts';
 
 /** Frei für die Person der Aufgabe: Feiertag/Schulferien oder eigener Termin mit „schulfrei“ (für „an Schultagen“) */
 const freeFor = (day: string, memberId: string | null) => isFreeDay(day) || schoolFreeLocal(getDb().events, day, memberId);
@@ -118,28 +118,13 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
   console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }
 
-/** Scheitert die Prüfung (seit wann, zuletzt woran) – nur im Speicher; für den Hinweis am Zahnrad */
-let checkError: { since: string; message: string; kind: ErrorKind } | null = null;
-export const getCheckError = () => checkError;
-/** Eine Runde mit Buchführung: Fehler merken (sonst merkt niemand, dass jede Minute scheitert), Erfolg löscht ihn */
-export async function runCheck(check: () => Promise<unknown> = checkReminders): Promise<void> {
-  try {
-    await check();
-    checkError = null;
-  } catch (e) {
-    const message = (e as Error).message.slice(0, 200); // begrenzt: geht an alle Eltern-Logins
-    checkError = { since: checkError?.since ?? new Date().toISOString(), message, kind: errorKind(e) };
-    console.warn(`Erinnerungen: ${message}`);
-  }
-}
-
 let timer: NodeJS.Timeout | null = null;
 export function startReminders() {
   if (timer) return;
   const tick = () => {
     // nebenbei: Bereiche ausblenden, die vier Wochen niemand benutzt hat (server/featureUse.ts) – darf die Erinnerungen nicht aufhalten
     try { hideUnused(); } catch (e) { console.warn(`Ungenutztes ausblenden: ${(e as Error).message}`); }
-    return runCheck();
+    return runCheck(checkReminders);
   };
   // kurz nach jeder vollen Minute pruefen, damit „14:15“ auch um 14:15 ankommt
   const align = () => { timer = setTimeout(() => { void tick(); align(); }, 60_000 - (Date.now() % 60_000) + 2_000); };

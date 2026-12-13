@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM node:26-alpine
 WORKDIR /app
-ENV NODE_ENV=production TZ=Europe/Berlin DATA_DIR=/data PORT=8787
+ENV NODE_ENV=production TZ=Europe/Berlin DATA_DIR=/data PORT=8787 HOST=0.0.0.0
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist ./dist

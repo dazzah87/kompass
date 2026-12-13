@@ -12,4 +12,11 @@ describe('Tagesbudget', () => {
     t = Date.parse('2026-12-13T00:00:01Z');
     expect(b.take(10)).toBe(true);
   });
+  it('niedrigere Grenze für Abfragen: Befehle dürfen danach noch', () => {
+    const b = budget(10, () => 0);
+    expect(b.take(6, 8)).toBe(true);
+    expect(b.take(3, 8)).toBe(false); // Abfrage: über 8
+    expect(b.take(3)).toBe(true); // Befehl: bis 10
+    expect(b.take(2)).toBe(false);
+  });
 });

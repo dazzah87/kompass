@@ -24,22 +24,23 @@ export const keepsAlive = (method: string, path: string) => method === 'DELETE' 
 /** Eigener App-Stand (fehlt in Unit-Tests ohne Vite) */
 const OWN_TAG = typeof __APP_VERSION__ === 'string' ? appTag({ version: __APP_VERSION__, ...__APP_GIT__ }) : null;
 
+/** Jede Anfrage an die API – auch große ohne hono-Client (Fotos hochladen): PIN, Zeitlimit, App-Stand, Kontakt */
+export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
+  // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
+  // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
+  // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
+  // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
+  // eigenen Stand mitschicken: Einstellungen → Verwaltung → Zustand zeigt die Version je Gerät
+  // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
+  const headers = new Headers(init?.headers);
+  if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
+  return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
+    .then((res) => { markContact(); return res; }));
+}
+
 /** Für Ergänzungen in eigenen Dateien (z. B. `src/apiFamily.ts`), damit diese hier klein bleibt */
-export const client = hc<ApiType>('/api', {
-  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
-    // Ausstehendes Loeschen (Rueckgaengig-Frist) soll auch beim Schliessen der App ankommen. Nur dafuer:
-    // Browser erlauben zusammen hoechstens 64 KB solcher Anfragen gleichzeitig.
-    // Wand-iPad: „Nur mit Eltern-PIN“ ⇒ nach der PIN fragen und wiederholen (src/lib/pinGate.ts)
-    // jede Antwort (auch eine Fehlermeldung) heißt: Kompass-Rechner erreichbar ⇒ für „Stand von …“ merken
-    // eigenen Stand mitschicken: Einstellungen → Verwaltung → Zustand zeigt die Version je Gerät
-    // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
-    const headers = new Headers(init?.headers);
-    if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
-    return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
-      .then((res) => { markContact(); return res; }));
-  },
-});
+export const client = hc<ApiType>('/api', { fetch: apiFetch });
 
 /** Erfolgs-Antwort einer Route (Fehler-Antworten wie {error} fallen heraus) */
 type Ok<R> = R extends ClientResponse<infer T, infer S, infer _F> ? (S extends SuccessStatusCode ? T : never) : never;

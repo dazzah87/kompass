@@ -18,7 +18,9 @@ export const nextStation = (id: StationId | null | undefined): Station => STATIO
 
 export type PlayState = 'playing' | 'paused' | 'idle' | 'buffering';
 /** Ein Sonos-Raum (Gruppe) – was läuft und wie laut */
-export interface SonosRoom { id: string; name: string; state: PlayState; title: string | null; subtitle: string | null; stationId: StationId | null; volume: number | null; fixedVolume: boolean }
+export interface SonosRoom { id: string; name: string; state: PlayState; title: string | null; subtitle: string | null; stationId: StationId | null; volume: number | null; fixedVolume: boolean;
+  /** Was läuft, ließ sich für diesen Raum gerade nicht abfragen (sonst sähe es aus wie „nichts läuft“) */
+  error?: string }
 export interface SonosView { rooms: SonosRoom[]; error: string | null }
 
 export type ApplianceKind = 'washer' | 'dryer' | 'washerDryer';

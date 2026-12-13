@@ -20,6 +20,10 @@ export function gridStartHour(nowHour: number, from: number, spans: readonly (re
   return Math.max(from, Math.floor(t));
 }
 
+/** Uhrzeit auf der Wanduhr in Stunden (wie das Raster sie zeichnet) – nicht die seit Mitternacht vergangene Zeit,
+ *  die an den Tagen der Zeitumstellung eine Stunde abweicht */
+const wallHour = (d: Date) => d.getHours() + d.getMinutes() / 60;
+
 /** Beginn/Ende (Stunden) aller Termine mit Uhrzeit an den gezeigten Tagen */
 export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>[], days: Date[]): [number, number][] {
   const out: [number, number][] = [];
@@ -29,7 +33,7 @@ export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay
     for (const d of days) {
       const d0 = startOfDay(d).getTime(), d1 = addDays(startOfDay(d), 1).getTime();
       if (s.getTime() >= d1 || t.getTime() <= d0) continue;
-      out.push([s.getTime() <= d0 ? 0 : (s.getTime() - d0) / 3_600_000, t.getTime() >= d1 ? 24 : (t.getTime() - d0) / 3_600_000]);
+      out.push([s.getTime() <= d0 ? 0 : wallHour(s), t.getTime() >= d1 ? 24 : wallHour(t)]);
     }
   }
   return out;

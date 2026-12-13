@@ -60,7 +60,7 @@ export function NowPlaying({ sonosOn }: { sonosOn: boolean }) {
       <div className="home-now">
         <Cover key={p.station?.id ?? p.title ?? 'none'} s={p.station} label={p.station ? null : p.title} />
         <div className="home-now-txt">
-          <b>{p.title ?? 'Nichts läuft'}</b>
+          <b>{p.title ?? (p.unknown ? 'Unbekannt' : 'Nichts läuft')}</b>
           <span className="muted">{p.error ?? (loaded ? (p.playing ? p.subtitle ?? 'Läuft' : 'Pausiert') : 'Sender unten antippen')}</span>
         </div>
         <div className="home-ctrl">

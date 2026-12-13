@@ -31,14 +31,12 @@ Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt, die meisten übrigen
 **Entschieden am 13.12.2026 (nicht wieder vorschlagen):** Eltern-Modus am Wand-iPad bleibt offen, solange gespeichert wird; er darf dort auch das eigene Profil ändern und Kalender verbinden; die Einkaufsliste schaltet sich auch mit Erinnerungen nach vier Wochen ab. Umgesetzt: Hinweis, bevor bzw. wenn die Anmeldung eines Handys abläuft (`docs/PRODUKT.md`).
 
 **Verlässlichkeit:**
-- **Kalender fehlt nach Neustart bis zu 2 Stunden unbemerkt:** `GET /events` sagt der App nicht, dass ein Kalender gerade gar nicht geladen ist; der Hinweis wartet die Schonfrist ab. Fällt ein Konto aus, gilt ein Zeitraum außerhalb seines letzten Stands jetzt als fehlend (Erinnerungen nennen ihn, `server/sourceStatus.ts`); Suche und Urlaubsplanung zeigen das noch nicht an.
-- Speicherbedarf: die Sicherung am zweiten Ort packt alle Fotos in den Speicher; keine `MemoryMax` im Dienst. Erst bei vielen Fotos relevant.
+- Fällt ein Konto aus, gilt ein Zeitraum außerhalb seines letzten Stands als fehlend (Erinnerungen nennen ihn, `server/sourceStatus.ts`); Suche und Urlaubsplanung zeigen das noch nicht an.
+- Zurückspielen einer Sicherung lädt sie noch ganz in den Speicher (Sichern geht seit 13.12. Stück für Stück); selten und von Hand, daher bisher nicht nötig.
 
 **Sicherheit (gering, Angreifer bräuchte Zugang zum Tailnet):**
 - Anmelde-Flut (bewusst so, Schutz vor Überlast): vier gleichzeitige Anmeldungen bremsen alle anderen kurz aus (`server/credentials.ts`, `server/throttle.ts`); sechs Tailnet-Geräte mit je fünf Fehlversuchen sperren ein Konto für alle Geräte bis zu einer Stunde. Geprüft am 13.12.: wegen „gerade zu viele“ abgewiesene Versuche zählen nicht als Fehlversuch (`server/throttle.test.ts`).
-- Home: Sonos-Befehle zählen nicht gegen das Tageskontingent; gleichzeitige Abfragen mehrerer Geräte werden nicht zusammengelegt; Fehler einzelner Räume erscheinen als „nichts läuft“; Sonos zeigt unter Funktionen nie einen Fehler.
 
-**App (klein):** An den zwei Tagen der Zeitumstellung kann der Startpunkt beim Scrollen der Woche eine Stunde daneben liegen (`src/lib/gridScroll.ts`).
 
 ## Offen aus früheren Prüfungen (8.–10.12.2026)
 - **Uneinheitlich:** Die Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.

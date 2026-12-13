@@ -76,19 +76,21 @@ export function saveProblem(cause: string | null): Problem {
     detail: cause ? `${detail} Ursache: ${cause}` : `${detail} Bitte erst einmal nichts Neues eintragen und den Verwalter fragen.` };
 }
 
-export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[], now = Date.now()): Problem[] {
+/** `absent`: liegt von dieser Quelle seit dem Start gar kein Stand vor (server/sourceStatus.ts)? Dann sofort melden –
+ *  ihre Termine fehlen ganz, und „zuletzt geladen“ stammt noch von vor dem Neustart. */
+export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[], now = Date.now(), absent: (id: string) => boolean = () => false): Problem[] {
   const out: Problem[] = [];
   for (const a of accounts) {
     if (!a.lastError) continue;
     const auth = a.lastErrorKind === 'reconnect' && a.provider !== 'caldav';
-    if (!auth && since(a.lastSync, now) < ACCOUNT_STALE_MS) continue;
+    if (!auth && since(a.lastSync, now) < ACCOUNT_STALE_MS && !absent(a.id)) continue;
     out.push({
       id: `acc:${a.id}`, action: auth ? 'reconnect' : 'look', title: auth ? `${a.email}: Zugang abgelaufen` : `${a.email}: Abgleich klappt nicht`,
       detail: plain(a.lastError, a.lastErrorKind), ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),
     });
   }
   for (const c of calendars) {
-    if (!c.enabled || !c.lastError || c.provider === 'demo' || since(c.lastSync, now) < STALE_MS) continue;
+    if (!c.enabled || !c.lastError || c.provider === 'demo' || (since(c.lastSync, now) < STALE_MS && !absent(c.id))) continue;
     out.push({ id: `cal:${c.id}`, action: 'look', title: `„${c.account || c.name}“ lädt nicht`, detail: plain(c.lastError, c.lastErrorKind) });
   }
   return out;

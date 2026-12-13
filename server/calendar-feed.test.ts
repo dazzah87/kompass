@@ -20,6 +20,8 @@ vi.mock('./net.js', async (orig) => ({
 const { getEvents, invalidate, testFeed } = await import('./calendar');
 const { getDb } = await import('./store');
 const { testApp } = await import('./test-utils');
+const { problemsFor } = await import('./problems');
+const { resetAbsent } = await import('./sourceStatus');
 
 const feed = (over: Partial<CalendarSourcePrivate> = {}): CalendarSourcePrivate => ({
   id: 'f1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: 'm-3', memberIds: ['m-3'], enabled: true,
@@ -31,7 +33,7 @@ const to = new Date('2026-12-08T00:00:00Z');
 beforeEach(() => {
   testApp();
   getDb().calendars = [feed()];
-  invalidate('f1');
+  invalidate('f1'); resetAbsent();
   fail = false; calls = 0; title = 'Training'; body = null; delay = 5;
 });
 
@@ -155,5 +157,29 @@ describe('Kalender-Links', () => {
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
     expect(ev.map((e) => e.title)).toContain('Training');
     expect(getDb().calendars[0]!.lastError).toBeNull();
+  });
+
+  it('nach einem Neustart: Link lädt nicht ⇒ Hinweis sofort (nicht erst nach 2 Std.); klappt es wieder ⇒ weg', async () => {
+    getDb().calendars = [feed({ lastSync: new Date().toISOString() })]; // „zuletzt geladen“ von vor dem Neustart
+    fail = true;
+    const missing: string[] = [];
+    await getEvents(from, to, missing);
+    expect(missing).toEqual(['schule.ics']);
+    expect((await problemsFor(false)).map((p) => p.id)).toContain('cal:f1');
+    fail = false; invalidate('f1');
+    await getEvents(from, to);
+    expect((await problemsFor(false)).map((p) => p.id)).not.toContain('cal:f1');
+  });
+
+  it('alter Stand vorhanden, Link fällt kurz aus ⇒ noch kein Hinweis (Schonfrist)', async () => {
+    await getEvents(from, to);
+    fail = true;
+    const later = Date.now() + 6 * 60_000; // Zwischenstand abgelaufen ⇒ neuer Abruf im Hintergrund, alter Stand bleibt
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    await getEvents(from, to);
+    await new Promise((r) => setTimeout(r, 30));
+    clock.mockRestore();
+    expect(getDb().calendars[0]!.lastError).toBeTruthy();
+    expect((await problemsFor(false)).map((p) => p.id)).not.toContain('cal:f1');
   });
 });

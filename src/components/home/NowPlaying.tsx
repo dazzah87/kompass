@@ -45,7 +45,9 @@ export function NowPlaying() {
         <Cover key={p.station?.id ?? p.title ?? 'none'} s={p.station} label={p.station ? null : p.title} />
         <div className="home-now-txt">
           <b>{p.title ?? 'Nichts läuft'}</b>
-          <span className="muted">{(loaded ? (p.playing ? p.subtitle ?? 'Läuft' : 'Pausiert') : 'Sender unten antippen')}</span>
+          {p.onAir
+            ? <span className="home-onair">{p.onAir.artist && <>{p.onAir.artist} – </>}{p.onAir.title}</span>
+            : <span className="muted">{loaded ? (p.playing ? p.subtitle ?? 'Läuft' : 'Pausiert') : 'Sender unten antippen'}</span>}
         </div>
         <div className="home-ctrl">
           <button type="button" className="btn ghost icon" onClick={p.stop} disabled={!loaded} aria-label="Stopp"><Square size={20} /></button>

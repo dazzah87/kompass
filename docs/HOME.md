@@ -1,8 +1,21 @@
-# Bereich „HomeKit“: Radio und AirPlay
+# Bereich „HomeKit“: Radio, AirPlay und „Heute“
 
 „HomeKit“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **HomeKit**. Das Radio (rbb24 Inforadio,
 radioeins, JAM FM, 94,3 rs2) spielt sofort auf dem Gerät, auf dem man es antippt – dafür braucht es keine Verbindung
 und keine Zugangsdaten.
+
+## Läuft gerade
+
+Schickt der Sender Interpret und Titel im Stream mit (ICY-Angaben), steht beides unter dem Sendernamen. Der Browser kommt an
+diese Angaben nicht heran, deshalb fragt der Kompass-Rechner: Er öffnet den Stream kurz, liest bis zur ersten Angabe und
+schließt ihn wieder (höchstens alle 20 s je Sender, nur solange irgendwo dieser Sender läuft). Sagt der Sender nichts
+(Wortbeiträge, Nachrichten) oder nur seinen Namen, bleibt die Zeile leer.
+
+## Heute
+
+Neben der Musik (am iPhone darunter) steht, was heute ansteht: Wetter (wenn eingeschaltet), Ganztägiges wie Feiertage und
+Geburtstage, was gerade läuft und die nächsten Termine, dazu offene Aufgaben (wenn Aufgaben eingeschaltet sind). Nur zum
+Ansehen; Termine bearbeitet man im Kalender.
 
 ## AirPlay
 

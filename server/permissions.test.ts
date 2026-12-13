@@ -98,6 +98,7 @@ const ROUTES: Record<string, Level> = {
   'POST /api/pin/lock': 'any',
   'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
   'GET /api/home/logo/:id': 'any', // Bereich „HomeKit“ – nur, wenn eingeschaltet (sonst 404)
+  'GET /api/home/onair/:id': 'any',
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
   'POST /api/cookidoo/connect': 'manage',
   'POST /api/cookidoo/sync': 'manage',

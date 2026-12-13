@@ -56,7 +56,12 @@ test.describe('Home', () => {
     await page.getByRole('link', { name: 'Einstellungen → HomeKit' }).click();
     await expect(page.locator('.tab.on')).toContainText('Funktionen');
     await expect(page.locator('#home-settings')).toBeInViewport();
-    await expect(page.getByText('Auf dem Kompass-Rechner noch nicht eingerichtet').first()).toBeVisible();
+    await expect(page.getByText('Noch nicht eingerichtet').first()).toBeVisible();
+    // statt eines grauen „Verbinden“: Link zur Anleitung des jeweiligen Abschnitts
+    await expect(page.locator('#home-settings').getByRole('button', { name: 'Verbinden' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Anleitung Sonos' })).toHaveAttribute('href', /docs\/HOME\.md#sonos$/);
+    await expect(page.getByRole('link', { name: 'Anleitung Home Connect' })).toHaveAttribute('href', /#home-connect-bosch-siemens$/);
+    if (SHOTS) await page.locator('#home-settings').screenshot({ path: `${SHOTS}/einstellung-anleitung.png` });
     await expect(page).toHaveURL(/#\/settings$/);
   });
 

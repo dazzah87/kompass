@@ -33,7 +33,7 @@ export const geoRoutes = new Hono<Env>()
     if (!getDb().settings.calendar.map) return c.json({ error: 'Karte ist aus' }, 404);
     const [z, x, y] = [Number(c.req.param('z')), Number(c.req.param('x')), Number(c.req.param('y'))];
     try {
-      const t = await tile(z, x, y);
+      const t = await tile(z, x, y, c.get('user').id);
       if (!t) return bad(c, 'Ungültige Kachel');
       return c.body(new Uint8Array(t.data), 200, { 'Content-Type': t.type, 'Cache-Control': 'private, max-age=604800' });
     } catch (e) {

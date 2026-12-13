@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../shared/types.ts';
 import { notify } from '../bus.ts';
 import { getDb } from '../store.ts';
-import { inRange, lastGood, noteStatus } from '../sourceStatus.ts';
+import { inRange, lastGood, markLoaded, noteStatus } from '../sourceStatus.ts';
 import { errorText, isNetworkError, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { toCalendarEvent } from './toEvent.ts';
@@ -86,6 +86,7 @@ export async function remoteEvents(from: Date, to: Date, missing?: string[]): Pr
     const lists = await Promise.all(acc.calendars.filter((c) => c.enabled).map(async (cal) => {
       try {
         const entry = await load(acc, cal.id, from, to);
+        markLoaded(key(acc.id, cal.id));
         if (!entry.fresh) allFresh = false;
         problem ??= entry.problem;
         return inRange(entry.events, from, to).map((e) => toCalendarEvent(acc, cal.id, e));
@@ -95,7 +96,7 @@ export async function remoteEvents(from: Date, to: Date, missing?: string[]): Pr
         // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
         const old = cache.get(key(acc.id, cal.id));
         const span = old && { from: old.from, to: old.to };
-        return lastGood(old && { events: old.events, span }, from, to, `${acc.email} (${cal.name})`, missing).map((x) => toCalendarEvent(acc, cal.id, x));
+        return lastGood(old && { events: old.events, span }, from, to, `${acc.email} (${cal.name})`, missing, key(acc.id, cal.id)).map((x) => toCalendarEvent(acc, cal.id, x));
       }
     }));
     if (error || problem || (acc.lastError && allFresh)) setStatus(acc, error ?? (problem ? new SyncError(problem) : null));
@@ -124,6 +125,7 @@ export async function pollOnce(): Promise<boolean> {
       const before = pollHash.get(k);
       try {
         const entry = await load(acc, cal.id, from, to, true);
+        markLoaded(k);
         pollHash.set(k, entry.hash);
         problem ??= entry.problem;
         if (before !== undefined && before !== entry.hash) {

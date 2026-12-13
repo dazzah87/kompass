@@ -88,6 +88,28 @@ describe('Prüfung scheitert', () => {
     warn.mockRestore();
   });
 
+  it('hängende Runde: Zeitlimit meldet sie, keine zweite Runde daneben, danach geht es weiter; /api/health zeigt die letzte geklappte', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await runCheck(async () => 0);
+    const okAt = (await t.call('GET', '/health')).json.remindersAt;
+    expect(okAt).toBeTruthy();
+    let release = () => {};
+    const hung = new Promise<void>((done) => { release = done; });
+    await runCheck(() => hung, 20);
+    expect(getCheckError()?.message).toMatch(/länger als/);
+    let second = 0;
+    await runCheck(async () => { second++; });
+    expect(second).toBe(0); // vorige Runde läuft noch
+    expect(getCheckError()?.message).toMatch(/hängt noch/);
+    expect((await t.call('GET', '/health')).json.remindersAt).toBe(okAt);
+    release();
+    await hung; await new Promise((r) => setTimeout(r, 0));
+    await runCheck(async () => { second++; });
+    expect(second).toBe(1);
+    expect(getCheckError()).toBeNull();
+    warn.mockRestore();
+  });
+
   it('Wochenvorschau: scheitert das Laden der Woche, holt die nächste Runde sie nach (statt sie zu verlieren)', async () => {
     getDb().pushSubs = []; resetPushFailures();
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });

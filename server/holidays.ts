@@ -59,8 +59,13 @@ export function refreshHolidays(force = false): Promise<boolean> {
       w.publicRegion ? fetchJson('PublicHolidays', { validFrom: from, validTo: to }) : Promise.resolve([]),
       ...w.schoolRegions.map((r) => fetchJson('SchoolHolidays', { validFrom: from, validTo: to, subdivisionCode: `DE-${r}` })),
     ]);
-    const school = mergeSchool(w.schoolRegions.map((r, i) => [r, parseOpenHolidays(schools[i], 'school', r)]));
-    const items = [...(w.publicRegion ? parseOpenHolidays(pub, 'public', w.publicRegion) : []), ...school];
+    const perRegion = w.schoolRegions.map((r, i): [Region, HolidayItem[]] => [r, parseOpenHolidays(schools[i], 'school', r)]);
+    const publicItems = w.publicRegion ? parseOpenHolidays(pub, 'public', w.publicRegion) : [];
+    // Drei Jahre ohne einen einzigen Ferientag gibt es nicht: leere Antwort = Störung beim Anbieter. Dann den alten Stand
+    // behalten und melden, statt alle Schulferien still zu löschen (Erinnerungen „an Schultagen“, Pausen in den Ferien)
+    const empty = [...perRegion.filter(([, list]) => !list.length).map(([r]) => `Schulferien ${r}`), ...(w.publicRegion && !publicItems.length ? [`Feiertage ${w.publicRegion}`] : [])];
+    if (empty.length) throw new Error(`OpenHolidays lieferte keine Einträge (${empty.join(', ')}) – der bisherige Stand bleibt`);
+    const items = [...publicItems, ...mergeSchool(perRegion)];
     const changed = !c || keyOf(c) !== key || JSON.stringify(c.items) !== JSON.stringify(items);
     getDb().holidayCache = { ...w, fetchedAt: nowIso(), from, to, items };
     save(...(changed ? (['events'] as const) : []));

@@ -30,6 +30,18 @@ describe('findProblems', () => {
   });
 });
 
+describe('findProblems gleich nach einem Neustart', () => {
+  it('fehlt von der Quelle jeder Stand, wird trotz frischem „zuletzt geladen“ sofort gemeldet', () => {
+    const absent = (id: string) => id === 'c1' || id === 'a1';
+    expect(findProblems([cal({ lastError: 'Zeitüberschreitung' })], [], now, absent)).toMatchObject([{ id: 'cal:c1' }]);
+    expect(findProblems([], [acc({ lastError: 'x' })], now, absent)).toMatchObject([{ id: 'acc:a1' }]);
+    // Gegenprobe: ein alter Stand liegt vor ⇒ weiter Schonfrist
+    expect(findProblems([cal({ lastError: 'Zeitüberschreitung' })], [acc({ lastError: 'x' })], now, () => false)).toEqual([]);
+    // ohne Fehler kein Hinweis, auch wenn noch nichts geladen ist
+    expect(findProblems([cal({})], [acc({})], now, () => true)).toEqual([]);
+  });
+});
+
 describe('plain', () => {
   it('übersetzt nach dem gespeicherten Grund, nicht nach dem Text', () => {
     expect(plain('Kalender-Server antwortet mit HTTP 404', 'notFound')).toMatch(/^Adresse nicht gefunden/);

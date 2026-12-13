@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **HomeKit, „Läuft gerade“ und „Heute“:** Beim Radio stehen Interpret und Titel des laufenden Songs unter dem Sender, wenn der Sender sie mitschickt (der Kompass-Rechner liest sie aus dem Stream). Neben der Musik zeigt die Karte „Heute“ Wetter, Ganztägiges, was gerade läuft, die nächsten Termine und offene Aufgaben – nur zum Ansehen.
 - **HomeKit nur noch Radio und AirPlay:** Sonos und Home Connect (Waschmaschine, Trockner) sind wieder entfernt – samt Raumwahl, Haushalt-Karte und Einstellungskarte. Gespeicherte Verbindungen werden beim Update gelöscht. Das Radio spielt weiter auf dem Gerät, in Safari per AirPlay auf Boxen (auch Sonos mit AirPlay 2). Die Zeilen `SONOS_*` und `HOMECONNECT_*` in `.env` werden nicht mehr gebraucht.
 - **Verlässlicher Betrieb (Code-Review):**
   - **Zwei Kompass auf denselben Daten:** Der zweite startet nicht mehr. Bisher überschrieben sich zwei Dienste gegenseitig `db.json` (z. B. wenn der alte Mac-Dienst wiederkommt). Eine Sperrdatei `data/.lock` verhindert das. Eine Sperre von einem Absturz wird erkannt und übernommen.

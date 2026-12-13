@@ -24,9 +24,14 @@ export const cookidooRoutes = new Hono<Env>()
     if (!password || password.length > 200) return bad(c, 'Bitte das Cookidoo-Passwort angeben');
     try {
       const secret = await login(mail, password);
-      getDb().cookidoo = { link: { secret, email: mail, connectedAt: nowIso() }, items: {} };
+      const db = getDb();
+      // Gleiches Konto neu verbunden (Anmeldung abgelaufen): Verknüpfungen und abgeglichenen Stand behalten. Sonst neu
+      // anfangen – dann auch ohne alte Verknüpfungen, die ohne Stand jeden Eintrag doppelt anlegen ließen.
+      const same = db.cookidoo.link?.email.toLowerCase() === mail.toLowerCase();
+      if (!same) for (const t of db.todos) delete t.cookidoo;
+      db.cookidoo = { link: { secret, email: mail, connectedAt: nowIso() }, items: same ? db.cookidoo.items : {} };
       resetCookidoo();
-      save();
+      save('todos');
     } catch (e) { return fail(c, e); }
     await syncCookidoo(); // gleich abgleichen: die App zeigt danach Ergebnis oder Fehler
     return c.json(cookidooStatus());

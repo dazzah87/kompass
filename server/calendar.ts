@@ -17,7 +17,8 @@ import { remoteEvents } from './sync/service.ts';
 import { feedEventsChecked, parseIcs, READ_PROBLEMS, type ParsedIcs } from './ical.ts';
 import { cleanText } from '../shared/text.ts';
 import { fetchIcs } from './net.ts';
-import { getDb, nowIso, save, saveLater } from './store.ts';
+import { getDb } from './store.ts';
+import { lastGood, noteStatus } from './sourceStatus.ts';
 
 const TTL_MS = 5 * 60 * 1000;
 
@@ -31,14 +32,7 @@ const inflight = new Map<string, Promise<CacheEntry | undefined>>();
 const flagged = new WeakSet<CacheEntry>();
 
 /** kind: Grund der Störung (server/errorKind.ts); Lesefehler des Inhalts sind 'other' */
-function setStatus(src: CalendarSourcePrivate, error: string | null, kind: ErrorKind | null = error ? 'other' : null) {
-  const changed = src.lastError !== error || src.lastErrorKind !== kind;
-  src.lastError = error;
-  src.lastErrorKind = kind;
-  if (!error) src.lastSync = nowIso();
-  // Nur ein Wechsel (Fehler ⇄ ok) wird sofort gespeichert und gemeldet; die reine Uhrzeit „zuletzt geladen“ später
-  if (changed) save('calendars'); else saveLater();
-}
+const setStatus = (src: CalendarSourcePrivate, error: string | null, kind: ErrorKind = 'other') => void noteStatus(src, error, kind);
 
 async function load(src: CalendarSourcePrivate): Promise<CacheEntry | undefined> {
   const hit = cache.get(src.id);
@@ -107,7 +101,7 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
     if (src.provider === 'demo') return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
     try {
       const entry = await load(src);
-      if (!entry) { missing?.push(src.account || src.name); return []; }
+      if (!entry) return lastGood(undefined, from, to, src.account || src.name, missing);
       const { events, problem } = feedEventsChecked(src, entry, from, to);
       // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
       // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf

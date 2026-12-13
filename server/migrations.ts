@@ -161,9 +161,18 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Bereiche in der Leiste sortierbar (settings.navOrder, normalizeSettings: Standard-Reihenfolge wie bisher).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Reihenfolge still verwerfen).
   58: () => {},
+  // Platzhalter der Ersteinrichtung (Member.placeholder): nur unberührte Personen aus seed() markieren – gleiche Id, gleicher
+  // Name, kein Symbol, Foto, Geburtsdatum, keine Verwandten-Markierung und kein Login dazu. Alles andere bleibt, wie es ist.
+  59: (db) => {
+    const linked = new Set((Array.isArray(db.users) ? db.users : []).map((u) => u?.memberId));
+    for (const m of Array.isArray(db.members) ? db.members : []) {
+      const n = /^m-([123])$/.exec(m?.id ?? '')?.[1];
+      if (n && m.name === `Nutzer ${n}` && !m.emoji && !m.photo && !m.birthday && !m.relative && !linked.has(m.id)) m.placeholder = true;
+    }
+  },
   // Einkaufsliste ⇄ Cookidoo: Verbindung db.cookidoo (unten leer angelegt) und Todo.cookidoo (optional). Die höhere
   // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
-  59: () => {},
+  60: () => {},
 };
 
 export function migrate(raw: Old): Db {

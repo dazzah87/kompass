@@ -430,6 +430,20 @@ describe('migrate v20 -> v21', () => {
     expect(db.settings.display.quiet).toEqual({ from: 21, to: 7 });
   });
 
+  it('v59 → 60: nur unberührte Personen der Ersteinrichtung werden Platzhalter', () => {
+    const old = { ...seed(), version: 59 } as unknown as Db;
+    old.members = [
+      { id: 'm-1', name: 'Nutzer 1', color: '#94cafe', emoji: '' },
+      { id: 'm-2', name: 'Nutzer 2', color: '#80d6d0', emoji: '' }, // hat einen Login
+      { id: 'm-3', name: 'Kind', color: '#fbd46d', emoji: '' }, // umbenannt
+      { id: 'x9', name: 'Nutzer 1', color: '#fbd46d', emoji: '' }, // selbst angelegt
+    ];
+    old.users = [{ id: 'u1', username: 'nutzer2', displayName: 'Nutzer 2', role: 'admin', memberId: 'm-2' } as Db['users'][number]];
+    const db = migrate(old as unknown as Record<string, unknown>);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.members.map((m) => !!m.placeholder)).toEqual([true, false, false, false]);
+  });
+
   it('v58 → 59: Leiste in der bisherigen Reihenfolge, Schalter bleiben', () => {
     const old = { ...seed(), version: 58 } as Record<string, unknown>;
     delete (old.settings as Record<string, unknown>).navOrder;
@@ -440,8 +454,8 @@ describe('migrate v20 -> v21', () => {
     expect(db.settings.features.home).toBe(true);
   });
 
-  it('v59 → 60: Cookidoo anfangs nicht verbunden, Einkaufsliste bleibt', () => {
-    const old = { ...seed(), version: 59 } as Record<string, unknown>;
+  it('v60 → 61: Cookidoo anfangs nicht verbunden, Einkaufsliste bleibt', () => {
+    const old = { ...seed(), version: 60 } as Record<string, unknown>;
     delete old.cookidoo;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);

@@ -40,13 +40,18 @@ describe.each(['light', 'dark'])('Thema %s', (theme) => {
 describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
   const t = tokens(theme);
   const alpha = Number(/--evening-a:\s*([\d.]+)/.exec(block(`[data-theme='${theme}']`))?.[1] ?? /--evening-a:\s*([\d.]+)/.exec(block(':root {'))?.[1]);
+  const muted = /--muted:\s*(#[0-9a-f]{6})/.exec(block(`[data-theme='${theme}']:where([data-evening])`))?.[1] ?? t['--muted']!;
   const dim = (hex: string) => `#${[1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha) + [70, 32, 0][k]! * alpha).toString(16).padStart(2, '0')).join('')}`;
-  it('Stärke gesetzt', () => expect(alpha).toBeGreaterThan(0));
+  it.runIf(theme === 'light')('Stärke gesetzt', () => expect(alpha).toBeGreaterThan(0));
+  it.runIf(theme === 'dark')('im Dunkeln kein Schleier (das Design ist schon gedämpft)', () => expect(alpha).toBe(0));
   it('Haupttext unter dem Schleier ≥ 4,5:1', () => {
     for (const bg of ['--app', '--soft', '--soft-2']) expect(ratio(dim(t['--text']!), dim(t[bg]!)), bg).toBeGreaterThanOrEqual(4.5);
   });
-  it.runIf(theme === 'dark')('im Dunkeln auch Grautext auf dem Blatt ≥ 4,5:1', () => {
-    expect(ratio(dim(t['--muted']!), dim(t['--app']!))).toBeGreaterThanOrEqual(4.5);
+  it('Grautext (abends) unter dem Schleier ≥ 4,5:1 auf allen Flächen', () => {
+    for (const bg of ['--app', '--soft', '--soft-2']) expect(ratio(dim(muted), dim(t[bg]!)), bg).toBeGreaterThanOrEqual(4.5);
+  });
+  it('Beschriftung der Leiste unter dem Schleier ≥ 4,5:1', () => {
+    expect(ratio(dim(t['--side-text']!), dim(t['--side']!))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

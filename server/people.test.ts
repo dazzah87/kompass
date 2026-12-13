@@ -48,3 +48,20 @@ describe('isKid / kidIds', () => {
   });
 
 });
+
+describe('Platzhalter der Ersteinrichtung', () => {
+  it('neue Einrichtung: keine Kinder, bis jemand eine Person bearbeitet oder ein Elternteil verknüpft', async () => {
+    const t = testApp();
+    const ids = () => [...kidIds()].sort();
+    expect(getDb().members.every((m) => m.placeholder)).toBe(true);
+    expect(ids()).toEqual([]);
+    const admin = await t.setupAdmin({ member: null });
+    expect(ids()).toEqual([]); // Verwalter ohne Person: Platzhalter bleiben keine Kinder
+    const r = await t.call('PATCH', '/members/m-3', { cookie: admin, body: { name: 'Kind' } });
+    expect(r.status).toBe(200);
+    expect(r.json.placeholder).toBeUndefined();
+    expect(ids()).toEqual(['m-3']);
+    parentLogin('m-2');
+    expect(ids()).toEqual(['m-1', 'm-3']);
+  });
+});

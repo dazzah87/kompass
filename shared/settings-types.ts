@@ -1,6 +1,7 @@
 // Familienweite Einstellungen: Aufbau und Standardwerte. Prüfen und Zusammenführen: shared/settings.ts.
 import type { FeatureUse } from './featureUse.ts';
 import type { Region } from './holidays.ts';
+import { NAV_FEATURES, type NavFeature } from './navOrder.ts';
 import { DEFAULT_ROUTINES, type Routine } from './routines.ts';
 import type { WeekGoal } from './weekGoal.ts';
 
@@ -54,6 +55,8 @@ export interface Settings {
    *  chores = Aufgaben (mit „Mein Tag“), lists = Listen (To-Do, Einkauf) – aus ⇒ Einträge bleiben gespeichert, nur unsichtbar
    *  und ohne Erinnerung (shared/features.ts). Der Kalender ist immer an. */
   features: { weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean; chores: boolean; lists: boolean; home: boolean };
+  /** Reihenfolge der Bereiche in der Leiste unter dem Kalender (immer alle, auch ausgeschaltete; shared/navOrder.ts) */
+  navOrder: NavFeature[];
   /** Von Kompass ausgeblendet, weil vier Wochen niemand den Bereich benutzt hat (Tag YYYY-MM-DD; shared/featureUse.ts).
    *  Nur der Server setzt Einträge; Wiedereinschalten entfernt sie. */
   autoHidden: FeatureUse;
@@ -75,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } },
   todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} },
   features: { weather: false, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true, home: false },
+  navOrder: [...NAV_FEATURES],
   autoHidden: {},
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },
   wall: { kidsCreate: false },

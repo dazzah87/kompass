@@ -5,13 +5,10 @@ import { useSaveSettings } from '../../hooks';
 import { searchPlaces, type Geo } from '../../lib/weather';
 import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
+import { FeatureList } from './FeatureList';
 import { HomeSettings } from './HomeSettings';
 
-/** Zusatz, wenn Kompass den Bereich ausgeblendet hat (vier Wochen ungenutzt, shared/featureUse.ts) */
-const withHidden = (hint: string, day: string | undefined) =>
-  day ? `${hint} · Ausgeblendet am ${Number(day.slice(8))}.${Number(day.slice(5, 7))}., weil ihn vier Wochen niemand benutzt hat` : hint;
-
-/** Reiter „Funktionen“: welche Bereiche es gibt, dazu das Wetter (Familienname: Reiter „Familie“; Uhr, Rueckkehr: Reiter „Anzeige“)
+/** Reiter „Funktionen“: welche Bereiche es gibt und ihre Reihenfolge (FeatureList.tsx), dazu das Wetter (Familienname: Reiter „Familie“; Uhr, Rueckkehr: Reiter „Anzeige“)
  *  Wetter: Schalter in der eigenen Karte, Einheit und Ort nur, wenn an.
  *  Jede Aenderung wird sofort gespeichert. */
 export function FeaturesSettings() {
@@ -23,15 +20,7 @@ export function FeaturesSettings() {
 
   return (
     <>
-      <Card title="Funktionen" hint="Was es in Kompass gibt. Der Kalender ist immer da. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert. Was vier Wochen niemand öffnet, schaltet Kompass von selbst aus.">
-        <SetRow title="Aufgaben" hint={s.features.chores ? 'Die Tafel mit einer Spalte je Person, dazu „Mein Tag“ für die Kinder' : 'Aus – Aufgaben bleiben gespeichert, ohne Erinnerung; „Mein Tag“ ist mit aus'}><Switch on={s.features.chores} onChange={(v) => save.mutate({ features: { chores: v } })} label="Aufgaben" /></SetRow>
-        <SetRow title="Listen" hint={s.features.lists ? 'To-Do und Einkauf – Dinge, die nicht an einer Person hängen' : 'Aus – Einträge bleiben gespeichert, ohne Erinnerung'}><Switch on={s.features.lists} onChange={(v) => save.mutate({ features: { lists: v } })} label="Listen" /></SetRow>
-        {s.features.lists && <SetRow title="Einkaufsliste" hint={withHidden("Eigene Liste unter „Listen“ – was schon draufsteht, kommt nicht doppelt drauf", s.autoHidden.shopping)}><Switch on={s.features.shopping} onChange={(v) => save.mutate({ features: { shopping: v } })} label="Einkaufsliste" /></SetRow>}
-        <SetRow title="Stundenplan" hint={withHidden("Schulstunden der Kinder als eigener Bereich in der Leiste", s.autoHidden.school)}><Switch on={s.features.school} onChange={(v) => save.mutate({ features: { school: v } })} label="Stundenplan" /></SetRow>
-        <SetRow title="Wichtige Nummern" hint={withHidden("Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort", s.autoHidden.contacts)}><Switch on={s.features.contacts} onChange={(v) => save.mutate({ features: { contacts: v } })} label="Wichtige Nummern" /></SetRow>
-        <SetRow title="Urlaubsansicht" hint={withHidden("Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen", s.autoHidden.vacation)}><Switch on={s.features.vacation} onChange={(v) => save.mutate({ features: { vacation: v } })} label="Urlaubsansicht" /></SetRow>
-        <SetRow title="HomeKit" hint="Musik (Sonos, Radio) steuern und sehen, wie lange Waschmaschine und Trockner noch laufen"><Switch on={s.features.home} onChange={(v) => save.mutate({ features: { home: v } })} label="HomeKit" /></SetRow>
-      </Card>
+      <FeatureList />
 
       {s.features.home && <HomeSettings />}
 

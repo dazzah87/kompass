@@ -17,9 +17,18 @@ test.describe('Feinschliff', () => {
     await body.evaluate((el) => { el.scrollTop = el.scrollHeight; });
     const hint = page.locator('.tg-earlier button');
     await expect(hint).toContainText('früher');
+    expect(await hint.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2), 'Pille (Kreis & Kante)').toBe(true);
     await hint.click();
     await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(hint).toHaveCount(0); // ganz oben: nichts mehr verborgen (Gegenprobe)
+  });
+
+  test('Schalter sind Pillen wie alles zum Antippen (Formstil „Kreis & Kante“)', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/settings');
+    const sw = page.locator('.switch').first();
+    await expect(sw).toBeVisible();
+    expect(await sw.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2)).toBe(true);
   });
 
   test('Schule: am Sonntag die kommende Woche, zurückblättern geht', async ({ page }) => {

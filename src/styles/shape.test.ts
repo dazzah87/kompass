@@ -1,0 +1,17 @@
+// Formstil „Kreis & Kante“ (theme.css): alles zum Antippen ist Pille oder Kreis – auch Schalter, „↑ früher“ und die Kalender-Wahl im Termin.
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const dir = new URL('./', import.meta.url);
+const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+/** Rundung der ersten Regel, deren Auswahl genau so lautet */
+const radius = (selector: string) => {
+  const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) => (m[1] ?? '').trim() === selector);
+  return /border-radius:\s*([^;]+)/.exec(rule?.[2] ?? '')?.[1]?.trim();
+};
+
+describe('Formstil „Kreis & Kante“', () => {
+  it.each(['.switch', '.tg-earlier button', '.targets .chip-btn', '.btn', '.seg button', '.icon-btn'])('%s ist eine Pille', (sel) => {
+    expect(radius(sel)).toBe('var(--radius-pill)');
+  });
+});

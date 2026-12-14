@@ -1,5 +1,5 @@
 /* Wichtige Nummern und Belohnungen. Notfall in Messing (Rot bleibt für Heute/Jetzt). */
-.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--muted); flex: none; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--muted); flex: none; }
 
 /* Nummern */
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-lg); padding-bottom: var(--space-lg); }
@@ -33,7 +33,7 @@
 .ct-cats { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .ct-cats .chip-btn { height: 44px; display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .ct-count { font-variant-numeric: tabular-nums; font-weight: var(--fw-heavy); }
-.ct-search { display: flex; margin: var(--space-xs) var(--space-xs) var(--space-sm); align-items: center; gap: var(--space-xs); padding-left: var(--space-md); background: var(--app); border-radius: var(--radius-lg); color: var(--muted); }
+.ct-search { display: flex; margin: var(--space-xs) var(--space-xs) var(--space-sm); align-items: center; gap: var(--space-xs); padding-left: var(--space-md); background: var(--app); border-radius: var(--radius-pill); color: var(--muted); }
 .ct-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; padding: 0; box-shadow: none; }
 .ct-none { padding: var(--space-lg) var(--space-md); }
 .ct-kinds { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
@@ -140,11 +140,11 @@
 .pin-dots span.req { border-color: var(--muted); }
 .pin-dots span.on { background: var(--primary); border-color: var(--primary); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 300px; margin: 0 auto; }
-.pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
+.pin-pad button { height: 64px; border-radius: var(--radius-pill); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
 .pin-pad .pin-del { color: var(--muted); }
 .pin-pad .pin-ok { background: var(--primary); color: var(--on-primary); font-size: var(--fs-lg); }
 .pin-pad .pin-ok:disabled { opacity: 0.35; }
-.parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .parent-chip.on { background: var(--brass); color: var(--on-brass); }
 .pin-in { width: 140px; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
 .pin-in::placeholder { letter-spacing: 0; }

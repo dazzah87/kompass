@@ -160,4 +160,4 @@ unter dem Konto des Maintainers; einige tragen zusätzlich „Claude“ als Comm
 
 ## Lizenz
 
-[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org), Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Schrift [Nunito](https://github.com/googlefonts/nunito) unter der SIL Open Font License (`src/styles/fonts/OFL-Nunito.txt`), liegt der App bei.
+[MIT](LICENSE) © dazzah87. Ohne Tracking. Wetter von [Open-Meteo](https://open-meteo.com), Ferien von [OpenHolidays](https://www.openholidaysapi.org), Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Schriften [Inter](https://github.com/rsms/inter) (`src/styles/fonts/OFL-Inter.txt`) und [Nunito](https://github.com/googlefonts/nunito) (`src/styles/fonts/OFL-Nunito.txt`) unter der SIL Open Font License, liegen der App bei.

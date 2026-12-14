@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
 import { resetPlex } from '../plex/library.ts';
@@ -11,29 +11,72 @@ const TOKEN = 'abcDEF123-geheim';
 const URL_ = 'http://127.0.0.1:32400';
 const P = 'http:\\/\\/127\\.0\\.0\\.1:32400';
 const audio = Buffer.from('ID3-fake-flac-0123456789');
-const track = { type: 'track', ratingKey: '41', title: 'Lied', grandparentTitle: 'Band', parentTitle: 'Album', parentThumb: '/library/metadata/40/thumb/1', Media: [{ Part: [{ key: '/library/parts/9/1/file.flac', container: 'flac' }] }] };
+const track = {
+  type: 'track',
+  ratingKey: '41',
+  title: 'Lied',
+  grandparentTitle: 'Band',
+  parentTitle: 'Album',
+  parentThumb: '/library/metadata/40/thumb/1',
+  Media: [{ Part: [{ key: '/library/parts/9/1/file.flac', container: 'flac' }] }],
+};
 const album = { type: 'album', ratingKey: '40', title: 'Album', parentTitle: 'Band', thumb: '/library/metadata/40/thumb/1' };
 const authed = (s: Seen, body: () => Response) => (s.headers['x-plex-token'] === TOKEN ? body() : new Response('', { status: 401 }));
 
 /** Plex-Server zum Nachstellen: Bibliothek, Alben, Titel, Suche, Cover, Datei mit Range */
-const plex = () => fakeFetch([
-  [new RegExp(`GET ${P}/library/sections$`), (s) => authed(s, () => ok({ MediaContainer: { Directory: [{ type: 'artist', key: '4' }] } }))],
-  [new RegExp(`GET ${P}/library/sections/4/all\\?type=9`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
-  [new RegExp(`GET ${P}/library/metadata/40$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
-  [new RegExp(`GET ${P}/library/metadata/40/children$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
-  [new RegExp(`GET ${P}/library/metadata/41$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
-  [new RegExp(`GET ${P}/hubs/search\\?`), (s) => authed(s, () => ok({ MediaContainer: { Hub: [{ type: 'album', Metadata: [album] }, { type: 'track', Metadata: [track] }] } }))],
-  [new RegExp(`GET ${P}/photo/:/transcode\\?`), (s) => authed(s, () => new Response(Buffer.from('89504e47', 'hex'), { headers: { 'content-type': 'image/png' } }))],
-  [new RegExp(`GET ${P}/library/parts/9/1/file\\.flac$`), (s) => authed(s, () => (s.headers.range === 'bytes=4-7'
-    ? new Response(audio.subarray(4, 8), { status: 206, headers: { 'content-type': 'audio/flac', 'content-range': `bytes 4-7/${audio.length}`, 'content-length': '4' } })
-    : s.headers.range === 'bytes=999-' ? new Response('', { status: 416, headers: { 'content-range': `bytes */${audio.length}` } })
-    : new Response(audio, { headers: { 'content-type': 'audio/flac', 'content-length': String(audio.length) } })))],
-]);
+const plex = () =>
+  fakeFetch([
+    [
+      new RegExp(`GET ${P}/library/sections$`),
+      (s) => authed(s, () => ok({ MediaContainer: { Directory: [{ type: 'artist', key: '4' }] } })),
+    ],
+    [new RegExp(`GET ${P}/library/sections/4/all\\?type=9`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
+    [new RegExp(`GET ${P}/library/metadata/40$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
+    [new RegExp(`GET ${P}/library/metadata/40/children$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
+    [new RegExp(`GET ${P}/library/metadata/41$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
+    [
+      new RegExp(`GET ${P}/hubs/search\\?`),
+      (s) =>
+        authed(s, () =>
+          ok({
+            MediaContainer: {
+              Hub: [
+                { type: 'album', Metadata: [album] },
+                { type: 'track', Metadata: [track] },
+              ],
+            },
+          }),
+        ),
+    ],
+    [
+      new RegExp(`GET ${P}/photo/:/transcode\\?`),
+      (s) => authed(s, () => new Response(Buffer.from('89504e47', 'hex'), { headers: { 'content-type': 'image/png' } })),
+    ],
+    [
+      new RegExp(`GET ${P}/library/parts/9/1/file\\.flac$`),
+      (s) =>
+        authed(s, () =>
+          s.headers.range === 'bytes=4-7'
+            ? new Response(audio.subarray(4, 8), {
+                status: 206,
+                headers: { 'content-type': 'audio/flac', 'content-range': `bytes 4-7/${audio.length}`, 'content-length': '4' },
+              })
+            : s.headers.range === 'bytes=999-'
+              ? new Response('', { status: 416, headers: { 'content-range': `bytes */${audio.length}` } })
+              : new Response(audio, { headers: { 'content-type': 'audio/flac', 'content-length': String(audio.length) } }),
+        ),
+    ],
+  ]);
 
 describe('API: Plex-Musik', () => {
   let t: ReturnType<typeof testApp>;
   let admin: string;
-  beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); resetPlex(); getDb().settings.features.home = true; });
+  beforeEach(async () => {
+    t = testApp();
+    admin = await t.setupAdmin();
+    resetPlex();
+    getDb().settings.features.home = true;
+  });
   afterEach(() => vi.unstubAllGlobals());
   const connect = () => t.call('POST', '/plex/connect', { cookie: admin, body: { url: URL_, token: TOKEN } });
 
@@ -64,9 +107,13 @@ describe('API: Plex-Musik', () => {
     const wall = (await t.userCookie(admin, 'nutzer3', 'display')).cookie;
     expect((await t.call('GET', '/home/plex', { cookie: wall })).json).toEqual({ configured: true });
     const albums = await t.call('GET', '/home/plex/browse/album', { cookie: wall });
-    expect(albums.json.items).toEqual([{ kind: 'album', id: '40', title: 'Album', sub: 'Band', cover: expect.stringMatching(/^c[\d-]+$/) }]);
+    expect(albums.json.items).toEqual([
+      { kind: 'album', id: '40', title: 'Album', sub: 'Band', cover: expect.stringMatching(/^c[\d-]+$/) },
+    ]);
     const opened = await t.call('GET', '/home/plex/open/album/40', { cookie: wall });
-    expect(opened.json.tracks).toEqual([{ id: '41', title: 'Lied', artist: 'Band', album: 'Album', duration: null, cover: expect.any(String), playable: true }]);
+    expect(opened.json.tracks).toEqual([
+      { id: '41', title: 'Lied', artist: 'Band', album: 'Album', duration: null, cover: expect.any(String), playable: true },
+    ]);
     const found = await t.call('GET', '/home/plex/search?q=Lie', { cookie: wall });
     expect(found.json.tracks).toHaveLength(1);
     for (const r of [albums, opened, found]) expect(JSON.stringify(r.json)).not.toContain(TOKEN);
@@ -89,9 +136,52 @@ describe('API: Plex-Musik', () => {
     expect(past.headers.get('content-range')).toBe(`bytes */${audio.length}`);
   });
 
+  it('Alben „Neueste“ ⇒ Plex sortiert nach Hinzufügen; Unbekanntes ⇒ nach Titel; Wiedergabelisten gibt es nicht mehr', async () => {
+    const seen = plex();
+    await connect();
+    const order = async (q: string) => {
+      expect((await t.call('GET', `/home/plex/browse/album${q}`, { cookie: admin })).status).toBe(200);
+      return new URL(seen.filter((s) => s.url.includes('/all?')).at(-1)!.url).searchParams.get('sort');
+    };
+    expect(await order('?sort=new')).toBe('addedAt:desc');
+    expect(await order('?sort=title')).toBe('titleSort');
+    expect(await order('?sort=addedAt:desc')).toBe('titleSort');
+    expect(await order('')).toBe('titleSort');
+    expect((await t.call('GET', '/home/plex/browse/playlist', { cookie: admin })).status).toBe(404);
+  });
+
+  it('Cover bleiben auf dem Kompass-Rechner: einmal von Plex, danach von der Platte (auch nach Neustart); Geräte behalten sie ein Jahr; Trennen leert', async () => {
+    const seen = plex();
+    await connect();
+    const photos = () => seen.filter((s) => s.url.includes('/photo/')).length;
+    const key = (await t.call('GET', '/home/plex/browse/album', { cookie: admin })).json.items[0].cover as string;
+    expect(key).toBe('c40-1');
+    const first = await t.app.request(`/api/home/plex/cover/${key}`, { headers: { cookie: admin } });
+    expect(first.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
+    expect(readFileSync(join(DATA_DIR, 'plex-covers', 'c40-1.png'))).toEqual(Buffer.from('89504e47', 'hex'));
+    expect(photos()).toBe(1);
+
+    // Neustart: Arbeitsspeicher leer, Datei liegt noch da ⇒ Bild ohne Plex-Abruf, sogar ohne vorher geöffnete Liste
+    writeFileSync(join(DATA_DIR, 'plex-covers', 'c77-5.png'), Buffer.from('89504e47', 'hex'));
+    const again = await t.app.request('/api/home/plex/cover/c77-5', { headers: { cookie: admin } });
+    expect(again.status).toBe(200);
+    expect(photos()).toBe(1);
+
+    await t.call('DELETE', '/plex', { cookie: admin });
+    expect(existsSync(join(DATA_DIR, 'plex-covers'))).toBe(false);
+    expect((await t.call('GET', '/home/plex/cover/c77-5', { cookie: admin })).status).toBe(404);
+  });
+
   it('Musik: hängt Plex mitten im Titel, bricht der Kompass-Rechner ab', async () => {
     let cancelled = false;
-    const stalled = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new Uint8Array([1, 2])); }, cancel() { cancelled = true; } });
+    const stalled = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new Uint8Array([1, 2]));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
     const reader = withIdleTimeout(stalled, 20).getReader();
     expect((await reader.read()).value).toEqual(new Uint8Array([1, 2]));
     await expect(reader.read()).rejects.toThrow();
@@ -121,10 +211,25 @@ describe('API: Plex-Musik', () => {
     plex();
     await connect();
     resetPlex();
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
-    expect(await t.call('GET', '/home/plex/browse/album', { cookie: admin })).toMatchObject({ status: 502, json: { error: 'Plex-Server nicht erreichbar' } });
-    const huge = new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(256 * 1024)); } });
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(huge, { status: 200 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('fetch failed');
+      }),
+    );
+    expect(await t.call('GET', '/home/plex/browse/album', { cookie: admin })).toMatchObject({
+      status: 502,
+      json: { error: 'Plex-Server nicht erreichbar' },
+    });
+    const huge = new ReadableStream({
+      pull(c) {
+        c.enqueue(new Uint8Array(256 * 1024));
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(huge, { status: 200 })),
+    );
     expect((await t.call('GET', '/home/plex/browse/album', { cookie: admin })).json.error).toBe('Antwort vom Plex-Server zu groß');
   });
 });

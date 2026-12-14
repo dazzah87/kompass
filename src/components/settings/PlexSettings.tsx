@@ -1,5 +1,5 @@
 // Einstellungen → Funktionen, Karte „Plex“ (nur Eltern, nur mit eingeschaltetem Musik): eigenen Plex-Server verbinden,
-// damit der Player im Bereich „Musik“ Alben, Interpreten und Listen spielt. Der Schlüssel bleibt verschlüsselt auf dem Kompass-Rechner.
+// damit der Player im Bereich „Musik“ Alben und Interpreten spielt. Der Schlüssel bleibt verschlüsselt auf dem Kompass-Rechner.
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PLEX_DEFAULT_URL, type PlexStatus } from '../../../shared/plex';
@@ -85,7 +85,7 @@ export function PlexSettings() {
     <Card
       id="plex-settings"
       title="Plex"
-      hint="Der Player im Bereich „Musik“ spielt dann eure Musik vom Plex-Server: Alben, Interpreten, Wiedergabelisten und Suche, im Browser oder per AirPlay auf Boxen. Plexamp braucht es dafür nicht."
+      hint="Der Player im Bereich „Musik“ spielt dann eure Musik vom Plex-Server: Alben, Interpreten und Suche, im Browser oder per AirPlay auf Boxen. Plexamp braucht es dafür nicht."
     >
       <SetRow title="Plex-Server" hint={!s ? undefined : s.connected ? `Verbunden mit ${s.url}` : 'Nicht verbunden'}>
         {!s ? null : !s.connected ? (

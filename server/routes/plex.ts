@@ -5,10 +5,14 @@ import { isPlexKind, normalizePlexUrl, type PlexStatus } from '../../shared/plex
 import type { Env } from '../auth.ts';
 import { PlexError } from '../plex/client.ts';
 import { browse, cover, findSection, open, plexLink, resetPlex, search } from '../plex/library.ts';
+import { isStableKey } from '../plex/coverStore.ts';
 import { streamTrack } from '../plex/stream.ts';
 import { getDb, nowIso, save } from '../store.ts';
-import { f, json } from '../validate.ts';
+import { f, json, query } from '../validate.ts';
 import { homeOn } from './home.ts';
+
+/** Enthält der Cover-Schlüssel Plex' Änderungszeit des Bildes, dürfen Geräte es ein Jahr behalten, ohne nachzufragen */
+const coverCache = (key: string) => (isStableKey(key) ? 'private, max-age=31536000, immutable' : 'private, max-age=86400');
 import { bad, manage, notFound } from './util.ts';
 
 const status = (): PlexStatus => ({ connected: !!getDb().plex, url: getDb().plex?.url ?? null });
@@ -29,7 +33,9 @@ export const plexRoutes = new Hono<Env>()
     if (!url) return bad(c, 'Bitte die Adresse des Plex-Servers angeben, z. B. http://127.0.0.1:32400');
     if (!/^[\w-]{8,100}$/.test(token)) return bad(c, 'Bitte den Plex-Schlüssel (X-Plex-Token) angeben');
     const link = { url, secret: { accessToken: token }, connectedAt: nowIso() };
-    try { await findSection(link); } catch (e) {
+    try {
+      await findSection(link);
+    } catch (e) {
       return bad(c, e instanceof PlexError ? e.message : 'Plex-Server nicht erreichbar');
     }
     resetPlex();
@@ -46,30 +52,48 @@ export const plexRoutes = new Hono<Env>()
   })
 
   .get('/home/plex', homeOn, (c) => c.json({ configured: !!getDb().plex }))
-  .get('/home/plex/browse/:kind', homeOn, async (c) => {
+  .get('/home/plex/browse/:kind', homeOn, query({ sort: f.oneOf(['new', 'title'] as const) }), async (c) => {
     const kind = c.req.param('kind');
     if (!isPlexKind(kind)) return notFound(c);
-    try { return c.json({ items: await browse(kind) }); } catch (e) { return fail(c, e); }
+    try {
+      return c.json({ items: await browse(kind, c.req.valid('query').sort ?? 'title') });
+    } catch (e) {
+      return fail(c, e);
+    }
   })
   .get('/home/plex/open/:kind/:id', homeOn, async (c) => {
     const kind = c.req.param('kind');
     if (!isPlexKind(kind)) return notFound(c);
-    try { return c.json(await open(kind, c.req.param('id'))); } catch (e) { return fail(c, e); }
+    try {
+      return c.json(await open(kind, c.req.param('id')));
+    } catch (e) {
+      return fail(c, e);
+    }
   })
   .get('/home/plex/search', homeOn, async (c) => {
     const q = (c.req.query('q') ?? '').replace(/\s+/g, ' ').trim().slice(0, 100);
     if (q.length < 2) return c.json({ items: [], tracks: [] });
-    try { return c.json(await search(q)); } catch (e) { return fail(c, e); }
+    try {
+      return c.json(await search(q));
+    } catch (e) {
+      return fail(c, e);
+    }
   })
   .get('/home/plex/cover/:key', homeOn, async (c) => {
     const key = c.req.param('key');
     const img = /^[\w-]{1,40}$/.test(key) ? await cover(key) : null;
     if (!img) return notFound(c);
-    return c.body(new Uint8Array(img.data), 200, { 'Content-Type': img.type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+    return c.body(new Uint8Array(img.data), 200, {
+      'Content-Type': img.type,
+      'Cache-Control': coverCache(key),
+      'X-Content-Type-Options': 'nosniff',
+    });
   })
   .get('/home/plex/stream/:id', homeOn, async (c) => {
     try {
       const res = await streamTrack(plexLink(), c.req.param('id'), c.req.header('range'), c.req.raw.signal);
       return res ?? notFound(c);
-    } catch (e) { return fail(c, e); }
+    } catch (e) {
+      return fail(c, e);
+    }
   });

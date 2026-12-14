@@ -4,18 +4,22 @@
 import { isPlexId, type PlexItem, type PlexKind, type PlexTrack } from './plex.ts';
 
 type Raw = Record<string, unknown>;
-export interface Parsed { thumbs: Map<string, string>; parts: Map<string, string> }
+export interface Parsed {
+  thumbs: Map<string, string>;
+  parts: Map<string, string>;
+}
 
 const text = (v: unknown, max = 120): string | null => {
   if (typeof v !== 'string') return null;
   const t = v.replace(/\s+/g, ' ').trim().slice(0, max);
   return t || null;
 };
-/** Bildpfad aus der eigenen Bibliothek (Album/Interpret) oder Wiedergabeliste – keine fremden Adressen, kein „..“ */
+/** Bildpfad aus der eigenen Bibliothek (Album/Interpret) – keine fremden Adressen, kein „..“ */
 export const isPlexThumb = (v: unknown): v is string =>
-  typeof v === 'string' && v.length <= 200 && /^\/(library\/metadata\/\d+\/(thumb|art)|playlists\/\d+\/composite)(\/\d+)?$/.test(v);
+  typeof v === 'string' && v.length <= 200 && /^\/library\/metadata\/\d+\/(thumb|art)(\/\d+)?$/.test(v);
 /** Dateipfad eines Titels auf dem Plex-Server */
-export const isPlexPart = (v: unknown): v is string => typeof v === 'string' && v.length <= 200 && /^\/library\/parts\/\d+\/\d+\/file\.[a-z0-9]{1,5}$/i.test(v);
+export const isPlexPart = (v: unknown): v is string =>
+  typeof v === 'string' && v.length <= 200 && /^\/library\/parts\/\d+\/\d+\/file\.[a-z0-9]{1,5}$/i.test(v);
 /** Formate, die Safari (ab iPadOS 16) und Chrome direkt spielen */
 const PLAYABLE = new Set(['mp3', 'flac', 'mp4', 'm4a', 'aac', 'wav', 'aiff', 'aif', 'alac']);
 
@@ -34,15 +38,13 @@ function cover(out: Parsed, ...candidates: unknown[]): string | null {
 }
 
 function item(m: Raw, out: Parsed): PlexItem | null {
-  const kind = ({ album: 'album', artist: 'artist', playlist: 'playlist' } as Record<string, PlexKind>)[String(m.type)];
+  const kind = ({ album: 'album', artist: 'artist' } as Record<string, PlexKind>)[String(m.type)];
   const id = String(m.ratingKey ?? '');
   const title = text(m.title);
   if (!kind || !isPlexId(id) || !title) return null;
-  if (kind === 'playlist' && m.playlistType !== undefined && m.playlistType !== 'audio') return null;
   const year = typeof m.year === 'number' ? String(m.year) : null;
-  const sub = kind === 'album' ? [text(m.parentTitle), year].filter(Boolean).join(' · ') || null
-    : kind === 'playlist' && typeof m.leafCount === 'number' ? `${m.leafCount} Titel` : null;
-  return { kind, id, title, sub, cover: cover(out, m.thumb, m.composite) };
+  const sub = kind === 'album' ? [text(m.parentTitle), year].filter(Boolean).join(' · ') || null : null;
+  return { kind, id, title, sub, cover: cover(out, m.thumb) };
 }
 
 function track(m: Raw, out: Parsed): PlexTrack | null {
@@ -55,7 +57,9 @@ function track(m: Raw, out: Parsed): PlexTrack | null {
   const playable = isPlexPart(part?.key) && PLAYABLE.has(container);
   if (playable) out.parts.set(id, part!.key as string);
   return {
-    id, title, playable,
+    id,
+    title,
+    playable,
     artist: text(m.originalTitle) ?? text(m.grandparentTitle),
     album: text(m.parentTitle),
     duration: typeof m.duration === 'number' && m.duration > 0 ? m.duration : null,
@@ -66,14 +70,20 @@ function track(m: Raw, out: Parsed): PlexTrack | null {
 /** Liste von Alben, Interpreten oder Wiedergabelisten */
 export function parseItems(body: unknown, max = 500): Parsed & { items: PlexItem[] } {
   const out = newParsed();
-  const items = list(body).map((m) => item(m, out)).filter((x): x is PlexItem => !!x).slice(0, max);
+  const items = list(body)
+    .map((m) => item(m, out))
+    .filter((x): x is PlexItem => !!x)
+    .slice(0, max);
   return { ...out, items };
 }
 
 /** Titel eines Albums oder einer Wiedergabeliste */
 export function parseTracks(body: unknown, max = 500): Parsed & { tracks: PlexTrack[] } {
   const out = newParsed();
-  const tracks = list(body).map((m) => track(m, out)).filter((x): x is PlexTrack => !!x).slice(0, max);
+  const tracks = list(body)
+    .map((m) => track(m, out))
+    .filter((x): x is PlexTrack => !!x)
+    .slice(0, max);
   return { ...out, tracks };
 }
 
@@ -85,10 +95,16 @@ export function parseSearch(body: unknown, max = 12): Parsed & { items: PlexItem
   for (const hub of list(body, 'Hub')) {
     const ms = (Array.isArray(hub.Metadata) ? hub.Metadata : []).filter((x): x is Raw => !!x && typeof x === 'object').slice(0, max);
     for (const m of ms) {
-      if (m.type === 'track') { const t = track(m, out); if (t) tracks.push(t); } else { const i = item(m, out); if (i) items.push(i); }
+      if (m.type === 'track') {
+        const t = track(m, out);
+        if (t) tracks.push(t);
+      } else {
+        const i = item(m, out);
+        if (i) items.push(i);
+      }
     }
   }
-  const order: Record<PlexKind, number> = { artist: 0, album: 1, playlist: 2 };
+  const order: Record<PlexKind, number> = { artist: 0, album: 1 };
   items.sort((a, b) => order[a.kind] - order[b.kind]);
   return { ...out, items, tracks };
 }

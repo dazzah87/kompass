@@ -42,8 +42,18 @@ describe('Anmeldung & Rollen', () => {
   it('weist zu große Anfragen ab – auch ohne Größenangabe (gestreamt)', async () => {
     const big = { title: 'x'.repeat(300 * 1024) };
     expect((await t.call('POST', '/todos', { cookie: admin, body: big })).status).toBe(413);
-    const stream = new ReadableStream({ start(ctl) { ctl.enqueue(new TextEncoder().encode(JSON.stringify(big))); ctl.close(); } });
-    const r = await t.app.request('/api/todos', { method: 'POST', body: stream, duplex: 'half', headers: { cookie: admin, 'content-type': 'application/json' } } as RequestInit);
+    const stream = new ReadableStream({
+      start(ctl) {
+        ctl.enqueue(new TextEncoder().encode(JSON.stringify(big)));
+        ctl.close();
+      },
+    });
+    const r = await t.app.request('/api/todos', {
+      method: 'POST',
+      body: stream,
+      duplex: 'half',
+      headers: { cookie: admin, 'content-type': 'application/json' },
+    } as RequestInit);
     expect(r.status).toBe(413);
     expect((await t.call('POST', '/todos', { cookie: admin, body: { title: 'Milch' } })).status).toBe(201);
   });
@@ -79,6 +89,11 @@ describe('Anmeldung & Rollen', () => {
     expect(https.headers.get('strict-transport-security')).toMatch(/max-age=\d+/);
   });
 
+  it('API wird nie zwischengespeichert – außer die Route erlaubt es ausdrücklich (Bilder mit fester Kennung)', async () => {
+    expect((await t.app.request('/api/auth/status')).headers.get('cache-control')).toBe('no-store');
+    // Gegenstück (Cover mit fester Kennung dürfen ein Jahr bleiben): server/routes/plex.test.ts
+  });
+
   it('PUBLIC_URL mit https: HSTS und sicheres Cookie auch ohne X-Forwarded-Proto vom Proxy', async () => {
     const before = process.env.PUBLIC_URL;
     process.env.PUBLIC_URL = 'https://kompass.example.ts.net';
@@ -88,7 +103,8 @@ describe('Anmeldung & Rollen', () => {
       const login = await t.call('POST', '/auth/login', { body: ADMIN });
       expect(login.headers.get('set-cookie') ?? '').toMatch(/;\s*Secure/i);
     } finally {
-      if (before === undefined) delete process.env.PUBLIC_URL; else process.env.PUBLIC_URL = before;
+      if (before === undefined) delete process.env.PUBLIC_URL;
+      else process.env.PUBLIC_URL = before;
     }
   });
 
@@ -118,7 +134,8 @@ describe('Anmeldung & Rollen', () => {
 
   it('bremst Passwort-Raten', async () => {
     let last = 0;
-    for (let i = 0; i < 6; i++) last = (await t.call('POST', '/auth/login', { body: { username: 'admin', password: 'falsch-falsch' } })).status;
+    for (let i = 0; i < 6; i++)
+      last = (await t.call('POST', '/auth/login', { body: { username: 'admin', password: 'falsch-falsch' } })).status;
     expect(last).toBe(429);
   });
 });
@@ -135,9 +152,11 @@ describe('Profil & Assistent', () => {
 
 describe('Kalender-Konten', () => {
   it(`erlaubt höchstens ${MAX_CALENDARS_PER_MEMBER} pro Person und gibt die URL nie heraus`, async () => {
-    const add = (i: number) => t.call('POST', '/calendars', {
-      cookie: admin, body: { provider: 'google', account: `konto${i}@gmail.com`, url: `https://calendar.google.com/x${i}.ics`, memberId: 'm-2' },
-    });
+    const add = (i: number) =>
+      t.call('POST', '/calendars', {
+        cookie: admin,
+        body: { provider: 'google', account: `konto${i}@gmail.com`, url: `https://calendar.google.com/x${i}.ics`, memberId: 'm-2' },
+      });
     for (let i = 0; i < MAX_CALENDARS_PER_MEMBER; i++) expect((await add(i)).status).toBe(201);
     const sixth = await add(9);
     expect(sixth.status).toBe(400);
@@ -147,20 +166,38 @@ describe('Kalender-Konten', () => {
   });
 
   it('Name und Link nachträglich ändern – ungültiger Link ändert gar nichts', async () => {
-    const made = await t.call('POST', '/calendars', { cookie: admin, body: { provider: 'ics', account: 'Alt', url: 'https://verein.example/a.ics', memberId: null } });
+    const made = await t.call('POST', '/calendars', {
+      cookie: admin,
+      body: { provider: 'ics', account: 'Alt', url: 'https://verein.example/a.ics', memberId: null },
+    });
     const id = made.json.id as string;
-    const bad = await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Neu', name: 'Neu', url: 'ftp://x.example/a.ics' } });
+    const bad = await t.call('PATCH', `/calendars/${id}`, {
+      cookie: admin,
+      body: { account: 'Neu', name: 'Neu', url: 'ftp://x.example/a.ics' },
+    });
     expect(bad.status).toBe(400);
-    expect((await t.call('GET', '/calendars', { cookie: admin })).json.find((c: { id: string }) => c.id === id)).toMatchObject({ account: 'Alt', name: 'Alt' });
-    const r = await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule', name: 'Schule', url: 'webcal://p01-caldav.icloud.com/published/2/x' } });
+    expect((await t.call('GET', '/calendars', { cookie: admin })).json.find((c: { id: string }) => c.id === id)).toMatchObject({
+      account: 'Alt',
+      name: 'Alt',
+    });
+    const r = await t.call('PATCH', `/calendars/${id}`, {
+      cookie: admin,
+      body: { account: 'Schule', name: 'Schule', url: 'webcal://p01-caldav.icloud.com/published/2/x' },
+    });
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ account: 'Schule', name: 'Schule', provider: 'icloud', lastError: null });
     expect(JSON.stringify(r.json)).not.toContain('icloud.com/published');
     // leerer Link = alter bleibt
-    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule 2', url: '' } })).json).toMatchObject({ account: 'Schule 2', provider: 'icloud' });
+    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: 'Schule 2', url: '' } })).json).toMatchObject({
+      account: 'Schule 2',
+      provider: 'icloud',
+    });
     // langer Name (z. B. E-Mail-Adresse) wird wie das Konto ganz übernommen, nicht still gekürzt
     const long = `${'nutzer1.sehr.langer.name'.repeat(2)}@example.com`;
-    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: long, name: long } })).json).toMatchObject({ account: long, name: long });
+    expect((await t.call('PATCH', `/calendars/${id}`, { cookie: admin, body: { account: long, name: long } })).json).toMatchObject({
+      account: long,
+      name: long,
+    });
     await t.call('DELETE', `/calendars/${id}`, { cookie: admin });
   });
 
@@ -175,7 +212,9 @@ describe('Termine & Suche', () => {
     const start = new Date(Date.now() + 86400_000).toISOString();
     const end = new Date(Date.now() + 90000_000).toISOString();
     expect((await t.call('POST', '/events', { cookie: admin, body: { title: 'x', start: end, end: start } })).status).toBe(400);
-    expect((await t.call('POST', '/events', { cookie: admin, body: { title: 'Fußball Kind', start, end, memberId: 'm-3' } })).status).toBe(201);
+    expect((await t.call('POST', '/events', { cookie: admin, body: { title: 'Fußball Kind', start, end, memberId: 'm-3' } })).status).toBe(
+      201,
+    );
     await t.call('POST', '/todos', { cookie: admin, body: { title: 'Fussballschuhe kaufen', list: 'todo' } });
     const r = await t.call('GET', '/search?q=fussball', { cookie: admin });
     expect(r.json.events.map((e: { title: string }) => e.title)).toContain('Fußball Kind');
@@ -183,12 +222,22 @@ describe('Termine & Suche', () => {
   });
 
   it('Person ohne Login (Kind) kann Termine zugeordnet bekommen', async () => {
-    const r = await t.call('POST', '/events', { cookie: admin, body: { title: 'Kinderarzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberId: 'm-3' } });
+    const r = await t.call('POST', '/events', {
+      cookie: admin,
+      body: { title: 'Kinderarzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberId: 'm-3' },
+    });
     expect(r.json.memberIds).toEqual(['m-3']);
   });
 
   it('Urlaub über dieselben Tage wie ein vorhandener ⇒ ein Eintrag „Urlaub gemeinsam“', async () => {
-    const vac = (memberIds: string[]) => ({ title: 'Urlaub', allDay: true, start: '2026-12-22', end: '2026-12-23', memberIds, vacation: true });
+    const vac = (memberIds: string[]) => ({
+      title: 'Urlaub',
+      allDay: true,
+      start: '2026-12-22',
+      end: '2026-12-23',
+      memberIds,
+      vacation: true,
+    });
     const first = await t.call('POST', '/events', { cookie: admin, body: vac(['m-1']) });
     expect(first.status).toBe(201);
     const second = await t.call('POST', '/events', { cookie: admin, body: vac(['m-2']) });
@@ -196,7 +245,9 @@ describe('Termine & Suche', () => {
     expect(second.json).toMatchObject({ id: first.json.id, title: 'Urlaub gemeinsam', memberIds: ['m-1', 'm-2'], joined: true });
     expect(getDb().events.filter((e) => e.vacation)).toHaveLength(1);
     // anderer Tag ⇒ eigener Eintrag
-    expect((await t.call('POST', '/events', { cookie: admin, body: { ...vac(['m-2']), start: '2026-12-21', end: '2026-12-22' } })).status).toBe(201);
+    expect(
+      (await t.call('POST', '/events', { cookie: admin, body: { ...vac(['m-2']), start: '2026-12-21', end: '2026-12-22' } })).status,
+    ).toBe(201);
   });
 });
 
@@ -214,7 +265,10 @@ describe('Absturz-Meldung aus der App', () => {
   it('schreibt eine Zeile ins Server-Log; nach 10 Meldungen je Sitzung wird gebremst', async () => {
     resetReports();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const r = await t.call('POST', '/client-error', { cookie: admin, body: { message: 'Boom', view: 'calendar', version: '0.2.0', extra: 'weg' } });
+    const r = await t.call('POST', '/client-error', {
+      cookie: admin,
+      body: { message: 'Boom', view: 'calendar', version: '0.2.0', extra: 'weg' },
+    });
     expect(r.status).toBe(200);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]![0])).toMatch(/^\[app-fehler\] .* · calendar · v0\.2\.0 · Boom$/);

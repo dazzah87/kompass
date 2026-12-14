@@ -78,10 +78,10 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/home/logo/:id` | alle | Bereich „Musik“ (nur, wenn eingeschaltet, sonst 404): Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
 | GET | `/home/onair/:id` | alle | „Läuft gerade“ beim Sender: `{artist, title}` (aus den Angaben im Stream, 20 s zwischengespeichert; beides `null` = keine Angabe) |
 | GET | `/home/plex` | alle | Plex-Musik: `{configured}` – ob Eltern einen Plex-Server verbunden haben (sonst nur Radio) |
-| GET | `/home/plex/browse/:kind` | alle | Kacheln `{items}` je Reiter (`album`, `artist`, `playlist`; höchstens 500, nach Titel): `{kind, id, title, sub, cover}` |
-| GET | `/home/plex/open/:kind/:id` | alle | Geöffnete Kachel `{item, albums, tracks}`: Interpret ⇒ seine Alben, Album/Liste ⇒ Titel `{id, title, artist, album, duration, cover, playable}` |
-| GET | `/home/plex/search?q=` | alle | Suche ab 2 Zeichen: `{items, tracks}` (Interpreten, Alben, Listen, Titel) |
-| GET | `/home/plex/cover/:key` | alle | Cover zu `cover` aus den Antworten oben (über den Plex-Server verkleinert, zwischengespeichert; unbekannter Schlüssel ⇒ 404) |
+| GET | `/home/plex/browse/:kind?sort=` | alle | Kacheln `{items}` je Reiter (`album`, `artist`; höchstens 500): `{kind, id, title, sub, cover}`; `sort=new` = Alben zuletzt hinzugefügt zuerst, sonst nach Titel |
+| GET | `/home/plex/open/:kind/:id` | alle | Geöffnete Kachel `{item, albums, tracks}`: Interpret ⇒ seine Alben, Album ⇒ Titel `{id, title, artist, album, duration, cover, playable}` |
+| GET | `/home/plex/search?q=` | alle | Suche ab 2 Zeichen: `{items, tracks}` (Interpreten, Alben, Titel) |
+| GET | `/home/plex/cover/:key` | alle | Cover zu `cover` aus den Antworten oben (über den Plex-Server verkleinert, auf dem Kompass-Rechner in `data/plex-covers/` gespeichert; Geräte dürfen es ein Jahr behalten; unbekannter Schlüssel ⇒ 404) |
 | GET | `/home/plex/stream/:id` | alle | Musik eines Titels, vom Plex-Server durchgereicht (mit `Range` für Spulen und AirPlay; nur MP3, FLAC, AAC/ALAC, WAV, AIFF) |
 | GET | `/plex` | Eltern | Verbindung zum Plex-Server: `{connected, url}` – nie der Schlüssel |
 | POST | `/plex/connect` `{url, token}` | Eltern | Plex verbinden: Adresse (`http(s)://host:port`) und X-Plex-Token werden erst beim Plex-Server geprüft (400 = nicht erreichbar, Schlüssel falsch oder keine Musikbibliothek), dann gespeichert (Schlüssel verschlüsselt, `server/plex/seal.ts`); Antwort wie `GET /plex` |

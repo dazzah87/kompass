@@ -71,10 +71,13 @@
 .home-stations { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: var(--space-md); }
 /* feste Größe (Logo + Rand): Knopf so hoch wie breit ⇒ Fokus-Ring rund um das Logo */
 .home-station { display: grid; place-items: center; width: calc(88px + 2 * var(--space-xs)); height: calc(88px + 2 * var(--space-xs)); padding: 0; border-radius: 50%; }
-.home-station.on .home-cover.round { box-shadow: 0 0 0 3px var(--soft), 0 0 0 6px var(--primary); }
+/* Laufender Sender: ein Ring direkt am Logo (keine Lücke ⇒ kein Doppelring bei Logos mit eigenem Rand); er markiert auch den Fokus */
+.home-station.on .home-cover.round { box-shadow: 0 0 0 3px var(--primary); }
+.home-station.on:focus-visible { outline: none; }
 
 
-.shelf .home-stations { justify-content: flex-start; padding: var(--space-sm) 0; }
+.shelf .home-stations { justify-content: flex-start; padding: var(--space-sm); } /* Platz für Ring und Fokus, sonst schneidet das Regal sie ab */
+.plex-sort { display: inline-flex; margin-bottom: var(--space-md); }
 
 /* Plex: Kacheln */
 /* Am iPad mindestens 12 Cover auf einmal (6 × 2 und mehr): schmale Kacheln, eine Zeile Text darunter */

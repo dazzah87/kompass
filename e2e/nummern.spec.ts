@@ -61,6 +61,7 @@ test.describe('Nummern', () => {
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
       await expect(sos.first().locator('.ct-tile')).toHaveText('🚓'); // Notfall mit Emoji, sonst Strich-Symbole
       await expect(sos.nth(1).locator('.ct-tile')).toHaveText('🚒');
+      await expect(sos.first().locator('.ct-tile')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // Emoji ohne getönte Kachel
       await expect(sos.first()).toContainText('110');
       // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
       await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
@@ -110,7 +111,12 @@ test.describe('Nummern', () => {
       await expect(pane.locator('.ct-side .ct-box').nth(1)).toContainText('Adresse');
       await expect(pane.locator('tr.today th')).toHaveText('Freitag'); // heute nur farbig, ohne Zusatz
       await expect(pane.locator('tr.today td')).toContainText('8:00–11:30');
-      await expect(pane.locator('tr.today .ct-day-note')).toHaveText('nur Termin'); // Zusatz in eigener Zeile
+      await expect(pane.locator('tr.today .ct-day-note')).toHaveText('nur Termin'); // Zusatz direkt hinter der Uhrzeit, gleiche Zeile
+      const [timeBox, noteBox] = [
+        await pane.locator('tr.today .ct-nw').first().boundingBox(),
+        await pane.locator('tr.today .ct-day-note').boundingBox(),
+      ];
+      expect(Math.abs(timeBox!.y - noteBox!.y), 'Zusatz in derselben Zeile').toBeLessThan(4);
       await expect(pane.locator('tr').first()).toContainText('8:00–12:00 & 14:00–18:00');
       await expect(pane).toContainText('Mo–Fr');
       await expect(pane).toContainText('12:15–13:00');

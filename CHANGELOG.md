@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 - **Nummern – weniger Reiter, Emojis bei Notfall:** Die Kategorien „Verein“ und „Haus“ entfallen; ihre Einträge stehen jetzt unter „Weitere“ (Datenstand 65). Die Notfall-Kacheln zeigen wieder Emojis (Polizei 🚓, Feuerwehr 🚒, Apotheke 💊) in gleicher Größe, sonst bleiben die Strich-Symbole.
+- **Musik öffnet schneller:** Radio steht sofort da, Alben und Interpreten lädt Kompass im Hintergrund vor. Der Kompass-Rechner hält die Plex-Listen und die ersten Cover schon bereit, bevor jemand „Musik“ öffnet.
 - **Musik: Alben „Neueste“ zuerst:** Im Reiter Alben stehen anfangs die zuletzt zu Plex hinzugefügten oben; „A–Z“ sortiert nach Titel. Der Reiter „Listen“ (Wiedergabelisten) ist weg.
 - **Musik: Cover laden nicht mehr jedes Mal:** Cover und Interpretenbilder legt der Kompass-Rechner einmal ab, und die Geräte behalten sie. Vorher hat Kompass den Geräten das Zwischenspeichern versehentlich verboten – das betraf auch Familienfotos, Personenbilder, Kartenausschnitte und Senderlogos.
 - **Musik: gewählter Sender mit einem Ring statt zwei** und ohne abgeschnittenen Rand; das große Senderlogo links ist schärfer (Kompass holt ein größeres Logo und bläst kleine nicht mehr auf).

@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Zurückspielen üben, ohne Kompass anzuhalten:** `DATA_DIR=./data-uebung npm run restore -- <datei>` spielt eine Sicherung echt in einen eigenen Ordner zurück, während Kompass weiterläuft. Fehlt `BACKUP_PASSWORD` in `.env` (z. B. am Mac), fragt das Werkzeug verdeckt danach. Gesperrt ist nur noch der Ordner, auf dem Kompass gerade läuft (dieselbe Sperre wie beim Dienst statt „antwortet jemand am Port?“); solange das Werkzeug arbeitet, kann dort auch kein Kompass starten. Gilt ebenso für `npm run reset-password`. Anleitung: `docs/SETUP-Linux.md`, „Zurückspielen üben“. Der Smoke-Test in `npm run check` spielt die Rücksicherung jetzt jedes Mal echt durch: sichern, Kompass aus, zurückspielen, neu starten, mit dem alten Passwort anmelden.
 - **Feinschliff aus der UI-Review (Dez. 2026):**
   - **Woche:** Liegen Termine über dem sichtbaren Teil des Rasters (z. B. 6:30 am Abend), steht oben „↑ 2 früher“. Antippen scrollt nach oben.
   - **Schule am Wochenende:** Samstags und sonntags zeigt der Stundenplan gleich die kommende Woche; „Heute“ führt auch dorthin, zurückblättern geht weiter.

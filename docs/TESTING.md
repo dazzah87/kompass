@@ -111,7 +111,7 @@ Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen a
 
 ## Smoke-Test
 
-`npm run smoke` startet den echten Server mit leerer Datenbank auf Port 8799 und prüft Einrichtung, Login-Sperre, Termine, Suche, Auslieferung und Security-Header.
+`npm run smoke` startet den echten Server mit leerer Datenbank auf Port 8799 und prüft Einrichtung, Login-Sperre, Termine, Suche, Auslieferung und Security-Header. Danach spielt er die Rücksicherung echt durch: verschlüsselte Sicherung am zweiten Ort → Server aus → `server/restore-cli.ts` in einen neuen Ordner → Server dort starten → Anmelden mit dem alten Passwort → die vorher angelegte Aufgabe ist da.
 
 ## Debuggen
 

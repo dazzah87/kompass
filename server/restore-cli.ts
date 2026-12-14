@@ -3,28 +3,37 @@
 //   npm run restore -- <datei>        (data/backups/db-….json oder kompass-….json.enc vom zweiten Ort)
 //   npm run service:start
 // Nur prüfen (Probelauf, Kompass darf weiterlaufen):  npm run restore -- --probe <datei>
-// Verschlüsselte Sicherungen brauchen BACKUP_PASSWORD (aus .env).
+// Üben (echt zurückspielen, aber in einen eigenen Ordner; Kompass darf weiterlaufen):
+//   DATA_DIR=./data-uebung npm run restore -- <datei>
+// Verschlüsselte Sicherungen brauchen BACKUP_PASSWORD (aus .env; fehlt es, wird es verdeckt abgefragt).
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { refuseIfRunning } from './cliGuard.ts';
+import { holdDataDir } from './cliGuard.ts';
+import { readSecret } from './cliPrompt.ts';
 import { restoreBackup } from './restore.ts';
 
+// DATA_DIR beim Aufruf angegeben ⇒ eigener Ordner (Übung); .env setzt nichts, was beim Aufruf schon gesetzt ist
+const ownDir = Boolean(process.env.DATA_DIR);
 if (existsSync('.env')) process.loadEnvFile('.env');
 const probe = process.argv.includes('--probe');
 const file = process.argv.slice(2).find((a) => a !== '--probe');
 if (!file) { console.error('Welche Datei? npm run restore -- <datei>   (nur prüfen: npm run restore -- --probe <datei>)'); process.exit(1); }
-if (!probe) await refuseIfRunning();
+const dataDir = resolve(process.env.DATA_DIR ?? './data');
+if (!probe) holdDataDir(dataDir);
+let password = process.env.BACKUP_PASSWORD ?? '';
+if (!password && file.endsWith('.enc')) password = await readSecret('Passwort der Sicherung (BACKUP_PASSWORD): ');
 try {
-  const r = restoreBackup(resolve(file), resolve(process.env.DATA_DIR ?? './data'), process.env.BACKUP_PASSWORD ?? '', { probe });
+  const r = restoreBackup(resolve(file), dataDir, password, { probe });
   const what = `${r.members} Personen, ${r.events} eigene Termine, ${r.photos} Fotos (Datenstand v${r.version})`;
   if (r.lockedAccounts) console.warn(`⚠ ${r.lockedAccounts} Kalender-Zugänge lassen sich mit dem Schlüssel dieser Sicherung nicht öffnen – diese Konten danach neu verbinden.`);
   if (probe) {
     console.log(`✔ Probelauf geklappt: Die Sicherung lässt sich öffnen und zurückspielen – ${what}. Nichts wurde verändert.`);
   } else {
-    console.log(`✔ Zurückgespielt: ${what}.`);
+    console.log(`✔ Zurückgespielt nach ${dataDir}: ${what}.`);
     if (r.savedCurrentAs) console.log(`  Der bisherige Stand liegt in ${r.savedCurrentAs}`);
     if (r.savedPhotosAs) console.log(`  Die bisherigen Fotos liegen in ${r.savedPhotosAs}`);
-    console.log('  Jetzt starten: npm run service:start');
+    if (ownDir) console.log(`  Übung: Kompass nicht mit diesem Ordner starten (Erinnerungen und Kalender-Abgleich liefen sonst doppelt). Danach löschen: rm -rf "${dataDir}"`);
+    else console.log('  Jetzt starten: npm run service:start');
   }
 } catch (e) {
   console.error(`✘ ${(e as Error).message}`);

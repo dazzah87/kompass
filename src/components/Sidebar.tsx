@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, ShoppingBasket } from 'lucide-react';
 import { startOfDay } from 'date-fns';
 import { api } from '../api';
 import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
@@ -46,12 +46,12 @@ export function Sidebar() {
     fab.close();
     fn();
   };
-  // Symbole wie in der Leiste: jeder Eintrag zeigt das Symbol seines Bereichs (To-Do und Einkauf: „Listen“)
+  // Symbole wie in der Leiste: jeder Eintrag zeigt das Symbol seines Bereichs (To-Do: „Listen“; Einkauf behält als Ausnahme den Korb)
   const PLUS: Record<PlusItem, { icon: typeof Plus; label: string; run: () => void }> = {
     event: { icon: CALENDAR_ENTRY.icon, label: 'Termin', run: () => openEvent({ start: startOfDay(new Date()) }) },
     chores: { icon: NAV_ENTRY.chores.icon, label: 'Aufgabe', run: () => quickAdd('chores') },
     todo: { icon: NAV_ENTRY.lists.icon, label: 'To-Do', run: () => quickAdd('todo') },
-    shopping: { icon: NAV_ENTRY.lists.icon, label: 'Einkauf', run: () => quickAdd('shopping') },
+    shopping: { icon: ShoppingBasket, label: 'Einkauf', run: () => quickAdd('shopping') },
     contact: {
       icon: NAV_ENTRY.contacts.icon,
       label: 'Nummer',

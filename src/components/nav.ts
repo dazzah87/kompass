@@ -5,9 +5,16 @@ import type { NavFeature } from '../../shared/navOrder';
 import type { Settings } from '../../shared/settings';
 import type { View } from '../ctx';
 
-export interface NavItem { v: View; label: string; icon: typeof CalendarDays }
+export interface NavItem {
+  v: View;
+  label: string;
+  icon: typeof CalendarDays;
+}
 /** Am iPhone direkt in der unteren Leiste (der Rest unter „Mehr“) */
 export const COMPACT_SLOTS = 4;
+
+/** Kalender: steht immer oben, nicht sortierbar */
+export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: 'Kalender', icon: CalendarDays };
 
 /** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts); Stundenplan heißt in der Leiste „Schule“ */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {
@@ -23,5 +30,5 @@ export const NAV_ENTRY: Record<NavFeature, NavItem> = {
  *  Stundenplan zusätzlich nur, wenn einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen). */
 export function navItems(settings: Settings, showSchool: boolean): NavItem[] {
   const on = (k: NavFeature) => settings.features[k] && (k !== 'school' || showSchool);
-  return [{ v: 'calendar', label: 'Kalender', icon: CalendarDays }, ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
+  return [CALENDAR_ENTRY, ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
 }

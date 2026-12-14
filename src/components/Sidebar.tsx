@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheckBig, ListTodo, Phone, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { startOfDay } from 'date-fns';
 import { api } from '../api';
 import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
-import { COMPACT_SLOTS, navItems } from './nav';
+import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems } from './nav';
 import { requestNewContact } from '../lib/newContact';
 import { MoreButton } from './MoreButton';
 import { CompassMark } from './CompassMark';
@@ -31,26 +31,49 @@ export function Sidebar() {
   const refresh = async () => {
     if (!guard.take('refresh')) return;
     setSpin(true);
-    try { await api.refreshCalendars(); await qc.invalidateQueries(); } catch (e) { toast({ text: `Aktualisieren klappt gerade nicht – ${errMsg(e)}` }); } finally {
+    try {
+      await api.refreshCalendars();
+      await qc.invalidateQueries();
+    } catch (e) {
+      toast({ text: `Aktualisieren klappt gerade nicht – ${errMsg(e)}` });
+    } finally {
       guard.release('refresh');
       setTimeout(() => setSpin(false), 600);
     }
   };
 
-  const pick = (fn: () => void) => { fab.close(); fn(); };
+  const pick = (fn: () => void) => {
+    fab.close();
+    fn();
+  };
+  // Symbole wie in der Leiste: jeder Eintrag zeigt das Symbol seines Bereichs (To-Do und Einkauf: „Listen“)
   const PLUS: Record<PlusItem, { icon: typeof Plus; label: string; run: () => void }> = {
-    event: { icon: CalendarPlus, label: 'Termin', run: () => openEvent({ start: startOfDay(new Date()) }) },
-    chores: { icon: CircleCheckBig, label: 'Aufgabe', run: () => quickAdd('chores') },
-    todo: { icon: ListTodo, label: 'To-Do', run: () => quickAdd('todo') },
-    shopping: { icon: ShoppingBasket, label: 'Einkauf', run: () => quickAdd('shopping') },
-    contact: { icon: Phone, label: 'Nummer', run: () => { go('contacts'); requestNewContact(); } }, // Formular gehört zur Nummern-Ansicht
+    event: { icon: CALENDAR_ENTRY.icon, label: 'Termin', run: () => openEvent({ start: startOfDay(new Date()) }) },
+    chores: { icon: NAV_ENTRY.chores.icon, label: 'Aufgabe', run: () => quickAdd('chores') },
+    todo: { icon: NAV_ENTRY.lists.icon, label: 'To-Do', run: () => quickAdd('todo') },
+    shopping: { icon: NAV_ENTRY.lists.icon, label: 'Einkauf', run: () => quickAdd('shopping') },
+    contact: {
+      icon: NAV_ENTRY.contacts.icon,
+      label: 'Nummer',
+      run: () => {
+        go('contacts');
+        requestNewContact();
+      },
+    }, // Formular gehört zur Nummern-Ansicht
   };
 
   return (
     <nav className="side" aria-label="Navigation">
-      <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht"><CompassMark /></button>
+      <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht">
+        <CompassMark />
+      </button>
       {items.map(({ v, label, icon: Icon }, i) => (
-        <button key={v} className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`} onClick={() => go(v)} aria-current={view === v ? 'page' : undefined}>
+        <button
+          key={v}
+          className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`}
+          onClick={() => go(v)}
+          aria-current={view === v ? 'page' : undefined}
+        >
           <Icon size={28} strokeWidth={view === v ? 2.3 : 1.9} />
           <span className="nav-label">{label}</span>
         </button>
@@ -59,17 +82,33 @@ export function Sidebar() {
       <KidDayButton />
       <MoreButton extra={extra} dot={problems.length > 0} />
       <div className="spacer" />
-      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren"><RefreshCw size={24} className={spin ? 'spin' : ''} /></button>
+      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren">
+        <RefreshCw size={24} className={spin ? 'spin' : ''} />
+      </button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
       {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}
-      {canCreate && <button className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`} onPointerDown={fab.onPointerDown} onClick={fab.toggle} aria-label="Neu" aria-expanded={!!fab.anchor}><Plus size={28} strokeWidth={2.6} /></button>}
+      {canCreate && (
+        <button
+          className={`fab press${['settings', 'chores', 'lists'].includes(view) ? ' fab-off' : ''}`}
+          onPointerDown={fab.onPointerDown}
+          onClick={fab.toggle}
+          aria-label="Neu"
+          aria-expanded={!!fab.anchor}
+        >
+          <Plus size={28} strokeWidth={2.6} />
+        </button>
+      )}
       {fab.anchor && (
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
             {/* Reihenfolge wie die Leiste (src/components/plusMenu.ts); „Nummer“ nur für Eltern */}
             {plusItems(settings, { contacts: canManage }).map((k) => {
               const { icon: Icon, label, run } = PLUS[k];
-              return <button key={k} className="menu-item" onClick={() => pick(run)}><Icon size={20} /> {label}</button>;
+              return (
+                <button key={k} className="menu-item" onClick={() => pick(run)}>
+                  <Icon size={20} /> {label}
+                </button>
+              );
             })}
           </div>
         </Popover>

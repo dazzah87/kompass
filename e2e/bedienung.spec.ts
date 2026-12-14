@@ -21,17 +21,37 @@ test.describe('Bedienung im Alltag', () => {
   });
 
   test('Plus-Menü folgt der Reihenfolge der Leiste', async ({ page }) => {
-    await adminApi('/settings', { navOrder: ['lists', 'school', 'contacts', 'chores', 'vacation', 'home'], features: { vacation: true, contacts: true } }, 'PUT');
+    await adminApi(
+      '/settings',
+      { navOrder: ['lists', 'school', 'contacts', 'chores', 'vacation', 'home'], features: { vacation: true, contacts: true } },
+      'PUT',
+    );
     try {
       await page.setViewportSize(IPAD);
       await page.goto('/#/vacation'); // „Nummer“ auch außerhalb von „Nummern“
       await page.getByRole('button', { name: 'Neu' }).click();
       const menu = page.getByRole('group', { name: 'Neu anlegen' });
       await expect(menu.locator('.menu-item')).toHaveText(['Termin', 'To-Do', 'Nummer', 'Aufgabe']);
+      // Symbole wie in der Leiste: Termin = Kalender, To-Do = Listen, Nummer = Nummern, Aufgabe = Aufgaben
+      const icon = (l: import('@playwright/test').Locator) => l.locator('svg').first().getAttribute('class');
+      const nav = (name: string) => icon(page.locator('.nav-btn', { hasText: name }));
+      const items = menu.locator('.menu-item');
+      for (const [i, area] of [
+        [0, 'Kalender'],
+        [1, 'Listen'],
+        [2, 'Nummern'],
+        [3, 'Aufgaben'],
+      ] as const) {
+        expect(await icon(items.nth(i))).toBe(await nav(area));
+      }
       await menu.getByRole('button', { name: 'Nummer' }).click();
       await expect(page.getByRole('dialog', { name: 'Nummer eintragen' })).toBeVisible();
     } finally {
-      await adminApi('/settings', { navOrder: ['school', 'chores', 'lists', 'vacation', 'contacts', 'home'], features: { vacation: false, contacts: false } }, 'PUT');
+      await adminApi(
+        '/settings',
+        { navOrder: ['school', 'chores', 'lists', 'vacation', 'contacts', 'home'], features: { vacation: false, contacts: false } },
+        'PUT',
+      );
     }
   });
 

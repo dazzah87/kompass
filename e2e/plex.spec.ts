@@ -93,6 +93,8 @@ test.describe('Musik mit Plex', () => {
     const stage = page.getByRole('region', { name: 'Läuft gerade' });
     // nur Radio, Alben, Interpreten – keine Wiedergabelisten
     await expect(page.getByRole('tablist', { name: 'Quelle' }).getByRole('tab')).toHaveText(['Radio', 'Alben', 'Interpreten']);
+    // Radio steht sofort, die Alben lädt das Regal schon im Hintergrund (ohne Tipp auf den Reiter)
+    await expect.poll(() => sorts).toEqual(['new']);
     await page.getByRole('tab', { name: 'Alben' }).click();
     await expect(page.locator('.plex-tile')).toHaveCount(24);
     // Alben zuerst „Neueste“, A–Z auf Wunsch

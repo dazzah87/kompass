@@ -11,6 +11,12 @@ import { radio } from '../../lib/radio';
 const ICON = { album: Disc3, artist: UserRound };
 /** Reihenfolge der Alben bleibt beim Wechsel der Reiter (bis zum Neuladen) */
 let albumSort: PlexSort = 'new';
+/** Abfrage einer Reiter-Liste – dieselbe fürs Regal und fürs Vorladen (Shelf.tsx) */
+export const plexList = (kind: PlexKind, sort: PlexSort = kind === 'album' ? albumSort : 'title') => ({
+  queryKey: ['home', 'plex', 'browse', kind, sort],
+  queryFn: () => plexApi.browse(kind, sort),
+  staleTime: 5 * 60_000,
+});
 type Open = { kind: PlexKind; id: string };
 
 function Art({ item, size }: { item: Pick<PlexItem, 'kind' | 'cover'>; size?: 'lg' }) {
@@ -124,11 +130,7 @@ function Detail({ open, onOpen, onBack, back }: { open: Open; onOpen: (o: Open) 
 export function PlexShelf({ kind }: { kind: PlexKind }) {
   const [path, setPath] = useState<Open[]>([]);
   const [sort, setSort] = useState<PlexSort>(kind === 'album' ? albumSort : 'title');
-  const q = useQuery({
-    queryKey: ['home', 'plex', 'browse', kind, sort],
-    queryFn: () => plexApi.browse(kind, sort),
-    staleTime: 5 * 60_000,
-  });
+  const q = useQuery(plexList(kind, sort));
   const top = path[path.length - 1];
   if (top)
     return (

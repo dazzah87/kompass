@@ -32,8 +32,6 @@
 .item .meta > span { white-space: nowrap; }
 .item .meta .who { display: inline-flex; align-items: center; gap: var(--space-xs); } /* Person: Bild (Foto, sonst Symbol) + Name */
 .item .meta .who .avatar { border-width: 1px; }
-/* Kleine Punkte neben dem Namen: Kürzel wären unter 10 px unlesbar – Farbe (oder Foto/Symbol) reicht, der Name steht daneben */
-:is(.item .meta .who, .ag-who) .avatar .initial { display: none; }
 /* Wischen zum Löschen (src/components/todos/useSwipeRow.ts): rote Fläche wird sichtbar, ab der Schwelle kräftig */
 .item-wrap { position: relative; margin-bottom: var(--space-sm); }
 .item-wrap > .item { position: relative; margin-bottom: 0; touch-action: pan-y; transition: transform var(--dur) var(--ease); }
@@ -100,7 +98,6 @@ a.btn { text-decoration: none; }
 .has-dot::before { content: ''; position: absolute; top: 6px; right: 6px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 2px var(--app); }
 .inline-ico { vertical-align: -3px; color: var(--accent-ui, var(--primary)); }
 /* Anfangsbuchstabe statt Symbol (Person ohne Foto/Symbol), dunkel auf der Pastell-Personenfarbe */
-.initial { font-weight: var(--fw-heavy); font-size: 0.78em; line-height: 1; color: var(--on-person); font-family: inherit; letter-spacing: var(--ls-tight); }
 
 /* Routinen (Morgen/Abend): Auswahl über der Tafel, noch nicht erschienene Aufgaben blass, Hinweis „ab 18:00“ */
 .routine-bar { align-self: flex-start; max-width: 100%; margin-bottom: var(--space-sm); }

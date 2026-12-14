@@ -1,4 +1,4 @@
-import { initialOf, initialsOf } from '../../shared/initial';
+import { fallbackEmojis } from '../../shared/initial';
 import { cloneElement, useContext, useId, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Member } from '../../shared/types';
@@ -11,77 +11,169 @@ import { useDialog, useTopLayerHost } from '../hooks/dialog';
  *  bildschirmfuellend, auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …),
  *  und liegen nicht unter einem Fenster (<dialog> macht alles außerhalb unerreichbar). */
 export const overlay = (node: ReactNode) => <Overlay>{node}</Overlay>;
-function Overlay({ children }: { children: ReactNode }) { return createPortal(children, useTopLayerHost()); }
+function Overlay({ children }: { children: ReactNode }) {
+  return createPortal(children, useTopLayerHost());
+}
 
 export const cssVars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
-export function Avatar({ member, size = 32, onClick, on, label }: {
-  member?: Member | null; size?: number; onClick?: () => void; on?: boolean; label?: string;
+export function Avatar({
+  member,
+  size = 32,
+  onClick,
+  on,
+  label,
+}: {
+  member?: Member | null;
+  size?: number;
+  onClick?: () => void;
+  on?: boolean;
+  label?: string;
 }) {
   const style = cssVars({ '--s': `${size}px`, '--c': member?.color });
   const cls = `avatar${on ? ' on' : ''}`;
   const content = member ? <Face member={member} /> : <span className="fam">{label ?? 'Alle'}</span>;
-  return onClick
-    ? <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? 'Familie'} aria-pressed={on}>{content}</button>
-    : <span className={cls} style={style}>{content}</span>;
+  return onClick ? (
+    <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? 'Familie'} aria-pressed={on}>
+      {content}
+    </button>
+  ) : (
+    <span className={cls} style={style}>
+      {content}
+    </span>
+  );
 }
 
 /** Foto der Person (falls vorhanden), sonst ihr Emoji */
-/** Kürzel einmal je Personenliste berechnen (Face steht oft dutzendfach auf dem Bildschirm) */
+/** Ersatz-Symbole einmal je Personenliste berechnen (Face steht oft dutzendfach auf dem Bildschirm) */
 const cache = new WeakMap<object, Map<string, string>>();
-function initials(members: Member[] | undefined): Map<string, string> {
+function fallbacks(members: Member[] | undefined): Map<string, string> {
   if (!members) return new Map();
   let m = cache.get(members);
-  if (!m) { m = initialsOf(members); cache.set(members, m); }
+  if (!m) {
+    m = fallbackEmojis(members);
+    cache.set(members, m);
+  }
   return m;
 }
 
 export function Face({ member }: { member: Member }) {
   const all = useContext(Ctx)?.members;
   if (member.photo) return <img className="photo" src={photoUrl(member.id, member.photo)} alt={member.name} draggable={false} />;
-  // ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe
-  if (member.emoji) return <>{member.emoji}</>;
-  return <span className="initial" aria-hidden>{initials(all).get(member.id) ?? initialOf(member.name)}</span>;
+  // ohne Foto und Symbol: ein freies Tier-Symbol (keine Kürzel)
+  return <>{member.emoji || fallbacks(all).get(member.id) || fallbackEmojis([member]).get(member.id)}</>;
 }
 
 /** Avatar mit Fortschrittsring (z. B. erledigte Aufgaben heute).
  *  Als Filter: `pressed` = an/aus für Vorleser, `active` = hervorgehoben („Alle“), `picked` = Haken-Abzeichen. */
-export function RingAvatar({ color, progress, children, onClick, dim, label, tag, pressed, active, picked, ring = true }: {
-  color: string; progress: number; /** false = nur das Bild, ohne Fortschrittsring (Kopfzeile) */ ring?: boolean; children: ReactNode; onClick?: () => void; dim?: boolean; label: string; tag?: string;
-  pressed?: boolean; active?: boolean; picked?: boolean;
+export function RingAvatar({
+  color,
+  progress,
+  children,
+  onClick,
+  dim,
+  label,
+  tag,
+  pressed,
+  active,
+  picked,
+  ring = true,
+}: {
+  color: string;
+  progress: number;
+  /** false = nur das Bild, ohne Fortschrittsring (Kopfzeile) */ ring?: boolean;
+  children: ReactNode;
+  onClick?: () => void;
+  dim?: boolean;
+  label: string;
+  tag?: string;
+  pressed?: boolean;
+  active?: boolean;
+  picked?: boolean;
 }) {
   // Ring 5,5 px breit (Ansicht 62 px), liegt bündig am Rand: r = 31 − 5,5/2
   const w = 5.5;
   const r = 31 - w / 2;
   const c = 2 * Math.PI * r;
   return (
-    <button type="button" className={`ring-btn press${ring ? '' : ' plain'}${dim ? ' dim' : ''}${active ? ' active' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={pressed} style={cssVars({ '--c': color })}>
-      {ring && <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
-        <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth={w} />
-        {progress > 0 && (
-          <circle cx="31" cy="31" r={r} fill="none" strokeWidth={w} strokeLinecap="round" style={{ stroke: 'var(--cr)' }}
-            strokeDasharray={`${c * Math.min(1, progress)} ${c}`} />
-        )}
-      </svg>}
-      <span className="face" style={cssVars({ '--c': color })}>{children}</span>
+    <button
+      type="button"
+      className={`ring-btn press${ring ? '' : ' plain'}${dim ? ' dim' : ''}${active ? ' active' : ''}`}
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      style={cssVars({ '--c': color })}
+    >
+      {ring && (
+        <svg className="ring" viewBox="0 0 62 62" width="100%" height="100%">
+          <circle cx="31" cy="31" r={r} fill="none" stroke="var(--line-2)" strokeWidth={w} />
+          {progress > 0 && (
+            <circle
+              cx="31"
+              cy="31"
+              r={r}
+              fill="none"
+              strokeWidth={w}
+              strokeLinecap="round"
+              style={{ stroke: 'var(--cr)' }}
+              strokeDasharray={`${c * Math.min(1, progress)} ${c}`}
+            />
+          )}
+        </svg>
+      )}
+      <span className="face" style={cssVars({ '--c': color })}>
+        {children}
+      </span>
       {tag && <span className="tag">{tag}</span>}
-      {picked && <span className="ring-badge" aria-hidden><Check size={12} strokeWidth={3.5} /></span>}
+      {picked && (
+        <span className="ring-badge" aria-hidden>
+          <Check size={12} strokeWidth={3.5} />
+        </span>
+      )}
     </button>
   );
 }
 
 /** Fenster: natives <dialog> über der ganzen Seite (Hintergrund abgedunkelt; daneben tippen oder Escape schließt) */
 /** wide: 960 px (Listen, Vorlagen) · roomy: 800 px (Termin mit langer Notiz) · sonst 560 px */
-export function Modal({ title, onClose, children, color, wide, roomy }: { title: ReactNode; onClose: () => void; children: ReactNode; color?: string; wide?: boolean; roomy?: boolean }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+  color,
+  wide,
+  roomy,
+}: {
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  color?: string;
+  wide?: boolean;
+  roomy?: boolean;
+}) {
   const ref = useDialog(onClose);
   const id = useId(); // Überschrift = Name des Fensters (VoiceOver, Tests)
   return createPortal(
-    <dialog ref={ref} className="modal-bg" aria-labelledby={id} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+    <dialog
+      ref={ref}
+      className="modal-bg"
+      aria-labelledby={id}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       {/* Farbe der Person als gerader Streifen oben – vom runden Rand sauber abgeschnitten (kein Bogen über dem Fenster) */}
-      <div className={`modal${wide ? ' wide' : roomy ? ' roomy' : ''}`} style={color ? { background: `linear-gradient(${color} 0 6px, var(--app) 0)` } : undefined}>
+      <div
+        className={`modal${wide ? ' wide' : roomy ? ' roomy' : ''}`}
+        style={color ? { background: `linear-gradient(${color} 0 6px, var(--app) 0)` } : undefined}
+      >
         <div className="row sp u-mb-8 u-nowrap">
           <h3 id={id}>{title}</h3>
-          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen">
+            <X size={20} />
+          </button>
         </div>
         {children}
       </div>
@@ -91,30 +183,61 @@ export function Modal({ title, onClose, children, color, wide, roomy }: { title:
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button type="button" className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+  return (
+    <button
+      type="button"
+      className={`switch${on ? ' on' : ''}`}
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+    />
+  );
 }
 
 /** Auswahl: Familie (null) oder ein Mitglied */
-export function MemberPicker({ members, value, onChange, size = 44 }: {
-  members: Member[]; value: string | null; onChange: (v: string | null) => void; size?: number;
+export function MemberPicker({
+  members,
+  value,
+  onChange,
+  size = 44,
+}: {
+  members: Member[];
+  value: string | null;
+  onChange: (v: string | null) => void;
+  size?: number;
 }) {
   return (
     <div className="member-pick">
       <Avatar size={size} on={value === null} onClick={() => onChange(null)} label="Alle" />
-      {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value === m.id} onClick={() => onChange(m.id)} />)}
+      {members.map((m) => (
+        <Avatar key={m.id} member={m} size={size} on={value === m.id} onClick={() => onChange(m.id)} />
+      ))}
     </div>
   );
 }
 
 /** Mehrfachauswahl von Personen; keine Auswahl = ganze Familie („Alle“ ausblendbar, wo es keine Familie gibt) */
-export function MultiMemberPicker({ members, value, onChange, size = 44, all = true }: {
-  members: Member[]; value: string[]; onChange: (v: string[]) => void; size?: number; all?: boolean;
+export function MultiMemberPicker({
+  members,
+  value,
+  onChange,
+  size = 44,
+  all = true,
+}: {
+  members: Member[];
+  value: string[];
+  onChange: (v: string[]) => void;
+  size?: number;
+  all?: boolean;
 }) {
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
     <div className="member-pick">
       {all && <Avatar size={size} on={value.length === 0} onClick={() => onChange([])} label="Alle" />}
-      {members.map((m) => <Avatar key={m.id} member={m} size={size} on={value.includes(m.id)} onClick={() => toggle(m.id)} />)}
+      {members.map((m) => (
+        <Avatar key={m.id} member={m} size={size} on={value.includes(m.id)} onClick={() => toggle(m.id)} />
+      ))}
     </div>
   );
 }
@@ -123,12 +246,23 @@ export function MultiMemberPicker({ members, value, onChange, size = 44, all = t
  *  Beschriftung setzt den Cursor ins Feld. Genau ein Kind (input, select, textarea). */
 export function Field({ label, children }: { label: ReactNode; children: ReactElement<{ id?: string }> }) {
   const id = useId();
-  return <div className="field"><label htmlFor={id}>{label}</label>{cloneElement(children, { id })}</div>;
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {cloneElement(children, { id })}
+    </div>
+  );
 }
 
 /** Beschriftete Gruppe ohne einzelnes Feld (Personenauswahl, Farben, Umschalter …): Name für die ganze Gruppe */
 export function FieldGroup({ label, children }: { label: ReactNode; children: ReactNode }) {
   const id = useId();
-  return <div className="field" role="group" aria-labelledby={id}><span className="field-label" id={id}>{label}</span>{children}</div>;
+  return (
+    <div className="field" role="group" aria-labelledby={id}>
+      <span className="field-label" id={id}>
+        {label}
+      </span>
+      {children}
+    </div>
+  );
 }
-

@@ -69,7 +69,7 @@ Zuletzt geprüft: 12.12.2026 (unverändert).
 Das Repository ist seit 10.12.2026 öffentlich (Schutz, Prüfungen und Dependabot sind eingerichtet). Der Git-Verlauf wurde am 6.12.2026 von echten Vornamen bereinigt; GitHub hält alte Commits noch über PR 6 und direkte Links vor ⇒ GitHub-Support um Aufräumen bitten (Anleitung „Removing sensitive data from a repository“). Nur im GitHub-Konto möglich.
 
 ## Ideen für später (nach Nutzen sortiert)
-Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad.
+Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad, Ganztags-Chips über freie Nachbartage verlängern (14.12.2026), Kürzel als Personen-Gesicht (14.12.2026: nur Foto oder Symbol).
 
 ### Schneller eintragen
 - **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.

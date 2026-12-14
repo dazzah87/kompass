@@ -6,6 +6,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 - **Mausrad scrollt auch über Terminen und Covern:** Stand der Zeiger über einem Termin, einem Album-Cover oder einem gekürzten Text, bewegte das Mausrad (Trackpad, iPad mit Tastatur) nichts. Ursache: die Sperre gegen das „Gummiband“ galt für jedes Element statt nur für die Scrollflächen.
 - **Tests auch mit Safaris Technik:** Wichtige Browser-Tests laufen in GitHub zusätzlich mit WebKit, gleichzeitig mit den anderen; dazu Tests fürs Mausrad und eine kurze Prüfliste fürs echte iPad (`docs/TESTING.md`).
+- **Radio: Umlaute im Titel:** Sender, die Interpret und Titel in Latin-1 statt UTF-8 schicken, zeigen „Ärzte“ statt „�rzte“. Der Weiterscroll-Hinweis gibt Flächen verschwundener Ansichten wieder frei (Wand-iPad läuft tagelang).
 - **JAM FM zeigt Interpret und Titel:** Kompass liest den neuesten Eintrag der Titelliste auf der Startseite des Senders.
 - **94,3 rs2: Lied statt Slogan:** rs2 schickt im Stream nur „Berlins beste Musik“. Kompass liest Interpret und Titel jetzt von der Startseite des Senders; der Slogan erscheint nicht mehr als Titel.
 - **Musik: „Kurz gemeldet“ läuft mit und nur im Reiter Radio:** Eine Liste, die neueste Meldung oben, höchstens 20 – ältere fallen heraus. Meldungen zum Thema im Radio tragen „Gerade im Radio“ bzw. später „Im Radio um …“. Bei Alben, Interpreten und der Plex-Suche ist die Karte weg.

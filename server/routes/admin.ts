@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
 import { jobList } from '../jobs.ts';
+import { usageList } from '../featureUse.ts';
 import { today } from '../config.ts';
 import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
@@ -113,7 +114,12 @@ export const adminRoutes = new Hono<Env>()
   .get('/admin/backup', adminOnly, (c) => c.json(backupStatus()))
   /** Zustand (Einstellungen → Verwaltung): letzte tägliche Sicherung, Hintergrundaufgaben, angemeldete Geräte mit App-Stand */
   .get('/admin/status', adminOnly, (c) =>
-    c.json({ localBackupAt: latestBackupAt(DATA_DIR), devices: deviceList(c.get('session').id), jobs: jobList() } satisfies SystemStatus),
+    c.json({
+      localBackupAt: latestBackupAt(DATA_DIR),
+      devices: deviceList(c.get('session').id),
+      jobs: jobList(),
+      usage: usageList(),
+    } satisfies SystemStatus),
   )
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {

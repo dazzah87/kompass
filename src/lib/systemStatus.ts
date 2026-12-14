@@ -1,4 +1,5 @@
 // Einstellungen → Verwaltung → Zustand: reine Auswertung (Gerät aktuell? Sicherung frisch?) – Anzeige in StatusSettings.tsx.
+import { daysUntilHidden, type FeatureUsage } from '../../shared/featureUse';
 import { BACKUP_STALE_MS } from '../../shared/problems';
 import type { DeviceStatus } from '../../shared/types';
 import { fromTag, mismatch, versionLabel, type Build } from './version';
@@ -28,4 +29,29 @@ export const localBackupStale = (at: string | null, now = Date.now()) => !at || 
 export function deviceExtras(d: Pick<DeviceStatus, 'installed' | 'push'>): string {
   const parts = [d.installed === true ? 'als App' : d.installed === false ? 'im Browser' : '', d.push ? 'Erinnerungen an' : ''];
   return parts.filter(Boolean).join(' · ');
+}
+
+const ago = (last: string, today: string) => {
+  const n = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${last}T12:00:00Z`)) / 86_400_000);
+  return n <= 0 ? 'heute' : n === 1 ? 'gestern' : `vor ${n} Tagen`;
+};
+const dayText = (day: string) => `${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`;
+
+/** Nutzung eines Bereichs: Zustand (Messing, wenn er bald ausgeblendet wird) und Text darunter */
+export function usageText(u: FeatureUsage, today: string): { state: DeviceState; text: string } {
+  if (!u.on)
+    return {
+      state: 'unknown',
+      text: u.hiddenOn ? `Aus – am ${dayText(u.hiddenOn)} von Kompass ausgeblendet (vier Wochen nicht benutzt)` : 'Aus',
+    };
+  if (u.inUse) return { state: 'ok', text: 'Wird gerade gebraucht (z. B. in „Mein Tag“) – bleibt eingeblendet' };
+  if (!u.lastUsed) return { state: 'ok', text: 'Noch nicht benutzt – die vier Wochen beginnen jetzt' };
+  const left = daysUntilHidden(u.lastUsed, today);
+  const soon =
+    left === 0
+      ? 'wird jetzt ausgeblendet'
+      : left === 1
+        ? 'ohne Benutzung morgen ausgeblendet'
+        : `ohne Benutzung in ${left} Tagen ausgeblendet`;
+  return { state: left <= 7 ? 'old' : 'ok', text: `Zuletzt benutzt: ${ago(u.lastUsed, today)} · ${soon}` };
 }

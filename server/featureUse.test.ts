@@ -1,13 +1,14 @@
 // Ungenutztes ausblenden: Melden, Frist, Ausblenden, Wiedereinschalten, Stundenplan in Gebrauch.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { hideUnused } from './featureUse';
+import { hideUnused, usageList } from './featureUse';
 import { migrate } from './migrations';
 import { DB_VERSION, seed } from './schema';
 import { getDb } from './store';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
-let admin = '', wall = '';
+let admin = '',
+  wall = '';
 const DAY = 86_400_000;
 const now = Date.parse('2026-12-09T10:00:00Z');
 
@@ -75,8 +76,34 @@ describe('Ungenutztes ausblenden', () => {
     expect(hideUnused(now)).toContain('school');
   });
 
+  it('Zustand: Nutzung je Bereich über GET /admin/status – nur für Eltern', async () => {
+    const kid = getDb().members[2]!.id;
+    getDb().settings.features.school = true;
+    getDb().featureUse.school = '2026-12-01';
+    getDb().timetables = [{ memberId: kid, validFrom: null, periods: [], cells: { '1-0': { subject: 'Mathe' } } }];
+    getDb().settings.features.vacation = false;
+    getDb().settings.autoHidden.vacation = '2026-12-02';
+    const r = await t.call('GET', '/admin/status', { cookie: admin });
+    expect(r.status).toBe(200);
+    const usage = (r.json as { usage: ReturnType<typeof usageList> }).usage;
+    expect(usage.find((u) => u.feature === 'school')).toEqual({
+      feature: 'school',
+      on: true,
+      lastUsed: '2026-12-01',
+      hiddenOn: null,
+      inUse: true,
+    });
+    expect(usage.find((u) => u.feature === 'vacation')).toMatchObject({ on: false, hiddenOn: '2026-12-02', inUse: false });
+    expect(usage.map((u) => u.feature)).toEqual(['shopping', 'school', 'contacts', 'vacation']);
+    expect((await t.call('GET', '/admin/status', { cookie: wall })).status).toBe(403);
+  });
+
   it('v43 → 44: nach dem Update verschwindet nichts sofort', () => {
-    const old = { ...seed(), version: 43, settings: { ...seed().settings, features: { ...seed().settings.features, contacts: true } } } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 43,
+      settings: { ...seed().settings, features: { ...seed().settings.features, contacts: true } },
+    } as Record<string, unknown>;
     delete old.featureUse;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);

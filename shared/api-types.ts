@@ -1,6 +1,7 @@
 // Antworten und Eingaben der REST-API, die keine eigenen Daten sind. Ueber shared/types.ts erreichbar.
 import type { CalendarEvent, LocalEvent, Settings, Timetable, Todo } from './types.ts';
 import type { JobStatus } from './jobs.ts';
+import type { FeatureUsage } from './featureUse.ts';
 
 /** Teil-Aenderung, auch fuer verschachtelte Objekte (z. B. Einstellungen) */
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -59,6 +60,8 @@ export interface SystemStatus {
   devices: DeviceStatus[];
   /** Hintergrundaufgaben: wann zuletzt geklappt (shared/jobs.ts) */
   jobs: JobStatus[];
+  /** Nutzung der Bereiche, die sich selbst ausblenden (shared/featureUse.ts) */
+  usage: FeatureUsage[];
 }
 
 export interface FeedTestResult {

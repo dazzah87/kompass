@@ -7,7 +7,9 @@ import { api } from '../../api';
 import { useBackupStatus } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { JOB_TITLES, jobState } from '../../../shared/jobs';
-import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale, type DeviceState } from '../../lib/systemStatus';
+import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale, usageText, type DeviceState } from '../../lib/systemStatus';
+import { AREA_TITLE } from '../../lib/hiddenAreas';
+import { dayKey } from '../../lib/fmt';
 import { versionLabel } from '../../lib/version';
 import { Card } from './common';
 
@@ -34,6 +36,8 @@ export function StatusSettings() {
   const offsiteProblem = backupProblem(offsite);
   const local = status.data?.localBackupAt ?? null;
   const devices = status.data?.devices ?? [];
+  // nur, was an ist oder Kompass selbst ausgeblendet hat – von Hand Ausgeschaltetes interessiert hier nicht
+  const usage = (status.data?.usage ?? []).filter((u) => u.on || u.hiddenOn);
   return (
     <Card title="Zustand" hint="Läuft alles? Sicherungen, Hintergrundaufgaben und der Stand der App auf jedem angemeldeten Gerät.">
       <Row
@@ -77,6 +81,11 @@ export function StatusSettings() {
           detail={j.lastOkAt ? `Zuletzt geklappt: ${when(j.lastOkAt)}` : 'Seit dem Neustart noch nicht geklappt'}
         />
       ))}
+      {!!usage.length && <h3 className="status-sub">Nutzung der Bereiche</h3>}
+      {usage.map((u) => {
+        const { state, text } = usageText(u, dayKey(new Date()));
+        return <Row key={u.feature} state={state} title={AREA_TITLE[u.feature]} testId="status-usage" detail={text} />;
+      })}
       <h3 className="status-sub">Geräte</h3>
       {status.isError && <p className="note err">Geräte ließen sich nicht laden.</p>}
       {devices.map((d) => {

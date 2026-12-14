@@ -75,6 +75,19 @@ test.describe('Musik mit Plex', () => {
     await adminApi('/settings', { features: { home: false } }, 'PUT');
   });
 
+  test('iPad: Mausrad/Trackpad über einem Album-Cover scrollt das Regal (Cover ist keine eigene Scrollfläche)', async ({ page }) => {
+    await simulate(page);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    await page.getByRole('tab', { name: 'Alben' }).click();
+    await expect(page.locator('.plex-tile')).toHaveCount(24);
+    const body = page.locator('.shelf-body');
+    const art = (await page.locator('.plex-art').nth(1).boundingBox())!;
+    await page.mouse.move(art.x + art.width / 2, art.y + art.height / 2);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => body.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  });
+
   test('ohne Plex: nur Radio im Regal, keine Reiter, keine Suche', async ({ page }) => {
     await simulate(page, false);
     await page.setViewportSize(IPAD);

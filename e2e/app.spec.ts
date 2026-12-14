@@ -187,7 +187,7 @@ test.describe('App', () => {
     expect(await prop('--dur')).toMatch(/^(0?\.01s|10ms)$/);
   });
 
-  test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', { tag: '@safari' }, async ({ page }) => {
+  test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
     const night = new Date();
     night.setHours(23, 0, 0, 0);
     await page.clock.install({ time: night });

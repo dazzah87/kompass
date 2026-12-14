@@ -94,9 +94,9 @@ lokal geht dasselbe mit `npm run e2e -- --shard=1/4`.
 Schlägt ein Browser-Test fehl, liegen Screenshots im Artefakt `playwright-ergebnisse`.
 
 **Safaris Technik (WebKit):** Wichtige Tests tragen `{ tag: '@safari' }` und laufen in GitHub zusätzlich als eigener Teil
-`e2e (Safari)` (`npm run e2e:safari`), gleichzeitig mit den vier Chrome-Teilen – so dauert die Prüfung kaum länger. Markiert
+`e2e (Safari 1)`/`(Safari 2)` (`npm run e2e:safari`), gleichzeitig mit den vier Chrome-Teilen – so dauert die Prüfung kaum länger. Markiert
 sind Abläufe, die am Wand-iPad und iPhone zählen (Kopfzeile, Kalender, Aufgaben, Wand-iPad, Musik, Einstellungen, Offline);
-höchstens so viele, dass der Teil nicht länger braucht als ein Chrome-Teil. Playwrights WebKit ist neuer als Safari 16:
+höchstens so viele, dass ein Safari-Teil nicht länger braucht als ein Chrome-Teil. Tests, die auf Daten eines früheren Tests derselben Datei aufbauen, nicht markieren (der Safari-Lauf überspringt die unmarkierten). Ohne Service Worker (WebKit leitet dessen Abrufe nicht über `page.route` um). Playwrights WebKit ist neuer als Safari 16:
 fehlende Funktionen des alten iPads prüft `e2e/altes-safari.spec.ts` (nimmt sie im Browser weg). Lokal braucht der Lauf
 `npx playwright install webkit`.
 
@@ -130,7 +130,7 @@ Wann was läuft (`.github/workflows/check.yml`):
 - **Jeder Pull Request** prüft alles (`check`, `e2e`, `docker`) – auch ein reiner Doku-PR. Ein PR ist also erst grün, wenn auch die Browser-Tests bestanden sind – erst dann übernehmen.
 - **Push auf `main`** prüft den übernommenen Stand noch einmal; ändert er **nur Doku** (`*.md`, `docs/`), läuft nichts. Ein bloßer Push auf einen Zweig startet keinen Lauf (dafür gibt es den PR oder „Run workflow“).
 - Ein neuer Push bricht den noch laufenden Lauf desselben PRs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
-- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` und `e2e (Safari)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
+- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` und `e2e (Safari 1)`/`(2)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine.
 

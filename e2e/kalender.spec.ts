@@ -303,38 +303,36 @@ test.describe('Kalender', () => {
     },
   );
 
-  test(
-    'Tag am iPad: nur „Jetzt & gleich“ – große Karte für Laufendes, farbige Karten für später; anderer Tag: Termine als Karten',
-    { tag: '@safari' },
-    async ({ page }) => {
-      await page.setViewportSize(IPAD);
-      await page.goto('/#/calendar');
-      await addEventToday(page, 'Läuft-Test', 11, 30, 90, ['m-2']);
-      await addEventToday(page, 'Gleich-Test', 12, 20, 30);
-      await chooseView(page, 'Tag');
-      await expect(page.locator('.tg')).toHaveCount(0); // kein Zeitraster
-      const jetzt = page.getByRole('region', { name: 'Jetzt' });
-      const gleich = page.getByRole('region', { name: 'Gleich' });
-      await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText('noch');
-      await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
-      // Uhrzeit lesbar: „12:30 – 13:30 Uhr“ (nicht „12:3013:30“)
-      await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
-      await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
-      // Karte in der Farbe des Termins (Person m-2), nicht grau
-      const bg = await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).evaluate((el) => getComputedStyle(el).backgroundColor);
-      expect(bg).not.toBe('rgba(0, 0, 0, 0)');
-      // Jetzt links, Gleich rechts
-      const [l, r] = [await jetzt.boundingBox(), await gleich.boundingBox()];
-      expect(l!.x + l!.width).toBeLessThanOrEqual(r!.x);
-      await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await page.keyboard.press('Escape');
-      // anderer Tag: keine „Jetzt“-Spalte, die Termine des Tages als Karten
-      await page.getByLabel('Weiter').click();
-      await expect(jetzt).toHaveCount(0);
-      await expect(page.locator('.dn-other')).toBeVisible();
-    },
-  );
+  test('Tag am iPad: nur „Jetzt & gleich“ – große Karte für Laufendes, farbige Karten für später; anderer Tag: Termine als Karten', async ({
+    page,
+  }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Läuft-Test', 11, 30, 90, ['m-2']);
+    await addEventToday(page, 'Gleich-Test', 12, 20, 30);
+    await chooseView(page, 'Tag');
+    await expect(page.locator('.tg')).toHaveCount(0); // kein Zeitraster
+    const jetzt = page.getByRole('region', { name: 'Jetzt' });
+    const gleich = page.getByRole('region', { name: 'Gleich' });
+    await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText('noch');
+    await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText('in 20 Min.');
+    // Uhrzeit lesbar: „12:30 – 13:30 Uhr“ (nicht „12:3013:30“)
+    await expect(gleich.locator('.dn-card', { hasText: 'Gleich-Test' })).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
+    await expect(jetzt.locator('.dn-now, .dn-card').filter({ hasText: 'Läuft-Test' }).first()).toContainText(/\d\d:\d\d – \d\d:\d\d Uhr/);
+    // Karte in der Farbe des Termins (Person m-2), nicht grau
+    const bg = await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    // Jetzt links, Gleich rechts
+    const [l, r] = [await jetzt.boundingBox(), await gleich.boundingBox()];
+    expect(l!.x + l!.width).toBeLessThanOrEqual(r!.x);
+    await gleich.locator('.dn-card', { hasText: 'Gleich-Test' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    // anderer Tag: keine „Jetzt“-Spalte, die Termine des Tages als Karten
+    await page.getByLabel('Weiter').click();
+    await expect(jetzt).toHaveCount(0);
+    await expect(page.locator('.dn-other')).toBeVisible();
+  });
 
   test('Drei gleichzeitige Termine: eine Sammelkarte statt schmaler Streifen; antippen ⇒ Liste ⇒ Termin', async ({ page }) => {
     await page.setViewportSize(IPAD);

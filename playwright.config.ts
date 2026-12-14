@@ -29,6 +29,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['json', { outputFile: 'playwright-ergebnis.json' }]] : 'list',
   use: {
     browserName: WEBKIT ? 'webkit' : 'chromium',
+    // WebKit leitet Abrufe, die der Service Worker macht, nicht über page.route um ⇒ dort ohne Service Worker testen
+    serviceWorkers: WEBKIT ? 'block' : 'allow',
     baseURL: `http://localhost:${E2E_PORT}`,
     locale: 'de-DE',
     timezoneId: E2E_ZONE,

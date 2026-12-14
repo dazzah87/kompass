@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **radioeins zeigt Interpret und Titel:** Kompass liest das laufende Lied bei radioeins jetzt von der Titelseite des Senders (im Stream steht es dort nicht zuverlässig). Die anderen Sender zeigen wie bisher, was sie im Stream mitschicken.
 - **Nummern – weniger Reiter, Emojis bei Notfall:** Die Kategorien „Verein“ und „Haus“ entfallen; ihre Einträge stehen jetzt unter „Weitere“ (Datenstand 65). Die Notfall-Kacheln zeigen wieder Emojis (Polizei 🚓, Feuerwehr 🚒, Apotheke 💊) in gleicher Größe, sonst bleiben die Strich-Symbole.
 - **Musik: „Kurz gemeldet“ beim Inforadio:** Läuft rbb24 Inforadio, stehen rechts unter den Sendern (am iPhone unter dem Regal) Meldungen zum Thema, das der Sender gerade nennt, darunter die neuesten Meldungen – Überschrift und Kurztext von rbb24 und tagesschau, ohne Link nach außen. Wechselt das Thema, kommt die Liste sofort neu. Neue Route `GET /home/news/:id`.
 - **Musik öffnet schneller:** Radio steht sofort da, Alben und Interpreten lädt Kompass im Hintergrund vor. Der Kompass-Rechner hält die Plex-Listen und die ersten Cover schon bereit, bevor jemand „Musik“ öffnet.

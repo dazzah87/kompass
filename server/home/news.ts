@@ -16,7 +16,7 @@ export const FEEDS = [
 const KEEP_MS = 180_000;
 const LOG_MS = 3_600_000;
 const MAX_ITEMS = 60;
-/** Ein Feed ist ~15–100 KB; größere Antworten gar nicht erst lesen (Rechenzeit) */
+/** Ein Feed ist ~15–100 KB; größere Antworten (net.ts liest bis 10 MB) nicht auswerten – spart Rechenzeit beim Zerlegen */
 const MAX_FEED = 1024 * 1024;
 
 /** Text ohne HTML, Leerraum zusammengefasst, Länge begrenzt (Angaben aus fremdem Feed) */

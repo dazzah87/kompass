@@ -44,7 +44,7 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
           Kurz gemeldet
         </h2>
       </div>
-      <div className="news-body" aria-live="polite">
+      <div className="news-body">
         {q.isPending && <p className="muted">Meldungen werden geholt …</p>}
         {q.isError && !q.data && <p className="muted">Meldungen gerade nicht erreichbar</p>}
         {hits.length > 0 && (

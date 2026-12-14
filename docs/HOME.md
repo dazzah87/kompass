@@ -11,6 +11,11 @@ diese Angaben nicht heran, deshalb fragt der Kompass-Rechner: Er öffnet den Str
 schließt ihn wieder (höchstens alle 20 s je Sender, nur solange irgendwo dieser Sender läuft). Sagt der Sender nichts
 (Wortbeiträge, Nachrichten) oder nur seinen Namen, bleibt die Zeile leer.
 
+Manche Sender nennen das Lied im Stream nicht zuverlässig, es steht aber auf ihrer Webseite. Für sie trägt `shared/home.ts` eine
+`playlist`-Seite ein (bisher radioeins: `now_on_air.html` mit `artist`/`songtitle`); die fragt der Kompass-Rechner zuerst und
+nimmt die Stream-Angaben nur, wenn dort nichts steht. Neue Sender mit eigener Titelseite brauchen dafür nur diesen Eintrag,
+solange die Seite dasselbe Format hat.
+
 ## Kurz gemeldet (Nachrichtensender)
 
 Läuft rbb24 Inforadio, steht rechts unter den Sendern (am iPhone unter dem Regal) **Kurz gemeldet**: oben Meldungen zum Thema,

@@ -1,7 +1,7 @@
 // Bereich „Musik“: „Kurz gemeldet“ – Meldungen zum Thema des Nachrichtensenders (Server-Antwort simuliert, die Testumgebung
 // erreicht weder Sender noch Feeds).
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -31,7 +31,7 @@ const NEWS = {
     { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
   current: true,
-  updated: new Date().toISOString(),
+  updated: noon().toISOString(), // Uhr der App steht in den Tests auf 12:00 – sonst wäre der Stand nach Mitternacht „Nicht aktuell“
 };
 
 async function simulate(page: Page) {

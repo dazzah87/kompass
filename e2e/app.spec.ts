@@ -39,16 +39,12 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
-  test('Schriften Inter und Nunito liegen der App bei und laden ohne Internet (inkl. Umlaute)', async ({ page }) => {
+  test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
     await page.goto('/#/calendar');
     await page.locator('.dayhead').first().waitFor();
-    for (const font of ['Inter', 'Nunito']) {
-      const loaded = await page.evaluate(async (f) => (await document.fonts.load(`700 16px ${f}`, 'Zähne Größe')).length, font);
-      expect(loaded, font).toBeGreaterThan(0);
-    }
-    const css = (name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name);
-    expect(await css('--font')).toMatch(/^\s*Inter/);
-    expect(await css('--font-kid')).toMatch(/^\s*Nunito/);
+    const loaded = await page.evaluate(async () => (await document.fonts.load('700 16px Nunito', 'Zähne Größe')).length);
+    expect(loaded).toBeGreaterThan(0);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font'))).toMatch(/^\s*Nunito/);
   });
 
   test('Formstil „Kreis & Kante“: Knöpfe rund, Termine eckig, „Mein Tag“ bleibt weich', async ({ page }) => {

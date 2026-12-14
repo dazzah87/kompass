@@ -36,7 +36,7 @@ test.describe('Bildvergleich', () => {
 
   // Kleine Abweichungen (Kantenglättung je Chromium-Version) erlaubt, verrutschte Bereiche nicht
   const same = { maxDiffPixelRatio: 0.001, animations: 'disabled' as const };
-  // Erst vergleichen, wenn die Schrift (Inter) geladen ist – sonst wackelt das Bild je nach Ladezeit (Ersatzschrift)
+  // Erst vergleichen, wenn die Schrift (Nunito) geladen ist – sonst wackelt das Bild je nach Ladezeit (Ersatzschrift)
   const fontsReady = (page: import('@playwright/test').Page) => page.evaluate(async () => { await document.fonts.ready; });
 
   test('Woche am iPad', async ({ page }) => {

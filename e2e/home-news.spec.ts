@@ -6,35 +6,38 @@ import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
 
+const TOPIC = 'G20-Gipfel hat in Miami begonnen';
+const g20 = {
+  title: 'G20-Treffen in Miami eröffnet',
+  text: 'Die Staats- und Regierungschefs beraten über Handel und Klima. Erste Ergebnisse werden am Abend erwartet.',
+  at: '2026-12-14T18:00:00Z',
+  source: 'tagesschau',
+};
+const protest = {
+  title: 'Proteste am Rande des Gipfels',
+  text: 'Vor dem Tagungsort demonstrieren mehrere tausend Menschen.',
+  at: '2026-12-14T17:10:00Z',
+  source: 'tagesschau',
+};
 const NEWS = {
-  topic: 'G20-Gipfel hat in Miami begonnen',
-  items: [
-    { title: 'Neue Euroscheine zeigen Vögel', text: null, at: '2026-12-14T18:30:00Z', source: 'rbb24', hit: false, heard: null },
+  entries: [
+    { topic: TOPIC, at: '2026-12-14T19:58:00Z', items: [g20, protest] },
     {
-      title: 'G20-Treffen in Miami eröffnet',
-      text: 'Die Staats- und Regierungschefs beraten über Handel und Klima. Erste Ergebnisse werden am Abend erwartet.',
-      at: '2026-12-14T18:00:00Z',
-      source: 'tagesschau',
-      hit: true,
-      heard: '2026-12-14T19:58:00Z',
+      topic: 'Westendbrücke: Kran hebt Bauteile über die Ringbahn',
+      at: '2026-12-14T19:41:00Z',
+      items: [
+        {
+          title: 'Westendbrücke: Teile werden eingehoben',
+          text: 'Kurz vor Weihnachten hebt ein großer Kran Bauteile über die Ringbahn.',
+          at: '2026-12-14T17:50:00Z',
+          source: 'rbb24',
+        },
+      ],
     },
-    {
-      title: 'Westendbrücke: Teile werden eingehoben',
-      text: 'Kurz vor Weihnachten hebt ein großer Kran Bauteile über die Ringbahn.',
-      at: '2026-12-14T17:50:00Z',
-      source: 'rbb24',
-      hit: false,
-      heard: '2026-12-14T19:31:00Z',
-    },
-    {
-      title: 'Proteste am Rande des Gipfels',
-      text: 'Vor dem Tagungsort demonstrieren mehrere tausend Menschen.',
-      at: '2026-12-14T17:10:00Z',
-      source: 'tagesschau',
-      hit: true,
-      heard: '2026-12-14T19:58:00Z',
-    },
+    { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
+  current: true,
+  updated: new Date().toISOString(),
 };
 
 async function simulate(page: Page) {
@@ -55,7 +58,7 @@ async function simulate(page: Page) {
     HTMLMediaElement.prototype.play = () => Promise.resolve();
   });
   await page.route('**/api/home/onair/*', (r) =>
-    r.fulfill({ json: r.request().url().endsWith('/info') ? { artist: null, title: NEWS.topic } : { artist: null, title: null } }),
+    r.fulfill({ json: r.request().url().endsWith('/info') ? { artist: null, title: TOPIC } : { artist: null, title: null } }),
   );
   await page.route('**/api/home/news/*', (r) => r.fulfill({ json: NEWS }));
 }
@@ -69,19 +72,22 @@ test.describe('Home: Kurz gemeldet', () => {
     await adminApi('/settings', { features: { home: false } }, 'PUT');
   });
 
-  test('iPad: Meldungen zum Thema neben dem Player, nur beim Nachrichtensender, ohne Links', async ({ page }) => {
+  test('iPad: Themen aus dem Radio neben dem Player, nur beim Nachrichtensender, ohne Links', async ({ page }) => {
     await simulate(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
     await expect(news).toHaveCount(0);
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
-    // neueste oben, Meldungen zum Radio-Thema markiert
-    await expect(news.locator('.news-item b')).toHaveText(NEWS.items.map((n) => n.title));
-    await expect(news.locator('.news-item').nth(1).locator('.news-tag')).toHaveText('Gerade im Radio');
-    await expect(news.locator('.news-item').nth(2).locator('.news-tag')).toHaveText(/^Im Radio um \d\d:\d\d$/);
-    await expect(news.locator('.news-item').first().locator('.news-tag')).toHaveCount(0);
+    // je Thema ein Eintrag, neuestes oben; das laufende trägt „Gerade im Radio“, die anderen ihre Uhrzeit
+    const topics = news.locator('.news-topic-entry');
+    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.map((t) => t.topic));
+    await expect(topics.first().locator('.news-tag')).toHaveText('Gerade im Radio');
+    await expect(topics.first().locator('.news-item b')).toHaveText([g20.title, protest.title]);
+    await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
+    await expect(topics.nth(2)).toContainText('Keine Meldung dazu gefunden');
     await expect(news.locator('a')).toHaveCount(0);
+    await expect(news.locator('.card-head .sub')).toHaveText(/^Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
     const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();
     const shelf = await page.getByRole('region', { name: 'Musik wählen' }).boundingBox();
@@ -109,13 +115,47 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(news).toBeVisible();
   });
 
+  test('Quellen lange nicht erreicht ⇒ „Nicht aktuell“ mit dem letzten Stand', async ({ page }) => {
+    await simulate(page);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    const pageNow = await page.evaluate(() => Date.now()); // Uhr der App ist in den Tests fest gestellt
+    await page.route('**/api/home/news/*', (r) => r.fulfill({ json: { ...NEWS, updated: new Date(pageNow - 40 * 60_000).toISOString() } }));
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
+    await expect(sub).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/);
+  });
+
+  test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Gerade im Radio“', async ({ page }) => {
+    await simulate(page);
+    let current = true;
+    await page.route('**/api/home/news/*', (r) =>
+      r.fulfill({
+        json: {
+          ...NEWS,
+          current,
+          entries: [{ topic: 'Brandenburgs Neuverschuldung zu hoch', at: '2026-12-14T20:00:00Z', items: [] }, ...NEWS.entries],
+        },
+      }),
+    );
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const first = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.news-topic-entry').first();
+    await expect(first.locator('.news-topic')).toHaveText('Brandenburgs Neuverschuldung zu hoch');
+    await expect(first).toContainText('Noch keine Meldung dazu');
+    current = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(first.locator('.news-tag')).toHaveText(/^\d\d:\d\d$/, { timeout: 20_000 });
+  });
+
   test('iPhone: Meldungen unter dem Regal', async ({ page }) => {
     await simulate(page);
     await page.setViewportSize(IPHONE);
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
-    await expect(news.locator('.news-item')).toHaveCount(4);
+    await expect(news.locator('.news-topic-entry')).toHaveCount(3);
     if (SHOTS) {
       await news.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${SHOTS}/kurz-gemeldet-iphone.png` });

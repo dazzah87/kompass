@@ -21,14 +21,25 @@ hinter „Liveradio“ stehen (`live`). JAM FM ebenso: oben in der Liste „Tite
 ## Kurz gemeldet (Nachrichtensender)
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
-**Kurz gemeldet**: eine mitlaufende Liste der Meldungen von rbb24 und tagesschau, die neueste oben, höchstens 20 – ältere
-fallen heraus. Passt eine Meldung zum Thema, das der Sender gerade im Stream nennt, trägt sie „Gerade im Radio“; später
-„Im Radio um 20:31“, solange sie in der Liste steht. Gezeigt werden nur Überschrift, Kurztext der Redaktion, Quelle und
-Uhrzeit – kein Link nach außen. Der Kompass-Rechner holt die Feeds (`server/home/news.ts`) höchstens alle 3 Minuten und nur,
-solange jemand den Sender hört; Feeds und Liste bleiben nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
-Passend ist eine Meldung, wenn ein Stichwort des Themas in ihrer Überschrift oder zwei im Kurztext stehen (`shared/news.ts`).
-Wechselt das Thema, kommt die Liste sofort neu, sonst alle 30 s. Klappt ein Feed nicht, fehlen nur seine Meldungen
-(`grep Meldungen /var/log/kompass/server.log`).
+**Kurz gemeldet**: ein Protokoll dessen, was der Sender bespricht. Je Thema ein Eintrag mit Uhrzeit, das neueste oben,
+höchstens 20 – ältere fallen heraus. Das oberste trägt „Gerade im Radio“, solange es läuft. Darunter stehen die Meldungen
+dazu (höchstens 3, nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit, kein Link nach außen); bei einem Interview
+also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen ohne Bezug zum Radio zeigt Kompass nicht.
+
+Das Thema kommt aus dem Stream (alle 20 s, `server/home/onAir.ts`). **Nicht** als Thema zählen Musik (Interpret – Titel),
+Werbung, Wetter/Verkehr, Hinweise auf Sendungen und einzelne Wörter wie „Nachrichten“ (`isNewsTopic` in `shared/news.ts`).
+Zu jedem Thema sucht der Kompass-Rechner bei der öffentlichen tagesschau-Schnittstelle (`tagesschau.de/api2u`,
+[Beschreibung](https://github.com/bundesAPI/tagesschau-api)) nach den bis zu drei längsten Stichwörtern und gleicht mit den
+neuesten Meldungen von rbb24 (RSS) und tagesschau (RSS, bundesweit und Berlin/Brandenburg) ab. Passend ist eine Meldung,
+wenn ein Stichwort in der Überschrift oder zwei im Kurztext stehen; bei Treffern der Suche reicht eines. Findet sich nichts,
+sucht Kompass 15 Minuten lang weiter – Meldungen erscheinen oft erst nach dem Beitrag.
+
+Robust (`server/home/newsSources.ts`): Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den
+Sender hört, Zeitgrenze 8 s). Klappt eine nicht oder kommt Unbrauchbares, bleibt ihr letzter guter Stand bis zu 30 Minuten,
+und nach 30 s versucht Kompass es neu. Oben in der Karte steht „Stand 23:20“; kam 10 Minuten lang nichts Frisches, steht dort
+„Nicht aktuell“. Die App fragt alle 15 s nach, bei einem Themenwechsel sofort. Protokoll und Quellen bleiben nur im Speicher
+(rbb erlaubt die Nutzung, nicht das Archivieren); nach einem Neustart beginnt das Protokoll leer. Störungen stehen einmal je
+Quelle und Stunde im Server-Protokoll (`grep Meldungen /var/log/kompass/server.log`).
 
 ## Ein Player: Bühne und Regal
 

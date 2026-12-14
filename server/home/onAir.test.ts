@@ -3,7 +3,11 @@ import { NOTHING_ON_AIR, stationById } from '../../shared/home.ts';
 import { onAir, resetOnAir } from './onAir.ts';
 
 const jam = stationById('jam')!;
-afterEach(() => { resetOnAir(); vi.restoreAllMocks(); });
+const eins = stationById('eins')!;
+afterEach(() => {
+  resetOnAir();
+  vi.restoreAllMocks();
+});
 
 describe('Läuft gerade', () => {
   it('zerlegt den Titel und fragt innerhalb von 20 s nur einmal', async () => {
@@ -16,11 +20,34 @@ describe('Läuft gerade', () => {
   });
   it('Netzfehler ⇒ „nichts bekannt“, im Log höchstens einmal je Stunde', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const read = vi.fn(async () => { throw new Error('getaddrinfo ENOTFOUND'); });
+    const read = vi.fn(async () => {
+      throw new Error('getaddrinfo ENOTFOUND');
+    });
     expect(await onAir(jam, read, 0)).toEqual(NOTHING_ON_AIR);
     expect(await onAir(jam, read, 30_000)).toEqual(NOTHING_ON_AIR);
     expect(read).toHaveBeenCalledTimes(2);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]![0])).toContain('jam');
+  });
+  it('radioeins: Interpret und Titel von der Titelseite des Senders; leer oder Fehler ⇒ Angaben im Stream', async () => {
+    const read = vi.fn(async () => 'radioeins - Die Sendung');
+    const page = vi.fn(async () => '<p class="artist">The Mamas &amp; The Papas</p><p class="songtitle">Dream a little dream of me</p>');
+    expect(await onAir(eins, read, 0, page)).toEqual({ artist: 'The Mamas & The Papas', title: 'Dream a little dream of me' });
+    expect(page).toHaveBeenCalledWith('https://www.radioeins.de/include/rad/nowonair/now_on_air.html');
+    expect(read).not.toHaveBeenCalled();
+    resetOnAir();
+    expect(await onAir(eins, read, 0, async () => '')).toEqual({ artist: null, title: 'Die Sendung' });
+    resetOnAir();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(
+      await onAir(eins, read, 0, async () => {
+        throw new Error('weg');
+      }),
+    ).toEqual({ artist: null, title: 'Die Sendung' });
+  });
+  it('Sender ohne Titelseite fragen nur den Stream', async () => {
+    const page = vi.fn(async () => '');
+    await onAir(jam, async () => 'Band - Lied', 0, page);
+    expect(page).not.toHaveBeenCalled();
   });
 });

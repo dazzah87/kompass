@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { HIDDEN_KEY, dueHints, hideHint, hintKey, leadText, loadHidden, remindersText, whenText } from './reminderHints';
 
-const ev = (over: Partial<CalendarEvent>): CalendarEvent => ({
+const ev = (over: Partial<LooseEvent>): CalendarEvent => asEvent({
   id: 'a', title: 'Zahnarzt', start: new Date(2026, 11, 8, 14, 30).toISOString(), end: new Date(2026, 11, 8, 15, 30).toISOString(),
   allDay: false, memberIds: [], origin: 'remote', calendarId: 'c', ...over,
 });

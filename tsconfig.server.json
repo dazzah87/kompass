@@ -1,0 +1,13 @@
+{
+  // Server und Skripte: nur Node, kein DOM; Module wie Node sie auflöst (relative Importe mit .ts)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  },
+  "include": ["server", "shared", "scripts"],
+  // Tests laufen über Vitest (Bundler-Auflösung) und stehen in tsconfig.json
+  "exclude": ["**/*.test.ts"]
+}

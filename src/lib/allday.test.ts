@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { allDayOn, allDayRows } from './allday';
 
 const ev = (id: string, start: string, end: string): CalendarEvent =>
-  ({ id, title: id, start, end, allDay: true, memberIds: [], origin: 'local', calendarId: null });
+  asEvent({ id, title: id, start, end, allDay: true, memberIds: [], origin: 'local', calendarId: null });
 // Woche Mo 21. – So 27.12.2026, wie im Beispiel: Urlaub, Ferien, zwei kurze in einer Zeile, darunter noch einer
 const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 11, 21 + i));
 const urlaub = ev('urlaub', '2026-12-21', '2027-01-04');
@@ -35,7 +36,7 @@ describe('allDayRows (Ganztags-Zeile in Woche/Tag)', () => {
 
 describe('allDayOn (Leiste in der Tagesansicht)', () => {
   const at = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
-  const timed = (id: string, s: string, e: string): CalendarEvent => ({ ...ev(id, s, e), allDay: false });
+  const timed = (id: string, s: string, e: string): CalendarEvent => asEvent({ ...ev(id, s, e), allDay: false });
   const day = new Date(2026, 11, 25);
   it('Ganztägiges und Mehrtägiges ab 24 Std. an diesem Tag, kurze Termine nicht', () => {
     const list = [urlaub, kita, fest, reise, timed('reise-uhrzeit', at(24, 8), at(26, 18)), timed('kurz', at(25, 9), at(25, 10))];

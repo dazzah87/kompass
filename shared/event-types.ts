@@ -26,7 +26,8 @@ export interface CalendarSourcePrivate extends CalendarSource {
 
 export type EventOrigin = 'local' | 'feed' | 'demo' | 'remote' | 'holiday' | 'birthday';
 
-export interface CalendarEvent {
+/** Gemeinsame Felder aller Termine; welche Zusatzfelder es gibt, legt `origin` fest (CalendarEvent) */
+interface EventBase {
   id: string;
   title: string;
   /** Ganztaegig: 'YYYY-MM-DD'. Sonst ISO-8601 UTC. */
@@ -38,14 +39,8 @@ export interface CalendarEvent {
   notes?: string;
   /** Beteiligte Personen; leer = ganze Familie. Die erste bestimmt die Farbe. */
   memberIds: string[];
-  /** local = im Dashboard angelegt (bearbeitbar), feed = aus Google/Outlook/iCloud (nur lesen) */
-  origin: EventOrigin;
   calendarId: string | null;
   calendarName?: string;
-  /** Nur bei eigenen Terminen: der gespeicherte Termin (bei Serien die ganze Serie) */
-  local?: LocalEvent;
-  /** Nur bei synchronisierten Terminen (Google/Microsoft/iCloud): Verweis zum Bearbeiten */
-  remote?: RemoteRef;
   /** Nur bei Online-Terminen, die zu einer Serie gehören: Kennung der Serie für „Für wen?“ (shared/eventPeople.ts) */
   series?: string;
   /** „series“: „Für wen?“ gilt gerade für die ganze Serie (beim Öffnen so vorgewählt) */
@@ -56,6 +51,18 @@ export interface CalendarEvent {
    *  Ganztags: vor Mitternacht des ersten Tages (900 = Vortag 09:00). */
   reminders?: number[];
 }
+
+/**
+ * Was die App anzeigt. `origin` entscheidet, was dabei ist (der Typ erzwingt es):
+ * local = im Dashboard angelegt, mit dem gespeicherten Termin `local` (bei Serien die ganze Serie);
+ * remote = Google/Microsoft/iCloud verbunden, mit Verweis `remote` zum Bearbeiten;
+ * feed = Kalender-Link (nur lesen), demo, holiday (Feiertage/Ferien), birthday – ohne beides.
+ */
+export type CalendarEvent = EventBase & (
+  | { origin: 'local'; local: LocalEvent; remote?: undefined }
+  | { origin: 'remote'; remote: RemoteRef; local?: undefined }
+  | { origin: Exclude<EventOrigin, 'local' | 'remote'>; local?: undefined; remote?: undefined }
+);
 
 export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { allDayBars, blockMode, fitCount, layoutDay, weekBars } from './layout';
 
 const day = new Date(2026, 11, 3);
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m).toISOString();
 const ev = (id: string, start: string, end: string, allDay = false): CalendarEvent =>
-  ({ id, title: id, start, end, allDay, memberIds: [], origin: 'local', calendarId: null });
+  asEvent({ id, title: id, start, end, allDay, memberIds: [], origin: 'local', calendarId: null });
 
 describe('layoutDay', () => {
   it('legt überlappende Termine nebeneinander', () => {

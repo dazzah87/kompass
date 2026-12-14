@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { holdAwake, inEvening, inQuiet, nextUp, quietEnabled } from './quiet';
 
-const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+const ev = (title: string, start: string, p: Partial<LooseEvent> = {}): CalendarEvent => asEvent({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
 describe('inQuiet', () => {
   it('über Mitternacht und am Tag', () => {

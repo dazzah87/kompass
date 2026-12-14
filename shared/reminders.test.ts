@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from './testEvent';
 import type { CalendarEvent } from './types.ts';
 import { deviceName, sessionLabel, sessionName, dueReminders, eventWindow, forKids, isPushEndpoint, MAX_CATCH_UP_MS, normalizeReminders, reminderMessage, type ReminderUser } from './reminders.ts';
 
-const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
+const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({
   id: 'e1', title: 'Zahnarzt', start: '2026-03-10T13:30:00.000Z', end: '2026-03-10T14:00:00.000Z', allDay: false,
   memberIds: ['m-1'], origin: 'local', calendarId: null, ...p,
 });
@@ -125,7 +126,7 @@ describe('concerns: Kinder zählen für Eltern auch bei „Meine“', () => {
 });
 
 describe('Erinnerung je Termin (B8)', () => {
-  const own = (reminders: number[], p: Partial<CalendarEvent> = {}) => ev({ local: { reminders } as CalendarEvent['local'], ...p });
+  const own = (reminders: number[], p: Partial<LooseEvent> = {}) => ev({ local: { reminders } as CalendarEvent['local'], ...p });
   it('eigene Vorläufe statt des Logins – jeder zu seinem Zeitpunkt', () => {
     const e = own([30, 1440]);
     const begin = Date.parse(e.start);

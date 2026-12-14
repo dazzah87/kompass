@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent, LocalEvent } from '../../shared/types';
 import { eventWriter, toInput, type EventApi } from './eventWriter';
 
@@ -11,7 +12,7 @@ function fake() {
 }
 
 const local: LocalEvent = { id: 'l1', title: 'Yoga', start: '2026-12-09T17:00:00.000Z', end: '2026-12-09T18:00:00.000Z', allDay: false, memberIds: ['m-1'], repeat: 'weekly', repeatUntil: null, skip: [], vacation: true, reminders: [1440], createdBy: null, updatedAt: 'alt' };
-const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Yoga', start: local.start, end: local.end, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p });
+const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({ id: 'e', title: 'Yoga', start: local.start, end: local.end, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p });
 const remote = { accountId: 'a', calendarId: 'c', eventId: 'g1', recurring: false };
 const v = toInput(local);
 

@@ -20,6 +20,9 @@ export function useDialog(onClose: () => void) {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const openedWith = lastModality();
     if (!d.open) d.showModal();
+    // showModal setzt den Fokus auf den ersten Knopf (meist „Schließen“); Reacts autoFocus kommt davor und geht
+    // verloren. Feld mit data-autofocus (z. B. Titel bei „Neuer Termin“) danach gezielt fokussieren.
+    d.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
     openDialogs.push(d);
     changed();
     // Escape: React entscheidet, ob und wie geschlossen wird (z. B. erst Rückfrage) – nicht der Browser

@@ -58,7 +58,7 @@ export function EventEditor({ existing, src, onClose }: { existing: CalendarEven
         {isRemote && <div className="note"><Cloud size={14} /> Aus „{existing!.calendarName}“ – Änderungen werden dort gespeichert.</div>}
         {isRemote && <ReminderNote e={existing!} />}
         <div className="field">
-          <input autoFocus={!editing} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
+          <input data-autofocus={!editing || undefined} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Was? z. B. ⚽ Fußball" maxLength={120} aria-label="Titel" />
         </div>
         {mustChoose && <TargetPicker {...targets} />}
         {(!toRemote || isRemote) && <FieldGroup label={isRemote ? 'Für wen? (nur in Kompass)' : 'Für wen?'}>

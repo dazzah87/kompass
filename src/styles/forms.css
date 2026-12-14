@@ -62,6 +62,8 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .popover.legacy { position: fixed; z-index: var(--z-popover); margin: 0; opacity: 1; translate: 0 0; }
 .menu-item { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); font-weight: var(--fw-semibold); text-align: left; font-size: var(--fs-md); }
 .menu-item.on { background: var(--primary); color: var(--on-primary); }
+/* Unterzeile im Plus-Menü: Unterschied Aufgabe/To-Do auf einen Blick */
+.menu-item small { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); }
 .menu-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); margin-left: auto; }
 .wx-pop { padding: var(--space-lg); width: 340px; }
 .wx-now { display: flex; align-items: center; gap: var(--space-lg); }
@@ -74,7 +76,10 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .emojis button { width: 44px; height: 44px; border-radius: var(--radius-md); font-size: var(--fs-xl); background: var(--soft); border: 2px solid transparent; }
 .emojis button.on { border-color: var(--primary); }
 .search-box { display: flex; align-items: center; gap: var(--space-md); background: var(--soft); border-radius: var(--radius-pill); padding: 0 var(--space-lg); }
-.search-box input { flex: 1; height: 54px; border: 0; background: transparent; font-size: var(--fs-lg); }
+/* width: 0 – die Grundbreite des Felds zwang das Fenster am iPhone breiter als den Bildschirm (×-Knopf abgeschnitten) */
+.search-box input { flex: 1; min-width: 0; width: 0; height: 54px; border: 0; background: transparent; font-size: var(--fs-lg); }
+/* iPhone: Suche oben statt mittig – sonst liegen die Treffer unter der Tastatur */
+@media (max-width: 600px) { .modal-bg > .modal.search-modal { margin-top: var(--space-lg); } }
 .results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-md); }
 .res { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md); border-radius: var(--radius-md); text-align: left; }
 .res:active { background: var(--soft); }

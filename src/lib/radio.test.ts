@@ -47,4 +47,27 @@ describe('Radio auf diesem Gerät', () => {
     on.webkitcurrentplaybacktargetiswirelesschanged!({});
     expect(r.get().wireless).toBe(true);
   });
+
+  it('Plex: Warteschlange spielt von selbst weiter, überspringt nicht abspielbare, Weiter/Zurück; Radio beendet Plex', () => {
+    const on: Record<string, () => void> = {};
+    const a = fakeAudio();
+    a.addEventListener = vi.fn((t: string, f: () => void) => { on[t] = f; });
+    const r = createRadio(() => a as never);
+    const t = (id: string, playable = true) => ({ id, title: id, artist: null, album: null, duration: null, cover: null, playable });
+    r.playTracks([t('1'), t('2', false), t('3'), t('4')], 2);
+    expect(r.get()).toMatchObject({ source: 'plex', index: 1, playing: true });
+    expect(r.get().queue.map((x) => x.id)).toEqual(['1', '3', '4']);
+    expect(a.src).toBe('/api/home/plex/stream/3');
+    on.ended!();
+    expect(a.src).toBe('/api/home/plex/stream/4');
+    on.ended!(); // Ende der Liste ⇒ anhalten
+    expect(r.get()).toMatchObject({ index: 2, playing: false });
+    r.prev();
+    expect(a.src).toBe('/api/home/plex/stream/3');
+    r.play('eins');
+    expect(r.get()).toMatchObject({ source: 'radio', stationId: 'eins', queue: [] });
+    r.prev(); // voriger Sender
+    expect(r.get().stationId).toBe('info');
+  });
 });
+

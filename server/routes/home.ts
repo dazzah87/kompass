@@ -1,5 +1,5 @@
-// API: Bereich „HomeKit“ – Senderlogos und „Läuft gerade“ fürs Radio (das Radio selbst spielt im Browser, AirPlay wählt Safari).
-// Nur, wenn „HomeKit“ eingeschaltet ist (sonst 404).
+// API: Bereich „Musik“ – Senderlogos und „Läuft gerade“ fürs Radio (das Radio selbst spielt im Browser, AirPlay wählt Safari).
+// Nur, wenn „Musik“ eingeschaltet ist (sonst 404).
 import { Hono, type MiddlewareHandler } from 'hono';
 import { stationById } from '../../shared/home.ts';
 import type { Env } from '../auth.ts';
@@ -8,7 +8,7 @@ import { onAir } from '../home/onAir.ts';
 import { getDb } from '../store.ts';
 import { notFound } from './util.ts';
 
-const homeOn: MiddlewareHandler<Env> = async (c, next) => (getDb().settings.features.home ? next() : notFound(c));
+export const homeOn: MiddlewareHandler<Env> = async (c, next) => (getDb().settings.features.home ? next() : notFound(c));
 
 export const homeRoutes = new Hono<Env>()
   .get('/home/logo/:id', homeOn, async (c) => {

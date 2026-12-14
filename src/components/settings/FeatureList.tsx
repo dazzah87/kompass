@@ -11,7 +11,7 @@ import { Card, SetRow } from './common';
 const withHidden = (hint: string, day: string | undefined) =>
   day ? `${hint} · Ausgeblendet am ${Number(day.slice(8))}.${Number(day.slice(5, 7))}., weil ihn vier Wochen niemand benutzt hat` : hint;
 
-const TITLE: Record<NavFeature, string> = { school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaubsansicht', contacts: 'Wichtige Nummern', home: 'HomeKit' };
+const TITLE: Record<NavFeature, string> = { school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaubsansicht', contacts: 'Wichtige Nummern', home: 'Musik' };
 
 function hint(k: NavFeature, s: Settings): string {
   const f = s.features;

@@ -1,4 +1,4 @@
-// API-Ergänzung: Bereich „HomeKit“ – Senderlogos und „Läuft gerade“ (holt der Kompass-Rechner, server/routes/home.ts).
+// API-Ergänzung: Bereich „Musik“ – Senderlogos und „Läuft gerade“ (holt der Kompass-Rechner, server/routes/home.ts).
 import type { OnAir } from '../shared/home';
 import { client, ok } from './apiClient';
 

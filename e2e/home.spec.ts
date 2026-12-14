@@ -1,4 +1,4 @@
-// Bereich „HomeKit“: über Einstellungen an/aus; Radio auf diesem Gerät, in Safari per AirPlay auf Boxen.
+// Bereich „Musik“: über Einstellungen an/aus; ein Player auf diesem Gerät (Radio, Plex), in Safari per AirPlay auf Boxen.
 // Streams und Logos sind hier simuliert (die Testumgebung erreicht die Sender nicht).
 import { existsSync, readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -39,9 +39,9 @@ test.describe('Home', () => {
     page.on('request', (r) => { if (/\/api\/home\/(status|sonos|appliances|oauth)/.test(r.url())) old.push(r.url()); });
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
-    const music = page.getByRole('region', { name: 'Musik' });
+    const music = page.getByRole('region', { name: 'Läuft gerade' });
     await expect(music.locator('.home-now b')).toHaveText('Nichts läuft');
-    await music.getByRole('button', { name: 'radioeins' }).click();
+    await page.getByRole('button', { name: 'radioeins' }).click();
     await expect(music.locator('.home-now b')).toHaveText('radioeins');
     await music.getByRole('button', { name: 'Nächster Sender' }).click();
     await expect(music.locator('.home-now b')).toHaveText('JAM FM');
@@ -51,7 +51,7 @@ test.describe('Home', () => {
     await expect(page.getByRole('region', { name: 'Haushalt' })).toHaveCount(0);
     await expect(page.getByRole('note')).toHaveCount(0);
     await page.goto('/#/settings?tab=features');
-    await expect(page.getByRole('switch', { name: 'HomeKit' })).toBeVisible(); // Schalter in der Liste bleibt
+    await expect(page.getByRole('switch', { name: 'Musik' })).toBeVisible(); // Schalter in der Liste bleibt
     await expect(page.locator('#home-settings')).toHaveCount(0);
     expect(old).toEqual([]);
   });
@@ -66,8 +66,8 @@ test.describe('Home', () => {
     await page.route('**/api/home/onair/*', (r) => r.fulfill({ json: r.request().url().endsWith('/eins') ? { artist: 'Band', title: 'Lied' } : { artist: null, title: null } }));
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
-    const music = page.getByRole('region', { name: 'Musik' });
-    await music.getByRole('button', { name: 'radioeins' }).click();
+    const music = page.getByRole('region', { name: 'Läuft gerade' });
+    await page.getByRole('button', { name: 'radioeins' }).click();
     await expect(music.locator('.home-onair')).toHaveText('Band – Lied');
     await music.getByRole('button', { name: 'Nächster Sender' }).click(); // JAM FM sagt nichts ⇒ „Läuft“
     await expect(music.locator('.home-onair')).toHaveCount(0);
@@ -93,7 +93,7 @@ test.describe('Home', () => {
     await page.reload();
     await page.getByRole('button', { name: 'Über AirPlay abspielen' }).click();
     await expect(page.getByRole('button', { name: 'AirPlay: Box wechseln' })).toBeVisible();
-    if (SHOTS) await page.locator('.home-music').screenshot({ path: `${SHOTS}/airplay-iphone.png` });
+    if (SHOTS) await page.locator('.mini-player').screenshot({ path: `${SHOTS}/airplay-iphone.png` });
     expect(await page.evaluate(() => (window as unknown as { picked: number }).picked)).toBe(1);
   });
 
@@ -128,7 +128,7 @@ test.describe('Home', () => {
     for (const [name, size] of [['ipad', IPAD], ['iphone', { width: IPHONE.width, height: 1100 }]] as const) {
       await page.setViewportSize(size);
       await page.goto('/#/home');
-      await page.getByRole('button', { name: 'radioeins' }).click();
+      await page.getByRole('button', { name: 'radioeins', exact: true }).click();
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await page.waitForTimeout(400);

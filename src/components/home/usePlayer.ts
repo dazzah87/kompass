@@ -1,32 +1,43 @@
-// Bedienfeld fürs Radio auf diesem Gerät (im Browser); per AirPlay geht der Ton auf Boxen.
+// Bedienfeld des Players auf diesem Gerät (im Browser); per AirPlay geht der Ton auf Boxen. Quelle Radio oder Plex.
 import { useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { nextStation, stationById, type OnAir, type Station, type StationId } from '../../../shared/home';
+import { stationById, type Station, type StationId } from '../../../shared/home';
+import type { PlexTrack } from '../../../shared/plex';
 import { onAirApi } from '../../apiHome';
-import { radio } from '../../lib/radio';
+import { radio, type Source } from '../../lib/radio';
 
 export interface Player {
-  station: Station | undefined; title: string | null; subtitle: string | null; playing: boolean;
+  source: Source | null;
+  station: Station | undefined;
+  track: PlexTrack | null;
+  /** Große Zeile (Sender bzw. Titel) und Zeile darunter (Interpret – Titel bzw. Interpret · Album) */
+  title: string | null; line: string | null;
+  playing: boolean; error: boolean;
   volume: number | null;
-  /** Interpret und Titel, wenn der Sender sie mitschickt */
-  onAir: OnAir | null;
-  play: () => void; pause: () => void; stop: () => void; next: () => void; start: (id: StationId) => void; setVolume: (v: number) => void;
-  canNext: boolean;
+  play: () => void; pause: () => void; stop: () => void; next: () => void; prev: () => void;
+  canNext: boolean; canPrev: boolean;
+  start: (id: StationId) => void;
+  setVolume: (v: number) => void;
   /** nur in Safari (dort gibt es die Auswahl der AirPlay-Boxen) */
   airplay: { wireless: boolean; pick: () => void } | null;
 }
 
 export function usePlayer(): Player {
-  const local = useSyncExternalStore(radio.subscribe, radio.get);
-  const station = stationById(local.stationId);
-  const id = local.playing ? station?.id : undefined;
+  const s = useSyncExternalStore(radio.subscribe, radio.get);
+  const station = s.source === 'radio' ? stationById(s.stationId) : undefined;
+  const track = s.source === 'plex' ? s.queue[s.index] ?? null : null;
+  const id = s.playing ? station?.id : undefined;
   const on = useQuery({ queryKey: ['home', 'onair', id], queryFn: () => onAirApi(id!), enabled: !!id, refetchInterval: 20_000, retry: false });
+  const onAir = id && on.data?.title ? [on.data.artist, on.data.title].filter(Boolean).join(' – ') : null;
   return {
-    onAir: id && on.data?.title ? on.data : null,
-    station, title: station?.name ?? null, subtitle: local.error ? 'Sender gerade nicht erreichbar' : null,
-    playing: local.playing, volume: local.volumeWorks ? local.volume : null, canNext: !!station,
-    airplay: local.airplay ? { wireless: local.wireless, pick: () => radio.pickTarget() } : null,
+    source: s.source, station, track,
+    title: track?.title ?? station?.name ?? null,
+    line: track ? [track.artist, track.album].filter(Boolean).join(' · ') || null : onAir,
+    playing: s.playing, error: s.error, volume: s.volumeWorks ? s.volume : null,
+    canNext: s.source === 'radio' || (s.source === 'plex' && s.index + 1 < s.queue.length),
+    canPrev: !!s.source,
+    airplay: s.airplay ? { wireless: s.wireless, pick: () => radio.pickTarget() } : null,
     play: () => radio.resume(), pause: () => radio.pause(), stop: () => radio.stop(),
-    next: () => radio.play(nextStation(local.stationId).id), start: (id) => radio.play(id), setVolume: (v) => radio.setVolume(v),
+    next: () => radio.next(), prev: () => radio.prev(), start: (sid) => radio.play(sid), setVolume: (v) => radio.setVolume(v),
   };
 }

@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 - **Musik: „Kurz gemeldet“ nur im Reiter Radio:** Bei Alben, Interpreten und der Plex-Suche ist die Karte weg, das Regal hat wieder die ganze Höhe.
+- **Nummern – Notfall-Emojis ohne Hintergrund:** Die Emojis der Notfall-Kacheln stehen frei, ohne die rötliche Kachel dahinter; Größe und Platz bleiben gleich. Ein Zusatz zu den Sprechzeiten („Ausschließlich Terminsprechstunde“) steht jetzt direkt hinter der Uhrzeit statt in eigener Zeile.
 - **radioeins zeigt Interpret und Titel:** Kompass liest das laufende Lied bei radioeins jetzt von der Titelseite des Senders (im Stream steht es dort nicht zuverlässig). Die anderen Sender zeigen wie bisher, was sie im Stream mitschicken.
 - **Nummern – weniger Reiter, Emojis bei Notfall:** Die Kategorien „Verein“ und „Haus“ entfallen; ihre Einträge stehen jetzt unter „Weitere“ (Datenstand 65). Die Notfall-Kacheln zeigen wieder Emojis (Polizei 🚓, Feuerwehr 🚒, Apotheke 💊) in gleicher Größe, sonst bleiben die Strich-Symbole.
 - **Musik: „Kurz gemeldet“ beim Inforadio:** Läuft rbb24 Inforadio, stehen rechts unter den Sendern (am iPhone unter dem Regal) Meldungen zum Thema, das der Sender gerade nennt, darunter die neuesten Meldungen – Überschrift und Kurztext von rbb24 und tagesschau, ohne Link nach außen. Wechselt das Thema, kommt die Liste sofort neu. Neue Route `GET /home/news/:id`.

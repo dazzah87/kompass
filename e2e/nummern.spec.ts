@@ -230,6 +230,53 @@ test.describe('Nummern', () => {
       expect((await sheet.getByRole('button', { name: 'Schließen' }).boundingBox())!.width, 'Schließen-Knopf bleibt 44 px breit (Toleranz fürs Einblenden)').toBeGreaterThan(43);
       await page.screenshot({ path: 'test-results/nummern-iphone-lang.png' });
     });
+
+    test('viele Kategorien: Notfall als Kacheln immer oben, Reiter mit Anzahl, Suche, Kategorie im Formular', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
+      for (const [kind, name] of [['club', 'Trainer Fußball'], ['club', 'Musikschule'], ['office', 'Bürgeramt'], ['office', 'Familienkasse'],
+        ['home', 'Schlüsseldienst'], ['school', 'Grundschule Muster'], ['other', 'Babysitterin'], ['doctor', 'Kinderärztin Vertretung']] as const) {
+        await adminApi('/contacts', { kind, name, phone: '030 555 000' });
+      }
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/contacts');
+      const cats = page.getByRole('group', { name: 'Kategorien' });
+      await expect(cats.getByRole('button', { name: /^Alle/ })).toHaveAttribute('aria-pressed', 'true');
+      await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
+      await expect(page.locator('.ct-row', { hasText: 'Bürgeramt' }).locator('.ct-ico')).toHaveText('🏛️');
+      await expect(page.locator('.ct-row', { hasText: 'Trainer Fußball' }).locator('.ct-ico')).toHaveText('⚽');
+      await page.screenshot({ path: 'test-results/nummern-kategorien-ipad.png' });
+      await cats.getByRole('button', { name: /Ämter/ }).click();
+      await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
+      await expect(page.locator('.ct-sos .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notfall bleibt
+      await cats.getByRole('button', { name: /^Alle/ }).click();
+      const search = page.getByRole('searchbox', { name: 'Nummern durchsuchen' });
+      await search.fill('musik');
+      await expect(page.locator('.ct-list .ct-row')).toHaveCount(1);
+      await expect(page.locator('.ct-list .ct-row')).toContainText('Musikschule');
+      await search.fill('gibtsnicht');
+      await expect(page.getByText('Nichts gefunden für „gibtsnicht“.')).toBeVisible();
+      await page.getByRole('button', { name: 'Suche leeren' }).click();
+      await expect(page.locator('.ct-row', { hasText: 'Babysitterin' })).toBeVisible();
+      // Kategorie im Formular: alle sieben wählbar, Wechsel verschiebt den Eintrag
+      await page.locator('.ct-row', { hasText: 'Familienkasse' }).click();
+      const dlg = page.getByRole('dialog', { name: 'Nummer ändern' });
+      await expect(dlg.getByRole('radiogroup', { name: 'Kategorie' }).getByRole('radio')).toHaveCount(7);
+      await expect(dlg.getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute('aria-checked', 'true');
+      await dlg.getByRole('radio', { name: /Weitere/ }).click();
+      await dlg.getByRole('button', { name: 'Speichern' }).click();
+      await expect(cats.getByRole('button', { name: /Ämter 1/ })).toBeVisible();
+      const vp = page.viewportSize()!;
+      expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'nichts seitlich').toBeLessThanOrEqual(vp.width);
+      await page.setViewportSize(IPHONE);
+      await expect(cats).toBeVisible();
+      for (const el of [cats, search, page.locator('.ct-sos')]) {
+        const b = (await el.boundingBox())!;
+        expect(b.x + b.width, 'iPhone: nichts ragt über den Rand').toBeLessThanOrEqual(IPHONE.width);
+      }
+      expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'iPhone: nichts seitlich (Reiter wischen nur in sich)').toBeLessThanOrEqual(IPHONE.width);
+      await page.evaluate(() => document.querySelector('.contacts')!.scrollTo(0, 0));
+      await page.screenshot({ path: 'test-results/nummern-kategorien-iphone.png' });
+    });
   });
 
   test.describe('Wand-iPad', () => {
@@ -237,7 +284,9 @@ test.describe('Nummern', () => {
     test('Kinder sehen alles samt Details, können aber nichts ändern', async ({ page }) => {
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
-      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // zuerst Polizei mit den 5 W
+      await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0); // rechts zuerst der erste Eintrag der Liste, nicht der Notruf
+      await page.locator('.ct-sos .ct-row', { hasText: 'Polizei' }).click();
+      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // Notfall-Kachel ⇒ die 5 W
       await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');
       await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0);

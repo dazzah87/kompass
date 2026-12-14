@@ -2,7 +2,7 @@
 // Ein Tipp auf einen Titel spielt ab dort; „Alle abspielen“ von vorn, „Zufällig“ gemischt.
 import { useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Disc3, ListMusic, Play, Shuffle, UserRound } from 'lucide-react';
+import { ChevronLeft, Disc3, ListMusic, Play, Shuffle, UserRound, Volume2 } from 'lucide-react';
 import { formatDuration, type PlexItem, type PlexKind, type PlexTrack } from '../../../shared/plex';
 import { plexApi, plexCoverUrl } from '../../apiPlex';
 import { errMsg } from '../settings/common';
@@ -46,7 +46,7 @@ export function Tracks({ tracks, numbered }: { tracks: PlexTrack[]; numbered?: b
       {tracks.map((t, i) => (
         <li key={`${t.id}-${i}`}>
           <button type="button" className={`plex-track${now === t.id ? ' on' : ''}`} disabled={!t.playable} onClick={() => radio.playTracks(tracks, i)} aria-current={now === t.id ? 'true' : undefined}>
-            <span className="plex-no muted">{numbered ? i + 1 : <Play size={14} aria-hidden />}</span>
+            <span className="plex-no muted">{now === t.id ? <Volume2 size={16} aria-label="Läuft" /> : numbered ? i + 1 : <Play size={14} aria-hidden />}</span>
             <span className="plex-t"><b>{t.title}</b>{t.artist && <span className="muted">{t.artist}</span>}</span>
             <span className="muted plex-dur">{t.playable ? formatDuration(t.duration) : 'Format geht nicht'}</span>
           </button>

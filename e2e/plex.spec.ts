@@ -96,6 +96,7 @@ test.describe('Musik mit Plex', () => {
     await bar.getByRole('button', { name: /Player öffnen/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Player' });
     await expect(sheet.getByRole('button', { name: 'Nächster Titel' })).toBeVisible();
+    await page.waitForTimeout(600); // Fenster fertig eingeblendet
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/musik-iphone-offen.png` });
   });
 

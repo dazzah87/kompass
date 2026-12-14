@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
 import { resetPlex } from '../plex/library.ts';
+import { withIdleTimeout } from '../plex/stream.ts';
 import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
 
@@ -25,6 +26,7 @@ const plex = () => fakeFetch([
   [new RegExp(`GET ${P}/photo/:/transcode\\?`), (s) => authed(s, () => new Response(Buffer.from('89504e47', 'hex'), { headers: { 'content-type': 'image/png' } }))],
   [new RegExp(`GET ${P}/library/parts/9/1/file\\.flac$`), (s) => authed(s, () => (s.headers.range === 'bytes=4-7'
     ? new Response(audio.subarray(4, 8), { status: 206, headers: { 'content-type': 'audio/flac', 'content-range': `bytes 4-7/${audio.length}`, 'content-length': '4' } })
+    : s.headers.range === 'bytes=999-' ? new Response('', { status: 416, headers: { 'content-range': `bytes */${audio.length}` } })
     : new Response(audio, { headers: { 'content-type': 'audio/flac', 'content-length': String(audio.length) } })))],
 ]);
 
@@ -82,6 +84,18 @@ describe('API: Plex-Musik', () => {
     expect(part.status).toBe(206);
     expect(part.headers.get('content-range')).toBe(`bytes 4-7/${audio.length}`);
     expect(Buffer.from(await part.arrayBuffer())).toEqual(audio.subarray(4, 8));
+    const past = await t.app.request('/api/home/plex/stream/41', { headers: { cookie: wall, range: 'bytes=999-' } });
+    expect(past.status).toBe(416); // hinter das Ende gespult: echte Antwort statt 502
+    expect(past.headers.get('content-range')).toBe(`bytes */${audio.length}`);
+  });
+
+  it('Musik: hängt Plex mitten im Titel, bricht der Kompass-Rechner ab', async () => {
+    let cancelled = false;
+    const stalled = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new Uint8Array([1, 2])); }, cancel() { cancelled = true; } });
+    const reader = withIdleTimeout(stalled, 20).getReader();
+    expect((await reader.read()).value).toEqual(new Uint8Array([1, 2]));
+    await expect(reader.read()).rejects.toThrow();
+    expect(cancelled).toBe(true);
   });
 
   it('Gegenproben: unbekanntes Cover/kaputte Id ⇒ 404 ohne Abruf; Verbinden nur Eltern; Musik aus ⇒ 404; Trennen', async () => {

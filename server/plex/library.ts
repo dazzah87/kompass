@@ -6,7 +6,7 @@ import type { PlexLink } from '../schema.ts';
 import { getDb } from '../store.ts';
 import { PlexError, plexFetch, plexJson, readCapped } from './client.ts';
 
-const MAX_IMAGE = 2 * 1024 * 1024;
+const MAX_IMAGE = 512 * 1024;
 const COVER_MS = 30 * 60_000;
 /** Merklisten begrenzen (eine große Bibliothek hat Tausende Alben) */
 const KEEP = 5000;
@@ -15,6 +15,8 @@ const COVER_KEEP = 300;
 const thumbs = new Map<string, string>();
 const parts = new Map<string, string>();
 const covers = new Map<string, { at: number; data: Buffer; type: string }>();
+/** Gleiches Cover gleichzeitig von mehreren Geräten ⇒ ein Abruf */
+const loading = new Map<string, Promise<{ data: Buffer; type: string } | null>>();
 let section: { link: PlexLink; key: string } | null = null;
 
 const remember = <V>(m: Map<string, V>, k: string, v: V, max: number) => {
@@ -22,7 +24,9 @@ const remember = <V>(m: Map<string, V>, k: string, v: V, max: number) => {
   m.set(k, v);
   while (m.size > max) m.delete(m.keys().next().value!);
 };
-const keep = (p: Parsed) => {
+/** Pfade merken – nur, wenn die Antwort vom gerade verbundenen Server stammt (nicht nach Trennen/Neuverbinden) */
+const keep = (p: Parsed, link: PlexLink) => {
+  if (getDb().plex !== link) return;
   for (const [k, v] of p.thumbs) remember(thumbs, k, v, KEEP);
   for (const [k, v] of p.parts) remember(parts, k, v, KEEP);
 };
@@ -49,7 +53,7 @@ export async function browse(kind: PlexKind): Promise<PlexItem[]> {
   const path = kind === 'playlist' ? `/playlists?playlistType=audio&${PAGE}`
     : `/library/sections/${await findSection(link)}/all?type=${kind === 'album' ? 9 : 8}&sort=titleSort&${PAGE}`;
   const r = parseItems(await plexJson(link, path));
-  keep(r);
+  keep(r, link);
   return r.items;
 }
 
@@ -60,11 +64,11 @@ export async function open(kind: PlexKind, id: string): Promise<PlexOpen> {
   const head = parseItems(await plexJson(link, base));
   const item = head.items.find((i) => i.kind === kind && i.id === id);
   if (!item) throw new PlexError('Bei Plex nicht gefunden');
-  keep(head);
+  keep(head, link);
   const body = await plexJson(link, kind === 'playlist' ? `${base}/items?${PAGE}` : `${base}/children`);
-  if (kind === 'artist') { const r = parseItems(body); keep(r); return { item, albums: r.items, tracks: [] }; }
+  if (kind === 'artist') { const r = parseItems(body); keep(r, link); return { item, albums: r.items, tracks: [] }; }
   const r = parseTracks(body);
-  keep(r);
+  keep(r, link);
   return { item, albums: [], tracks: r.tracks };
 }
 
@@ -72,7 +76,7 @@ export async function search(q: string): Promise<PlexFound> {
   const link = plexLink();
   const qs = new URLSearchParams({ query: q, limit: '12', sectionId: await findSection(link) });
   const r = parseSearch(await plexJson(link, `/hubs/search?${qs}`));
-  keep(r);
+  keep(r, link);
   return { items: r.items, tracks: r.tracks };
 }
 
@@ -82,17 +86,23 @@ export async function partOf(link: PlexLink, id: string): Promise<string | null>
   const known = parts.get(id);
   if (known) return known;
   const r = parseTracks(await plexJson(link, `/library/metadata/${id}`));
-  keep(r);
+  keep(r, link);
   return parts.get(id) ?? null;
 }
 
 /** Cover (über Plex verkleinert, eine Weile im Speicher) – nur Bilder aus vorherigen Antworten */
-export async function cover(key: string): Promise<{ data: Buffer; type: string } | null> {
+export function cover(key: string): Promise<{ data: Buffer; type: string } | null> {
+  const hit = covers.get(key);
+  if (hit && Date.now() - hit.at < COVER_MS) return Promise.resolve(hit);
+  let p = loading.get(key);
+  if (!p) { p = loadCover(key).finally(() => loading.delete(key)); loading.set(key, p); }
+  return p;
+}
+
+async function loadCover(key: string): Promise<{ data: Buffer; type: string } | null> {
   const link = getDb().plex;
   const thumb = thumbs.get(key);
   if (!link || !thumb) return null;
-  const hit = covers.get(key);
-  if (hit && Date.now() - hit.at < COVER_MS) return hit;
   try {
     const q = new URLSearchParams({ width: '300', height: '300', minSize: '1', upscale: '1', url: thumb });
     const res = await plexFetch(link, `/photo/:/transcode?${q}`, { accept: 'image/*' });

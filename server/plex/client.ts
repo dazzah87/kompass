@@ -22,6 +22,7 @@ export async function plexFetch(link: PlexLink, path: string, init: { accept?: s
     throw new PlexError('Plex-Server nicht erreichbar');
   }
   if (res.status === 401 || res.status === 403) { void res.body?.cancel(); throw new PlexError('Plex-Schlüssel stimmt nicht'); }
+  if (res.status === 416 && init.range) return res; // Spulen hinter das Ende: der Player bekommt die echte Antwort
   if (!res.ok) { void res.body?.cancel(); throw new PlexError(res.status === 404 ? 'Bei Plex nicht gefunden' : `Plex-Server antwortet nicht richtig (${res.status})`); }
   return res;
 }

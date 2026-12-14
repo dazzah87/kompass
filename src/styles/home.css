@@ -6,22 +6,25 @@
 
 /* Bühne */
 .stage { position: relative; overflow: hidden; gap: var(--space-lg); min-height: 0; overflow-y: auto; }
+/* Inhalt mittig zwischen Kopf und unterem Rand (statt leerer Fläche unten) */
+.stage > .stage-art { margin-top: auto; }
+.stage > :last-child { margin-bottom: auto; }
 .stage > * { position: relative; }
-.stage > .stage-tint { position: absolute; inset: 0; opacity: 0.18; pointer-events: none; transition: background-color var(--dur-slow) var(--ease); }
+.stage > .stage-tint { position: absolute; inset: 0; opacity: 0.16; pointer-events: none; transition: background-color var(--dur-slow) var(--ease); }
 .home-music .card-head { margin-bottom: 0; }
 .stage-src { flex: none; padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--app); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .stage-src.plex { color: var(--primary); }
 .stage-art { display: flex; justify-content: center; }
 .stage-art .home-cover,
-.stage-art .home-cover.logo.full:not(.round) { width: 100%; max-width: 260px; height: auto; aspect-ratio: 1; border-radius: var(--radius-md); font-size: var(--fs-xl); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
+.stage-art .home-cover.logo.full:not(.round) { width: 100%; max-width: 300px; height: auto; aspect-ratio: 1; border-radius: var(--radius-md); font-size: var(--fs-xl); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
 .stage-art .home-cover img { width: 100%; height: 100%; object-fit: cover; }
 .stage-art .home-cover.logo:not(.full) img { width: 78%; height: 60%; object-fit: contain; }
 .home-now { display: flex; align-items: center; min-width: 0; text-align: center; }
 .home-now-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: var(--space-hair); }
-.home-now-txt b { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-now-txt b { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-now-txt .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Interpret – Titel bzw. Interpret · Album, höchstens zwei Zeilen */
-.home-onair { font-weight: var(--fw-semibold); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.home-onair { font-size: var(--fs-md); font-weight: var(--fw-semibold); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .btn.home-airplay-on { color: var(--accent); }
 .home-vol-hint { margin: 0; font-size: var(--fs-sm); text-align: center; }
 
@@ -38,6 +41,8 @@
 
 .home-ctrl { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--space-md); }
 .home-ctrl .btn.icon { width: 48px; height: 48px; border-radius: 50%; }
+/* Stopp etwas abgesetzt: nicht aus Versehen neben Play/Pause tippen */
+.home-ctrl .home-stop { margin-left: var(--space-md); }
 .home-ctrl .btn.home-play, .mini-player .btn.home-play { width: 64px; height: 64px; border-radius: 50%; }
 
 .home-vol { display: flex; align-items: center; gap: var(--space-xs); }
@@ -75,7 +80,7 @@
 .plex-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--space-lg) var(--space-md); }
 .plex-tile { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-hair); padding: 0; text-align: left; border-radius: var(--radius-md); min-width: 0; }
 .plex-tile b, .plex-tile span.muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plex-tile b { margin-top: var(--space-xs); font-size: var(--fs-sm); }
+.plex-tile b { margin-top: var(--space-xs); font-size: var(--fs-md); }
 .plex-tile span.muted { font-size: var(--fs-sm); }
 .plex-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; background: var(--soft-2); color: var(--muted); }
 .plex-art.artist { border-radius: 50%; }
@@ -92,7 +97,8 @@
 .plex-track { width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); min-height: 52px; padding: var(--space-xs) var(--space-sm); text-align: left; border-radius: var(--radius-sm); }
 .plex-tracks li + li .plex-track { box-shadow: inset 0 1px 0 var(--line); }
 .plex-track.on { color: var(--primary); background: var(--app); }
-.plex-track:disabled { opacity: 0.5; }
+.plex-track:disabled .plex-t { color: var(--muted); }
+.plex-track:disabled .plex-t b { font-weight: var(--fw-semibold); }
 .plex-no { text-align: center; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
 .plex-t { display: flex; flex-direction: column; min-width: 0; }
 .plex-t b, .plex-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -109,7 +115,8 @@
 .mini-txt b, .mini-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-txt span { font-size: var(--fs-sm); }
 .mini-player .btn.home-play { width: 48px; height: 48px; }
-.modal .stage { background: transparent; padding: 0; }
+.modal .stage { background: var(--app); padding: 0; }
+.plex-head .btn.ghost { box-shadow: inset 0 0 0 1px var(--line-2); }
 
 /* iPhone (am Ende, damit es die Regeln oben überschreibt) */
 @media (max-width: 760px) {
@@ -118,5 +125,8 @@
   .home-cover.round { width: 64px; height: 64px; }
   .home-station { width: calc(64px + 2 * var(--space-xs)); height: calc(64px + 2 * var(--space-xs)); }
   .plex-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .plex-tile b { font-size: var(--fs-sm); }
+  .shelf-tabs { width: 100%; }
+  .shelf-tabs > button { flex: 1; padding-left: var(--space-xs); padding-right: var(--space-xs); }
   .plex-art.lg { width: 96px; }
 }

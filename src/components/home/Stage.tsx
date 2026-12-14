@@ -51,7 +51,7 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
           {p.playing ? <Pause size={28} /> : <Play size={28} />}
         </button>
         <button type="button" className="btn ghost icon" onClick={p.next} disabled={!p.canNext} aria-label={p.source === 'plex' ? 'Nächster Titel' : 'Nächster Sender'}><SkipForward size={20} /></button>
-        <button type="button" className="btn ghost icon" onClick={p.stop} disabled={!loaded} aria-label="Stopp"><Square size={16} /></button>
+        <button type="button" className="btn ghost icon home-stop" onClick={p.stop} disabled={!loaded} aria-label="Stopp"><Square size={16} /></button>
       </div>
       <VolumeRow p={p} />
     </section>

@@ -7,6 +7,7 @@ import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
 import { FeatureList } from './FeatureList';
 import { CookidooSettings } from './CookidooSettings';
+import { PlexSettings } from './PlexSettings';
 import { listOn } from '../../../shared/features';
 
 /** Reiter „Funktionen“: welche Bereiche es gibt und ihre Reihenfolge (FeatureList.tsx), dazu das Wetter (Familienname: Reiter „Familie“; Uhr, Rueckkehr: Reiter „Anzeige“)
@@ -24,6 +25,7 @@ export function FeaturesSettings() {
       <FeatureList />
 
       {listOn(s, 'shopping') && <CookidooSettings />}
+      {s.features.home && <PlexSettings />}
 
 
       <Card title="Wetter">

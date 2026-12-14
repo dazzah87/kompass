@@ -1,0 +1,48 @@
+// „Regal“ neben der Bühne: Reiter Radio · Alben · Interpreten · Listen und Suche. Plex-Reiter nur, wenn Plex verbunden ist.
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Search, X } from 'lucide-react';
+import { PLEX_KINDS, type PlexKind } from '../../../shared/plex';
+import { plexApi } from '../../apiPlex';
+import { useSyncExternalStore } from 'react';
+import { radio } from '../../lib/radio';
+import { PlexShelf, PlexSearch } from './PlexBrowse';
+import { StationPicks } from './stations';
+
+type Tab = 'radio' | PlexKind;
+const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten', playlist: 'Listen' };
+
+export function Shelf() {
+  const plex = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, staleTime: 60_000 }).data?.configured ?? false;
+  const s = useSyncExternalStore(radio.subscribe, radio.get);
+  const [tab, setTab] = useState<Tab>('radio');
+  const [q, setQ] = useState('');
+  const shown: Tab = plex ? tab : 'radio';
+  const tabs: [Tab, string][] = [['radio', 'Radio'], ...(plex ? PLEX_KINDS.map((k): [Tab, string] => [k.kind, LABEL[k.kind]]) : [])];
+  const searching = plex && q.trim().length >= 2;
+  return (
+    <section className="card shelf" aria-label="Musik wählen">
+      <div className="shelf-head">
+        {tabs.length > 1 && (
+          <div className="seg shelf-tabs" role="tablist" aria-label="Quelle">
+            {tabs.map(([t, label]) => (
+              <button key={t} type="button" role="tab" aria-selected={!searching && shown === t} onClick={() => { setTab(t); setQ(''); }}>{label}</button>
+            ))}
+          </div>
+        )}
+        {plex && (
+          <label className="shelf-search">
+            <Search size={20} aria-hidden />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Plex durchsuchen" aria-label="Plex durchsuchen" enterKeyHint="search" maxLength={100} />
+            {q && <button type="button" className="btn ghost icon sm" onClick={() => setQ('')} aria-label="Suche leeren"><X size={16} /></button>}
+          </label>
+        )}
+      </div>
+      <div className="shelf-body">
+        {searching ? <PlexSearch q={q.trim()} />
+          : shown === 'radio' ? <StationPicks on={s.playing && s.source === 'radio' ? s.stationId : null} onPick={(id) => radio.play(id)} />
+          : <PlexShelf key={shown} kind={shown} />}
+      </div>
+    </section>
+  );
+}

@@ -13,6 +13,7 @@ import { geoRoutes } from './geo.ts';
 import { albumRoutes } from './album.ts';
 import { homeRoutes } from './home.ts';
 import { photoRoutes } from './photos.ts';
+import { plexRoutes } from './plex.ts';
 import { pinRoutes } from './pin.ts';
 import { problemRoutes } from './problems.ts';
 import { pushRoutes } from './push.ts';
@@ -49,6 +50,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', geoRoutes)
   .route('/', ttsRoutes)
   .route('/', homeRoutes)
+  .route('/', plexRoutes)
   .route('/', cookidooRoutes)
   .route('/', streamRoutes);
 

@@ -463,7 +463,7 @@ describe('migrate v20 -> v21', () => {
     expect(db.todos.filter((t) => t.list === 'shopping').map((t) => t.title)).toEqual(['Milch', 'Brot']);
   });
 
-  it('v61 → 62: Sonos und Home Connect entfernt – gespeicherte Verbindungen samt Tokens weg, HomeKit-Schalter bleibt', () => {
+  it('v61 → 62: Sonos und Home Connect entfernt – gespeicherte Verbindungen samt Tokens weg, Musik-Schalter bleibt', () => {
     const old = { ...seed(), version: 61, home: { sonos: { token: 'x' }, homeconnect: null } } as Record<string, unknown>;
     (old.settings as { features: Record<string, unknown> }).features.home = true;
     const db = migrate(old);
@@ -649,6 +649,15 @@ describe('Migrationsschritte', () => {
     expect(migrate({ ...seed(), version: 62, contacts: [ct('22 833')] }).contacts).toHaveLength(1);
     expect(migrate({ ...seed(), version: 62, contacts: [ct('0800 0022833')] }).contacts).toHaveLength(1);
     expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: 60 }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(60);
+  });
+
+  it('v63 → 64: Plexamp-Karte – ohne Verbindung (plex: null), sonst bleibt alles, wie es war', () => {
+    const old = { ...seed(), version: 63 } as Record<string, unknown>;
+    delete old.plex;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.plex).toBeNull();
+    expect(db.cookidoo).toEqual({ link: null, items: {} });
   });
 
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {

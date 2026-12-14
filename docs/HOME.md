@@ -1,6 +1,6 @@
-# Bereich „HomeKit“: Radio und AirPlay
+# Bereich „Musik“: Player mit Radio, Plex und AirPlay
 
-„HomeKit“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **HomeKit**. Das Radio (rbb24 Inforadio,
+„Musik“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **Musik**. Das Radio (rbb24 Inforadio,
 radioeins, JAM FM, 94,3 rs2) spielt sofort auf dem Gerät, auf dem man es antippt – dafür braucht es keine Verbindung
 und keine Zugangsdaten.
 
@@ -10,6 +10,27 @@ Schickt der Sender Interpret und Titel im Stream mit (ICY-Angaben), steht beides
 diese Angaben nicht heran, deshalb fragt der Kompass-Rechner: Er öffnet den Stream kurz, liest bis zur ersten Angabe und
 schließt ihn wieder (höchstens alle 20 s je Sender, nur solange irgendwo dieser Sender läuft). Sagt der Sender nichts
 (Wortbeiträge, Nachrichten) oder nur seinen Namen, bleibt die Zeile leer.
+
+## Ein Player: Bühne und Regal
+
+Am iPad steht links die **Bühne**: großes Cover (beim Radio das Senderlogo), was läuft, ein Schild mit der Quelle („Radio“
+oder „Plex“), Zurück, Abspielen/Pause, Weiter, Stopp, Lautstärke und AirPlay. Der Hintergrund nimmt leicht die Farbe des
+Covers an. Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten · Listen und einer Suche. Am iPhone steht
+das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne als Fenster auf. Es spielt immer nur eine
+Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
+Cover und haben die Knöpfe.
+
+## Plex
+
+Haben Eltern den eigenen Plex-Server verbunden (Einstellungen → Funktionen → Plex, nur bei eingeschaltetem Musik), spielt
+Kompass die Musik von dort selbst, Plexamp braucht es nicht. Verbinden: Adresse (läuft Plex auf demselben Rechner wie
+Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token: in Plex Web bei einem Album „…“ →
+„Informationen abrufen“ → „XML anzeigen“, dann steht er in der Adresse). Der Schlüssel liegt verschlüsselt in `data/db.json`
+und geht nie an die Geräte: Listen, Cover und die Musik selbst holt der Kompass-Rechner und reicht sie durch.
+
+Im Regal: Alben und Interpreten (nach Titel, höchstens 500), Wiedergabelisten, Suche ab zwei Buchstaben. Ein Tipp auf ein
+Album zeigt die Titel, ein Tipp auf einen Titel spielt ab dort weiter; „Alle abspielen“ oder „Zufällig“. Interpreten
+zeigen ihre Alben. Spielbar sind MP3, FLAC, AAC/ALAC, WAV und AIFF; andere Formate (z. B. OGG) stehen ausgegraut da.
 
 ## AirPlay
 

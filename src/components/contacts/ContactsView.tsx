@@ -1,14 +1,15 @@
 // Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
 // (Gesundheit, Schule & Kita, Verein & Freizeit, Ämter …, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
-// den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
-import { useState } from 'react';
+// den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Oben nur noch kleine Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, hasDetails, type Contact } from '../../../shared/contacts';
 import { contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useContacts, useFamilyMutation, useMedia, useNow, useTapGuard } from '../../hooks';
+import { onNewContact } from '../../lib/newContact';
 import { Modal } from '../ui';
 import { ContactDetail } from './ContactDetail';
 import { ContactCats, ContactSearch } from './ContactFilters';
@@ -28,6 +29,8 @@ export function ContactsView() {
   const [sheet, setSheet] = useState<string | null>(null); // iPhone: Details im Fenster
   const [cat, setCat] = useState<ContactCat>('all');
   const [query, setQuery] = useState('');
+  // Neue Nummer über „Neu“ (Plus) → „Nummer“; oben steht kein eigener Knopf mehr
+  useEffect(() => onNewContact(() => setEdit('new')), []);
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
   // Doppel-Tipp: jeder Vorschlag nur einmal unterwegs, bis die Liste neu geladen ist
@@ -46,11 +49,11 @@ export function ContactsView() {
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
     <div className="contacts">
-      {canManage && (
-        <div className="contacts-bar">
-          <button type="button" className="btn" onClick={() => setEdit('new')}><Plus size={20} /> Nummer eintragen</button>
+      {canManage && presets.length > 0 && (
+        <div className="contacts-bar" role="group" aria-label="Vorschläge">
+          <span className="ct-bar-label">Vorschläge</span>
           {presets.map((p) => (
-            <button key={p.phone} type="button" className="btn ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
+            <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
               <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
             </button>
           ))}
@@ -59,7 +62,7 @@ export function ContactsView() {
       {!list.length && (
         <div className="card contacts-empty">
           <p className="empty">Noch keine Nummern eingetragen.</p>
-          {!canManage && <p className="hint">Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).</p>}
+          <p className="hint">{canManage ? 'Neue Nummern über das Plus unten → „Nummer“.' : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}</p>
         </div>
       )}
       {page.sos.length > 0 && (

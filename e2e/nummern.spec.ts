@@ -49,7 +49,9 @@ test.describe('Nummern', () => {
       await expect(page.locator('.ct-pane .ct-guide h4')).toHaveText('Beim Anruf: Die 5 W-Fragen');
       await page.screenshot({ path: 'test-results/nummern-112-ipad.png' });
 
-      await page.getByRole('button', { name: 'Nummer eintragen' }).click();
+      await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0); // kein eigener Knopf mehr oben
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
       const dlg = page.getByRole('dialog', { name: 'Nummer eintragen' });
       await dlg.getByLabel('Name', { exact: true }).fill('Zahnärztin Dr. Muster');
       await dlg.getByLabel('Ausführlicher Name').fill('Zahnarztpraxis Dr. Muster & Partner');
@@ -289,7 +291,7 @@ test.describe('Nummern', () => {
       await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // Notfall-Kachel ⇒ die 5 W
       await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');
-      await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Neu', exact: true })).toHaveCount(0); // ohne Eltern-PIN kein „Neu“
       await expect(page.getByRole('button', { name: 'Ändern' })).toHaveCount(0);
       await expect(page.locator('div.ct-row', { hasText: 'Giftnotruf' })).toHaveCount(1); // ohne Details nicht antippbar
     });

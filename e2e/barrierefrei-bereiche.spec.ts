@@ -110,8 +110,8 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
       await page.keyboard.press('Escape');
 
       await page.goto('/#/contacts');
-      const nr = page.getByRole('button', { name: 'Nummer eintragen' });
-      await checkDialog(page, nr, () => nr.click(), 'Nummer eintragen');
+      const fab = page.getByRole('button', { name: 'Neu', exact: true });
+      await checkDialog(page, fab, async () => { await fab.click(); await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click(); }, 'Nummer eintragen');
 
       await page.goto('/#/vacation');
       const vac = page.getByRole('button', { name: 'Urlaub eintragen', exact: true });

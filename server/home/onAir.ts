@@ -12,17 +12,27 @@ const LOG_MS = 3_600_000;
 const cache = new Map<string, { at: number; value: Promise<OnAir> }>();
 const loggedAt = new Map<string, number>();
 
-/** „Läuft gerade“-Seite holen (https, keine privaten Netze, Zeitlimit in net.ts) */
-async function readPage(url: string): Promise<string | null> {
-  const res = await request(normalizeFeedUrl(url), { headers: { Accept: 'text/html' } });
-  return res.status === 200 ? res.body : null;
+/** „Läuft gerade“-Seite holen (https, keine privaten Netze, Zeitlimit in net.ts); Weiterleitungen folgen, Zwischenspeicher
+ *  unterwegs umgehen (sonst zeigt ein Verteiler minutenlang das alte Lied). Kein 200 ⇒ Fehler mit Status (fürs Protokoll). */
+export async function readPage(url: string, now = Date.now()): Promise<string> {
+  let u = normalizeFeedUrl(url);
+  u.searchParams.set('_', String(Math.floor(now / 10_000)));
+  for (let hop = 0; hop < 4; hop++) {
+    const res = await request(u, { headers: { Accept: 'text/html, */*;q=0.5' } });
+    if (!res.location) {
+      if (res.status !== 200) throw new Error(`Status ${res.status}`);
+      return res.body;
+    }
+    u = normalizeFeedUrl(new URL(res.location, u).toString());
+  }
+  throw new Error('Zu viele Weiterleitungen');
 }
 
 export function onAir(
   s: Station,
   read: (url: string) => Promise<string | null> = streamTitle,
   now = Date.now(),
-  page = readPage,
+  page: (url: string) => Promise<string | null> = readPage,
 ): Promise<OnAir> {
   const hit = cache.get(s.id);
   if (hit && now - hit.at < KEEP_MS) return hit.value;

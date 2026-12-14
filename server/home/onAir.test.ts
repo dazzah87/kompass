@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const request = vi.fn();
+vi.mock('../net.ts', async (orig) => ({ ...(await orig<typeof import('../net.ts')>()), request: (...a: unknown[]) => request(...a) }));
 import { NOTHING_ON_AIR, stationById } from '../../shared/home.ts';
-import { onAir, resetOnAir } from './onAir.ts';
+import { onAir, readPage, resetOnAir } from './onAir.ts';
 
 const jam = stationById('jam')!;
 const eins = stationById('eins')!;
@@ -49,5 +52,15 @@ describe('Läuft gerade', () => {
     const page = vi.fn(async () => '');
     await onAir(jam, async () => 'Band - Lied', 0, page);
     expect(page).not.toHaveBeenCalled();
+  });
+  it('Titelseite: folgt Weiterleitungen, umgeht Zwischenspeicher; kein 200 ⇒ Fehler mit Status', async () => {
+    request.mockReset();
+    request.mockImplementation(async (u: URL) =>
+      u.pathname === '/alt' ? { status: 301, location: '/neu', body: '' } : { status: 200, body: '<p class="songtitle">Lied</p>' },
+    );
+    expect(await readPage('https://sender.example/alt', 1_000_000)).toContain('Lied');
+    expect(request.mock.calls.map((c) => String(c[0]))).toEqual(['https://sender.example/alt?_=100', 'https://sender.example/neu']);
+    request.mockResolvedValue({ status: 404, body: '' });
+    await expect(readPage('https://sender.example/weg')).rejects.toThrow('Status 404');
   });
 });

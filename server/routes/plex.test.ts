@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
 import { PlexError, plexFetch } from '../plex/client.ts';
-import { resetPlex } from '../plex/library.ts';
+import { resetPlex, SHELF_MAX } from '../plex/library.ts';
+import { parseItems } from '../../shared/plexParse.ts';
 import { withIdleTimeout } from '../plex/stream.ts';
 import { forgetLists, warmPlex } from '../plex/warm.ts';
 import { DATA_DIR, flush, getDb } from '../store.ts';
@@ -221,6 +222,18 @@ describe('API: Plex-Musik', () => {
     await expect(plexFetch(link, '/x')).rejects.toThrow(PlexError);
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();
+  });
+
+  it('Regal: höchstens 200 Alben bzw. Interpreten (Plex liefert nur so viele, mehr wird auch nicht angezeigt)', async () => {
+    const seen = plex();
+    await connect();
+    await t.call('GET', '/home/plex/browse/album', { cookie: admin });
+    await t.call('GET', '/home/plex/browse/artist', { cookie: admin });
+    const lists = seen.filter((s) => s.url.includes('/all?'));
+    expect(lists.length).toBeGreaterThan(0);
+    for (const s of lists) expect(s.url).toContain('X-Plex-Container-Size=200');
+    const many = { MediaContainer: { Metadata: Array.from({ length: 250 }, (_, i) => ({ ...album, ratingKey: String(1000 + i) })) } };
+    expect(parseItems(many, SHELF_MAX).items).toHaveLength(200);
   });
 
   it('Musik: hängt Plex mitten im Titel, bricht der Kompass-Rechner ab', async () => {

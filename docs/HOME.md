@@ -36,12 +36,12 @@ Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token, so z
 und geht nie an die Geräte: Listen, Cover und die Musik selbst holt der Kompass-Rechner und reicht sie durch.
 
 Im Regal: Alben (anfangs „Neueste“ = zuletzt zu Plex hinzugefügt zuerst, umschaltbar auf „A–Z“) und Interpreten (nach
-Titel), je höchstens 500, und eine Suche ab zwei Buchstaben; Wiedergabelisten zeigt Kompass bewusst nicht. Ein Tipp auf ein
+Titel), je höchstens 200 (der Rest über die Suche), und eine Suche ab zwei Buchstaben; Wiedergabelisten zeigt Kompass bewusst nicht. Ein Tipp auf ein
 Album zeigt die Titel, ein Tipp auf einen Titel spielt ab dort weiter; „Alle abspielen“ oder „Zufällig“. Interpreten
 zeigen ihre Alben. Spielbar sind MP3, FLAC, AAC/ALAC, WAV und AIFF; andere Formate (z. B. OGG) stehen ausgegraut da.
 
 Cover und Interpretenbilder lässt der Kompass-Rechner einmal von Plex verkleinern und legt sie in `data/plex-covers/` ab
-(höchstens 1500, die ältesten fliegen zuerst; Trennen oder neu Verbinden leert den Ordner). Die Geräte dürfen jedes Bild ein
+(höchstens 1500, die ältesten fliegen zuerst; Trennen oder Verbinden mit einem anderen Server leert den Ordner). Die Geräte dürfen jedes Bild ein
 Jahr behalten, ohne nachzufragen – ein geändertes Cover hat bei Plex eine neue Adresse und kommt deshalb trotzdem an.
 
 Damit „Musik“ schnell öffnet, wärmt der Kompass-Rechner Plex vor (`server/plex/warm.ts`): kurz nach dem Start, nach dem

@@ -48,14 +48,16 @@ export async function findSection(link: PlexLink): Promise<string> {
   return key;
 }
 
-const PAGE = 'X-Plex-Container-Start=0&X-Plex-Container-Size=500';
+/** Regal: höchstens so viele Alben bzw. Interpreten (Rest über die Suche) – hält Liste, Vorwärmen und iPad schlank */
+export const SHELF_MAX = 200;
+const PAGE = `X-Plex-Container-Start=0&X-Plex-Container-Size=${SHELF_MAX}`;
 
 /** Kacheln eines Reiters; Alben wahlweise zuletzt hinzugefügt zuerst (Interpreten immer nach Titel) */
 export async function browse(kind: PlexKind, sort: PlexSort = 'title'): Promise<PlexItem[]> {
   const link = plexLink();
   const order = kind === 'album' && sort === 'new' ? 'addedAt:desc' : 'titleSort';
   const path = `/library/sections/${await findSection(link)}/all?type=${kind === 'album' ? 9 : 8}&sort=${order}&${PAGE}`;
-  const r = parseItems(await plexJson(link, path));
+  const r = parseItems(await plexJson(link, path), SHELF_MAX);
   keep(r, link);
   return r.items;
 }

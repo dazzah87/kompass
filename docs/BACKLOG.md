@@ -22,7 +22,7 @@ Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter �
 **Schwächen:** Ausfälle bemerkt nur, wer in die App schaut; viel Unveröffentlichtes seit 0.5.0; die Sicherung am zweiten Ort wurde noch nie echt zurückgespielt.
 
 ## Als Nächstes (Empfehlung, nach Wirkung)
-1. **Sicherung einmal echt zurückspielen.** Eine echte Sicherung vom zweiten Ort in einen Testordner zurückspielen, z. B. am Mac mit `DATA_DIR=./data-test` (der Probelauf `npm run restore -- --probe` prüft nur). Dabei prüfen: kommt die Datei wirklich beim Abholer an, ist `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt, ist `secret.key` dabei.
+1. **Sicherung einmal echt zurückspielen (nur der Nutzer kann das).** Das Werkzeug ist bereit und wird bei jedem `npm run check` echt durchgespielt (Smoke-Test). Offen ist die Übung mit der echten Datei am Mac: `docs/SETUP-Linux.md`, „Zurückspielen üben“. Dabei zeigt sich, ob die Datei beim Abholer ankommt und ob `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt ist.
 2. **Version 0.6.0 veröffentlichen.** Rund 30 Einträge seit 0.5.0 (Home, Nummern, Dienstreisen, Familienfotos, Vorlesestimme, Einstellungen neu geordnet). Vorher `/claude-security` laufen lassen (Pflicht vor Releases).
 
 ## Offen aus dem Code-Review (12.12.2026)

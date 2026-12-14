@@ -1,10 +1,11 @@
 // Notfall-Werkzeug: Passwort zuruecksetzen, wenn man sich ausgesperrt hat.
 //   npm run reset-password -- <benutzername>      (fragt das neue Passwort verdeckt ab)
 // Das Passwort steht bewusst NICHT in der Befehlszeile: dort sähen es andere Konten des Rechners (Prozessliste).
-// Server vorher stoppen (npm run service:stop) – läuft er noch, bricht das Werkzeug ab (sonst überschriebe er die Datei).
+// Server vorher stoppen (npm run service:stop) – läuft er noch auf diesen Daten, bricht das Werkzeug ab (sonst überschriebe er die Datei).
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { hashPassword, passwordProblem } from './auth.ts';
-import { refuseIfRunning } from './cliGuard.ts';
+import { holdDataDir } from './cliGuard.ts';
 import { readSecret } from './cliPrompt.ts';
 import { flush, getDb, initStore } from './store.ts';
 
@@ -14,7 +15,10 @@ if (!username || extra) {
   process.exit(1);
 }
 if (existsSync('.env')) process.loadEnvFile('.env'); // PORT und DATA_DIR wie beim Dienst
-await refuseIfRunning();
+const dataDir = process.env.DATA_DIR ?? './data';
+// Kein db.json ⇒ falscher Ordner (anderes DATA_DIR, falsches Verzeichnis): nicht still eine leere Datenbank anlegen
+if (!existsSync(join(dataDir, 'db.json'))) { console.error(`✘ Keine Kompass-Daten in ${dataDir} – im Kompass-Ordner aufrufen (DATA_DIR wie beim Dienst).`); process.exit(1); }
+holdDataDir(dataDir);
 initStore();
 const user = getDb().users.find((u) => u.username === username);
 if (!user) {

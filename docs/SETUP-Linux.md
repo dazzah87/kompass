@@ -143,3 +143,17 @@ Alle Befehle als root im Ordner `/opt/kompass`.
 | Daten kaputt oder versehentlich gelöscht | Probelauf `npm run restore -- --probe <Datei>`, dann `npm run restore -- <Datei>` (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
 
 Wo liegt `BACKUP_PASSWORD`? Nicht nur in `.env` auf dem Server – zusätzlich in einem Passwort-Manager, sonst ist die Sicherung am zweiten Ort nach einem Totalausfall wertlos.
+
+## Zurückspielen üben (einmal im Jahr)
+
+Am besten am Mac, mit der Datei, die dort angekommen ist – so ist geprüft, was im Ernstfall zählt: Die Datei kommt beim Abholer an, das Passwort aus dem Passwort-Manager öffnet sie, und Fotos und Schlüssel sind dabei. Kompass auf dem Server läuft dabei einfach weiter.
+
+```bash
+cd ~/Developer/Kompass && git pull && npm ci      # gleicher Stand wie der Server, sonst ist die Sicherung „zu neu“
+DATA_DIR=./data-uebung npm run restore -- "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/kompass-<neuestes Datum>.json.enc"
+```
+
+Das Werkzeug fragt nach dem Passwort (verdeckt, aus dem Passwort-Manager einfügen; steht in der `.env` des Macs schon ein `BACKUP_PASSWORD`, nimmt es das) und spielt die Sicherung echt in den Ordner `data-uebung` zurück. Kommt „✔ Zurückgespielt“ mit der richtigen Zahl an Personen, eigenen Terminen und Fotos, ist alles in Ordnung. Danach den Ordner löschen: `rm -rf data-uebung`.
+Kompass **nicht** mit diesem Ordner starten: Die Kopie enthält die echten Kalender-Konten und Handys – Erinnerungen und Kalender-Abgleich liefen sonst doppelt.
+Dasselbe geht auf dem Server (als root in `/opt/kompass`, z. B. `DATA_DIR=/tmp/kompass-uebung npm run restore -- /srv/kompass-sicherung/<datei>`), prüft aber nicht, ob die Datei beim Abholer ankommt.
+Gesperrt ist nur der Ordner, auf dem Kompass gerade läuft: Dort bricht das Werkzeug ab, bis der Dienst gestoppt ist.

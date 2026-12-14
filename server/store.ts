@@ -13,7 +13,7 @@ import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
 import { sealCookidoo, unsealCookidoo } from './cookidoo/seal.ts';
 
 export { assertNotNewer, migrate } from './migrations.ts';
-export { DB_VERSION, nowIso, seed, uid, type Db, type HolidayCache, type Session } from './schema.ts';
+export { DB_VERSION, nowIso, seed, uid, type Db, type Session } from './schema.ts';
 
 let db: Db;
 let dbFile = '';

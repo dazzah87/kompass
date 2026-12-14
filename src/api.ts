@@ -5,7 +5,7 @@ import { fetchWithin } from './lib/timeout';
 import type { EventInput, EventPatch, Member, ReminderPrefs, RemoteRef, Settings, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
 
-export type { DeepPartial, EventInput } from '../shared/types';
+export type { EventInput } from '../shared/types';
 export { ApiError, client, keepsAlive, ok } from './apiClient';
 
 type Json<F extends (...a: never[]) => unknown> = Parameters<F>[0] extends { json: infer J } ? J : never;

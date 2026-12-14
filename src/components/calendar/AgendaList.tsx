@@ -5,14 +5,15 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
 import { dayKey, dayTime, eventColor, eventsOn, FAMILY_COLOR, fmt, memberOf } from '../../lib/date';
-import { isRunning } from '../../lib/nowNext';
+import { isOver, isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
 import { ClashMark, useClashes } from './ClashMark';
 import { BizMark } from './BizMark';
 
 /** Wochen als Tagesliste (Mo–So) – auf dem iPhone. Jeder Tag erscheint, auch ohne Termine. */
 export function AgendaList({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
-  const { members, openEvent, canCreate } = useApp();
+  const { members, openEvent, canCreate, settings } = useApp();
+  const dimPast = settings.calendar.dimPast; // wie im Raster (Einstellungen → Kalender)
   const now = useNow(60_000);
   const today = startOfDay(now);
   const clashes = useClashes(events);
@@ -38,7 +39,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
           </div>
           {ev.length === 0 && <p className="hint ag-empty">–</p>}
           {ev.map((e) => { const [time, sub] = dayTime(e, d); const color = eventColor(members, e); return (
-            <button key={e.id} className={`ag-item press${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
+            <button key={e.id} className={`ag-item press${dimPast && isOver(e, now) ? ' past' : ''}${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
               aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined} style={cssVars({ '--c': color })} onClick={() => openEvent(e)}>
               <span className="ag-time">{time}<small>{sub}</small></span>
               <span className="ag-body">

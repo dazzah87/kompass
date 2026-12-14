@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRunning, leftText, nowAndNext, progress, soonText } from './nowNext';
+import { isOver, isRunning, leftText, nowAndNext, progress, soonText } from './nowNext';
 
 const at = (h: number, m = 0, day = 5) => new Date(2026, 11, day, h, m).toISOString();
 const ev = (id: string, s: string, e: string, allDay = false) => ({ id, start: s, end: e, allDay });
@@ -50,5 +50,17 @@ describe('isRunning (Woche: laufender Termin hervorgehoben)', () => {
   });
   it('ganztägige Termine laufen nie', () => {
     expect(isRunning(ev('a', '2026-12-05', '2026-12-06', true), now)).toBe(false);
+  });
+});
+
+describe('isOver (iPhone-Liste: Vergangenes abblenden)', () => {
+  it('erst ab dem Ende, laufende und spätere nicht', () => {
+    expect(isOver(ev('a', at(9), at(10)), now)).toBe(true);
+    expect(isOver(ev('a', at(11), at(12)), now)).toBe(true);
+    expect(isOver(ev('a', at(11), at(13)), now)).toBe(false);
+    expect(isOver(ev('a', at(13), at(14)), now)).toBe(false);
+  });
+  it('ganztägige nie (stehen bis Tagesende)', () => {
+    expect(isOver(ev('a', '2026-12-04', '2026-12-05', true), now)).toBe(false);
   });
 });

@@ -74,7 +74,10 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .emojis button { width: 44px; height: 44px; border-radius: var(--radius-md); font-size: var(--fs-xl); background: var(--soft); border: 2px solid transparent; }
 .emojis button.on { border-color: var(--primary); }
 .search-box { display: flex; align-items: center; gap: var(--space-md); background: var(--soft); border-radius: var(--radius-pill); padding: 0 var(--space-lg); }
-.search-box input { flex: 1; height: 54px; border: 0; background: transparent; font-size: var(--fs-lg); }
+/* width: 0 – die Grundbreite des Felds zwang das Fenster am iPhone breiter als den Bildschirm (×-Knopf abgeschnitten) */
+.search-box input { flex: 1; min-width: 0; width: 0; height: 54px; border: 0; background: transparent; font-size: var(--fs-lg); }
+/* iPhone: Suche oben statt mittig – sonst liegen die Treffer unter der Tastatur */
+@media (max-width: 600px) { .modal-bg > .modal.search-modal { margin-top: var(--space-lg); } }
 .results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-md); }
 .res { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md); border-radius: var(--radius-md); text-align: left; }
 .res:active { background: var(--soft); }

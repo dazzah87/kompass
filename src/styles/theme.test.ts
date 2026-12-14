@@ -215,3 +215,19 @@ it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
   expect(forms).toContain('.switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); }');
   for (const t of ['light', 'dark']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
 });
+
+// Formstil „Kreis & Kante“: Aufgaben-Karten haben statt Schatten eine Kante – die muss man auf Karte und Spalte sehen
+describe.each(['light', 'dark'])('Kante der Karten, Thema %s', (theme) => {
+  const t = tokens(theme);
+  it('--edge ≥ 1,4:1 auf --app und --soft', () => {
+    expect(ratio(t['--edge']!, t['--app']!)).toBeGreaterThanOrEqual(1.4);
+    expect(ratio(t['--edge']!, t['--soft']!)).toBeGreaterThanOrEqual(1.4);
+  });
+  it('Gegenprobe: die alte Linie (--line-2) war im Hellen zu schwach', () => {
+    if (theme === 'light') expect(ratio(t['--line-2']!, t['--soft']!)).toBeLessThan(1.4);
+  });
+});
+it('Aufgaben-Karten nutzen die Kante', () => {
+  const comp = readFileSync(new URL('./components.css', import.meta.url), 'utf8');
+  expect(comp).toMatch(/\.item \{[^}]*box-shadow: inset 0 0 0 1px var\(--edge\)/);
+});

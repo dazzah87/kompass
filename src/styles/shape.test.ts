@@ -14,4 +14,10 @@ describe('Formstil „Kreis & Kante“', () => {
   it.each(['.switch', '.tg-earlier button', '.targets .chip-btn', '.btn', '.seg button', '.icon-btn'])('%s ist eine Pille', (sel) => {
     expect(radius(sel)).toBe('var(--radius-pill)');
   });
+  it.each(['.role', '.set-row .scope', '.bridge-tag', '.care-badge', '.ring-btn .tag'])('Plakette %s ist eine Pille (wie die Rolle)', (sel) => {
+    expect(radius(sel)).toBe('var(--radius-pill)');
+  });
+  it.each(['.addbar input', '.field input, .field select, .field textarea'])('Eingabefeld %s ist eckig wie alle Felder (nur die Suche ist rund)', (sel) => {
+    expect(radius(sel)).toBe('var(--radius-md)');
+  });
 });

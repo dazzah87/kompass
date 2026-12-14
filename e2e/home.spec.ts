@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, addEventToday, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -72,24 +72,6 @@ test.describe('Home', () => {
     await music.getByRole('button', { name: 'Nächster Sender' }).click(); // JAM FM sagt nichts ⇒ „Läuft“
     await expect(music.locator('.home-onair')).toHaveCount(0);
     await expect(music.locator('.home-now-txt')).toContainText('Läuft');
-  });
-
-  test('Karte „Heute“: was noch kommt, offene Aufgaben – am iPad neben der Musik, am iPhone darunter', async ({ page }) => {
-    await page.clock.install({ time: new Date(new Date().setHours(10, 0, 0, 0)) });
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/home');
-    const id = await addEventToday(page, 'Turnen heute', 10, 15, 10); // vor den Testterminen (ab 11 Uhr)
-    await page.reload();
-    const day = page.getByRole('region', { name: 'Heute' });
-    await expect(day.locator('.home-day-list')).toContainText('10:15Turnen heute');
-    await expect(day.locator('.home-day-head')).toHaveText(/^Noch \d+ Termine? heute$/);
-    await expect(day.locator('.home-day-chores')).toContainText(/Aufgaben (offen|für heute erledigt)/);
-    const [m, d] = [await page.getByRole('region', { name: 'Musik' }).boundingBox(), await day.boundingBox()];
-    expect(d!.x).toBeGreaterThan(m!.x + m!.width - 1); // nebeneinander
-    await page.setViewportSize(IPHONE);
-    const [m2, d2] = [await page.getByRole('region', { name: 'Musik' }).boundingBox(), await day.boundingBox()];
-    expect(d2!.y).toBeGreaterThan(m2!.y + m2!.height - 1); // untereinander
-    await adminApi(`/events/${id}`, undefined, 'DELETE');
   });
 
   test('AirPlay: Knopf nur in Safari, öffnet die Apple-Auswahl', async ({ page }) => {

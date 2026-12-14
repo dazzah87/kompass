@@ -158,6 +158,21 @@ describe('API: Cookidoo', () => {
     expect(statSync(file).mtimeMs).toBe(before);
   });
 
+  it('Schild „Cookidoo-Sync“: auch das Wand-iPad sieht den Zustand, aber weder Konto noch Fehlertext', async () => {
+    const wall = await t.userCookie(admin, 'wand', 'display');
+    const badge = async () => (await t.call('GET', '/cookidoo/badge', { cookie: wall.cookie })).json;
+    expect(await badge()).toEqual({ state: 'off' });
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    expect(await badge()).toEqual({ state: 'on' });
+    getDb().cookidoo.link!.secret.expiresAt = 0;
+    fakeFetch([[/POST .*\/oauth2\/token$/, () => new Response('{"error":"invalid_grant"}', { status: 400 })]]);
+    await syncCookidoo();
+    expect(await badge()).toEqual({ state: 'paused' });
+    getDb().settings.features.shopping = false;
+    expect(await badge()).toEqual({ state: 'off' });
+  });
+
   it('nur Eltern; Eingaben werden geprüft', async () => {
     const kid = await t.userCookie(admin, 'wand', 'display');
     expect((await t.call('GET', '/cookidoo', { cookie: kid.cookie })).status).toBe(403);

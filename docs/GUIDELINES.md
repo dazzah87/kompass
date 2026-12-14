@@ -17,6 +17,7 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Rechte explizit: `manage` (Eltern+Admin) oder `adminOnly` pro Route. Standard für Familien-Daten: alle angemeldeten Rollen.
 - Nach Änderungen `save('<topic>')` → Live-Sync. Geheimnisse (URLs, Hashes, Tokens) nie ausgeben.
 - Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `STEPS` (`server/migrations.ts`) + Test. Daten nie still verwerfen.
+  Auch neue *optionale* Felder brauchen die höhere Version (Schritt `versionOnly`): Sonst lädt eine ältere Version beim Rückweg die Datei und verwirft beim Speichern, was sie nicht kennt. Keine höhere Version nötig ist nur, wenn sich am gespeicherten Aufbau nichts ändert (z. B. neue Route, neue Anzeige).
 - Externe Abrufe nur über `server/net.ts` (`request`): Timeout, Größenlimit, nur `https`, SSRF-Schutz beim Verbindungsaufbau. Zugangsdaten nie an fremde Hosts (siehe `sameSite` in `server/sync/caldav.ts`).
 
 ## Frontend

@@ -9,23 +9,30 @@ import { CONTACT_PRESETS, MAX_CONTACTS } from '../shared/contacts.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, uid, type Db } from './schema.ts';
 
+/**
+ * Schritt ohne Umbau: nur neue optionale Felder oder Einstellungen. Die höhere Version ist trotzdem nötig –
+ * eine ältere Kompass-Version (Rückweg beim Update) würde die Datei sonst laden und beim Speichern alles
+ * verwerfen, was `normalizeSettings`/`normalizeReminders` nicht kennt. So lehnt sie die Datei ab (`assertNotNewer`).
+ */
+const versionOnly = (): void => {};
+
 /** Schritt von Version n nach n + 1 (1 … 20 in server/migrationsLegacy.ts) */
 export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   ...LEGACY_STEPS,
   // Aufgaben: neue Wiederholung „an Schultagen“ (repeat 'school'). Nichts umzustellen – die höhere Version sorgt nur
   // dafür, dass eine ältere Kompass-Version (Rückweg beim Update) diese Datei nicht falsch liest, sondern ablehnt.
-  21: () => {},
+  21: versionOnly,
   // Urlaubsansicht: Termine mit `vacation` (optional) und Schalter settings.features.vacation (normalizeSettings, Standard aus).
   // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
-  22: () => {},
+  22: versionOnly,
   // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
   // Schalter – wer den Essensplaner an hatte, behält die Liste (Schritt 48 übernimmt dessen Stand).
-  23: () => {},
+  23: versionOnly,
   // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
-  24: () => {},
+  24: versionOnly,
   // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
   // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
-  25: () => {},
+  25: versionOnly,
   // Wichtige Nummern: Sprechzeiten, Adresse und Symbol ('' = automatisch) – bestehende Einträge bekommen leere Felder.
   26: (db) => {
     for (const c of db.contacts ?? []) { c.hours ??= ''; c.address ??= ''; c.icon ??= ''; }
@@ -40,47 +47,47 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // Vorfreude-Schalter am Termin (LocalEvent.countdown, optional): nichts umzustellen – die höhere Version schützt
   // den Rückweg beim Update (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
-  29: () => {},
+  29: versionOnly,
   // Stundenplan abschaltbar (settings.features.school, normalizeSettings, Standard an ⇒ bestehende sehen ihn weiter).
   // Nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
-  30: () => {},
+  30: versionOnly,
   // „Für wen?“ bei Terminen aus Online-Kalendern (Google, Outlook, iCloud): neue, anfangs leere Zuordnung
   31: (db) => {
     db.eventPeople ??= {};
   },
   // „Für wen?“ für ganze Serien (PeopleChoice.series/of): nichts umzustellen – die höhere Version schützt den Rückweg
   // (eine ältere Version würde Serien-Einträge nach Alter aufräumen).
-  32: () => {},
+  32: versionOnly,
   // Routinen (settings.todos.routines, normalizeSettings legt Morgen-/Abendroutine an) und Todo.routine (optional):
   // nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Routine still verwerfen).
-  33: () => {},
+  33: versionOnly,
   // Personenfarben etwas kräftiger: frühere Pastelltöne auf die neue Farbe gleichen Namens; eigene Farben bleiben
   34: (db) => {
     db.members = db.members.map((m) => ({ ...m, color: SOFT_TO_STRONG[m.color.toLowerCase()] ?? m.color }));
   },
   // Eigene Farbe für „Alle“ (settings.familyColor, normalizeSettings, Standard '' = Grau wie bisher). Nichts umzustellen –
   // die höhere Version schützt den Rückweg (eine ältere Version würde die Farbe beim nächsten Speichern still verwerfen).
-  35: () => {},
+  35: versionOnly,
   // App-Stand je Gerät (Session.app/device, optional): nichts umzustellen – die höhere Version hält die Datei
   // von älteren Versionen fern, die den Zustand je Gerät nicht kennen.
-  36: () => {},
+  36: versionOnly,
   // Abendmodus (settings.display.evening, normalizeSettings: an, ab 19 Uhr). Nichts umzustellen – die höhere Version
   // schützt den Rückweg (eine ältere Version würde die Einstellung beim nächsten Speichern still verwerfen).
-  37: () => {},
+  37: versionOnly,
   // Personentyp „Verwandte“ (Member.relative, optional, fehlt = nein): nichts umzustellen – die höhere Version hält
   // die Datei von älteren Versionen fern, die Verwandte wieder als Kind behandeln würden.
-  38: () => {},
+  38: versionOnly,
   // „Schulfrei“ am Ganztags-Termin (LocalEvent.schoolFree, optional, fehlt = nein): nichts umzustellen – die höhere
   // Version schützt den Rückweg (eine ältere Version würde den Schalter beim nächsten Speichern still verwerfen).
-  39: () => {},
+  39: versionOnly,
   // Zugangsdaten der Online-Kalender verschlüsselt (accounts[].secret als Text „v1:…“, Schlüssel data/secret.key,
   // server/secretBox.ts – beim Laden und Speichern, nicht hier). Nichts umzustellen – die höhere Version hält die Datei
   // von älteren Versionen fern (sie läsen den Text als Objekt und alle Konten meldeten „Zugang abgelaufen“) und sorgt
   // beim Update für die Kopie „vor-update“.
-  40: () => {},
+  40: versionOnly,
   // Erinnerung je eigenem Termin (LocalEvent.reminders, optional, fehlt = wie im Login): nichts umzustellen – die
   // höhere Version schützt den Rückweg (eine ältere Version würde die Wahl beim nächsten Speichern still verwerfen).
-  41: () => {},
+  41: versionOnly,
   // Grund der letzten Störung als Feld (lastErrorKind an Kalender-Links und Konten, server/errorKind.ts): für schon
   // gespeicherte Fehler einmal aus dem Text bestimmt – danach hält ihn der Server beim Fehler selbst fest.
   42: (db) => {
@@ -94,7 +101,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Sterne mit Augenmaß: „Ohne Stern weiterführen“ (Todo.noStar, optional, fehlt = mit Stern) und Wochenziel je Kind
   // (settings.todos.weekGoals, normalizeSettings legt {} an). Nichts umzustellen – die höhere Version schützt den Rückweg
   // (eine ältere Version würde beides still verwerfen und wieder Sterne vergeben).
-  44: () => {},
+  44: versionOnly,
   // Raster nach den Terminen: „Sichtbar von–bis“ ist jetzt nur die Spanne, die immer zu sehen ist (Termine davor oder
   // danach erweitern sie). Der alte Standard 6–22 wird zum neuen 8–18; selbst gewählte Zeiten bleiben.
   45: (db) => {
@@ -103,7 +110,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Nichts umzustellen –
   // die höhere Version schützt den Rückweg (eine ältere Version würde die weiteren Personen still verwerfen).
-  46: () => {},
+  46: versionOnly,
   // Routinen mit Ende (Routine.until, optional): Die Morgenroutine stand bis 18:00 offen da. Sie endet jetzt um 12:00 –
   // nur, wo sie noch ab ihrer Uhrzeit gilt; ohne Uhrzeit oder andere Routinen bleibt alles wie es war.
   47: (db) => {
@@ -137,17 +144,17 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Aufgaben und Listen abschaltbar (settings.features.chores/lists, normalizeSettings, Standard an ⇒ bestehende sehen
   // beides weiter). Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Schalter
   // beim nächsten Speichern still verwerfen und Ausgeschaltetes wieder zeigen).
-  51: () => {},
+  51: versionOnly,
   // Schalter „Dienstreisen“ je Login (Hinweis am Vorabend). Standard an – ergänzt normalizeReminders unten; die höhere
   // Version schützt den Rückweg (eine ältere Version würde den Schalter beim Speichern still verwerfen).
-  52: () => {},
+  52: versionOnly,
   // Nummern: ausführlicher Name für die Details (Contact.fullName, anfangs leer = wie der kurze Name in der Liste)
   53: (db) => {
     for (const c of Array.isArray(db.contacts) ? db.contacts : []) if (c && typeof c === 'object') c.fullName ??= '';
   },
   // Vorlesestimme (settings.todos.voice, normalizeSettings, Standard 'eva'): nichts umzustellen – die höhere Version
   // schützt den Rückweg beim Update (eine ältere Version würde die gewählte Stimme beim nächsten Speichern verwerfen).
-  54: () => {},
+  54: versionOnly,
   // Microsoft-Stimmen wieder entfernt, nur noch Eva: gewählte Stimme (settings.todos.voice) weg
   55: (db) => {
     const todos = (db.settings as { todos?: Record<string, unknown> } | undefined)?.todos;
@@ -155,13 +162,13 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
-  56: () => {},
+  56: versionOnly,
   // Bereich „Home“ (heute „Musik“): Schalter settings.features.home (normalizeSettings, Standard aus); die damaligen
   // Verbindungen zu Sonos/Home Connect (db.home) entfernt Schritt 61
-  57: () => {},
+  57: versionOnly,
   // Bereiche in der Leiste sortierbar (settings.navOrder, normalizeSettings: Standard-Reihenfolge wie bisher).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Reihenfolge still verwerfen).
-  58: () => {},
+  58: versionOnly,
   // Platzhalter der Ersteinrichtung (Member.placeholder): nur unberührte Personen aus seed() markieren – gleiche Id, gleicher
   // Name, kein Symbol, Foto, Geburtsdatum, keine Verwandten-Markierung und kein Login dazu. Alles andere bleibt, wie es ist.
   59: (db) => {
@@ -173,7 +180,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // Einkaufsliste ⇄ Cookidoo: Verbindung db.cookidoo (unten leer angelegt) und Todo.cookidoo (optional). Die höhere
   // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
-  60: () => {},
+  60: versionOnly,
   // Sonos und Home Connect wieder entfernt (Musik = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
   61: (db) => { delete (db as unknown as Record<string, unknown>).home; },
   // Apotheken-Notdienst fest unter Notfall: Wer schon Nummern hat, sieht keine Vorschläge mehr – darum einmalig eintragen
@@ -189,7 +196,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // Musik-Karte „Plexamp“: Verbindung db.plex (unten leer angelegt). Die höhere Version schützt den Rückweg
   // (eine ältere Version würde den Schlüssel beim Speichern still verwerfen).
-  63: () => {},
+  63: versionOnly,
 };
 
 export function migrate(raw: Old): Db {

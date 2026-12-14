@@ -1,27 +1,10 @@
-/* Bereich „HomeKit“ (src/components/home): Musik links, „Heute“ rechts; am iPhone untereinander.
+/* Bereich „HomeKit“ (src/components/home): eine Musik-Karte, am iPad nicht breiter als nötig.
    Safari 16: nur Grid/Flex, keine Verschachtelung, Füllung des Reglers über --fill (kein progress()/attr()). */
 .home { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-lg); }
 
-.home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
-.home-music { gap: var(--space-xl); }
-.home-music .card-head, .home-day .card-head { margin-bottom: 0; }
+.home-music { gap: var(--space-xl); width: 100%; max-width: 820px; }
+.home-music .card-head { margin-bottom: 0; }
 
-/* Karte „Heute“ */
-.home-day { gap: var(--space-md); }
-.home-day-wx { display: flex; align-items: center; gap: var(--space-sm); color: var(--brass); }
-.home-day-wx b { font-size: var(--fs-xl); font-weight: var(--fw-heavy); color: var(--text); }
-.home-day-wx .muted { font-weight: var(--fw-semibold); }
-.home-day-allday { margin: 0; font-weight: var(--fw-semibold); color: var(--muted); }
-.home-day-head { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
-.home-day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.home-day-list li { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
-.home-day-list .t { flex: none; min-width: 3.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.home-day-list .now .t { color: var(--primary); }
-.home-day-list .x { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-day-list .muted { flex: none; font-size: var(--fs-sm); }
-.home-day-list .more { padding-left: var(--space-lg); font-size: var(--fs-sm); }
-.home-day-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-.home-day-chores { margin: 0; display: flex; align-items: center; gap: var(--space-xs); font-weight: var(--fw-semibold); color: var(--muted); }
 .btn.home-airplay-on { color: var(--accent); }
 .home-vol-hint { margin: 0; font-size: var(--fs-sm); }
 
@@ -65,7 +48,6 @@
 /* iPhone (am Ende, damit es die Regeln oben überschreibt) */
 @media (max-width: 760px) {
   .home { padding-bottom: var(--fab-room); }
-  .home-grid { grid-template-columns: minmax(0, 1fr); }
   .home-ctrl { width: 100%; justify-content: center; gap: var(--space-2xl); }
   .home-cover.round { width: 64px; height: 64px; }
   .home-station { width: calc(64px + 2 * var(--space-xs)); height: calc(64px + 2 * var(--space-xs)); }

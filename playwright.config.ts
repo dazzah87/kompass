@@ -21,7 +21,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // In GitHub zusätzlich ein Bericht, aus dem scripts/flaky.ts die erst im zweiten Anlauf bestandenen Tests meldet
+  reporter: process.env.CI ? [['github'], ['json', { outputFile: 'playwright-ergebnis.json' }]] : 'list',
   use: {
     baseURL: `http://localhost:${E2E_PORT}`,
     locale: 'de-DE',

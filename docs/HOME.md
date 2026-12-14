@@ -19,14 +19,21 @@ solange die Seite dasselbe Format hat.
 ## Kurz gemeldet (Nachrichtensender)
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
-**Kurz gemeldet**: eine mitlaufende Liste der Meldungen von rbb24 und tagesschau, die neueste oben, höchstens 20 – ältere
-fallen heraus. Passt eine Meldung zum Thema, das der Sender gerade im Stream nennt, trägt sie „Gerade im Radio“; später
-„Im Radio um 20:31“, solange sie in der Liste steht. Gezeigt werden nur Überschrift, Kurztext der Redaktion, Quelle und
-Uhrzeit – kein Link nach außen. Der Kompass-Rechner holt die Feeds (`server/home/news.ts`) höchstens alle 3 Minuten und nur,
-solange jemand den Sender hört; Feeds und Liste bleiben nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
-Passend ist eine Meldung, wenn ein Stichwort des Themas in ihrer Überschrift oder zwei im Kurztext stehen (`shared/news.ts`).
-Wechselt das Thema, kommt die Liste sofort neu, sonst alle 30 s. Klappt ein Feed nicht, fehlen nur seine Meldungen
-(`grep Meldungen /var/log/kompass/server.log`).
+**Kurz gemeldet**: eine mitlaufende Liste, die neueste Meldung oben, höchstens 20 – ältere fallen heraus. Gezeigt werden nur
+Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit – kein Link nach außen.
+
+Quellen (`server/home/newsSources.ts`): rbb24 (RSS), tagesschau (RSS) und die öffentliche tagesschau-Schnittstelle
+(`tagesschau.de/api2u`, [Beschreibung](https://github.com/bundesAPI/tagesschau-api)) mit den neuesten Meldungen bundesweit und
+für Berlin/Brandenburg. Dazu sucht der Kompass-Rechner dort nach dem Thema, das der Sender gerade im Stream nennt (die bis zu
+drei längsten Stichwörter). Meldungen zum Thema tragen „Gerade im Radio“, später „Im Radio um 20:31“, und bleiben (bis zu 5)
+in der Liste, auch wenn sie älter sind. Passend ist eine Meldung, wenn ein Stichwort des Themas in ihrer Überschrift oder
+zwei im Kurztext stehen; bei Treffern der Suche reicht eines (`shared/news.ts`).
+
+Robust: Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den Sender hört, Zeitgrenze 8 s).
+Klappt eine nicht, bleibt ihr letzter guter Stand bis zu 30 Minuten stehen, und nach 30 s versucht Kompass es neu. Oben in
+der Karte steht „Stand 23:20“; kam 10 Minuten lang nichts Frisches, steht dort „Nicht aktuell“. Alles bleibt nur im Speicher
+(rbb erlaubt die Nutzung, nicht das Archivieren). Die App fragt alle 30 s nach, bei einem Themenwechsel sofort. Störungen
+stehen einmal je Quelle und Stunde im Protokoll (`grep Meldungen /var/log/kompass/server.log`).
 
 ## Ein Player: Bühne und Regal
 

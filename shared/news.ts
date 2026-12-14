@@ -18,9 +18,11 @@ export interface NewsItem extends NewsEntry {
   hit: boolean;
   heard: string | null;
 }
+/** updated = letzter geglückter Abruf irgendeiner Quelle (null = keine erreichbar) */
 export interface NewsFeed {
   topic: string | null;
   items: NewsItem[];
+  updated: string | null;
 }
 /** Gemerkt je Meldung (Schlüssel aus der Überschrift): Zeitpunkt, zu dem sie zuletzt zum Radio-Thema passte */
 export type Heard = Readonly<Record<string, number>>;
@@ -36,7 +38,7 @@ const STOP = new Set(
     'einer eines etwa fordert gegen gibt haben hatte heute gestern morgen immer jahr jahre jahren jetzt kann kaum können mehr muss müssen nach ' +
     'neue neuen neuer nicht noch nun oder ohne sagt sagte schon sein seine sich sind soll sollen sollte über unter viel viele vielen wegen ' +
     'weil weiter wenn werden wieder will wird wurde wurden zwei drei zwischen berlin berliner brandenburg brandenburger inforadio rbb24 ' +
-    'nachrichten aktuell live interview gespräch'
+    'brandenburgs berlins nachrichten aktuell live interview gespräch hoch hohe hoher niedrig'
   ).split(' '),
 );
 
@@ -68,17 +70,26 @@ export function score(topic: string[], e: NewsEntry): number {
 const time = (e: NewsEntry) => (e.at ? Date.parse(e.at) || 0 : 0);
 const key = (e: NewsEntry) => e.title.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
 
-/** Mitlaufende Liste: neueste Meldung oben, höchstens 20; doppelte und über 48 h alte fallen weg.
- *  Passt eine Meldung zum Thema im Radio, merkt `heard` sich die Zeit – so bleibt sichtbar, was vorhin lief. Gemerkt wird nur,
- *  was noch in der Liste steht; was herausfällt, ist vergessen. */
+/** Suchbegriffe zum Thema: die bis zu 3 längsten Stichwörter (ganze Wörter, ohne Füllwörter) */
+export function searchWords(topic: string): string[] {
+  const words = [...new Set(topic.split(/[^A-Za-z0-9ÄÖÜäöüß-]+/).filter((w) => w.length >= 4 && !STOP.has(w.toLowerCase())))];
+  return words.sort((a, b) => b.length - a.length).slice(0, 3);
+}
+
+const MAX_HITS = 5;
+
+/** Mitlaufende Liste: neueste Meldung oben, höchstens 20; doppelte und über 48 h alte fallen weg. Meldungen zum Thema im Radio
+ *  (bis zu 5) bleiben drin, auch wenn sie älter sind. `found` = Treffer der Suche nach dem Thema: dort reicht ein Stichwort.
+ *  `heard` merkt sich, wann eine Meldung zum Thema passte – so bleibt sichtbar, was vorhin lief; Herausgefallenes ist vergessen. */
 export function pickNews(
   topic: string | null,
   entries: NewsEntry[],
   now = Date.now(),
   heard: Heard = {},
+  found: NewsEntry[] = [],
 ): { items: NewsItem[]; heard: Heard } {
   const seen = new Set<string>();
-  const list = entries
+  const fresh = entries
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
     .sort((a, b) => time(b) - time(a))
     .filter((e) => {
@@ -86,16 +97,22 @@ export function pickNews(
       if (!k || seen.has(k)) return false;
       seen.add(k);
       return true;
-    })
-    .slice(0, MAX_NEWS);
+    });
   const words = topic ? stems(topic) : [];
+  const searched = new Set(found.map(key));
+  const isHit = (e: NewsEntry) => words.length > 0 && score(words, e) >= (searched.has(key(e)) ? 1 : 2);
+  const hits = new Set(fresh.filter(isHit).slice(0, MAX_HITS));
+  const rest = fresh.filter((e) => !hits.has(e)).slice(0, Math.max(0, MAX_NEWS - hits.size));
+  const keep = new Set([...hits, ...rest]);
   const next: Record<string, number> = {};
-  const items = list.map((e) => {
-    const k = key(e);
-    const hit = words.length > 0 && score(words, e) >= 2;
-    const at = hit ? now : heard[k];
-    if (at !== undefined) next[k] = at;
-    return { ...e, hit, heard: at !== undefined ? new Date(at).toISOString() : null };
-  });
+  const items = fresh
+    .filter((e) => keep.has(e))
+    .map((e) => {
+      const k = key(e);
+      const hit = hits.has(e);
+      const at = hit ? now : heard[k];
+      if (at !== undefined) next[k] = at;
+      return { ...e, hit, heard: at !== undefined ? new Date(at).toISOString() : null };
+    });
   return { items, heard: next };
 }

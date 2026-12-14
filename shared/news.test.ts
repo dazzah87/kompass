@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasNews, pickNews, stems, type NewsEntry } from './news';
+import { hasNews, pickNews, searchWords, stems, type NewsEntry } from './news';
 
 const now = Date.parse('2026-12-14T20:00:00Z');
 const e = (title: string, text: string | null = null, at = '2026-12-14T19:00:00Z', source = 'tagesschau'): NewsEntry => ({
@@ -60,5 +60,24 @@ describe('Kurzmeldungen: Auswahl', () => {
     expect(list.some((x) => x.title === g20.title)).toBe(false); // älter als die 20 neuesten
     expect(pickNews(null, [g20, { ...g20, source: 'rbb24' }], now).items).toHaveLength(1);
     expect(list.some((x) => x.title === 'Alte Meldung')).toBe(false);
+  });
+});
+
+describe('Kurzmeldungen: Thema aus dem Radio', () => {
+  it('Suchbegriffe: die längsten Stichwörter, ohne Füllwörter und Ländernamen', () => {
+    expect(searchWords('Brandenburgs Neuverschuldung zu hoch')).toEqual(['Neuverschuldung']);
+    expect(searchWords('G20-Gipfel hat in Miami begonnen')).toEqual(['G20-Gipfel', 'Miami']);
+  });
+  it('„Brandenburgs …“ macht nicht jede Brandenburg-Meldung zum Treffer', () => {
+    const list = pickNews('Brandenburgs Neuverschuldung zu hoch', [e('Brandenburg: Neuer Radweg eröffnet')], now).items;
+    expect(list[0]!.hit).toBe(false);
+  });
+  it('Treffer der Suche: ein Stichwort reicht, und sie bleiben drin, auch wenn 20 neuere da sind', () => {
+    const hit = e('Landtag streitet über den Haushalt', 'Die Neuverschuldung steigt deutlich.', '2026-12-14T10:00:00Z');
+    const newer = Array.from({ length: 25 }, (_, i) => e(`Meldung ${i}`, null, new Date(now - (i + 1) * 60_000).toISOString()));
+    const { items } = pickNews('Brandenburgs Neuverschuldung zu hoch', [...newer, hit], now, {}, [hit]);
+    expect(items).toHaveLength(20);
+    expect(items[19]).toMatchObject({ title: hit.title, hit: true }); // älteste ⇒ unten, aber dabei
+    expect(pickNews('Brandenburgs Neuverschuldung zu hoch', [hit], now).items[0]!.hit).toBe(false); // ohne Suche: 1 Punkt reicht nicht
   });
 });

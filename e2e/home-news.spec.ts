@@ -35,6 +35,7 @@ const NEWS = {
       heard: '2026-12-14T19:58:00Z',
     },
   ],
+  updated: new Date().toISOString(),
 };
 
 async function simulate(page: Page) {
@@ -82,6 +83,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(news.locator('.news-item').nth(2).locator('.news-tag')).toHaveText(/^Im Radio um \d\d:\d\d$/);
     await expect(news.locator('.news-item').first().locator('.news-tag')).toHaveCount(0);
     await expect(news.locator('a')).toHaveCount(0);
+    await expect(news.locator('.card-head .sub')).toHaveText(/^Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
     const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();
     const shelf = await page.getByRole('region', { name: 'Musik wählen' }).boundingBox();
@@ -107,6 +109,17 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(news).toHaveCount(0);
     await page.getByRole('tab', { name: 'Radio' }).click();
     await expect(news).toBeVisible();
+  });
+
+  test('Quellen lange nicht erreicht ⇒ „Nicht aktuell“ mit dem letzten Stand', async ({ page }) => {
+    await simulate(page);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    const pageNow = await page.evaluate(() => Date.now()); // Uhr der App ist in den Tests fest gestellt
+    await page.route('**/api/home/news/*', (r) => r.fulfill({ json: { ...NEWS, updated: new Date(pageNow - 40 * 60_000).toISOString() } }));
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
+    await expect(sub).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/);
   });
 
   test('iPhone: Meldungen unter dem Regal', async ({ page }) => {

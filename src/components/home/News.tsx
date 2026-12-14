@@ -11,6 +11,9 @@ import type { Player } from './usePlayer';
 /** Sender, zu dem gerade Kurzmeldungen passen (nur wenn er läuft) */
 export const newsStation = (p: Player) => (p.playing && p.station && hasNews(p.station.id) ? p.station.id : null);
 
+/** Länger kein frischer Abruf ⇒ „Nicht aktuell“ (Quellen werden alle 3 min geholt) */
+const STALE_MS = 10 * 60_000;
+
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
 
 function Item({ n }: { n: NewsItem }) {
@@ -37,6 +40,8 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
   });
   if (!sid) return null;
   const items = q.data?.items ?? [];
+  const updated = q.data?.updated ?? null;
+  const old = !!q.data && (!updated || Date.now() - Date.parse(updated) > STALE_MS || q.isError);
   return (
     <section className="card home-news" aria-labelledby={id}>
       <div className="card-head">
@@ -44,10 +49,15 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
         <h2 id={id} className="grow">
           Kurz gemeldet
         </h2>
+        {q.data && (
+          <span className={`sub${old ? ' news-old' : ''}`}>
+            {old ? `Nicht aktuell${updated ? ` · Stand ${clock(updated)}` : ''}` : `Stand ${clock(updated)}`}
+          </span>
+        )}
       </div>
       <div className="news-body">
         {q.isPending && <p className="muted">Meldungen werden geholt …</p>}
-        {q.isError && !q.data && <p className="muted">Meldungen gerade nicht erreichbar</p>}
+        {(q.isError || q.data?.updated === null) && !items.length && <p className="muted">Meldungen gerade nicht erreichbar</p>}
         {items.length > 0 && (
           <ul className="news-list">
             {items.map((n) => (

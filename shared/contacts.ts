@@ -47,11 +47,14 @@ export function contactIcon(c: Pick<Contact, 'icon' | 'name' | 'kind'>): string 
 }
 
 /** Bundesweite Nummern als Vorschlag (Deutschland). Eigene Ärzte/Schule tragen Eltern selbst ein. */
-const preset = (kind: ContactKind, name: string, phone: string, note = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
+const preset = (kind: ContactKind, name: string, phone: string, note = '', website = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website, fullName: '' });
 export const CONTACT_PRESETS: Omit<Contact, 'id'>[] = [
   preset('emergency', 'Polizei', '110'),
   preset('emergency', 'Feuerwehr & Notarzt', '112'),
   preset('doctor', 'Ärztlicher Bereitschaftsdienst', '116 117', 'nachts, am Wochenende'),
+  // Offizielle Notdienst-Auskunft der Apotheken (Festnetz kostenlos); welche Apotheke gerade offen hat, zeigt die
+  // Suche auf aponet.de – die Daten selbst gibt es nur gegen Lizenz, darum bewusst kein eigener Abruf.
+  preset('emergency', 'Apotheken-Notdienst', '0800 00 22833', 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', 'https://www.aponet.de/notdienstsuche'),
 ];
 
 /** Telefonnummer: nur Ziffern, Leerzeichen, + / - ( ) – höchstens 30 Zeichen, mindestens 3 Ziffern */

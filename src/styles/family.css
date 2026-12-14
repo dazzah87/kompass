@@ -26,8 +26,8 @@
 .ct-sos .ct-row { background: var(--soft); margin-bottom: 0; min-height: 44px; padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md); gap: var(--space-sm); }
 .ct-sos .ct-ico { width: 24px; font-size: var(--fs-lg); }
 .ct-sos .ct-main { flex-direction: column; align-items: flex-start; gap: 0; }
-.ct-sos .ct-main b { flex: none; font-size: var(--fs-sm); line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct-sos .ct-row-num { margin-left: 0; font-size: var(--fs-md); line-height: 1.25; }
+.ct-sos .ct-main b { flex: none; font-size: var(--fs-sm); line-height: var(--lh-snug); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-sos .ct-row-num { margin-left: 0; font-size: var(--fs-md); line-height: var(--lh-snug); }
 .ct-sos .ct-chev { width: 16px; height: 16px; }
 /* Reiter je Kategorie (kurz beschriftet, damit sie am iPad in eine Zeile passen) und Suche oben in der Liste */
 .ct-cats { display: flex; flex-wrap: wrap; gap: var(--space-sm); }

@@ -1,12 +1,13 @@
 // „Regal“ neben der Bühne: Reiter Radio · Alben · Interpreten und Suche. Plex-Reiter nur, wenn Plex verbunden ist.
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+// Radio steht sofort da; die Plex-Listen lädt das Regal still im Hintergrund vor, damit der Reiter gleich voll ist.
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
 import { PLEX_KINDS, type PlexKind } from '../../../shared/plex';
 import { plexApi } from '../../apiPlex';
 import { useSyncExternalStore } from 'react';
 import { radio } from '../../lib/radio';
-import { PlexShelf, PlexSearch } from './PlexBrowse';
+import { plexList, PlexShelf, PlexSearch } from './PlexBrowse';
 import { StationPicks } from './stations';
 
 type Tab = 'radio' | PlexKind;
@@ -15,6 +16,15 @@ const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten' 
 export function Shelf() {
   const plex = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, staleTime: 60_000 }).data?.configured ?? false;
   const s = useSyncExternalStore(radio.subscribe, radio.get);
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!plex) return;
+    // kurz warten: erst Radio und Senderlogos, dann Plex (fehlschlagen darf es still, der Reiter lädt dann selbst)
+    const t = setTimeout(() => {
+      for (const k of PLEX_KINDS) void qc.prefetchQuery(plexList(k.kind));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [plex, qc]);
   const [tab, setTab] = useState<Tab>('radio');
   const [q, setQ] = useState('');
   const shown: Tab = plex ? tab : 'radio';

@@ -39,6 +39,12 @@ Cover und Interpretenbilder lässt der Kompass-Rechner einmal von Plex verkleine
 (höchstens 1500, die ältesten fliegen zuerst; Trennen oder neu Verbinden leert den Ordner). Die Geräte dürfen jedes Bild ein
 Jahr behalten, ohne nachzufragen – ein geändertes Cover hat bei Plex eine neue Adresse und kommt deshalb trotzdem an.
 
+Damit „Musik“ schnell öffnet, wärmt der Kompass-Rechner Plex vor (`server/plex/warm.ts`): kurz nach dem Start, nach dem
+Verbinden und dann alle 10 Minuten holt er die Listen „Alben (Neueste)“ und „Interpreten“ und die ersten 48 Cover je Liste;
+die Listen hält er 10 Minuten bereit. Im Regal steht Radio sofort, die Plex-Listen lädt die App still im Hintergrund vor.
+Braucht eine Plex-Anfrage länger als 1,5 s, steht sie im Protokoll (`grep plex /var/log/kompass/server.log`) – so lässt
+sich messen, wo die Zeit bleibt.
+
 ## AirPlay
 
 Läuft das Radio in Safari (iPad, iPhone, Mac), zeigt die Musik-Karte oben **AirPlay**: Antippen öffnet die Apple-Auswahl

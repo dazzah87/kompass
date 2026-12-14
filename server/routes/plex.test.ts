@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
 import { resetPlex } from '../plex/library.ts';
 import { withIdleTimeout } from '../plex/stream.ts';
+import { forgetLists, warmPlex } from '../plex/warm.ts';
 import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
 
@@ -21,6 +22,7 @@ const track = {
   Media: [{ Part: [{ key: '/library/parts/9/1/file.flac', container: 'flac' }] }],
 };
 const album = { type: 'album', ratingKey: '40', title: 'Album', parentTitle: 'Band', thumb: '/library/metadata/40/thumb/1' };
+const artist = { type: 'artist', ratingKey: '30', title: 'Band', thumb: '/library/metadata/30/thumb/2' };
 const authed = (s: Seen, body: () => Response) => (s.headers['x-plex-token'] === TOKEN ? body() : new Response('', { status: 401 }));
 
 /** Plex-Server zum Nachstellen: Bibliothek, Alben, Titel, Suche, Cover, Datei mit Range */
@@ -31,6 +33,7 @@ const plex = () =>
       (s) => authed(s, () => ok({ MediaContainer: { Directory: [{ type: 'artist', key: '4' }] } })),
     ],
     [new RegExp(`GET ${P}/library/sections/4/all\\?type=9`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
+    [new RegExp(`GET ${P}/library/sections/4/all\\?type=8`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [artist] } }))],
     [new RegExp(`GET ${P}/library/metadata/40$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [album] } }))],
     [new RegExp(`GET ${P}/library/metadata/40/children$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
     [new RegExp(`GET ${P}/library/metadata/41$`), (s) => authed(s, () => ok({ MediaContainer: { Metadata: [track] } }))],
@@ -75,6 +78,7 @@ describe('API: Plex-Musik', () => {
     t = testApp();
     admin = await t.setupAdmin();
     resetPlex();
+    forgetLists();
     getDb().settings.features.home = true;
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -148,6 +152,24 @@ describe('API: Plex-Musik', () => {
     expect(await order('?sort=addedAt:desc')).toBe('titleSort');
     expect(await order('')).toBe('titleSort');
     expect((await t.call('GET', '/home/plex/browse/playlist', { cookie: admin })).status).toBe(404);
+  });
+
+  it('Vorwärmen: Listen und erste Cover liegen bereit, bevor jemand „Musik“ öffnet – danach kein Warten auf Plex', async () => {
+    const seen = plex();
+    await connect();
+    forgetLists(); // geplantes Vorwärmen nach dem Verbinden nicht abwarten, hier direkt
+    await warmPlex();
+    const calls = seen.length;
+    expect(seen.filter((s) => s.url.includes('/photo/'))).toHaveLength(2); // Album- und Interpretenbild
+    const albums = await t.call('GET', '/home/plex/browse/album?sort=new', { cookie: admin });
+    const artists = await t.call('GET', '/home/plex/browse/artist', { cookie: admin });
+    for (const r of [albums, artists]) expect(r.json.items).toHaveLength(1);
+    expect((await t.app.request(`/api/home/plex/cover/${albums.json.items[0].cover}`, { headers: { cookie: admin } })).status).toBe(200);
+    expect(seen.length).toBe(calls); // alles aus dem Vorrat
+    getDb().settings.features.home = false;
+    forgetLists();
+    await warmPlex();
+    expect(seen.length).toBe(calls); // Musik aus ⇒ kein Abruf
   });
 
   it('Cover bleiben auf dem Kompass-Rechner: einmal von Plex, danach von der Platte (auch nach Neustart); Geräte behalten sie ein Jahr; Trennen leert', async () => {

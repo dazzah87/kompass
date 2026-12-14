@@ -4,7 +4,8 @@ import { Hono, type Context } from 'hono';
 import { isPlexKind, normalizePlexUrl, type PlexStatus } from '../../shared/plex.ts';
 import type { Env } from '../auth.ts';
 import { PlexError } from '../plex/client.ts';
-import { browse, cover, findSection, open, plexLink, resetPlex, search } from '../plex/library.ts';
+import { cover, findSection, open, plexLink, resetPlex, search } from '../plex/library.ts';
+import { browseCached, forgetLists, warmSoon } from '../plex/warm.ts';
 import { isStableKey } from '../plex/coverStore.ts';
 import { streamTrack } from '../plex/stream.ts';
 import { getDb, nowIso, save } from '../store.ts';
@@ -39,14 +40,17 @@ export const plexRoutes = new Hono<Env>()
       return bad(c, e instanceof PlexError ? e.message : 'Plex-Server nicht erreichbar');
     }
     resetPlex();
+    forgetLists();
     getDb().plex = link;
     save('settings');
+    warmSoon();
     return c.json(status());
   })
 
   .delete('/plex', manage, (c) => {
     getDb().plex = null;
     resetPlex();
+    forgetLists();
     save('settings');
     return c.json(status());
   })
@@ -56,7 +60,7 @@ export const plexRoutes = new Hono<Env>()
     const kind = c.req.param('kind');
     if (!isPlexKind(kind)) return notFound(c);
     try {
-      return c.json({ items: await browse(kind, c.req.valid('query').sort ?? 'title') });
+      return c.json({ items: await browseCached(kind, c.req.valid('query').sort ?? 'title') });
     } catch (e) {
       return fail(c, e);
     }

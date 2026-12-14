@@ -16,7 +16,10 @@ stampConsole(console);
 // den Node sonst ohne Zeit direkt ausgibt. Vorher speichern, dann mit Fehlercode enden (launchd startet neu).
 let closeServer = () => {};
 let stop: (code: number) => void = (code) => process.exit(code);
-process.on('uncaughtException', (e) => { console.error('Unerwarteter Fehler:', e); stop(1); });
+process.on('uncaughtException', (e) => {
+  console.error('Unerwarteter Fehler:', e);
+  stop(1);
+});
 
 const { initStore, flush } = await import('./store.ts');
 // Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
@@ -44,6 +47,8 @@ const { startReminders } = await import('./push/service.ts');
 startReminders();
 const { startCookidoo } = await import('./cookidoo/service.ts');
 startCookidoo(); // Einkaufsliste ⇄ Cookidoo, wenn verbunden
+const { startPlexWarm } = await import('./plex/warm.ts');
+startPlexWarm(); // Plex-Listen und erste Cover bereithalten, damit „Musik“ schnell öffnet
 const port = Number(process.env.PORT ?? 8787);
 
 const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST || '127.0.0.1' }, (i) => {
@@ -52,6 +57,8 @@ const server = serve({ fetch: app.fetch, port, hostname: process.env.HOST || '12
 });
 // Eine Anfrage darf höchstens 2 Min. dauern (Standard 5 Min.): halb gesendete Anfragen belegen sonst lange Speicher
 (server as { requestTimeout?: number }).requestTimeout = 120_000;
-closeServer = () => { server.close(); };
+closeServer = () => {
+  server.close();
+};
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => stop(0));

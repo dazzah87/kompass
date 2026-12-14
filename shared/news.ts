@@ -1,34 +1,35 @@
-// Bereich „Musik“: Kurzmeldungen zum Radio-Thema – reine Logik für App und Server.
-// Der Nachrichtensender schickt sein Thema im Stream mit (z. B. „G20-Gipfel hat begonnen“). Der Kompass-Rechner sucht dazu
-// passende Meldungen aus Nachrichten-Feeds; gezeigt werden nur Überschrift und Kurztext der Redaktion, kein Link nach außen.
+// Bereich „Musik“: „Kurz gemeldet“ beim Nachrichtensender – reine Logik für App und Server.
+// Der Sender nennt im Stream, worüber er gerade spricht (z. B. „G20-Gipfel hat begonnen“). Kompass führt daraus ein Protokoll:
+// je Thema ein Eintrag (neuestes oben, höchstens 20) mit den passenden Meldungen von rbb24/tagesschau – nur Überschrift und
+// Kurztext der Redaktion, kein Link nach außen. Musik (Interpret – Titel), Werbung und Sendungsnamen zählen nicht.
 
 /** Sender, zu denen es Kurzmeldungen gibt */
 export const NEWS_STATIONS: readonly string[] = ['info'];
 export const hasNews = (stationId: string | null | undefined) => !!stationId && NEWS_STATIONS.includes(stationId);
 
-/** Eine Meldung aus einem Feed */
+/** Eine Meldung aus einer Quelle */
 export interface NewsEntry {
   title: string;
   text: string | null;
   at: string | null;
   source: string;
 }
-/** hit = passt zum Thema, das gerade im Radio läuft; heard = wann eine Meldung zuletzt zum Radio-Thema passte (null = nie) */
-export interface NewsItem extends NewsEntry {
-  hit: boolean;
-  heard: string | null;
+/** Ein Thema, das im Radio lief: seit wann, und die Meldungen dazu (beste zuerst, höchstens 3) */
+export interface TopicEntry {
+  topic: string;
+  at: string;
+  items: NewsEntry[];
 }
-/** updated = letzter geglückter Abruf irgendeiner Quelle (null = keine erreichbar) */
+/** entries: neuestes Thema oben; current = das erste läuft noch. updated = letzter geglückter Abruf (null = keine Quelle erreichbar) */
 export interface NewsFeed {
-  topic: string | null;
-  items: NewsItem[];
+  entries: TopicEntry[];
+  current: boolean;
   updated: string | null;
 }
-/** Gemerkt je Meldung (Schlüssel aus der Überschrift): Zeitpunkt, zu dem sie zuletzt zum Radio-Thema passte */
-export type Heard = Readonly<Record<string, number>>;
 
-/** Mitlaufende Liste: höchstens so viele Meldungen, ältere fallen raus */
-export const MAX_NEWS = 20;
+/** So viele Themen bleiben im Protokoll, ältere fallen heraus */
+export const MAX_TOPICS = 20;
+const MAX_ITEMS = 3;
 const MAX_AGE_MS = 48 * 3_600_000;
 
 /** Wörter ohne Aussage (ab 4 Buchstaben; kürzere zählen ohnehin nicht). Berlin/Brandenburg steht in fast jeder rbb-Meldung. */
@@ -76,43 +77,41 @@ export function searchWords(topic: string): string[] {
   return words.sort((a, b) => b.length - a.length).slice(0, 3);
 }
 
-const MAX_HITS = 5;
+/** Werbung, Hinweise auf Sendungen und Ähnliches – kein Thema */
+const NOT_TOPIC =
+  /\b(werbung|anzeige|promo|jingle|gewinnspiel|podcast|app|abonnieren|programm|sendung|sendungen|playlist|musik|wetter|verkehr|staumelder)\b/i;
 
-/** Mitlaufende Liste: neueste Meldung oben, höchstens 20; doppelte und über 48 h alte fallen weg. Meldungen zum Thema im Radio
- *  (bis zu 5) bleiben drin, auch wenn sie älter sind. `found` = Treffer der Suche nach dem Thema: dort reicht ein Stichwort.
- *  `heard` merkt sich, wann eine Meldung zum Thema passte – so bleibt sichtbar, was vorhin lief; Herausgefallenes ist vergessen. */
-export function pickNews(
-  topic: string | null,
-  entries: NewsEntry[],
-  now = Date.now(),
-  heard: Heard = {},
-  found: NewsEntry[] = [],
-): { items: NewsItem[]; heard: Heard } {
+/** Ist das, was der Sender gerade nennt, ein Nachrichten-Thema? Musik (Interpret – Titel), Werbung, Sendungs- oder Sendernamen nicht. */
+export function isNewsTopic(air: { artist: string | null; title: string | null }): air is { artist: null; title: string } {
+  if (air.artist || !air.title) return false;
+  if (NOT_TOPIC.test(air.title)) return false;
+  return stems(air.title).length >= 1 && air.title.trim().split(/\s+/).length >= 2;
+}
+
+/** Meldungen zum Thema: aus der Suche reicht ein Stichwort, sonst zwei Punkte (Überschrift zählt doppelt); beste, dann neueste zuerst */
+export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()): NewsEntry[] {
+  const words = stems(topic);
+  if (!words.length) return [];
   const seen = new Set<string>();
-  const fresh = entries
-    .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
-    .sort((a, b) => time(b) - time(a))
-    .filter((e) => {
+  return [...found.map((e) => ({ e, min: 1 })), ...others.map((e) => ({ e, min: 2 }))]
+    .filter(({ e }) => !e.at || now - time(e) <= MAX_AGE_MS)
+    .map(({ e, min }) => ({ e, s: score(words, e), min }))
+    .filter((x) => x.s >= x.min)
+    .sort((a, b) => b.s - a.s || time(b.e) - time(a.e))
+    .filter(({ e }) => {
       const k = key(e);
       if (!k || seen.has(k)) return false;
       seen.add(k);
       return true;
-    });
-  const words = topic ? stems(topic) : [];
-  const searched = new Set(found.map(key));
-  const isHit = (e: NewsEntry) => words.length > 0 && score(words, e) >= (searched.has(key(e)) ? 1 : 2);
-  const hits = new Set(fresh.filter(isHit).slice(0, MAX_HITS));
-  const rest = fresh.filter((e) => !hits.has(e)).slice(0, Math.max(0, MAX_NEWS - hits.size));
-  const keep = new Set([...hits, ...rest]);
-  const next: Record<string, number> = {};
-  const items = fresh
-    .filter((e) => keep.has(e))
-    .map((e) => {
-      const k = key(e);
-      const hit = hits.has(e);
-      const at = hit ? now : heard[k];
-      if (at !== undefined) next[k] = at;
-      return { ...e, hit, heard: at !== undefined ? new Date(at).toISOString() : null };
-    });
-  return { items, heard: next };
+    })
+    .slice(0, MAX_ITEMS)
+    .map(({ e }) => e);
+}
+
+const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9äöüß]/g, '') === b.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+
+/** Protokoll fortschreiben: neues Thema oben (dasselbe wie zuletzt ⇒ kein neuer Eintrag), höchstens 20 */
+export function logTopic(log: readonly TopicEntry[], topic: string, now = Date.now()): TopicEntry[] {
+  if (log[0] && same(log[0].topic, topic)) return [...log];
+  return [{ topic, at: new Date(now).toISOString(), items: [] }, ...log].slice(0, MAX_TOPICS);
 }

@@ -1,36 +1,46 @@
-// Kurzmeldungen zum Radio-Thema (Bereich „Musik“): Der Kompass-Rechner holt Meldungen von rbb24 und tagesschau
-// (server/home/newsSources.ts, je Quelle höchstens alle 3 min, nur solange jemand den Nachrichtensender hört), sucht bei
-// tagesschau zusätzlich nach dem Thema, das der Sender im Stream mitschickt (server/home/onAir.ts), und baut daraus die
-// mitlaufende Liste (shared/news.ts). Fällt eine Quelle aus, fehlen nur ihre neuen Meldungen (ihr alter Stand ist höchstens 30 min alt);
-// `updated` = jüngster geglückter Abruf – „Nicht aktuell“ erst, wenn gar keine Quelle mehr Frisches liefert (bewusst).
-import { pickNews, searchWords, type Heard, type NewsEntry, type NewsFeed } from '../../shared/news.ts';
+// „Kurz gemeldet“ (Bereich „Musik“): Protokoll der Themen, die der Nachrichtensender gerade bespricht. Das Thema kommt aus dem
+// Stream (server/home/onAir.ts, alle 20 s); Musik, Werbung und Sendungsnamen zählen nicht (shared/news.ts). Zu jedem Thema
+// sucht der Kompass-Rechner bei tagesschau und gleicht mit den Meldungen von rbb24/tagesschau ab (server/home/newsSources.ts).
+// Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
+// Ein Thema ohne Treffer wird 15 min lang weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag im Radio.
+import { isNewsTopic, logTopic, matchTopic, searchWords, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 import { onAir } from './onAir.ts';
 
-/** je Sender: welche Meldung wann zum Radio-Thema passte (nur im Speicher, höchstens 20 Einträge) */
-const heardBy = new Map<string, Heard>();
+const RETRY_MS = 15 * 60_000;
+/** je Sender: Protokoll der Themen (neuestes oben) */
+const logBy = new Map<string, TopicEntry[]>();
 
-/** Treffer der Suche nach dem Thema (eigener Zwischenspeicher je Suchbegriff, wie die anderen Quellen) */
-async function search(topic: string | null, get: Fetch, now: number): Promise<NewsEntry[]> {
-  const words = topic ? searchWords(topic) : [];
-  if (!words.length) return [];
-  return (await load({ id: 'tagesschau', kind: 'json', url: searchUrl(words) }, get, now)).items;
+async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry[]> {
+  const words = searchWords(topic);
+  return words.length ? (await load({ id: 'tagesschau', kind: 'json', url: searchUrl(words) }, get, now)).items : [];
 }
 
-/** Thema des Senders und die mitlaufende Liste dazu */
+/** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
   const air = await onAir(s);
-  const topic = [air.artist, air.title].filter(Boolean).join(' – ') || null;
-  const [found, ...lists] = await Promise.all([search(topic, get, now), ...SOURCES.map((src) => load(src, get, now))]);
+  const topic = isNewsTopic(air) ? air.title : null;
+  let log = logBy.get(s.id) ?? [];
+  if (topic) log = logTopic(log, topic, now);
+  // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
+  const open = log.filter((e, i) => (i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS));
+  const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
+  const others = lists.flatMap((l) => l.items);
+  const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
+  const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
+  log = log.map((e) => {
+    const items = fresh.get(e);
+    return items && items.length ? { ...e, items } : e;
+  });
+  logBy.set(s.id, log);
   const ok = lists.map((l) => l.ok).filter((t): t is number => t !== null);
-  const { items, heard } = pickNews(topic, [...found, ...lists.flatMap((l) => l.items)], now, heardBy.get(s.id), found);
-  heardBy.set(s.id, heard);
-  return { topic, items, updated: ok.length ? new Date(Math.max(...ok)).toISOString() : null };
+  const current = !!topic && !!log[0];
+  return { entries: log, current, updated: ok.length ? new Date(Math.max(...ok)).toISOString() : null };
 }
 
 /** nur Tests */
 export const resetNews = () => {
   resetSources();
-  heardBy.clear();
+  logBy.clear();
 };

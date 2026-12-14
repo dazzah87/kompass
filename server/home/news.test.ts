@@ -83,62 +83,68 @@ describe('Kurzmeldungen: Quellen lesen', () => {
   });
 });
 
-describe('Kurzmeldungen: Abruf', () => {
-  it('alle Quellen zusammen, neueste oben, Thema markiert; je Quelle höchstens alle 3 min', async () => {
+describe('Kurz gemeldet: Protokoll der Themen', () => {
+  it('Thema aus dem Radio mit passenden Meldungen; Quellen höchstens alle 3 min', async () => {
     const get = net();
     const res = await newsFor(info, get, now);
-    expect(res.items.map((x) => [x.title, x.hit])).toEqual([
-      ['Landtag beschließt Haushalt', false],
-      ['Westendbrücke: Teile werden eingehoben', false],
-      ['G20-Treffen in Miami eröffnet', true],
-      ['Schuldenbremse: Land plant Kredite', false], // Suche lieferte sie, passt aber nicht zu G20
+    expect(res.current).toBe(true);
+    expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
+      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
     ]);
     expect(res.updated).toBe('2026-12-14T20:00:00.000Z');
     const calls = get.mock.calls.length;
     expect(calls).toBe(5); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche
     await newsFor(info, get, now + 60_000);
     expect(get).toHaveBeenCalledTimes(calls);
-    await newsFor(info, get, now + 181_000);
-    expect(get).toHaveBeenCalledTimes(calls * 2);
   });
-  it('Thema „Neuverschuldung“: Suche findet die Meldung, auch ohne das Wort in der Überschrift', async () => {
+  it('Themenwechsel: neues oben, altes bleibt mit seinen Meldungen; Musik/Werbung ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
+    await newsFor(info, net(), now);
     air.title = 'Brandenburgs Neuverschuldung zu hoch';
-    const get = net();
-    const res = await newsFor(info, get, Date.parse('2026-12-14T22:20:00Z'));
-    expect(get.mock.calls.some(([u]) => u.includes('/search/?searchText=Neuverschuldung'))).toBe(true);
-    // gefunden: ein Stichwort reicht; dieselbe Wortlage ohne Suche (Landtag, nur im Kurztext) zählt nicht
-    expect(res.items.filter((x) => x.hit).map((x) => x.title)).toEqual(['Schuldenbremse: Land plant Kredite']);
+    const res = await newsFor(info, net(), now + 60_000);
+    expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
+      ['Brandenburgs Neuverschuldung zu hoch', ['Schuldenbremse: Land plant Kredite']], // aus der Suche
+      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
+    ]);
+    air.title = 'Werbung';
+    const ad = await newsFor(info, net(), now + 120_000);
+    expect(ad.current).toBe(false);
+    expect(ad.entries).toHaveLength(2);
   });
-  it('Quelle gestört ⇒ ihr letzter Stand bleibt stehen, Log einmal, neuer Versuch nach 30 s', async () => {
+  it('Thema ohne Treffer wird weiter gesucht und bekommt seine Meldung später', async () => {
+    air.title = 'Brandenburgs Neuverschuldung zu hoch';
+    const none = vi.fn(async (url: string) =>
+      url.includes('/search/') ? JSON.stringify({ searchResults: [] }) : url.includes('rbb24') ? RBB : TS,
+    );
+    expect((await newsFor(info, none, now)).entries[0]!.items).toEqual([]);
+    air.title = 'Werbung';
+    const later = await newsFor(info, net(), now + 200_000);
+    expect(later.entries[0]!.items.map((n) => n.title)).toEqual(['Schuldenbremse: Land plant Kredite']);
+  });
+  it('Quelle gestört ⇒ ihr letzter Stand bleibt, Log einmal, neuer Versuch nach 30 s', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await newsFor(info, net(), now);
     const broken = net('rbb24');
     const res = await newsFor(info, broken, now + 181_000);
-    expect(res.items.some((x) => x.source === 'rbb24')).toBe(true); // alter Stand von rbb24
-    expect(res.updated).toBe(new Date(now + 181_000).toISOString()); // die anderen kamen frisch
+    expect(res.updated).toBe(new Date(now + 181_000).toISOString());
     await newsFor(info, broken, now + 191_000);
     expect(broken.mock.calls.filter(([u]) => u.includes('rbb24'))).toHaveLength(1);
     await newsFor(info, broken, now + 212_000);
     expect(broken.mock.calls.filter(([u]) => u.includes('rbb24'))).toHaveLength(2);
     expect(warn).toHaveBeenCalledTimes(1);
   });
-  it('kaputte Antwort zählt wie ein Ausfall (keine Fehlerseite, alter Stand bleibt)', async () => {
+  it('kaputte oder leere Antwort zählt wie ein Ausfall (keine Fehlerseite)', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await newsFor(info, net(), now);
-    const garbled = vi.fn(async (url: string) => (url.includes('/api2u/') ? '{kaputt' : url.includes('rbb24') ? RBB : TS));
-    const res = await newsFor(info, garbled, now + 181_000);
-    expect(res.items.some((x) => x.title === 'Landtag beschließt Haushalt')).toBe(true);
-    // Fehlerseite mit Status 200 (kein einziger Eintrag) ⇒ ebenso: rbb24 behält seinen Stand
-    const html = vi.fn(async (url: string) => (url.includes('rbb24') ? '<html>Bitte zustimmen</html>' : TS));
-    const res2 = await newsFor(info, html, now + 400_000);
-    expect(res2.items.some((x) => x.source === 'rbb24')).toBe(true);
+    const garbled = vi.fn(async (url: string) =>
+      url.includes('/api2u/') ? '{kaputt' : url.includes('rbb24') ? '<html>Bitte zustimmen</html>' : TS,
+    );
+    const res = await newsFor(info, garbled, now);
+    expect(res.entries[0]!.items.map((n) => n.title)).toEqual(['G20-Treffen in Miami eröffnet']);
   });
-  it('nichts erreichbar ⇒ leere Liste und kein Stand; alter Stand höchstens 30 min', async () => {
+  it('nichts erreichbar ⇒ Thema steht trotzdem da, ohne Meldungen und ohne Stand', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await newsFor(info, net('https://'), now)).toMatchObject({ items: [], updated: null });
-    resetNews();
-    await newsFor(info, net(), now);
-    const late = await newsFor(info, net('https://'), now + 31 * 60_000);
-    expect(late).toMatchObject({ items: [], updated: null });
+    expect(await newsFor(info, net('https://'), now)).toMatchObject({
+      entries: [{ topic: 'G20-Gipfel hat in Miami begonnen', items: [] }],
+      updated: null,
+    });
   });
 });

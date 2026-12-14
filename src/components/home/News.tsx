@@ -1,10 +1,11 @@
 // „Kurz gemeldet“: Läuft der Nachrichtensender, stehen neben bzw. unter dem Player Meldungen zum Thema, das er gerade sendet
 // (Überschrift und Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
-// Mitlaufende Liste: neueste oben, höchstens 20. Was zum Radio-Thema passt, trägt „Gerade im Radio“ bzw. „Im Radio um …“.
-// Wechselt das Thema, kommt die Liste sofort neu; sonst alle 30 s.
+// Protokoll dessen, was der Sender gerade bespricht: je Thema ein Eintrag (neuestes oben, höchstens 20) mit den Meldungen
+// dazu; das oberste trägt „Gerade im Radio“, solange es läuft. Musik und Werbung zählen nicht (Server).
+// Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s.
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
-import { hasNews, type NewsItem } from '../../../shared/news';
+import { hasNews, type NewsEntry, type TopicEntry } from '../../../shared/news';
 import { newsApi } from '../../apiHome';
 import type { Player } from './usePlayer';
 
@@ -16,14 +17,30 @@ const STALE_MS = 10 * 60_000;
 
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
 
-function Item({ n }: { n: NewsItem }) {
-  const tag = n.hit ? 'Gerade im Radio' : n.heard ? `Im Radio um ${clock(n.heard)}` : null;
+function Item({ n }: { n: NewsEntry }) {
   return (
-    <li className={`news-item${n.hit ? ' hit' : ''}`}>
-      {tag && <span className="news-tag">{tag}</span>}
+    <li className="news-item">
       <b>{n.title}</b>
       {n.text && <p>{n.text}</p>}
       <span className="muted">{[n.source, clock(n.at)].filter(Boolean).join(' · ')}</span>
+    </li>
+  );
+}
+
+function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
+  return (
+    <li className={`news-topic-entry${now ? ' now' : ''}`}>
+      <span className="news-tag">{now ? 'Gerade im Radio' : clock(t.at)}</span>
+      <b className="news-topic">{t.topic}</b>
+      {t.items.length > 0 ? (
+        <ul className="news-list">
+          {t.items.map((n) => (
+            <Item key={n.source + n.title} n={n} />
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">{now ? 'Noch keine Meldung dazu – Kompass sucht weiter.' : 'Keine Meldung dazu gefunden.'}</p>
+      )}
     </li>
   );
 }
@@ -34,12 +51,12 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
     queryKey: ['home', 'news', sid, p.line],
     queryFn: () => newsApi(sid!),
     enabled: !!sid,
-    refetchInterval: 30_000,
+    refetchInterval: 15_000,
     retry: false,
     placeholderData: (prev) => prev,
   });
   if (!sid) return null;
-  const items = q.data?.items ?? [];
+  const entries = q.data?.entries ?? [];
   const updated = q.data?.updated ?? null;
   const old = !!q.data && (!updated || Date.now() - Date.parse(updated) > STALE_MS || q.isError);
   return (
@@ -56,14 +73,15 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
         )}
       </div>
       <div className="news-body">
-        {q.isPending && <p className="muted">Meldungen werden geholt …</p>}
-        {(q.isError || q.data?.updated === null) && !items.length && <p className="muted">Meldungen gerade nicht erreichbar</p>}
-        {items.length > 0 && (
-          <ul className="news-list">
-            {items.map((n) => (
-              <Item key={n.source + n.title} n={n} />
+        {q.isPending && <p className="muted">Themen werden geholt …</p>}
+        {q.isError && !q.data && <p className="muted">Gerade nicht erreichbar</p>}
+        {q.data && !entries.length && <p className="muted">Sobald der Sender ein Thema nennt, steht es hier – mit den Meldungen dazu.</p>}
+        {entries.length > 0 && (
+          <ol className="news-topics">
+            {entries.map((t, i) => (
+              <Topic key={t.at + t.topic} t={t} now={i === 0 && !!q.data?.current} />
             ))}
-          </ul>
+          </ol>
         )}
       </div>
     </section>

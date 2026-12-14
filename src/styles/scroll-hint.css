@@ -11,10 +11,11 @@
 .sh-area.sh-down { --sh-b: var(--scroll-fade); }
 .sh-area.sh-left { --sh-l: var(--scroll-fade); }
 .sh-area.sh-right { --sh-r: var(--scroll-fade); }
-/* kleiner Pfeil in der Kante: nur Zeichen, Tippen geht durch */
+/* kleiner Pfeil in der Kante (32 px sichtbar), Tippfläche 44 px: Antippen scrollt weiter. Die Ebene selbst lässt Tippen durch. */
 .sh-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 .sh-mark {
-  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
-  width: var(--space-3xl); height: var(--space-3xl); border-radius: var(--radius-pill);
-  background: var(--app); color: var(--muted); opacity: .9;
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: auto; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted);
 }
+.sh-mark::before { content: ''; position: absolute; inset: calc((100% - var(--space-3xl)) / 2); border-radius: var(--radius-pill); background: var(--app); opacity: .9; }
+.sh-mark svg { position: relative; }

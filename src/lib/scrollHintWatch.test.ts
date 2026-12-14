@@ -40,7 +40,7 @@ describe('startScrollHints', () => {
     expect(el.classList.contains('sh-down')).toBe(true);
     expect(el.classList.contains('sh-up')).toBe(false);
     const mark = document.querySelector<HTMLElement>('.sh-layer .sh-mark');
-    expect(mark?.style.top).toBe('384px');
+    expect(mark?.style.top).toBe('378px');
     expect(document.querySelector('.sh-layer')?.getAttribute('aria-hidden')).toBe('true');
     el.scrollTop = 100; // noch nicht unten: derselbe Pfeil bleibt stehen (nicht neu gebaut)
     el.dispatchEvent(new Event('scroll'));
@@ -61,7 +61,7 @@ describe('startScrollHints', () => {
     stop = startScrollHints();
     await frame();
     expect(el.classList.contains('sh-right')).toBe(true);
-    expect(document.querySelector<HTMLElement>('.sh-mark')?.style.left).toBe('284px');
+    expect(document.querySelector<HTMLElement>('.sh-mark')?.style.left).toBe('278px');
   });
 
   it('Fläche unter einem Fenster: Kante ja, aber kein Pfeil', async () => {
@@ -85,6 +85,23 @@ describe('startScrollHints', () => {
     document.elementFromPoint = () => late;
     await frame();
     expect(late.classList.contains('sh-down')).toBe(true);
+  });
+
+  it('Antippen des Pfeils scrollt weiter: unten um 80 % der Höhe, rechts um 80 % der Breite', async () => {
+    const col = area('scroll', { scrollHeight: 900 });
+    const tabs = area('tabs', { scrollWidth: 900, clientHeight: 44 });
+    col.scrollBy = vi.fn();
+    tabs.scrollBy = vi.fn();
+    document.elementFromPoint = (x) => (x === 150 ? col : tabs);
+    stop = startScrollHints();
+    await frame();
+    const marks = [...document.querySelectorAll<HTMLButtonElement>('.sh-mark')];
+    expect(marks.map((m) => m.dataset.dir)).toEqual(['down', 'right']);
+    expect(marks.every((m) => m.tabIndex === -1)).toBe(true);
+    marks[0]!.click();
+    marks[1]!.click();
+    expect(col.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 320 }));
+    expect(tabs.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 240 }));
   });
 
   it('verschwundene Fläche wird beim ResizeObserver wieder abgemeldet', async () => {

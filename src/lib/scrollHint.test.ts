@@ -27,9 +27,9 @@ describe('hiddenSides', () => {
 
 describe('markSpot', () => {
   const box = { left: 100, top: 50, width: 300, height: 400 };
-  it('unten mittig, 16 px über der Kante', () => expect(markSpot(box, new Set(['down']))).toEqual({ x: 250, y: 434, dir: 'down' }));
+  it('unten mittig, 22 px über der Kante', () => expect(markSpot(box, new Set(['down']))).toEqual({ x: 250, y: 428, dir: 'down' }));
   it('waagrecht: rechts mittig', () =>
-    expect(markSpot({ ...box, height: 44 }, new Set(['right']))).toEqual({ x: 384, y: 72, dir: 'right' }));
+    expect(markSpot({ ...box, height: 44 }, new Set(['right']))).toEqual({ x: 378, y: 72, dir: 'right' }));
   it('unten geht vor rechts', () => expect(markSpot(box, new Set(['down', 'right']))?.dir).toBe('down'));
   it('nur oben/links verborgen: kein Pfeil', () => expect(markSpot(box, new Set(['up', 'left']))).toBeNull());
   it('zu kleine Fläche: kein Pfeil', () => expect(markSpot({ ...box, height: 80 }, new Set(['down']))).toBeNull());

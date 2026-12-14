@@ -46,7 +46,9 @@ export function ContactsView() {
   };
   const page = contactPage(list, cat, query);
   const listed = page.groups.flatMap(([, items]) => items).filter(hasDetails);
-  const shown = [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ?? listed[0] ?? page.sos.find(hasDetails) ?? null;
+  // Rechts nur, was zum Reiter passt: angetippt (Liste oder Notfall-Kachel), sonst der erste Eintrag der Liste; Notfall nur unter „Alle“
+  const shown = [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ?? listed[0] ?? (page.cat === 'all' ? page.sos.find(hasDetails) : undefined) ?? null;
+  const pickCat = (k: ContactCat) => { setCat(k); setPick(null); };
   const sheetC = list.find((c) => c.id === sheet && hasDetails(c)) ?? null;
   const open = (c: Contact) => (hasDetails(c) ? (wide ? setPick(c.id) : setSheet(c.id)) : canManage ? setEdit(c) : undefined);
   const row = (c: Contact) => (
@@ -78,7 +80,7 @@ export function ContactsView() {
       )}
       {list.length > 0 && (
         <>
-          <ContactCats page={page} onCat={setCat} />
+          <ContactCats page={page} onCat={pickCat} />
           <div className="ct-split">
             <nav className="ct-list" aria-label="Nummern">
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}

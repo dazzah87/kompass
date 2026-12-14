@@ -1,4 +1,4 @@
-// „Neu“ → „Nummer“ (Plus in der Leiste, nur unter „Nummern“ für Eltern) öffnet das Formular der Nummern-Ansicht.
+// „Neu“ → „Nummer“ (Plus in der Leiste, für Eltern, von überall) öffnet das Formular der Nummern-Ansicht.
 // Der Wunsch bleibt liegen, bis die Ansicht ihn abholt – sie wird bei Bedarf erst nachgeladen und hört dann noch nicht zu.
 const EVENT = 'kompass:new-contact';
 let pending = false;

@@ -13,7 +13,7 @@ import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
 import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
-import { listOn } from '../../shared/features';
+import { plusItems, type PlusItem } from './plusMenu';
 
 export function Sidebar() {
   const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
@@ -38,6 +38,13 @@ export function Sidebar() {
   };
 
   const pick = (fn: () => void) => { fab.close(); fn(); };
+  const PLUS: Record<PlusItem, { icon: typeof Plus; label: string; run: () => void }> = {
+    event: { icon: CalendarPlus, label: 'Termin', run: () => openEvent({ start: startOfDay(new Date()) }) },
+    chores: { icon: CircleCheckBig, label: 'Aufgabe', run: () => quickAdd('chores') },
+    todo: { icon: ListTodo, label: 'To-Do', run: () => quickAdd('todo') },
+    shopping: { icon: ShoppingBasket, label: 'Einkauf', run: () => quickAdd('shopping') },
+    contact: { icon: Phone, label: 'Nummer', run: () => { go('contacts'); requestNewContact(); } }, // Formular gehört zur Nummern-Ansicht
+  };
 
   return (
     <nav className="side" aria-label="Navigation">
@@ -59,12 +66,11 @@ export function Sidebar() {
       {fab.anchor && (
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
-            {/* Unter „Nummern“ zuerst die Nummer – dort gibt es keinen eigenen Anlege-Knopf mehr */}
-            {view === 'contacts' && canManage && <button className="menu-item" onClick={() => pick(requestNewContact)}><Phone size={20} /> Nummer</button>}
-            <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
-            {listOn(settings, 'chores') && <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>}
-            {listOn(settings, 'todo') && <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>}
-            {listOn(settings, 'shopping') && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
+            {/* Reihenfolge wie die Leiste (src/components/plusMenu.ts); „Nummer“ nur für Eltern */}
+            {plusItems(settings, { contacts: canManage }).map((k) => {
+              const { icon: Icon, label, run } = PLUS[k];
+              return <button key={k} className="menu-item" onClick={() => pick(run)}><Icon size={20} /> {label}</button>;
+            })}
           </div>
         </Popover>
       )}

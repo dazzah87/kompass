@@ -12,16 +12,19 @@ import { APP_NAME, APP_VERSION } from '../../shared/app.ts';
 const MAX_BYTES = 160 * 1024;
 const TIMEOUT_MS = 8_000;
 
+/** Angaben sind meist UTF-8, manche Sender schicken aber Latin-1 („Ärzte“ wäre sonst „�rzte“): kein gültiges UTF-8 ⇒ Latin-1 */
+export const metaText = (b: Buffer) => {
+  const t = b.toString('utf8');
+  return t.includes('\uFFFD') ? b.toString('latin1') : t;
+};
+
 /** Aus den Bytes nach dem Kopf den ersten Titel lesen: je `metaint` Bytes Ton, dann 1 Byte Länge (×16), dann der Text.
  *  Leere Angaben und solche ohne StreamTitle werden übersprungen. undefined = noch kein Titel (weiterlesen). */
 export function icyTitle(buf: Buffer, metaint: number): string | undefined {
   for (let at = metaint; at < buf.length; ) {
     const len = buf[at]! * 16;
     if (buf.length < at + 1 + len) return undefined;
-    const meta = buf
-      .subarray(at + 1, at + 1 + len)
-      .toString('utf8')
-      .replace(/\0+$/, '');
+    const meta = metaText(buf.subarray(at + 1, at + 1 + len)).replace(/\0+$/, '');
     const m = /StreamTitle='(.*?)';/s.exec(meta);
     if (m && m[1]!.trim()) return m[1]!;
     at += 1 + len + metaint;

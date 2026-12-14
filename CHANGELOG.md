@@ -5,6 +5,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## Unveröffentlicht
 
 - **Musik: „Kurz gemeldet“ zeigt, was im Radio besprochen wird:** Je Thema, das Inforadio gerade nennt, ein Eintrag mit Uhrzeit (neuestes oben, höchstens 20) und den Meldungen dazu. Musik, Werbung und allgemeine Meldungen ohne Bezug fallen weg. Kompass sucht dafür gezielt bei tagesschau und fragt alle 15 s nach. Fällt eine Quelle aus, bleibt ihr letzter Stand; oben steht „Stand 23:20“ bzw. „Nicht aktuell“.
+- **Radio: Umlaute im Titel:** Sender, die Interpret und Titel in Latin-1 statt UTF-8 schicken, zeigen „Ärzte“ statt „�rzte“. Der Weiterscroll-Hinweis gibt Flächen verschwundener Ansichten wieder frei (Wand-iPad läuft tagelang).
 - **JAM FM zeigt Interpret und Titel:** Kompass liest den neuesten Eintrag der Titelliste auf der Startseite des Senders.
 - **94,3 rs2: Lied statt Slogan:** rs2 schickt im Stream nur „Berlins beste Musik“. Kompass liest Interpret und Titel jetzt von der Startseite des Senders; der Slogan erscheint nicht mehr als Titel.
 - **Musik: „Kurz gemeldet“ läuft mit und nur im Reiter Radio:** Eine Liste, die neueste Meldung oben, höchstens 20 – ältere fallen heraus. Meldungen zum Thema im Radio tragen „Gerade im Radio“ bzw. später „Im Radio um …“. Bei Alben, Interpreten und der Plex-Suche ist die Karte weg.

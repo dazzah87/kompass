@@ -21,6 +21,16 @@ test.describe('Nummern', () => {
       await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toHaveCount(1);
       expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage (plus Feuerwehr)').toBe(2);
       expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
+      await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(2); // 116 117 und Apotheken-Notdienst
+      // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
+      await page.getByRole('button', { name: /Vorschlag übernehmen: Apotheken-Notdienst/ }).click();
+      const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
+      await expect(apo).toContainText('Apotheken-Notdienst');
+      await expect(apo).toContainText('0800 00 22833');
+      await expect(apo.locator('.ct-ico')).toHaveText('💊');
+      await apo.click();
+      await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
+      await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(1); // nur noch 116 117
       // Notfall: Polizei oben, Nummer direkt in der Liste, ohne Pfeil (keine Details)
       const sos = page.locator('.ct-group.emergency .ct-row');

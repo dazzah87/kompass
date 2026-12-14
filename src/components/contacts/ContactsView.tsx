@@ -1,6 +1,6 @@
 // Wichtige Nummern als Liste mit Details: links Notfall (mit Nummer), Ärzte, Schule & Kita … mit „bis 11:30 offen“ und Pfeil,
 // rechts die Details des gewählten Eintrags (am iPhone im Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern
-// über den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117).
+// über den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
 import { useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, groupContacts, hasDetails, type Contact } from '../../../shared/contacts';

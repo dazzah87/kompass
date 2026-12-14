@@ -1,15 +1,11 @@
-// Bereich „HomeKit“: Radio auf diesem Gerät (per AirPlay auf Boxen) und daneben, was heute ansteht.
-import { DayCard } from './DayCard';
+// Bereich „HomeKit“: Radio auf diesem Gerät, per AirPlay auf Boxen.
 import { NowPlaying } from './NowPlaying';
 import '../../styles/home.css';
 
 export function HomeView() {
   return (
     <div className="home">
-      <div className="home-grid">
-        <NowPlaying />
-        <DayCard />
-      </div>
+      <NowPlaying />
     </div>
   );
 }

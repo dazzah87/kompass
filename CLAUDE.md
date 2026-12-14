@@ -27,7 +27,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
 | Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne-Konto `server/stars.ts` (einziger Schreiber der Sterne-Felder) + `server/routes/stars.ts`, Pflege `server/todoMaintenance.ts` |
 | Einkaufsliste ⇄ Cookidoo | `shared/cookidoo.ts` (Abgleich, rein), `server/cookidoo/*` (`login.ts` Anmeldung, `api.ts` Liste, `service.ts` Runden, `seal.ts` verschlüsselt), `server/routes/cookidoo.ts`, `src/components/settings/CookidooSettings.tsx` |
-| Bereich „HomeKit“ (Radio, AirPlay) | `shared/home.ts` (Sender, `parseOnAir`), Logos `server/home/logos.ts`, „Läuft gerade“ `server/home/{icy,onAir}.ts`, `server/routes/home.ts`, `src/components/home/*`, `src/lib/{radio,logoFill}.ts`, `docs/HOME.md` |
+| Bereich „HomeKit“ (Radio, AirPlay, Plexamp) | `shared/home.ts` (Sender, `parseOnAir`), Plexamp-Karte `shared/plex.ts` + `server/plex/*` + `server/routes/plex.ts`, Logos `server/home/logos.ts`, „Läuft gerade“ `server/home/{icy,onAir}.ts`, `server/routes/home.ts`, `src/components/home/*`, `src/lib/{radio,logoFill}.ts`, `docs/HOME.md` |
 | Urlaub, Nummern | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |

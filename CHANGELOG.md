@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Plexamp im Bereich „HomeKit“:** Unter dem Radio steht eine Karte „Plexamp“: was gerade auf dem eigenen Plex-Server läuft, mit Cover, Interpret, Album und Gerät (mehrere Geräte untereinander, spielende zuerst), alle 10 Sekunden frisch. „Plexamp öffnen“ (iPhone, iPad, Mac) springt in die App; gespielt und per AirPlay verteilt wird in Plexamp selbst. Verbinden unter Einstellungen → Funktionen → Plexamp mit Adresse und Plex-Schlüssel (bleibt verschlüsselt auf dem Kompass-Rechner, geht nie an die Geräte). Neue Routen `GET/DELETE /plex`, `POST /plex/connect`, `GET /home/plex`, `GET /home/plex/cover/:key`. Datenstand 64.
 - **Apotheken-Notdienst steht jetzt fest unter Notfall:** Seit Vorschläge nur noch bei leerer Liste erscheinen, kam der neue Vorschlag bei Familien mit schon eingetragenen Nummern nie an. Beim Update trägt Kompass ihn dort einmalig ein (mit Link zur Notdienstsuche), außer er ist schon da; löschen lässt er sich wie jede Nummer. Datenstand 63.
 - **Rücksicherung üben – kein falscher Löschhinweis mehr:** Gab man beim Zurückspielen `DATA_DIR` ausdrücklich mit dem echten Datenordner an, hielt das Werkzeug das für eine Übung und schlug am Ende `rm -rf` für genau diesen Ordner vor. Jetzt gilt nur ein Ordner als Übung, der nicht der des Dienstes (`DATA_DIR` aus `.env`, sonst `./data`) ist.
 - **Bedienung im Alltag (UX-Review Dez. 2026):**

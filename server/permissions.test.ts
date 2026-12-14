@@ -104,6 +104,11 @@ const ROUTES: Record<string, Level> = {
   'POST /api/cookidoo/connect': 'manage',
   'POST /api/cookidoo/sync': 'manage',
   'DELETE /api/cookidoo': 'manage',
+  'GET /api/plex': 'manage', // Plexamp-Karte: Verbindung zum Plex-Server nur Eltern, nie der Schlüssel
+  'POST /api/plex/connect': 'manage',
+  'DELETE /api/plex': 'manage',
+  'GET /api/home/plex': 'any', // was in Plexamp läuft – wie das Radio für alle (nur mit HomeKit)
+  'GET /api/home/plex/cover/:key': 'any',
   'GET /api/contacts': 'any',
   'POST /api/contacts': 'manage',
   'PATCH /api/contacts/:id': 'manage',

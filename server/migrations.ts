@@ -187,6 +187,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     if (list.some((c) => ['08000022833', '22833'].includes(digits(c?.phone)))) return;
     list.push({ id: `ct-${uid()}`, ...apo });
   },
+  // HomeKit-Karte „Plexamp“: Verbindung db.plex (unten leer angelegt). Die höhere Version schützt den Rückweg
+  // (eine ältere Version würde den Schlüssel beim Speichern still verwerfen).
+  63: () => {},
 };
 
 export function migrate(raw: Old): Db {
@@ -209,6 +212,7 @@ export function migrate(raw: Old): Db {
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
   db.cookidoo ??= { link: null, items: {} };
+  db.plex ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
   db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
   db.settings = normalizeSettings(db.settings);

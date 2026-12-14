@@ -651,6 +651,15 @@ describe('Migrationsschritte', () => {
     expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: 60 }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(60);
   });
 
+  it('v63 → 64: Plexamp-Karte – ohne Verbindung (plex: null), sonst bleibt alles, wie es war', () => {
+    const old = { ...seed(), version: 63 } as Record<string, unknown>;
+    delete old.plex;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.plex).toBeNull();
+    expect(db.cookidoo).toEqual({ link: null, items: {} });
+  });
+
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
     const now = PASTELS.map((p) => p.hex);
     for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);

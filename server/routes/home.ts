@@ -8,7 +8,7 @@ import { onAir } from '../home/onAir.ts';
 import { getDb } from '../store.ts';
 import { notFound } from './util.ts';
 
-const homeOn: MiddlewareHandler<Env> = async (c, next) => (getDb().settings.features.home ? next() : notFound(c));
+export const homeOn: MiddlewareHandler<Env> = async (c, next) => (getDb().settings.features.home ? next() : notFound(c));
 
 export const homeRoutes = new Hono<Env>()
   .get('/home/logo/:id', homeOn, async (c) => {

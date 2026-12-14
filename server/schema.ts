@@ -10,7 +10,7 @@ import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/cookidoo.ts';
-export const DB_VERSION = 63;
+export const DB_VERSION = 64;
 
 export interface Session {
   id: string;
@@ -67,6 +67,8 @@ export interface Db {
   featureUse: FeatureUse;
   /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
   cookidoo: CookidooState;
+  /** Bereich „HomeKit“, Karte „Plexamp“: eigener Plex-Server (Schlüssel verschlüsselt, server/plex/seal.ts) oder null */
+  plex: PlexLink | null;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
 }
@@ -76,6 +78,8 @@ export interface PushSub { id: string; userId: string; sessionId: string; endpoi
 
 /** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/cookidoo.ts) */
 export interface CookidooLink { secret: SyncAccountPrivate['secret']; email: string; connectedAt: string }
+/** Verbindung zum Plex-Server: Adresse („http://host:port“) und Zugangsschlüssel in `secret.accessToken` */
+export interface PlexLink { url: string; secret: SyncAccountPrivate['secret']; connectedAt: string }
 export interface CookidooState { link: CookidooLink | null; items: Record<string, CookidooBase> }
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
@@ -122,6 +126,7 @@ export function seed(): Db {
     remindersCheckedAt: null,
     featureUse: {},
     cookidoo: { link: null, items: {} },
+    plex: null,
     events: [],
     todos: [
       t('Spülmaschine ausräumen', 'chores', 'm-3', 'daily'),

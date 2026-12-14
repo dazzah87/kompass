@@ -64,7 +64,7 @@ export function Shell({ me }: { me: User }) {
   // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
   const s = settings.data;
   const startView: CalView = prefs.view !== 'family' ? prefs.view : (s?.calendar.defaultView ?? 'week');
-  const { nav: cal, setCal, setCalState } = useCalNav(view, startView);
+  const { nav: cal, setCal, setCalState } = useCalNav(view, startView, prefs.weekFrom === 'today');
 
   // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
   const lastView = useRef<View>(view);

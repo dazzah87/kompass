@@ -23,7 +23,7 @@ export interface Member {
   name: string;
   /** Hex-Farbe, idealerweise aus PASTELS */
   color: string;
-  /** Symbol (Emoji); '' = keins gewählt ⇒ Anfangsbuchstabe auf der Personenfarbe */
+  /** Symbol (Emoji); '' = keins gewählt ⇒ ein freies Tier-Symbol (`shared/initial.ts`) */
   emoji: string;
   /** Version des Profilfotos (fuer Cache), null/fehlt = kein Foto, dann Emoji */
   photo?: string | null;
@@ -68,7 +68,13 @@ export interface ReminderPrefs {
 }
 
 /** Ein Geraet, das Erinnerungen bekommt (ohne Schluessel/Adresse – die bleiben auf dem Server) */
-export interface PushDevice { id: string; device: string; createdAt: string; lastOkAt: string | null; /** zuletzt nicht zugestellt, seit … (sonst null) */ failedSince?: string | null }
+export interface PushDevice {
+  id: string;
+  device: string;
+  createdAt: string;
+  lastOkAt: string | null;
+  /** zuletzt nicht zugestellt, seit … (sonst null) */ failedSince?: string | null;
+}
 
 /** Nur serverseitig */
 export interface UserPrivate extends User {

@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { icyTitle, streamTitle } from './icy.ts';
+import { icyTitle, metaText, streamTitle } from './icy.ts';
 
 /** Ton-Bytes, dann Länge/16, dann Angabe (mit Nullen aufgefüllt) */
 const block = (metaint: number, meta: string) => {
@@ -13,6 +13,12 @@ const block = (metaint: number, meta: string) => {
 describe('ICY: Titel aus dem Stream lesen', () => {
   it('liest StreamTitle nach metaint Bytes', () => {
     expect(icyTitle(block(8, "StreamTitle='Band - Lied';StreamUrl='';"), 8)).toBe('Band - Lied');
+  });
+  it('Umlaute: UTF-8 bleibt, Latin-1 wird erkannt (kein „�“)', () => {
+    expect(metaText(Buffer.from('Die Ärzte - Zu spät', 'utf8'))).toBe('Die Ärzte - Zu spät');
+    expect(metaText(Buffer.from('Die Ärzte - Zu spät', 'latin1'))).toBe('Die Ärzte - Zu spät');
+    const latin = Buffer.concat([Buffer.alloc(4, 0xff), Buffer.from([2]), Buffer.from("StreamTitle='Ärzte';", 'latin1'), Buffer.alloc(12)]);
+    expect(icyTitle(latin, 4)).toBe('Ärzte');
   });
   it('Apostroph im Titel bleibt', () => {
     expect(icyTitle(block(4, "StreamTitle='Guns N' Roses - Patience';"), 4)).toBe("Guns N' Roses - Patience");

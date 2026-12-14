@@ -87,6 +87,18 @@ describe('startScrollHints', () => {
     expect(late.classList.contains('sh-down')).toBe(true);
   });
 
+  it('verschwundene Fläche wird beim ResizeObserver wieder abgemeldet', async () => {
+    const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
+    const el = area('scroll', { scrollHeight: 900 });
+    document.elementFromPoint = () => el;
+    stop = startScrollHints();
+    await frame();
+    expect(unobserve).not.toHaveBeenCalled();
+    el.remove();
+    await frame();
+    expect(unobserve).toHaveBeenCalledWith(el);
+  });
+
   it('Aufräumen entfernt die Pfeil-Ebene', () => {
     stop = startScrollHints();
     stop();

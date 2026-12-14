@@ -48,6 +48,16 @@ describe('Wichtige Nummern', () => {
     const list = [c('1', 'doctor', 'Zahnärztin', '111'), c('2', 'emergency', 'Notruf', '112'), c('3', 'doctor', 'Augenarzt', '222')];
     expect(groupContacts(list).map(([k, l]) => [k, l.map((x) => x.id)])).toEqual([['emergency', ['2']], ['doctor', ['3', '1']]]);
   });
+  it('Vorschlag Apotheken-Notdienst: 💊, Handy-Kurzwahl als Notiz, Link zur Notdienstsuche, im Notfall nach den Notrufen', () => {
+    const p = CONTACT_PRESETS.find((x) => x.name === 'Apotheken-Notdienst')!;
+    expect(contactIcon(p)).toBe('💊');
+    expect(p.note).toContain('22833');
+    expect(websiteLabel(p.website)).toBe('aponet.de/notdienstsuche');
+    const a = { ...p, id: 'a' };
+    expect(hasDetails(a)).toBe(true);
+    const list = [a, c('b', 'emergency', 'Feuerwehr & Notarzt', '112'), c('d', 'emergency', 'Polizei', '110')];
+    expect(groupContacts(list)[0]![1].map((x) => x.id)).toEqual(['d', 'b', 'a']);
+  });
   it('Webseite: nur http(s), ohne Schema ⇒ https; javascript:, Zugangsdaten, Unsinn ⇒ abgelehnt', () => {
     expect(cleanWebsite('praxis-muster.de')).toBe('https://praxis-muster.de/');
     expect(cleanWebsite('http://www.praxis.de/team')).toBe('http://www.praxis.de/team');

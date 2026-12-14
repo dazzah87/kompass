@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NOTHING_ON_AIR, STATIONS, nextStation, parseOnAir } from './home';
+import { NOTHING_ON_AIR, STATIONS, nextStation, parseNowPage, parseOnAir } from './home';
 
 describe('Home: Sender', () => {
   it('nur https-Streams (sonst blockiert Safari sie auf der https-Seite)', () => {
@@ -26,5 +26,21 @@ describe('Home: was läuft gerade', () => {
   });
   it('Sendername als Interpret ⇒ nur der Titel (z. B. Name der Sendung)', () => {
     expect(parseOnAir('radioeins - Die Sonntagsfahrer', eins)).toEqual({ artist: null, title: 'Die Sonntagsfahrer' });
+  });
+});
+
+describe('„Läuft gerade“-Seite (rbb)', () => {
+  it('Interpret und Titel, Sonderzeichen entschlüsselt, Tags und Leerraum weg', () => {
+    expect(parseNowPage('<p class="artist">AC/DC &amp; Freunde</p>\n<p class="songtitle"> It&#39;s a <b>long</b>   way </p>')).toEqual({
+      artist: 'AC/DC & Freunde',
+      title: "It's a long way",
+    });
+    expect(parseNowPage('<p class="songtitle">Caf&eacute; &#x263A;</p>')).toEqual({ artist: null, title: 'Caf&eacute; ☺' });
+  });
+  it('leer, ohne Titel oder Unsinn ⇒ nichts', () => {
+    expect(parseNowPage('')).toEqual(NOTHING_ON_AIR);
+    expect(parseNowPage('<p class="artist">Band</p>')).toEqual(NOTHING_ON_AIR);
+    expect(parseNowPage('<p class="songtitle"> </p>')).toEqual(NOTHING_ON_AIR);
+    expect(parseNowPage('<p class="songtitle">&#0;&#1114112;</p>')).toEqual(NOTHING_ON_AIR);
   });
 });

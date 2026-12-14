@@ -16,7 +16,8 @@ export function startScrollHints() {
   layer.setAttribute('aria-hidden', 'true');
   document.body.appendChild(layer);
   const sizes = new ResizeObserver(() => schedule());
-  const seen = new WeakSet<Element>();
+  // beobachtete Flächen; verschwundene wieder abmelden (sonst hält der ResizeObserver alte Ansichten am Wand-iPad tagelang fest)
+  const seen = new Set<Element>();
   let frame = 0;
   const schedule = () => {
     if (!frame)
@@ -29,6 +30,11 @@ export function startScrollHints() {
   // je Fläche ein Pfeil, der bleibt und nur wandert – nicht jedes Mal neu bauen (ruhiger, weniger Arbeit am Wand-iPad)
   const marks = new Map<Element, HTMLButtonElement>();
   function update() {
+    for (const el of seen)
+      if (!el.isConnected) {
+        sizes.unobserve(el);
+        seen.delete(el);
+      }
     const shown = new Set<HTMLButtonElement>();
     // eigene Pfeile beim Nachsehen ausblenden, sonst träfe elementFromPoint den Pfeil statt der Fläche (kein Zeichnen dazwischen)
     layer.style.visibility = 'hidden';
@@ -76,6 +82,7 @@ export function startScrollHints() {
     removeEventListener('resize', schedule);
     content.disconnect();
     sizes.disconnect();
+    seen.clear();
     cancelAnimationFrame(frame);
     layer.remove();
   };

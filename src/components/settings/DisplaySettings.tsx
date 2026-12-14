@@ -24,15 +24,23 @@ export function DisplaySettings() {
   const save = useSaveSettings();
   const usesAuto = settings.theme === 'auto' || prefs.theme === 'auto';
   const tiles: { id: 'family' | ThemeName; label: string; bg: string }[] = [
-    { id: 'family', label: 'Familie', bg: THEME_BG[settings.theme] }, ...THEMES,
+    { id: 'family', label: 'Familie', bg: THEME_BG[settings.theme] },
+    ...THEMES,
   ];
   return (
     <>
       <Card title="Design" hint={`Für dieses Gerät. „Familie“ übernimmt das Design der Familie (${THEME_LABEL[settings.theme]}).`}>
         <div className="tiles themes" role="radiogroup" aria-label="Design auf diesem Gerät">
           {tiles.map((t) => (
-            <button key={t.id} role="radio" aria-checked={prefs.theme === t.id} className={`tile press${prefs.theme === t.id ? ' on' : ''}`} onClick={() => setPrefs({ theme: t.id })}>
-              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={20} aria-hidden />}</i>{t.label}
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={prefs.theme === t.id}
+              className={`tile press${prefs.theme === t.id ? ' on' : ''}`}
+              onClick={() => setPrefs({ theme: t.id })}
+            >
+              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={20} aria-hidden />}</i>
+              {t.label}
             </button>
           ))}
         </div>
@@ -43,23 +51,59 @@ export function DisplaySettings() {
         )}
         {canManage && usesAuto && (
           <SetRow title="Auto: dunkel" family hint="Nachts dunkel, tagsüber hell">
-            <HourRange label="Dunkel" from={settings.autoDark.from} to={settings.autoDark.to}
-              onFrom={(v) => save.mutate({ autoDark: { from: v } })} onTo={(v) => save.mutate({ autoDark: { to: v } })} />
+            <HourRange
+              label="Dunkel"
+              from={settings.autoDark.from}
+              to={settings.autoDark.to}
+              onFrom={(v) => save.mutate({ autoDark: { from: v } })}
+              onTo={(v) => save.mutate({ autoDark: { to: v } })}
+            />
           </SetRow>
         )}
       </Card>
       <Card title="Kalender">
         <SetRow title="Startansicht" hint={`„Familie“ = ${VIEW_LABEL[settings.calendar.defaultView]}`}>
-          <Seg value={prefs.view} onChange={(view) => setPrefs({ view })}
-            options={[['family', 'Familie'], ['day', 'Tag'], ['week', 'Woche'], ['2week', '2 Wochen'], ['month', 'Monat']]} />
+          <Seg
+            value={prefs.view}
+            onChange={(view) => setPrefs({ view })}
+            options={[
+              ['family', 'Familie'],
+              ['day', 'Tag'],
+              ['week', 'Woche'],
+              ['2week', '2 Wochen'],
+              ['month', 'Monat'],
+            ]}
+          />
         </SetRow>
         {canManage && (
           <SetRow title="Startansicht der Familie" family hint="Für alle Geräte, die „Familie“ gewählt haben">
-            <Seg value={settings.calendar.defaultView} onChange={(v) => save.mutate({ calendar: { defaultView: v } })} options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])} />
+            <Seg
+              value={settings.calendar.defaultView}
+              onChange={(v) => save.mutate({ calendar: { defaultView: v } })}
+              options={CAL_VIEWS.map((v) => [v, VIEW_LABEL[v]])}
+            />
           </SetRow>
         )}
+        <SetRow title="Woche beginnt" hint="Für Woche und 2 Wochen · „Heute“ zeigt immer die nächsten Tage (Wand-iPad)">
+          <Seg
+            value={prefs.weekFrom}
+            onChange={(weekFrom) => setPrefs({ weekFrom })}
+            options={[
+              ['monday', 'Montag'],
+              ['today', 'Heute'],
+            ]}
+          />
+        </SetRow>
         <SetRow title="Größe im Kalender" hint="Höhe einer Stunde">
-          <Seg value={prefs.density} onChange={(density) => setPrefs({ density })} options={[['compact', 'Kompakt'], ['normal', 'Normal'], ['large', 'Groß']]} />
+          <Seg
+            value={prefs.density}
+            onChange={(density) => setPrefs({ density })}
+            options={[
+              ['compact', 'Kompakt'],
+              ['normal', 'Normal'],
+              ['large', 'Groß'],
+            ]}
+          />
         </SetRow>
       </Card>
       <ScreenSettings />

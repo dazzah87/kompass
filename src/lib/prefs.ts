@@ -10,9 +10,18 @@ export interface DevicePrefs {
   awake: boolean;
   /** Ruhemodus nachts: auto = nur mit Wand-Display-Login */
   quiet: 'auto' | 'on' | 'off';
+  /** Woche und 2 Wochen beginnen am Montag oder heute (Wand-iPad: die nächsten sieben Tage) */
+  weekFrom: 'monday' | 'today';
 }
 
-export const DEFAULT_PREFS: DevicePrefs = { theme: 'family', view: 'family', density: 'normal', awake: true, quiet: 'auto' };
+export const DEFAULT_PREFS: DevicePrefs = {
+  theme: 'family',
+  view: 'family',
+  density: 'normal',
+  awake: true,
+  quiet: 'auto',
+  weekFrom: 'monday',
+};
 /** Hoehe einer Stunde im Zeitraster (px). Normal = frueheres „Kompakt“; Kompakt passt einen ganzen Tag auf das iPad. */
 export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 36, normal: 46, large: 74 };
 const KEY = 'pk.prefs';
@@ -23,6 +32,7 @@ export function loadPrefs(): DevicePrefs {
     if (p.view !== 'family' && !CAL_VIEWS.includes(p.view)) p.view = 'family'; // Ansicht gibt es nicht mehr
     if (typeof p.awake !== 'boolean') p.awake = DEFAULT_PREFS.awake;
     if (!['auto', 'on', 'off'].includes(p.quiet)) p.quiet = DEFAULT_PREFS.quiet;
+    if (p.weekFrom !== 'today') p.weekFrom = 'monday';
     if (!['family', 'auto', 'light', 'dark'].includes(p.theme)) p.theme = DEFAULT_PREFS.theme; // Holz gibt es nicht mehr
     return p;
   } catch {
@@ -31,7 +41,11 @@ export function loadPrefs(): DevicePrefs {
 }
 
 export function storePrefs(p: DevicePrefs) {
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* privater Modus: nur fuer diese Sitzung */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* privater Modus: nur fuer diese Sitzung */
+  }
 }
 
 /** Welches Design gilt jetzt? (Auto: dunkel zwischen from und to Uhr) */

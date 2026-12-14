@@ -31,7 +31,8 @@ export interface AppCtx {
   /** Zur Startansicht: Kalender, heute, alle Personen */
   goHome: () => void;
   /** school = Ansicht „Stundenplan“ (blaettert wochenweise wie der Kalender) */
-  cal: { anchor: Date; mode: CalView; school: boolean };
+  /** from: Beginn der Woche ab heute (Gerät: „Woche ab heute“), sonst null = Montag */
+  cal: { anchor: Date; mode: CalView; school: boolean; from: Date | null };
   setCal: (p: Partial<{ anchor: Date; mode: CalView }>) => void;
   openEvent: (e: CalendarEvent | EventDraft) => void;
   quickAdd: (list: TodoList) => void;

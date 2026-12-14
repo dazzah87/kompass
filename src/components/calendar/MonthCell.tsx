@@ -39,7 +39,7 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
     if (!el) return;
     const ro = new ResizeObserver(() => { setShown(null); setDense(false); });
     ro.observe(el);
-    // Schrift (Inter) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
+    // Schrift (Nunito) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
     // (kein ResizeObserver-Signal) – sonst bleibt ein falsches „+N“ bzw. ein abgeschnittener Termin stehen
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
     const remeasure = () => setShown(null);

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { durationMinutes, formToInput, initialForm, isMultiDay, moreSummary, moveStartDate, moveStartTime, withDuration } from './eventForm';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
-const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
 describe('Termin-Formular', () => {
   it('behält bei mehrtägigen Terminen das Enddatum (Bugfix)', () => {

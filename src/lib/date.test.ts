@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import { clashLine, dayKey, dayTime, multiDay, eventPeople, eventsOn, mondayOf, onDay, periodDays, periodLabel, headerLabel, segmentLabel, shiftPeriod, timeRange } from './date';
 import type { Member } from '../../shared/types';
 import type { CalendarEvent } from '../../shared/types';
@@ -46,7 +47,7 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
 });
 
 describe('timeRange', () => {
-  const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+  const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({ id: 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
   it('ganztägig, mehrtägig und mit Uhrzeit', () => {
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-06' }))).toBe('Ganztägig');
     expect(timeRange(ev({ allDay: true, start: '2026-12-05', end: '2026-12-08' }))).toBe('5. Dez. – 7. Dez.');
@@ -65,7 +66,7 @@ describe('Beteiligte Personen', () => {
 });
 
 describe('Termine pro Tag', () => {
-  const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({ id: p.title ?? 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+  const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({ id: p.title ?? 'x', title: 'x', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
   const day = new Date(2026, 11, 3);
   it('ganztägig zuerst, dann nach Uhrzeit; Termine über Mitternacht an beiden Tagen', () => {
     const list = [
@@ -104,7 +105,7 @@ describe('segmentLabel (Termin über Mitternacht)', () => {
 describe('timeRange über mehrere Tage', () => {
   it('mit Wochentag und Datum, ohne doppelte Überschrift', () => {
     const e = { id: 'x', title: 'Reise', allDay: false, memberIds: [], origin: 'local', calendarId: null,
-      start: new Date(2026, 11, 3, 15).toISOString(), end: new Date(2026, 11, 4, 13).toISOString() } as CalendarEvent;
+      start: new Date(2026, 11, 3, 15).toISOString(), end: new Date(2026, 11, 4, 13).toISOString() } as LooseEvent as CalendarEvent;
     expect(timeRange(e)).toBe('Do. 3.12., 15:00 – Fr. 4.12., 13:00 Uhr');
     expect(multiDay(e)).toBe(true);
     expect(multiDay({ ...e, end: new Date(2026, 11, 3, 16).toISOString() })).toBe(false);
@@ -112,7 +113,7 @@ describe('timeRange über mehrere Tage', () => {
 });
 
 describe('dayTime (Tagesliste am iPhone)', () => {
-  const ev = (start: Date, end: Date): CalendarEvent => ({ id: 'x', title: 'x', start: start.toISOString(), end: end.toISOString(), allDay: false, memberIds: [], origin: 'local', calendarId: null });
+  const ev = (start: Date, end: Date): CalendarEvent => asEvent({ id: 'x', title: 'x', start: start.toISOString(), end: end.toISOString(), allDay: false, memberIds: [], origin: 'local', calendarId: null });
   it('mehrtägig mit Uhrzeit: Beginn am ersten, Ende am letzten Tag, dazwischen ganztägig', () => {
     const trip = ev(new Date(2027, 0, 13, 8), new Date(2027, 0, 15, 18));
     expect(dayTime(trip, new Date(2027, 0, 13))).toEqual(['08:00', 'Beginn']);

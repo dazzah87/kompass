@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from './testEvent';
 import { clash, conflictIds, conflictsFor } from './conflicts.ts';
 import type { CalendarEvent } from './types.ts';
 
-const ev = (id: string, from: string, to: string, memberIds: string[], p: Partial<CalendarEvent> = {}): CalendarEvent => ({
+const ev = (id: string, from: string, to: string, memberIds: string[], p: Partial<LooseEvent> = {}): CalendarEvent => asEvent({
   id, title: id, start: `2026-03-10T${from}:00.000Z`, end: `2026-03-10T${to}:00.000Z`, allDay: false, memberIds, origin: 'local', calendarId: null, ...p,
 });
 

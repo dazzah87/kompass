@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from './testEvent';
 import type { CalendarEvent } from './types';
 import { mergeDuplicates } from './mergeEvents';
 
-const ev = (p: Partial<CalendarEvent>): CalendarEvent => ({
+const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({
   id: 'x', title: 'Training', start: '2026-12-07T15:30:00.000Z', end: '2026-12-07T16:45:00.000Z', allDay: false,
   memberIds: [], origin: 'feed', calendarId: 'a', calendarName: 'A', ...p,
 });

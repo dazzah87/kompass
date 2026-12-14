@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { asEvent, type LooseEvent } from './testEvent';
 import type { ReminderUser } from './reminders.ts';
 import type { CalendarEvent } from './types.ts';
 import { previewDue, weekPreview } from './weekPreview.ts';
 import { zonedTime } from './zone.ts';
 
 const TZ = 'Europe/Berlin';
-const ev = (title: string, start: string, p: Partial<CalendarEvent> = {}): CalendarEvent => ({
+const ev = (title: string, start: string, p: Partial<LooseEvent> = {}): CalendarEvent => asEvent({
   id: title, title, start, end: start, allDay: false, memberIds: ['m-1'], origin: 'local', calendarId: null, ...p,
 });
 const u: ReminderUser = { id: 'u1', memberId: 'm-1', reminders: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00', trips: true } };

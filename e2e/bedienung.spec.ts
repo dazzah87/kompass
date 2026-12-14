@@ -1,5 +1,5 @@
 // Bedienung im Alltag (UX-Review 14.12.2026): Cursor im Titel, Suche am iPhone, Stern-Schalter nur wo es Sterne gibt,
-// Plus-Menü mit Unterzeilen, Vergangenes in der iPhone-Liste abblenden, Einkauf am iPhone zuerst.
+// Vergangenes in der iPhone-Liste abblenden, Einkauf am iPhone zuerst.
 import { test, expect, auth, IPAD, IPHONE, freshData, adminApi, addEventToday } from './helpers.ts';
 
 freshData();
@@ -7,13 +7,11 @@ freshData();
 test.describe('Bedienung im Alltag', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Neuer Termin und neue Aufgabe: Cursor steht gleich im Titel, Plus-Menü erklärt Aufgabe und To-Do', async ({ page }) => {
+  test('Neuer Termin und neue Aufgabe: Cursor steht gleich im Titel', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/');
     await page.getByRole('button', { name: 'Neu' }).click();
     const menu = page.getByRole('group', { name: 'Neu anlegen' });
-    await expect(menu.getByRole('button', { name: /Aufgabe/ })).toContainText('auf der Tafel, je Person');
-    await expect(menu.getByRole('button', { name: /To-Do/ })).toContainText('auf der Liste, auch für mehrere');
     await menu.getByRole('button', { name: 'Termin' }).click();
     await expect(page.getByRole('dialog').getByLabel('Titel')).toBeFocused();
     await page.keyboard.press('Escape');

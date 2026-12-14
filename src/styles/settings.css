@@ -67,7 +67,7 @@
 .pane .card { container-type: inline-size; }
 .set-row > .grow { flex: 1 1 160px; min-width: 0; }
 /* Schild „Alle Geräte“: diese Zeile gilt für die ganze Familie, alle anderen nur für dieses Gerät */
-.set-row .scope { display: inline-block; margin-left: var(--space-sm); padding: 1px var(--space-sm); border-radius: var(--radius-sm); background: var(--soft-2); color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); vertical-align: 2px; }
+.set-row .scope { display: inline-block; margin-left: var(--space-sm); padding: 1px var(--space-sm); border-radius: var(--radius-pill); background: var(--soft-2); color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); vertical-align: 2px; }
 .set-row > .seg { flex-wrap: nowrap; }
 .hour-range { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--muted); font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .hour-range .num-input { width: 60px; color: var(--text); }

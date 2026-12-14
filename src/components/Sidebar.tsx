@@ -62,8 +62,8 @@ export function Sidebar() {
             {/* Unter „Nummern“ zuerst die Nummer – dort gibt es keinen eigenen Anlege-Knopf mehr */}
             {view === 'contacts' && canManage && <button className="menu-item" onClick={() => pick(requestNewContact)}><Phone size={20} /> Nummer</button>}
             <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
-            {listOn(settings, 'chores') && <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> <span>Aufgabe<small>auf der Tafel, je Person</small></span></button>}
-            {listOn(settings, 'todo') && <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> <span>To-Do<small>auf der Liste, auch für mehrere</small></span></button>}
+            {listOn(settings, 'chores') && <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>}
+            {listOn(settings, 'todo') && <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>}
             {listOn(settings, 'shopping') && <button className="menu-item" onClick={() => pick(() => quickAdd('shopping'))}><ShoppingBasket size={20} /> Einkauf</button>}
           </div>
         </Popover>

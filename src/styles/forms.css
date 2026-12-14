@@ -62,8 +62,6 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .popover.legacy { position: fixed; z-index: var(--z-popover); margin: 0; opacity: 1; translate: 0 0; }
 .menu-item { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md); font-weight: var(--fw-semibold); text-align: left; font-size: var(--fs-md); }
 .menu-item.on { background: var(--primary); color: var(--on-primary); }
-/* Unterzeile im Plus-Menü: Unterschied Aufgabe/To-Do auf einen Blick */
-.menu-item small { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--muted); }
 .menu-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brass); margin-left: auto; }
 .wx-pop { padding: var(--space-lg); width: 340px; }
 .wx-now { display: flex; align-items: center; gap: var(--space-lg); }

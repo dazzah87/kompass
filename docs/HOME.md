@@ -16,7 +16,7 @@ Manche Sender nennen das Lied im Stream nicht zuverlässig, es steht aber auf ih
 nimmt die Stream-Angaben nur, wenn dort nichts steht. Neue Sender mit eigener Titelseite brauchen dafür nur diesen Eintrag,
 solange die Seite dasselbe Format hat. 94,3 rs2 schreibt in den Stream nur seinen Slogan („Berlins beste Musik“, als
 `slogans` eingetragen, zählt als „nichts“); dort liest der Kompass-Rechner Interpret und Titel von der Startseite, wo sie
-hinter „Liveradio“ stehen (`live`). Baut der Sender seine Seite um, bleibt die Zeile leer statt Falsches zu zeigen.
+hinter „Liveradio“ stehen (`live`). JAM FM ebenso: oben in der Liste „Titelsuche“ der Startseite steht der neueste Titel (Uhrzeit, Titel, Interpret). Baut der Sender seine Seite um, bleibt die Zeile leer statt Falsches zu zeigen.
 
 ## Kurz gemeldet (Nachrichtensender)
 

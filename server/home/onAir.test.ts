@@ -5,7 +5,7 @@ vi.mock('../net.ts', async (orig) => ({ ...(await orig<typeof import('../net.ts'
 import { NOTHING_ON_AIR, stationById } from '../../shared/home.ts';
 import { onAir, readPage, resetOnAir } from './onAir.ts';
 
-const jam = stationById('jam')!;
+const info = stationById('info')!; // Sender ohne eigene Titelseite
 const eins = stationById('eins')!;
 afterEach(() => {
   resetOnAir();
@@ -15,10 +15,10 @@ afterEach(() => {
 describe('Läuft gerade', () => {
   it('zerlegt den Titel und fragt innerhalb von 20 s nur einmal', async () => {
     const read = vi.fn(async () => 'Band - Lied');
-    expect(await onAir(jam, read, 1000)).toEqual({ artist: 'Band', title: 'Lied' });
-    expect(await onAir(jam, read, 15_000)).toEqual({ artist: 'Band', title: 'Lied' });
+    expect(await onAir(info, read, 1000)).toEqual({ artist: 'Band', title: 'Lied' });
+    expect(await onAir(info, read, 15_000)).toEqual({ artist: 'Band', title: 'Lied' });
     expect(read).toHaveBeenCalledTimes(1);
-    await onAir(jam, read, 21_001);
+    await onAir(info, read, 21_001);
     expect(read).toHaveBeenCalledTimes(2);
   });
   it('Netzfehler ⇒ „nichts bekannt“, im Log höchstens einmal je Stunde', async () => {
@@ -26,11 +26,11 @@ describe('Läuft gerade', () => {
     const read = vi.fn(async () => {
       throw new Error('getaddrinfo ENOTFOUND');
     });
-    expect(await onAir(jam, read, 0)).toEqual(NOTHING_ON_AIR);
-    expect(await onAir(jam, read, 30_000)).toEqual(NOTHING_ON_AIR);
+    expect(await onAir(info, read, 0)).toEqual(NOTHING_ON_AIR);
+    expect(await onAir(info, read, 30_000)).toEqual(NOTHING_ON_AIR);
     expect(read).toHaveBeenCalledTimes(2);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(String(warn.mock.calls[0]![0])).toContain('jam');
+    expect(String(warn.mock.calls[0]![0])).toContain('info');
   });
   it('radioeins: Interpret und Titel von der Titelseite des Senders; leer oder Fehler ⇒ Angaben im Stream', async () => {
     const read = vi.fn(async () => 'radioeins - Die Sendung');
@@ -50,7 +50,7 @@ describe('Läuft gerade', () => {
   });
   it('Sender ohne Titelseite fragen nur den Stream', async () => {
     const page = vi.fn(async () => '');
-    await onAir(jam, async () => 'Band - Lied', 0, page);
+    await onAir(info, async () => 'Band - Lied', 0, page);
     expect(page).not.toHaveBeenCalled();
   });
   it('Titelseite: folgt Weiterleitungen, umgeht Zwischenspeicher; kein 200 ⇒ Fehler mit Status', async () => {
@@ -71,5 +71,11 @@ describe('Läuft gerade', () => {
     expect(page).toHaveBeenCalledWith('https://www.rs2.de/');
     resetOnAir();
     expect(await onAir(rs2, read, 0, async () => '<p>umgebaut</p>')).toEqual(NOTHING_ON_AIR);
+  });
+  it('JAM FM: neuester Eintrag der „Titelsuche“ auf der Startseite (Titel vor Interpret)', async () => {
+    const jam = stationById('jam')!;
+    const page = vi.fn(async () => '<h2>Titelsuche</h2><span>21:24</span><span>Snowman</span><span>Sia</span>');
+    expect(await onAir(jam, async () => 'JAM FM', 0, page)).toEqual({ artist: 'Sia', title: 'Snowman' });
+    expect(page).toHaveBeenCalledWith('https://www.jam.fm/');
   });
 });

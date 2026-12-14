@@ -2,7 +2,7 @@ import { useApp } from '../ctx';
 import { CalendarView } from './calendar';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ContactsView, HomeView, SettingsView, VacationView } from './lazy';
-import { ChoresView } from './todos/ChoresView';
+import { ChoresView } from './lazy';
 import { ListsView } from './todos/ListsView';
 
 /** Inhalt rechts neben der Leiste: der gewählte Bereich, mit eigener Fehlergrenze */

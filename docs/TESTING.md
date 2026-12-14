@@ -88,8 +88,8 @@ Feste Uhrzeit (Mi 13.03.2030, 10:30) und eigene Termine ⇒ jedes Bild ist jedes
 über den PR übernehmen (GitHub „Squash and merge“). Hat sich `main` inzwischen bewegt, führt GitHub selbst zusammen und der
 Check auf `main` prüft das Ergebnis. Ein Bildvergleich ist dafür nicht nötig; Screenshots iPad/iPhone ansehen reicht.
 
-**Schneller:** In GitHub laufen die Oberflächen-Tests in zwei Teilen gleichzeitig (`--shard=1/2`, `2/2`, je mit eigenem Testserver);
-lokal geht dasselbe mit `npm run e2e -- --shard=1/2`.
+**Schneller:** In GitHub laufen die Oberflächen-Tests in vier Teilen gleichzeitig (`--shard=1/4` … `4/4`, je mit eigenem Testserver);
+lokal geht dasselbe mit `npm run e2e -- --shard=1/4`.
 
 Schlägt ein Browser-Test fehl, liegen Screenshots im Artefakt `playwright-ergebnisse`.
 
@@ -106,7 +106,7 @@ Wann was läuft (`.github/workflows/check.yml`):
 - **Jeder Pull Request** prüft alles (`check`, `e2e`, `docker`) – auch ein reiner Doku-PR. Ein PR ist also erst grün, wenn auch die Browser-Tests bestanden sind – erst dann übernehmen.
 - **Push auf `main`** prüft den übernommenen Stand noch einmal; ändert er **nur Doku** (`*.md`, `docs/`), läuft nichts. Ein bloßer Push auf einen Zweig startet keinen Lauf (dafür gibt es den PR oder „Run workflow“).
 - Ein neuer Push bricht den noch laufenden Lauf desselben PRs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
-- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)`. Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle fünf grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
+- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine. Dependabot schlägt wöchentlich Updates vor.
 

@@ -51,7 +51,7 @@ jobs:
       - run: npm run check
 
   # Oberflaechen-Tests im echten Browser (iPad/iPhone-Groesse): Layout, Rechte, Rueckgaengig
-  # In zwei Teilen gleichzeitig (je eigener Testserver) – halbiert die Wartezeit
+  # In vier Teilen gleichzeitig (je eigener Testserver) – viertelt die Wartezeit (ein Teil ≈ 1 Minute)
   e2e:
     # In jedem Pull Request (vor dem Übernehmen – „grün“ heißt dann wirklich alles), auf main und von Hand.
     # Ohne Bildvergleich (freiwillig, bilder.yml)
@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     env:
       TZ: Europe/Berlin
     steps:
@@ -73,7 +73,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- --shard=${{ matrix.shard }}/2
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/4
       # Wackler sichtbar machen: was erst im zweiten Anlauf bestand, steht als Warnung und in der Zusammenfassung
       - name: Wacklige Tests melden
         if: always()

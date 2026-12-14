@@ -55,7 +55,7 @@ describe('mehrere Personen je Eintrag', () => {
     withoutPerson(t, 'm-1');
     expect(t).toEqual({ memberId: 'm-2', alsoIds: ['m-3'] });
     withoutPerson(t, 'm-3');
-    expect(t).toEqual({ memberId: 'm-2' });
+    expect(t).toStrictEqual({ memberId: 'm-2' }); // Feld weg, nicht nur leer
     withoutPerson(t, 'm-2');
     expect(t).toEqual({ memberId: null });
   });

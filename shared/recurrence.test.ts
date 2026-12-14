@@ -3,7 +3,8 @@ import { inRanges, occurrences } from './recurrence';
 import type { LocalEvent } from './types';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
-const ev = (p: Partial<LocalEvent>) => ({ allDay: false, repeat: 'none' as const, repeatUntil: null, skip: [] as string[], ...p }) as LocalEvent;
+const ev = (p: Partial<LocalEvent>) =>
+  ({ allDay: false, repeat: 'none' as const, repeatUntil: null, skip: [] as string[], ...p }) as LocalEvent;
 const range = (a: Date, b: Date) => [a, b] as const;
 const starts = (list: { start: string }[]) => list.map((o) => o.start);
 
@@ -63,5 +64,24 @@ describe('inRanges (Schulferien)', () => {
     expect(inRanges('2027-03-28T22:30:00.000Z', [{ start: '2027-03-29', end: '2027-03-29' }])).toBe(true);
     expect(inRanges('2027-04-10T15:00:00.000Z', ferien)).toBe(false);
     expect(inRanges('2027-04-01', [])).toBe(false);
+  });
+});
+
+// Lücken aus dem Mutationstest (Stryker): Grenzfälle, die vorher kein Test festhielt
+describe('occurrences – Grenzen', () => {
+  it('Termin ohne Dauer genau am Anfang des Zeitraums zählt, kurz davor nicht', () => {
+    const at = local(2027, 1, 10).toISOString();
+    expect(occurrences(ev({ start: at, end: at }), ...range(local(2027, 1, 10), local(2027, 1, 11)))).toHaveLength(1);
+    const before = local(2027, 1, 9, 23).toISOString();
+    expect(occurrences(ev({ start: before, end: before }), ...range(local(2027, 1, 10), local(2027, 1, 11)))).toEqual([]);
+  });
+  it('„bis“ schließt den Tag ein, der nächste Tag um 00:00 gehört nicht mehr dazu', () => {
+    const e = ev({
+      start: local(2027, 1, 10).toISOString(),
+      end: local(2027, 1, 10, 1).toISOString(),
+      repeat: 'daily',
+      repeatUntil: '2027-01-12',
+    });
+    expect(occurrences(e, ...range(local(2027, 1, 1), local(2027, 1, 20)))).toHaveLength(3);
   });
 });

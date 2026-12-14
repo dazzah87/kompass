@@ -19,6 +19,10 @@ import { ContactRow } from './ContactRow';
 import { GlyphIcon, GlyphTile } from './Glyph';
 
 const digits = (s: string) => s.replace(/\D/g, '');
+/** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
+const emptyText = (cat: ContactCat, query: string, canManage: boolean) =>
+  query ? `Nichts gefunden für „${query}“.`
+    : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -72,7 +76,7 @@ export function ContactsView() {
           <div className="ct-sos">{page.sos.map(row)}</div>
         </section>
       )}
-      {page.total > 0 && (
+      {list.length > 0 && (
         <>
           <ContactCats page={page} onCat={setCat} />
           <div className="ct-split">
@@ -84,7 +88,7 @@ export function ContactsView() {
                   {items.map(row)}
                 </section>
               ))}
-              {!page.groups.length && <p className="empty ct-none">Nichts gefunden für „{query.trim()}“.</p>}
+              {!page.groups.length && <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', canManage)}</p>}
             </nav>
             {wide && (
               <div className="ct-pane">
@@ -96,15 +100,12 @@ export function ContactsView() {
           </div>
         </>
       )}
-      {wide && page.total === 0 && shown && (
-        <div className="ct-pane solo"><ContactDetail c={shown} now={now} onEdit={canManage ? () => setEdit(shown) : undefined} /></div>
-      )}
       {!wide && sheetC && (
         <Modal title={detailName(sheetC)} onClose={() => setSheet(null)}>
           <ContactDetail c={sheetC} now={now} inSheet onEdit={canManage ? () => { setSheet(null); setEdit(sheetC); } : undefined} />
         </Modal>
       )}
-      {edit && <ContactForm contact={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
+      {edit && <ContactForm contact={edit === 'new' ? null : edit} kind={page.cat === 'all' ? undefined : page.cat} onClose={() => setEdit(null)} />}
     </div>
   );
 }

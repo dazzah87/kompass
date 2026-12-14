@@ -12,20 +12,19 @@ describe('Wichtige Nummern: Reiter und Suche', () => {
     const list = [c('emergency', 'Polizei', { phone: '110' }), c('doctor', 'Kinderarzt'), c('club', 'Trainer Fußball')];
     const p = contactPage(list, 'club', 'zzz');
     expect(p.sos.map((x) => x.name)).toEqual(['Polizei']);
-    expect(p.cats).toEqual([['doctor', 1], ['club', 1]]);
+    expect(p.cats).toEqual([['doctor', 1], ['school', 0], ['club', 1], ['office', 0], ['home', 0], ['other', 0]]);
     // Reiter „Verein“ ⇒ nur Verein; unter SEARCH_FROM gibt es kein Suchfeld, also versteckt „zzz“ nichts
     expect(p.groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['club', ['Trainer Fußball']]]);
   });
-  it('Reiter filtert, Anzahl je Kategorie, verschwundener Reiter ⇒ Alle', () => {
+  it('Reiter filtert; alle Kategorien als Reiter, auch leere (mit 0); leerer Reiter bleibt gewählt, zeigt nichts', () => {
     const list = [c('doctor', 'Kinderarzt'), c('doctor', 'Zahnarzt'), c('office', 'Bürgeramt')];
     expect(contactPage(list, 'doctor', '').groups.map(([k, l]) => [k, l.length])).toEqual([['doctor', 2]]);
-    expect(contactPage(list, 'all', '').cats).toEqual([['doctor', 2], ['office', 1]]);
-    const gone = contactPage(list, 'club', '');
-    expect(gone.cat).toBe('all');
-    expect(gone.groups.map(([k]) => k)).toEqual(['doctor', 'office']);
-  });
-  it('nur eine Kategorie ⇒ keine Reiter', () => {
-    expect(contactPage([c('doctor', 'A'), c('emergency', 'Polizei', { phone: '110' })], 'all', '').cats).toEqual([]);
+    expect(contactPage(list, 'all', '').cats.map(([k, n]) => `${k}:${n}`)).toEqual(['doctor:2', 'school:0', 'club:0', 'office:1', 'home:0', 'other:0']);
+    const empty = contactPage(list, 'club', '');
+    expect(empty.cat).toBe('club');
+    expect(empty.groups).toEqual([]);
+    expect(contactPage(list, 'emergency', '').cat).toBe('all'); // Notfall ist kein Reiter
+    expect(contactPage([], 'all', '').cats).toHaveLength(6);
   });
   it('Suche erst ab SEARCH_FROM Einträgen (ohne Notfall)', () => {
     const few = Array.from({ length: SEARCH_FROM - 1 }, (_, i) => c('doctor', `Praxis ${i}`));

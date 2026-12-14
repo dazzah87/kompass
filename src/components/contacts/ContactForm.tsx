@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { hasHours } from '../../../shared/contactHours';
-import { CONTACT_KINDS, CONTACT_LABEL, parseContact, type Contact } from '../../../shared/contacts';
+import { CONTACT_KINDS, CONTACT_LABEL, parseContact, type Contact, type ContactKind } from '../../../shared/contacts';
 import { KIND_GLYPH } from '../../../shared/contactGlyph';
 import { GlyphIcon } from './Glyph';
 import { familyApi } from '../../apiFamily';
@@ -16,9 +16,10 @@ import { errMsg } from '../settings/common';
 type Form = Omit<Contact, 'id'>;
 const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' };
 
-export function ContactForm({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
+/** kind: Kategorie für eine neue Nummer vorwählen (der gerade gewählte Reiter) */
+export function ContactForm({ contact, kind, onClose }: { contact: Contact | null; kind?: ContactKind; onClose: () => void }) {
   const { toast } = useApp();
-  const [f, setF] = useState<Form>(() => (contact ? { ...empty, ...contact } : empty));
+  const [f, setF] = useState<Form>(() => (contact ? { ...empty, ...contact } : { ...empty, kind: kind ?? empty.kind }));
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   const [err, setErr] = useState('');
   const [phoneOpen, setPhoneOpen] = useState(() => hasHours(f.phoneHours));

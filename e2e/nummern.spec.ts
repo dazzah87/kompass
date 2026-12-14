@@ -22,6 +22,16 @@ test.describe('Nummern', () => {
       expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage').toBe(1);
       expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(0); // danach keine Vorschlagsleiste mehr
+      // Alle Kategorien stehen als Reiter da, auch leere; leerer Reiter sagt, wie man dort einträgt, und wählt die Kategorie im Formular vor
+      const cats = page.getByRole('group', { name: 'Kategorien' });
+      await expect(cats.getByRole('button')).toHaveCount(7); // Alle + 6 Kategorien
+      await cats.getByRole('button', { name: /Ämter 0/ }).click();
+      await expect(page.locator('.ct-none')).toHaveText('Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.');
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
+      await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute('aria-checked', 'true');
+      await page.keyboard.press('Escape');
+      await cats.getByRole('button', { name: /^Alle/ }).click();
       await adminApi('/contacts', { kind: 'emergency', name: 'Feuerwehr & Notarzt', phone: '112' });
       await adminApi('/contacts', { kind: 'emergency', name: 'Apotheken-Notdienst', phone: '0800 00 22833', note: 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', website: 'https://www.aponet.de/notdienstsuche' });
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche

@@ -4,6 +4,7 @@ import { useApp } from '../../ctx';
 import { useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
+import { CompactControls } from './CompactControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from '../lazy';
 
@@ -34,10 +35,14 @@ export function Header({ online }: { online: boolean }) {
   const { settings, view, toggleSettings, compact, openSearch, canManage, me } = useApp();
   const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
+  // iPhone im Kalender: die Uhrzeit steht schon in der Statusleiste – Titel nur für VoiceOver, Steuerung rückt hoch
+  const phoneCal = compact && view === 'calendar';
+  // … und alles steht in einer Zeile: Zeitraum (Menü mit Heute und Ansicht), Pfeile, Personen hinter einem Knopf, Suche
+  const oneRow = phoneCal;
   return (
-    <header className="hdr">
+    <header className={`hdr${oneRow ? ' one-row' : ''}`}>
       <div className="hdr-left">
-        <div className="hdr-title">
+        <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
           <Clock secs={settings.display.showSeconds} />
           <span className="bar">|</span>
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
@@ -47,7 +52,9 @@ export function Header({ online }: { online: boolean }) {
           </h1>
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
-        {view === 'calendar' || view === 'school' ? (
+        {(view === 'calendar' || view === 'school') && compact ? (
+          <CompactControls oneRow={oneRow} />
+        ) : view === 'calendar' || view === 'school' ? (
           <CalendarControls />
         ) : (
           // Einstellungen: kein Datum – es sagt dort nichts
@@ -58,7 +65,7 @@ export function Header({ online }: { online: boolean }) {
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}
-        {view !== 'settings' && <FamilyBar />}
+        {view !== 'settings' && !oneRow && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         <WeatherChip />
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">

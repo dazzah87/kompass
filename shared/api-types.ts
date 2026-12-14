@@ -2,6 +2,7 @@
 import type { CalendarEvent, LocalEvent, Settings, Timetable, Todo } from './types.ts';
 import type { JobStatus } from './jobs.ts';
 import type { FeatureUsage } from './featureUse.ts';
+import type { StorageStatus } from './storage.ts';
 
 /** Teil-Aenderung, auch fuer verschachtelte Objekte (z. B. Einstellungen) */
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -62,6 +63,8 @@ export interface SystemStatus {
   jobs: JobStatus[];
   /** Nutzung der Bereiche, die sich selbst ausblenden (shared/featureUse.ts) */
   usage: FeatureUsage[];
+  /** Größe der Datenbank und der Ablagen (shared/storage.ts) */
+  storage: StorageStatus;
 }
 
 export interface FeedTestResult {

@@ -16,11 +16,14 @@ test.describe('App', () => {
 
   test('Kompass steht auf Höhe der Uhrzeit', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const mitte = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.y + b.height / 2; };
+    const mitte = async (sel: string) => {
+      const b = (await page.locator(sel).boundingBox())!;
+      return b.y + b.height / 2;
+    };
     for (const seite of ['calendar', 'chores', 'settings']) {
       await page.goto(`/#/${seite}`);
       await expect(page.locator('.hdr-title .clock')).toBeVisible();
-      expect(Math.abs(await mitte('.logo') - await mitte('.hdr-title .clock')), seite).toBeLessThanOrEqual(1);
+      expect(Math.abs((await mitte('.logo')) - (await mitte('.hdr-title .clock'))), seite).toBeLessThanOrEqual(1);
     }
   });
 
@@ -49,14 +52,24 @@ test.describe('App', () => {
 
   test('Formstil „Kreis & Kante“: Knöpfe rund, Termine eckig, „Mein Tag“ bleibt weich', async ({ page }) => {
     await page.goto('/#/calendar');
-    const radius = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    const radius = (sel: string) =>
+      page
+        .locator(sel)
+        .first()
+        .evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
     expect(await radius('.hdr-ctrl .ctl')).toBeGreaterThan(40); // Pille
     expect(await radius('.seg button')).toBeGreaterThan(40);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim())).toBe('3px'); // Inhalt eckig
     // „Mein Tag“: eigene, weiche Stufen (die Schrift erzwingen die Tests überall als DejaVu)
     const kid = await page.evaluate(() => {
-      const el = document.createElement('div'); el.className = 'kidday'; el.style.display = 'none'; document.body.appendChild(el);
-      const s = getComputedStyle(el); const md = s.getPropertyValue('--radius-md').trim(); el.remove(); return md;
+      const el = document.createElement('div');
+      el.className = 'kidday';
+      el.style.display = 'none';
+      document.body.appendChild(el);
+      const s = getComputedStyle(el);
+      const md = s.getPropertyValue('--radius-md').trim();
+      el.remove();
+      return md;
     });
     expect(kid).toBe('14px');
   });
@@ -74,7 +87,11 @@ test.describe('App', () => {
     await expect(alle).toHaveAttribute('aria-pressed', 'false');
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(n - 1); // übrige grau
     await expect(bar.locator('.ring-badge')).toHaveCount(1); // gewählte mit Haken
-    for (let i = 1; i < n; i++) await bar.locator('.ring-btn').nth(i + 1).click();
+    for (let i = 1; i < n; i++)
+      await bar
+        .locator('.ring-btn')
+        .nth(i + 1)
+        .click();
     await expect(alle).toHaveAttribute('aria-pressed', 'true');
     await expect(bar.locator('.ring-badge')).toHaveCount(0);
     await expect(bar.locator('.ring-btn.dim')).toHaveCount(0);
@@ -91,7 +108,9 @@ test.describe('App', () => {
   test('Seltenes lädt erst beim Öffnen (kleineres Startpaket)', async ({ page }) => {
     // Anfragen der Seite mitschreiben (die Ladezeit-Messung des Browsers ist bei gestellter Uhr leer)
     const loaded: string[] = [];
-    page.on('request', (r) => { if (/\/assets\/.+\.js$/.test(r.url())) loaded.push(r.url().split('/').pop()!); });
+    page.on('request', (r) => {
+      if (/\/assets\/.+\.js$/.test(r.url())) loaded.push(r.url().split('/').pop()!);
+    });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.blk').first()).toBeVisible();
@@ -115,14 +134,14 @@ test.describe('App', () => {
     await page.getByRole('button', { name: 'Schließen' }).click();
     await page.setViewportSize(IPHONE); // Ansicht-Menü gibt es am iPhone; iPad/Rechner haben den Umschalter
     await page.goto('/#/calendar');
-    await page.getByLabel('Ansicht', { exact: true }).click();
+    await page.getByRole('button', { name: /Ansicht wählen/ }).click();
     expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);
   });
 
   test('Menü am Knopf: oberste Ebene, unter dem Knopf, Esc und erneutes Tippen schließen', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
-    const btn = page.getByLabel('Ansicht', { exact: true });
+    const btn = page.getByRole('button', { name: /Ansicht wählen/ });
     await btn.click();
     const menu = page.locator('.popover');
     await expect(menu).toBeVisible();
@@ -146,7 +165,10 @@ test.describe('App', () => {
     await page.goto('/#/calendar');
     await page.evaluate(() => localStorage.setItem('pk.theme', 'dark'));
     // Anmeldung und Einstellungen kommen spät – bis dahin muss das gemerkte Design gelten
-    await page.route('**/api/auth/**', async (r) => { await new Promise((go) => setTimeout(go, 1500)); await r.continue(); });
+    await page.route('**/api/auth/**', async (r) => {
+      await new Promise((go) => setTimeout(go, 1500));
+      await r.continue();
+    });
     await page.reload({ waitUntil: 'domcontentloaded' }); // Anmeldung hängt noch – nur theme-boot.js hat gewirkt
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
     await expect(page.locator('.hdr')).toBeVisible();
@@ -166,7 +188,8 @@ test.describe('App', () => {
   });
 
   test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
-    const night = new Date(); night.setHours(23, 0, 0, 0);
+    const night = new Date();
+    night.setHours(23, 0, 0, 0);
     await page.clock.install({ time: night });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
     await page.setViewportSize(IPAD);
@@ -185,7 +208,8 @@ test.describe('App', () => {
   });
 
   test('Familienfotos: in den Einstellungen anschalten und hochladen, im Ruhemodus nur in der ersten Stunde', async ({ page }) => {
-    const night = new Date(); night.setHours(22, 0, 0, 0);
+    const night = new Date();
+    night.setHours(22, 0, 0, 0);
     await page.clock.install({ time: night });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
     await page.setViewportSize(IPAD);
@@ -199,14 +223,34 @@ test.describe('App', () => {
     await expect(album).toContainText('Noch keine Fotos');
     // Querformat 3000×2000 wie vom Handy (Himmel, Sonne, Hügel) – die App verkleinert vor dem Hochladen
     const b64 = await page.evaluate(async () => {
-      const c = document.createElement('canvas'); c.width = 3000; c.height = 2000;
+      const c = document.createElement('canvas');
+      c.width = 3000;
+      c.height = 2000;
       const x = c.getContext('2d')!;
-      const sky = x.createLinearGradient(0, 0, 0, 2000); sky.addColorStop(0, '#f6a95c'); sky.addColorStop(0.6, '#f7d9a8'); sky.addColorStop(1, '#6f8f5a');
-      x.fillStyle = sky; x.fillRect(0, 0, 3000, 2000);
-      x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(2100, 800, 220, 0, Math.PI * 2); x.fill();
-      x.fillStyle = '#4f6b3e'; x.beginPath(); x.moveTo(0, 1500); x.quadraticCurveTo(900, 1100, 1800, 1450); x.quadraticCurveTo(2500, 1700, 3000, 1350); x.lineTo(3000, 2000); x.lineTo(0, 2000); x.fill();
+      const sky = x.createLinearGradient(0, 0, 0, 2000);
+      sky.addColorStop(0, '#f6a95c');
+      sky.addColorStop(0.6, '#f7d9a8');
+      sky.addColorStop(1, '#6f8f5a');
+      x.fillStyle = sky;
+      x.fillRect(0, 0, 3000, 2000);
+      x.fillStyle = '#fff3c4';
+      x.beginPath();
+      x.arc(2100, 800, 220, 0, Math.PI * 2);
+      x.fill();
+      x.fillStyle = '#4f6b3e';
+      x.beginPath();
+      x.moveTo(0, 1500);
+      x.quadraticCurveTo(900, 1100, 1800, 1450);
+      x.quadraticCurveTo(2500, 1700, 3000, 1350);
+      x.lineTo(3000, 2000);
+      x.lineTo(0, 2000);
+      x.fill();
       const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
-      return new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1] ?? ''); f.readAsDataURL(blob); });
+      return new Promise<string>((r) => {
+        const f = new FileReader();
+        f.onload = () => r(String(f.result).split(',')[1] ?? '');
+        f.readAsDataURL(blob);
+      });
     });
     const post = page.waitForResponse((r) => r.url().endsWith('/api/album') && r.request().method() === 'POST');
     await album.locator('input[type=file]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') });
@@ -215,7 +259,9 @@ test.describe('App', () => {
     expect((await res.request().postDataBuffer())!.length).toBeLessThan(2 * 1024 * 1024);
     await expect(album.locator('img')).toHaveCount(1);
     await expect(album).toContainText('1 von 40');
-    await page.locator('.card', { has: page.getByRole('heading', { name: 'Nachts' }) }).screenshot({ path: 'test-results/familienfotos-einstellung-ipad.png' });
+    await page
+      .locator('.card', { has: page.getByRole('heading', { name: 'Nachts' }) })
+      .screenshot({ path: 'test-results/familienfotos-einstellung-ipad.png' });
 
     await page.goto('/#/calendar');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
@@ -243,7 +289,8 @@ test.describe('App', () => {
   });
 
   test('Abendmodus ab 19 Uhr: warmer Schleier, Tippen geht hindurch; in den Einstellungen abschaltbar', async ({ page }) => {
-    const evening = new Date(); evening.setHours(19, 30, 0, 0);
+    const evening = new Date();
+    evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on', theme: 'light' })));
     await page.setViewportSize(IPAD);
@@ -284,7 +331,8 @@ test.describe('App', () => {
   });
 
   test('Abendmodus: an Eltern-Handys mit „Auto“ nie', async ({ page }) => {
-    const late = new Date(); late.setHours(21, 0, 0, 0);
+    const late = new Date();
+    late.setHours(21, 0, 0, 0);
     await page.clock.install({ time: late });
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
@@ -296,7 +344,11 @@ test.describe('App', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
-    const send = (url: string) => page.evaluate((u) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'kompass-open', url: u } })), url);
+    const send = (url: string) =>
+      page.evaluate(
+        (u) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'kompass-open', url: u } })),
+        url,
+      );
     await send('/#/chores');
     await expect(page).toHaveURL(/#\/chores$/);
     await expect(page.locator('.board')).toBeVisible();
@@ -312,7 +364,9 @@ test.describe('App', () => {
     const nav = page.getByRole('navigation', { name: 'Navigation' });
     await expect(nav.getByRole('button', { name: 'Schule' })).toBeVisible();
     await expect(nav.getByRole('button', { name: 'Urlaub' })).toBeHidden();
-    const over = await page.evaluate(() => [...document.querySelectorAll('.nav-label')].some((e) => e.scrollWidth > e.clientWidth + 1 && (e as HTMLElement).offsetParent));
+    const over = await page.evaluate(() =>
+      [...document.querySelectorAll('.nav-label')].some((e) => e.scrollWidth > e.clientWidth + 1 && (e as HTMLElement).offsetParent),
+    );
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('group', { name: 'Mehr' });
@@ -335,7 +389,7 @@ test.describe('Absturzschutz', () => {
     // ein Termin mit kaputten Daten (z. B. nach einem Fehler auf dem Rechner): Personen fehlen ganz
     await page.route(/\/api\/events\?/, async (r) => {
       const res = await r.fetch();
-      const list = await res.json() as Record<string, unknown>[];
+      const list = (await res.json()) as Record<string, unknown>[];
       await r.fulfill({ response: res, json: [...list, { ...list[0], id: 'kaputt', memberIds: null }] });
     });
     const report = page.waitForRequest((q) => q.url().endsWith('/api/client-error') && q.method() === 'POST');
@@ -359,7 +413,8 @@ test.describe('Absturzschutz', () => {
 test.describe('Tagwechsel', () => {
   test.use({ storageState: auth('admin') });
   test('um Mitternacht: Kalender springt von „heute“ auf den neuen Tag, Termine laden neu – ohne Neuladen der Seite', async ({ page }) => {
-    const late = new Date(); late.setHours(23, 59, 0, 0);
+    const late = new Date();
+    late.setHours(23, 59, 0, 0);
     await page.clock.install({ time: late });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -380,7 +435,10 @@ test.describe('Gesichter', () => {
   test('Person ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe (Kopfzeile)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    const face = page.getByRole('button', { name: /Nutzer 1/ }).first().locator('.initial');
+    const face = page
+      .getByRole('button', { name: /Nutzer 1/ })
+      .first()
+      .locator('.initial');
     await expect(face).toHaveText('N1'); // „Nutzer 1/2/3“ beginnen gleich ⇒ der Buchstabe, der unterscheidet
     expect(await face.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('800');
   });

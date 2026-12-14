@@ -4,6 +4,7 @@ import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
 import { jobList } from '../jobs.ts';
 import { usageList } from '../featureUse.ts';
+import { storageStatus } from '../storageSize.ts';
 import { today } from '../config.ts';
 import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
@@ -119,6 +120,7 @@ export const adminRoutes = new Hono<Env>()
       devices: deviceList(c.get('session').id),
       jobs: jobList(),
       usage: usageList(),
+      storage: storageStatus(),
     } satisfies SystemStatus),
   )
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */

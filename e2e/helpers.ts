@@ -17,39 +17,59 @@ export const IPHONE = { width: 390, height: 844 };
  *  (abends ginge z. B. ein neuer Termin über Mitternacht). Tests mit eigener Uhr stellen sie selbst. */
 /** Uhrzeit im Browser beim Start jedes Tests (heute 12:00) */
 /** Schalter „Erweitert“ an (Verwaltung des Verwalters), solange der Test ihn nicht selbst umlegt */
-export const erweitert = (page: Page) => page.addInitScript(() => { if (localStorage.getItem('pk.advanced') === null) localStorage.setItem('pk.advanced', '1'); });
+export const erweitert = (page: Page) =>
+  page.addInitScript(() => {
+    if (localStorage.getItem('pk.advanced') === null) localStorage.setItem('pk.advanced', '1');
+  });
 /** Heute 12:00 in der Zone der Tests (playwright.config.ts stellt TZ für Testlauf, Server und Browser gleich) */
 export const noon = () => new Date(new Date().setHours(12, 0, 0, 0));
 /** Mittwoch dieser Woche 12:00 – für Tests, die „diese Schulwoche“ meinen (am Wochenende zeigt der Stundenplan schon die nächste) */
-export const midweek = () => { const d = noon(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2); return d; };
+export const midweek = () => {
+  const d = noon();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 2);
+  return d;
+};
 
 export const test = base.extend<{ stable: void }>({
-  stable: [async ({ page }, use) => {
-    await page.clock.setSystemTime(noon());
-    await page.route('https://api.open-meteo.com/**', (r) => r.abort());
-    // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
-    await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
-    // … ebenso in den fertigen Hinweisen des Servers; Tests mit eigenen Hinweisen nutzen `withProblems`
-    await page.route('**/api/problems', async (r) => {
-      const list = await (await r.fetch()).json() as Problem[];
-      await r.fulfill({ json: list.filter((p) => p.id !== 'holidays') });
-    });
-    // Wand-iPad-Anleitung gilt in den Tests als gesehen (eigener Test in wand.spec.ts zeigt sie)
-    await page.addInitScript(() => { try { localStorage.setItem('pk.kioskGuide', '1'); } catch { /* egal */ } });
-    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
-      const s = document.createElement('style');
-      s.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
-      document.head.appendChild(s);
-    }));
-    await use();
-    // Umgeleitete Abrufe (page.route) können nach Testende noch laufen – sonst „Response has been disposed“ (wackelt in GitHub)
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
-  }, { auto: true }],
+  stable: [
+    async ({ page }, use) => {
+      await page.clock.setSystemTime(noon());
+      await page.route('https://api.open-meteo.com/**', (r) => r.abort());
+      // Testumgebung ohne Netz zu OpenHolidays: Ferien gelten als vorhanden (sonst stünde überall „Schulferien fehlen“); eigene Tests leiten selbst um
+      await page.route('**/api/holidays/health', (r) => r.fulfill({ json: { schoolMissing: false, error: null, fetchedAt: null } }));
+      // … ebenso in den fertigen Hinweisen des Servers; Tests mit eigenen Hinweisen nutzen `withProblems`
+      await page.route('**/api/problems', async (r) => {
+        const list = (await (await r.fetch()).json()) as Problem[];
+        await r.fulfill({ json: list.filter((p) => p.id !== 'holidays') });
+      });
+      // Wand-iPad-Anleitung gilt in den Tests als gesehen (eigener Test in wand.spec.ts zeigt sie)
+      await page.addInitScript(() => {
+        try {
+          localStorage.setItem('pk.kioskGuide', '1');
+        } catch {
+          /* egal */
+        }
+      });
+      await page.addInitScript(() =>
+        document.addEventListener('DOMContentLoaded', () => {
+          const s = document.createElement('style');
+          s.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
+          document.head.appendChild(s);
+        }),
+      );
+      await use();
+      // Umgeleitete Abrufe (page.route) können nach Testende noch laufen – sonst „Response has been disposed“ (wackelt in GitHub)
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    },
+    { auto: true },
+  ],
 });
 
 /** Jede Testdatei beginnt mit dem Datenstand aus setup.ts (keine Reste anderer Dateien) */
 export function freshData() {
-  test.beforeAll(async () => { await adminApi('/test/reset'); });
+  test.beforeAll(async () => {
+    await adminApi('/test/reset');
+  });
 }
 
 /** Ansicht wählen: iPad/Rechner per Umschalter, iPhone per Menü */
@@ -58,22 +78,51 @@ export async function chooseView(page: Page, name: string) {
   const tabs = page.getByRole('tablist', { name: 'Ansicht' });
   // Nach setViewportSize rendert React die Kopfzeile erst kurz danach um: nach der Breite gehen (iPhone-Grenze 760 px wie in App.tsx), nicht nach dem, was gerade noch sichtbar ist
   if ((page.viewportSize()?.width ?? 1180) > 760) return tabs.getByRole('tab', { name, exact: true }).click();
-  await page.getByLabel('Ansicht', { exact: true }).click();
+  // iPhone: der Zeitraum ist der Knopf für die Ansicht (CompactControls.tsx)
+  await page.getByRole('button', { name: /Ansicht wählen/ }).click();
   await page.locator('.menu-item', { hasText: name }).first().click();
 }
 
 /** Termin heute per API anlegen (aus der Seite heraus, damit Anmeldung und Herkunft stimmen) */
-export async function addEventToday(page: Page, title: string, h: number, m: number, minutes: number, memberIds: string[] = []): Promise<string> {
-  return page.evaluate(async ({ title, h, m, minutes, memberIds }) => {
-    const s = new Date(); s.setHours(h, m, 0, 0);
-    const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds }) });
-    return ((await r.json()) as { id: string }).id; // zum Aufräumen: adminApi(`/events/${id}`, undefined, 'DELETE')
-  }, { title, h, m, minutes, memberIds });
+export async function addEventToday(
+  page: Page,
+  title: string,
+  h: number,
+  m: number,
+  minutes: number,
+  memberIds: string[] = [],
+): Promise<string> {
+  return page.evaluate(
+    async ({ title, h, m, minutes, memberIds }) => {
+      const s = new Date();
+      s.setHours(h, m, 0, 0);
+      const r = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          start: s.toISOString(),
+          end: new Date(+s + minutes * 60_000).toISOString(),
+          allDay: false,
+          memberIds,
+        }),
+      });
+      return ((await r.json()) as { id: string }).id; // zum Aufräumen: adminApi(`/events/${id}`, undefined, 'DELETE')
+    },
+    { title, h, m, minutes, memberIds },
+  );
 }
 
 /** Nichts ragt seitlich heraus, und die Pille des aktuellen Zeitraums ist ganz sichtbar */
 export async function expectTidyHeader(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // iPhone: Zeitraum als Knopf in einer Zeile – ganz sichtbar, Text nicht gekürzt
+  if ((page.viewportSize()?.width ?? 1180) <= 760) {
+    const text = page.locator('.period-btn .period-text');
+    await expect(text).toBeVisible();
+    expect(await text.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'Zeitraum ungekürzt').toBe(true);
+    return;
+  }
   const pill = page.locator('.pills .pill.on');
   await expect(pill).toBeVisible();
   const [box, row] = [await pill.boundingBox(), await page.locator('.pills').boundingBox()];
@@ -84,10 +133,12 @@ export async function expectTidyHeader(page: Page) {
 /** API als Admin aus Node (z. B. in beforeAll, ohne Seite) */
 export async function adminApi(path: string, body?: unknown, method = 'POST') {
   const cookie = (JSON.parse(readFileSync(auth('admin'), 'utf8')) as { cookies: { name: string; value: string }[] }).cookies
-    .map((c) => `${c.name}=${c.value}`).join('; ');
+    .map((c) => `${c.name}=${c.value}`)
+    .join('; ');
   const base = `http://localhost:${E2E_PORT}`;
   const r = await fetch(`${base}/api${path}`, {
-    method, headers: { Cookie: cookie, Origin: base, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    method,
+    headers: { Cookie: cookie, Origin: base, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
@@ -106,25 +157,29 @@ export async function swipeLeft(page: Page, row: Locator) {
 
 /** Merkt im Browser jeden fetch-Aufruf („METHODE /pfad“) schon beim Absenden – vor page.goto aufrufen.
  *  So lässt sich „es ging keine Anfrage ab“ sicher prüfen, ohne auf eine Antwort oder feste Zeit zu warten. */
-export const trackFetches = (page: Page) => page.addInitScript(() => {
-  const calls: string[] = [];
-  (window as unknown as { fetchCalls: string[] }).fetchCalls = calls;
-  const original = window.fetch;
-  window.fetch = (input, init) => {
-    const req = input instanceof Request ? input : undefined;
-    calls.push(`${(init?.method ?? req?.method ?? 'GET').toUpperCase()} ${new URL(req?.url ?? String(input), location.href).pathname}`);
-    return original.call(window, input, init);
-  };
-});
+export const trackFetches = (page: Page) =>
+  page.addInitScript(() => {
+    const calls: string[] = [];
+    (window as unknown as { fetchCalls: string[] }).fetchCalls = calls;
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      const req = input instanceof Request ? input : undefined;
+      calls.push(`${(init?.method ?? req?.method ?? 'GET').toUpperCase()} ${new URL(req?.url ?? String(input), location.href).pathname}`);
+      return original.call(window, input, init);
+    };
+  });
 /** Wie viele fetch-Aufrufe seit dem Laden der Seite auf das Muster passen (trackFetches vorher) */
 export const fetchCount = (page: Page, pattern: RegExp) =>
-  page.evaluate((src) => (window as unknown as { fetchCalls: string[] }).fetchCalls.filter((c) => new RegExp(src).test(c)).length, pattern.source);
+  page.evaluate(
+    (src) => (window as unknown as { fetchCalls: string[] }).fetchCalls.filter((c) => new RegExp(src).test(c)).length,
+    pattern.source,
+  );
 
 /** Hinweise des Servers um eigene ergänzen (gebaut mit denselben Regeln aus shared/, wie server/problems.ts sie nutzt).
  *  `extra` wird bei jeder Abfrage neu gerufen – so lässt sich ein Hinweis mitten im Test erscheinen lassen. */
 export async function withProblems(page: Page, extra: () => Problem[]) {
   await page.route('**/api/problems', async (r) => {
-    const list = await (await r.fetch()).json() as Problem[];
+    const list = (await (await r.fetch()).json()) as Problem[];
     await r.fulfill({ json: [...extra(), ...list.filter((p) => p.id !== 'holidays')] });
   });
 }

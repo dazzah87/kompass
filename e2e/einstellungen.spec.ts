@@ -333,6 +333,8 @@ test.describe('Einstellungen', () => {
       await expect(mine).toContainText('im Browser');
       // Hintergrundaufgaben: Erinnerungen prüft der Server jede Minute
       await expect(card.getByTestId('status-job').filter({ hasText: 'Erinnerungen prüfen' })).toBeVisible();
+      // Größe der Datenbank mit den größten Teilen
+      await expect(card.getByTestId('status-storage')).toContainText(/\d+ (KB|MB|Bytes) · .*Sicherungen/);
       // Nutzung je Bereich: nur eingeschaltete (der Stundenplan eines Kindes ist in Gebrauch), von Hand Ausgeschaltetes fehlt
       await expect(card.getByTestId('status-usage').filter({ hasText: 'Stundenplan' })).toContainText('bleibt eingeblendet');
       await expect(card.getByTestId('status-usage').filter({ hasText: 'Urlaubsansicht' })).toHaveCount(0);

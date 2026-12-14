@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **iPhone: Kalender-Kopfzeile in einer Zeile:** Zeitraum, Pfeile, Personen und Suche stehen nebeneinander; der erste Termin rückt rund 85 Pixel höher. Der Zeitraum ist zugleich der Knopf für die Ansicht (Tag, Woche, 2 Wochen, Monat) und „Heute“ – er leuchtet in Messing, wenn man woanders hingeblättert hat. Die Personen-Auswahl öffnet sich hinter einem Knopf. Die Uhrzeit steht am iPhone ohnehin in der Statusleiste.
+- **Zustand zeigt die Größe der Datenbank:** Unter Einstellungen → Verwaltung → Zustand steht, wie groß die Datenbank ist, welche Teile am meisten Platz brauchen (mit Anzahl) und wie viel Platz Sicherungen und Kartenbilder belegen.
 - **Nummern – Notfall-Emojis ohne Hintergrund:** Die Emojis der Notfall-Kacheln stehen frei, ohne die rötliche Kachel dahinter; Größe und Platz bleiben gleich. Ein Zusatz zu den Sprechzeiten („Ausschließlich Terminsprechstunde“) steht jetzt direkt hinter der Uhrzeit statt in eigener Zeile.
 - **radioeins zeigt Interpret und Titel:** Kompass liest das laufende Lied bei radioeins jetzt von der Titelseite des Senders (im Stream steht es dort nicht zuverlässig). Die anderen Sender zeigen wie bisher, was sie im Stream mitschicken.
 - **Nummern – weniger Reiter, Emojis bei Notfall:** Die Kategorien „Verein“ und „Haus“ entfallen; ihre Einträge stehen jetzt unter „Weitere“ (Datenstand 65). Die Notfall-Kacheln zeigen wieder Emojis (Polizei 🚓, Feuerwehr 🚒, Apotheke 💊) in gleicher Größe, sonst bleiben die Strich-Symbole.

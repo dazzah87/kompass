@@ -3,15 +3,14 @@
 
 /* Nummern */
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-lg); padding-bottom: var(--space-lg); }
-/* Vorschläge: eine schmale Zeile kleiner Knöpfe (Anlegen geht über „Neu“ → „Nummer“) */
-.contacts-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
-.ct-bar-label { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
+/* Vorschläge nur, solange noch nichts eingetragen ist (im leeren Zustand); Anlegen geht über „Neu“ → „Nummer“ */
+.contacts-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 38px; gap: var(--space-xs); }
 /* Vorschläge: eine Nummer wird nie mitten drin umbrochen („116 117“) */
 .contacts-bar .ct-nobreak { white-space: nowrap; }
 /* Liste links, Details rechts (iPhone: nur Liste, Details im Fenster) */
-.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, min(420px, 43%)) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
-/* Liste: wächst mit der Breite (bis 420 px), damit Name und „bis 11:30 offen“ / „geschlossen“ in eine Zeile passen; rechts bleibt genug für die Sprechzeiten */
+.ct-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, min(460px, 46%)) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+/* Liste: wächst mit der Breite (bis 460 px), damit Name und „bis 11:30 offen“ / „geschlossen“ in eine Zeile passen; rechts bleibt genug für die Sprechzeiten */
 .ct-list, .ct-pane { min-width: 0; background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm); }
 .ct-pane { padding: var(--space-xl) var(--space-2xl); position: sticky; top: 0; }
 .ct-group h3 { margin: var(--space-md) var(--space-md) var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
@@ -21,13 +20,15 @@
 .ct-row.sel { background: var(--app); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 .ct-group.emergency .ct-row { background: var(--app); box-shadow: inset var(--stripe-l) 0 0 var(--brass); margin-bottom: var(--space-xs); }
 .ct-group.emergency .ct-row.sel { box-shadow: inset var(--stripe-l) 0 0 var(--brass), inset 0 0 0 2px var(--primary); }
-/* Notfall oben als Kacheln (immer sichtbar, auch bei Reiter und Suche): so viele nebeneinander, wie passen */
-.ct-sos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-sm); }
-.ct-sos .ct-row { background: var(--soft); margin-bottom: 0; min-height: 56px; padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
-/* Kachel: Name oben, Nummer groß darunter (statt rechts daneben, wo sie je nach Namenslänge springt) */
-.ct-sos .ct-main { flex-direction: column; align-items: flex-start; gap: var(--space-hair); }
-.ct-sos .ct-main b { flex: none; }
-.ct-sos .ct-row-num { margin-left: 0; font-size: var(--fs-lg); }
+/* Notfall oben als flache Kacheln (immer sichtbar, auch bei Reiter und Suche): Name klein, Nummer direkt darunter – alle gleich hoch,
+   statt dass lange Namen („Apotheken-Notdienst“) die Nummer mal daneben, mal darunter setzen; so viele nebeneinander, wie passen */
+.ct-sos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-xs); }
+.ct-sos .ct-row { background: var(--soft); margin-bottom: 0; min-height: 44px; padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md); gap: var(--space-sm); }
+.ct-sos .ct-ico { width: 24px; font-size: var(--fs-lg); }
+.ct-sos .ct-main { flex-direction: column; align-items: flex-start; gap: 0; }
+.ct-sos .ct-main b { flex: none; font-size: var(--fs-sm); line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-sos .ct-row-num { margin-left: 0; font-size: var(--fs-md); line-height: 1.25; }
+.ct-sos .ct-chev { width: 16px; height: 16px; }
 /* Reiter je Kategorie (kurz beschriftet, damit sie am iPad in eine Zeile passen) und Suche oben in der Liste */
 .ct-cats { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .ct-cats .chip-btn { height: 44px; display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
@@ -80,9 +81,6 @@
   .ct-split { grid-template-columns: minmax(0, 1fr); }
   /* iPhone: Notfall zu zweit nebeneinander, Reiter in einer Zeile zum Wischen – sonst sieht man die Liste erst nach dem Scrollen */
   .ct-sos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
-  .ct-sos .ct-row { min-height: 56px; padding: var(--space-xs) var(--space-sm); gap: var(--space-sm); }
-  .ct-sos .ct-ico { width: 24px; font-size: var(--fs-lg); }
-  .ct-sos .ct-main b { font-size: var(--fs-sm); }
   .ct-cats { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .ct-cats::-webkit-scrollbar { display: none; }
   .ct-cats .chip-btn { flex: none; }

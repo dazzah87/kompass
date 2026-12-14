@@ -16,14 +16,15 @@ test.describe('Nummern', () => {
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
       await expect(page.getByText('Noch keine Nummern eingetragen.')).toBeVisible();
-      await page.getByRole('button', { name: /Vorschlag übernehmen: Feuerwehr & Notarzt/ }).click();
+      await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(4); // nur im leeren Zustand
       await page.getByRole('button', { name: /Vorschlag übernehmen: Polizei/ }).dblclick(); // Doppel-Tipp ⇒ trotzdem nur einmal
       await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toHaveCount(1);
-      expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage (plus Feuerwehr)').toBe(2);
+      expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage').toBe(1);
       expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
-      await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(2); // 116 117 und Apotheken-Notdienst
+      await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(0); // danach keine Vorschlagsleiste mehr
+      await adminApi('/contacts', { kind: 'emergency', name: 'Feuerwehr & Notarzt', phone: '112' });
+      await adminApi('/contacts', { kind: 'emergency', name: 'Apotheken-Notdienst', phone: '0800 00 22833', note: 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', website: 'https://www.aponet.de/notdienstsuche' });
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
-      await page.getByRole('button', { name: /Vorschlag übernehmen: Apotheken-Notdienst/ }).click();
       const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
       await expect(apo).toContainText('0800 00 22833');
@@ -31,7 +32,6 @@ test.describe('Nummern', () => {
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
       await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
-      await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(1); // nur noch 116 117
       // Notfall: Polizei oben, Nummer direkt in der Liste, ohne Pfeil (keine Details)
       const sos = page.locator('.ct-group.emergency .ct-row');
       await expect(sos.first()).toContainText('Polizei');
@@ -192,7 +192,7 @@ test.describe('Nummern', () => {
       await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
       await expect(page.locator('.ct-pane')).toHaveCount(0);
       const vp = page.viewportSize()!;
-      for (const el of [row, page.getByRole('button', { name: /Vorschlag übernehmen/ })]) {
+      for (const el of [row, page.locator('.ct-sos')]) {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'nichts ragt über den Rand').toBeLessThanOrEqual(vp.width);
       }

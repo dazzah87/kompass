@@ -1,7 +1,7 @@
 // Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
 // (Gesundheit, Schule & Kita, Verein & Freizeit, Ämter …, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
-// den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Oben nur noch kleine Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
+// den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, hasDetails, type Contact } from '../../../shared/contacts';
@@ -49,20 +49,20 @@ export function ContactsView() {
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
     <div className="contacts">
-      {canManage && presets.length > 0 && (
-        <div className="contacts-bar" role="group" aria-label="Vorschläge">
-          <span className="ct-bar-label">Vorschläge</span>
-          {presets.map((p) => (
-            <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
-              <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
-            </button>
-          ))}
-        </div>
-      )}
       {!list.length && (
         <div className="card contacts-empty">
           <p className="empty">Noch keine Nummern eingetragen.</p>
-          <p className="hint">{canManage ? 'Neue Nummern über das Plus unten → „Nummer“.' : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}</p>
+          <p className="hint">{canManage ? 'Neue Nummern über das Plus unten → „Nummer“, oder zum Start:' : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}</p>
+          {/* Vorschläge nur beim allerersten Mal – danach keine eigene Leiste mehr */}
+          {canManage && (
+            <div className="contacts-bar" role="group" aria-label="Vorschläge">
+              {presets.map((p) => (
+                <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
+                  <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {page.sos.length > 0 && (

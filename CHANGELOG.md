@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Radio: Interpret und Titel öfter sichtbar:** Viele Sender schicken am Anfang des Streams leere Angaben und den Titel erst Sekunden später – Kompass hat bisher nach der ersten leeren Angabe aufgegeben. Die Titelseite von radioeins folgt jetzt auch Weiterleitungen.
 - **iPhone: Kalender-Kopfzeile in einer Zeile:** Zeitraum, Pfeile, Personen und Suche stehen nebeneinander; der erste Termin rückt rund 85 Pixel höher. Der Zeitraum ist zugleich der Knopf für die Ansicht (Tag, Woche, 2 Wochen, Monat) und „Heute“ – er leuchtet in Messing, wenn man woanders hingeblättert hat. Die Personen-Auswahl öffnet sich hinter einem Knopf. Die Uhrzeit steht am iPhone ohnehin in der Statusleiste.
 - **Zustand zeigt die Größe der Datenbank:** Unter Einstellungen → Verwaltung → Zustand steht, wie groß die Datenbank ist, welche Teile am meisten Platz brauchen (mit Anzahl) und wie viel Platz Sicherungen und Kartenbilder belegen.
 - **Nummern – Notfall-Emojis ohne Hintergrund:** Die Emojis der Notfall-Kacheln stehen frei, ohne die rötliche Kachel dahinter; Größe und Platz bleiben gleich. Ein Zusatz zu den Sprechzeiten („Ausschließlich Terminsprechstunde“) steht jetzt direkt hinter der Uhrzeit statt in eigener Zeile.

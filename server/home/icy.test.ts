@@ -17,12 +17,16 @@ describe('ICY: Titel aus dem Stream lesen', () => {
   it('Apostroph im Titel bleibt', () => {
     expect(icyTitle(block(4, "StreamTitle='Guns N' Roses - Patience';"), 4)).toBe("Guns N' Roses - Patience");
   });
-  it('zu wenig Bytes ⇒ weiterlesen; leere Angabe ⇒ null', () => {
+  it('zu wenig Bytes ⇒ weiterlesen; leere Angaben überspringen, bis ein Titel kommt', () => {
     const b = block(8, "StreamTitle='Band - Lied';");
     expect(icyTitle(b.subarray(0, 8), 8)).toBeUndefined();
     expect(icyTitle(b.subarray(0, 12), 8)).toBeUndefined();
-    expect(icyTitle(Buffer.concat([Buffer.alloc(8), Buffer.from([0])]), 8)).toBeNull();
-    expect(icyTitle(block(8, "StreamUrl='x';"), 8)).toBeNull();
+    const empty = Buffer.concat([Buffer.alloc(8), Buffer.from([0])]);
+    expect(icyTitle(empty, 8)).toBeUndefined();
+    expect(icyTitle(block(8, "StreamUrl='x';"), 8)).toBeUndefined();
+    expect(icyTitle(block(8, "StreamTitle='';"), 8)).toBeUndefined();
+    // wie bei vielen Verteilern: erst leer, dann ohne Titel, dann der Titel
+    expect(icyTitle(Buffer.concat([empty, block(8, "StreamUrl='x';"), block(8, "StreamTitle='Band - Lied';")]), 8)).toBe('Band - Lied');
   });
 });
 
@@ -34,19 +38,45 @@ describe('ICY: Abruf', () => {
     process.env.ALLOW_PRIVATE_FEEDS = '1';
     server = createServer((req, res) => {
       seenHeader = req.headers['icy-metadata'] as string | undefined;
-      if (req.url === '/weiter') { res.writeHead(302, { Location: '/live' }); return res.end(); }
-      if (req.url === '/ohne') { res.writeHead(200, { 'Content-Type': 'audio/mpeg' }); res.write(Buffer.alloc(100)); return; } // nie zu Ende
+      if (req.url === '/weiter') {
+        res.writeHead(302, { Location: '/live' });
+        return res.end();
+      }
+      if (req.url === '/leer') {
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'icy-metaint': '16' });
+        res.write(Buffer.concat([Buffer.alloc(16), Buffer.from([0])]));
+        return;
+      } // Ton, aber nie ein Titel
+      if (req.url === '/spaet') {
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'icy-metaint': '16' });
+        res.write(Buffer.concat([Buffer.alloc(16), Buffer.from([0])]));
+        setTimeout(() => res.write(block(16, "StreamTitle='Später - Lied';")), 50);
+        return;
+      }
+      if (req.url === '/ohne') {
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg' });
+        res.write(Buffer.alloc(100));
+        return;
+      } // nie zu Ende
       res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'icy-metaint': '16' });
       res.write(block(16, "StreamTitle='Band - Lied';")); // Verbindung bleibt offen wie ein echter Stream
     });
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
-  afterAll(() => { server.closeAllConnections(); server.close(); delete process.env.ALLOW_PRIVATE_FEEDS; });
+  afterAll(() => {
+    server.closeAllConnections();
+    server.close();
+    delete process.env.ALLOW_PRIVATE_FEEDS;
+  });
 
   it('folgt der Weiterleitung, fragt nach den Angaben und schließt nach dem ersten Titel', async () => {
     expect(await streamTitle(`${base}/weiter`)).toBe('Band - Lied');
     expect(seenHeader).toBe('1');
+  });
+  it('Titel erst in einer späteren Angabe ⇒ wird gefunden; nie ein Titel ⇒ null nach der Frist, kein Fehler', async () => {
+    expect(await streamTitle(`${base}/spaet`)).toBe('Später - Lied');
+    expect(await streamTitle(`${base}/leer`, 200)).toBeNull();
   });
   it('Sender ohne Angaben ⇒ null, ohne auf das Ende des Streams zu warten', async () => {
     expect(await streamTitle(`${base}/ohne`)).toBeNull();

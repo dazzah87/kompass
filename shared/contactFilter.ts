@@ -1,5 +1,5 @@
 // Wichtige Nummern bei vielen Einträgen (rein): Notfall getrennt, Kategorie-Reiter mit Anzahl, Suche über Name, Notiz, Nummer.
-import { groupContacts, type Contact, type ContactKind } from './contacts.ts';
+import { CONTACT_KINDS, groupContacts, type Contact, type ContactKind } from './contacts.ts';
 
 export type ContactCat = ContactKind | 'all';
 /** Kurz für die Reiter (alle in eine Zeile am iPad); die Überschrift in der Liste bleibt CONTACT_LABEL */
@@ -25,7 +25,7 @@ export function matchContact(c: Contact, query: string): boolean {
 export interface ContactPage {
   /** Notfall: immer sichtbar, unabhängig von Reiter und Suche */
   sos: Contact[];
-  /** Reiter (nur Kategorien mit Einträgen, ohne Notfall) mit Anzahl; leer, wenn es nur eine Kategorie gibt */
+  /** Reiter: alle Kategorien außer Notfall mit Anzahl, auch leere (zeigt, was es gibt; dort eintragen geht über „Neu“) */
   cats: [ContactKind, number][];
   /** Gilt der gewählte Reiter noch? Sonst „Alle“ */
   cat: ContactCat;
@@ -42,8 +42,8 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string): Co
   const sos = all.find(([k]) => k === 'emergency')?.[1] ?? [];
   const rest = all.filter(([k]) => k !== 'emergency');
   const total = rest.reduce((n, [, l]) => n + l.length, 0);
-  const cats = rest.length > 1 ? rest.map(([k, l]) => [k, l.length] as [ContactKind, number]) : [];
-  const valid: ContactCat = cats.some(([k]) => k === cat) ? cat : 'all';
+  const cats = CONTACT_KINDS.filter((k) => k !== 'emergency').map((k) => [k, rest.find(([x]) => x === k)?.[1].length ?? 0] as [ContactKind, number]);
+  const valid: ContactCat = cat === 'emergency' ? 'all' : cat;
   const search = total >= SEARCH_FROM;
   const q = search ? query : '';
   const groups = rest

@@ -18,7 +18,7 @@ export interface Contact {
   website: string;
   /** Adresse (mehrzeilig) */
   address: string;
-  /** Symbol aus CONTACT_ICONS; '' = automatisch (aus Name und Art) */
+  /** Früher gewähltes Emoji aus CONTACT_ICONS (wird nicht mehr angezeigt, Symbol kommt aus shared/contactGlyph.ts); '' = keins */
   icon: string;
 }
 
@@ -26,32 +26,10 @@ export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'c
 export const CONTACT_LABEL: Record<ContactKind, string> = {
   emergency: 'Notfall', doctor: 'Gesundheit', school: 'Schule & Kita', club: 'Verein & Freizeit', office: 'Ämter & Behörden', home: 'Haus & Handwerk', other: 'Weitere',
 };
-export const CONTACT_ICON: Record<ContactKind, string> = { emergency: '🚨', doctor: '🩺', school: '🏫', club: '⚽', office: '🏛️', home: '🔧', other: '📇' };
-/** Wählbare Symbole (Reihenfolge = Anzeige im Formular) */
+/** Früher wählbare Emojis: bleiben als gespeicherter Wert gültig, angezeigt werden Strich-Symbole (shared/contactGlyph.ts) */
 export const CONTACT_ICONS = ['🚒', '🚓', '🚑', '🚨', '☠️', '🩺', '🦷', '👁️', '💊', '🏥', '🏫', '🧸', '⚽', '🎵', '🏛️', '🔧', '🐾', '🏠', '📇'] as const;
-export const MAX_CONTACTS = 60;
-
-/** Automatisches Symbol aus dem Namen (Polizei ≠ Feuerwehr ≠ Rettungsdienst), sonst nach Art */
-const AUTO: [RegExp, string][] = [
-  [/polizei/i, '🚓'],
-  [/feuerwehr|brand/i, '🚒'],
-  [/gift/i, '☠️'],
-  [/rettung|notarzt|krankenwagen|notruf/i, '🚑'],
-  [/zahn/i, '🦷'],
-  [/augen/i, '👁️'],
-  [/apothek/i, '💊'],
-  [/klinik|krankenhaus/i, '🏥'],
-  [/tierarzt|tierärzt|tierklinik/i, '🐾'],
-  [/kita|kinderg|krippe|tagesmutter/i, '🧸'],
-  [/musik|klavier|gitarre|chor/i, '🎵'],
-  [/verein|trainer|sport|fußball|fussball|schwimm|tennis/i, '⚽'],
-  [/ämter|amt\b|rathaus|behörde|bürgerbüro|bürgerservice/i, '🏛️'],
-  [/handwerk|klempner|elektrik|heizung|schlüsseldienst|hausmeister|hausverwalt/i, '🔧'],
-];
-export function contactIcon(c: Pick<Contact, 'icon' | 'name' | 'kind'>): string {
-  if (c.icon) return c.icon;
-  return AUTO.find(([re]) => re.test(c.name))?.[1] ?? CONTACT_ICON[c.kind];
-}
+/** Obergrenze je Familie (Schutz vor Versehen); reicht auch für Vereine, Ämter, Handwerk … */
+export const MAX_CONTACTS = 150;
 
 /** Bundesweite Nummern als Vorschlag (Deutschland). Eigene Ärzte/Schule tragen Eltern selbst ein. */
 const preset = (kind: ContactKind, name: string, phone: string, note = '', website = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website, fullName: '' });

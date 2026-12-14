@@ -4,7 +4,8 @@
 // den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, hasDetails, type Contact } from '../../../shared/contacts';
+import { CONTACT_LABEL, CONTACT_PRESETS, detailName, hasDetails, type Contact } from '../../../shared/contacts';
+import { contactGlyph, KIND_GLYPH } from '../../../shared/contactGlyph';
 import { contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
@@ -15,8 +16,13 @@ import { ContactDetail } from './ContactDetail';
 import { ContactCats, ContactSearch } from './ContactFilters';
 import { ContactForm } from './ContactForm';
 import { ContactRow } from './ContactRow';
+import { GlyphIcon, GlyphTile } from './Glyph';
 
 const digits = (s: string) => s.replace(/\D/g, '');
+/** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
+const emptyText = (cat: ContactCat, query: string, canManage: boolean) =>
+  query ? `Nichts gefunden für „${query}“.`
+    : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -60,7 +66,7 @@ export function ContactsView() {
             <div className="contacts-bar" role="group" aria-label="Vorschläge">
               {presets.map((p) => (
                 <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
-                  <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
+                  <Plus size={16} /> <GlyphIcon glyph={contactGlyph(p)} size={16} /> <span>{p.name} <span className="ct-nobreak">({p.phone})</span></span>
                 </button>
               ))}
             </div>
@@ -72,7 +78,7 @@ export function ContactsView() {
           <div className="ct-sos">{page.sos.map(row)}</div>
         </section>
       )}
-      {page.total > 0 && (
+      {list.length > 0 && (
         <>
           <ContactCats page={page} onCat={pickCat} />
           <div className="ct-split">
@@ -80,11 +86,11 @@ export function ContactsView() {
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
-                  {page.cat === 'all' && <h3>{CONTACT_LABEL[kind]}</h3>}
+                  {page.cat === 'all' && <h3><GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]} <span className="ct-cnt">{items.length}</span></h3>}
                   {items.map(row)}
                 </section>
               ))}
-              {!page.groups.length && <p className="empty ct-none">Nichts gefunden für „{query.trim()}“.</p>}
+              {!page.groups.length && <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', canManage)}</p>}
             </nav>
             {wide && (
               <div className="ct-pane">
@@ -96,15 +102,12 @@ export function ContactsView() {
           </div>
         </>
       )}
-      {wide && page.total === 0 && shown && (
-        <div className="ct-pane solo"><ContactDetail c={shown} now={now} onEdit={canManage ? () => setEdit(shown) : undefined} /></div>
-      )}
       {!wide && sheetC && (
         <Modal title={detailName(sheetC)} onClose={() => setSheet(null)}>
           <ContactDetail c={sheetC} now={now} inSheet onEdit={canManage ? () => { setSheet(null); setEdit(sheetC); } : undefined} />
         </Modal>
       )}
-      {edit && <ContactForm contact={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
+      {edit && <ContactForm contact={edit === 'new' ? null : edit} kind={page.cat === 'all' ? undefined : page.cat} onClose={() => setEdit(null)} />}
     </div>
   );
 }

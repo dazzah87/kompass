@@ -54,6 +54,11 @@
 .hdr-title .sec { font-size: 0.55em; color: var(--muted); }
 .hdr-ctrl { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-md); }
 .hdr-ctrl.hdr-date { height: 40px; }
+/* iPad/Rechner: Ansichten ohne Kalender-Knöpfe zeigen nur das Datum – schmale Zeile dicht unter dem Titel, damit der Inhalt mehr Platz hat */
+@media (min-width: 761px) {
+  .hdr:has(.hdr-date) { row-gap: var(--space-xs); }
+  .hdr-ctrl.hdr-date { height: auto; line-height: var(--lh-snug); }
+}
 .hdr-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-sm); }
 .hdr-sep { width: 1px; height: 28px; background: var(--line-2); margin: 0 var(--space-xs); flex: none; }
 /* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – voll in Messing wie der Neu-Knopf und der Ring im Logo:

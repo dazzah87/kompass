@@ -1,5 +1,5 @@
 // Wichtige Nummern als Liste mit Details: Notfall mit Nummer, sonst „bis … offen“ + Pfeil, Details rechts (iPhone im Fenster);
-// Eltern pflegen direkt unter „Nummern“ (Sprechzeiten je Tag, Webseite, eigene Symbole), kein Anruf-Knopf; Wand-iPad nur lesen.
+// Eltern pflegen direkt unter „Nummern“ (Sprechzeiten je Tag, Webseite, Kategorie; Strich-Symbole automatisch statt Emojis), kein Anruf-Knopf; Wand-iPad nur lesen.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, trackFetches, fetchCount } from './helpers.ts';
 
 freshData();
@@ -22,13 +22,23 @@ test.describe('Nummern', () => {
       expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage').toBe(1);
       expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(0); // danach keine Vorschlagsleiste mehr
+      // Alle Kategorien stehen als Reiter da, auch leere; leerer Reiter sagt, wie man dort einträgt, und wählt die Kategorie im Formular vor
+      const cats = page.getByRole('group', { name: 'Kategorien' });
+      await expect(cats.getByRole('button')).toHaveCount(7); // Alle + 6 Kategorien
+      await cats.getByRole('button', { name: /Ämter 0/ }).click();
+      await expect(page.locator('.ct-none')).toHaveText('Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.');
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
+      await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute('aria-checked', 'true');
+      await page.keyboard.press('Escape');
+      await cats.getByRole('button', { name: /^Alle/ }).click();
       await adminApi('/contacts', { kind: 'emergency', name: 'Feuerwehr & Notarzt', phone: '112' });
       await adminApi('/contacts', { kind: 'emergency', name: 'Apotheken-Notdienst', phone: '0800 00 22833', note: 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', website: 'https://www.aponet.de/notdienstsuche' });
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
       const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
       await expect(apo).toContainText('0800 00 22833');
-      await expect(apo.locator('.ct-ico')).toHaveText('💊');
+      await expect(apo.locator('.ct-tile svg')).toHaveClass(/lucide-pill/);
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
       await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
@@ -36,8 +46,8 @@ test.describe('Nummern', () => {
       const sos = page.locator('.ct-group.emergency .ct-row');
       await expect(sos.first()).toContainText('Polizei');
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
-      await expect(sos.first().locator('.ct-ico')).toHaveText('🚓');
-      await expect(sos.nth(1).locator('.ct-ico')).toHaveText('🚒');
+      await expect(sos.first().locator('.ct-tile svg')).toHaveClass(/lucide-shield/);
+      await expect(sos.nth(1).locator('.ct-tile svg')).toHaveClass(/lucide-flame/);
       await expect(sos.first()).toContainText('110');
       // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
       await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
@@ -69,7 +79,7 @@ test.describe('Nummern', () => {
       await dlg.getByLabel('Telefonsprechstunde Montag 1. Ende').fill('13:00');
       await dlg.getByRole('button', { name: 'Montag für Di–Fr übernehmen' }).nth(1).click();
       await dlg.getByLabel('Adresse (optional)').fill('Musterstraße 1\n12345 Musterstadt');
-      await expect(dlg.getByRole('radio', { name: /^Auto/ })).toContainText('🦷'); // automatisch aus dem Namen
+      await expect(dlg.getByRole('radio', { name: /^Symbol/ })).toHaveCount(0); // kein Emoji-Wähler mehr, Symbol kommt automatisch
       await dlg.getByRole('button', { name: 'Speichern' }).click();
       await expect(dlg).toHaveCount(0);
 
@@ -96,13 +106,18 @@ test.describe('Nummern', () => {
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0); // kein Anruf-Knopf
       await page.screenshot({ path: 'test-results/nummern-ipad.png' });
 
-      // ändern über den Stift in den Details: eigenes Symbol wählen
+      // Details: Titel ohne Symbol, Kategorie darunter; Zeilen der Liste ohne eigenes Symbol (steht an der Kategorie)
+      await expect(pane.locator('.ct-head .ct-tile')).toHaveCount(0); // Titel der Details ohne Symbol
+      await expect(pane.locator('.ct-kind')).toHaveText('Gesundheit');
+      await expect(row.locator('.ct-tile')).toHaveCount(0);
+      await expect(page.locator('.ct-group.doctor h3')).toContainText('Gesundheit');
+      // ändern über den Stift in den Details
       await pane.getByRole('button', { name: 'Ändern' }).click();
       const edit = page.getByRole('dialog', { name: 'Nummer ändern' });
       await expect(edit.getByLabel('Sprechzeiten Freitag: Zusatz')).toHaveValue('nur Termin');
-      await edit.getByRole('radio', { name: 'Symbol 🏥' }).click();
+      await expect(edit.getByRole('radio', { name: /Gesundheit/ })).toHaveAttribute('aria-checked', 'true');
       await edit.getByRole('button', { name: 'Speichern' }).click();
-      await expect(row.locator('.ct-ico')).toHaveText('🏥');
+      await expect(edit).toHaveCount(0);
 
       // Eintrag ohne Details: Nummer steht in der Liste, Antippen öffnet direkt das Formular
       await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '030 19240' });
@@ -119,7 +134,7 @@ test.describe('Nummern', () => {
       await expect(row).toHaveCount(0);
       await page.getByRole('button', { name: 'Rückgängig' }).click();
       await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
-      await expect(row.locator('.ct-ico')).toHaveText('🏥');
+      await expect(row.locator('.ct-chev')).toHaveCount(1);
     });
 
     test('schmaleres iPad (1024 px): nichts lässt sich seitlich schieben, Kontaktkästen unter den Sprechzeiten', async ({ page }) => {
@@ -244,8 +259,8 @@ test.describe('Nummern', () => {
       const cats = page.getByRole('group', { name: 'Kategorien' });
       await expect(cats.getByRole('button', { name: /^Alle/ })).toHaveAttribute('aria-pressed', 'true');
       await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
-      await expect(page.locator('.ct-row', { hasText: 'Bürgeramt' }).locator('.ct-ico')).toHaveText('🏛️');
-      await expect(page.locator('.ct-row', { hasText: 'Trainer Fußball' }).locator('.ct-ico')).toHaveText('⚽');
+      await expect(page.locator('.ct-group.office h3 .ct-tile svg')).toHaveClass(/lucide-landmark/);
+      await expect(page.locator('.ct-group.club h3')).toContainText('Verein & Freizeit');
       await page.screenshot({ path: 'test-results/nummern-kategorien-ipad.png' });
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
@@ -286,6 +301,13 @@ test.describe('Nummern', () => {
       expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'iPhone: nichts seitlich (Reiter wischen nur in sich)').toBeLessThanOrEqual(IPHONE.width);
       await page.evaluate(() => document.querySelector('.contacts')!.scrollTo(0, 0));
       await page.screenshot({ path: 'test-results/nummern-kategorien-iphone.png' });
+      // Dunkel: Kategorie-Symbole bleiben erkennbar (hellere Tinte auf getönter Kachel)
+      await page.evaluate(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+      await page.setViewportSize(IPAD);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(page.locator('.ct-group.doctor h3 .ct-tile')).toBeVisible();
+      await page.screenshot({ path: 'test-results/nummern-kategorien-ipad-dunkel.png' });
     });
   });
 

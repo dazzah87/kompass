@@ -1,6 +1,6 @@
-# Bereich „HomeKit“: Radio, AirPlay und Plexamp
+# Bereich „Musik“: Player mit Radio, Plex und AirPlay
 
-„HomeKit“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **HomeKit**. Das Radio (rbb24 Inforadio,
+„Musik“ ist anfangs aus. Einschalten: Einstellungen → Funktionen → **Musik**. Das Radio (rbb24 Inforadio,
 radioeins, JAM FM, 94,3 rs2) spielt sofort auf dem Gerät, auf dem man es antippt – dafür braucht es keine Verbindung
 und keine Zugangsdaten.
 
@@ -11,21 +11,26 @@ diese Angaben nicht heran, deshalb fragt der Kompass-Rechner: Er öffnet den Str
 schließt ihn wieder (höchstens alle 20 s je Sender, nur solange irgendwo dieser Sender läuft). Sagt der Sender nichts
 (Wortbeiträge, Nachrichten) oder nur seinen Namen, bleibt die Zeile leer.
 
-## Plexamp
+## Ein Player: Bühne und Regal
 
-Unter dem Radio steht die Karte **Plexamp**, sobald Eltern den eigenen Plex-Server verbunden haben (Einstellungen → Funktionen
-→ Plexamp, nur bei eingeschaltetem HomeKit): Adresse (läuft Plex auf demselben Rechner wie Kompass, passt `http://127.0.0.1:32400`)
-und Plex-Schlüssel (X-Plex-Token: in Plex Web bei einem Album „…“ → „Informationen abrufen“ → „XML anzeigen“, dann steht er in
-der Adresse). Der Schlüssel liegt verschlüsselt in `data/db.json` und geht nie an die Geräte.
+Am iPad steht links die **Bühne**: großes Cover (beim Radio das Senderlogo), was läuft, ein Schild mit der Quelle („Radio“
+oder „Plex“), Zurück, Abspielen/Pause, Weiter, Stopp, Lautstärke und AirPlay. Der Hintergrund nimmt leicht die Farbe des
+Covers an. Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten · Listen und einer Suche. Am iPhone steht
+das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne als Fenster auf. Es spielt immer nur eine
+Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
+Cover und haben die Knöpfe.
 
-Die Karte zeigt, was auf dem Plex-Server gerade an Musik läuft: Cover, Titel, Interpret, Album und auf welchem Gerät, bei
-mehreren Geräten untereinander (spielende zuerst, höchstens drei). Gefragt wird alle 10 Sekunden, solange der Bereich offen ist;
-der Kompass-Rechner fragt Plex dabei höchstens alle 5 Sekunden. Zu sehen ist alles, was über diesen Plex-Server läuft, also auch
-Musik von Freigaben an Freunde.
+## Plex
 
-Gespielt wird in **Plexamp** selbst: „Plexamp öffnen“ (nur auf iPhone, iPad und Mac, nicht am Wand-iPad) öffnet die App, dort wählt man Musik und
-über AirPlay die Boxen. Fernsteuern (Pause, Weiter) kann Kompass Plexamp nicht, dafür gibt es keine offizielle Schnittstelle,
-und ein bestimmtes Album lässt sich über den Link nicht anspringen.
+Haben Eltern den eigenen Plex-Server verbunden (Einstellungen → Funktionen → Plex, nur bei eingeschaltetem Musik), spielt
+Kompass die Musik von dort selbst, Plexamp braucht es nicht. Verbinden: Adresse (läuft Plex auf demselben Rechner wie
+Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token: in Plex Web bei einem Album „…“ →
+„Informationen abrufen“ → „XML anzeigen“, dann steht er in der Adresse). Der Schlüssel liegt verschlüsselt in `data/db.json`
+und geht nie an die Geräte: Listen, Cover und die Musik selbst holt der Kompass-Rechner und reicht sie durch.
+
+Im Regal: Alben und Interpreten (nach Titel, höchstens 500), Wiedergabelisten, Suche ab zwei Buchstaben. Ein Tipp auf ein
+Album zeigt die Titel, ein Tipp auf einen Titel spielt ab dort weiter; „Alle abspielen“ oder „Zufällig“. Interpreten
+zeigen ihre Alben. Spielbar sind MP3, FLAC, AAC/ALAC, WAV und AIFF; andere Formate (z. B. OGG) stehen ausgegraut da.
 
 ## AirPlay
 

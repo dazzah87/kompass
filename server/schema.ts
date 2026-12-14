@@ -67,7 +67,7 @@ export interface Db {
   featureUse: FeatureUse;
   /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
   cookidoo: CookidooState;
-  /** Bereich „HomeKit“, Karte „Plexamp“: eigener Plex-Server (Schlüssel verschlüsselt, server/plex/seal.ts) oder null */
+  /** Bereich „Musik“, Karte „Plexamp“: eigener Plex-Server (Schlüssel verschlüsselt, server/plex/seal.ts) oder null */
   plex: PlexLink | null;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;

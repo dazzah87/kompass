@@ -1,18 +1,27 @@
-// Radio auf diesem Gerät (ein <audio> für die ganze App: läuft weiter, wenn man den Bereich wechselt).
-// iPad/iPhone: Lautstärke lässt sich nicht per Seite ändern (nur mit den Tasten am Gerät) – `volumeWorks` sagt das der Karte.
+// Ein Player für den Bereich „Musik“ (ein <audio> für die ganze App: läuft weiter, wenn man den Bereich wechselt).
+// Quellen: Radio (ein Sender) oder Plex (eine Warteschlange von Titeln, spielt von selbst weiter). Startet die eine, endet die andere.
+// iPad/iPhone: Lautstärke lässt sich nicht per Seite ändern (nur mit den Tasten am Gerät) – `volumeWorks` sagt das der Bühne.
 // AirPlay: nur Safari kennt die Boxen-Auswahl (webkitShowPlaybackTargetPicker); `airplay` sagt, ob es sie gibt (dann immer
-// zeigen – Safari meldet gefundene Boxen für ein Radio ohne Seite nicht verlässlich), `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false, Knopf bleibt weg.
-import { stationById, type StationId } from '../../shared/home';
+// zeigen – Safari meldet gefundene Boxen nicht verlässlich), `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false.
+import { STATIONS, stationById, type StationId } from '../../shared/home';
+import type { PlexTrack } from '../../shared/plex';
 
-export interface RadioState { stationId: StationId | null; playing: boolean; volume: number; volumeWorks: boolean; error: boolean; airplay: boolean; wireless: boolean }
+export type Source = 'radio' | 'plex';
+export interface RadioState {
+  source: Source | null; stationId: StationId | null; queue: PlexTrack[]; index: number;
+  playing: boolean; volume: number; volumeWorks: boolean; error: boolean; airplay: boolean; wireless: boolean;
+}
 type AudioLike = Pick<HTMLAudioElement, 'src' | 'volume' | 'play' | 'pause' | 'removeAttribute' | 'load' | 'addEventListener' | 'setAttribute'> & {
   /** nur Safari */ webkitShowPlaybackTargetPicker?: () => void;
   /** nur Safari */ webkitCurrentPlaybackTargetIsWireless?: boolean;
 };
 
+export const streamUrl = (trackId: string) => `/api/home/plex/stream/${encodeURIComponent(trackId)}`;
+const EMPTY = { source: null, stationId: null, queue: [] as PlexTrack[], index: 0 };
+
 export function createRadio(make: () => AudioLike) {
   let audio: AudioLike | null = null;
-  let state: RadioState = { stationId: null, playing: false, volume: 50, volumeWorks: true, error: false, airplay: false, wireless: false };
+  let state: RadioState = { ...EMPTY, playing: false, volume: 50, volumeWorks: true, error: false, airplay: false, wireless: false };
   const subs = new Set<() => void>();
   const set = (patch: Partial<RadioState>) => { state = { ...state, ...patch }; subs.forEach((f) => f()); };
   const el = () => {
@@ -21,7 +30,9 @@ export function createRadio(make: () => AudioLike) {
     audio.volume = 0.5;
     // iOS lässt volume auf 1 stehen ⇒ Regler ausblenden
     set({ volumeWorks: Math.abs(audio.volume - 0.5) < 0.01 });
-    audio.addEventListener('error', () => { if (state.stationId) set({ playing: false, error: true }); });
+    audio.addEventListener('error', () => { if (state.source) set({ playing: false, error: true }); });
+    // Titel zu Ende ⇒ nächster; am Ende der Warteschlange anhalten
+    audio.addEventListener('ended', () => { if (state.source === 'plex') { if (state.index + 1 < state.queue.length) api.next(); else set({ playing: false }); } });
     if (typeof audio.webkitShowPlaybackTargetPicker === 'function') {
       const a = audio;
       a.setAttribute('x-webkit-airplay', 'allow');
@@ -30,24 +41,52 @@ export function createRadio(make: () => AudioLike) {
     }
     return audio;
   };
-  return {
+  /** Adresse setzen und abspielen (muss aus einem Tippen kommen: Safari spielt sonst nichts ab) */
+  const start = (src: string, patch: Partial<RadioState>) => {
+    const a = el();
+    if (a.src !== src && !a.src.endsWith(src)) a.src = src;
+    set({ ...patch, playing: true, error: false });
+    a.play().catch(() => set({ playing: false, error: true }));
+  };
+  const playAt = (queue: PlexTrack[], index: number) => {
+    const t = queue[index];
+    if (t) start(streamUrl(t.id), { source: 'plex', stationId: null, queue, index });
+  };
+  const api = {
     get: () => state,
     subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
-    /** Sender starten (muss aus einem Tippen kommen: Safari spielt sonst nichts ab) */
+    /** Sender starten */
     play(id: StationId) {
       const s = stationById(id);
-      if (!s) return;
-      const a = el();
-      if (state.stationId !== id || !a.src) a.src = s.stream;
-      set({ stationId: id, playing: true, error: false });
-      a.play().catch(() => set({ playing: false, error: true }));
+      if (s) start(s.stream, { source: 'radio', stationId: id, queue: [], index: 0 });
     },
-    resume() { if (state.stationId) this.play(state.stationId); },
+    /** Plex: Titel ab `index` abspielen (nicht abspielbare Formate werden übersprungen) */
+    playTracks(tracks: PlexTrack[], index = 0) {
+      const queue = tracks.filter((t) => t.playable);
+      const from = tracks[index];
+      playAt(queue, Math.max(0, from ? queue.indexOf(from) : 0));
+    },
+    resume() {
+      if (state.source === 'radio' && state.stationId) api.play(state.stationId);
+      else if (state.source === 'plex') { set({ playing: true, error: false }); el().play().catch(() => set({ playing: false, error: true })); }
+    },
     pause() { audio?.pause(); set({ playing: false }); },
-    /** Stopp: Verbindung zum Stream schließen (sonst lädt das Gerät weiter) */
+    /** Stopp: Verbindung schließen (sonst lädt das Gerät weiter) */
     stop() {
       if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
-      set({ stationId: null, playing: false, error: false });
+      set({ ...EMPTY, playing: false, error: false });
+    },
+    /** Radio: nächster Sender der Liste; Plex: nächster Titel */
+    next() {
+      if (state.source === 'plex') { if (state.index + 1 < state.queue.length) playAt(state.queue, state.index + 1); return; }
+      const i = STATIONS.findIndex((s) => s.id === state.stationId);
+      api.play(STATIONS[(i + 1) % STATIONS.length]!.id);
+    },
+    /** Radio: voriger Sender; Plex: voriger Titel (beim ersten: von vorn) */
+    prev() {
+      if (state.source === 'plex') { playAt(state.queue, Math.max(0, state.index - 1)); return; }
+      const i = STATIONS.findIndex((s) => s.id === state.stationId);
+      api.play(STATIONS[(i - 1 + STATIONS.length) % STATIONS.length]!.id);
     },
     /** Boxen suchen lassen (Safari meldet erst dann, ob AirPlay-Boxen da sind) */
     watchTargets() { el(); },
@@ -55,6 +94,7 @@ export function createRadio(make: () => AudioLike) {
     pickTarget() { el().webkitShowPlaybackTargetPicker?.(); },
     setVolume(v: number) { const vol = Math.max(0, Math.min(100, Math.round(v))); el().volume = vol / 100; set({ volume: vol }); },
   };
+  return api;
 }
 
 export const radio = createRadio(() => new Audio());

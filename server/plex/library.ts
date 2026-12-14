@@ -1,0 +1,113 @@
+// Plex-Musik für Kompass: Alben, Interpreten, Wiedergabelisten, Suche und Cover – alles über den Kompass-Rechner,
+// damit der Schlüssel nie die Geräte erreicht. Bild- und Dateipfade kommen nur aus vorherigen Plex-Antworten (Merklisten).
+import { isPlexId, type PlexFound, type PlexItem, type PlexKind, type PlexOpen } from '../../shared/plex.ts';
+import { musicSection, parseItems, parseSearch, parseTracks, type Parsed } from '../../shared/plexParse.ts';
+import type { PlexLink } from '../schema.ts';
+import { getDb } from '../store.ts';
+import { PlexError, plexFetch, plexJson, readCapped } from './client.ts';
+
+const MAX_IMAGE = 2 * 1024 * 1024;
+const COVER_MS = 30 * 60_000;
+/** Merklisten begrenzen (eine große Bibliothek hat Tausende Alben) */
+const KEEP = 5000;
+const COVER_KEEP = 300;
+
+const thumbs = new Map<string, string>();
+const parts = new Map<string, string>();
+const covers = new Map<string, { at: number; data: Buffer; type: string }>();
+let section: { link: PlexLink; key: string } | null = null;
+
+const remember = <V>(m: Map<string, V>, k: string, v: V, max: number) => {
+  m.delete(k);
+  m.set(k, v);
+  while (m.size > max) m.delete(m.keys().next().value!);
+};
+const keep = (p: Parsed) => {
+  for (const [k, v] of p.thumbs) remember(thumbs, k, v, KEEP);
+  for (const [k, v] of p.parts) remember(parts, k, v, KEEP);
+};
+
+export function plexLink(): PlexLink {
+  const link = getDb().plex;
+  if (!link) throw new PlexError('Plex ist nicht verbunden');
+  return link;
+}
+
+/** Musikbibliothek suchen (auch zum Prüfen beim Verbinden) */
+export async function findSection(link: PlexLink): Promise<string> {
+  if (section?.link === link) return section.key;
+  const key = musicSection(await plexJson(link, '/library/sections'));
+  if (!key) throw new PlexError('Keine Musikbibliothek auf dem Plex-Server gefunden');
+  section = { link, key };
+  return key;
+}
+
+const PAGE = 'X-Plex-Container-Start=0&X-Plex-Container-Size=500';
+
+export async function browse(kind: PlexKind): Promise<PlexItem[]> {
+  const link = plexLink();
+  const path = kind === 'playlist' ? `/playlists?playlistType=audio&${PAGE}`
+    : `/library/sections/${await findSection(link)}/all?type=${kind === 'album' ? 9 : 8}&sort=titleSort&${PAGE}`;
+  const r = parseItems(await plexJson(link, path));
+  keep(r);
+  return r.items;
+}
+
+export async function open(kind: PlexKind, id: string): Promise<PlexOpen> {
+  if (!isPlexId(id)) throw new PlexError('Bei Plex nicht gefunden');
+  const link = plexLink();
+  const base = kind === 'playlist' ? `/playlists/${id}` : `/library/metadata/${id}`;
+  const head = parseItems(await plexJson(link, base));
+  const item = head.items.find((i) => i.kind === kind && i.id === id);
+  if (!item) throw new PlexError('Bei Plex nicht gefunden');
+  keep(head);
+  const body = await plexJson(link, kind === 'playlist' ? `${base}/items?${PAGE}` : `${base}/children`);
+  if (kind === 'artist') { const r = parseItems(body); keep(r); return { item, albums: r.items, tracks: [] }; }
+  const r = parseTracks(body);
+  keep(r);
+  return { item, albums: [], tracks: r.tracks };
+}
+
+export async function search(q: string): Promise<PlexFound> {
+  const link = plexLink();
+  const qs = new URLSearchParams({ query: q, limit: '12', sectionId: await findSection(link) });
+  const r = parseSearch(await plexJson(link, `/hubs/search?${qs}`));
+  keep(r);
+  return { items: r.items, tracks: r.tracks };
+}
+
+/** Dateipfad eines Titels: aus einer früheren Liste, sonst einmal bei Plex nachsehen */
+export async function partOf(link: PlexLink, id: string): Promise<string | null> {
+  if (!isPlexId(id)) return null;
+  const known = parts.get(id);
+  if (known) return known;
+  const r = parseTracks(await plexJson(link, `/library/metadata/${id}`));
+  keep(r);
+  return parts.get(id) ?? null;
+}
+
+/** Cover (über Plex verkleinert, eine Weile im Speicher) – nur Bilder aus vorherigen Antworten */
+export async function cover(key: string): Promise<{ data: Buffer; type: string } | null> {
+  const link = getDb().plex;
+  const thumb = thumbs.get(key);
+  if (!link || !thumb) return null;
+  const hit = covers.get(key);
+  if (hit && Date.now() - hit.at < COVER_MS) return hit;
+  try {
+    const q = new URLSearchParams({ width: '300', height: '300', minSize: '1', upscale: '1', url: thumb });
+    const res = await plexFetch(link, `/photo/:/transcode?${q}`, { accept: 'image/*' });
+    const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim();
+    if (!/^image\/(jpeg|png|webp)$/.test(type)) { void res.body?.cancel(); return null; }
+    const data = await readCapped(res, MAX_IMAGE);
+    if (!data.length || getDb().plex !== link) return null;
+    const img = { at: Date.now(), data, type };
+    remember(covers, key, img, COVER_KEEP);
+    return img;
+  } catch (e) {
+    if (!(e instanceof PlexError)) console.warn('[plex] Cover', (e as Error).message);
+    return null;
+  }
+}
+
+/** Nach Verbinden/Trennen: nichts vom alten Server weiterverwenden */
+export function resetPlex() { thumbs.clear(); parts.clear(); covers.clear(); section = null; }

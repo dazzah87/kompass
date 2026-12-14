@@ -1,5 +1,5 @@
-// Einstellungen → Funktionen, Karte „Plexamp“ (nur Eltern, nur mit eingeschaltetem HomeKit): eigenen Plex-Server verbinden,
-// damit der Bereich „HomeKit“ zeigt, was in Plexamp läuft. Der Schlüssel bleibt verschlüsselt auf dem Kompass-Rechner.
+// Einstellungen → Funktionen, Karte „Plex“ (nur Eltern, nur mit eingeschaltetem Musik): eigenen Plex-Server verbinden,
+// damit der Player im Bereich „Musik“ Alben, Interpreten und Listen spielt. Der Schlüssel bleibt verschlüsselt auf dem Kompass-Rechner.
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PLEX_DEFAULT_URL, type PlexStatus } from '../../../shared/plex';
@@ -43,7 +43,7 @@ export function PlexSettings() {
   if (!canManage) return null;
   const s = st.data;
   return (
-    <Card id="plex-settings" title="Plexamp" hint="Der Bereich „HomeKit“ zeigt, was gerade in Plexamp läuft, mit Cover und Gerät, und öffnet die App. Gespielt wird in Plexamp selbst, auch per AirPlay.">
+    <Card id="plex-settings" title="Plex" hint="Der Player im Bereich „Musik“ spielt dann eure Musik vom Plex-Server: Alben, Interpreten, Wiedergabelisten und Suche, im Browser oder per AirPlay auf Boxen. Plexamp braucht es dafür nicht.">
       <SetRow title="Plex-Server" hint={!s ? undefined : s.connected ? `Verbunden mit ${s.url}` : 'Nicht verbunden'}>
         {!s ? null
           : !s.connected ? !form && <button type="button" className="btn sm" onClick={() => setForm(true)}>Verbinden</button>

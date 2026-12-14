@@ -75,13 +75,17 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | POST | `/pin/lock` | alle | Eltern-Modus sofort beenden |
 | GET | `/contacts` | alle | Wichtige Nummern `[{kind, name, phone, note, memberIds, hours, address, icon, openHours, phoneHours, website, fullName}]` |
 | POST/PATCH/DELETE | `/contacts[/:id]` | Eltern | `kind`: `emergency`/`doctor`/`school`/`other`; Nummer nur Ziffern, Leerzeichen, `+ / - ( )`; `hours` (Sprechzeiten, ≤ 300 Zeichen) und `address` (≤ 160) mehrzeilig; `icon`: `''` (automatisch) oder ein Symbol aus `CONTACT_ICONS`; `openHours`/`phoneHours`: `[]` oder 7 Tage (Mo–So) `{slots: [["08:00","12:00"]], note}` mit höchstens 2 Zeiten je Tag (`shared/contactHours.ts`); `website`: nur http(s); `fullName`: ausführlicher Name für die Details (≤ 120, leer = `name`) |
-| GET | `/home/logo/:id` | alle | Bereich „HomeKit“ (nur, wenn eingeschaltet, sonst 404): Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
+| GET | `/home/logo/:id` | alle | Bereich „Musik“ (nur, wenn eingeschaltet, sonst 404): Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
 | GET | `/home/onair/:id` | alle | „Läuft gerade“ beim Sender: `{artist, title}` (aus den Angaben im Stream, 20 s zwischengespeichert; beides `null` = keine Angabe) |
-| GET | `/home/plex` | alle | Karte „Plexamp“: `{configured, now, error}` – `now`: was auf dem eigenen Plex-Server gerade läuft (nur Musik, höchstens 3, spielende zuerst: `{key, title, artist, album, player, playing, cover}`), 5 s zwischengespeichert; `error` = kurzer Text, wenn Plex nicht erreichbar oder der Schlüssel falsch ist |
-| GET | `/home/plex/cover/:key` | alle | Cover zu `cover` aus `GET /home/plex` (nur Bilder der gerade angezeigten Stücke, über den Plex-Server verkleinert) |
+| GET | `/home/plex` | alle | Plex-Musik: `{configured}` – ob Eltern einen Plex-Server verbunden haben (sonst nur Radio) |
+| GET | `/home/plex/browse/:kind` | alle | Kacheln `{items}` je Reiter (`album`, `artist`, `playlist`; höchstens 500, nach Titel): `{kind, id, title, sub, cover}` |
+| GET | `/home/plex/open/:kind/:id` | alle | Geöffnete Kachel `{item, albums, tracks}`: Interpret ⇒ seine Alben, Album/Liste ⇒ Titel `{id, title, artist, album, duration, cover, playable}` |
+| GET | `/home/plex/search?q=` | alle | Suche ab 2 Zeichen: `{items, tracks}` (Interpreten, Alben, Listen, Titel) |
+| GET | `/home/plex/cover/:key` | alle | Cover zu `cover` aus den Antworten oben (über den Plex-Server verkleinert, zwischengespeichert; unbekannter Schlüssel ⇒ 404) |
+| GET | `/home/plex/stream/:id` | alle | Musik eines Titels, vom Plex-Server durchgereicht (mit `Range` für Spulen und AirPlay; nur MP3, FLAC, AAC/ALAC, WAV, AIFF) |
 | GET | `/plex` | Eltern | Verbindung zum Plex-Server: `{connected, url}` – nie der Schlüssel |
-| POST | `/plex/connect` `{url, token}` | Eltern | Plex verbinden: Adresse (`http(s)://host:port`) und X-Plex-Token werden erst beim Plex-Server geprüft (400 = nicht erreichbar oder Schlüssel falsch), dann gespeichert (Schlüssel verschlüsselt, `server/plex/seal.ts`); Antwort wie `GET /plex` |
-| DELETE | `/plex` | Eltern | Plex trennen: Adresse und Schlüssel weg, die Karte verschwindet |
+| POST | `/plex/connect` `{url, token}` | Eltern | Plex verbinden: Adresse (`http(s)://host:port`) und X-Plex-Token werden erst beim Plex-Server geprüft (400 = nicht erreichbar, Schlüssel falsch oder keine Musikbibliothek), dann gespeichert (Schlüssel verschlüsselt, `server/plex/seal.ts`); Antwort wie `GET /plex` |
+| DELETE | `/plex` | Eltern | Plex trennen: Adresse und Schlüssel weg, im Player bleibt nur das Radio |
 | GET | `/cookidoo` | Eltern | Einkaufsliste ⇄ Cookidoo: `{connected, email, lastSync, error, reconnect}` (`reconnect`: Anmeldung abgelaufen, Abgleich ruht bis zum neuen Verbinden) |
 | GET | `/cookidoo/badge` | alle | Schild „Cookidoo-Sync“ über der Einkaufsliste: `{state}` = `off` (nicht verbunden oder Einkauf aus), `on`, `paused` (Anmeldung abgelaufen oder seit 30 Min. kein Abgleich) – ohne Konto und Fehlertext |
 | POST | `/cookidoo/connect` `{email, password}` | Eltern | Mit dem Cookidoo-Konto verbinden (inoffiziell wie die Cookidoo-App, `server/cookidoo/login.ts`); gespeichert werden nur die Tokens (verschlüsselt), nie das Passwort. Danach sofort ein Abgleich, Antwort wie `GET /cookidoo` (400 = Anmeldung abgelehnt) |

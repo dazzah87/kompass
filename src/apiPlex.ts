@@ -1,8 +1,12 @@
-// API-Ergänzung: HomeKit-Karte „Plexamp“ (server/routes/plex.ts, Anschluss src/apiClient.ts – Typen kommen aus dem Server).
+// API-Ergänzung: Plex-Musik im Bereich „Musik“ (server/routes/plex.ts, Anschluss src/apiClient.ts – Typen kommen aus dem Server).
+import type { PlexKind } from '../shared/plex';
 import { client, ok } from './apiClient';
 
 export const plexApi = {
   home: () => ok(client.home.plex.$get()),
+  browse: (kind: PlexKind) => ok(client.home.plex.browse[':kind'].$get({ param: { kind } })),
+  open: (kind: PlexKind, id: string) => ok(client.home.plex.open[':kind'][':id'].$get({ param: { kind, id } })),
+  search: (q: string) => ok(client.home.plex.search.$get({ query: { q } })),
   status: () => ok(client.plex.$get()),
   connect: (url: string, token: string) => ok(client.plex.connect.$post({ json: { url, token } })),
   disconnect: () => ok(client.plex.$delete()),

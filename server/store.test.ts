@@ -463,7 +463,7 @@ describe('migrate v20 -> v21', () => {
     expect(db.todos.filter((t) => t.list === 'shopping').map((t) => t.title)).toEqual(['Milch', 'Brot']);
   });
 
-  it('v61 → 62: Sonos und Home Connect entfernt – gespeicherte Verbindungen samt Tokens weg, HomeKit-Schalter bleibt', () => {
+  it('v61 → 62: Sonos und Home Connect entfernt – gespeicherte Verbindungen samt Tokens weg, Musik-Schalter bleibt', () => {
     const old = { ...seed(), version: 61, home: { sonos: { token: 'x' }, homeconnect: null } } as Record<string, unknown>;
     (old.settings as { features: Record<string, unknown> }).features.home = true;
     const db = migrate(old);

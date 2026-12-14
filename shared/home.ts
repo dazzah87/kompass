@@ -1,4 +1,4 @@
-// Bereich „HomeKit“: Radiosender – Typen und reine Logik für App und Server.
+// Bereich „Musik“: Radiosender – Typen und reine Logik für App und Server.
 
 /** Sender für den Schnellstart. Streams: offizielle Adressen der Sender (https, MP3 – spielt im Browser, per AirPlay auch auf Boxen).
  *  `site`: Startseite, von der der Kompass-Rechner das Logo holt (server/home/logos.ts). */

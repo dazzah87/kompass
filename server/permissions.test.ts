@@ -97,18 +97,22 @@ const ROUTES: Record<string, Level> = {
   'POST /api/pin/reset-lock': 'manage', // Sperre nach Fehlversuchen heben nur Eltern (am eigenen Gerät)
   'POST /api/pin/lock': 'any',
   'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
-  'GET /api/home/logo/:id': 'any', // Bereich „HomeKit“ – nur, wenn eingeschaltet (sonst 404)
+  'GET /api/home/logo/:id': 'any', // Bereich „Musik“ – nur, wenn eingeschaltet (sonst 404)
   'GET /api/home/onair/:id': 'any',
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
   'GET /api/cookidoo/badge': 'any', // nur Zustand fürs Schild über der Einkaufsliste, ohne Konto/Fehlertext
   'POST /api/cookidoo/connect': 'manage',
   'POST /api/cookidoo/sync': 'manage',
   'DELETE /api/cookidoo': 'manage',
-  'GET /api/plex': 'manage', // Plexamp-Karte: Verbindung zum Plex-Server nur Eltern, nie der Schlüssel
+  'GET /api/plex': 'manage', // Plex-Musik: Verbindung zum Plex-Server nur Eltern, nie der Schlüssel
   'POST /api/plex/connect': 'manage',
   'DELETE /api/plex': 'manage',
-  'GET /api/home/plex': 'any', // was in Plexamp läuft – wie das Radio für alle (nur mit HomeKit)
+  'GET /api/home/plex': 'any', // Plex-Musik wie das Radio für alle (nur mit Musik)
+  'GET /api/home/plex/browse/:kind': 'any',
+  'GET /api/home/plex/open/:kind/:id': 'any',
+  'GET /api/home/plex/search': 'any',
   'GET /api/home/plex/cover/:key': 'any',
+  'GET /api/home/plex/stream/:id': 'any',
   'GET /api/contacts': 'any',
   'POST /api/contacts': 'manage',
   'PATCH /api/contacts/:id': 'manage',

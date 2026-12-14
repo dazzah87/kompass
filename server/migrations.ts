@@ -156,7 +156,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Familienfotos im Ruhemodus (settings.display.photos, normalizeSettings: aus, keine Fotos; Dateien data/photos/album-*).
   // Nichts umzustellen – die höhere Version schützt den Rückweg (eine ältere Version würde die Fotoliste still verwerfen).
   56: () => {},
-  // Bereich „Home“ (heute „HomeKit“): Schalter settings.features.home (normalizeSettings, Standard aus); die damaligen
+  // Bereich „Home“ (heute „Musik“): Schalter settings.features.home (normalizeSettings, Standard aus); die damaligen
   // Verbindungen zu Sonos/Home Connect (db.home) entfernt Schritt 61
   57: () => {},
   // Bereiche in der Leiste sortierbar (settings.navOrder, normalizeSettings: Standard-Reihenfolge wie bisher).
@@ -174,7 +174,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Einkaufsliste ⇄ Cookidoo: Verbindung db.cookidoo (unten leer angelegt) und Todo.cookidoo (optional). Die höhere
   // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
   60: () => {},
-  // Sonos und Home Connect wieder entfernt (HomeKit = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
+  // Sonos und Home Connect wieder entfernt (Musik = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
   61: (db) => { delete (db as unknown as Record<string, unknown>).home; },
   // Apotheken-Notdienst fest unter Notfall: Wer schon Nummern hat, sieht keine Vorschläge mehr – darum einmalig eintragen
   // (wie der Vorschlag, mit Webseite der Notdienstsuche). Nicht bei leerer Liste (dort stehen die Vorschläge samt 110/112),
@@ -187,7 +187,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     if (list.some((c) => ['08000022833', '22833'].includes(digits(c?.phone)))) return;
     list.push({ id: `ct-${uid()}`, ...apo });
   },
-  // HomeKit-Karte „Plexamp“: Verbindung db.plex (unten leer angelegt). Die höhere Version schützt den Rückweg
+  // Musik-Karte „Plexamp“: Verbindung db.plex (unten leer angelegt). Die höhere Version schützt den Rückweg
   // (eine ältere Version würde den Schlüssel beim Speichern still verwerfen).
   63: () => {},
 };

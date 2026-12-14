@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appText, deviceLabel, deviceState, localBackupStale } from './systemStatus';
+import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale } from './systemStatus';
 import { appTag, fromTag } from './version';
 
 const server = { version: '0.3.0', commit: '7a15a02', date: '2026-12-08T07:00:00Z' };
@@ -35,5 +35,14 @@ describe('Zustand: Version je Gerät', () => {
     expect(localBackupStale('2026-12-08T03:00:00Z', now)).toBe(false);
     expect(localBackupStale('2026-12-05T03:00:00Z', now)).toBe(true);
     expect(localBackupStale(null, now)).toBe(true);
+  });
+});
+
+describe('Zustand: als App und Erinnerungen je Gerät', () => {
+  it('nennt, was bekannt ist, und lässt Unbekanntes weg', () => {
+    expect(deviceExtras({ installed: true, push: true })).toBe('als App · Erinnerungen an');
+    expect(deviceExtras({ installed: false, push: false })).toBe('im Browser');
+    expect(deviceExtras({ installed: null, push: true })).toBe('Erinnerungen an');
+    expect(deviceExtras({ installed: null, push: false })).toBe('');
   });
 });

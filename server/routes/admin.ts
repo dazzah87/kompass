@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
+import { jobList } from '../jobs.ts';
 import { today } from '../config.ts';
 import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
@@ -17,8 +18,12 @@ import { DEFAULT_REMINDERS } from '../../shared/reminders.ts';
 const ROLES: Role[] = ['admin', 'member', 'display'];
 /** Eingaben eines Logins – Rolle und Passwort gehen unverändert an die genaue Prüfung (klare Fehlermeldung) */
 const UserIn = {
-  username: f.string(), displayName: f.string(), role: f.nested<Role>(), password: f.nested<string>(),
-  memberId: f.ref(), createPerson: f.boolean(),
+  username: f.string(),
+  displayName: f.string(),
+  role: f.nested<Role>(),
+  password: f.nested<string>(),
+  memberId: f.ref(),
+  createPerson: f.boolean(),
 };
 
 const adminCount = () => getDb().users.filter((u) => u.role === 'admin').length;
@@ -42,8 +47,16 @@ export const adminRoutes = new Hono<Env>()
       memberId = createMember(displayName).id;
     }
     const user = {
-      id: uid(), username, displayName, role: b.role, memberId,
-      createdAt: nowIso(), lastLoginAt: null, onboardedAt: null, passwordHash: await hashPassword(b.password), reminders: { ...DEFAULT_REMINDERS },
+      id: uid(),
+      username,
+      displayName,
+      role: b.role,
+      memberId,
+      createdAt: nowIso(),
+      lastLoginAt: null,
+      onboardedAt: null,
+      passwordHash: await hashPassword(b.password),
+      reminders: { ...DEFAULT_REMINDERS },
     };
     getDb().users.push(user);
     save('users', 'members');
@@ -55,7 +68,8 @@ export const adminRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     // erst alles prüfen, dann schreiben: sonst blieben Teil-Änderungen (z. B. Rolle) trotz Fehlermeldung im Speicher
     const target = 'memberId' in b ? memberRef(b.memberId) : user.memberId;
-    if ('memberId' in b && target && getDb().users.some((u) => u.id !== user.id && u.memberId === target)) return bad(c, 'Diese Person hat schon ein Login');
+    if ('memberId' in b && target && getDb().users.some((u) => u.id !== user.id && u.memberId === target))
+      return bad(c, 'Diese Person hat schon ein Login');
     if (b.role !== undefined) {
       if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
       if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
@@ -97,13 +111,22 @@ export const adminRoutes = new Hono<Env>()
   })
   /** Stand der Sicherung am zweiten Ort (für Hinweis und Einstellungen → Verwaltung) */
   .get('/admin/backup', adminOnly, (c) => c.json(backupStatus()))
-  /** Zustand (Einstellungen → Verwaltung): letzte tägliche Sicherung, angemeldete Geräte mit App-Stand */
-  .get('/admin/status', adminOnly, (c) => c.json({ localBackupAt: latestBackupAt(DATA_DIR), devices: deviceList(c.get('session').id) } satisfies SystemStatus))
+  /** Zustand (Einstellungen → Verwaltung): letzte tägliche Sicherung, Hintergrundaufgaben, angemeldete Geräte mit App-Stand */
+  .get('/admin/status', adminOnly, (c) =>
+    c.json({ localBackupAt: latestBackupAt(DATA_DIR), devices: deviceList(c.get('session').id), jobs: jobList() } satisfies SystemStatus),
+  )
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {
     // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
     const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, parentPin: _pin, ...rest } = getDb();
     c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${today()}.json"`);
     // Zugangsdaten verbundener Konten werden nie exportiert
-    return c.json({ ...rest, version: DB_VERSION, appVersion: APP_VERSION, users: users.map(publicUser), accounts: accounts.map(({ secret: _x, ...a }) => a), exportedAt: nowIso() });
+    return c.json({
+      ...rest,
+      version: DB_VERSION,
+      appVersion: APP_VERSION,
+      users: users.map(publicUser),
+      accounts: accounts.map(({ secret: _x, ...a }) => a),
+      exportedAt: nowIso(),
+    });
   });

@@ -2,7 +2,20 @@
 import { createECDH, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, erweitert, adminApi, auth, IPAD, IPHONE, freshData, noon, trackFetches, fetchCount, withProblems } from './helpers.ts';
+import {
+  test,
+  expect,
+  erweitert,
+  adminApi,
+  auth,
+  IPAD,
+  IPHONE,
+  freshData,
+  noon,
+  trackFetches,
+  fetchCount,
+  withProblems,
+} from './helpers.ts';
 import { backupProblem, findProblems, type BackupStatus } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
@@ -24,7 +37,9 @@ test.describe('Einstellungen', () => {
     await expect(page).toHaveURL(/#\/settings$/);
     await expect(gear).toHaveAttribute('aria-pressed', 'true');
     // sichtbar „hier bist du“: Knopffarbe wie die gewählte Ansicht; Datum fehlt in den Einstellungen
-    expect(await gear.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await page.locator('.hdr-right button[aria-label="Suche"]').evaluate((el) => getComputedStyle(el).backgroundColor));
+    expect(await gear.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
+      await page.locator('.hdr-right button[aria-label="Suche"]').evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
     await expect(page.locator('.hdr-date')).toHaveCount(0);
     await gear.click();
     await expect(page).toHaveURL(/#\/chores$/);
@@ -64,7 +79,9 @@ test.describe('Einstellungen', () => {
     else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)
   });
 
-  test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({ page }) => {
+  test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tabs .tab').first()).toBeVisible();
@@ -78,11 +95,19 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.pane .card h2')).toHaveText(['Familienname', 'Familie', 'Farbe für „Alle“']);
     await expect(page.getByRole('button', { name: /Kalender verbinden/ })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
-    await expect(page.locator('.pane .card h2')).toHaveText(['Kalender verbinden', 'Kalender für die ganze Familie', 'Darstellung', 'Feiertage & Schulferien']);
-    await expect(page.getByRole('region', { name: 'Kalender von Nutzer 1' }).getByRole('button', { name: /Kalender verbinden/ })).toBeVisible();
+    await expect(page.locator('.pane .card h2')).toHaveText([
+      'Kalender verbinden',
+      'Kalender für die ganze Familie',
+      'Darstellung',
+      'Feiertage & Schulferien',
+    ]);
+    await expect(
+      page.getByRole('region', { name: 'Kalender von Nutzer 1' }).getByRole('button', { name: /Kalender verbinden/ }),
+    ).toBeVisible();
     // „Kinder“: Mein Tag (Unteroptionen nur, wenn an), Wand-iPad mit PIN, Stundenpläne – an einem Ort
     await page.locator('.tab', { hasText: 'Kinder' }).click();
-    for (const h of ['„Mein Tag“', 'Wand-iPad (Kinder)', 'Stundenplan']) await expect(page.locator('.card h2', { hasText: h })).toBeVisible();
+    for (const h of ['„Mein Tag“', 'Wand-iPad (Kinder)', 'Stundenplan'])
+      await expect(page.locator('.card h2', { hasText: h })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Stufen' })).toBeVisible();
     await page.getByRole('switch', { name: 'Mein Tag' }).click();
     await expect(page.getByRole('switch', { name: 'Stufen' })).toHaveCount(0);
@@ -93,7 +118,10 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.pane .card h2')).toHaveText(['Funktionen', 'Wetter']);
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toHaveCount(0);
     await expect(page.locator('.card', { hasText: 'Funktionen' }).getByRole('switch', { name: 'Wetter anzeigen' })).toHaveCount(0);
-    await page.locator('.card', { has: page.locator('h2', { hasText: /^Wetter$/ }) }).getByRole('switch', { name: 'Wetter anzeigen' }).click();
+    await page
+      .locator('.card', { has: page.locator('h2', { hasText: /^Wetter$/ }) })
+      .getByRole('switch', { name: 'Wetter anzeigen' })
+      .click();
     await expect(page.getByPlaceholder('Anderen Ort suchen …')).toBeVisible();
     await page.getByRole('switch', { name: 'Wetter anzeigen' }).click();
     await page.screenshot({ path: 'test-results/einstellungen-kinder-ipad.png' });
@@ -108,7 +136,12 @@ test.describe('Einstellungen', () => {
   });
 
   test('Familien-Kalender mehreren Personen zuordnen: bleibt in der Liste, Termine für beide', async ({ page }) => {
-    const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/kalender.ics', account: 'Verein', memberId: null }) as { id: string };
+    const cal = (await adminApi('/calendars', {
+      provider: 'ics',
+      url: 'https://verein.example/kalender.ics',
+      account: 'Verein',
+      memberId: null,
+    })) as { id: string };
     try {
       for (const size of [IPAD, IPHONE]) {
         await page.setViewportSize(size);
@@ -132,7 +165,11 @@ test.describe('Einstellungen', () => {
         await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'false');
         // Speichern läuft im Hintergrund – warten, bis der Server beide Personen hat (sonst rot auf langsamen Rechnern)
         const saved = async () => {
-          const list = await page.request.get('/api/calendars').then((r) => r.json()) as { id: string; memberId: string | null; memberIds: string[] }[];
+          const list = (await page.request.get('/api/calendars').then((r) => r.json())) as {
+            id: string;
+            memberId: string | null;
+            memberIds: string[];
+          }[];
           const mine = list.find((c) => c.id === cal.id)!;
           return { memberId: mine.memberId, count: mine.memberIds.length };
         };
@@ -152,7 +189,12 @@ test.describe('Einstellungen', () => {
   });
 
   test('Verbundenen Kalender bearbeiten: Name ändern, Link bleibt geheim', async ({ page }) => {
-    const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/alt.ics', account: 'Alter Name', memberId: null }) as { id: string };
+    const cal = (await adminApi('/calendars', {
+      provider: 'ics',
+      url: 'https://verein.example/alt.ics',
+      account: 'Alter Name',
+      memberId: null,
+    })) as { id: string };
     try {
       for (const [i, size] of [IPAD, IPHONE].entries()) {
         await page.setViewportSize(size);
@@ -178,7 +220,7 @@ test.describe('Einstellungen', () => {
         await form.getByRole('button', { name: 'Speichern' }).click();
         await expect(form).toHaveCount(0);
         await expect(page.locator('.cal-acc', { hasText: after })).toBeVisible();
-        const list = await page.request.get('/api/calendars').then((r) => r.json()) as { id: string; account: string; name: string }[];
+        const list = (await page.request.get('/api/calendars').then((r) => r.json())) as { id: string; account: string; name: string }[];
         expect(list.find((c) => c.id === cal.id)).toMatchObject({ account: after, name: after });
       }
       // Entfernen steckt jetzt im Bearbeiten (statt Mülleimer in der Zeile)
@@ -191,9 +233,14 @@ test.describe('Einstellungen', () => {
   });
 
   test('Kalender einer Person gehört ohne Auswahl dieser Person – kein „Alle“', async ({ page }) => {
-    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    const members = (await adminApi('/members', undefined, 'GET')) as { id: string; name: string }[];
     const owner = members.find((m) => m.name === 'Nutzer 1')!;
-    const cal = await adminApi('/calendars', { provider: 'ics', url: 'https://verein.example/eigen.ics', account: 'Eigener', memberId: owner.id }) as { id: string };
+    const cal = (await adminApi('/calendars', {
+      provider: 'ics',
+      url: 'https://verein.example/eigen.ics',
+      account: 'Eigener',
+      memberId: owner.id,
+    })) as { id: string };
     await adminApi(`/calendars/${cal.id}`, { memberIds: [] }, 'PATCH'); // Zustand wie bei alten Einträgen: nichts gewählt
     try {
       await page.setViewportSize(IPAD);
@@ -214,7 +261,10 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Kalender' }).click();
-    await page.getByRole('region', { name: 'Kalender von Nutzer 1' }).getByRole('button', { name: /Kalender verbinden/ }).click();
+    await page
+      .getByRole('region', { name: 'Kalender von Nutzer 1' })
+      .getByRole('button', { name: /Kalender verbinden/ })
+      .click();
     await page.getByRole('button', { name: /Google \/ Gmail/ }).click();
     await expect(page.locator('.seg button.on')).toHaveText('Gmail / Google');
     await expect(page.getByRole('link', { name: 'calendar.google.com' })).toHaveAttribute('href', 'https://calendar.google.com');
@@ -243,7 +293,12 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     await expect(page.locator('.card', { hasText: 'Sicherung am zweiten Ort' })).toContainText('Noch nicht eingerichtet'); // Testserver ohne BACKUP_DIR
     // eingerichtet, aber Ordner fehlt (simuliert)
-    const backup: BackupStatus = { configured: true, dir: '/Volumes/STICK/Kompass', lastOkAt: null, lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass' };
+    const backup: BackupStatus = {
+      configured: true,
+      dir: '/Volumes/STICK/Kompass',
+      lastOkAt: null,
+      lastError: 'Ordner für die Sicherung fehlt: /Volumes/STICK/Kompass',
+    };
     await page.route('**/api/admin/backup', (r) => r.fulfill({ json: backup }));
     await withProblems(page, () => [backupProblem(backup)!]);
     await page.goto('/#/calendar');
@@ -260,7 +315,10 @@ test.describe('Einstellungen', () => {
 
   test('Zustand unter „Verwaltung“: Sicherungen und Version je Gerät, veraltetes Gerät fällt auf', async ({ page }) => {
     await erweitert(page);
-    for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+    for (const [name, size] of [
+      ['ipad', IPAD],
+      ['iphone', IPHONE],
+    ] as const) {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Verwaltung' }).click();
@@ -271,26 +329,65 @@ test.describe('Einstellungen', () => {
       const mine = card.getByTestId('status-device').filter({ hasText: 'dieses Gerät' });
       await expect(mine).toContainText('Version ');
       await expect(mine).toHaveClass(/\bok\b/);
+      // im Test-Browser nicht vom Home-Bildschirm geöffnet
+      await expect(mine).toContainText('im Browser');
+      // Hintergrundaufgaben: Erinnerungen prüft der Server jede Minute
+      await expect(card.getByTestId('status-job').filter({ hasText: 'Erinnerungen prüfen' })).toBeVisible();
       await page.screenshot({ path: `test-results/zustand-${name}.png`, fullPage: true });
     }
     // ein Gerät mit altem Stand (simuliert) wird als veraltet markiert, eines ohne Meldung als unbekannt
     await page.route('**/api/admin/status', async (r) => {
-      const real = await (await r.fetch()).json() as { devices: unknown[] };
-      await r.fulfill({ json: { ...real, devices: [...real.devices,
-        { id: 'alt', user: 'Flur', role: 'display', device: 'iPad', lastSeenAt: new Date().toISOString(), app: '0.0.1+0000000', current: false },
-        { id: 'neu', user: 'Nutzer 7', role: 'member', device: null, lastSeenAt: new Date().toISOString(), app: null, current: false }] } });
+      const real = (await (await r.fetch()).json()) as { devices: unknown[] };
+      await r.fulfill({
+        json: {
+          ...real,
+          jobs: [{ key: 'calendars', lastOkAt: new Date(Date.now() - 2 * 86_400_000).toISOString() }],
+          devices: [
+            ...real.devices,
+            {
+              id: 'alt',
+              user: 'Flur',
+              role: 'display',
+              device: 'iPad',
+              lastSeenAt: new Date().toISOString(),
+              app: '0.0.1+0000000',
+              current: false,
+              installed: true,
+              push: false,
+            },
+            {
+              id: 'neu',
+              user: 'Nutzer 7',
+              role: 'member',
+              device: null,
+              lastSeenAt: new Date().toISOString(),
+              app: null,
+              current: false,
+              installed: null,
+              push: true,
+            },
+          ],
+        },
+      });
     });
     await page.reload();
     const card = page.locator('.card', { hasText: 'Zustand' });
     await expect(card.getByTestId('status-device').filter({ hasText: 'Wand-iPad · Flur' })).toContainText('veraltet, am Gerät neu laden');
     await expect(card.getByTestId('status-device').filter({ hasText: 'Gerät · Nutzer 7' })).toContainText('noch nicht gemeldet');
+    await expect(card.getByTestId('status-device').filter({ hasText: 'Wand-iPad · Flur' })).toContainText('als App');
+    await expect(card.getByTestId('status-device').filter({ hasText: 'Gerät · Nutzer 7' })).toContainText('Erinnerungen an');
+    // Kalender seit 2 Tagen nicht geladen ⇒ Achtung
+    await expect(card.getByTestId('status-job').filter({ hasText: 'Kalender abgleichen' })).toHaveClass(/\bold\b/);
     await page.screenshot({ path: 'test-results/zustand-veraltet-iphone.png', fullPage: true });
   });
 
   test('Wetter: bei neuer Einrichtung aus (keine Anfrage nach draußen); eingeschaltet bleibt es an', async ({ page }) => {
     await page.setViewportSize(IPAD);
     const asked: string[] = [];
-    await page.route('https://api.open-meteo.com/**', (r) => { asked.push(r.request().url()); return r.abort(); });
+    await page.route('https://api.open-meteo.com/**', (r) => {
+      asked.push(r.request().url());
+      return r.abort();
+    });
     await page.goto('/#/calendar');
     await expect(page.getByRole('group', { name: 'Wessen Termine anzeigen' })).toBeVisible();
     await expect(page.getByLabel(/Wetter/)).toHaveCount(0);
@@ -347,11 +444,22 @@ test.describe('Einstellungen', () => {
     await page.addInitScript(() => {
       const w = window as unknown as { __wl: { requests: number; releases: number } };
       w.__wl = { requests: 0, releases: 0 };
-      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
-        w.__wl.requests++;
-        const listeners: (() => void)[] = [];
-        return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => { w.__wl.releases++; listeners.forEach((f) => f()); } };
-      } } });
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async () => {
+            w.__wl.requests++;
+            const listeners: (() => void)[] = [];
+            return {
+              addEventListener: (_: string, f: () => void) => listeners.push(f),
+              release: async () => {
+                w.__wl.releases++;
+                listeners.forEach((f) => f());
+              },
+            };
+          },
+        },
+      });
     });
     const wl = () => page.evaluate(() => (window as unknown as { __wl: { requests: number; releases: number } }).__wl);
     await page.setViewportSize(IPAD);
@@ -376,13 +484,18 @@ test.describe('Einstellungen', () => {
     await page.addInitScript(() => {
       const w = window as unknown as { __wl: { requests: number; drop?: () => void } };
       w.__wl = { requests: 0 };
-      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
-        w.__wl.requests++;
-        const listeners: (() => void)[] = [];
-        const drop = () => listeners.forEach((f) => f());
-        w.__wl.drop = drop;
-        return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => drop() };
-      } } });
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async () => {
+            w.__wl.requests++;
+            const listeners: (() => void)[] = [];
+            const drop = () => listeners.forEach((f) => f());
+            w.__wl.drop = drop;
+            return { addEventListener: (_: string, f: () => void) => listeners.push(f), release: async () => drop() };
+          },
+        },
+      });
     });
     const wl = () => page.evaluate(() => (window as unknown as { __wl: { requests: number } }).__wl.requests);
     await page.setViewportSize(IPAD);
@@ -400,7 +513,11 @@ test.describe('Einstellungen', () => {
 
   test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
     await erweitert(page);
-    await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }));
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'userAgent', {
+        get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+      }),
+    );
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
@@ -422,7 +539,15 @@ test.describe('Einstellungen', () => {
       Notification.requestPermission = async () => 'granted';
       const pm = {
         getSubscription: async () => cur,
-        subscribe: async (o: { applicationServerKey: Uint8Array }) => (cur = { options: o, toJSON: () => ({ endpoint: 'https://web.push.apple.com/e2e', keys: k }), unsubscribe: async () => { cur = null; return true; } }),
+        subscribe: async (o: { applicationServerKey: Uint8Array }) =>
+          (cur = {
+            options: o,
+            toJSON: () => ({ endpoint: 'https://web.push.apple.com/e2e', keys: k }),
+            unsubscribe: async () => {
+              cur = null;
+              return true;
+            },
+          }),
       };
       Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => pm });
     }, keys);
@@ -449,14 +574,19 @@ test.describe('Einstellungen', () => {
     await expect(item).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(item).toHaveCount(1);
-    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/push/subscriptions/'), { timeout: 10_000 });
+    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/push/subscriptions/'), {
+      timeout: 10_000,
+    });
     await item.getByRole('button', { name: 'Entfernen' }).click();
     expect((await gone).status()).toBe(200);
     await card.getByLabel('Vorlauf').selectOption({ label: '15 Min. vorher' });
     await card.getByRole('radio', { name: 'Meine' }).click();
   });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`Einstellungen zeigen Version und Git-Stand (${name})`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
@@ -469,7 +599,9 @@ test.describe('Einstellungen', () => {
   }
 
   test('Version: Hinweis, wenn der Server einen anderen Stand hat (Update nicht durchgelaufen)', async ({ page }) => {
-    await page.route('**/api/health', (r) => r.fulfill({ json: { ok: true, version: '0.0.1', commit: 'deadbee', date: null, startedAt: '' } }));
+    await page.route('**/api/health', (r) =>
+      r.fulfill({ json: { ok: true, version: '0.0.1', commit: 'deadbee', date: null, startedAt: '' } }),
+    );
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     const v = page.getByTestId('version');
@@ -491,7 +623,9 @@ test.describe('Einstellungen', () => {
     const fam = page.locator('.set-row', { has: page.locator('b', { hasText: /^Design der Familie(Alle Geräte)?$/ }) });
     const [famSeg, famCard] = [await fam.locator('.seg').boundingBox(), await page.locator('.card', { has: fam }).boundingBox()];
     expect(famSeg!.x + famSeg!.width).toBeLessThanOrEqual(famCard!.x + famCard!.width);
-    expect(new Set(await fam.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)))).size).toBe(1);
+    expect(
+      new Set(await fam.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)))).size,
+    ).toBe(1);
     for (const title of ['Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
@@ -506,16 +640,22 @@ test.describe('Einstellungen', () => {
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
   });
 
-  for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['ipad', IPAD],
+    ['iphone', IPHONE],
+  ] as const) {
     test(`Kinder (${name}): PIN am Wand-iPad gesperrt ⇒ Hinweis mit „Sperre aufheben“, danach weg`, async ({ page }) => {
       await page.setViewportSize(size);
       let locked = 5 * 60_000;
       await page.route('**/api/pin', async (r) => {
         if (r.request().method() !== 'GET') return r.fallback();
         const res = await r.fetch();
-        await r.fulfill({ response: res, json: { ...(await res.json() as object), locked } });
+        await r.fulfill({ response: res, json: { ...((await res.json()) as object), locked } });
       });
-      await page.route('**/api/pin/reset-lock', (r) => { locked = 0; return r.fallback(); });
+      await page.route('**/api/pin/reset-lock', (r) => {
+        locked = 0;
+        return r.fallback();
+      });
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Kinder' }).click();
       const row = page.locator('.set-row', { hasText: 'PIN am Wand-iPad gesperrt' });
@@ -524,7 +664,9 @@ test.describe('Einstellungen', () => {
       await page.screenshot({ path: `test-results/pin-sperre-${name}.png` });
       const btn = row.getByRole('button', { name: 'Sperre aufheben' });
       // sichtbar 38 px, Tippfläche per ::before auf 44 px erweitert (src/styles/touch.css)
-      expect(await btn.evaluate((b) => parseFloat(getComputedStyle(b, '::before').height) || b.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+      expect(
+        await btn.evaluate((b) => parseFloat(getComputedStyle(b, '::before').height) || b.getBoundingClientRect().height),
+      ).toBeGreaterThanOrEqual(44);
       await btn.click();
       await expect(page.getByText('Sperre aufgehoben')).toBeVisible();
       await expect(row).toHaveCount(0);
@@ -533,7 +675,7 @@ test.describe('Einstellungen', () => {
 
   test('Verwaltung: Login für ein Kind zeigt eine Warnung (Kinder haben keine eigene Rolle)', async ({ page }) => {
     await erweitert(page);
-    const kid = await adminApi('/members', { name: 'Kind 9' }) as { id: string };
+    const kid = (await adminApi('/members', { name: 'Kind 9' })) as { id: string };
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
@@ -550,12 +692,25 @@ test.describe('Einstellungen', () => {
   });
 
   test('Verwaltung: „Abmelden“ beim eigenen Login meldet auch dieses Gerät ab', async ({ browser }) => {
-    const u = await adminApi('/users', { username: 'nutzer9', displayName: 'Nutzer 9', role: 'admin', password: 'nutzer9-passwort-1', memberId: null, createPerson: false }) as { id: string };
+    const u = (await adminApi('/users', {
+      username: 'nutzer9',
+      displayName: 'Nutzer 9',
+      role: 'admin',
+      password: 'nutzer9-passwort-1',
+      memberId: null,
+      createPerson: false,
+    })) as { id: string };
     const ctx = await browser.newContext({ viewport: IPAD, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
     await erweitert(page);
     await page.goto('/');
-    await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer9', password: 'nutzer9-passwort-1' }) }));
+    await page.evaluate(() =>
+      fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'nutzer9', password: 'nutzer9-passwort-1' }),
+      }),
+    );
     await page.goto('/#/settings');
     await page.reload(); // nur der Hash wechselt sonst – die App muss die neue Anmeldung lesen
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
@@ -566,7 +721,9 @@ test.describe('Einstellungen', () => {
     await adminApi(`/users/${u.id}`, undefined, 'DELETE');
   });
 
-  test('Einstellungen: Konto immer da, „Erweitert“ zeigt Verwaltung; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({ page }) => {
+  test('Einstellungen: Konto immer da, „Erweitert“ zeigt Verwaltung; Abmelden zuletzt; API-Schlüssel unter „Verwaltung“', async ({
+    page,
+  }) => {
     for (const size of [IPAD, IPHONE]) {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
@@ -576,7 +733,16 @@ test.describe('Einstellungen', () => {
       // ohne „Erweitert“: alle Reiter samt eigenem Konto, nur keine Verwaltung
       await expect(page.locator('.tab')).toHaveText([/Anzeige/, /Aufgaben/, /Familie/, /Funktionen/, /Kalender/, /Kinder/, /Konto/]);
       await adv.click();
-      await expect(page.locator('.tab')).toHaveText([/Anzeige/, /Aufgaben/, /Familie/, /Funktionen/, /Kalender/, /Kinder/, /Konto/, /Verwaltung/]);
+      await expect(page.locator('.tab')).toHaveText([
+        /Anzeige/,
+        /Aufgaben/,
+        /Familie/,
+        /Funktionen/,
+        /Kalender/,
+        /Kinder/,
+        /Konto/,
+        /Verwaltung/,
+      ]);
       if (size === IPHONE) await page.screenshot({ path: 'test-results/erweitert-iphone.png' });
     }
     await page.setViewportSize(IPAD);
@@ -592,7 +758,6 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.card h2', { hasText: 'API-Schlüssel' })).toBeVisible();
   });
 
-
   test('Anzeige nach Themen: Gerät oben, Familie darunter mit Schild „Alle Geräte“; Design nur einmal', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
@@ -603,7 +768,8 @@ test.describe('Einstellungen', () => {
     for (const t of ['Startansicht der Familie', 'Ruhezeit', 'Uhr mit Sekunden', 'Zurück zur Startansicht']) {
       await expect(page.locator('.set-row', { hasText: t }).first().locator('.scope')).toHaveText('Alle Geräte');
     }
-    for (const t of ['Größe im Kalender', 'Bildschirm wachhalten']) await expect(page.locator('.set-row', { hasText: t }).locator('.scope')).toHaveCount(0);
+    for (const t of ['Größe im Kalender', 'Bildschirm wachhalten'])
+      await expect(page.locator('.set-row', { hasText: t }).locator('.scope')).toHaveCount(0);
     // Design dieses Geräts: Kachel wählen, „Familie“ übernimmt wieder
     const tiles = page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' });
     await expect(tiles.getByRole('radio')).toHaveText(['Familie', 'Hell', 'Dunkel', 'Auto']); // Holz gibt es nicht mehr
@@ -649,7 +815,9 @@ test.describe('Einstellungen', () => {
       await expect(group.locator('button')).toHaveCount(16);
       await expect(group.locator('button').first()).toHaveText('BW');
       await expect(group.getByRole('button', { name: 'Baden-Württemberg' })).toBeVisible();
-      const rows = await group.locator('button').evaluateAll((bs) => new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size);
+      const rows = await group
+        .locator('button')
+        .evaluateAll((bs) => new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size);
       expect(rows, 'gleichmäßige Reihen').toBe(size === IPAD ? 2 : 4);
       const h = await group.locator('button').evaluateAll((bs) => Math.min(...bs.map((b) => b.getBoundingClientRect().height)));
       expect(h).toBeGreaterThanOrEqual(44);
@@ -658,7 +826,18 @@ test.describe('Einstellungen', () => {
 
   test('Kalender lädt seit Stunden nicht: Punkt am Zahnrad, Hinweis mit „Ansehen“', async ({ page }) => {
     const twoHours = new Date(+noon() - 3 * 3600_000).toISOString(); // „vor 3 Stunden“ nach der Uhr im Browser
-    const broken = { id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics' as const, memberId: null, memberIds: [], enabled: true, lastSync: twoHours, lastError: 'HTTP 404', lastErrorKind: 'notFound' as const };
+    const broken = {
+      id: 'x',
+      name: 'Schule',
+      account: 'schule.ics',
+      provider: 'ics' as const,
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      lastSync: twoHours,
+      lastError: 'HTTP 404',
+      lastErrorKind: 'notFound' as const,
+    };
     await page.route('**/api/calendars', async (r) => {
       const res = await r.fetch();
       const list = await res.json();
@@ -700,11 +879,24 @@ test.describe('Einstellungen', () => {
 
   test('Ausfälle: Gerät bekommt nichts, Prüfung scheitert, Schulferien fehlen – Hinweise oben (iPad, iPhone)', async ({ page }) => {
     const since = new Date(+noon() - 2 * 3600_000).toISOString();
-    const health: ReminderHealth = { sleepMinutes: null, pause: null, devices: 1,
-      failing: [{ device: 'iPhone', owner: 'Nutzer 1', since, lastAt: since, reason: 'Push-Dienst antwortet 403', kind: 'rejected', count: 1 }], checkError: { since, message: 'Prüfung abgebrochen' } };
+    const health: ReminderHealth = {
+      sleepMinutes: null,
+      pause: null,
+      devices: 1,
+      failing: [
+        { device: 'iPhone', owner: 'Nutzer 1', since, lastAt: since, reason: 'Push-Dienst antwortet 403', kind: 'rejected', count: 1 },
+      ],
+      checkError: { since, message: 'Prüfung abgebrochen' },
+    };
     await page.route('**/api/push/health', (r) => r.fulfill({ json: health }));
-    await withProblems(page, () => [...deliveryProblems(health, +noon(), TZ), holidayProblem({ schoolMissing: true, error: 'getaddrinfo ENOTFOUND', errorKind: 'network', fetchedAt: null })!]);
-    for (const [name, size] of [['ipad', IPAD], ['iphone', IPHONE]] as const) {
+    await withProblems(page, () => [
+      ...deliveryProblems(health, +noon(), TZ),
+      holidayProblem({ schoolMissing: true, error: 'getaddrinfo ENOTFOUND', errorKind: 'network', fetchedAt: null })!,
+    ]);
+    for (const [name, size] of [
+      ['ipad', IPAD],
+      ['iphone', IPHONE],
+    ] as const) {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
       const banner = page.getByTestId('problems');
@@ -724,7 +916,11 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/ausfaelle-zeile.png' });
     await line.click();
     await expect(page.locator('.tab.on')).toContainText('Anzeige');
-    await page.getByTestId('problems').locator('.problem', { hasText: 'Erinnerungen kommen' }).getByRole('button', { name: 'Ansehen' }).click();
+    await page
+      .getByTestId('problems')
+      .locator('.problem', { hasText: 'Erinnerungen kommen' })
+      .getByRole('button', { name: 'Ansehen' })
+      .click();
     await expect(page.locator('.tab.on')).toContainText('Konto');
   });
 
@@ -732,7 +928,13 @@ test.describe('Einstellungen', () => {
     const start = new Date(+noon());
     await page.clock.install({ time: start });
     const since = new Date(+start - 60_000).toISOString(); // Prüfung scheitert seit 1 Min. – noch in der Schonfrist (5 Min.)
-    const health: ReminderHealth = { sleepMinutes: null, pause: null, devices: 1, failing: [], checkError: { since, message: 'Prüfung abgebrochen' } };
+    const health: ReminderHealth = {
+      sleepMinutes: null,
+      pause: null,
+      devices: 1,
+      failing: [],
+      checkError: { since, message: 'Prüfung abgebrochen' },
+    };
     let at = +start; // Zeit, zu der der Server die Schonfrist bewertet
     await withProblems(page, () => deliveryProblems(health, at, TZ));
     await page.setViewportSize(IPAD);
@@ -764,7 +966,9 @@ test.describe('Einstellungen', () => {
     await page.screenshot({ path: 'test-results/handy-ipad.png' });
   });
 
-  test('Einstellungen: zuerst „Anzeige“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({ page }) => {
+  test('Einstellungen: zuerst „Anzeige“, danach der zuletzt benutzte Reiter; ausgeblendeter Reiter ⇒ wieder der erste', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
@@ -791,8 +995,6 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Kinder/);
   });
 
-
-
   test('Person entfernen lässt sich rückgängig machen', async ({ page }) => {
     await page.clock.install({ time: noon() }); // Frist für „Rückgängig“ vorspulen statt 6,5 s zu warten
     await trackFetches(page);
@@ -812,10 +1014,19 @@ test.describe('Einstellungen', () => {
 
   test('Konto: eigenes Profil ohne „Person entfernen“, Geräte heißen „iPhone“ statt Browser-Text', async ({ browser }) => {
     // Eigene Anmeldung als iPhone (Browser-Text beim Login), damit „Angemeldete Geräte“ einen echten Eintrag hat
-    const ctx = await browser.newContext({ baseURL: `http://localhost:${E2E_PORT}`, locale: 'de-DE', timezoneId: 'Europe/Berlin', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148', viewport: IPHONE });
+    const ctx = await browser.newContext({
+      baseURL: `http://localhost:${E2E_PORT}`,
+      locale: 'de-DE',
+      timezoneId: 'Europe/Berlin',
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+      viewport: IPHONE,
+    });
     const page = await ctx.newPage();
     await erweitert(page);
-    await page.request.post('/api/auth/login', { data: { username: 'nutzer1', password: 'geheim-passwort-1' }, headers: { Origin: `http://localhost:${E2E_PORT}` } });
+    await page.request.post('/api/auth/login', {
+      data: { username: 'nutzer1', password: 'geheim-passwort-1' },
+      headers: { Origin: `http://localhost:${E2E_PORT}` },
+    });
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
     const profile = page.locator('.card', { has: page.locator('h2', { hasText: 'Mein Profil' }) });
@@ -836,12 +1047,19 @@ test.describe('Einstellungen', () => {
     await page.getByRole('button', { name: /Nutzer 2/ }).click();
     // Querformat 3000×2000 mit Rauschen ⇒ JPG mit ca. 3 MB (wie ein Handyfoto, größer als das Server-Limit)
     const b64 = await page.evaluate(async () => {
-      const c = document.createElement('canvas'); c.width = 3000; c.height = 2000;
-      const x = c.getContext('2d')!; const d = x.createImageData(3000, 2000);
+      const c = document.createElement('canvas');
+      c.width = 3000;
+      c.height = 2000;
+      const x = c.getContext('2d')!;
+      const d = x.createImageData(3000, 2000);
       for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : Math.random() * 255;
       x.putImageData(d, 0, 0);
       const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.7));
-      return new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1] ?? ''); f.readAsDataURL(blob); });
+      return new Promise<string>((r) => {
+        const f = new FileReader();
+        f.onload = () => r(String(f.result).split(',')[1] ?? '');
+        f.readAsDataURL(blob);
+      });
     });
     const big = Buffer.from(b64, 'base64');
     expect(big.length).toBeGreaterThan(2 * 1024 * 1024);
@@ -869,7 +1087,10 @@ test.describe('Einstellungen', () => {
     // Keine Bilddatei ⇒ verständlicher Hinweis statt „hat nicht geklappt“
     await file.setInputFiles({ name: 'kaputt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('kein Bild') });
     await expect(page.getByRole('alert')).toHaveText(/lässt sich nicht öffnen/);
-    await page.getByRole('button', { name: 'Entfernen', exact: true }).and(page.getByText('Entfernen', { exact: true })).click();
+    await page
+      .getByRole('button', { name: 'Entfernen', exact: true })
+      .and(page.getByText('Entfernen', { exact: true }))
+      .click();
     await expect(page.getByRole('button', { name: 'Foto wählen' })).toBeVisible();
     await expect(page.locator('.person .emojis .on')).toHaveCount(1); // ohne Foto wieder sichtbar gewählt
   });
@@ -879,9 +1100,17 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/lists');
     const png = [...readFileSync(join(import.meta.dirname, 'fixtures', 'tile.png'))];
     await page.evaluate(async (bytes) => {
-      await fetch('/api/members/m-2', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji: '🌸' }) });
+      await fetch('/api/members/m-2', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emoji: '🌸' }),
+      });
       await fetch('/api/members/m-2/photo', { method: 'PUT', headers: { 'Content-Type': 'image/png' }, body: new Uint8Array(bytes) });
-      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Fototest', list: 'todo', memberId: 'm-2', repeat: 'none' }) });
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Fototest', list: 'todo', memberId: 'm-2', repeat: 'none' }),
+      });
     }, png);
     try {
       await page.reload();
@@ -898,8 +1127,12 @@ test.describe('Einstellungen', () => {
     } finally {
       await page.evaluate(async () => {
         await fetch('/api/members/m-2/photo', { method: 'DELETE' });
-        await fetch('/api/members/m-2', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji: '' }) });
-        const ts = await fetch('/api/todos').then((r) => r.json()) as { id: string; title: string }[];
+        await fetch('/api/members/m-2', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emoji: '' }),
+        });
+        const ts = (await fetch('/api/todos').then((r) => r.json())) as { id: string; title: string }[];
         await Promise.all(ts.filter((t) => t.title === 'Fototest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })));
       });
     }
@@ -911,7 +1144,11 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     const seg = page.locator('.set-row', { hasText: 'Startansicht' }).first().locator('.seg');
     await expect(seg.getByRole('radio', { name: '2 Wochen' })).toBeVisible();
-    const cut = await seg.locator('button').evaluateAll((bs) => bs.filter((b) => b.scrollWidth > b.clientWidth || parseFloat(getComputedStyle(b).fontSize) < 14).map((b) => b.textContent));
+    const cut = await seg
+      .locator('button')
+      .evaluateAll((bs) =>
+        bs.filter((b) => b.scrollWidth > b.clientWidth || parseFloat(getComputedStyle(b).fontSize) < 14).map((b) => b.textContent),
+      );
     expect(cut).toEqual([]);
     await page.screenshot({ path: 'test-results/einstellungen-umschalter-iphone.png' });
   });

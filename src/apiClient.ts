@@ -5,7 +5,7 @@ import { fetchWithin, timeoutFor } from './lib/timeout';
 import { hc, type ClientResponse } from 'hono/client';
 import type { SuccessStatusCode } from 'hono/utils/http-status';
 import type { ApiType } from '../server/routes/index.ts';
-import { APP_HEADER } from '../shared/app';
+import { APP_HEADER, MODE_HEADER } from '../shared/app';
 import { appTag } from './lib/version';
 
 export class ApiError extends Error {
@@ -19,10 +19,16 @@ export class ApiError extends Error {
 }
 
 /** Loeschen (auch „Termin entfaellt“) darf das Schliessen der Seite ueberleben – kleine Anfragen ohne grossen Inhalt */
-export const keepsAlive = (method: string, path: string) => method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
+export const keepsAlive = (method: string, path: string) =>
+  method === 'DELETE' || (method === 'POST' && /^\/(events\/[^/]+\/skip|sync\/events\/delete)$/.test(path));
 
 /** Eigener App-Stand (fehlt in Unit-Tests ohne Vite) */
 const OWN_TAG = typeof __APP_VERSION__ === 'string' ? appTag({ version: __APP_VERSION__, ...__APP_GIT__ }) : null;
+
+/** Vom Home-Bildschirm geöffnet? (iOS: navigator.standalone, sonst display-mode) */
+const standalone = () =>
+  (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
 
 /** Jede Anfrage an die API – auch große ohne hono-Client (Fotos hochladen): PIN, Zeitlimit, App-Stand, Kontakt */
 export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -35,8 +41,17 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   // Zeitlimit: hängt die Verbindung, gilt das als Netzfehler (src/lib/timeout.ts)
   const headers = new Headers(init?.headers);
   if (OWN_TAG) headers.set(APP_HEADER, OWN_TAG);
-  return withPin(() => fetchWithin(input, { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) }, timeoutFor(init?.method))
-    .then((res) => { markContact(); return res; }));
+  headers.set(MODE_HEADER, standalone() ? 'app' : 'browser');
+  return withPin(() =>
+    fetchWithin(
+      input,
+      { ...init, headers, credentials: 'same-origin', keepalive: keepsAlive(init?.method ?? 'GET', url.pathname.replace(/^\/api/, '')) },
+      timeoutFor(init?.method),
+    ).then((res) => {
+      markContact();
+      return res;
+    }),
+  );
 }
 
 /** Für Ergänzungen in eigenen Dateien (z. B. `src/apiFamily.ts`), damit diese hier klein bleibt */

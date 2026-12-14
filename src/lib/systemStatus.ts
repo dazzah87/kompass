@@ -12,7 +12,7 @@ export function deviceState(app: string | null, server: Partial<Build> | undefin
 }
 
 /** „Wand-iPad“ für das Login der Wand, sonst die Geräteart (iPad, iPhone, Mac …) */
-export const deviceLabel = (d: Pick<DeviceStatus, 'role' | 'device'>) => (d.role === 'display' ? 'Wand-iPad' : d.device ?? 'Gerät');
+export const deviceLabel = (d: Pick<DeviceStatus, 'role' | 'device'>) => (d.role === 'display' ? 'Wand-iPad' : (d.device ?? 'Gerät'));
 
 /** Was unter dem Gerät steht: Stand der App, bei „old“ mit Handlungshinweis */
 export function appText(app: string | null, state: DeviceState): string {
@@ -23,3 +23,9 @@ export function appText(app: string | null, state: DeviceState): string {
 
 /** Tägliche Sicherung zu alt (oder noch keine)? Gesichert wird beim ersten Speichern eines Tages. */
 export const localBackupStale = (at: string | null, now = Date.now()) => !at || now - Date.parse(at) > BACKUP_STALE_MS;
+
+/** „als App · Erinnerungen an“ – wie das Gerät Kompass öffnet und ob Push an ist (leer, solange nichts gemeldet) */
+export function deviceExtras(d: Pick<DeviceStatus, 'installed' | 'push'>): string {
+  const parts = [d.installed === true ? 'als App' : d.installed === false ? 'im Browser' : '', d.push ? 'Erinnerungen an' : ''];
+  return parts.filter(Boolean).join(' · ');
+}

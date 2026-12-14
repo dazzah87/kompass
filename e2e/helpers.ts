@@ -183,3 +183,21 @@ export async function withProblems(page: Page, extra: () => Problem[]) {
     await r.fulfill({ json: [...extra(), ...list.filter((p) => p.id !== 'holidays')] });
   });
 }
+
+/** Mausrad über `target` (z. B. einem Cover oder Termin): die nächste Scrollfläche darüber muss sich bewegen –
+ *  Kindelemente dürfen das Rad nicht verschlucken. */
+export async function expectWheelScrolls(page: Page, target: Locator, dy = 400) {
+  await target.scrollIntoViewIfNeeded();
+  const scroller = await target.evaluateHandle((el) => {
+    for (let e: HTMLElement | null = el.parentElement; e; e = e.parentElement) {
+      const oy = getComputedStyle(e).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e;
+    }
+    return document.scrollingElement as HTMLElement;
+  });
+  const top = () => scroller.evaluate((e) => (e as HTMLElement).scrollTop);
+  const before = await top();
+  await target.hover();
+  await page.mouse.wheel(0, dy);
+  await expect.poll(top).toBeGreaterThan(before);
+}

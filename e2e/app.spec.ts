@@ -6,7 +6,7 @@ freshData();
 test.describe('App', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Logo führt zur Startansicht', async ({ page }) => {
+  test('Logo führt zur Startansicht', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     await page.getByLabel('Startansicht').click();
@@ -74,7 +74,7 @@ test.describe('App', () => {
     expect(kid).toBe('14px');
   });
 
-  test('Personen-Filter: „Alle“ hervorgehoben; alle einzeln gewählt ⇒ wieder „Alle“', async ({ page }) => {
+  test('Personen-Filter: „Alle“ hervorgehoben; alle einzeln gewählt ⇒ wieder „Alle“', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const bar = page.getByRole('group', { name: 'Wessen Termine anzeigen' });
@@ -121,7 +121,7 @@ test.describe('App', () => {
     expect(loaded.some((n) => n.startsWith('settings-'))).toBe(true);
   });
 
-  test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', async ({ page }) => {
+  test('Fenster und Menüs liegen über der ganzen Seite, auch aus einer Karte heraus', { tag: '@safari' }, async ({ page }) => {
     await erweitert(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
@@ -138,7 +138,7 @@ test.describe('App', () => {
     expect(await page.locator('.popover').evaluate((el) => el.parentElement === document.body)).toBe(true);
   });
 
-  test('Menü am Knopf: oberste Ebene, unter dem Knopf, Esc und erneutes Tippen schließen', async ({ page }) => {
+  test('Menü am Knopf: oberste Ebene, unter dem Knopf, Esc und erneutes Tippen schließen', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
     const btn = page.getByRole('button', { name: /Ansicht wählen/ });
@@ -160,7 +160,7 @@ test.describe('App', () => {
     await expect(menu).toHaveCount(0);
   });
 
-  test('Design steht vor dem ersten Bild: dunkles Wand-iPad blitzt beim Start nicht hell auf', async ({ page }) => {
+  test('Design steht vor dem ersten Bild: dunkles Wand-iPad blitzt beim Start nicht hell auf', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.evaluate(() => localStorage.setItem('pk.theme', 'dark'));

@@ -8,7 +8,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 ## Befehle
 - `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → Formatierung geänderter Dateien (`npm run format`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen
-- `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions
+- `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions; wichtige Tests mit `{ tag: '@safari' }` laufen dort zusätzlich mit Safaris Technik (`npm run e2e:safari`)
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
 - Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `cd /opt/kompass && npm run update` als root aus, `scripts/update.sh`)
 
@@ -48,7 +48,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: e2e-Test; Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante.
 3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`.
-   **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ PR öffnen ⇒ alle sieben Prüfungen grün (auch `e2e (1)`–`(4)`, laufen nur im PR und auf `main`) ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Kein Bildvergleich nötig (freiwillig, nicht in den Prüfungen). Details: `docs/TESTING.md`.
+   **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ PR öffnen ⇒ alle neun Prüfungen grün (auch `e2e (1)`–`(4)` und `e2e (Safari 1)`/`(2)`, laufen nur im PR und auf `main`) ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Kein Bildvergleich nötig (freiwillig, nicht in den Prüfungen). Details: `docs/TESTING.md`.
    **Dependabot-PRs:** Minor/Patch grün ⇒ ohne Rückfrage übernehmen; Major erst lesen (Änderungshinweise, betroffener Code), dann übernehmen oder begründet schließen (`docs/TESTING.md`).
 4. Bericht: was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · ggf. Update-Befehl.
 

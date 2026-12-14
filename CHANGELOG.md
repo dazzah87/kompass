@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **iPhone: Kalender-Kopfzeile in einer Zeile:** Zeitraum, Pfeile, Personen und Suche stehen nebeneinander; der erste Termin rückt rund 85 Pixel höher. Der Zeitraum ist zugleich der Knopf für die Ansicht (Tag, Woche, 2 Wochen, Monat) und „Heute“ – er leuchtet in Messing, wenn man woanders hingeblättert hat. Die Personen-Auswahl öffnet sich hinter einem Knopf. Die Uhrzeit steht am iPhone ohnehin in der Statusleiste.
+- **Zustand zeigt die Größe der Datenbank:** Unter Einstellungen → Verwaltung → Zustand steht, wie groß die Datenbank ist, welche Teile am meisten Platz brauchen (mit Anzahl) und wie viel Platz Sicherungen und Kartenbilder belegen.
 - **radioeins zeigt Interpret und Titel:** Kompass liest das laufende Lied bei radioeins jetzt von der Titelseite des Senders (im Stream steht es dort nicht zuverlässig). Die anderen Sender zeigen wie bisher, was sie im Stream mitschicken.
 - **Nummern – weniger Reiter, Emojis bei Notfall:** Die Kategorien „Verein“ und „Haus“ entfallen; ihre Einträge stehen jetzt unter „Weitere“ (Datenstand 65). Die Notfall-Kacheln zeigen wieder Emojis (Polizei 🚓, Feuerwehr 🚒, Apotheke 💊) in gleicher Größe, sonst bleiben die Strich-Symbole.
 - **Musik: „Kurz gemeldet“ beim Inforadio:** Läuft rbb24 Inforadio, stehen rechts unter den Sendern (am iPhone unter dem Regal) Meldungen zum Thema, das der Sender gerade nennt, darunter die neuesten Meldungen – Überschrift und Kurztext von rbb24 und tagesschau, ohne Link nach außen. Wechselt das Thema, kommt die Liste sofort neu. Neue Route `GET /home/news/:id`.

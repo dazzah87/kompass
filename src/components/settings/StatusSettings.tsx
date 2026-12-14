@@ -9,6 +9,7 @@ import { fmt } from '../../lib/date';
 import { JOB_TITLES, jobState } from '../../../shared/jobs';
 import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale, usageText, type DeviceState } from '../../lib/systemStatus';
 import { AREA_TITLE } from '../../lib/hiddenAreas';
+import { DB_WARN_BYTES, partsText, sizeText } from '../../../shared/storage';
 import { dayKey } from '../../lib/fmt';
 import { versionLabel } from '../../lib/version';
 import { Card } from './common';
@@ -57,6 +58,21 @@ export function StatusSettings() {
           title="Tägliche Sicherung"
           testId="status-local"
           detail={local ? `Zuletzt: ${when(local)} · in data/backups` : 'Noch keine Sicherung in data/backups'}
+        />
+      )}
+      {status.data && (
+        <Row
+          state={status.data.storage.dbBytes > DB_WARN_BYTES ? 'old' : 'ok'}
+          title="Datenbank"
+          testId="status-storage"
+          detail={[
+            sizeText(status.data.storage.dbBytes),
+            partsText(status.data.storage.parts),
+            `Sicherungen ${sizeText(status.data.storage.backupsBytes)}`,
+            status.data.storage.tilesBytes ? `Kartenbilder ${sizeText(status.data.storage.tilesBytes)}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         />
       )}
       {offsite && (

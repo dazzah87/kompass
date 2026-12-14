@@ -1,9 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRadio } from './radio';
+import { createRadio, shuffled } from './radio';
 
 const fakeAudio = (fixedVolume = false) => {
-  const a = { src: '', _v: 1, play: vi.fn(() => Promise.resolve()), pause: vi.fn(), load: vi.fn(), removeAttribute: vi.fn((k: string) => { if (k === 'src') a.src = ''; }), addEventListener: vi.fn(), setAttribute: vi.fn(),
-    get volume() { return a._v; }, set volume(v: number) { if (!fixedVolume) a._v = v; } };
+  const a = {
+    src: '',
+    _v: 1,
+    play: vi.fn(() => Promise.resolve()),
+    pause: vi.fn(),
+    load: vi.fn(),
+    removeAttribute: vi.fn((k: string) => {
+      if (k === 'src') a.src = '';
+    }),
+    addEventListener: vi.fn(),
+    setAttribute: vi.fn(),
+    get volume() {
+      return a._v;
+    },
+    set volume(v: number) {
+      if (!fixedVolume) a._v = v;
+    },
+  };
   return a;
 };
 
@@ -36,7 +52,9 @@ describe('Radio auf diesem Gerät', () => {
 
     const on: Record<string, (e: unknown) => void> = {};
     const a = Object.assign(fakeAudio(), { webkitShowPlaybackTargetPicker: vi.fn(), webkitCurrentPlaybackTargetIsWireless: false });
-    a.addEventListener = vi.fn((t: string, f: (e: unknown) => void) => { on[t] = f; });
+    a.addEventListener = vi.fn((t: string, f: (e: unknown) => void) => {
+      on[t] = f;
+    });
     const r = createRadio(() => a as never);
     r.watchTargets();
     expect(a.setAttribute).toHaveBeenCalledWith('x-webkit-airplay', 'allow');
@@ -51,7 +69,9 @@ describe('Radio auf diesem Gerät', () => {
   it('Plex: Warteschlange spielt von selbst weiter, überspringt nicht abspielbare, Weiter/Zurück; Radio beendet Plex', () => {
     const on: Record<string, () => void> = {};
     const a = fakeAudio();
-    a.addEventListener = vi.fn((t: string, f: () => void) => { on[t] = f; });
+    a.addEventListener = vi.fn((t: string, f: () => void) => {
+      on[t] = f;
+    });
     const r = createRadio(() => a as never);
     const t = (id: string, playable = true) => ({ id, title: id, artist: null, album: null, duration: null, cover: null, playable });
     r.playTracks([t('1'), t('2', false), t('3'), t('4')], 2);
@@ -69,5 +89,40 @@ describe('Radio auf diesem Gerät', () => {
     r.prev(); // voriger Sender
     expect(r.get().stationId).toBe('info');
   });
-});
+  it('Nach Störung oder Pause: gleicher Sender/Titel lädt neu (live statt alter Puffer); läuft er schon, nichts tun', () => {
+    const on: Record<string, () => void> = {};
+    const a = fakeAudio();
+    a.addEventListener = vi.fn((t: string, f: () => void) => {
+      on[t] = f;
+    });
+    const r = createRadio(() => a as never);
+    r.play('eins');
+    r.play('eins'); // läuft schon ⇒ kein Neuladen
+    expect(a.load).not.toHaveBeenCalled();
+    on.error!();
+    expect(r.get()).toMatchObject({ playing: false, error: true });
+    r.resume();
+    expect(a.load).toHaveBeenCalledTimes(1);
+    expect(r.get()).toMatchObject({ playing: true, error: false });
+    r.pause();
+    r.resume(); // Radio nach Pause ⇒ wieder live
+    expect(a.load).toHaveBeenCalledTimes(2);
 
+    const t = (id: string) => ({ id, title: id, artist: null, album: null, duration: null, cover: null, playable: true });
+    r.playTracks([t('1'), t('2')]);
+    r.pause();
+    r.resume(); // Plex nach Pause ⇒ an derselben Stelle weiter
+    expect(a.load).toHaveBeenCalledTimes(2);
+    on.error!();
+    r.resume(); // Plex nach Störung ⇒ neu laden
+    expect(a.load).toHaveBeenCalledTimes(3);
+    r.prev(); // erster Titel ⇒ von vorn
+    expect(a.load).toHaveBeenCalledTimes(4);
+    expect(a.src).toBe('/api/home/plex/stream/1');
+  });
+  it('Zufällig: jede Reihenfolge, nichts geht verloren', () => {
+    const seq = [0.9, 0.1, 0.5];
+    expect(shuffled([1, 2, 3, 4], () => seq.shift() ?? 0).sort()).toEqual([1, 2, 3, 4]);
+    expect(shuffled([1, 2, 3], () => 0)).toEqual([2, 3, 1]);
+  });
+});

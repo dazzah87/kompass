@@ -6,7 +6,7 @@ import { ChevronLeft, Disc3, Play, Shuffle, UserRound, Volume2 } from 'lucide-re
 import { formatDuration, type PlexItem, type PlexKind, type PlexSort, type PlexTrack } from '../../../shared/plex';
 import { plexApi, plexCoverUrl } from '../../apiPlex';
 import { errMsg } from '../settings/common';
-import { radio } from '../../lib/radio';
+import { radio, shuffled } from '../../lib/radio';
 
 const ICON = { album: Disc3, artist: UserRound };
 /** Reihenfolge der Alben bleibt beim Wechsel der Reiter (bis zum Neuladen) */
@@ -87,7 +87,7 @@ function Detail({ open, onOpen, onBack, back }: { open: Open; onOpen: (o: Open) 
   });
   const d = q.data;
   const shuffle = () => {
-    if (d) radio.playTracks([...d.tracks].sort(() => Math.random() - 0.5));
+    if (d) radio.playTracks(shuffled(d.tracks));
   };
   return (
     <div className="plex-detail">

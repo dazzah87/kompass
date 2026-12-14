@@ -114,10 +114,10 @@ test.describe('Aufgaben & Listen', () => {
         return out;
       });
       await expect(scroll).toHaveClass(/sh-down/);
-      // kleiner Pfeil unten in der Spalte: nur Zeichen, Tippen geht durch (Spalte bleibt bedienbar)
+      // kleiner Pfeil unten in der Spalte, Tippfläche 44 px
       const mark = page.locator('.sh-mark');
       await expect(mark).toHaveCount(1);
-      expect(await mark.evaluate((m) => getComputedStyle(m).pointerEvents)).toBe('none');
+      expect((await mark.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(
         await mark.evaluate(
           (m, s) => {
@@ -129,6 +129,9 @@ test.describe('Aufgaben & Listen', () => {
         ),
       ).toBe(true);
       await page.screenshot({ path: 'test-results/aufgaben-lange-spalte-ipad.png' });
+      // Antippen scrollt ein Stück weiter
+      await mark.click();
+      await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       await scroll.evaluate((el) => {
         el.scrollTop = el.scrollHeight;
       });

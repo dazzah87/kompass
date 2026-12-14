@@ -1,11 +1,16 @@
-// Wichtige Nummern (rein): Notfall, Gesundheit, Schule/Kita, Verein, Ämter … – von Eltern gepflegt, für alle sichtbar (auch am Wand-iPad).
+// Wichtige Nummern (rein): Notfall, Gesundheit, Schule/Kita, Ämter, Weitere – von Eltern gepflegt, für alle sichtbar (auch am Wand-iPad).
 import { cleanText } from './text.ts';
 import { hasHours, parseWeek, weekdays, type Week } from './contactHours.ts';
 
 /** Feste Kategorien (Reihenfolge = Anzeige); 'doctor' heißt aus Rücksicht auf gespeicherte Daten weiter so */
-export type ContactKind = 'emergency' | 'doctor' | 'school' | 'club' | 'office' | 'home' | 'other';
+export type ContactKind = 'emergency' | 'doctor' | 'school' | 'office' | 'other';
 export interface Contact {
-  id: string; kind: ContactKind; name: string; phone: string; note: string; memberIds: string[];
+  id: string;
+  kind: ContactKind;
+  name: string;
+  phone: string;
+  note: string;
+  memberIds: string[];
   /** Weitere Hinweise zu den Zeiten, freier Text (mehrzeilig; früher die einzigen Sprechzeiten) */
   hours: string;
   /** Sprechzeiten je Wochentag (shared/contactHours.ts), leer = keine */
@@ -22,24 +27,69 @@ export interface Contact {
   icon: string;
 }
 
-export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'club', 'office', 'home', 'other'];
+export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'office', 'other'];
+/** Frühere Kategorien „Verein & Freizeit“ und „Haus & Handwerk“ (bis Datenstand 64): stehen jetzt unter „Weitere“ */
+export const LEGACY_KINDS = ['club', 'home'];
 export const CONTACT_LABEL: Record<ContactKind, string> = {
-  emergency: 'Notfall', doctor: 'Gesundheit', school: 'Schule & Kita', club: 'Verein & Freizeit', office: 'Ämter & Behörden', home: 'Haus & Handwerk', other: 'Weitere',
+  emergency: 'Notfall',
+  doctor: 'Gesundheit',
+  school: 'Schule & Kita',
+  office: 'Ämter & Behörden',
+  other: 'Weitere',
 };
 /** Früher wählbare Emojis: bleiben als gespeicherter Wert gültig, angezeigt werden Strich-Symbole (shared/contactGlyph.ts) */
-export const CONTACT_ICONS = ['🚒', '🚓', '🚑', '🚨', '☠️', '🩺', '🦷', '👁️', '💊', '🏥', '🏫', '🧸', '⚽', '🎵', '🏛️', '🔧', '🐾', '🏠', '📇'] as const;
+export const CONTACT_ICONS = [
+  '🚒',
+  '🚓',
+  '🚑',
+  '🚨',
+  '☠️',
+  '🩺',
+  '🦷',
+  '👁️',
+  '💊',
+  '🏥',
+  '🏫',
+  '🧸',
+  '⚽',
+  '🎵',
+  '🏛️',
+  '🔧',
+  '🐾',
+  '🏠',
+  '📇',
+] as const;
 /** Obergrenze je Familie (Schutz vor Versehen); reicht auch für Vereine, Ämter, Handwerk … */
 export const MAX_CONTACTS = 150;
 
 /** Bundesweite Nummern als Vorschlag (Deutschland). Eigene Ärzte/Schule tragen Eltern selbst ein. */
-const preset = (kind: ContactKind, name: string, phone: string, note = '', website = ''): Omit<Contact, 'id'> => ({ kind, name, phone, note, memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website, fullName: '' });
+const preset = (kind: ContactKind, name: string, phone: string, note = '', website = ''): Omit<Contact, 'id'> => ({
+  kind,
+  name,
+  phone,
+  note,
+  memberIds: [],
+  hours: '',
+  address: '',
+  icon: '',
+  openHours: [],
+  phoneHours: [],
+  website,
+  fullName: '',
+});
 export const CONTACT_PRESETS: Omit<Contact, 'id'>[] = [
   preset('emergency', 'Polizei', '110'),
   preset('emergency', 'Feuerwehr & Notarzt', '112'),
   preset('doctor', 'Ärztlicher Bereitschaftsdienst', '116 117', 'nachts, am Wochenende'),
   // Offizielle Notdienst-Auskunft der Apotheken (Festnetz kostenlos); welche Apotheke gerade offen hat, zeigt die
   // Suche auf aponet.de – die Daten selbst gibt es nur gegen Lizenz, darum bewusst kein eigener Abruf.
-  preset('emergency', 'Apotheken-Notdienst', '0800 00 22833', 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', 'https://www.aponet.de/notdienstsuche'),
+  preset(
+    'emergency',
+    'Apotheken-Notdienst',
+    '0800 00 22833',
+    'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)',
+    'https://www.aponet.de/notdienstsuche',
+  ),
 ];
 
 /** Telefonnummer: nur Ziffern, Leerzeichen, + / - ( ) – höchstens 30 Zeichen, mindestens 3 Ziffern */
@@ -57,9 +107,12 @@ export function cleanWebsite(v: unknown): string | null {
   const withScheme = /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s) ? s : `https://${s}`;
   try {
     const u = new URL(withScheme);
-    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password || !u.hostname.includes('.') || /\s/.test(s)) return null;
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password || !u.hostname.includes('.') || /\s/.test(s))
+      return null;
     return u.href;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 /** Webseite ohne „https://“ und Schrägstrich am Ende anzeigen */
 export const websiteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -92,7 +145,16 @@ export const emergencyGuide = (c: Pick<Contact, 'phone'>) => {
 export const detailName = (c: Pick<Contact, 'name' | 'fullName'>) => c.fullName || c.name;
 
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
-export const hasDetails = (c: Contact) => !!(emergencyGuide(c) || c.hours || c.address || c.note || c.website || hasHours(weekdays(c.openHours)) || hasHours(weekdays(c.phoneHours)));
+export const hasDetails = (c: Contact) =>
+  !!(
+    emergencyGuide(c) ||
+    c.hours ||
+    c.address ||
+    c.note ||
+    c.website ||
+    hasHours(weekdays(c.openHours)) ||
+    hasHours(weekdays(c.phoneHours))
+  );
 
 /** Eingabe prüfen; Fehlertext oder geprüfte Werte */
 export function parseContact(v: Record<string, unknown>, prev?: Contact): Omit<Contact, 'id'> | string {
@@ -101,24 +163,30 @@ export function parseContact(v: Record<string, unknown>, prev?: Contact): Omit<C
   if (!name) return 'Bitte einen Namen eingeben';
   const phone = pick('phone', cleanPhone, prev?.phone ?? null);
   if (!phone) return 'Bitte eine gültige Telefonnummer eingeben';
-  const kind = v.kind !== undefined ? v.kind : prev?.kind ?? 'other';
+  // Ältere App (noch im Zwischenspeicher) schickt evtl. eine frühere Kategorie ⇒ „Weitere“
+  const raw = v.kind !== undefined ? v.kind : (prev?.kind ?? 'other');
+  const kind = LEGACY_KINDS.includes(raw as string) ? 'other' : raw;
   if (!CONTACT_KINDS.includes(kind as ContactKind)) return 'Art ungültig';
-  const icon = v.icon !== undefined ? v.icon : prev?.icon ?? '';
+  const icon = v.icon !== undefined ? v.icon : (prev?.icon ?? '');
   if (icon !== '' && !(CONTACT_ICONS as readonly unknown[]).includes(icon)) return 'Symbol ungültig';
   const website = pick('website', cleanWebsite, prev?.website ?? '');
   if (website === null) return 'Bitte eine gültige Webseite eingeben (z. B. praxis-muster.de)';
-  const openHours = v.openHours !== undefined ? parseWeek(v.openHours, 'Sprechzeiten') : prev?.openHours ?? [];
+  const openHours = v.openHours !== undefined ? parseWeek(v.openHours, 'Sprechzeiten') : (prev?.openHours ?? []);
   if (typeof openHours === 'string') return openHours;
-  const phoneHours = v.phoneHours !== undefined ? parseWeek(v.phoneHours, 'Telefonsprechstunde') : prev?.phoneHours ?? [];
+  const phoneHours = v.phoneHours !== undefined ? parseWeek(v.phoneHours, 'Telefonsprechstunde') : (prev?.phoneHours ?? []);
   if (typeof phoneHours === 'string') return phoneHours;
   return {
-    kind: kind as ContactKind, name, phone,
+    kind: kind as ContactKind,
+    name,
+    phone,
     note: pick('note', (x) => cleanText(x, 160), prev?.note ?? ''),
     memberIds: [], // „Für wen?“ gibt es nicht mehr (alle gehen zu denselben Ärzten) – beim Speichern leeren statt unsichtbar behalten
     hours: pick('hours', (x) => cleanText(x, 300, true), prev?.hours ?? ''),
     address: pick('address', (x) => cleanText(x, 160, true), prev?.address ?? ''),
     icon: icon as string,
-    openHours, phoneHours, website,
+    openHours,
+    phoneHours,
+    website,
     fullName: pick('fullName', (x) => cleanText(x, 120), prev?.fullName ?? ''),
   };
 }
@@ -131,6 +199,7 @@ const order = (k: ContactKind) => (a: Contact, b: Contact) => {
 };
 /** Nach Art gruppiert, Notfall zuerst */
 export function groupContacts(list: Contact[]): [ContactKind, Contact[]][] {
-  return CONTACT_KINDS.map((k) => [k, list.filter((c) => c.kind === k).sort(order(k))] as [ContactKind, Contact[]])
-    .filter(([, l]) => l.length > 0);
+  return CONTACT_KINDS.map((k) => [k, list.filter((c) => c.kind === k).sort(order(k))] as [ContactKind, Contact[]]).filter(
+    ([, l]) => l.length > 0,
+  );
 }

@@ -5,7 +5,9 @@ import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, trackFetches, fe
 freshData();
 
 test.describe('Nummern', () => {
-  test.beforeAll(async () => { await adminApi('/settings', { features: { contacts: true } }, 'PUT'); });
+  test.beforeAll(async () => {
+    await adminApi('/settings', { features: { contacts: true } }, 'PUT');
+  });
 
   test.describe('Eltern', () => {
     test.use({ storageState: auth('admin') });
@@ -20,25 +22,36 @@ test.describe('Nummern', () => {
       await page.getByRole('button', { name: /Vorschlag übernehmen: Polizei/ }).dblclick(); // Doppel-Tipp ⇒ trotzdem nur einmal
       await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toHaveCount(1);
       expect(await fetchCount(page, /^POST \/api\/contacts$/), 'Doppel-Tipp: nur eine Anfrage').toBe(1);
-      expect((await adminApi('/contacts', undefined, 'GET') as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
+      expect(((await adminApi('/contacts', undefined, 'GET')) as { phone: string }[]).filter((c) => c.phone === '110')).toHaveLength(1);
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(0); // danach keine Vorschlagsleiste mehr
       // Alle Kategorien stehen als Reiter da, auch leere; leerer Reiter sagt, wie man dort einträgt, und wählt die Kategorie im Formular vor
       const cats = page.getByRole('group', { name: 'Kategorien' });
-      await expect(cats.getByRole('button')).toHaveCount(7); // Alle + 6 Kategorien
+      await expect(cats.getByRole('button')).toHaveCount(5); // Alle + 4 Kategorien
       await cats.getByRole('button', { name: /Ämter 0/ }).click();
-      await expect(page.locator('.ct-none')).toHaveText('Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.');
+      await expect(page.locator('.ct-none')).toHaveText(
+        'Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.',
+      );
       await page.getByRole('button', { name: 'Neu', exact: true }).click();
       await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
-      await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
       await page.keyboard.press('Escape');
       await cats.getByRole('button', { name: /^Alle/ }).click();
       await adminApi('/contacts', { kind: 'emergency', name: 'Feuerwehr & Notarzt', phone: '112' });
-      await adminApi('/contacts', { kind: 'emergency', name: 'Apotheken-Notdienst', phone: '0800 00 22833', note: 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)', website: 'https://www.aponet.de/notdienstsuche' });
+      await adminApi('/contacts', {
+        kind: 'emergency',
+        name: 'Apotheken-Notdienst',
+        phone: '0800 00 22833',
+        note: 'Vom Handy ohne Vorwahl: 22833 (max. 69 ct/Min.)',
+        website: 'https://www.aponet.de/notdienstsuche',
+      });
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
       const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
       await expect(apo).toContainText('0800 00 22833');
-      await expect(apo.locator('.ct-tile svg')).toHaveClass(/lucide-pill/);
+      await expect(apo.locator('.ct-tile')).toHaveText('💊');
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
       await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
@@ -46,8 +59,8 @@ test.describe('Nummern', () => {
       const sos = page.locator('.ct-group.emergency .ct-row');
       await expect(sos.first()).toContainText('Polizei');
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
-      await expect(sos.first().locator('.ct-tile svg')).toHaveClass(/lucide-shield/);
-      await expect(sos.nth(1).locator('.ct-tile svg')).toHaveClass(/lucide-flame/);
+      await expect(sos.first().locator('.ct-tile')).toHaveText('🚓'); // Notfall mit Emoji, sonst Strich-Symbole
+      await expect(sos.nth(1).locator('.ct-tile')).toHaveText('🚒');
       await expect(sos.first()).toContainText('110');
       // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
       await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
@@ -155,20 +168,41 @@ test.describe('Nummern', () => {
 
     test('Liste: kurzer Name und „geschlossen“ / „bis … offen“ in einer Zeile (iPad, Browser)', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12)); // Freitag
-      const day = { slots: [['08:00', '12:00'], ['14:00', '18:00']], note: '' };
+      const day = {
+        slots: [
+          ['08:00', '12:00'],
+          ['14:00', '18:00'],
+        ],
+        note: '',
+      };
       const off = { slots: [], note: '' };
       const fri = { slots: [['08:00', '11:30']], note: '' };
-      await adminApi('/contacts', { kind: 'doctor', name: 'Hausarztpraxis', phone: '03322000000', openHours: [day, day, day, day, off, off, off] });
-      await adminApi('/contacts', { kind: 'doctor', name: 'Kinderarzt', phone: '03322000001', openHours: [day, day, day, day, fri, off, off] });
+      await adminApi('/contacts', {
+        kind: 'doctor',
+        name: 'Hausarztpraxis',
+        phone: '03322000000',
+        openHours: [day, day, day, day, off, off, off],
+      });
+      await adminApi('/contacts', {
+        kind: 'doctor',
+        name: 'Kinderarzt',
+        phone: '03322000001',
+        openHours: [day, day, day, day, fri, off, off],
+      });
       await page.goto('/#/contacts');
       for (const vp of [{ width: 1024, height: 768 }, IPAD, { width: 1440, height: 900 }]) {
         await page.setViewportSize(vp);
-        for (const [name, text] of [['Hausarztpraxis', 'geschlossen'], ['Kinderarzt', 'bis 11:30 offen']] as const) {
+        for (const [name, text] of [
+          ['Hausarztpraxis', 'geschlossen'],
+          ['Kinderarzt', 'bis 11:30 offen'],
+        ] as const) {
           const row = page.locator('.ct-row', { has: page.locator('b', { hasText: new RegExp(`^${name}$`) }) });
           await expect(row.locator('.ct-status')).toHaveText(text);
           const b = (await row.locator('.ct-main b').boundingBox())!;
           const st = (await row.locator('.ct-status').boundingBox())!;
-          expect(Math.abs(st.y + st.height / 2 - (b.y + b.height / 2)), `${name} bei ${vp.width} px: Status neben dem Namen`).toBeLessThan(8);
+          expect(Math.abs(st.y + st.height / 2 - (b.y + b.height / 2)), `${name} bei ${vp.width} px: Status neben dem Namen`).toBeLessThan(
+            8,
+          );
         }
       }
       // heute grün hinterlegt
@@ -179,11 +213,19 @@ test.describe('Nummern', () => {
       await page.screenshot({ path: 'test-results/nummern-ipad-1180.png' });
     });
 
-    test('Wochenende: alle Praxen „geschlossen“ (auch mit Sa-Zeiten), Sa/So nicht in den Details, Bereitschaftsdienst ohne Stand', async ({ page }) => {
+    test('Wochenende: alle Praxen „geschlossen“ (auch mit Sa-Zeiten), Sa/So nicht in den Details, Bereitschaftsdienst ohne Stand', async ({
+      page,
+    }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 12, 10, 0)); // Samstag 10:00
       const day = { slots: [['08:00', '12:00']], note: '' };
       const off = { slots: [], note: '' };
-      await adminApi('/contacts', { kind: 'doctor', name: 'Samstagspraxis', phone: '03322000002', openHours: [day, day, day, day, day, day, off], address: 'Musterstraße 2' });
+      await adminApi('/contacts', {
+        kind: 'doctor',
+        name: 'Samstagspraxis',
+        phone: '03322000002',
+        openHours: [day, day, day, day, day, day, off],
+        address: 'Musterstraße 2',
+      });
       await adminApi('/contacts', { kind: 'doctor', name: 'Bereitschaft Muster', phone: '03322000003', hours: 'rund um die Uhr' });
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
@@ -223,13 +265,25 @@ test.describe('Nummern', () => {
     });
     test('iPhone: Fenster bleibt im Bildschirm bei zwei Zeiten und langem Zusatz', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12)); // Freitag
-      const day = { slots: [['08:00', '12:00'], ['14:00', '18:00']], note: '' };
+      const day = {
+        slots: [
+          ['08:00', '12:00'],
+          ['14:00', '18:00'],
+        ],
+        note: '',
+      };
       const fri = { slots: [['08:00', '11:30']], note: 'Ausschließlich Terminsprechstunde' };
       const off = { slots: [], note: '' };
       const call = { slots: [['12:15', '13:00']], note: '' };
       await adminApi('/contacts', {
-        kind: 'doctor', name: 'Hausarzt Muster', fullName: 'Hausarztpraxis Dr. med. Max Mustermann & Erika Mustermann', phone: '033220000000',
-        openHours: [day, day, day, day, fri, off, off], phoneHours: [call, call, call, call, call, off, off], address: 'Musterstraße 1a\n12345 Musterstadt', website: 'praxis-muster.de',
+        kind: 'doctor',
+        name: 'Hausarzt Muster',
+        fullName: 'Hausarztpraxis Dr. med. Max Mustermann & Erika Mustermann',
+        phone: '033220000000',
+        openHours: [day, day, day, day, fri, off, off],
+        phoneHours: [call, call, call, call, call, off, off],
+        address: 'Musterstraße 1a\n12345 Musterstadt',
+        website: 'praxis-muster.de',
       });
       await page.setViewportSize(IPHONE);
       await page.goto('/#/contacts');
@@ -244,14 +298,25 @@ test.describe('Nummern', () => {
         expect(b.x, 'nichts ragt links heraus').toBeGreaterThanOrEqual(0);
         expect(b.x + b.width, 'nichts ragt rechts heraus').toBeLessThanOrEqual(vp.width);
       }
-      expect((await sheet.getByRole('button', { name: 'Schließen' }).boundingBox())!.width, 'Schließen-Knopf bleibt 44 px breit (Toleranz fürs Einblenden)').toBeGreaterThan(43);
+      expect(
+        (await sheet.getByRole('button', { name: 'Schließen' }).boundingBox())!.width,
+        'Schließen-Knopf bleibt 44 px breit (Toleranz fürs Einblenden)',
+      ).toBeGreaterThan(43);
       await page.screenshot({ path: 'test-results/nummern-iphone-lang.png' });
     });
 
     test('viele Kategorien: Notfall als Kacheln immer oben, Reiter mit Anzahl, Suche, Kategorie im Formular', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
-      for (const [kind, name] of [['club', 'Trainer Fußball'], ['club', 'Musikschule'], ['office', 'Bürgeramt'], ['office', 'Familienkasse'],
-        ['home', 'Schlüsseldienst'], ['school', 'Grundschule Muster'], ['other', 'Babysitterin'], ['doctor', 'Kinderärztin Vertretung']] as const) {
+      for (const [kind, name] of [
+        ['club', 'Trainer Fußball'],
+        ['club', 'Musikschule'],
+        ['office', 'Bürgeramt'],
+        ['office', 'Familienkasse'],
+        ['home', 'Schlüsseldienst'],
+        ['school', 'Grundschule Muster'],
+        ['other', 'Babysitterin'],
+        ['doctor', 'Kinderärztin Vertretung'],
+      ] as const) {
         await adminApi('/contacts', { kind, name, phone: '030 555 000' });
       }
       await page.setViewportSize(IPAD);
@@ -260,7 +325,10 @@ test.describe('Nummern', () => {
       await expect(cats.getByRole('button', { name: /^Alle/ })).toHaveAttribute('aria-pressed', 'true');
       await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
       await expect(page.locator('.ct-group.office h3 .ct-tile svg')).toHaveClass(/lucide-landmark/);
-      await expect(page.locator('.ct-group.club h3')).toContainText('Verein & Freizeit');
+      // frühere Kategorien Verein und Haus (ältere App) landen unter „Weitere“; keine eigenen Reiter mehr
+      await expect(cats.getByRole('button')).toHaveCount(5);
+      await expect(cats.getByRole('button', { name: /Weitere 4/ })).toBeVisible();
+      await expect(cats.getByRole('button', { name: /Verein|Haus/ })).toHaveCount(0);
       await page.screenshot({ path: 'test-results/nummern-kategorien-ipad.png' });
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
@@ -270,7 +338,7 @@ test.describe('Nummern', () => {
       await expect(page.locator('.ct-pane')).toContainText('zeigen hier ihre Details');
       await page.locator('.ct-sos .ct-row', { hasText: 'Polizei' }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toBeVisible();
-      await cats.getByRole('button', { name: /Verein/ }).click();
+      await cats.getByRole('button', { name: /Weitere/ }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await cats.getByRole('button', { name: /^Alle/ }).click();
@@ -282,10 +350,10 @@ test.describe('Nummern', () => {
       await expect(page.getByText('Nichts gefunden für „gibtsnicht“.')).toBeVisible();
       await page.getByRole('button', { name: 'Suche leeren' }).click();
       await expect(page.locator('.ct-row', { hasText: 'Babysitterin' })).toBeVisible();
-      // Kategorie im Formular: alle sieben wählbar, Wechsel verschiebt den Eintrag
+      // Kategorie im Formular: alle fünf wählbar, Wechsel verschiebt den Eintrag
       await page.locator('.ct-row', { hasText: 'Familienkasse' }).click();
       const dlg = page.getByRole('dialog', { name: 'Nummer ändern' });
-      await expect(dlg.getByRole('radiogroup', { name: 'Kategorie' }).getByRole('radio')).toHaveCount(7);
+      await expect(dlg.getByRole('radiogroup', { name: 'Kategorie' }).getByRole('radio')).toHaveCount(5);
       await expect(dlg.getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute('aria-checked', 'true');
       await dlg.getByRole('radio', { name: /Weitere/ }).click();
       await dlg.getByRole('button', { name: 'Speichern' }).click();
@@ -298,7 +366,10 @@ test.describe('Nummern', () => {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'iPhone: nichts ragt über den Rand').toBeLessThanOrEqual(IPHONE.width);
       }
-      expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'iPhone: nichts seitlich (Reiter wischen nur in sich)').toBeLessThanOrEqual(IPHONE.width);
+      expect(
+        await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth),
+        'iPhone: nichts seitlich (Reiter wischen nur in sich)',
+      ).toBeLessThanOrEqual(IPHONE.width);
       await page.evaluate(() => document.querySelector('.contacts')!.scrollTo(0, 0));
       await page.screenshot({ path: 'test-results/nummern-kategorien-iphone.png' });
       // Dunkel: Kategorie-Symbole bleiben erkennbar (hellere Tinte auf getönter Kachel)

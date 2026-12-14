@@ -18,7 +18,7 @@
   border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 10px solid var(--brass);
 }
 .side .spacer { flex: 1; }
-.side-tool { width: 48px; height: 48px; margin: 0 auto var(--space-md); display: grid; place-items: center; color: var(--side-text); border-radius: var(--radius-md); }
+.side-tool { width: 48px; height: 48px; margin: 0 auto var(--space-md); display: grid; place-items: center; color: var(--side-text); border-radius: var(--radius-pill); }
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */
   /* rund mit weißem Rand, Haarlinie und Schatten: hebt sich ab und sieht drückbar aus (auch auf hellem Papier am iPhone) */
@@ -62,7 +62,7 @@
 .ctl svg { flex: none; }
 .ctl {
   flex: none;
-  height: 48px; min-width: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-md); background: var(--soft); color: var(--text);
+  height: 48px; min-width: 48px; padding: 0 var(--space-xl); border-radius: var(--radius-pill); background: var(--soft); color: var(--text);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); font-weight: var(--fw-semibold); font-size: var(--fs-md);
   /* Haarlinie + leichter Schatten: als Knopf erkennbar (Heute, Pfeile) */
   border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
@@ -87,9 +87,9 @@
 }
 /* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); overflow: clip; min-width: 0; flex: 1; height: 40px; }
-.pill { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-md); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); white-space: nowrap; }
 .pill.on { background: var(--primary); color: var(--on-primary); }
-.wx-chip { height: 48px; padding: 0 var(--space-lg) 0 var(--space-md); border-radius: var(--radius-lg); background: var(--line-2); color: var(--text); display: inline-flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.wx-chip { height: 48px; padding: 0 var(--space-lg) 0 var(--space-md); border-radius: var(--radius-pill); background: var(--line-2); color: var(--text); display: inline-flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); font-size: var(--fs-md); }
 .wx-chip svg { color: var(--brass); }
 .ring-btn { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; }
 .ring-btn svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }

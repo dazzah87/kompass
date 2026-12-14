@@ -73,7 +73,7 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .emojis { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .emojis button { width: 44px; height: 44px; border-radius: var(--radius-md); font-size: var(--fs-xl); background: var(--soft); border: 2px solid transparent; }
 .emojis button.on { border-color: var(--primary); }
-.search-box { display: flex; align-items: center; gap: var(--space-md); background: var(--soft); border-radius: var(--radius-md); padding: 0 var(--space-lg); }
+.search-box { display: flex; align-items: center; gap: var(--space-md); background: var(--soft); border-radius: var(--radius-pill); padding: 0 var(--space-lg); }
 .search-box input { flex: 1; height: 54px; border: 0; background: transparent; font-size: var(--fs-lg); }
 .results { max-height: 60vh; overflow-y: auto; margin-top: var(--space-md); }
 .res { display: flex; align-items: center; gap: var(--space-md); width: 100%; padding: var(--space-md); border-radius: var(--radius-md); text-align: left; }
@@ -82,8 +82,8 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .res b { display: block; font-size: var(--fs-md); }
 /* Umschalter (wie iOS) – überall dieselbe Klasse: Einstellungen (Seg), Stundenplan, Erinnerung, Ansicht in der Kopfzeile.
    Gewählt: .on (Auswahl) oder aria-selected (Reiter der Kopfzeile) */
-.seg { flex: none; display: flex; flex-wrap: wrap; padding: var(--space-hair); border-radius: var(--radius-md); background: var(--soft); }
-.seg button { min-height: 44px; padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-sm); }
+.seg { flex: none; display: flex; flex-wrap: wrap; padding: var(--space-hair); border-radius: var(--radius-pill); background: var(--soft); }
+.seg button { min-height: 44px; padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); color: var(--muted); font-size: var(--fs-sm); }
 .seg button:is(.on, [aria-selected='true']) { background: var(--primary); color: var(--on-primary); }
 /* Gewählt = Pillenfarbe in jedem Design (wie Chips und Leiste): weiß auf hellgrauer Fläche hob sich nur 1,08:1 ab */
 .seg[role='tablist'] button { white-space: nowrap; }

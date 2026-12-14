@@ -1,5 +1,5 @@
 // Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
-// (Gesundheit, Schule & Kita, Verein & Freizeit, Ämter …, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
+// (Gesundheit, Schule & Kita, Ämter, Weitere, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
 // den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
@@ -21,7 +21,8 @@ import { GlyphIcon, GlyphTile } from './Glyph';
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
 const emptyText = (cat: ContactCat, query: string, canManage: boolean) =>
-  query ? `Nichts gefunden für „${query}“.`
+  query
+    ? `Nichts gefunden für „${query}“.`
     : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
 
 export function ContactsView() {
@@ -47,12 +48,25 @@ export function ContactsView() {
   const page = contactPage(list, cat, query);
   const listed = page.groups.flatMap(([, items]) => items).filter(hasDetails);
   // Rechts nur, was zum Reiter passt: angetippt (Liste oder Notfall-Kachel), sonst der erste Eintrag der Liste; Notfall nur unter „Alle“
-  const shown = [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ?? listed[0] ?? (page.cat === 'all' ? page.sos.find(hasDetails) : undefined) ?? null;
-  const pickCat = (k: ContactCat) => { setCat(k); setPick(null); };
+  const shown =
+    [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ??
+    listed[0] ??
+    (page.cat === 'all' ? page.sos.find(hasDetails) : undefined) ??
+    null;
+  const pickCat = (k: ContactCat) => {
+    setCat(k);
+    setPick(null);
+  };
   const sheetC = list.find((c) => c.id === sheet && hasDetails(c)) ?? null;
   const open = (c: Contact) => (hasDetails(c) ? (wide ? setPick(c.id) : setSheet(c.id)) : canManage ? setEdit(c) : undefined);
   const row = (c: Contact) => (
-    <ContactRow key={c.id} c={c} now={now} selected={wide && shown?.id === c.id} onOpen={hasDetails(c) || canManage ? () => open(c) : undefined} />
+    <ContactRow
+      key={c.id}
+      c={c}
+      now={now}
+      selected={wide && shown?.id === c.id}
+      onOpen={hasDetails(c) || canManage ? () => open(c) : undefined}
+    />
   );
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
@@ -60,13 +74,26 @@ export function ContactsView() {
       {!list.length && (
         <div className="card contacts-empty">
           <p className="empty">Noch keine Nummern eingetragen.</p>
-          <p className="hint">{canManage ? 'Neue Nummern über das Plus unten → „Nummer“, oder zum Start:' : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}</p>
+          <p className="hint">
+            {canManage
+              ? 'Neue Nummern über das Plus unten → „Nummer“, oder zum Start:'
+              : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}
+          </p>
           {/* Vorschläge nur beim allerersten Mal – danach keine eigene Leiste mehr */}
           {canManage && (
             <div className="contacts-bar" role="group" aria-label="Vorschläge">
               {presets.map((p) => (
-                <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
-                  <Plus size={16} /> <GlyphIcon glyph={contactGlyph(p)} size={16} /> <span>{p.name} <span className="ct-nobreak">({p.phone})</span></span>
+                <button
+                  key={p.phone}
+                  type="button"
+                  className="btn sm ghost"
+                  onClick={() => takePreset(p)}
+                  aria-label={`Vorschlag übernehmen: ${p.name}`}
+                >
+                  <Plus size={16} /> <GlyphIcon glyph={contactGlyph(p)} size={16} />{' '}
+                  <span>
+                    {p.name} <span className="ct-nobreak">({p.phone})</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -86,7 +113,12 @@ export function ContactsView() {
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
-                  {page.cat === 'all' && <h3><GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]} <span className="ct-cnt">{items.length}</span></h3>}
+                  {page.cat === 'all' && (
+                    <h3>
+                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}{' '}
+                      <span className="ct-cnt">{items.length}</span>
+                    </h3>
+                  )}
                   {items.map(row)}
                 </section>
               ))}
@@ -94,9 +126,11 @@ export function ContactsView() {
             </nav>
             {wide && (
               <div className="ct-pane">
-                {shown
-                  ? <ContactDetail c={shown} now={now} onEdit={canManage ? () => setEdit(shown) : undefined} />
-                  : <p className="empty">Einträge mit Sprechzeiten, Adresse oder Webseite zeigen hier ihre Details.</p>}
+                {shown ? (
+                  <ContactDetail c={shown} now={now} onEdit={canManage ? () => setEdit(shown) : undefined} />
+                ) : (
+                  <p className="empty">Einträge mit Sprechzeiten, Adresse oder Webseite zeigen hier ihre Details.</p>
+                )}
               </div>
             )}
           </div>
@@ -104,10 +138,28 @@ export function ContactsView() {
       )}
       {!wide && sheetC && (
         <Modal title={detailName(sheetC)} onClose={() => setSheet(null)}>
-          <ContactDetail c={sheetC} now={now} inSheet onEdit={canManage ? () => { setSheet(null); setEdit(sheetC); } : undefined} />
+          <ContactDetail
+            c={sheetC}
+            now={now}
+            inSheet
+            onEdit={
+              canManage
+                ? () => {
+                    setSheet(null);
+                    setEdit(sheetC);
+                  }
+                : undefined
+            }
+          />
         </Modal>
       )}
-      {edit && <ContactForm contact={edit === 'new' ? null : edit} kind={page.cat === 'all' ? undefined : page.cat} onClose={() => setEdit(null)} />}
+      {edit && (
+        <ContactForm
+          contact={edit === 'new' ? null : edit}
+          kind={page.cat === 'all' ? undefined : page.cat}
+          onClose={() => setEdit(null)}
+        />
+      )}
     </div>
   );
 }

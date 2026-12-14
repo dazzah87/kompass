@@ -10,7 +10,7 @@ import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/cookidoo.ts';
-export const DB_VERSION = 64;
+export const DB_VERSION = 65;
 
 export interface Session {
   id: string;
@@ -74,16 +74,44 @@ export interface Db {
 }
 
 /** sessionId: Anmeldung des Geraets – endet sie (Abmelden, Passwortwechsel, Ablauf), endet auch die Erinnerung */
-export interface PushSub { id: string; userId: string; sessionId: string; endpoint: string; p256dh: string; auth: string; device: string; createdAt: string; lastOkAt: string | null }
+export interface PushSub {
+  id: string;
+  userId: string;
+  sessionId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  device: string;
+  createdAt: string;
+  lastOkAt: string | null;
+}
 
 /** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/cookidoo.ts) */
-export interface CookidooLink { secret: SyncAccountPrivate['secret']; email: string; connectedAt: string }
+export interface CookidooLink {
+  secret: SyncAccountPrivate['secret'];
+  email: string;
+  connectedAt: string;
+}
 /** Verbindung zum Plex-Server: Adresse („http://host:port“) und Zugangsschlüssel in `secret.accessToken` */
-export interface PlexLink { url: string; secret: SyncAccountPrivate['secret']; connectedAt: string }
-export interface CookidooState { link: CookidooLink | null; items: Record<string, CookidooBase> }
+export interface PlexLink {
+  url: string;
+  secret: SyncAccountPrivate['secret'];
+  connectedAt: string;
+}
+export interface CookidooState {
+  link: CookidooLink | null;
+  items: Record<string, CookidooBase>;
+}
 
 /** publicRegion/schoolRegions = was abgerufen wurde (null/[] = ausgeschaltet, nicht abgerufen) */
-export interface HolidayCache { publicRegion: Region | null; schoolRegions: Region[]; fetchedAt: string; from: string; to: string; items: HolidayItem[] }
+export interface HolidayCache {
+  publicRegion: Region | null;
+  schoolRegions: Region[];
+  fetchedAt: string;
+  from: string;
+  to: string;
+  items: HolidayItem[];
+}
 
 export const uid = () => randomUUID().replace(/-/g, '').slice(0, 12);
 export const nowIso = () => new Date().toISOString();
@@ -98,7 +126,16 @@ export function seed(): Db {
     { id: 'm-3', name: 'Nutzer 3', color: '#fbd46d', emoji: '', placeholder: true },
   ];
   const t = (title: string, list: Todo['list'], memberId: string | null, repeat: Todo['repeat'] = 'none'): Todo => ({
-    id: uid(), title, list, memberId, done: false, doneAt: null, repeat, remind: null, createdAt: now, createdBy: null,
+    id: uid(),
+    title,
+    list,
+    memberId,
+    done: false,
+    doneAt: null,
+    repeat,
+    remind: null,
+    createdAt: now,
+    createdBy: null,
   });
   return {
     version: DB_VERSION,
@@ -107,7 +144,19 @@ export function seed(): Db {
     users: [],
     sessions: [],
     calendars: [
-      { id: 'cal-demo', name: 'Demo-Termine', account: 'Beispieldaten', provider: 'demo', memberId: null, memberIds: [], enabled: true, url: 'demo:', lastSync: null, lastError: null, lastErrorKind: null },
+      {
+        id: 'cal-demo',
+        name: 'Demo-Termine',
+        account: 'Beispieldaten',
+        provider: 'demo',
+        memberId: null,
+        memberIds: [],
+        enabled: true,
+        url: 'demo:',
+        lastSync: null,
+        lastError: null,
+        lastErrorKind: null,
+      },
     ],
     accounts: [],
     eventPeople: {},

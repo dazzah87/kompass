@@ -23,7 +23,8 @@ export async function plexFetch(
   try {
     res = await fetch(`${link.url}${path}`, { headers, redirect: 'manual', signal: signals.length ? AbortSignal.any(signals) : undefined });
   } catch (e) {
-    console.warn('[plex]', (e as Error).name, (e as Error).message);
+    // Gerät hat abgebrochen (Spulen, Titelwechsel in Safari): keine Störung, nicht ins Protokoll
+    if (!init.signal?.aborted) console.warn('[plex]', (e as Error).name, (e as Error).message);
     throw new PlexError('Plex-Server nicht erreichbar');
   }
   if (res.status === 401 || res.status === 403) {

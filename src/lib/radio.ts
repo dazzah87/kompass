@@ -5,13 +5,25 @@
 // zeigen – Safari meldet gefundene Boxen nicht verlässlich), `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false.
 import { STATIONS, stationById, type StationId } from '../../shared/home';
 import type { PlexTrack } from '../../shared/plex';
+import { bindNowPlaying } from './nowPlaying';
 
 export type Source = 'radio' | 'plex';
 export interface RadioState {
-  source: Source | null; stationId: StationId | null; queue: PlexTrack[]; index: number;
-  playing: boolean; volume: number; volumeWorks: boolean; error: boolean; airplay: boolean; wireless: boolean;
+  source: Source | null;
+  stationId: StationId | null;
+  queue: PlexTrack[];
+  index: number;
+  playing: boolean;
+  volume: number;
+  volumeWorks: boolean;
+  error: boolean;
+  airplay: boolean;
+  wireless: boolean;
 }
-type AudioLike = Pick<HTMLAudioElement, 'src' | 'volume' | 'play' | 'pause' | 'removeAttribute' | 'load' | 'addEventListener' | 'setAttribute'> & {
+type AudioLike = Pick<
+  HTMLAudioElement,
+  'src' | 'volume' | 'play' | 'pause' | 'removeAttribute' | 'load' | 'addEventListener' | 'setAttribute'
+> & {
   /** nur Safari */ webkitShowPlaybackTargetPicker?: () => void;
   /** nur Safari */ webkitCurrentPlaybackTargetIsWireless?: boolean;
 };
@@ -23,38 +35,59 @@ export function createRadio(make: () => AudioLike) {
   let audio: AudioLike | null = null;
   let state: RadioState = { ...EMPTY, playing: false, volume: 50, volumeWorks: true, error: false, airplay: false, wireless: false };
   const subs = new Set<() => void>();
-  const set = (patch: Partial<RadioState>) => { state = { ...state, ...patch }; subs.forEach((f) => f()); };
+  const set = (patch: Partial<RadioState>) => {
+    state = { ...state, ...patch };
+    subs.forEach((f) => f());
+  };
   const el = () => {
     if (audio) return audio;
     audio = make();
     audio.volume = 0.5;
     // iOS lässt volume auf 1 stehen ⇒ Regler ausblenden
     set({ volumeWorks: Math.abs(audio.volume - 0.5) < 0.01 });
-    audio.addEventListener('error', () => { if (state.source) set({ playing: false, error: true }); });
+    audio.addEventListener('error', () => {
+      if (state.source) set({ playing: false, error: true });
+    });
     // Titel zu Ende ⇒ nächster; am Ende der Warteschlange anhalten
-    audio.addEventListener('ended', () => { if (state.source === 'plex') { if (state.index + 1 < state.queue.length) api.next(); else set({ playing: false }); } });
+    audio.addEventListener('ended', () => {
+      if (state.source === 'plex') {
+        if (state.index + 1 < state.queue.length) api.next();
+        else set({ playing: false });
+      }
+    });
     if (typeof audio.webkitShowPlaybackTargetPicker === 'function') {
       const a = audio;
       a.setAttribute('x-webkit-airplay', 'allow');
       set({ airplay: true });
-      a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => set({ wireless: a.webkitCurrentPlaybackTargetIsWireless === true }));
+      a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () =>
+        set({ wireless: a.webkitCurrentPlaybackTargetIsWireless === true }),
+      );
     }
     return audio;
   };
-  /** Adresse setzen und abspielen (muss aus einem Tippen kommen: Safari spielt sonst nichts ab) */
-  const start = (src: string, patch: Partial<RadioState>) => {
+  /** Adresse setzen und abspielen (muss aus einem Tippen kommen: Safari spielt sonst nichts ab).
+   *  Gleiche Adresse: neu laden, wenn es gestört war, nicht lief oder `restart` – sonst spielt Safari einen kaputten oder
+   *  (beim Radio) veralteten Puffer weiter bzw. gar nichts. Läuft dieselbe Adresse schon fehlerfrei: nichts tun. */
+  const start = (src: string, patch: Partial<RadioState>, restart = false) => {
     const a = el();
     if (a.src !== src && !a.src.endsWith(src)) a.src = src;
+    else if (restart || state.error || !state.playing) a.load();
     set({ ...patch, playing: true, error: false });
     a.play().catch(() => set({ playing: false, error: true }));
   };
+  /** Plex-Titel: immer von vorn (auch derselbe – „Zurück“ beim ersten Titel, Tipp auf den laufenden) */
   const playAt = (queue: PlexTrack[], index: number) => {
     const t = queue[index];
-    if (t) start(streamUrl(t.id), { source: 'plex', stationId: null, queue, index });
+    if (t) start(streamUrl(t.id), { source: 'plex', stationId: null, queue, index }, true);
   };
   const api = {
     get: () => state,
-    subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
+    subscribe: (f: () => void) => {
+      subs.add(f);
+      return () => {
+        subs.delete(f);
+      };
+    },
     /** Sender starten */
     play(id: StationId) {
       const s = stationById(id);
@@ -68,33 +101,78 @@ export function createRadio(make: () => AudioLike) {
     },
     resume() {
       if (state.source === 'radio' && state.stationId) api.play(state.stationId);
-      else if (state.source === 'plex') { set({ playing: true, error: false }); el().play().catch(() => set({ playing: false, error: true })); }
+      else if (state.source === 'plex') {
+        // nach einer Störung neu laden (sonst bleibt das Gerät still), nach einer Pause an derselben Stelle weiter
+        if (state.error) el().load();
+        set({ playing: true, error: false });
+        el()
+          .play()
+          .catch(() => set({ playing: false, error: true }));
+      }
     },
-    pause() { audio?.pause(); set({ playing: false }); },
+    pause() {
+      audio?.pause();
+      set({ playing: false });
+    },
     /** Stopp: Verbindung schließen (sonst lädt das Gerät weiter) */
     stop() {
-      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+      if (audio) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
       set({ ...EMPTY, playing: false, error: false });
     },
     /** Radio: nächster Sender der Liste; Plex: nächster Titel */
     next() {
-      if (state.source === 'plex') { if (state.index + 1 < state.queue.length) playAt(state.queue, state.index + 1); return; }
+      if (state.source === 'plex') {
+        if (state.index + 1 < state.queue.length) playAt(state.queue, state.index + 1);
+        return;
+      }
       const i = STATIONS.findIndex((s) => s.id === state.stationId);
       api.play(STATIONS[(i + 1) % STATIONS.length]!.id);
     },
     /** Radio: voriger Sender; Plex: voriger Titel (beim ersten: von vorn) */
     prev() {
-      if (state.source === 'plex') { playAt(state.queue, Math.max(0, state.index - 1)); return; }
+      if (state.source === 'plex') {
+        playAt(state.queue, Math.max(0, state.index - 1));
+        return;
+      }
       const i = STATIONS.findIndex((s) => s.id === state.stationId);
       api.play(STATIONS[(i - 1 + STATIONS.length) % STATIONS.length]!.id);
     },
     /** Boxen suchen lassen (Safari meldet erst dann, ob AirPlay-Boxen da sind) */
-    watchTargets() { el(); },
+    watchTargets() {
+      el();
+    },
     /** Apple-Auswahl der Boxen öffnen (muss aus einem Tippen kommen) */
-    pickTarget() { el().webkitShowPlaybackTargetPicker?.(); },
-    setVolume(v: number) { const vol = Math.max(0, Math.min(100, Math.round(v))); el().volume = vol / 100; set({ volume: vol }); },
+    pickTarget() {
+      el().webkitShowPlaybackTargetPicker?.();
+    },
+    setVolume(v: number) {
+      const vol = Math.max(0, Math.min(100, Math.round(v)));
+      el().volume = vol / 100;
+      set({ volume: vol });
+    },
   };
   return api;
 }
 
+/** Gleichmäßig gemischt (Fisher-Yates; sort mit Zufall bevorzugt manche Reihenfolgen) */
+export function shuffled<T>(list: readonly T[], rnd: () => number = Math.random): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
 export const radio = createRadio(() => new Audio());
+
+/** Sperrbildschirm und Kontrollzentrum folgen dem Player (nowPlaying.ts) */
+export const nowPlaying = bindNowPlaying(
+  radio,
+  typeof navigator !== 'undefined' && 'mediaSession' in navigator ? navigator.mediaSession : null,
+  typeof MediaMetadata === 'undefined' ? undefined : MediaMetadata,
+);

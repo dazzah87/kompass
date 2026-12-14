@@ -5,7 +5,7 @@ export type PlexKind = 'album' | 'artist';
 /** Reihenfolge im Reiter Alben: zuletzt hinzugefügt zuerst oder nach Titel */
 export type PlexSort = 'new' | 'title';
 export const isPlexSort = (v: unknown): v is PlexSort => v === 'new' || v === 'title';
-/** Eine Kachel: Album, Interpret oder Wiedergabeliste. `cover`: Schlüssel für GET /home/plex/cover/:key (oder null). */
+/** Eine Kachel: Album oder Interpret. `cover`: Schlüssel für GET /home/plex/cover/:key (oder null). */
 export interface PlexItem {
   kind: PlexKind;
   id: string;
@@ -23,13 +23,13 @@ export interface PlexTrack {
   cover: string | null;
   playable: boolean;
 }
-/** Geöffnete Kachel: Interpret ⇒ seine Alben, Album/Wiedergabeliste ⇒ Titel */
+/** Geöffnete Kachel: Interpret ⇒ seine Alben, Album ⇒ Titel */
 export interface PlexOpen {
   item: PlexItem;
   albums: PlexItem[];
   tracks: PlexTrack[];
 }
-/** Suche: passende Interpreten, Alben, Wiedergabelisten und Titel */
+/** Suche: passende Interpreten, Alben und Titel */
 export interface PlexFound {
   items: PlexItem[];
   tracks: PlexTrack[];

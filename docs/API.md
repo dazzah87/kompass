@@ -78,6 +78,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 | GET | `/home/logo/:id` | alle | Bereich „HomeKit“ (nur, wenn eingeschaltet, sonst 404): Senderlogo (vom Kompass-Rechner einmal von der Startseite des Senders geholt, PNG/JPEG/WebP, nie SVG) |
 | GET | `/home/onair/:id` | alle | „Läuft gerade“ beim Sender: `{artist, title}` (aus den Angaben im Stream, 20 s zwischengespeichert; beides `null` = keine Angabe) |
 | GET | `/cookidoo` | Eltern | Einkaufsliste ⇄ Cookidoo: `{connected, email, lastSync, error, reconnect}` (`reconnect`: Anmeldung abgelaufen, Abgleich ruht bis zum neuen Verbinden) |
+| GET | `/cookidoo/badge` | alle | Schild „Cookidoo-Sync“ über der Einkaufsliste: `{state}` = `off` (nicht verbunden oder Einkauf aus), `on`, `paused` (Anmeldung abgelaufen oder seit 30 Min. kein Abgleich) – ohne Konto und Fehlertext |
 | POST | `/cookidoo/connect` `{email, password}` | Eltern | Mit dem Cookidoo-Konto verbinden (inoffiziell wie die Cookidoo-App, `server/cookidoo/login.ts`); gespeichert werden nur die Tokens (verschlüsselt), nie das Passwort. Danach sofort ein Abgleich, Antwort wie `GET /cookidoo` (400 = Anmeldung abgelehnt) |
 | POST | `/cookidoo/sync` | Eltern | Jetzt abgleichen (sonst jede Minute und 5 s nach jeder Änderung an der Einkaufsliste), Antwort wie `GET /cookidoo`; 409 = nicht verbunden |
 | DELETE | `/cookidoo` | Eltern | Trennen: Tokens und Verknüpfungen weg, die Einträge bleiben in Kompass und in Cookidoo |

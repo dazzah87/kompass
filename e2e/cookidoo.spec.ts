@@ -38,3 +38,25 @@ test('Cookidoo verbinden und trennen; Karte nur mit Einkaufsliste', async ({ pag
   await expect(card.locator('.set-row')).toContainText('Nicht verbunden');
   await adminApi('/settings', { features: { shopping: false } }, 'PUT');
 });
+
+test('Einkauf zeigt „Cookidoo-Sync“, solange verbunden; unterbrochen in Messing', async ({ page }) => {
+  let state = 'on';
+  await page.route('**/api/cookidoo/badge', (r) => r.fulfill({ json: { state } }));
+  await adminApi('/settings', { features: { shopping: true } }, 'PUT');
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/lists');
+  const badge = page.getByTestId('cookidoo-badge');
+  await expect(badge).toHaveText('Cookidoo-Sync');
+  await expect(page.locator('.card', { hasText: 'To-Do' }).getByTestId('cookidoo-badge')).toHaveCount(0); // nur beim Einkauf
+  const heads = await page.locator('.card-head').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+  expect(heads[1]).toBe(heads[0]); // Kopf so hoch wie bei To-Do: die Einträge beider Listen bleiben auf einer Linie
+  await page.screenshot({ path: 'test-results/cookidoo-sync-ipad.png' });
+  state = 'paused';
+  await page.reload();
+  await expect(badge).toHaveText('Cookidoo-Sync unterbrochen');
+  state = 'off';
+  await page.reload();
+  await expect(page.locator('.card', { hasText: 'Einkauf' })).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await adminApi('/settings', { features: { shopping: false } }, 'PUT');
+});

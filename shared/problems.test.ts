@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCOUNT_STALE_MS, backupProblem, backupProblems, cookidooProblem, findProblems, saveProblem, kindFromText, plain, STALE_MS } from './problems.ts';
+import { ACCOUNT_STALE_MS, backupProblem, backupProblems, cookidooBadge, cookidooProblem, findProblems, saveProblem, kindFromText, plain, STALE_MS } from './problems.ts';
 import type { CalendarSource, SyncAccount } from './types.ts';
 
 const now = Date.UTC(2026, 11, 4, 12);
@@ -95,5 +95,16 @@ describe('cookidooProblem', () => {
     expect(cookidooProblem({ reconnect: false, error: 'Cookidoo: gerade zu viele Anfragen', failingSince: at(ACCOUNT_STALE_MS - 1) }, now)).toBeNull();
     expect(cookidooProblem({ reconnect: false, error: 'Cookidoo: gerade zu viele Anfragen', failingSince: at(ACCOUNT_STALE_MS) }, now)).toMatchObject({ title: 'Cookidoo: Abgleich klappt nicht', detail: 'Cookidoo: gerade zu viele Anfragen' });
     expect(cookidooProblem({ reconnect: false, error: null, failingSince: null }, now)).toBeNull();
+  });
+});
+
+describe('cookidooBadge', () => {
+  const at = (ms: number) => new Date(now - ms).toISOString();
+  it('aus ohne Verbindung; kurze Aussetzer bleiben „läuft“, abgelaufene Anmeldung oder 30 Min. ohne Erfolg ⇒ unterbrochen', () => {
+    expect(cookidooBadge({ connected: false, reconnect: false, error: null, failingSince: null }, now)).toBe('off');
+    expect(cookidooBadge({ connected: true, reconnect: false, error: null, failingSince: null }, now)).toBe('on');
+    expect(cookidooBadge({ connected: true, reconnect: false, error: 'x', failingSince: at(ACCOUNT_STALE_MS - 1) }, now)).toBe('on');
+    expect(cookidooBadge({ connected: true, reconnect: false, error: 'x', failingSince: at(ACCOUNT_STALE_MS) }, now)).toBe('paused');
+    expect(cookidooBadge({ connected: true, reconnect: true, error: 'x', failingSince: at(0) }, now)).toBe('paused');
   });
 });

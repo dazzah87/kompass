@@ -100,6 +100,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/home/logo/:id': 'any', // Bereich „HomeKit“ – nur, wenn eingeschaltet (sonst 404)
   'GET /api/home/onair/:id': 'any',
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
+  'GET /api/cookidoo/badge': 'any', // nur Zustand fürs Schild über der Einkaufsliste, ohne Konto/Fehlertext
   'POST /api/cookidoo/connect': 'manage',
   'POST /api/cookidoo/sync': 'manage',
   'DELETE /api/cookidoo': 'manage',

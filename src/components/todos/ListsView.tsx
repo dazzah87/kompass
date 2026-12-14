@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { matches, useApp } from '../../ctx';
 import { useTodos } from '../../hooks';
 import { todoPeople } from '../../../shared/todos';
+import { CookidooBadge } from './CookidooBadge';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
@@ -25,7 +26,7 @@ export function ListsView() {
         return (
           <section className="card" key={list}>
             <div className="card-head">
-              <div className="grow"><h2>{title}</h2><div className="sub">{mine.length - done} offen</div></div>
+              <div className="grow"><h2>{title}</h2><div className="sub">{mine.length - done} offen{list === 'shopping' && <CookidooBadge />}</div></div>
               {done > 0 && <button className="btn ghost sm" onClick={() => clear.mutate({ list, ids: mine.filter((t) => t.done).map((t) => t.id) })}>Erledigte entfernen</button>}
             </div>
             <div className="scroll">

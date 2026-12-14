@@ -77,10 +77,11 @@
 .shelf .home-stations { justify-content: flex-start; padding: var(--space-sm) 0; }
 
 /* Plex: Kacheln */
-.plex-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--space-lg) var(--space-md); }
+/* Am iPad mindestens 12 Cover auf einmal (6 × 2 und mehr): schmale Kacheln, eine Zeile Text darunter */
+.plex-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-md) var(--space-sm); }
 .plex-tile { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-hair); padding: 0; text-align: left; border-radius: var(--radius-md); min-width: 0; }
 .plex-tile b, .plex-tile span.muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plex-tile b { margin-top: var(--space-xs); font-size: var(--fs-md); }
+.plex-tile b { margin-top: var(--space-xs); font-size: var(--fs-sm); }
 .plex-tile span.muted { font-size: var(--fs-sm); }
 .plex-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; background: var(--soft-2); color: var(--muted); }
 .plex-art.artist { border-radius: 50%; }
@@ -125,7 +126,6 @@
   .home-cover.round { width: 64px; height: 64px; }
   .home-station { width: calc(64px + 2 * var(--space-xs)); height: calc(64px + 2 * var(--space-xs)); }
   .plex-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
-  .plex-tile b { font-size: var(--fs-sm); }
   .shelf-tabs { width: 100%; }
   .shelf-tabs > button { flex: 1; padding-left: var(--space-xs); padding-right: var(--space-xs); }
   .plex-art.lg { width: 96px; }

@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ mit rotem „Live“:** Das laufende Thema trägt rechts ein rotes, pulsierendes „Live“ statt „Gerade im Radio“; je Thema steht nur noch die passendste Meldung (tagesschau oder rbb24).
 - **Musik: „Kurz gemeldet“ zeigt, was im Radio besprochen wird:** Je Thema, das Inforadio gerade nennt, ein Eintrag mit Uhrzeit (neuestes oben, höchstens 20) und den Meldungen dazu. Musik, Werbung und allgemeine Meldungen ohne Bezug fallen weg. Kompass sucht dafür gezielt bei tagesschau und fragt alle 15 s nach. Fällt eine Quelle aus, bleibt ihr letzter Stand; oben steht „Stand 23:20“ bzw. „Nicht aktuell“.
 - **Scroll-Pfeil zum Antippen:** Der kleine Pfeil am Rand einer Scrollfläche ist jetzt auch ein Knopf. Antippen scrollt ein Stück weiter nach unten bzw. rechts.
 - **Radio: Umlaute im Titel:** Sender, die Interpret und Titel in Latin-1 statt UTF-8 schicken, zeigen „Ärzte“ statt „�rzte“. Der Weiterscroll-Hinweis gibt Flächen verschwundener Ansichten wieder frei (Wand-iPad läuft tagelang).

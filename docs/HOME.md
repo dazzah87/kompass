@@ -22,8 +22,8 @@ hinter „Liveradio“ stehen (`live`). JAM FM ebenso: oben in der Liste „Tite
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
 **Kurz gemeldet**: ein Protokoll dessen, was der Sender bespricht. Je Thema ein Eintrag mit Uhrzeit, das neueste oben,
-höchstens 20 – ältere fallen heraus. Das oberste trägt „Gerade im Radio“, solange es läuft. Darunter stehen die Meldungen
-dazu (höchstens 3, nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit, kein Link nach außen); bei einem Interview
+höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Darunter steht die passendste
+Meldung dazu (eine, egal ob tagesschau oder rbb24; nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit, kein Link nach außen); bei einem Interview
 also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen ohne Bezug zum Radio zeigt Kompass nicht.
 
 Das Thema kommt aus dem Stream (alle 20 s, `server/home/onAir.ts`). **Nicht** als Thema zählen Musik (Interpret – Titel),

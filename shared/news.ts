@@ -29,7 +29,7 @@ export interface NewsFeed {
 
 /** So viele Themen bleiben im Protokoll, ältere fallen heraus */
 export const MAX_TOPICS = 20;
-const MAX_ITEMS = 3;
+const MAX_ITEMS = 1;
 const MAX_AGE_MS = 48 * 3_600_000;
 
 /** Wörter ohne Aussage (ab 4 Buchstaben; kürzere zählen ohnehin nicht). Berlin/Brandenburg steht in fast jeder rbb-Meldung. */

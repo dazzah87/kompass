@@ -1,7 +1,7 @@
 // „Kurz gemeldet“: Läuft der Nachrichtensender, stehen neben bzw. unter dem Player Meldungen zum Thema, das er gerade sendet
 // (Überschrift und Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
 // Protokoll dessen, was der Sender gerade bespricht: je Thema ein Eintrag (neuestes oben, höchstens 20) mit den Meldungen
-// dazu; das oberste trägt „Gerade im Radio“, solange es läuft. Musik und Werbung zählen nicht (Server).
+// dazu (eine je Thema); das oberste trägt rechts ein rotes „Live“, solange es läuft. Musik und Werbung zählen nicht (Server).
 // Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s.
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
@@ -30,8 +30,17 @@ function Item({ n }: { n: NewsEntry }) {
 function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
   return (
     <li className={`news-topic-entry${now ? ' now' : ''}`}>
-      <span className="news-tag">{now ? 'Gerade im Radio' : clock(t.at)}</span>
-      <b className="news-topic">{t.topic}</b>
+      <div className="news-topic-head">
+        <b className="news-topic">{t.topic}</b>
+        {now ? (
+          <span className="news-tag news-live" title="Gerade im Radio">
+            <span className="news-live-dot" aria-hidden />
+            Live
+          </span>
+        ) : (
+          <span className="news-tag">{clock(t.at)}</span>
+        )}
+      </div>
       {t.items.length > 0 ? (
         <ul className="news-list">
           {t.items.map((n) => (

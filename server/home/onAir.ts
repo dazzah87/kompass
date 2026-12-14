@@ -1,9 +1,9 @@
 // „Läuft gerade“ je Sender, 20 s zwischengespeichert: mehrere Geräte lösen nur eine Abfrage aus.
-// Erst die „Läuft gerade“-Seite des Senders (falls er eine hat, z. B. radioeins – im Stream steht das Lied dort nicht zuverlässig),
+// Erst die „Läuft gerade“-Seite bzw. Startseite des Senders (falls eingetragen, z. B. radioeins, rs2 – im Stream steht das Lied dort nicht zuverlässig),
 // sonst bzw. wenn sie nichts nennt, die Angaben im Stream (icy.ts).
 // Klappt eine Abfrage nicht, zählt das als „nichts bekannt“ (der Ton läuft im Browser davon unabhängig) – einmal je Sender
 // und Stunde im Log, damit eine Störung sichtbar ist, ohne das Log zu fluten.
-import { NOTHING_ON_AIR, parseNowPage, parseOnAir, type OnAir, type Station } from '../../shared/home.ts';
+import { NOTHING_ON_AIR, parseLiveText, parseNowPage, parseOnAir, type OnAir, type Station } from '../../shared/home.ts';
 import { normalizeFeedUrl, request } from '../net.ts';
 import { streamTitle } from './icy.ts';
 
@@ -50,7 +50,9 @@ export function onAir(
   const fromPage =
     'playlist' in s
       ? page(s.playlist).then((h) => (h ? parseNowPage(h) : NOTHING_ON_AIR), failed('Titelseite'))
-      : Promise.resolve(NOTHING_ON_AIR);
+      : 'live' in s
+        ? page(s.live.url).then((h) => (h ? parseLiveText(h, s.live) : NOTHING_ON_AIR), failed('Startseite'))
+        : Promise.resolve(NOTHING_ON_AIR);
   const value = fromPage.then((p) => (p.title ? p : read(s.stream).then((t) => parseOnAir(t, s), failed('Titel'))));
   cache.set(s.id, { at: now, value });
   return value;

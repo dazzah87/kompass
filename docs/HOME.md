@@ -14,7 +14,9 @@ Titel (leere Angaben am Anfang überspringt er, höchstens 8 s) und schließt ih
 Manche Sender nennen das Lied im Stream nicht zuverlässig, es steht aber auf ihrer Webseite. Für sie trägt `shared/home.ts` eine
 `playlist`-Seite ein (bisher radioeins: `now_on_air.html` mit `artist`/`songtitle`); die fragt der Kompass-Rechner zuerst und
 nimmt die Stream-Angaben nur, wenn dort nichts steht. Neue Sender mit eigener Titelseite brauchen dafür nur diesen Eintrag,
-solange die Seite dasselbe Format hat.
+solange die Seite dasselbe Format hat. 94,3 rs2 schreibt in den Stream nur seinen Slogan („Berlins beste Musik“, als
+`slogans` eingetragen, zählt als „nichts“); dort liest der Kompass-Rechner Interpret und Titel von der Startseite, wo sie
+hinter „Liveradio“ stehen (`live`). JAM FM ebenso: oben in der Liste „Titelsuche“ der Startseite steht der neueste Titel (Uhrzeit, Titel, Interpret). Baut der Sender seine Seite um, bleibt die Zeile leer statt Falsches zu zeigen.
 
 ## Kurz gemeldet (Nachrichtensender)
 

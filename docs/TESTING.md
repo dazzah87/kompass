@@ -136,7 +136,7 @@ Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen a
 
 ## Dependabot
 
-`.github/dependabot.yml` prüft täglich um 6 Uhr (npm und GitHub Actions). Kleine Updates (Minor/Patch) kommen gesammelt in einem PR, große Versionssprünge (Major) einzeln; höchstens drei offene PRs je Bereich; neue Versionen erst nach drei Tagen (Major nach sieben). Sicherheits-Updates kommen sofort und unabhängig davon, gebündelt in einem PR (GitHub: Settings → Advanced Security → „Grouped security updates“, an; ebenso Malware-Warnungen).
+`.github/dependabot.yml` prüft täglich um 6 Uhr (npm und GitHub Actions). Kleine Updates (Minor/Patch) kommen gesammelt in einem PR, große Versionssprünge (Major) einzeln; höchstens drei offene PRs je Bereich; neue Versionen erst nach drei Tagen (npm-Major nach sieben). Sicherheits-Updates kommen sofort und unabhängig davon, gebündelt in einem PR (GitHub: Settings → Advanced Security → „Grouped security updates“, an; ebenso Malware-Warnungen).
 
 **Übernehmen:** Ein Dependabot-PR mit Minor/Patch-Updates wird wie jeder andere übernommen, sobald alle Prüfungen grün sind – ohne Rückfrage. Ein **Major**-PR wird vorher gelesen (Änderungshinweise des Pakets, betroffene Stellen im Code); erst danach übernehmen oder mit Begründung schließen. Rot ⇒ nicht übernehmen, Ursache klären.
 

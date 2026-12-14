@@ -13,6 +13,7 @@ import { QuietScreen } from './components/QuietScreen';
 import { EveningDim } from './components/EveningDim';
 import { OfflineBar } from './components/OfflineBar';
 import { ReminderBar } from './components/ReminderBar';
+import { AutoHiddenBar } from './components/AutoHiddenBar';
 import { MainBody } from './components/MainBody';
 import { ToastHost } from './components/overlays';
 import { useApplyTheme } from './hooks/theme';
@@ -163,6 +164,7 @@ export function Shell({ me }: { me: User }) {
           <Header online={online} />
           <OfflineBar online={online} />
           <ReminderBar />
+          <AutoHiddenBar />
           <MainBody />
         </main>
       </div>

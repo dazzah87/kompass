@@ -225,6 +225,8 @@
 .offline-bar { display: flex; align-items: center; gap: var(--space-md); margin: 0 0 var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
   background: var(--soft); box-shadow: inset var(--stripe-l) 0 0 var(--brass); font-size: var(--fs-sm); line-height: var(--lh-body); }
 .offline-bar svg { flex: none; color: var(--muted); }
+.hidden-bar { flex-wrap: wrap; padding-block: var(--space-sm); }
+.hidden-bar-text { flex: 1 1 16em; min-width: 0; }
 .reminder-bars { display: flex; flex-direction: column; gap: var(--space-sm); margin: 0 0 var(--space-md); }
 .reminder-bar { display: flex; align-items: center; gap: var(--space-xs); border-radius: var(--radius-md); color: var(--evtext);
   background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); box-shadow: inset var(--stripe-l) 0 0 var(--c); }

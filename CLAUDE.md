@@ -2,6 +2,7 @@
 
 Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript: React-PWA (`src/`), Node/Hono-Server (`server/`), gemeinsame Typen/Logik (`shared/`). Daten in `data/db.json` (Kalender-Zugangsdaten darin verschlüsselt mit `data/secret.key`, `server/secretBox.ts`) – echte Familiendaten, für Claude gesperrt (`.claude/settings.json`).
 Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`, systemd-Dienst, nur über Tailscale (https) – `docs/SETUP-Linux.md`. Der **Mac** (`~/Developer/Kompass`, zsh, Homebrew) dient nur zum Testen (`DATA_DIR=./data-test npm run dev`); sein launchd-Dienst ist aus und bleibt als Rückfall. Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten: Deutsch, knapp, ohne Fachjargon.
+**Phase bis Beta** (Entscheidung des Nutzers, 14.12.2026): Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt – Funktionen und Design dürfen kommen und wieder gehen. Danach Neustart mit **V0.1 in einem neuen GitHub-Repository**, von Anfang an sauber und sicher aufgebaut. Bis dahin **keine Mühe in Release-Tags, Versionsnummern oder Datenstand-Pflege** über das Nötige hinaus (Rückweg-Schutz bleibt).
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` – vor Änderungen in diesen Bereichen lesen.
 
 ## Befehle

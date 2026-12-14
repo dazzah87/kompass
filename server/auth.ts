@@ -5,7 +5,7 @@ import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { Role, UserPrivate } from '../shared/types.ts';
 import { getDb, nowIso, save, uid, type Session } from './store.ts';
-import { APP_HEADER } from '../shared/app.ts';
+import { APP_HEADER, MODE_HEADER } from '../shared/app.ts';
 import { noteApp } from './devices.ts';
 
 import type { Env } from './env.ts';
@@ -28,8 +28,13 @@ export function createSession(user: UserPrivate, kind: Session['kind'], name: st
   const token = (kind === 'token' ? 'pk_' : '') + randomBytes(32).toString('base64url');
   const now = Date.now();
   const session: Session = {
-    id: uid(), hash: sha(token), userId: user.id, kind, name: name.slice(0, 60) || (kind === 'token' ? 'API-Token' : 'Browser'),
-    createdAt: nowIso(), lastSeenAt: nowIso(),
+    id: uid(),
+    hash: sha(token),
+    userId: user.id,
+    kind,
+    name: name.slice(0, 60) || (kind === 'token' ? 'API-Token' : 'Browser'),
+    createdAt: nowIso(),
+    lastSeenAt: nowIso(),
     // Auch API-Tokens laufen ab (ein Jahr ohne Benutzung); widerrufen geht jederzeit
     expiresAt: new Date(now + ttl(kind, user.role)).toISOString(),
   };
@@ -66,16 +71,23 @@ export function revokeSessions(userId: string, exceptId?: string) {
 }
 
 /** Ist die Sitzung (noch) gueltig? Fuer langlebige Verbindungen wie SSE. */
-export const sessionAlive = (id: string) => getDb().sessions.some((s) => s.id === id && (!s.expiresAt || Date.parse(s.expiresAt) > Date.now()));
+export const sessionAlive = (id: string) =>
+  getDb().sessions.some((s) => s.id === id && (!s.expiresAt || Date.parse(s.expiresAt) > Date.now()));
 
 /** Über https erreichbar? PUBLIC_URL=https://… gilt immer – sonst hinge das sichere Cookie (und HSTS) daran,
  *  dass der Proxy X-Forwarded-Proto mitschickt. */
 export const isHttps = (c: Context) =>
-  /^https:/i.test(process.env.PUBLIC_URL ?? '') || new URL(c.req.url).protocol === 'https:' || c.req.header('x-forwarded-proto') === 'https';
+  /^https:/i.test(process.env.PUBLIC_URL ?? '') ||
+  new URL(c.req.url).protocol === 'https:' ||
+  c.req.header('x-forwarded-proto') === 'https';
 
 export function setSessionCookie(c: Context, token: string, user: UserPrivate) {
   setCookie(c, COOKIE, token, {
-    httpOnly: true, sameSite: 'Lax', secure: isHttps(c), path: '/', maxAge: Math.floor(TTL[user.role] / 1000),
+    httpOnly: true,
+    sameSite: 'Lax',
+    secure: isHttps(c),
+    path: '/',
+    maxAge: Math.floor(TTL[user.role] / 1000),
   });
 }
 
@@ -103,7 +115,11 @@ export function sameOrigin(c: Context): boolean {
   const origin = c.req.header('origin');
   if (!origin) return true;
   const host = c.req.header('x-forwarded-host') ?? c.req.header('host');
-  try { return new URL(origin).host === host; } catch { return false; }
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }
 
 export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
@@ -114,7 +130,7 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   }
   // Laufzeit verlaengern – auch im Browser-Cookie, sonst laeuft es trotz Nutzung ab
   if (touch(r.session, r.user) && r.viaCookie) setSessionCookie(c, r.token, r.user);
-  noteApp(r.session, c.req.header(APP_HEADER), c.req.header('user-agent'));
+  noteApp(r.session, c.req.header(APP_HEADER), c.req.header('user-agent'), c.req.header(MODE_HEADER));
   c.set('user', r.user);
   c.set('session', r.session);
   await next();
@@ -126,13 +142,16 @@ export const authenticate: MiddlewareHandler<Env> = async (c, next) => {
   }
 };
 
-export const requireRole = (...roles: Role[]): MiddlewareHandler<Env> => async (c, next) => {
-  const role = c.get('user').role;
-  // Wand-iPad im Eltern-Modus (richtige Eltern-PIN, kurz) handelt wie ein Elternteil – nie wie der Admin
-  const asParent = role === 'display' && roles.includes('member') && elevatedUntil(c.get('session').id) !== null;
-  if (!roles.includes(role) && !asParent) return role === 'display' && roles.includes('member') ? pinRequired(c) : c.json({ error: 'Keine Berechtigung' }, 403);
-  await next();
-};
+export const requireRole =
+  (...roles: Role[]): MiddlewareHandler<Env> =>
+  async (c, next) => {
+    const role = c.get('user').role;
+    // Wand-iPad im Eltern-Modus (richtige Eltern-PIN, kurz) handelt wie ein Elternteil – nie wie der Admin
+    const asParent = role === 'display' && roles.includes('member') && elevatedUntil(c.get('session').id) !== null;
+    if (!roles.includes(role) && !asParent)
+      return role === 'display' && roles.includes('member') ? pinRequired(c) : c.json({ error: 'Keine Berechtigung' }, 403);
+    await next();
+  };
 
 export { hashPassword, passwordProblem, validUsername, verifyPassword } from './passwords.ts';
 export { checkCurrentPassword, checkLogin } from './credentials.ts';

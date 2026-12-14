@@ -22,12 +22,32 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
  * gerade erst benutzt (der Server trägt beim ersten Start „heute“ ein) – so verschwindet nach dem Update nichts sofort.
  * `inUse`: Bereiche, die gerade anderweitig in Gebrauch sind (z. B. ein Stundenplan, der in „Mein Tag“ erscheint).
  */
-export function unusedFeatures(features: Settings['features'], use: FeatureUse, today: string, inUse: ReadonlySet<AutoFeature> = new Set()): AutoFeature[] {
+export function unusedFeatures(
+  features: Settings['features'],
+  use: FeatureUse,
+  today: string,
+  inUse: ReadonlySet<AutoFeature> = new Set(),
+): AutoFeature[] {
   return AUTO_FEATURES.filter((k) => {
     const last = use[k];
     return features[k] && !inUse.has(k) && !!last && daysBetween(last, today) >= UNUSED_DAYS;
   });
 }
+
+/** Tage bis zum Ausblenden (0 = ist fällig) – für die Anzeige im Zustand */
+export const daysUntilHidden = (last: string, today: string) => Math.max(0, UNUSED_DAYS - daysBetween(last, today));
+
+/** Nutzung eines Bereichs für Einstellungen → Zustand (GET /admin/status) */
+export type FeatureUsage = {
+  feature: AutoFeature;
+  on: boolean;
+  /** zuletzt benutzt (Tag) – null: noch kein Eintrag */
+  lastUsed: string | null;
+  /** von Kompass ausgeblendet am (Tag) */
+  hiddenOn: string | null;
+  /** gerade anderweitig in Gebrauch – wird nicht ausgeblendet */
+  inUse: boolean;
+};
 
 /** Bereich, der zu einer Ansicht gehört (Öffnen = Benutzen); Kalender, Aufgaben, Listen gehören zu keinem */
 export function featureOfView(view: string): AutoFeature | null {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { appText, deviceLabel, deviceState, localBackupStale } from './systemStatus';
+import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale, usageText } from './systemStatus';
+import type { FeatureUsage } from '../../shared/featureUse';
 import { appTag, fromTag } from './version';
 
 const server = { version: '0.3.0', commit: '7a15a02', date: '2026-12-08T07:00:00Z' };
@@ -35,5 +36,49 @@ describe('Zustand: Version je Gerät', () => {
     expect(localBackupStale('2026-12-08T03:00:00Z', now)).toBe(false);
     expect(localBackupStale('2026-12-05T03:00:00Z', now)).toBe(true);
     expect(localBackupStale(null, now)).toBe(true);
+  });
+});
+
+describe('Zustand: als App und Erinnerungen je Gerät', () => {
+  it('nennt, was bekannt ist, und lässt Unbekanntes weg', () => {
+    expect(deviceExtras({ installed: true, push: true })).toBe('als App · Erinnerungen an');
+    expect(deviceExtras({ installed: false, push: false })).toBe('im Browser');
+    expect(deviceExtras({ installed: null, push: true })).toBe('Erinnerungen an');
+    expect(deviceExtras({ installed: null, push: false })).toBe('');
+  });
+});
+
+describe('Zustand: Nutzung der Bereiche', () => {
+  const u = (p: Partial<FeatureUsage>): FeatureUsage => ({
+    feature: 'school',
+    on: true,
+    lastUsed: null,
+    hiddenOn: null,
+    inUse: false,
+    ...p,
+  });
+  const today = '2026-12-14';
+  it('zuletzt benutzt und Tage bis zum Ausblenden; Messing in der letzten Woche', () => {
+    expect(usageText(u({ lastUsed: today }), today)).toEqual({
+      state: 'ok',
+      text: 'Zuletzt benutzt: heute · ohne Benutzung in 28 Tagen ausgeblendet',
+    });
+    expect(usageText(u({ lastUsed: '2026-12-13' }), today).text).toBe('Zuletzt benutzt: gestern · ohne Benutzung in 27 Tagen ausgeblendet');
+    expect(usageText(u({ lastUsed: '2026-11-24' }), today)).toEqual({
+      state: 'ok',
+      text: 'Zuletzt benutzt: vor 20 Tagen · ohne Benutzung in 8 Tagen ausgeblendet',
+    });
+    expect(usageText(u({ lastUsed: '2026-11-23' }), today).state).toBe('old');
+    expect(usageText(u({ lastUsed: '2026-11-17' }), today).text).toMatch(/ohne Benutzung morgen ausgeblendet$/);
+    expect(usageText(u({ lastUsed: '2026-11-01' }), today).text).toMatch(/wird jetzt ausgeblendet$/);
+  });
+  it('aus, in Gebrauch, noch nie benutzt', () => {
+    expect(usageText(u({ on: false, hiddenOn: '2026-12-03' }), today)).toEqual({
+      state: 'unknown',
+      text: 'Aus – am 3.12. von Kompass ausgeblendet (vier Wochen nicht benutzt)',
+    });
+    expect(usageText(u({ on: false }), today).text).toBe('Aus');
+    expect(usageText(u({ inUse: true, lastUsed: '2026-11-01' }), today).state).toBe('ok');
+    expect(usageText(u({}), today).text).toMatch(/^Noch nicht benutzt/);
   });
 });

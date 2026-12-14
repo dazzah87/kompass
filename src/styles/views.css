@@ -5,6 +5,8 @@
 .auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-lg); padding: var(--space-3xl); box-shadow: var(--shadow); }
 .auth h1 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--fs-2xl); }
 .auth .logo { margin: 0; }
+.setup-profiles { flex-wrap: nowrap; }
+.setup-profiles button { flex: 1; min-width: 0; padding-inline: var(--space-sm); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

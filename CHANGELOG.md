@@ -4,6 +4,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Einrichtung mit Profil:** Bei der Ersteinrichtung fragt Kompass „Wofür nutzt ihr Kompass?“ – „Nur Kalender“, „Kleinkind“ oder „Schulkind“ – und schaltet nur die passenden Bereiche an. Alles bleibt unter Einstellungen → Funktionen änderbar.
+- **Zustand zeigt die Nutzung der Bereiche:** Unter Einstellungen → Verwaltung → Zustand steht für Einkaufsliste, Stundenplan, Wichtige Nummern und Urlaubsansicht, wann sie zuletzt benutzt wurden und in wie vielen Tagen Kompass sie ohne Benutzung ausblendet (Messing in der letzten Woche).
+- **Hinweis, wenn Kompass etwas ausgeblendet hat:** Hat Kompass einen Bereich von selbst ausgeblendet (vier Wochen nicht benutzt), sehen Eltern oben einen Hinweis mit „Wieder einschalten“ – zwei Wochen lang oder bis sie ihn mit „×“ wegtippen (je Gerät).
+- **Zustand zeigt mehr:** Unter Einstellungen → Verwaltung → Zustand steht jetzt, wann Kalender-Abgleich, Erinnerungsprüfung, Feiertage/Ferien und Cookidoo zuletzt geklappt haben (Messing, wenn es zu lange her ist). Je Gerät steht dabei, ob Kompass als App vom Home-Bildschirm oder im Browser läuft und ob Erinnerungen an sind – so sieht man sofort, warum ein Handy keine Nachrichten bekommt.
 - **Plus-Menü mit den Symbolen der Leiste:** „Termin“ zeigt das Kalender-Symbol, „To-Do“ das Symbol von „Listen“, „Aufgabe“ und „Nummer“ wie bisher das ihres Bereichs. „Einkauf“ behält als Ausnahme den Korb.
 - **Musik: mehr Cover auf einen Blick:** Am iPad stehen im Regal jetzt mindestens 12 Cover gleichzeitig (6 nebeneinander, 3 Reihen ganz sichtbar), Titel darunter etwas kleiner.
 - **Schmalere Datumszeile:** Am iPad steht das Datum unter dem Titel jetzt dicht darunter (Aufgaben, Listen, Urlaub, Nummern, HomeKit). Der Inhalt beginnt dadurch rund 30 Pixel höher.

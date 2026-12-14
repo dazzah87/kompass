@@ -17,7 +17,7 @@ async function simulate(page: Page, configured = true) {
   });
   await page.route(/dispatcher\.rndfnk\.com|streamabc\.net|stream\.rs2\.de/, (r) => r.abort());
   await page.route('**/api/home/plex', (r) => r.fulfill({ json: { configured } }));
-  await page.route('**/api/home/plex/browse/*', (r) => r.fulfill({ json: { items: r.request().url().endsWith('/album') ? Array.from({ length: 9 }, (_, i) => album(i + 1))
+  await page.route('**/api/home/plex/browse/*', (r) => r.fulfill({ json: { items: r.request().url().endsWith('/album') ? Array.from({ length: 24 }, (_, i) => album(i + 1))
     : r.request().url().endsWith('/artist') ? [{ kind: 'artist', id: '30', title: 'Band 1', sub: null, cover: 'c2' }] : [{ kind: 'playlist', id: '7', title: 'Party', sub: '12 Titel', cover: null }] } }));
   await page.route('**/api/home/plex/open/**', (r) => r.fulfill({ json: { item: album(1), albums: [], tracks: [track(1), track(2, false), track(3), track(4)] } }));
   await page.route('**/api/home/plex/search?*', (r) => r.fulfill({ json: { items: [album(2)], tracks: [track(3)] } }));
@@ -48,7 +48,11 @@ test.describe('Musik mit Plex', () => {
     await page.goto('/#/home');
     const stage = page.getByRole('region', { name: 'Läuft gerade' });
     await page.getByRole('tab', { name: 'Alben' }).click();
-    await expect(page.locator('.plex-tile')).toHaveCount(9);
+    await expect(page.locator('.plex-tile')).toHaveCount(24);
+    // mindestens 12 Cover ganz sichtbar, ohne zu scrollen
+    const body = (await page.locator('.shelf-body').boundingBox())!;
+    const arts = await page.locator('.plex-tile .plex-art').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+    expect(arts.filter((r) => r.top >= body.y && r.bottom <= body.y + body.height).length).toBeGreaterThanOrEqual(12);
     const long = page.locator('.plex-tile b').first();
     expect(await long.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true); // gekürzt, nicht übergelaufen
     await page.locator('.plex-tile').first().click();

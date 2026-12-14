@@ -42,7 +42,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Sicherung, Wiederherstellen | `server/{backup,offsite,offsiteCrypto,bundle,restore,restore-cli,cliGuard,secretBox}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
 | Name, Version | `shared/app.ts` + `package.json`, `server/git.ts` |
 
-Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).
+Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grundsatz-Entscheidungen dort eintragen), `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SETUP-macOS.md`, `docs/BACKLOG.md` (verschobene Ideen – Neues dort eintragen, wenn der Nutzer „Backlog“ sagt).
 
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.

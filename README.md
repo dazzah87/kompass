@@ -132,6 +132,7 @@ cd ~/Developer/Kompass && npm run update     # Mac
 | [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
 | [docs/PRODUKT.md](docs/PRODUKT.md) | Produktregeln: Übersicht, je Bereich in `docs/produkt/` |
 | [DESIGN.md](DESIGN.md) | Erscheinungsbild: Grundsätze, wie neue Optik entsteht |
+| [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) | Warum Kompass so gebaut ist: Entscheidungen mit Grund und Folge |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
 | [docs/API.md](docs/API.md) | REST-API für Kurzbefehle und Apps |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |

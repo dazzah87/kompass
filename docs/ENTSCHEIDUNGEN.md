@@ -1,0 +1,83 @@
+# Entscheidungen
+
+Warum Kompass so gebaut ist, wie es ist. Je Eintrag: was entschieden wurde, warum und was daraus folgt. Neue Einträge oben
+einsortieren und das Datum angeben. Wer eine Entscheidung ändern will, ergänzt den Eintrag, statt ihn zu löschen.
+Gestrichene Ideen (nicht wieder vorschlagen) stehen in `docs/BACKLOG.md`, Regeln zur Bedienung in `docs/PRODUKT.md`,
+Grundsätze der Optik in `DESIGN.md`.
+
+## Vorgehen
+
+**Phase bis Beta** (14.12.2026)
+Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt. Danach beginnt V0.1 in einem neuen Repository.
+*Warum:* Funktionen und Design sollen sich frei ändern dürfen. Der Neubau startet sauber statt mit gewachsenem Ballast.
+*Folge:* keine Mühe in Release-Tags, Versionsnummern oder Datenstand-Pflege über das Nötige hinaus. Der Rückweg-Schutz bleibt.
+
+**Optik nur über einen eigenen Zweig, grüne PRs ohne Rückfrage übernehmen** (Dez. 2026)
+*Warum:* `main` muss immer laufen, das Wand-iPad hängt am Server. Die fünf Prüfungen in GitHub sind die Freigabe.
+*Folge:* Optik-Änderungen kommen als PR mit Screenshot, neue Optik als höchstens zwei Entwürfe (`DESIGN.md`).
+
+**Formatierung schrittweise** (14.12.2026)
+Prettier prüft nur geänderte Dateien (`scripts/format.sh`).
+*Warum:* Alles auf einmal hätte 537 Dateien umgeschrieben und die Git-Historie unlesbar gemacht.
+*Folge:* Der Code wird nach und nach einheitlich. Dateien dürfen formatiert bis etwa 200 Zeilen lang sein.
+
+**Repository öffentlich** (10.12.2026)
+*Warum:* GitHub-Actions-Minuten. Öffentliche Repositories prüfen ohne Grenze.
+*Folge:* Echte Namen, Familiendaten und Geheimnisse nie in Code, Commits oder Doku. Sicherheitslücken nur privat melden (`SECURITY.md`).
+
+## Betrieb
+
+**Linux-Server statt Mac, nur über Tailscale** (Dez. 2026)
+Kompass läuft auf der Seedbox (Debian 12) als systemd-Dienst. Der Mac dient nur noch zum Testen und bleibt als Rückfall.
+*Warum:* Der Server läuft immer. Tailscale liefert https und hält Kompass aus dem offenen Internet heraus.
+*Folge:* Sicherheit hängt stark an Tailscale. Eine Regel, die nur Familiengeräte durchlässt, ist sinnvoll (Ziel K7).
+
+**Eine JSON-Datei als Datenbank** (Grundregel)
+Alles liegt in `data/db.json`, im Speicher gehalten und bei Änderungen neu geschrieben.
+*Warum:* Für eine Familie reicht das. Sicherung und Zurückspielen sind eine Datei, ohne Datenbankdienst.
+*Folge:* Was wächst, muss sich selbst begrenzen (Anmeldungen, Sterne-Protokoll, Orte, Kartenbilder, Sicherungen tun das). Die Größe steht unter Zustand. SQLite erst, wenn die Datei spürbar bremst (Ziel G4).
+
+**Server mit Nodes eingebautem TypeScript** (Grundregel)
+*Warum:* Kein Bauschritt für den Server, weniger Werkzeuge.
+*Folge:* Relative Imports mit `.ts`, keine `enum`, `import type` für Typen. Eigene Typprüfung ohne DOM (`tsconfig.server.json`).
+
+**Leere Migrationsschritte bleiben** (14.12.2026)
+Schritte, die nur den Datenstand hochzählen, heißen `versionOnly` und werden nicht entfernt.
+*Warum:* Eine ältere Version lehnt den neueren Datenstand ab, statt unbekannte Felder still zu verwerfen (Rückweg-Schutz).
+
+## Geräte und Bedienung
+
+**Ziel ist Safari 16 auf dem Wand-iPad** (Dez. 2026)
+*Warum:* Das vorhandene Wand-iPad läuft mit iPadOS 16.7.
+*Folge:* Neue Web-Technik nur mit Rückfallebene. Fehlendes darf schlichter aussehen, nie kaputt (`docs/produkt/wand-ipad.md`).
+
+**Zoom gesperrt, keine eigene große Schrift fürs Wand-iPad** (Dez. 2026)
+*Warum:* Kein Auto-Zoom in Eingabefelder, kein versehentliches Vergrößern am Wand-iPad.
+
+**Löschen mit „Rückgängig“ statt Rückfrage** (Grundregel)
+*Warum:* Am Touchscreen nerven Rückfragen. Ein Fehler lässt sich sofort zurücknehmen.
+
+**Eltern-Modus bleibt offen, solange gespeichert wird** (13.12.2026)
+Der Eltern-Modus darf am Wand-iPad auch das eigene Profil ändern und Kalender verbinden.
+*Warum:* Wer gerade etwas pflegt, soll nicht mitten drin erneut die PIN eingeben müssen.
+
+**Ungenutzte Bereiche blenden sich selbst aus** (Dez. 2026)
+Nach vier Wochen ohne Benutzung schaltet Kompass Einkaufsliste, Stundenplan, Nummern oder Urlaub ab, Eltern sehen einen Hinweis.
+*Warum:* Die Leiste soll nur zeigen, was die Familie wirklich nutzt.
+
+**iPhone-Kalender mit Kopfzeile in einer Zeile** (14.12.2026)
+Der Zeitraum ist der Knopf für Ansicht und „Heute“, die Personen liegen hinter einem Knopf. Die Uhrzeit steht nur in der Statusleiste.
+*Warum:* Vorher kostete die Kopfzeile drei Zeilen, bevor der erste Termin kam. Gewählt aus zwei Entwürfen.
+
+## Datenschutz und fremde Dienste
+
+**Alles nach draußen ist anfangs aus** (Grundregel)
+*Warum:* Familiendaten verlassen den Rechner nie ungefragt. Neues, das Daten nach draußen schickt, kommt in die Liste im README.
+
+**Fremde Dienste: nie Daten löschen wegen einer unerwarteten Antwort** (14.12.2026)
+Ausfälle sind sichtbar, Bremsen der Anbieter werden respektiert. Inoffizielle Schnittstellen nur ohne gespeichertes Passwort (`docs/GUIDELINES.md`).
+*Folge:* IServ wird nicht inoffiziell angebunden. Kompass wartet auf einen offiziellen Weg (`docs/BACKLOG.md`).
+
+**Wie ein Gerät Kompass öffnet, wird nicht gespeichert** (14.12.2026)
+„Als App“ oder „im Browser“ merkt sich der Server nur im Speicher je Anmeldung.
+*Warum:* Für den Zustand reicht das. Ein neues Datenfeld wäre Datenstand-Pflege ohne Nutzen.

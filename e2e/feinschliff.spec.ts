@@ -2,7 +2,9 @@
 import { test, expect, auth, IPAD, IPHONE, adminApi, addEventToday, freshData, withProblems } from './helpers.ts';
 
 freshData();
-test.beforeEach(async () => { await adminApi('/test/reset'); });
+test.beforeEach(async () => {
+  await adminApi('/test/reset');
+});
 
 test.describe('Feinschliff', () => {
   test.use({ storageState: auth('admin') });
@@ -14,10 +16,15 @@ test.describe('Feinschliff', () => {
     await page.reload();
     const body = page.locator('.tg-body');
     await expect(body.locator('.blk', { hasText: 'Frühsport' })).toHaveCount(1);
-    await body.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await body.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
     const hint = page.locator('.tg-earlier button');
     await expect(hint).toContainText('früher');
-    expect(await hint.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2), 'Pille (Kreis & Kante)').toBe(true);
+    expect(
+      await hint.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2),
+      'Pille (Kreis & Kante)',
+    ).toBe(true);
     await hint.click();
     await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(hint).toHaveCount(0); // ganz oben: nichts mehr verborgen (Gegenprobe)
@@ -28,15 +35,20 @@ test.describe('Feinschliff', () => {
     await page.goto('/#/settings');
     const sw = page.locator('.switch').first();
     await expect(sw).toBeVisible();
-    expect(await sw.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2)).toBe(true);
+    expect(await sw.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.getBoundingClientRect().height / 2)).toBe(
+      true,
+    );
   });
 
   test('Schule: am Sonntag die kommende Woche, zurückblättern geht', async ({ page }) => {
-    const sunday = new Date(); sunday.setDate(sunday.getDate() + ((7 - sunday.getDay()) % 7)); sunday.setHours(18, 0, 0, 0);
+    const sunday = new Date();
+    sunday.setDate(sunday.getDate() + ((7 - sunday.getDay()) % 7));
+    sunday.setHours(18, 0, 0, 0);
     await page.clock.install({ time: sunday });
     await page.setViewportSize(IPAD);
     await page.goto('/#/school');
-    const monday = new Date(sunday); monday.setDate(sunday.getDate() + 1);
+    const monday = new Date(sunday);
+    monday.setDate(sunday.getDate() + 1);
     const head = page.locator('.tt').getByText(`${monday.getDate()}.${monday.getMonth() + 1}.`, { exact: true });
     await expect(head).toBeVisible();
     await page.getByRole('button', { name: 'Zurück', exact: true }).click();
@@ -45,15 +57,33 @@ test.describe('Feinschliff', () => {
     await expect(head).toBeVisible();
   });
 
-  test('iPhone: Datum mit Abstand zu den Pfeilen, Personen links in ihrer Zeile', async ({ page }) => {
+  test('iPhone: Kalender-Kopfzeile in einer Zeile; „Heute“ im Ansicht-Menü, Personen hinter einem Knopf', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
-    const pill = (await page.locator('.pills .pill.on').boundingBox())!;
-    const next = (await page.getByRole('button', { name: 'Weiter', exact: true }).boundingBox())!;
-    expect(next.x - (pill.x + pill.width)).toBeGreaterThanOrEqual(4);
-    const bar = (await page.locator('.family-bar').boundingBox())!;
-    const ctrl = (await page.locator('.hdr-ctrl').boundingBox())!;
-    expect(Math.abs(bar.x - ctrl.x)).toBeLessThanOrEqual(2);
+    const period = page.getByRole('button', { name: /Ansicht wählen/ });
+    const row = [
+      period,
+      page.getByRole('button', { name: 'Zurück' }),
+      page.getByRole('button', { name: 'Weiter', exact: true }),
+      page.getByRole('button', { name: 'Personen' }),
+      page.getByRole('button', { name: 'Suche' }),
+    ];
+    const tops = await Promise.all(row.map(async (l) => Math.round((await l.boundingBox())!.y)));
+    expect(new Set(tops).size, 'alle in einer Zeile').toBe(1);
+    expect(tops[0]!, 'ganz oben, ohne Uhrzeile darüber').toBeLessThan(40);
+    // Titel bleibt für VoiceOver
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Kalender');
+    // Weiterblättern ⇒ Zeitraum in Messing; „Heute“ im Menü führt zurück
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await expect(period).toHaveClass(/\bhl\b/);
+    await period.click();
+    await page.locator('.popover').getByRole('button', { name: 'Heute' }).click();
+    await expect(period).not.toHaveClass(/\bhl\b/);
+    // Personen: Filter im Menü, Knopf zeigt „gefiltert“
+    await page.getByRole('button', { name: 'Personen' }).click();
+    await page.locator('.popover').getByRole('button', { name: 'Nutzer 1' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Personen – gefiltert' })).toBeVisible();
   });
 
   test('iPhone: Nummern-Vorschlag bricht nie mitten in der Nummer um', async ({ page }) => {
@@ -63,14 +93,25 @@ test.describe('Feinschliff', () => {
     const nums = page.locator('.contacts-bar .ct-nobreak');
     await expect(nums.first()).toBeVisible();
     for (const n of await nums.all()) {
-      const lines = await n.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+      const lines = await n.evaluate((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+      });
       expect(lines).toBe(1);
     }
   });
 
   test('iPhone: Knopf eines Hinweises steht unter dem Text', async ({ page }) => {
     await page.setViewportSize(IPHONE);
-    await withProblems(page, () => [{ id: 'x', action: 'features', title: 'Testhinweis', detail: 'Ein längerer Text, der am iPhone über mehrere Zeilen läuft und Platz braucht.' }]);
+    await withProblems(page, () => [
+      {
+        id: 'x',
+        action: 'features',
+        title: 'Testhinweis',
+        detail: 'Ein längerer Text, der am iPhone über mehrere Zeilen läuft und Platz braucht.',
+      },
+    ]);
     await page.goto('/#/settings');
     const row = page.locator('.problem', { hasText: 'Testhinweis' });
     const text = (await row.locator('.grow').boundingBox())!;

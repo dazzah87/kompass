@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Nummern – Hängen am Wand-iPad entschärft:** Nach dem Antippen einer Notfall-Kachel blieben deren Details beim Wechsel des Reiters rechts stehen, auch unter „Ämter“ oder „Gesundheit“. Jetzt setzt ein Reiterwechsel die Auswahl zurück; rechts steht nur, was zum Reiter passt (sonst ein Hinweis). Dazu sind Layout-Teile, mit denen Safari 16 bei großen Umbauten der Seite kämpft, vereinfacht: rechte Spalte nicht mehr „klebend“, keine automatische Silbentrennung in der Liste, feste Spaltenbreite statt `min()`.
 - **Plus-Menü wie die Leiste:** Die Einträge unter „Neu“ stehen in derselben Reihenfolge wie die Bereiche in der Leiste (Einstellungen → Funktionen). „Nummer“ gibt es für Eltern jetzt überall, nicht nur unter „Nummern“ – es wechselt dorthin und öffnet das Formular.
 - **Apotheken-Notdienst steht jetzt fest unter Notfall:** Seit Vorschläge nur noch bei leerer Liste erscheinen, kam der neue Vorschlag bei Familien mit schon eingetragenen Nummern nie an. Beim Update trägt Kompass ihn dort einmalig ein (mit Link zur Notdienstsuche), außer er ist schon da; löschen lässt er sich wie jede Nummer. Datenstand 63.
 - **Rücksicherung üben – kein falscher Löschhinweis mehr:** Gab man beim Zurückspielen `DATA_DIR` ausdrücklich mit dem echten Datenordner an, hielt das Werkzeug das für eine Übung und schlug am Ende `rm -rf` für genau diesen Ordner vor. Jetzt gilt nur ein Ordner als Übung, der nicht der des Dienstes (`DATA_DIR` aus `.env`, sonst `./data`) ist.

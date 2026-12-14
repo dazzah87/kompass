@@ -15,9 +15,10 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
   const { cal, setCal, filter } = useApp();
   const menu = usePopoverAnchor();
   const people = usePopoverAnchor();
-  const atToday = +periodStart(cal.mode, cal.anchor) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date());
-  const range = headerLabel(cal.mode, cal.anchor, true, false);
-  const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n) });
+  const atToday =
+    +periodStart(cal.mode, cal.anchor, cal.from) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date(), cal.from);
+  const range = headerLabel(cal.mode, cal.anchor, true, false, cal.from);
+  const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n, cal.from) });
   const today = () => setCal({ anchor: new Date() });
   const hasMenu = !cal.school || oneRow;
   return (

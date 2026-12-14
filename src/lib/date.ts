@@ -22,7 +22,8 @@ export function eventsOn(events: CalendarEvent[], day: Date): CalendarEvent[] {
 }
 
 /** Termin mit Uhrzeit ueber mind. 24 Std. (z. B. Reise Mi 8:00 – Fr 18:00): wird wie ein Ganztags-Termin als Balken gezeigt. */
-export const longTimed = (e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>) => !e.allDay && Date.parse(e.end) - Date.parse(e.start) >= 86400_000;
+export const longTimed = (e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>) =>
+  !e.allDay && Date.parse(e.end) - Date.parse(e.start) >= 86400_000;
 
 /** Als Balken zeigen (oben bzw. ueber den Kacheln) statt im Zeitraster? */
 export const asBar = (e: CalendarEvent) => e.allDay || longTimed(e);
@@ -37,14 +38,16 @@ export function dayRange(e: CalendarEvent): [string, string] {
 /** Uhrzeit-Spalte der Tagesliste: [fett, klein darunter]; mehrtaegig mit Uhrzeit ⇒ Beginn/Ende nur am ersten/letzten Tag, dazwischen „ganztägig“. */
 export function dayTime(e: CalendarEvent, day: Date): [string | null, string] {
   if (e.allDay) return [null, 'ganztägig'];
-  const s = evStart(e), en = evEnd(e);
+  const s = evStart(e),
+    en = evEnd(e);
   if (!longTimed(e)) return [fmt(s, 'HH:mm'), fmt(en, 'HH:mm')];
   if (isSameDay(s, day)) return [fmt(s, 'HH:mm'), 'Beginn'];
   return isSameDay(en, day) && +startOfDay(en) !== +en ? [fmt(en, 'HH:mm'), 'Ende'] : [null, 'ganztägig'];
 }
 
 /** Ein oder mehrere Tage? (fuer Ueberschriften: Datum nicht doppelt nennen) */
-export const multiDay = (e: CalendarEvent) => (e.allDay ? !isSameDay(parseKey(e.start), addDays(parseKey(e.end), -1)) : !isSameDay(evStart(e), evEnd(e)));
+export const multiDay = (e: CalendarEvent) =>
+  e.allDay ? !isSameDay(parseKey(e.start), addDays(parseKey(e.end), -1)) : !isSameDay(evStart(e), evEnd(e));
 
 export function timeRange(e: CalendarEvent): string {
   if (e.allDay) {
@@ -54,7 +57,9 @@ export function timeRange(e: CalendarEvent): string {
   }
   const s = evStart(e);
   const en = evEnd(e);
-  return isSameDay(s, en) ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')} Uhr` : `${fmt(s, 'EEE d.M., HH:mm')} – ${fmt(en, 'EEE d.M., HH:mm')} Uhr`;
+  return isSameDay(s, en)
+    ? `${fmt(s, 'HH:mm')} – ${fmt(en, 'HH:mm')} Uhr`
+    : `${fmt(s, 'EEE d.M., HH:mm')} – ${fmt(en, 'EEE d.M., HH:mm')} Uhr`;
 }
 
 /** Montag der Woche (Wochen beginnen immer am Montag) */
@@ -62,41 +67,50 @@ export const mondayOf = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) %
 
 export const VIEW_LABEL: Record<CalView, string> = { day: 'Tag', week: 'Woche', '2week': '2 Wochen', month: 'Monat' };
 
-/** Startdatum des Zeitraums, in dem `anchor` liegt */
-export function periodStart(view: CalView, anchor: Date): Date {
-  if (view === 'day') return startOfDay(anchor);
-  return view === 'month' ? startOfMonth(anchor) : mondayOf(anchor);
+/** Erster Tag der Woche bzw. 2 Wochen, in der `anchor` liegt: Montag – oder mit `from` (Gerät: „Woche ab heute“)
+ *  ein Raster ab diesem Tag (heute, heute + 7, …), damit das Wand-iPad die nächsten sieben Tage zeigt */
+function weekBase(view: CalView, anchor: Date, from?: Date | null): Date {
+  if (!from) return mondayOf(anchor);
+  const len = view === '2week' ? 14 : 7;
+  const diff = Math.round((+startOfDay(anchor) - +startOfDay(from)) / 86400_000);
+  return addDays(startOfDay(from), Math.floor(diff / len) * len);
 }
 
-export function shiftPeriod(view: CalView, anchor: Date, n: number): Date {
+/** Startdatum des Zeitraums, in dem `anchor` liegt */
+export function periodStart(view: CalView, anchor: Date, from?: Date | null): Date {
+  if (view === 'day') return startOfDay(anchor);
+  return view === 'month' ? startOfMonth(anchor) : weekBase(view, anchor, from);
+}
+
+export function shiftPeriod(view: CalView, anchor: Date, n: number, from?: Date | null): Date {
   if (view === 'month') return addMonths(startOfMonth(anchor), n);
   if (view === 'day') return addDays(startOfDay(anchor), n);
-  return addDays(mondayOf(anchor), (view === '2week' ? 14 : 7) * n);
+  return addDays(weekBase(view, anchor, from), (view === '2week' ? 14 : 7) * n);
 }
 
 /** Alle Tage der Ansicht; Monat = volle Wochen (Mo–So) um den Monat */
-export function periodDays(view: CalView, anchor: Date): Date[] {
+export function periodDays(view: CalView, anchor: Date, from?: Date | null): Date[] {
   if (view === 'day') return [startOfDay(anchor)];
-  const first = view === 'month' ? mondayOf(startOfMonth(anchor)) : mondayOf(anchor);
+  const first = view === 'month' ? mondayOf(startOfMonth(anchor)) : weekBase(view, anchor, from);
   const last = view === 'month' ? addDays(mondayOf(endOfMonth(anchor)), 6) : addDays(first, view === '2week' ? 13 : 6);
   const n = Math.round((+last - +first) / 86400_000) + 1;
   return Array.from({ length: n }, (_, i) => addDays(first, i));
 }
 
 /** Zeitraum als Text; short = fuers iPhone (passt neben die Knoepfe) */
-export function periodLabel(view: CalView, anchor: Date, short = false): string {
+export function periodLabel(view: CalView, anchor: Date, short = false, from?: Date | null): string {
   if (view === 'month') return fmt(anchor, short ? 'MMM yyyy' : 'LLLL yyyy');
   if (view === 'day') return fmt(anchor, short ? 'EE d.M.' : 'EEEE, d. MMMM');
-  const [a, b] = ends(periodDays(view, anchor), anchor);
+  const [a, b] = ends(periodDays(view, anchor, from), anchor);
   // iPhone/schmales iPad im selben Monat: „7.–13.12.“ statt „7.12.–13.12.“ – lässt Luft neben den Pfeilen
   if (short) return `${fmt(a, a.getMonth() === b.getMonth() ? 'd.' : 'd.M.')}–${fmt(b, 'd.M.')}`;
   return `${fmt(a, 'd. MMM')} – ${fmt(b, 'd. MMM')}`;
 }
 
 /** Beschriftung in der Kopfzeile: Zeitraum, bei Tag/Woche/2 Wochen auf Wunsch mit Kalenderwoche dahinter */
-export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo: boolean): string {
-  const kw = weekNo && view !== 'month' ? ` · KW ${fmt(periodStart(view, anchor), 'I')}` : '';
-  return periodLabel(view, anchor, short) + kw;
+export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo: boolean, from?: Date | null): string {
+  const kw = weekNo && view !== 'month' ? ` · KW ${fmt(periodStart(view, anchor, from), 'I')}` : '';
+  return periodLabel(view, anchor, short, from) + kw;
 }
 
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);

@@ -51,6 +51,14 @@ Schritte, die nur den Datenstand hochzählen, heißen `versionOnly` und werden n
 *Warum:* Das vorhandene Wand-iPad läuft mit iPadOS 16.7.
 *Folge:* Neue Web-Technik nur mit Rückfallebene. Fehlendes darf schlichter aussehen, nie kaputt (`docs/produkt/wand-ipad.md`).
 
+**Gesichter nur als Foto oder Symbol, keine Kürzel** (14.12.2026)
+*Warum:* Buchstaben auf der Personenfarbe lasen sich in der Familie schlechter als ein Bild; Kinder erkennen Symbole sofort.
+*Folge:* Ohne Foto und gewähltes Symbol zeigt Kompass ein noch freies Tier-Symbol (`shared/initial.ts`); die Auswahl „Aa“ entfällt.
+
+**Woche ab heute nur als Geräte-Einstellung** (14.12.2026)
+*Warum:* Am Wand-iPad zählen die nächsten sieben Tage, sonntags wäre Mo–So fast vorbei. Am iPhone bleibt Mo–So gewohnt.
+*Folge:* „Woche beginnt: Montag/Heute“ je Gerät unter Anzeige → Kalender; Stundenplan bleibt Mo–Fr.
+
 **Zoom gesperrt, keine eigene große Schrift fürs Wand-iPad** (Dez. 2026)
 *Warum:* Kein Auto-Zoom in Eingabefelder, kein versehentliches Vergrößern am Wand-iPad.
 

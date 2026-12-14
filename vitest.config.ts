@@ -7,7 +7,7 @@ export default defineConfig({
     // Zwei Teile: reine Logik (shared/, src/) teilt sich die Module – ohne Abschottung je Datei rund 4x schneller.
     // Server und Skripte bleiben je Datei abgeschottet (eigene Datenbank, Umgebung, Zeitgeber).
     projects: [
-      { extends: true, test: { name: 'logik', include: ['{shared,src}/**/*.test.ts'], isolate: false } },
+      { extends: true, test: { name: 'logik', include: ['{shared,src}/**/*.test.{ts,tsx}'], isolate: false } },
       { extends: true, test: { name: 'server', include: ['{server,scripts}/**/*.test.ts'] } },
     ],
     env: { TZ: 'Europe/Berlin' },

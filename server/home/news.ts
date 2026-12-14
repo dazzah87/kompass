@@ -2,7 +2,7 @@
 // (höchstens alle 3 min, nur solange jemand den Nachrichtensender hört) und sucht Meldungen zum Thema, das der Sender im Stream
 // mitschickt (server/home/onAir.ts). Die Feeds bleiben nur im Speicher: rbb erlaubt die Nutzung, nicht das Archivieren.
 // Klappt ein Feed nicht, fehlen nur seine Meldungen – einmal je Feed und Stunde im Log.
-import { pickNews, type NewsEntry, type NewsFeed } from '../../shared/news.ts';
+import { pickNews, type Heard, type NewsEntry, type NewsFeed } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { normalizeFeedUrl, request } from '../net.ts';
 import { decode, elements, first } from '../sync/xml.ts';
@@ -59,6 +59,8 @@ async function fetchFeed(raw: string): Promise<string> {
 export type Fetch = (url: string) => Promise<string>;
 const cache = new Map<string, { at: number; value: Promise<NewsEntry[]> }>();
 const loggedAt = new Map<string, number>();
+/** je Sender: welche Meldung wann zum Radio-Thema passte (nur im Speicher, höchstens 20 Einträge) */
+const heardBy = new Map<string, Heard>();
 
 function feed(f: (typeof FEEDS)[number], get: Fetch, now: number): Promise<NewsEntry[]> {
   const hit = cache.get(f.source);
@@ -86,11 +88,14 @@ function feed(f: (typeof FEEDS)[number], get: Fetch, now: number): Promise<NewsE
 export async function newsFor(s: Station, get: Fetch = fetchFeed, now = Date.now()): Promise<NewsFeed> {
   const [air, ...lists] = await Promise.all([onAir(s), ...FEEDS.map((f) => feed(f, get, now))]);
   const topic = [air.artist, air.title].filter(Boolean).join(' – ') || null;
-  return { topic, items: pickNews(topic, lists.flat(), now) };
+  const { items, heard } = pickNews(topic, lists.flat(), now, heardBy.get(s.id));
+  heardBy.set(s.id, heard);
+  return { topic, items };
 }
 
 /** nur Tests */
 export const resetNews = () => {
   cache.clear();
   loggedAt.clear();
+  heardBy.clear();
 };

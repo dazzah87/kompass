@@ -47,8 +47,8 @@ describe('Kurzmeldungen: Abruf', () => {
     const res = await newsFor(info, get, now);
     expect(res.topic).toBe('G20-Gipfel hat in Miami begonnen');
     expect(res.items.map((x) => [x.source, x.hit])).toEqual([
-      ['tagesschau', true],
       ['rbb24', false],
+      ['tagesschau', true],
     ]);
     await newsFor(info, get, now + 60_000);
     expect(get).toHaveBeenCalledTimes(2);

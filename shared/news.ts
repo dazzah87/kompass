@@ -13,17 +13,20 @@ export interface NewsEntry {
   at: string | null;
   source: string;
 }
-/** hit = passt zum Thema im Radio */
+/** hit = passt zum Thema, das gerade im Radio läuft; heard = wann eine Meldung zuletzt zum Radio-Thema passte (null = nie) */
 export interface NewsItem extends NewsEntry {
   hit: boolean;
+  heard: string | null;
 }
 export interface NewsFeed {
   topic: string | null;
   items: NewsItem[];
 }
+/** Gemerkt je Meldung (Schlüssel aus der Überschrift): Zeitpunkt, zu dem sie zuletzt zum Radio-Thema passte */
+export type Heard = Readonly<Record<string, number>>;
 
-const MAX_HITS = 5;
-const MAX_ITEMS = 10;
+/** Mitlaufende Liste: höchstens so viele Meldungen, ältere fallen raus */
+export const MAX_NEWS = 20;
 const MAX_AGE_MS = 48 * 3_600_000;
 
 /** Wörter ohne Aussage (ab 4 Buchstaben; kürzere zählen ohnehin nicht). Berlin/Brandenburg steht in fast jeder rbb-Meldung. */
@@ -65,10 +68,17 @@ export function score(topic: string[], e: NewsEntry): number {
 const time = (e: NewsEntry) => (e.at ? Date.parse(e.at) || 0 : 0);
 const key = (e: NewsEntry) => e.title.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
 
-/** Liste für die Anzeige: passende Meldungen zuerst (beste zuerst), dann die neuesten; doppelte und über 48 h alte fallen weg. */
-export function pickNews(topic: string | null, entries: NewsEntry[], now = Date.now()): NewsItem[] {
+/** Mitlaufende Liste: neueste Meldung oben, höchstens 20; doppelte und über 48 h alte fallen weg.
+ *  Passt eine Meldung zum Thema im Radio, merkt `heard` sich die Zeit – so bleibt sichtbar, was vorhin lief. Gemerkt wird nur,
+ *  was noch in der Liste steht; was herausfällt, ist vergessen. */
+export function pickNews(
+  topic: string | null,
+  entries: NewsEntry[],
+  now = Date.now(),
+  heard: Heard = {},
+): { items: NewsItem[]; heard: Heard } {
   const seen = new Set<string>();
-  const fresh = entries
+  const list = entries
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
     .sort((a, b) => time(b) - time(a))
     .filter((e) => {
@@ -76,13 +86,16 @@ export function pickNews(topic: string | null, entries: NewsEntry[], now = Date.
       if (!k || seen.has(k)) return false;
       seen.add(k);
       return true;
-    });
+    })
+    .slice(0, MAX_NEWS);
   const words = topic ? stems(topic) : [];
-  const scored = fresh.map((e) => ({ e, s: words.length ? score(words, e) : 0 }));
-  const hits = scored
-    .filter((x) => x.s >= 2)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, MAX_HITS);
-  const rest = scored.filter((x) => !hits.includes(x));
-  return [...hits.map((x) => ({ ...x.e, hit: true })), ...rest.map((x) => ({ ...x.e, hit: false }))].slice(0, MAX_ITEMS);
+  const next: Record<string, number> = {};
+  const items = list.map((e) => {
+    const k = key(e);
+    const hit = words.length > 0 && score(words, e) >= 2;
+    const at = hit ? now : heard[k];
+    if (at !== undefined) next[k] = at;
+    return { ...e, hit, heard: at !== undefined ? new Date(at).toISOString() : null };
+  });
+  return { items, heard: next };
 }

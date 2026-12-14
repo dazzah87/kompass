@@ -26,29 +26,39 @@ describe('Kurzmeldungen: Auswahl', () => {
   const g20 = e('G20-Treffen in Miami eröffnet', 'Die Staats- und Regierungschefs beraten über Handel.', '2026-12-14T18:00:00Z');
   const brueckeAlt = e('Westendbrücke: Teile werden eingehoben', null, '2026-12-14T19:30:00Z', 'rbb24');
   const gipfel = e('Proteste am Rande', 'Vor dem Gipfel in Miami demonstrieren Tausende.', '2026-12-14T17:00:00Z');
-  it('passende Meldungen zuerst, dann die neuesten', () => {
-    const list = pickNews('G20-Gipfel hat in Miami begonnen', [brueckeAlt, gipfel, g20], now);
-    expect(list.map((x) => [x.title, x.hit])).toEqual([
-      [g20.title, true],
-      [gipfel.title, true],
-      [brueckeAlt.title, false],
+  it('neueste oben; passende Meldungen markiert und mit Zeit gemerkt', () => {
+    const { items, heard } = pickNews('G20-Gipfel hat in Miami begonnen', [gipfel, g20, brueckeAlt], now);
+    expect(items.map((x) => [x.title, x.hit, x.heard])).toEqual([
+      [brueckeAlt.title, false, null],
+      [g20.title, true, '2026-12-14T20:00:00.000Z'],
+      [gipfel.title, true, '2026-12-14T20:00:00.000Z'],
+    ]);
+    // Thema wechselt: die G20-Meldungen passen nicht mehr, bleiben aber als „lief im Radio“ gemerkt
+    const later = pickNews('Westendbrücke wird eingehoben', [gipfel, g20, brueckeAlt], now + 600_000, heard);
+    expect(later.items.map((x) => [x.hit, x.heard])).toEqual([
+      [true, '2026-12-14T20:10:00.000Z'],
+      [false, '2026-12-14T20:00:00.000Z'],
+      [false, '2026-12-14T20:00:00.000Z'],
     ]);
   });
   it('ein einzelnes Wort im Kurztext reicht nicht', () => {
-    const list = pickNews('Gipfel', [e('Bergsteiger', 'Auf dem Gipfel lag Schnee.')], now);
+    const list = pickNews('Gipfel', [e('Bergsteiger', 'Auf dem Gipfel lag Schnee.')], now).items;
     expect(list[0]!.hit).toBe(false);
   });
   it('ohne Thema: nur die neuesten, keine Treffer', () => {
-    const list = pickNews(null, [g20, brueckeAlt], now);
+    const list = pickNews(null, [g20, brueckeAlt], now).items;
     expect(list.map((x) => x.title)).toEqual([brueckeAlt.title, g20.title]);
     expect(list.every((x) => !x.hit)).toBe(true);
   });
-  it('doppelte Überschriften und alte Meldungen fallen weg, höchstens 10', () => {
+  it('doppelte Überschriften und alte Meldungen fallen weg, höchstens 20; Herausgefallenes wird vergessen', () => {
     const old = e('Alte Meldung', null, '2026-05-27T12:00:00Z');
-    const many = Array.from({ length: 15 }, (_, i) => e(`Meldung ${i}`, null, `2026-12-14T1${i % 10}:00:00Z`));
-    const list = pickNews(null, [g20, { ...g20, source: 'rbb24' }, old, ...many], now);
-    expect(list).toHaveLength(10);
-    expect(list.filter((x) => x.title === g20.title)).toHaveLength(1);
+    const many = Array.from({ length: 25 }, (_, i) => e(`Meldung ${i}`, null, new Date(now - (i + 1) * 60_000).toISOString()));
+    const { items: list, heard } = pickNews(null, [g20, { ...g20, source: 'rbb24' }, old, ...many], now, { meldung24: 1, altemeldung: 1 });
+    expect(list).toHaveLength(20);
+    expect(list[0]!.title).toBe('Meldung 0');
+    expect(heard).toEqual({});
+    expect(list.some((x) => x.title === g20.title)).toBe(false); // älter als die 20 neuesten
+    expect(pickNews(null, [g20, { ...g20, source: 'rbb24' }], now).items).toHaveLength(1);
     expect(list.some((x) => x.title === 'Alte Meldung')).toBe(false);
   });
 });

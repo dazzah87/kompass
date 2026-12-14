@@ -106,8 +106,8 @@ test.describe('Nummern', () => {
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0); // kein Anruf-Knopf
       await page.screenshot({ path: 'test-results/nummern-ipad.png' });
 
-      // Details: Symbol aus dem Namen (Zahn), Kategorie darunter; Zeilen der Liste ohne eigenes Symbol (steht an der Kategorie)
-      await expect(pane.locator('.ct-head .ct-tile svg')).toHaveClass(/lucide-smile/);
+      // Details: Titel ohne Symbol, Kategorie darunter; Zeilen der Liste ohne eigenes Symbol (steht an der Kategorie)
+      await expect(pane.locator('.ct-head .ct-tile')).toHaveCount(0); // Titel der Details ohne Symbol
       await expect(pane.locator('.ct-kind')).toHaveText('Gesundheit');
       await expect(row.locator('.ct-tile')).toHaveCount(0);
       await expect(page.locator('.ct-group.doctor h3')).toContainText('Gesundheit');

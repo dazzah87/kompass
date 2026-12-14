@@ -3,8 +3,6 @@
 import { Fragment } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { CONTACT_LABEL, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
-import { contactGlyph } from '../../../shared/contactGlyph';
-import { GlyphTile } from './Glyph';
 import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours, weekdays } from '../../../shared/contactHours';
 
 /** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten bleiben je Zeitraum zusammen und dürfen nur am „&“ umbrechen; ein Zusatz („nur Termin“) steht in eigener Zeile statt hinter „·“ */
@@ -54,7 +52,6 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
   return (
     <div className="ct-detail">
       <div className="ct-head">
-        <GlyphTile glyph={contactGlyph(c)} kind={c.kind} size="lg" />
         <div className="grow">
           {!inSheet && <h2>{detailName(c)}</h2>}
           <p className="ct-kind">{CONTACT_LABEL[c.kind]}</p>

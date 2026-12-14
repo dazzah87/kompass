@@ -6,6 +6,7 @@ import { DB_VERSION, getDb, initStore, migrate, seed } from './store';
 import type { Db } from './schema.ts';
 import { maintainTodos } from './todoMaintenance.ts';
 import { PASTELS, SOFT_TO_STRONG } from '../shared/palette';
+import { MAX_CONTACTS } from '../shared/contacts.ts';
 
 describe('migrate', () => {
   it('hebt v1 auf die aktuelle Version (Listen, Farben, Einstellungen, GMX raus)', () => {
@@ -648,7 +649,7 @@ describe('Migrationsschritte', () => {
     expect(migrate({ ...seed(), version: 62, contacts: [] }).contacts).toEqual([]);
     expect(migrate({ ...seed(), version: 62, contacts: [ct('22 833')] }).contacts).toHaveLength(1);
     expect(migrate({ ...seed(), version: 62, contacts: [ct('0800 0022833')] }).contacts).toHaveLength(1);
-    expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: 60 }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(60);
+    expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: MAX_CONTACTS }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(MAX_CONTACTS); // voll ⇒ nichts dazu
   });
 
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {

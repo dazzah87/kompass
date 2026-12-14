@@ -5,8 +5,9 @@ import { normalizeSettings } from '../shared/settings.ts';
 import { SOFT_TO_STRONG } from '../shared/palette.ts';
 import { MORNING_UNTIL } from '../shared/routines.ts';
 import { kindFromText } from '../shared/problems.ts';
+import { CONTACT_PRESETS, MAX_CONTACTS } from '../shared/contacts.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
-import { DB_VERSION, type Db } from './schema.ts';
+import { DB_VERSION, uid, type Db } from './schema.ts';
 
 /** Schritt von Version n nach n + 1 (1 … 20 in server/migrationsLegacy.ts) */
 export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
@@ -175,6 +176,17 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   60: () => {},
   // Sonos und Home Connect wieder entfernt (HomeKit = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
   61: (db) => { delete (db as unknown as Record<string, unknown>).home; },
+  // Apotheken-Notdienst fest unter Notfall: Wer schon Nummern hat, sieht keine Vorschläge mehr – darum einmalig eintragen
+  // (wie der Vorschlag, mit Webseite der Notdienstsuche). Nicht bei leerer Liste (dort stehen die Vorschläge samt 110/112),
+  // nicht doppelt (gleiche Nummer, auch nur die Handy-Kurzwahl 22833) und nicht über die Höchstzahl. Löschen bleibt möglich.
+  62: (db) => {
+    const list = Array.isArray(db.contacts) ? db.contacts : [];
+    const apo = CONTACT_PRESETS.find((p) => p.name === 'Apotheken-Notdienst');
+    const digits = (s: unknown) => (typeof s === 'string' ? s.replace(/\D/g, '') : '');
+    if (!apo || !list.length || list.length >= MAX_CONTACTS) return;
+    if (list.some((c) => ['08000022833', '22833'].includes(digits(c?.phone)))) return;
+    list.push({ id: `ct-${uid()}`, ...apo });
+  },
 };
 
 export function migrate(raw: Old): Db {

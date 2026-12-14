@@ -82,7 +82,7 @@
   position: absolute; right: 4px; bottom: 4px; min-width: 19px; height: 19px; padding: 0 var(--space-xs); border-radius: var(--radius-md); font-size: var(--fs-xs); font-weight: var(--fw-bold);
   display: grid; place-items: center; background: var(--cs); color: #fff; opacity: 0.85;
 }
-.blk.past { opacity: 0.45; }
+.blk.past, .ag-item.past { opacity: 0.45; }
 /* Woche ruhiger: Termine nur getönt (Farbleiste links = Person); der laufende voll in Farbe und leicht angehoben, heute leicht rot */
 .blk.running, .ag-item.running { --evtext: var(--evrun); --evtitle: 0%; background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase)); border-left-color: var(--cr); box-shadow: 0 6px 16px rgb(0 0 0 / 0.16), 0 0 0 2px var(--app); }
 /* „für alle“ (Hellgrau): im Dunkeln weniger Farbe, sonst leuchtet der Block (Anteil: theme.css --evrunfam) */

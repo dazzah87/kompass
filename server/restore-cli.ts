@@ -8,18 +8,19 @@
 // Verschlüsselte Sicherungen brauchen BACKUP_PASSWORD (aus .env; fehlt es, wird es verdeckt abgefragt).
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { holdDataDir } from './cliGuard.ts';
+import { holdDataDir, sameDir, serviceDataDir } from './cliGuard.ts';
 import { readSecret } from './cliPrompt.ts';
 import { restoreBackup } from './restore.ts';
 
-// DATA_DIR beim Aufruf angegeben ⇒ eigener Ordner (Übung); .env setzt nichts, was beim Aufruf schon gesetzt ist
-const ownDir = Boolean(process.env.DATA_DIR);
-if (existsSync('.env')) process.loadEnvFile('.env');
+if (existsSync('.env')) process.loadEnvFile('.env'); // setzt nichts, was beim Aufruf schon gesetzt ist
 const probe = process.argv.includes('--probe');
 const file = process.argv.slice(2).find((a) => a !== '--probe');
 if (!file) { console.error('Welche Datei? npm run restore -- <datei>   (nur prüfen: npm run restore -- --probe <datei>)'); process.exit(1); }
 const dataDir = resolve(process.env.DATA_DIR ?? './data');
 if (!probe) holdDataDir(dataDir);
+// Übung nur, wenn der Ordner nicht der des Dienstes ist – auch wenn DATA_DIR beim Aufruf auf die echten Daten zeigt.
+// Sonst stünde unten „rm -rf“ für die echten Daten da.
+const drill = !sameDir(dataDir, serviceDataDir());
 let password = process.env.BACKUP_PASSWORD ?? '';
 if (!password && file.endsWith('.enc')) password = await readSecret('Passwort der Sicherung (BACKUP_PASSWORD): ');
 try {
@@ -32,7 +33,7 @@ try {
     console.log(`✔ Zurückgespielt nach ${dataDir}: ${what}.`);
     if (r.savedCurrentAs) console.log(`  Der bisherige Stand liegt in ${r.savedCurrentAs}`);
     if (r.savedPhotosAs) console.log(`  Die bisherigen Fotos liegen in ${r.savedPhotosAs}`);
-    if (ownDir) console.log(`  Übung: Kompass nicht mit diesem Ordner starten (Erinnerungen und Kalender-Abgleich liefen sonst doppelt). Danach löschen: rm -rf "${dataDir}"`);
+    if (drill) console.log(`  Übung: Kompass nicht mit diesem Ordner starten (Erinnerungen und Kalender-Abgleich liefen sonst doppelt). Danach löschen: rm -rf "${dataDir}"`);
     else console.log('  Jetzt starten: npm run service:start');
   }
 } catch (e) {

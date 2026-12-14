@@ -50,7 +50,7 @@ export function ContactForm({ contact, kind, onClose }: { contact: Contact | nul
             ))}
           </div>
         </FieldGroup>
-        <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name für die Liste, z. B. Kinderarzt" maxLength={80} aria-label="Name" /></div>
+        <div className="field"><input data-autofocus={!contact || undefined} value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name für die Liste, z. B. Kinderarzt" maxLength={80} aria-label="Name" /></div>
         <div className="field"><input value={f.fullName} onChange={(e) => set({ fullName: e.target.value })} placeholder="Ausführlicher Name für die Details, z. B. Kinderarztpraxis Dr. Muster (optional)" maxLength={120} aria-label="Ausführlicher Name" /></div>
         <div className="field"><input value={f.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="Telefon, z. B. 030 123 456" inputMode="tel" maxLength={30} aria-label="Telefon" /></div>
         <div className="field"><input value={f.website} onChange={(e) => set({ website: e.target.value })} placeholder="Webseite, z. B. praxis-muster.de (optional)" inputMode="url" autoCapitalize="none" maxLength={200} aria-label="Webseite" /></div>

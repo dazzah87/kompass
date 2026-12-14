@@ -250,6 +250,14 @@ test.describe('Nummern', () => {
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
       await expect(page.locator('.ct-sos .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notfall bleibt
+      // Rechts nur, was zum Reiter passt: Einträge ohne Details ⇒ Hinweis statt Notruf-Details; Kachel angetippt, dann Reiter gewechselt ⇒ weg
+      await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
+      await expect(page.locator('.ct-pane')).toContainText('zeigen hier ihre Details');
+      await page.locator('.ct-sos .ct-row', { hasText: 'Polizei' }).click();
+      await expect(page.locator('.ct-pane .ct-guide')).toBeVisible();
+      await cats.getByRole('button', { name: /Verein/ }).click();
+      await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
+      await cats.getByRole('button', { name: /Ämter/ }).click();
       await cats.getByRole('button', { name: /^Alle/ }).click();
       const search = page.getByRole('searchbox', { name: 'Nummern durchsuchen' });
       await search.fill('musik');

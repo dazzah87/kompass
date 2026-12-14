@@ -11,8 +11,8 @@ type Scroll = {
   scrollWidth: number;
 };
 
-/** Abstand des Pfeils von der Kante (Mitte des Pfeils) und Mindestgröße einer Fläche für einen Pfeil */
-const INSET = 16;
+/** Abstand der Pfeil-Mitte von der Kante (halbe Tippfläche: der Knopf bleibt ganz in der Fläche) und Mindestgröße einer Fläche für einen Pfeil */
+const INSET = 22;
 const MIN = 120;
 
 /** Hinter welchen Seiten liegt noch Inhalt? (1 px Spielraum: Safari rundet Bruchteile) */

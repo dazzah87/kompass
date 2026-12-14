@@ -90,6 +90,9 @@ test('iPhone, Einstellungen: Reiter blenden am Rand aus, solange weitere folgen;
       await tabs.elementHandle(),
     );
   await expect.poll(arrowAtTabs).toBe(true);
+  // Antippen des Pfeils wischt die Reiter weiter
+  await page.locator('.sh-mark[data-dir="right"]').click();
+  await expect.poll(() => tabs.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
   await tabs.evaluate((e) => {
     e.scrollLeft = e.scrollWidth;
   });

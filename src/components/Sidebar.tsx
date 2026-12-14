@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheckBig, ListTodo, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
+import { CircleCheckBig, ListTodo, Phone, Plus, RefreshCw, ShoppingBasket, CalendarPlus } from 'lucide-react';
 import { startOfDay } from 'date-fns';
 import { api } from '../api';
 import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
 import { COMPACT_SLOTS, navItems } from './nav';
+import { requestNewContact } from '../lib/newContact';
 import { MoreButton } from './MoreButton';
 import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
@@ -58,6 +59,8 @@ export function Sidebar() {
       {fab.anchor && (
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
+            {/* Unter „Nummern“ zuerst die Nummer – dort gibt es keinen eigenen Anlege-Knopf mehr */}
+            {view === 'contacts' && canManage && <button className="menu-item" onClick={() => pick(requestNewContact)}><Phone size={20} /> Nummer</button>}
             <button className="menu-item" onClick={() => pick(() => openEvent({ start: startOfDay(new Date()) }))}><CalendarPlus size={20} /> Termin</button>
             {listOn(settings, 'chores') && <button className="menu-item" onClick={() => pick(() => quickAdd('chores'))}><CircleCheckBig size={20} /> Aufgabe</button>}
             {listOn(settings, 'todo') && <button className="menu-item" onClick={() => pick(() => quickAdd('todo'))}><ListTodo size={20} /> To-Do</button>}

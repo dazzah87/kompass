@@ -181,15 +181,8 @@
   .board .card { min-height: auto; } /* nicht schrumpfen lassen: sonst ueberlappen die Spalten */
   .board .card .scroll { flex: none; } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */
   .settings { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  /* Reiter wischen: Rand blendet aus, solange dort noch Reiter folgen (Scroll-Animation, Safari 26+) */
-  .tabs { flex-direction: row; overflow-x: auto; scroll-padding-inline: var(--fade-size); --fade-size: 2.5rem; }
-  /* älteres Safari (iPadOS 16) ohne Scroll-Animation: keine Maske, sonst bliebe ein Rand dauerhaft ausgeblendet */
-  @supports (animation-timeline: scroll()) {
-    .tabs { mask: linear-gradient(#000, #000) no-clip subtract,
-        linear-gradient(to right, #000, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
-        linear-gradient(to right, transparent, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-      animation: tabs-fade linear both; animation-timeline: scroll(self inline); }
-  }
+  /* Reiter wischen: Rand blendet aus, solange dort noch Reiter folgen (scroll-hint.css) */
+  .tabs { flex-direction: row; overflow-x: auto; scroll-padding-inline: var(--scroll-fade); }
   .tab { white-space: nowrap; padding: var(--space-md) var(--space-md); }
   .adv-toggle { margin-top: 0; padding: 0 var(--space-md); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
@@ -237,12 +230,3 @@
 .reminder-place { opacity: .8; }
 .reminder-bar .reminder-close { flex: none; height: 48px; color: inherit; background: transparent; border-color: transparent; }
 
-@property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
-/* eine Animation über den ganzen Weg (zwei getrennte mit eigenem Bereich liefen in Chromium falsch) */
-@keyframes tabs-fade {
-  0% { --fade-start: 0px; --fade-end: var(--fade-size); }
-  8% { --fade-start: var(--fade-size); }
-  92% { --fade-end: var(--fade-size); }
-  100% { --fade-start: var(--fade-size); --fade-end: 0px; }
-}

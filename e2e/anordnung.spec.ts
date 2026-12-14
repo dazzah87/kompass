@@ -18,7 +18,9 @@ test('iPhone, Termin bearbeiten: „Löschen“ mit Abstand unter „Speichern�
     const del = await box(dlg.getByRole('button', { name: 'Löschen' }));
     const save = await box(dlg.getByRole('button', { name: 'Speichern' }));
     expect(del.y).toBeGreaterThan(save.y + save.height + 16);
-  } finally { await adminApi(`/events/${id}`, undefined, 'DELETE'); }
+  } finally {
+    await adminApi(`/events/${id}`, undefined, 'DELETE');
+  }
 });
 
 test('iPad: „Weiter“ bleibt beim Blättern an seinem Platz', async ({ page }) => {
@@ -27,7 +29,10 @@ test('iPad: „Weiter“ bleibt beim Blättern an seinem Platz', async ({ page }
   await chooseView(page, 'Woche');
   const next = page.getByRole('button', { name: 'Weiter' });
   const xs: number[] = [];
-  for (let i = 0; i < 4; i++) { xs.push((await box(next)).x); await next.click(); }
+  for (let i = 0; i < 4; i++) {
+    xs.push((await box(next)).x);
+    await next.click();
+  }
   expect(new Set(xs).size).toBe(1);
 });
 
@@ -65,16 +70,31 @@ test('iPhone, Monat: der Neu-Knopf verdeckt keine Tageszelle', async ({ page }) 
   expect(last.y + last.height).toBeLessThanOrEqual(fab.y);
 });
 
-test('iPhone, Einstellungen: Reiter blenden am Rand aus, solange weitere folgen', async ({ page }) => {
+test('iPhone, Einstellungen: Reiter blenden am Rand aus, solange weitere folgen; Pfeil zeigt „weiter“', async ({ page }) => {
   await page.setViewportSize(IPHONE);
   await page.goto('/#/settings');
   const tabs = page.locator('.tabs');
   await expect(tabs).toBeVisible();
   expect(await tabs.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
-  const fade = () => tabs.evaluate((e) => [getComputedStyle(e).getPropertyValue('--fade-start'), getComputedStyle(e).getPropertyValue('--fade-end')]);
-  await expect.poll(fade).toEqual(['0px', '40px']); // am Anfang: nur rechts Ausblendung
-  await tabs.evaluate((e) => { e.scrollLeft = e.scrollWidth; });
-  await expect.poll(fade).toEqual(['40px', '0px']); // am Ende: nur links
+  const fade = () =>
+    tabs.evaluate((e) => [getComputedStyle(e).getPropertyValue('--sh-l').trim(), getComputedStyle(e).getPropertyValue('--sh-r').trim()]);
+  await expect.poll(fade).toEqual(['0px', '72px']); // am Anfang: nur rechts Ausblendung
+  const arrowAtTabs = async () =>
+    page.locator('.sh-mark').evaluateAll(
+      (ms, t) =>
+        ms.some((m) => {
+          const a = m.getBoundingClientRect();
+          const b = t.getBoundingClientRect();
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.right > b.right - 40;
+        }),
+      await tabs.elementHandle(),
+    );
+  await expect.poll(arrowAtTabs).toBe(true);
+  await tabs.evaluate((e) => {
+    e.scrollLeft = e.scrollWidth;
+  });
+  await expect.poll(fade).toEqual(['72px', '0px']); // am Ende: nur links
+  await expect.poll(arrowAtTabs).toBe(false); // Gegenprobe: am Ende kein Pfeil
 });
 
 test('Einstellungen: Design-Kachel „Familie“ unterscheidbar, Personenkarten ohne Farbstreifen', async ({ page }) => {
@@ -92,7 +112,13 @@ test('Dunkel: Rückgängig-Hinweis hebt sich ab, „Mein Tag“ ruhig, leerer St
   await page.setViewportSize(IPAD);
   await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' }))); // Design dieses Geräts
   await page.goto('/#/chores');
-  await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Hinweis-Probe', list: 'chores', memberId: null, repeat: 'none' }) }));
+  await page.evaluate(() =>
+    fetch('/api/todos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'Hinweis-Probe', list: 'chores', memberId: null, repeat: 'none' }),
+    }),
+  );
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const row = page.locator('.item', { hasText: 'Hinweis-Probe' });
@@ -100,7 +126,10 @@ test('Dunkel: Rückgängig-Hinweis hebt sich ab, „Mein Tag“ ruhig, leerer St
   const toast = page.locator('.toast');
   await expect(toast).toBeVisible();
   // umgekehrt zum dunklen Blatt: heller Hinweis (vorher fest #2b2f37, auf #13232a kaum zu sehen)
-  const lum = await toast.evaluate((e) => { const [r, g, b] = getComputedStyle(e).backgroundColor.match(/\d+/g)!.map(Number); return (r! + g! + b!) / 3; });
+  const lum = await toast.evaluate((e) => {
+    const [r, g, b] = getComputedStyle(e).backgroundColor.match(/\d+/g)!.map(Number);
+    return (r! + g! + b!) / 3;
+  });
   expect(lum).toBeGreaterThan(180);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await page.reload();

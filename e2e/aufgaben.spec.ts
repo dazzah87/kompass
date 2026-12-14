@@ -22,7 +22,16 @@ test.describe('Aufgaben & Listen', () => {
     const board = (await page.locator('.board').boundingBox())!;
     const todo = page.locator('.board > .card', { has: page.locator('h2', { hasText: 'To-Do' }) });
     expect((await todo.boundingBox())!.width).toBeGreaterThan(board.width - 2);
-    const setShopping = (on: boolean) => page.evaluate((v) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ features: { shopping: v } }) }), on); // Einkaufsliste: eigener Schalter
+    const setShopping = (on: boolean) =>
+      page.evaluate(
+        (v) =>
+          fetch('/api/settings', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ features: { shopping: v } }),
+          }),
+        on,
+      ); // Einkaufsliste: eigener Schalter
     await setShopping(true);
     try {
       await page.reload();
@@ -30,14 +39,20 @@ test.describe('Aufgaben & Listen', () => {
       const [a, b] = await page.locator('.board > .card').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
       expect(Math.abs(a! - b!)).toBeLessThan(2);
       expect(a).toBeGreaterThan(board.width / 2 - 12);
-    } finally { await setShopping(false); }
+    } finally {
+      await setShopping(false);
+    }
   });
 
   test('Listen: ein To-Do für mehrere Personen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/lists');
     const names = await page.evaluate(async () => {
-      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Keller aufräumen', list: 'todo', memberId: null }) });
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Keller aufräumen', list: 'todo', memberId: null }),
+      });
       return ((await (await fetch('/api/members')).json()) as { name: string }[]).slice(0, 2).map((m) => m.name);
     });
     expect(names).toHaveLength(2);
@@ -70,7 +85,9 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/aufgaben-spalten-ipad.png' });
   });
 
-  test('Aufgaben am iPad: „+ Aufgabe“ und „Vorlagen“ in einer Zeile; lange Spalte blendet unten aus, bis man hinunterscrollt', async ({ page }) => {
+  test('Aufgaben am iPad: „+ Aufgabe“ und „Vorlagen“ in einer Zeile; lange Spalte blendet unten aus, bis man hinunterscrollt', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     const col = page.locator('.board > .card').first();
@@ -81,24 +98,48 @@ test.describe('Aufgaben & Listen', () => {
     expect(Math.abs(a.y - t.y)).toBeLessThan(2);
     expect(t.width).toBeGreaterThanOrEqual(44);
     const scroll = col.locator('.scroll');
-    await expect(scroll).not.toHaveClass(/more-below/);
+    await expect(scroll).not.toHaveClass(/sh-down/);
     const ids = await page.evaluate(async () => {
-      const ms = await fetch('/api/members').then((r) => r.json()) as { id: string }[];
+      const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string }[];
       const out: string[] = [];
       for (let i = 1; i <= 10; i++) {
-        const r = await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: `Lange Spalte ${i}`, list: 'chores', memberId: ms[0]!.id, repeat: 'none' }) });
+        const r = await fetch('/api/todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Lange Spalte ${i}`, list: 'chores', memberId: ms[0]!.id, repeat: 'none' }),
+        });
         out.push((await r.json()).id as string);
       }
       return out;
     });
-    await expect(scroll).toHaveClass(/more-below/);
+    await expect(scroll).toHaveClass(/sh-down/);
+    // kleiner Pfeil unten in der Spalte: nur Zeichen, Tippen geht durch (Spalte bleibt bedienbar)
+    const mark = page.locator('.sh-mark');
+    await expect(mark).toHaveCount(1);
+    expect(await mark.evaluate((m) => getComputedStyle(m).pointerEvents)).toBe('none');
+    expect(
+      await mark.evaluate(
+        (m, s) => {
+          const a = m.getBoundingClientRect();
+          const b = s!.getBoundingClientRect();
+          return a.top > b.top && a.bottom <= b.bottom + 1;
+        },
+        await scroll.elementHandle(),
+      ),
+    ).toBe(true);
     await page.screenshot({ path: 'test-results/aufgaben-lange-spalte-ipad.png' });
-    await scroll.evaluate((el) => { el.scrollTop = el.scrollHeight; });
-    await expect(scroll).not.toHaveClass(/more-below/);
+    await scroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect(scroll).not.toHaveClass(/sh-down/);
+    await expect(scroll).toHaveClass(/sh-up/); // nach dem Hinunterscrollen blendet oben aus
+    await expect(mark).toHaveCount(0);
     await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/todos/${id}`, { method: 'DELETE' }))), ids);
   });
 
-  test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({ page }) => {
+  test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     await expect(page.locator('.item').first()).toBeVisible();
@@ -121,9 +162,21 @@ test.describe('Aufgaben & Listen', () => {
 
   test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    await page.addInitScript(() => { const w = window as unknown as { said: string[] }; w.said = []; document.ariaNotify = (t: string) => { w.said.push(t); }; });
+    await page.addInitScript(() => {
+      const w = window as unknown as { said: string[] };
+      w.said = [];
+      document.ariaNotify = (t: string) => {
+        w.said.push(t);
+      };
+    });
     await page.goto('/#/chores');
-    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.evaluate(() =>
+      fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }),
+      }),
+    );
     await page.reload();
     const row = page.locator('.item', { hasText: 'Undo-Test' });
     await row.getByRole('button', { name: 'Erledigt' }).click();
@@ -131,7 +184,9 @@ test.describe('Aufgaben & Listen', () => {
     await swipeLeft(page, row); // nach links wischen = löschen
     await expect(row).toHaveCount(0);
     // VoiceOver: Meldung samt „Rückgängig“ wird über ariaNotify angesagt (nicht über eine erst entstehende Live-Region)
-    await expect.poll(() => page.evaluate(() => (window as unknown as { said?: string[] }).said ?? [])).toContainEqual(expect.stringMatching(/Undo-Test.*gelöscht\. Rückgängig möglich\./));
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { said?: string[] }).said ?? []))
+      .toContainEqual(expect.stringMatching(/Undo-Test.*gelöscht\. Rückgängig möglich\./));
     await page.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
     const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
@@ -146,7 +201,13 @@ test.describe('Aufgaben & Listen', () => {
   test('Aufgabe antippen ⇒ bearbeiten; wöchentliche Erinnerung mit Wochentag und Uhrzeit', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/chores');
-    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' }) }));
+    await page.evaluate(() =>
+      fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Tonne raus', list: 'chores', memberId: null, repeat: 'weekly' }),
+      }),
+    );
     await page.reload();
     await page.getByRole('button', { name: '„Tonne raus“ bearbeiten' }).first().click();
     const modal = page.locator('.modal');
@@ -164,9 +225,14 @@ test.describe('Aufgaben & Listen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/chores');
     await expect(page.locator('.board .item').first()).toBeVisible();
-    const boxes = await page.locator('.board > .card').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+    const boxes = await page
+      .locator('.board > .card')
+      .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]!);
-    const h = await page.locator('.board .card .scroll').first().evaluate((el) => el.getBoundingClientRect().height);
+    const h = await page
+      .locator('.board .card .scroll')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThan(40);
     await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });
   });
@@ -190,7 +256,12 @@ test.describe('Aufgaben & Listen', () => {
     await expect(day.locator('.kid-stars')).toContainText(String(before + 1));
     await page.waitForTimeout(950);
     await page.screenshot({ path: 'test-results/mein-tag-ipad.png' });
-    expect(await day.locator('.kid-card.done').first().evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset'); // erledigt: Rand bleibt
+    expect(
+      await day
+        .locator('.kid-card.done')
+        .first()
+        .evaluate((e) => getComputedStyle(e).boxShadow),
+    ).toContain('inset'); // erledigt: Rand bleibt
     await day.locator('.kid-card.done').first().click(); // zurück, damit andere Tests den Stand behalten
     await expect(day.locator('.kid-stars')).toContainText(String(before));
     await day.getByRole('button', { name: 'Schließen' }).click();
@@ -211,10 +282,22 @@ test.describe('Aufgaben & Listen', () => {
     await pick.getByRole('button', { name: 'wöchentlich' }).click(); // Person wählt selbst
     await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).dblclick();
     await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
-    await expect.poll(() => page.evaluate(() => fetch('/api/todos').then((r) => r.json())
-      .then((ts: { title: string }[]) => ts.filter((t) => t.title === 'Haustier füttern').length))).toBe(1);
-    expect(await page.evaluate(() => fetch('/api/todos').then((r) => r.json())
-      .then((ts: { title: string; repeat: string }[]) => ts.find((t) => t.title === 'Haustier füttern')?.repeat))).toBe('weekly');
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          fetch('/api/todos')
+            .then((r) => r.json())
+            .then((ts: { title: string }[]) => ts.filter((t) => t.title === 'Haustier füttern').length),
+        ),
+      )
+      .toBe(1);
+    expect(
+      await page.evaluate(() =>
+        fetch('/api/todos')
+          .then((r) => r.json())
+          .then((ts: { title: string; repeat: string }[]) => ts.find((t) => t.title === 'Haustier füttern')?.repeat),
+      ),
+    ).toBe('weekly');
     await page.screenshot({ path: 'test-results/vorlagen-ipad.png' });
     await pick.getByRole('button', { name: 'Schließen' }).click();
     await expect(kidCol.locator('.scroll')).toContainText('Haustier füttern');
@@ -228,16 +311,34 @@ test.describe('Aufgaben & Listen', () => {
     await expect(day.locator('.kid-card', { hasText: 'Haustier füttern' })).toBeVisible();
     await day.getByRole('button', { name: 'Schließen' }).click();
     // aufräumen
-    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
-      Promise.all(ts.filter((t) => ['Lesen', 'Haustier füttern'].includes(t.title)).map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    await page.evaluate(() =>
+      fetch('/api/todos')
+        .then((r) => r.json())
+        .then((ts: { id: string; title: string }[]) =>
+          Promise.all(
+            ts.filter((t) => ['Lesen', 'Haustier füttern'].includes(t.title)).map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })),
+          ),
+        ),
+    );
     // abschalten ⇒ Knopf weg
-    const set = (v: boolean) => page.evaluate((on) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ todos: { templates: on } }) }), v);
+    const set = (v: boolean) =>
+      page.evaluate(
+        (on) =>
+          fetch('/api/settings', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ todos: { templates: on } }),
+          }),
+        v,
+      );
     await set(false);
     try {
       await page.reload();
       await expect(page.locator('.board > .card').first()).toBeVisible();
       await expect(page.getByRole('button', { name: 'Vorlagen' })).toHaveCount(0);
-    } finally { await set(true); }
+    } finally {
+      await set(true);
+    }
   });
 
   test('Sterne auf 0: Eltern setzen in Einstellungen → Kinder neu an, mit Rückgängig', async ({ page }) => {
@@ -247,12 +348,27 @@ test.describe('Aufgaben & Listen', () => {
     await page.goto('/#/settings');
     // einen Stern geben: Aufgabe „Duschen“ (neue Vorlage) für die erste Person anlegen und abhaken
     const id = await page.evaluate(async () => {
-      const [m] = await fetch('/api/members').then((r) => r.json()) as { id: string }[];
-      const t = await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Duschen', list: 'chores', memberId: m!.id, repeat: 'daily' }) }).then((r) => r.json()) as { id: string };
-      await fetch(`/api/todos/${t.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ done: true }) });
+      const [m] = (await fetch('/api/members').then((r) => r.json())) as { id: string }[];
+      const t = (await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Duschen', list: 'chores', memberId: m!.id, repeat: 'daily' }),
+      }).then((r) => r.json())) as { id: string };
+      await fetch(`/api/todos/${t.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done: true }),
+      });
       return m!.id;
     });
-    const total = () => page.evaluate((m) => fetch('/api/todos/stars').then((r) => r.json()).then((s: Record<string, { total: number }>) => s[m]!.total), id);
+    const total = () =>
+      page.evaluate(
+        (m) =>
+          fetch('/api/todos/stars')
+            .then((r) => r.json())
+            .then((s: Record<string, { total: number }>) => s[m]!.total),
+        id,
+      );
     expect(await total()).toBeGreaterThan(0);
     await page.reload();
     await page.locator('.tab', { hasText: 'Kinder' }).click();
@@ -270,8 +386,13 @@ test.describe('Aufgaben & Listen', () => {
     expect(await fetchCount(page, /^POST .*\/reset$/)).toBe(1);
     await expect.poll(total).toBe(0);
     await expect(card).toHaveCount(0); // ohne Sterne kein Eintrag mehr
-    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
-      Promise.all(ts.filter((t) => t.title === 'Duschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    await page.evaluate(() =>
+      fetch('/api/todos')
+        .then((r) => r.json())
+        .then((ts: { id: string; title: string }[]) =>
+          Promise.all(ts.filter((t) => t.title === 'Duschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' }))),
+        ),
+    );
   });
 
   test('Stufen: Fortschritt bei „Mein Tag“, Feier bei der Beförderung – einmal für alle Geräte', async ({ page, browser }) => {
@@ -279,7 +400,7 @@ test.describe('Aufgaben & Listen', () => {
     // Sternzahl vorgeben: 9 insgesamt, nach dem Abhaken 10 ⇒ „Wanderer“
     let total = 9;
     await page.route('**/api/todos/stars', async (r) => {
-      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      const real = (await (await r.fetch()).json()) as Record<string, { week: number; total: number }>;
       await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total }])) });
     });
     await page.goto('/#/chores');
@@ -316,7 +437,7 @@ test.describe('Aufgaben & Listen', () => {
     const p2 = await other.newPage();
     let total2 = 9;
     await p2.route('**/api/todos/stars', async (r) => {
-      const real = await (await r.fetch()).json() as Record<string, { week: number; total: number }>;
+      const real = (await (await r.fetch()).json()) as Record<string, { week: number; total: number }>;
       await r.fulfill({ json: Object.fromEntries(Object.entries(real).map(([id, v]) => [id, { ...v, total: total2 }])) });
     });
     await p2.goto('/#/chores');
@@ -337,7 +458,13 @@ test.describe('Aufgaben & Listen', () => {
   test('Rückgängig nach kurzem App-Wechsel: Aufgabe wird wiederhergestellt statt stiller Nichtreaktion', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
-    await page.evaluate(() => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' }) }));
+    await page.evaluate(() =>
+      fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Spät-Undo', list: 'chores', memberId: null, repeat: 'none' }),
+      }),
+    );
     await page.reload();
     const row = page.locator('.item', { hasText: 'Spät-Undo' });
     await row.getByRole('button', { name: 'Erledigt' }).click();
@@ -357,11 +484,25 @@ test.describe('Aufgaben & Listen', () => {
   test('„Mein Tag“ zeigt wöchentliche Aufgaben nur an ihrem Wochentag', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
-    const kidId = await page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first()
-      .evaluate(() => fetch('/api/members').then((r) => r.json()).then((ms: { id: string; parent?: boolean }[]) => ms.filter((m) => !m.parent).at(-1)!.id));
+    const kidId = await page
+      .locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) })
+      .first()
+      .evaluate(() =>
+        fetch('/api/members')
+          .then((r) => r.json())
+          .then((ms: { id: string; parent?: boolean }[]) => ms.filter((m) => !m.parent).at(-1)!.id),
+      );
     const wd = ((new Date().getDay() + 6) % 7) + 1; // 1 = Mo
-    const mk = (title: string, weekday: number) => page.evaluate(({ title, weekday, kidId }) => fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, list: 'chores', memberId: kidId, repeat: 'weekly', remind: { time: '18:00', weekday } }) }), { title, weekday, kidId });
+    const mk = (title: string, weekday: number) =>
+      page.evaluate(
+        ({ title, weekday, kidId }) =>
+          fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, list: 'chores', memberId: kidId, repeat: 'weekly', remind: { time: '18:00', weekday } }),
+          }),
+        { title, weekday, kidId },
+      );
     await mk('Heute-Dran', wd);
     await mk('Anderer-Tag', (wd % 7) + 1);
     await page.reload();
@@ -397,18 +538,42 @@ test.describe('Aufgaben & Listen', () => {
     await page.goto('/#/chores');
     // alle Aufgaben der ersten Person erledigt (eigene dazu, damit die Spalte nicht leer ist)
     const name = await page.evaluate(async () => {
-      const [m] = await fetch('/api/members').then((r) => r.json()) as { id: string; name: string }[];
-      await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Farbtest', list: 'chores', memberId: m!.id, repeat: 'none' }) });
-      const ts = await fetch('/api/todos').then((r) => r.json()) as { id: string; list: string; memberId: string | null; done: boolean }[];
-      await Promise.all(ts.filter((t) => t.list === 'chores' && t.memberId === m!.id && !t.done)
-        .map((t) => fetch(`/api/todos/${t.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ done: true }) })));
+      const [m] = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Farbtest', list: 'chores', memberId: m!.id, repeat: 'none' }),
+      });
+      const ts = (await fetch('/api/todos').then((r) => r.json())) as {
+        id: string;
+        list: string;
+        memberId: string | null;
+        done: boolean;
+      }[];
+      await Promise.all(
+        ts
+          .filter((t) => t.list === 'chores' && t.memberId === m!.id && !t.done)
+          .map((t) =>
+            fetch(`/api/todos/${t.id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ done: true }),
+            }),
+          ),
+      );
       return m!.name;
     });
     await page.reload();
     const card = page.locator('.board > .card', { has: page.locator('h2', { hasText: name }) });
     await expect(card).toHaveClass(/all-done/);
-    const ring = await card.locator('.card-head svg.ring circle').nth(1).evaluate((e) => getComputedStyle(e).stroke);
-    const check = await card.locator('.item.done .check').first().evaluate((e) => getComputedStyle(e).borderTopColor);
+    const ring = await card
+      .locator('.card-head svg.ring circle')
+      .nth(1)
+      .evaluate((e) => getComputedStyle(e).stroke);
+    const check = await card
+      .locator('.item.done .check')
+      .first()
+      .evaluate((e) => getComputedStyle(e).borderTopColor);
     const frame = await card.evaluate((e) => getComputedStyle(e).boxShadow);
     expect(check).toBe(ring);
     expect(frame).toContain(ring);
@@ -419,7 +584,12 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/personenfarbe-ipad.png' });
     await page.setViewportSize(IPHONE);
     await page.screenshot({ path: 'test-results/personenfarbe-iphone.png' });
-    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
-      Promise.all(ts.filter((t) => t.title === 'Farbtest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    await page.evaluate(() =>
+      fetch('/api/todos')
+        .then((r) => r.json())
+        .then((ts: { id: string; title: string }[]) =>
+          Promise.all(ts.filter((t) => t.title === 'Farbtest').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' }))),
+        ),
+    );
   });
 });

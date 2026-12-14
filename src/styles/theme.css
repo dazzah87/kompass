@@ -25,6 +25,8 @@
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
   /* Abstand: 4-px-Raster; --space-hair nur für enge Chips und Plaketten */
   --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
+  /* weiche Kante, solange in einer Scrollfläche noch Inhalt folgt (scroll-hint.css) */
+  --scroll-fade: 72px;
   /* Formstil „Kreis & Kante“: Inhalt eckig (sm Chips, md Karten/Termine/Felder, lg Spalten/Menüs/Fenster),
      alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
      „Mein Tag“ der Kinder bleibt weich (kidday.css setzt die Stufen dort größer). */

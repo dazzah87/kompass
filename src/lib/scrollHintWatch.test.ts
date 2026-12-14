@@ -1,0 +1,96 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startScrollHints } from './scrollHintWatch';
+
+/** Scrollfläche mit festen Maßen (happy-dom rechnet kein Layout) */
+function area(cls: string, dims: { scrollHeight?: number; scrollWidth?: number; clientHeight?: number; clientWidth?: number }) {
+  const el = document.createElement('div');
+  el.className = cls;
+  const d = { scrollHeight: 400, scrollWidth: 300, clientHeight: 400, clientWidth: 300, ...dims };
+  for (const [k, v] of Object.entries(d)) Object.defineProperty(el, k, { configurable: true, value: v });
+  el.getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: d.clientWidth,
+    height: d.clientHeight,
+    right: d.clientWidth,
+    bottom: d.clientHeight,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+  document.body.appendChild(el);
+  return el;
+}
+const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+let stop: (() => void) | undefined;
+
+afterEach(() => {
+  stop?.();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
+
+describe('startScrollHints', () => {
+  it('lange Spalte: unten ausblenden und Pfeil nach unten; ganz unten: oben ausblenden, kein Pfeil', async () => {
+    const el = area('scroll', { scrollHeight: 900 });
+    document.elementFromPoint = () => el;
+    stop = startScrollHints();
+    await frame();
+    expect(el.classList.contains('sh-down')).toBe(true);
+    expect(el.classList.contains('sh-up')).toBe(false);
+    const mark = document.querySelector<HTMLElement>('.sh-layer .sh-mark');
+    expect(mark?.style.top).toBe('384px');
+    expect(document.querySelector('.sh-layer')?.getAttribute('aria-hidden')).toBe('true');
+    el.scrollTop = 100; // noch nicht unten: derselbe Pfeil bleibt stehen (nicht neu gebaut)
+    el.dispatchEvent(new Event('scroll'));
+    await frame();
+    expect(document.querySelector('.sh-mark')).toBe(mark);
+    expect(el.classList.contains('sh-up')).toBe(true);
+    el.scrollTop = 500;
+    el.dispatchEvent(new Event('scroll'));
+    await frame();
+    expect(el.classList.contains('sh-down')).toBe(false);
+    expect(el.classList.contains('sh-up')).toBe(true);
+    expect(document.querySelectorAll('.sh-mark')).toHaveLength(0);
+  });
+
+  it('Reiter zum Wischen: rechts ausblenden, Pfeil rechts', async () => {
+    const el = area('tabs', { scrollWidth: 900, clientHeight: 44 });
+    document.elementFromPoint = () => el;
+    stop = startScrollHints();
+    await frame();
+    expect(el.classList.contains('sh-right')).toBe(true);
+    expect(document.querySelector<HTMLElement>('.sh-mark')?.style.left).toBe('284px');
+  });
+
+  it('Fläche unter einem Fenster: Kante ja, aber kein Pfeil', async () => {
+    area('pane', { scrollHeight: 900 });
+    const modal = document.createElement('div');
+    document.body.appendChild(modal);
+    document.elementFromPoint = () => modal;
+    stop = startScrollHints();
+    await frame();
+    expect(document.querySelector('.pane')?.classList.contains('sh-down')).toBe(true);
+    expect(document.querySelectorAll('.sh-mark')).toHaveLength(0);
+  });
+
+  it('passt alles hinein: nichts; neue Fläche später im Inhalt wird erkannt', async () => {
+    const el = area('scroll', {});
+    document.elementFromPoint = () => el;
+    stop = startScrollHints();
+    await frame();
+    expect([...el.classList].filter((c) => c.startsWith('sh-') && c !== 'sh-area')).toEqual([]);
+    const late = area('board', { scrollHeight: 900 });
+    document.elementFromPoint = () => late;
+    await frame();
+    expect(late.classList.contains('sh-down')).toBe(true);
+  });
+
+  it('Aufräumen entfernt die Pfeil-Ebene', () => {
+    stop = startScrollHints();
+    stop();
+    stop = undefined;
+    expect(document.querySelector('.sh-layer')).toBeNull();
+  });
+});

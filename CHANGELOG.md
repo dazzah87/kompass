@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Radio: Umlaute im Titel:** Sender, die Interpret und Titel in Latin-1 statt UTF-8 schicken, zeigen „Ärzte“ statt „�rzte“. Der Weiterscroll-Hinweis gibt Flächen verschwundener Ansichten wieder frei (Wand-iPad läuft tagelang).
 - **Musik: „Kurz gemeldet“ läuft mit und nur im Reiter Radio:** Eine Liste, die neueste Meldung oben, höchstens 20 – ältere fallen heraus. Meldungen zum Thema im Radio tragen „Gerade im Radio“ bzw. später „Im Radio um …“. Bei Alben, Interpreten und der Plex-Suche ist die Karte weg.
 - **Woche ab heute (je Gerät):** Unter Einstellungen → Anzeige → Kalender lässt sich „Woche beginnt: Heute“ wählen – Woche und 2 Wochen zeigen dann immer ab heute, gedacht fürs Wand-iPad. Standard bleibt Montag; der Stundenplan bleibt Mo–Fr.
 - **Gesichter ohne Kürzel:** Wer weder Foto noch Symbol hat, bekommt ein noch freies Tier-Symbol statt der Anfangsbuchstaben; die Auswahl „Aa“ entfällt.

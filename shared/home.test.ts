@@ -56,12 +56,21 @@ describe('rs2: Startseite statt Slogan', () => {
     const html = `<nav>Jetzt hören</nav><script>var a="Liveradio"</script><div class="player"><span>Liveradio</span>
       <p class="a">Purple Disco Machine &amp; MEEK</p>
       <p class="t">Test My Luck</p></div>`;
-    expect(parseLiveText(html, 'Liveradio')).toEqual({ artist: 'Purple Disco Machine & MEEK', title: 'Test My Luck' });
+    expect(parseLiveText(html, { after: 'Liveradio' })).toEqual({ artist: 'Purple Disco Machine & MEEK', title: 'Test My Luck' });
   });
   it('fehlt das Wort oder folgt Unplausibles ⇒ nichts', () => {
-    expect(parseLiveText('<p>Band</p><p>Lied</p>', 'Liveradio')).toEqual(NOTHING_ON_AIR);
-    expect(parseLiveText('<b>Liveradio</b><b>Jetzt hören</b><b>Lied</b>', 'Liveradio')).toEqual(NOTHING_ON_AIR);
-    expect(parseLiveText(`<b>Liveradio</b><b>${'x'.repeat(200)}</b><b>Lied</b>`, 'Liveradio')).toEqual(NOTHING_ON_AIR);
-    expect(parseLiveText('<b>Liveradio</b><b>Band</b>', 'Liveradio')).toEqual(NOTHING_ON_AIR);
+    expect(parseLiveText('<p>Band</p><p>Lied</p>', { after: 'Liveradio' })).toEqual(NOTHING_ON_AIR);
+    expect(parseLiveText('<b>Liveradio</b><b>Jetzt hören</b><b>Lied</b>', { after: 'Liveradio' })).toEqual(NOTHING_ON_AIR);
+    expect(parseLiveText(`<b>Liveradio</b><b>${'x'.repeat(200)}</b><b>Lied</b>`, { after: 'Liveradio' })).toEqual(NOTHING_ON_AIR);
+    expect(parseLiveText('<b>Liveradio</b><b>Band</b>', { after: 'Liveradio' })).toEqual(NOTHING_ON_AIR);
+  });
+  it('JAM FM: hinter „Titelsuche“ die erste Uhrzeit, dann Titel und Interpret', () => {
+    const spot = { after: 'Titelsuche', time: true, titleFirst: true };
+    const html = `<nav><a>Titelsuche</a><a>Gewinnspiele</a></nav><h2>Titelsuche</h2>
+      <ul><li><a href="#"><span>21:24</span><span>Snowman</span><span>Sia</span></a></li>
+      <li><span>21:20</span><span>Dirty Diana</span><span>Michael Jackson</span></li></ul>`;
+    expect(parseLiveText(html, spot)).toEqual({ artist: 'Sia', title: 'Snowman' });
+    expect(parseLiveText('<h2>Titelsuche</h2><p>Heute</p><p>Gestern</p>', spot)).toEqual(NOTHING_ON_AIR);
+    expect(parseLiveText('<h2>Titelsuche</h2><p>21:24</p><p>Snowman</p><p>21:20</p>', spot)).toEqual(NOTHING_ON_AIR);
   });
 });

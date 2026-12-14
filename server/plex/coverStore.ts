@@ -1,7 +1,7 @@
 // Cover auf der Platte des Kompass-Rechners (DATA_DIR/plex-covers): einmal bei Plex verkleinert, danach von hier – auch nach
 // einem Neustart und für alle Geräte. Der Schlüssel enthält Plex' Änderungszeit des Bildes (c<id>-<zeit>), ein neues Cover
-// bekommt also einen neuen Schlüssel. Höchstens MAX_FILES Dateien; Trennen/Neuverbinden leert den Ordner (resetPlex).
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+// bekommt also einen neuen Schlüssel. Höchstens MAX_FILES Dateien; Trennen oder Verbinden mit einem anderen Server leert den Ordner (resetPlex).
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from '../store.ts';
 
@@ -33,13 +33,17 @@ export function readCover(key: string): CoverImage | null {
   return null;
 }
 
-/** Speichern ist nur ein Zwischenspeicher: klappt es nicht (Platte voll), läuft alles weiter über Plex */
+/** Speichern ist nur ein Zwischenspeicher: klappt es nicht (Platte voll), läuft alles weiter über Plex.
+ *  Erst in eine Hilfsdatei, dann umbenennen: ein Absturz mitten im Schreiben hinterlässt nie ein halbes Bild,
+ *  das Geräte sonst ein Jahr lang behielten (Cache-Control immutable). */
 export function writeCover(key: string, img: CoverImage): void {
   const ext = EXT[img.type];
   if (!ext || !isStableKey(key)) return;
   try {
     mkdirSync(dir(), { recursive: true });
-    writeFileSync(join(dir(), `${key}.${ext}`), img.data);
+    const file = join(dir(), `${key}.${ext}`);
+    writeFileSync(`${file}.tmp`, img.data);
+    renameSync(`${file}.tmp`, file);
     if (++writes % PRUNE_EVERY === 0) prune();
   } catch (e) {
     console.warn('[plex] Cover nicht gespeichert:', (e as Error).message);

@@ -11,7 +11,8 @@ const MAX_IMAGE = 512 * 1024;
 const COVER_MS = 30 * 60_000;
 /** Merklisten begrenzen (eine große Bibliothek hat Tausende Alben) */
 const KEEP = 5000;
-const COVER_KEEP = 300;
+/** Im Arbeitsspeicher nur die zuletzt gezeigten; der Rest liegt auf der Platte (coverStore.ts) */
+const COVER_KEEP = 100;
 
 const thumbs = new Map<string, string>();
 const parts = new Map<string, string>();
@@ -137,11 +138,12 @@ async function loadCover(key: string): Promise<{ data: Buffer; type: string } | 
   }
 }
 
-/** Nach Verbinden/Trennen: nichts vom alten Server weiterverwenden */
-export function resetPlex() {
+/** Nach Verbinden/Trennen: nichts vom alten Server weiterverwenden. `keepDisk`: derselbe Server (nur neuer Schlüssel) ⇒
+ *  Cover auf der Platte bleiben (ihr Schlüssel enthält Plex' Änderungszeit, ein geändertes Cover hat also einen neuen) */
+export function resetPlex(keepDisk = false) {
   thumbs.clear();
   parts.clear();
   covers.clear();
-  clearCovers();
+  if (!keepDisk) clearCovers();
   section = null;
 }

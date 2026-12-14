@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeFetch, ok, type Seen } from '../fakeFetch.ts';
+import { PlexError, plexFetch } from '../plex/client.ts';
 import { resetPlex } from '../plex/library.ts';
 import { withIdleTimeout } from '../plex/stream.ts';
 import { forgetLists, warmPlex } from '../plex/warm.ts';
@@ -192,6 +193,34 @@ describe('API: Plex-Musik', () => {
     await t.call('DELETE', '/plex', { cookie: admin });
     expect(existsSync(join(DATA_DIR, 'plex-covers'))).toBe(false);
     expect((await t.call('GET', '/home/plex/cover/c77-5', { cookie: admin })).status).toBe(404);
+  });
+
+  it('Cover: Neuverbinden mit derselben Adresse (neuer Schlüssel) behält sie; keine halben Dateien (erst Hilfsdatei, dann umbenennen)', async () => {
+    plex();
+    await connect();
+    await t.call('GET', '/home/plex/browse/album', { cookie: admin });
+    await t.app.request('/api/home/plex/cover/c40-1', { headers: { cookie: admin } });
+    expect(readdirSync(join(DATA_DIR, 'plex-covers'))).toEqual(['c40-1.png']);
+    expect((await connect()).status).toBe(200);
+    expect(existsSync(join(DATA_DIR, 'plex-covers', 'c40-1.png'))).toBe(true);
+  });
+
+  it('Gerät bricht ab (Spulen in Safari) ⇒ keine Warnung im Protokoll; echte Störung ⇒ Warnung', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new DOMException('aborted', 'AbortError');
+      }),
+    );
+    const link = { url: URL_, secret: { accessToken: TOKEN }, connectedAt: '' };
+    const gone = new AbortController();
+    gone.abort();
+    await expect(plexFetch(link, '/x', { signal: gone.signal })).rejects.toThrow(PlexError);
+    expect(warn).not.toHaveBeenCalled();
+    await expect(plexFetch(link, '/x')).rejects.toThrow(PlexError);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 
   it('Musik: hängt Plex mitten im Titel, bricht der Kompass-Rechner ab', async () => {

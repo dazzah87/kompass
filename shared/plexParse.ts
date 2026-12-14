@@ -67,7 +67,7 @@ function track(m: Raw, out: Parsed): PlexTrack | null {
   };
 }
 
-/** Liste von Alben, Interpreten oder Wiedergabelisten */
+/** Liste von Alben oder Interpreten */
 export function parseItems(body: unknown, max = 500): Parsed & { items: PlexItem[] } {
   const out = newParsed();
   const items = list(body)
@@ -77,7 +77,7 @@ export function parseItems(body: unknown, max = 500): Parsed & { items: PlexItem
   return { ...out, items };
 }
 
-/** Titel eines Albums oder einer Wiedergabeliste */
+/** Titel eines Albums */
 export function parseTracks(body: unknown, max = 500): Parsed & { tracks: PlexTrack[] } {
   const out = newParsed();
   const tracks = list(body)
@@ -87,7 +87,7 @@ export function parseTracks(body: unknown, max = 500): Parsed & { tracks: PlexTr
   return { ...out, tracks };
 }
 
-/** Suche (/hubs/search): je Art ein „Hub“ – Interpreten, Alben, Wiedergabelisten, Titel */
+/** Suche (/hubs/search): je Art ein „Hub“ – Interpreten, Alben, Titel */
 export function parseSearch(body: unknown, max = 12): Parsed & { items: PlexItem[]; tracks: PlexTrack[] } {
   const out = newParsed();
   const items: PlexItem[] = [];

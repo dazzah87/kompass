@@ -80,9 +80,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - **Reisen**: Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
 - **Urlaubstage zählen** (Jahresanspruch je Elternteil, verplant/übrig): am 9.12.2026 ausgeblendet, noch nicht gewollt. Daten und Rechnung bleiben (`Member.vacationDays`, `vacationUsed` in `shared/vacation.ts`); die Karte steht im Git-Verlauf (PR 179).
 
-### Musik
-- **Freier Platz neben dem Radio:** Am iPad steht die Musik-Karte allein. Die Karte „Heute“ (Wetter, Termine, Aufgaben) war vom 13. bis 14.12.2026 drin und ist wieder raus. Gesucht ist eine neue Idee, die zum Radio passt. Wecker, Podcasts und Kinderprogramm sind schon abgelehnt. Die Karte steht im Git-Verlauf (PR 250).
-
 ### Technik (erst bei Bedarf)
 - **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 

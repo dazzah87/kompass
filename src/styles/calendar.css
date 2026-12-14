@@ -4,13 +4,13 @@
 .tg-head { border-bottom: 1px solid var(--line-2); }
 .dayhead { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-xs) var(--space-sm) var(--space-md); font-weight: var(--fw-bold); min-width: 0; container-type: inline-size; }
 .dayhead .dh-wd { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--muted); }
-.dayhead .num { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--space-xs); border-radius: var(--radius-md); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.dayhead .num { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--space-xs); border-radius: var(--radius-pill); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; box-sizing: border-box; }
 /* Heute (Rot nur für Heute/Jetzt): „Sa., (5) Heute“ – Ziffer weiß auf roter Pille */
 .dayhead.today .dh-wd, .dayhead .dh-today { color: var(--accent); }
 .dayhead.today .num { background: var(--accent); color: var(--on-accent); }
 .dayhead .dh-today { font-size: var(--fs-md); font-weight: var(--fw-bold); white-space: nowrap; }
 .dayhead.weekend:not(.today) .num { color: var(--muted); }
-.dayhead .add { margin-left: auto; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius-md); }
+.dayhead .add { margin-left: auto; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius-pill); }
 /* schmale Spalte: am heutigen Tag lieber „Heute“ als das „+“ (Antippen in der Spalte legt auch an); sehr schmal ohne Wort */
 @container (max-width: 180px) { .dayhead.today .add { display: none; } }
 @container (max-width: 118px) { .dayhead .dh-today, .dayhead .add { display: none; } .dayhead { gap: var(--space-xs); } }
@@ -18,9 +18,9 @@
 /* aufgeklappt: alle Zeilen; erst bei sehr vielen scrollen, damit das Zeitraster sichtbar bleibt */
 .allday.open { max-height: 40vh; overflow-y: auto; }
 .allday-gut { display: flex; justify-content: center; align-items: flex-end; padding-bottom: var(--space-xs); }
-.allday-toggle { width: 32px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--muted); position: relative; }
+.allday-toggle { width: 32px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--muted); position: relative; }
 .allday-toggle::after { content: ''; position: absolute; inset: -8px -6px; } /* Tippfläche ≥ 44 px */
-.admore { margin: 0 var(--space-xs); height: 28px; border-radius: var(--radius-sm); padding: 0 var(--space-sm); text-align: left; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted);
+.admore { margin: 0 var(--space-xs); height: 28px; border-radius: var(--radius-pill); padding: 0 var(--space-sm); text-align: left; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .admore:hover, .admore:focus-visible { background: var(--line-2); }
 .allday-row { border-bottom: 1px solid var(--line-2); min-height: 8px; }
@@ -172,7 +172,7 @@
 .ag-head { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-lg) var(--space-xs) var(--space-sm); font-size: var(--fs-lg); position: sticky; top: 0; background: var(--app); z-index: 1; }
 .ag-head span { color: var(--muted); font-weight: var(--fw-semibold); }
 .ag-head.today b { color: var(--accent); }
-.ag-head .add { margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius-md); }
+.ag-head .add { margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius-pill); }
 .ag-empty { margin: 0 var(--space-xs) var(--space-sm); }
 .ag-item { display: flex; gap: var(--space-lg); width: 100%; text-align: left; padding: var(--space-md) var(--space-md); margin-bottom: var(--space-sm); border-radius: var(--radius-md);
   background: var(--ev-bg); border: 0; border-left: var(--stripe-l) solid var(--c); color: var(--evtext); }
@@ -185,7 +185,7 @@
   box-shadow: var(--shadow); font-weight: var(--fw-semibold); max-width: calc(100vw - 32px); animation: rise var(--dur) var(--ease); }
 .toast .btn { background: var(--app); color: var(--text); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
-.chip-btn { height: 36px; padding: 0 var(--space-lg); border-radius: var(--radius-lg); background: var(--soft); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--muted); }
+.chip-btn { height: 36px; padding: 0 var(--space-lg); border-radius: var(--radius-pill); background: var(--soft); font-weight: var(--fw-semibold); font-size: var(--fs-sm); color: var(--muted); }
 .chip-btn.on { background: var(--primary); color: var(--on-primary); }
 .ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .err-text { color: var(--danger); display: block; }
@@ -272,7 +272,7 @@
 .dn-other:has(> .ad-strip) { grid-template-columns: minmax(0, 720px) minmax(0, 1fr); }
 .ad-strip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); padding: 0 var(--space-hair); }
 .ad-strip .dn-label { margin-right: var(--space-xs); }
-.ad-chip { display: inline-flex; align-items: center; gap: var(--space-sm); max-width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-lg); border-radius: var(--radius-lg); color: var(--evtext);
+.ad-chip { display: inline-flex; align-items: center; gap: var(--space-sm); max-width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-lg); border-radius: var(--radius-pill); color: var(--evtext);
   font-size: var(--fs-md); background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase)); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
 .ad-chip:has(.avatar) { padding-left: var(--space-sm); }
 .ad-chip .avatar { font-size: var(--fs-sm); flex: none; }

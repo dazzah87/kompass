@@ -22,7 +22,7 @@ describe('Design-Skala', () => {
     const defined = new Set([...theme.matchAll(/(--(?:space|radius)-[a-z0-9]+)\s*:/g)].map((m) => m[1]));
     const used = new Set(files.concat('theme.css').flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/var\((--(?:space|radius)-[a-z0-9]+)\)/g)].map((m) => m[1])));
     expect([...used].filter((v) => !defined.has(v))).toEqual([]);
-    expect([...defined].sort()).toEqual(['--radius-lg', '--radius-md', '--radius-sm', '--space-2xl', '--space-3xl', '--space-hair', '--space-lg', '--space-md', '--space-sm', '--space-xl', '--space-xs']);
+    expect([...defined].sort()).toEqual(['--radius-lg', '--radius-md', '--radius-pill', '--radius-sm', '--space-2xl', '--space-3xl', '--space-hair', '--space-lg', '--space-md', '--space-sm', '--space-xl', '--space-xs']);
   });
   it('Schrift in sechs Größen (12, 14, 16, 18, 22, 32 px)', () => {
     const theme = readFileSync(new URL('theme.css', dir), 'utf8');

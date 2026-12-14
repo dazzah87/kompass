@@ -39,12 +39,30 @@ test.describe('App', () => {
     await expect(page.locator('.dayhead')).toHaveCount(7);
   });
 
-  test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
+  test('Schriften Inter und Nunito liegen der App bei und laden ohne Internet (inkl. Umlaute)', async ({ page }) => {
     await page.goto('/#/calendar');
     await page.locator('.dayhead').first().waitFor();
-    const loaded = await page.evaluate(async () => (await document.fonts.load('700 16px Nunito', 'Zähne Größe')).length);
-    expect(loaded).toBeGreaterThan(0);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font'))).toMatch(/^\s*Nunito/);
+    for (const font of ['Inter', 'Nunito']) {
+      const loaded = await page.evaluate(async (f) => (await document.fonts.load(`700 16px ${f}`, 'Zähne Größe')).length, font);
+      expect(loaded, font).toBeGreaterThan(0);
+    }
+    const css = (name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name);
+    expect(await css('--font')).toMatch(/^\s*Inter/);
+    expect(await css('--font-kid')).toMatch(/^\s*Nunito/);
+  });
+
+  test('Formstil „Kreis & Kante“: Knöpfe rund, Termine eckig, „Mein Tag“ bleibt weich', async ({ page }) => {
+    await page.goto('/#/calendar');
+    const radius = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(await radius('.hdr-ctrl .ctl')).toBeGreaterThan(40); // Pille
+    expect(await radius('.seg button')).toBeGreaterThan(40);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim())).toBe('3px'); // Inhalt eckig
+    // „Mein Tag“: eigene, weiche Stufen (die Schrift erzwingen die Tests überall als DejaVu)
+    const kid = await page.evaluate(() => {
+      const el = document.createElement('div'); el.className = 'kidday'; el.style.display = 'none'; document.body.appendChild(el);
+      const s = getComputedStyle(el); const md = s.getPropertyValue('--radius-md').trim(); el.remove(); return md;
+    });
+    expect(kid).toBe('14px');
   });
 
   test('Personen-Filter: „Alle“ hervorgehoben; alle einzeln gewählt ⇒ wieder „Alle“', async ({ page }) => {

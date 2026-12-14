@@ -1,5 +1,5 @@
 /* Belohnungen und Eltern-PIN (Wichtige Nummern: contacts.css). */
-.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-md); color: var(--muted); flex: none; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--muted); flex: none; }
 
 /* Belohnungen: Einlösen (Kind) */
 .reward-head { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
@@ -40,11 +40,11 @@
 .pin-dots span.req { border-color: var(--muted); }
 .pin-dots span.on { background: var(--primary); border-color: var(--primary); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 300px; margin: 0 auto; }
-.pin-pad button { height: 64px; border-radius: var(--radius-md); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
+.pin-pad button { height: 64px; border-radius: var(--radius-pill); background: var(--soft); font-size: var(--fs-2xl); font-weight: var(--fw-bold); display: grid; place-items: center; }
 .pin-pad .pin-del { color: var(--muted); }
 .pin-pad .pin-ok { background: var(--primary); color: var(--on-primary); font-size: var(--fs-lg); }
 .pin-pad .pin-ok:disabled { opacity: 0.35; }
-.parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.parent-chip { height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-bold); color: var(--muted); background: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .parent-chip.on { background: var(--brass); color: var(--on-brass); }
 .pin-in { width: 140px; height: 44px; padding: 0 var(--space-md); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--app); color: var(--text); font: inherit; letter-spacing: 0.2em; }
 .pin-in::placeholder { letter-spacing: 0; }

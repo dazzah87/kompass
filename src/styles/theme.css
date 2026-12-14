@@ -4,8 +4,19 @@
    Personenfarben (Pastell) bleiben die einzigen bunten Flaechen.
    Rolle „gewählt/aktiv“ (Knöpfe, gewählte Ansicht, Schalter): --primary/--on-primary – hell Petrol, dunkel Messing.
    ========================================================================== */
-/* Schrift „Nunito“ (SIL Open Font License, src/styles/fonts/OFL-Nunito.txt): freundlich und rund, gut lesbar fuer Kinder.
-   Liegt der App bei (kein Abruf aus dem Internet) und wird vom Service Worker fuer den Offline-Betrieb gemerkt. */
+/* Schriften (SIL Open Font License, liegen der App bei – kein Abruf aus dem Internet –, Service Worker merkt sie für offline):
+   „Inter“ (src/styles/fonts/OFL-Inter.txt) – ruhig und sachlich, für die ganze App;
+   „Nunito“ (src/styles/fonts/OFL-Nunito.txt) – freundlich und rund, nur in „Mein Tag“ der Kinder (--font-kid). */
+@font-face {
+  font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('./fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: 'Nunito'; font-style: normal; font-display: swap; font-weight: 200 1000;
   src: url('./fonts/nunito-latin-ext.woff2') format('woff2');
@@ -18,15 +29,18 @@
 }
 :root {
   --evening-a: 0.15; /* Abend-Schleier (layout.css .evening-dim): Haupt- und Grautext bleiben ≥ 4,5:1 (theme.test.ts) */
-  --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font: Inter, 'Helvetica Neue', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-kid: Nunito, 'Avenir Next', Avenir, var(--font);
   --side-w: 82px;
   --hour: 58px;
   --gut: 40px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
   /* Abstand: 4-px-Raster; --space-hair nur für enge Chips und Plaketten */
   --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
-  /* Rundung: klein (Chips), mittel (Karten, Knöpfe, Felder, Termine), groß (Spalten, Menüs, Fenster); Personen rund (50 %) */
-  --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px;
+  /* Formstil „Kreis & Kante“: Inhalt eckig (sm Chips, md Karten/Termine/Felder, lg Spalten/Menüs/Fenster),
+     alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
+     „Mein Tag“ der Kinder bleibt weich (kidday.css setzt die Stufen dort größer). */
+  --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-pill: 999px;
   /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
   --stripe: 4px; --stripe-l: 6px;
   /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur an den Stellen in fontXs.test.ts – nie in „Mein Tag“ oder für Kinder */

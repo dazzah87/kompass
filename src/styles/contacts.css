@@ -43,7 +43,7 @@
 .ct-cats { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .ct-cats .chip-btn { height: 44px; display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .ct-count { font-variant-numeric: tabular-nums; font-weight: var(--fw-heavy); }
-.ct-search { display: flex; margin: var(--space-xs) var(--space-xs) var(--space-sm); align-items: center; gap: var(--space-xs); padding-left: var(--space-md); background: var(--app); border-radius: var(--radius-lg); color: var(--muted); }
+.ct-search { display: flex; margin: var(--space-xs) var(--space-xs) var(--space-sm); align-items: center; gap: var(--space-xs); padding-left: var(--space-md); background: var(--app); border-radius: var(--radius-pill); color: var(--muted); }
 .ct-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; padding: 0; box-shadow: none; }
 .ct-none { padding: var(--space-lg) var(--space-md); }
 .ct-kinds { display: flex; flex-wrap: wrap; gap: var(--space-sm); }

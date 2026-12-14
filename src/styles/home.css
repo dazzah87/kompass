@@ -133,3 +133,27 @@
   .shelf-tabs > button { flex: 1; padding-left: var(--space-xs); padding-right: var(--space-xs); }
   .plex-art.lg { width: 96px; }
 }
+
+/* Rechte Spalte: Regal, darunter „Kurz gemeldet“ (nur beim Nachrichtensender, News.tsx). Das Regal nimmt so viel Platz,
+   wie es braucht (Radio: eine Reihe Sender); bei langen Plex-Listen scrollt es und lässt den Meldungen mindestens 260 px. */
+.home-main { display: flex; flex-direction: column; gap: var(--space-md); min-height: 0; min-width: 0; }
+.home-main > .shelf { flex: 1 1 auto; }
+.home.has-news .home-main > .shelf { flex: 0 1 auto; }
+.home-news { flex: 1 1 260px; min-height: 260px; }
+.home-news .card-head { gap: var(--space-sm); color: var(--muted); }
+.home-news .card-head h2 { color: var(--text); }
+.news-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.news-body > p { margin: 0; }
+.news-h { margin: var(--space-md) 0 var(--space-xs); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
+.news-h:first-child { margin-top: 0; }
+.news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.news-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-sm) 0; border-top: 1px solid var(--line); }
+.news-item:first-child { border-top: 0; padding-top: 0; }
+.news-item b { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.news-item p { margin: 0; font-size: var(--fs-md); line-height: var(--lh-body); }
+.news-item .muted { font-size: var(--fs-sm); }
+.home.compact .news-item b { font-size: var(--fs-md); }
+.home.compact .news-item p { font-size: var(--fs-sm); }
+/* iPhone: unter dem Regal, scrollt mit der Seite */
+.home.compact .home-news { flex: none; min-height: 0; }
+.home.compact .news-body { overflow: visible; }

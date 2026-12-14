@@ -22,7 +22,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Erinnerungen (Push) | `shared/{reminders,weekPreview,todoReminders}.ts`, `server/push/*` (`send.ts` Versand, `service.ts` Prüfrunde), `public/push-sw.js`, `src/lib/push.ts` |
 | Fotos, Karte im Termin | `shared/{image,geo}.ts`, `server/{geo.ts,routes/photos.ts}`, `src/lib/photo.ts` |
 | Login, PIN, Bremse | `server/{auth,passwords,kdf,credentials,throttle,clientIp,elevation}.ts`, Eltern-PIN `server/parentPin.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
-| API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts` (Anschluss: Fehler, Zeitlimit, PIN `src/apiClient.ts`) |
+| API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts`, Abfrage-Schlüssel + Live-Sync `src/lib/queryKeys.ts` (Anschluss: Fehler, Zeitlimit, PIN `src/apiClient.ts`) |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
 | Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne-Konto `server/stars.ts` (einziger Schreiber der Sterne-Felder) + `server/routes/stars.ts`, Pflege `server/todoMaintenance.ts` |

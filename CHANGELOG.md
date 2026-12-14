@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Plex-Schlüssel: klarere Anleitung:** In den Einstellungen steht jetzt Schritt für Schritt, wo der Plex-Schlüssel zu finden ist – bei einem Lied, nicht beim Album.
 - **Einrichtung mit Profil:** Bei der Ersteinrichtung fragt Kompass „Wofür nutzt ihr Kompass?“ – „Nur Kalender“, „Kleinkind“ oder „Schulkind“ – und schaltet nur die passenden Bereiche an. Alles bleibt unter Einstellungen → Funktionen änderbar.
 - **Zustand zeigt die Nutzung der Bereiche:** Unter Einstellungen → Verwaltung → Zustand steht für Einkaufsliste, Stundenplan, Wichtige Nummern und Urlaubsansicht, wann sie zuletzt benutzt wurden und in wie vielen Tagen Kompass sie ohne Benutzung ausblendet (Messing in der letzten Woche).
 - **Hinweis, wenn Kompass etwas ausgeblendet hat:** Hat Kompass einen Bereich von selbst ausgeblendet (vier Wochen nicht benutzt), sehen Eltern oben einen Hinweis mit „Wieder einschalten“ – zwei Wochen lang oder bis sie ihn mit „×“ wegtippen (je Gerät).

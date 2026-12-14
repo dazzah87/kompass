@@ -18,7 +18,7 @@ solange die Seite dasselbe Format hat.
 
 ## Kurz gemeldet (Nachrichtensender)
 
-Läuft rbb24 Inforadio, steht rechts unter den Sendern (am iPhone unter dem Regal) **Kurz gemeldet**: oben Meldungen zum Thema,
+Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal) **Kurz gemeldet**: oben Meldungen zum Thema,
 das der Sender gerade im Stream nennt („Zum Thema im Radio“), darunter die neuesten Meldungen. Gezeigt werden nur
 Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit – kein Link nach außen. Der Kompass-Rechner holt dafür die
 Nachrichten-Feeds von rbb24 und tagesschau (`server/home/news.ts`), höchstens alle 3 Minuten und nur, solange jemand den Sender

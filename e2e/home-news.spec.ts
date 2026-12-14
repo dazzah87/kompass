@@ -89,6 +89,21 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(news).toHaveCount(0);
   });
 
+  test('nur im Reiter Radio: bei Alben verschwindet die Karte, zurück bei Radio', async ({ page }) => {
+    await simulate(page);
+    await page.route('**/api/home/plex', (r) => r.fulfill({ json: { configured: true } }));
+    await page.route('**/api/home/plex/browse/*', (r) => r.fulfill({ json: { items: [] } }));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const news = page.getByRole('region', { name: 'Kurz gemeldet' });
+    await expect(news).toBeVisible();
+    await page.getByRole('tab', { name: 'Alben' }).click();
+    await expect(news).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Radio' }).click();
+    await expect(news).toBeVisible();
+  });
+
   test('iPhone: Meldungen unter dem Regal', async ({ page }) => {
     await simulate(page);
     await page.setViewportSize(IPHONE);

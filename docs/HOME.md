@@ -18,13 +18,15 @@ solange die Seite dasselbe Format hat.
 
 ## Kurz gemeldet (Nachrichtensender)
 
-Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal) **Kurz gemeldet**: oben Meldungen zum Thema,
-das der Sender gerade im Stream nennt („Zum Thema im Radio“), darunter die neuesten Meldungen. Gezeigt werden nur
-Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit – kein Link nach außen. Der Kompass-Rechner holt dafür die
-Nachrichten-Feeds von rbb24 und tagesschau (`server/home/news.ts`), höchstens alle 3 Minuten und nur, solange jemand den Sender
-hört; sie bleiben nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren). Passend ist eine Meldung, wenn ein
-Stichwort des Themas in ihrer Überschrift oder zwei im Kurztext stehen (`shared/news.ts`). Wechselt das Thema, kommt die
-Liste sofort neu, sonst jede Minute. Klappt ein Feed nicht, fehlen nur seine Meldungen (`grep Meldungen /var/log/kompass/server.log`).
+Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
+**Kurz gemeldet**: eine mitlaufende Liste der Meldungen von rbb24 und tagesschau, die neueste oben, höchstens 20 – ältere
+fallen heraus. Passt eine Meldung zum Thema, das der Sender gerade im Stream nennt, trägt sie „Gerade im Radio“; später
+„Im Radio um 20:31“, solange sie in der Liste steht. Gezeigt werden nur Überschrift, Kurztext der Redaktion, Quelle und
+Uhrzeit – kein Link nach außen. Der Kompass-Rechner holt die Feeds (`server/home/news.ts`) höchstens alle 3 Minuten und nur,
+solange jemand den Sender hört; Feeds und Liste bleiben nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
+Passend ist eine Meldung, wenn ein Stichwort des Themas in ihrer Überschrift oder zwei im Kurztext stehen (`shared/news.ts`).
+Wechselt das Thema, kommt die Liste sofort neu, sonst alle 30 s. Klappt ein Feed nicht, fehlen nur seine Meldungen
+(`grep Meldungen /var/log/kompass/server.log`).
 
 ## Ein Player: Bühne und Regal
 

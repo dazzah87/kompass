@@ -1,6 +1,7 @@
 // „Kurz gemeldet“: Läuft der Nachrichtensender, stehen neben bzw. unter dem Player Meldungen zum Thema, das er gerade sendet
 // (Überschrift und Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
-// Wechselt das Thema, kommt die Liste sofort neu; sonst jede Minute.
+// Mitlaufende Liste: neueste oben, höchstens 20. Was zum Radio-Thema passt, trägt „Gerade im Radio“ bzw. „Im Radio um …“.
+// Wechselt das Thema, kommt die Liste sofort neu; sonst alle 30 s.
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
 import { hasNews, type NewsItem } from '../../../shared/news';
@@ -13,8 +14,10 @@ export const newsStation = (p: Player) => (p.playing && p.station && hasNews(p.s
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
 
 function Item({ n }: { n: NewsItem }) {
+  const tag = n.hit ? 'Gerade im Radio' : n.heard ? `Im Radio um ${clock(n.heard)}` : null;
   return (
-    <li className="news-item">
+    <li className={`news-item${n.hit ? ' hit' : ''}`}>
+      {tag && <span className="news-tag">{tag}</span>}
       <b>{n.title}</b>
       {n.text && <p>{n.text}</p>}
       <span className="muted">{[n.source, clock(n.at)].filter(Boolean).join(' · ')}</span>
@@ -28,14 +31,12 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
     queryKey: ['home', 'news', sid, p.line],
     queryFn: () => newsApi(sid!),
     enabled: !!sid,
-    refetchInterval: 60_000,
+    refetchInterval: 30_000,
     retry: false,
     placeholderData: (prev) => prev,
   });
   if (!sid) return null;
   const items = q.data?.items ?? [];
-  const hits = items.filter((n) => n.hit);
-  const rest = items.filter((n) => !n.hit);
   return (
     <section className="card home-news" aria-labelledby={id}>
       <div className="card-head">
@@ -47,25 +48,12 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
       <div className="news-body">
         {q.isPending && <p className="muted">Meldungen werden geholt …</p>}
         {q.isError && !q.data && <p className="muted">Meldungen gerade nicht erreichbar</p>}
-        {hits.length > 0 && (
-          <>
-            <h3 className="news-h">Zum Thema im Radio</h3>
-            <ul className="news-list">
-              {hits.map((n) => (
-                <Item key={n.source + n.title} n={n} />
-              ))}
-            </ul>
-          </>
-        )}
-        {rest.length > 0 && (
-          <>
-            <h3 className="news-h">{hits.length ? 'Weitere Meldungen' : 'Neueste Meldungen'}</h3>
-            <ul className="news-list">
-              {rest.map((n) => (
-                <Item key={n.source + n.title} n={n} />
-              ))}
-            </ul>
-          </>
+        {items.length > 0 && (
+          <ul className="news-list">
+            {items.map((n) => (
+              <Item key={n.source + n.title} n={n} />
+            ))}
+          </ul>
         )}
       </div>
     </section>

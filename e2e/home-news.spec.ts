@@ -9,12 +9,22 @@ const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
 const NEWS = {
   topic: 'G20-Gipfel hat in Miami begonnen',
   items: [
+    { title: 'Neue Euroscheine zeigen Vögel', text: null, at: '2026-12-14T18:30:00Z', source: 'rbb24', hit: false, heard: null },
     {
       title: 'G20-Treffen in Miami eröffnet',
       text: 'Die Staats- und Regierungschefs beraten über Handel und Klima. Erste Ergebnisse werden am Abend erwartet.',
       at: '2026-12-14T18:00:00Z',
       source: 'tagesschau',
       hit: true,
+      heard: '2026-12-14T19:58:00Z',
+    },
+    {
+      title: 'Westendbrücke: Teile werden eingehoben',
+      text: 'Kurz vor Weihnachten hebt ein großer Kran Bauteile über die Ringbahn.',
+      at: '2026-12-14T17:50:00Z',
+      source: 'rbb24',
+      hit: false,
+      heard: '2026-12-14T19:31:00Z',
     },
     {
       title: 'Proteste am Rande des Gipfels',
@@ -22,15 +32,8 @@ const NEWS = {
       at: '2026-12-14T17:10:00Z',
       source: 'tagesschau',
       hit: true,
+      heard: '2026-12-14T19:58:00Z',
     },
-    {
-      title: 'Westendbrücke: Teile werden eingehoben',
-      text: 'Kurz vor Weihnachten hebt ein großer Kran Bauteile über die Ringbahn.',
-      at: '2026-12-14T15:50:00Z',
-      source: 'rbb24',
-      hit: false,
-    },
-    { title: 'Neue Euroscheine zeigen Vögel', text: null, at: '2026-12-14T18:01:00Z', source: 'rbb24', hit: false },
   ],
 };
 
@@ -73,9 +76,11 @@ test.describe('Home: Kurz gemeldet', () => {
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
     await expect(news).toHaveCount(0);
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
-    await expect(news.getByRole('heading', { name: 'Zum Thema im Radio' })).toBeVisible();
-    await expect(news.locator('.news-item').first()).toContainText('G20-Treffen in Miami eröffnet');
-    await expect(news.getByRole('heading', { name: 'Weitere Meldungen' })).toBeVisible();
+    // neueste oben, Meldungen zum Radio-Thema markiert
+    await expect(news.locator('.news-item b')).toHaveText(NEWS.items.map((n) => n.title));
+    await expect(news.locator('.news-item').nth(1).locator('.news-tag')).toHaveText('Gerade im Radio');
+    await expect(news.locator('.news-item').nth(2).locator('.news-tag')).toHaveText(/^Im Radio um \d\d:\d\d$/);
+    await expect(news.locator('.news-item').first().locator('.news-tag')).toHaveCount(0);
     await expect(news.locator('a')).toHaveCount(0);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
     const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();

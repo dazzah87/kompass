@@ -10,7 +10,7 @@ import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/cookidoo.ts';
-export const DB_VERSION = 62;
+export const DB_VERSION = 63;
 
 export interface Session {
   id: string;

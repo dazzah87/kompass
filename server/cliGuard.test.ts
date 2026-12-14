@@ -1,17 +1,17 @@
 // Notfall-Werkzeuge als echte Prozesse: Sperre des Datenordners (server/cliGuard.ts) und Zurückspielen in einen Übungsordner.
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { expect, it } from 'vitest';
 import { encrypt } from './offsiteCrypto.ts';
 import { seed } from './schema.ts';
 
 const PW = 'richtig-langes-passwort';
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-cli-'));
-const run = (script: string, args: string[], env: Record<string, string>, stdin = '') => new Promise<{ code: number | null; out: string; err: string }>((done) => {
+const run = (script: string, args: string[], env: Record<string, string>, stdin = '', cwd = tmp()) => new Promise<{ code: number | null; out: string; err: string }>((done) => {
   const clean = { ...process.env }; delete clean.BACKUP_PASSWORD; delete clean.DATA_DIR;
-  const p = execFile(process.execPath, [join(import.meta.dirname, script), ...args], { cwd: tmp(), env: { ...clean, ...env }, timeout: 20_000 },
+  const p = execFile(process.execPath, [join(import.meta.dirname, script), ...args], { cwd, env: { ...clean, ...env }, timeout: 20_000 },
     (e, out, err) => done({ code: e ? (e as { code?: number }).code ?? 1 : 0, out, err }));
   p.stdin?.end(stdin);
 });
@@ -76,4 +76,31 @@ it('reset-password: Ordner ohne Kompass-Daten (falsches DATA_DIR) ⇒ Abbruch st
   expect(r.code).toBe(1);
   expect(r.err).toContain('Keine Kompass-Daten');
   expect(existsSync(join(dir, 'db.json'))).toBe(false);
+});
+
+it('Zurückspielen in den Ordner des Dienstes (DATA_DIR beim Aufruf = DATA_DIR aus .env): kein „Übung“ und kein rm -rf', async () => {
+  const home = tmp();
+  const live = join(tmp(), 'daten');
+  writeFileSync(join(home, '.env'), `DATA_DIR=${live}\n`);
+  const r = await run('restore-cli.ts', [await backup()], { DATA_DIR: live }, `${PW}\n`, home);
+  expect(r.code).toBe(0);
+  expect(r.out).not.toContain('rm -rf');
+  expect(r.out).toContain('npm run service:start');
+  // Gegenprobe: anderer Ordner neben demselben Dienst ⇒ Übung mit Aufräum-Hinweis für genau diesen Ordner
+  const drill = join(tmp(), 'uebung');
+  const d = await run('restore-cli.ts', [await backup()], { DATA_DIR: drill }, `${PW}\n`, home);
+  expect(d.out).toContain(`rm -rf "${drill}"`);
+});
+
+it('serviceDataDir/sameDir: .env entscheidet, nicht der Aufruf; Verweise zählen als derselbe Ordner', async () => {
+  const { serviceDataDir, sameDir } = await import('./cliGuard.ts');
+  const home = tmp();
+  expect(serviceDataDir(join(home, 'fehlt.env'))).toBe(join(process.cwd(), 'data'));
+  writeFileSync(join(home, '.env'), 'PORT=1\nDATA_DIR=/srv/kompass-daten\n');
+  expect(serviceDataDir(join(home, '.env'))).toBe('/srv/kompass-daten');
+  const real = tmp();
+  symlinkSync(real, join(home, 'link'));
+  expect(sameDir(join(home, 'link'), real)).toBe(true);
+  expect(sameDir(join(home, 'link/'), join(real, '..', basename(real)))).toBe(true);
+  expect(sameDir(real, tmp())).toBe(false);
 });

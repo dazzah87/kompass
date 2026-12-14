@@ -143,11 +143,22 @@
 .home-news { flex: 1 1 260px; min-height: 260px; }
 .home-news .card-head { gap: var(--space-sm); color: var(--muted); }
 .home-news .card-head h2 { color: var(--text); }
+.home-news .news-old { color: var(--accent); }
 .news-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .news-body > p { margin: 0; }
 /* Marke über Meldungen zum Radio-Thema: jetzt (Akzent) bzw. vorhin (ruhig) */
 .news-tag { align-self: flex-start; padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--app); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.news-item.hit .news-tag { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+/* Protokoll der Themen: je Thema Zeit (bzw. „Gerade im Radio“), Thema groß, Meldungen darunter; das laufende abgesetzt */
+.news-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-md); }
+.news-topic-entry { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--line); }
+.news-topic-entry:first-child { padding-top: 0; border-top: 0; }
+.news-topic-entry.now { padding: var(--space-md); border-radius: var(--radius-md); border-top: 0; background: var(--app); box-shadow: inset 0 0 0 1px var(--line); }
+.news-topic-entry.now > .news-tag { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.news-topic-entry > p { margin: 0; }
+.news-topic { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+.news-topic-entry:not(.now) .news-topic { font-size: var(--fs-lg); }
+.news-topics .news-item b { font-size: var(--fs-md); }
+.news-topics .news-item p { font-size: var(--fs-sm); }
 .news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .news-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-sm) 0; border-top: 1px solid var(--line); }
 .news-item:first-child { border-top: 0; padding-top: 0; }

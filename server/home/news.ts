@@ -1,101 +1,46 @@
-// Kurzmeldungen zum Radio-Thema (Bereich „Musik“): Der Kompass-Rechner holt die Nachrichten-Feeds von rbb24 und tagesschau
-// (höchstens alle 3 min, nur solange jemand den Nachrichtensender hört) und sucht Meldungen zum Thema, das der Sender im Stream
-// mitschickt (server/home/onAir.ts). Die Feeds bleiben nur im Speicher: rbb erlaubt die Nutzung, nicht das Archivieren.
-// Klappt ein Feed nicht, fehlen nur seine Meldungen – einmal je Feed und Stunde im Log.
-import { pickNews, type Heard, type NewsEntry, type NewsFeed } from '../../shared/news.ts';
+// „Kurz gemeldet“ (Bereich „Musik“): Protokoll der Themen, die der Nachrichtensender gerade bespricht. Das Thema kommt aus dem
+// Stream (server/home/onAir.ts, alle 20 s); Musik, Werbung und Sendungsnamen zählen nicht (shared/news.ts). Zu jedem Thema
+// sucht der Kompass-Rechner bei tagesschau und gleicht mit den Meldungen von rbb24/tagesschau ab (server/home/newsSources.ts).
+// Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
+// Ein Thema ohne Treffer wird 15 min lang weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag im Radio.
+import { isNewsTopic, logTopic, matchTopic, searchWords, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
-import { normalizeFeedUrl, request } from '../net.ts';
-import { decode, elements, first } from '../sync/xml.ts';
+import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 import { onAir } from './onAir.ts';
 
-export const FEEDS = [
-  { source: 'rbb24', url: 'https://www.rbb24.de/aktuell/index.xml/feed=rss.xml' },
-  { source: 'tagesschau', url: 'https://www.tagesschau.de/xml/rss2/' },
-] as const;
+const RETRY_MS = 15 * 60_000;
+/** je Sender: Protokoll der Themen (neuestes oben) */
+const logBy = new Map<string, TopicEntry[]>();
 
-const KEEP_MS = 180_000;
-const LOG_MS = 3_600_000;
-const MAX_ITEMS = 60;
-/** Ein Feed ist ~15–100 KB; größere Antworten (net.ts liest bis 10 MB) nicht auswerten – spart Rechenzeit beim Zerlegen */
-const MAX_FEED = 1024 * 1024;
-
-/** Text ohne HTML, Leerraum zusammengefasst, Länge begrenzt (Angaben aus fremdem Feed) */
-const plain = (raw: string | undefined, max: number) => {
-  const t = decode(decode((raw ?? '').slice(0, max * 8)).replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim();
-  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
-};
-
-/** RSS 2.0 → Meldungen (Überschrift, Kurztext, Zeit). Ohne Überschrift fällt eine Meldung weg. */
-export function parseRss(xml: string, source: string): NewsEntry[] {
-  return elements(xml, 'item')
-    .slice(0, MAX_ITEMS)
-    .flatMap((item) => {
-      const title = plain(first(item, 'title'), 200);
-      if (!title) return [];
-      const at = Date.parse(plain(first(item, 'pubDate'), 64));
-      return [
-        { title, text: plain(first(item, 'description'), 400) || null, at: Number.isNaN(at) ? null : new Date(at).toISOString(), source },
-      ];
-    });
+async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry[]> {
+  const words = searchWords(topic);
+  return words.length ? (await load({ id: 'tagesschau', kind: 'json', url: searchUrl(words) }, get, now)).items : [];
 }
 
-async function fetchFeed(raw: string): Promise<string> {
-  let u = normalizeFeedUrl(raw);
-  for (let hop = 0; hop < 4; hop++) {
-    const res = await request(u, { headers: { Accept: 'application/rss+xml, application/xml, text/xml' } });
-    if (res.location) {
-      u = normalizeFeedUrl(new URL(res.location, u).toString());
-      continue;
-    }
-    if (res.status < 200 || res.status >= 300) throw new Error(`HTTP ${res.status}`);
-    if (res.body.length > MAX_FEED) throw new Error('Feed ist zu groß');
-    return res.body;
-  }
-  throw new Error('Zu viele Weiterleitungen');
-}
-
-export type Fetch = (url: string) => Promise<string>;
-const cache = new Map<string, { at: number; value: Promise<NewsEntry[]> }>();
-const loggedAt = new Map<string, number>();
-/** je Sender: welche Meldung wann zum Radio-Thema passte (nur im Speicher, höchstens 20 Einträge) */
-const heardBy = new Map<string, Heard>();
-
-function feed(f: (typeof FEEDS)[number], get: Fetch, now: number): Promise<NewsEntry[]> {
-  const hit = cache.get(f.source);
-  if (hit && now - hit.at < KEEP_MS) return hit.value;
-  const value = get(f.url).then(
-    (xml) => parseRss(xml, f.source),
-    (e: unknown) => {
-      if (now - (loggedAt.get(f.source) ?? -Infinity) >= LOG_MS) {
-        loggedAt.set(f.source, now);
-        console.warn(
-          `[home] Meldungen von ${f.source} nicht geholt: ${String((e as Error).message)
-            .replace(/\s+/g, ' ')
-            .slice(0, 160)}`,
-        );
-      }
-      cache.set(f.source, { at: now - KEEP_MS + 30_000, value: Promise.resolve([]) }); // nach Fehler in 30 s wieder versuchen
-      return [];
-    },
-  );
-  cache.set(f.source, { at: now, value });
-  return value;
-}
-
-/** Thema des Senders und Meldungen dazu (passende zuerst) */
-export async function newsFor(s: Station, get: Fetch = fetchFeed, now = Date.now()): Promise<NewsFeed> {
-  const [air, ...lists] = await Promise.all([onAir(s), ...FEEDS.map((f) => feed(f, get, now))]);
-  const topic = [air.artist, air.title].filter(Boolean).join(' – ') || null;
-  const { items, heard } = pickNews(topic, lists.flat(), now, heardBy.get(s.id));
-  heardBy.set(s.id, heard);
-  return { topic, items };
+/** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
+export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
+  const air = await onAir(s);
+  const topic = isNewsTopic(air) ? air.title : null;
+  let log = logBy.get(s.id) ?? [];
+  if (topic) log = logTopic(log, topic, now);
+  // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
+  const open = log.filter((e, i) => (i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS));
+  const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
+  const others = lists.flatMap((l) => l.items);
+  const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
+  const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
+  log = log.map((e) => {
+    const items = fresh.get(e);
+    return items && items.length ? { ...e, items } : e;
+  });
+  logBy.set(s.id, log);
+  const ok = lists.map((l) => l.ok).filter((t): t is number => t !== null);
+  const current = !!topic && !!log[0];
+  return { entries: log, current, updated: ok.length ? new Date(Math.max(...ok)).toISOString() : null };
 }
 
 /** nur Tests */
 export const resetNews = () => {
-  cache.clear();
-  loggedAt.clear();
-  heardBy.clear();
+  resetSources();
+  logBy.clear();
 };

@@ -7,6 +7,10 @@
 .card-head > .grow { min-width: 0; }
 .card-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-head .sub { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
+/* Schild „Cookidoo-Sync“ hinter „x offen“ (Einkauf): grünes Symbol = gleicht ab, Messing = unterbrochen */
+.ck-badge { margin-left: var(--space-sm); padding-left: var(--space-sm); border-left: 1px solid var(--line-2); white-space: nowrap; }
+.ck-badge svg { color: var(--ok); vertical-align: -2px; margin-right: var(--space-xs); }
+.ck-badge.paused, .ck-badge.paused svg { color: var(--clash); }
 .card .scroll { flex: 1; min-height: 0; }
 .empty { color: var(--muted); text-align: center; padding: var(--space-2xl) var(--space-sm); font-size: var(--fs-md); }
 .item {

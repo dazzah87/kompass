@@ -1,8 +1,10 @@
-// API: Einkaufsliste mit Cookidoo verbinden, abgleichen, trennen – nur Eltern. Das Passwort geht nur an Vorwerk.
+// API: Einkaufsliste mit Cookidoo verbinden, abgleichen, trennen – nur Eltern (das Schild „Cookidoo-Sync“ sehen alle). Das Passwort geht nur an Vorwerk.
 import { Hono, type Context } from 'hono';
 import type { Env } from '../auth.ts';
 import { CookidooError, login } from '../cookidoo/login.ts';
-import { cookidooStatus, resetCookidoo, syncCookidoo } from '../cookidoo/service.ts';
+import { cookidooBadge } from '../../shared/problems.ts';
+import { listOn } from '../../shared/features.ts';
+import { cookidooHealth, cookidooStatus, resetCookidoo, syncCookidoo } from '../cookidoo/service.ts';
 import { getDb, nowIso, save } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage } from './util.ts';
@@ -16,6 +18,8 @@ const fail = (c: Context, e: unknown) => {
 
 export const cookidooRoutes = new Hono<Env>()
   .get('/cookidoo', manage, (c) => c.json(cookidooStatus()))
+  /** Nur „verbunden/unterbrochen“ für das Schild über der Einkaufsliste – für alle Logins, ohne Konto und Fehlertext */
+  .get('/cookidoo/badge', (c) => c.json({ state: listOn(getDb().settings, 'shopping') ? cookidooBadge(cookidooHealth()) : 'off' as const }))
 
   .post('/cookidoo/connect', manage, json({ email: f.string(), password: f.string() }), async (c) => {
     const { email = '', password = '' } = c.req.valid('json');

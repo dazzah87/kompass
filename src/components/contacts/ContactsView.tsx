@@ -4,7 +4,8 @@
 // den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, hasDetails, type Contact } from '../../../shared/contacts';
+import { CONTACT_LABEL, CONTACT_PRESETS, detailName, hasDetails, type Contact } from '../../../shared/contacts';
+import { contactGlyph, KIND_GLYPH } from '../../../shared/contactGlyph';
 import { contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
@@ -15,6 +16,7 @@ import { ContactDetail } from './ContactDetail';
 import { ContactCats, ContactSearch } from './ContactFilters';
 import { ContactForm } from './ContactForm';
 import { ContactRow } from './ContactRow';
+import { GlyphIcon, GlyphTile } from './Glyph';
 
 const digits = (s: string) => s.replace(/\D/g, '');
 
@@ -58,7 +60,7 @@ export function ContactsView() {
             <div className="contacts-bar" role="group" aria-label="Vorschläge">
               {presets.map((p) => (
                 <button key={p.phone} type="button" className="btn sm ghost" onClick={() => takePreset(p)} aria-label={`Vorschlag übernehmen: ${p.name}`}>
-                  <Plus size={16} /> <span>{contactIcon(p)} {p.name} <span className="ct-nobreak">({p.phone})</span></span>
+                  <Plus size={16} /> <GlyphIcon glyph={contactGlyph(p)} size={16} /> <span>{p.name} <span className="ct-nobreak">({p.phone})</span></span>
                 </button>
               ))}
             </div>
@@ -78,7 +80,7 @@ export function ContactsView() {
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
-                  {page.cat === 'all' && <h3>{CONTACT_LABEL[kind]}</h3>}
+                  {page.cat === 'all' && <h3><GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]} <span className="ct-cnt">{items.length}</span></h3>}
                   {items.map(row)}
                 </section>
               ))}

@@ -19,6 +19,7 @@ import './styles/layout.css';
 import './styles/school.css';
 import './styles/vacation.css';
 import './styles/family.css';
+import './styles/contacts.css';
 import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche
 import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPhone, cleanWebsite, CONTACT_PRESETS, contactIcon, detailName, emergencyGuide, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
+import { cleanPhone, cleanWebsite, CONTACT_PRESETS, detailName, emergencyGuide, groupContacts, hasDetails, parseContact, websiteLabel, type Contact } from './contacts';
 import { emptyWeek } from './contactHours';
 
 const base = { note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' };
@@ -28,29 +28,17 @@ describe('Wichtige Nummern', () => {
     expect(r).toMatchObject({ hours: 'Mo–Fr 8–12 Uhr\nDi + Do 15–18 Uhr', address: 'Musterstraße 1\n12345 Musterstadt' });
     expect((parseContact({ name: 'P', phone: '030 1', hours: 'x'.repeat(500) }) as Contact).hours).toHaveLength(300);
   });
-  it('Symbol: Polizei, Feuerwehr, Rettungsdienst unterschiedlich; eigenes Symbol gewinnt; nur erlaubte', () => {
-    expect(contactIcon(c('1', 'emergency', 'Polizei', '110'))).toBe('🚓');
-    expect(contactIcon(c('2', 'emergency', 'Feuerwehr & Rettungsdienst', '112'))).toBe('🚒');
-    expect(contactIcon(c('3', 'emergency', 'Notruf (Feuerwehr, Rettungsdienst)', '112'))).toBe('🚒'); // alter Vorschlag
-    expect(contactIcon(c('4', 'emergency', 'Rettungsdienst', '112'))).toBe('🚑');
-    expect(contactIcon(c('5', 'emergency', 'Giftnotruf', '030 19240'))).toBe('☠️');
-    expect(contactIcon(c('6', 'doctor', 'Zahnärztin', '1234'))).toBe('🦷');
-    expect(contactIcon(c('7', 'doctor', 'Dr. Muster', '1234'))).toBe('🩺');
-    expect(contactIcon(c('8', 'school', 'Kita Sonnenschein', '1234'))).toBe('🧸');
-    expect(contactIcon({ ...c('9', 'other', 'Polizei', '110'), icon: '🏠' })).toBe('🏠');
+  it('früheres Emoji bleibt gespeichert, nur erlaubte', () => {
     expect(parseContact({ name: 'X', phone: '112', icon: '🚒' })).toMatchObject({ icon: '🚒' });
     expect(parseContact({ name: 'X', phone: '112', icon: '<b>' })).toMatch(/Symbol/);
-    const presets = CONTACT_PRESETS.map((p) => contactIcon(p));
-    expect(new Set(presets).size).toBe(presets.length); // jede Vorgabe eigenes Symbol
   });
   it('Vorgaben gültig; Gruppen: Notfall zuerst, sonst alphabetisch, leere weg', () => {
     for (const p of CONTACT_PRESETS) expect(parseContact(p)).toEqual(p);
     const list = [c('1', 'doctor', 'Zahnärztin', '111'), c('2', 'emergency', 'Notruf', '112'), c('3', 'doctor', 'Augenarzt', '222')];
     expect(groupContacts(list).map(([k, l]) => [k, l.map((x) => x.id)])).toEqual([['emergency', ['2']], ['doctor', ['3', '1']]]);
   });
-  it('Vorschlag Apotheken-Notdienst: 💊, Handy-Kurzwahl als Notiz, Link zur Notdienstsuche, im Notfall nach den Notrufen', () => {
+  it('Vorschlag Apotheken-Notdienst: Handy-Kurzwahl als Notiz, Link zur Notdienstsuche, im Notfall nach den Notrufen', () => {
     const p = CONTACT_PRESETS.find((x) => x.name === 'Apotheken-Notdienst')!;
-    expect(contactIcon(p)).toBe('💊');
     expect(p.note).toContain('22833');
     expect(websiteLabel(p.website)).toBe('aponet.de/notdienstsuche');
     const a = { ...p, id: 'a' };

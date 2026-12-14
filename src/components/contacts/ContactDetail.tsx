@@ -2,7 +2,9 @@
 // 5 W-Fragen bei 112/110, Sprechzeiten je Tag Mo–Fr (Wochenende entfällt, heute nur farbig hervorgehoben) mit Telefonsprechstunde und Hinweisen, Adresse, Webseite, Notiz.
 import { Fragment } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
-import { contactIcon, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
+import { CONTACT_LABEL, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
+import { contactGlyph } from '../../../shared/contactGlyph';
+import { GlyphTile } from './Glyph';
 import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours, weekdays } from '../../../shared/contactHours';
 
 /** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten bleiben je Zeitraum zusammen und dürfen nur am „&“ umbrechen; ein Zusatz („nur Termin“) steht in eigener Zeile statt hinter „·“ */
@@ -52,9 +54,11 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
   return (
     <div className="ct-detail">
       <div className="ct-head">
-        <span className="ct-ico" aria-hidden>{contactIcon(c)}</span>
-        {!inSheet && <h2 className="grow">{detailName(c)}</h2>}
-        {inSheet && <span className="grow" />}
+        <GlyphTile glyph={contactGlyph(c)} kind={c.kind} size="lg" />
+        <div className="grow">
+          {!inSheet && <h2>{detailName(c)}</h2>}
+          <p className="ct-kind">{CONTACT_LABEL[c.kind]}</p>
+        </div>
         {onEdit && <button type="button" className="btn ghost icon" onClick={onEdit} aria-label="Ändern"><Pencil size={20} /></button>}
       </div>
       <div className="ct-body">

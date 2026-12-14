@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contactPage, matchContact, SEARCH_FROM } from './contactFilter';
-import { contactIcon, type Contact, type ContactKind } from './contacts';
+import type { Contact, ContactKind } from './contacts';
 
 let n = 0;
 const c = (kind: ContactKind, name: string, more: Partial<Contact> = {}): Contact => ({
@@ -44,13 +44,5 @@ describe('Wichtige Nummern: Reiter und Suche', () => {
     expect(matchContact(x, 'mittwochs freitags')).toBe(false);
     expect(matchContact(x, '556677')).toBe(true);
     expect(matchContact(x, '  ')).toBe(true);
-  });
-  it('neue Kategorien bekommen passende Symbole aus dem Namen', () => {
-    expect(contactIcon({ icon: '', kind: 'office', name: 'Bürgeramt' })).toBe('🏛️');
-    expect(contactIcon({ icon: '', kind: 'club', name: 'Trainer Handball' })).toBe('⚽');
-    expect(contactIcon({ icon: '', kind: 'club', name: 'Musikschule' })).toBe('🎵');
-    expect(contactIcon({ icon: '', kind: 'home', name: 'Schlüsseldienst' })).toBe('🔧');
-    expect(contactIcon({ icon: '', kind: 'doctor', name: 'Ärztlicher Bereitschaftsdienst' })).toBe('🩺'); // nicht ⚽ (früher „reit“)
-    expect(contactIcon({ icon: '', kind: 'home', name: 'Vermieter' })).toBe('🔧'); // nach Kategorie
   });
 });

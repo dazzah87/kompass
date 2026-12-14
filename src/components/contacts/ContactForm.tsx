@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { hasHours } from '../../../shared/contactHours';
-import { CONTACT_ICON, CONTACT_ICONS, CONTACT_KINDS, CONTACT_LABEL, contactIcon, parseContact, type Contact } from '../../../shared/contacts';
+import { CONTACT_KINDS, CONTACT_LABEL, parseContact, type Contact } from '../../../shared/contacts';
+import { KIND_GLYPH } from '../../../shared/contactGlyph';
+import { GlyphIcon } from './Glyph';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useFamilyMutation } from '../../hooks';
@@ -35,15 +37,14 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
     const { id: _id, ...data } = c;
     del.mutate([c.id], { onSuccess: () => { onClose(); toast({ text: `„${c.name}“ gelöscht`, undo: () => add.mutate([data]) }); }, onError: (e) => setErr(errMsg(e)) });
   };
-  const auto = contactIcon({ ...f, icon: '' });
   return (
     <Modal title={contact ? 'Nummer ändern' : 'Nummer eintragen'} onClose={onClose} wide>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <FieldGroup label="Kategorie">
           <div className="ct-kinds" role="radiogroup" aria-label="Kategorie">
             {CONTACT_KINDS.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={f.kind === k} className={`chip-btn${f.kind === k ? ' on' : ''}`} onClick={() => set({ kind: k })}>
-                <span aria-hidden>{CONTACT_ICON[k]}</span> {CONTACT_LABEL[k]}
+              <button key={k} type="button" role="radio" aria-checked={f.kind === k} className={`chip-btn k-${k}${f.kind === k ? ' on' : ''}`} onClick={() => set({ kind: k })}>
+                <GlyphIcon glyph={KIND_GLYPH[k]} size={16} /> {CONTACT_LABEL[k]}
               </button>
             ))}
           </div>
@@ -61,14 +62,6 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
         <div className="field"><label htmlFor="ct-address">Adresse (optional)</label>
           <textarea id="ct-address" rows={2} value={f.address} onChange={(e) => set({ address: e.target.value })} placeholder={'z. B. Musterstraße 1\n12345 Musterstadt'} maxLength={160} /></div>
         <div className="field"><input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Notiz, z. B. Sekretariat, Vertretung" maxLength={160} aria-label="Notiz" /></div>
-        <FieldGroup label="Symbol">
-          <div className="icon-pick" role="radiogroup" aria-label="Symbol">
-            <button type="button" role="radio" aria-checked={!f.icon} className={`chip-btn${!f.icon ? ' on' : ''}`} onClick={() => set({ icon: '' })}>Auto {auto}</button>
-            {CONTACT_ICONS.map((i) => (
-              <button key={i} type="button" role="radio" aria-checked={f.icon === i} aria-label={`Symbol ${i}`} className={`chip-btn emoji${f.icon === i ? ' on' : ''}`} onClick={() => set({ icon: i })}>{i}</button>
-            ))}
-          </div>
-        </FieldGroup>
         {err && <div className="note err">{err}</div>}
         <div className="row sp">
           {contact

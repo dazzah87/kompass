@@ -1,20 +1,22 @@
 // Reiter je Kategorie (mit Anzahl, nur belegte, ab zwei Kategorien) über Liste und Details, kurz beschriftet;
 // die Suche (ab SEARCH_FROM Einträgen) steht oben in der Liste.
 import { Search, X } from 'lucide-react';
-import { CONTACT_ICON, CONTACT_LABEL } from '../../../shared/contacts';
+import { CONTACT_LABEL } from '../../../shared/contacts';
+import { KIND_GLYPH } from '../../../shared/contactGlyph';
+import { GlyphIcon } from './Glyph';
 import { CONTACT_SHORT, type ContactCat, type ContactPage } from '../../../shared/contactFilter';
 
 export function ContactCats({ page, onCat }: { page: ContactPage; onCat: (c: ContactCat) => void }) {
   if (!page.cats.length) return null;
   const chip = (k: ContactCat, label: string, count: number) => (
-    <button key={k} type="button" title={k === 'all' ? undefined : CONTACT_LABEL[k]} className={`chip-btn${page.cat === k ? ' on' : ''}`} aria-pressed={page.cat === k} onClick={() => onCat(k)}>
-      {label} <span className="ct-count">{count}</span>
+    <button key={k} type="button" title={k === 'all' ? undefined : CONTACT_LABEL[k]} className={`chip-btn k-${k}${page.cat === k ? ' on' : ''}`} aria-pressed={page.cat === k} onClick={() => onCat(k)}>
+      {k !== 'all' && <GlyphIcon glyph={KIND_GLYPH[k]} size={16} />}{label} <span className="ct-count">{count}</span>
     </button>
   );
   return (
     <div className="ct-cats" role="group" aria-label="Kategorien">
       {chip('all', 'Alle', page.total)}
-      {page.cats.map(([k, count]) => chip(k, `${CONTACT_ICON[k]} ${CONTACT_SHORT[k]}`, count))}
+      {page.cats.map(([k, count]) => chip(k, CONTACT_SHORT[k], count))}
     </div>
   );
 }

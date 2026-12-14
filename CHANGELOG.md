@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Scroll-Pfeil zum Antippen:** Der kleine Pfeil am Rand einer Scrollfläche ist jetzt auch ein Knopf. Antippen scrollt ein Stück weiter nach unten bzw. rechts.
 - **Radio: Umlaute im Titel:** Sender, die Interpret und Titel in Latin-1 statt UTF-8 schicken, zeigen „Ärzte“ statt „�rzte“. Der Weiterscroll-Hinweis gibt Flächen verschwundener Ansichten wieder frei (Wand-iPad läuft tagelang).
 - **JAM FM zeigt Interpret und Titel:** Kompass liest den neuesten Eintrag der Titelliste auf der Startseite des Senders.
 - **94,3 rs2: Lied statt Slogan:** rs2 schickt im Stream nur „Berlins beste Musik“. Kompass liest Interpret und Titel jetzt von der Startseite des Senders; der Slogan erscheint nicht mehr als Titel.

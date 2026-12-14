@@ -1,11 +1,13 @@
 // Hinweis aufs Weiterscrollen in allen Scrollflächen: weiche Kante (Klassen sh-up/-down/-left/-right, src/styles/scroll-hint.css)
-// und ein kleiner Pfeil unten bzw. rechts – nur Zeichen, nicht zum Antippen. Ohne Scrollbalken (iPad, iPhone) sieht man sonst nicht, dass es weitergeht.
+// und ein kleiner Pfeil unten bzw. rechts; Antippen scrollt ein Stück weiter. Ohne Scrollbalken (iPad, iPhone) sieht man sonst nicht, dass es weitergeht.
 // Läuft per JS statt Scroll-Animation, damit es auch in Safari 16 (Wand-iPad) wirkt.
 import { hiddenSides, markSpot, SIDES } from './scrollHint';
 
 /** Alle Flächen, die scrollen können (neue Scrollfläche ⇒ hier eintragen) */
 export const SCROLL_AREAS =
   '.pane, .scroll, .board, .contacts, .shelf-body, .news-body, .dn-col, .year-grid, .plan, .tabs, .results, .tg-body, .shelf-tabs, .ct-cats, .home.compact';
+/** Anteil der sichtbaren Höhe bzw. Breite, um den ein Tipp auf den Pfeil weiterscrollt (Rest bleibt als Anschluss stehen) */
+export const STEP = 0.8;
 const ARROW = { down: 'm6 9 6 6 6-6', right: 'm9 6 6 6-6 6' };
 
 export function startScrollHints() {
@@ -26,14 +28,16 @@ export function startScrollHints() {
   };
 
   // je Fläche ein Pfeil, der bleibt und nur wandert – nicht jedes Mal neu bauen (ruhiger, weniger Arbeit am Wand-iPad)
-  const marks = new Map<Element, HTMLSpanElement>();
+  const marks = new Map<Element, HTMLButtonElement>();
   function update() {
     for (const el of seen)
       if (!el.isConnected) {
         sizes.unobserve(el);
         seen.delete(el);
       }
-    const shown = new Set<HTMLSpanElement>();
+    const shown = new Set<HTMLButtonElement>();
+    // eigene Pfeile beim Nachsehen ausblenden, sonst träfe elementFromPoint den Pfeil statt der Fläche (kein Zeichnen dazwischen)
+    layer.style.visibility = 'hidden';
     for (const el of document.querySelectorAll<HTMLElement>(SCROLL_AREAS)) {
       if (!seen.has(el)) {
         seen.add(el);
@@ -46,9 +50,8 @@ export function startScrollHints() {
       // nur, wo die Fläche zu sehen ist (nicht unter einem Fenster oder dem Ruhemodus)
       const at = spot && document.elementFromPoint(spot.x, spot.y);
       if (!spot || !at || !el.contains(at)) continue;
-      const mark = marks.get(el) ?? layer.appendChild(document.createElement('span'));
+      const mark = marks.get(el) ?? layer.appendChild(arrowButton(el));
       marks.set(el, mark);
-      mark.className = 'sh-mark';
       mark.style.left = `${spot.x}px`;
       mark.style.top = `${spot.y}px`;
       if (mark.dataset.dir !== spot.dir) {
@@ -62,6 +65,7 @@ export function startScrollHints() {
       mark.remove();
       marks.delete(el);
     }
+    layer.style.visibility = '';
   }
 
   addEventListener('scroll', schedule, { capture: true, passive: true });
@@ -82,4 +86,19 @@ export function startScrollHints() {
     cancelAnimationFrame(frame);
     layer.remove();
   };
+}
+
+/** Pfeil als Knopf: Antippen scrollt die Fläche um gut eine Bildschirmhöhe bzw. -breite weiter.
+ *  Für Vorlesen und Tastatur unsichtbar (aria-hidden, nicht per Tab erreichbar) – dort scrollt man ohnehin selbst. */
+function arrowButton(area: HTMLElement) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sh-mark';
+  b.tabIndex = -1;
+  b.addEventListener('click', () => {
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (b.dataset.dir === 'right') area.scrollBy({ left: area.clientWidth * STEP, behavior });
+    else area.scrollBy({ top: area.clientHeight * STEP, behavior });
+  });
+  return b;
 }

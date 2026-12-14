@@ -77,6 +77,7 @@
   --clash: #946512;
   --page: #e8edea; --side: #17414a; --app: #fbfcfb; --soft: #f0f4f2; --soft-2: #e4ebe8;
   --line: #edf1ef; --line-2: #dce4e1; --text: #1c2b2f; --muted: #58696d;
+  --edge: #c2ccc8; /* Kante der Inhalte (Aufgaben-Karten) statt Schatten: ≥ 1,4:1 auf Karte und Spalte (theme.test.ts) */
   --accent: #bf3f33; --on-accent: #fff; --primary: #17414a; --on-primary: #ffffff;
   --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 100%; --evtext: #1c2b2f; --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
   --evtint: 30%; --evrun: #1c2b2f; --evrunmix: 100%; --evbase: #fbfcfb; /* Personenfarben werden aufs Blatt gemischt */ /* Woche: Termine getönt, der laufende voll in Farbe (Schrift --evrun) */
@@ -88,6 +89,7 @@
   color-scheme: dark;
   --page: #0c171a; --side: #17414a; /* Petrol wie im hellen Thema: Leiste hebt sich klar vom Kartenblatt ab */ --app: #13232a; --soft: #1a2d33; --soft-2: #213840;
   --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #e6eeec; --muted: #8ba1a4;
+  --edge: #33494f;
   --accent: #ff6b5e; --on-accent: #1d1606; --primary: #e3b25a; --on-primary: var(--on-brass);
   --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 36%; --evtext: #f1f6f4; --evmeta: 100%;
   --evtint: 12%; --evtitle: 100%; /* nachts: leise Tönung, Titel in der Personenfarbe (Gelb und Orange würden als Fläche oliv/braun) */ --evrun: #13232a; --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */ --evrunfam: 60%; /* „für alle“ noch weniger */
@@ -153,6 +155,6 @@ button:disabled { cursor: default; }
   [data-theme] {
     --muted: var(--text); --side-text: #ffffff;
     --line: color-mix(in srgb, var(--text) 25%, transparent); --line-2: color-mix(in srgb, var(--text) 45%, transparent);
-    --evmeta: 100%;
+    --edge: var(--line-2); --evmeta: 100%;
   }
 }

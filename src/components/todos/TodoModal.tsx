@@ -1,6 +1,7 @@
 // Aufgabe/To-Do/Einkauf anlegen (Plus-Knopf) oder bearbeiten (auf den Text tippen): Titel, Für wen, Wiederholen, Erinnern.
 import { useState } from 'react';
 import { routineOf } from '../../../shared/routines';
+import { isKidAmong } from '../../../shared/timetable';
 import { TODO_REPEATS, TODO_REPEAT_LABEL, todoPeople } from '../../../shared/todos';
 import { defaultRemind, normalizeRemind } from '../../../shared/todoReminders';
 import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
@@ -33,8 +34,11 @@ export function TodoModal({ list, todo, onClose, memberId: preset, routine: pres
     setRepeatRaw(r);
     if (remind) setRemind(normalizeRemind(remind, r) ?? { ...defaultRemind(r, dayKey(new Date())), time: remind.time });
   };
-  // „Ohne Stern weiterführen“: freiwillig, nur Eltern, nur bei Aufgaben mit „Mein Tag“
-  const starSwitch = list === 'chores' && canManage && settings.todos.kidDay;
+  // „Ohne Stern weiterführen“: freiwillig, nur Eltern, nur bei Aufgaben mit „Mein Tag“ – und nur, wo es Sterne gibt:
+  // für ein Kind oder „Alle“ (gibt dem Kind in „Mein Tag“ den Stern); schon gesetzt bleibt er sichtbar zum Zurücknehmen
+  const person = memberId ? members.find((m) => m.id === memberId) : undefined;
+  const earnsStars = !person || isKidAmong(person, members, dayKey(new Date())) || noStar;
+  const starSwitch = list === 'chores' && canManage && settings.todos.kidDay && earnsStars;
   const submit = () => {
     const t = title.trim();
     if (!t) return;
@@ -47,7 +51,7 @@ export function TodoModal({ list, todo, onClose, memberId: preset, routine: pres
   return (
     <Modal title={todo ? 'Bearbeiten' : LIST_TITLE[list]} onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="field"><input autoFocus={!todo} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel" maxLength={120} aria-label="Titel" /></div>
+        <div className="field"><input data-autofocus={!todo || undefined} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel" maxLength={120} aria-label="Titel" /></div>
         {multi && <FieldGroup label="Für wen? (auch mehrere)"><MultiMemberPicker members={members} value={people} onChange={setPeople} /></FieldGroup>}
         {list === 'chores' && <FieldGroup label="Für wen?"><MemberPicker members={members} value={memberId} onChange={setMemberId} /></FieldGroup>}
         {list === 'chores' && (

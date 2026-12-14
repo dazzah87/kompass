@@ -2,22 +2,24 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { TodoList } from '../../../shared/types';
 import { api } from '../../api';
 import { matches, useApp } from '../../ctx';
-import { useTodos } from '../../hooks';
+import { useMedia, useTodos } from '../../hooks';
 import { todoPeople } from '../../../shared/todos';
 import { CookidooBadge } from './CookidooBadge';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
-/** Listen: To-Do; Einkauf nur mit eingeschalteter Einkaufsliste */
+/** Listen: To-Do; Einkauf nur mit eingeschalteter Einkaufsliste – am iPhone (untereinander) Einkauf zuerst: im Laden ohne Scrollen */
 export function ListsView() {
   const { members, filter, settings } = useApp();
   const todos = useTodos();
   const qc = useQueryClient();
+  const stacked = useMedia('(max-width: 760px)');
   const clear = useMutation({ mutationFn: api.clearDone, onSettled: () => qc.invalidateQueries({ queryKey: ['todos'] }) });
   const panels: { list: TodoList; title: string; placeholder: string }[] = [
     { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …' },
     { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt? …' },
   ].filter((p) => p.list !== 'shopping' || settings.features.shopping) as { list: TodoList; title: string; placeholder: string }[];
+  if (stacked) panels.reverse();
   return (
     <div className="board">
       {panels.map(({ list, title, placeholder }) => {

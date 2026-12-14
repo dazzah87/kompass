@@ -58,3 +58,5 @@ export const ChoresView = later(() => import('./todos/ChoresView').then((m) => m
 export const WeatherChip = later(() => import('./header/WeatherChip').then((m) => m.WeatherChip), true);
 export const LoginScreen = later(() => import('./Auth').then((m) => m.LoginScreen));
 export const SetupScreen = later(() => import('./Auth').then((m) => m.SetupScreen));
+// Hinweis „Bereich ausgeblendet“: selten nötig, Prüfung bleibt im Startpaket (AutoHiddenBar.tsx)
+export const AutoHiddenPanel = later(() => import('./AutoHiddenPanel').then((m) => m.AutoHiddenPanel), true);

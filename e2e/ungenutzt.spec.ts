@@ -28,3 +28,25 @@ test('Öffnen wird gemeldet; vier Wochen ungenutzt ⇒ ausgeblendet mit Hinweis,
   await expect(row).not.toContainText('vier Wochen niemand');
   await expect(page.getByRole('navigation', { name: 'Navigation' }).getByText('Nummern', { exact: true })).toBeVisible();
 });
+
+test('Hinweis oben: „Wieder einschalten“ holt den Bereich zurück, „×“ blendet nur den Hinweis aus', async ({ page }) => {
+  await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
+  expect(await adminApi('/test/hide-unused', { feature: 'contacts' })).toEqual(['contacts']);
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/calendar');
+  const bar = page.getByTestId('auto-hidden');
+  await expect(bar).toHaveText(/Wichtige Nummern wurde ausgeblendet – vier Wochen lang nicht benutzt/);
+  await bar.getByRole('button', { name: 'Wieder einschalten' }).click();
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Navigation' }).getByText('Nummern', { exact: true })).toBeVisible();
+
+  expect(await adminApi('/test/hide-unused', { feature: 'vacation' })).toEqual(['vacation']);
+  await page.reload();
+  await expect(bar).toContainText('Urlaubsansicht wurde ausgeblendet');
+  await page.screenshot({ path: 'test-results/ungenutzt-hinweis-ipad.png' });
+  await bar.getByRole('button', { name: 'Hinweis ausblenden' }).click();
+  await expect(bar).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Navigation' })).toBeVisible();
+  await expect(bar, 'bleibt auf diesem Gerät weg').toHaveCount(0);
+});

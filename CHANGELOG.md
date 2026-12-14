@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Hinweis, wenn Kompass etwas ausgeblendet hat:** Hat Kompass einen Bereich von selbst ausgeblendet (vier Wochen nicht benutzt), sehen Eltern oben einen Hinweis mit „Wieder einschalten“ – zwei Wochen lang oder bis sie ihn mit „×“ wegtippen (je Gerät).
 - **Zustand zeigt mehr:** Unter Einstellungen → Verwaltung → Zustand steht jetzt, wann Kalender-Abgleich, Erinnerungsprüfung, Feiertage/Ferien und Cookidoo zuletzt geklappt haben (Messing, wenn es zu lange her ist). Je Gerät steht dabei, ob Kompass als App vom Home-Bildschirm oder im Browser läuft und ob Erinnerungen an sind – so sieht man sofort, warum ein Handy keine Nachrichten bekommt.
 - **Musik: mehr Cover auf einen Blick:** Am iPad stehen im Regal jetzt mindestens 12 Cover gleichzeitig (6 nebeneinander, 3 Reihen ganz sichtbar), Titel darunter etwas kleiner.
 - **Schmalere Datumszeile:** Am iPad steht das Datum unter dem Titel jetzt dicht darunter (Aufgaben, Listen, Urlaub, Nummern, HomeKit). Der Inhalt beginnt dadurch rund 30 Pixel höher.

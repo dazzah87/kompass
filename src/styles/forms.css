@@ -19,6 +19,7 @@
 .note { font-size: var(--fs-sm); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); background: var(--soft); margin: var(--space-sm) 0; }
 .note.ok { color: var(--ok); } .note.err { color: var(--danger); }
 .hint.err { color: var(--danger); }
+.plex-steps { margin: 0; padding-left: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-xs); } /* Anleitung Plex-Schlüssel */
 .secret { font-family: ui-monospace, Menlo, monospace; font-size: var(--fs-sm); word-break: break-all; background: var(--soft); padding: var(--space-md) var(--space-md); border-radius: var(--radius-md); -webkit-user-select: all; user-select: all; }
 /* Fenster und „Mein Tag“ sind <dialog> (showModal, oberste Ebene): Browser-Vorgaben für <dialog> aufheben,
    der Dialog selbst ist die abgedunkelte Fläche (daneben tippen schließt), ::backdrop bleibt durchsichtig */

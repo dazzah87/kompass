@@ -24,8 +24,10 @@ Cover und haben die Knöpfe.
 
 Haben Eltern den eigenen Plex-Server verbunden (Einstellungen → Funktionen → Plex, nur bei eingeschaltetem Musik), spielt
 Kompass die Musik von dort selbst, Plexamp braucht es nicht. Verbinden: Adresse (läuft Plex auf demselben Rechner wie
-Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token: in Plex Web bei einem Album „…“ →
-„Informationen abrufen“ → „XML anzeigen“, dann steht er in der Adresse). Der Schlüssel liegt verschlüsselt in `data/db.json`
+Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token, so zu finden: 1. app.plex.tv im Browser
+öffnen und anmelden, 2. ein Album öffnen, 3. bei einem Lied „…“ → „Informationen abrufen“ („Get Info“), 4. unten links
+„XML anzeigen“ („View XML“), 5. in der Adresszeile der neuen Seite alles hinter „X-Plex-Token=“ kopieren, bis zum nächsten
+„&“). Der Schlüssel liegt verschlüsselt in `data/db.json`
 und geht nie an die Geräte: Listen, Cover und die Musik selbst holt der Kompass-Rechner und reicht sie durch.
 
 Im Regal: Alben und Interpreten (nach Titel, höchstens 500), Wiedergabelisten, Suche ab zwei Buchstaben. Ein Tipp auf ein

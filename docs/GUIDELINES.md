@@ -36,6 +36,8 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 ## Tests & Abschluss
 - Neues Verhalten ⇒ Test (API-Verhalten in `server/routes.test.ts` / `server/api.test.ts`, Logik als Unit-Test, Oberfläche in der passenden `e2e/<bereich>.spec.ts`).
 - Bugfix ⇒ zuerst Test, der den Fehler zeigt; Gegenprobe: ohne Fix muss er rot sein.
+- Elemente finden über Rolle und Namen (`getByRole('button', { name: … })`, Beschriftung), für reine Struktur `data-testid`. Wörtliche Texte nur prüfen, wenn der Text selbst die Regel ist (z. B. „noch 3-mal schlafen“) – sonst macht jede Umformulierung Tests rot.
+- Komponenten mit eigener Logik (Tastenfeld, Formular-Regeln) bei Änderungen gezielt mit Testing Library testen (`*.test.tsx` neben der Datei, Umgebung `happy-dom`); Aussehen und Abläufe bleiben in `e2e/`.
 - `npm run check` muss grün sein. Keine `eslint-disable` ohne Begründung im Kommentar.
 
 ## Git

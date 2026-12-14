@@ -17,9 +17,17 @@ import { lastCheckOk } from './push/round.ts';
 // img-src blob:: Foto-Vorschau beim Zuschneiden (lokale blob:-Adresse, nur aus eigenem Skript erzeugbar)
 // media-src https:: Radio im Browser („Home“) – die Sender-Streams leiten auf wechselnde Server weiter, daher kein fester Host
 const CSP = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' https:",
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' https:",
   "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
-  "worker-src 'self'", "manifest-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
 ].join('; ');
 
 /** Groesste erlaubte Anfrage: Fotos bis 2 MB, alles andere ist kleines JSON. Schuetzt den Speicher. */
@@ -29,7 +37,10 @@ const tooLarge = bodyLimit({ maxSize: MAX_JSON_BYTES, onError: (c) => c.json({ e
 /** Rohe Bilddaten (Personenfoto, Familienfoto) dürfen größer sein als JSON – bis 2 MB */
 export const isPhotoUpload = (method: string, path: string) =>
   (method === 'PUT' && /^\/api\/members\/[^/]+\/photo$/.test(path)) || (method === 'POST' && path === '/api/album');
-const photoLimit = bodyLimit({ maxSize: MAX_PHOTO_BYTES + 64 * 1024, onError: (c) => c.json({ error: 'Foto ist zu groß (max. 2 MB)' }, 413) });
+const photoLimit = bodyLimit({
+  maxSize: MAX_PHOTO_BYTES + 64 * 1024,
+  onError: (c) => c.json({ error: 'Foto ist zu groß (max. 2 MB)' }, 413),
+});
 
 /** Startzeit des Servers (zeigt nach einem Update, dass wirklich neu gestartet wurde) */
 const STARTED_AT = new Date().toISOString();
@@ -50,8 +61,10 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
     c.header('Content-Security-Policy', CSP);
     c.header('Cross-Origin-Resource-Policy', 'same-origin');
     if (isHttps(c)) c.header('Strict-Transport-Security', 'max-age=31536000');
-    // API nie zwischenspeichern; Oberfläche: siehe cacheHeaders.ts
-    c.header('Cache-Control', c.req.path.startsWith('/api/') ? 'no-store' : staticCacheControl(c.req.path));
+    // API nie zwischenspeichern – außer eine Route erlaubt es ausdrücklich (Bilder mit fester Kennung, Cover, Logos);
+    // Oberfläche: siehe cacheHeaders.ts
+    if (!c.req.path.startsWith('/api/')) c.header('Cache-Control', staticCacheControl(c.req.path));
+    else if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
   });
 
   // Größere Grenze nur für das Foto-Hochladen – und erst NACH der Anmeldung (sonst hielte jeder Fremde 2 MB im Speicher)
@@ -77,7 +90,8 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
   // Fehler immer im gewohnten Format {error} – z. B. kaputtes JSON (400) statt Klartext; Unerwartetes nur ins Protokoll
   app.onError((err, c) => {
-    if (err instanceof HTTPException) return c.json({ error: err.status === 400 ? 'Ungültige Anfrage (kein gültiges JSON)' : err.message }, err.status);
+    if (err instanceof HTTPException)
+      return c.json({ error: err.status === 400 ? 'Ungültige Anfrage (kein gültiges JSON)' : err.message }, err.status);
     console.error(err);
     return c.json({ error: 'Interner Fehler' }, 500);
   });

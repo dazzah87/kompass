@@ -8,9 +8,34 @@ import { logoFill, type LogoFill } from '../../lib/logoFill';
 export function Cover({ s, round, label }: { s: Station | undefined; round?: boolean; label?: string | null }) {
   const [broken, setBroken] = useState(false);
   const [fill, setFill] = useState<LogoFill | null>(null);
+  // Groß im Player: ein kleines Logo nicht über seine echte Größe aufblasen (sonst unscharf), mindestens 160 px
+  const [natural, setNatural] = useState(0);
+  const small = !round && natural > 0 && natural < 300 ? { maxWidth: Math.max(natural, 160) } : null;
   return (
-    <span className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}${fill?.square ? ' full' : ''}`} style={fill ? { background: fill.bg } : undefined} aria-hidden>
-      {!s ? (label ? label.slice(0, 2) : <Radio size={28} />) : broken ? s.short : <img src={logoUrl(s.id)} alt="" onLoad={(e) => setFill(logoFill(e.currentTarget))} onError={() => setBroken(true)} />}
+    <span
+      className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}${fill?.square ? ' full' : ''}`}
+      style={fill || small ? { ...small, ...(fill ? { background: fill.bg } : null) } : undefined}
+      aria-hidden
+    >
+      {!s ? (
+        label ? (
+          label.slice(0, 2)
+        ) : (
+          <Radio size={28} />
+        )
+      ) : broken ? (
+        s.short
+      ) : (
+        <img
+          src={logoUrl(s.id)}
+          alt=""
+          onLoad={(e) => {
+            setFill(logoFill(e.currentTarget));
+            setNatural(e.currentTarget.naturalWidth);
+          }}
+          onError={() => setBroken(true)}
+        />
+      )}
     </span>
   );
 }
@@ -20,7 +45,14 @@ export function StationPicks({ on, onPick }: { on: StationId | null; onPick: (id
   return (
     <div className="home-stations" role="group" aria-label="Sender">
       {STATIONS.map((s) => (
-        <button key={s.id} type="button" className={`home-station${on === s.id ? ' on' : ''}`} onClick={() => onPick(s.id)} aria-pressed={on === s.id} aria-label={s.name}>
+        <button
+          key={s.id}
+          type="button"
+          className={`home-station${on === s.id ? ' on' : ''}`}
+          onClick={() => onPick(s.id)}
+          aria-pressed={on === s.id}
+          aria-label={s.name}
+        >
           <Cover key={s.id} s={s} round />
         </button>
       ))}

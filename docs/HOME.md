@@ -15,7 +15,7 @@ schließt ihn wieder (höchstens alle 20 s je Sender, nur solange irgendwo diese
 
 Am iPad steht links die **Bühne**: großes Cover (beim Radio das Senderlogo), was läuft, ein Schild mit der Quelle („Radio“
 oder „Plex“), Zurück, Abspielen/Pause, Weiter, Stopp, Lautstärke und AirPlay. Der Hintergrund nimmt leicht die Farbe des
-Covers an. Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten · Listen und einer Suche. Am iPhone steht
+Covers an. Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten und einer Suche. Am iPhone steht
 das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne als Fenster auf. Es spielt immer nur eine
 Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
 Cover und haben die Knöpfe.
@@ -30,9 +30,14 @@ Kompass, passt `http://127.0.0.1:32400`) und Plex-Schlüssel (X-Plex-Token, so z
 „&“). Der Schlüssel liegt verschlüsselt in `data/db.json`
 und geht nie an die Geräte: Listen, Cover und die Musik selbst holt der Kompass-Rechner und reicht sie durch.
 
-Im Regal: Alben und Interpreten (nach Titel, höchstens 500), Wiedergabelisten, Suche ab zwei Buchstaben. Ein Tipp auf ein
+Im Regal: Alben (anfangs „Neueste“ = zuletzt zu Plex hinzugefügt zuerst, umschaltbar auf „A–Z“) und Interpreten (nach
+Titel), je höchstens 500, und eine Suche ab zwei Buchstaben; Wiedergabelisten zeigt Kompass bewusst nicht. Ein Tipp auf ein
 Album zeigt die Titel, ein Tipp auf einen Titel spielt ab dort weiter; „Alle abspielen“ oder „Zufällig“. Interpreten
 zeigen ihre Alben. Spielbar sind MP3, FLAC, AAC/ALAC, WAV und AIFF; andere Formate (z. B. OGG) stehen ausgegraut da.
+
+Cover und Interpretenbilder lässt der Kompass-Rechner einmal von Plex verkleinern und legt sie in `data/plex-covers/` ab
+(höchstens 1500, die ältesten fliegen zuerst; Trennen oder neu Verbinden leert den Ordner). Die Geräte dürfen jedes Bild ein
+Jahr behalten, ohne nachzufragen – ein geändertes Cover hat bei Plex eine neue Adresse und kommt deshalb trotzdem an.
 
 ## AirPlay
 
@@ -47,5 +52,6 @@ Am Mac gibt es einen Regler.
 
 ## Senderlogos
 
-Der Kompass-Rechner holt das Logo einmal von der Startseite des Senders und legt es in `data/home-logos/` ab (alle 30 Tage neu).
+Der Kompass-Rechner holt das Logo einmal von der Startseite des Senders und legt es in `data/home-logos/2/` ab (alle 30 Tage neu). Es nimmt das größte Symbol der Seite; ist das kleiner als 256 px, sieht es
+im Web-App-Manifest nach einem größeren nach (sonst wirkt das große Bild links im Player unscharf).
 Die Logos gehören den Sendern und stehen deshalb nicht im Repo. Klappt das nicht, steht der Name des Senders im Knopf.

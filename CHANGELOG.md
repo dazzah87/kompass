@@ -4,6 +4,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: Alben „Neueste“ zuerst:** Im Reiter Alben stehen anfangs die zuletzt zu Plex hinzugefügten oben; „A–Z“ sortiert nach Titel. Der Reiter „Listen“ (Wiedergabelisten) ist weg.
+- **Musik: Cover laden nicht mehr jedes Mal:** Cover und Interpretenbilder legt der Kompass-Rechner einmal ab, und die Geräte behalten sie. Vorher hat Kompass den Geräten das Zwischenspeichern versehentlich verboten – das betraf auch Familienfotos, Personenbilder, Kartenausschnitte und Senderlogos.
+- **Musik: gewählter Sender mit einem Ring statt zwei** und ohne abgeschnittenen Rand; das große Senderlogo links ist schärfer (Kompass holt ein größeres Logo und bläst kleine nicht mehr auf).
 - **Plex-Schlüssel: klarere Anleitung:** In den Einstellungen steht jetzt Schritt für Schritt, wo der Plex-Schlüssel zu finden ist – bei einem Lied, nicht beim Album.
 - **Einrichtung mit Profil:** Bei der Ersteinrichtung fragt Kompass „Wofür nutzt ihr Kompass?“ – „Nur Kalender“, „Kleinkind“ oder „Schulkind“ – und schaltet nur die passenden Bereiche an. Alles bleibt unter Einstellungen → Funktionen änderbar.
 - **Zustand zeigt die Nutzung der Bereiche:** Unter Einstellungen → Verwaltung → Zustand steht für Einkaufsliste, Stundenplan, Wichtige Nummern und Urlaubsansicht, wann sie zuletzt benutzt wurden und in wie vielen Tagen Kompass sie ohne Benutzung ausblendet (Messing in der letzten Woche).

@@ -39,17 +39,18 @@ async function simulate(page: Page, configured = true) {
   });
   await page.route(/dispatcher\.rndfnk\.com|streamabc\.net|stream\.rs2\.de/, (r) => r.abort());
   await page.route('**/api/home/plex', (r) => r.fulfill({ json: { configured } }));
-  await page.route('**/api/home/plex/browse/*', (r) =>
-    r.fulfill({
+  const sorts: (string | null)[] = [];
+  await page.route('**/api/home/plex/browse/*', (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith('/album')) sorts.push(u.searchParams.get('sort'));
+    return r.fulfill({
       json: {
-        items: r.request().url().endsWith('/album')
+        items: u.pathname.endsWith('/album')
           ? Array.from({ length: 24 }, (_, i) => album(i + 1))
-          : r.request().url().endsWith('/artist')
-            ? [{ kind: 'artist', id: '30', title: 'Band 1', sub: null, cover: 'c2' }]
-            : [{ kind: 'playlist', id: '7', title: 'Party', sub: '12 Titel', cover: null }],
+          : [{ kind: 'artist', id: '30', title: 'Band 1', sub: null, cover: 'c2' }],
       },
-    }),
-  );
+    });
+  });
   await page.route('**/api/home/plex/open/**', (r) =>
     r.fulfill({ json: { item: album(1), albums: [], tracks: [track(1), track(2, false), track(3), track(4)] } }),
   );
@@ -62,6 +63,7 @@ async function simulate(page: Page, configured = true) {
       body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="${c}"/><circle cx="2" cy="2" r="1.2" fill="#f4efe6" opacity=".85"/><circle cx="2" cy="2" r=".25" fill="${c}"/></svg>`,
     });
   });
+  return sorts;
 }
 
 test.describe('Musik mit Plex', () => {
@@ -85,12 +87,17 @@ test.describe('Musik mit Plex', () => {
   test('iPad: Album öffnen, Titel antippen ⇒ Bühne zeigt Titel und Quelle, nicht spielbares Format wird übersprungen; Radio beendet Plex', async ({
     page,
   }) => {
-    await simulate(page);
+    const sorts = await simulate(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     const stage = page.getByRole('region', { name: 'Läuft gerade' });
+    // nur Radio, Alben, Interpreten – keine Wiedergabelisten
+    await expect(page.getByRole('tablist', { name: 'Quelle' }).getByRole('tab')).toHaveText(['Radio', 'Alben', 'Interpreten']);
     await page.getByRole('tab', { name: 'Alben' }).click();
     await expect(page.locator('.plex-tile')).toHaveCount(24);
+    // Alben zuerst „Neueste“, A–Z auf Wunsch
+    await expect(page.getByRole('button', { name: 'Neueste' })).toHaveAttribute('aria-pressed', 'true');
+    expect(sorts).toEqual(['new']);
     // mindestens 12 Cover ganz sichtbar, ohne zu scrollen
     const body = (await page.locator('.shelf-body').boundingBox())!;
     const arts = await page
@@ -109,6 +116,8 @@ test.describe('Musik mit Plex', () => {
     await expect(stage.locator('.home-now b')).toHaveText('Lied 3');
     await expect(page.getByRole('button', { name: /Lied 3/ })).toHaveAttribute('aria-current', 'true');
     await page.getByRole('button', { name: 'Alben' }).click(); // zurück
+    await page.getByRole('button', { name: 'A–Z' }).click();
+    await expect.poll(() => sorts.at(-1)).toBe('title');
     await page.getByRole('tab', { name: 'Radio' }).click();
     await page.getByRole('button', { name: 'radioeins' }).click();
     await expect(stage.locator('.home-now b')).toHaveText('radioeins');
@@ -134,7 +143,7 @@ test.describe('Musik mit Plex', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/home');
     await expect(page.getByRole('region', { name: 'Läuft gerade' })).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Listen' }).click();
+    await page.getByRole('tab', { name: 'Alben' }).click();
     await page.locator('.plex-tile').first().click();
     await page.getByRole('button', { name: 'Alle abspielen' }).click();
     const bar = page.getByRole('group', { name: 'Player' });

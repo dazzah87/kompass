@@ -1,4 +1,4 @@
-// „Regal“ neben der Bühne: Reiter Radio · Alben · Interpreten · Listen und Suche. Plex-Reiter nur, wenn Plex verbunden ist.
+// „Regal“ neben der Bühne: Reiter Radio · Alben · Interpreten und Suche. Plex-Reiter nur, wenn Plex verbunden ist.
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
@@ -10,7 +10,7 @@ import { PlexShelf, PlexSearch } from './PlexBrowse';
 import { StationPicks } from './stations';
 
 type Tab = 'radio' | PlexKind;
-const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten', playlist: 'Listen' };
+const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten' };
 
 export function Shelf() {
   const plex = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, staleTime: 60_000 }).data?.configured ?? false;
@@ -26,22 +26,49 @@ export function Shelf() {
         {tabs.length > 1 && (
           <div className="seg shelf-tabs" role="tablist" aria-label="Quelle">
             {tabs.map(([t, label]) => (
-              <button key={t} type="button" role="tab" aria-selected={!searching && shown === t} onClick={() => { setTab(t); setQ(''); }}>{label}</button>
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={!searching && shown === t}
+                onClick={() => {
+                  setTab(t);
+                  setQ('');
+                }}
+              >
+                {label}
+              </button>
             ))}
           </div>
         )}
         {plex && (
           <label className="shelf-search">
             <Search size={20} aria-hidden />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Plex durchsuchen" aria-label="Plex durchsuchen" enterKeyHint="search" maxLength={100} />
-            {q && <button type="button" className="btn ghost icon sm" onClick={() => setQ('')} aria-label="Suche leeren"><X size={16} /></button>}
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Plex durchsuchen"
+              aria-label="Plex durchsuchen"
+              enterKeyHint="search"
+              maxLength={100}
+            />
+            {q && (
+              <button type="button" className="btn ghost icon sm" onClick={() => setQ('')} aria-label="Suche leeren">
+                <X size={16} />
+              </button>
+            )}
           </label>
         )}
       </div>
       <div className="shelf-body">
-        {searching ? <PlexSearch q={q.trim()} />
-          : shown === 'radio' ? <StationPicks on={s.playing && s.source === 'radio' ? s.stationId : null} onPick={(id) => radio.play(id)} />
-          : <PlexShelf key={shown} kind={shown} />}
+        {searching ? (
+          <PlexSearch q={q.trim()} />
+        ) : shown === 'radio' ? (
+          <StationPicks on={s.playing && s.source === 'radio' ? s.stationId : null} onPick={(id) => radio.play(id)} />
+        ) : (
+          <PlexShelf key={shown} kind={shown} />
+        )}
       </div>
     </section>
   );

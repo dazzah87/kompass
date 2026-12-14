@@ -1,11 +1,13 @@
 /* Wichtige Nummern. Strich-Symbole in getönter Kachel je Kategorie statt Emojis (Glyph.tsx); Notruf in Rot nur als Tönung der Symbole. */
 /* Farbe je Kategorie: Symbol in der Farbe, Kachel leicht getönt (hell wie dunkel lesbar, das Symbol ist Zier – der Text trägt) */
-.k-emergency { --k: #c8463a; } .k-doctor { --k: #2f8f83; } .k-school { --k: #3a7fb0; } .k-club { --k: #4f8f45; }
-.k-office { --k: #6a6aa6; } .k-home { --k: #a87c22; } .k-other { --k: #6f8084; }
-[data-theme='dark'] :is(.k-emergency, .k-doctor, .k-school, .k-club, .k-office, .k-home, .k-other) { --k-ink: color-mix(in srgb, var(--k) 70%, white); }
+.k-emergency { --k: #c8463a; } .k-doctor { --k: #2f8f83; } .k-school { --k: #3a7fb0; }
+.k-office { --k: #6a6aa6; } .k-other { --k: #6f8084; }
+[data-theme='dark'] :is(.k-emergency, .k-doctor, .k-school, .k-office, .k-other) { --k-ink: color-mix(in srgb, var(--k) 70%, white); }
 .ct-tile { --s: 36px; width: var(--s); height: var(--s); flex: none; display: inline-grid; place-items: center; border-radius: var(--radius-sm); color: var(--k-ink, var(--k)); background: var(--soft-2); background: color-mix(in srgb, var(--k) 15%, var(--app)); }
 [data-theme='dark'] .ct-tile { background: color-mix(in srgb, var(--k) 28%, var(--app)); }
-.ct-tile.sm { --s: var(--tile-sm, 28px); } .ct-tile.lg { --s: 52px; border-radius: var(--radius-md); }
+.ct-tile.sm { --s: var(--tile-sm, 28px); }
+/* Notfall-Kacheln: Emoji statt Strich-Symbol (Polizei, Feuerwehr, Notdienst), gleiche Kachelgröße */
+.ct-tile.ct-emoji { font-size: var(--fs-md); } .ct-tile.lg { --s: 52px; border-radius: var(--radius-md); }
 .chip-btn[class*='k-'] svg { color: var(--k-ink, var(--k)); }
 .chip-btn.on svg { color: inherit; }
 /* Nummern */

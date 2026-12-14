@@ -4,27 +4,45 @@ import type { Contact, ContactKind } from './contacts';
 
 let n = 0;
 const c = (kind: ContactKind, name: string, more: Partial<Contact> = {}): Contact => ({
-  id: String(++n), kind, name, phone: '030 1234', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '', ...more,
+  id: String(++n),
+  kind,
+  name,
+  phone: '030 1234',
+  note: '',
+  memberIds: [],
+  hours: '',
+  address: '',
+  icon: '',
+  openHours: [],
+  phoneHours: [],
+  website: '',
+  fullName: '',
+  ...more,
 });
 
 describe('Wichtige Nummern: Reiter und Suche', () => {
   it('Notfall steht getrennt und bleibt bei Reiter und Suche sichtbar', () => {
-    const list = [c('emergency', 'Polizei', { phone: '110' }), c('doctor', 'Kinderarzt'), c('club', 'Trainer Fußball')];
-    const p = contactPage(list, 'club', 'zzz');
+    const list = [c('emergency', 'Polizei', { phone: '110' }), c('doctor', 'Kinderarzt'), c('other', 'Trainer Fußball')];
+    const p = contactPage(list, 'other', 'zzz');
     expect(p.sos.map((x) => x.name)).toEqual(['Polizei']);
-    expect(p.cats).toEqual([['doctor', 1], ['school', 0], ['club', 1], ['office', 0], ['home', 0], ['other', 0]]);
-    // Reiter „Verein“ ⇒ nur Verein; unter SEARCH_FROM gibt es kein Suchfeld, also versteckt „zzz“ nichts
-    expect(p.groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['club', ['Trainer Fußball']]]);
+    expect(p.cats).toEqual([
+      ['doctor', 1],
+      ['school', 0],
+      ['office', 0],
+      ['other', 1],
+    ]);
+    // Reiter „Weitere“ ⇒ nur Weitere; unter SEARCH_FROM gibt es kein Suchfeld, also versteckt „zzz“ nichts
+    expect(p.groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['other', ['Trainer Fußball']]]);
   });
   it('Reiter filtert; alle Kategorien als Reiter, auch leere (mit 0); leerer Reiter bleibt gewählt, zeigt nichts', () => {
     const list = [c('doctor', 'Kinderarzt'), c('doctor', 'Zahnarzt'), c('office', 'Bürgeramt')];
     expect(contactPage(list, 'doctor', '').groups.map(([k, l]) => [k, l.length])).toEqual([['doctor', 2]]);
-    expect(contactPage(list, 'all', '').cats.map(([k, n]) => `${k}:${n}`)).toEqual(['doctor:2', 'school:0', 'club:0', 'office:1', 'home:0', 'other:0']);
-    const empty = contactPage(list, 'club', '');
-    expect(empty.cat).toBe('club');
+    expect(contactPage(list, 'all', '').cats.map(([k, n]) => `${k}:${n}`)).toEqual(['doctor:2', 'school:0', 'office:1', 'other:0']);
+    const empty = contactPage(list, 'school', '');
+    expect(empty.cat).toBe('school');
     expect(empty.groups).toEqual([]);
     expect(contactPage(list, 'emergency', '').cat).toBe('all'); // Notfall ist kein Reiter
-    expect(contactPage([], 'all', '').cats).toHaveLength(6);
+    expect(contactPage([], 'all', '').cats).toHaveLength(4);
   });
   it('Suche erst ab SEARCH_FROM Einträgen (ohne Notfall)', () => {
     const few = Array.from({ length: SEARCH_FROM - 1 }, (_, i) => c('doctor', `Praxis ${i}`));
@@ -36,7 +54,12 @@ describe('Wichtige Nummern: Reiter und Suche', () => {
     expect(p.groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['office', ['Bürgeramt Mitte']]]);
   });
   it('findet Name, ausführlichen Namen, Notiz, Adresse und Nummer; jedes Wort muss passen', () => {
-    const x = c('club', 'Trainer', { fullName: 'Fußballverein Muster', note: 'Mittwochs Training', address: 'Sportplatz 1', phone: '0170 55 66 77' });
+    const x = c('other', 'Trainer', {
+      fullName: 'Fußballverein Muster',
+      note: 'Mittwochs Training',
+      address: 'Sportplatz 1',
+      phone: '0170 55 66 77',
+    });
     expect(matchContact(x, 'fussball')).toBe(false); // ß bleibt ß
     expect(matchContact(x, 'fußball')).toBe(true);
     expect(matchContact(x, 'mittwochs sportplatz')).toBe(true);

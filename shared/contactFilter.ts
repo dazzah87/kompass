@@ -4,7 +4,11 @@ import { CONTACT_KINDS, groupContacts, type Contact, type ContactKind } from './
 export type ContactCat = ContactKind | 'all';
 /** Kurz für die Reiter (alle in eine Zeile am iPad); die Überschrift in der Liste bleibt CONTACT_LABEL */
 export const CONTACT_SHORT: Record<ContactKind, string> = {
-  emergency: 'Notfall', doctor: 'Gesundheit', school: 'Schule & Kita', club: 'Verein', office: 'Ämter', home: 'Haus', other: 'Weitere',
+  emergency: 'Notfall',
+  doctor: 'Gesundheit',
+  school: 'Schule & Kita',
+  office: 'Ämter',
+  other: 'Weitere',
 };
 /** Suche erst ab so vielen Einträgen außerhalb von Notfall (darunter reicht ein Blick) */
 export const SEARCH_FROM = 8;
@@ -42,7 +46,9 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string): Co
   const sos = all.find(([k]) => k === 'emergency')?.[1] ?? [];
   const rest = all.filter(([k]) => k !== 'emergency');
   const total = rest.reduce((n, [, l]) => n + l.length, 0);
-  const cats = CONTACT_KINDS.filter((k) => k !== 'emergency').map((k) => [k, rest.find(([x]) => x === k)?.[1].length ?? 0] as [ContactKind, number]);
+  const cats = CONTACT_KINDS.filter((k) => k !== 'emergency').map(
+    (k) => [k, rest.find(([x]) => x === k)?.[1].length ?? 0] as [ContactKind, number],
+  );
   const valid: ContactCat = cat === 'emergency' ? 'all' : cat;
   const search = total >= SEARCH_FROM;
   const q = search ? query : '';

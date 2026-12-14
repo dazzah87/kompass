@@ -14,7 +14,10 @@ describe('migrate', () => {
       version: 1,
       settings: { familyName: 'Alt', theme: 'wood', showSeconds: true },
       members: [{ id: 'a', name: 'Nutzer 1', color: '#4c8dff', emoji: '🧔' }],
-      calendars: [{ id: 'g', provider: 'gmx', url: 'x' }, { id: 'o', provider: 'outlook', url: 'https://x', name: 'O', memberId: null, enabled: true }],
+      calendars: [
+        { id: 'g', provider: 'gmx', url: 'x' },
+        { id: 'o', provider: 'outlook', url: 'https://x', name: 'O', memberId: null, enabled: true },
+      ],
       todos: [{ id: 't', title: 'Müll', list: 'household', done: false }],
       meals: [],
     });
@@ -43,9 +46,16 @@ describe('migrate', () => {
 
   it('Farben unbekannt bleiben, Erst-Anmeldung aus letzter Anmeldung; Termine ohne Person', () => {
     const db = migrate({
-      version: 2, settings: {}, todos: [], calendars: [], events: [{ id: 'e', title: 'X', start: '2026-01-01', end: '2026-01-02', allDay: true, memberId: null }],
+      version: 2,
+      settings: {},
+      todos: [],
+      calendars: [],
+      events: [{ id: 'e', title: 'X', start: '2026-01-01', end: '2026-01-02', allDay: true, memberId: null }],
       members: [{ id: 'a', name: 'Nutzer 1', color: '#123456', emoji: '' }],
-      users: [{ id: 'u', name: 'nutzer1', role: 'admin', lastLoginAt: '2026-01-01T00:00:00Z' }, { id: 'v', name: 'nutzer2', role: 'parent' }],
+      users: [
+        { id: 'u', name: 'nutzer1', role: 'admin', lastLoginAt: '2026-01-01T00:00:00Z' },
+        { id: 'v', name: 'nutzer2', role: 'parent' },
+      ],
       sessions: [],
     });
     expect(db.members[0]!.color).toBe('#123456');
@@ -56,7 +66,14 @@ describe('migrate', () => {
 
 describe('migrate v3 -> v4', () => {
   it('macht aus memberId eine Liste und ergänzt Serienfelder', () => {
-    const db = migrate({ ...seed(), version: 3, events: [{ id: 'e', title: 'Arzt', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: 'm-1' }, { id: 'f', title: 'x', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: null }] });
+    const db = migrate({
+      ...seed(),
+      version: 3,
+      events: [
+        { id: 'e', title: 'Arzt', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: 'm-1' },
+        { id: 'f', title: 'x', start: '2026-12-01', end: '2026-12-02', allDay: true, memberId: null },
+      ],
+    });
     expect(db.events[0]).toMatchObject({ memberIds: ['m-1'], repeat: 'none', repeatUntil: null, skip: [] });
     expect(db.events[1]!.memberIds).toEqual([]);
     expect('memberId' in db.events[0]!).toBe(false);
@@ -70,7 +87,11 @@ describe('migrate v3 -> v4', () => {
 
 describe('migrate v9 -> v10', () => {
   it('vorhandene Stundenpläne gelten ohne Startdatum', () => {
-    const old = { ...seed(), version: 9, timetables: [{ memberId: 'm-3', periods: [{ start: '08:00', end: '08:45' }], cells: {} }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 9,
+      timetables: [{ memberId: 'm-3', periods: [{ start: '08:00', end: '08:45' }], cells: {} }],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.timetables[0]!.validFrom).toBeNull();
@@ -88,7 +109,24 @@ describe('migrate v16 -> v17', () => {
 
 describe('migrate v15 -> v16', () => {
   it('Wochenvorschau-Uhrzeit 18:00, vorhandene Wahl bleibt', () => {
-    const old = { ...seed(), version: 15, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all', weekly: false } }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 15,
+      users: [
+        {
+          id: 'u1',
+          username: 'nutzer1',
+          displayName: 'Nutzer 1',
+          role: 'member',
+          memberId: null,
+          createdAt: '',
+          lastLoginAt: null,
+          onboardedAt: null,
+          passwordHash: 'x',
+          reminders: { lead: 30, scope: 'all', weekly: false },
+        },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.users[0]!.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '18:00', trips: true });
@@ -106,17 +144,45 @@ describe('migrate v14 -> v15', () => {
 
 describe('migrate v13 -> v14', () => {
   it('Ruhemodus-Zeiten 22–6 Uhr, übrige Anzeige-Einstellungen bleiben', () => {
-    const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<string, unknown>;
+    const old = { ...seed(), version: 13, settings: { ...seed().settings, display: { idleMinutes: 9, showSeconds: true } } } as Record<
+      string,
+      unknown
+    >;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.display).toEqual({ idleMinutes: 9, showSeconds: true, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } });
+    expect(db.settings.display).toEqual({
+      idleMinutes: 9,
+      showSeconds: true,
+      quiet: { from: 22, to: 6 },
+      evening: { on: true, from: 19 },
+      photos: { on: false, ids: [] },
+    });
   });
 });
 
 describe('migrate v12 -> v13', () => {
   it('Aufgaben ohne Erinnerung, Wochenvorschau standardmäßig an', () => {
-    const old = { ...seed(), version: 12, todos: [{ id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', createdAt: '', createdBy: null }],
-      users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: null, createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x', reminders: { lead: 30, scope: 'all' } }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 12,
+      todos: [
+        { id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', createdAt: '', createdBy: null },
+      ],
+      users: [
+        {
+          id: 'u1',
+          username: 'nutzer1',
+          displayName: 'Nutzer 1',
+          role: 'member',
+          memberId: null,
+          createdAt: '',
+          lastLoginAt: null,
+          onboardedAt: null,
+          passwordHash: 'x',
+          reminders: { lead: 30, scope: 'all' },
+        },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.todos[0]!.remind).toBeNull();
@@ -126,9 +192,32 @@ describe('migrate v12 -> v13', () => {
 
 describe('migrate v11 -> v12', () => {
   it('koppelt Geräte an die jüngste Anmeldung des Logins, ohne Anmeldung fallen sie weg', () => {
-    const sess = (id: string, userId: string, lastSeenAt: string, kind = 'session') => ({ id, userId, kind, hash: '', name: '', createdAt: '', lastSeenAt, expiresAt: null });
-    const sub = (id: string, userId: string) => ({ id, userId, endpoint: 'https://web.push.apple.com/' + id, p256dh: '', auth: '', device: 'iPhone', createdAt: '', lastOkAt: null });
-    const old = { ...seed(), version: 11, sessions: [sess('alt', 'u1', '2026-01-01'), sess('neu', 'u1', '2026-02-01'), sess('tok', 'u2', '2026-03-01', 'token')], pushSubs: [sub('a', 'u1'), sub('b', 'u2')] } as Record<string, unknown>;
+    const sess = (id: string, userId: string, lastSeenAt: string, kind = 'session') => ({
+      id,
+      userId,
+      kind,
+      hash: '',
+      name: '',
+      createdAt: '',
+      lastSeenAt,
+      expiresAt: null,
+    });
+    const sub = (id: string, userId: string) => ({
+      id,
+      userId,
+      endpoint: 'https://web.push.apple.com/' + id,
+      p256dh: '',
+      auth: '',
+      device: 'iPhone',
+      createdAt: '',
+      lastOkAt: null,
+    });
+    const old = {
+      ...seed(),
+      version: 11,
+      sessions: [sess('alt', 'u1', '2026-01-01'), sess('neu', 'u1', '2026-02-01'), sess('tok', 'u2', '2026-03-01', 'token')],
+      pushSubs: [sub('a', 'u1'), sub('b', 'u2')],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.pushSubs).toEqual([{ ...sub('a', 'u1'), sessionId: 'neu' }]);
@@ -138,7 +227,23 @@ describe('migrate v11 -> v12', () => {
 describe('migrate v10 -> v11', () => {
   it('legt Erinnerungen an: keine Geräte, kein Schlüssel, Standard-Vorlauf je Login', () => {
     const { vapid: _v, pushSubs: _p, remindersCheckedAt: _r, ...rest } = seed();
-    const old = { ...rest, version: 10, users: [{ id: 'u1', username: 'nutzer1', displayName: 'Nutzer 1', role: 'member', memberId: 'm-1', createdAt: '', lastLoginAt: null, onboardedAt: null, passwordHash: 'x' }] } as Record<string, unknown>;
+    const old = {
+      ...rest,
+      version: 10,
+      users: [
+        {
+          id: 'u1',
+          username: 'nutzer1',
+          displayName: 'Nutzer 1',
+          role: 'member',
+          memberId: 'm-1',
+          createdAt: '',
+          lastLoginAt: null,
+          onboardedAt: null,
+          passwordHash: 'x',
+        },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.pushSubs).toEqual([]);
@@ -162,7 +267,11 @@ describe('migrate v8 -> v9', () => {
 
 describe('migrate v7 -> v8', () => {
   it('leert den Feiertags-Speicher (merkt sich jetzt, was abgerufen wurde)', () => {
-    const old = { ...seed(), version: 7, holidayCache: { region: 'BE', schoolRegions: ['BE'], fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 7,
+      holidayCache: { region: 'BE', schoolRegions: ['BE'], fetchedAt: 'x', from: 'a', to: 'b', items: [] },
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.holidayCache).toBeNull();
@@ -171,7 +280,10 @@ describe('migrate v7 -> v8', () => {
 
 describe('migrate v6 -> v7', () => {
   it('leert den Feiertags-Speicher (neuer Aufbau) und ergänzt die Schulferien-Länder', () => {
-    const old = { ...seed(), version: 6, holidayCache: { region: 'BE', fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<string, unknown>;
+    const old = { ...seed(), version: 6, holidayCache: { region: 'BE', fetchedAt: 'x', from: 'a', to: 'b', items: [] } } as Record<
+      string,
+      unknown
+    >;
     delete (old.settings as { holidays: Record<string, unknown> }).holidays.schoolRegions;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
@@ -183,7 +295,9 @@ describe('migrate v6 -> v7', () => {
 describe('migrate v4 -> v6', () => {
   it('legt Konten, Stundenpläne und Feiertags-Speicher an, ohne Daten zu verlieren', () => {
     const old = { ...seed(), version: 4 } as Record<string, unknown>;
-    delete old.accounts; delete old.timetables; delete old.holidayCache;
+    delete old.accounts;
+    delete old.timetables;
+    delete old.holidayCache;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.accounts).toEqual([]);
@@ -201,7 +315,14 @@ describe('migrate v4 -> v6', () => {
 
 describe('migrate v17 -> v18', () => {
   it('Gesamt-Sterne aus dem Protokoll, neue Schalter für Vorlagen und Stufen (an)', () => {
-    const old = { ...seed(), version: 17, todoLog: [{ todoId: 'a', memberId: 'k', day: '2026-12-01' }, { todoId: 'b', memberId: 'k', day: '2026-12-02' }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 17,
+      todoLog: [
+        { todoId: 'a', memberId: 'k', day: '2026-12-01' },
+        { todoId: 'b', memberId: 'k', day: '2026-12-02' },
+      ],
+    } as Record<string, unknown>;
     delete old.starTotals;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
@@ -232,7 +353,19 @@ describe('migrate v38 -> v39', () => {
 
 describe('migrate v39 -> v40', () => {
   it('Schulfrei-Schalter (optional): bestehende Termine bleiben unverändert, keiner wird schulfrei', () => {
-    const e = { id: 'e1', title: 'Ausflug', start: '2026-12-09', end: '2026-12-10', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const e = {
+      id: 'e1',
+      title: 'Ausflug',
+      start: '2026-12-09',
+      end: '2026-12-10',
+      allDay: true,
+      memberIds: [],
+      repeat: 'none',
+      repeatUntil: null,
+      skip: [],
+      createdBy: null,
+      updatedAt: '',
+    };
     const db = migrate({ ...seed(), version: 39, events: [e] } as Record<string, unknown>);
     expect(db.version).toBe(DB_VERSION);
     expect(db.events).toEqual([e]);
@@ -250,7 +383,19 @@ describe('migrate v40 -> v41', () => {
 
 describe('migrate v41 -> v42', () => {
   it('Erinnerung je Termin (optional): bestehende Termine bleiben unverändert, alle wie im Login eingestellt', () => {
-    const e = { id: 'e1', title: 'Zahnarzt', start: '2026-12-09T09:00:00.000Z', end: '2026-12-09T10:00:00.000Z', allDay: false, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const e = {
+      id: 'e1',
+      title: 'Zahnarzt',
+      start: '2026-12-09T09:00:00.000Z',
+      end: '2026-12-09T10:00:00.000Z',
+      allDay: false,
+      memberIds: [],
+      repeat: 'none',
+      repeatUntil: null,
+      skip: [],
+      createdBy: null,
+      updatedAt: '',
+    };
     const db = migrate({ ...seed(), version: 41, events: [e] } as Record<string, unknown>);
     expect(db.version).toBe(DB_VERSION);
     expect(db.events).toEqual([e]);
@@ -260,11 +405,38 @@ describe('migrate v41 -> v42', () => {
 
 describe('migrate v42 -> v43', () => {
   it('Grund der Störung: gespeicherte Fehler einmal aus dem Text bestimmt, ohne Fehler null; sonst nichts verändert', () => {
-    const cal = (id: string, lastError: string | null) => ({ id, name: id, account: '', provider: 'ics', memberId: null, memberIds: [], enabled: true, url: 'https://example.com/k.ics', lastSync: null, lastError });
-    const acc = (id: string, lastError: string | null) => ({ id, provider: 'google', email: 'nutzer1@example.com', calendars: [], secret: {}, lastSync: null, lastError });
-    const db = migrate({ ...seed(), version: 42,
-      calendars: [cal('c1', 'Kalender-Server antwortet mit HTTP 404'), cal('c2', 'getaddrinfo ENOTFOUND verein.example'), cal('c3', null), cal('c4', 'Das ist kein gültiger iCal-Feed')],
-      accounts: [acc('a1', 'Zugang abgelaufen – bitte neu verbinden'), acc('a2', 'HTTP 403')] } as Record<string, unknown>);
+    const cal = (id: string, lastError: string | null) => ({
+      id,
+      name: id,
+      account: '',
+      provider: 'ics',
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      url: 'https://example.com/k.ics',
+      lastSync: null,
+      lastError,
+    });
+    const acc = (id: string, lastError: string | null) => ({
+      id,
+      provider: 'google',
+      email: 'nutzer1@example.com',
+      calendars: [],
+      secret: {},
+      lastSync: null,
+      lastError,
+    });
+    const db = migrate({
+      ...seed(),
+      version: 42,
+      calendars: [
+        cal('c1', 'Kalender-Server antwortet mit HTTP 404'),
+        cal('c2', 'getaddrinfo ENOTFOUND verein.example'),
+        cal('c3', null),
+        cal('c4', 'Das ist kein gültiger iCal-Feed'),
+      ],
+      accounts: [acc('a1', 'Zugang abgelaufen – bitte neu verbinden'), acc('a2', 'HTTP 403')],
+    } as Record<string, unknown>);
     expect(db.version).toBe(DB_VERSION);
     expect(db.calendars.map((c) => c.lastErrorKind)).toEqual(['notFound', 'network', null, 'other']);
     expect(db.accounts.map((a) => a.lastErrorKind)).toEqual(['reconnect', 'denied']);
@@ -318,7 +490,11 @@ describe('migrate v47 -> v48', () => {
     ];
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.todos.routines.map((r) => [r.id, r.until])).toEqual([['morning', '12:00'], ['evening', undefined], ['r-1', undefined]]);
+    expect(db.settings.todos.routines.map((r) => [r.id, r.until])).toEqual([
+      ['morning', '12:00'],
+      ['evening', undefined],
+      ['r-1', undefined],
+    ]);
     // Morgenroutine ohne Uhrzeit: bekommt kein Ende
     const old2 = { ...seed(), version: 47 } as Record<string, unknown>;
     (old2.settings as Db['settings']).todos.routines = [{ id: 'morning', name: 'Morgenroutine', from: null }];
@@ -349,7 +525,11 @@ describe('migrate v19 -> v20', () => {
 
 describe('migrate v20 -> v21', () => {
   it('Kurzbefehl-Schlüssel ohne Ablauf bekommen ein Jahr; bisherige Installation behält das Wetter, Karte bleibt wie sie war', () => {
-    const old = { ...seed(), version: 20, sessions: [{ id: 't', hash: 'h', userId: 'u', kind: 'token', name: 'App', createdAt: 'x', lastSeenAt: 'x', expiresAt: null }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 20,
+      sessions: [{ id: 't', hash: 'h', userId: 'u', kind: 'token', name: 'App', createdAt: 'x', lastSeenAt: 'x', expiresAt: null }],
+    } as Record<string, unknown>;
     (old.settings as { calendar: Record<string, unknown> }).calendar.map = true; // wer sie eingeschaltet hatte, behält sie
     delete (old.settings as { features: Record<string, unknown> }).features.weather; // gab es vor v21 nicht
     const db = migrate(old);
@@ -391,7 +571,8 @@ describe('migrate v20 -> v21', () => {
       for (const k of ['rewards', 'redemptions', 'contacts']) delete old[k];
       const feats = (old.settings as { features: Record<string, unknown> }).features;
       feats.mealPlanner = meal;
-      delete feats.shopping; delete feats.contacts;
+      delete feats.shopping;
+      delete feats.contacts;
       delete (old.settings as { todos: Record<string, unknown> }).todos.rewards;
       const db = migrate(old);
       expect(db.version).toBeGreaterThanOrEqual(24);
@@ -410,14 +591,52 @@ describe('migrate v20 -> v21', () => {
   });
 
   it('v26 → 27: Nummern bekommen leere Sprechzeiten, Adresse und Symbol (automatisch); Rest bleibt', () => {
-    const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 26,
+      contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.contacts[0]).toEqual({ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
+    expect(db.contacts[0]).toEqual({
+      id: 'ct-1',
+      kind: 'emergency',
+      name: 'Polizei',
+      phone: '110',
+      note: 'x',
+      memberIds: [],
+      hours: '',
+      address: '',
+      icon: '',
+      openHours: [],
+      phoneHours: [],
+      website: '',
+      fullName: '',
+    });
   });
 
   it('v53 → 54: Nummern bekommen einen leeren ausführlichen Namen; kaputte Einträge stören nicht', () => {
-    const old = { ...seed(), version: 53, contacts: [{ id: 'ct-1', kind: 'doctor', name: 'Praxis', phone: '030 1', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '' }, null] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 53,
+      contacts: [
+        {
+          id: 'ct-1',
+          kind: 'doctor',
+          name: 'Praxis',
+          phone: '030 1',
+          note: '',
+          memberIds: [],
+          hours: '',
+          address: '',
+          icon: '',
+          openHours: [],
+          phoneHours: [],
+          website: '',
+        },
+        null,
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.contacts[0]).toMatchObject({ name: 'Praxis', fullName: '' });
   });
@@ -484,15 +703,47 @@ describe('migrate v20 -> v21', () => {
   });
 
   it('v50 → 51: Nummern bekommen leere Wochenzeiten und Webseite; alter 112-Vorschlag heißt „Feuerwehr & Notarzt“, eigene Namen bleiben', () => {
-    const ct = (id: string, name: string, phone: string) => ({ id, kind: 'emergency', name, phone, note: '', memberIds: [], hours: 'Mo 8–12', address: '', icon: '' });
-    const old = { ...seed(), version: 50, contacts: [ct('a', 'Notruf (Feuerwehr, Rettungsdienst)', '112'), ct('b', 'Feuerwehr & Rettungsdienst', '112'), ct('c', 'Rettungsdienst', '112'), ct('d', 'Polizei', '110')] } as Record<string, unknown>;
+    const ct = (id: string, name: string, phone: string) => ({
+      id,
+      kind: 'emergency',
+      name,
+      phone,
+      note: '',
+      memberIds: [],
+      hours: 'Mo 8–12',
+      address: '',
+      icon: '',
+    });
+    const old = {
+      ...seed(),
+      version: 50,
+      contacts: [
+        ct('a', 'Notruf (Feuerwehr, Rettungsdienst)', '112'),
+        ct('b', 'Feuerwehr & Rettungsdienst', '112'),
+        ct('c', 'Rettungsdienst', '112'),
+        ct('d', 'Polizei', '110'),
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.contacts.map((c) => c.name)).toEqual(['Feuerwehr & Notarzt', 'Feuerwehr & Notarzt', 'Rettungsdienst', 'Polizei', 'Apotheken-Notdienst']); // letzte: v62 → 63
+    expect(db.contacts.map((c) => c.name)).toEqual([
+      'Feuerwehr & Notarzt',
+      'Feuerwehr & Notarzt',
+      'Rettungsdienst',
+      'Polizei',
+      'Apotheken-Notdienst',
+    ]); // letzte: v62 → 63
     expect(db.contacts[0]).toMatchObject({ hours: 'Mo 8–12', openHours: [], phoneHours: [], website: '', fullName: '' });
   });
 
   it('v27 → 28: Platzhalter 🙂 wird zu „kein Symbol“ (Anfangsbuchstabe); gewählte Symbole bleiben', () => {
-    const old = { ...seed(), version: 27, members: [{ id: 'm-1', name: 'A', color: '#b8d8f8', emoji: '🙂' }, { id: 'm-2', name: 'B', color: '#f8c4c1', emoji: '🦊' }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 27,
+      members: [
+        { id: 'm-1', name: 'A', color: '#b8d8f8', emoji: '🙂' },
+        { id: 'm-2', name: 'B', color: '#f8c4c1', emoji: '🦊' },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.members.map((m) => m.emoji)).toEqual(['', '🦊']);
@@ -500,14 +751,36 @@ describe('migrate v20 -> v21', () => {
 
   it('v28 → 29: Kalender-Links bekommen „für wen“ aus ihrer Person (Familie = niemand)', () => {
     const cal = { name: 'X', account: '', provider: 'ics', enabled: true, url: 'https://x.example/a.ics', lastSync: null, lastError: null };
-    const old = { ...seed(), version: 28, calendars: [{ ...cal, id: 'a', memberId: 'm-1' }, { ...cal, id: 'b', memberId: null }] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 28,
+      calendars: [
+        { ...cal, id: 'a', memberId: 'm-1' },
+        { ...cal, id: 'b', memberId: null },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.calendars.map((c) => [c.memberId, c.memberIds])).toEqual([['m-1', ['m-1']], [null, []]]);
+    expect(db.calendars.map((c) => [c.memberId, c.memberIds])).toEqual([
+      ['m-1', ['m-1']],
+      [null, []],
+    ]);
   });
 
   it('v29 → 30: Termine mit „Vorfreude“ – bestehende Termine bleiben unverändert', () => {
-    const e = { id: 'e1', title: 'Oma kommt', start: '2026-12-24', end: '2026-12-25', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const e = {
+      id: 'e1',
+      title: 'Oma kommt',
+      start: '2026-12-24',
+      end: '2026-12-25',
+      allDay: true,
+      memberIds: [],
+      repeat: 'none',
+      repeatUntil: null,
+      skip: [],
+      createdBy: null,
+      updatedAt: '',
+    };
     const old = { ...seed(), version: 29, events: [e] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
@@ -540,7 +813,9 @@ describe('migrate v20 -> v21', () => {
   it('v52 → 53: Schalter „Dienstreisen“ je Login – bestehende Logins bekommen ihn eingeschaltet, Rest bleibt', () => {
     const old = { ...seed(), version: 52 } as Record<string, unknown>;
     const us = old.users as { reminders: Record<string, unknown> }[];
-    for (const u of us) { u.reminders = { lead: 30, scope: 'all', weekly: false, weeklyAt: '19:00' }; }
+    for (const u of us) {
+      u.reminders = { lead: 30, scope: 'all', weekly: false, weeklyAt: '19:00' };
+    }
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     for (const u of db.users) expect(u.reminders).toEqual({ lead: 30, scope: 'all', weekly: false, weeklyAt: '19:00', trips: true });
@@ -568,9 +843,21 @@ describe('migrate v20 -> v21', () => {
 });
 
 describe('maintainTodos', () => {
-  beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'pk-store-'))); });
-  const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) =>
-    ({ id, title: id, list: 'chores' as const, memberId: null, done: true, doneAt, repeat, remind: null, createdAt: doneAt, createdBy: null });
+  beforeEach(() => {
+    initStore(mkdtempSync(join(tmpdir(), 'pk-store-')));
+  });
+  const todo = (id: string, repeat: 'none' | 'daily' | 'weekly', doneAt: string) => ({
+    id,
+    title: id,
+    list: 'chores' as const,
+    memberId: null,
+    done: true,
+    doneAt,
+    repeat,
+    remind: null,
+    createdAt: doneAt,
+    createdBy: null,
+  });
 
   it('setzt tägliche/wöchentliche zurück und räumt alte Einmal-Aufgaben weg', () => {
     const now = new Date('2026-12-03T12:00:00Z'); // Donnerstag
@@ -584,15 +871,27 @@ describe('maintainTodos', () => {
     ];
     maintainTodos(now);
     const state = Object.fromEntries(getDb().todos.map((t) => [t.id, t.done]));
-    expect(state).toEqual({ 'daily-gestern': false, 'daily-heute': true, 'weekly-letzte-woche': false, 'weekly-montag': true, 'einmal-neu': true });
+    expect(state).toEqual({
+      'daily-gestern': false,
+      'daily-heute': true,
+      'weekly-letzte-woche': false,
+      'weekly-montag': true,
+      'einmal-neu': true,
+    });
   });
 });
 
 describe('Migrationsschritte', () => {
   it('v34 → 35: Personenfarben kräftiger – frühere Pastelltöne werden zur neuen Farbe gleichen Namens, eigene bleiben', () => {
-    const old = { ...seed(), version: 34, members: [
-      { id: 'm-1', name: 'A', color: '#B8D8F8', emoji: '' }, { id: 'm-2', name: 'B', color: '#fce7b2', emoji: '' }, { id: 'm-3', name: 'C', color: '#123456', emoji: '' },
-    ] } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 34,
+      members: [
+        { id: 'm-1', name: 'A', color: '#B8D8F8', emoji: '' },
+        { id: 'm-2', name: 'B', color: '#fce7b2', emoji: '' },
+        { id: 'm-3', name: 'C', color: '#123456', emoji: '' },
+      ],
+    } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
     expect(db.members.map((m) => m.color)).toEqual(['#94cafe', '#fbd46d', '#123456']);
@@ -609,7 +908,12 @@ describe('Migrationsschritte', () => {
   });
 
   it('v48 → 49: Essensplaner entfernt – Mahlzeiten, Schalter und Nutzungsvermerk weg, Einkaufsliste bleibt', () => {
-    const old = { ...seed(), version: 48, meals: [{ date: '2026-12-04', slot: 'dinner', title: 'Essen' }], featureUse: { mealPlanner: '2026-12-01', shopping: '2026-12-02' } } as Record<string, unknown>;
+    const old = {
+      ...seed(),
+      version: 48,
+      meals: [{ date: '2026-12-04', slot: 'dinner', title: 'Essen' }],
+      featureUse: { mealPlanner: '2026-12-01', shopping: '2026-12-02' },
+    } as Record<string, unknown>;
     const feats = (old.settings as { features: Record<string, unknown> }).features;
     Object.assign(feats, { mealPlanner: true, shopping: true });
     const db = migrate(old);
@@ -630,7 +934,16 @@ describe('Migrationsschritte', () => {
   });
 
   it('v36 → 37: App-Stand je Gerät – bestehende Sitzungen bleiben unverändert (Stand „noch nicht gemeldet“)', () => {
-    const session = { id: 's1', hash: 'h', userId: 'u1', kind: 'session', name: 'Browser', createdAt: '2026-12-01T00:00:00Z', lastSeenAt: '2026-12-01T00:00:00Z', expiresAt: null };
+    const session = {
+      id: 's1',
+      hash: 'h',
+      userId: 'u1',
+      kind: 'session',
+      name: 'Browser',
+      createdAt: '2026-12-01T00:00:00Z',
+      lastSeenAt: '2026-12-01T00:00:00Z',
+      expiresAt: null,
+    };
     const db = migrate({ ...seed(), version: 36, sessions: [session] });
     expect(db.version).toBe(DB_VERSION);
     expect(db.sessions).toEqual([session]);
@@ -638,7 +951,21 @@ describe('Migrationsschritte', () => {
   });
 
   it('v62 → 63: Apotheken-Notdienst kommt fest unter Notfall – nur bei schon eingetragenen Nummern, nie doppelt', () => {
-    const ct = (phone: string) => ({ id: `ct-${phone}`, kind: 'emergency', name: 'X', phone, note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
+    const ct = (phone: string) => ({
+      id: `ct-${phone}`,
+      kind: 'emergency',
+      name: 'X',
+      phone,
+      note: '',
+      memberIds: [],
+      hours: '',
+      address: '',
+      icon: '',
+      openHours: [],
+      phoneHours: [],
+      website: '',
+      fullName: '',
+    });
     const db = migrate({ ...seed(), version: 62, contacts: [ct('110'), ct('112')] });
     expect(db.version).toBe(DB_VERSION);
     const apo = db.contacts.find((c) => c.name === 'Apotheken-Notdienst')!;
@@ -649,7 +976,30 @@ describe('Migrationsschritte', () => {
     expect(migrate({ ...seed(), version: 62, contacts: [] }).contacts).toEqual([]);
     expect(migrate({ ...seed(), version: 62, contacts: [ct('22 833')] }).contacts).toHaveLength(1);
     expect(migrate({ ...seed(), version: 62, contacts: [ct('0800 0022833')] }).contacts).toHaveLength(1);
-    expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: MAX_CONTACTS }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(MAX_CONTACTS); // voll ⇒ nichts dazu
+    expect(
+      migrate({ ...seed(), version: 62, contacts: Array.from({ length: MAX_CONTACTS }, (_, i) => ct(`11${i}`)) }).contacts,
+    ).toHaveLength(MAX_CONTACTS); // voll ⇒ nichts dazu
+  });
+
+  it('v64 → 65: Einträge der früheren Kategorien Verein und Haus stehen unter „Weitere“, andere bleiben', () => {
+    const ct = (id: string, kind: string) => ({
+      id,
+      kind,
+      name: id,
+      phone: '030 1',
+      note: '',
+      memberIds: [],
+      hours: '',
+      address: '',
+      icon: '',
+      openHours: [],
+      phoneHours: [],
+      website: '',
+      fullName: '',
+    });
+    const db = migrate({ ...seed(), version: 64, contacts: [ct('a', 'club'), ct('b', 'home'), ct('c', 'office'), ct('d', 'emergency')] });
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.contacts.map((c) => c.kind)).toEqual(['other', 'other', 'office', 'emergency']);
   });
 
   it('v63 → 64: Plexamp-Karte – ohne Verbindung (plex: null), sonst bleibt alles, wie es war', () => {
@@ -669,7 +1019,9 @@ describe('Migrationsschritte', () => {
 
   it('lückenlos von Version 1 bis DB_VERSION – ein vergessener Schritt fällt hier auf', async () => {
     const { STEPS } = await import('./migrations.ts');
-    const have = Object.keys(STEPS).map(Number).sort((a, b) => a - b);
+    const have = Object.keys(STEPS)
+      .map(Number)
+      .sort((a, b) => a - b);
     expect(have).toEqual(Array.from({ length: DB_VERSION - 1 }, (_, i) => i + 1));
   });
 });

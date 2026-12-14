@@ -5,7 +5,7 @@ import { normalizeSettings } from '../shared/settings.ts';
 import { SOFT_TO_STRONG } from '../shared/palette.ts';
 import { MORNING_UNTIL } from '../shared/routines.ts';
 import { kindFromText } from '../shared/problems.ts';
-import { CONTACT_PRESETS, MAX_CONTACTS } from '../shared/contacts.ts';
+import { CONTACT_PRESETS, LEGACY_KINDS, MAX_CONTACTS } from '../shared/contacts.ts';
 import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, uid, type Db } from './schema.ts';
 
@@ -35,7 +35,11 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   25: versionOnly,
   // Wichtige Nummern: Sprechzeiten, Adresse und Symbol ('' = automatisch) – bestehende Einträge bekommen leere Felder.
   26: (db) => {
-    for (const c of db.contacts ?? []) { c.hours ??= ''; c.address ??= ''; c.icon ??= ''; }
+    for (const c of db.contacts ?? []) {
+      c.hours ??= '';
+      c.address ??= '';
+      c.icon ??= '';
+    }
   },
   // Personen ohne gewähltes Symbol: Platzhalter 🙂 ⇒ '' (zeigt den Anfangsbuchstaben auf der Personenfarbe)
   27: (db) => {
@@ -106,7 +110,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // danach erweitern sie). Der alte Standard 6–22 wird zum neuen 8–18; selbst gewählte Zeiten bleiben.
   45: (db) => {
     const c = db.settings?.calendar;
-    if (c?.dayStart === 6 && c.dayEnd === 22) { c.dayStart = 8; c.dayEnd = 18; }
+    if (c?.dayStart === 6 && c.dayEnd === 22) {
+      c.dayStart = 8;
+      c.dayEnd = 18;
+    }
   },
   // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Nichts umzustellen –
   // die höhere Version schützt den Rückweg (eine ältere Version würde die weiteren Personen still verwerfen).
@@ -137,8 +144,16 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   50: (db) => {
     for (const c of Array.isArray(db.contacts) ? db.contacts : []) {
       if (!c || typeof c !== 'object') continue;
-      c.openHours ??= []; c.phoneHours ??= []; c.website ??= '';
-      if (typeof c.phone === 'string' && typeof c.name === 'string' && c.phone.replace(/\D/g, '') === '112' && /^(Feuerwehr & Rettungsdienst|Notruf \(Feuerwehr, Rettungsdienst\))$/.test(c.name)) c.name = 'Feuerwehr & Notarzt';
+      c.openHours ??= [];
+      c.phoneHours ??= [];
+      c.website ??= '';
+      if (
+        typeof c.phone === 'string' &&
+        typeof c.name === 'string' &&
+        c.phone.replace(/\D/g, '') === '112' &&
+        /^(Feuerwehr & Rettungsdienst|Notruf \(Feuerwehr, Rettungsdienst\))$/.test(c.name)
+      )
+        c.name = 'Feuerwehr & Notarzt';
     }
   },
   // Aufgaben und Listen abschaltbar (settings.features.chores/lists, normalizeSettings, Standard an ⇒ bestehende sehen
@@ -182,7 +197,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Version schützt den Rückweg (eine ältere Version würde die Verbindung beim Speichern still verwerfen).
   60: versionOnly,
   // Sonos und Home Connect wieder entfernt (Musik = nur Radio und AirPlay): gespeicherte Verbindungen samt Tokens löschen
-  61: (db) => { delete (db as unknown as Record<string, unknown>).home; },
+  61: (db) => {
+    delete (db as unknown as Record<string, unknown>).home;
+  },
   // Apotheken-Notdienst fest unter Notfall: Wer schon Nummern hat, sieht keine Vorschläge mehr – darum einmalig eintragen
   // (wie der Vorschlag, mit Webseite der Notdienstsuche). Nicht bei leerer Liste (dort stehen die Vorschläge samt 110/112),
   // nicht doppelt (gleiche Nummer, auch nur die Handy-Kurzwahl 22833) und nicht über die Höchstzahl. Löschen bleibt möglich.
@@ -197,6 +214,10 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // Musik-Karte „Plexamp“: Verbindung db.plex (unten leer angelegt). Die höhere Version schützt den Rückweg
   // (eine ältere Version würde den Schlüssel beim Speichern still verwerfen).
   63: versionOnly,
+  // Kategorien „Verein & Freizeit“ und „Haus & Handwerk“ entfallen (Wunsch: weniger Reiter): solche Einträge stehen unter „Weitere“
+  64: (db) => {
+    for (const c of Array.isArray(db.contacts) ? db.contacts : []) if (c && (LEGACY_KINDS as unknown[]).includes(c.kind)) c.kind = 'other';
+  },
 };
 
 export function migrate(raw: Old): Db {
@@ -206,9 +227,25 @@ export function migrate(raw: Old): Db {
     db.version += 1;
   }
   // Ohne bekannte Version liefe kein Schritt – die Datei gälte dann als aktuell, obwohl ihr Aufbau unbekannt ist
-  if (db.version !== DB_VERSION) throw new Error(`Unbekannte Datenversion ${JSON.stringify(db.version ?? null)} – Datei stammt nicht aus Kompass oder ist beschädigt`);
+  if (db.version !== DB_VERSION)
+    throw new Error(`Unbekannte Datenversion ${JSON.stringify(db.version ?? null)} – Datei stammt nicht aus Kompass oder ist beschädigt`);
   // Auf aktuellen Stand bringen, was in jeder Version fehlen koennte
-  for (const k of ['members', 'users', 'sessions', 'calendars', 'accounts', 'events', 'todos', 'timetables', 'pushSubs', 'todoLog', 'rewards', 'redemptions', 'contacts'] as const) db[k] ??= [];
+  for (const k of [
+    'members',
+    'users',
+    'sessions',
+    'calendars',
+    'accounts',
+    'events',
+    'todos',
+    'timetables',
+    'pushSubs',
+    'todoLog',
+    'rewards',
+    'redemptions',
+    'contacts',
+  ] as const)
+    db[k] ??= [];
   db.holidayCache ??= null;
   db.parentPin ??= null;
   db.vapid ??= null;
@@ -221,7 +258,12 @@ export function migrate(raw: Old): Db {
   db.cookidoo ??= { link: null, items: {} };
   db.plex ??= null;
   db.users = db.users.map((u) => ({ ...u, reminders: normalizeReminders(u.reminders) }));
-  db.calendars = db.calendars.map((c) => ({ ...c, lastSync: c.lastSync ?? null, lastError: c.lastError ?? null, account: c.account ?? '' }));
+  db.calendars = db.calendars.map((c) => ({
+    ...c,
+    lastSync: c.lastSync ?? null,
+    lastError: c.lastError ?? null,
+    account: c.account ?? '',
+  }));
   db.settings = normalizeSettings(db.settings);
   return db;
 }
@@ -230,6 +272,8 @@ export function migrate(raw: Old): Db {
 export function assertNotNewer(raw: unknown) {
   const v = (raw as { version?: unknown } | null)?.version;
   if (typeof v === 'number' && v > DB_VERSION) {
-    throw new Error(`db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`);
+    throw new Error(
+      `db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`,
+    );
   }
 }

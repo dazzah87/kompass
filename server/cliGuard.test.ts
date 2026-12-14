@@ -69,3 +69,11 @@ it('falsches Passwort ⇒ klare Meldung, Ordner bleibt leer', async () => {
   expect(existsSync(join(drill, 'db.json'))).toBe(false);
   expect(existsSync(join(drill, '.lock'))).toBe(false);
 });
+
+it('reset-password: Ordner ohne Kompass-Daten (falsches DATA_DIR) ⇒ Abbruch statt leerer neuer Datenbank', async () => {
+  const dir = tmp();
+  const r = await run('cli.ts', ['nutzer1'], { DATA_DIR: dir });
+  expect(r.code).toBe(1);
+  expect(r.err).toContain('Keine Kompass-Daten');
+  expect(existsSync(join(dir, 'db.json'))).toBe(false);
+});

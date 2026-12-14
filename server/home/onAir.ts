@@ -51,7 +51,7 @@ export function onAir(
     'playlist' in s
       ? page(s.playlist).then((h) => (h ? parseNowPage(h) : NOTHING_ON_AIR), failed('Titelseite'))
       : 'live' in s
-        ? page(s.live.url).then((h) => (h ? parseLiveText(h, s.live.after) : NOTHING_ON_AIR), failed('Startseite'))
+        ? page(s.live.url).then((h) => (h ? parseLiveText(h, s.live) : NOTHING_ON_AIR), failed('Startseite'))
         : Promise.resolve(NOTHING_ON_AIR);
   const value = fromPage.then((p) => (p.title ? p : read(s.stream).then((t) => parseOnAir(t, s), failed('Titel'))));
   cache.set(s.id, { at: now, value });

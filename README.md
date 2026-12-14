@@ -130,7 +130,8 @@ cd ~/Developer/Kompass && npm run update     # Mac
 | [docs/SETUP-Linux.md](docs/SETUP-Linux.md) | Linux-Server (Debian): Dienst, Tailscale, Umzug vom Mac, Update, Sicherung |
 | [docs/SETUP-macOS.md](docs/SETUP-macOS.md) | Installation am Mac, Autostart, Fernzugriff, iPad/iPhone, Kalender verbinden |
 | [docs/SYNC.md](docs/SYNC.md) | Google/Microsoft/iCloud zum Lesen + Schreiben einrichten |
-| [docs/PRODUKT.md](docs/PRODUKT.md) | Produktregeln: Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad |
+| [docs/PRODUKT.md](docs/PRODUKT.md) | Produktregeln: Übersicht, je Bereich in `docs/produkt/` |
+| [DESIGN.md](DESIGN.md) | Erscheinungsbild: Grundsätze, wie neue Optik entsteht |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Datenmodell, Rollen, Sicherheit |
 | [docs/API.md](docs/API.md) | REST-API für Kurzbefehle und Apps |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, Prüfskript, Debuggen |

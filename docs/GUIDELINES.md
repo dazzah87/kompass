@@ -19,6 +19,11 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Datenmodell geändert ⇒ `DB_VERSION` + Schritt in `STEPS` (`server/migrations.ts`) + Test. Daten nie still verwerfen.
   Auch neue *optionale* Felder brauchen die höhere Version (Schritt `versionOnly`): Sonst lädt eine ältere Version beim Rückweg die Datei und verwirft beim Speichern, was sie nicht kennt. Keine höhere Version nötig ist nur, wenn sich am gespeicherten Aufbau nichts ändert (z. B. neue Route, neue Anzeige).
 - Externe Abrufe nur über `server/net.ts` (`request`): Timeout, Größenlimit, nur `https`, SSRF-Schutz beim Verbindungsaufbau. Zugangsdaten nie an fremde Hosts (siehe `sameSite` in `server/sync/caldav.ts`).
+- **Fremde Dienste** (Kalender, Ferien, Cookidoo, Plex, Radio – offiziell oder inoffiziell) können jederzeit ausfallen oder ihr Format ändern. Darum immer:
+  1. **Nie Daten löschen wegen einer unerwarteten Antwort.** Leere oder unbekannte Antwort ⇒ letzten guten Stand behalten und Fehler melden (Beispiele: Schulferien bleiben bei leerer Antwort, Cookidoo stoppt bei unbekanntem Eintrag, `server/sourceStatus.ts`).
+  2. **Ausfall sichtbar machen:** als Hinweis am Zahnrad mit Weg zur Behebung (`shared/problems.ts`), nicht nur im Protokoll.
+  3. **Bremsen respektieren:** bei Drosselung pausieren (`server/sync/backoff.ts`), höchstens so oft fragen, wie der Dienst erlaubt.
+  4. **Inoffizielle Anbindungen** nur, wenn es keine offizielle gibt; Passwort nie speichern (nur Sitzungs-Token, verschlüsselt), Fehler mit Klartext „Anbieter hat etwas geändert“, und in `README.md` → Datenschutz eintragen.
 
 ## Frontend
 - Daten nur über `src/hooks/` (React Query: `queries.ts`, `mutations.ts`, `live.ts`, `time.ts`) und `src/api.ts`. Optimistische Updates dort, wo Tippen sofort wirken soll (Abhaken).

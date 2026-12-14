@@ -108,7 +108,13 @@ Wann was läuft (`.github/workflows/check.yml`):
 - Ein neuer Push bricht den noch laufenden Lauf desselben PRs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
 - **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
 
-Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine. Dependabot schlägt wöchentlich Updates vor.
+Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine.
+
+## Dependabot
+
+`.github/dependabot.yml` prüft täglich um 6 Uhr (npm und GitHub Actions). Kleine Updates (Minor/Patch) kommen gesammelt in einem PR, große Versionssprünge (Major) einzeln; höchstens drei offene PRs je Bereich; neue Versionen erst nach drei Tagen (Major nach sieben). Sicherheits-Updates kommen sofort und unabhängig davon, gebündelt in einem PR (GitHub: Settings → Advanced Security → „Grouped security updates“, an; ebenso Malware-Warnungen).
+
+**Übernehmen:** Ein Dependabot-PR mit Minor/Patch-Updates wird wie jeder andere übernommen, sobald alle Prüfungen grün sind – ohne Rückfrage. Ein **Major**-PR wird vorher gelesen (Änderungshinweise des Pakets, betroffene Stellen im Code); erst danach übernehmen oder mit Begründung schließen. Rot ⇒ nicht übernehmen, Ursache klären.
 
 ## Smoke-Test
 

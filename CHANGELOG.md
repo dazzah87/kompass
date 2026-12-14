@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Apotheken-Notdienst steht jetzt fest unter Notfall:** Seit Vorschläge nur noch bei leerer Liste erscheinen, kam der neue Vorschlag bei Familien mit schon eingetragenen Nummern nie an. Beim Update trägt Kompass ihn dort einmalig ein (mit Link zur Notdienstsuche), außer er ist schon da; löschen lässt er sich wie jede Nummer. Datenstand 63.
+- **Rücksicherung üben – kein falscher Löschhinweis mehr:** Gab man beim Zurückspielen `DATA_DIR` ausdrücklich mit dem echten Datenordner an, hielt das Werkzeug das für eine Übung und schlug am Ende `rm -rf` für genau diesen Ordner vor. Jetzt gilt nur ein Ordner als Übung, der nicht der des Dienstes (`DATA_DIR` aus `.env`, sonst `./data`) ist.
 - **Bedienung im Alltag (UX-Review Dez. 2026):**
   - **Gleich lostippen:** Bei „Neuer Termin“, „Neue Aufgabe“, „Neues To-Do“ und „Nummer eintragen“ steht der Cursor sofort im Titel. Vorher lag er auf dem Schließen-Knopf, weil das Fenster den Fokus nach dem Öffnen auf den ersten Knopf setzte.
   - **Suche am iPhone:** Das Fenster passt auf den Bildschirm (der ×-Knopf war abgeschnitten) und steht oben, damit die Treffer nicht unter der Tastatur liegen.

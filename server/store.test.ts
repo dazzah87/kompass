@@ -412,7 +412,7 @@ describe('migrate v20 -> v21', () => {
     const old = { ...seed(), version: 26, contacts: [{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [] }] } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.contacts).toEqual([{ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' }]);
+    expect(db.contacts[0]).toEqual({ id: 'ct-1', kind: 'emergency', name: 'Polizei', phone: '110', note: 'x', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
   });
 
   it('v53 → 54: Nummern bekommen einen leeren ausführlichen Namen; kaputte Einträge stören nicht', () => {
@@ -486,7 +486,7 @@ describe('migrate v20 -> v21', () => {
     const ct = (id: string, name: string, phone: string) => ({ id, kind: 'emergency', name, phone, note: '', memberIds: [], hours: 'Mo 8–12', address: '', icon: '' });
     const old = { ...seed(), version: 50, contacts: [ct('a', 'Notruf (Feuerwehr, Rettungsdienst)', '112'), ct('b', 'Feuerwehr & Rettungsdienst', '112'), ct('c', 'Rettungsdienst', '112'), ct('d', 'Polizei', '110')] } as Record<string, unknown>;
     const db = migrate(old);
-    expect(db.contacts.map((c) => c.name)).toEqual(['Feuerwehr & Notarzt', 'Feuerwehr & Notarzt', 'Rettungsdienst', 'Polizei']);
+    expect(db.contacts.map((c) => c.name)).toEqual(['Feuerwehr & Notarzt', 'Feuerwehr & Notarzt', 'Rettungsdienst', 'Polizei', 'Apotheken-Notdienst']); // letzte: v62 → 63
     expect(db.contacts[0]).toMatchObject({ hours: 'Mo 8–12', openHours: [], phoneHours: [], website: '', fullName: '' });
   });
 
@@ -634,6 +634,21 @@ describe('Migrationsschritte', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.sessions).toEqual([session]);
     expect(db.sessions[0]!.app).toBeUndefined();
+  });
+
+  it('v62 → 63: Apotheken-Notdienst kommt fest unter Notfall – nur bei schon eingetragenen Nummern, nie doppelt', () => {
+    const ct = (phone: string) => ({ id: `ct-${phone}`, kind: 'emergency', name: 'X', phone, note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' });
+    const db = migrate({ ...seed(), version: 62, contacts: [ct('110'), ct('112')] });
+    expect(db.version).toBe(DB_VERSION);
+    const apo = db.contacts.find((c) => c.name === 'Apotheken-Notdienst')!;
+    expect(apo).toMatchObject({ kind: 'emergency', phone: '0800 00 22833', website: 'https://www.aponet.de/notdienstsuche' });
+    expect(apo.id).toMatch(/^ct-\w+$/);
+    expect(db.contacts).toHaveLength(3);
+    // Gegenproben: leere Liste (dort stehen die Vorschläge), schon eingetragen (auch nur die Kurzwahl), volle Liste
+    expect(migrate({ ...seed(), version: 62, contacts: [] }).contacts).toEqual([]);
+    expect(migrate({ ...seed(), version: 62, contacts: [ct('22 833')] }).contacts).toHaveLength(1);
+    expect(migrate({ ...seed(), version: 62, contacts: [ct('0800 0022833')] }).contacts).toHaveLength(1);
+    expect(migrate({ ...seed(), version: 62, contacts: Array.from({ length: 60 }, (_, i) => ct(`11${i}`)) }).contacts).toHaveLength(60);
   });
 
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {

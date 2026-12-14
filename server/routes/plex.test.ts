@@ -67,9 +67,18 @@ describe('API: Plexamp-Karte', () => {
     await t.call('POST', '/plex/connect', { cookie: admin, body: { url: URL_, token: TOKEN } });
     resetPlex();
     const before = seen.length;
-    await t.call('GET', '/home/plex', { cookie: admin });
+    await Promise.all([t.call('GET', '/home/plex', { cookie: admin }), t.call('GET', '/home/plex', { cookie: admin })]); // gleichzeitig
     await t.call('GET', '/home/plex', { cookie: admin });
     expect(seen.length - before).toBe(1);
+    // Cover: einmal bei Plex umgerechnet, danach aus dem Speicher
+    await t.call('GET', '/home/plex/cover/c42', { cookie: admin });
+    await t.call('GET', '/home/plex/cover/c42', { cookie: admin });
+    expect(seen.filter((s) => s.url.includes('/photo/'))).toHaveLength(1);
+    // Riesige Antwort ohne Längenangabe ⇒ abgebrochen, verständlicher Fehler
+    resetPlex();
+    const huge = new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(64 * 1024)); } });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(huge, { status: 200 })));
+    expect((await t.call('GET', '/home/plex', { cookie: admin })).json.error).toBe('Antwort vom Plex-Server zu groß');
     resetPlex();
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
     expect((await t.call('GET', '/home/plex', { cookie: admin })).json).toEqual({ configured: true, now: [], error: 'Plex-Server nicht erreichbar' });

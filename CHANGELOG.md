@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **94,3 rs2: Lied statt Slogan:** rs2 schickt im Stream nur „Berlins beste Musik“. Kompass liest Interpret und Titel jetzt von der Startseite des Senders; der Slogan erscheint nicht mehr als Titel.
 - **Musik: „Kurz gemeldet“ läuft mit und nur im Reiter Radio:** Eine Liste, die neueste Meldung oben, höchstens 20 – ältere fallen heraus. Meldungen zum Thema im Radio tragen „Gerade im Radio“ bzw. später „Im Radio um …“. Bei Alben, Interpreten und der Plex-Suche ist die Karte weg.
 - **Radio: Interpret und Titel öfter sichtbar:** Viele Sender schicken am Anfang des Streams leere Angaben und den Titel erst Sekunden später – Kompass hat bisher nach der ersten leeren Angabe aufgegeben. Die Titelseite von radioeins folgt jetzt auch Weiterleitungen.
 - **iPhone: Kalender-Kopfzeile in einer Zeile:** Zeitraum, Pfeile, Personen und Suche stehen nebeneinander; der erste Termin rückt rund 85 Pixel höher. Der Zeitraum ist zugleich der Knopf für die Ansicht (Tag, Woche, 2 Wochen, Monat) und „Heute“ – er leuchtet in Messing, wenn man woanders hingeblättert hat. Die Personen-Auswahl öffnet sich hinter einem Knopf. Die Uhrzeit steht am iPhone ohnehin in der Statusleiste.

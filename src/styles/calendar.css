@@ -194,7 +194,7 @@
 .form-box { background: var(--soft); }
 @media (max-width: 760px) { .toast { bottom: calc(150px + env(safe-area-inset-bottom)); } .ag-time { width: 56px; } }
 .targets { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.targets .chip-btn { height: 44px; border-radius: var(--radius-lg); display: inline-flex; align-items: center; gap: var(--space-sm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.targets .chip-btn { height: 44px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: var(--space-sm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-time > small:only-child { font-size: var(--fs-xs); font-weight: var(--fw-bold); opacity: .8; }
 .ag-who { display: inline-flex; align-items: center; gap: var(--space-xs); }
 /* Namen im farbigen Termin: Terminschrift statt Grau – Grau wäre auf den Personenfarben zu blass */
@@ -305,6 +305,6 @@
 .tg-earlier { position: sticky; top: 0; height: 0; z-index: 6; display: flex; justify-content: center; }
 .tg-earlier button {
   display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; margin-top: var(--space-xs); padding: 0 var(--space-lg);
-  border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--app); color: var(--text);
+  border: 1px solid var(--line-2); border-radius: var(--radius-pill); background: var(--app); color: var(--text);
   font-size: var(--fs-sm); font-weight: var(--fw-semibold); box-shadow: var(--shadow-sm); cursor: pointer;
 }

@@ -7,7 +7,7 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - **Klein und fokussiert**: eine Datei, eine Aufgabe; Richtwert < 150 Zeilen (sonst aufteilen, Re-Exporte für stabile Importe).
 - **Reine Funktionen** für Logik (Datum, Layout, Validierung, Parsing) in `shared/` oder `src/lib/`, jeweils mit Test.
 - **Benennung**: Code auf Englisch, UI-Texte und Kommentare auf Deutsch. Kommentare erklären das *Warum*.
-- Formatierung: 2 Leerzeichen, einfache Anführungszeichen, Semikolons, max. 140 Zeichen pro Zeile (`.editorconfig`).
+- Formatierung: Prettier (`.prettierrc.json`: 140 Zeichen, einfache Anführungszeichen, Semikolons). Eingeführt schrittweise: `npm run check` prüft nur Dateien, die gegenüber `main` neu oder geändert sind; `npm run format` formatiert sie. Wer eine Datei anfasst, formatiert sie also einmal ganz – am besten als eigener Commit vor der eigentlichen Änderung.
 
 ## Server
 - Jede Eingabe prüfen – zweistufig:

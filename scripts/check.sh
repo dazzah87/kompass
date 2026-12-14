@@ -6,6 +6,7 @@ step() { printf '\n\033[1;34m▶ %s\033[0m\n' "$1"; }
 step "Typen (tsc)";        npx tsc --noEmit
 # Server und shared/ zusätzlich wie Node sie sieht: ohne DOM, relative Importe mit .ts (tsconfig.server.json)
 step "Typen Server";       npx tsc -p tsconfig.server.json
+step "Formatierung (geänderte Dateien)"; bash scripts/format.sh
 step "Lint (eslint)";      npx eslint . --max-warnings=0
 step "Tests + Abdeckung";  npx vitest run --coverage
 step "Build (vite)";       npx vite build --logLevel warn

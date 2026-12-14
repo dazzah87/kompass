@@ -56,7 +56,8 @@
     "service:remove": "bash scripts/service.sh remove",
     "test:coverage": "vitest run --coverage",
     "update": "bash scripts/update.sh",
-    "icons": "node scripts/icons.ts"
+    "icons": "node scripts/icons.ts",
+    "format": "bash scripts/format.sh --write"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -78,6 +79,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "lucide-react": "^1.88.0",
+    "prettier": "^3.8.1",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -5,7 +5,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` – vor Änderungen in diesen Bereichen lesen.
 
 ## Befehle
-- `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
+- `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → Formatierung geänderter Dateien (`npm run format`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
@@ -70,7 +70,7 @@ Mehr nur bei Bedarf: `docs/ARCHITECTURE.md`, `docs/GUIDELINES.md`, `docs/API.md`
 2. Server prüft jede Eingabe (`json(…)`/`query(…)` aus `server/validate.ts`) und Rolle (`manage`/`adminOnly`); jede Änderung ruft `save('<topic>')` (Live-Sync).
 3. Geheimnisse (Feed-URLs, Hashes, Tokens) nie in Antworten.
 4. Datenmodell geändert ⇒ `DB_VERSION`++, Schritt in `STEPS`, Test in `server/store.test.ts`.
-5. Dateien < ~150 Zeilen, Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
+5. Dateien < ~150 Zeilen (formatiert < ~200; Formatierung schrittweise, `npm run format` für geänderte Dateien), Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
 6. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen mit „Rückgängig“ statt Rückfrage.
 7. Keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
 8. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`build:`.

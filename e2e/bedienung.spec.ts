@@ -7,7 +7,7 @@ freshData();
 test.describe('Bedienung im Alltag', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Neuer Termin und neue Aufgabe: Cursor steht gleich im Titel', async ({ page }) => {
+  test('Neuer Termin und neue Aufgabe: Cursor steht gleich im Titel', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/');
     await page.getByRole('button', { name: 'Neu' }).click();
@@ -70,7 +70,7 @@ test.describe('Bedienung im Alltag', () => {
     await expect(sw).toBeVisible();
   });
 
-  test('iPhone: Suche passt auf den Bildschirm und steht oben', async ({ page }) => {
+  test('iPhone: Suche passt auf den Bildschirm und steht oben', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/');
     await page.getByRole('button', { name: 'Suche' }).first().click();

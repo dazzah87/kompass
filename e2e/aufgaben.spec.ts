@@ -71,7 +71,7 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/todo-mehrere-ipad.png' });
   });
 
-  test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', async ({ page }) => {
+  test('Aufgaben am iPad: alle Spalten sichtbar, ohne seitliches Scrollen', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     const board = page.locator('.board');
@@ -85,57 +85,59 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/aufgaben-spalten-ipad.png' });
   });
 
-  test('Aufgaben am iPad: „+ Aufgabe“ und „Vorlagen“ in einer Zeile; lange Spalte blendet unten aus, bis man hinunterscrollt', async ({
-    page,
-  }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/chores');
-    const col = page.locator('.board > .card').first();
-    const add = col.locator('.col-foot .add-todo');
-    const tpl = col.getByRole('button', { name: 'Vorlagen' }); // nur Symbol, Name bleibt für VoiceOver
-    await expect(tpl).toBeVisible();
-    const [a, t] = [(await add.boundingBox())!, (await tpl.boundingBox())!];
-    expect(Math.abs(a.y - t.y)).toBeLessThan(2);
-    expect(t.width).toBeGreaterThanOrEqual(44);
-    const scroll = col.locator('.scroll');
-    await expect(scroll).not.toHaveClass(/sh-down/);
-    const ids = await page.evaluate(async () => {
-      const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string }[];
-      const out: string[] = [];
-      for (let i = 1; i <= 10; i++) {
-        const r = await fetch('/api/todos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: `Lange Spalte ${i}`, list: 'chores', memberId: ms[0]!.id, repeat: 'none' }),
-        });
-        out.push((await r.json()).id as string);
-      }
-      return out;
-    });
-    await expect(scroll).toHaveClass(/sh-down/);
-    // kleiner Pfeil unten in der Spalte: nur Zeichen, Tippen geht durch (Spalte bleibt bedienbar)
-    const mark = page.locator('.sh-mark');
-    await expect(mark).toHaveCount(1);
-    expect(await mark.evaluate((m) => getComputedStyle(m).pointerEvents)).toBe('none');
-    expect(
-      await mark.evaluate(
-        (m, s) => {
-          const a = m.getBoundingClientRect();
-          const b = s!.getBoundingClientRect();
-          return a.top > b.top && a.bottom <= b.bottom + 1;
-        },
-        await scroll.elementHandle(),
-      ),
-    ).toBe(true);
-    await page.screenshot({ path: 'test-results/aufgaben-lange-spalte-ipad.png' });
-    await scroll.evaluate((el) => {
-      el.scrollTop = el.scrollHeight;
-    });
-    await expect(scroll).not.toHaveClass(/sh-down/);
-    await expect(scroll).toHaveClass(/sh-up/); // nach dem Hinunterscrollen blendet oben aus
-    await expect(mark).toHaveCount(0);
-    await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/todos/${id}`, { method: 'DELETE' }))), ids);
-  });
+  test(
+    'Aufgaben am iPad: „+ Aufgabe“ und „Vorlagen“ in einer Zeile; lange Spalte blendet unten aus, bis man hinunterscrollt',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/chores');
+      const col = page.locator('.board > .card').first();
+      const add = col.locator('.col-foot .add-todo');
+      const tpl = col.getByRole('button', { name: 'Vorlagen' }); // nur Symbol, Name bleibt für VoiceOver
+      await expect(tpl).toBeVisible();
+      const [a, t] = [(await add.boundingBox())!, (await tpl.boundingBox())!];
+      expect(Math.abs(a.y - t.y)).toBeLessThan(2);
+      expect(t.width).toBeGreaterThanOrEqual(44);
+      const scroll = col.locator('.scroll');
+      await expect(scroll).not.toHaveClass(/sh-down/);
+      const ids = await page.evaluate(async () => {
+        const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string }[];
+        const out: string[] = [];
+        for (let i = 1; i <= 10; i++) {
+          const r = await fetch('/api/todos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: `Lange Spalte ${i}`, list: 'chores', memberId: ms[0]!.id, repeat: 'none' }),
+          });
+          out.push((await r.json()).id as string);
+        }
+        return out;
+      });
+      await expect(scroll).toHaveClass(/sh-down/);
+      // kleiner Pfeil unten in der Spalte: nur Zeichen, Tippen geht durch (Spalte bleibt bedienbar)
+      const mark = page.locator('.sh-mark');
+      await expect(mark).toHaveCount(1);
+      expect(await mark.evaluate((m) => getComputedStyle(m).pointerEvents)).toBe('none');
+      expect(
+        await mark.evaluate(
+          (m, s) => {
+            const a = m.getBoundingClientRect();
+            const b = s!.getBoundingClientRect();
+            return a.top > b.top && a.bottom <= b.bottom + 1;
+          },
+          await scroll.elementHandle(),
+        ),
+      ).toBe(true);
+      await page.screenshot({ path: 'test-results/aufgaben-lange-spalte-ipad.png' });
+      await scroll.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await expect(scroll).not.toHaveClass(/sh-down/);
+      await expect(scroll).toHaveClass(/sh-up/); // nach dem Hinunterscrollen blendet oben aus
+      await expect(mark).toHaveCount(0);
+      await page.evaluate((list) => Promise.all(list.map((id) => fetch(`/api/todos/${id}`, { method: 'DELETE' }))), ids);
+    },
+  );
 
   test('Aufgaben aufgeräumt: kein Mülleimer je Zeile, „Mein Tag“ mit Text und Namen, „+ Aufgabe“ legt für die Spalte an', async ({
     page,
@@ -160,43 +162,47 @@ test.describe('Aufgaben & Listen', () => {
     await expect(kidCol.locator('.item', { hasText: 'Plus-Test' })).toBeVisible();
   });
 
-  test('Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.addInitScript(() => {
-      const w = window as unknown as { said: string[] };
-      w.said = [];
-      document.ariaNotify = (t: string) => {
-        w.said.push(t);
-      };
-    });
-    await page.goto('/#/chores');
-    await page.evaluate(() =>
-      fetch('/api/todos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }),
-      }),
-    );
-    await page.reload();
-    const row = page.locator('.item', { hasText: 'Undo-Test' });
-    await row.getByRole('button', { name: 'Erledigt' }).click();
-    await expect(row).toHaveClass(/done/);
-    await swipeLeft(page, row); // nach links wischen = löschen
-    await expect(row).toHaveCount(0);
-    // VoiceOver: Meldung samt „Rückgängig“ wird über ariaNotify angesagt (nicht über eine erst entstehende Live-Region)
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { said?: string[] }).said ?? []))
-      .toContainEqual(expect.stringMatching(/Undo-Test.*gelöscht\. Rückgängig möglich\./));
-    await page.getByRole('button', { name: 'Rückgängig' }).click();
-    await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
-    const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
-    // auch im Bearbeiten-Fenster: „Löschen“
-    await row.getByRole('button', { name: '„Undo-Test“ bearbeiten' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
-    expect((await gone).ok()).toBe(true);
-    await page.reload();
-    await expect(page.locator('.item', { hasText: 'Undo-Test' })).toHaveCount(0);
-  });
+  test(
+    'Rückgängig: Aufgabe kommt mit Erledigt-Status zurück; ohne Rückgängig wird nach 6 s gelöscht',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await page.addInitScript(() => {
+        const w = window as unknown as { said: string[] };
+        w.said = [];
+        document.ariaNotify = (t: string) => {
+          w.said.push(t);
+        };
+      });
+      await page.goto('/#/chores');
+      await page.evaluate(() =>
+        fetch('/api/todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Undo-Test', list: 'chores', memberId: null, repeat: 'none' }),
+        }),
+      );
+      await page.reload();
+      const row = page.locator('.item', { hasText: 'Undo-Test' });
+      await row.getByRole('button', { name: 'Erledigt' }).click();
+      await expect(row).toHaveClass(/done/);
+      await swipeLeft(page, row); // nach links wischen = löschen
+      await expect(row).toHaveCount(0);
+      // VoiceOver: Meldung samt „Rückgängig“ wird über ariaNotify angesagt (nicht über eine erst entstehende Live-Region)
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { said?: string[] }).said ?? []))
+        .toContainEqual(expect.stringMatching(/Undo-Test.*gelöscht\. Rückgängig möglich\./));
+      await page.getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(row).toHaveClass(/done/); // gleicher Eintrag, nicht neu angelegt
+      const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'), { timeout: 10_000 });
+      // auch im Bearbeiten-Fenster: „Löschen“
+      await row.getByRole('button', { name: '„Undo-Test“ bearbeiten' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Löschen' }).click();
+      expect((await gone).ok()).toBe(true);
+      await page.reload();
+      await expect(page.locator('.item', { hasText: 'Undo-Test' })).toHaveCount(0);
+    },
+  );
 
   test('Aufgabe antippen ⇒ bearbeiten; wöchentliche Erinnerung mit Wochentag und Uhrzeit', async ({ page }) => {
     await page.setViewportSize(IPHONE);
@@ -221,7 +227,7 @@ test.describe('Aufgaben & Listen', () => {
     await expect(page.locator('.item', { hasText: 'Tonne raus' }).first()).toContainText('Di 19:30');
   });
 
-  test('Aufgaben am iPhone: Einträge sichtbar, Spalten überlappen nicht', async ({ page }) => {
+  test('Aufgaben am iPhone: Einträge sichtbar, Spalten überlappen nicht', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/chores');
     await expect(page.locator('.board .item').first()).toBeVisible();
@@ -237,7 +243,7 @@ test.describe('Aufgaben & Listen', () => {
     await page.screenshot({ path: 'test-results/aufgaben-iphone.png' });
   });
 
-  test('„Mein Tag“ fürs Kind: Bildkarten abhaken gibt Sterne', async ({ page }) => {
+  test('„Mein Tag“ fürs Kind: Bildkarten abhaken gibt Sterne', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     const kidCol = page.locator('.board > .card', { has: page.getByRole('button', { name: 'Mein Tag' }) }).first();

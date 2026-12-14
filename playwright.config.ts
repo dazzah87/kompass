@@ -12,10 +12,14 @@ const ENGINE = process.env.E2E_CHROMIUM ? 'lokal' : 'ci';
 /** Bildvergleich (e2e/visual.spec.ts) ist ausgelagert: nicht Teil von `npm run e2e` und der Prüfungen,
  *  nur auf Wunsch über `npm run e2e:bildvergleich` bzw. den Ablauf „Bildvergleich (freiwillig)“. */
 const BILDVERGLEICH = !!process.env.E2E_BILDVERGLEICH;
+/** Safaris Technik (WebKit): nur die mit `@safari` markierten Tests, als eigener Lauf (`npm run e2e:safari`).
+ *  Playwrights WebKit ist neuer als Safari 16 – fehlende Funktionen des alten iPads prüft e2e/altes-safari.spec.ts. */
+const WEBKIT = !!process.env.E2E_WEBKIT;
 
 export default defineConfig({
   testDir: 'e2e',
   testIgnore: BILDVERGLEICH ? [] : ['**/visual.spec.ts'],
+  grep: WEBKIT ? /@safari/ : undefined,
   globalSetup: './e2e/setup.ts',
   snapshotPathTemplate: `{testDir}/{testFileName}-snapshots/{arg}-${ENGINE}{ext}`,
   fullyParallel: false,
@@ -24,11 +28,12 @@ export default defineConfig({
   // In GitHub zusätzlich ein Bericht, aus dem scripts/flaky.ts die erst im zweiten Anlauf bestandenen Tests meldet
   reporter: process.env.CI ? [['github'], ['json', { outputFile: 'playwright-ergebnis.json' }]] : 'list',
   use: {
+    browserName: WEBKIT ? 'webkit' : 'chromium',
     baseURL: `http://localhost:${E2E_PORT}`,
     locale: 'de-DE',
     timezoneId: E2E_ZONE,
     screenshot: 'only-on-failure',
     // Nur fuer Umgebungen mit vorinstalliertem Chromium (z. B. ohne Download-Zugang)
-    launchOptions: process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {},
+    launchOptions: process.env.E2E_CHROMIUM && !WEBKIT ? { executablePath: process.env.E2E_CHROMIUM } : {},
   },
 });

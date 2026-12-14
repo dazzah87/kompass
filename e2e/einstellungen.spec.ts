@@ -29,7 +29,7 @@ freshData();
 test.describe('Einstellungen', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Zahnrad: erstes Tippen öffnet die Einstellungen, zweites führt zurück', async ({ page }) => {
+  test('Zahnrad: erstes Tippen öffnet die Einstellungen, zweites führt zurück', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     const gear = page.locator('.hdr-right button[aria-label^="Einstellungen"]');
@@ -55,29 +55,33 @@ test.describe('Einstellungen', () => {
     expect(Math.round(box!.y + box!.height)).toBe(IPAD.height);
   });
 
-  test('Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche und Termin-Fenster mittig', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/settings');
-    const pane = await page.locator('.pane').boundingBox();
-    expect(Math.round(pane!.y + pane!.height)).toBe(IPAD.height);
-    await page.getByRole('button', { name: 'Suche' }).click();
-    const search = page.getByRole('dialog', { name: 'Suche' }).locator('.modal');
-    await search.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-    const box = await search.boundingBox();
-    const mid = box!.y + box!.height / 2;
-    expect(Math.abs(mid - IPAD.height / 2)).toBeLessThan(4);
-    await page.keyboard.press('Escape');
-    // auch das Termin-Fenster steht mittig (alle Fenster wie die Suche)
-    await page.goto('/#/calendar');
-    await page.getByRole('button', { name: 'Neu', exact: true }).click();
-    await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
-    const modal = page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal');
-    // Einblenden (@starting-style: kommt 12 px von unten) erst abwarten – gemessen wird die Ruhelage
-    await modal.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-    const ev = await modal.boundingBox();
-    if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);
-    else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)
-  });
+  test(
+    'Einstellungen scrollen bis an den unteren Rand (kein leerer Streifen); Suche und Termin-Fenster mittig',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/settings');
+      const pane = await page.locator('.pane').boundingBox();
+      expect(Math.round(pane!.y + pane!.height)).toBe(IPAD.height);
+      await page.getByRole('button', { name: 'Suche' }).click();
+      const search = page.getByRole('dialog', { name: 'Suche' }).locator('.modal');
+      await search.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const box = await search.boundingBox();
+      const mid = box!.y + box!.height / 2;
+      expect(Math.abs(mid - IPAD.height / 2)).toBeLessThan(4);
+      await page.keyboard.press('Escape');
+      // auch das Termin-Fenster steht mittig (alle Fenster wie die Suche)
+      await page.goto('/#/calendar');
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
+      const modal = page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal');
+      // Einblenden (@starting-style: kommt 12 px von unten) erst abwarten – gemessen wird die Ruhelage
+      await modal.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const ev = await modal.boundingBox();
+      if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);
+      else expect(ev!.y).toBeGreaterThanOrEqual(0); // höher als der Bildschirm: beginnt oben (safe center)
+    },
+  );
 
   test('Einstellungen: Reiter alphabetisch, je ein Wort; Kalender-Konten unter „Familie“, Anzeige/Feiertage unter „Kalender“', async ({
     page,

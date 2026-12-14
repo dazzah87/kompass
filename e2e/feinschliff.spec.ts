@@ -9,7 +9,7 @@ test.beforeEach(async () => {
 test.describe('Feinschliff', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Woche: „↑ N früher“, wenn Termine oben verborgen sind; Antippen scrollt nach oben', async ({ page }) => {
+  test('Woche: „↑ N früher“, wenn Termine oben verborgen sind; Antippen scrollt nach oben', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await addEventToday(page, 'Frühsport', 5, 0, 45);
@@ -57,34 +57,38 @@ test.describe('Feinschliff', () => {
     await expect(head).toBeVisible();
   });
 
-  test('iPhone: Kalender-Kopfzeile in einer Zeile; „Heute“ im Ansicht-Menü, Personen hinter einem Knopf', async ({ page }) => {
-    await page.setViewportSize(IPHONE);
-    await page.goto('/#/calendar');
-    const period = page.getByRole('button', { name: /Ansicht wählen/ });
-    const row = [
-      period,
-      page.getByRole('button', { name: 'Zurück' }),
-      page.getByRole('button', { name: 'Weiter', exact: true }),
-      page.getByRole('button', { name: 'Personen' }),
-      page.getByRole('button', { name: 'Suche' }),
-    ];
-    const tops = await Promise.all(row.map(async (l) => Math.round((await l.boundingBox())!.y)));
-    expect(new Set(tops).size, 'alle in einer Zeile').toBe(1);
-    expect(tops[0]!, 'ganz oben, ohne Uhrzeile darüber').toBeLessThan(40);
-    // Titel bleibt für VoiceOver
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Kalender');
-    // Weiterblättern ⇒ Zeitraum in Messing; „Heute“ im Menü führt zurück
-    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-    await expect(period).toHaveClass(/\bhl\b/);
-    await period.click();
-    await page.locator('.popover').getByRole('button', { name: 'Heute' }).click();
-    await expect(period).not.toHaveClass(/\bhl\b/);
-    // Personen: Filter im Menü, Knopf zeigt „gefiltert“
-    await page.getByRole('button', { name: 'Personen' }).click();
-    await page.locator('.popover').getByRole('button', { name: 'Nutzer 1' }).click();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Personen – gefiltert' })).toBeVisible();
-  });
+  test(
+    'iPhone: Kalender-Kopfzeile in einer Zeile; „Heute“ im Ansicht-Menü, Personen hinter einem Knopf',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPHONE);
+      await page.goto('/#/calendar');
+      const period = page.getByRole('button', { name: /Ansicht wählen/ });
+      const row = [
+        period,
+        page.getByRole('button', { name: 'Zurück' }),
+        page.getByRole('button', { name: 'Weiter', exact: true }),
+        page.getByRole('button', { name: 'Personen' }),
+        page.getByRole('button', { name: 'Suche' }),
+      ];
+      const tops = await Promise.all(row.map(async (l) => Math.round((await l.boundingBox())!.y)));
+      expect(new Set(tops).size, 'alle in einer Zeile').toBe(1);
+      expect(tops[0]!, 'ganz oben, ohne Uhrzeile darüber').toBeLessThan(40);
+      // Titel bleibt für VoiceOver
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Kalender');
+      // Weiterblättern ⇒ Zeitraum in Messing; „Heute“ im Menü führt zurück
+      await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+      await expect(period).toHaveClass(/\bhl\b/);
+      await period.click();
+      await page.locator('.popover').getByRole('button', { name: 'Heute' }).click();
+      await expect(period).not.toHaveClass(/\bhl\b/);
+      // Personen: Filter im Menü, Knopf zeigt „gefiltert“
+      await page.getByRole('button', { name: 'Personen' }).click();
+      await page.locator('.popover').getByRole('button', { name: 'Nutzer 1' }).click();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Personen – gefiltert' })).toBeVisible();
+    },
+  );
 
   test('iPhone: Nummern-Vorschlag bricht nie mitten in der Nummer um', async ({ page }) => {
     await page.setViewportSize(IPHONE);

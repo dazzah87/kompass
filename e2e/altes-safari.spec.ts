@@ -7,18 +7,27 @@ const fake = () => {
   const days = [0, 1, 2, 3, 4, 5].map((i) => new Date(Date.now() + i * 864e5).toISOString().slice(0, 10));
   return {
     current: { temperature_2m: 7.2, apparent_temperature: 4, weather_code: 3, is_day: 1, wind_speed_10m: 12 },
-    daily: { time: days, weather_code: days.map(() => 61), temperature_2m_max: days.map(() => 8), temperature_2m_min: days.map(() => 2),
-      precipitation_probability_max: days.map(() => 40), sunrise: days.map((d) => `${d}T07:50`), sunset: days.map((d) => `${d}T16:20`) },
+    daily: {
+      time: days,
+      weather_code: days.map(() => 61),
+      temperature_2m_max: days.map(() => 8),
+      temperature_2m_min: days.map(() => 2),
+      precipitation_probability_max: days.map(() => 40),
+      sunrise: days.map((d) => `${d}T07:50`),
+      sunset: days.map((d) => `${d}T16:20`),
+    },
   };
 };
 
 test.describe('Altes Safari ohne popover', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Wetter klappt auf statt abzustürzen; Tippen daneben schließt', async ({ page }) => {
+  test('Wetter klappt auf statt abzustürzen; Tippen daneben schließt', { tag: '@safari' }, async ({ page }) => {
     await page.addInitScript(() => {
       const p = HTMLElement.prototype as Partial<HTMLElement>;
-      delete p.showPopover; delete p.hidePopover; delete p.togglePopover;
+      delete p.showPopover;
+      delete p.hidePopover;
+      delete p.togglePopover;
     });
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
@@ -36,7 +45,8 @@ test.describe('Altes Safari ohne popover', () => {
     await expect(pop).toContainText('Bedeckt');
     await expect(page.getByText('Hier hat etwas nicht geklappt')).toHaveCount(0);
     // unter dem Knopf, ganz im Bild
-    const c = (await chip.boundingBox())!, b = (await pop.boundingBox())!;
+    const c = (await chip.boundingBox())!,
+      b = (await pop.boundingBox())!;
     expect(b.y).toBeGreaterThan(c.y + c.height);
     expect(b.x + b.width).toBeLessThanOrEqual(IPAD.width);
     await page.screenshot({ path: 'test-results/altes-safari-wetter-ipad.png' });
@@ -53,7 +63,7 @@ test.describe('Altes Safari ohne popover', () => {
 test.describe('Menü-Knöpfe mit natürlichem popover', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Nochmal auf den Knopf tippen klappt Wetter und „Neu“ wieder zu', async ({ page }) => {
+  test('Nochmal auf den Knopf tippen klappt Wetter und „Neu“ wieder zu', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Funktionen' }).click();

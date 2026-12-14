@@ -1,7 +1,7 @@
 // Bereich „Musik“ mit Plex: ein Player (Bühne links, Regal rechts; iPhone Leiste unten). Plex ist hier simuliert (die
 // Testumgebung hat keinen Plex-Server, die Antworten des Kompass-Rechners kommen aus page.route); Ton „läuft“ ohne Netz.
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, expectWheelScrolls } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -84,47 +84,58 @@ test.describe('Musik mit Plex', () => {
     await expect(page.getByRole('searchbox')).toHaveCount(0);
   });
 
-  test('iPad: Album öffnen, Titel antippen ⇒ Bühne zeigt Titel und Quelle, nicht spielbares Format wird übersprungen; Radio beendet Plex', async ({
-    page,
-  }) => {
-    const sorts = await simulate(page);
+  test(
+    'iPad: Album öffnen, Titel antippen ⇒ Bühne zeigt Titel und Quelle, nicht spielbares Format wird übersprungen; Radio beendet Plex',
+    { tag: '@safari' },
+    async ({ page }) => {
+      const sorts = await simulate(page);
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/home');
+      const stage = page.getByRole('region', { name: 'Läuft gerade' });
+      // nur Radio, Alben, Interpreten – keine Wiedergabelisten
+      await expect(page.getByRole('tablist', { name: 'Quelle' }).getByRole('tab')).toHaveText(['Radio', 'Alben', 'Interpreten']);
+      // Radio steht sofort, die Alben lädt das Regal schon im Hintergrund (ohne Tipp auf den Reiter)
+      await expect.poll(() => sorts).toEqual(['new']);
+      await page.getByRole('tab', { name: 'Alben' }).click();
+      await expect(page.locator('.plex-tile')).toHaveCount(24);
+      // Alben zuerst „Neueste“, A–Z auf Wunsch
+      await expect(page.getByRole('button', { name: 'Neueste' })).toHaveAttribute('aria-pressed', 'true');
+      expect(sorts).toEqual(['new']);
+      // mindestens 12 Cover ganz sichtbar, ohne zu scrollen
+      const body = (await page.locator('.shelf-body').boundingBox())!;
+      const arts = await page
+        .locator('.plex-tile .plex-art')
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+      expect(arts.filter((r) => r.top >= body.y && r.bottom <= body.y + body.height).length).toBeGreaterThanOrEqual(12);
+      const long = page.locator('.plex-tile b').first();
+      expect(await long.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true); // gekürzt, nicht übergelaufen
+      await page.locator('.plex-tile').first().click();
+      await expect(page.getByRole('button', { name: /Lied 2/ })).toBeDisabled();
+      await page.getByRole('button', { name: /Lied 1/ }).click();
+      await expect(stage.locator('.home-now b')).toHaveText('Lied 1');
+      await expect(stage.locator('.stage-src')).toHaveText('Plex');
+      await expect(stage.locator('.home-onair')).toHaveText('Band 1 · Album 1');
+      await stage.getByRole('button', { name: 'Nächster Titel' }).click();
+      await expect(stage.locator('.home-now b')).toHaveText('Lied 3');
+      await expect(page.getByRole('button', { name: /Lied 3/ })).toHaveAttribute('aria-current', 'true');
+      await page.getByRole('button', { name: 'Alben' }).click(); // zurück
+      await page.getByRole('button', { name: 'A–Z' }).click();
+      await expect.poll(() => sorts.at(-1)).toBe('title');
+      await page.getByRole('tab', { name: 'Radio' }).click();
+      await page.getByRole('button', { name: 'radioeins' }).click();
+      await expect(stage.locator('.home-now b')).toHaveText('radioeins');
+      await expect(stage.locator('.stage-src')).toHaveText('Radio');
+      await expect(stage.getByRole('button', { name: 'Nächster Sender' })).toBeEnabled();
+    },
+  );
+
+  test('Mausrad über einem Cover scrollt das Regal', { tag: '@safari' }, async ({ page }) => {
+    await simulate(page);
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
-    const stage = page.getByRole('region', { name: 'Läuft gerade' });
-    // nur Radio, Alben, Interpreten – keine Wiedergabelisten
-    await expect(page.getByRole('tablist', { name: 'Quelle' }).getByRole('tab')).toHaveText(['Radio', 'Alben', 'Interpreten']);
-    // Radio steht sofort, die Alben lädt das Regal schon im Hintergrund (ohne Tipp auf den Reiter)
-    await expect.poll(() => sorts).toEqual(['new']);
     await page.getByRole('tab', { name: 'Alben' }).click();
     await expect(page.locator('.plex-tile')).toHaveCount(24);
-    // Alben zuerst „Neueste“, A–Z auf Wunsch
-    await expect(page.getByRole('button', { name: 'Neueste' })).toHaveAttribute('aria-pressed', 'true');
-    expect(sorts).toEqual(['new']);
-    // mindestens 12 Cover ganz sichtbar, ohne zu scrollen
-    const body = (await page.locator('.shelf-body').boundingBox())!;
-    const arts = await page
-      .locator('.plex-tile .plex-art')
-      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
-    expect(arts.filter((r) => r.top >= body.y && r.bottom <= body.y + body.height).length).toBeGreaterThanOrEqual(12);
-    const long = page.locator('.plex-tile b').first();
-    expect(await long.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true); // gekürzt, nicht übergelaufen
-    await page.locator('.plex-tile').first().click();
-    await expect(page.getByRole('button', { name: /Lied 2/ })).toBeDisabled();
-    await page.getByRole('button', { name: /Lied 1/ }).click();
-    await expect(stage.locator('.home-now b')).toHaveText('Lied 1');
-    await expect(stage.locator('.stage-src')).toHaveText('Plex');
-    await expect(stage.locator('.home-onair')).toHaveText('Band 1 · Album 1');
-    await stage.getByRole('button', { name: 'Nächster Titel' }).click();
-    await expect(stage.locator('.home-now b')).toHaveText('Lied 3');
-    await expect(page.getByRole('button', { name: /Lied 3/ })).toHaveAttribute('aria-current', 'true');
-    await page.getByRole('button', { name: 'Alben' }).click(); // zurück
-    await page.getByRole('button', { name: 'A–Z' }).click();
-    await expect.poll(() => sorts.at(-1)).toBe('title');
-    await page.getByRole('tab', { name: 'Radio' }).click();
-    await page.getByRole('button', { name: 'radioeins' }).click();
-    await expect(stage.locator('.home-now b')).toHaveText('radioeins');
-    await expect(stage.locator('.stage-src')).toHaveText('Radio');
-    await expect(stage.getByRole('button', { name: 'Nächster Sender' })).toBeEnabled();
+    await expectWheelScrolls(page, page.locator('.plex-tile > :first-child').first());
   });
 
   test('Suche: Titel und Alben, Titel spielt sofort', async ({ page }) => {
@@ -140,7 +151,7 @@ test.describe('Musik mit Plex', () => {
     await expect(page.getByRole('tab', { name: 'Radio' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('iPhone: Player-Leiste unten, antippen öffnet die Bühne', async ({ page }) => {
+  test('iPhone: Player-Leiste unten, antippen öffnet die Bühne', { tag: '@safari' }, async ({ page }) => {
     await simulate(page);
     await page.setViewportSize(IPHONE);
     await page.goto('/#/home');

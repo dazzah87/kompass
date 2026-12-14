@@ -113,8 +113,13 @@
     --crl: color-mix(in oklch, var(--c, #dcdfe6) 75%, #000);
   }
 }
-/* Kein Gummiband/Herunterziehen auf dem iPad: gilt für die Seite (html) und jede Scrollfläche */
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; scrollbar-width: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+/* Kein Gummiband/Herunterziehen auf dem iPad: nur die Seite und die Scrollflächen – nicht jedes Element. Sonst hält
+   jedes Kind mit „overflow: hidden“ (Termin, Cover, gekürzter Text) das Mausrad fest, und nichts scrollt (e2e/maus.spec.ts).
+   Neue Scrollfläche ⇒ hier ergänzen. */
+html, body, .scroll, .pane, .tabs, .modal-bg, .popover, .results, .auth,
+.tg-body, .dn-col, .allday.open, .year-grid, .board, .contacts, .ct-cats, .plan, .vacation,
+.home.compact, .stage, .shelf-tabs, .shelf-body, .news-body, .kidday, .rank-map { overscroll-behavior: none; }
 html, body, #root { height: 100%; margin: 0; }
 /* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
    unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),

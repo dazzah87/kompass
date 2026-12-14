@@ -93,6 +93,30 @@ lokal geht dasselbe mit `npm run e2e -- --shard=1/4`.
 
 Schlägt ein Browser-Test fehl, liegen Screenshots im Artefakt `playwright-ergebnisse`.
 
+**Safaris Technik (WebKit):** Wichtige Tests tragen `{ tag: '@safari' }` und laufen in GitHub zusätzlich als eigener Teil
+`e2e (Safari)` (`npm run e2e:safari`), gleichzeitig mit den vier Chrome-Teilen – so dauert die Prüfung kaum länger. Markiert
+sind Abläufe, die am Wand-iPad und iPhone zählen (Kopfzeile, Kalender, Aufgaben, Wand-iPad, Musik, Einstellungen, Offline);
+höchstens so viele, dass der Teil nicht länger braucht als ein Chrome-Teil. Playwrights WebKit ist neuer als Safari 16:
+fehlende Funktionen des alten iPads prüft `e2e/altes-safari.spec.ts` (nimmt sie im Browser weg). Lokal braucht der Lauf
+`npx playwright install webkit`.
+
+**Maus und Trackpad** (`e2e/maus.spec.ts`, `expectWheelScrolls` in `e2e/helpers.ts`): Das Mausrad über einem Kindelement
+(Termin, Cover, Schalter) muss die Fläche darüber scrollen.
+
+### Am echten iPad prüfen (nach größeren Änderungen, ca. 5 Minuten)
+
+Was kein Test sieht: echtes Safari 16, echte Finger, echte Quellen. Nach `kompass-update` am Wand-iPad:
+
+1. App neu öffnen: Uhr, Wetter und Termine erscheinen, kein Hinweis „Verbindung“.
+2. Kalender: Woche hin und her wischen, im Raster hoch- und runterscrollen (auch über einem Termin), einen Termin öffnen und schließen.
+3. Neuen Termin anlegen und wieder löschen, „Rückgängig“ antippen.
+4. Aufgaben: eine abhaken und zurücknehmen; „Mein Tag“ eines Kindes öffnen.
+5. Musik: einen Sender starten, Titel erscheint; im Regal über den Covern scrollen; stoppen.
+6. Einstellungen öffnen, bis ganz unten scrollen, zurück zum Kalender.
+7. Am iPhone: Kopfzeile in einer Zeile, Ansicht wechseln, Personen-Knopf öffnet die Auswahl.
+
+Fällt etwas auf: kurz beschreiben (Gerät, Ansicht, was passiert ist) – daraus wird ein Test.
+
 ```bash
 npx playwright install chromium   # einmalig
 npm run e2e                        # baut die App und testet
@@ -106,7 +130,7 @@ Wann was läuft (`.github/workflows/check.yml`):
 - **Jeder Pull Request** prüft alles (`check`, `e2e`, `docker`) – auch ein reiner Doku-PR. Ein PR ist also erst grün, wenn auch die Browser-Tests bestanden sind – erst dann übernehmen.
 - **Push auf `main`** prüft den übernommenen Stand noch einmal; ändert er **nur Doku** (`*.md`, `docs/`), läuft nichts. Ein bloßer Push auf einen Zweig startet keinen Lauf (dafür gibt es den PR oder „Run workflow“).
 - Ein neuer Push bricht den noch laufenden Lauf desselben PRs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
-- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
+- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` und `e2e (Safari)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine.
 

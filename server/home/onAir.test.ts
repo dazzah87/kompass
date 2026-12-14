@@ -63,4 +63,13 @@ describe('Läuft gerade', () => {
     request.mockResolvedValue({ status: 404, body: '' });
     await expect(readPage('https://sender.example/weg')).rejects.toThrow('Status 404');
   });
+  it('rs2: Lied von der Startseite; steht dort nichts, bleibt der Slogan aus dem Stream weg', async () => {
+    const rs2 = stationById('rs2')!;
+    const read = vi.fn(async () => 'Berlins beste Musik');
+    const page = vi.fn(async () => '<span>Liveradio</span><p>Band</p><p>Lied</p>');
+    expect(await onAir(rs2, read, 0, page)).toEqual({ artist: 'Band', title: 'Lied' });
+    expect(page).toHaveBeenCalledWith('https://www.rs2.de/');
+    resetOnAir();
+    expect(await onAir(rs2, read, 0, async () => '<p>umgebaut</p>')).toEqual(NOTHING_ON_AIR);
+  });
 });

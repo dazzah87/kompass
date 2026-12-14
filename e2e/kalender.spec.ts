@@ -906,18 +906,20 @@ test.describe('Kalender', () => {
     if (await segs.count() < 2) await page.getByLabel('Weiter').click(); // heute Sonntag ⇒ Rest in der nächsten Woche
     await expect(segs.last()).toHaveText('bis 01:00');
     // Warnzeichen an einem Termin, der nur angesehen werden kann (z. B. aus Google): Detail erklärt es.
-    // Eigener Termin am Montag dieser Woche überschneidet den Demo-Termin „Zahnarzt“ (Person 2, 10:30–12:15)
+    // Eigener Termin am Montag der nächsten Woche überschneidet den Demo-Termin „Zahnarzt“ (Person 2, 10:30–12:15, jede Woche).
+    // Nicht diese Woche: Ist heute Montag, fasst die volle Heute-Spalte (Termine anderer Tests) alles zu „3 Termine“ zusammen.
     const demo = ((await adminApi('/calendars', undefined, 'GET')) as { id: string; provider: string }[]).find((c) => c.provider === 'demo')!;
     await adminApi(`/calendars/${demo.id}`, { enabled: true }, 'PATCH');
     const members = (await adminApi('/members', undefined, 'GET')) as { id: string }[];
     await page.evaluate(async (who) => {
-      const s = new Date(); s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); s.setHours(11, 0, 0, 0);
+      const s = new Date(); s.setDate(s.getDate() - ((s.getDay() + 6) % 7) + 7); s.setHours(11, 0, 0, 0);
       await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: 'Überschneidung-Test', start: s.toISOString(), end: new Date(+s + 30 * 60_000).toISOString(), allDay: false, memberIds: [who] }) });
     }, members[1]!.id);
     await page.reload();
     await chooseView(page, 'Woche');
     await page.getByLabel('Heute').click();
+    await page.getByLabel('Weiter').click();
     const ro = page.locator('.blk.clash', { hasText: 'Zahnarzt' }).first();
     await ro.click();
     await expect(page.getByTestId('clash')).toContainText(/Überschneidung: .+ (hat|haben) da schon „/);

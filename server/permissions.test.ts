@@ -99,6 +99,7 @@ const ROUTES: Record<string, Level> = {
   'POST /api/pin/extend': 'any', // verlängert nur einen laufenden Eltern-Modus dieser Sitzung
   'GET /api/home/logo/:id': 'any', // Bereich „Musik“ – nur, wenn eingeschaltet (sonst 404)
   'GET /api/home/onair/:id': 'any',
+  'GET /api/home/news/:id': 'any',
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
   'GET /api/cookidoo/badge': 'any', // nur Zustand fürs Schild über der Einkaufsliste, ohne Konto/Fehlertext
   'POST /api/cookidoo/connect': 'manage',
@@ -130,22 +131,40 @@ const ROUTES: Record<string, Level> = {
 };
 
 const t = testApp();
-const cookies: Record<'anon' | 'display' | 'member' | 'admin', string | undefined> = { anon: undefined, display: '', member: '', admin: '' };
+const cookies: Record<'anon' | 'display' | 'member' | 'admin', string | undefined> = {
+  anon: undefined,
+  display: '',
+  member: '',
+  admin: '',
+};
 beforeAll(async () => {
   cookies.admin = await t.setupAdmin();
   cookies.member = (await t.userCookie(cookies.admin, 'eltern2', 'member')).cookie;
   cookies.display = (await t.userCookie(cookies.admin, 'wand', 'display')).cookie;
 });
 
-const appRoutes = () => [...new Set(t.app.routes.filter((r) => r.method !== 'ALL' && r.path.startsWith('/api/') && r.path !== '/api/*').map((r) => `${r.method} ${r.path}`))];
-const fill = (p: string) => p.replace('/api', '').replace(':provider', 'google').replace(':date', '2026-12-04').replace(':slot', 'dinner').replace(/:[a-zA-Z]+/g, 'unbekannt');
+const appRoutes = () => [
+  ...new Set(
+    t.app.routes.filter((r) => r.method !== 'ALL' && r.path.startsWith('/api/') && r.path !== '/api/*').map((r) => `${r.method} ${r.path}`),
+  ),
+];
+const fill = (p: string) =>
+  p
+    .replace('/api', '')
+    .replace(':provider', 'google')
+    .replace(':date', '2026-12-04')
+    .replace(':slot', 'dinner')
+    .replace(/:[a-zA-Z]+/g, 'unbekannt');
 
 /** Abgewiesen wegen Rolle (nicht wegen falscher Eingabe)? */
 async function denied(route: string, who: keyof typeof cookies) {
   const [method = '', path = ''] = route.split(' ');
   const r = await t.call(method, fill(path), { cookie: cookies[who], body: method === 'GET' || method === 'DELETE' ? undefined : {} });
   // „Nur mit Eltern-PIN“ (pin: true) zählt als abgewiesen – das Wand-iPad ohne Eltern-Modus
-  return (r.status === 401 && r.json?.error === 'Nicht angemeldet') || (r.status === 403 && (r.json?.error === 'Keine Berechtigung' || r.json?.pin === true));
+  return (
+    (r.status === 401 && r.json?.error === 'Nicht angemeldet') ||
+    (r.status === 403 && (r.json?.error === 'Keine Berechtigung' || r.json?.pin === true))
+  );
 }
 
 describe('Rechte-Matrix', () => {
@@ -155,7 +174,11 @@ describe('Rechte-Matrix', () => {
   });
 
   const expectDenied: Record<Level, (keyof typeof cookies)[]> = {
-    public: [], any: ['anon'], wall: ['anon', 'display'], manage: ['anon', 'display'], admin: ['anon', 'display', 'member'],
+    public: [],
+    any: ['anon'],
+    wall: ['anon', 'display'],
+    manage: ['anon', 'display'],
+    admin: ['anon', 'display', 'member'],
   };
   // Abmelden und Live-Verbindung nicht aufrufen (beendet Sitzungen bzw. bleibt offen) – ohne Login trotzdem pruefen
   const skipCall = new Set(['POST /api/auth/logout']);

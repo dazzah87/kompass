@@ -1,0 +1,104 @@
+// Bereich „Musik“: „Kurz gemeldet“ – Meldungen zum Thema des Nachrichtensenders (Server-Antwort simuliert, die Testumgebung
+// erreicht weder Sender noch Feeds).
+import type { Page } from '@playwright/test';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+
+freshData();
+const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
+
+const NEWS = {
+  topic: 'G20-Gipfel hat in Miami begonnen',
+  items: [
+    {
+      title: 'G20-Treffen in Miami eröffnet',
+      text: 'Die Staats- und Regierungschefs beraten über Handel und Klima. Erste Ergebnisse werden am Abend erwartet.',
+      at: '2026-12-14T18:00:00Z',
+      source: 'tagesschau',
+      hit: true,
+    },
+    {
+      title: 'Proteste am Rande des Gipfels',
+      text: 'Vor dem Tagungsort demonstrieren mehrere tausend Menschen.',
+      at: '2026-12-14T17:10:00Z',
+      source: 'tagesschau',
+      hit: true,
+    },
+    {
+      title: 'Westendbrücke: Teile werden eingehoben',
+      text: 'Kurz vor Weihnachten hebt ein großer Kran Bauteile über die Ringbahn.',
+      at: '2026-12-14T15:50:00Z',
+      source: 'rbb24',
+      hit: false,
+    },
+    { title: 'Neue Euroscheine zeigen Vögel', text: null, at: '2026-12-14T18:01:00Z', source: 'rbb24', hit: false },
+  ],
+};
+
+async function simulate(page: Page) {
+  await page.route(/dispatcher\.rndfnk\.com|streamabc\.net|stream\.rs2\.de/, (r) => r.abort());
+  await page.route('**/api/home/logo/*', (r) => r.fulfill({ status: 404, json: {} }));
+  await page.addInitScript(() => {
+    // Ton „läuft“ ohne Netz
+    const store = new WeakMap<object, string>();
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+      configurable: true,
+      get() {
+        return store.get(this) ?? '';
+      },
+      set(v: string) {
+        store.set(this, v);
+      },
+    });
+    HTMLMediaElement.prototype.play = () => Promise.resolve();
+  });
+  await page.route('**/api/home/onair/*', (r) =>
+    r.fulfill({ json: r.request().url().endsWith('/info') ? { artist: null, title: NEWS.topic } : { artist: null, title: null } }),
+  );
+  await page.route('**/api/home/news/*', (r) => r.fulfill({ json: NEWS }));
+}
+
+test.describe('Home: Kurz gemeldet', () => {
+  test.use({ storageState: auth('admin') });
+  test.beforeAll(async () => {
+    await adminApi('/settings', { features: { home: true } }, 'PUT');
+  });
+  test.afterAll(async () => {
+    await adminApi('/settings', { features: { home: false } }, 'PUT');
+  });
+
+  test('iPad: Meldungen zum Thema neben dem Player, nur beim Nachrichtensender, ohne Links', async ({ page }) => {
+    await simulate(page);
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    const news = page.getByRole('region', { name: 'Kurz gemeldet' });
+    await expect(news).toHaveCount(0);
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    await expect(news.getByRole('heading', { name: 'Zum Thema im Radio' })).toBeVisible();
+    await expect(news.locator('.news-item').first()).toContainText('G20-Treffen in Miami eröffnet');
+    await expect(news.getByRole('heading', { name: 'Weitere Meldungen' })).toBeVisible();
+    await expect(news.locator('a')).toHaveCount(0);
+    // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
+    const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();
+    const shelf = await page.getByRole('region', { name: 'Musik wählen' }).boundingBox();
+    const box = await news.boundingBox();
+    expect(box!.x).toBeGreaterThan(stage!.x + stage!.width - 1);
+    expect(box!.y).toBeGreaterThan(shelf!.y + shelf!.height - 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(IPAD.height);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kurz-gemeldet-ipad.png` });
+    await page.getByRole('region', { name: 'Läuft gerade' }).getByRole('button', { name: 'Nächster Sender' }).click();
+    await expect(news).toHaveCount(0);
+  });
+
+  test('iPhone: Meldungen unter dem Regal', async ({ page }) => {
+    await simulate(page);
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/home');
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const news = page.getByRole('region', { name: 'Kurz gemeldet' });
+    await expect(news.locator('.news-item')).toHaveCount(4);
+    if (SHOTS) {
+      await news.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${SHOTS}/kurz-gemeldet-iphone.png` });
+    }
+  });
+});

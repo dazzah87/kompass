@@ -147,12 +147,18 @@
 .news-body > p { margin: 0; }
 /* Marke über Meldungen zum Radio-Thema: jetzt (Akzent) bzw. vorhin (ruhig) */
 .news-tag { align-self: flex-start; padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--app); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-/* Protokoll der Themen: je Thema Zeit (bzw. „Gerade im Radio“), Thema groß, Meldungen darunter; das laufende abgesetzt */
+/* Protokoll der Themen: je Thema groß, rechts Zeit bzw. rotes „Live“, eine Meldung darunter; das laufende abgesetzt */
 .news-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-md); }
 .news-topic-entry { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--line); }
 .news-topic-entry:first-child { padding-top: 0; border-top: 0; }
 .news-topic-entry.now { padding: var(--space-md); border-radius: var(--radius-md); border-top: 0; background: var(--app); box-shadow: inset 0 0 0 1px var(--line); }
-.news-topic-entry.now > .news-tag { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.news-topic-head { display: flex; align-items: flex-start; gap: var(--space-sm); }
+.news-topic-head > .news-topic { flex: 1; min-width: 0; }
+.news-topic-head > .news-tag { flex: none; margin-top: var(--space-hair); }
+.news-tag.news-live { display: inline-flex; align-items: center; gap: var(--space-xs); background: var(--danger); color: var(--on-danger); box-shadow: none; text-transform: uppercase; letter-spacing: var(--ls-wide); }
+.news-live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: news-live calc(var(--dur-slow) * 4) var(--ease) infinite; }
+@keyframes news-live { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .news-live-dot { animation: none; } }
 .news-topic-entry > p { margin: 0; }
 .news-topic { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 .news-topic-entry:not(.now) .news-topic { font-size: var(--fs-lg); }

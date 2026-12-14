@@ -1,7 +1,7 @@
 // Bereich „Musik“: „Kurz gemeldet“ – Meldungen zum Thema des Nachrichtensenders (Server-Antwort simuliert, die Testumgebung
 // erreicht weder Sender noch Feeds).
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -13,15 +13,9 @@ const g20 = {
   at: '2026-12-14T18:00:00Z',
   source: 'tagesschau',
 };
-const protest = {
-  title: 'Proteste am Rande des Gipfels',
-  text: 'Vor dem Tagungsort demonstrieren mehrere tausend Menschen.',
-  at: '2026-12-14T17:10:00Z',
-  source: 'tagesschau',
-};
 const NEWS = {
   entries: [
-    { topic: TOPIC, at: '2026-12-14T19:58:00Z', items: [g20, protest] },
+    { topic: TOPIC, at: '2026-12-14T19:58:00Z', items: [g20] },
     {
       topic: 'Westendbrücke: Kran hebt Bauteile über die Ringbahn',
       at: '2026-12-14T19:41:00Z',
@@ -37,7 +31,7 @@ const NEWS = {
     { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
   current: true,
-  updated: new Date().toISOString(),
+  updated: noon().toISOString(), // Uhr der App steht in den Tests auf 12:00 – sonst wäre der Stand nach Mitternacht „Nicht aktuell“
 };
 
 async function simulate(page: Page) {
@@ -79,11 +73,15 @@ test.describe('Home: Kurz gemeldet', () => {
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
     await expect(news).toHaveCount(0);
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
-    // je Thema ein Eintrag, neuestes oben; das laufende trägt „Gerade im Radio“, die anderen ihre Uhrzeit
+    // je Thema ein Eintrag mit einer Meldung, neuestes oben; das laufende trägt rechts ein rotes „Live“, die anderen ihre Uhrzeit
     const topics = news.locator('.news-topic-entry');
     await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.map((t) => t.topic));
-    await expect(topics.first().locator('.news-tag')).toHaveText('Gerade im Radio');
-    await expect(topics.first().locator('.news-item b')).toHaveText([g20.title, protest.title]);
+    const live = topics.first().locator('.news-tag');
+    await expect(live).toHaveText('Live');
+    await expect(live).toHaveCSS('background-color', 'rgb(198, 61, 49)');
+    const [tag, title] = [await live.boundingBox(), await topics.first().locator('.news-topic').boundingBox()];
+    expect(tag!.x).toBeGreaterThan(title!.x + title!.width - 1);
+    await expect(topics.first().locator('.news-item b')).toHaveText([g20.title]);
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
     await expect(topics.nth(2)).toContainText('Keine Meldung dazu gefunden');
     await expect(news.locator('a')).toHaveCount(0);
@@ -126,7 +124,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(sub).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/);
   });
 
-  test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Gerade im Radio“', async ({ page }) => {
+  test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Live“', async ({ page }) => {
     await simulate(page);
     let current = true;
     await page.route('**/api/home/news/*', (r) =>

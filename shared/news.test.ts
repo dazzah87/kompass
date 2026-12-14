@@ -42,13 +42,10 @@ describe('Kurz gemeldet: Meldungen zum Thema', () => {
   const g20 = e('G20-Treffen in Miami eröffnet', 'Die Staats- und Regierungschefs beraten über Handel.', '2026-12-14T18:00:00Z');
   const gipfel = e('Proteste am Rande', 'Vor dem Gipfel in Miami demonstrieren Tausende.', '2026-12-14T17:00:00Z');
   const bruecke = e('Westendbrücke: Teile werden eingehoben', null, '2026-12-14T19:30:00Z', 'rbb24');
-  it('beste zuerst, Fremdes fällt weg, höchstens 3', () => {
+  it('nur die beste Meldung, Fremdes fällt weg', () => {
     const extra = [1, 2].map((i) => e(`Miami: Gipfel Tag ${i}`, null, '2026-12-14T16:00:00Z'));
-    expect(matchTopic('G20-Gipfel hat in Miami begonnen', [], [bruecke, gipfel, g20, ...extra], now).map((x) => x.title)).toEqual([
-      g20.title,
-      'Miami: Gipfel Tag 1',
-      'Miami: Gipfel Tag 2',
-    ]);
+    expect(matchTopic('G20-Gipfel hat in Miami begonnen', [], [bruecke, gipfel, g20, ...extra], now)).toEqual([g20]);
+    expect(matchTopic('Westendbrücke wird eingehoben', [], [gipfel, g20], now)).toEqual([]);
   });
   it('aus der Suche reicht ein Stichwort, sonst nicht; „Brandenburgs“ macht nicht jede Brandenburg-Meldung passend', () => {
     const hit = e('Landtag streitet über den Haushalt', 'Die Neuverschuldung steigt deutlich.');

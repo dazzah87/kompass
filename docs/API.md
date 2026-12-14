@@ -23,7 +23,7 @@ Browser nutzen ein Cookie (`/api/auth/login`). Tokens verfallen nach einem Jahr 
 |---|---|---|---|
 | GET | `/auth/status` | – | `{setupRequired, user}` |
 | GET | `/health` | – | `{ok, startedAt, remindersAt}` (`remindersAt` = zuletzt ganz durchgelaufene Erinnerungsprüfung, `null` seit dem Start noch keine; `ok: false` mit 503 = db.json lässt sich nicht speichern, z. B. Platte voll); angemeldet zusätzlich `{version, commit, date}` (`commit`/`date` = Git-Stand, ohne git `null`) – Zustand für Docker-HEALTHCHECK, `npm run service:status` und `npm run update` (Startzeit beweist den Neustart) |
-| POST | `/auth/setup` `{setupCode, username, displayName, password}` | – | Ersteinrichtung (nur einmal, Code aus dem Server-Log) |
+| POST | `/auth/setup` `{setupCode, username, displayName, password, profile?}` | – | Ersteinrichtung (nur einmal, Code aus dem Server-Log); `profile` = `calendar`/`toddler`/`school` schaltet passende Bereiche an (`shared/setupProfiles.ts`) |
 | POST | `/auth/login`, `/auth/token`, `/auth/logout` | – | Anmeldung |
 | GET | `/me` · PUT `/me/profile` · POST `/me/onboarded` | alle | eigenes Konto, Profil (Name/Emoji/Farbe) |
 | PUT | `/me/password` · GET/DELETE `/me/sessions[/:id]` · POST `/me/tokens` | Eltern | Konto-Sicherheit |

@@ -2,8 +2,20 @@
 // ändert sich dort etwas, meldet die Typprüfung jede Stelle in der App, die nicht mehr passt. Anschluss: src/apiClient.ts
 import { apiFetch, client, ok, read } from './apiClient';
 import { fetchWithin } from './lib/timeout';
-import type { EventInput, EventPatch, Member, ReminderPrefs, RemoteRef, Settings, SettingsPatch, TimetableInput, TodoList, WriteTarget } from '../shared/types';
+import type {
+  EventInput,
+  EventPatch,
+  Member,
+  ReminderPrefs,
+  RemoteRef,
+  Settings,
+  SettingsPatch,
+  TimetableInput,
+  TodoList,
+  WriteTarget,
+} from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
+import type { SetupProfile } from '../shared/setupProfiles';
 
 export type { EventInput } from '../shared/types';
 export { ApiError, client, keepsAlive, ok } from './apiClient';
@@ -21,8 +33,16 @@ export const api = {
   // Anmeldung
   authStatus: () => ok(client.auth.status.$get()),
   /** Liegt ausserhalb der Routen (ohne Anmeldung, auch fuer den Dienst-Check) */
-  health: async () => (await read(await fetchWithin('/api/health'))) as { ok: boolean; version: string; commit: string | null; date: string | null; startedAt: string },
-  setup: (b: { setupCode: string; username: string; displayName: string; password: string }) => ok(client.auth.setup.$post({ json: b })),
+  health: async () =>
+    (await read(await fetchWithin('/api/health'))) as {
+      ok: boolean;
+      version: string;
+      commit: string | null;
+      date: string | null;
+      startedAt: string;
+    },
+  setup: (b: { setupCode: string; username: string; displayName: string; password: string; profile?: SetupProfile }) =>
+    ok(client.auth.setup.$post({ json: b })),
   login: (username: string, password: string) => ok(client.auth.login.$post({ json: { username, password } })),
   logout: () => ok(client.auth.logout.$post()),
 
@@ -65,7 +85,13 @@ export const api = {
   /** Foto: rohe Bilddaten statt JSON */
   uploadPhoto: async (id: string, photo: Blob) =>
     // über apiFetch: am Wand-iPad nach Ablauf des Eltern-Modus erst nach der PIN fragen statt einen Fehler zu zeigen
-    (await read(await apiFetch(`/api/members/${encodeURIComponent(id)}/photo`, { method: 'PUT', headers: { 'Content-Type': photo.type }, body: photo }))) as Member,
+    (await read(
+      await apiFetch(`/api/members/${encodeURIComponent(id)}/photo`, {
+        method: 'PUT',
+        headers: { 'Content-Type': photo.type },
+        body: photo,
+      }),
+    )) as Member,
   deletePhoto: (id: string) => ok(client.members[':id'].photo.$delete({ param: { id } })),
   /** Familienfoto für den Ruhemodus (rohe Bilddaten) – Antwort: Einstellungen mit der neuen Fotoliste */
   addAlbumPhoto: async (photo: Blob) =>
@@ -91,9 +117,12 @@ export const api = {
   syncStatus: () => ok(client.sync.status.$get()),
   syncAccounts: () => ok(client.sync.accounts.$get()),
   /** Google/Microsoft: Anmeldung laeuft als Seitenwechsel zum Anbieter und zurueck */
-  connectUrl: (p: 'google' | 'microsoft', memberId: string | null) => `/api/sync/oauth/${p}/start?memberId=${encodeURIComponent(memberId ?? '')}`,
-  connectCaldav: (b: { memberId: string | null; email: string; password: string; serverUrl?: string }) => ok(client.sync.caldav.$post({ json: b })),
-  updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) => ok(client.sync.accounts[':id'].$patch({ param: { id }, json: b })),
+  connectUrl: (p: 'google' | 'microsoft', memberId: string | null) =>
+    `/api/sync/oauth/${p}/start?memberId=${encodeURIComponent(memberId ?? '')}`,
+  connectCaldav: (b: { memberId: string | null; email: string; password: string; serverUrl?: string }) =>
+    ok(client.sync.caldav.$post({ json: b })),
+  updateSyncAccount: (id: string, b: { enabled?: Record<string, boolean>; defaultCalendarId?: string }) =>
+    ok(client.sync.accounts[':id'].$patch({ param: { id }, json: b })),
   refreshSyncAccount: (id: string) => ok(client.sync.accounts[':id'].refresh.$post({ param: { id } })),
   deleteSyncAccount: (id: string) => ok(client.sync.accounts[':id'].$delete({ param: { id } })),
   addRemoteEvent: (t: WriteTarget, e: EventInput, writeId?: string) => ok(client.sync.events.$post({ json: { ...t, ...e, writeId } })),
@@ -102,14 +131,16 @@ export const api = {
   /** series = Feld `series` des Termins; scope 'series' = für alle Termine der Serie */
   setRemotePeople: (id: string, memberIds: string[], end: string, series?: string, scope: PeopleScope = 'one') =>
     ok(client.sync.events.people.$put({ json: { id, memberIds, end, series, scope } })),
-  deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) => ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
+  deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) =>
+    ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 
   // Stundenplan
   timetables: () => ok(client.timetables.$get()),
   /** `previousValidFrom`: beim Bearbeiten das bisherige „gilt ab“ (ersetzt den alten Plan) */
   saveTimetable: (memberId: string, t: TimetableInput) => ok(client.timetables[':memberId'].$put({ param: { memberId }, json: t })),
   /** Nur einen Plan loeschen (validFrom: Datum oder null = Plan ohne Startdatum) */
-  deleteTimetable: (memberId: string, validFrom: string | null) => ok(client.timetables[':memberId'].$delete({ param: { memberId }, query: { validFrom: validFrom ?? '' } })),
+  deleteTimetable: (memberId: string, validFrom: string | null) =>
+    ok(client.timetables[':memberId'].$delete({ param: { memberId }, query: { validFrom: validFrom ?? '' } })),
 
   // Aufgaben & Listen
   todos: () => ok(client.todos.$get()),

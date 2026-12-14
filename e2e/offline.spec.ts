@@ -5,22 +5,46 @@ import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon } from './h
 
 freshData();
 
-const at = (daysFromToday: number, h: number) => { const d = new Date(); d.setDate(d.getDate() + daysFromToday); d.setHours(h, 0, 0, 0); return d; };
+const at = (daysFromToday: number, h: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  d.setHours(h, 0, 0, 0);
+  return d;
+};
 
 test.describe('Letzter Stand bei Ausfall', () => {
   test.use({ storageState: auth('admin') });
 
   test.beforeAll(async () => {
-    await adminApi('/events', { title: 'Offline heute', start: at(0, 10).toISOString(), end: at(0, 11).toISOString(), allDay: false, memberIds: [] });
-    await adminApi('/events', { title: 'Offline nächste Woche', start: at(7, 10).toISOString(), end: at(7, 11).toISOString(), allDay: false, memberIds: [] });
+    await adminApi('/events', {
+      title: 'Offline heute',
+      start: at(0, 10).toISOString(),
+      end: at(0, 11).toISOString(),
+      allDay: false,
+      memberIds: [],
+    });
+    await adminApi('/events', {
+      title: 'Offline nächste Woche',
+      start: at(7, 10).toISOString(),
+      end: at(7, 11).toISOString(),
+      allDay: false,
+      memberIds: [],
+    });
   });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`Rechner weg: letzter Stand sofort da, Hinweis, Blättern im Vorrat (${name})`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/#/calendar');
       await expect(page.getByText('Offline heute').first()).toBeVisible();
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot')?.includes('Offline nächste Woche') ?? false), { timeout: 10_000 }).toBe(true);
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot')?.includes('Offline nächste Woche') ?? false), {
+          timeout: 10_000,
+        })
+        .toBe(true);
 
       // Kompass-Rechner nicht erreichbar (keine Antwort – wie Mac im Ruhezustand)
       await page.route('**/api/**', (r) => r.abort('connectionrefused'));
@@ -54,16 +78,31 @@ test.describe('Letzter Stand bei Ausfall', () => {
   });
 
   test('„Abmelden“ unter Konto löscht den gemerkten Stand – auch ohne Verbindung bleibt nichts sichtbar', async ({ browser }) => {
-    const u = await adminApi('/users', { username: 'nutzer8', displayName: 'Nutzer 8', role: 'member', password: 'nutzer8-passwort-1', memberId: null, createPerson: false }) as { id: string };
+    const u = (await adminApi('/users', {
+      username: 'nutzer8',
+      displayName: 'Nutzer 8',
+      role: 'member',
+      password: 'nutzer8-passwort-1',
+      memberId: null,
+      createPerson: false,
+    })) as { id: string };
     const ctx = await browser.newContext({ viewport: IPHONE, storageState: { cookies: [], origins: [] } }); // eigenes Login, nicht das des Admins
     const page = await ctx.newPage();
     try {
       await page.goto('/');
-      await page.evaluate(() => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'nutzer8', password: 'nutzer8-passwort-1' }) }));
+      await page.evaluate(() =>
+        fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'nutzer8', password: 'nutzer8-passwort-1' }),
+        }),
+      );
       await page.goto('/#/calendar');
       await page.reload(); // die App muss die neue Anmeldung lesen
       await expect(page.getByText('Offline heute').first()).toBeVisible();
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot')?.includes('Offline heute') ?? false), { timeout: 10_000 }).toBe(true);
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot')?.includes('Offline heute') ?? false), { timeout: 10_000 })
+        .toBe(true);
 
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Konto' }).click();
@@ -88,15 +127,21 @@ test.describe('Letzter Stand bei Ausfall', () => {
 
 test.describe('Live-Verbindung mit Herzschlag', () => {
   test.use({ storageState: auth('admin') });
-  test('bleibt der Herzschlag aus (Safari hält tote Verbindungen offen), verbindet die App sich selbst neu', async ({ page }) => {
-    await page.clock.install({ time: noon() });
-    let streams = 0;
-    page.on('request', (r) => { if (new URL(r.url()).pathname === '/api/stream') streams++; });
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/calendar');
-    await expect.poll(() => streams).toBe(1);
-    // Uhr im Browser läuft 85 s vor, der Server pingt in Echtzeit ⇒ kein Lebenszeichen in dieser Zeit = tote Verbindung
-    await page.clock.runFor(LIVE_STALE_MS + LIVE_PING_MS);
-    await expect.poll(() => streams).toBe(2);
-  });
+  test(
+    'bleibt der Herzschlag aus (Safari hält tote Verbindungen offen), verbindet die App sich selbst neu',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.clock.install({ time: noon() });
+      let streams = 0;
+      page.on('request', (r) => {
+        if (new URL(r.url()).pathname === '/api/stream') streams++;
+      });
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/calendar');
+      await expect.poll(() => streams).toBe(1);
+      // Uhr im Browser läuft 85 s vor, der Server pingt in Echtzeit ⇒ kein Lebenszeichen in dieser Zeit = tote Verbindung
+      await page.clock.runFor(LIVE_STALE_MS + LIVE_PING_MS);
+      await expect.poll(() => streams).toBe(2);
+    },
+  );
 });

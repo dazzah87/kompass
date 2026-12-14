@@ -24,7 +24,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByTestId('evening')).toHaveCount(0);
   });
 
-  test('„Woche ab heute“: die Woche beginnt heute, „Weiter“ springt sieben Tage', async ({ page }) => {
+  test('„Woche ab heute“: die Woche beginnt heute, „Weiter“ springt sieben Tage', { tag: '@safari' }, async ({ page }) => {
     const wed = midweek(); // nicht Montag – sonst sähe Mo–So genauso aus
     await page.clock.install({ time: wed });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ weekFrom: 'today' })));
@@ -40,7 +40,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(range).toContainText(`${day(7)} – ${day(13)}`);
   });
 
-  test('Kalender lässt sich nicht herunterziehen (kein Gummiband)', async ({ page }) => {
+  test('Kalender lässt sich nicht herunterziehen (kein Gummiband)', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.tg-body, .month, .dn-col').first()).toBeVisible();
@@ -53,7 +53,7 @@ test.describe('Wand-Display (Kinder)', () => {
     for (const m of modes) expect(m).toBe('none');
   });
 
-  test('Aufgaben abhaken ja, löschen nein', async ({ page }) => {
+  test('Aufgaben abhaken ja, löschen nein', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
     const check = page.getByRole('button', { name: 'Erledigt' }).first();
@@ -151,7 +151,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(day.locator('.kid-card:not(.done)')).toHaveCount(n);
   });
 
-  test('Termine lassen sich am Wand-iPad nicht versehentlich ziehen (öffnen geht)', async ({ page }) => {
+  test('Termine lassen sich am Wand-iPad nicht versehentlich ziehen (öffnen geht)', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.blk').first()).toBeVisible();

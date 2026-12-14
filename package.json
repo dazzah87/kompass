@@ -47,6 +47,7 @@
     "check": "bash scripts/check.sh",
     "smoke": "bash scripts/smoke.sh",
     "e2e": "vite build --logLevel warn && playwright test",
+    "e2e:safari": "vite build --logLevel warn && E2E_WEBKIT=1 playwright test",
     "e2e:bildvergleich": "vite build --logLevel warn && E2E_BILDVERGLEICH=1 playwright test e2e/visual.spec.ts",
     "e2e:bilder": "vite build --logLevel warn && E2E_BILDVERGLEICH=1 playwright test e2e/visual.spec.ts --update-snapshots",
     "service:install": "bash scripts/service.sh",

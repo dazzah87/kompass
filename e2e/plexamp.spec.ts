@@ -40,7 +40,7 @@ test.describe('Plexamp', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(IPAD.width);
   });
 
-  test('am iPad (Safari) öffnet der Knopf die App; Fehler von Plex steht in der Karte', async ({ browser }) => {
+  test('am iPad (Safari) öffnet der Knopf die App, am Wand-iPad fehlt er; Fehler von Plex steht in der Karte', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: auth('admin'), viewport: IPAD, userAgent: IPAD_UA });
     const page = await ctx.newPage();
     await plex(page, { configured: true, now: [], error: 'Plex-Server nicht erreichbar' });
@@ -49,6 +49,14 @@ test.describe('Plexamp', () => {
     await expect(card.getByRole('link', { name: 'Plexamp öffnen' })).toHaveAttribute('href', 'plexamp://');
     await expect(card).toContainText('Plex-Server nicht erreichbar');
     await ctx.close();
+    // Gegenprobe Wand-iPad: Karte ja, Knopf nein (dort ist Plexamp meist nicht installiert)
+    const wall = await browser.newContext({ storageState: auth('wall'), viewport: IPAD, userAgent: IPAD_UA });
+    const wp = await wall.newPage();
+    await plex(wp, { configured: true, now: NOW, error: null });
+    await wp.goto('/#/home');
+    await expect(wp.getByRole('region', { name: 'Plexamp' }).getByRole('listitem')).toHaveCount(2);
+    await expect(wp.getByRole('link', { name: 'Plexamp öffnen' })).toHaveCount(0);
+    await wall.close();
   });
 
   test('Einstellungen: Karte nur mit HomeKit; Verbinden zeigt die Antwort von Plex, der Schlüssel bleibt verdeckt', async ({ page }) => {

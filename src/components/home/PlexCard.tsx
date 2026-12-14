@@ -5,8 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Music, Pause } from 'lucide-react';
 import type { PlexNow } from '../../../shared/plex';
 import { plexApi, plexCoverUrl } from '../../apiPlex';
+import { useApp } from '../../ctx';
 
-/** plexamp:// öffnet die App (iPhone, iPad, Mac) – ein bestimmtes Album lässt sich so nicht anspringen */
+/** plexamp:// öffnet die App (iPhone, iPad, Mac) – ein bestimmtes Album lässt sich so nicht anspringen. Nicht am Wand-iPad:
+ *  dort ist Plexamp meist nicht installiert, der Knopf liefe ins Leere. */
 const APPLE = typeof navigator !== 'undefined' && /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
 function PlexCover({ k }: { k: string | null }) {
@@ -30,6 +32,7 @@ function Track({ t }: { t: PlexNow }) {
 }
 
 export function PlexCard() {
+  const { me } = useApp();
   const q = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, refetchInterval: 10_000, retry: false });
   const d = q.data;
   if (!d?.configured) return null;
@@ -37,7 +40,7 @@ export function PlexCard() {
     <section className="card home-music plex" aria-labelledby="home-plex">
       <div className="card-head">
         <h2 id="home-plex" className="grow">Plexamp</h2>
-        {APPLE && <a className="btn ghost sm" href="plexamp://"><ExternalLink size={16} /> Plexamp öffnen</a>}
+        {APPLE && me.role !== 'display' && <a className="btn ghost sm" href="plexamp://"><ExternalLink size={16} /> Plexamp öffnen</a>}
       </div>
       {d.now.length
         ? <ul className="plex-list">{d.now.map((t) => <Track key={t.key} t={t} />)}</ul>

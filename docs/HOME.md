@@ -23,7 +23,7 @@ mehreren Geräten untereinander (spielende zuerst, höchstens drei). Gefragt wir
 der Kompass-Rechner fragt Plex dabei höchstens alle 5 Sekunden. Zu sehen ist alles, was über diesen Plex-Server läuft, also auch
 Musik von Freigaben an Freunde.
 
-Gespielt wird in **Plexamp** selbst: „Plexamp öffnen“ (nur auf iPhone, iPad und Mac) öffnet die App, dort wählt man Musik und
+Gespielt wird in **Plexamp** selbst: „Plexamp öffnen“ (nur auf iPhone, iPad und Mac, nicht am Wand-iPad) öffnet die App, dort wählt man Musik und
 über AirPlay die Boxen. Fernsteuern (Pause, Weiter) kann Kompass Plexamp nicht, dafür gibt es keine offizielle Schnittstelle,
 und ein bestimmtes Album lässt sich über den Link nicht anspringen.
 

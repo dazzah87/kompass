@@ -22,6 +22,9 @@ import './styles/family.css';
 import './styles/contacts.css';
 import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche
 import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
+import './styles/scrollhints.css'; // ENTWURF Scroll-Hinweis
+import { startScrollHints } from './lib/scrollHints';
+startScrollHints();
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({

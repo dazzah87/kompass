@@ -1,5 +1,5 @@
 // Wand-Display (Kinder): abhaken ja, löschen und bearbeiten nein; „Mein Tag“ direkt aus der Leiste.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, swipeLeft } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, swipeLeft, chooseView, midweek } from './helpers.ts';
 
 /** Tag in Ortszeit wie im Browser (Europe/Berlin) – in UTC wäre es kurz nach Mitternacht noch der Vortag */
 const localDay = (n: number) => new Date(Date.now() + n * 86400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
@@ -10,7 +10,8 @@ test.describe('Wand-Display (Kinder)', () => {
   test.use({ storageState: auth('wall') });
 
   test('Abendmodus „Auto“: am Wand-iPad abends warm gedimmt, mittags nicht', async ({ page }) => {
-    const evening = new Date(); evening.setHours(19, 30, 0, 0);
+    const evening = new Date();
+    evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar'); // keine Geräte-Einstellung gesetzt ⇒ „Auto“
@@ -23,12 +24,31 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByTestId('evening')).toHaveCount(0);
   });
 
+  test('„Woche ab heute“: die Woche beginnt heute, „Weiter“ springt sieben Tage', async ({ page }) => {
+    const wed = midweek(); // nicht Montag – sonst sähe Mo–So genauso aus
+    await page.clock.install({ time: wed });
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ weekFrom: 'today' })));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    const day = (n: number) =>
+      new Date(+wed + n * 86400_000).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' });
+    const range = page.locator('.period-fit > span').first();
+    await expect(range).toContainText(`${day(0)} – ${day(6)}`);
+    await expect(page.getByRole('button', { name: 'Heute' })).not.toHaveClass(/\bhl\b/);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(range).toContainText(`${day(7)} – ${day(13)}`);
+  });
+
   test('Kalender lässt sich nicht herunterziehen (kein Gummiband)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.tg-body, .month, .dn-col').first()).toBeVisible();
-    const modes = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.tg-body, .dn-col, .scroll')]
-      .map((el) => getComputedStyle(el).overscrollBehaviorY));
+    const modes = await page.evaluate(() =>
+      [document.documentElement, ...document.querySelectorAll('.tg-body, .dn-col, .scroll')].map(
+        (el) => getComputedStyle(el).overscrollBehaviorY,
+      ),
+    );
     expect(modes.length).toBeGreaterThan(1);
     for (const m of modes) expect(m).toBe('none');
   });
@@ -55,7 +75,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
   });
 
-  test('„Mein Tag“ aus der Leiste: Kind wählen; Aufgabe für alle gibt dem Kind einen Stern; selbst angelegt erst ab morgen', async ({ page }) => {
+  test('„Mein Tag“ aus der Leiste: Kind wählen; Aufgabe für alle gibt dem Kind einen Stern; selbst angelegt erst ab morgen', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const open = page.locator('nav').getByRole('button', { name: 'Mein Tag' });
@@ -138,7 +160,7 @@ test.describe('Wand-Display (Kinder)', () => {
 
   test('„an Schultagen“: Mo in „Mein Tag“, nicht am Feiertag und nicht am Wochenende', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    const members = (await adminApi('/members', undefined, 'GET')) as { id: string; name: string }[];
     await adminApi('/todos', { title: 'Schulranzen packen', list: 'chores', memberId: members[2]!.id, repeat: 'school' });
     await adminApi('/todos', { title: 'Zähne putzen', list: 'chores', memberId: members[2]!.id, repeat: 'daily' }); // jeden Tag: zeigt „Liste fertig“
     const dayOf = async (iso: string) => {
@@ -164,7 +186,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await adminApi('/rewards', { title: 'Ausflug', icon: '🎡', cost: 500 });
     await page.addInitScript(() => {
       (window as unknown as { spoken: string[] }).spoken = [];
-      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
+      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+        (window as unknown as { spoken: string[] }).spoken.push(u.text);
+      };
     });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -172,7 +196,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('group', { name: 'Wer bist du?' }).getByRole('button').first().click();
     const day = page.getByRole('dialog', { name: /Mein Tag/ });
     await day.getByRole('button', { name: 'Vorlesen' }).click();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(/^Hallo .+! Noch (eine Aufgabe|[a-zäöüß]+ Aufgaben)[^\d]*$/); // Zahlen als Wörter (sonst „Homograph“)
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toMatch(
+      /^Hallo .+! Noch (eine Aufgabe|[a-zäöüß]+ Aufgaben)[^\d]*$/,
+    ); // Zahlen als Wörter (sonst „Homograph“)
     // Doppel-Tipp auf eine Karte (Kinderhände): bleibt abgehakt, der Stern bleibt
     const card = day.locator('.kid-card:not(.done)', { hasNot: page.locator('.for-all') }).first();
     const title = (await card.locator('.label').textContent())!;
@@ -195,11 +221,15 @@ test.describe('Wand-Display (Kinder)', () => {
     const tooMuch = page.getByRole('button', { name: /Ausflug, 500 Sterne, noch \d+ Sterne/ });
     await expect(tooMuch).toHaveAttribute('aria-disabled', 'true');
     await tooMuch.click({ force: true }); // aria-disabled: Playwright würde sonst ewig warten – echte Tipps kommen an
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(/^Für Ausflug brauchst du noch [a-zäöüß]+ Sterne\.$/);
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toMatch(
+      /^Für Ausflug brauchst du noch [a-zäöüß]+ Sterne\.$/,
+    );
     expect(have, 'Testdaten: genug Sterne für zweimal Eis').toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: /Eis essen, 1 Sterne/ }).dblclick(); // Doppel-Tipp ⇒ nur einmal eingelöst
     await expect(page.getByText('Eis essen eingelöst')).toBeVisible();
-    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe('Eis essen eingelöst. Sag den Eltern Bescheid!');
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe(
+      'Eis essen eingelöst. Sag den Eltern Bescheid!',
+    );
     await page.waitForTimeout(600);
     await expect(balance).toHaveText(`⭐ ${have - 1}`);
     await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`⭐ ${have - 1}`);
@@ -210,7 +240,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(balance).toHaveText(`⭐ ${have}`);
   });
 
-  test('Eltern-PIN: Termin löschen nur mit PIN (falsch ⇒ Hinweis, richtig ⇒ gelöscht); Eltern-Modus sichtbar, „Sperren“', async ({ page }) => {
+  test('Eltern-PIN: Termin löschen nur mit PIN (falsch ⇒ Hinweis, richtig ⇒ gelöscht); Eltern-Modus sichtbar, „Sperren“', async ({
+    page,
+  }) => {
     await adminApi('/pin', { pin: '4711' }, 'PUT');
     await adminApi('/events', { title: 'Zahnarzt Wand', start: localDay(0), end: localDay(1), allDay: true, memberIds: [] });
     await page.setViewportSize(IPAD);
@@ -219,7 +251,10 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByText('Zahnarzt Wand').first().click();
     await page.getByRole('button', { name: 'Löschen' }).click();
     const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
-    const type = async (digits: string) => { for (const d of digits) await pin.getByRole('button', { name: d, exact: true }).click(); await pin.getByRole('button', { name: 'OK' }).click(); };
+    const type = async (digits: string) => {
+      for (const d of digits) await pin.getByRole('button', { name: d, exact: true }).click();
+      await pin.getByRole('button', { name: 'OK' }).click();
+    };
     await type('0000');
     await expect(pin.getByRole('alert')).toContainText('PIN falsch');
     await page.screenshot({ path: 'test-results/pin-ipad.png' });
@@ -293,7 +328,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.evaluate(() => fetch('/api/pin/lock', { method: 'POST' }));
     await page.reload();
     const extends_: string[] = [];
-    page.on('request', (r) => { if (r.url().endsWith('/api/pin/extend')) extends_.push(r.url()); });
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/pin/extend')) extends_.push(r.url());
+    });
     await page.getByRole('button', { name: 'Eltern-Modus (PIN)' }).click();
     const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
     for (const d of '4711') await pin.getByRole('button', { name: d, exact: true }).click();
@@ -314,13 +351,17 @@ test.describe('Wand-Display (Kinder)', () => {
     await page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' }).click();
   });
 
-  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, ohne Monde; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({ page }) => {
+  test('Countdown in „Mein Tag“: „noch 3-mal schlafen“ bis zum Familien-Urlaub, ohne Monde; „Vorfreude“-Termin „übermorgen“; wird vorgelesen', async ({
+    page,
+  }) => {
     const day = localDay;
     await adminApi('/events', { title: 'Urlaub Ostsee', start: day(3), end: day(10), allDay: true, memberIds: [], vacation: true });
     await adminApi('/events', { title: 'Oma kommt', start: day(2), end: day(3), allDay: true, memberIds: [], countdown: true }); // Schalter „Vorfreude“
     await page.addInitScript(() => {
       (window as unknown as { spoken: string[] }).spoken = [];
-      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => { (window as unknown as { spoken: string[] }).spoken.push(u.text); };
+      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+        (window as unknown as { spoken: string[] }).spoken.push(u.text);
+      };
     });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
@@ -334,19 +375,42 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.locator('.soon-card', { hasText: 'Oma kommt' })).toContainText('übermorgen!');
     await page.getByRole('button', { name: 'Vorlesen' }).click();
     // ohne Stimme vom Server (hier keine eingerichtet) liest die Gerätestimme
-    await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0])).toContain('Übermorgen: Oma kommt! Noch dreimal schlafen bis Urlaub Ostsee.');
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken[0]))
+      .toContain('Übermorgen: Oma kommt! Noch dreimal schlafen bis Urlaub Ostsee.');
     // X schließt „Mein Tag“ ⇒ Vorlesen hört sofort auf
-    await page.evaluate(() => { const w = window as unknown as { stopped: number }; w.stopped = 0; speechSynthesis.cancel = () => { w.stopped++; }; });
-    await page.getByRole('dialog', { name: /Mein Tag/ }).getByRole('button', { name: 'Schließen' }).click();
+    await page.evaluate(() => {
+      const w = window as unknown as { stopped: number };
+      w.stopped = 0;
+      speechSynthesis.cancel = () => {
+        w.stopped++;
+      };
+    });
+    await page
+      .getByRole('dialog', { name: /Mein Tag/ })
+      .getByRole('button', { name: 'Schließen' })
+      .click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { stopped: number }).stopped)).toBeGreaterThan(0);
   });
 
   test('Erster Start am Wand-iPad: Anleitung „Wand-iPad einrichten“ (Geführter Zugriff, Auto-Sperre, Laden) – einmal', async ({ page }) => {
-    await page.addInitScript(() => { if (!sessionStorage.getItem('seen')) { localStorage.removeItem('pk.kioskGuide'); sessionStorage.setItem('seen', '1'); } });
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('seen')) {
+        localStorage.removeItem('pk.kioskGuide');
+        sessionStorage.setItem('seen', '1');
+      }
+    });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const guide = page.getByRole('dialog', { name: 'Wand-iPad einrichten' });
-    for (const t of ['Geführter Zugriff', '„Automatische Sperre“ → „Nie“', 'Automatische Sperre → 2 Minuten', '80 % Limit', 'Zum Home-Bildschirm']) await expect(guide).toContainText(t);
+    for (const t of [
+      'Geführter Zugriff',
+      '„Automatische Sperre“ → „Nie“',
+      'Automatische Sperre → 2 Minuten',
+      '80 % Limit',
+      'Zum Home-Bildschirm',
+    ])
+      await expect(guide).toContainText(t);
     await page.screenshot({ path: 'test-results/kiosk-ipad.png' });
     await guide.getByRole('button', { name: 'Fertig' }).click();
     await expect(guide).toHaveCount(0);
@@ -356,11 +420,19 @@ test.describe('Wand-Display (Kinder)', () => {
   });
 
   test('„Mein Tag“: sechs Karten in drei Tageszeiten passen samt Vorfreude und Stufe ganz aufs iPad', async ({ page }) => {
-    const members = await adminApi('/members', undefined, 'GET') as { id: string; name: string }[];
+    const members = (await adminApi('/members', undefined, 'GET')) as { id: string; name: string }[];
     const kid = members[2]!;
-    for (const [title, time] of [['Zähne putzen', '07:00'], ['Anziehen', '07:15'], ['Frühstück essen', '12:00'], ['Händewaschen', '12:30'], ['Schlafanzug anziehen', '19:00'], ['Buch lesen', '19:30']])
+    for (const [title, time] of [
+      ['Zähne putzen', '07:00'],
+      ['Anziehen', '07:15'],
+      ['Frühstück essen', '12:00'],
+      ['Händewaschen', '12:30'],
+      ['Schlafanzug anziehen', '19:00'],
+      ['Buch lesen', '19:30'],
+    ])
       await adminApi('/todos', { title, list: 'chores', memberId: kid.id, repeat: 'daily', remind: { time } });
-    for (const size of [IPAD, { width: 1376, height: 1032 }]) { // Test-iPad und 13"-Wand-iPad (quer)
+    for (const size of [IPAD, { width: 1376, height: 1032 }]) {
+      // Test-iPad und 13"-Wand-iPad (quer)
       await page.setViewportSize(size);
       await page.goto('/#/calendar');
       await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
@@ -369,7 +441,13 @@ test.describe('Wand-Display (Kinder)', () => {
       await expect(day.locator('h3', { hasText: 'Abends' })).toBeVisible();
       await expect(day.locator('.kid-rank')).toBeVisible();
       expect(await day.locator('.kid-rank').evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset'); // Stufe mit Rand
-      const whole = await day.locator('.kid-card').evaluateAll((els) => els.slice(0, 6).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }).length);
+      const whole = await day.locator('.kid-card').evaluateAll(
+        (els) =>
+          els.slice(0, 6).filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight;
+          }).length,
+      );
       expect(whole).toBe(6);
       await page.keyboard.press('Escape');
     }

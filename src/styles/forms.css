@@ -119,7 +119,6 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
 .remind-row input[type='time'], .remind-row input[type='date'] { width: auto; }
 .remind-row .seg { display: flex; width: 100%; }
 .remind-row .seg button { flex: 1 1 0; padding: var(--space-sm) 0; min-width: 0; }
-.emojis .initial-opt { font-weight: var(--fw-heavy); font-size: var(--fs-md); }
 
 /* „Für wen?“ bei Serien: nur dieser Termin / ganze Serie (unter den Personen) */
 .series-scope { margin-top: var(--space-sm); }

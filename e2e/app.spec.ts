@@ -432,14 +432,12 @@ test.describe('Tagwechsel', () => {
 
 test.describe('Gesichter', () => {
   test.use({ storageState: auth('admin') });
-  test('Person ohne Foto und Symbol: Anfangsbuchstabe auf der Personenfarbe (Kopfzeile)', async ({ page }) => {
+  test('Person ohne Foto und Symbol: ein Tier-Symbol statt Kürzel (Kopfzeile)', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    const face = page
-      .getByRole('button', { name: /Nutzer 1/ })
-      .first()
-      .locator('.initial');
-    await expect(face).toHaveText('N1'); // „Nutzer 1/2/3“ beginnen gleich ⇒ der Buchstabe, der unterscheidet
-    expect(await face.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('800');
+    // Kopfzeile: das Gesicht steht direkt im Knopf der Person
+    const face = page.getByRole('button', { name: /Nutzer 1/ }).first();
+    await expect(face).toHaveText(/^(🦊|🐻|🐼|🐨|🦁|🐯|🐸|🐰|🐱|🐶|🦉|🐧)$/u);
+    await expect(face.locator('.initial')).toHaveCount(0);
   });
 });

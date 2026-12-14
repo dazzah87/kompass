@@ -20,7 +20,14 @@ import { withoutPerson } from '../../shared/todos.ts';
 import { bad, isColor, manage, notFound, ok, str } from './util.ts';
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
-const MemberIn = { name: f.string(), emoji: f.string(), color: f.string(), birthday: f.nullableString(), vacationDays: f.number(), relative: f.boolean() };
+const MemberIn = {
+  name: f.string(),
+  emoji: f.string(),
+  color: f.string(),
+  birthday: f.nullableString(),
+  vacationDays: f.number(),
+  relative: f.boolean(),
+};
 
 export const familyRoutes = new Hono<Env>()
   .get('/settings', (c) => c.json(getDb().settings))
@@ -66,19 +73,24 @@ export const familyRoutes = new Hono<Env>()
     delete m.placeholder;
     if (str(b.name, 30)) m.name = str(b.name, 30);
     if (isColor(b.color)) m.color = b.color.toLowerCase();
-    if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = Anfangsbuchstabe
+    if (b.emoji !== undefined) m.emoji = str(b.emoji, 8); // '' = keins gewählt ⇒ freies Tier-Symbol
     if (b.birthday !== undefined) {
       const bd = parseBirthday(b.birthday, today());
       if (!bd.ok) return bad(c, 'Geburtsdatum ungültig (nicht in der Zukunft)');
-      if (bd.v) m.birthday = bd.v; else delete m.birthday;
+      if (bd.v) m.birthday = bd.v;
+      else delete m.birthday;
     }
     // Urlaubstage im Jahr: 1–100; 0 = nicht mehr verfolgen
     if (b.vacationDays !== undefined) {
       if (!Number.isInteger(b.vacationDays) || b.vacationDays < 0 || b.vacationDays > 100) return bad(c, 'Urlaubstage: 0 bis 100');
-      if (b.vacationDays) m.vacationDays = b.vacationDays; else delete m.vacationDays;
+      if (b.vacationDays) m.vacationDays = b.vacationDays;
+      else delete m.vacationDays;
     }
     // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
-    if (b.relative !== undefined) { if (b.relative) m.relative = true; else delete m.relative; }
+    if (b.relative !== undefined) {
+      if (b.relative) m.relative = true;
+      else delete m.relative;
+    }
     // „Verwandte“ ändert „Mein Tag“, Sterne und Stundenplan – offene Geräte sollen das sofort sehen
     save('members', 'events', ...(b.relative !== undefined || wasPlaceholder ? (['todos', 'timetables'] as const) : []));
     return c.json(m, 200);
@@ -91,19 +103,33 @@ export const familyRoutes = new Hono<Env>()
     db.members = db.members.filter((m) => m.id !== id);
     removePhoto(id);
     // Konten und Kalender-Links der Person fallen weg – samt ihrer „Für wen?“-Wahlen und Zwischenspeicher
-    for (const k of db.calendars.filter((x) => x.memberId === id)) { db.eventPeople = withoutSource(db.eventPeople, k.id); invalidate(k.id); }
-    for (const a of db.accounts.filter((x) => x.memberId === id)) { db.eventPeople = withoutSource(db.eventPeople, a.id); clearCache(a.id); }
+    for (const k of db.calendars.filter((x) => x.memberId === id)) {
+      db.eventPeople = withoutSource(db.eventPeople, k.id);
+      invalidate(k.id);
+    }
+    for (const a of db.accounts.filter((x) => x.memberId === id)) {
+      db.eventPeople = withoutSource(db.eventPeople, a.id);
+      clearCache(a.id);
+    }
     db.calendars = db.calendars.filter((k) => k.memberId !== id);
     db.accounts = db.accounts.filter((a) => a.memberId !== id);
     db.eventPeople = withoutMember(db.eventPeople, id);
     db.timetables = db.timetables.filter((t) => t.memberId !== id);
-    db.users.forEach((u) => { if (u.memberId === id) u.memberId = null; });
+    db.users.forEach((u) => {
+      if (u.memberId === id) u.memberId = null;
+    });
     db.todos.forEach((t) => withoutPerson(t, id));
-    db.events.forEach((e) => { e.memberIds = e.memberIds.filter((m) => m !== id); });
+    db.events.forEach((e) => {
+      e.memberIds = e.memberIds.filter((m) => m !== id);
+    });
     clearStars(id, false); // Sterne, Stufe und Eingelöstes gehören zur Person
     delete db.settings.todos.weekGoals[id]; // ebenso das Wochenziel
-    db.contacts.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
-    db.calendars.forEach((k) => { k.memberIds = k.memberIds.filter((m) => m !== id); });
+    db.contacts.forEach((k) => {
+      k.memberIds = k.memberIds.filter((m) => m !== id);
+    });
+    db.calendars.forEach((k) => {
+      k.memberIds = k.memberIds.filter((m) => m !== id);
+    });
     save('members', 'todos', 'events', 'calendars', 'users', 'timetables', 'rewards', 'contacts', 'settings');
     return ok(c);
   });

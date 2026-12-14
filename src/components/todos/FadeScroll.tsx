@@ -1,8 +1,6 @@
-// Scrollende Spalte, die unten ausblendet, solange darunter noch Aufgaben verborgen sind.
+// Scrollende Spalte der Aufgaben-Tafel; den Hinweis aufs Weiterscrollen setzt src/lib/scrollHintWatch.ts (Klasse `scroll`).
 import type { ReactNode } from 'react';
-import { useScrollFade } from '../../hooks';
 
 export function FadeScroll({ children }: { children: ReactNode }) {
-  const ref = useScrollFade<HTMLDivElement>();
-  return <div ref={ref} className="scroll">{children}</div>;
+  return <div className="scroll">{children}</div>;
 }

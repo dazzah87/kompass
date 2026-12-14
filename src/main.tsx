@@ -22,11 +22,16 @@ import './styles/family.css';
 import './styles/contacts.css';
 import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche
 import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
+import './styles/scroll-hint.css'; // Weiterscroll-Hinweis überall
+import { startScrollHints } from './lib/scrollHintWatch';
+startScrollHints();
 
 const qc: QueryClient = new QueryClient({
   queryCache: new QueryCache({
     // Sitzung abgelaufen -> Login erneut pruefen
-    onError: (e) => { if (e instanceof ApiError && e.status === 401) void qc.invalidateQueries({ queryKey: ['auth'] }); },
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 401) void qc.invalidateQueries({ queryKey: ['auth'] });
+    },
   }),
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, networkMode: 'always' } },
 });
@@ -34,18 +39,33 @@ const qc: QueryClient = new QueryClient({
 // Neue Version: stündlich nachsehen (das Wand-iPad lädt sonst nie neu) und erst in einer Ruhepause neu laden
 const loadedAt = Date.now();
 let lastInput = loadedAt;
-for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => { lastInput = Date.now(); }, { capture: true, passive: true });
-const reloadWhenIdle = () => (reloadNow(Date.now(), lastInput, isBusy(document), loadedAt) ? location.reload() : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS));
+for (const t of ['pointerdown', 'keydown'] as const)
+  addEventListener(
+    t,
+    () => {
+      lastInput = Date.now();
+    },
+    { capture: true, passive: true },
+  );
+const reloadWhenIdle = () =>
+  reloadNow(Date.now(), lastInput, isBusy(document), loadedAt) ? location.reload() : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS);
 registerSW({
   immediate: true,
-  onRegisteredSW: (_url, r) => { if (r) setInterval(() => { r.update().catch(() => undefined); }, UPDATE_CHECK_MS); },
+  onRegisteredSW: (_url, r) => {
+    if (r)
+      setInterval(() => {
+        r.update().catch(() => undefined);
+      }, UPDATE_CHECK_MS);
+  },
   onNeedReload: reloadWhenIdle,
 });
 // Letzter Stand: sofort zeigen (auch wenn der Kompass-Rechner gerade nicht erreichbar ist), dann neu laden
 keepOffline(qc);
 // Fehler außerhalb der Anzeige (z. B. in Zeitgebern) nur melden – die Fehlergrenze fängt die Anzeige ab
 window.addEventListener('error', (e) => reportCrash(e.error ?? e.message, 'global'));
-window.addEventListener('unhandledrejection', (e) => { if (!(e.reason instanceof ApiError) && !isNetworkError(e.reason)) reportCrash(e.reason, 'global'); });
+window.addEventListener('unhandledrejection', (e) => {
+  if (!(e.reason instanceof ApiError) && !isNetworkError(e.reason)) reportCrash(e.reason, 'global');
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

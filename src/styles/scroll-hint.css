@@ -1,0 +1,20 @@
+/* Hinweis aufs Weiterscrollen (src/lib/scrollHintWatch.ts): weiche Kante an jeder Seite, hinter der noch Inhalt liegt */
+.sh-area {
+  --sh-t: 0px; --sh-b: 0px; --sh-l: 0px; --sh-r: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sh-t), #000 calc(100% - var(--sh-b)), transparent),
+    linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--sh-t), #000 calc(100% - var(--sh-b)), transparent),
+    linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.sh-area.sh-up { --sh-t: var(--scroll-fade); }
+.sh-area.sh-down { --sh-b: var(--scroll-fade); }
+.sh-area.sh-left { --sh-l: var(--scroll-fade); }
+.sh-area.sh-right { --sh-r: var(--scroll-fade); }
+/* kleiner Pfeil in der Kante: nur Zeichen, Tippen geht durch */
+.sh-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.sh-mark {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: var(--space-3xl); height: var(--space-3xl); border-radius: var(--radius-pill);
+  background: var(--app); color: var(--muted); opacity: .9;
+}

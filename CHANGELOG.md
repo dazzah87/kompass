@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Plus-Menü mit den Symbolen der Leiste:** „Termin“ zeigt das Kalender-Symbol, „To-Do“ das Symbol von „Listen“, „Aufgabe“ und „Nummer“ wie bisher das ihres Bereichs. „Einkauf“ behält als Ausnahme den Korb.
 - **Musik: mehr Cover auf einen Blick:** Am iPad stehen im Regal jetzt mindestens 12 Cover gleichzeitig (6 nebeneinander, 3 Reihen ganz sichtbar), Titel darunter etwas kleiner.
 - **Schmalere Datumszeile:** Am iPad steht das Datum unter dem Titel jetzt dicht darunter (Aufgaben, Listen, Urlaub, Nummern, HomeKit). Der Inhalt beginnt dadurch rund 30 Pixel höher.
 - **Wichtige Nummern mit Strich-Symbolen statt Emojis:** Jede Kategorie hat ein ruhiges Symbol in ihrer Farbe, und es steht nur einmal an der Überschrift (mit Anzahl) statt in jeder Zeile. Sechsmal das gleiche Arzt-Emoji untereinander gibt es nicht mehr. Notfall-Kacheln zeigen ein eigenes Symbol (Polizei, Feuerwehr, Giftnotruf, Apotheke …), der Titel der Details keins mehr, darunter steht die Kategorie. Die Emoji-Wahl im Formular entfällt, ein früher gewähltes Emoji bleibt gespeichert, wird aber nicht mehr gezeigt. Platz für bis zu 150 Nummern (bisher 60). Alle Kategorien stehen immer als Reiter da (Gesundheit, Schule & Kita, Verein, Ämter, Haus, Weitere), auch wenn noch nichts darin ist; wer in einem Reiter über das Plus → „Nummer“ einträgt, bekommt diese Kategorie vorgewählt.

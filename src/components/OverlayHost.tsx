@@ -1,8 +1,7 @@
 // Fenster über der App; eigener Zustand (src/lib/overlays.ts), damit Öffnen/Schließen nicht die ganze App neu zeichnet.
 import { useSyncExternalStore } from 'react';
 import type { OverlayStore } from '../lib/overlays';
-import { EventModal, SearchOverlay, TodoModal } from './lazy';
-import { KidDayHost } from './todos/KidDayHost';
+import { EventModal, KidDayHost, SearchOverlay, TodoModal } from './lazy';
 
 export function OverlayHost({ store }: { store: OverlayStore }) {
   const o = useSyncExternalStore(store.subscribe, store.get);

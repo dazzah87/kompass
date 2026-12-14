@@ -33,6 +33,17 @@ function guardPrivate(): Plugin {
   };
 }
 
+/** Die App braucht aus package.json nur die Version – nicht die ganze Datei im Startpaket (shared/app.ts) */
+function versionOnly(): Plugin {
+  const id = '\0kompass-package-version';
+  return {
+    name: 'kompass-version-only',
+    enforce: 'pre',
+    resolveId: (source, importer) => (source === '../package.json' && importer?.endsWith(`${sep}shared${sep}app.ts`) ? id : null),
+    load: (x) => (x === id ? `export default ${JSON.stringify({ version: APP_VERSION })};` : null),
+  };
+}
+
 export default defineConfig({
   // .env gehört dem Server (Geheimnisse, nur root und der Dienst dürfen lesen) – die Oberfläche braucht nichts daraus.
   // Der Bau-Nutzer „kompass-bau“ (scripts/build.sh) darf die Datei nicht lesen; Vite soll es gar nicht erst versuchen.
@@ -40,6 +51,7 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(APP_VERSION), __APP_GIT__: JSON.stringify(gitInfo()) },
   plugins: [
     guardPrivate(),
+    versionOnly(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',

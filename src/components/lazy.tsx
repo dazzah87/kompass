@@ -47,6 +47,8 @@ export const HomeView = later(() => import('./home/HomeView').then((m) => m.Home
 export const VacationView = later(() => import('./vacation/VacationView').then((m) => m.VacationView));
 export const TimetableView = later(() => import('./school/TimetableView').then((m) => m.TimetableView));
 export const KidDay = later(() => import('./todos/KidDay').then((m) => m.KidDay));
+// samt Auswahl der heutigen Aufgaben (Countdown, Urlaub, Routinen) – nur, wenn „Mein Tag“ offen ist
+export const KidDayHost = later(() => import('./todos/KidDayHost').then((m) => m.KidDayHost), true);
 export const SearchOverlay = later(() => import('./SearchOverlay').then((m) => m.SearchOverlay));
 export const Onboarding = later(() => import('./Onboarding').then((m) => m.Onboarding));
 export const KioskGuide = later(() => import('./KioskGuide').then((m) => m.KioskGuide));

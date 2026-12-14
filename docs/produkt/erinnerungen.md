@@ -1,0 +1,7 @@
+# Produktregeln: Erinnerungen und Anmeldung am Handy
+
+Teil von `docs/PRODUKT.md` (dort die Übersicht und die Regeln für alles). Vom Nutzer festgelegt; Abweichungen nur nach Rückfrage.
+
+- **Erinnerung je eigenem Termin**: Auswahl „Erinnerung aufs Handy“ unter „Mehr“ (nicht bei Online-Kalendern): „Wie eingestellt“ (Vorlauf des Logins), „Keine“ oder bis „1 Tag vorher“; ganztags „Am Vortag um 18:00“, „Am Vortag um 09:00“ oder „2 Tage vorher um 18:00“ (ohne Wahl ganztags wie bisher keine). Geht an alle Betroffenen mit eingeschalteten Erinnerungen und steht wie bei Google oben als Hinweis (`shared/eventReminders.ts`).
+- **Erinnerungen aus Google** erscheinen als Hinweis oben (Wand-iPad und App, alle Personen) ab der frühesten Erinnerung bis zum Beginn, höchstens drei; „×“ blendet nur auf dem Gerät aus. Kompass ändert dafür nichts in Google und schickt dafür kein eigenes Push (Google erinnert am Handy selbst) (`src/lib/reminderHints.ts`).
+- **Anmeldung eines Handys läuft ab** (Verwalter nach 30, Eltern nach 90 Tagen ohne Öffnen der App): 7 Tage und 1 Tag vorher um 18 Uhr eine Nachricht an genau dieses Gerät („Bitte Kompass einmal öffnen“ – Öffnen verlängert die Anmeldung). Ist sie abgelaufen, steht für die Eltern ein Hinweis am Zahnrad („Erinnerungen auf … beendet“), bis das Gerät wieder angemeldet ist, höchstens 7 Tage und nur bis zum nächsten Neustart des Servers (`shared/sessionExpiry.ts`, `server/push/expiry.ts`). Abmelden gibt keinen Hinweis.

@@ -36,8 +36,8 @@ export function CalendarView() {
     el.classList.add(`cal-${motion}`);
   }, [shown.mode, shown.start]); // eslint-disable-line react-hooks/exhaustive-deps -- nur bei Wechsel des Zeitraums
   const wrap = (child: React.ReactNode) => (
-    <div ref={swipe.ref} className="cal-wrap" onTouchStart={swipe.onTouchStart} onTouchMove={swipe.onTouchMove}
-      onTouchEnd={swipe.onTouchEnd} onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove(...MOTIONS); }}>{child}</div>
+    <div ref={swipe.ref} className="cal-wrap" onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}
+      onTouchCancel={swipe.onTouchCancel} onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove(...MOTIONS); }}>{child}</div>
   );
 
   if (cal.school) return wrap(<TimetableView days={days.slice(0, 5)} events={events.data ?? []} />);

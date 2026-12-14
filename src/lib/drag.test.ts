@@ -43,16 +43,6 @@ describe('swipeDirection', () => {
   });
 });
 
-describe('swipeOffset', () => {
-  it('folgt waagerecht gedämpft, senkrecht gar nicht', async () => {
-    const { swipeOffset } = await import('../components/calendar/useSwipe');
-    expect(swipeOffset(100, 10)).toBe(30);
-    expect(swipeOffset(-50, 5)).toBe(-15);
-    expect(swipeOffset(10, 0)).toBe(0);
-    expect(swipeOffset(100, 90)).toBe(0);
-  });
-});
-
 describe('canDrag', () => {
   const local = { allDay: false, local: { repeat: 'none' }, remote: undefined } as never;
   it('Eltern: eigene Einzeltermine und Online-Termine (nicht aus Serien)', () => {

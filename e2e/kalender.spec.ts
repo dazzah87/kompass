@@ -875,7 +875,7 @@ test.describe('Kalender', () => {
     await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
   });
 
-  test('Wischen blättert (Pfeile bleiben)', async ({ page }) => {
+  test('Wischen blättert (Pfeile bleiben), der Inhalt rutscht dabei nicht zur Seite', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await chooseView(page, 'Woche');
@@ -885,14 +885,32 @@ test.describe('Kalender', () => {
       const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(700)], changedTouches: [t(700)], bubbles: true }));
       el.dispatchEvent(new TouchEvent('touchmove', { touches: [t(600)], changedTouches: [t(600)], bubbles: true }));
-      (window as unknown as { __mid: string }).__mid = (el as HTMLElement).style.transform; // folgt dem Finger
+      (window as unknown as { __mid: string }).__mid = (el as HTMLElement).style.transform; // bleibt stehen
       el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(520)], bubbles: true }));
     });
-    expect(await page.evaluate(() => (window as unknown as { __mid: string }).__mid)).toBe('translateX(-30px)');
-    expect(await page.locator('.cal-wrap').evaluate((el) => (el as HTMLElement).style.transform)).toBe('');
+    expect(await page.evaluate(() => (window as unknown as { __mid: string }).__mid)).toBe('');
     await expect(label).not.toHaveText(before!);
     await page.getByLabel('Zurück').click();
     await expect(label).toHaveText(before!);
+  });
+
+  test('iPhone: Tagesliste lässt sich nicht seitlich verschieben (auch mit „Heute“-Hintergrund)', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await addEventToday(page, 'Termin mit einem sehr langen Ort', 12, 30, 60);
+    await page.reload();
+    await chooseView(page, 'Woche');
+    const list = page.locator('.agenda');
+    await list.locator('.ag-day.today .ag-item').first().waitFor();
+    expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await list.evaluate((el) => { el.scrollLeft = 40; });
+    expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
+    // Der hellrote Hintergrund von heute bleibt ganz sichtbar (nicht abgeschnitten) und ragt nicht aus dem Bildschirm
+    const box = (await list.locator('.ag-day.today').boundingBox())!;
+    const clip = (await list.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(clip.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(clip.x + clip.width);
+    expect(clip.x + clip.width).toBeLessThanOrEqual(IPHONE.width);
   });
 
   test('Termin über Mitternacht: „ab“/„bis“ statt „22:00 – 01:00“; Warnzeichen wird im Termin erklärt', async ({ page }) => {

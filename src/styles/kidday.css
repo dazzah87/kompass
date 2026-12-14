@@ -1,8 +1,8 @@
 /* ===== „Mein Tag“ (Kinder) =========================================== */
 /* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
 .kidday { position: fixed; inset: 0; background: var(--app); box-shadow: inset 0 6px 0 var(--c); /* ruhige Fläche, Farbe nur am Rand und am Kopf */ display: flex; flex-direction: column; padding: max(var(--space-lg), env(safe-area-inset-top)) var(--space-xl) var(--space-xl); overflow-y: auto; }
-/* Formstil fürs Kind: runde Schrift und weiche Ecken (die übrige App ist sachlicher, theme.css „Kreis & Kante“) */
-.kidday { font-family: var(--font-kid); --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px; }
+/* Formstil fürs Kind: weiche Ecken (die übrige App ist sachlicher, theme.css „Kreis & Kante“) */
+.kidday { --radius-sm: 6px; --radius-md: 14px; --radius-lg: 20px; }
 .kid-head { display: flex; align-items: center; gap: var(--space-lg); margin-bottom: var(--space-md); }
 .kid-face { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 34px; overflow: hidden; background: color-mix(in srgb, var(--c) 60%, var(--app)); }
 .kid-face .photo { width: 100%; height: 100%; object-fit: cover; }

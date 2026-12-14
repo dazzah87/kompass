@@ -4,7 +4,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['{server,shared,src,scripts}/**/*.test.ts'],
+    // Zwei Teile: reine Logik (shared/, src/) teilt sich die Module – ohne Abschottung je Datei rund 4x schneller.
+    // Server und Skripte bleiben je Datei abgeschottet (eigene Datenbank, Umgebung, Zeitgeber).
+    projects: [
+      { extends: true, test: { name: 'logik', include: ['{shared,src}/**/*.test.{ts,tsx}'], isolate: false } },
+      { extends: true, test: { name: 'server', include: ['{server,scripts}/**/*.test.ts'] } },
+    ],
     env: { TZ: 'Europe/Berlin' },
     setupFiles: ['server/test-setup.ts'],
     testTimeout: 15_000,
@@ -15,7 +20,7 @@ export default defineConfig({
       exclude: ['**/*.test.ts', 'server/test-utils.ts', 'server/test-push.ts', 'server/test-setup.ts', 'server/index.ts', 'server/cli.ts', 'server/restore-cli.ts', 'src/lib/system.ts', 'src/lib/photo.ts'],
       reporter: ['text-summary', 'html'],
       reportsDirectory: 'coverage',
-      thresholds: { statements: 93, branches: 88, functions: 93, lines: 95 },
+      thresholds: { statements: 95, branches: 90, functions: 95, lines: 97 },
     },
   },
 });

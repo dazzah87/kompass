@@ -43,6 +43,9 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # Formatierung prüft nur, was gegenüber main neu oder geändert ist (scripts/format.sh) – dafür main holen
+      - name: main holen (für die Formatierung)
+        run: git fetch --no-tags --depth=200 origin main
       - name: Sicherheitslücken (hoch/kritisch)
         run: npm audit --audit-level=high
       - run: npm run check
@@ -71,6 +74,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -- --shard=${{ matrix.shard }}/2
+      # Wackler sichtbar machen: was erst im zweiten Anlauf bestand, steht als Warnung und in der Zusammenfassung
+      - name: Wacklige Tests melden
+        if: always()
+        run: node scripts/flaky.ts playwright-ergebnis.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

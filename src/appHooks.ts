@@ -1,4 +1,4 @@
-// Kleine App-weite Hooks, ausgelagert aus App.tsx (Meldungen, Leerlauf, Rueckkehr von der Anmeldung).
+// Kleine App-weite Hooks, ausgelagert aus der App-Hülle (src/Shell.tsx) (Meldungen, Leerlauf, Rueckkehr von der Anmeldung).
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Toast } from './ctx';
@@ -11,14 +11,23 @@ let current: Toast | null = null;
 let timer: number | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());
-export const hideToast = () => { window.clearTimeout(timer); current = null; emit(); };
+export const hideToast = () => {
+  window.clearTimeout(timer);
+  current = null;
+  emit();
+};
 export const showToast = (t: Toast) => {
   current = t;
   window.clearTimeout(timer);
   timer = window.setTimeout(hideToast, 6000);
   emit();
 };
-const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+const subscribe = (f: () => void) => {
+  listeners.add(f);
+  return () => {
+    listeners.delete(f);
+  };
+};
 export const useToast = () => useSyncExternalStore(subscribe, () => current);
 
 /** Wand-Display: nach `minutes` ohne Beruehrung `onIdle` ausfuehren (0 = aus). */

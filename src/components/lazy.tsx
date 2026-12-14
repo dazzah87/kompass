@@ -7,9 +7,17 @@ const RELOAD_KEY = 'kompass:chunk-reload';
 /** Teil fehlt (neue Version schon aktiv, Seite noch alt) ⇒ neu laden statt Fehleranzeige. true = lädt gerade neu. */
 function reloadForNewVersion(): boolean {
   let last: number | null = null;
-  try { last = Number(sessionStorage.getItem(RELOAD_KEY)) || null; } catch { /* kein Speicher – dann eben ohne Merker */ }
+  try {
+    last = Number(sessionStorage.getItem(RELOAD_KEY)) || null;
+  } catch {
+    /* kein Speicher – dann eben ohne Merker */
+  }
   if (!reloadAfterChunkError(Date.now(), last)) return false;
-  try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch { /* s. o. */ }
+  try {
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    /* s. o. */
+  }
   location.reload();
   return true;
 }
@@ -25,7 +33,11 @@ function later<P extends object>(load: () => Promise<ComponentType<P>>, quiet = 
     }
   });
   return function Later(props: P) {
-    return <Suspense fallback={quiet ? null : <div className="empty">Lade …</div>}><C {...(props as ComponentProps<typeof C>)} /></Suspense>;
+    return (
+      <Suspense fallback={quiet ? null : <div className="empty">Lade …</div>}>
+        <C {...(props as ComponentProps<typeof C>)} />
+      </Suspense>
+    );
   };
 }
 
@@ -40,3 +52,9 @@ export const Onboarding = later(() => import('./Onboarding').then((m) => m.Onboa
 export const KioskGuide = later(() => import('./KioskGuide').then((m) => m.KioskGuide));
 // Termin-Fenster (ansehen/bearbeiten): erst beim ersten Antippen – hält das Startpaket unter der Grenze
 export const EventModal = later(() => import('./event/EventModal').then((m) => m.EventModal), true);
+// Ebenso: Aufgaben-Fenster, Ansicht „Aufgaben“, Wetter (anfangs aus) sowie Anmelden und Ersteinrichtung (nur ohne Login)
+export const TodoModal = later(() => import('./todos/TodoModal').then((m) => m.TodoModal), true);
+export const ChoresView = later(() => import('./todos/ChoresView').then((m) => m.ChoresView));
+export const WeatherChip = later(() => import('./header/WeatherChip').then((m) => m.WeatherChip), true);
+export const LoginScreen = later(() => import('./Auth').then((m) => m.LoginScreen));
+export const SetupScreen = later(() => import('./Auth').then((m) => m.SetupScreen));

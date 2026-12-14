@@ -3,7 +3,7 @@
 ## Prüfskript
 
 ```bash
-npm run check      # tsc (zweiter Lauf tsconfig.server.json: Server ohne DOM, Importe mit .ts) → eslint (0 Warnungen) → vitest + Abdeckungs-Schwellen → vite build → Startpaket-Größe (Grenze in scripts/check.sh; sonst über src/components/lazy.tsx nachladen) → smoke-test
+npm run check      # tsc (zweiter Lauf tsconfig.server.json: Server ohne DOM, Importe mit .ts) → Prettier für gegenüber main geänderte Dateien (`npm run format` behebt) → eslint (0 Warnungen) → vitest + Abdeckungs-Schwellen → vite build → Startpaket-Größe (Grenze in scripts/check.sh; sonst über src/components/lazy.tsx nachladen) → smoke-test
 ```
 
 Nur wenn alles grün ist, gilt eine Änderung als fertig.
@@ -44,7 +44,7 @@ npx vitest -t "CSRF"                  # nach Name
 npm run test:watch                    # beim Entwickeln
 ```
 
-**Abdeckung:** `npm run check` bricht ab, wenn sie unter die Schwellen in `vitest.config.ts` fällt (Anweisungen 93 %, Zweige 88 %, Funktionen 93 %, Zeilen 95 %; erreicht: alle über 90 %). Schwellen nur anheben, nie senken.
+**Abdeckung:** `npm run check` bricht ab, wenn sie unter die Schwellen in `vitest.config.ts` fällt (Anweisungen 95 %, Zweige 90 %, Funktionen 95 %, Zeilen 97 %; knapp unter dem erreichten Stand, Dez. 2026). Schwellen nur anheben, nie senken.
 
 **Harness** (`server/test-utils.ts`): `testApp()` startet die App mit frischer Datenbank in einem Temp-Ordner (kein Netzwerk).
 Helfer: `setupAdmin()`, `userCookie(admin, name, rolle)`, `call(methode, pfad, {body, cookie, token})`.
@@ -64,6 +64,7 @@ Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen –
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
 Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
 Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addEventToday` …) aus `e2e/helpers.ts`.
+**Wackler:** In GitHub läuft ein gescheiterter Browser-Test einmal neu. Was erst im zweiten Anlauf besteht, meldet `scripts/flaky.ts` als Warnung und in der Zusammenfassung des Laufs – Ursache suchen, nie abschalten.
 **Keine festen Wartezeiten** (`waitForTimeout`) vor einer Prüfung: bei langsamem Rechner ist sonst noch nichts passiert und der Test fälschlich grün.
 - „Ist nicht da“ erst nach einem sichtbaren Zeichen, dass die Seite fertig ist (z. B. eine andere Karte derselben Liste).
 - „Es ging keine Anfrage ab“: `trackFetches(page)` vor `page.goto`, danach `fetchCount(page, /^DELETE \/api\/…/)`.

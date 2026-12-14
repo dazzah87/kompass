@@ -5,14 +5,28 @@ import { useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
 import { FamilyBar } from './FamilyBar';
-import { WeatherChip } from './WeatherChip';
+import { WeatherChip } from '../lazy';
 
-const TITLES = { calendar: '', school: 'Stundenplan', chores: 'Aufgaben', lists: 'Listen', vacation: 'Urlaub', contacts: 'Wichtige Nummern', home: 'Musik', settings: 'Einstellungen' } as const;
+const TITLES = {
+  calendar: '',
+  school: 'Stundenplan',
+  chores: 'Aufgaben',
+  lists: 'Listen',
+  vacation: 'Urlaub',
+  contacts: 'Wichtige Nummern',
+  home: 'Musik',
+  settings: 'Einstellungen',
+} as const;
 
 /** Uhr oben links: eigene Komponente, damit der Sekundentakt nur sie neu zeichnet */
 function Clock({ secs }: { secs: boolean }) {
   const now = useNow(secs ? 1000 : 60_000); // ohne Sekunden: einmal pro Minute (auf die volle Minute) – spart Akku
-  return <span className="clock">{fmt(now, 'HH:mm')}{secs && <span className="sec">:{fmt(now, 'ss')}</span>}</span>;
+  return (
+    <span className="clock">
+      {fmt(now, 'HH:mm')}
+      {secs && <span className="sec">:{fmt(now, 'ss')}</span>}
+    </span>
+  );
 }
 
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
@@ -27,21 +41,37 @@ export function Header({ online }: { online: boolean }) {
           <Clock secs={settings.display.showSeconds} />
           <span className="bar">|</span>
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
-          <h1>{TITLES[view] || settings.familyName}{!TITLES[view] && <span className="sr-only"> – Kalender</span>}</h1>
+          <h1>
+            {TITLES[view] || settings.familyName}
+            {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
+          </h1>
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
-        {view === 'calendar' || view === 'school'
-          ? <CalendarControls />
+        {view === 'calendar' || view === 'school' ? (
+          <CalendarControls />
+        ) : (
           // Einstellungen: kein Datum – es sagt dort nichts
-          : view !== 'settings' && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>}
+          view !== 'settings' && (
+            <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>
+          )
+        )}
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}
         {view !== 'settings' && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         <WeatherChip />
-        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche"><Search size={24} /></button>
-        <button className={`gear press${problems.length ? ' has-dot' : ''}`} onClick={toggleSettings} aria-pressed={view === 'settings'} aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}><Gear size={24} /></button>
+        <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">
+          <Search size={24} />
+        </button>
+        <button
+          className={`gear press${problems.length ? ' has-dot' : ''}`}
+          onClick={toggleSettings}
+          aria-pressed={view === 'settings'}
+          aria-label={problems.length ? 'Einstellungen – etwas klappt nicht' : 'Einstellungen'}
+        >
+          <Gear size={24} />
+        </button>
       </div>
     </header>
   );

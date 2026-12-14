@@ -5,7 +5,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` – vor Änderungen in diesen Bereichen lesen.
 
 ## Befehle
-- `npm run check` – **Pflicht vor Abschluss**: tsc → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
+- `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`

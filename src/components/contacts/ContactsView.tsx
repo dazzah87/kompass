@@ -1,38 +1,21 @@
-// Wichtige Nummern als Liste mit Details: links Notfall (mit Nummer), Ärzte, Schule & Kita … mit „bis 11:30 offen“ und Pfeil,
-// rechts die Details des gewählten Eintrags (am iPhone im Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern
-// über den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
+// Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
+// (Gesundheit, Schule & Kita, Verein & Freizeit, Ämter …, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
+// mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
+// den Stift in den Details bzw. Antippen eines Eintrags ohne Details. Oben neue Nummern und Vorschläge (110, 112, 116 117, Apotheken-Notdienst).
 import { useState } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
-import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, groupContacts, hasDetails, type Contact } from '../../../shared/contacts';
-import { openStatus, statusText } from '../../../shared/contactHours';
+import { Plus } from 'lucide-react';
+import { CONTACT_LABEL, CONTACT_PRESETS, contactIcon, detailName, hasDetails, type Contact } from '../../../shared/contacts';
+import { contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useContacts, useFamilyMutation, useMedia, useNow, useTapGuard } from '../../hooks';
 import { Modal } from '../ui';
 import { ContactDetail } from './ContactDetail';
+import { ContactCats, ContactSearch } from './ContactFilters';
 import { ContactForm } from './ContactForm';
+import { ContactRow } from './ContactRow';
 
 const digits = (s: string) => s.replace(/\D/g, '');
-
-function Row({ c, now, selected, onOpen }: { c: Contact; now: Date; selected: boolean; onOpen?: () => void }) {
-  const details = hasDetails(c);
-  const st = openStatus(c.openHours, now);
-  const inner = (
-    <>
-      <span className="ct-ico" aria-hidden>{contactIcon(c)}</span>
-      <span className="ct-main">
-        <b>{c.name}</b>
-        {st && <span className={`ct-status ${st.kind}`}>{statusText(st)}</span>}
-        {(!details || c.kind === 'emergency') && <span className="ct-row-num">{c.phone}</span>}
-      </span>
-      {details && <ChevronRight size={20} className="ct-chev" aria-label="Details" />}
-    </>
-  );
-  const cls = `ct-row${selected ? ' sel' : ''}`;
-  return onOpen
-    ? <button type="button" className={`${cls} press`} onClick={onOpen} aria-current={selected || undefined}>{inner}</button>
-    : <div className={cls}>{inner}</div>;
-}
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -43,6 +26,8 @@ export function ContactsView() {
   const [edit, setEdit] = useState<Contact | 'new' | null>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [sheet, setSheet] = useState<string | null>(null); // iPhone: Details im Fenster
+  const [cat, setCat] = useState<ContactCat>('all');
+  const [query, setQuery] = useState('');
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
   // Doppel-Tipp: jeder Vorschlag nur einmal unterwegs, bis die Liste neu geladen ist
@@ -50,11 +35,14 @@ export function ContactsView() {
   const takePreset = (p: (typeof presets)[number]) => {
     if (guard.take(p.phone)) add.mutate([p], { onSettled: () => guard.release(p.phone) });
   };
-  const groups = groupContacts(list);
-  const withDetails = groups.flatMap(([, items]) => items).filter(hasDetails);
-  const shown = withDetails.find((c) => c.id === pick) ?? withDetails[0] ?? null;
+  const page = contactPage(list, cat, query);
+  const listed = page.groups.flatMap(([, items]) => items).filter(hasDetails);
+  const shown = [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ?? listed[0] ?? page.sos.find(hasDetails) ?? null;
   const sheetC = list.find((c) => c.id === sheet && hasDetails(c)) ?? null;
   const open = (c: Contact) => (hasDetails(c) ? (wide ? setPick(c.id) : setSheet(c.id)) : canManage ? setEdit(c) : undefined);
+  const row = (c: Contact) => (
+    <ContactRow key={c.id} c={c} now={now} selected={wide && shown?.id === c.id} onOpen={hasDetails(c) || canManage ? () => open(c) : undefined} />
+  );
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
     <div className="contacts">
@@ -68,25 +56,30 @@ export function ContactsView() {
           ))}
         </div>
       )}
-      {!groups.length
-        ? (
-          <div className="card contacts-empty">
-            <p className="empty">Noch keine Nummern eingetragen.</p>
-            {!canManage && <p className="hint">Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).</p>}
-          </div>
-        )
-        : (
+      {!list.length && (
+        <div className="card contacts-empty">
+          <p className="empty">Noch keine Nummern eingetragen.</p>
+          {!canManage && <p className="hint">Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).</p>}
+        </div>
+      )}
+      {page.sos.length > 0 && (
+        <section className="ct-group emergency" aria-label={CONTACT_LABEL.emergency}>
+          <div className="ct-sos">{page.sos.map(row)}</div>
+        </section>
+      )}
+      {page.total > 0 && (
+        <>
+          <ContactCats page={page} onCat={setCat} />
           <div className="ct-split">
             <nav className="ct-list" aria-label="Nummern">
-              {groups.map(([kind, items]) => (
+              {page.search && <ContactSearch query={query} onQuery={setQuery} />}
+              {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
-                  <h3>{CONTACT_LABEL[kind]}</h3>
-                  {items.map((c) => (
-                    <Row key={c.id} c={c} now={now} selected={wide && shown?.id === c.id}
-                      onOpen={hasDetails(c) || canManage ? () => open(c) : undefined} />
-                  ))}
+                  {page.cat === 'all' && <h3>{CONTACT_LABEL[kind]}</h3>}
+                  {items.map(row)}
                 </section>
               ))}
+              {!page.groups.length && <p className="empty ct-none">Nichts gefunden für „{query.trim()}“.</p>}
             </nav>
             {wide && (
               <div className="ct-pane">
@@ -96,7 +89,11 @@ export function ContactsView() {
               </div>
             )}
           </div>
-        )}
+        </>
+      )}
+      {wide && page.total === 0 && shown && (
+        <div className="ct-pane solo"><ContactDetail c={shown} now={now} onEdit={canManage ? () => setEdit(shown) : undefined} /></div>
+      )}
       {!wide && sheetC && (
         <Modal title={detailName(sheetC)} onClose={() => setSheet(null)}>
           <ContactDetail c={sheetC} now={now} inSheet onEdit={canManage ? () => { setSheet(null); setEdit(sheetC); } : undefined} />

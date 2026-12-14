@@ -1,8 +1,9 @@
-// Wichtige Nummern (rein): Ärzte, Schule/Kita, Notfall – von Eltern gepflegt, für alle sichtbar (auch am Wand-iPad).
+// Wichtige Nummern (rein): Notfall, Gesundheit, Schule/Kita, Verein, Ämter … – von Eltern gepflegt, für alle sichtbar (auch am Wand-iPad).
 import { cleanText } from './text.ts';
 import { hasHours, parseWeek, weekdays, type Week } from './contactHours.ts';
 
-export type ContactKind = 'emergency' | 'doctor' | 'school' | 'other';
+/** Feste Kategorien (Reihenfolge = Anzeige); 'doctor' heißt aus Rücksicht auf gespeicherte Daten weiter so */
+export type ContactKind = 'emergency' | 'doctor' | 'school' | 'club' | 'office' | 'home' | 'other';
 export interface Contact {
   id: string; kind: ContactKind; name: string; phone: string; note: string; memberIds: string[];
   /** Weitere Hinweise zu den Zeiten, freier Text (mehrzeilig; früher die einzigen Sprechzeiten) */
@@ -21,11 +22,13 @@ export interface Contact {
   icon: string;
 }
 
-export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'other'];
-export const CONTACT_LABEL: Record<ContactKind, string> = { emergency: 'Notfall', doctor: 'Ärzte', school: 'Schule & Kita', other: 'Weitere' };
-export const CONTACT_ICON: Record<ContactKind, string> = { emergency: '🚨', doctor: '🩺', school: '🏫', other: '📇' };
+export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'club', 'office', 'home', 'other'];
+export const CONTACT_LABEL: Record<ContactKind, string> = {
+  emergency: 'Notfall', doctor: 'Gesundheit', school: 'Schule & Kita', club: 'Verein & Freizeit', office: 'Ämter & Behörden', home: 'Haus & Handwerk', other: 'Weitere',
+};
+export const CONTACT_ICON: Record<ContactKind, string> = { emergency: '🚨', doctor: '🩺', school: '🏫', club: '⚽', office: '🏛️', home: '🔧', other: '📇' };
 /** Wählbare Symbole (Reihenfolge = Anzeige im Formular) */
-export const CONTACT_ICONS = ['🚒', '🚓', '🚑', '🚨', '☠️', '🩺', '🦷', '👁️', '💊', '🏥', '🏫', '🧸', '🐾', '🏠', '📇'] as const;
+export const CONTACT_ICONS = ['🚒', '🚓', '🚑', '🚨', '☠️', '🩺', '🦷', '👁️', '💊', '🏥', '🏫', '🧸', '⚽', '🎵', '🏛️', '🔧', '🐾', '🏠', '📇'] as const;
 export const MAX_CONTACTS = 60;
 
 /** Automatisches Symbol aus dem Namen (Polizei ≠ Feuerwehr ≠ Rettungsdienst), sonst nach Art */
@@ -40,6 +43,10 @@ const AUTO: [RegExp, string][] = [
   [/klinik|krankenhaus/i, '🏥'],
   [/tierarzt|tierärzt|tierklinik/i, '🐾'],
   [/kita|kinderg|krippe|tagesmutter/i, '🧸'],
+  [/musik|klavier|gitarre|chor/i, '🎵'],
+  [/verein|trainer|sport|fußball|fussball|schwimm|tennis/i, '⚽'],
+  [/ämter|amt\b|rathaus|behörde|bürgerbüro|bürgerservice/i, '🏛️'],
+  [/handwerk|klempner|elektrik|heizung|schlüsseldienst|hausmeister|hausverwalt/i, '🔧'],
 ];
 export function contactIcon(c: Pick<Contact, 'icon' | 'name' | 'kind'>): string {
   if (c.icon) return c.icon;

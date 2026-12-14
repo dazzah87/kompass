@@ -19,7 +19,7 @@ function hint(k: NavFeature, s: Settings): string {
     case 'chores': return f.chores ? 'Die Tafel mit einer Spalte je Person, dazu „Mein Tag“ für die Kinder' : 'Aus – Aufgaben bleiben gespeichert, ohne Erinnerung; „Mein Tag“ ist mit aus';
     case 'lists': return f.lists ? 'To-Do und Einkauf – Dinge, die nicht an einer Person hängen' : 'Aus – Einträge bleiben gespeichert, ohne Erinnerung';
     case 'school': return withHidden('Schulstunden der Kinder, in der Leiste „Schule“', s.autoHidden.school);
-    case 'contacts': return withHidden('Ärzte, Schule & Kita, Notfall – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort', s.autoHidden.contacts);
+    case 'contacts': return withHidden('Notfall, Ärzte, Schule, Verein, Ämter … – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort', s.autoHidden.contacts);
     case 'vacation': return withHidden('Jahr auf einen Blick: Urlaube, Schulferien, Feiertage, Brückentage – zum Planen', s.autoHidden.vacation);
     case 'home': return 'Radio auf diesem Gerät hören, per AirPlay auch auf Boxen';
   }

@@ -1,15 +1,15 @@
 // Eine Nummer eintragen, ändern oder löschen (Fenster, direkt unter „Nummern“). Prüfung wie am Server (shared/contacts.ts).
-// Sprechzeiten und Telefonsprechstunde je Wochentag (WeekEditor), dazu Webseite; „Für wen?“ entfällt (alle gehen zu denselben Ärzten).
+// Kategorie als Knöpfe zum Umbrechen (sieben passen nicht in eine Zeile). Sprechzeiten und Telefonsprechstunde je Wochentag (WeekEditor), dazu Webseite; „Für wen?“ entfällt (alle gehen zu denselben Ärzten).
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { hasHours } from '../../../shared/contactHours';
-import { CONTACT_ICONS, CONTACT_KINDS, CONTACT_LABEL, contactIcon, parseContact, type Contact, type ContactKind } from '../../../shared/contacts';
+import { CONTACT_ICON, CONTACT_ICONS, CONTACT_KINDS, CONTACT_LABEL, contactIcon, parseContact, type Contact } from '../../../shared/contacts';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useFamilyMutation } from '../../hooks';
 import { Modal, FieldGroup } from '../ui';
 import { WeekEditor } from './WeekEditor';
-import { errMsg, Seg } from '../settings/common';
+import { errMsg } from '../settings/common';
 
 type Form = Omit<Contact, 'id'>;
 const empty: Form = { kind: 'doctor', name: '', phone: '', note: '', memberIds: [], hours: '', address: '', icon: '', openHours: [], phoneHours: [], website: '', fullName: '' };
@@ -39,8 +39,14 @@ export function ContactForm({ contact, onClose }: { contact: Contact | null; onC
   return (
     <Modal title={contact ? 'Nummer ändern' : 'Nummer eintragen'} onClose={onClose} wide>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <FieldGroup label="Art">
-          <Seg value={f.kind} options={CONTACT_KINDS.map((k) => [k, CONTACT_LABEL[k]] as [ContactKind, string])} onChange={(kind) => set({ kind })} />
+        <FieldGroup label="Kategorie">
+          <div className="ct-kinds" role="radiogroup" aria-label="Kategorie">
+            {CONTACT_KINDS.map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={f.kind === k} className={`chip-btn${f.kind === k ? ' on' : ''}`} onClick={() => set({ kind: k })}>
+                <span aria-hidden>{CONTACT_ICON[k]}</span> {CONTACT_LABEL[k]}
+              </button>
+            ))}
+          </div>
         </FieldGroup>
         <div className="field"><input autoFocus value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name für die Liste, z. B. Kinderarzt" maxLength={80} aria-label="Name" /></div>
         <div className="field"><input value={f.fullName} onChange={(e) => set({ fullName: e.target.value })} placeholder="Ausführlicher Name für die Details, z. B. Kinderarztpraxis Dr. Muster (optional)" maxLength={120} aria-label="Ausführlicher Name" /></div>

@@ -7,7 +7,7 @@
 [data-theme='dark'] .ct-tile { background: color-mix(in srgb, var(--k) 28%, var(--app)); }
 .ct-tile.sm { --s: var(--tile-sm, 28px); }
 /* Notfall-Kacheln: Emoji statt Strich-Symbol (Polizei, Feuerwehr, Notdienst), gleiche Kachelgröße */
-.ct-tile.ct-emoji { font-size: var(--fs-md); } .ct-tile.lg { --s: 52px; border-radius: var(--radius-md); }
+.ct-tile.ct-emoji { font-size: var(--fs-md); background: none; } /* Emoji ohne getönte Kachel, Platz bleibt gleich */ .ct-tile.lg { --s: 52px; border-radius: var(--radius-md); }
 .chip-btn[class*='k-'] svg { color: var(--k-ink, var(--k)); }
 .chip-btn.on svg { color: inherit; }
 /* Nummern */
@@ -82,7 +82,7 @@
 .ct-hours table { border-collapse: separate; border-spacing: 0; margin-left: calc(-1 * var(--space-sm)); width: 100%; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .ct-hours th { text-align: left; font-weight: var(--fw-bold); color: var(--muted); padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm); white-space: nowrap; width: 1%; min-width: 8.5em; }
 .ct-hours td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; }
-.ct-day-note { display: block; }
+.ct-day-note { color: var(--muted); } /* Zusatz („nur Termin“) direkt hinter der Uhrzeit, etwas leiser */
 /* Heute: sanft grün hinterlegt, Tag in Grün (ohne Wort „heute“); Rückfall ohne color-mix: grau getönt */
 .ct-hours tr.today th, .ct-hours tr.today td { font-weight: var(--fw-heavy); background: var(--soft-2); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 .ct-hours tr.today th { color: var(--ok); color: color-mix(in srgb, var(--ok) 75%, var(--text)); /* etwas dunkler: Kontrast ≥ 4,5 auf dem Grün */ border-radius: var(--radius-md) 0 0 var(--radius-md); }

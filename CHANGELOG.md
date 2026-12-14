@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Schmalere Datumszeile:** Am iPad steht das Datum unter dem Titel jetzt dicht darunter (Aufgaben, Listen, Urlaub, Nummern, HomeKit). Der Inhalt beginnt dadurch rund 30 Pixel höher.
 - **Wichtige Nummern mit Strich-Symbolen statt Emojis:** Jede Kategorie hat ein ruhiges Symbol in ihrer Farbe, und es steht nur einmal an der Überschrift (mit Anzahl) statt in jeder Zeile. Sechsmal das gleiche Arzt-Emoji untereinander gibt es nicht mehr. Notfall-Kacheln und die Details zeigen ein eigenes Symbol (Polizei, Feuerwehr, Giftnotruf, Apotheke, Zahnarzt, Kita …). Die Emoji-Wahl im Formular entfällt, ein früher gewähltes Emoji bleibt gespeichert, wird aber nicht mehr gezeigt. Platz für bis zu 150 Nummern (bisher 60).
 - **Formstil feiner abgestimmt:** Aufgaben-Karten haben eine deutlichere Kante (hell und dunkel gut sichtbar). Kleine Plaketten wie „Alle Geräte“ oder „Brückentag“ sind jetzt rund wie die Rollen-Plakette. Eingabefelder sind überall eckig, auch „+ Aufgabe“ – nur die Suche bleibt rund.
 - **Formstil nachgezogen:** Die Ein/Aus-Schalter (z. B. „Ganztägig“, Einstellungen) waren nach dem neuen Formstil eckige Kästen mit runder Kugel – jetzt wieder runde Schalter. Auch „↑ früher“ in der Woche und die Kalender-Wahl im Termin sind jetzt Pillen wie alle anderen Knöpfe.

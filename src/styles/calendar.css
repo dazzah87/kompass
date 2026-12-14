@@ -165,7 +165,10 @@
 
 /* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
 .cal-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.agenda { flex: 1; min-height: 0; max-width: 820px; width: 100%; margin: 0 auto; padding-bottom: var(--fab-room); }
+/* Nur senkrecht scrollbar: Platz für den heute-Hintergrund (ragt --space-sm seitlich heraus) liegt in der Liste selbst –
+   sonst war sie ein paar Pixel breiter als sichtbar und ließ sich seitlich verschieben */
+.agenda { flex: 1; min-height: 0; --bleed: var(--space-sm); width: calc(100% + 2 * var(--bleed)); max-width: calc(820px + 2 * var(--bleed));
+  margin: 0 calc(-1 * var(--bleed)); align-self: center; padding: 0 var(--bleed) var(--fab-room); overflow-x: hidden; }
 .ag-head { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-lg) var(--space-xs) var(--space-sm); font-size: var(--fs-lg); position: sticky; top: 0; background: var(--app); z-index: 1; }
 .ag-head span { color: var(--muted); font-weight: var(--fw-semibold); }
 .ag-head.today b { color: var(--accent); }

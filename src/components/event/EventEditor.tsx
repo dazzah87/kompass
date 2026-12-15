@@ -17,6 +17,8 @@ import { EventWhen } from './EventWhen';
 import { TargetPicker } from './TargetPicker';
 import { SeriesScope } from './PeopleChoice';
 import { RideChoice, drivers } from './RideChoice';
+import { TemplateChips } from './TemplateChips';
+import { applyTemplate } from '../../lib/eventTemplate';
 import type { PeopleScope } from '../../../shared/eventPeople';
 import { useEventActions } from './useEventActions';
 
@@ -102,6 +104,7 @@ export function EventEditor({
             aria-label="Titel"
           />
         </div>
+        {!editing && <TemplateChips query={f.title} onPick={(t) => setF(applyTemplate(f, t))} />}
         {mustChoose && <TargetPicker {...targets} />}
         {(!toRemote || isRemote) && (
           <FieldGroup label={isRemote ? 'Für wen? (nur in Kompass)' : 'Für wen?'}>

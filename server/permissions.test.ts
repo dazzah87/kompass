@@ -73,6 +73,7 @@ const ROUTES: Record<string, Level> = {
   'PATCH /api/sync/events': 'manage',
   'POST /api/sync/events/delete': 'manage',
   'PUT /api/sync/events/people': 'wall', // „Für wen?“ bei Online-Terminen (nur in Kompass)
+  'GET /api/events/templates': 'any', // Vorschläge aus bisherigen Terminen (Neuer Termin)
   'PUT /api/events/rides': 'wall', // „Wer fährt, wer holt ab?“ (nur in Kompass)
   'GET /api/timetables': 'any',
   'PUT /api/timetables/:memberId': 'manage',

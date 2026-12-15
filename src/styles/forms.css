@@ -133,3 +133,8 @@ dialog:is(.modal-bg, .kidday)::backdrop { background: transparent; }
   .form-acts > .danger { order: 1; flex-basis: 100%; }
   .form-acts > .row { margin-left: auto; }
 }
+/* „Wie früher“: Vorschläge aus bisherigen Terminen unter dem Titel (eine Zeile je Knopf, lange Titel mit „…“) */
+.tpl-chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: calc(-1 * var(--space-xs)) 0 var(--space-md); }
+.tpl-chip { max-width: 100%; min-width: 0; gap: var(--space-xs); }
+.tpl-chip .tpl-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tpl-chip .tpl-m { flex: none; color: var(--muted); font-weight: var(--fw-semibold); }

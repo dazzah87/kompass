@@ -72,7 +72,6 @@ Das Repository ist seit 10.12.2026 öffentlich (Schutz, Prüfungen und Dependabo
 Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad, Ganztags-Chips über freie Nachbartage verlängern (14.12.2026), Kürzel als Personen-Gesicht (14.12.2026: nur Foto oder Symbol), Urlaubstage zählen (15.12.2026).
 
 ### Schneller eintragen
-- **Vorlagen für Wiederkehrendes** („Fußball“, „Elternabend“): gespeicherte Dauer/Person/Ort, Vorschläge aus bisherigen Einträgen.
 
 ### Familienorganisation
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren. Passend vor dem Sommer 2027.

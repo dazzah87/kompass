@@ -19,6 +19,7 @@ import { problemRoutes } from './problems.ts';
 import { pushRoutes } from './push.ts';
 import { rewardRoutes } from './rewards.ts';
 import { rideRoutes } from './rides.ts';
+import { templateRoutes } from './templates.ts';
 import { searchRoutes } from './search.ts';
 import { starRoutes } from './stars.ts';
 import { streamRoutes } from './stream.ts';
@@ -41,6 +42,7 @@ export const apiRoutes = new Hono<Env>()
   .route('/', syncRoutes)
   .route('/', syncEventRoutes)
   .route('/', rideRoutes)
+  .route('/', templateRoutes)
   .route('/', timetableRoutes)
   .route('/', todoRoutes)
   .route('/', starRoutes)

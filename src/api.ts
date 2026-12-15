@@ -132,6 +132,8 @@ export const api = {
   /** series = Feld `series` des Termins; scope 'series' = für alle Termine der Serie */
   setRemotePeople: (id: string, memberIds: string[], end: string, series?: string, scope: PeopleScope = 'one') =>
     ok(client.sync.events.people.$put({ json: { id, memberIds, end, series, scope } })),
+  /** Vorschläge aus bisherigen Terminen (Neuer Termin) */
+  eventTemplates: () => ok(client.events.templates.$get()),
   /** „Wer fährt, wer holt ab?“ – leer = niemand eingetragen */
   setRide: (id: string, ride: RideInfo, end: string) =>
     ok(client.events.rides.$put({ json: { id, to: ride.to ?? '', from: ride.from ?? '', end } })),

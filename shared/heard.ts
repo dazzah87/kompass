@@ -13,7 +13,9 @@ const PLAIN = new Set(
     'angaben bericht berichten nachricht nachrichten musik werbung wetter verkehr wochenende sendung programm ' +
     // Wörter, die am Satzanfang groß stehen, ohne Hauptwort zu sein
     'unterdessen außerdem zudem demnach allerdings insgesamt rund etwa knapp fast hier seit laut bislang trotz zunächst ' +
-    'schließlich gleichzeitig inzwischen derweil dagegen deshalb daher also zwar dort dazu genau gerade natürlich vielleicht'
+    'schließlich gleichzeitig inzwischen derweil dagegen deshalb daher also zwar dort dazu genau gerade natürlich vielleicht ' +
+    // allgemeine Hauptwörter, die zu fast jeder Meldung passen
+    'mittlerweile möglichkeit möglichkeiten problem probleme thema themen sache sachen dinge ding art weise welt land leben haus kultur'
   ).split(' '),
 );
 

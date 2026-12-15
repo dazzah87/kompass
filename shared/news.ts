@@ -61,16 +61,19 @@ export function stems(text: string): string[] {
 
 const meets = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
 
-/** Punkte: Treffer in der Überschrift zählt doppelt. Ab 2 Punkten passt die Meldung zum Thema. */
-export function score(topic: string[], e: NewsEntry): number {
+/** Punkte: Treffer in der Überschrift zählt doppelt; dazu, wie viele verschiedene Stichworte vorkommen */
+export function score(topic: string[], e: NewsEntry): { points: number; hits: number } {
   const title = stems(e.title);
   const text = e.text ? stems(e.text) : [];
   let points = 0;
+  let hits = 0;
   for (const t of topic) {
     if (title.some((w) => meets(w, t))) points += 2;
     else if (text.some((w) => meets(w, t))) points += 1;
+    else continue;
+    hits++;
   }
-  return points;
+  return { points, hits };
 }
 
 const time = (e: NewsEntry) => (e.at ? Date.parse(e.at) || 0 : 0);
@@ -82,16 +85,17 @@ export function searchWords(topic: string): string[] {
   return words.sort((a, b) => b.length - a.length).slice(0, 3);
 }
 
-/** Meldungen zum Thema: aus der Suche reicht ein Stichwort, sonst zwei Punkte (Überschrift zählt doppelt); beste, dann neueste zuerst */
+/** Meldungen zum Thema: mindestens zwei verschiedene gehörte Stichworte müssen darin vorkommen, eins davon in der Überschrift (ein einzelnes, oft
+ *  falsch verstandenes Wort führte sonst zu fremden Meldungen, z. B. Politik während einer Reportage); beste, dann neueste zuerst */
 export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()): NewsEntry[] {
   const words = stems(topic);
-  if (!words.length) return [];
+  if (words.length < 2) return [];
   const seen = new Set<string>();
-  return [...found.map((e) => ({ e, min: 1 })), ...others.map((e) => ({ e, min: 2 }))]
-    .filter(({ e }) => !e.at || now - time(e) <= MAX_AGE_MS)
-    .map(({ e, min }) => ({ e, s: score(words, e), min }))
-    .filter((x) => x.s >= x.min)
-    .sort((a, b) => b.s - a.s || time(b.e) - time(a.e))
+  return [...found, ...others]
+    .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
+    .map((e) => ({ e, s: score(words, e) }))
+    .filter(({ s }) => s.hits >= 2 && s.points >= 3) // zwei Stichworte, davon mindestens eins in der Überschrift
+    .sort((a, b) => b.s.points - a.s.points || time(b.e) - time(a.e))
     .filter(({ e }) => {
       const k = key(e);
       if (!k || seen.has(k)) return false;

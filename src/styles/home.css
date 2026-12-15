@@ -163,6 +163,7 @@
 .news-topic-entry > p { margin: 0; }
 .news-topic { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 .news-topic-entry:not(.now) .news-topic { font-size: var(--fs-lg); }
+.news-topic.news-wait { font-size: var(--fs-md); font-weight: var(--fw-medium); }
 .news-topics .news-item p { font-size: var(--fs-sm); }
 .news-item { display: flex; flex-direction: column; gap: var(--space-hair); }
 .news-item p { margin: 0; font-size: var(--fs-md); line-height: var(--lh-body); }

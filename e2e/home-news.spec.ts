@@ -76,8 +76,8 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     // je Thema ein Eintrag mit einer Meldung, neuestes oben; das laufende trägt rechts ein rotes „Live“, die anderen ihre Uhrzeit
     const topics = news.locator('.news-topic-entry');
-    // Überschrift = Titel der Meldung (nur einmal), ohne Meldung die gehörten Stichworte
-    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.map((t) => t.items[0]?.title ?? t.topic));
+    // Überschrift = Titel der Meldung (nur einmal); ältere Themen ohne Meldung fallen weg, gehörte Stichworte nie zu sehen
+    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.filter((t) => t.items.length).map((t) => t.items[0]!.title));
     const live = topics.first().locator('.news-tag');
     await expect(live).toHaveText('Live');
     await expect(live).toHaveCSS('background-color', 'rgb(198, 61, 49)');
@@ -86,7 +86,6 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(topics.first().locator('.news-item p')).toHaveText(g20.text);
     await expect(topics.first().getByText(g20.title)).toHaveCount(1);
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
-    await expect(topics.nth(2)).toContainText('Keine Meldung dazu gefunden');
     await expect(news.locator('a')).toHaveCount(0);
     await expect(news.locator('.card-head .sub')).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
@@ -141,7 +140,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(sub).toHaveText(/^Mithören gestört · Stand \d\d:\d\d$/, { timeout: 20_000 });
   });
 
-  test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Live“', async ({ page }) => {
+  test('laufendes Thema ohne Meldung: nur „sucht …“, keine Stichworte; Musik/Werbung ⇒ Eintrag weg', async ({ page }) => {
     await simulate(page);
     let current = true;
     await page.route('**/api/home/news/*', (r) =>
@@ -156,12 +155,16 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
-    const first = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.news-topic-entry').first();
-    await expect(first.locator('.news-topic')).toHaveText('Brandenburgs Neuverschuldung zu hoch');
-    await expect(first).toContainText('Noch keine Meldung dazu');
+    const news = page.getByRole('region', { name: 'Kurz gemeldet' });
+    const first = news.locator('.news-topic-entry').first();
+    // gehörte Stichworte (oft ungenau erkannt) stehen nie da, nur der Hinweis, dass Kompass sucht
+    await expect(first.locator('.news-topic')).toHaveText('Kompass sucht die Meldung dazu …');
+    await expect(first.locator('.news-tag')).toHaveText('Live');
+    await expect(news).not.toContainText('Neuverschuldung');
     current = false;
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(first.locator('.news-tag')).toHaveText(/^\d\d:\d\d$/, { timeout: 20_000 });
+    await expect(first.locator('.news-topic')).toHaveText(NEWS.entries[0]!.items[0]!.title, { timeout: 20_000 });
+    await expect(first.locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
   });
 
   test('iPhone: Meldungen unter dem Regal', async ({ page }) => {
@@ -170,7 +173,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
-    await expect(news.locator('.news-topic-entry')).toHaveCount(3);
+    await expect(news.locator('.news-topic-entry')).toHaveCount(2);
     if (SHOTS) {
       await news.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${SHOTS}/kurz-gemeldet-iphone.png` });

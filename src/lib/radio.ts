@@ -63,6 +63,14 @@ export function createRadio(make: () => AudioLike, appleTouch = false) {
     stall = null;
     if (state.connecting) set({ connecting: false });
   };
+  /** play() gescheitert. AbortError = von uns selbst unterbrochen (anderer Sender, Pause, Stopp, Neuladen, während noch
+   *  verbunden wurde) – keine Störung, sonst stünde „Gerade nicht erreichbar“, obwohl der neue Sender läuft. */
+  const playFailed = (e: unknown) => {
+    if ((e as { name?: unknown } | null)?.name === 'AbortError') return;
+    if (stall) clearTimeout(stall);
+    stall = null;
+    set({ playing: false, connecting: false, error: true });
+  };
   /** Ton erwartet, aber noch nicht da: „verbindet“, nach STALL_MS einmal neu versuchen (nur Radio), dann Störung */
   const connecting = () => {
     if (stall) clearTimeout(stall);
@@ -74,7 +82,7 @@ export function createRadio(make: () => AudioLike, appleTouch = false) {
       if (state.source === 'radio' && !retried) {
         retried = true;
         a.load();
-        a.play().catch(() => set({ playing: false, connecting: false, error: true }));
+        a.play().catch(playFailed);
         connecting();
       } else set({ playing: false, connecting: false, error: true });
     }, STALL_MS);
@@ -125,7 +133,7 @@ export function createRadio(make: () => AudioLike, appleTouch = false) {
     set({ ...patch, playing: true, error: false });
     retried = false;
     connecting();
-    a.play().catch(() => set({ playing: false, error: true }));
+    a.play().catch(playFailed);
   };
   /** Plex-Titel: immer von vorn (auch derselbe – „Zurück“ beim ersten Titel, Tipp auf den laufenden) */
   const playAt = (queue: PlexTrack[], index: number) => {
@@ -158,9 +166,7 @@ export function createRadio(make: () => AudioLike, appleTouch = false) {
         if (state.error) el().load();
         set({ playing: true, error: false });
         connecting();
-        el()
-          .play()
-          .catch(() => set({ playing: false, error: true }));
+        el().play().catch(playFailed);
       }
     },
     pause() {

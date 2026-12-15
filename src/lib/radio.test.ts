@@ -109,6 +109,23 @@ describe('Radio auf diesem Gerät', () => {
     }
   });
 
+  it('Senderwechsel, Pause oder Stopp während des Verbindens ist keine Störung (AbortError), echter Fehler schon', async () => {
+    const a = fakeAudio();
+    const abort = Object.assign(new Error('interrupted'), { name: 'AbortError' });
+    const r = createRadio(() => a as never);
+    a.play.mockImplementationOnce(() => Promise.reject(abort));
+    r.play('info');
+    r.play('eins'); // der erste play() wird vom Browser abgebrochen
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(r.get()).toMatchObject({ stationId: 'eins', playing: true, error: false });
+    a.play.mockImplementationOnce(() => Promise.reject(new Error('NotSupported')));
+    r.play('info');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(r.get()).toMatchObject({ playing: false, connecting: false, error: true });
+  });
+
   it('Plex: Warteschlange spielt von selbst weiter, überspringt nicht abspielbare, Weiter/Zurück; Radio beendet Plex', () => {
     const on: Record<string, () => void> = {};
     const a = fakeAudio();

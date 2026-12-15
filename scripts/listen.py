@@ -22,7 +22,9 @@ THREADS = 2  # schont die Seedbox
 
 def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
     try:
-        with av.open(url, timeout=(15, 30), options={"reconnect": "1", "reconnect_streamed": "1"}) as box:
+        # nur Netz-Adressen (kein file:, concat:, … – auch nicht nach einer Weiterleitung des Senders)
+        opts = {"reconnect": "1", "reconnect_streamed": "1", "protocol_whitelist": "https,http,tls,tcp"}
+        with av.open(url, timeout=(15, 30), options=opts) as box:
             stream = box.streams.audio[0]
             resample = av.AudioResampler(format="flt", layout="mono", rate=RATE)
             parts: list[np.ndarray] = []

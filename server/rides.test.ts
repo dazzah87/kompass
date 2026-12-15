@@ -51,9 +51,21 @@ describe('Fahrdienst', () => {
     expect((await put({ id: `${ev.id}:2026-12-16T15:00:00Z`, to: 'm-2' })).status).toBe(400); // Einzeltermin ohne Serie
     expect((await put({ id: '__proto__', to: 'm-2' })).status).toBe(400);
     expect((await put({ id: 'acc-fremd:1', to: 'm-2' })).status).toBe(400);
-    expect((await put({ id: ev.id, to: 'm-2', end: '2031-01-01T00:00:00Z' })).status).toBe(400);
     getDb().members.find((m) => m.id === 'm-1')!.relative = true;
     expect((await put({ id: ev.id, to: 'm-1' })).status).toBe(200);
+  });
+
+  it('Ende eigener Termine rechnet der Server (Anfrage zählt nicht); erfundene Serien-Termine abgelehnt', async () => {
+    const ev = await add({});
+    expect((await put({ id: ev.id, to: 'm-2', end: '2031-01-01T00:00:00Z' })).status).toBe(200);
+    expect(Date.parse(getDb().eventRides[ev.id]!.end)).toBe(Date.parse(end));
+    const series = await add({ title: 'Schwimmen', repeat: 'weekly' });
+    expect((await put({ id: `${series.id}:1`, to: 'm-2' })).status).toBe(400); // „1“ = Jahr 2001
+    expect((await put({ id: `${series.id}:2026-12-23T15:00:00.000Z`, to: 'm-2', end: '2031-01-01T00:00:00Z' })).status).toBe(200);
+    expect(getDb().eventRides[`${series.id}:2026-12-23T15:00:00.000Z`]!.end).toBe('2026-12-23T16:00:00.000Z');
+    getDb().accounts.push({ id: 'acc-1' } as never);
+    expect((await put({ id: 'acc-1:x', to: 'm-2', end: '2031-01-01T00:00:00Z' })).status).toBe(400); // Konto: Ende zu weit weg
+    expect((await put({ id: 'acc-1:x', to: 'm-2' })).status).toBe(200);
   });
 
   it('Termin oder Person gelöscht ⇒ Eintrag weg', async () => {

@@ -48,7 +48,15 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
   }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
   useMediaSession(p);
   const loaded = p.title !== null;
-  const status = p.error ? 'Gerade nicht erreichbar' : !loaded ? 'Unter Radio oder Plex etwas antippen' : p.playing ? 'Läuft' : 'Pausiert';
+  const status = p.error
+    ? 'Gerade nicht erreichbar'
+    : p.connecting
+      ? p.connecting
+      : !loaded
+        ? 'Unter Radio oder Plex etwas antippen'
+        : p.playing
+          ? 'Läuft'
+          : 'Pausiert';
   return (
     <section className="card home-music stage" aria-labelledby={id}>
       <span className="stage-tint" style={{ backgroundColor: tint ?? 'transparent' }} aria-hidden />
@@ -72,7 +80,7 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
       <div className="home-now">
         <div className="home-now-txt">
           <b>{p.title ?? 'Nichts läuft'}</b>
-          {p.line && !p.error ? <span className="home-onair">{p.line}</span> : <span className="muted">{status}</span>}
+          {p.line && !p.error && !p.connecting ? <span className="home-onair">{p.line}</span> : <span className="muted">{status}</span>}
         </div>
       </div>
       <div className="home-ctrl">

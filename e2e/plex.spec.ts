@@ -35,7 +35,11 @@ async function simulate(page: Page, configured = true) {
         store.set(this, v);
       },
     });
-    HTMLMediaElement.prototype.play = () => Promise.resolve();
+    // Ton kommt sofort (sonst zeigt die Bühne „Verbinde …“)
+    HTMLMediaElement.prototype.play = function () {
+      setTimeout(() => this.dispatchEvent(new Event('playing')));
+      return Promise.resolve();
+    };
   });
   await page.route(/dispatcher\.rndfnk\.com|streamabc\.net|stream\.rs2\.de/, (r) => r.abort());
   await page.route('**/api/home/plex', (r) => r.fulfill({ json: { configured } }));

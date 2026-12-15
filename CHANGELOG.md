@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **iPhone: Kalenderwoche statt Datum oben links:** In Woche und 2 Wochen steht im Zeitraum-Knopf jetzt „KW 51“ bzw. „KW 51–52“ statt des oft abgeschnittenen Datums. Tag und Monat bleiben wie bisher; VoiceOver liest weiter den vollen Zeitraum vor.
 - **Musik: „Kurz gemeldet“ ohne doppelte Überschrift:** Je Thema steht nur noch die Überschrift der Meldung mit ihrer Zusammenfassung; die gehörten Stichworte erscheinen nur, solange noch keine Meldung gefunden ist.
 - **Musik: „Kurz gemeldet“ schneller:** Kompass hört in Stücken von 10 statt 20 Sekunden mit (Thema aus den letzten zwei Stücken), und die Karte fragt beim Mithören alle 5 statt 15 Sekunden nach – neue Themen erscheinen etwa doppelt so schnell.
 - **iPad: Lautstärkeregler ausgeblendet:** Neuere iPadOS-Versionen nehmen die Lautstärke einer Seite nur zum Schein an, der Regler tat deshalb nichts. Am iPad und iPhone steht jetzt wieder „Lautstärke mit den Tasten am Gerät“.

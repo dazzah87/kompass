@@ -113,6 +113,14 @@ export function headerLabel(view: CalView, anchor: Date, short: boolean, weekNo:
   return periodLabel(view, anchor, short, from) + kw;
 }
 
+/** iPhone hochkant: Woche/2 Wochen als Kalenderwoche („KW 51“, „KW 51–52“) – passt immer neben die Knöpfe; Tag und Monat bleiben */
+export function compactLabel(view: CalView, anchor: Date, from?: Date | null): string {
+  if (view !== 'week' && view !== '2week') return periodLabel(view, anchor, true, from);
+  const start = periodStart(view, anchor, from);
+  const kw = fmt(start, 'I');
+  return view === 'week' ? `KW ${kw}` : `KW ${kw}–${fmt(addDays(start, 7), 'I')}`;
+}
+
 export const memberOf = (members: Member[], id: string | null | undefined) => members.find((m) => m.id === id);
 /** Farbe einer Person; ohne Person = Familienfarbe */
 /** Farbe „für alle“ (kein oder unbekannter Mitglied) */

@@ -28,11 +28,15 @@ test.beforeEach(async () => {
 test.describe('Kalender', () => {
   test.use({ storageState: auth('admin') });
 
-  test('iPhone: Woche und 2 Wochen ohne abgeschnittene Kopfzeile', { tag: '@safari' }, async ({ page }) => {
+  test('iPhone: Woche und 2 Wochen als KW, ohne abgeschnittene Kopfzeile', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
+    const text = page.locator('.period-btn .period-text');
+    await expect(text).toHaveText(/^KW \d+$/); // statt Datum, das am iPhone abgeschnitten wurde
+    await expect(page.getByRole('button', { name: /^Zeitraum \d+\..*– Ansicht wählen$/ })).toBeVisible(); // vorgelesen: voller Zeitraum
     await expectTidyHeader(page);
     await chooseView(page, '2 Wochen');
+    await expect(text).toHaveText(/^KW \d+–\d+$/);
     await expectTidyHeader(page);
     await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expectTidyHeader(page);

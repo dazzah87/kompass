@@ -14,7 +14,7 @@ export interface NewsEntry {
   at: string | null;
   source: string;
 }
-/** Ein Thema, das im Radio lief: seit wann, und die Meldungen dazu (beste zuerst, höchstens 3) */
+/** Ein Thema, das im Radio lief: seit wann, und die Meldungen dazu (die beste; im Nachrichtenblock die neuesten, höchstens 5) */
 export interface TopicEntry {
   topic: string;
   at: string;
@@ -80,6 +80,36 @@ export function searchWords(topic: string): string[] {
 /** Werbung, Hinweise auf Sendungen und Ähnliches – kein Thema */
 const NOT_TOPIC =
   /\b(werbung|anzeige|promo|jingle|gewinnspiel|podcast|app|abonnieren|programm|sendung|sendungen|playlist|musik|wetter|verkehr|staumelder)\b/i;
+
+/** Nachrichtenblock: Inforadio sendet alle 20 Minuten (zur vollen Stunde, :20, :40) einige Minuten lang Nachrichten. Der Stream
+ *  nennt dabei oft weiter das Thema davor (oder nur „Nachrichten“) – dann zeigt Kompass statt dessen die neuesten Meldungen. */
+export const BULLETIN = 'Nachrichten';
+const BULLETIN_EVERY_MIN = 20;
+const BULLETIN_LEN_MIN = 4;
+const BULLETIN_ITEMS = 5;
+const BULLETIN_AGE_MS = 3 * 3_600_000;
+
+/** Laufen gerade die Nachrichten? Der Stream sagt es, oder die Uhr (Werbung und Musik nie). */
+export function isBulletin(air: { artist: string | null; title: string | null }, now = Date.now()): boolean {
+  if (air.artist || (air.title && NOT_TOPIC.test(air.title))) return false;
+  if (air.title && /\bnachrichten\b/i.test(air.title)) return true;
+  return new Date(now).getUTCMinutes() % BULLETIN_EVERY_MIN < BULLETIN_LEN_MIN;
+}
+
+/** Meldungen für den Nachrichtenblock: die neuesten aus allen Quellen (höchstens 5, nicht älter als 3 h, ohne Doppelte) */
+export function headlines(all: NewsEntry[], now = Date.now()): NewsEntry[] {
+  const seen = new Set<string>();
+  return all
+    .filter((e) => e.at && now - time(e) <= BULLETIN_AGE_MS && time(e) <= now + 5 * 60_000)
+    .sort((a, b) => time(b) - time(a))
+    .filter((e) => {
+      const k = key(e);
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, BULLETIN_ITEMS);
+}
 
 /** Ist das, was der Sender gerade nennt, ein Nachrichten-Thema? Musik (Interpret – Titel), Werbung, Sendungs- oder Sendernamen nicht. */
 export function isNewsTopic(air: { artist: string | null; title: string | null }): air is { artist: null; title: string } {

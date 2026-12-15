@@ -173,6 +173,11 @@ main() {
     [ -f scripts/piper.sh ] || return 0
     step "Vorlesestimme Eva"
     PIPER_AS="$(stat -c %U "$data_dir" 2>/dev/null || true)" bash scripts/piper.sh || echo "(Vorlesestimme Eva gerade nicht eingerichtet – Kompass liest solange mit der Gerätestimme.)"
+    # Mithören für „Kurz gemeldet“ (faster-whisper): darf ebenso scheitern – dann Themen aus dem Stream
+    if [ -f scripts/whisper.sh ]; then
+      step "Mithören (Spracherkennung)"
+      WHISPER_AS="$(stat -c %U "$data_dir" 2>/dev/null || true)" bash scripts/whisper.sh || echo "(Mithören gerade nicht eingerichtet – „Kurz gemeldet“ nimmt solange die Themen aus dem Stream.)"
+    fi
   }
   # .update/fertig: Stand, für den Pakete und Oberfläche zuletzt fertig gebaut wurden und der Dienst lief
   local mark=.update/fertig last

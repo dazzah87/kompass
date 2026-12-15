@@ -2,7 +2,7 @@
 // (Überschrift und Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
 // Protokoll dessen, was der Sender gerade bespricht: je Thema ein Eintrag (neuestes oben, höchstens 20) mit den Meldungen
 // dazu (eine je Thema); das oberste trägt rechts ein rotes „Live“, solange es läuft. Musik und Werbung zählen nicht (Server).
-// Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s.
+// Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s. „Hört mit“ = Themen aus dem Gehörten (Server).
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
 import { hasNews, type NewsEntry, type TopicEntry } from '../../../shared/news';
@@ -77,7 +77,9 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
         </h2>
         {q.data && (
           <span className={`sub${old ? ' news-old' : ''}`}>
-            {old ? `Nicht aktuell${updated ? ` · Stand ${clock(updated)}` : ''}` : `Stand ${clock(updated)}`}
+            {old
+              ? `Nicht aktuell${updated ? ` · Stand ${clock(updated)}` : ''}`
+              : `${q.data.listening ? 'Hört mit · ' : ''}Stand ${clock(updated)}`}
           </span>
         )}
       </div>

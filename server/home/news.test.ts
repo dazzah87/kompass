@@ -3,6 +3,8 @@ import { stationById } from '../../shared/home.ts';
 
 const air = vi.hoisted(() => ({ title: 'G20-Gipfel hat in Miami begonnen' }));
 vi.mock('./onAir.ts', () => ({ onAir: vi.fn(async () => ({ artist: null, title: air.title })) }));
+const ear = vi.hoisted(() => ({ live: false, text: null as string | null }));
+vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
 const { newsFor, resetNews } = await import('./news.ts');
 const { parseRss, parseTagesschau } = await import('./newsSources.ts');
 
@@ -12,6 +14,8 @@ afterEach(() => {
   resetNews();
   vi.restoreAllMocks();
   air.title = 'G20-Gipfel hat in Miami begonnen';
+  ear.live = false;
+  ear.text = null;
 });
 
 const rss = (items: string) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>${items}</channel></rss>`;
@@ -171,5 +175,25 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     resetNews();
     air.title = 'Werbung';
     expect(await newsFor(info, net(), now + 10 * 60_000)).toMatchObject({ entries: [], current: false });
+  });
+
+  it('Mithören: Thema aus dem Gehörten statt aus dem Stream, mit passender Meldung; Gehörtes ohne Meldung fällt später weg', async () => {
+    ear.live = true;
+    ear.text = 'Im Landtag in Potsdam geht es heute um den Haushalt. Der Landtag will die Neuverschuldung erhöhen.';
+    const res = await newsFor(info, net(), now);
+    expect(res).toMatchObject({ listening: true, current: true });
+    expect(res.entries.map((x) => [x.topic, x.heard, x.items.map((n) => n.title)])).toEqual([
+      ['Landtag · Neuverschuldung · Haushalt', true, ['Landtag beschließt Haushalt']],
+    ]);
+    ear.text = 'Die Wetterfrösche melden Glatteis. Glatteis gibt es vor allem in der Uckermark.';
+    const next = await newsFor(info, net(), now + 20_000);
+    expect(next.entries.map((x) => x.topic)).toEqual(['Glatteis · Wetterfrösche · Uckermark', 'Landtag · Neuverschuldung · Haushalt']);
+    ear.text = 'Musik zum Wochenende.';
+    const later = await newsFor(info, net(), now + 240_000);
+    expect(later.current).toBe(false);
+    expect(later.entries.map((x) => x.topic)).toEqual(['Glatteis · Wetterfrösche · Uckermark', 'Landtag · Neuverschuldung · Haushalt']);
+    ear.text = 'Senat streitet über Wohnungsbau und Mieten.';
+    const after = await newsFor(info, net(), now + 260_000);
+    expect(after.entries.map((x) => x.topic)).toEqual(['Wohnungsbau · Mieten · Senat', 'Landtag · Neuverschuldung · Haushalt']);
   });
 });

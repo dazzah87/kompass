@@ -4,6 +4,8 @@
 // Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
 // Ein Thema ohne Treffer wird 15 min lang weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag im Radio.
 // Laufen die Nachrichten (alle 20 min, `isBulletin`), steht oben „Nachrichten“ mit den neuesten Meldungen statt des Themas davor.
+// Hört Kompass mit (server/home/listen.ts), kommt das Thema statt dessen aus dem Gehörten (shared/heard.ts) – auch jede
+// einzelne Meldung der Nachrichten; gehörte Themen ohne passende Meldung fallen nach 3 min wieder heraus.
 import {
   BULLETIN,
   headlines,
@@ -17,10 +19,13 @@ import {
   type TopicEntry,
 } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
+import { dropUnmatched, heardTopic, logHeard } from '../../shared/heard.ts';
+import { hearing } from './listen.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 import { onAir } from './onAir.ts';
 
 const RETRY_MS = 15 * 60_000;
+const HEARD_KEEP_MS = 3 * 60_000;
 /** je Sender: Protokoll der Themen (neuestes oben) */
 const logBy = new Map<string, TopicEntry[]>();
 
@@ -31,11 +36,13 @@ async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry
 
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
-  const air = await onAir(s);
-  const bulletin = isBulletin(air, now);
-  const topic = bulletin ? BULLETIN : isNewsTopic(air) ? air.title : null;
+  const ear = hearing(s, now);
+  const air = ear.live ? null : await onAir(s);
+  const bulletin = !!air && isBulletin(air, now);
+  const topic = ear.live ? ear.text && heardTopic(ear.text) : bulletin ? BULLETIN : air && isNewsTopic(air) ? air.title : null;
   let log = logBy.get(s.id) ?? [];
-  if (topic) log = logTopic(log, topic, now);
+  if (topic) log = ear.live ? logHeard(log, topic, now) : logTopic(log, topic, now);
+  log = dropUnmatched(log, now, HEARD_KEEP_MS);
   // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
   const open = log.filter(
     (e, i) => e.topic !== BULLETIN && ((i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS)),
@@ -53,7 +60,8 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
   logBy.set(s.id, log);
   const ok = lists.map((l) => l.ok).filter((t): t is number => t !== null);
   const current = !!topic && !!log[0];
-  return { entries: log, current, updated: ok.length ? new Date(Math.max(...ok)).toISOString() : null };
+  const updated = ok.length ? new Date(Math.max(...ok)).toISOString() : null;
+  return { entries: log, current, updated, listening: ear.live };
 }
 
 /** nur Tests */

@@ -5,7 +5,7 @@
 // und Stunde im Log, damit eine Störung sichtbar ist, ohne das Log zu fluten.
 import { NOTHING_ON_AIR, parseLiveText, parseNowPage, parseOnAir, type OnAir, type Station } from '../../shared/home.ts';
 import { normalizeFeedUrl, request } from '../net.ts';
-import { streamTitle } from './icy.ts';
+import { streamTitle, type Skip } from './icy.ts';
 
 const KEEP_MS = 20_000;
 const LOG_MS = 3_600_000;
@@ -30,7 +30,7 @@ export async function readPage(url: string, now = Date.now()): Promise<string> {
 
 export function onAir(
   s: Station,
-  read: (url: string) => Promise<string | null> = streamTitle,
+  read: (url: string, skip: Skip) => Promise<string | null> = streamTitle,
   now = Date.now(),
   page: (url: string) => Promise<string | null> = readPage,
 ): Promise<OnAir> {
@@ -53,7 +53,9 @@ export function onAir(
       : 'live' in s
         ? page(s.live.url).then((h) => (h ? parseLiveText(h, s.live) : NOTHING_ON_AIR), failed('Startseite'))
         : Promise.resolve(NOTHING_ON_AIR);
-  const value = fromPage.then((p) => (p.title ? p : read(s.stream).then((t) => parseOnAir(t, s), failed('Titel'))));
+  const value = fromPage.then((p) =>
+    p.title ? p : read(s.stream, (t) => !parseOnAir(t, s).title).then((t) => parseOnAir(t, s), failed('Titel')),
+  );
   cache.set(s.id, { at: now, value });
   return value;
 }

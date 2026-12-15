@@ -1,21 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stationById } from '../../shared/home.ts';
 
-const air = vi.hoisted(() => ({ title: 'G20-Gipfel hat in Miami begonnen' }));
-vi.mock('./onAir.ts', () => ({ onAir: vi.fn(async () => ({ artist: null, title: air.title })) }));
-const ear = vi.hoisted(() => ({ live: false, text: null as string | null }));
+const G20 = 'Der G20-Gipfel hat in Miami begonnen. In Miami beraten die Regierungschefs.';
+const DEBT = 'Die Neuverschuldung in Brandenburg ist zu hoch, sagt der Rechnungshof. Die Neuverschuldung steigt weiter.';
+/** Was Kompass gerade „hört“ (server/home/listen.ts) */
+const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null }));
 vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
 const { newsFor, resetNews } = await import('./news.ts');
 const { parseRss, parseTagesschau } = await import('./newsSources.ts');
 
 const info = stationById('info')!;
-const now = Date.parse('2026-12-14T20:10:00Z'); // zwischen zwei Nachrichtenblöcken (die laufen :00, :20, :40)
+const now = Date.parse('2026-12-14T20:10:00Z');
+ear.text = G20;
 afterEach(() => {
   resetNews();
   vi.restoreAllMocks();
-  air.title = 'G20-Gipfel hat in Miami begonnen';
-  ear.live = false;
-  ear.text = null;
+  ear.live = true;
+  ear.state = 'live';
+  ear.text = G20;
 });
 
 const rss = (items: string) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>${items}</channel></rss>`;
@@ -88,12 +90,12 @@ describe('Kurzmeldungen: Quellen lesen', () => {
 });
 
 describe('Kurz gemeldet: Protokoll der Themen', () => {
-  it('Thema aus dem Radio mit passenden Meldungen; Quellen höchstens alle 3 min', async () => {
+  it('Gehörtes ⇒ Thema mit passender Meldung, „Hört mit“; Quellen höchstens alle 3 min', async () => {
     const get = net();
     const res = await newsFor(info, get, now);
-    expect(res.current).toBe(true);
-    expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
-      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
+    expect(res).toMatchObject({ current: true, ear: 'live' });
+    expect(res.entries.map((x) => [x.topic, x.heard, x.items.map((n) => n.title)])).toEqual([
+      ['Miami · Regierungschefs · Gipfel', true, ['G20-Treffen in Miami eröffnet']],
     ]);
     expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
     const calls = get.mock.calls.length;
@@ -101,27 +103,27 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     await newsFor(info, get, now + 60_000);
     expect(get).toHaveBeenCalledTimes(calls);
   });
-  it('Themenwechsel: neues oben, altes bleibt mit seinen Meldungen; Musik/Werbung ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
+  it('Themenwechsel: neues oben, altes bleibt mit seiner Meldung; Werbung/Musik ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
     await newsFor(info, net(), now);
-    air.title = 'Brandenburgs Neuverschuldung zu hoch';
+    ear.text = DEBT;
     const res = await newsFor(info, net(), now + 60_000);
     expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
-      ['Brandenburgs Neuverschuldung zu hoch', ['Schuldenbremse: Land plant Kredite']], // aus der Suche
-      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
+      ['Neuverschuldung · Rechnungshof', ['Schuldenbremse: Land plant Kredite']], // aus der Suche
+      ['Miami · Regierungschefs · Gipfel', ['G20-Treffen in Miami eröffnet']],
     ]);
-    air.title = 'Werbung';
+    ear.text = 'Werbung: Jetzt Möbel kaufen.';
     const ad = await newsFor(info, net(), now + 120_000);
     expect(ad.current).toBe(false);
     expect(ad.entries).toHaveLength(2);
   });
   it('Thema ohne Treffer wird weiter gesucht und bekommt seine Meldung später', async () => {
-    air.title = 'Brandenburgs Neuverschuldung zu hoch';
+    ear.text = DEBT;
     const none = vi.fn(async (url: string) =>
       url.includes('/search/') ? JSON.stringify({ searchResults: [] }) : url.includes('rbb24') ? RBB : TS,
     );
     expect((await newsFor(info, none, now)).entries[0]!.items).toEqual([]);
-    air.title = 'Werbung';
-    const later = await newsFor(info, net(), now + 200_000);
+    ear.text = 'Werbung: Jetzt Möbel kaufen.';
+    const later = await newsFor(info, net(), now + 200_000); // Suche hat 3 min Speicher
     expect(later.entries[0]!.items.map((n) => n.title)).toEqual(['Schuldenbremse: Land plant Kredite']);
   });
   it('Quelle gestört ⇒ ihr letzter Stand bleibt, Log einmal, neuer Versuch nach 30 s', async () => {
@@ -147,53 +149,14 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
   it('nichts erreichbar ⇒ Thema steht trotzdem da, ohne Meldungen und ohne Stand', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await newsFor(info, net('https://'), now)).toMatchObject({
-      entries: [{ topic: 'G20-Gipfel hat in Miami begonnen', items: [] }],
+      entries: [{ topic: 'Miami · Regierungschefs · Gipfel', items: [] }],
       updated: null,
     });
   });
-
-  it('Nachrichtenblock: Stream nennt noch das alte Thema ⇒ oben „Nachrichten“ mit den neuesten Meldungen, danach wieder Themen', async () => {
-    await newsFor(info, net(), now);
-    const at = now + 10 * 60_000 + 30_000; // 20:20:30
-    const block = await newsFor(info, net(), at);
-    expect(block.current).toBe(true);
-    expect(block.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
-      ['Nachrichten', ['Landtag beschließt Haushalt', 'Westendbrücke: Teile werden eingehoben']], // neueste zuerst, ohne Doppelte
-      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
-    ]);
-    air.title = 'Senat streitet über Wohnungsbau';
-    const after = await newsFor(info, net(), at + 5 * 60_000);
-    expect(after.entries.map((x) => [x.topic, x.items.length])).toEqual([
-      ['Senat streitet über Wohnungsbau', 0],
-      ['Nachrichten', 2],
-      ['G20-Gipfel hat in Miami begonnen', 1],
-    ]);
-  });
-  it('Stream sagt „Nachrichten“ ⇒ Nachrichtenblock auch außerhalb der Uhrzeit; Werbung zur Nachrichtenzeit nicht', async () => {
-    air.title = 'Nachrichten';
-    expect((await newsFor(info, net(), now)).entries.map((x) => x.topic)).toEqual(['Nachrichten']);
-    resetNews();
-    air.title = 'Werbung';
-    expect(await newsFor(info, net(), now + 10 * 60_000)).toMatchObject({ entries: [], current: false });
-  });
-
-  it('Mithören: Thema aus dem Gehörten statt aus dem Stream, mit passender Meldung; Gehörtes ohne Meldung fällt später weg', async () => {
-    ear.live = true;
-    ear.text = 'Im Landtag in Potsdam geht es heute um den Haushalt. Der Landtag will die Neuverschuldung erhöhen.';
-    const res = await newsFor(info, net(), now);
-    expect(res).toMatchObject({ listening: true, current: true });
-    expect(res.entries.map((x) => [x.topic, x.heard, x.items.map((n) => n.title)])).toEqual([
-      ['Landtag · Neuverschuldung · Haushalt', true, ['Landtag beschließt Haushalt']],
-    ]);
-    ear.text = 'Die Wetterfrösche melden Glatteis. Glatteis gibt es vor allem in der Uckermark.';
-    const next = await newsFor(info, net(), now + 20_000);
-    expect(next.entries.map((x) => x.topic)).toEqual(['Glatteis · Wetterfrösche · Uckermark', 'Landtag · Neuverschuldung · Haushalt']);
-    ear.text = 'Musik zum Wochenende.';
-    const later = await newsFor(info, net(), now + 240_000);
-    expect(later.current).toBe(false);
-    expect(later.entries.map((x) => x.topic)).toEqual(['Glatteis · Wetterfrösche · Uckermark', 'Landtag · Neuverschuldung · Haushalt']);
-    ear.text = 'Senat streitet über Wohnungsbau und Mieten.';
-    const after = await newsFor(info, net(), now + 260_000);
-    expect(after.entries.map((x) => x.topic)).toEqual(['Wohnungsbau · Mieten · Senat', 'Landtag · Neuverschuldung · Haushalt']);
+  it('hört nicht mit ⇒ keine Themen (auch nicht aus dem Stream), Zustand für die Karte', async () => {
+    ear.live = false;
+    ear.state = 'off';
+    ear.text = null;
+    expect(await newsFor(info, net(), now)).toMatchObject({ entries: [], current: false, ear: 'off' });
   });
 });

@@ -3,17 +3,21 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { lastModality, returnFocus, trackModality } from '../lib/focusReturn';
 
-if (typeof window !== 'undefined') trackModality(window);
+if (typeof window !== 'undefined') trackModality(window, document.documentElement);
 
 /** Offene Fenster in Öffnungsreihenfolge (das letzte liegt oben) */
 const openDialogs: HTMLDialogElement[] = [];
 const listeners = new Set<() => void>();
-const changed = () => { for (const l of listeners) l(); };
+const changed = () => {
+  for (const l of listeners) l();
+};
 
 export function useDialog(onClose: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
   const cb = useRef(onClose);
-  useEffect(() => { cb.current = onClose; }, [onClose]);
+  useEffect(() => {
+    cb.current = onClose;
+  }, [onClose]);
   useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -26,7 +30,10 @@ export function useDialog(onClose: () => void) {
     openDialogs.push(d);
     changed();
     // Escape: React entscheidet, ob und wie geschlossen wird (z. B. erst Rückfrage) – nicht der Browser
-    const cancel = (e: Event) => { e.preventDefault(); cb.current(); };
+    const cancel = (e: Event) => {
+      e.preventDefault();
+      cb.current();
+    };
     // trotzdem vom Browser geschlossen (Chrome schließt nach mehrfachem Escape ohne Rückfrage): Zustand nachziehen
     const closed = () => cb.current();
     d.addEventListener('cancel', cancel);
@@ -49,7 +56,12 @@ export function useDialog(onClose: () => void) {
  *  (z. B. „Rückgängig“ nach Löschen im Fenster: die Meldung entsteht, während das Fenster noch offen ist). */
 export function useTopLayerHost(): HTMLElement {
   return useSyncExternalStore(
-    (l) => { listeners.add(l); return () => { listeners.delete(l); }; },
+    (l) => {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
     () => openDialogs.at(-1) ?? document.body,
   );
 }

@@ -21,5 +21,8 @@
 .search-box:has(input:focus-visible) { outline: 3px solid var(--primary); }
 /* Fokus nach Schließen eines per Finger geöffneten Fensters (src/lib/focusReturn.ts): kein Ring, Tastatur holt ihn zurück */
 [data-quiet-focus]:focus-visible { outline: none; }
+/* Zuletzt Maus oder Finger (src/lib/focusReturn.ts setzt data-input): kein Ring um Knöpfe – am Mac blieb er sonst nach
+   einem Klick stehen (z. B. gelb um „Musik“ in der Leiste). Eingabefelder behalten ihn; jede Taste bringt ihn zurück. */
+[data-input='pointer'] :not(input, select, textarea):focus-visible { outline: none; }
 /* Fenster selbst nie umranden (bekommt den Fokus nur, wenn darin nichts antippbar ist) */
 dialog:focus-visible { outline: none; }

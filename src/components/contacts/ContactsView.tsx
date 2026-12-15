@@ -17,6 +17,10 @@ import { ContactCats, ContactSearch } from './ContactFilters';
 import { ContactForm } from './ContactForm';
 import { ContactRow } from './ContactRow';
 import { GlyphIcon, GlyphTile } from './Glyph';
+import { EmergencyCard, EmergencyStrip } from './Emergency';
+
+/** Vorschau: zwei Layouts zum Vergleichen (localStorage „kompass.ctLayout“ = a|b), fällt nach der Wahl weg */
+const LAYOUT = (() => { try { return localStorage.getItem('kompass.ctLayout') === 'b' ? 'b' : 'a'; } catch { return 'a'; } })();
 
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
@@ -70,7 +74,7 @@ export function ContactsView() {
   );
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
-    <div className="contacts">
+    <div className={`contacts lay-${LAYOUT}`}>
       {!list.length && (
         <div className="card contacts-empty">
           <p className="empty">Noch keine Nummern eingetragen.</p>
@@ -100,16 +104,12 @@ export function ContactsView() {
           )}
         </div>
       )}
-      {page.sos.length > 0 && (
-        <section className="ct-group emergency" aria-label={CONTACT_LABEL.emergency}>
-          <div className="ct-sos">{page.sos.map(row)}</div>
-        </section>
-      )}
+      {LAYOUT === 'b' && page.sos.length > 0 && <EmergencyStrip sos={page.sos} selected={wide ? shown?.id : undefined} onOpen={open} />}
       {list.length > 0 && (
         <>
-          <ContactCats page={page} onCat={pickCat} />
+          {LAYOUT === 'a' && <ContactCats page={page} onCat={pickCat} />}
           <div className="ct-split">
-            <nav className="ct-list" aria-label="Nummern">
+            <nav className="ct-list" aria-label="Lokal">
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
@@ -119,10 +119,11 @@ export function ContactsView() {
                       <span className="ct-cnt">{items.length}</span>
                     </h3>
                   )}
-                  {items.map(row)}
+                  <div className="ct-rows">{items.map(row)}</div>
                 </section>
               ))}
               {!page.groups.length && <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', canManage)}</p>}
+              {LAYOUT === 'a' && page.sos.length > 0 && <EmergencyCard sos={page.sos} selected={wide ? shown?.id : undefined} onOpen={open} />}
             </nav>
             {wide && (
               <div className="ct-pane">

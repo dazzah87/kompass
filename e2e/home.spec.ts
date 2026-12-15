@@ -199,4 +199,18 @@ test.describe('Home', () => {
       }
     }
   });
+  test.describe('Lautstärke am iPad', () => {
+    // iPadOS übernimmt die Lautstärke einer Seite nur zum Schein ⇒ statt Regler der Hinweis auf die Tasten
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (iPad; CPU OS 16_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1',
+    });
+    test('kein Regler, Hinweis auf die Tasten am Gerät', async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/home');
+      const music = page.getByRole('region', { name: 'Läuft gerade' });
+      await expect(music.getByText('Lautstärke mit den Tasten am Gerät')).toBeVisible();
+      await expect(music.getByRole('slider', { name: 'Lautstärke' })).toHaveCount(0);
+    });
+  });
 });

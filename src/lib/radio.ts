@@ -35,7 +35,11 @@ export const streamUrl = (trackId: string) => `/api/home/plex/stream/${encodeURI
 const EMPTY = { source: null, stationId: null, queue: [] as PlexTrack[], index: 0 };
 export const STALL_MS = 20_000;
 
-export function createRadio(make: () => AudioLike) {
+/** iPad/iPhone: Apple lässt Webseiten die Lautstärke nicht ändern. Neuere iPadOS melden den gesetzten Wert trotzdem
+ *  zurück (der Ton bleibt gleich laut) – deshalb am Gerät erkennen, nicht nur am Rücklesen. iPad meldet sich als „Macintosh“. */
+export const isAppleTouch = (ua: string, touchPoints: number) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
+
+export function createRadio(make: () => AudioLike, appleTouch = false) {
   let audio: AudioLike | null = null;
   let state: RadioState = {
     ...EMPTY,
@@ -79,8 +83,8 @@ export function createRadio(make: () => AudioLike) {
     if (audio) return audio;
     audio = make();
     audio.volume = 0.5;
-    // iOS lässt volume auf 1 stehen ⇒ Regler ausblenden
-    set({ volumeWorks: Math.abs(audio.volume - 0.5) < 0.01 });
+    // iOS lässt volume auf 1 stehen oder übernimmt es nur zum Schein ⇒ Regler ausblenden
+    set({ volumeWorks: !appleTouch && Math.abs(audio.volume - 0.5) < 0.01 });
     audio.addEventListener('error', () => {
       if (stall) clearTimeout(stall);
       stall = null;
@@ -219,7 +223,10 @@ export function shuffled<T>(list: readonly T[], rnd: () => number = Math.random)
   return out;
 }
 
-export const radio = createRadio(() => new Audio());
+export const radio = createRadio(
+  () => new Audio(),
+  typeof navigator !== 'undefined' && isAppleTouch(navigator.userAgent, navigator.maxTouchPoints ?? 0),
+);
 
 /** Sperrbildschirm und Kontrollzentrum folgen dem Player (nowPlaying.ts) */
 export const nowPlaying = bindNowPlaying(

@@ -81,6 +81,10 @@ Läuft das Radio in Safari (iPad, iPhone, Mac), zeigt die Musik-Karte oben **Air
 der Boxen im WLAN (auch Sonos mit AirPlay 2). Der Kompass-Rechner ist dafür nicht nötig. Andere Browser kennen diese
 Auswahl nicht, dort fehlt der Knopf.
 
+Bis wirklich Ton kommt, steht unter dem Sender „Verbinde …“ bzw. nach dem Wechsel auf Boxen „Verbinde mit Boxen …“
+(Sonos braucht per AirPlay oft viele Sekunden, beim ersten Mal länger). Kommt nach 20 Sekunden nichts, startet ein Sender
+einmal neu; bleibt es still, zeigt die Karte „Gerade nicht erreichbar“ (`connecting`, `STALL_MS` in `src/lib/radio.ts`).
+
 ## Lautstärke
 
 Am iPad und iPhone lässt sich die Lautstärke nur mit den Tasten am Gerät ändern (Apple erlaubt es Webseiten nicht).

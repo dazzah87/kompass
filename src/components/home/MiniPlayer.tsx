@@ -35,7 +35,7 @@ export function MiniPlayer() {
           )}
           <span className="mini-txt">
             <b>{p.title ?? 'Nichts läuft'}</b>
-            {p.line && <span className="muted">{p.line}</span>}
+            {(p.connecting ?? p.line) && <span className="muted">{p.connecting ?? p.line}</span>}
           </span>
         </button>
         {p.airplay && (

@@ -12,6 +12,11 @@ Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt. Danach be
 *Warum:* Funktionen und Design sollen sich frei ändern dürfen. Der Neubau startet sauber statt mit gewachsenem Ballast.
 *Folge:* keine Mühe in Release-Tags, Versionsnummern oder Datenstand-Pflege über das Nötige hinaus. Der Rückweg-Schutz bleibt.
 
+**npm bleibt bei der Version, die Node mitbringt** (15.12.2026)
+Auf dem Server läuft Node 26 LTS mit seinem npm 11. npm wird nicht einzeln hochgezogen; `.npmrc` schaltet den Hinweis auf neue Hauptversionen ab.
+*Warum:* Das Node-Team gibt npm 12 erst Node 27 mit, nicht Node 22/24/26. Dessen wichtigste Neuerung (keine Installationsskripte der Pakete) setzt Kompass schon um: Server und Update installieren mit `--ignore-scripts`.
+*Folge:* npm wechselt erst mit dem nächsten Node-LTS (dann `docs/SETUP-Linux.md` anpassen).
+
 **Optik nur über einen eigenen Zweig, grüne PRs ohne Rückfrage übernehmen** (Dez. 2026)
 *Warum:* `main` muss immer laufen, das Wand-iPad hängt am Server. Die fünf Prüfungen in GitHub sind die Freigabe.
 *Folge:* Optik-Änderungen kommen als PR mit Screenshot, neue Optik als höchstens zwei Entwürfe (`DESIGN.md`).

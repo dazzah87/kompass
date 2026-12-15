@@ -5,10 +5,15 @@
 export type Modality = 'key' | 'pointer';
 let last: Modality = 'pointer';
 
-/** Letzte Bedienart merken (Erfassungsphase, vor allen anderen Handlern) */
-export function trackModality(target: EventTarget): void {
-  target.addEventListener('keydown', () => { last = 'key'; }, true);
-  target.addEventListener('pointerdown', () => { last = 'pointer'; }, true);
+/** Letzte Bedienart merken (Erfassungsphase, vor allen anderen Handlern). `root` bekommt sie als data-input:
+ *  Nach Maus oder Finger zeigt touch.css keinen Fokus-Ring um Knöpfe (am Mac blieb er sonst nach einem Klick stehen). */
+export function trackModality(target: EventTarget, root?: Pick<HTMLElement, 'setAttribute'>): void {
+  const set = (m: Modality) => {
+    last = m;
+    root?.setAttribute('data-input', m);
+  };
+  target.addEventListener('keydown', () => set('key'), true);
+  target.addEventListener('pointerdown', () => set('pointer'), true);
 }
 
 export const lastModality = (): Modality => last;

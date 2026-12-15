@@ -2,7 +2,7 @@
 // (scripts/listen.py, server/home/listen.ts). Hier – rein, für Tests – wird aus dem Text das Thema: die auffälligsten
 // Hauptwörter (im Deutschen groß geschrieben), z. B. „Landwirte · Sternfahrt · Traktoren“. Damit sucht Kompass dann wie
 // bei den Themen aus dem Stream die passende Meldung (shared/news.ts).
-import { STOP, stems, type TopicEntry } from './news.ts';
+import { MAX_TOPICS, STOP, stems, type TopicEntry } from './news.ts';
 
 /** Häufige Hauptwörter ohne eigenes Thema */
 const PLAIN = new Set(
@@ -53,7 +53,7 @@ export function sameSubject(a: string, b: string): boolean {
 }
 
 /** Gehörtes Thema ins Protokoll: neues oben, dasselbe wie zuletzt ⇒ nichts Neues; höchstens 20 */
-export function logHeard(log: readonly TopicEntry[], topic: string, now: number, max = 20): TopicEntry[] {
+export function logHeard(log: readonly TopicEntry[], topic: string, now: number, max = MAX_TOPICS): TopicEntry[] {
   if (log[0] && sameSubject(log[0].topic, topic)) return [...log];
   return [{ topic, at: new Date(now).toISOString(), items: [], heard: true }, ...log].slice(0, max);
 }

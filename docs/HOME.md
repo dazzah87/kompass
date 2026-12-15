@@ -21,34 +21,28 @@ hinter „Liveradio“ stehen (`live`). JAM FM schickt zwischen den Liedern nur 
 ## Kurz gemeldet (Nachrichtensender)
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
-**Kurz gemeldet**: ein Protokoll dessen, was der Sender bespricht. Je Thema ein Eintrag mit Uhrzeit, das neueste oben,
-höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Darunter steht die passendste
-Meldung dazu (eine, egal ob tagesschau oder rbb24; nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit, kein Link nach außen); bei einem Interview
-also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen ohne Bezug zum Radio zeigt Kompass nicht.
+**Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit, das neueste
+oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Darunter steht die
+passendste Meldung dazu (eine, egal ob tagesschau oder rbb24; nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit,
+kein Link nach außen); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
+und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
-Das Thema kommt aus dem Stream (alle 20 s, `server/home/onAir.ts`). **Nicht** als Thema zählen Musik (Interpret – Titel),
-Werbung, Wetter/Verkehr, Hinweise auf Sendungen und einzelne Wörter wie „Nachrichten“ (`isNewsTopic` in `shared/news.ts`).
+**Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`
+startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“) läuft
+nur auf diesem Rechner und schreibt alle 20 Sekunden mit, was gesagt wurde; nichts davon wird gespeichert, nur die letzten
+3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
+Traktoren“ (`shared/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine
+zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand: „Hört mit“, „Mithören startet …“, „Mithören
+gestört“ (neuer Versuch nach 0,5 bis 30 Minuten, Meldung im Log höchstens einmal je Stunde) oder „Mithören aus“ (nicht
+eingerichtet – `kompass-update`); ohne Mithören kommt nichts Neues dazu. Eingerichtet wird es von `kompass-update`
+(`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit festem Prüfwert, nach `.whisper/`,
+etwa 0,5 GB).
+
 Zu jedem Thema sucht der Kompass-Rechner bei der öffentlichen tagesschau-Schnittstelle (`tagesschau.de/api2u`,
 [Beschreibung](https://github.com/bundesAPI/tagesschau-api)) nach den bis zu drei längsten Stichwörtern und gleicht mit den
 neuesten Meldungen von rbb24 (RSS) und tagesschau (RSS, bundesweit und Berlin/Brandenburg) ab. Passend ist eine Meldung,
 wenn ein Stichwort in der Überschrift oder zwei im Kurztext stehen; bei Treffern der Suche reicht eines. Findet sich nichts,
-sucht Kompass 15 Minuten lang weiter – Meldungen erscheinen oft erst nach dem Beitrag.
-
-**Nachrichtenblock:** Inforadio sendet zur vollen Stunde, um :20 und :40 einige Minuten Nachrichten; der Stream nennt dabei
-oft weiter das Thema davor. In diesen 4 Minuten (oder wenn der Stream „Nachrichten“ sagt) steht oben der Eintrag
-„Nachrichten“ mit den bis zu 5 neuesten Meldungen aller Quellen (höchstens 3 h alt), danach bleibt er mit diesem Stand
-im Protokoll (`isBulletin`, `headlines` in `shared/news.ts`).
-
-**Mithören:** Ist es eingerichtet, hört der Kompass-Rechner Inforadio selbst mit, solange jemand die Karte offen hat
-(`server/home/listen.ts` startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung
-(faster-whisper, Modell „small“) läuft nur auf diesem Rechner und schreibt alle 20 Sekunden mit, was gesagt wurde; nichts
-davon wird gespeichert, nur die letzten 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter
-zum Thema, etwa „Landwirte · Sternfahrt · Traktoren“ (`shared/heard.ts`), und dazu sucht Kompass die passende Meldung wie
-oben – auch für jede einzelne Meldung in den Nachrichten. Solange es mithört, steht „Hört mit“ im Kopf der Karte, und die
-Themen aus dem Stream ruhen. Gehörte Themen, zu denen nach 3 Minuten keine Meldung gefunden wurde, fallen wieder heraus.
-Eingerichtet wird es von `kompass-update` (`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit
-festem Prüfwert, nach `.whisper/`, etwa 0,5 GB). Fehlt es oder stürzt es ab, nimmt „Kurz gemeldet“ die Themen aus dem
-Stream; ein neuer Versuch folgt nach 0,5 bis 30 Minuten, die Meldung im Log höchstens einmal je Stunde.
+sucht Kompass weiter (Meldungen erscheinen oft erst nach dem Beitrag); ein Thema ohne Meldung fällt nach 3 Minuten heraus.
 
 Robust (`server/home/newsSources.ts`): Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den
 Sender hört, Zeitgrenze 8 s). Klappt eine nicht oder kommt Unbrauchbares, bleibt ihr letzter guter Stand bis zu 30 Minuten,

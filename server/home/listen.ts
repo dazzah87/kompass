@@ -10,7 +10,9 @@ import { createInterface } from 'node:readline';
 import type { Station } from '../../shared/home.ts';
 
 export type Heard = { at: string; text: string };
-export type Hearing = { live: boolean; text: string | null };
+/** off = nicht eingerichtet · start = läuft, noch nichts gehört · live = hört mit · pause = gestört, neuer Versuch später */
+export type EarState = 'off' | 'start' | 'live' | 'pause';
+export type Hearing = { live: boolean; state: EarState; text: string | null };
 type Child = {
   stdout: NodeJS.ReadableStream | null;
   stderr: NodeJS.ReadableStream | null;
@@ -103,7 +105,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
     if (!ready()) {
       if (!toldMissing) console.warn('[home] Mithören nicht eingerichtet (.whisper fehlt) – Themen kommen aus dem Stream');
       toldMissing = true;
-      return { live: false, text: null };
+      return { live: false, state: 'off', text: null };
     }
     const st = by.get(s.id) ?? { child: null, heard: [], wanted: now, alive: now, failures: 0, nextTry: 0, logged: -LOG_EVERY_MS };
     by.set(s.id, st);
@@ -113,7 +115,8 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
     st.heard = st.heard.filter((h) => now - Date.parse(h.at) <= KEEP_MS);
     const last = st.heard.at(-1);
     const live = !!st.child && !!last && now - Date.parse(last.at) <= LIVE_MS;
-    return { live, text: live ? last.text || null : null };
+    const state: EarState = live ? 'live' : st.child ? 'start' : 'pause';
+    return { live, state, text: live ? last.text || null : null };
   }
 
   const stop = () => sweep(Number.POSITIVE_INFINITY);

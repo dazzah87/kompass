@@ -47,18 +47,18 @@ describe('Mithören', () => {
   it('nicht eingerichtet ⇒ startet nichts, nicht live', () => {
     const { dir, script } = setup(false);
     const f = fake();
-    expect(createListener(dir, script, f.run).hearing(info, now)).toEqual({ live: false, text: null });
+    expect(createListener(dir, script, f.run).hearing(info, now)).toEqual({ live: false, state: 'off', text: null });
     expect(f.run).not.toHaveBeenCalled();
   });
   it('startet beim ersten Abruf mit Modell und Stream, liefert das neueste Stück; Müll-Zeilen zählen nicht', async () => {
     const { dir, script } = setup();
     const f = fake();
     const l = createListener(dir, script, f.run);
-    expect(l.hearing(info, now).live).toBe(false);
+    expect(l.hearing(info, now).state).toBe('start');
     expect(f.kids[0]!.args).toEqual([script, join(dir, 'model'), info.stream]);
     f.kids[0]!.out.write('Warnung: irgendwas\n{"at": 5}\n' + line(now + 20_000, 'Erstes Stück.') + line(now + 40_000, 'Zweites Stück.'));
     await tick();
-    expect(l.hearing(info, now + 41_000)).toEqual({ live: true, text: 'Zweites Stück.' });
+    expect(l.hearing(info, now + 41_000)).toEqual({ live: true, state: 'live', text: 'Zweites Stück.' });
     expect(l.hearing(info, now + 41_000 + 80_000).live).toBe(false); // nichts Neues ⇒ nicht mehr live
     expect(f.run).toHaveBeenCalledTimes(1);
   });
@@ -97,7 +97,7 @@ describe('Mithören', () => {
     l.hearing(info, now + 230_000);
     expect(f.run).toHaveBeenCalledTimes(2);
     f.kids[1]!.ev.emit('error', new Error('spawn EACCES'));
-    expect(l.hearing(info, now + 240_000).live).toBe(false);
+    expect(l.hearing(info, now + 240_000)).toMatchObject({ live: false, state: 'pause' });
     expect(f.run).toHaveBeenCalledTimes(2); // wartet (2 min)
     l.hearing(info, now + 400_000);
     expect(f.run).toHaveBeenCalledTimes(3);

@@ -31,7 +31,7 @@ const NEWS = {
     { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
   current: true,
-  listening: false,
+  ear: 'live',
   updated: noon().toISOString(), // Uhr der App steht in den Tests auf 12:00 – sonst wäre der Stand nach Mitternacht „Nicht aktuell“
 };
 
@@ -86,7 +86,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
     await expect(topics.nth(2)).toContainText('Keine Meldung dazu gefunden');
     await expect(news.locator('a')).toHaveCount(0);
-    await expect(news.locator('.card-head .sub')).toHaveText(/^Stand \d\d:\d\d$/);
+    await expect(news.locator('.card-head .sub')).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
     const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();
     const shelf = await page.getByRole('region', { name: 'Musik wählen' }).boundingBox();
@@ -125,14 +125,18 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(sub).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/);
   });
 
-  test('Mithören läuft ⇒ „Hört mit“ im Kopf', async ({ page }) => {
+  test('Zustand des Mithörens steht im Kopf', async ({ page }) => {
     await simulate(page);
-    await page.route('**/api/home/news/*', (r) => r.fulfill({ json: { ...NEWS, listening: true } }));
+    let ear = 'live';
+    await page.route('**/api/home/news/*', (r) => r.fulfill({ json: { ...NEWS, ear } }));
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
     await expect(sub).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
+    ear = 'pause';
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(sub).toHaveText(/^Mithören gestört · Stand \d\d:\d\d$/, { timeout: 20_000 });
   });
 
   test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Live“', async ({ page }) => {

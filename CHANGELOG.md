@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ zeigt nur noch Gehörtes:** Die Schlagzeilen, die der Sender im Stream mitschickt, zählen nicht mehr – nur, was Kompass beim Mithören gehört hat. Im Kopf der Karte steht, ob es mithört („Hört mit“, „Mithören startet …“, „Mithören gestört“, „Mithören aus“).
 - **Musik: „Kurz gemeldet“ hört mit:** Der Kompass-Rechner hört Inforadio selbst mit (Spracherkennung nur auf dem Rechner, nichts wird gespeichert) und zeigt zu dem, was gerade gesagt wird, die passende Meldung – auch jede einzelne Meldung in den Nachrichten. Wird mit `kompass-update` eingerichtet.
 - **Musik: „Kurz gemeldet“ während der Nachrichten:** Laufen auf Inforadio die Nachrichten (:00, :20, :40), steht oben „Nachrichten“ mit den neuesten Meldungen statt des Themas davor, das der Sender noch mitschickt.
 - **Musik: „Läuft gerade“ in den Farben von Cover und Sender:** Der Hintergrund nimmt dezent die Hauptfarbe des Album-Covers bzw. Senderlogos an (oben kräftiger, nach unten auslaufend), statt nur die Farbe aus der Cover-Ecke.

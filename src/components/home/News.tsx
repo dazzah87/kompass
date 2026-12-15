@@ -5,7 +5,7 @@
 // Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s. „Hört mit“ = Themen aus dem Gehörten (Server).
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
-import { hasNews, type NewsEntry, type TopicEntry } from '../../../shared/news';
+import { hasNews, type NewsEntry, type NewsFeed, type TopicEntry } from '../../../shared/news';
 import { newsApi } from '../../apiHome';
 import type { Player } from './usePlayer';
 
@@ -14,6 +14,14 @@ export const newsStation = (p: Player) => (p.playing && p.station && hasNews(p.s
 
 /** Länger kein frischer Abruf ⇒ „Nicht aktuell“ (Quellen werden alle 3 min geholt) */
 const STALE_MS = 10 * 60_000;
+
+/** Zustand des Mithörens im Kopf der Karte (server/home/listen.ts) */
+const EAR: Record<NewsFeed['ear'], string> = {
+  live: 'Hört mit',
+  start: 'Mithören startet …',
+  pause: 'Mithören gestört',
+  off: 'Mithören aus',
+};
 
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
 
@@ -77,9 +85,7 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
         </h2>
         {q.data && (
           <span className={`sub${old ? ' news-old' : ''}`}>
-            {old
-              ? `Nicht aktuell${updated ? ` · Stand ${clock(updated)}` : ''}`
-              : `${q.data.listening ? 'Hört mit · ' : ''}Stand ${clock(updated)}`}
+            {old ? `Nicht aktuell${updated ? ` · Stand ${clock(updated)}` : ''}` : `${EAR[q.data.ear]} · Stand ${clock(updated)}`}
           </span>
         )}
       </div>

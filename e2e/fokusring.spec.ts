@@ -6,10 +6,11 @@ freshData();
 test.describe('Fokusring nach Fenster', () => {
   test.use({ storageState: auth('admin') });
 
-  const ringed = (page: import('@playwright/test').Page) => page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null;
-    return !!el && el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none';
-  });
+  const ringed = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return !!el && el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none';
+    });
 
   test('Eintrag antippen, Titel tippen, Speichern ⇒ kein Rahmen', async ({ page }) => {
     await page.setViewportSize(IPAD);
@@ -40,6 +41,18 @@ test.describe('Fokusring nach Fenster', () => {
     await page.keyboard.press('Escape');
     await expect(dlg).toHaveCount(0);
     await expect(txt).toBeFocused();
+    expect(await ringed(page)).toBe(true);
+  });
+
+  test('Leiste: nach Tastendruck und Mausklick kein Rahmen, mit Tab wieder', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/lists');
+    await page.keyboard.press('Shift'); // am Mac: irgendeine Taste vorher – dann blieb der Ring nach dem Klick stehen
+    const tab = page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Aufgaben', exact: true });
+    await tab.focus();
+    await tab.click();
+    expect(await ringed(page)).toBe(false);
+    await page.keyboard.press('Tab');
     expect(await ringed(page)).toBe(true);
   });
 });

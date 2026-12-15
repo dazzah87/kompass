@@ -1,0 +1,67 @@
+# Mithören für „Kurz gemeldet“ (server/home/listen.ts startet das hier, solange jemand Inforadio mit der Karte hört):
+# liest den Radiostream, schneidet ihn in Stücke von CHUNK Sekunden und schreibt je Stück den erkannten Text als eine
+# JSON-Zeile auf stdout: {"at": "<ISO-Zeit>", "text": "…"}. Spracherkennung mit faster-whisper auf diesem Rechner
+# (Modell „small“ von scripts/whisper.sh in .whisper/model) – kein Ton und kein Text verlässt den Rechner.
+# Kommt die Erkennung nicht hinterher, fallen alte Stücke weg (immer das Neueste zählt). Fehler ⇒ Meldung auf stderr,
+# Ende mit Code 1; der Server startet dann später neu.
+import json
+import os
+import queue
+import sys
+import threading
+from datetime import datetime, timezone
+
+import av
+import numpy as np
+from faster_whisper import WhisperModel
+
+RATE = 16000
+CHUNK = 20  # Sekunden je Stück: kurz genug für „was gerade läuft“, lang genug für ganze Sätze
+THREADS = 2  # schont die Seedbox
+
+
+def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
+    try:
+        with av.open(url, timeout=(15, 30), options={"reconnect": "1", "reconnect_streamed": "1"}) as box:
+            stream = box.streams.audio[0]
+            resample = av.AudioResampler(format="flt", layout="mono", rate=RATE)
+            parts: list[np.ndarray] = []
+            size = 0
+            for frame in box.decode(stream):
+                for f in resample.resample(frame):
+                    a = f.to_ndarray().reshape(-1)
+                    parts.append(a)
+                    size += a.size
+                if size >= CHUNK * RATE:
+                    at = datetime.now(timezone.utc).isoformat()
+                    try:
+                        out.get_nowait()  # Erkennung zu langsam: altes Stück weg
+                    except queue.Empty:
+                        pass
+                    out.put((at, np.concatenate(parts).astype(np.float32)))
+                    parts, size = [], 0
+    except Exception as e:  # Stream weg, Netz, kaputte Daten
+        print(f"Stream: {e}", file=sys.stderr, flush=True)
+    out.put(None)
+
+
+def main() -> int:
+    if len(sys.argv) != 3:
+        print("Aufruf: listen.py <Modell-Ordner> <Stream-Adresse>", file=sys.stderr)
+        return 2
+    os.nice(10)  # hinter allem anderen auf der Seedbox anstellen
+    model = WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=THREADS)
+    chunks: "queue.Queue[tuple[str, np.ndarray] | None]" = queue.Queue(maxsize=1)
+    threading.Thread(target=read, args=(sys.argv[2], chunks), daemon=True).start()
+    while (item := chunks.get()) is not None:
+        at, audio = item
+        segments, _ = model.transcribe(
+            audio, language="de", beam_size=1, vad_filter=True, condition_on_previous_text=False
+        )
+        text = " ".join(s.text.strip() for s in segments).strip()
+        print(json.dumps({"at": at, "text": text[:2000]}, ensure_ascii=False), flush=True)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

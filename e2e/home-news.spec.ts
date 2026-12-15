@@ -31,6 +31,7 @@ const NEWS = {
     { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
   current: true,
+  listening: false,
   updated: noon().toISOString(), // Uhr der App steht in den Tests auf 12:00 – sonst wäre der Stand nach Mitternacht „Nicht aktuell“
 };
 
@@ -122,6 +123,16 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
     await expect(sub).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/);
+  });
+
+  test('Mithören läuft ⇒ „Hört mit“ im Kopf', async ({ page }) => {
+    await simulate(page);
+    await page.route('**/api/home/news/*', (r) => r.fulfill({ json: { ...NEWS, listening: true } }));
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/home');
+    await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
+    const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
+    await expect(sub).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
   });
 
   test('laufendes Thema ohne Meldung: Kompass sucht weiter; Musik/Werbung ⇒ kein „Live“', async ({ page }) => {

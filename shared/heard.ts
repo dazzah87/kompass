@@ -1,0 +1,63 @@
+// „Kurz gemeldet“ mit Mithören: Der Kompass-Rechner hört Inforadio mit und schreibt das Gehörte als Text mit
+// (scripts/listen.py, server/home/listen.ts). Hier – rein, für Tests – wird aus dem Text das Thema: die auffälligsten
+// Hauptwörter (im Deutschen groß geschrieben), z. B. „Landwirte · Sternfahrt · Traktoren“. Damit sucht Kompass dann wie
+// bei den Themen aus dem Stream die passende Meldung (shared/news.ts).
+import { STOP, stems, type TopicEntry } from './news.ts';
+
+/** Häufige Hauptwörter ohne eigenes Thema */
+const PLAIN = new Set(
+  (
+    'jahr jahre jahren jahres monat monate monaten woche wochen tag tage tagen stunde stunden minute minuten uhr zeit ' +
+    'prozent euro millionen milliarden menschen leute frau frauen herr mann ende anfang teil fall seite seiten frage ' +
+    'fragen antwort grund beispiel moment morgen abend nacht mittag dank vielen hörer hörerinnen hallo guten ' +
+    'angaben bericht berichten nachricht nachrichten musik werbung wetter verkehr wochenende sendung programm ' +
+    // Wörter, die am Satzanfang groß stehen, ohne Hauptwort zu sein
+    'unterdessen außerdem zudem demnach allerdings insgesamt rund etwa knapp fast hier seit laut bislang trotz zunächst ' +
+    'schließlich gleichzeitig inzwischen derweil dagegen deshalb daher also zwar dort dazu genau gerade natürlich vielleicht'
+  ).split(' '),
+);
+
+const WORD = /[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*[A-Za-zÄÖÜäöüß]/g;
+
+/** Stichwörter aus gehörtem Text: groß geschriebene Wörter ab 4 Buchstaben (Abkürzungen wie „BVG“ ab 2), ohne Füllwörter
+ *  (am Satzanfang ist alles groß – typische Satzanfänge stehen deshalb mit in der Liste). Häufigstes zuerst, dann längstes. */
+export function keywords(text: string, max = 3): string[] {
+  const weight = new Map<string, { word: string; w: number }>();
+  for (const m of text.matchAll(WORD)) {
+    const t = m[0];
+    const lower = t.toLowerCase();
+    const caps = /^[A-ZÄÖÜ]{2,5}$/.test(t);
+    const noun = /^[A-ZÄÖÜ]/.test(t) && (t.length >= 4 || caps);
+    if (noun && !STOP.has(lower) && !PLAIN.has(lower)) {
+      const cur = weight.get(lower) ?? { word: t, w: 0 };
+      cur.w += 1;
+      weight.set(lower, cur);
+    }
+  }
+  return [...weight.values()]
+    .sort((a, b) => b.w - a.w || b.word.length - a.word.length)
+    .slice(0, max)
+    .map((x) => x.word);
+}
+
+/** Thema aus gehörtem Text – nur mit mindestens 2 Stichwörtern (sonst zu wenig für eine Suche) */
+export function heardTopic(text: string): string | null {
+  const words = keywords(text);
+  return words.length >= 2 ? words.join(' · ') : null;
+}
+
+/** Geht es noch um dasselbe? (mindestens ein gemeinsamer Wortstamm) */
+export function sameSubject(a: string, b: string): boolean {
+  const sa = stems(a);
+  return stems(b).some((w) => sa.some((x) => x.startsWith(w) || w.startsWith(x)));
+}
+
+/** Gehörtes Thema ins Protokoll: neues oben, dasselbe wie zuletzt ⇒ nichts Neues; höchstens 20 */
+export function logHeard(log: readonly TopicEntry[], topic: string, now: number, max = 20): TopicEntry[] {
+  if (log[0] && sameSubject(log[0].topic, topic)) return [...log];
+  return [{ topic, at: new Date(now).toISOString(), items: [], heard: true }, ...log].slice(0, max);
+}
+
+/** Gehörte Themen ohne Meldung fallen nach `keepMs` weg, sobald etwas Neueres läuft (sonst Rauschen im Protokoll) */
+export const dropUnmatched = (log: readonly TopicEntry[], now: number, keepMs: number): TopicEntry[] =>
+  log.filter((e, i) => i === 0 || !e.heard || e.items.length > 0 || now - Date.parse(e.at) <= keepMs);

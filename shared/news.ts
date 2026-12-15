@@ -19,12 +19,16 @@ export interface TopicEntry {
   topic: string;
   at: string;
   items: NewsEntry[];
+  /** aus dem Mithören (shared/heard.ts) statt aus dem Stream */
+  heard?: boolean;
 }
-/** entries: neuestes Thema oben; current = das erste läuft noch. updated = letzter geglückter Abruf (null = keine Quelle erreichbar) */
+/** entries: neuestes Thema oben; current = das erste läuft noch; listening = Mithören läuft. updated = letzter geglückter Abruf (null = keine Quelle erreichbar) */
 export interface NewsFeed {
   entries: TopicEntry[];
   current: boolean;
   updated: string | null;
+  /** Kompass hört gerade mit (Spracherkennung auf dem Server läuft) */
+  listening: boolean;
 }
 
 /** So viele Themen bleiben im Protokoll, ältere fallen heraus */
@@ -33,7 +37,7 @@ const MAX_ITEMS = 1;
 const MAX_AGE_MS = 48 * 3_600_000;
 
 /** Wörter ohne Aussage (ab 4 Buchstaben; kürzere zählen ohnehin nicht). Berlin/Brandenburg steht in fast jeder rbb-Meldung. */
-const STOP = new Set(
+export const STOP: ReadonlySet<string> = new Set(
   (
     'aber alle als auch beim beginnt begonnen bereits bisher dass dabei damit dann denn derzeit diese dieser dieses doch durch eine einem einen ' +
     'einer eines etwa fordert gegen gibt haben hatte heute gestern morgen immer jahr jahre jahren jetzt kann kaum können mehr muss müssen nach ' +

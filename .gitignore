@@ -31,4 +31,7 @@ __pycache__/
 .piper/
 .piper.new/
 .piper.old/
+.whisper/
+.whisper.new/
+.whisper.old/
 playwright-ergebnis.json

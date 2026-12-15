@@ -39,6 +39,17 @@ oft weiter das Thema davor. In diesen 4 Minuten (oder wenn der Stream „Nachric
 „Nachrichten“ mit den bis zu 5 neuesten Meldungen aller Quellen (höchstens 3 h alt), danach bleibt er mit diesem Stand
 im Protokoll (`isBulletin`, `headlines` in `shared/news.ts`).
 
+**Mithören:** Ist es eingerichtet, hört der Kompass-Rechner Inforadio selbst mit, solange jemand die Karte offen hat
+(`server/home/listen.ts` startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung
+(faster-whisper, Modell „small“) läuft nur auf diesem Rechner und schreibt alle 20 Sekunden mit, was gesagt wurde; nichts
+davon wird gespeichert, nur die letzten 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter
+zum Thema, etwa „Landwirte · Sternfahrt · Traktoren“ (`shared/heard.ts`), und dazu sucht Kompass die passende Meldung wie
+oben – auch für jede einzelne Meldung in den Nachrichten. Solange es mithört, steht „Hört mit“ im Kopf der Karte, und die
+Themen aus dem Stream ruhen. Gehörte Themen, zu denen nach 3 Minuten keine Meldung gefunden wurde, fallen wieder heraus.
+Eingerichtet wird es von `kompass-update` (`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit
+festem Prüfwert, nach `.whisper/`, etwa 0,5 GB). Fehlt es oder stürzt es ab, nimmt „Kurz gemeldet“ die Themen aus dem
+Stream; ein neuer Versuch folgt nach 0,5 bis 30 Minuten, die Meldung im Log höchstens einmal je Stunde.
+
 Robust (`server/home/newsSources.ts`): Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den
 Sender hört, Zeitgrenze 8 s). Klappt eine nicht oder kommt Unbrauchbares, bleibt ihr letzter guter Stand bis zu 30 Minuten,
 und nach 30 s versucht Kompass es neu. Oben in der Karte steht „Stand 23:20“; kam 10 Minuten lang nichts Frisches, steht dort

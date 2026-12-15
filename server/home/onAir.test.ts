@@ -72,10 +72,11 @@ describe('Läuft gerade', () => {
     resetOnAir();
     expect(await onAir(rs2, read, 0, async () => '<p>umgebaut</p>')).toEqual(NOTHING_ON_AIR);
   });
-  it('JAM FM: neuester Eintrag der „Titelsuche“ auf der Startseite (Titel vor Interpret)', async () => {
+  it('JAM FM: „JAM FM Berlin“ im Stream ist kein Titel – der Leser liest weiter bis zum Lied', async () => {
     const jam = stationById('jam')!;
-    const page = vi.fn(async () => '<h2>Titelsuche</h2><span>21:24</span><span>Snowman</span><span>Sia</span>');
-    expect(await onAir(jam, async () => 'JAM FM', 0, page)).toEqual({ artist: 'Sia', title: 'Snowman' });
-    expect(page).toHaveBeenCalledWith('https://www.jam.fm/');
+    const read = vi.fn(
+      async (_url: string, skip: (t: string) => boolean) => ['JAM FM Berlin', 'Ashe - Stop The Wedding!'].find((t) => !skip(t)) ?? null,
+    );
+    expect(await onAir(jam, read, 0)).toEqual({ artist: 'Ashe', title: 'Stop The Wedding!' });
   });
 });

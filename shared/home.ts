@@ -4,7 +4,6 @@
  *  `site`: Startseite, von der der Kompass-Rechner das Logo holt (server/home/logos.ts).
  *  `playlist`: Seite des Senders mit Interpret und Titel – für Sender, die das nicht im Stream mitschicken (server/home/onAir.ts).
  *  `live`: Startseite, auf der hinter dem Wort `after` Interpret und Titel stehen (rs2: „Liveradio“, dann Interpret, dann Titel).
- *    `time`: erst die nächste Uhrzeit („21:24“) suchen, `titleFirst`: Titel vor Interpret (JAM FM: Liste „Titelsuche“, neuester Titel oben).
  *  `slogans`: Sprüche, die der Sender statt eines Titels in den Stream schreibt – zählen als „nichts“. */
 export const STATIONS = [
   {
@@ -28,7 +27,7 @@ export const STATIONS = [
     short: 'JAM FM',
     stream: 'https://rtlberlin.streamabc.net/rtlb-jamfmlive-mp3-128-6002587',
     site: 'https://www.jam.fm/',
-    live: { url: 'https://www.jam.fm/', after: 'Titelsuche', time: true, titleFirst: true },
+    slogans: ['JAM FM Berlin'], // schickt der Stream zwischen den Liedern
   },
   {
     id: 'rs2',
@@ -94,32 +93,15 @@ export function parseNowPage(html: string): OnAir {
 }
 
 /** Startseite eines Senders (rs2): hinter dem Wort `after` stehen Interpret und Titel als eigene Texte. Unplausibles ⇒ nichts. */
-export interface LiveSpot {
-  after: string;
-  time?: boolean;
-  titleFirst?: boolean;
-}
-export function parseLiveText(html: string, spot: LiveSpot): OnAir {
+export function parseLiveText(html: string, spot: { after: string }): OnAir {
   const texts = html
     .slice(0, 2_000_000)
     .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ')
     .split(/<[^>]*>/)
     .map(decode)
     .filter(Boolean);
-  const fine = (v: string | undefined): v is string =>
-    !!v && v.length <= 120 && !/^(jetzt hören|live|play|pause|stopp?|\d{1,2}:\d{2})$/i.test(v);
-  // jede Fundstelle des Worts probieren (es kann z. B. auch im Menü stehen)
-  for (let i = 0; i < texts.length; i++) {
-    if (texts[i]!.toLowerCase() !== spot.after.toLowerCase()) continue;
-    let at = i + 1;
-    if (spot.time) {
-      const t = texts.slice(at, at + 6).findIndex((v) => /^\d{1,2}:\d{2}$/.test(v));
-      if (t < 0) continue;
-      at += t + 1;
-    }
-    const [a, b] = texts.slice(at, at + 2);
-    const [artist, title] = spot.titleFirst ? [b, a] : [a, b];
-    if (fine(artist) && fine(title)) return { artist, title };
-  }
-  return NOTHING_ON_AIR;
+  const i = texts.findIndex((t) => t.toLowerCase() === spot.after.toLowerCase());
+  const [artist, title] = i < 0 ? [] : texts.slice(i + 1, i + 3);
+  const fine = (v: string | undefined): v is string => !!v && v.length <= 120 && !/^(jetzt hören|live|play|pause|stopp?)$/i.test(v);
+  return fine(artist) && fine(title) ? { artist, title } : NOTHING_ON_AIR;
 }

@@ -11,6 +11,8 @@ import { APP_NAME, APP_VERSION } from '../../shared/app.ts';
 
 const MAX_BYTES = 160 * 1024;
 const TIMEOUT_MS = 8_000;
+/** true = diese Angabe ist kein Titel (z. B. „JAM FM Berlin“), weiterlesen */
+export type Skip = (title: string) => boolean;
 
 /** Angaben sind meist UTF-8, manche Sender schicken aber Latin-1 („Ärzte“ wäre sonst „�rzte“): kein gültiges UTF-8 ⇒ Latin-1 */
 export const metaText = (b: Buffer) => {
@@ -19,14 +21,15 @@ export const metaText = (b: Buffer) => {
 };
 
 /** Aus den Bytes nach dem Kopf den ersten Titel lesen: je `metaint` Bytes Ton, dann 1 Byte Länge (×16), dann der Text.
- *  Leere Angaben und solche ohne StreamTitle werden übersprungen. undefined = noch kein Titel (weiterlesen). */
-export function icyTitle(buf: Buffer, metaint: number): string | undefined {
+ *  Leere Angaben, solche ohne StreamTitle und solche, die `skip` verwirft (z. B. nur der Sendername), werden übersprungen.
+ *  undefined = noch kein Titel (weiterlesen). */
+export function icyTitle(buf: Buffer, metaint: number, skip: Skip = () => false): string | undefined {
   for (let at = metaint; at < buf.length; ) {
     const len = buf[at]! * 16;
     if (buf.length < at + 1 + len) return undefined;
     const meta = metaText(buf.subarray(at + 1, at + 1 + len)).replace(/\0+$/, '');
     const m = /StreamTitle='(.*?)';/s.exec(meta);
-    if (m && m[1]!.trim()) return m[1]!;
+    if (m && m[1]!.trim() && !skip(m[1]!)) return m[1]!;
     at += 1 + len + metaint;
   }
   return undefined;
@@ -39,7 +42,7 @@ const privateLiteral = (u: URL) => {
 };
 
 /** `until`: eine Frist für alle Weiterleitungen zusammen */
-function open(u: URL, hops: number, until: number): Promise<string | null> {
+function open(u: URL, hops: number, until: number, skip: Skip): Promise<string | null> {
   if (privateLiteral(u)) return Promise.reject(new Error('Adresse zeigt auf ein privates Netz'));
   return new Promise((resolve, reject) => {
     let stopQuietly: (() => void) | null = null;
@@ -52,7 +55,7 @@ function open(u: URL, hops: number, until: number): Promise<string | null> {
           res.destroy();
           if (hops >= 4) return reject(new Error('Zu viele Weiterleitungen'));
           try {
-            return resolve(open(normalizeFeedUrl(new URL(res.headers.location, u).toString()), hops + 1, until));
+            return resolve(open(normalizeFeedUrl(new URL(res.headers.location, u).toString()), hops + 1, until, skip));
           } catch (e) {
             return reject(e as Error);
           }
@@ -69,7 +72,7 @@ function open(u: URL, hops: number, until: number): Promise<string | null> {
         }; // Ton kommt, nur kein Titel ⇒ „nichts bekannt“, kein Fehler
         res.on('data', (chunk: Buffer) => {
           buf = Buffer.concat([buf, chunk]);
-          const t = icyTitle(buf, metaint);
+          const t = icyTitle(buf, metaint, skip);
           if (t !== undefined) {
             res.destroy();
             resolve(t);
@@ -94,4 +97,5 @@ function open(u: URL, hops: number, until: number): Promise<string | null> {
 }
 
 /** StreamTitle des Senders, null = keine Angabe. Wirft bei Netzfehlern. */
-export const streamTitle = async (url: string, ms = TIMEOUT_MS) => open(normalizeFeedUrl(url), 0, Date.now() + ms);
+export const streamTitle = async (url: string, skip: Skip = () => false, ms = TIMEOUT_MS) =>
+  open(normalizeFeedUrl(url), 0, Date.now() + ms, skip);

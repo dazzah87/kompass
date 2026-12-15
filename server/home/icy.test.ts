@@ -34,6 +34,12 @@ describe('ICY: Titel aus dem Stream lesen', () => {
     // wie bei vielen Verteilern: erst leer, dann ohne Titel, dann der Titel
     expect(icyTitle(Buffer.concat([empty, block(8, "StreamUrl='x';"), block(8, "StreamTitle='Band - Lied';")]), 8)).toBe('Band - Lied');
   });
+  it('was `skip` verwirft (z. B. nur der Sendername), wird übersprungen', () => {
+    const two = Buffer.concat([block(8, "StreamTitle='JAM FM Berlin';"), block(8, "StreamTitle='Ashe - Stop The Wedding!';")]);
+    expect(icyTitle(two, 8)).toBe('JAM FM Berlin');
+    expect(icyTitle(two, 8, (t) => t === 'JAM FM Berlin')).toBe('Ashe - Stop The Wedding!');
+    expect(icyTitle(two.subarray(0, 40), 8, (t) => t === 'JAM FM Berlin')).toBeUndefined();
+  });
 });
 
 describe('ICY: Abruf', () => {
@@ -53,6 +59,12 @@ describe('ICY: Abruf', () => {
         res.write(Buffer.concat([Buffer.alloc(16), Buffer.from([0])]));
         return;
       } // Ton, aber nie ein Titel
+      if (req.url === '/name') {
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'icy-metaint': '16' });
+        res.write(block(16, "StreamTitle='Sender Berlin';"));
+        setTimeout(() => res.write(block(16, "StreamTitle='Band - Lied';")), 50);
+        return;
+      } // erst nur der Sendername, dann das Lied
       if (req.url === '/spaet') {
         res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'icy-metaint': '16' });
         res.write(Buffer.concat([Buffer.alloc(16), Buffer.from([0])]));
@@ -82,7 +94,8 @@ describe('ICY: Abruf', () => {
   });
   it('Titel erst in einer späteren Angabe ⇒ wird gefunden; nie ein Titel ⇒ null nach der Frist, kein Fehler', async () => {
     expect(await streamTitle(`${base}/spaet`)).toBe('Später - Lied');
-    expect(await streamTitle(`${base}/leer`, 200)).toBeNull();
+    expect(await streamTitle(`${base}/name`, (t) => t === 'Sender Berlin')).toBe('Band - Lied');
+    expect(await streamTitle(`${base}/leer`, undefined, 200)).toBeNull();
   });
   it('Sender ohne Angaben ⇒ null, ohne auf das Ende des Streams zu warten', async () => {
     expect(await streamTitle(`${base}/ohne`)).toBeNull();

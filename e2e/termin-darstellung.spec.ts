@@ -1,20 +1,40 @@
 // Darstellung der Termine: 1 Std. bei „Kompakt“, vergangene Termine über anderen, „+N“ im Monat unter vielen Balken.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect, auth, chooseView, adminApi, freshData, IPAD, IPHONE } from './helpers.ts';
 
 freshData();
-test.beforeEach(async () => { await adminApi('/test/reset'); });
+test.beforeEach(async () => {
+  await adminApi('/test/reset');
+});
 test.use({ storageState: auth('admin'), viewport: { width: 1024, height: 768 } }); // kleines Wand-iPad
 
-const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return d; };
-const at = (offset: number, h: number, m = 0) => { const d = day(offset); d.setHours(h, m, 0, 0); return d; };
+const day = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d;
+};
+const at = (offset: number, h: number, m = 0) => {
+  const d = day(offset);
+  d.setHours(h, m, 0, 0);
+  return d;
+};
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const timed = (title: string, s: Date, min: number) => adminApi('/events', { title, start: s.toISOString(), end: new Date(+s + min * 60_000).toISOString(), allDay: false, memberIds: [] }) as Promise<{ id: string }>;
+const timed = (title: string, s: Date, min: number) =>
+  adminApi('/events', {
+    title,
+    start: s.toISOString(),
+    end: new Date(+s + min * 60_000).toISOString(),
+    allDay: false,
+    memberIds: [],
+  }) as Promise<{ id: string }>;
 
 test('Woche „Kompakt“: 1 Std. mit „von – bis“ über dem Titel, nichts abgeschnitten', async ({ page }) => {
   // nächste Woche (Mo–So, auch an einem Sonntag): volle Spaltenbreite – Mittwoch und Donnerstag der nächsten Woche
   const nextMon = (8 - day(0).getDay()) % 7 || 7;
   await timed('Fussballtraining', at(nextMon + 2, 16, 45), 60);
-  await timed('Früh', at(nextMon + 3, 5), 60); await timed('Spät', at(nextMon + 3, 22), 60); // langer Tag ⇒ Stunden nicht gestreckt
+  await timed('Früh', at(nextMon + 3, 5), 60);
+  await timed('Spät', at(nextMon + 3, 22), 60); // langer Tag ⇒ Stunden nicht gestreckt
   await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ density: 'compact' })));
   await page.goto('/#/calendar');
   await chooseView(page, 'Woche');
@@ -23,7 +43,9 @@ test('Woche „Kompakt“: 1 Std. mit „von – bis“ über dem Titel, nichts 
   await blk.scrollIntoViewIfNeeded();
   await expect(blk).toHaveClass(/\bsnug\b/);
   await expect(blk.locator('.bm')).toHaveText('16:45 – 17:45');
-  const [time, title, box] = await blk.evaluate((el) => [el.querySelector('.bm')!, el.querySelector('.bt')!, el].map((x) => x.getBoundingClientRect()));
+  const [time, title, box] = await blk.evaluate((el) =>
+    [el.querySelector('.bm')!, el.querySelector('.bt')!, el].map((x) => x.getBoundingClientRect()),
+  );
   expect(title!.top).toBeGreaterThanOrEqual(time!.bottom - 1); // eigene Zeile
   expect(title!.bottom).toBeLessThanOrEqual(box!.bottom);
 });
@@ -43,14 +65,23 @@ test('Woche: vergangener Termin über einem früheren ist ganz grau – auch die
 
 test('Monat: unter vielen Balken steht „+N“ ganz sichtbar neben der Tageszahl', async ({ page }) => {
   const mon = day(-((new Date().getDay() + 6) % 7)); // Montag dieser Woche: immer im Monat zu sehen
-  const end = new Date(mon); end.setDate(end.getDate() + 7);
-  for (const t of ['Urlaub A', 'Urlaub B', 'Ferien C', 'Kita zu D']) await adminApi('/events', { title: t, start: iso(mon), end: iso(end), allDay: true, memberIds: [] });
-  for (let i = 0; i < 7; i++) { const s = new Date(mon); s.setDate(s.getDate() + i); s.setHours(10, 0, 0, 0); await timed(`Termin ${i}`, s, 60); }
+  const end = new Date(mon);
+  end.setDate(end.getDate() + 7);
+  for (const t of ['Urlaub A', 'Urlaub B', 'Ferien C', 'Kita zu D'])
+    await adminApi('/events', { title: t, start: iso(mon), end: iso(end), allDay: true, memberIds: [] });
+  for (let i = 0; i < 7; i++) {
+    const s = new Date(mon);
+    s.setDate(s.getDate() + i);
+    s.setHours(10, 0, 0, 0);
+    await timed(`Termin ${i}`, s, 60);
+  }
   await page.goto('/#/calendar');
   await chooseView(page, 'Monat');
   const more = page.locator('.mmore.top').first();
   await expect(more).toBeVisible();
-  const [m, cell, d] = await more.evaluate((el) => [el, el.parentElement!, el.parentElement!.querySelector('.d')!].map((x) => x.getBoundingClientRect()));
+  const [m, cell, d] = await more.evaluate((el) =>
+    [el, el.parentElement!, el.parentElement!.querySelector('.d')!].map((x) => x.getBoundingClientRect()),
+  );
   expect(m!.bottom).toBeLessThanOrEqual(cell!.bottom);
   expect(Math.abs(m!.top + m!.height / 2 - (d!.top + d!.height / 2))).toBeLessThan(3); // auf Höhe der Tageszahl
 });
@@ -67,11 +98,62 @@ test('Monat: Symbol vorn hängt am Titel, das Wort darf trotzdem trennen (kein �
 
 test('iPhone-Liste: kleine Gesichter neben dem Namen ohne unlesbare Kürzel', async ({ page }) => {
   await page.setViewportSize(IPHONE);
-  await adminApi('/events', { title: 'Zu zweit', start: at(0, 15).toISOString(), end: at(0, 16).toISOString(), allDay: false, memberIds: ['m-1', 'm-2'] });
+  await adminApi('/events', {
+    title: 'Zu zweit',
+    start: at(0, 15).toISOString(),
+    end: at(0, 16).toISOString(),
+    allDay: false,
+    memberIds: ['m-1', 'm-2'],
+  });
   await page.goto('/#/calendar');
   const who = page.locator('.ag-who').first();
   await expect(who).toContainText('Nutzer');
   await expect(who.locator('.initial')).toBeHidden();
+});
+
+test('iPhone-Liste: mit Fotos stehen alle Namen und der Ort auf einer Linie', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  await adminApi('/events', {
+    title: 'Mit Fotos',
+    location: 'Sportplatz',
+    start: at(0, 15).toISOString(),
+    end: at(0, 16).toISOString(),
+    allDay: false,
+    memberIds: ['m-1', 'm-2'],
+  });
+  await page.goto('/#/calendar');
+  const png = [...readFileSync(join(import.meta.dirname, 'fixtures', 'tile.png'))];
+  const photo = (method: 'PUT' | 'DELETE') =>
+    page.evaluate(
+      async ([m, bytes]) => {
+        for (const id of ['m-1', 'm-2'])
+          await fetch(`/api/members/${id}/photo`, {
+            method: m,
+            headers: { 'Content-Type': 'image/png' },
+            body: m === 'PUT' ? new Uint8Array(bytes) : undefined,
+          });
+      },
+      [method, png] as const,
+    );
+  await photo('PUT');
+  try {
+    await page.reload();
+    const hint = page.locator('.ag-item', { hasText: 'Mit Fotos' }).locator('.hint');
+    await expect(hint.locator('img.photo')).toHaveCount(2);
+    // Unterkante der Schrift: „Nutzer 1“, „Nutzer 2“ (nach dem Komma) und der Punkt vor dem Ort – Foto als erstes Element darf die Linie nicht verschieben
+    const bottoms = await hint.evaluate((el) => {
+      const words = [...el.querySelectorAll('.ag-who')].map((w) => w.lastChild!);
+      const dot = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes('·'))!; // Ort selbst bricht schmal um
+      return [...words, dot].map((n) => {
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        return Math.round(r.getBoundingClientRect().bottom);
+      });
+    });
+    expect(new Set(bottoms).size, `Schrift-Unterkanten ${bottoms.join(', ')}`).toBe(1);
+  } finally {
+    await photo('DELETE');
+  }
 });
 
 test('Monat: in voller Kachel steht „+N“ neben der Tageszahl, die Zeile darunter bekommt ein Eintrag', async ({ page }) => {

@@ -128,6 +128,7 @@ test.describe('Nummern', () => {
       // Details: Titel ohne Symbol, Kategorie darunter; Zeilen der Liste ohne eigenes Symbol (steht an der Kategorie)
       await expect(pane.locator('.ct-head .ct-tile')).toHaveCount(0); // Titel der Details ohne Symbol
       await expect(pane.locator('.ct-kind')).toHaveText('Gesundheit');
+      await expect(pane.locator('.ct-head h2')).toHaveCSS('font-size', '18px'); // Titel der Details etwas kleiner
       await expect(row.locator('.ct-tile')).toHaveCount(0);
       await expect(page.locator('.ct-group.doctor h3')).toContainText('Gesundheit');
       // ändern über den Stift in den Details
@@ -135,8 +136,16 @@ test.describe('Nummern', () => {
       const edit = page.getByRole('dialog', { name: 'Nummer ändern' });
       await expect(edit.getByLabel('Sprechzeiten Freitag: Zusatz')).toHaveValue('nur Termin');
       await expect(edit.getByRole('radio', { name: /Gesundheit/ })).toHaveAttribute('aria-checked', 'true');
+      await edit.getByLabel('Sprechzeiten Freitag: Zusatz').fill('ausschließlich Terminsprechstunde');
       await edit.getByRole('button', { name: 'Speichern' }).click();
       await expect(edit).toHaveCount(0);
+      // langer Zusatz: passt er nicht neben die Uhrzeit, steht er als Ganzes darunter (nicht mitten im Text umbrochen)
+      const longNote = pane.locator('tr.today .ct-day-note');
+      await expect(longNote).toHaveText('ausschließlich Terminsprechstunde');
+      const [t2, n2] = [await pane.locator('tr.today .ct-nw').first().boundingBox(), await longNote.boundingBox()];
+      expect(n2!.height, 'Zusatz in einer Zeile').toBeLessThan(t2!.height * 1.5);
+      expect(Math.abs(n2!.y - t2!.y) < 4 || n2!.y >= t2!.y + t2!.height - 2, 'daneben oder ganz darunter').toBe(true);
+      await page.screenshot({ path: 'test-results/nummern-zusatz.png' });
 
       // Eintrag ohne Details: Nummer steht in der Liste, Antippen öffnet direkt das Formular
       await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '030 19240' });

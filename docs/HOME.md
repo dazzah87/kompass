@@ -34,6 +34,11 @@ neuesten Meldungen von rbb24 (RSS) und tagesschau (RSS, bundesweit und Berlin/Br
 wenn ein Stichwort in der Überschrift oder zwei im Kurztext stehen; bei Treffern der Suche reicht eines. Findet sich nichts,
 sucht Kompass 15 Minuten lang weiter – Meldungen erscheinen oft erst nach dem Beitrag.
 
+**Nachrichtenblock:** Inforadio sendet zur vollen Stunde, um :20 und :40 einige Minuten Nachrichten; der Stream nennt dabei
+oft weiter das Thema davor. In diesen 4 Minuten (oder wenn der Stream „Nachrichten“ sagt) steht oben der Eintrag
+„Nachrichten“ mit den bis zu 5 neuesten Meldungen aller Quellen (höchstens 3 h alt), danach bleibt er mit diesem Stand
+im Protokoll (`isBulletin`, `headlines` in `shared/news.ts`).
+
 Robust (`server/home/newsSources.ts`): Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den
 Sender hört, Zeitgrenze 8 s). Klappt eine nicht oder kommt Unbrauchbares, bleibt ihr letzter guter Stand bis zu 30 Minuten,
 und nach 30 s versucht Kompass es neu. Oben in der Karte steht „Stand 23:20“; kam 10 Minuten lang nichts Frisches, steht dort

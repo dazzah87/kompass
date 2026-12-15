@@ -3,7 +3,19 @@
 // sucht der Kompass-Rechner bei tagesschau und gleicht mit den Meldungen von rbb24/tagesschau ab (server/home/newsSources.ts).
 // Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
 // Ein Thema ohne Treffer wird 15 min lang weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag im Radio.
-import { isNewsTopic, logTopic, matchTopic, searchWords, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
+// Laufen die Nachrichten (alle 20 min, `isBulletin`), steht oben „Nachrichten“ mit den neuesten Meldungen statt des Themas davor.
+import {
+  BULLETIN,
+  headlines,
+  isBulletin,
+  isNewsTopic,
+  logTopic,
+  matchTopic,
+  searchWords,
+  type NewsEntry,
+  type NewsFeed,
+  type TopicEntry,
+} from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 import { onAir } from './onAir.ts';
@@ -20,13 +32,18 @@ async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
   const air = await onAir(s);
-  const topic = isNewsTopic(air) ? air.title : null;
+  const bulletin = isBulletin(air, now);
+  const topic = bulletin ? BULLETIN : isNewsTopic(air) ? air.title : null;
   let log = logBy.get(s.id) ?? [];
   if (topic) log = logTopic(log, topic, now);
   // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
-  const open = log.filter((e, i) => (i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS));
+  const open = log.filter(
+    (e, i) => e.topic !== BULLETIN && ((i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS)),
+  );
   const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
   const others = lists.flatMap((l) => l.items);
+  // Nachrichtenblock: solange er läuft, die neuesten Meldungen; danach bleibt der Stand von seinem Ende
+  if (bulletin && log[0]) log = [{ ...log[0], items: headlines(others, now) }, ...log.slice(1)];
   const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
   const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
   log = log.map((e) => {

@@ -7,7 +7,7 @@ const { newsFor, resetNews } = await import('./news.ts');
 const { parseRss, parseTagesschau } = await import('./newsSources.ts');
 
 const info = stationById('info')!;
-const now = Date.parse('2026-12-14T20:00:00Z');
+const now = Date.parse('2026-12-14T20:10:00Z'); // zwischen zwei Nachrichtenblöcken (die laufen :00, :20, :40)
 afterEach(() => {
   resetNews();
   vi.restoreAllMocks();
@@ -91,7 +91,7 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
       ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
     ]);
-    expect(res.updated).toBe('2026-12-14T20:00:00.000Z');
+    expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
     const calls = get.mock.calls.length;
     expect(calls).toBe(5); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche
     await newsFor(info, get, now + 60_000);
@@ -146,5 +146,30 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       entries: [{ topic: 'G20-Gipfel hat in Miami begonnen', items: [] }],
       updated: null,
     });
+  });
+
+  it('Nachrichtenblock: Stream nennt noch das alte Thema ⇒ oben „Nachrichten“ mit den neuesten Meldungen, danach wieder Themen', async () => {
+    await newsFor(info, net(), now);
+    const at = now + 10 * 60_000 + 30_000; // 20:20:30
+    const block = await newsFor(info, net(), at);
+    expect(block.current).toBe(true);
+    expect(block.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
+      ['Nachrichten', ['Landtag beschließt Haushalt', 'Westendbrücke: Teile werden eingehoben']], // neueste zuerst, ohne Doppelte
+      ['G20-Gipfel hat in Miami begonnen', ['G20-Treffen in Miami eröffnet']],
+    ]);
+    air.title = 'Senat streitet über Wohnungsbau';
+    const after = await newsFor(info, net(), at + 5 * 60_000);
+    expect(after.entries.map((x) => [x.topic, x.items.length])).toEqual([
+      ['Senat streitet über Wohnungsbau', 0],
+      ['Nachrichten', 2],
+      ['G20-Gipfel hat in Miami begonnen', 1],
+    ]);
+  });
+  it('Stream sagt „Nachrichten“ ⇒ Nachrichtenblock auch außerhalb der Uhrzeit; Werbung zur Nachrichtenzeit nicht', async () => {
+    air.title = 'Nachrichten';
+    expect((await newsFor(info, net(), now)).entries.map((x) => x.topic)).toEqual(['Nachrichten']);
+    resetNews();
+    air.title = 'Werbung';
+    expect(await newsFor(info, net(), now + 10 * 60_000)).toMatchObject({ entries: [], current: false });
   });
 });

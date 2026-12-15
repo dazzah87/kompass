@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ während der Nachrichten:** Laufen auf Inforadio die Nachrichten (:00, :20, :40), steht oben „Nachrichten“ mit den neuesten Meldungen statt des Themas davor, das der Sender noch mitschickt.
 - **Musik: „Verbinde …“ statt „Läuft“, bis Ton kommt:** Beim Wechsel auf AirPlay-Boxen (z. B. Sonos) steht „Verbinde mit Boxen …“; kommt nach 20 Sekunden kein Ton, startet der Sender einmal neu.
 - **Musik: „Kurz gemeldet“ mit rotem „Live“:** Das laufende Thema trägt rechts ein rotes, pulsierendes „Live“ statt „Gerade im Radio“; je Thema steht nur noch die passendste Meldung (tagesschau oder rbb24).
 - **Mausrad scrollt auch über Terminen und Covern:** Stand der Zeiger über einem Termin, einem Album-Cover oder einem gekürzten Text, bewegte das Mausrad (Trackpad, iPad mit Tastatur) nichts. Ursache: die Sperre gegen das „Gummiband“ galt für jedes Element statt nur für die Scrollflächen.

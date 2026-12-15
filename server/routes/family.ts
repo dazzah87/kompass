@@ -13,6 +13,7 @@ import { createMember, hasParentLogin } from '../people.ts';
 import { f, json, whole } from '../validate.ts';
 import { removePhoto } from './photos.ts';
 import { withoutMember, withoutSource } from '../../shared/eventPeople.ts';
+import { ridesWithoutMember, ridesWithoutSource } from '../../shared/rides.ts';
 import { invalidate } from '../calendar.ts';
 import { clearCache } from '../sync/service.ts';
 import { clearStars } from '../stars.ts';
@@ -25,7 +26,6 @@ const MemberIn = {
   emoji: f.string(),
   color: f.string(),
   birthday: f.nullableString(),
-  vacationDays: f.number(),
   relative: f.boolean(),
 };
 
@@ -81,11 +81,6 @@ export const familyRoutes = new Hono<Env>()
       else delete m.birthday;
     }
     // Urlaubstage im Jahr: 1–100; 0 = nicht mehr verfolgen
-    if (b.vacationDays !== undefined) {
-      if (!Number.isInteger(b.vacationDays) || b.vacationDays < 0 || b.vacationDays > 100) return bad(c, 'Urlaubstage: 0 bis 100');
-      if (b.vacationDays) m.vacationDays = b.vacationDays;
-      else delete m.vacationDays;
-    }
     // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
     if (b.relative !== undefined) {
       if (b.relative) m.relative = true;
@@ -105,15 +100,18 @@ export const familyRoutes = new Hono<Env>()
     // Konten und Kalender-Links der Person fallen weg – samt ihrer „Für wen?“-Wahlen und Zwischenspeicher
     for (const k of db.calendars.filter((x) => x.memberId === id)) {
       db.eventPeople = withoutSource(db.eventPeople, k.id);
+      db.eventRides = ridesWithoutSource(db.eventRides, k.id);
       invalidate(k.id);
     }
     for (const a of db.accounts.filter((x) => x.memberId === id)) {
       db.eventPeople = withoutSource(db.eventPeople, a.id);
+      db.eventRides = ridesWithoutSource(db.eventRides, a.id);
       clearCache(a.id);
     }
     db.calendars = db.calendars.filter((k) => k.memberId !== id);
     db.accounts = db.accounts.filter((a) => a.memberId !== id);
     db.eventPeople = withoutMember(db.eventPeople, id);
+    db.eventRides = ridesWithoutMember(db.eventRides, id);
     db.timetables = db.timetables.filter((t) => t.memberId !== id);
     db.users.forEach((u) => {
       if (u.memberId === id) u.memberId = null;

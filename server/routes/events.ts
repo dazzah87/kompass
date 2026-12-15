@@ -8,6 +8,7 @@ import type { Env } from '../auth.ts';
 import { getEvents } from '../calendar.ts';
 import { parseEvent } from '../events.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
+import { ridesWithoutEvent } from '../../shared/rides.ts';
 import { f, json, query, whole } from '../validate.ts';
 import { bad, notFound, ok, wallCreate, wallPin } from './util.ts';
 import { lockedWall } from '../elevation.ts';
@@ -26,7 +27,8 @@ export const eventRoutes = new Hono<Env>()
     const from = new Date(q.from ?? '');
     const to = new Date(q.to ?? '');
     // höchstens gut 13 Monate (Urlaubsansicht zeigt ein Jahr) – schützt vor Riesen-Abfragen
-    if (Number.isNaN(+from) || Number.isNaN(+to) || to < from || +to - +from > MAX_RANGE_DAYS * 86400_000) return bad(c, 'from/to ungültig');
+    if (Number.isNaN(+from) || Number.isNaN(+to) || to < from || +to - +from > MAX_RANGE_DAYS * 86400_000)
+      return bad(c, 'from/to ungültig');
     return c.json(await getEvents(from, to), 200);
   })
 
@@ -39,7 +41,8 @@ export const eventRoutes = new Hono<Env>()
     // Nur anstehende zählen: Vergangenes vom Wand-iPad (auch im Eltern-Modus angelegt) sperrt die Kinder nicht dauerhaft
     const day = today();
     const upcoming = (e: LocalEvent) => e.end.slice(0, 10) >= day || (e.repeat !== 'none' && (!e.repeatUntil || e.repeatUntil >= day));
-    if (kidsOnWall && db.events.filter((e) => e.createdBy === c.get('user').id && upcoming(e)).length >= MAX_WALL_EVENTS) return bad(c, 'Zu viele Termine vom Wand-iPad – bitte Eltern fragen');
+    if (kidsOnWall && db.events.filter((e) => e.createdBy === c.get('user').id && upcoming(e)).length >= MAX_WALL_EVENTS)
+      return bad(c, 'Zu viele Termine vom Wand-iPad – bitte Eltern fragen');
     // Urlaub über dieselben Tage wie ein schon eingetragener ⇒ „Urlaub gemeinsam“ statt zwei Einträgen.
     // Nicht ohne Eltern-PIN am Wand-iPad: das wäre ein Ändern des vorhandenen Termins.
     const same = kidsOnWall ? undefined : vacationToJoin(db.events, r.v);
@@ -92,6 +95,7 @@ export const eventRoutes = new Hono<Env>()
   // Wand-iPad (Kinder): Termine ändern/löschen nur mit Eltern-PIN
   .delete('/events/:id', wallPin, (c) => {
     getDb().events = getDb().events.filter((e) => e.id !== c.req.param('id'));
+    getDb().eventRides = ridesWithoutEvent(getDb().eventRides, c.req.param('id'));
     save('events');
     return ok(c);
   });

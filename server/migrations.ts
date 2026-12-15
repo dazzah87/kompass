@@ -218,6 +218,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   64: (db) => {
     for (const c of Array.isArray(db.contacts) ? db.contacts : []) if (c && (LEGACY_KINDS as unknown[]).includes(c.kind)) c.kind = 'other';
   },
+  // „Wer fährt, wer holt ab?“: db.eventRides (unten leer angelegt). Die höhere Version schützt den Rückweg.
+  65: versionOnly,
 };
 
 export function migrate(raw: Old): Db {
@@ -253,6 +255,7 @@ export function migrate(raw: Old): Db {
   db.geoCache ??= {};
   db.rankSeen ??= {};
   db.eventPeople ??= {};
+  db.eventRides ??= {};
   db.remindersCheckedAt ??= null;
   db.featureUse ??= {};
   db.cookidoo ??= { link: null, items: {} };

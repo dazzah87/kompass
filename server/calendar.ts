@@ -7,6 +7,7 @@ import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
+import { withRides } from '../shared/rides.ts';
 import { inRangesIn, occurrencesIn } from '../shared/recurrenceZone.ts';
 import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { errorKind } from './errorKind.ts';
@@ -24,7 +25,11 @@ const TTL_MS = 5 * 60 * 1000;
 
 // ---------- Cache pro Quelle, "stale-if-error" ----------
 
-interface CacheEntry { at: number; url: string; data: ParsedIcs }
+interface CacheEntry {
+  at: number;
+  url: string;
+  data: ParsedIcs;
+}
 const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<CacheEntry | undefined>>();
 
@@ -58,7 +63,10 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
       console.warn(`[calendar] ${cleanText(src.name, 60)}: ${msg}`);
       if (inflight.get(src.id) !== run.p) return hit;
       setStatus(src, msg, errorKind(e));
-      if (hit && hit.url === src.url) { hit.at = Date.now() - TTL_MS + 60_000; return hit; }
+      if (hit && hit.url === src.url) {
+        hit.at = Date.now() - TTL_MS + 60_000;
+        return hit;
+      }
       return undefined;
     } finally {
       if (inflight.get(src.id) === run.p) inflight.delete(src.id); // nur den eigenen Abruf austragen
@@ -70,7 +78,10 @@ function refresh(src: CalendarSourcePrivate, hit: CacheEntry | undefined): Promi
 }
 
 /** „Neu laden“: Zwischenstand und einen evtl. hängenden Abruf vergessen */
-export const invalidate = (id: string) => { cache.delete(id); inflight.delete(id); };
+export const invalidate = (id: string) => {
+  cache.delete(id);
+  inflight.delete(id);
+};
 
 /** Eigene Erinnerung (geprüft wie beim Versand – passt sie nicht zur Art, kein Hinweis) */
 const ownReminders = (e: LocalEvent) => {
@@ -82,44 +93,70 @@ const ownReminders = (e: LocalEvent) => {
 /** Eigene Termine im Zeitraum; Serien mit „in den Ferien pausieren“ entfallen in `pauses` (Schulferien). */
 export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: { start: string; end: string }[] = []): CalendarEvent[] {
   // in der Zone des Haushalts (TZ), nicht in der des Prozesses – Serien bleiben auch bei abweichender Systemzeit richtig
-  return events.flatMap((e) => occurrencesIn(e, from, to, TZ)
-    .filter((o) => !(e.pauseInHolidays && e.repeat !== 'none' && inRangesIn(o.start, pauses, TZ)))
-    .map((o) => ({
-    id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
-    title: e.title, start: o.start, end: o.end, allDay: e.allDay, location: e.location, notes: e.notes,
-    memberIds: e.memberIds, origin: 'local' as const, calendarId: null, calendarName: 'Familie', local: e,
-    // eigene Erinnerung auch im Hinweis oben und in der Termin-Ansicht zeigen (wie bei Google)
-    ...ownReminders(e),
-  })));
+  return events.flatMap((e) =>
+    occurrencesIn(e, from, to, TZ)
+      .filter((o) => !(e.pauseInHolidays && e.repeat !== 'none' && inRangesIn(o.start, pauses, TZ)))
+      .map((o) => ({
+        id: e.repeat === 'none' ? e.id : `${e.id}:${o.start}`,
+        title: e.title,
+        start: o.start,
+        end: o.end,
+        allDay: e.allDay,
+        location: e.location,
+        notes: e.notes,
+        memberIds: e.memberIds,
+        origin: 'local' as const,
+        calendarId: null,
+        calendarName: 'Familie',
+        local: e,
+        // eigene Erinnerung auch im Hinweis oben und in der Termin-Ansicht zeigen (wie bei Google)
+        ...ownReminders(e),
+      })),
+  );
 }
 
 /** missing: hier landen die Namen der Kalender, von denen gerade gar kein Stand vorliegt (Abruf scheiterte, nichts
  *  zwischengespeichert – typisch direkt nach einem Neustart). Für die Erinnerungen: deren Termine fehlen still. */
 export async function getEvents(from: Date, to: Date, missing?: string[]): Promise<CalendarEvent[]> {
   const db = getDb();
-  const feeds = await Promise.all(db.calendars.filter((c) => c.enabled).map(async (src): Promise<CalendarEvent[]> => {
-    if (src.provider === 'demo') return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
-    try {
-      const entry = await load(src);
-      if (!entry) return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
-      markLoaded(src.id);
-      const { events, problem } = feedEventsChecked(src, entry, from, to);
-      // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
-      // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf
-      if (problem) { flagged.add(entry); if (src.lastError !== problem) setStatus(src, problem); }
-      else if (src.lastError && READ_PROBLEMS.includes(src.lastError) && !flagged.has(entry)) setStatus(src, null);
-      // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
-      return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
-    } catch (e) {
-      // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
-      setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden', errorKind(e));
-      return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
-    }
-  }));
+  const feeds = await Promise.all(
+    db.calendars
+      .filter((c) => c.enabled)
+      .map(async (src): Promise<CalendarEvent[]> => {
+        if (src.provider === 'demo')
+          return demoEvents(from, to).map((e) => (calendarMembers(src).length ? { ...e, memberIds: calendarMembers(src) } : e));
+        try {
+          const entry = await load(src);
+          if (!entry) return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
+          markLoaded(src.id);
+          const { events, problem } = feedEventsChecked(src, entry, from, to);
+          // Lesefehler gelten für diesen Stand des Links: ein anderer Zeitraum ohne die kaputten Einträge löscht den Hinweis
+          // nicht (sonst spränge er je nach Abfrage hin und her, und jeder Wechsel lädt alle Geräte neu) – erst ein neuer Abruf
+          if (problem) {
+            flagged.add(entry);
+            if (src.lastError !== problem) setStatus(src, problem);
+          } else if (src.lastError && READ_PROBLEMS.includes(src.lastError) && !flagged.has(entry)) setStatus(src, null);
+          // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Personen des Links
+          return events.map((e) => ({ ...e, ...chosenPeople(db.eventPeople, e.id, e.memberIds, e.series) }));
+        } catch (e) {
+          // Ein kaputter Feed darf den Rest (eigene Termine, andere Kalender, Erinnerungen) nicht mitreißen
+          setStatus(src, cleanText((e as Error).message, 300) || 'Kalender konnte nicht gelesen werden', errorKind(e));
+          return lastGood(undefined, from, to, src.account || src.name, missing, src.id);
+        }
+      }),
+  );
   const remote = await remoteEvents(from, to, missing);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
   // Derselbe Termin aus mehreren Kalendern nur einmal (z. B. Vereinskalender als Link und im Google-Kalender abonniert)
-  return mergeDuplicates([...holidayEvents(from, to), ...birthdayEvents(from, to), ...remote, ...feeds.flat(), ...localEvents(db.events, from, to, schoolHolidays)]).sort((a, b) => a.start.localeCompare(b.start));
+  const all = mergeDuplicates([
+    ...holidayEvents(from, to),
+    ...birthdayEvents(from, to),
+    ...remote,
+    ...feeds.flat(),
+    ...localEvents(db.events, from, to, schoolHolidays),
+  ]);
+  // „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
+  return withRides(all, db.eventRides).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

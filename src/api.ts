@@ -15,6 +15,7 @@ import type {
   WriteTarget,
 } from '../shared/types';
 import type { PeopleScope } from '../shared/eventPeople';
+import type { RideInfo } from '../shared/rides';
 import type { SetupProfile } from '../shared/setupProfiles';
 
 export type { EventInput } from '../shared/types';
@@ -131,6 +132,9 @@ export const api = {
   /** series = Feld `series` des Termins; scope 'series' = für alle Termine der Serie */
   setRemotePeople: (id: string, memberIds: string[], end: string, series?: string, scope: PeopleScope = 'one') =>
     ok(client.sync.events.people.$put({ json: { id, memberIds, end, series, scope } })),
+  /** „Wer fährt, wer holt ab?“ – leer = niemand eingetragen */
+  setRide: (id: string, ride: RideInfo, end: string) =>
+    ok(client.events.rides.$put({ json: { id, to: ride.to ?? '', from: ride.from ?? '', end } })),
   deleteRemoteEvent: (ref: RemoteRef, scope: 'one' | 'series', start: string, allDay: boolean) =>
     ok(client.sync.events.delete.$post({ json: { ref, scope, start, allDay } })),
 

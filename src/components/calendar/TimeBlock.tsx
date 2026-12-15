@@ -10,20 +10,53 @@ import { cssVars } from '../ui';
 import { ClashMark } from './ClashMark';
 import { Badges } from './Badges';
 import { BizMark } from './BizMark';
+import { RideMark } from './RideMark';
 import { useEventDrag } from './useEventDrag';
 
 /** Rand oben/unten (2 × 4 px) + Uhrzeitzeile (12 px × 1,22 + 1 px) bzw. Titelzeile (14 px × 1,22) im „tall“-Termin */
 const TITLE_TOP = 8 + 12 * 1.22 + 1;
 const TITLE_LINE = 14 * 1.22;
 
-export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, clash, away, draggable, onOpen, onDrop }: {
-  p: Placed; day: { start: number; end: number }; members: Member[]; hourPx: number; col: number; cols: number; past: boolean; running: boolean; clash: boolean;
-  /** Namen der anderen Eltern, die zur selben Zeit dienstlich weg sind (nur am dienstlichen Termin) */ away?: string; draggable: boolean;
-  onOpen: (e: CalendarEvent) => void; onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
+export function TimeBlock({
+  p,
+  day,
+  members,
+  hourPx,
+  col,
+  cols,
+  past,
+  running,
+  clash,
+  away,
+  draggable,
+  onOpen,
+  onDrop,
+}: {
+  p: Placed;
+  day: { start: number; end: number };
+  members: Member[];
+  hourPx: number;
+  col: number;
+  cols: number;
+  past: boolean;
+  running: boolean;
+  clash: boolean;
+  /** Namen der anderen Eltern, die zur selben Zeit dienstlich weg sind (nur am dienstlichen Termin) */ away?: string;
+  draggable: boolean;
+  onOpen: (e: CalendarEvent) => void;
+  onDrop: (e: CalendarEvent, start: Date, end: Date) => void;
 }) {
   const start = new Date(p.e.start);
   const end = new Date(p.e.end);
-  const { handlers, drag, preview, dayDelta } = useEventDrag({ enabled: draggable, start, end, hourPx, col, cols, onDrop: (s, e) => onDrop(p.e, s, e) });
+  const { handlers, drag, preview, dayDelta } = useEventDrag({
+    enabled: draggable,
+    start,
+    end,
+    hourPx,
+    col,
+    cols,
+    onDrop: (s, e) => onDrop(p.e, s, e),
+  });
   const mode = blockMode(p.height);
   const color = eventColor(members, p.e);
   const short = mode === 'short';
@@ -36,26 +69,63 @@ export function TimeBlock({ p, day, members, hourPx, col, cols, past, running, c
   const time = drag ? `${fmt(shown.start, 'HH:mm')} – ${fmt(shown.end, 'HH:mm')}` : segmentLabel(p.e, day.start, day.end, short);
   // schmale Spalte: „11:00“ / „– 15:00“ statt Strich am Zeilenende
   const [from, to] = time.split(' – ');
-  const when = to ? <>{from} <span className="bm-end">– {to}</span></> : time;
-  const rep = p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />;
+  const when = to ? (
+    <>
+      {from} <span className="bm-end">– {to}</span>
+    </>
+  ) : (
+    time
+  );
+  const rep = (
+    <>
+      {p.e.local && p.e.local.repeat !== 'none' && <Repeat size={12} className="rep" aria-label="Serie" />}
+      <RideMark e={p.e} members={members} />
+    </>
+  );
   return (
-    <button {...handlers}
+    <button
+      {...handlers}
       className={`blk press ${mode === 'snug' ? 'tall snug' : mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
-        ...cssVars({ '--c': color, '--top': `${p.top}px`, '--h': `${p.height - 2 + dh}px`, '--lines': lines, '--l': p.left, '--w': p.width }),
+        ...cssVars({
+          '--c': color,
+          '--top': `${p.top}px`,
+          '--h': `${p.height - 2 + dh}px`,
+          '--lines': lines,
+          '--l': p.left,
+          '--w': p.width,
+        }),
         ...(drag ? { transform: `translate(${dayDelta * drag.colW}px, ${drag.mode === 'move' ? dy : 0}px)` } : {}),
       }}
-      onClick={(ev) => { ev.stopPropagation(); onOpen(p.e); }}>
+      onClick={(ev) => {
+        ev.stopPropagation();
+        onOpen(p.e);
+      }}
+    >
       {clash && <ClashMark />}
-      {short ? <>
-        <span className="bt"><BizMark e={p.e} size={12} />{p.e.title}</span>
-        <span className="bm">{when}{rep}</span>
-      </> : (
+      {short ? (
+        <>
+          <span className="bt">
+            <BizMark e={p.e} size={12} />
+            {p.e.title}
+          </span>
+          <span className="bm">
+            {when}
+            {rep}
+          </span>
+        </>
+      ) : (
         <span className="tx">
           {/* echtes Leerzeichen: ohne es ist „16:00Adventsmarktbesuch“ ein einziges Wort, das Safari 16 nicht umbricht, sondern abschneidet */}
-          <span className="bm">{when}{rep}</span>{' '}
-          <span className="bt"><BizMark e={p.e} size={12} />{p.e.title}</span>
+          <span className="bm">
+            {when}
+            {rep}
+          </span>{' '}
+          <span className="bt">
+            <BizMark e={p.e} size={12} />
+            {p.e.title}
+          </span>
           {!drag && <Badges e={p.e} members={members} inline />}
           {away && mode !== 'snug' && <span className="away-chip">{away} auch weg</span>}
         </span>

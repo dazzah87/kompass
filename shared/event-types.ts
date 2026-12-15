@@ -1,5 +1,6 @@
 // Termine und Kalender-Quellen (über shared/types.ts erreichbar).
 import type { ErrorKind, RemoteRef } from './sync-types.ts';
+import type { RideInfo } from './rides.ts';
 
 export type CalendarProvider = 'google' | 'outlook' | 'icloud' | 'ics' | 'demo';
 
@@ -45,6 +46,8 @@ interface EventBase {
   series?: string;
   /** „series“: „Für wen?“ gilt gerade für die ganze Serie (beim Öffnen so vorgewählt) */
   peopleScope?: 'series';
+  /** „Wer fährt, wer holt ab?“ – nur, wenn eingetragen (shared/rides.ts) */
+  ride?: RideInfo;
   /** Kalender-Abo: Link zum Termin im Original (iCal URL, nur https) – z. B. SpielerPlus zum Zu-/Absagen */
   link?: string;
   /** Erinnerungen aus dem Online-Kalender (bisher nur Google): Minuten vor Beginn, aufsteigend.
@@ -58,11 +61,12 @@ interface EventBase {
  * remote = Google/Microsoft/iCloud verbunden, mit Verweis `remote` zum Bearbeiten;
  * feed = Kalender-Link (nur lesen), demo, holiday (Feiertage/Ferien), birthday – ohne beides.
  */
-export type CalendarEvent = EventBase & (
-  | { origin: 'local'; local: LocalEvent; remote?: undefined }
-  | { origin: 'remote'; remote: RemoteRef; local?: undefined }
-  | { origin: Exclude<EventOrigin, 'local' | 'remote'>; local?: undefined; remote?: undefined }
-);
+export type CalendarEvent = EventBase &
+  (
+    | { origin: 'local'; local: LocalEvent; remote?: undefined }
+    | { origin: 'remote'; remote: RemoteRef; local?: undefined }
+    | { origin: Exclude<EventOrigin, 'local' | 'remote'>; local?: undefined; remote?: undefined }
+  );
 
 export type EventRepeat = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 

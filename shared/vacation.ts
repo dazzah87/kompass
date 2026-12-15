@@ -13,8 +13,11 @@ export { isKitaClosed };
 /** Urlaub = eigener Termin mit Häkchen „Urlaub“ – oder ein Ganztags-Termin mit „Urlaub“ im Titel (z. B. aus Google) –
  *  oder „frei“ im Titel eines Ganztags-Termins für eine Person („Nutzer 1 frei“; nicht „Kita frei“/„schulfrei“) */
 export const isVacation = (e: Ev) =>
-  Boolean(e.local?.vacation) || (own(e) && !isKitaClosed(e) && (/urlaub/i.test(e.title)
-    || (e.memberIds.length > 0 && /(^|[\s,(–-])frei([\s,).!–-]|$)/i.test(e.title) && !KITA.test(e.title) && !NOT_OFF.test(e.title))));
+  Boolean(e.local?.vacation) ||
+  (own(e) &&
+    !isKitaClosed(e) &&
+    (/urlaub/i.test(e.title) ||
+      (e.memberIds.length > 0 && /(^|[\s,(–-])frei([\s,).!–-]|$)/i.test(e.title) && !KITA.test(e.title) && !NOT_OFF.test(e.title))));
 /** „frei“, das kein freier Tag ist: Eintritt frei, schulfrei, Parkplatz frei, Weg frei … */
 const NOT_OFF = /schul|eintritt|zutritt|kostenlos|parkplatz|platz frei|bahn frei|weg frei|termin(e)? frei/i;
 
@@ -24,7 +27,8 @@ export const isShared = (e: Pick<CalendarEvent, 'memberIds'>) => e.memberIds.len
 /** Zeitzone dieses Geräts (Urlaubsansicht und Countdown laufen in der App) */
 const hereTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 /** Erster Ortstag eines Termins (mit Uhrzeit steht er in Weltzeit – 0:30 Uhr wäre sonst noch der Vortag) */
-export const firstDay = (e: Pick<CalendarEvent, 'start' | 'allDay'>, tz = hereTz()) => (e.allDay ? e.start.slice(0, 10) : localDay(Date.parse(e.start), tz));
+export const firstDay = (e: Pick<CalendarEvent, 'start' | 'allDay'>, tz = hereTz()) =>
+  e.allDay ? e.start.slice(0, 10) : localDay(Date.parse(e.start), tz);
 
 /** Tage, die ein Termin abdeckt (Ganztags: Ende ausschließlich; mit Uhrzeit: jeder berührte Ortstag, Ende um 0:00 zählt nicht) */
 export function daysOf(e: Pick<CalendarEvent, 'start' | 'end' | 'allDay'>, tz = hereTz()): string[] {
@@ -57,8 +61,17 @@ export function planDays(events: Ev[], from: string, to: string): Map<string, Pl
   for (let d = from; d <= to; d = addDay(d, 1)) map.set(d, { weekend: weekday(d) >= 6, vacation: [], away: [], birthdays: [] });
   for (const e of events) {
     const vac = isVacation(e);
-    if (isKitaClosed(e)) { for (const d of daysOf(e)) { const p = map.get(d); if (p) p.kita ??= strip(e.title); } continue; }
-    if (isTrip(e)) { for (const d of daysOf(e)) map.get(d)?.away.push({ title: e.title, memberIds: e.memberIds }); continue; }
+    if (isKitaClosed(e)) {
+      for (const d of daysOf(e)) {
+        const p = map.get(d);
+        if (p) p.kita ??= strip(e.title);
+      }
+      continue;
+    }
+    if (isTrip(e)) {
+      for (const d of daysOf(e)) map.get(d)?.away.push({ title: e.title, memberIds: e.memberIds });
+      continue;
+    }
     if (!vac && e.origin !== 'holiday' && e.origin !== 'birthday') continue;
     for (const d of daysOf(e)) {
       const p = map.get(d);
@@ -79,7 +92,9 @@ export interface Bridge {
   /** Urlaubstage, die man nehmen müsste */
   take: string[];
   /** frei am Stück: von – bis */
-  from: string; to: string; total: number;
+  from: string;
+  to: string;
+  total: number;
   /** Anlass, z. B. „Christi Himmelfahrt“ */
   reason: string;
   /** Kinder haben an den Urlaubstagen ohnehin Schulferien */
@@ -97,8 +112,10 @@ export function bridges(days: Map<string, PlanDay>): Bridge[] {
     while (j < keys.length && !off(days.get(keys[j]!)!)) j++;
     const take = keys.slice(i, j);
     if (take.length > 2 || j >= keys.length) continue;
-    let a = i - 1; while (a > 0 && off(days.get(keys[a - 1]!)!)) a--;
-    let b = j; while (b + 1 < keys.length && off(days.get(keys[b + 1]!)!)) b++;
+    let a = i - 1;
+    while (a > 0 && off(days.get(keys[a - 1]!)!)) a--;
+    let b = j;
+    while (b + 1 < keys.length && off(days.get(keys[b + 1]!)!)) b++;
     const span = keys.slice(a, b + 1);
     const reason = span.map((k) => days.get(k)!.holiday).find(Boolean);
     if (!reason || span.length < 4) continue; // nur Wochenende drumherum: kein Brückentag
@@ -109,7 +126,12 @@ export function bridges(days: Map<string, PlanDay>): Bridge[] {
 }
 
 export interface Block {
-  name: string; from: string; to: string; workdays: number; covered: number; /** Kita-Schließzeit statt Schulferien */ kita?: boolean;
+  name: string;
+  from: string;
+  to: string;
+  workdays: number;
+  covered: number;
+  /** Kita-Schließzeit statt Schulferien */ kita?: boolean;
   /** Schulferien, während das Kind noch in die Kita geht: nur zur Übersicht, ohne Betreuung */ info?: boolean;
 }
 
@@ -119,10 +141,17 @@ export function schoolBlocks(days: Map<string, PlanDay>, by: 'school' | 'kita' =
   let cur: Block | null = null;
   for (const [d, p] of days) {
     const name = p[by];
-    if (!name) { cur = null; continue; }
-    if (!cur || cur.name !== name || addDay(cur.to, 1) !== d) out.push((cur = { name, from: d, to: d, workdays: 0, covered: 0, ...(by === 'kita' ? { kita: true } : {}) }));
+    if (!name) {
+      cur = null;
+      continue;
+    }
+    if (!cur || cur.name !== name || addDay(cur.to, 1) !== d)
+      out.push((cur = { name, from: d, to: d, workdays: 0, covered: 0, ...(by === 'kita' ? { kita: true } : {}) }));
     cur.to = d;
-    if (!off(p)) { cur.workdays++; if (p.vacation.length) cur.covered++; }
+    if (!off(p)) {
+      cur.workdays++;
+      if (p.vacation.length) cur.covered++;
+    }
   }
   return out;
 }
@@ -145,32 +174,49 @@ export function careBlocks(kita: Block[], school: Block[], kitaUntil = ''): Bloc
 
 /** Letzter Tag mit „Kita geschlossen“ unter den Terminen ('' = keiner) */
 export function lastKitaDay(events: Ev[]): string {
-  return events.filter(isKitaClosed).flatMap((e) => daysOf(e)).reduce((a, d) => (d > a ? d : a), '');
+  return events
+    .filter(isKitaClosed)
+    .flatMap((e) => daysOf(e))
+    .reduce((a, d) => (d > a ? d : a), '');
 }
 
-export interface Trip { title: string; from: string; to: string; days: number; shared: boolean; memberIds: string[]; workdays: number }
+export interface Trip {
+  title: string;
+  from: string;
+  to: string;
+  days: number;
+  shared: boolean;
+  memberIds: string[];
+  workdays: number;
+}
 
 /** Urlaube im Zeitraum (zusammengefasst je Termin) mit benötigten Urlaubstagen (Arbeitstage ohne Feiertage) */
 export function trips(events: Ev[], days: Map<string, PlanDay>): Trip[] {
-  return events.filter(isVacation).map((e) => {
-    const ds = daysOf(e);
-    const workdays = ds.filter((d) => { const p = days.get(d); return p ? !off(p) : weekday(d) <= 5; }).length;
-    return { title: e.title, from: ds[0]!, to: ds[ds.length - 1]!, days: ds.length, shared: isShared(e), memberIds: e.memberIds, workdays };
-  }).filter((t) => days.has(t.from) || days.has(t.to)).sort((a, b) => a.from.localeCompare(b.from));
+  return events
+    .filter(isVacation)
+    .map((e) => {
+      const ds = daysOf(e);
+      const workdays = ds.filter((d) => {
+        const p = days.get(d);
+        return p ? !off(p) : weekday(d) <= 5;
+      }).length;
+      return {
+        title: e.title,
+        from: ds[0]!,
+        to: ds[ds.length - 1]!,
+        days: ds.length,
+        shared: isShared(e),
+        memberIds: e.memberIds,
+        workdays,
+      };
+    })
+    .filter((t) => days.has(t.from) || days.has(t.to))
+    .sort((a, b) => a.from.localeCompare(b.from));
 }
 
 /** Erster Tag von 12 Monaten ab dem Monat von `today` (YYYY-MM-DD), verschoben um `shift` Monate */
 export function monthsFrom(today: string, shift: number): string[] {
-  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)) - 1 + shift;
+  const y = Number(today.slice(0, 4)),
+    m = Number(today.slice(5, 7)) - 1 + shift;
   return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m + i, 1)).toISOString().slice(0, 10));
-}
-
-/** Verplante Urlaubstage einer Person im Kalenderjahr: Arbeitstage (ohne Wochenende/Feiertage) mit Urlaub dieser Person
- *  oder der ganzen Familie. Überlappende Urlaube zählen je Tag nur einmal. events = Einträge des ganzen Jahres. */
-export function vacationUsed(events: Ev[], memberId: string, year: number): number {
-  let n = 0;
-  for (const p of planDays(events, `${year}-01-01`, `${year}-12-31`).values()) {
-    if (!off(p) && p.vacation.some((v) => v.memberIds.length === 0 || v.memberIds.includes(memberId))) n++;
-  }
-  return n;
 }

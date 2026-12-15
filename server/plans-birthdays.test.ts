@@ -6,18 +6,36 @@ import { testApp } from './test-utils';
 const t = testApp();
 let admin = '';
 let kid = '';
-beforeAll(async () => { admin = await t.setupAdmin(); kid = getDb().members[2]!.id; });
-const plan = (subject: string, validFrom?: string | null, extra: object = {}) =>
-  ({ periods: [{ start: '08:00', end: '08:45' }], cells: { '1-0': { subject } }, ...(validFrom !== undefined ? { validFrom } : {}), ...extra });
+beforeAll(async () => {
+  admin = await t.setupAdmin();
+  kid = getDb().members[2]!.id;
+});
+const plan = (subject: string, validFrom?: string | null, extra: object = {}) => ({
+  periods: [{ start: '08:00', end: '08:45' }],
+  cells: { '1-0': { subject } },
+  ...(validFrom !== undefined ? { validFrom } : {}),
+  ...extra,
+});
 const put = (body: object) => t.call('PUT', `/timetables/${kid}`, { cookie: admin, body });
-const mine = async () => ((await t.call('GET', '/timetables', { cookie: admin })).json as { memberId: string; validFrom: string | null; cells: Record<string, { subject: string }> }[])
-  .filter((p) => p.memberId === kid).sort((a, b) => (a.validFrom ?? '').localeCompare(b.validFrom ?? ''));
+const mine = async () =>
+  (
+    (await t.call('GET', '/timetables', { cookie: admin })).json as {
+      memberId: string;
+      validFrom: string | null;
+      cells: Record<string, { subject: string }>;
+    }[]
+  )
+    .filter((p) => p.memberId === kid)
+    .sort((a, b) => (a.validFrom ?? '').localeCompare(b.validFrom ?? ''));
 
 describe('Stundenplan „gilt ab“', () => {
   it('Einschulung: Plan mit Startdatum; weiterer Plan fürs nächste Schuljahr', async () => {
     expect((await put(plan('Mathe', '2027-08-09'))).json.validFrom).toBe('2027-08-09');
     await put(plan('Englisch', '2028-08-14'));
-    expect((await mine()).map((p) => [p.validFrom, p.cells['1-0']?.subject])).toEqual([['2027-08-09', 'Mathe'], ['2028-08-14', 'Englisch']]);
+    expect((await mine()).map((p) => [p.validFrom, p.cells['1-0']?.subject])).toEqual([
+      ['2027-08-09', 'Mathe'],
+      ['2028-08-14', 'Englisch'],
+    ]);
   });
   it('Bearbeiten mit geändertem Datum ersetzt den alten Plan – aber nie einen anderen', async () => {
     await put(plan('Mathe+', '2027-08-16', { previousValidFrom: '2027-08-09' }));
@@ -52,8 +70,15 @@ describe('Stundenplan „gilt ab“', () => {
 });
 
 describe('Geburtstage aus dem Geburtsdatum', () => {
-  const events = async () => ((await t.call('GET', '/events?from=2027-07-01T00:00:00.000Z&to=2027-08-01T00:00:00.000Z', { cookie: admin })).json as { title: string; start: string; origin: string; memberIds: string[] }[])
-    .filter((e) => e.origin === 'birthday');
+  const events = async () =>
+    (
+      (await t.call('GET', '/events?from=2027-07-01T00:00:00.000Z&to=2027-08-01T00:00:00.000Z', { cookie: admin })).json as {
+        title: string;
+        start: string;
+        origin: string;
+        memberIds: string[];
+      }[]
+    ).filter((e) => e.origin === 'birthday');
   it('Geburtsdatum an der Person ⇒ „🎂 … wird N“ jedes Jahr, ohne Termin anzulegen', async () => {
     const r = await t.call('PATCH', `/members/${kid}`, { cookie: admin, body: { birthday: '2021-07-22' } });
     expect(r.json.birthday).toBe('2021-07-22');
@@ -77,7 +102,10 @@ describe('Geburtstage aus dem Geburtsdatum', () => {
 describe('A/B-Wochen', () => {
   it('A/B-Plan wird gespeichert (Startwoche auf Montag) und ohne B-Plan wieder entfernt', async () => {
     const periods = [{ start: '08:00', end: '08:45' }];
-    const r = await t.call('PUT', `/timetables/${kid}`, { cookie: admin, body: { periods, cells: { '1-0': { subject: 'Mathe' } }, cellsB: { '1-0': { subject: 'Kunst' } }, abStart: '2026-12-09' } });
+    const r = await t.call('PUT', `/timetables/${kid}`, {
+      cookie: admin,
+      body: { periods, cells: { '1-0': { subject: 'Mathe' } }, cellsB: { '1-0': { subject: 'Kunst' } }, abStart: '2026-12-09' },
+    });
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ cellsB: { '1-0': { subject: 'Kunst' } }, abStart: '2026-12-07' });
     const plain = await t.call('PUT', `/timetables/${kid}`, { cookie: admin, body: { periods, cells: { '1-0': { subject: 'Mathe' } } } });

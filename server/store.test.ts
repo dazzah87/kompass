@@ -981,6 +981,15 @@ describe('Migrationsschritte', () => {
     ).toHaveLength(MAX_CONTACTS); // voll ⇒ nichts dazu
   });
 
+  it('v65 → 66: Fahrdienst – leer angelegt, sonst bleibt alles', () => {
+    const old = { ...seed(), version: 65 } as Record<string, unknown>;
+    delete old.eventRides;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.eventRides).toEqual({});
+    expect(seed().eventRides).toEqual({});
+  });
+
   it('v64 → 65: Einträge der früheren Kategorien Verein und Haus stehen unter „Weitere“, andere bleiben', () => {
     const ct = (id: string, kind: string) => ({
       id,

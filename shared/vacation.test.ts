@@ -1,11 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { bridges, careBlocks, lastKitaDay, daysOf, isKitaClosed, isShared, isVacation, monthsFrom, planDays, schoolBlocks, trips } from './vacation';
+import {
+  bridges,
+  careBlocks,
+  lastKitaDay,
+  daysOf,
+  isKitaClosed,
+  isShared,
+  isVacation,
+  monthsFrom,
+  planDays,
+  schoolBlocks,
+  trips,
+} from './vacation';
 
 type E = Parameters<typeof planDays>[0][number];
-const ev = (over: Partial<E>): E => ({ title: 'X', start: '2027-05-01', end: '2027-05-02', allDay: true, origin: 'local', memberIds: [], ...over });
-const holiday = (day: string, title: string): E => ev({ title: `🎉 ${title}`, start: day, end: addOne(day), origin: 'holiday', calendarName: 'Gesetzlicher Feiertag' });
-const ferien = (start: string, endExcl: string, title = 'Pfingstferien'): E => ev({ title: `🎒 ${title}`, start, end: endExcl, origin: 'holiday', calendarName: 'Schulferien' });
-function addOne(d: string) { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
+const ev = (over: Partial<E>): E => ({
+  title: 'X',
+  start: '2027-05-01',
+  end: '2027-05-02',
+  allDay: true,
+  origin: 'local',
+  memberIds: [],
+  ...over,
+});
+const holiday = (day: string, title: string): E =>
+  ev({ title: `🎉 ${title}`, start: day, end: addOne(day), origin: 'holiday', calendarName: 'Gesetzlicher Feiertag' });
+const ferien = (start: string, endExcl: string, title = 'Pfingstferien'): E =>
+  ev({ title: `🎒 ${title}`, start, end: endExcl, origin: 'holiday', calendarName: 'Schulferien' });
+function addOne(d: string) {
+  const x = new Date(`${d}T12:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + 1);
+  return x.toISOString().slice(0, 10);
+}
 
 describe('Urlaub erkennen', () => {
   it('eigener Termin mit Häkchen oder Ganztags-Termin mit „Urlaub“ im Titel – nicht Feiertage/Geburtstage', () => {
@@ -40,8 +66,14 @@ describe('Urlaub erkennen', () => {
     expect(isKitaClosed(ev({ title: 'Kita geschlossen', allDay: false }))).toBe(false);
   });
   it('Kita-Schließzeiten als Abschnitte (statt Schulferien)', () => {
-    const days = planDays([ferien('2027-07-08', '2027-08-21', 'Sommerferien'), ev({ title: 'Kita geschlossen', start: '2027-07-05', end: '2027-07-26' })], '2027-07-01', '2027-08-31');
-    expect(schoolBlocks(days, 'kita').map((b) => [b.name, b.from, b.to, b.workdays])).toEqual([['Kita geschlossen', '2027-07-05', '2027-07-25', 15]]);
+    const days = planDays(
+      [ferien('2027-07-08', '2027-08-21', 'Sommerferien'), ev({ title: 'Kita geschlossen', start: '2027-07-05', end: '2027-07-26' })],
+      '2027-07-01',
+      '2027-08-31',
+    );
+    expect(schoolBlocks(days, 'kita').map((b) => [b.name, b.from, b.to, b.workdays])).toEqual([
+      ['Kita geschlossen', '2027-07-05', '2027-07-25', 15],
+    ]);
     expect(schoolBlocks(days).map((b) => b.name)).toEqual(['Sommerferien']);
   });
   it('gemeinsam: ganze Familie oder mindestens zwei Personen', () => {
@@ -60,12 +92,17 @@ describe('Urlaub erkennen', () => {
 
 describe('Jahresüberblick', () => {
   it('Tag kennt Wochenende, Feiertag, Ferien, Urlaub, Geburtstag', () => {
-    const days = planDays([
-      holiday('2027-05-06', 'Christi Himmelfahrt'), ferien('2027-05-18', '2027-05-22'),
-      ev({ title: 'Urlaub', start: '2027-05-19', end: '2027-05-21', local: { vacation: true } as never, memberIds: ['a'] }),
-      ev({ title: '🎂 Nutzer 1 wird 9', start: '2027-05-20', end: '2027-05-21', origin: 'birthday' }),
-      ev({ title: 'Zahnarzt', start: '2027-05-20', end: '2027-05-21' }),
-    ], '2027-05-01', '2027-05-31');
+    const days = planDays(
+      [
+        holiday('2027-05-06', 'Christi Himmelfahrt'),
+        ferien('2027-05-18', '2027-05-22'),
+        ev({ title: 'Urlaub', start: '2027-05-19', end: '2027-05-21', local: { vacation: true } as never, memberIds: ['a'] }),
+        ev({ title: '🎂 Nutzer 1 wird 9', start: '2027-05-20', end: '2027-05-21', origin: 'birthday' }),
+        ev({ title: 'Zahnarzt', start: '2027-05-20', end: '2027-05-21' }),
+      ],
+      '2027-05-01',
+      '2027-05-31',
+    );
     expect(days.size).toBe(31);
     expect(days.get('2027-05-01')!.weekend).toBe(true); // Samstag
     expect(days.get('2027-05-06')!.holiday).toBe('Christi Himmelfahrt');
@@ -78,11 +115,16 @@ describe('Jahresüberblick', () => {
 describe('Brückentage', () => {
   const may = (extra: E[] = []) => planDays([holiday('2027-05-06', 'Christi Himmelfahrt'), ...extra], '2027-05-01', '2027-05-31');
   it('Feiertag am Donnerstag ⇒ Freitag nehmen, 4 Tage frei', () => {
-    expect(bridges(may())).toEqual([{ take: ['2027-05-07'], from: '2027-05-06', to: '2027-05-09', total: 4, reason: 'Christi Himmelfahrt', inSchoolHolidays: false }]);
+    expect(bridges(may())).toEqual([
+      { take: ['2027-05-07'], from: '2027-05-06', to: '2027-05-09', total: 4, reason: 'Christi Himmelfahrt', inSchoolHolidays: false },
+    ]);
   });
   it('Feiertag am Mittwoch ⇒ zwei Möglichkeiten mit je 2 Urlaubstagen, 5 Tage frei', () => {
     const r = bridges(planDays([holiday('2027-11-17', 'Buß- und Bettag')], '2027-11-01', '2027-11-30'));
-    expect(r.map((b) => [b.take, b.total])).toEqual([[['2027-11-15', '2027-11-16'], 5], [['2027-11-18', '2027-11-19'], 5]]);
+    expect(r.map((b) => [b.take, b.total])).toEqual([
+      [['2027-11-15', '2027-11-16'], 5],
+      [['2027-11-18', '2027-11-19'], 5],
+    ]);
   });
   it('nur Wochenende drumherum ist kein Brückentag; schon Urlaub ⇒ kein Tipp; in den Ferien markiert', () => {
     expect(bridges(planDays([], '2027-05-01', '2027-05-31'))).toEqual([]);
@@ -93,10 +135,15 @@ describe('Brückentage', () => {
 
 describe('Schulferien und Urlaube', () => {
   it('Ferien-Abschnitte: Arbeitstage und wie viele davon mit Urlaub', () => {
-    const days = planDays([
-      ferien('2027-05-17', '2027-05-29'), holiday('2027-05-17', 'Pfingstmontag'),
-      ev({ title: 'Urlaub', start: '2027-05-18', end: '2027-05-20', local: { vacation: true } as never }),
-    ], '2027-05-01', '2027-05-31');
+    const days = planDays(
+      [
+        ferien('2027-05-17', '2027-05-29'),
+        holiday('2027-05-17', 'Pfingstmontag'),
+        ev({ title: 'Urlaub', start: '2027-05-18', end: '2027-05-20', local: { vacation: true } as never }),
+      ],
+      '2027-05-01',
+      '2027-05-31',
+    );
     expect(schoolBlocks(days)).toEqual([{ name: 'Pfingstferien', from: '2027-05-17', to: '2027-05-28', workdays: 9, covered: 2 }]);
   });
   it('Urlaube mit benötigten Urlaubstagen (ohne Wochenende/Feiertage), sortiert, nur im Zeitraum', () => {
@@ -106,14 +153,28 @@ describe('Schulferien und Urlaube', () => {
       ev({ title: 'Urlaub früher', start: '2026-01-01', end: '2026-01-05', local: { vacation: true } as never }),
     ];
     const days = planDays(evs, '2027-05-01', '2027-05-31');
-    expect(trips(evs, days)).toEqual([{ title: 'Urlaub Ostsee', from: '2027-05-03', to: '2027-05-09', days: 7, shared: true, memberIds: [], workdays: 4 }]);
+    expect(trips(evs, days)).toEqual([
+      { title: 'Urlaub Ostsee', from: '2027-05-03', to: '2027-05-09', days: 7, shared: true, memberIds: [], workdays: 4 },
+    ]);
   });
 });
 
 describe('monthsFrom', () => {
   it('12 Monate ab dem aktuellen, über den Jahreswechsel; blättern um 12 zurück/vor', () => {
-    expect(monthsFrom('2026-12-05', 0)).toEqual(['2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01', '2027-05-01',
-      '2027-06-01', '2027-07-01', '2027-08-01', '2027-09-01', '2027-10-01', '2027-11-01']);
+    expect(monthsFrom('2026-12-05', 0)).toEqual([
+      '2026-12-01',
+      '2027-01-01',
+      '2027-02-01',
+      '2027-03-01',
+      '2027-04-01',
+      '2027-05-01',
+      '2027-06-01',
+      '2027-07-01',
+      '2027-08-01',
+      '2027-09-01',
+      '2027-10-01',
+      '2027-11-01',
+    ]);
     expect(monthsFrom('2026-12-05', -12)[0]).toBe('2025-12-01');
     expect(monthsFrom('2026-12-05', 12)[11]).toBe('2028-11-01');
   });
@@ -122,22 +183,43 @@ describe('monthsFrom', () => {
 describe('lastKitaDay', () => {
   it('letzter Schließtag, Ende ausschließlich; andere Termine zählen nicht', () => {
     const k = (title: string, start: string, end: string) => ev({ title, start, end });
-    expect(lastKitaDay([k('Kita geschlossen', '2027-12-24', '2028-01-03'), k('Kita geschlossen', '2027-07-05', '2027-07-26'), k('Urlaub', '2028-02-01', '2028-02-05')])).toBe('2028-01-02');
+    expect(
+      lastKitaDay([
+        k('Kita geschlossen', '2027-12-24', '2028-01-03'),
+        k('Kita geschlossen', '2027-07-05', '2027-07-26'),
+        k('Urlaub', '2028-02-01', '2028-02-05'),
+      ]),
+    ).toBe('2028-01-02');
     expect(lastKitaDay([])).toBe('');
   });
 });
 
 describe('Kita-Schließtag mit Dienst-Wort', () => {
   it('„Kita geschlossen (Fortbildung)“ zählt als Schließtag, nicht als Dienstreise', () => {
-    const d = planDays([ev({ title: 'Kita geschlossen (Fortbildung)', start: '2027-03-10', end: '2027-03-11' })], '2027-03-09', '2027-03-12');
+    const d = planDays(
+      [ev({ title: 'Kita geschlossen (Fortbildung)', start: '2027-03-10', end: '2027-03-11' })],
+      '2027-03-09',
+      '2027-03-12',
+    );
     expect(d.get('2027-03-10')).toMatchObject({ kita: 'Kita geschlossen (Fortbildung)', away: [] });
   });
 });
 
 describe('careBlocks', () => {
-  const b = (name: string, from: string, to: string, kita = false) => ({ name, from, to, workdays: 1, covered: 0, ...(kita ? { kita: true } : {}) });
+  const b = (name: string, from: string, to: string, kita = false) => ({
+    name,
+    from,
+    to,
+    workdays: 1,
+    covered: 0,
+    ...(kita ? { kita: true } : {}),
+  });
   const kita = [b('Kita geschlossen', '2027-05-07', '2027-05-07', true), b('Kita geschlossen', '2027-07-26', '2027-08-15', true)];
-  const school = [b('Osterferien', '2027-03-22', '2027-04-02'), b('Sommerferien', '2027-07-08', '2027-08-20'), b('Herbstferien', '2027-10-11', '2027-10-23')];
+  const school = [
+    b('Osterferien', '2027-03-22', '2027-04-02'),
+    b('Sommerferien', '2027-07-08', '2027-08-20'),
+    b('Herbstferien', '2027-10-11', '2027-10-23'),
+  ];
   const show = (bs: ReturnType<typeof careBlocks>) => bs.map((x) => `${x.name}${x.info ? ' (info)' : ''}`);
   it('alle Schulferien nach Datum; vor der letzten Schließzeit nur zur Übersicht', () => {
     // Sommerferien berühren die Schließzeit ⇒ nicht als „Kita offen“; der Rest nach der letzten Schließzeit (16.–20.8.) zählt
@@ -150,7 +232,10 @@ describe('careBlocks', () => {
   });
   it('Ferien über die letzte Schließzeit hinaus ohne Berührung: davor Übersicht, danach zählt', () => {
     const r = careBlocks([], [b('Sommerferien', '2027-07-08', '2027-08-20')], '2027-07-30');
-    expect(r.map((x) => [x.from, x.to, !!x.info])).toEqual([['2027-07-08', '2027-07-30', true], ['2027-07-31', '2027-08-20', false]]);
+    expect(r.map((x) => [x.from, x.to, !!x.info])).toEqual([
+      ['2027-07-08', '2027-07-30', true],
+      ['2027-07-31', '2027-08-20', false],
+    ]);
   });
   it('Schließzeit hinter dem sichtbaren Zeitraum zählt mit (Ergebnis hängt nicht vom Blättern ab)', () => {
     expect(show(careBlocks(kita, school, '2027-12-31')).at(-1)).toBe('Herbstferien (info)');

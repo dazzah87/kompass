@@ -8,9 +8,10 @@ import type { CalendarSourcePrivate, LocalEvent, Member, SyncAccountPrivate, Tim
 import type { DoneLog } from '../shared/kidday.ts';
 import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
+import type { EventRides } from '../shared/rides.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/cookidoo.ts';
-export const DB_VERSION = 65;
+export const DB_VERSION = 66;
 
 export interface Session {
   id: string;
@@ -39,6 +40,8 @@ export interface Db {
   accounts: SyncAccountPrivate[];
   /** „Für wen?“ bei Terminen aus Online-Kalendern – nur in Kompass (shared/eventPeople.ts) */
   eventPeople: EventPeople;
+  /** „Wer fährt, wer holt ab?“ je Termin – freiwillig (shared/rides.ts) */
+  eventRides: EventRides;
   events: LocalEvent[];
   todos: Todo[];
   timetables: Timetable[];
@@ -160,6 +163,7 @@ export function seed(): Db {
     ],
     accounts: [],
     eventPeople: {},
+    eventRides: {},
     timetables: [],
     holidayCache: null,
     vapid: null,

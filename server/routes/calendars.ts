@@ -10,6 +10,7 @@ import { getDb, save, uid } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str } from './util.ts';
 import { withoutSource } from '../../shared/eventPeople.ts';
+import { ridesWithoutSource } from '../../shared/rides.ts';
 
 // ---------- Kalender-Konten (Feed-URLs verlassen den Server nie) ----------
 
@@ -17,7 +18,8 @@ const PROVIDERS = ['google', 'outlook', 'icloud', 'ics'] as const satisfies read
 const publicSource = ({ url: _u, ...rest }: CalendarSourcePrivate): CalendarSource => rest;
 /** Belegte Plaetze einer Person: Lese-Links + verbundene Konten */
 const countFor = (memberId: string | null) =>
-  getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length + getDb().accounts.filter((a) => a.memberId === memberId).length;
+  getDb().calendars.filter((k) => k.memberId === memberId && k.provider !== 'demo').length +
+  getDb().accounts.filter((a) => a.memberId === memberId).length;
 
 /** Nur existierende Personen, ohne Doppelte, Reihenfolge bleibt (erste = Farbe) */
 const knownMembers = (ids: string[]) => {
@@ -26,7 +28,15 @@ const knownMembers = (ids: string[]) => {
 };
 
 /** Eingaben eines Kalender-Links */
-const CalendarIn = { provider: f.oneOf(PROVIDERS), url: f.string(), account: f.string(), name: f.string(), memberId: f.ref(), memberIds: f.strings(), enabled: f.boolean() };
+const CalendarIn = {
+  provider: f.oneOf(PROVIDERS),
+  url: f.string(),
+  account: f.string(),
+  name: f.string(),
+  memberId: f.ref(),
+  memberIds: f.strings(),
+  enabled: f.boolean(),
+};
 
 /** Name so lang wie das Konto (z. B. eine lange E-Mail-Adresse) – sonst schnitte „Bearbeiten“ ihn still ab */
 const NAME_MAX = 80;
@@ -43,14 +53,33 @@ export const calendarRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     if (!b.provider) return bad(c, 'Anbieter ungültig');
     // Bekannter Link (z. B. icloud.com) schlaegt die Auswahl "Anderer"
-    const provider: CalendarProvider = b.provider === 'ics' ? providerFromUrl(str(b.url, 2000)) ?? 'ics' : b.provider;
+    const provider: CalendarProvider = b.provider === 'ics' ? (providerFromUrl(str(b.url, 2000)) ?? 'ics') : b.provider;
     const memberId = memberRef(b.memberId);
     if (countFor(memberId) >= MAX_CALENDARS_PER_MEMBER) return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
     let url: string;
-    try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
+    try {
+      url = normalizeFeedUrl(str(b.url, 2000)).toString();
+    } catch (e) {
+      return bad(c, (e as Error).message);
+    }
     const account = str(b.account, 80);
-    const name = str(b.name, NAME_MAX) || account || { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
-    const src: CalendarSourcePrivate = { id: uid(), name, account, provider, memberId, memberIds: memberId ? [memberId] : [], enabled: true, url, lastSync: null, lastError: null, lastErrorKind: null };
+    const name =
+      str(b.name, NAME_MAX) ||
+      account ||
+      { google: 'Google', outlook: 'Outlook', icloud: 'iCloud', ics: 'Kalender', demo: 'Demo' }[provider];
+    const src: CalendarSourcePrivate = {
+      id: uid(),
+      name,
+      account,
+      provider,
+      memberId,
+      memberIds: memberId ? [memberId] : [],
+      enabled: true,
+      url,
+      lastSync: null,
+      lastError: null,
+      lastErrorKind: null,
+    };
     getDb().calendars.push(src);
     save('calendars', 'events');
     return c.json(publicSource(src), 201);
@@ -64,7 +93,11 @@ export const calendarRoutes = new Hono<Env>()
     let url: string | null = null;
     if (str(b.url, 2000)) {
       if (src.provider === 'demo') return bad(c, 'Beispieldaten haben keinen Link');
-      try { url = normalizeFeedUrl(str(b.url, 2000)).toString(); } catch (e) { return bad(c, (e as Error).message); }
+      try {
+        url = normalizeFeedUrl(str(b.url, 2000)).toString();
+      } catch (e) {
+        return bad(c, (e as Error).message);
+      }
     }
     if ('memberId' in b && memberRef(b.memberId) !== src.memberId && countFor(memberRef(b.memberId)) >= MAX_CALENDARS_PER_MEMBER) {
       return bad(c, `Maximal ${MAX_CALENDARS_PER_MEMBER} Kalender pro Person`);
@@ -91,6 +124,7 @@ export const calendarRoutes = new Hono<Env>()
     const id = c.req.param('id');
     getDb().calendars = getDb().calendars.filter((k) => k.id !== id);
     getDb().eventPeople = withoutSource(getDb().eventPeople, id);
+    getDb().eventRides = ridesWithoutSource(getDb().eventRides, id);
     invalidate(id);
     save('calendars', 'events');
     return ok(c);

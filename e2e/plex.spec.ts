@@ -118,6 +118,7 @@ test.describe('Musik mit Plex', () => {
       await page.getByRole('button', { name: /Lied 1/ }).click();
       await expect(stage.locator('.home-now b')).toHaveText('Lied 1');
       await expect(stage.locator('.stage-src')).toHaveText('Plex');
+      await expect(stage.locator('.stage-tint')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // Farbe des Covers
       await expect(stage.locator('.home-onair')).toHaveText('Band 1 · Album 1');
       await stage.getByRole('button', { name: 'Nächster Titel' }).click();
       await expect(stage.locator('.home-now b')).toHaveText('Lied 3');

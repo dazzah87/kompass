@@ -1,10 +1,10 @@
 // „Bühne“ des Players: großes Cover (Senderlogo bzw. Album), Quelle, Titel, Bedienung, Lautstärke, AirPlay.
-// Der Hintergrund nimmt leicht die Farbe des Covers an. Am iPhone steht sie im aufgeklappten Fenster (MiniPlayer.tsx).
+// Der Hintergrund nimmt leicht die Farbe des Covers bzw. Senderlogos an (oben kräftiger, nach unten auslaufend). Am iPhone steht sie im aufgeklappten Fenster (MiniPlayer.tsx).
 import { useEffect, useState } from 'react';
 import { Airplay, Music, Pause, Play, SkipBack, SkipForward, Square } from 'lucide-react';
 import { plexCoverUrl } from '../../apiPlex';
 import { radio } from '../../lib/radio';
-import { logoFill } from '../../lib/logoFill';
+import { imageTint } from '../../lib/logoFill';
 import { Cover } from './stations';
 import { usePlayer, type Player } from './usePlayer';
 import { VolumeRow } from './VolumeRow';
@@ -20,7 +20,7 @@ function Art({ p, onTint }: { p: Player; onTint: (c: string | null) => void }) {
   if (p.station)
     return (
       <span className="stage-art">
-        <Cover key={p.station.id} s={p.station} />
+        <Cover key={p.station.id} s={p.station} onTint={onTint} />
       </span>
     );
   if (!key || broken)
@@ -34,7 +34,7 @@ function Art({ p, onTint }: { p: Player; onTint: (c: string | null) => void }) {
   return (
     <span className="stage-art">
       <span className="home-cover">
-        <img src={plexCoverUrl(key)} alt="" onLoad={(e) => onTint(logoFill(e.currentTarget).bg)} onError={() => setBroken(true)} />
+        <img src={plexCoverUrl(key)} alt="" onLoad={(e) => onTint(imageTint(e.currentTarget))} onError={() => setBroken(true)} />
       </span>
     </span>
   );
@@ -59,7 +59,7 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
           : 'Pausiert';
   return (
     <section className="card home-music stage" aria-labelledby={id}>
-      {tint && <span className="stage-tint" style={{ background: tint }} aria-hidden />}
+      <span className="stage-tint" style={{ backgroundColor: tint ?? 'transparent' }} aria-hidden />
       <div className="card-head">
         <h2 id={id} className="grow">
           Läuft gerade

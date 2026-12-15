@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **JAM FM: Titel wirklich lesbar:** Der Stream-Server von JAM FM beendet seine Kopfzeilen nur mit Zeilenumbruch ohne Wagenrücklauf; Node lehnte die Antwort deshalb ab („Missing expected CR“). Der Titel-Leser nimmt das jetzt hin.
+- **Musik: Senderlogos im Player gleich groß:** JAM FM und 94,3 rs2 stehen links so groß wie radioeins und rbb24 Inforadio (höchstens 200 px).
 - **Musik: „Kurz gemeldet“ hört mit:** Der Kompass-Rechner hört Inforadio selbst mit (Spracherkennung nur auf dem Rechner, nichts wird gespeichert) und zeigt zu dem, was gerade gesagt wird, die passende Meldung – auch jede einzelne Meldung in den Nachrichten. Wird mit `kompass-update` eingerichtet.
 - **Musik: „Kurz gemeldet“ während der Nachrichten:** Laufen auf Inforadio die Nachrichten (:00, :20, :40), steht oben „Nachrichten“ mit den neuesten Meldungen statt des Themas davor, das der Sender noch mitschickt.
 - **Musik: „Läuft gerade“ in den Farben von Cover und Sender:** Der Hintergrund nimmt dezent die Hauptfarbe des Album-Covers bzw. Senderlogos an (oben kräftiger, nach unten auslaufend), statt nur die Farbe aus der Cover-Ecke.

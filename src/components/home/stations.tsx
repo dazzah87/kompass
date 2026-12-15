@@ -5,7 +5,11 @@ import { STATIONS, type Station, type StationId } from '../../../shared/home';
 import { logoUrl } from '../../apiHome';
 import { imageTint, logoFill, type LogoFill } from '../../lib/logoFill';
 
+/** Größe der Senderlogos im Player (wie die kleineren Logos von rbb, damit alle gleich wirken) */
+const LOGO_MAX = 200;
+
 /** `onTint`: Farbe des Logos für den Hintergrund der Bühne (Stage.tsx) */
+
 export function Cover({
   s,
   round,
@@ -19,9 +23,10 @@ export function Cover({
 }) {
   const [broken, setBroken] = useState(false);
   const [fill, setFill] = useState<LogoFill | null>(null);
-  // Groß im Player: ein kleines Logo nicht über seine echte Größe aufblasen (sonst unscharf), mindestens 160 px
+  // Groß im Player: alle Senderlogos gleich groß (LOGO_MAX), ein kleines nicht über seine echte Größe aufblasen
+  // (sonst unscharf), mindestens 160 px
   const [natural, setNatural] = useState(0);
-  const small = !round && natural > 0 && natural < 300 ? { maxWidth: Math.max(natural, 160) } : null;
+  const small = !round && natural > 0 ? { maxWidth: Math.min(LOGO_MAX, Math.max(natural, 160)) } : null;
   return (
     <span
       className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}${fill?.square ? ' full' : ''}`}

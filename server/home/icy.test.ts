@@ -1,5 +1,5 @@
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { createServer as createTcpServer, type AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { icyTitle, metaText, streamTitle } from './icy.ts';
 
@@ -99,6 +99,19 @@ describe('ICY: Abruf', () => {
   });
   it('Sender ohne Angaben ⇒ null, ohne auf das Ende des Streams zu warten', async () => {
     expect(await streamTitle(`${base}/ohne`)).toBeNull();
+  });
+  it('Kopfzeilen nur mit \\n statt \\r\\n (wie bei JAM FM) ⇒ trotzdem lesbar', async () => {
+    const raw = createTcpServer((c) =>
+      c.once('data', () =>
+        c.write(Buffer.concat([Buffer.from('HTTP/1.0 200 OK\nicy-metaint: 16\n\n'), block(16, "StreamTitle='Band - Lied';")])),
+      ),
+    );
+    await new Promise<void>((r) => raw.listen(0, '127.0.0.1', r));
+    try {
+      expect(await streamTitle(`http://127.0.0.1:${(raw.address() as AddressInfo).port}/`)).toBe('Band - Lied');
+    } finally {
+      raw.close();
+    }
   });
   it('nur https (ohne Ausnahme für Tests)', async () => {
     delete process.env.ALLOW_PRIVATE_FEEDS;

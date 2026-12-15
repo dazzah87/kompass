@@ -35,13 +35,14 @@ function Item({ n }: { n: NewsEntry }) {
   );
 }
 
-/** Ein Thema: Überschrift der Meldung (ohne Meldung die gehörten Stichworte), daneben „Live“ bzw. die Uhrzeit */
+/** Ein Thema: Überschrift der Meldung, daneben „Live“ bzw. die Uhrzeit. Ohne Meldung (nur beim laufenden Thema) keine
+ *  Stichworte – die Spracherkennung versteht Wörter oft falsch –, sondern nur ein Hinweis, dass Kompass noch sucht. */
 function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
   const n = t.items[0];
   return (
     <li className={`news-topic-entry${now ? ' now' : ''}`}>
       <div className="news-topic-head">
-        <b className="news-topic">{n ? n.title : t.topic}</b>
+        {n ? <b className="news-topic">{n.title}</b> : <span className="news-topic news-wait muted">Kompass sucht die Meldung dazu …</span>}
         {now ? (
           <span className="news-tag news-live" title="Gerade im Radio">
             <span className="news-live-dot" aria-hidden />
@@ -51,11 +52,7 @@ function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
           <span className="news-tag">{clock(t.at)}</span>
         )}
       </div>
-      {n ? (
-        <Item n={n} />
-      ) : (
-        <p className="muted">{now ? 'Noch keine Meldung dazu – Kompass sucht weiter.' : 'Keine Meldung dazu gefunden.'}</p>
-      )}
+      {n && <Item n={n} />}
     </li>
   );
 }
@@ -72,7 +69,9 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
     placeholderData: (prev) => prev,
   });
   if (!sid) return null;
-  const entries = q.data?.entries ?? [];
+  const live = !!q.data?.current;
+  // Themen ohne Meldung zeigt die Karte nicht – außer dem laufenden (dort „sucht …“)
+  const entries = (q.data?.entries ?? []).filter((t, i) => t.items.length || (i === 0 && live));
   const updated = q.data?.updated ?? null;
   const old = !!q.data && (!updated || Date.now() - Date.parse(updated) > STALE_MS || q.isError);
   return (
@@ -95,7 +94,7 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
         {entries.length > 0 && (
           <ol className="news-topics">
             {entries.map((t, i) => (
-              <Topic key={t.at + t.topic} t={t} now={i === 0 && !!q.data?.current} />
+              <Topic key={t.at + t.topic} t={t} now={i === 0 && live && t === q.data?.entries[0]} />
             ))}
           </ol>
         )}

@@ -41,8 +41,8 @@ const API = JSON.stringify({
 const SEARCH = JSON.stringify({
   searchResults: [
     {
-      title: 'Schuldenbremse: Land plant Kredite',
-      firstSentence: 'Die Neuverschuldung soll steigen.',
+      title: 'Rechnungshof: Land plant Kredite',
+      firstSentence: 'Die Neuverschuldung soll steigen, mahnt der Rechnungshof.',
       date: '2026-12-13T12:00:00.000+01:00',
       type: 'story',
     },
@@ -108,7 +108,7 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     ear.text = DEBT;
     const res = await newsFor(info, net(), now + 60_000);
     expect(res.entries.map((x) => [x.topic, x.items.map((n) => n.title)])).toEqual([
-      ['Neuverschuldung · Rechnungshof', ['Schuldenbremse: Land plant Kredite']], // aus der Suche
+      ['Neuverschuldung · Rechnungshof', ['Rechnungshof: Land plant Kredite']], // aus der Suche
       ['Miami · Regierungschefs · Gipfel', ['G20-Treffen in Miami eröffnet']],
     ]);
     ear.text = 'Werbung: Jetzt Möbel kaufen.';
@@ -124,7 +124,7 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     expect((await newsFor(info, none, now)).entries[0]!.items).toEqual([]);
     ear.text = 'Werbung: Jetzt Möbel kaufen.';
     const later = await newsFor(info, net(), now + 200_000); // Suche hat 3 min Speicher
-    expect(later.entries[0]!.items.map((n) => n.title)).toEqual(['Schuldenbremse: Land plant Kredite']);
+    expect(later.entries[0]!.items.map((n) => n.title)).toEqual(['Rechnungshof: Land plant Kredite']);
   });
   it('Quelle gestört ⇒ ihr letzter Stand bleibt, Log einmal, neuer Versuch nach 30 s', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

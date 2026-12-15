@@ -35,11 +35,15 @@ describe('Kurz gemeldet: Meldungen zum Thema', () => {
     expect(matchTopic('G20-Gipfel hat in Miami begonnen', [], [bruecke, gipfel, g20, ...extra], now)).toEqual([g20]);
     expect(matchTopic('Westendbrücke wird eingehoben', [], [gipfel, g20], now)).toEqual([]);
   });
-  it('aus der Suche reicht ein Stichwort, sonst nicht; „Brandenburgs“ macht nicht jede Brandenburg-Meldung passend', () => {
-    const hit = e('Landtag streitet über den Haushalt', 'Die Neuverschuldung steigt deutlich.');
-    const topic = 'Brandenburgs Neuverschuldung zu hoch';
-    expect(matchTopic(topic, [hit], [], now)).toEqual([hit]);
-    expect(matchTopic(topic, [], [hit, e('Brandenburg: Neuer Radweg eröffnet')], now)).toEqual([]);
+  it('zwei verschiedene Stichworte nötig – auch aus der Suche; ein falsch verstandenes Wort reicht nicht', () => {
+    const topic = 'Wildkatzen · Haushalt · Totholzstab';
+    const politik = e('Bundestag beschließt den Haushalt', 'Die Neuverschuldung steigt deutlich.');
+    const katze = e('Wildkatzen kehren zurück', 'Im Totholz finden die Tiere Verstecke.');
+    expect(matchTopic(topic, [politik], [], now)).toEqual([]);
+    expect(matchTopic(topic, [politik, katze], [], now)).toEqual([katze]);
+    expect(matchTopic('Wildkatzen', [katze], [], now)).toEqual([]);
+    // beide Stichworte nur im Text, keins in der Überschrift ⇒ nur am Rand erwähnt
+    expect(matchTopic('Totholzstab · Neuverschuldung', [katze, politik], [], now)).toEqual([]);
   });
   it('doppelte und über 48 h alte Meldungen fallen weg', () => {
     const old = e('G20 in Miami: Vorbereitung', null, '2026-12-10T12:00:00Z');

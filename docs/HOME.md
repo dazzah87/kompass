@@ -24,7 +24,7 @@ Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unt
 **Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit, das neueste
 oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Überschrift des Eintrags
 ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter ihr Kurztext, Quelle und Uhrzeit – kein
-Link nach außen, keine Stichworte doppelt. Ist noch keine Meldung gefunden, stehen dort die gehörten Stichworte; bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
+Link nach außen, keine Stichworte doppelt. Die gehörten Stichworte selbst zeigt Kompass nie (die Spracherkennung versteht Wörter oft falsch): ohne Meldung steht beim laufenden Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Eine Meldung passt erst, wenn mindestens zwei verschiedene gehörte Stichworte darin vorkommen; bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
 und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`

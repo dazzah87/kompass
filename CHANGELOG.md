@@ -4,7 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
-- **Musik: „Kurz gemeldet“ mit kleineren Überschriften:** Die Überschriften der Meldungen sind eine Stufe kleiner und weniger fett.
+- **Musik: „Kurz gemeldet“ ohne Stichworte, Meldungen treffsicherer:** Die gehörten Stichworte (oft falsch verstanden) stehen nicht mehr da; ohne passende Meldung zeigt das laufende Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Eine Meldung passt erst, wenn mindestens zwei verschiedene gehörte Stichworte darin vorkommen – ein einzelnes Wort brachte z. B. Politik während einer Reportage über Wildkatzen.
 - **Musik: „Kurz gemeldet“ ohne doppelte Überschrift:** Je Thema steht nur noch die Überschrift der Meldung mit ihrer Zusammenfassung; die gehörten Stichworte erscheinen nur, solange noch keine Meldung gefunden ist.
 - **Musik: „Kurz gemeldet“ schneller:** Kompass hört in Stücken von 10 statt 20 Sekunden mit (Thema aus den letzten zwei Stücken), und die Karte fragt beim Mithören alle 5 statt 15 Sekunden nach – neue Themen erscheinen etwa doppelt so schnell.
 - **iPad: Lautstärkeregler ausgeblendet:** Neuere iPadOS-Versionen nehmen die Lautstärke einer Seite nur zum Schein an, der Regler tat deshalb nichts. Am iPad und iPhone steht jetzt wieder „Lautstärke mit den Tasten am Gerät“.

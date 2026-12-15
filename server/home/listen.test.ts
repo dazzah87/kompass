@@ -58,8 +58,11 @@ describe('Mithören', () => {
     expect(f.kids[0]!.args).toEqual([script, join(dir, 'model'), info.stream]);
     f.kids[0]!.out.write('Warnung: irgendwas\n{"at": 5}\n' + line(now + 20_000, 'Erstes Stück.') + line(now + 40_000, 'Zweites Stück.'));
     await tick();
-    expect(l.hearing(info, now + 41_000)).toEqual({ live: true, state: 'live', text: 'Zweites Stück.' });
-    expect(l.hearing(info, now + 41_000 + 80_000).live).toBe(false); // nichts Neues ⇒ nicht mehr live
+    expect(l.hearing(info, now + 41_000)).toEqual({ live: true, state: 'live', text: 'Zweites Stück.' }); // 20 s auseinander: nur das neueste
+    f.kids[0]!.out.write(line(now + 50_000, 'Drittes Stück.'));
+    await tick();
+    expect(l.hearing(info, now + 51_000).text).toBe('Zweites Stück. Drittes Stück.'); // die letzten ~20 s zusammen
+    expect(l.hearing(info, now + 51_000 + 80_000).live).toBe(false); // nichts Neues ⇒ nicht mehr live
     expect(f.run).toHaveBeenCalledTimes(1);
   });
   it('niemand fragt ⇒ nach 90 s beendet; Absturz ⇒ später neuer Versuch, Meldung höchstens einmal je Stunde', async () => {

@@ -23,8 +23,10 @@ type Spawn = (bin: string, args: string[]) => Child;
 
 const KEEP_MS = 3 * 60_000;
 const IDLE_MS = 90_000;
-/** Das Neueste darf so alt sein, sonst gilt das Mithören als „nicht live“ (Stücke kommen alle 20 s) */
+/** Das Neueste darf so alt sein, sonst gilt das Mithören als „nicht live“ (Stücke kommen alle 10 s) */
 const LIVE_MS = 75_000;
+/** So weit zurück zählt Gehörtes zum Thema von jetzt (die letzten zwei Stücke) */
+const WINDOW_MS = 15_000;
 const BACKOFF_MS = [30_000, 2 * 60_000, 10 * 60_000, 30 * 60_000];
 const LOG_EVERY_MS = 3_600_000;
 /** Läuft, aber so lange nichts geschrieben ⇒ hängt (Stream steht, Erkennung hängt) ⇒ beenden und später neu */
@@ -99,7 +101,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
       }
   }
 
-  /** Gehörtes des Senders (das neueste Stück); startet das Mithören bei Bedarf */
+  /** Gehörtes des Senders (die letzten ~20 s); startet das Mithören bei Bedarf */
   function hearing(s: Station, now = Date.now()): Hearing {
     sweep(now);
     if (!ready()) {
@@ -116,7 +118,13 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
     const last = st.heard.at(-1);
     const live = !!st.child && !!last && now - Date.parse(last.at) <= LIVE_MS;
     const state: EarState = live ? 'live' : st.child ? 'start' : 'pause';
-    return { live, state, text: live ? last.text || null : null };
+    // die letzten ~20 s zusammen: ein Stück allein ist oft nur ein halber Satz
+    const recent = live ? st.heard.filter((h) => Date.parse(last.at) - Date.parse(h.at) <= WINDOW_MS) : [];
+    const text = recent
+      .map((h) => h.text)
+      .filter(Boolean)
+      .join(' ');
+    return { live, state, text: text || null };
   }
 
   const stop = () => sweep(Number.POSITIVE_INFINITY);

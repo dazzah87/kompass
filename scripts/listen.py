@@ -16,7 +16,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 RATE = 16000
-CHUNK = 20  # Sekunden je Stück: kurz genug für „was gerade läuft“, lang genug für ganze Sätze
+CHUNK = 10  # Sekunden je Stück: kurz für „was gerade läuft“; der Server nimmt die letzten zwei zusammen (ganze Sätze)
 THREADS = 2  # schont die Seedbox
 
 

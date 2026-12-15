@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ ohne doppelte Überschrift:** Je Thema steht nur noch die Überschrift der Meldung mit ihrer Zusammenfassung; die gehörten Stichworte erscheinen nur, solange noch keine Meldung gefunden ist.
+- **Musik: „Kurz gemeldet“ schneller:** Kompass hört in Stücken von 10 statt 20 Sekunden mit (Thema aus den letzten zwei Stücken), und die Karte fragt beim Mithören alle 5 statt 15 Sekunden nach – neue Themen erscheinen etwa doppelt so schnell.
 - **iPad: Lautstärkeregler ausgeblendet:** Neuere iPadOS-Versionen nehmen die Lautstärke einer Seite nur zum Schein an, der Regler tat deshalb nichts. Am iPad und iPhone steht jetzt wieder „Lautstärke mit den Tasten am Gerät“.
 - **Kein Fokus-Rahmen nach Mausklick:** Am Mac blieb nach einem Klick manchmal ein gelber Rahmen um einen Knopf der Leiste stehen. Nach Maus oder Finger zeigt Kompass ihn nicht mehr; mit der Tastatur (Tab) erscheint er wie gewohnt.
 - **Musik: „Kurz gemeldet“ zeigt nur noch Gehörtes:** Die Schlagzeilen, die der Sender im Stream mitschickt, zählen nicht mehr – nur, was Kompass beim Mithören gehört hat. Im Kopf der Karte steht, ob es mithört („Hört mit“, „Mithören startet …“, „Mithören gestört“, „Mithören aus“).

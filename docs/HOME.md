@@ -22,14 +22,15 @@ hinter „Liveradio“ stehen (`live`). JAM FM schickt zwischen den Liedern nur 
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
 **Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit, das neueste
-oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Darunter steht die
-passendste Meldung dazu (eine, egal ob tagesschau oder rbb24; nur Überschrift, Kurztext der Redaktion, Quelle und Uhrzeit,
-kein Link nach außen); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
+oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Überschrift des Eintrags
+ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter ihr Kurztext, Quelle und Uhrzeit – kein
+Link nach außen, keine Stichworte doppelt. Ist noch keine Meldung gefunden, stehen dort die gehörten Stichworte; bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
 und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`
 startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“) läuft
-nur auf diesem Rechner und schreibt alle 20 Sekunden mit, was gesagt wurde; nichts davon wird gespeichert, nur die letzten
+nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten zwei Stücken,
+die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
 Traktoren“ (`shared/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine
 zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand: „Hört mit“, „Mithören startet …“, „Mithören

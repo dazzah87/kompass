@@ -16,7 +16,7 @@ Manche Sender nennen das Lied im Stream nicht zuverlässig, es steht aber auf ih
 nimmt die Stream-Angaben nur, wenn dort nichts steht. Neue Sender mit eigener Titelseite brauchen dafür nur diesen Eintrag,
 solange die Seite dasselbe Format hat. 94,3 rs2 schreibt in den Stream nur seinen Slogan („Berlins beste Musik“, als
 `slogans` eingetragen, zählt als „nichts“); dort liest der Kompass-Rechner Interpret und Titel von der Startseite, wo sie
-hinter „Liveradio“ stehen (`live`). JAM FM schickt zwischen den Liedern nur „JAM FM Berlin“ (als `slogans` eingetragen); Kompass liest den Stream dann weiter, bis eine echte Angabe kommt. Die Titelliste der JAM-FM-Startseite hinkt ein bis zwei Stunden hinterher und taugt dafür nicht. Baut der Sender seine Seite um, bleibt die Zeile leer statt Falsches zu zeigen.
+hinter „Liveradio“ stehen (`live`). JAM FM schickt zwischen den Liedern nur „JAM FM Berlin“ (als `slogans` eingetragen); Kompass liest den Stream dann weiter, bis eine echte Angabe kommt. Sein Server beendet Kopfzeilen nur mit `\n`, deshalb liest `server/home/icy.ts` mit `insecureHTTPParser`. Die Titelliste der JAM-FM-Startseite hinkt ein bis zwei Stunden hinterher und taugt dafür nicht. Baut der Sender seine Seite um, bleibt die Zeile leer statt Falsches zu zeigen.
 
 ## Kurz gemeldet (Nachrichtensender)
 

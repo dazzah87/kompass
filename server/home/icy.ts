@@ -48,7 +48,14 @@ function open(u: URL, hops: number, until: number, skip: Skip): Promise<string |
     let stopQuietly: (() => void) | null = null;
     const req = (u.protocol === 'https:' ? https : http).get(
       u,
-      { lookup: guardedLookup as never, timeout: TIMEOUT_MS, headers: { 'Icy-MetaData': '1', 'User-Agent': `${APP_NAME}/${APP_VERSION}` } },
+      {
+        lookup: guardedLookup as never,
+        timeout: TIMEOUT_MS,
+        // Manche Stream-Server (z. B. JAM FM) beenden Kopfzeilen nur mit \n statt \r\n – Node lehnt das sonst ab
+        // („Missing expected CR after response line“). Nur hier, nur lesend, nur für die festen Sender-Streams.
+        insecureHTTPParser: true,
+        headers: { 'Icy-MetaData': '1', 'User-Agent': `${APP_NAME}/${APP_VERSION}` },
+      },
       (res) => {
         const status = res.statusCode ?? 0;
         if (status >= 300 && status < 400 && res.headers.location) {

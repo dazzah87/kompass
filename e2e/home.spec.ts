@@ -104,8 +104,13 @@ test.describe('Home', () => {
           store.set(this, v);
         },
       });
-      HTMLMediaElement.prototype.play = () => Promise.resolve();
+      // Ton kommt erst, wenn der Test „playing“ meldet (wie Boxen, die sich erst verbinden)
+      HTMLMediaElement.prototype.play = function () {
+        (window as unknown as { audio: HTMLMediaElement }).audio = this;
+        return Promise.resolve();
+      };
     });
+    const sound = () => page.evaluate(() => (window as unknown as { audio: HTMLMediaElement }).audio.dispatchEvent(new Event('playing')));
     await page.route('**/api/home/onair/*', (r) =>
       r.fulfill({ json: r.request().url().endsWith('/eins') ? { artist: 'Band', title: 'Lied' } : { artist: null, title: null } }),
     );
@@ -113,8 +118,11 @@ test.describe('Home', () => {
     await page.goto('/#/home');
     const music = page.getByRole('region', { name: 'Läuft gerade' });
     await page.getByRole('button', { name: 'radioeins' }).click();
+    await expect(music.locator('.home-now-txt')).toContainText('Verbinde …'); // noch kein Ton
+    await sound();
     await expect(music.locator('.home-onair')).toHaveText('Band – Lied');
     await music.getByRole('button', { name: 'Nächster Sender' }).click(); // JAM FM sagt nichts ⇒ „Läuft“
+    await sound();
     await expect(music.locator('.home-onair')).toHaveCount(0);
     await expect(music.locator('.home-now-txt')).toContainText('Läuft');
   });

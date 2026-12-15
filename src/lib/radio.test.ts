@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRadio, shuffled } from './radio';
+import { STALL_MS, createRadio, shuffled } from './radio';
 
 const fakeAudio = (fixedVolume = false) => {
   const a = {
@@ -64,6 +64,39 @@ describe('Radio auf diesem Gerät', () => {
     a.webkitCurrentPlaybackTargetIsWireless = true;
     on.webkitcurrentplaybacktargetiswirelesschanged!({});
     expect(r.get().wireless).toBe(true);
+  });
+
+  it('„verbindet“, bis Ton kommt; Boxen gewechselt ⇒ wieder „verbindet“; ohne Ton einmal neu, dann Störung', () => {
+    vi.useFakeTimers();
+    try {
+      const on: Record<string, () => void> = {};
+      const a = Object.assign(fakeAudio(), { webkitShowPlaybackTargetPicker: vi.fn(), webkitCurrentPlaybackTargetIsWireless: false });
+      a.addEventListener = vi.fn((t: string, f: () => void) => {
+        on[t] = f;
+      });
+      const r = createRadio(() => a as never);
+      r.play('eins');
+      expect(r.get()).toMatchObject({ playing: true, connecting: true });
+      on.playing!();
+      expect(r.get().connecting).toBe(false);
+      vi.advanceTimersByTime(STALL_MS * 2);
+      expect(r.get()).toMatchObject({ playing: true, error: false }); // Ton kam ⇒ kein Neustart
+      expect(a.load).not.toHaveBeenCalled();
+      a.webkitCurrentPlaybackTargetIsWireless = true;
+      on.webkitcurrentplaybacktargetiswirelesschanged!();
+      expect(r.get()).toMatchObject({ wireless: true, connecting: true });
+      vi.advanceTimersByTime(STALL_MS);
+      expect(a.load).toHaveBeenCalledOnce(); // einmal neu verbunden
+      expect(r.get()).toMatchObject({ playing: true, connecting: true });
+      vi.advanceTimersByTime(STALL_MS);
+      expect(r.get()).toMatchObject({ playing: false, connecting: false, error: true });
+      r.play('eins');
+      r.pause();
+      vi.advanceTimersByTime(STALL_MS * 2);
+      expect(r.get()).toMatchObject({ playing: false, connecting: false, error: false }); // Pause ⇒ keine Störung
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('Plex: Warteschlange spielt von selbst weiter, überspringt nicht abspielbare, Weiter/Zurück; Radio beendet Plex', () => {

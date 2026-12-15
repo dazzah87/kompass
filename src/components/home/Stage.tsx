@@ -13,27 +13,65 @@ import { useMediaSession } from './mediaSession';
 function Art({ p, onTint }: { p: Player; onTint: (c: string | null) => void }) {
   const [broken, setBroken] = useState(false);
   const key = p.track?.cover ?? null;
-  useEffect(() => { setBroken(false); onTint(null); }, [key, p.station?.id, onTint]);
-  if (p.station) return <span className="stage-art"><Cover key={p.station.id} s={p.station} /></span>;
-  if (!key || broken) return <span className="stage-art"><span className="home-cover" aria-hidden><Music size={56} /></span></span>;
-  return <span className="stage-art"><span className="home-cover"><img src={plexCoverUrl(key)} alt="" onLoad={(e) => onTint(logoFill(e.currentTarget).bg)} onError={() => setBroken(true)} /></span></span>;
+  useEffect(() => {
+    setBroken(false);
+    onTint(null);
+  }, [key, p.station?.id, onTint]);
+  if (p.station)
+    return (
+      <span className="stage-art">
+        <Cover key={p.station.id} s={p.station} />
+      </span>
+    );
+  if (!key || broken)
+    return (
+      <span className="stage-art">
+        <span className="home-cover" aria-hidden>
+          <Music size={56} />
+        </span>
+      </span>
+    );
+  return (
+    <span className="stage-art">
+      <span className="home-cover">
+        <img src={plexCoverUrl(key)} alt="" onLoad={(e) => onTint(logoFill(e.currentTarget).bg)} onError={() => setBroken(true)} />
+      </span>
+    </span>
+  );
 }
 
 export function Stage({ id = 'home-music' }: { id?: string }) {
   const p = usePlayer();
   const [tint, setTint] = useState<string | null>(null);
-  useEffect(() => { radio.watchTargets(); }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
+  useEffect(() => {
+    radio.watchTargets();
+  }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
   useMediaSession(p);
   const loaded = p.title !== null;
-  const status = p.error ? 'Gerade nicht erreichbar' : !loaded ? 'Unter Radio oder Plex etwas antippen' : p.playing ? 'Läuft' : 'Pausiert';
+  const status = p.error
+    ? 'Gerade nicht erreichbar'
+    : p.connecting
+      ? p.connecting
+      : !loaded
+        ? 'Unter Radio oder Plex etwas antippen'
+        : p.playing
+          ? 'Läuft'
+          : 'Pausiert';
   return (
     <section className="card home-music stage" aria-labelledby={id}>
       {tint && <span className="stage-tint" style={{ background: tint }} aria-hidden />}
       <div className="card-head">
-        <h2 id={id} className="grow">Läuft gerade</h2>
+        <h2 id={id} className="grow">
+          Läuft gerade
+        </h2>
         {p.source && <span className={`stage-src ${p.source}`}>{p.source === 'radio' ? 'Radio' : 'Plex'}</span>}
         {p.airplay && (
-          <button type="button" className={`btn ghost sm${p.airplay.wireless ? ' home-airplay-on' : ''}`} onClick={p.airplay.pick} aria-label={p.airplay.wireless ? 'AirPlay: Box wechseln' : 'Über AirPlay abspielen'}>
+          <button
+            type="button"
+            className={`btn ghost sm${p.airplay.wireless ? ' home-airplay-on' : ''}`}
+            onClick={p.airplay.pick}
+            aria-label={p.airplay.wireless ? 'AirPlay: Box wechseln' : 'Über AirPlay abspielen'}
+          >
             <Airplay size={16} /> AirPlay
           </button>
         )}
@@ -42,16 +80,40 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
       <div className="home-now">
         <div className="home-now-txt">
           <b>{p.title ?? 'Nichts läuft'}</b>
-          {p.line && !p.error ? <span className="home-onair">{p.line}</span> : <span className="muted">{status}</span>}
+          {p.line && !p.error && !p.connecting ? <span className="home-onair">{p.line}</span> : <span className="muted">{status}</span>}
         </div>
       </div>
       <div className="home-ctrl">
-        <button type="button" className="btn ghost icon" onClick={p.prev} disabled={!p.canPrev} aria-label={p.source === 'plex' ? 'Voriger Titel' : 'Voriger Sender'}><SkipBack size={20} /></button>
-        <button type="button" className="btn icon home-play" onClick={p.playing ? p.pause : p.play} disabled={!loaded} aria-label={p.playing ? 'Pause' : 'Abspielen'}>
+        <button
+          type="button"
+          className="btn ghost icon"
+          onClick={p.prev}
+          disabled={!p.canPrev}
+          aria-label={p.source === 'plex' ? 'Voriger Titel' : 'Voriger Sender'}
+        >
+          <SkipBack size={20} />
+        </button>
+        <button
+          type="button"
+          className="btn icon home-play"
+          onClick={p.playing ? p.pause : p.play}
+          disabled={!loaded}
+          aria-label={p.playing ? 'Pause' : 'Abspielen'}
+        >
           {p.playing ? <Pause size={28} /> : <Play size={28} />}
         </button>
-        <button type="button" className="btn ghost icon" onClick={p.next} disabled={!p.canNext} aria-label={p.source === 'plex' ? 'Nächster Titel' : 'Nächster Sender'}><SkipForward size={20} /></button>
-        <button type="button" className="btn ghost icon home-stop" onClick={p.stop} disabled={!loaded} aria-label="Stopp"><Square size={16} /></button>
+        <button
+          type="button"
+          className="btn ghost icon"
+          onClick={p.next}
+          disabled={!p.canNext}
+          aria-label={p.source === 'plex' ? 'Nächster Titel' : 'Nächster Sender'}
+        >
+          <SkipForward size={20} />
+        </button>
+        <button type="button" className="btn ghost icon home-stop" onClick={p.stop} disabled={!loaded} aria-label="Stopp">
+          <Square size={16} />
+        </button>
       </div>
       <VolumeRow p={p} />
     </section>

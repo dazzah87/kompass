@@ -3,6 +3,8 @@
 // iPad/iPhone: Lautstärke lässt sich nicht per Seite ändern (nur mit den Tasten am Gerät) – `volumeWorks` sagt das der Bühne.
 // AirPlay: nur Safari kennt die Boxen-Auswahl (webkitShowPlaybackTargetPicker); `airplay` sagt, ob es sie gibt (dann immer
 // zeigen – Safari meldet gefundene Boxen nicht verlässlich), `wireless`, ob der Ton schon über AirPlay läuft. Andere Browser: beides false.
+// `connecting`: gestartet, aber noch kein Ton (z. B. Sonos per AirPlay braucht oft viele Sekunden). Kommt nach STALL_MS noch
+// nichts, startet ein Sender einmal neu; danach (und bei Plex sofort) gilt es als Störung.
 import { STATIONS, stationById, type StationId } from '../../shared/home';
 import type { PlexTrack } from '../../shared/plex';
 import { bindNowPlaying } from './nowPlaying';
@@ -19,6 +21,7 @@ export interface RadioState {
   error: boolean;
   airplay: boolean;
   wireless: boolean;
+  connecting: boolean;
 }
 type AudioLike = Pick<
   HTMLAudioElement,
@@ -30,23 +33,65 @@ type AudioLike = Pick<
 
 export const streamUrl = (trackId: string) => `/api/home/plex/stream/${encodeURIComponent(trackId)}`;
 const EMPTY = { source: null, stationId: null, queue: [] as PlexTrack[], index: 0 };
+export const STALL_MS = 20_000;
 
 export function createRadio(make: () => AudioLike) {
   let audio: AudioLike | null = null;
-  let state: RadioState = { ...EMPTY, playing: false, volume: 50, volumeWorks: true, error: false, airplay: false, wireless: false };
+  let state: RadioState = {
+    ...EMPTY,
+    playing: false,
+    volume: 50,
+    volumeWorks: true,
+    error: false,
+    airplay: false,
+    wireless: false,
+    connecting: false,
+  };
   const subs = new Set<() => void>();
   const set = (patch: Partial<RadioState>) => {
     state = { ...state, ...patch };
     subs.forEach((f) => f());
   };
-  const el = () => {
+  let stall: ReturnType<typeof setTimeout> | null = null;
+  let retried = false;
+  const settle = () => {
+    if (stall) clearTimeout(stall);
+    stall = null;
+    if (state.connecting) set({ connecting: false });
+  };
+  /** Ton erwartet, aber noch nicht da: „verbindet“, nach STALL_MS einmal neu versuchen (nur Radio), dann Störung */
+  const connecting = () => {
+    if (stall) clearTimeout(stall);
+    if (!state.connecting) set({ connecting: true });
+    stall = setTimeout(() => {
+      stall = null;
+      if (!state.playing || !state.connecting) return;
+      const a = el();
+      if (state.source === 'radio' && !retried) {
+        retried = true;
+        a.load();
+        a.play().catch(() => set({ playing: false, connecting: false, error: true }));
+        connecting();
+      } else set({ playing: false, connecting: false, error: true });
+    }, STALL_MS);
+  };
+  const el = (): AudioLike => {
     if (audio) return audio;
     audio = make();
     audio.volume = 0.5;
     // iOS lässt volume auf 1 stehen ⇒ Regler ausblenden
     set({ volumeWorks: Math.abs(audio.volume - 0.5) < 0.01 });
     audio.addEventListener('error', () => {
-      if (state.source) set({ playing: false, error: true });
+      if (stall) clearTimeout(stall);
+      stall = null;
+      if (state.source) set({ playing: false, connecting: false, error: true });
+    });
+    audio.addEventListener('playing', () => {
+      retried = false;
+      settle();
+    });
+    audio.addEventListener('waiting', () => {
+      if (state.playing) connecting();
     });
     // Titel zu Ende ⇒ nächster; am Ende der Warteschlange anhalten
     audio.addEventListener('ended', () => {
@@ -59,9 +104,10 @@ export function createRadio(make: () => AudioLike) {
       const a = audio;
       a.setAttribute('x-webkit-airplay', 'allow');
       set({ airplay: true });
-      a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () =>
-        set({ wireless: a.webkitCurrentPlaybackTargetIsWireless === true }),
-      );
+      a.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+        set({ wireless: a.webkitCurrentPlaybackTargetIsWireless === true });
+        if (state.playing) connecting(); // Boxen gewechselt: bis Ton kommt, „verbindet“
+      });
     }
     return audio;
   };
@@ -73,6 +119,8 @@ export function createRadio(make: () => AudioLike) {
     if (a.src !== src && !a.src.endsWith(src)) a.src = src;
     else if (restart || state.error || !state.playing) a.load();
     set({ ...patch, playing: true, error: false });
+    retried = false;
+    connecting();
     a.play().catch(() => set({ playing: false, error: true }));
   };
   /** Plex-Titel: immer von vorn (auch derselbe – „Zurück“ beim ersten Titel, Tipp auf den laufenden) */
@@ -105,6 +153,7 @@ export function createRadio(make: () => AudioLike) {
         // nach einer Störung neu laden (sonst bleibt das Gerät still), nach einer Pause an derselben Stelle weiter
         if (state.error) el().load();
         set({ playing: true, error: false });
+        connecting();
         el()
           .play()
           .catch(() => set({ playing: false, error: true }));
@@ -112,6 +161,7 @@ export function createRadio(make: () => AudioLike) {
     },
     pause() {
       audio?.pause();
+      settle();
       set({ playing: false });
     },
     /** Stopp: Verbindung schließen (sonst lädt das Gerät weiter) */
@@ -121,6 +171,7 @@ export function createRadio(make: () => AudioLike) {
         audio.removeAttribute('src');
         audio.load();
       }
+      settle();
       set({ ...EMPTY, playing: false, error: false });
     },
     /** Radio: nächster Sender der Liste; Plex: nächster Titel */

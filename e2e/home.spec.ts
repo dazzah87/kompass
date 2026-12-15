@@ -157,7 +157,9 @@ test.describe('Home', () => {
     for (const size of [IPAD, IPHONE]) {
       await page.setViewportSize(size);
       await page.goto('/#/home');
-      const b = await page.getByRole('button', { name: 'radioeins' }).boundingBox();
+      const btn = page.getByRole('button', { name: 'radioeins' });
+      await expect(btn).toBeVisible(); // boundingBox wartet nicht – sonst null, solange der Bereich noch lädt
+      const b = await btn.boundingBox();
       expect(Math.abs(b!.width - b!.height)).toBeLessThan(1);
     }
   });

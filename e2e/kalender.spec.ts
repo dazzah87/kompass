@@ -67,6 +67,13 @@ test.describe('Kalender', () => {
     await expect(running.filter({ hasText: 'Läuft gerade' })).toHaveAttribute('aria-current', 'time'); // auch für VoiceOver
     await expect(page.locator('.blk.running', { hasText: 'Termin 7 ' })).toHaveCount(0); // vorbei: nur getönt
     await expect(page.locator('.tg-body .tcol.today')).toHaveCount(1);
+    // Jetzt-Linie liegt über dem laufenden Termin, nicht dahinter
+    const z = (sel: string) =>
+      page
+        .locator(sel)
+        .first()
+        .evaluate((el) => Number(getComputedStyle(el).zIndex));
+    expect(await z('.tcol.today .nowline')).toBeGreaterThan(await z('.tcol.today .blk.running'));
     // getönt = heller als die volle Personenfarbe, laufend = volle Farbe
     const bg = (sel: string) =>
       page

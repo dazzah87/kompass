@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { STALL_MS, createRadio, shuffled } from './radio';
+import { STALL_MS, createRadio, isAppleTouch, shuffled } from './radio';
 
 const fakeAudio = (fixedVolume = false) => {
   const a = {
@@ -43,6 +43,16 @@ describe('Radio auf diesem Gerät', () => {
     const ok = createRadio(() => fakeAudio() as never);
     ok.setVolume(30);
     expect(ok.get()).toMatchObject({ volume: 30, volumeWorks: true });
+    // neueres iPadOS: liest den Wert zurück, ändert aber nichts ⇒ am Gerät erkennen
+    const ipad = createRadio(() => fakeAudio() as never, true);
+    ipad.play('info');
+    expect(ipad.get().volumeWorks).toBe(false);
+  });
+  it('iPad/iPhone erkennen (iPad meldet sich als Mac mit Touch)', () => {
+    expect(isAppleTouch('Mozilla/5.0 (iPhone; CPU iPhone OS 16_7 like Mac OS X)', 5)).toBe(true);
+    expect(isAppleTouch('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 5)).toBe(true);
+    expect(isAppleTouch('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 0)).toBe(false);
+    expect(isAppleTouch('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 0)).toBe(false);
   });
   it('AirPlay: nur mit Safari-Auswahl; Auswahl da ⇒ airplay, Ton über AirPlay ⇒ wireless', () => {
     const plain = createRadio(() => fakeAudio() as never);

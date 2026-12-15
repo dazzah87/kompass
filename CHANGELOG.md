@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **iPad: Lautstärkeregler ausgeblendet:** Neuere iPadOS-Versionen nehmen die Lautstärke einer Seite nur zum Schein an, der Regler tat deshalb nichts. Am iPad und iPhone steht jetzt wieder „Lautstärke mit den Tasten am Gerät“.
 - **JAM FM: Titel wirklich lesbar:** Der Stream-Server von JAM FM beendet seine Kopfzeilen nur mit Zeilenumbruch ohne Wagenrücklauf; Node lehnte die Antwort deshalb ab („Missing expected CR“). Der Titel-Leser nimmt das jetzt hin.
 - **Musik: Senderlogos im Player gleich groß:** JAM FM und 94,3 rs2 stehen links so groß wie radioeins und rbb24 Inforadio (höchstens 200 px).
 - **Musik: „Kurz gemeldet“ hört mit:** Der Kompass-Rechner hört Inforadio selbst mit (Spracherkennung nur auf dem Rechner, nichts wird gespeichert) und zeigt zu dem, was gerade gesagt wird, die passende Meldung – auch jede einzelne Meldung in den Nachrichten. Wird mit `kompass-update` eingerichtet.

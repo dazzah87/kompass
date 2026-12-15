@@ -2,14 +2,14 @@
 
 Ist-Stand, was als Nächstes kommen kann, und bewusst verschobene Ideen – jeweils mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen (es steht im CHANGELOG).
 
-Stand: **12.12.2026** – Version 0.5.0 (10.12.) plus rund 30 Einträge unter „Unveröffentlicht“ im CHANGELOG.
+Stand: **15.12.2026** – Version 0.5.0 (10.12.), seitdem alles unter „Unveröffentlicht“ im CHANGELOG (bis zur Beta keine neuen Versionen).
 
 ## Phase bis Beta (Entscheidung 14.12.2026)
 Kompass bleibt Experimentierfeld, bis der Nutzer es „Beta“ nennt: Funktionen werden ein- und wieder ausgebaut, das Design ändert sich. Danach beginnt **V0.1 in einem neuen GitHub-Repository**, von Anfang an richtig, sicher und neu aufgebaut. Bis dahin keine Arbeit in Release-Tags, Versionen und Datenstand-Pflege über das Nötige hinaus. Was wir hier lernen (Produktregeln, Tests, Betrieb), ist die Vorlage für den Neubau.
 
 ## Ist-Stand (Projekt-Review 12.12.2026)
 
-**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „Musik“ (Radio, per AirPlay auf Boxen).
+**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, „Wer fährt, wer holt ab?“ und Vorschlägen aus bisherigen Terminen, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „Musik“ (Radio, per AirPlay auf Boxen).
 
 **Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern; Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
 
@@ -17,16 +17,16 @@ Kompass bleibt Experimentierfeld, bis der Nutzer es „Beta“ nennt: Funktionen
 - rund 21 000 Zeilen Code (Server 7 200, gemeinsam 3 500, App 10 300) und 213 Testdateien mit gut 1 800 Tests (Stand mit PR 230); Abdeckung 96 % der Anweisungen, 91 % der Verzweigungen.
 - 27 Browser-Testdateien (iPad und iPhone) in GitHub Actions, fünf Pflichtprüfungen vor jedem Übernehmen.
 - `npm audit`: 0 Lücken, keine offenen Dependabot-Meldungen.
-- Startpaket 135 von 136 KB – **fast voll**: Neues in der Startansicht muss über `lazy.tsx` nachgeladen werden.
+- Startpaket 130 von 136 KB (15.12.2026): Neues in der Startansicht möglichst über `lazy.tsx` nachladen.
 
 **Code-Review 12.12.2026** (Sicherheits-Review der Server-Routen und des neuen Bereichs „Home“, Suche nach still verschluckten Fehlern, Frontend-Review mit Blick auf Safari 16, Störfall-Analyse des Betriebs): keine ausnutzbare Lücke gefunden. Die Kleinigkeiten sind in PR 230 behoben, u. a. ein echter Fehler am Wand-iPad: Fenster standen auf iPadOS 16 nicht mittig (CSS, das Safari erst ab 17.6 kennt). Was größer ist oder eine Entscheidung braucht, steht unten.
 
 **Stärken:** klare Produktregeln (`docs/PRODUKT.md`), konsequente Tests (Fehlerbehebung nur mit Test, der vorher rot war), Datenschutz als Standard (alles nach draußen anfangs aus), sorgfältige Rückfallebenen für Safari 16, Sicherung und Update mit Rücknahme.
-**Schwächen:** Ausfälle bemerkt nur, wer in die App schaut; viel Unveröffentlichtes seit 0.5.0; die Sicherung am zweiten Ort wurde noch nie echt zurückgespielt.
+**Schwächen:** Ausfälle bemerkt nur, wer in die App schaut; die Sicherung am zweiten Ort ist auf dem Server noch nicht eingerichtet und wurde noch nie echt zurückgespielt.
 
 ## Als Nächstes (Empfehlung, nach Wirkung)
-1. **Sicherung einmal echt zurückspielen (nur der Nutzer kann das).** Das Werkzeug ist bereit und wird bei jedem `npm run check` echt durchgespielt (Smoke-Test). Offen ist die Übung mit der echten Datei am Mac: `docs/SETUP-Linux.md`, „Zurückspielen üben“. Dabei zeigt sich, ob die Datei beim Abholer ankommt und ob `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt ist.
-2. **Version 0.6.0 veröffentlichen.** Rund 30 Einträge seit 0.5.0 (Home, Nummern, Dienstreisen, Familienfotos, Vorlesestimme, Einstellungen neu geordnet). Vorher `/claude-security` laufen lassen (Pflicht vor Releases).
+1. **Sicherung am zweiten Ort einrichten und einmal echt zurückspielen (nur der Nutzer kann das).** `BACKUP_DIR` war auf dem Server am 12.12. leer (`docs/SETUP-Linux.md`). Das Werkzeug ist bereit und wird bei jedem `npm run check` echt durchgespielt (Smoke-Test). Offen ist die Übung mit der echten Datei am Mac: `docs/SETUP-Linux.md`, „Zurückspielen üben“. Dabei zeigt sich, ob die Datei beim Abholer ankommt und ob `BACKUP_PASSWORD` außerhalb des Servers aufbewahrt ist.
+2. **Einmal am echten Wand-iPad und an den iPhones durchtippen (nur der Nutzer kann das):** Prüfliste in `docs/TESTING.md`, „Am echten iPad prüfen“.
 
 ## Offen aus dem Code-Review (12.12.2026)
 Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt, die meisten übrigen Punkte am 13.12. (CHANGELOG).
@@ -42,7 +42,6 @@ Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt, die meisten übrigen
 
 
 ## Offen aus früheren Prüfungen (8.–10.12.2026)
-- **Uneinheitlich:** Die Spalte zeigt „Alles erledigt – super!“, während „Mein Tag“ derselben Person eine offene Aufgabe „für alle“ zählt.
 - Nicht prüfbar in der Testumgebung (am iPad nachsehen): Silbentrennung im Monat (Chromium ohne deutsches Wörterbuch), Uhrzeit-/Datumsfelder im Formular (folgen der Gerätesprache).
 - Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“, Warnung am Zahnrad ohne Sicherung am zweiten Ort (Audit A7), Ausfall-Alarm von außen und „Mein Tag“ am Wand-iPad größer (beide 13.12.).
 
@@ -70,8 +69,6 @@ Das Repository ist seit 10.12.2026 öffentlich (Schutz, Prüfungen und Dependabo
 
 ## Ideen für später (nach Nutzen sortiert)
 Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Resturlaub, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad, Ganztags-Chips über freie Nachbartage verlängern (14.12.2026), Kürzel als Personen-Gesicht (14.12.2026: nur Foto oder Symbol), Urlaubstage zählen (15.12.2026).
-
-### Schneller eintragen
 
 ### Familienorganisation
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren. Passend vor dem Sommer 2027.

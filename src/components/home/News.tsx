@@ -1,8 +1,8 @@
 // „Kurz gemeldet“: Läuft der Nachrichtensender, stehen neben bzw. unter dem Player Meldungen zum Thema, das er gerade sendet
-// (Überschrift und Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
+// (Überschrift als Kopf, darunter Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
 // Protokoll dessen, was der Sender gerade bespricht: je Thema ein Eintrag (neuestes oben, höchstens 20) mit den Meldungen
 // dazu (eine je Thema); das oberste trägt rechts ein rotes „Live“, solange es läuft. Musik und Werbung zählen nicht (Server).
-// Fast live: Wechselt das Thema, kommt die Liste sofort neu; sonst alle 15 s. „Hört mit“ = Themen aus dem Gehörten (Server).
+// Fast live: beim Mithören alle 5 s, sonst alle 15 s. „Hört mit“ = Themen aus dem Gehörten (Server).
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
 import { hasNews, type NewsEntry, type NewsFeed, type TopicEntry } from '../../../shared/news';
@@ -25,21 +25,23 @@ const EAR: Record<NewsFeed['ear'], string> = {
 
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
 
+/** Meldung zum Thema: ihre Überschrift steht schon im Kopf des Eintrags, hier nur Kurztext und Quelle */
 function Item({ n }: { n: NewsEntry }) {
   return (
-    <li className="news-item">
-      <b>{n.title}</b>
+    <div className="news-item">
       {n.text && <p>{n.text}</p>}
       <span className="muted">{[n.source, clock(n.at)].filter(Boolean).join(' · ')}</span>
-    </li>
+    </div>
   );
 }
 
+/** Ein Thema: Überschrift der Meldung (ohne Meldung die gehörten Stichworte), daneben „Live“ bzw. die Uhrzeit */
 function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
+  const n = t.items[0];
   return (
     <li className={`news-topic-entry${now ? ' now' : ''}`}>
       <div className="news-topic-head">
-        <b className="news-topic">{t.topic}</b>
+        <b className="news-topic">{n ? n.title : t.topic}</b>
         {now ? (
           <span className="news-tag news-live" title="Gerade im Radio">
             <span className="news-live-dot" aria-hidden />
@@ -49,12 +51,8 @@ function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
           <span className="news-tag">{clock(t.at)}</span>
         )}
       </div>
-      {t.items.length > 0 ? (
-        <ul className="news-list">
-          {t.items.map((n) => (
-            <Item key={n.source + n.title} n={n} />
-          ))}
-        </ul>
+      {n ? (
+        <Item n={n} />
       ) : (
         <p className="muted">{now ? 'Noch keine Meldung dazu – Kompass sucht weiter.' : 'Keine Meldung dazu gefunden.'}</p>
       )}
@@ -68,7 +66,8 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
     queryKey: ['home', 'news', sid, p.line],
     queryFn: () => newsApi(sid!),
     enabled: !!sid,
-    refetchInterval: 15_000,
+    // hört Kompass mit, kommt alle 10 s ein neues Stück – dann öfter nachsehen
+    refetchInterval: (query) => (query.state.data?.ear === 'live' ? 5_000 : 15_000),
     retry: false,
     placeholderData: (prev) => prev,
   });

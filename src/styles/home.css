@@ -163,15 +163,10 @@
 .news-topic-entry > p { margin: 0; }
 .news-topic { font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 .news-topic-entry:not(.now) .news-topic { font-size: var(--fs-lg); }
-.news-topics .news-item b { font-size: var(--fs-md); }
 .news-topics .news-item p { font-size: var(--fs-sm); }
-.news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.news-item { display: flex; flex-direction: column; gap: var(--space-hair); padding: var(--space-sm) 0; border-top: 1px solid var(--line); }
-.news-item:first-child { border-top: 0; padding-top: 0; }
-.news-item b { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.news-item { display: flex; flex-direction: column; gap: var(--space-hair); }
 .news-item p { margin: 0; font-size: var(--fs-md); line-height: var(--lh-body); }
 .news-item .muted { font-size: var(--fs-sm); }
-.home.compact .news-item b { font-size: var(--fs-md); }
 .home.compact .news-item p { font-size: var(--fs-sm); }
 /* iPhone: unter dem Regal, scrollt mit der Seite */
 .home.compact .home-news { flex: none; min-height: 0; }

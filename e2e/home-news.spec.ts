@@ -76,13 +76,15 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     // je Thema ein Eintrag mit einer Meldung, neuestes oben; das laufende trägt rechts ein rotes „Live“, die anderen ihre Uhrzeit
     const topics = news.locator('.news-topic-entry');
-    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.map((t) => t.topic));
+    // Überschrift = Titel der Meldung (nur einmal), ohne Meldung die gehörten Stichworte
+    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.map((t) => t.items[0]?.title ?? t.topic));
     const live = topics.first().locator('.news-tag');
     await expect(live).toHaveText('Live');
     await expect(live).toHaveCSS('background-color', 'rgb(198, 61, 49)');
     const [tag, title] = [await live.boundingBox(), await topics.first().locator('.news-topic').boundingBox()];
     expect(tag!.x).toBeGreaterThan(title!.x + title!.width - 1);
-    await expect(topics.first().locator('.news-item b')).toHaveText([g20.title]);
+    await expect(topics.first().locator('.news-item p')).toHaveText(g20.text);
+    await expect(topics.first().getByText(g20.title)).toHaveCount(1);
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
     await expect(topics.nth(2)).toContainText('Keine Meldung dazu gefunden');
     await expect(news.locator('a')).toHaveCount(0);

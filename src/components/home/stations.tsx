@@ -3,9 +3,20 @@ import { useState } from 'react';
 import { Radio } from 'lucide-react';
 import { STATIONS, type Station, type StationId } from '../../../shared/home';
 import { logoUrl } from '../../apiHome';
-import { logoFill, type LogoFill } from '../../lib/logoFill';
+import { imageTint, logoFill, type LogoFill } from '../../lib/logoFill';
 
-export function Cover({ s, round, label }: { s: Station | undefined; round?: boolean; label?: string | null }) {
+/** `onTint`: Farbe des Logos für den Hintergrund der Bühne (Stage.tsx) */
+export function Cover({
+  s,
+  round,
+  label,
+  onTint,
+}: {
+  s: Station | undefined;
+  round?: boolean;
+  label?: string | null;
+  onTint?: (c: string | null) => void;
+}) {
   const [broken, setBroken] = useState(false);
   const [fill, setFill] = useState<LogoFill | null>(null);
   // Groß im Player: ein kleines Logo nicht über seine echte Größe aufblasen (sonst unscharf), mindestens 160 px
@@ -31,6 +42,7 @@ export function Cover({ s, round, label }: { s: Station | undefined; round?: boo
           alt=""
           onLoad={(e) => {
             setFill(logoFill(e.currentTarget));
+            onTint?.(imageTint(e.currentTarget));
             setNatural(e.currentTarget.naturalWidth);
           }}
           onError={() => setBroken(true)}

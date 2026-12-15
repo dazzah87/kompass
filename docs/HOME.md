@@ -44,8 +44,8 @@ Quelle und Stunde im Server-Protokoll (`grep Meldungen /var/log/kompass/server.l
 ## Ein Player: Bühne und Regal
 
 Am iPad steht links die **Bühne**: großes Cover (beim Radio das Senderlogo), was läuft, ein Schild mit der Quelle („Radio“
-oder „Plex“), Zurück, Abspielen/Pause, Weiter, Stopp, Lautstärke und AirPlay. Der Hintergrund nimmt leicht die Farbe des
-Covers an. Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten und einer Suche. Am iPhone steht
+oder „Plex“), Zurück, Abspielen/Pause, Weiter, Stopp, Lautstärke und AirPlay. Der Hintergrund nimmt leicht die Hauptfarbe des
+Covers bzw. Senderlogos an (`imageTint` in `src/lib/logoFill.ts`). Rechts steht das **Regal** mit den Reitern Radio · Alben · Interpreten und einer Suche. Am iPhone steht
 das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne als Fenster auf. Es spielt immer nur eine
 Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
 Cover und haben die Knöpfe.

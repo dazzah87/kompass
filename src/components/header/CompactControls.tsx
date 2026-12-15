@@ -4,7 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
-import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
+import { VIEW_LABEL, compactLabel, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { schoolToday } from '../../lib/schoolWeek';
 import { Popover } from '../overlays';
 import { FamilyBar } from './FamilyBar';
@@ -17,7 +17,9 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
   const people = usePopoverAnchor();
   const atToday =
     +periodStart(cal.mode, cal.anchor, cal.from) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date(), cal.from);
+  // Sichtbar: KW (passt neben die Knöpfe); vorgelesen: der volle Zeitraum
   const range = headerLabel(cal.mode, cal.anchor, true, false, cal.from);
+  const shown = compactLabel(cal.mode, cal.anchor, cal.from);
   const step = (n: number) => setCal({ anchor: shiftPeriod(cal.mode, cal.anchor, n, cal.from) });
   const today = () => setCal({ anchor: new Date() });
   const hasMenu = !cal.school || oneRow;
@@ -32,11 +34,11 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
         className={`ctl press period-btn${oneRow && !atToday ? ' hl' : ''}`}
         onPointerDown={hasMenu ? menu.onPointerDown : undefined}
         onClick={hasMenu ? menu.toggle : undefined}
-        aria-label={hasMenu ? `Zeitraum ${range} – Ansicht wählen` : undefined}
+        aria-label={hasMenu ? `Zeitraum ${range} – Ansicht wählen` : `Zeitraum ${range}`}
         aria-expanded={hasMenu ? !!menu.anchor : undefined}
         aria-live="polite"
       >
-        <span className="period-text">{range}</span>
+        <span className="period-text">{shown}</span>
         {hasMenu && <ChevronDown size={16} aria-hidden />}
       </button>
       <button className="ctl press" onClick={() => step(-1)} aria-label="Zurück">

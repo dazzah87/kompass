@@ -11,6 +11,7 @@ import {
   onDay,
   periodDays,
   periodStart,
+  compactLabel,
   periodLabel,
   headerLabel,
   segmentLabel,
@@ -52,6 +53,13 @@ describe('Zeiträume (Woche immer Mo–So)', () => {
     expect(periodLabel('2week', new Date(2026, 11, 10), true)).toBe('7.–20.12.');
     expect(periodLabel('month', thu, true)).toBe('Dez. 2026');
     expect(periodLabel('month', thu)).toBe('Dezember 2026');
+  });
+  it('iPhone: Woche als KW statt Datum, Tag und Monat unverändert', () => {
+    expect(compactLabel('week', thu)).toBe('KW 49');
+    expect(compactLabel('2week', new Date(2026, 11, 10))).toBe('KW 50–51');
+    expect(compactLabel('2week', new Date(2026, 11, 30))).toBe('KW 53–1'); // über den Jahreswechsel
+    expect(compactLabel('day', thu)).toBe('Do. 3.12.');
+    expect(compactLabel('month', thu)).toBe('Dez. 2026');
   });
   it('Kopfzeile: Kalenderwoche hinter dem Zeitraum – nicht im Monat, nicht am iPhone, nur wenn gewünscht', () => {
     expect(headerLabel('week', thu, false, true)).toBe('30. Nov. – 6. Dez. · KW 49');

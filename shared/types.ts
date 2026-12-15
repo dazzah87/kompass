@@ -29,8 +29,6 @@ export interface Member {
   photo?: string | null;
   /** Geburtsdatum YYYY-MM-DD (optional): Alter + Geburtstag jaehrlich im Kalender */
   birthday?: string | null;
-  /** Urlaubstage im Jahr (Jahresanspruch, z. B. 30) – Urlaubsansicht zeigt, wie viele noch übrig sind. Fehlt = nicht verfolgt */
-  vacationDays?: number;
   /** Verwandte (z. B. Großeltern, optional): zählt nie als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan, Termine nicht wie Kindertermine bei den Erinnerungen. Fehlt = nein */
   relative?: boolean;
   /** Platzhalter aus der Ersteinrichtung („Nutzer 1“ …): zählt erst als Kind, wenn ein Eltern-Login mit einer Person

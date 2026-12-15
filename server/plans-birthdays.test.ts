@@ -74,15 +74,7 @@ describe('Geburtstage aus dem Geburtsdatum', () => {
   });
 });
 
-describe('Urlaubstage und A/B-Wochen', () => {
-  it('Jahresanspruch: 1–100 gespeichert, 0 = nicht mehr verfolgen, Unsinn abgelehnt; nur Eltern', async () => {
-    const id = getDb().members[0]!.id;
-    expect((await t.call('PATCH', `/members/${id}`, { cookie: admin, body: { vacationDays: 30 } })).json.vacationDays).toBe(30);
-    expect((await t.call('PATCH', `/members/${id}`, { cookie: admin, body: { vacationDays: 101 } })).status).toBe(400);
-    expect((await t.call('PATCH', `/members/${id}`, { cookie: admin, body: { vacationDays: 2.5 } })).status).toBe(400);
-    expect((await t.call('PATCH', `/members/${id}`, { cookie: admin, body: { vacationDays: 0 } })).json.vacationDays).toBeUndefined();
-  });
-
+describe('A/B-Wochen', () => {
   it('A/B-Plan wird gespeichert (Startwoche auf Montag) und ohne B-Plan wieder entfernt', async () => {
     const periods = [{ start: '08:00', end: '08:45' }];
     const r = await t.call('PUT', `/timetables/${kid}`, { cookie: admin, body: { periods, cells: { '1-0': { subject: 'Mathe' } }, cellsB: { '1-0': { subject: 'Kunst' } }, abStart: '2026-12-09' } });

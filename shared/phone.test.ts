@@ -12,6 +12,17 @@ describe('formatPhone', () => {
     expect(formatPhone('0228123456')).toBe('0228 123456'); // dreistellig, endet nicht auf 1
     expect(formatPhone('0345123456')).toBe('0345 123456');
     expect(formatPhone('06221123456')).toBe('06221 123456');
+    expect(formatPhone('0335123456')).toBe('0335 123456'); // Frankfurt (Oder)
+    expect(formatPhone('0221123456')).toBe('0221 123456');
+  });
+  it('fünfstellige Vorwahlen im Osten', () => {
+    expect(formatPhone('03320312345')).toBe('033203 12345'); // Kleinmachnow
+    expect(formatPhone('03320512345')).toBe('033205 12345');
+    expect(formatPhone('0352054567')).toBe('035205 4567');
+    expect(formatPhone('03322000000')).toBe('03322 000000'); // vierstellig bleibt
+  });
+  it('Dienste', () => {
+    expect(formatPhone('0180512345')).toBe('01805 12345');
   });
   it('Mobilfunk', () => {
     expect(formatPhone('01701234567')).toBe('0170 1234567');
@@ -20,6 +31,12 @@ describe('formatPhone', () => {
   it('international mit +49', () => {
     expect(formatPhone('+493322000000')).toBe('+49 3322 000000');
     expect(formatPhone('00493019240')).toBe('+49 30 19240');
+    expect(formatPhone('+4903322000000')).toBe('+49 3322 000000'); // „+49 0…“: 0 entfällt
+    expect(formatPhone('004903320312345')).toBe('+49 33203 12345');
+  });
+  it('Ausland mit 00 bleibt unverändert', () => {
+    expect(formatPhone('0043123456789')).toBe('0043123456789');
+    expect(formatPhone('0031201234567')).toBe('0031201234567');
   });
   it('lässt Kurzwahlen, Gegliedertes und Fremdes unverändert', () => {
     for (const s of [

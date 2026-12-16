@@ -1,9 +1,10 @@
 /* Hinweis aufs Weiterscrollen (src/lib/scrollHintWatch.ts): weiche Kante an jeder Seite, hinter der noch Inhalt liegt */
 .sh-area {
   --sh-t: 0px; --sh-b: 0px; --sh-l: 0px; --sh-r: 0px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--sh-t), #000 calc(100% - var(--sh-b)), transparent),
+  --sh-o: 0px; /* obere Kante beginnt erst so weit unten – z. B. unter einer klebenden Überschrift (.agenda) */
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--sh-o), transparent var(--sh-o), #000 calc(var(--sh-o) + var(--sh-t)), #000 calc(100% - var(--sh-b)), transparent),
     linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--sh-t), #000 calc(100% - var(--sh-b)), transparent),
+  mask-image: linear-gradient(to bottom, #000 var(--sh-o), transparent var(--sh-o), #000 calc(var(--sh-o) + var(--sh-t)), #000 calc(100% - var(--sh-b)), transparent),
     linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }

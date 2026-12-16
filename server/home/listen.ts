@@ -25,8 +25,8 @@ const KEEP_MS = 3 * 60_000;
 const IDLE_MS = 90_000;
 /** Das Neueste darf so alt sein, sonst gilt das Mithören als „nicht live“ (Stücke kommen alle 10 s) */
 const LIVE_MS = 75_000;
-/** So weit zurück zählt Gehörtes zum Thema von jetzt (die letzten drei Stücke) */
-const WINDOW_MS = 30_000;
+/** So weit zurück zählt Gehörtes zum Thema von jetzt (die letzten ~20 s) */
+const WINDOW_MS = 20_000;
 const BACKOFF_MS = [30_000, 2 * 60_000, 10 * 60_000, 30 * 60_000];
 const LOG_EVERY_MS = 3_600_000;
 /** Läuft, aber so lange nichts geschrieben ⇒ hängt (Stream steht, Erkennung hängt) ⇒ beenden und später neu */

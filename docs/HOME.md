@@ -31,7 +31,7 @@ und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt,
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`
 startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“) läuft
-nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten drei Stücken,
+nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten 20 Sekunden,
 die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
 Traktoren“ (`shared/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine

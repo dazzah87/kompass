@@ -61,7 +61,7 @@ describe('Mithören', () => {
     expect(l.hearing(info, now + 41_000)).toEqual({ live: true, state: 'live', text: 'Zweites Stück.' }); // 35 s auseinander: nur das neueste
     f.kids[0]!.out.write(line(now + 50_000, 'Drittes Stück.'));
     await tick();
-    expect(l.hearing(info, now + 51_000).text).toBe('Zweites Stück. Drittes Stück.'); // die letzten ~30 s zusammen
+    expect(l.hearing(info, now + 51_000).text).toBe('Zweites Stück. Drittes Stück.'); // die letzten ~20 s zusammen
     expect(l.hearing(info, now + 51_000 + 80_000).live).toBe(false); // nichts Neues ⇒ nicht mehr live
     expect(f.run).toHaveBeenCalledTimes(1);
   });

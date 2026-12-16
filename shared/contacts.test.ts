@@ -107,9 +107,10 @@ describe('Wichtige Nummern', () => {
     expect(detailName({ name: 'Polizei', fullName: '' })).toBe('Polizei');
     expect(parseContact({ note: 'x' }, { ...r, id: 'c' })).toMatchObject({ fullName: r.fullName });
   });
-  it('Details: nur mit mehr als Name und Nummer; Notfall nach Nummer (Polizei vor Feuerwehr)', () => {
-    const p = c('1', 'emergency', 'Giftnotruf', '030 19240');
+  it('Details: nur mit mehr als Name und Nummer, Notfall immer (Nummer nur dort); Notfall nach Nummer (Polizei vor Feuerwehr)', () => {
+    const p = c('1', 'doctor', 'Praxis', '030 123');
     expect(hasDetails(p)).toBe(false);
+    expect(hasDetails(c('1', 'emergency', 'Giftnotruf', '030 19240'))).toBe(true);
     // 112 und 110 haben immer Details: die 5 W-Fragen (auch anders geschrieben)
     expect(hasDetails(c('2', 'emergency', 'Polizei', '110'))).toBe(true);
     expect(emergencyGuide({ phone: '1 1 2' })?.map(([q]) => q)).toEqual([
@@ -126,7 +127,7 @@ describe('Wichtige Nummern', () => {
     w[0]!.note = 'nach Vereinbarung';
     expect(hasDetails({ ...p, openHours: w })).toBe(true);
     const list = [
-      p,
+      c('1', 'emergency', 'Giftnotruf', '030 19240'),
       c('b', 'emergency', 'Feuerwehr & Notarzt', '112'),
       c('c', 'emergency', 'Ärztl. Bereitschaft', '116 117'),
       c('d', 'emergency', 'Polizei', '110'),

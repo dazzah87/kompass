@@ -147,6 +147,7 @@ export const detailName = (c: Pick<Contact, 'name' | 'fullName'>) => c.fullName 
 /** Hat der Eintrag mehr als Name und Nummer? (dann Details rechts bzw. im Fenster) */
 export const hasDetails = (c: Contact) =>
   !!(
+    c.kind === 'emergency' || // Notfall: Nummer steht nur in den Details, nicht in der Liste
     emergencyGuide(c) ||
     c.hours ||
     c.address ||

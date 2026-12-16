@@ -51,7 +51,7 @@ test.describe('Lokales (Nummern)', () => {
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
       const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
-      await expect(apo).toContainText('0800 00 22833');
+      await expect(apo.locator('.ct-row-num')).toHaveCount(0); // Notfall-Nummern nur in den Details
       await expect(apo.locator('.ct-tile')).toHaveCount(0); // ohne Emoji
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
@@ -61,7 +61,7 @@ test.describe('Lokales (Nummern)', () => {
       await expect(sos.first()).toContainText('Polizei');
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
       await expect(sos.first().locator('.ct-tile')).toHaveCount(0); // auch Notfall-Zeilen ohne Symbol – das steht an der Überschrift
-      await expect(sos.first()).toContainText('110');
+      await expect(sos.first().locator('.ct-row-num')).toHaveCount(0);
       // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
       await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
       await sos.first().click();
@@ -146,14 +146,24 @@ test.describe('Lokales (Nummern)', () => {
       expect(Math.abs(n2!.y - t2!.y) < 4 || n2!.y >= t2!.y + t2!.height - 2, 'daneben oder ganz darunter').toBe(true);
       await page.screenshot({ path: 'test-results/nummern-zusatz.png' });
 
-      // Eintrag ohne Details: Nummer steht in der Liste, Antippen öffnet direkt das Formular
-      await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '030 19240' });
-      const gift = page.locator('.ct-row', { hasText: 'Giftnotruf' });
-      await expect(gift).toContainText('030 19240');
-      await expect(gift.locator('.ct-chev')).toHaveCount(0);
-      await gift.click();
-      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name', { exact: true })).toHaveValue('Giftnotruf');
+      // Eintrag ohne Details: Nummer steht in der Liste (Vorwahl abgesetzt), Antippen öffnet direkt das Formular
+      const bueroId = ((await adminApi('/contacts', { kind: 'office', name: 'Bürgerbüro', phone: '03322000009' })) as { id: string }).id;
+      const buero = page.locator('.ct-row', { hasText: 'Bürgerbüro' });
+      await expect(buero.locator('.ct-row-num')).toHaveText('03322 000009');
+      await expect(buero.locator('.ct-chev')).toHaveCount(0);
+      await expect(buero.locator('.ct-chev-gap')).toHaveCount(1); // Platz in Pfeilbreite: Nummern bündig
+      await buero.click();
+      await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name', { exact: true })).toHaveValue('Bürgerbüro');
       await page.keyboard.press('Escape');
+      await adminApi(`/contacts/${bueroId}`, undefined, 'DELETE'); // spätere Tests zählen die Ämter
+      // Notfall ohne weitere Angaben: keine Nummer in der Liste, aber Pfeil – die Nummer steht in den Details
+      await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '03019240' });
+      const gift = page.locator('.ct-row', { hasText: 'Giftnotruf' });
+      await expect(gift.locator('.ct-row-num')).toHaveCount(0);
+      await expect(gift.locator('.ct-chev')).toHaveCount(1);
+      await gift.click();
+      await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 19240');
+      await row.click();
 
       // löschen im Formular, ohne Rückfrage – mit Rückgängig (alles kommt wieder, auch die Zeiten)
       await pane.getByRole('button', { name: 'Ändern' }).click();
@@ -328,6 +338,14 @@ test.describe('Lokales (Nummern)', () => {
       const today = sheet.locator('tr.today td');
       await expect(today).toContainText('Ausschließlich Terminsprechstunde');
       await expect(today, 'Zusatz in eigener Zeile statt mit „·“').not.toContainText('·');
+      // Tage kurz (Mo, Di …), vorgelesen der ganze Name; zwei Zeiträume passen in eine Zeile
+      const mon = sheet.locator('.ct-hours tbody tr').first();
+      await expect(mon.locator('th .ct-day-long')).toBeHidden();
+      expect(await mon.locator('th').evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"Mo"');
+      await expect(mon.locator('th')).toHaveAttribute('aria-label', 'Montag');
+      const line = (await mon.locator('td .ct-nw').first().boundingBox())!;
+      expect((await mon.locator('td').boundingBox())!.height, '8:00–12:00 & 14:00–18:00 in einer Zeile').toBeLessThan(line.height * 1.6);
+      await expect(sheet.locator('.ct-num')).toHaveText('03322 0000000'); // Vorwahl abgesetzt
       const vp = page.viewportSize()!;
       for (const el of [sheet, sheet.getByRole('button', { name: 'Schließen' }), sheet.locator('.ct-hours')]) {
         const b = (await el.boundingBox())!;
@@ -431,7 +449,9 @@ test.describe('Lokales (Nummern)', () => {
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');
       await expect(page.getByRole('button', { name: 'Neu', exact: true })).toHaveCount(0); // ohne Eltern-PIN kein „Neu“
       await expect(page.getByRole('button', { name: 'Ändern' })).toHaveCount(0);
-      await expect(page.locator('div.ct-row', { hasText: 'Giftnotruf' })).toHaveCount(1); // ohne Details nicht antippbar
+      await expect(page.locator('div.ct-row', { hasText: 'Kinderarztpraxis' })).toHaveCount(1); // ohne Details nicht antippbar
+      await page.locator('.ct-row', { hasText: 'Giftnotruf' }).click(); // Notfall: Nummer steht in den Details
+      await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 19240');
     });
   });
 });

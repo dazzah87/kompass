@@ -1,4 +1,4 @@
-// Schutz gegen veraltete oder erfundene Angaben: Doku, Karte in CLAUDE.md und .env.example
+// Schutz gegen veraltete oder erfundene Angaben: Doku, Karte in CLAUDE.md (+ .claude/rules, Skill ship) und .env.example
 // muessen zum echten Code passen. Schlaegt fehl, sobald eine Datei, Route oder Variable nur behauptet wird.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,9 +7,25 @@ import { testApp } from './test-utils';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
-const DOCS = ['CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', ...readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
-const walk = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFileTypes: true })
-  .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') || e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : []));
+const CLAUDE_DIR = ['.claude/rules', '.claude/skills/ship'].flatMap((d) =>
+  readdirSync(join(ROOT, d))
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => `${d}/${f}`),
+);
+const DOCS = [
+  'CLAUDE.md',
+  ...CLAUDE_DIR,
+  'README.md',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  ...readdirSync(join(ROOT, 'docs'))
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => `docs/${f}`),
+];
+const walk = (dir: string): string[] =>
+  readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') || e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : [],
+  );
 const CODE = ['server', 'shared', 'src'].flatMap(walk).filter((f) => !f.endsWith('.test.ts'));
 
 /** `src/lib/{date,layout}.ts` -> beide Dateien; `server/sync/*` -> Ordner */
@@ -22,7 +38,9 @@ function expand(p: string): string[] {
 describe('Doku verweist nur auf echte Dateien', () => {
   for (const doc of DOCS) {
     it(doc, () => {
-      const paths = [...read(doc).matchAll(/`((?:src|server|shared|docs|scripts|\.github|\.claude)\/[^`\s<>()]*)`/g)].map((m) => m[1] ?? '');
+      const paths = [...read(doc).matchAll(/`((?:src|server|shared|docs|scripts|\.github|\.claude)\/[^`\s<>()]*)`/g)].map(
+        (m) => m[1] ?? '',
+      );
       const missing = paths.flatMap(expand).filter((p) => !existsSync(join(ROOT, p)));
       expect(missing, `${doc} nennt Dateien, die es nicht gibt`).toEqual([]);
     });
@@ -34,7 +52,10 @@ describe('Doku nennt nur echte npm-Befehle', () => {
   for (const doc of DOCS) {
     it(doc, () => {
       const named = [...read(doc).matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1] ?? '');
-      expect(named.filter((n) => !scripts.includes(n)), `${doc} nennt npm-Befehle, die es nicht gibt`).toEqual([]);
+      expect(
+        named.filter((n) => !scripts.includes(n)),
+        `${doc} nennt npm-Befehle, die es nicht gibt`,
+      ).toEqual([]);
     });
   }
 });
@@ -64,7 +85,9 @@ describe('.env.example passt zum Code', () => {
   const example = [...read('.env.example').matchAll(/^#?\s*([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1] ?? '');
   const code = CODE.map(read).join('\n');
   it('jede gelesene Variable ist in .env.example erklärt', () => {
-    const used = [...new Set([...code.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)/g)].map((m) => m[1] ?? ''))].filter((v) => v !== 'NODE_ENV');
+    const used = [...new Set([...code.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)/g)].map((m) => m[1] ?? ''))].filter(
+      (v) => v !== 'NODE_ENV',
+    );
     expect(used.filter((v) => !example.includes(v))).toEqual([]);
   });
   it('jede Variable in .env.example wird auch benutzt', () => {

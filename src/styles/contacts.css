@@ -43,10 +43,11 @@
 .ct-cats { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .ct-cats .chip-btn { height: 44px; display: inline-flex; align-items: center; gap: var(--space-xs); max-width: 100%; }
 .ct-count { font-variant-numeric: tabular-nums; font-weight: var(--fw-heavy); }
-/* Schnellfilter „Jetzt offen“: grüner Punkt, eingeschaltet grün hinterlegt */
+/* Schnellfilter „Jetzt offen“ als Schalter, nicht als Reiter: Umriss mit grünem Punkt; an grüner Rand, Haken, nur leicht getönt –
+   so ist neben dem gefüllten Reiter („Alle“) klar, dass beides gleichzeitig gilt (16.12.2026, Variante A) */
+.ct-cats .ct-open-chip { background: transparent; box-shadow: inset 0 0 0 2px var(--line-2); }
 .ct-open-chip .ct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-.ct-open-chip.on { background: var(--ok); color: var(--on-ok); }
-.ct-open-chip.on .ct-dot { background: currentColor; }
+.ct-cats .ct-open-chip.on { color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); background: var(--soft-2); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 /* Senkrechter Strich zwischen Schnellfilter und Reitern */
 .ct-cats-sep { flex: none; align-self: stretch; width: 2px; margin: var(--space-sm) var(--space-xs); border-radius: var(--radius-sm); background: var(--line-2); }
 .ct-search { display: flex; margin: 0 0 var(--space-sm); align-items: center; gap: var(--space-xs); padding-left: var(--space-md); background: var(--soft); border-radius: var(--radius-pill); color: var(--muted); }
@@ -106,6 +107,9 @@
   .contacts { padding-bottom: var(--fab-room); } /* letzte Zeile nicht unter dem Plus-Knopf */
   /* iPhone: Tagesspalte nur so breit wie nötig, damit die Zeiten daneben Platz haben */
   .ct-hours th { min-width: 0; padding-right: var(--space-md); }
+  /* iPhone: Tage kurz (Mo, Di …), damit „8:00–12:00 & 14:00–18:00“ in eine Zeile passt; der volle Name bleibt für Vorlesen */
+  .ct-hours th[data-short]::before { content: attr(data-short); }
+  .ct-day-long { display: none; }
 }
 /* Formular: Zeiten je Wochentag */
 .week-edit { display: flex; flex-direction: column; gap: var(--space-xs); align-items: flex-start; }

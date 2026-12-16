@@ -3,7 +3,8 @@
 import { Fragment } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { CONTACT_LABEL, detailName, emergencyGuide, websiteLabel, type Contact } from '../../../shared/contacts';
-import { DAY_LONG, dayIndex, fmtSlots, groupWeek, hasHours, weekdays } from '../../../shared/contactHours';
+import { formatPhone } from '../../../shared/phone';
+import { DAY_LONG, DAY_SHORT, dayIndex, fmtSlots, groupWeek, hasHours, weekdays } from '../../../shared/contactHours';
 
 /** „8:00–12:00 & 14:00–18:00 · nur Termin“: Zeiten bleiben je Zeitraum zusammen und dürfen nur am „&“ umbrechen; ein Zusatz („nur Termin“) steht direkt dahinter (ohne „·“, etwas leiser) */
 const Parts = ({ text }: { text: string }) => {
@@ -52,7 +53,10 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
                 className={d.i === today ? `today${d.shut ? ' shut' : ''}` : undefined}
                 aria-current={d.i === today ? 'date' : undefined}
               >
-                <th scope="row">{DAY_LONG[d.i]}</th>
+                {/* iPhone zeigt kurz „Mo“ (data-short, contacts.css), damit die Zeiten in eine Zeile passen; vorgelesen wird der ganze Name */}
+                <th scope="row" data-short={DAY_SHORT[d.i]} aria-label={DAY_LONG[d.i]}>
+                  <span className="ct-day-long">{DAY_LONG[d.i]}</span>
+                </th>
                 <td>
                   <Parts text={d.text || 'geschlossen'} />
                 </td>
@@ -127,7 +131,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         <div className="ct-side">
           <section className="ct-box">
             <h4>Telefon</h4>
-            <p className="ct-num">{c.phone}</p>
+            <p className="ct-num">{formatPhone(c.phone)}</p>
           </section>
           {c.address && (
             <section className="ct-box">

@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ ohne Zufallstreffer:** Allerweltswörter zählen nicht mehr (fest: Länder, Gesetz, Deutschland, Sicherheit …; dazu jedes Wort, das in vielen aktuellen Meldungen steht), und hat ein Beitrag 6 oder mehr Stichwörter gesammelt, müssen drei passen. Vorher brachte eine Gesundheits-Reportage Meldungen über Kiew, Patriot-Raketen und Vergesellschaftungen.
 - **Musik: „Kurz gemeldet“ nach dem ersten Protokoll nachgeschärft:** Ein Beitrag sammelt seine Stichwörter, solange er läuft (bis zu 8, Thema aus den letzten 20 statt 15 Sekunden) – vorher zerfiel ein dreiminütiger Beitrag in viele Einzelthemen mit je drei Wörtern, die keine Meldung trafen. Abkürzungen wie ETF, SPD oder AfD zählen jetzt als Stichwort.
 - **Musik: „Kurz gemeldet“:** „Kompass sucht die Meldung dazu …“ steht auf einer Höhe mit dem roten „Live“.
 - **Musik: „Kurz gemeldet“ findet mehr:** Die Suche bei tagesschau verlangt nicht mehr alle drei gehörten Stichworte zugleich, sondern je zwei – ein falsch verstandenes Wort verhindert so nicht mehr jeden Treffer. Was gehört, gefunden oder knapp verfehlt wurde, steht zum Nachschärfen im Server-Protokoll (`docs/HOME.md`).

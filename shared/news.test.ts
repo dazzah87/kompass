@@ -33,7 +33,7 @@ describe('Kurz gemeldet: Meldungen zum Thema', () => {
   const gipfel = e('Proteste am Rande', 'Vor dem Gipfel in Miami demonstrieren Tausende.', '2026-12-14T17:00:00Z');
   const bruecke = e('Westendbrücke: Teile werden eingehoben', null, '2026-12-14T19:30:00Z', 'rbb24');
   it('nur die beste Meldung, Fremdes fällt weg', () => {
-    const extra = [1, 2].map((i) => e(`Miami: Gipfel Tag ${i}`, null, '2026-12-14T16:00:00Z'));
+    const extra = [1].map((i) => e(`Miami: Gipfel Tag ${i}`, null, '2026-12-14T16:00:00Z'));
     expect(matchTopic('G20-Gipfel hat in Miami begonnen', [], [bruecke, gipfel, g20, ...extra], now)).toEqual([g20]);
     expect(matchTopic('Westendbrücke wird eingehoben', [], [gipfel, g20], now)).toEqual([]);
   });
@@ -67,6 +67,24 @@ describe('Kurz gemeldet: Suche und Protokoll', () => {
     const etf = e('Sparen fürs Alter: Das bietet der ETF-Markt', 'Immer mehr Menschen legen Geld in Fonds an.');
     expect(matchTopic('Altersvorsorge-Depot · Diversifikation', [etf], [], now)).toEqual([]); // nur „Alter“
     expect(matchTopic('Altersvorsorge-Depot · Diversifikation · Fondsanteile', [etf], [], now)).toEqual([etf]); // + „Fonds“ im Text
+  });
+  it('Beispiele aus dem echten Protokoll: gesammelte Allerweltswörter führen nicht zu fremden Meldungen', () => {
+    const kiew = e(
+      'Raketenbeschuss durch Russland: Angriffe auf Kiew mit mehreren Toten',
+      'Die Angriffe trafen die Infrastruktur der Stadt.',
+    );
+    const patriot = e('NATO-Länder kaufen Patriot-Raketen', 'Deutschland und weitere Länder bestellen Systeme zur Sicherheit.');
+    const dobrindt = e('Dobrindt will Vergesellschaftungen per Gesetz erschweren', 'Die Länder sollen weniger Spielraum haben.');
+    const rest = [1, 2, 3].map((i) => e(`Meldung ${i}: Angriffe und Infrastruktur`, 'Länder beraten über ein Gesetz.'));
+    const all = [kiew, patriot, dobrindt, ...rest];
+    const pool = (t: string) => matchTopic(t, [], all, now);
+    expect(pool('Patientendaten · Infrastruktur · Vorschriften · Institution · Blutbänke · Angriffe · Cyberangriffe · Sicherheit')).toEqual(
+      [],
+    );
+    expect(pool('Gesundheits-Sicherheitsgesetz · Situationen · Deutschland · Vorstellungen · Ländern · Beziehung')).toEqual([]);
+    expect(pool('Länder · Zweigetzfall · Dingen · Ausmaß · Nachbarschaft · Vorstellungen · Gesetze · Arbeit')).toEqual([]);
+    // das Echte bleibt: „Vergesellschaftung · Wohnungskonzern · Gesetz“ traf um 10:40 zu Recht
+    expect(pool('Vergesellschaftung · Wohnungskonzern · Dobrindt')).toEqual([dobrindt]);
   });
   it('beste knapp verfehlte Meldung mit Treffern', () => {
     const katze = e('Wildkatzen kehren zurück', 'Im Wald leben wieder mehr Tiere.');

@@ -15,7 +15,11 @@ const PLAIN = new Set(
     'unterdessen außerdem zudem demnach allerdings insgesamt rund etwa knapp fast hier seit laut bislang trotz zunächst ' +
     'schließlich gleichzeitig inzwischen derweil dagegen deshalb daher also zwar dort dazu genau gerade natürlich vielleicht ' +
     // allgemeine Hauptwörter, die zu fast jeder Meldung passen
-    'mittlerweile möglichkeit möglichkeiten problem probleme thema themen sache sachen dinge ding art weise welt land leben haus kultur'
+    'mittlerweile möglichkeit möglichkeiten problem probleme thema themen sache sachen dinge ding dingen art weise welt land leben haus kultur ' +
+    // aus dem Server-Protokoll: führten zu fremden Meldungen
+    'deutschland länder ländern gesetz gesetze arbeit tages situation situationen vorstellung vorstellungen ausmaß ansicht ' +
+    'entscheidung herausforderung herausforderungen fragestellung fragestellungen vergleich richtung namen partner politik ' +
+    'unternehmen sicherheit beziehung wahrnehmung einzelnen gesamt'
   ).split(' '),
 );
 

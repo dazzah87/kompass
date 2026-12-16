@@ -25,7 +25,7 @@ export function ContactSearch({ query, onQuery }: { query: string; onQuery: (q: 
   return (
     <label className="ct-search">
       <Search size={20} aria-hidden />
-      <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Suchen …" aria-label="Nummern durchsuchen" enterKeyHint="search" autoComplete="off" />
+      <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Suchen …" aria-label="Lokales durchsuchen" enterKeyHint="search" autoComplete="off" />
       {query && <button type="button" className="icon-btn" onClick={() => onQuery('')} aria-label="Suche leeren"><X size={20} /></button>}
     </label>
   );

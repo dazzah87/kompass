@@ -370,9 +370,9 @@ test.describe('App', () => {
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('group', { name: 'Mehr' });
-    await expect(menu.getByRole('button')).toHaveText([/Urlaub/, /Nummern/, /Einstellungen/]);
+    await expect(menu.getByRole('button')).toHaveText([/Urlaub/, /Lokales/, /Einstellungen/]);
     await page.screenshot({ path: 'test-results/iphone-mehr.png' });
-    await menu.getByRole('button', { name: /Nummern/ }).click();
+    await menu.getByRole('button', { name: /Lokales/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);
     await expect(nav.getByRole('button', { name: 'Mehr' })).toHaveClass(/active/);
     // Einkaufsliste

@@ -39,7 +39,7 @@ test.describe('Bedienung im Alltag', () => {
       for (const [i, area] of [
         [0, 'Kalender'],
         [1, 'Listen'],
-        [2, 'Nummern'],
+        [2, 'Lokales'],
         [3, 'Aufgaben'],
       ] as const) {
         expect(await icon(items.nth(i))).toBe(await nav(area));

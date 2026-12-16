@@ -28,7 +28,7 @@ const ADV_KEY = 'pk.advanced'; // Schalter „Erweitert“ (je Geraet)
  *  - alle: Anzeige (oben alle Hinweise), Konto (nur, was mich selbst betrifft)
  *  - Eltern: Aufgaben, Familie (inkl. Familienname), Funktionen (an/aus, Wetter), Kalender, Kinder („Mein Tag“, Belohnungen, Wand-iPad/PIN, Stundenpläne)
  *  - Verwalter mit Schalter „Erweitert“ (anfangs aus, je Geraet gemerkt): Verwaltung (Zustand, Logins, API-Schluessel, Daten & Sicherung)
- *  Wichtige Nummern werden direkt unter „Nummern“ gepflegt (kein eigener Reiter).
+ *  Wichtige Nummern werden direkt unter „Lokales“ gepflegt (kein eigener Reiter).
  * Geoeffnet wird der zuletzt benutzte Reiter, sonst der erste sichtbare.
  */
 export function SettingsView() {

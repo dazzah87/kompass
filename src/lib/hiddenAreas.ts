@@ -9,7 +9,7 @@ export const HINT_DAYS = 14;
 export const AREA_TITLE: Record<AutoFeature, string> = {
   shopping: 'Einkaufsliste',
   school: 'Stundenplan',
-  contacts: 'Wichtige Nummern',
+  contacts: 'Lokales',
   vacation: 'Urlaubsansicht',
 };
 

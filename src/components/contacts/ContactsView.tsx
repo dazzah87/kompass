@@ -1,4 +1,4 @@
-// Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
+// Lokal (Nummern in der Nähe), auch bei vielen Einträgen: oben Notfall als schmale Leiste (immer sichtbar), darunter Reiter je Kategorie
 // (Gesundheit, Schule & Kita, Ämter, Weitere, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
 // den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
@@ -17,10 +17,7 @@ import { ContactCats, ContactSearch } from './ContactFilters';
 import { ContactForm } from './ContactForm';
 import { ContactRow } from './ContactRow';
 import { GlyphIcon, GlyphTile } from './Glyph';
-import { EmergencyCard, EmergencyStrip } from './Emergency';
-
-/** Vorschau: zwei Layouts zum Vergleichen (localStorage „kompass.ctLayout“ = a|b), fällt nach der Wahl weg */
-const LAYOUT = (() => { try { return localStorage.getItem('kompass.ctLayout') === 'b' ? 'b' : 'a'; } catch { return 'a'; } })();
+import { EmergencyStrip } from './Emergency';
 
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
@@ -74,7 +71,7 @@ export function ContactsView() {
   );
   if (contacts.isPending) return <div className="empty">Lade …</div>;
   return (
-    <div className={`contacts lay-${LAYOUT}`}>
+    <div className="contacts">
       {!list.length && (
         <div className="card contacts-empty">
           <p className="empty">Noch keine Nummern eingetragen.</p>
@@ -104,12 +101,12 @@ export function ContactsView() {
           )}
         </div>
       )}
-      {LAYOUT === 'b' && page.sos.length > 0 && <EmergencyStrip sos={page.sos} selected={wide ? shown?.id : undefined} onOpen={open} />}
+      {page.sos.length > 0 && <EmergencyStrip sos={page.sos} selected={wide ? shown?.id : undefined} canEdit={canManage} onOpen={open} />}
       {list.length > 0 && (
         <>
-          {LAYOUT === 'a' && <ContactCats page={page} onCat={pickCat} />}
+          <ContactCats page={page} onCat={pickCat} />
           <div className="ct-split">
-            <nav className="ct-list" aria-label="Lokal">
+            <nav className="ct-list" aria-label="Lokales">
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
@@ -123,7 +120,6 @@ export function ContactsView() {
                 </section>
               ))}
               {!page.groups.length && <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', canManage)}</p>}
-              {LAYOUT === 'a' && page.sos.length > 0 && <EmergencyCard sos={page.sos} selected={wide ? shown?.id : undefined} onOpen={open} />}
             </nav>
             {wide && (
               <div className="ct-pane">

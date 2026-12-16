@@ -16,7 +16,7 @@ const TITLE: Record<NavFeature, string> = {
   chores: 'Aufgaben',
   lists: 'Listen',
   vacation: 'Urlaubsansicht',
-  contacts: 'Wichtige Nummern',
+  contacts: 'Lokales',
   home: 'Musik',
 };
 

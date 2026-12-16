@@ -22,7 +22,7 @@ export const NAV_ENTRY: Record<NavFeature, NavItem> = {
   chores: { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
   lists: { v: 'lists', label: 'Listen', icon: ClipboardList },
   vacation: { v: 'vacation', label: 'Urlaub', icon: Plane },
-  contacts: { v: 'contacts', label: 'Lokal', icon: MapPin },
+  contacts: { v: 'contacts', label: 'Lokales', icon: MapPin },
   home: { v: 'home', label: 'Musik', icon: Music },
 };
 

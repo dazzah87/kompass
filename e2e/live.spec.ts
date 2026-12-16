@@ -26,9 +26,9 @@ test.describe('Live-Abgleich', () => {
       await expect(page.getByText('Live-Termin').first()).toBeVisible();
       // Einstellung (Thema „settings“) ⇒ Leiste bekommt „Nummern“
       const nav = page.locator('nav');
-      await expect(nav.getByRole('button', { name: 'Nummern' })).toHaveCount(0);
+      await expect(nav.getByRole('button', { name: 'Lokales' })).toHaveCount(0);
       await send('/settings', 'PUT', { features: { contacts: true } });
-      await expect(nav.getByRole('button', { name: 'Nummern' })).toBeVisible();
+      await expect(nav.getByRole('button', { name: 'Lokales' })).toBeVisible();
 
       // Aufgabe (Thema „todos“) ⇒ Aufgaben-Spalte; Person (Thema „members“) ⇒ Spaltenkopf
       await nav.getByRole('button', { name: 'Aufgaben' }).click();

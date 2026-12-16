@@ -1,41 +1,24 @@
-/* Lokal (früher „Nummern“): zwei Layouts zum Vergleichen – A: ruhige Liste, Notfall als Kasten darunter; B: Notfall-Leiste oben, Einträge als Kacheln zu zweit */
-.contacts:is(.lay-a, .lay-b) { gap: var(--space-md); }
-.contacts:is(.lay-a, .lay-b) .ct-status { padding: 0; background: none; font-weight: var(--fw-semibold); }
-.contacts:is(.lay-a, .lay-b) .ct-group h3 { margin: var(--space-md) var(--space-sm) var(--space-xs); font-size: var(--fs-sm); color: var(--muted); letter-spacing: var(--ls-caps); text-transform: uppercase; }
-.contacts:is(.lay-a, .lay-b) .ct-group:first-of-type h3 { margin-top: var(--space-xs); }
-.contacts:is(.lay-a, .lay-b) .ct-group h3 .ct-tile { --s: 24px; }
-.contacts:is(.lay-a, .lay-b) .ct-list { padding: var(--space-xs) var(--space-sm) var(--space-sm); }
-
-/* A: Zeilen ohne Einrückung, dünne Trennlinien, Stand rechts als Punkt + Text */
-.lay-a .ct-cats .chip-btn { padding: 0 var(--space-md); }
-.lay-a .ct-list .ct-row { min-height: 48px; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); }
-.lay-a .ct-rows > .ct-row + .ct-row { box-shadow: 0 -1px 0 var(--line-2); border-radius: 0; }
-.lay-a .ct-rows > .ct-row.sel { box-shadow: none; border-radius: var(--radius-sm); }
-.lay-a .ct-list .ct-main { flex-wrap: nowrap; }
-.lay-a .ct-list .ct-main b { font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct-sos-card { margin-top: var(--space-md); padding: var(--space-xs) 0 0; border-top: 1px solid var(--line-2); }
-.ct-sos-card h3 { margin: var(--space-sm) var(--space-sm) var(--space-xs); font-size: var(--fs-sm); color: var(--muted); letter-spacing: var(--ls-caps); text-transform: uppercase; }
-.ct-sos-line { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-sm); color: inherit; font: inherit; text-align: left; }
-.ct-sos-line:disabled { opacity: 1; cursor: default; }
-.ct-sos-line.sel { background: var(--app); }
-.ct-sos-emoji { width: 24px; flex: none; text-align: center; }
-.ct-sos-line .ct-sos-name { flex: 1; min-width: 0; color: var(--muted); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct-sos-num { flex: none; font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
-
-/* B: Notfall-Leiste oben (umbrechen statt schieben), darunter Kacheln: Name oben, Stand darunter */
-.ct-sos-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--space-xs); }
-.ct-sos-pill { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-xs); min-width: 0; min-height: 52px; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-lg); background: var(--soft); color: inherit; font: inherit; text-align: left; }
-.ct-sos-pill .ct-sos-name { grid-column: 1 / -1; }
+/* Lokales (früher „Nummern“): Notfall als eine schmale Zeile oben, darunter Reiter und eine ruhige Liste – Zeilen ohne Einrückung,
+   dünne Trennlinien, Stand rechts als Punkt + Text (ohne Plakette), Kategorien als kleine Überschrift */
+.contacts { gap: var(--space-md); }
+.contacts .ct-status { padding: 0; background: none; font-weight: var(--fw-semibold); }
+.contacts .ct-group h3 { margin: var(--space-md) var(--space-sm) var(--space-xs); font-size: var(--fs-sm); color: var(--muted); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.contacts .ct-group:first-of-type h3 { margin-top: var(--space-xs); }
+.contacts .ct-group h3 .ct-tile { --s: 24px; }
+.contacts .ct-cats .chip-btn { padding: 0 var(--space-md); }
+.contacts .ct-list .ct-row { min-height: 48px; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); }
+.ct-rows > .ct-row + .ct-row { box-shadow: 0 -1px 0 var(--line-2); border-radius: 0; }
+.ct-rows > .ct-row.sel { box-shadow: none; border-radius: var(--radius-sm); }
+.contacts .ct-list .ct-main { flex-wrap: nowrap; }
+.contacts .ct-list .ct-main b { font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Notfall: eine schmale Zeile kleiner Pillen (Emoji + Nummer), umbrechen statt abschneiden */
+.ct-sos-strip { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.ct-sos-pill { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--soft); color: inherit; font: inherit; white-space: nowrap; }
+.ct-sos-pill { background: color-mix(in srgb, #c8463a 12%, var(--app)); } /* leicht rot getönt: unterscheidet sich von den Reitern */
 .ct-sos-pill:disabled { opacity: 1; cursor: default; }
-.ct-sos-pill b { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
-.ct-sos-pill .ct-sos-name { min-width: 0; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-sos-pill b { font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
 .ct-sos-pill.sel { box-shadow: inset 0 0 0 2px var(--primary); }
-.lay-b .ct-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-xs); }
-.lay-b .ct-list .ct-row { position: relative; align-items: flex-start; min-height: 68px; padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md); background: var(--app); border-radius: var(--radius-md); }
-.lay-b .ct-list .ct-main { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: var(--space-hair); }
-.lay-b .ct-list .ct-main b { flex: none; font-size: var(--fs-md); font-weight: var(--fw-semibold); overflow-wrap: anywhere; hyphens: auto; }
-.lay-b .ct-list .ct-status { font-size: var(--fs-sm); }
-.lay-b .ct-list .ct-row-num { margin-left: 0; font-size: var(--fs-sm); }
-.lay-b .ct-list .ct-chev { position: absolute; top: var(--space-sm); right: var(--space-xs); width: 16px; height: 16px; }
-.lay-b .ct-row.sel { box-shadow: inset 0 0 0 2px var(--primary); }
-@media (max-width: 760px) { .contacts:is(.lay-a, .lay-b) { padding-bottom: 76px; } /* Platz unter dem Plus-Knopf */ }
+/* Liste flach auf dem Hintergrund (ohne grauen Kasten): mehr Platz, weniger Rahmen */
+.contacts .ct-list { background: none; padding: 0; }
+.contacts .ct-list .ct-row.sel { background: var(--soft); box-shadow: none; }
+@media (max-width: 760px) { .contacts { padding-bottom: 76px; } /* Platz unter dem Plus-Knopf */ }

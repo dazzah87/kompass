@@ -39,13 +39,13 @@ zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand: „
 gestört“ (neuer Versuch nach 0,5 bis 30 Minuten, Meldung im Log höchstens einmal je Stunde) oder „Mithören aus“ (nicht
 eingerichtet – `kompass-update`); ohne Mithören kommt nichts Neues dazu. Eingerichtet wird es von `kompass-update`
 (`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit festem Prüfwert, nach `.whisper/`,
-0,5–3 GB).
+0,5–1,6 GB).
 
 **Welches Modell:** Beim Einrichten misst `scripts/whisper.sh`, welches Modell der Rechner in Echtzeit schafft, und nimmt
-das genaueste: „large-v3“, sonst „large-v3-turbo“, sonst „medium“, sonst „small“ (Probe: 10 s Ton in höchstens 6 s
-erkennen, zwei Prozessorkerne). Die gemessenen Zeiten stehen in der Ausgabe von `kompass-update` („Probe large: … s“),
+das genaueste: „large-v3-turbo“, sonst „medium“, sonst „small“ (Probe: 10 s Ton in höchstens 6 s
+erkennen, zwei Prozessorkerne). Die gemessenen Zeiten stehen in der Ausgabe von `kompass-update` („Probe turbo: … s“),
 das gewählte Modell in `.whisper/stand`. Neu messen: `sudo rm /opt/kompass/.whisper/stand`, dann `kompass-update`.
-Fest wählen: `WHISPER_MODEL=turbo` (bzw. `small`, `medium`, `large`) beim Aufruf von `scripts/whisper.sh`.
+Fest wählen: `WHISPER_MODEL=turbo` (bzw. `small`, `medium`) beim Aufruf von `scripts/whisper.sh`.
 
 Zu jedem Thema sucht der Kompass-Rechner bei der öffentlichen tagesschau-Schnittstelle (`tagesschau.de/api2u`,
 [Beschreibung](https://github.com/bundesAPI/tagesschau-api)) nach den bis zu drei längsten Stichwörtern und gleicht mit den

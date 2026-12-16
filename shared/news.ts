@@ -89,16 +89,22 @@ export function meets(a: string, b: string): boolean {
  *  erst ab 6 Buchstaben, sonst passt fast alles */
 const within = (word: string, heard: string) => heard.length >= 6 && word.includes(heard);
 
-/** Punkte: Treffer in der Überschrift zählt doppelt; dazu, wie viele verschiedene Stichworte vorkommen */
+/** Punkte: Treffer in der Überschrift zählt doppelt; dazu, wie viele verschiedene Stichworte vorkommen. Jedes Wort der
+ *  Meldung zählt nur einmal („Koalitionsverhandlungen“ und „Koalitionsausschuss“ treffen beide „Koalition“ – ein Treffer) */
 export function score(topic: string[], e: NewsEntry): { points: number; hits: number } {
   const title = stems(e.title);
   const text = e.text ? stems(e.text) : [];
-  const has = (words: string[], t: string) => words.some((w) => meets(w, t) || within(w, t));
+  const used = new Set<string>();
+  const take = (words: string[], t: string) => {
+    const w = words.find((x) => !used.has(x) && (meets(x, t) || within(x, t)));
+    if (w) used.add(w);
+    return !!w;
+  };
   let points = 0;
   let hits = 0;
   for (const t of topic) {
-    if (has(title, t)) points += 2;
-    else if (has(text, t)) points += 1;
+    if (take(title, t)) points += 2;
+    else if (take(text, t)) points += 1;
     else continue;
     hits++;
   }
@@ -126,12 +132,15 @@ export function matchTopic(
 ): NewsEntry[] {
   // Allerweltswörter zählen nicht: was in vielen der allgemeinen Meldungen vorkommt (Länder, Gesetz, Angriffe …),
   // sagt nichts über den Beitrag. Gezählt nur in den allgemeinen Listen – Suchtreffer enthalten das Wort ja immer.
-  const generic = Math.max(GENERIC, others.length / 12);
-  const count = new Map(stems(topic).map((w) => [w, others.filter((e) => score([w], e).hits).length]));
+  // dieselbe Meldung steht oft in mehreren Listen (rbb24, tagesschau …) – sie zählt nur einmal
+  const uniq = [...new Map(others.map((e) => [newsKey(e), e])).values()];
+  const generic = Math.max(GENERIC, uniq.length / 12);
+  const count = new Map(stems(topic).map((w) => [w, uniq.filter((e) => score([w], e).hits).length]));
   const words = [...count.keys()].filter((w) => count.get(w)! < generic);
   if (words.length < 2) return [];
   // Mindestens ein Treffer muss etwas Besonderes sein (steht in höchstens 2 allgemeinen Meldungen, z. B. ein Name):
-  // „AfD · Landesregierung · Fraktion“ passen sonst zu jeder Landtagsmeldung
+  // „AfD · Landesregierung · Fraktion“ passen sonst zu jeder Landtagsmeldung. Passen zwei Stichwörter mehr als nötig,
+  // reicht das auch (das große Thema des Tages steht in vielen Meldungen, z. B. „Medienstaatsverträge · Sachsen-Anhalt …“)
   const special = (e: NewsEntry) => words.some((w) => count.get(w)! <= RARE && score([w], e).hits);
   // Ein Beitrag sammelt bis zu 8 Wörter; je mehr Wörter, desto eher passen zwei zufällig ⇒ ab 6 Wörtern drei nötig
   const need = words.length >= 6 ? 3 : 2;
@@ -139,7 +148,7 @@ export function matchTopic(
   return [...found, ...others]
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
     .map((e) => ({ e, s: score(words, e) }))
-    .filter(({ e, s }) => s.hits >= need && s.points >= need + 1 && special(e)) // davon mindestens eins in der Überschrift
+    .filter(({ e, s }) => s.hits >= need && s.points >= need + 1 && (special(e) || s.hits >= need + 2)) // davon mindestens eins in der Überschrift
     .sort((a, b) => b.s.points - a.s.points || time(b.e) - time(a.e))
     .filter(({ e }) => {
       const k = newsKey(e);

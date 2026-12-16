@@ -8,6 +8,7 @@ import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
 const LOGOS = 'public/senderlogos'; // nur lokal für Bilder, nicht im Repo
+const LONG = 'Ein sehr langer Liedtitel, der auf jeden Fall zwei Zeilen braucht'; // bricht unter dem Logo um
 
 async function simulate(page: Page) {
   await page.route(/dispatcher\.rndfnk\.com|streamabc\.net|stream\.rs2\.de/, (r) => r.abort());
@@ -112,19 +113,24 @@ test.describe('Home', () => {
     });
     const sound = () => page.evaluate(() => (window as unknown as { audio: HTMLMediaElement }).audio.dispatchEvent(new Event('playing')));
     await page.route('**/api/home/onair/*', (r) =>
-      r.fulfill({ json: r.request().url().endsWith('/eins') ? { artist: 'Band', title: 'Lied' } : { artist: null, title: null } }),
+      r.fulfill({ json: r.request().url().endsWith('/eins') ? { artist: 'Band', title: LONG } : { artist: null, title: null } }),
     );
     await page.setViewportSize(IPAD);
     await page.goto('/#/home');
     const music = page.getByRole('region', { name: 'Läuft gerade' });
     await page.getByRole('button', { name: 'radioeins' }).click();
     await expect(music.locator('.home-now-txt')).toContainText('Verbinde …'); // noch kein Ton
+    const logoTop = async () => (await music.locator('.stage-art').boundingBox())?.y;
+    const top = await logoTop();
     await sound();
-    await expect(music.locator('.home-onair')).toHaveText('Band – Lied');
+    await expect(music.locator('.home-onair')).toHaveText(`Band – ${LONG}`);
+    expect((await music.locator('.home-onair').boundingBox())!.height).toBeGreaterThan(30); // wirklich zwei Zeilen
+    expect(await logoTop()).toBe(top); // Logo springt nicht, wenn die Zeile umbricht
     await music.getByRole('button', { name: 'Nächster Sender' }).click(); // JAM FM sagt nichts ⇒ „Läuft“
     await sound();
     await expect(music.locator('.home-onair')).toHaveCount(0);
     await expect(music.locator('.home-now-txt')).toContainText('Läuft');
+    expect(await logoTop()).toBe(top);
   });
 
   test('AirPlay: Knopf nur in Safari, öffnet die Apple-Auswahl', { tag: '@safari' }, async ({ page }) => {

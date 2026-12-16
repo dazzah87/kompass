@@ -26,6 +26,8 @@
 .home-now-txt .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Interpret – Titel bzw. Interpret · Album, höchstens zwei Zeilen */
 .home-onair { font-size: var(--fs-md); font-weight: var(--fw-semibold); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Zeile unter dem Titel hat immer Platz für zwei Zeilen – sonst springt das Logo, wenn der Text umbricht (Inhalt steht mittig) */
+.home-now-txt > :last-child { line-height: var(--lh-snug); min-height: calc(2 * var(--lh-snug) * var(--fs-md)); }
 .btn.home-airplay-on { color: var(--accent); }
 .home-vol-hint { margin: 0; font-size: var(--fs-sm); text-align: center; }
 

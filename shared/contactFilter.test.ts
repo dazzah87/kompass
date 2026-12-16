@@ -84,12 +84,13 @@ describe('Schnellfilter „Jetzt offen“', () => {
   const tue10 = new Date(2026, 11, 15, 10, 0);
   it('zählt und zeigt nur, was jetzt offen hat – Notfall bleibt', () => {
     const p = contactPage(list, 'all', '', tue10, true);
-    expect(p.openNow).toBe(2);
+    expect(p.openNow).toBe(3); // wie die Liste: Notruf zählt mit
     expect(p.groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Hausarzt', 'Kita', 'Polizei']); // Notruf bleibt
   });
   it('aus ⇒ alle; Samstag ⇒ nichts offen', () => {
     expect(contactPage(list, 'all', '', tue10).groups.flatMap(([, l]) => l)).toHaveLength(5);
     expect(contactPage(list, 'all', '', new Date(2026, 11, 19, 10), true).groups.map(([k]) => k)).toEqual(['emergency']);
+    expect(contactPage(list, 'all', '', new Date(2026, 11, 19, 10)).openNow).toBe(1); // nur der Notruf
   });
   it('mit Reiter kombinierbar', () => {
     expect(contactPage(list, 'school', '', tue10, true).groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Kita']);

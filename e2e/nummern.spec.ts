@@ -275,6 +275,8 @@ test.describe('Lokales (Nummern)', () => {
       await expect(row).toBeVisible();
       await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(0);
       await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notrufe bleiben bei „Jetzt offen“
+      // die Zahl am Filter passt zur Liste (Notrufe zählen mit)
+      await expect(openChip.locator('.ct-count')).toHaveText(String(await page.locator('.ct-list .ct-row').count()));
       await page.screenshot({ path: 'test-results/nummern-jetzt-offen-iphone.png' });
       await openChip.click();
       await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(1);

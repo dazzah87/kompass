@@ -105,3 +105,21 @@ export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[
     .slice(0, MAX_ITEMS)
     .map(({ e }) => e);
 }
+
+/** Fürs Server-Protokoll: die beste Meldung, die (noch) nicht passt – zeigt, woran ein Treffer scheiterte */
+export function nearest(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()) {
+  const words = stems(topic);
+  const best = [...found, ...others]
+    .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
+    .map((e) => ({ title: e.title, ...score(words, e) }))
+    .sort((a, b) => b.points - a.points)[0];
+  return best && best.points > 0 ? best : null;
+}
+
+/** Suchanfragen: je zwei Stichwörter zusammen (die Suche verlangt alle Wörter – ein falsch verstandenes verhindert sonst jeden Treffer) */
+export function searchPairs(topic: string): string[][] {
+  const w = searchWords(topic);
+  const out: string[][] = [];
+  for (let i = 0; i < w.length; i++) for (let j = i + 1; j < w.length; j++) out.push([w[i]!, w[j]!]);
+  return out.length ? out : w.map((x) => [x]);
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasNews, matchTopic, searchWords, stems, type NewsEntry } from './news';
+import { hasNews, matchTopic, nearest, searchPairs, searchWords, stems, type NewsEntry } from './news';
 
 const now = Date.parse('2026-12-14T20:00:00Z');
 const e = (title: string, text: string | null = null, at = '2026-12-14T19:00:00Z', source = 'tagesschau'): NewsEntry => ({
@@ -48,5 +48,22 @@ describe('Kurz gemeldet: Meldungen zum Thema', () => {
   it('doppelte und über 48 h alte Meldungen fallen weg', () => {
     const old = e('G20 in Miami: Vorbereitung', null, '2026-12-10T12:00:00Z');
     expect(matchTopic('G20-Gipfel in Miami', [g20], [{ ...g20, source: 'rbb24' }, old], now)).toEqual([g20]);
+  });
+});
+
+describe('Kurz gemeldet: Suche und Protokoll', () => {
+  it('Suche je zwei Stichwörter, damit ein falsch verstandenes Wort nicht alles verhindert', () => {
+    expect(searchPairs('Wildkatzen · Armbrotztusche · Totholzstab')).toEqual([
+      ['Armbrotztusche', 'Totholzstab'],
+      ['Armbrotztusche', 'Wildkatzen'],
+      ['Totholzstab', 'Wildkatzen'],
+    ]);
+    expect(searchPairs('Neuverschuldung')).toEqual([['Neuverschuldung']]);
+    expect(searchPairs('und · der')).toEqual([]);
+  });
+  it('beste knapp verfehlte Meldung mit Treffern', () => {
+    const katze = e('Wildkatzen kehren zurück', 'Im Wald leben wieder mehr Tiere.');
+    expect(nearest('Wildkatzen · Haushalt', [], [katze], now)).toEqual({ title: katze.title, points: 2, hits: 1 });
+    expect(nearest('Brücke · Haushalt', [], [katze], now)).toBeNull();
   });
 });

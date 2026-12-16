@@ -24,6 +24,8 @@ const PLAIN = new Set(
     'grad temperatur temperaturen tiefstemperaturen höchstwerte tiefstwerte wolken regen schnee sonne wind glätte nebel ' +
     'straße spur sperrung baustelle stau fahrbahn vorsicht fahrzeug norden süden osten westen werte blick ' +
     'montag dienstag mittwoch donnerstag freitag samstag sonntag zurzeit beginn umstände ' +
+    'januar februar märz april mai juni juli august september oktober november dezember ' +
+    'punkt bereich organisation zweifelsfall geschichte qualität info-radio ' +
     // Sendungs-Wörter
     'hauptstadtstudio ard-hauptstadtstudio korrespondent korrespondentin redaktion reporter reporterin'
   ).split(' '),

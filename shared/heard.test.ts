@@ -18,6 +18,8 @@ describe('Mithören: Thema aus gehörtem Text', () => {
     // Wetter und Verkehr haben keine Meldung (Protokoll 16.12.: „Grad · Tiefstemperaturen“ vermischte den nächsten Beitrag)
     expect(heardTopic('Heute bis 5 Grad, Tiefstemperaturen um null. Auf der Straße Glätte, Sperrung auf der Spur.')).toBeNull();
     expect(heardTopic('Im Norden Werte um null, im Süden mild. Am Donnerstag Vorsicht vor Glätte.')).toBeNull();
+    // Protokoll 16.12. abends: Monate und Allerweltswörter vermischten sonst Beiträge
+    expect(heardTopic('Im Januar ist das im Zweifelsfall ein Punkt für die Organisation, hier im Info-Radio.')).toBeNull();
   });
 
   it('Zwei-Buchstaben-Kürzel (EU, US) gehören nicht ins Thema – beim Sammeln standen sie sonst doppelt darin', () => {

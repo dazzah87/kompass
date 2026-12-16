@@ -6,6 +6,12 @@ const DEBT = 'Die Neuverschuldung in Brandenburg ist zu hoch, sagt der Rechnungs
 /** Was Kompass gerade „hört“ (server/home/listen.ts) */
 const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null }));
 vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
+/** Sinn-Vergleich (server/home/sense.ts): aus, außer ein Test schaltet ihn ein und gibt die Fingerabdrücke vor */
+const brain = vi.hoisted(() => ({ on: false, vec: (_t: string): number[] | null => null }));
+vi.mock('./sense.ts', () => ({
+  senseUsable: () => brain.on,
+  senseVectors: vi.fn(async (texts: string[]) => texts.map((t) => brain.vec(t))),
+}));
 const { newsFor, resetNews } = await import('./news.ts');
 const { parseRss, parseTagesschau } = await import('./newsSources.ts');
 
@@ -18,6 +24,7 @@ afterEach(() => {
   ear.live = true;
   ear.state = 'live';
   ear.text = G20;
+  brain.on = false;
 });
 
 const rss = (items: string) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>${items}</channel></rss>`;
@@ -202,6 +209,26 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       ['G20-Treffen in Miami eröffnet'],
       ['Rechnungshof: Land plant Kredite'],
     ]);
+  });
+  it('Sinn-Vergleich eingerichtet: entscheidet nach dem Sinn (auch ohne gemeinsames Wort), Protokoll mit den Werten', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    // das Gehörte passt dem Sinn nach zur Westendbrücke, obwohl kein Stichwort übereinstimmt
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    const res = await newsFor(info, net(), now);
+    expect(res.entries[0]!.items.map((n) => n.title)).toEqual(['Westendbrücke: Teile werden eingehoben']);
+    expect(log.mock.calls.map(([l]) => String(l))).toContain(
+      '[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „Westendbrücke: Teile werden eingehoben“ (Sinn 0.96, Vorsprung 0.36)',
+    );
+  });
+  it('Sinn-Vergleich: zu wenig ähnlich ⇒ keine Meldung (auch wenn Stichwörter passen); gestört ⇒ Wortabgleich', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : [0.8, 0.6]);
+    expect((await newsFor(info, net(), now)).entries[0]!.items).toEqual([]);
+    resetNews();
+    brain.vec = () => null; // Modell gestört
+    expect((await newsFor(info, net(), now)).entries[0]!.items.map((n) => n.title)).toEqual(['G20-Treffen in Miami eröffnet']);
   });
   it('Thema ohne Treffer wird weiter gesucht und bekommt seine Meldung später', async () => {
     ear.text = DEBT;

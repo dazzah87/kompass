@@ -114,6 +114,8 @@ export function score(topic: string[], e: NewsEntry): { points: number; hits: nu
 }
 
 const time = (e: NewsEntry) => (e.at ? Date.parse(e.at) || 0 : 0);
+/** Meldung höchstens 48 h alt (ohne Zeit: zählt) – die Suche liefert auch Älteres */
+export const recent = (e: NewsEntry, now: number) => !e.at || now - time(e) <= MAX_AGE_MS;
 export const newsKey = (e: NewsEntry) => e.title.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
 
 /** Suchbegriffe zum Thema: die bis zu 3 längsten Stichwörter (ganze Wörter, ohne Füllwörter) */
@@ -148,7 +150,7 @@ export function matchTopic(
   const need = words.length >= 6 ? 3 : 2;
   const seen = new Set<string>();
   return [...found, ...others]
-    .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
+    .filter((e) => recent(e, now))
     .map((e) => ({ e, s: score(words, e) }))
     .filter(({ e, s }) => s.hits >= need && s.points >= need + 1 && (special(e) || s.hits >= need + 2)) // davon mindestens eins in der Überschrift
     .sort((a, b) => b.s.points - a.s.points || time(b.e) - time(a.e))
@@ -170,7 +172,7 @@ const RARE = 2;
 export function nearest(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()) {
   const words = stems(topic);
   const best = [...found, ...others]
-    .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
+    .filter((e) => recent(e, now))
     .map((e) => ({ e, ...score(words, e) }))
     .sort((a, b) => b.points - a.points)[0];
   return best && best.points > 0 ? { title: best.e.title, hits: best.hits, inText: inText(topic, best.e) } : null;

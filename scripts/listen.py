@@ -1,7 +1,7 @@
 # Mithören für „Kurz gemeldet“ (server/home/listen.ts startet das hier, solange jemand Inforadio mit der Karte hört):
 # liest den Radiostream, schneidet ihn in Stücke von CHUNK Sekunden und schreibt je Stück den erkannten Text als eine
 # JSON-Zeile auf stdout: {"at": "<ISO-Zeit>", "text": "…"}. Spracherkennung mit faster-whisper auf diesem Rechner
-# (Modell von scripts/whisper.sh in .whisper/model – das genaueste, das der Rechner in Echtzeit schafft) – kein Ton und kein Text verlässt den Rechner.
+# (Modell „small“ von scripts/whisper.sh in .whisper/model) – kein Ton und kein Text verlässt den Rechner.
 # Kommt die Erkennung nicht hinterher, fallen alte Stücke weg (immer das Neueste zählt). Fehler ⇒ Meldung auf stderr,
 # Ende mit Code 1; der Server startet dann später neu.
 import json

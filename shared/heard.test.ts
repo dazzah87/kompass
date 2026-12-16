@@ -19,6 +19,16 @@ describe('Mithören: Thema aus gehörtem Text', () => {
     expect(heardTopic('Heute bis 5 Grad, Tiefstemperaturen um null. Auf der Straße Glätte, Sperrung auf der Spur.')).toBeNull();
     expect(heardTopic('Im Norden Werte um null, im Süden mild. Am Donnerstag Vorsicht vor Glätte.')).toBeNull();
   });
+
+  it('Zwei-Buchstaben-Kürzel (EU, US) gehören nicht ins Thema – beim Sammeln standen sie sonst doppelt darin', () => {
+    expect(heardTopic('Die EU und die US streiten über Zölle. Die EU droht mit Zöllen auf Whiskey.')).toBe('Whiskey · Zöllen · Zölle');
+    expect(heardTopic('EU und US, EU und US.')).toBeNull();
+    const t0 = Date.parse('2026-12-16T10:00:00Z');
+    const a = heardTopic('Die EU berät über den Gipfel, der Gipfel in Brüssel.')!;
+    const log = logHeard(logHeard([], a, t0), heardTopic('Die EU berät über den Gipfel und die Wahl, die Wahl.')!, t0 + 20_000);
+    expect(log).toHaveLength(1);
+    expect(log[0]!.topic.split(' · ').filter((w) => w === 'EU')).toHaveLength(0);
+  });
   it('dasselbe Thema ⇒ kein neuer Eintrag (sammelt die Stichwörter), neues oben; gehörte ohne Meldung fallen später weg', () => {
     let log = logHeard([], 'Landwirte · Sternfahrt · Traktoren', now);
     log = logHeard(log, 'Sternfahrt · Polizei', now + 20_000);

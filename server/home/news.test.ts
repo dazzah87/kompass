@@ -98,9 +98,6 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       ['Miami · Regierungschefs · Gipfel', true, ['G20-Treffen in Miami eröffnet']],
     ]);
     expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
-    // Spickzettel aus den Schlagzeilen an die Spracherkennung
-    const { hearing } = await import('./listen.ts');
-    expect(vi.mocked(hearing).mock.calls[0]![2]).toMatch(/Westendbrücke/);
     const calls = get.mock.calls.length;
     expect(calls).toBe(7); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche je zwei Stichwörter (3×)
     expect(
@@ -108,6 +105,14 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     ).toEqual(['Regierungschefs Gipfel', 'Regierungschefs Miami', 'Gipfel Miami']);
     await newsFor(info, get, now + 60_000);
     expect(get).toHaveBeenCalledTimes(calls);
+    // Mithören startet sofort (vor dem Laden); der Spickzettel aus den Schlagzeilen geht beim nächsten Abruf mit
+    const { hearing } = await import('./listen.ts');
+    const hints = vi
+      .mocked(hearing)
+      .mock.calls.slice(-2)
+      .map((c) => c[2]);
+    expect(hints[0]).toBe('');
+    expect(hints[1]).toMatch(/Westendbrücke/);
   });
   it('Server-Protokoll: Gehörtes, Treffer und verworfene Themen mit der knapp verfehlten Meldung', async () => {
     const info_ = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -120,6 +125,17 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     expect(lines).toContain('[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „G20-Treffen in Miami eröffnet“');
     expect(lines.some((l) => /^\[home\] Gehört: „.*Wildkatzen/.test(l))).toBe(true);
     expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen/.test(l))).toBe(true);
+    expect(lines.some((l) => l.includes('Suche gestört'))).toBe(false);
+  });
+  it('Server-Protokoll: gestörte Suche steht dabei – sonst sähe sie aus wie „nichts gefunden“', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ear.text = 'Der Genetiker forscht an Wildkatzen. Wildkatzen leben im Harz, sagt der Genetiker.';
+    await newsFor(info, net('/search/'), now);
+    ear.text = DEBT;
+    await newsFor(info, net('/search/'), now + 4 * 60_000);
+    const lines = log.mock.calls.map(([l]) => String(l));
+    expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen.*\(Suche gestört\)$/.test(l))).toBe(true);
   });
   it('Themenwechsel: neues oben, altes bleibt mit seiner Meldung; Werbung/Musik ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
     await newsFor(info, net(), now);

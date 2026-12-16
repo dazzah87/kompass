@@ -15,26 +15,33 @@ const HEARD_KEEP_MS = 3 * 60_000;
 const HINT_WORDS = 40;
 /** je Sender: Protokoll der Themen (neuestes oben) */
 const logBy = new Map<string, TopicEntry[]>();
+/** je Sender: Spickzettel aus den Schlagzeilen des letzten Abrufs */
+const hintBy = new Map<string, string>();
 
-/** Suche bei tagesschau: je zwei Stichwörter eine Anfrage (jede mit eigenem 3-min-Speicher), Ergebnisse zusammen */
-async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry[]> {
+/** Suche bei tagesschau: je zwei Stichwörter eine Anfrage (jede mit eigenem 3-min-Speicher), Ergebnisse zusammen;
+ *  `failed`: mindestens eine Anfrage ging nicht durch (kein gültiger Stand) – fürs Protokoll, sonst sähe das aus wie „nichts gefunden“ */
+async function search(topic: string, get: Fetch, now: number): Promise<{ items: NewsEntry[]; failed: boolean }> {
   const lists = await Promise.all(searchPairs(topic).map((w) => load({ id: 'tagesschau', kind: 'json', url: searchUrl(w) }, get, now)));
-  return lists.flatMap((l) => l.items);
+  return { items: lists.flatMap((l) => l.items), failed: lists.some((l) => l.ok === null) };
 }
 
 /** Server-Protokoll zum Nachschärfen (`grep Gehört /var/log/kompass/server.log`): je Thema eine Zeile beim Hören, eine beim
  *  Treffer bzw. beim Verwerfen mit der knapp verfehlten Meldung. Nur Gehörtes aus dem Radio, nichts Persönliches. */
 const told = new Map<string, 'open' | 'hit'>();
 const near = new Map<string, string>();
+/** Themen, bei denen die letzte Suche gestört war */
+const failedSearch = new Set<string>();
 const tag = (e: TopicEntry) => e.at; // die Stichwörter wachsen, solange der Beitrag läuft
 function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
   const kept = new Set(after.map(tag));
   for (const e of before) {
     const k = tag(e);
     if (kept.has(k)) continue;
-    if (told.get(k) === 'open') console.log(`[home] Gehört ohne Meldung: „${e.topic}“${near.get(k) ?? ''}`);
+    if (told.get(k) === 'open')
+      console.log(`[home] Gehört ohne Meldung: „${e.topic}“${near.get(k) ?? ''}${failedSearch.has(k) ? ' (Suche gestört)' : ''}`);
     told.delete(k);
     near.delete(k);
+    failedSearch.delete(k);
   }
   for (const e of after) {
     const k = tag(e);
@@ -51,10 +58,12 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
 
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
+  // erst mithören (startet sofort), dann die Schlagzeilen holen (dauert beim Neuladen bis zu 8 s). Spickzettel: Namen und
+  // Begriffe aus den Schlagzeilen des letzten Abrufs – die Spracherkennung verhört sie dann seltener
+  const ear = hearing(s, now, hintBy.get(s.id) ?? '');
   const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
   const others = lists.flatMap((l) => l.items);
-  // Spickzettel: Namen und Begriffe aus den aktuellen Schlagzeilen – die Spracherkennung verhört sie dann seltener
-  const ear = hearing(s, now, keywords(others.map((e) => e.title).join('. '), HINT_WORDS).join(', '));
+  hintBy.set(s.id, keywords(others.map((e) => e.title).join('. '), HINT_WORDS).join(', '));
   const topic = ear.live && ear.text ? heardTopic(ear.text) : null;
   const before = logBy.get(s.id) ?? [];
   let log = before;
@@ -67,10 +76,13 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
   const taken = new Set(log.flatMap((e) => e.items.map(newsKey)));
   const fresh = new Map<TopicEntry, NewsEntry[]>();
   open.forEach((e, i) => {
-    const items = matchTopic(e.topic, found[i]!, others, now, taken);
+    const { items: hits, failed } = found[i]!;
+    if (failed) failedSearch.add(tag(e));
+    else failedSearch.delete(tag(e));
+    const items = matchTopic(e.topic, hits, others, now, taken);
     items.forEach((n) => taken.add(newsKey(n)));
     fresh.set(e, items);
-    const n = items.length ? null : nearest(e.topic, found[i]!, others, now);
+    const n = items.length ? null : nearest(e.topic, hits, others, now);
     if (n) near.set(tag(e), ` (am nächsten: „${n.title}“, ${n.hits} Stichwort${n.hits === 1 ? '' : 'e'})`);
   });
   const at = new Date(now).toISOString();
@@ -90,6 +102,8 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
 export const resetNews = () => {
   resetSources();
   logBy.clear();
+  hintBy.clear();
   told.clear();
   near.clear();
+  failedSearch.clear();
 };

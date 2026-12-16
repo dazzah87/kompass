@@ -1,6 +1,7 @@
 // Lokales bei vielen Einträgen (rein): Kategorie-Reiter mit Anzahl (Notfall als „Im Notfall“ hinten), Schnellfilter „Jetzt offen“, Suche über Name, Notiz, Nummer.
 import { groupContacts, type Contact, type ContactKind } from './contacts.ts';
 import { openStatus } from './contactHours.ts';
+import { fold } from './text.ts';
 
 export type ContactCat = ContactKind | 'all';
 /** Kurz für die Reiter (alle in eine Zeile am iPad); die Überschrift in der Liste bleibt CONTACT_LABEL */
@@ -14,8 +15,6 @@ export const CONTACT_SHORT: Record<ContactKind, string> = {
 /** Suche erst ab so vielen Einträgen außerhalb von Notfall (darunter reicht ein Blick) */
 export const SEARCH_FROM = 8;
 
-/** Klein, ohne Akzente/Umlaut-Punkte: „Bürgeramt“ findet man auch mit „burger“ */
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const digits = (s: string) => s.replace(/\D/g, '');
 
 /** Passt der Eintrag zur Suche? Jedes Wort muss irgendwo vorkommen (Name, ausführlicher Name, Notiz, Adresse, Nummer ohne Leerzeichen). */

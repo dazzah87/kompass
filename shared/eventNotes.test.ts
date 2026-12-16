@@ -28,3 +28,9 @@ describe('isLongNotes', () => {
     expect(isLongNotes('a'.repeat(LONG_NOTES))).toBe(true);
   });
 });
+
+describe('plainNotes: Nummern-Entities', () => {
+  it('Google schickt Gedankenstriche und Apostrophe als &#…;', () => {
+    expect(plainNotes('Treffpunkt 9&#8211;10 Uhr, Nutzer&#x27;s Haus')).toBe("Treffpunkt 9–10 Uhr, Nutzer's Haus");
+  });
+});

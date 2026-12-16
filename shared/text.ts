@@ -17,3 +17,17 @@ export function cleanText(v: unknown, max: number, multiline = false): string {
   const chars = [...s];
   return chars.length > max ? chars.slice(0, max).join('').trim() : s;
 }
+
+/** Klein, ohne Akzente, ß als ss: „Fußball“ findet „fussball“, „Ärzte“ findet „arzte“ (für Suchen) */
+export const fold = (s: string) => s.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** HTML/XML-Entities dekodieren (benannte Grundmenge und Nummern &#39; / &#x27;). Unbekannte oder ungültige bleiben als Text stehen. */
+export function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (m, e: string) => {
+    if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? m;
+    const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+  });
+}

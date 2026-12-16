@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanText } from './text';
+import { cleanText, decodeEntities, fold } from './text';
 
 describe('cleanText', () => {
   it('entfernt Steuerzeichen und Schreibrichtungs-Tricks', () => {
@@ -34,5 +34,24 @@ describe('cleanText', () => {
       expect(r).not.toMatch(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
       expect(r.isWellFormed()).toBe(true);
     }
+  });
+});
+
+describe('fold', () => {
+  it('klein, ohne Akzente, ß als ss', () => {
+    expect(fold('Fußball')).toBe('fussball');
+    expect(fold('Ärzte')).toBe('arzte');
+    expect(fold('STRASSE')).toBe(fold('Straße'));
+  });
+});
+
+describe('decodeEntities', () => {
+  it('benannte und nummerierte Entities', () => {
+    expect(decodeEntities('A &amp; B &lt;c&gt; &quot;d&quot; &apos;e&#39; &#x2013;&nbsp;f')).toBe(
+      'A & B <c> "d" \'e\' –\u00a0f'.replace('\u00a0', ' '),
+    );
+  });
+  it('unbekannte und ungültige bleiben stehen', () => {
+    expect(decodeEntities('&copy; &#x110000; &#0; & x')).toBe('&copy; &#x110000; &#0; & x');
   });
 });

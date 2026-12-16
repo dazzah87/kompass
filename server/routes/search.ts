@@ -6,11 +6,9 @@ import { getEvents } from '../calendar.ts';
 import { getDb } from '../store.ts';
 import { f, query } from '../validate.ts';
 import { bad } from './util.ts';
+import { fold } from '../../shared/text.ts';
 
 const MAX_QUERY = 100;
-
-/** Klein, ohne Akzente: "Fußball" findet "fussball", "Ärzte" findet "arzte" */
-export const fold = (s: string) => s.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 
 export const searchRoutes = new Hono<Env>()
   /** Volltextsuche ueber Termine (-180 bis +365 Tage), Aufgaben und Listen */

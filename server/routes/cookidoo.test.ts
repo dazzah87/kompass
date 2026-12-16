@@ -10,46 +10,89 @@ import { testApp } from '../test-utils.ts';
 
 const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
 const LIST = 'https://cookidoo.de/shopping/de-DE';
-const redirect = (location: string, cookie?: string) => new Response(null, { status: 302, headers: { location, ...(cookie ? { 'set-cookie': cookie } : {}) } });
+const redirect = (location: string, cookie?: string) =>
+  new Response(null, { status: 302, headers: { location, ...(cookie ? { 'set-cookie': cookie } : {}) } });
 
 /** Cookidoo zum Nachstellen: Liste im Speicher, Anmeldung wie bei Vorwerk (Formular, Weiterleitungen, Code, Tokens) */
-function cookidoo(password = 'geheim') {
-  const list = { additionalItems: [{ id: 'x1', name: 'Eier', isOwned: false }], recipes: [{ title: 'Kuchen', recipeIngredientGroups: [{ id: 'g1', ingredientNotation: 'Mehl', isOwned: false, quantity: { value: 200 }, unitNotation: 'g' }] }] };
+function cookidoo(password = 'geheim', addBroken = false) {
+  const list = {
+    additionalItems: [{ id: 'x1', name: 'Eier', isOwned: false }],
+    recipes: [
+      {
+        title: 'Kuchen',
+        recipeIngredientGroups: [{ id: 'g1', ingredientNotation: 'Mehl', isOwned: false, quantity: { value: 200 }, unitNotation: 'g' }],
+      },
+    ],
+  };
   let state = '';
   let n = 0;
   const seen = fakeFetch([
-    [/GET .*openid-configuration$/, () => ok({ authorization_endpoint: `${CIAM}/oauth2/authorize`, token_endpoint: `${CIAM}/oauth2/token` })],
-    [/GET .*\/oauth2\/authorize\?/, (s) => { state = new URL(s.url).searchParams.get('state')!; return redirect('/login-page', 'sid=abc; Path=/; HttpOnly'); }],
+    [
+      /GET .*openid-configuration$/,
+      () => ok({ authorization_endpoint: `${CIAM}/oauth2/authorize`, token_endpoint: `${CIAM}/oauth2/token` }),
+    ],
+    [
+      /GET .*\/oauth2\/authorize\?/,
+      (s) => {
+        state = new URL(s.url).searchParams.get('state')!;
+        return redirect('/login-page', 'sid=abc; Path=/; HttpOnly');
+      },
+    ],
     [/GET .*\/login-page$/, () => new Response('<form><input type="hidden" name="requestId" value="req-1"></form>', { status: 200 })],
-    [/POST .*\/login-srv\/login$/, (s) => (new URLSearchParams(s.body).get('password') === password && s.headers.cookie === 'sid=abc' ? redirect('/oauth2/continue') : new Response('falsch', { status: 200 }))],
+    [
+      /POST .*\/login-srv\/login$/,
+      (s) =>
+        new URLSearchParams(s.body).get('password') === password && s.headers.cookie === 'sid=abc'
+          ? redirect('/oauth2/continue')
+          : new Response('falsch', { status: 200 }),
+    ],
     [/GET .*\/oauth2\/continue$/, () => redirect(`com.vorwerk.cookidoo://code-grant?code=c1&state=${state}`)],
     [/POST .*\/oauth2\/token$/, () => ok({ access_token: 'at', refresh_token: 'rt', expires_in: 43200 })],
     [/GET .*\/shopping\/\.well-known\/home$/, () => ok({ _links: { 'pantry:home': { href: 'https://cookidoo.de/shopping/{lang}' } } })],
     [/GET https:\/\/cookidoo\.de\/shopping\/de-DE$/, () => ok(list)],
-    [/POST .*additional-items\/add$/, (s) => {
-      const names = (JSON.parse(s.body) as { itemsValue: string[] }).itemsValue;
-      const data = names.map((name) => ({ id: `n${++n}`, name, isOwned: false }));
-      list.additionalItems.push(...data);
-      return ok({ data });
-    }],
-    [/POST .*additional-items\/ownership\/edit$/, (s) => {
-      for (const x of (JSON.parse(s.body) as { additionalItems: { id: string; isOwned: boolean }[] }).additionalItems) list.additionalItems.find((a) => a.id === x.id)!.isOwned = x.isOwned;
-      return ok({ data: [] });
-    }],
-    [/POST .*additional-items\/remove$/, (s) => {
-      const ids = (JSON.parse(s.body) as { additionalItemIDs: string[] }).additionalItemIDs;
-      list.additionalItems = list.additionalItems.filter((a) => !ids.includes(a.id));
-      return new Response(null, { status: 204 });
-    }],
+    [
+      /POST .*additional-items\/add$/,
+      (s) => {
+        const names = (JSON.parse(s.body) as { itemsValue: string[] }).itemsValue;
+        const data = names.map((name) => ({ id: `n${++n}`, name, isOwned: false }));
+        list.additionalItems.push(...data);
+        return addBroken ? new Response('<html>Wartung</html>', { status: 200 }) : ok({ data });
+      },
+    ],
+    [
+      /POST .*additional-items\/ownership\/edit$/,
+      (s) => {
+        for (const x of (JSON.parse(s.body) as { additionalItems: { id: string; isOwned: boolean }[] }).additionalItems)
+          list.additionalItems.find((a) => a.id === x.id)!.isOwned = x.isOwned;
+        return ok({ data: [] });
+      },
+    ],
+    [
+      /POST .*additional-items\/remove$/,
+      (s) => {
+        const ids = (JSON.parse(s.body) as { additionalItemIDs: string[] }).additionalItemIDs;
+        list.additionalItems = list.additionalItems.filter((a) => !ids.includes(a.id));
+        return new Response(null, { status: 204 });
+      },
+    ],
   ]);
   return { list, seen };
 }
-const shopping = () => getDb().todos.filter((t) => t.list === 'shopping').map((t) => `${t.title}${t.done ? ' ✓' : ''}${t.cookidoo ? ` [${t.cookidoo}]` : ''}`);
+const shopping = () =>
+  getDb()
+    .todos.filter((t) => t.list === 'shopping')
+    .map((t) => `${t.title}${t.done ? ' ✓' : ''}${t.cookidoo ? ` [${t.cookidoo}]` : ''}`);
 
 describe('API: Cookidoo', () => {
   let t: ReturnType<typeof testApp>;
   let admin: string;
-  beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); forgetDiscovery(); forgetPaths(); getDb().settings.features.shopping = true; });
+  beforeEach(async () => {
+    t = testApp();
+    admin = await t.setupAdmin();
+    forgetDiscovery();
+    forgetPaths();
+    getDb().settings.features.shopping = true;
+  });
   afterEach(() => vi.unstubAllGlobals());
 
   it('Verbinden: Passwort falsch ⇒ 400, nichts gespeichert; richtig ⇒ Tokens (ohne Passwort) und erster Abgleich in beide Richtungen', async () => {
@@ -69,6 +112,13 @@ describe('API: Cookidoo', () => {
     expect(shopping()).toEqual(['Milch [a:n1]', 'Brot [a:n2]', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
     expect(list.additionalItems.map((a) => a.name)).toEqual(['Eier', 'Milch', 'Brot']);
     expect(seen.find((s) => s.url.startsWith(LIST))!.headers.authorization).toBe('Bearer at');
+  });
+
+  it('Hinzufügen ohne lesbare Antwort ⇒ Fehler sichtbar statt still unverknüpft', async () => {
+    cookidoo('geheim', true);
+    const r = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    expect(r.json).toMatchObject({ connected: true, error: 'Cookidoo hat das Hinzufügen nicht bestätigt' });
+    expect(shopping()).toEqual(['Milch', 'Brot', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
   });
 
   it('Abhaken und Löschen in Kompass kommen in Cookidoo an; Abhaken in Cookidoo kommt in Kompass an', async () => {
@@ -118,7 +168,9 @@ describe('API: Cookidoo', () => {
     fakeFetch([[/POST .*\/oauth2\/token$/, () => new Response('{"error":"invalid_grant"}', { status: 400 })]]);
     await syncCookidoo();
     const problems = (await t.call('GET', '/problems', { cookie: admin })).json as { id: string; action: string; title: string }[];
-    expect(problems).toContainEqual(expect.objectContaining({ id: 'cookidoo', action: 'features', title: 'Cookidoo: Anmeldung abgelaufen' }));
+    expect(problems).toContainEqual(
+      expect.objectContaining({ id: 'cookidoo', action: 'features', title: 'Cookidoo: Anmeldung abgelaufen' }),
+    );
     cookidoo().list.additionalItems = first.list.additionalItems; // dieselbe Liste bei Cookidoo
     const r = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'Nutzer1@example.org', password: 'geheim' } });
     expect(r.json).toMatchObject({ reconnect: false, error: null });
@@ -181,7 +233,9 @@ describe('API: Cookidoo', () => {
   });
 
   it('requestId aus dem Anmeldeformular, auch in anderer Reihenfolge', () => {
-    expect(requestIdOf('<input value="0b6c2f3e-1111-2222-3333-444455556666" name="requestId">')).toBe('0b6c2f3e-1111-2222-3333-444455556666');
+    expect(requestIdOf('<input value="0b6c2f3e-1111-2222-3333-444455556666" name="requestId">')).toBe(
+      '0b6c2f3e-1111-2222-3333-444455556666',
+    );
     expect(() => requestIdOf('<form></form>')).toThrow('geändert');
   });
 });

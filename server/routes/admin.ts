@@ -126,7 +126,7 @@ export const adminRoutes = new Hono<Env>()
   /** Sicherung als Download. Ohne Passwort-Hashes und Sitzungen; Kalender-Links sind enthalten (vertraulich!). */
   .get('/admin/export', adminOnly, (c) => {
     // Push-Schluessel und Geraete-Adressen sind Zugangsdaten -> nie exportieren
-    const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, parentPin: _pin, ...rest } = getDb();
+    const { sessions: _s, users, accounts, vapid: _v, pushSubs: _p, parentPin: _pin, plex, cookidoo, ...rest } = getDb();
     c.header('Content-Disposition', `attachment; filename="${APP_SLUG}-backup-${today()}.json"`);
     // Zugangsdaten verbundener Konten werden nie exportiert
     return c.json({
@@ -135,6 +135,9 @@ export const adminRoutes = new Hono<Env>()
       appVersion: APP_VERSION,
       users: users.map(publicUser),
       accounts: accounts.map(({ secret: _x, ...a }) => a),
+      // Plex und Cookidoo liegen im Speicher entschlüsselt (server/store.ts) ⇒ Schlüssel hier entfernen
+      plex: plex && { url: plex.url, connectedAt: plex.connectedAt },
+      cookidoo: { ...cookidoo, link: cookidoo.link && { email: cookidoo.link.email, connectedAt: cookidoo.link.connectedAt } },
       exportedAt: nowIso(),
     });
   });

@@ -4,7 +4,6 @@
 export type PlexKind = 'album' | 'artist';
 /** Reihenfolge im Reiter Alben: zuletzt hinzugefügt zuerst oder nach Titel */
 export type PlexSort = 'new' | 'title';
-export const isPlexSort = (v: unknown): v is PlexSort => v === 'new' || v === 'title';
 /** Eine Kachel: Album oder Interpret. `cover`: Schlüssel für GET /home/plex/cover/:key (oder null). */
 export interface PlexItem {
   kind: PlexKind;
@@ -33,10 +32,6 @@ export interface PlexOpen {
 export interface PlexFound {
   items: PlexItem[];
   tracks: PlexTrack[];
-}
-/** Antwort von GET /home/plex: `configured` = Plex in den Einstellungen verbunden */
-export interface PlexHome {
-  configured: boolean;
 }
 /** Antwort von GET /plex (Eltern): Adresse des Plex-Servers, nie der Schlüssel */
 export interface PlexStatus {

@@ -24,51 +24,66 @@ function members(b: Record<string, unknown>, prev: string[]): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === 'string' && known.has(id)))].slice(0, 10);
 }
 
-/** Prueft einen neuen oder geaenderten Termin. Fehlende Felder werden aus `prev` uebernommen. */
-/** Prüft einen Termin vollständig – die Eingabe gilt als ungeprüft, egal welcher Typ draufsteht */
+type Flag = 'allDay' | 'pauseInHolidays' | 'vacation' | 'countdown' | 'schoolFree';
+/** Ja/Nein-Feld: aus der Eingabe, wenn es ein echter Wahrheitswert ist, sonst wie bisher (Standard: nein) */
+const flag = (b: Record<string, unknown>, prev: LocalEvent | undefined, key: Flag): boolean =>
+  typeof b[key] === 'boolean' ? (b[key] as boolean) : (prev?.[key] ?? false);
+/** Textfeld: aus der Eingabe (bereinigt), sonst wie bisher; leer ⇒ weglassen */
+const optText = (v: unknown, prev: string | undefined, max: number, multiline = false) =>
+  (v !== undefined ? text(v, max, multiline) : prev) || undefined;
+/** true ⇒ true, sonst Feld weglassen (hält db.json klein) */
+const onlyTrue = (v: boolean) => (v ? true : undefined);
+
+/** Fehlertext für Beginn/Ende, sonst null */
+function timeError(allDay: boolean, start: unknown, end: unknown): string | null {
+  if (allDay) {
+    if (!isKey(start) || !isKey(end) || end <= start) return 'Datum ungültig (Ende exklusiv, nach Start)';
+    return Date.parse(end) - Date.parse(start) > 62 * DAY ? 'Maximal 2 Monate' : null;
+  }
+  const s = Date.parse(String(start));
+  const e = Date.parse(String(end));
+  if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return 'Zeit ungültig (Ende nach Start)';
+  return e - s > 14 * DAY ? 'Maximal 14 Tage, sonst ganztägig' : null;
+}
+
+/** Prüft einen neuen oder geänderten Termin vollständig – die Eingabe gilt als ungeprüft, egal welcher Typ draufsteht.
+ *  Fehlende Felder werden aus `prev` übernommen. */
 export function parseEvent(input: object, prev?: LocalEvent): Result {
   const b = input as Record<string, unknown>;
-  const title = b.title !== undefined ? text(b.title, 120) : prev?.title ?? '';
+  const title = b.title !== undefined ? text(b.title, 120) : (prev?.title ?? '');
   if (!title) return { ok: false, error: 'Titel erforderlich' };
-  const allDay = typeof b.allDay === 'boolean' ? b.allDay : prev?.allDay ?? false;
+  const allDay = flag(b, prev, 'allDay');
   const start = b.start ?? prev?.start;
   const end = b.end ?? prev?.end;
-  if (allDay) {
-    if (!isKey(start) || !isKey(end) || end <= start) return { ok: false, error: 'Datum ungültig (Ende exklusiv, nach Start)' };
-    if (Date.parse(end) - Date.parse(start) > 62 * DAY) return { ok: false, error: 'Maximal 2 Monate' };
-  } else {
-    const s = Date.parse(String(start));
-    const e = Date.parse(String(end));
-    if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return { ok: false, error: 'Zeit ungültig (Ende nach Start)' };
-    if (e - s > 14 * DAY) return { ok: false, error: 'Maximal 14 Tage, sonst ganztägig' };
-  }
-  const repeat = (b.repeat !== undefined ? b.repeat : prev?.repeat ?? 'none') as EventRepeat;
+  const bad = timeError(allDay, start, end);
+  if (bad) return { ok: false, error: bad };
+  const repeat = (b.repeat !== undefined ? b.repeat : (prev?.repeat ?? 'none')) as EventRepeat;
   if (!REPEATS.includes(repeat)) return { ok: false, error: 'Wiederholung ungültig' };
-  const until = b.repeatUntil !== undefined ? b.repeatUntil : prev?.repeatUntil ?? null;
+  const until = b.repeatUntil !== undefined ? b.repeatUntil : (prev?.repeatUntil ?? null);
   const startDay = dayOf(String(start), allDay);
   if (until !== null && (!isKey(until) || until < startDay)) return { ok: false, error: '„Wiederholen bis“ muss nach dem Beginn liegen' };
 
   return {
     ok: true,
     v: {
-      title, allDay,
+      title,
+      allDay,
       start: allDay ? String(start) : new Date(String(start)).toISOString(),
       end: allDay ? String(end) : new Date(String(end)).toISOString(),
-      location: (b.location !== undefined ? text(b.location, 120) : prev?.location) || undefined,
-      notes: (b.notes !== undefined ? text(b.notes, 1000, true) : prev?.notes) || undefined,
+      location: optText(b.location, prev?.location, 120),
+      notes: optText(b.notes, prev?.notes, 1000, true),
       memberIds: members(b, prev?.memberIds ?? []),
       repeat,
       repeatUntil: repeat === 'none' ? null : (until as string | null),
       // Ausnahmen sind Tage: nur bei anderem Starttag oder Rhythmus verwerfen – eine neue Uhrzeit behält sie
       skip: prev && dayOf(prev.start, prev.allDay) === startDay && prev.repeat === repeat ? prev.skip : [],
-      pauseInHolidays: repeat !== 'none' && (typeof b.pauseInHolidays === 'boolean' ? b.pauseInHolidays : prev?.pauseInHolidays ?? false) ? true : undefined,
-      vacation: (typeof b.vacation === 'boolean' ? b.vacation : prev?.vacation ?? false) ? true : undefined,
-      countdown: (typeof b.countdown === 'boolean' ? b.countdown : prev?.countdown ?? false) ? true : undefined,
+      pauseInHolidays: onlyTrue(repeat !== 'none' && flag(b, prev, 'pauseInHolidays')),
+      vacation: onlyTrue(flag(b, prev, 'vacation')),
+      countdown: onlyTrue(flag(b, prev, 'countdown')),
       // nur ganztägig: ein Termin mit Uhrzeit (Arzt um 10) macht den Tag nicht schulfrei
-      schoolFree: allDay && (typeof b.schoolFree === 'boolean' ? b.schoolFree : prev?.schoolFree ?? false) ? true : undefined,
+      schoolFree: onlyTrue(allDay && flag(b, prev, 'schoolFree')),
       // null = wieder „wie eingestellt“; fehlt = wie bisher
       reminders: parseEventReminders(b.reminders !== undefined ? b.reminders : prev?.reminders, allDay),
     },
   };
 }
-

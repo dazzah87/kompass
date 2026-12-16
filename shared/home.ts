@@ -1,4 +1,5 @@
 // Bereich „Musik“: Radiosender – Typen und reine Logik für App und Server.
+import { decodeEntities } from './text.ts';
 
 /** Sender für den Schnellstart. Streams: offizielle Adressen der Sender (https, MP3 – spielt im Browser, per AirPlay auch auf Boxen).
  *  `site`: Startseite, von der der Kompass-Rechner das Logo holt (server/home/logos.ts).
@@ -42,9 +43,6 @@ export const STATIONS = [
 export type Station = (typeof STATIONS)[number];
 export type StationId = Station['id'];
 export const stationById = (id: unknown): Station | undefined => STATIONS.find((s) => s.id === id);
-/** „Weiter“ beim Radio = nächster Sender der Liste (in einem Radio-Stream gibt es kein Weiterspringen) */
-export const nextStation = (id: StationId | null | undefined): Station =>
-  STATIONS[(STATIONS.findIndex((s) => s.id === id) + 1) % STATIONS.length]!;
 
 /** Was gerade läuft (aus den Angaben im Stream). Beides null ⇒ der Sender sagt nichts (z. B. Wortbeitrag, Nachrichten). */
 export interface OnAir {
@@ -69,15 +67,9 @@ export function parseOnAir(raw: string | null | undefined, s: Station): OnAir {
   return { artist, title };
 }
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (v: string) =>
-  v
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,6});/gi, (m, e: string) => {
-      const code = e[0] === '#' ? (e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : NaN;
-      if (Number.isFinite(code)) return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-      return ENTITIES[e.toLowerCase()] ?? m;
-    })
+  decodeEntities(v.replace(/<[^>]*>/g, ''))
+    .replace(/&#x?[0-9a-f]+;/gi, '') // ungültige Nummern nicht anzeigen
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 200);

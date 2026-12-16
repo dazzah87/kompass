@@ -12,13 +12,6 @@ export const REPEAT_LABEL: Record<EventRepeat, string> = {
 };
 export const REPEATS = Object.keys(REPEAT_LABEL) as EventRepeat[];
 
-/** Liegt der Beginn (lokales Datum) in einem der Zeitraeume? Zeitraeume: YYYY-MM-DD, Ende inklusive.
- *  In fester Zone (Server): inRangesIn in shared/recurrenceZone.ts */
-export function inRanges(start: string, ranges: { start: string; end: string }[]): boolean {
-  const day = start.length === 10 ? start : format(parseISO(start), 'yyyy-MM-dd');
-  return ranges.some((r) => r.start <= day && day <= r.end);
-}
-
 export const MAX_OCCURRENCES = 5000; // Schutz vor Endlosschleifen
 
 function step(d: Date, repeat: EventRepeat, n: number): Date {

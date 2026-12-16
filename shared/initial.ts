@@ -15,10 +15,6 @@ export function fallbackEmojis(members: Pick<Member, 'id' | 'emoji' | 'photo'>[]
   return out;
 }
 
-/** Symbol für eine neue Person: das erste Ersatz-Symbol, das in der Familie noch frei ist */
-export const firstFreeEmoji = (members: Pick<Member, 'emoji'>[]) =>
-  FALLBACK_EMOJIS.find((e) => !members.some((m) => m.emoji === e)) ?? FALLBACK_EMOJIS[0];
-
 /** Kurzform für Texte („🦊 Nutzer 1“ bzw. ohne Symbol nur „Nutzer 1“). Mit Foto nur der Name: das Symbol gilt dann nicht mehr. */
 export const memberLabel = (m: Pick<Member, 'emoji' | 'name'> & { photo?: Member['photo'] }) =>
   m.emoji && !m.photo ? `${m.emoji} ${m.name}` : m.name;

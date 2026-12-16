@@ -63,7 +63,7 @@ describe('Wichtige Nummern: Reiter und Suche', () => {
       address: 'Sportplatz 1',
       phone: '0170 55 66 77',
     });
-    expect(matchContact(x, 'fussball')).toBe(false); // ß bleibt ß
+    expect(matchContact(x, 'fussball')).toBe(true); // ß = ss, wie in der Suche oben
     expect(matchContact(x, 'fußball')).toBe(true);
     expect(matchContact(x, 'mittwochs sportplatz')).toBe(true);
     expect(matchContact(x, 'mittwochs freitags')).toBe(false);

@@ -4,12 +4,21 @@
 
 /** Gewählte Personen; `end` = Ende des Termins (alte Einträge werden aufgeräumt).
  *  series: Eintrag gilt für die ganze Serie (wird nicht nach Alter aufgeräumt) · of: einzelner Termin dieser Serie */
-export interface PeopleChoice { memberIds: string[]; end: string; series?: true; of?: string }
+export interface PeopleChoice {
+  memberIds: string[];
+  end: string;
+  series?: true;
+  of?: string;
+}
 /** Schlüssel = Kennung des Termins aus `GET /events` (Konto:Termin) bzw. Feld `series` (ganze Serie) */
 export type EventPeople = Record<string, PeopleChoice>;
 /** Was gewählt wird: ein Termin (`id`), optional mit seiner Serie; scope 'series' = für alle Termine der Serie */
 export type PeopleScope = 'one' | 'series';
-export interface PeopleTarget { id: string; series?: string; scope?: PeopleScope }
+export interface PeopleTarget {
+  id: string;
+  series?: string;
+  scope?: PeopleScope;
+}
 
 /** So lange nach Terminende bleibt die Wahl gespeichert (Rückblick im Kalender) */
 export const KEEP_DAYS = 400;
@@ -29,7 +38,12 @@ export const scopeOf = (map: EventPeople, id: string, series?: string): PeopleSc
 
 /** „Für wen?“ auf einen Termin anwenden (Kalender-Links und verbundene Konten gleich): Personen und – kommt die Wahl
  *  von der Serie – `peopleScope: 'series'`. Zum Einmischen in den Termin. */
-export const chosenPeople = (map: EventPeople, id: string, fallback: string[], series?: string): { memberIds: string[]; peopleScope?: 'series' } => ({
+export const chosenPeople = (
+  map: EventPeople,
+  id: string,
+  fallback: string[],
+  series?: string,
+): { memberIds: string[]; peopleScope?: 'series' } => ({
   memberIds: peopleOf(map, id, fallback, series),
   ...(scopeOf(map, id, series) === 'series' ? { peopleScope: 'series' as const } : {}),
 });
@@ -37,7 +51,14 @@ export const chosenPeople = (map: EventPeople, id: string, fallback: string[], s
 /** Wahl speichern (neues Objekt). Gleich wie ohne Eintrag ⇒ Eintrag weg. Ganze Serie ⇒ Einzelwahlen der Serie fallen weg
  *  (wie „Alle Termine“ in Kalender-Apps). Die Wahl für eine Serie bleibt immer gespeichert – auch gleich wie das Konto –,
  *  damit der Termin mit „Ganze Serie“ wieder öffnet. Räumt Einträge vergangener Termine auf. */
-export function withPeople(map: EventPeople, target: PeopleTarget, memberIds: string[], end: string, fallback: string[], now: Date): EventPeople {
+export function withPeople(
+  map: EventPeople,
+  target: PeopleTarget,
+  memberIds: string[],
+  end: string,
+  fallback: string[],
+  now: Date,
+): EventPeople {
   const whole = target.scope === 'series' && Boolean(target.series);
   const key = whole ? target.series! : target.id;
   const out: EventPeople = {};
@@ -49,7 +70,12 @@ export function withPeople(map: EventPeople, target: PeopleTarget, memberIds: st
   const ids = [...new Set(memberIds)];
   // Ohne eigenen Eintrag gälte: beim Einzeltermin die Wahl der Serie, sonst die Person des Kontos
   const base = whole ? fallback : peopleOf(out, '', fallback, target.series);
-  if (whole || !same(ids, base)) out[key] = whole ? { memberIds: ids, end, series: true } : target.series ? { memberIds: ids, end, of: target.series } : { memberIds: ids, end };
+  if (whole || !same(ids, base))
+    out[key] = whole
+      ? { memberIds: ids, end, series: true }
+      : target.series
+        ? { memberIds: ids, end, of: target.series }
+        : { memberIds: ids, end };
   const keys = Object.keys(out);
   if (keys.length <= MAX_CHOICES) return out;
   // Zu viele: die mit dem frühesten Ende fallen weg (Serien zuletzt)
@@ -64,4 +90,9 @@ export const withoutSource = (map: EventPeople, accountId: string): EventPeople 
 
 /** Person gelöscht: aus allen Wahlen streichen (leere Wahl = ganze Familie, wie bei eigenen Terminen) */
 export const withoutMember = (map: EventPeople, memberId: string): EventPeople =>
-  Object.fromEntries(Object.entries(map).map(([k, v]) => [k, v.memberIds.includes(memberId) ? { ...v, memberIds: v.memberIds.filter((m) => m !== memberId) } : v]));
+  Object.fromEntries(
+    Object.entries(map).map(([k, v]) => [
+      k,
+      v.memberIds.includes(memberId) ? { ...v, memberIds: v.memberIds.filter((m) => m !== memberId) } : v,
+    ]),
+  );

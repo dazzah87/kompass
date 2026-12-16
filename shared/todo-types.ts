@@ -28,10 +28,20 @@ export interface Todo {
 }
 
 /** Uhrzeit HH:MM; dazu je nach Rhythmus: einmalig = Datum, wöchentlich = Wochentag (1 = Mo), monatlich = Tag im Monat */
-export interface TodoRemind { time: string; date?: string; weekday?: number; monthDay?: number }
+export interface TodoRemind {
+  time: string;
+  date?: string;
+  weekday?: number;
+  monthDay?: number;
+}
 
 /** Sterne je Person: diese Woche (ab Montag), insgesamt (fuer die Stufen), hoechste schon gefeierte Stufe (-1 = keine) */
 /** spendable = Sterne zum Einlösen (Belohnungen); total zählt weiter alle für die Stufen; lastWeek = erledigte Aufgaben
  *  der Vorwoche (Mo–So, für das Wochenziel und das Taschengeld) */
-export interface StarCount { week: number; lastWeek: number; total: number; seen: number; spendable: number }
-
+export interface StarCount {
+  week: number;
+  lastWeek: number;
+  total: number;
+  seen: number;
+  spendable: number;
+}

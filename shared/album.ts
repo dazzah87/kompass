@@ -21,5 +21,5 @@ export const photoHour = (hour: number, quiet: { from: number; to: number }) => 
 export function slideIndex(count: number, day: number, elapsedMs: number): number {
   if (count <= 0) return -1;
   const step = Math.max(0, Math.floor(elapsedMs / SLIDE_MS));
-  return (((day % count) + count) % count + step) % count;
+  return ((((day % count) + count) % count) + step) % count;
 }

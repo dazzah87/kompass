@@ -47,14 +47,33 @@ export interface Settings {
    *  countdown = „noch N-mal schlafen“ bis Urlaub, Geburtstag, Ferien (in „Mein Tag“) ·
    *  routines = Gruppen wie Morgen-/Abendroutine, optional erst ab einer Uhrzeit sichtbar (shared/routines.ts) ·
    *  weekGoals = Wochenziel statt einzelner Sterne je Kind (Person → Ziel, shared/weekGoal.ts); fehlt = Sterne */
-  todos: { keepDoneDays: number; familyColumn: boolean; kidDay: boolean; templates: boolean; ranks: boolean; rewards: boolean; countdown: boolean; routines: Routine[]; weekGoals: Record<string, WeekGoal> };
+  todos: {
+    keepDoneDays: number;
+    familyColumn: boolean;
+    kidDay: boolean;
+    templates: boolean;
+    ranks: boolean;
+    rewards: boolean;
+    countdown: boolean;
+    routines: Routine[];
+    weekGoals: Record<string, WeekGoal>;
+  };
   /** weather = Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt; schickt etwas nach
    *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste
    *  · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
    *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) ·
    *  chores = Aufgaben (mit „Mein Tag“), lists = Listen (To-Do, Einkauf) – aus ⇒ Einträge bleiben gespeichert, nur unsichtbar
    *  und ohne Erinnerung (shared/features.ts). Der Kalender ist immer an. */
-  features: { weather: boolean; vacation: boolean; shopping: boolean; contacts: boolean; school: boolean; chores: boolean; lists: boolean; home: boolean };
+  features: {
+    weather: boolean;
+    vacation: boolean;
+    shopping: boolean;
+    contacts: boolean;
+    school: boolean;
+    chores: boolean;
+    lists: boolean;
+    home: boolean;
+  };
   /** Reihenfolge der Bereiche in der Leiste unter dem Kalender (immer alle, auch ausgeschaltete; shared/navOrder.ts) */
   navOrder: NavFeature[];
   /** Von Kompass ausgeblendet, weil vier Wochen niemand den Bereich benutzt hat (Tag YYYY-MM-DD; shared/featureUse.ts).
@@ -75,8 +94,24 @@ export const DEFAULT_SETTINGS: Settings = {
   location: { name: 'Berlin', lat: 52.52, lon: 13.405 },
   tempUnit: 'c',
   calendar: { defaultView: 'week', dayStart: 8, dayEnd: 18, showWeekNumbers: true, dimPast: false, map: false },
-  display: { idleMinutes: 5, showSeconds: false, quiet: { from: 22, to: 6 }, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } },
-  todos: { keepDoneDays: 3, familyColumn: true, kidDay: true, templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} },
+  display: {
+    idleMinutes: 5,
+    showSeconds: false,
+    quiet: { from: 22, to: 6 },
+    evening: { on: true, from: 19 },
+    photos: { on: false, ids: [] },
+  },
+  todos: {
+    keepDoneDays: 3,
+    familyColumn: true,
+    kidDay: true,
+    templates: true,
+    ranks: true,
+    rewards: false,
+    countdown: true,
+    routines: DEFAULT_ROUTINES,
+    weekGoals: {},
+  },
   features: { weather: false, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true, home: false },
   navOrder: [...NAV_FEATURES],
   autoHidden: {},

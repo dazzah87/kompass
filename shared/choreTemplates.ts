@@ -2,12 +2,19 @@
 import type { Todo } from './types.ts';
 
 /** Ohne feste Wiederholung – die wählt die Person im Vorlagen-Fenster selbst */
-export interface ChoreTemplate { title: string }
-export interface TemplateGroup { title: string; kids: boolean; items: ChoreTemplate[] }
+export interface ChoreTemplate {
+  title: string;
+}
+export interface TemplateGroup {
+  title: string;
+  kids: boolean;
+  items: ChoreTemplate[];
+}
 
 export const TEMPLATE_GROUPS: TemplateGroup[] = [
   {
-    title: 'Für Kinder', kids: true,
+    title: 'Für Kinder',
+    kids: true,
     items: [
       { title: 'Zähne putzen morgens' },
       { title: 'Zähne putzen abends' },
@@ -34,7 +41,8 @@ export const TEMPLATE_GROUPS: TemplateGroup[] = [
     ],
   },
   {
-    title: 'Haushalt', kids: false,
+    title: 'Haushalt',
+    kids: false,
     items: [
       { title: 'Müll rausbringen' },
       { title: 'Spülmaschine ausräumen' },
@@ -51,5 +59,16 @@ export const TEMPLATE_GROUPS: TemplateGroup[] = [
 export const templateGroups = (kid: boolean) => (kid ? TEMPLATE_GROUPS : [...TEMPLATE_GROUPS].reverse());
 
 /** Steht diese Vorlage bei der Person schon (offen oder erledigt) auf der Tafel? Mit `routine` nur in dieser Routine. */
-export const hasTemplate = (todos: Pick<Todo, 'title' | 'list' | 'memberId' | 'routine'>[], memberId: string | null, title: string, routine?: string) =>
-  todos.some((t) => t.list === 'chores' && t.memberId === memberId && (!routine || t.routine === routine) && t.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+export const hasTemplate = (
+  todos: Pick<Todo, 'title' | 'list' | 'memberId' | 'routine'>[],
+  memberId: string | null,
+  title: string,
+  routine?: string,
+) =>
+  todos.some(
+    (t) =>
+      t.list === 'chores' &&
+      t.memberId === memberId &&
+      (!routine || t.routine === routine) &&
+      t.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'),
+  );

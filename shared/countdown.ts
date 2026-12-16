@@ -3,7 +3,12 @@ import { isSchoolHoliday } from './holidays.ts';
 import type { CalendarEvent } from './types.ts';
 import { firstDay, isVacation } from './vacation.ts';
 
-export interface Countdown { title: string; icon: string; day: string; sleeps: number }
+export interface Countdown {
+  title: string;
+  icon: string;
+  day: string;
+  sleeps: number;
+}
 
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>;
 /** Nächte zwischen zwei Tagen (YYYY-MM-DD) */
@@ -26,14 +31,19 @@ export function countdowns(events: Ev[], memberId: string, today: string, max = 
     const day = firstDay(e);
     const sleeps = nights(today, day);
     if (sleeps < 0 || sleeps > horizon) continue;
-    if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🏖️', day, sleeps });
-    else if (e.origin === 'birthday') out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
+    if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId)))
+      out.push({ title: e.title, icon: '🏖️', day, sleeps });
+    else if (e.origin === 'birthday')
+      out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
     else if (isSchoolHoliday(e)) out.push({ title: strip(e.title), icon: holidayIcon(day), day, sleeps });
-    else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId))) out.push({ title: e.title, icon: '🎉', day, sleeps });
+    else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId)))
+      out.push({ title: e.title, icon: '🎉', day, sleeps });
   }
   const seen = new Set<string>();
-  return out.sort((a, b) => a.sleeps - b.sleeps || a.title.localeCompare(b.title))
-    .filter((c) => !seen.has(c.title + c.day) && seen.add(c.title + c.day)).slice(0, max);
+  return out
+    .sort((a, b) => a.sleeps - b.sleeps || a.title.localeCompare(b.title))
+    .filter((c) => !seen.has(c.title + c.day) && seen.add(c.title + c.day))
+    .slice(0, max);
 }
 
 /** Kindgerecht: „heute!“, „morgen!“, „übermorgen!“, „noch 3-mal schlafen“ („übermorgen“ verstehen Kinder ab etwa 5) */
@@ -41,5 +51,14 @@ export const sleepsLabel = (n: number) => (n === 0 ? 'heute!' : n === 1 ? 'morge
 
 /** Zum Vorlesen: „Noch 3-mal schlafen bis Urlaub Ostsee.“ */
 export const countdownText = (list: Countdown[]) =>
-  list.map((c) => (c.sleeps === 0 ? `Heute: ${c.title}!` : c.sleeps === 1 ? `Morgen: ${c.title}!` : c.sleeps === 2 ? `Übermorgen: ${c.title}!`
-    : `Noch ${c.sleeps}-mal schlafen bis ${c.title}.`)).join(' ');
+  list
+    .map((c) =>
+      c.sleeps === 0
+        ? `Heute: ${c.title}!`
+        : c.sleeps === 1
+          ? `Morgen: ${c.title}!`
+          : c.sleeps === 2
+            ? `Übermorgen: ${c.title}!`
+            : `Noch ${c.sleeps}-mal schlafen bis ${c.title}.`,
+    )
+    .join(' ');

@@ -13,10 +13,18 @@ export const MAX_PERIODS = 12;
 export const MAX_PLANS_PER_MEMBER = 3;
 
 /** Uebliche 45-Minuten-Stunden mit Pausen – nur Vorschlag, alles aenderbar */
-export const DEFAULT_PERIODS: Period[] = ([
-  ['08:00', '08:45'], ['08:50', '09:35'], ['09:55', '10:40'], ['10:45', '11:30'],
-  ['11:50', '12:35'], ['12:40', '13:25'], ['13:35', '14:20'], ['14:25', '15:10'],
-] as const).map(([start, end]) => ({ start, end }));
+export const DEFAULT_PERIODS: Period[] = (
+  [
+    ['08:00', '08:45'],
+    ['08:50', '09:35'],
+    ['09:55', '10:40'],
+    ['10:45', '11:30'],
+    ['11:50', '12:35'],
+    ['12:40', '13:25'],
+    ['13:35', '14:20'],
+    ['14:25', '15:10'],
+  ] as const
+).map(([start, end]) => ({ start, end }));
 
 export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
@@ -40,11 +48,13 @@ export function parseTimetable(input: unknown): TimetableResult {
   const b = (input && typeof input === 'object' ? input : {}) as { periods?: unknown; cells?: unknown; validFrom?: unknown };
   const validFrom = b.validFrom === undefined || b.validFrom === null || b.validFrom === '' ? null : b.validFrom;
   if (validFrom !== null && !isDateKey(validFrom)) return { ok: false, error: '„Gilt ab“: Datum prüfen' };
-  if (!Array.isArray(b.periods) || b.periods.length === 0 || b.periods.length > MAX_PERIODS) return { ok: false, error: `1 bis ${MAX_PERIODS} Stunden angeben` };
+  if (!Array.isArray(b.periods) || b.periods.length === 0 || b.periods.length > MAX_PERIODS)
+    return { ok: false, error: `1 bis ${MAX_PERIODS} Stunden angeben` };
   const periods: Period[] = [];
   for (const [i, p] of b.periods.entries()) {
     const { start, end } = (p ?? {}) as Partial<Period>;
-    if (!isTime(start) || !isTime(end) || String(start) >= String(end)) return { ok: false, error: `${i + 1}. Stunde: Zeit prüfen (HH:MM, Beginn vor Ende)` };
+    if (!isTime(start) || !isTime(end) || String(start) >= String(end))
+      return { ok: false, error: `${i + 1}. Stunde: Zeit prüfen (HH:MM, Beginn vor Ende)` };
     const prev = periods[i - 1];
     if (prev && String(start) < prev.end) return { ok: false, error: `${i + 1}. Stunde beginnt vor dem Ende der vorigen` };
     periods.push({ start: String(start), end: String(end) });
@@ -113,9 +123,14 @@ export const canHaveTimetable = (m: Pick<Member, 'parent' | 'birthday' | 'relati
 /** Kind in dieser Familie? Dieselbe Regel wie beim Stundenplan. Nicht allgemein an ein verknüpftes Elternteil koppeln:
  *  Logins ohne eigene Person sind üblich (z. B. der Verwalter aus der Ersteinrichtung) – sonst gäbe es in solchen
  *  Familien gar keine Kinder mehr. Nur unbearbeitete Platzhalter der Ersteinrichtung warten auf ein verknüpftes Elternteil. */
-export const isKidAmong = (m: Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>, members: readonly Pick<Member, 'parent'>[], today: string) =>
-  canHaveTimetable(m, today) && (!m.placeholder || members.some((x) => x.parent));
+export const isKidAmong = (
+  m: Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>,
+  members: readonly Pick<Member, 'parent'>[],
+  today: string,
+) => canHaveTimetable(m, today) && (!m.placeholder || members.some((x) => x.parent));
 
 /** Alle Kinder der Familie */
-export const kidsAmong = <T extends Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>>(members: readonly T[], today: string): T[] =>
-  members.filter((m) => isKidAmong(m, members, today));
+export const kidsAmong = <T extends Pick<Member, 'parent' | 'birthday' | 'relative' | 'placeholder'>>(
+  members: readonly T[],
+  today: string,
+): T[] => members.filter((m) => isKidAmong(m, members, today));

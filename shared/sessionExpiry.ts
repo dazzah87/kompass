@@ -22,11 +22,14 @@ export function expiryNoticeDue(expiresAt: string, last: number, now: number, tz
 export function expiryMessage(expiresAt: string, now: number, tz: string): PushMessage {
   const end = Date.parse(expiresAt);
   const day = localDay(end, tz);
-  const when = day === addDay(localDay(now, tz), 1) ? 'morgen'
-    : `am ${new Date(end).toLocaleDateString('de-DE', { timeZone: tz, day: 'numeric', month: 'numeric' })}`;
+  const when =
+    day === addDay(localDay(now, tz), 1)
+      ? 'morgen'
+      : `am ${new Date(end).toLocaleDateString('de-DE', { timeZone: tz, day: 'numeric', month: 'numeric' })}`;
   return {
     title: 'Bitte Kompass einmal öffnen',
     body: `Die Anmeldung auf diesem Gerät läuft ${when} ab – danach kommen hier keine Erinnerungen mehr. Einmal öffnen genügt.`,
-    url: '/', tag: 'anmeldung',
+    url: '/',
+    tag: 'anmeldung',
   };
 }

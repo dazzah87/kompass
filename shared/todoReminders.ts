@@ -7,7 +7,8 @@ import { localDay, weekday, zonedTime } from './zone.ts';
 
 export const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v));
-const int = (v: unknown, min: number, max: number) => (Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : undefined);
+const int = (v: unknown, min: number, max: number) =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : undefined;
 
 /** Eingabe pruefen: passt zur Wiederholung, sonst null (= keine Erinnerung) */
 export function normalizeRemind(v: unknown, repeat: Repeat): TodoRemind | null {
@@ -15,8 +16,14 @@ export function normalizeRemind(v: unknown, repeat: Repeat): TodoRemind | null {
   const o = v as Record<string, unknown>;
   if (!isTime(o.time)) return null;
   if (repeat === 'none') return isDay(o.date) ? { time: o.time, date: o.date } : null;
-  if (repeat === 'weekly') { const w = int(o.weekday, 1, 7); return w ? { time: o.time, weekday: w } : null; }
-  if (repeat === 'monthly') { const d = int(o.monthDay, 1, 28); return d ? { time: o.time, monthDay: d } : null; }
+  if (repeat === 'weekly') {
+    const w = int(o.weekday, 1, 7);
+    return w ? { time: o.time, weekday: w } : null;
+  }
+  if (repeat === 'monthly') {
+    const d = int(o.monthDay, 1, 28);
+    return d ? { time: o.time, monthDay: d } : null;
+  }
   return { time: o.time };
 }
 
@@ -31,11 +38,24 @@ export function remindsOn(t: Pick<Todo, 'repeat' | 'remind'>, day: string, free?
   return true;
 }
 
-export interface DueTodo { userId: string; todo: Todo; at: number }
+export interface DueTodo {
+  userId: string;
+  todo: Todo;
+  at: number;
+}
 
 /** Offene Aufgaben, deren Erinnerung in (from, to] faellt – je Person nach „Meine/Alle“.
  *  free = Tag frei für die Person der Aufgabe (Feiertag, Ferien, „schulfrei“; null = Aufgabe für alle) */
-export function dueTodoReminders(todos: Todo[], users: ReminderUser[], from: number, to: number, tz: string, kids?: ReadonlySet<string>, free?: (day: string, memberId: string | null) => boolean, catchUp = MAX_CATCH_UP_MS): DueTodo[] {
+export function dueTodoReminders(
+  todos: Todo[],
+  users: ReminderUser[],
+  from: number,
+  to: number,
+  tz: string,
+  kids?: ReadonlySet<string>,
+  free?: (day: string, memberId: string | null) => boolean,
+  catchUp = MAX_CATCH_UP_MS,
+): DueTodo[] {
   const start = Math.max(from, to - catchUp);
   const days = [...new Set([localDay(start, tz), localDay(to, tz)])];
   const out: DueTodo[] = [];
@@ -64,8 +84,10 @@ export function remindLabel(t: Pick<Todo, 'repeat' | 'remind'>): string {
 
 /** who: „für Nutzer 3“ (forKids in shared/reminders.ts) oder nichts */
 export const todoMessage = (t: Todo, who?: string): PushMessage => ({
-  title: `☑︎ ${t.title}`, body: [t.remind ? `Noch offen (seit ${t.remind.time} Uhr)` : 'Noch offen', who].filter(Boolean).join(' · '),
-  url: t.list === 'chores' ? '/#/chores' : '/#/lists', tag: `todo-${t.id}`,
+  title: `☑︎ ${t.title}`,
+  body: [t.remind ? `Noch offen (seit ${t.remind.time} Uhr)` : 'Noch offen', who].filter(Boolean).join(' · '),
+  url: t.list === 'chores' ? '/#/chores' : '/#/lists',
+  tag: `todo-${t.id}`,
 });
 
 /** Vorschlag beim Einschalten: heute/naechster passender Tag, 18:00 */

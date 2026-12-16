@@ -14,7 +14,9 @@ const plain = (e: Vac) => Boolean(e.vacation) && e.allDay && e.repeat === 'none'
  *  Nicht bei unterschiedlichem „Schulfrei“: sonst ginge der Schalter verloren oder gälte für weitere Personen. */
 export function vacationToJoin<T extends Vac>(events: T[], add: Vac): T | undefined {
   if (!plain(add)) return undefined;
-  return events.find((e) => plain(e) && day(e.start) === day(add.start) && day(e.end) === day(add.end) && Boolean(e.schoolFree) === Boolean(add.schoolFree));
+  return events.find(
+    (e) => plain(e) && day(e.start) === day(add.start) && day(e.end) === day(add.end) && Boolean(e.schoolFree) === Boolean(add.schoolFree),
+  );
 }
 
 /** Zusammengelegt: alle Personen, Name „Urlaub gemeinsam“ – ein eigener Name (z. B. „Ostsee“) bleibt erhalten.

@@ -6,12 +6,16 @@ import type { CalendarEvent } from './types.ts';
 type Ev = Pick<CalendarEvent, 'title' | 'origin'> & Partial<Pick<CalendarEvent, 'allDay'>>;
 /** Ganze Wörter; „…tagung“/„…kongress“ auch als Wortende (Jahrestagung, Fachkongress), aber nicht „Tagungsraum“.
  *  Bewusst ohne „Messe“ (Gottesdienst) und „…konferenz“ (Videokonferenz, Klassenkonferenz: man ist nicht weg). */
-const WORD = /(^|[^a-zäöüß])(dienstreise|geschäftsreise|dienstlich|konferenz|fortbildung|dgp|arbeitsessen|geschäftsessen)(?![a-zäöüß])|(tagung|kongress)(?![a-zäöüß])/i;
+const WORD =
+  /(^|[^a-zäöüß])(dienstreise|geschäftsreise|dienstlich|konferenz|fortbildung|dgp|arbeitsessen|geschäftsessen)(?![a-zäöüß])|(tagung|kongress)(?![a-zäöüß])/i;
 const DAY = 24 * 3600_000;
 
 /** Dienstlicher Termin (nicht Feiertage/Geburtstage, nicht „Kita geschlossen (Fortbildung)“ – das ist ein Schließtag) */
-export const isBusiness = (e: Ev) => e.origin !== 'holiday' && e.origin !== 'birthday' && WORD.test(e.title)
-  && !isKitaClosed({ title: e.title, origin: e.origin, allDay: e.allDay ?? false });
+export const isBusiness = (e: Ev) =>
+  e.origin !== 'holiday' &&
+  e.origin !== 'birthday' &&
+  WORD.test(e.title) &&
+  !isKitaClosed({ title: e.title, origin: e.origin, allDay: e.allDay ?? false });
 
 /** Dienstreise: dienstlich und ganztägig bzw. ab 24 Std. – zählt in der Ferienbetreuung als „nicht da“ */
 export const isTrip = (e: Ev & Pick<CalendarEvent, 'allDay' | 'start' | 'end'>) =>

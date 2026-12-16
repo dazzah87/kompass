@@ -20,18 +20,30 @@ export function tripNoticeDue(from: number, to: number, tz: string, time = TRIP_
 }
 
 type Ev = Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds'>;
-export interface TripNotice { userId: string; message: PushMessage }
+export interface TripNotice {
+  userId: string;
+  message: PushMessage;
+}
 
 const dm = (d: string) => `${WEEKDAYS[weekday(d) - 1]} ${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`;
 const name = (members: Pick<Member, 'id' | 'name'>[], id: string) => members.find((m) => m.id === id)?.name ?? '';
 
 /** Nachrichten für morgen: nur wenn ein Elternteil morgen wegfährt, der heute noch da ist (läuft schon eine Reise,
  *  kam die Nachricht schon). parentIds = Eltern (mind. zwei). Wer „Dienstreisen“ abgeschaltet hat, bekommt nichts. */
-export function tripNotices(events: readonly Ev[], users: readonly ReminderUser[], tomorrow: string, parentIds: readonly string[],
-  members: Pick<Member, 'id' | 'name'>[], tz: string): TripNotice[] {
+export function tripNotices(
+  events: readonly Ev[],
+  users: readonly ReminderUser[],
+  tomorrow: string,
+  parentIds: readonly string[],
+  members: Pick<Member, 'id' | 'name'>[],
+  tz: string,
+): TripNotice[] {
   if (parentIds.length < 2) return [];
   const today = addDay(tomorrow, -1);
-  const trips = events.filter(isTrip).map((e) => ({ e, days: daysOf(e, tz) })).filter((t) => t.days.includes(tomorrow));
+  const trips = events
+    .filter(isTrip)
+    .map((e) => ({ e, days: daysOf(e, tz) }))
+    .filter((t) => t.days.includes(tomorrow));
   const of = (id: string) => trips.filter((t) => t.e.memberIds.includes(id));
   const away = new Set(parentIds.filter((id) => of(id).length > 0));
   const starting = [...away].filter((id) => !of(id).some((t) => t.days.includes(today)));
@@ -44,9 +56,22 @@ export function tripNotices(events: readonly Ev[], users: readonly ReminderUser[
   };
   const both = parentIds.every((id) => away.has(id));
   const tag = `reise-${tomorrow}`;
-  return users.filter((u) => u.memberId && parentIds.includes(u.memberId) && u.reminders.trips !== false).flatMap((u): TripNotice[] => {
-    if (both) return [{ userId: u.id, message: { title: 'Morgen seid ihr beide unterwegs', body: `Wer betreut die Kinder? ${parentIds.map(line).join(' · ')}`, url: '/', tag } }];
-    if (away.has(u.memberId!)) return [];
-    return [{ userId: u.id, message: { title: 'Morgen bist du allein', body: [...away].map(line).join(' · '), url: '/', tag } }];
-  });
+  return users
+    .filter((u) => u.memberId && parentIds.includes(u.memberId) && u.reminders.trips !== false)
+    .flatMap((u): TripNotice[] => {
+      if (both)
+        return [
+          {
+            userId: u.id,
+            message: {
+              title: 'Morgen seid ihr beide unterwegs',
+              body: `Wer betreut die Kinder? ${parentIds.map(line).join(' · ')}`,
+              url: '/',
+              tag,
+            },
+          },
+        ];
+      if (away.has(u.memberId!)) return [];
+      return [{ userId: u.id, message: { title: 'Morgen bist du allein', body: [...away].map(line).join(' · '), url: '/', tag } }];
+    });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasNews, matchTopic, nearest, searchPairs, searchWords, stems, type NewsEntry } from './news';
+import { hasNews, matchTopic, meets, nearest, searchPairs, searchWords, stems, type NewsEntry } from './news';
 
 const now = Date.parse('2026-12-14T20:00:00Z');
 const e = (title: string, text: string | null = null, at = '2026-12-14T19:00:00Z', source = 'tagesschau'): NewsEntry => ({
@@ -50,6 +50,21 @@ describe('Kurz gemeldet: Meldungen zum Thema', () => {
   it('doppelte und über 48 h alte Meldungen fallen weg', () => {
     const old = e('G20 in Miami: Vorbereitung', null, '2026-12-10T12:00:00Z');
     expect(matchTopic('G20-Gipfel in Miami', [g20], [{ ...g20, source: 'rbb24' }, old], now)).toEqual([g20]);
+  });
+});
+
+describe('Kurz gemeldet: verhörte Wörter', () => {
+  it('lange Wörter mit einem (ab 13 Buchstaben zwei) falschen Buchstaben passen, kurze nicht', () => {
+    const s = (w: string) => stems(w)[0]!;
+    expect(meets(s('Necklenburg-Vorpommern'), s('Mecklenburg'))).toBe(true);
+    expect(meets(s('Altersforsorge-Depost'), s('Altersvorsorge'))).toBe(true);
+    expect(meets(s('Präsidium'), s('Präsident'))).toBe(false);
+    expect(meets(s('Bundestag'), s('Bundesrat'))).toBe(false);
+    expect(meets(s('Landtag'), s('Landrat'))).toBe(false);
+  });
+  it('aus dem echten Protokoll: verhörtes Wort plus richtiges finden die Meldung', () => {
+    const mv = e('Mecklenburg-Vorpommern plant neue Regeln', 'Die Ministerpräsidentin stellte den Plan vor.');
+    expect(matchTopic('Necklenburg · Ministerpräsidentin', [mv], [], now)).toEqual([mv]); // ohne Unschärfe: nur 1 Stichwort
   });
 });
 

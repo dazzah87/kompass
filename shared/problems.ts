@@ -42,7 +42,10 @@ const since = (iso: string | null, now: number) => (iso ? now - Date.parse(iso) 
 
 /** Sicherung am zweiten Ort (server/offsite.ts) */
 export interface BackupStatus {
-  configured: boolean; dir: string | null; lastOkAt: string | null; lastError: string | null;
+  configured: boolean;
+  dir: string | null;
+  lastOkAt: string | null;
+  lastError: string | null;
   /** db.json ließ sich zuletzt nicht speichern (server/store.ts) – unabhängig vom zweiten Ort */
   saveError?: string | null;
   /** Tägliche Sicherung in data/backups schlug zuletzt fehl (server/store.ts) */
@@ -58,10 +61,27 @@ export const BACKUP_STALE_MS = 2 * 86_400_000;
 export function backupProblems(s: BackupStatus | undefined, now = Date.now()): Problem[] {
   const out: Problem[] = [];
   if (s?.saveError) out.push(saveProblem(s.saveError));
-  if (s?.restoredFrom) out.push({ id: 'restored', action: 'data', title: 'Daten aus einer Sicherung geladen', detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.` });
-  if (s?.localError) out.push({ id: 'local-backup', action: 'data', title: 'Tägliche Sicherung klappt nicht', detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}` });
+  if (s?.restoredFrom)
+    out.push({
+      id: 'restored',
+      action: 'data',
+      title: 'Daten aus einer Sicherung geladen',
+      detail: `db.json war beim Start defekt. Kompass nutzt die Sicherung ${s.restoredFrom} – Änderungen danach fehlen evtl.`,
+    });
+  if (s?.localError)
+    out.push({
+      id: 'local-backup',
+      action: 'data',
+      title: 'Tägliche Sicherung klappt nicht',
+      detail: `Ohne neue Sicherung lässt sich ein Fehler in den Daten nicht mehr rückgängig machen. Ursache: ${s.localError}`,
+    });
   if (s?.configured && (s.lastError || since(s.lastOkAt, now) >= BACKUP_STALE_MS)) {
-    out.push({ id: 'backup', action: 'data', title: 'Sicherung am zweiten Ort klappt nicht', detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung' });
+    out.push({
+      id: 'backup',
+      action: 'data',
+      title: 'Sicherung am zweiten Ort klappt nicht',
+      detail: s.lastError ?? 'Seit 2 Tagen keine neue Sicherung',
+    });
   }
   return out;
 }
@@ -72,35 +92,62 @@ export const backupProblem = (s: BackupStatus | undefined, now = Date.now()): Pr
 /** Speichern klappt nicht: geht alle Eltern an (sie tragen sonst weiter ein); die Ursache nur für Verwalter */
 export function saveProblem(cause: string | null): Problem {
   const detail = 'Änderungen gehen beim nächsten Neustart von Kompass verloren.';
-  return { id: 'save', action: cause ? 'data' : 'info', title: 'Kompass kann gerade nicht speichern',
-    detail: cause ? `${detail} Ursache: ${cause}` : `${detail} Bitte erst einmal nichts Neues eintragen und den Verwalter fragen.` };
+  return {
+    id: 'save',
+    action: cause ? 'data' : 'info',
+    title: 'Kompass kann gerade nicht speichern',
+    detail: cause ? `${detail} Ursache: ${cause}` : `${detail} Bitte erst einmal nichts Neues eintragen und den Verwalter fragen.`,
+  };
 }
 
 /** `absent`: liegt von dieser Quelle seit dem Start gar kein Stand vor (server/sourceStatus.ts)? Dann sofort melden –
  *  ihre Termine fehlen ganz, und „zuletzt geladen“ stammt noch von vor dem Neustart. */
-export function findProblems(calendars: CalendarSource[], accounts: SyncAccount[], now = Date.now(), absent: (id: string) => boolean = () => false): Problem[] {
+export function findProblems(
+  calendars: CalendarSource[],
+  accounts: SyncAccount[],
+  now = Date.now(),
+  absent: (id: string) => boolean = () => false,
+): Problem[] {
   const out: Problem[] = [];
   for (const a of accounts) {
     if (!a.lastError) continue;
     const auth = a.lastErrorKind === 'reconnect' && a.provider !== 'caldav';
     if (!auth && since(a.lastSync, now) < ACCOUNT_STALE_MS && !absent(a.id)) continue;
     out.push({
-      id: `acc:${a.id}`, action: auth ? 'reconnect' : 'look', title: auth ? `${a.email}: Zugang abgelaufen` : `${a.email}: Abgleich klappt nicht`,
-      detail: plain(a.lastError, a.lastErrorKind), ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),
+      id: `acc:${a.id}`,
+      action: auth ? 'reconnect' : 'look',
+      title: auth ? `${a.email}: Zugang abgelaufen` : `${a.email}: Abgleich klappt nicht`,
+      detail: plain(a.lastError, a.lastErrorKind),
+      ...(auth ? { provider: a.provider as 'google' | 'microsoft', memberId: a.memberId } : {}),
     });
   }
   for (const c of calendars) {
     if (!c.enabled || !c.lastError || c.provider === 'demo' || (since(c.lastSync, now) < STALE_MS && !absent(c.id))) continue;
-    out.push({ id: `cal:${c.id}`, action: 'look', title: `„${c.account || c.name}“ lädt nicht`, detail: plain(c.lastError, c.lastErrorKind) });
+    out.push({
+      id: `cal:${c.id}`,
+      action: 'look',
+      title: `„${c.account || c.name}“ lädt nicht`,
+      detail: plain(c.lastError, c.lastErrorKind),
+    });
   }
   return out;
 }
 
 /** Einkaufsliste ⇄ Cookidoo (server/cookidoo/service.ts) */
-export interface CookidooHealth { reconnect: boolean; error: string | null; failingSince: string | null }
+export interface CookidooHealth {
+  reconnect: boolean;
+  error: string | null;
+  failingSince: string | null;
+}
 /** Anmeldung abgelaufen ⇒ sofort (der Abgleich ruht bis zum neuen Verbinden); andere Fehler erst nach 30 Min. ohne Erfolg */
 export function cookidooProblem(h: CookidooHealth, now = Date.now()): Problem | null {
-  if (h.reconnect) return { id: 'cookidoo', action: 'features', title: 'Cookidoo: Anmeldung abgelaufen', detail: 'Die Einkaufsliste gleicht nicht mehr ab – unter Funktionen → Cookidoo neu verbinden' };
+  if (h.reconnect)
+    return {
+      id: 'cookidoo',
+      action: 'features',
+      title: 'Cookidoo: Anmeldung abgelaufen',
+      detail: 'Die Einkaufsliste gleicht nicht mehr ab – unter Funktionen → Cookidoo neu verbinden',
+    };
   if (!h.error || since(h.failingSince, now) < ACCOUNT_STALE_MS) return null;
   return { id: 'cookidoo', action: 'features', title: 'Cookidoo: Abgleich klappt nicht', detail: h.error };
 }

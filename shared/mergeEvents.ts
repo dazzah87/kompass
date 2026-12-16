@@ -15,10 +15,16 @@ export function mergeDuplicates(events: CalendarEvent[]): CalendarEvent[] {
   // ersten n Gruppen, sein nächster Treffer gehört also in Gruppe n – ohne Suche (sonst quadratisch bei vielen Doppelten).
   const groups = new Map<string, { at: number[]; used: Map<string | null, number> }>();
   for (const e of events) {
-    if (!MERGEABLE.has(e.origin)) { out.push(e); continue; }
+    if (!MERGEABLE.has(e.origin)) {
+      out.push(e);
+      continue;
+    }
     const key = keyOf(e);
     let g = groups.get(key);
-    if (!g) { g = { at: [], used: new Map() }; groups.set(key, g); }
+    if (!g) {
+      g = { at: [], used: new Map() };
+      groups.set(key, g);
+    }
     const n = g.used.get(e.calendarId) ?? 0;
     g.used.set(e.calendarId, n + 1);
     const at = g.at[n];

@@ -1,9 +1,22 @@
 // Karte im Termin (rein): Ortstext prüfen, Kartenkacheln (OpenStreetMap, 256 px) für einen Ausschnitt berechnen.
 
-export interface GeoPoint { lat: number; lon: number }
+export interface GeoPoint {
+  lat: number;
+  lon: number;
+}
 /** Zwischenspeicher je Adresse: gefunden (lat/lon) oder nicht gefunden (null), mit Zeitpunkt */
-export interface GeoHit { lat: number | null; lon: number | null; at: string }
-export interface Tile { z: number; x: number; y: number; left: number; top: number }
+export interface GeoHit {
+  lat: number | null;
+  lon: number | null;
+  at: string;
+}
+export interface Tile {
+  z: number;
+  x: number;
+  y: number;
+  left: number;
+  top: number;
+}
 
 export const TILE = 256;
 export const MAP_ZOOM = 16;
@@ -22,7 +35,7 @@ export const geoKey = (text: string) => text.replace(/\s+/g, ' ').trim().toLocal
 /** Position in Kachel-Einheiten (Web-Mercator, wie OpenStreetMap) */
 export function tilePos(p: GeoPoint, z: number) {
   const n = 2 ** z;
-  const lat = Math.max(-85.0511, Math.min(85.0511, p.lat)) * Math.PI / 180;
+  const lat = (Math.max(-85.0511, Math.min(85.0511, p.lat)) * Math.PI) / 180;
   return { x: ((p.lon + 180) / 360) * n, y: ((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * n };
 }
 

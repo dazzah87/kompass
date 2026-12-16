@@ -17,7 +17,7 @@ from faster_whisper import WhisperModel
 
 RATE = 16000
 CHUNK = 10  # Sekunden je Stück: kurz für „was gerade läuft“; der Server nimmt die letzten ~20 s zusammen (ganze Sätze)
-THREADS = 2  # schont die Seedbox
+THREADS = 4  # Seedbox hat 8 Kerne; mit os.nice(10) gehen andere Dienste vor
 
 
 def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
@@ -47,6 +47,15 @@ def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
     out.put(None)
 
 
+HINT = {"text": ""}
+
+
+def hints() -> None:
+    """Spickzettel vom Server: je Zeile Namen und Begriffe aus den aktuellen Schlagzeilen (die Erkennung bevorzugt sie)."""
+    for line in sys.stdin:
+        HINT["text"] = line.strip()[:600]
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("Aufruf: listen.py <Modell-Ordner> <Stream-Adresse>", file=sys.stderr)
@@ -55,10 +64,16 @@ def main() -> int:
     model = WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=THREADS)
     chunks: "queue.Queue[tuple[str, np.ndarray] | None]" = queue.Queue(maxsize=1)
     threading.Thread(target=read, args=(sys.argv[2], chunks), daemon=True).start()
+    threading.Thread(target=hints, daemon=True).start()
     while (item := chunks.get()) is not None:
         at, audio = item
         segments, _ = model.transcribe(
-            audio, language="de", beam_size=1, vad_filter=True, condition_on_previous_text=False
+            audio,
+            language="de",
+            beam_size=1,
+            vad_filter=True,
+            condition_on_previous_text=False,
+            hotwords=HINT["text"] or None,
         )
         text = " ".join(s.text.strip() for s in segments).strip()
         print(json.dumps({"at": at, "text": text[:2000]}, ensure_ascii=False), flush=True)

@@ -16,9 +16,22 @@ export type FeedItem =
 const overlaps = (t: Pick<Trip, 'from' | 'to'>, c: Care) => t.from <= c.to && t.to >= c.from;
 
 /** Nach Datum sortiert; Urlaube, die in Ferien fallen, stehen in deren Karte statt einzeln (nicht in reinen Übersichts-Ferien) */
-export function planFeed(cares: Care[], bridges: Bridge[], trips: Trip[], birthdays: [string, string[]][], business: AwayTrip[] = [], both: BothAway[] = []): FeedItem[] {
+export function planFeed(
+  cares: Care[],
+  bridges: Bridge[],
+  trips: Trip[],
+  birthdays: [string, string[]][],
+  business: AwayTrip[] = [],
+  both: BothAway[] = [],
+): FeedItem[] {
   const items: FeedItem[] = [
-    ...cares.map((c) => ({ kind: 'care' as const, day: c.from, care: c, trips: trips.filter((t) => overlaps(t, c)), business: business.filter((t) => overlaps(t, c)) })),
+    ...cares.map((c) => ({
+      kind: 'care' as const,
+      day: c.from,
+      care: c,
+      trips: trips.filter((t) => overlaps(t, c)),
+      business: business.filter((t) => overlaps(t, c)),
+    })),
     ...both.map((b) => ({ kind: 'away' as const, day: b.from, away: b })),
     ...bridges.map((b) => ({ kind: 'bridge' as const, day: b.take[0]!, bridge: b })),
     ...trips.filter((t) => !cares.some((c) => !c.info && overlaps(t, c))).map((t) => ({ kind: 'trip' as const, day: t.from, trip: t })),
@@ -59,7 +72,12 @@ export function careLabel(c: Pick<Care, 'name' | 'from' | 'to'>, basis: 'school'
 
 /** Wer reist: Namen, ohne Personen „Familie“ */
 export const tripWho = (members: Pick<Member, 'id' | 'name'>[], ids: string[]) =>
-  ids.length ? ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(', ') : 'Familie';
+  ids.length
+    ? ids
+        .map((id) => members.find((m) => m.id === id)?.name)
+        .filter(Boolean)
+        .join(', ')
+    : 'Familie';
 /** Farbe nur, wenn genau eine Person reist (sonst Familienfarbe) */
 export const tripColor = (members: Pick<Member, 'id' | 'color'>[], ids: string[]) =>
   ids.length === 1 ? members.find((m) => m.id === ids[0])?.color : undefined;

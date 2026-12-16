@@ -98,6 +98,9 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       ['Miami · Regierungschefs · Gipfel', true, ['G20-Treffen in Miami eröffnet']],
     ]);
     expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
+    // Spickzettel aus den Schlagzeilen an die Spracherkennung
+    const { hearing } = await import('./listen.ts');
+    expect(vi.mocked(hearing).mock.calls[0]![2]).toMatch(/Westendbrücke/);
     const calls = get.mock.calls.length;
     expect(calls).toBe(7); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche je zwei Stichwörter (3×)
     expect(

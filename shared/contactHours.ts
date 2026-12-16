@@ -4,7 +4,10 @@ import { cleanText } from './text.ts';
 
 /** Zeitfenster „HH:MM“–„HH:MM“ */
 export type Slot = [string, string];
-export interface DayHours { slots: Slot[]; note: string }
+export interface DayHours {
+  slots: Slot[];
+  note: string;
+}
 /** Mo … So (7 Tage) oder leer (= keine Zeiten eingetragen) */
 export type Week = DayHours[];
 
@@ -39,7 +42,8 @@ export function parseWeek(v: unknown, what: string): Week | string {
     if (raw.length > MAX_SLOTS) return `${what}: höchstens ${MAX_SLOTS} Zeiten je Tag`;
     const slots: Slot[] = [];
     for (const s of raw) {
-      if (!Array.isArray(s) || s.length !== 2 || !s.every((t) => typeof t === 'string' && TIME.test(t))) return `${what}: Uhrzeit ungültig (${short(i)})`;
+      if (!Array.isArray(s) || s.length !== 2 || !s.every((t) => typeof t === 'string' && TIME.test(t)))
+        return `${what}: Uhrzeit ungültig (${short(i)})`;
       const [a, b] = s as Slot;
       if (mins(a) >= mins(b)) return `${what}: Beginn muss vor dem Ende liegen (${short(i)})`;
       slots.push([a, b]);
@@ -57,13 +61,14 @@ export function openStatus(w: Week, now: Date): OpenStatus | null {
   if (!weekdays(w).some((d) => d.slots.length)) return null;
   const m = now.getHours() * 60 + now.getMinutes();
   const i = dayIndex(now);
-  const today = isWeekend(i) ? [] : w[i]?.slots ?? [];
+  const today = isWeekend(i) ? [] : (w[i]?.slots ?? []);
   const cur = today.find(([a, b]) => mins(a) <= m && m < mins(b));
   if (cur) return { kind: 'open', until: fmtTime(cur[1]) };
   const next = today.find(([a]) => mins(a) > m);
   return next ? { kind: 'later', from: fmtTime(next[0]) } : { kind: 'closed' };
 }
-export const statusText = (s: OpenStatus) => (s.kind === 'open' ? `bis ${s.until} offen` : s.kind === 'later' ? `ab ${s.from} offen` : 'geschlossen');
+export const statusText = (s: OpenStatus) =>
+  s.kind === 'open' ? `bis ${s.until} offen` : s.kind === 'later' ? `ab ${s.from} offen` : 'geschlossen';
 
 /** Gleiche Tage hintereinander zusammenfassen: „Mo–Fr 12:15–13:00“; leere Tage und das Wochenende fallen weg */
 export function groupWeek(w: Week): { label: string; text: string }[] {
@@ -75,5 +80,8 @@ export function groupWeek(w: Week): { label: string; text: string }[] {
     if (last && last.to === i - 1 && last.text === text) last.to = i;
     else out.push({ from: i, to: i, text });
   });
-  return out.map(({ from, to, text }) => ({ label: from === to ? short(from) : `${short(from)}${to - from > 1 ? '–' : ', '}${short(to)}`, text }));
+  return out.map(({ from, to, text }) => ({
+    label: from === to ? short(from) : `${short(from)}${to - from > 1 ? '–' : ', '}${short(to)}`,
+    text,
+  }));
 }

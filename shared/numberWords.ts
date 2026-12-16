@@ -1,8 +1,28 @@
 // Zahlen als Wörter für Vorlesen und VoiceOver. Apples deutsche Stimmen (z. B. „Anna (Erweitert)“) sagen bei
 // Ziffern sonst manchmal „Homograph Start … Homograph Ende“ mit (Apple-Fehler, communities.apple.com/de/thread/254066932).
 
-const ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf',
-  'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+const ONES = [
+  'null',
+  'eins',
+  'zwei',
+  'drei',
+  'vier',
+  'fünf',
+  'sechs',
+  'sieben',
+  'acht',
+  'neun',
+  'zehn',
+  'elf',
+  'zwölf',
+  'dreizehn',
+  'vierzehn',
+  'fünfzehn',
+  'sechzehn',
+  'siebzehn',
+  'achtzehn',
+  'neunzehn',
+];
 const TENS = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
 
 /** 0–999 als Wort („einundzwanzig“, „hundertzwei“); größere Zahlen bleiben Ziffern */
@@ -27,6 +47,7 @@ export function timeWords(time: string): string {
 
 /** Alle Uhrzeiten und kleinen Zahlen in einem Text als Wörter (auch in selbst getippten Aufgaben-Titeln) */
 export const spellNumbers = (text: string) =>
-  text.replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h: string, m: string) => timeWords(`${h}:${m}`))
+  text
+    .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h: string, m: string) => timeWords(`${h}:${m}`))
     .replace(/\b(\d{1,3})-?mal\b/g, (_, n: string) => `${numberWord(Number(n))}mal`)
     .replace(/\b\d{1,3}\b/g, (d) => numberWord(Number(d)));

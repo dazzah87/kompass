@@ -17,6 +17,7 @@ export const schoolFreeOn = <T extends SchoolFreeLike>(events: T[], day: string,
 /** Server: ist der Tag laut eigenen Terminen (inkl. Serien) für die Person schulfrei? */
 export function schoolFreeLocal(events: LocalEvent[], day: string, memberId: string | null): boolean {
   const d = parseISO(day);
-  return events.some((e) => e.schoolFree && e.allDay && concerns(e.memberIds, memberId)
-    && occurrences(e, d, d).some((o) => o.start <= day && day < o.end));
+  return events.some(
+    (e) => e.schoolFree && e.allDay && concerns(e.memberIds, memberId) && occurrences(e, d, d).some((o) => o.start <= day && day < o.end),
+  );
 }

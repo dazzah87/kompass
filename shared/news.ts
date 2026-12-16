@@ -61,7 +61,25 @@ export function stems(text: string): string[] {
   return [...out];
 }
 
-const meets = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
+/** Abstand zweier Wörter (Levenshtein: eingefügte, gelöschte, getauschte Buchstaben) */
+function distance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length]!;
+}
+
+/** Passt ein Wortstamm zum anderen? Anfang gleich – oder bei langen Wörtern fast gleich, weil die Spracherkennung einzelne
+ *  Buchstaben verhört („Necklenburg“, „Altersforsorge“): ab 9 Buchstaben einer, ab 13 zwei anders */
+export function meets(a: string, b: string): boolean {
+  if (a.startsWith(b) || b.startsWith(a)) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  const allowed = short.length >= 13 ? 2 : short.length >= 9 ? 1 : 0;
+  return allowed > 0 && distance(short, long.slice(0, short.length)) <= allowed;
+}
 
 /** Punkte: Treffer in der Überschrift zählt doppelt; dazu, wie viele verschiedene Stichworte vorkommen */
 export function score(topic: string[], e: NewsEntry): { points: number; hits: number } {

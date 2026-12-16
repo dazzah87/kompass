@@ -5,7 +5,12 @@ import type { Todo } from './todo-types.ts';
 
 /** id = fest (Aufgaben verweisen darauf) · from = HH:MM, ab der die offenen Aufgaben des Tages erscheinen (null = immer) ·
  *  until = HH:MM, bis wann sie dastehen (null/fehlt = bis die nächste Routine beginnt; danach still ausgeblendet) */
-export interface Routine { id: string; name: string; from: string | null; until?: string | null }
+export interface Routine {
+  id: string;
+  name: string;
+  from: string | null;
+  until?: string | null;
+}
 
 export const MAX_ROUTINES = 6;
 /** Morgenroutine endet mittags – sonst stünde „Anziehen“ bis zur Abendroutine (18:00) offen da */
@@ -70,7 +75,10 @@ export function routineDayOffset(t: Pick<Todo, 'routine'>, routines: Routine[]):
 
 /** Wechselt gerade eine Routine? Schlüssel der sichtbaren Routinen – ändert er sich, Aufgaben neu laden */
 export const activeRoutines = (routines: Routine[], time: string) =>
-  routines.filter((r) => routineDue({ routine: r.id }, routines, time)).map((r) => r.id).join(',');
+  routines
+    .filter((r) => routineDue({ routine: r.id }, routines, time))
+    .map((r) => r.id)
+    .join(',');
 
 /** Gerade nicht sichtbare Aufgaben je Routine – für den Hinweis „Abendroutine ab 18:00 · 3“ */
 export function routinesLater(todos: Pick<Todo, 'routine'>[], routines: Routine[], time: string) {

@@ -6,12 +6,13 @@
 // Hört Kompass nicht mit (nicht eingerichtet, gestört), kommt nichts Neues dazu; die Karte zeigt den Grund (`ear`).
 import { matchTopic, nearest, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
-import { dropUnmatched, heardTopic, logHeard } from '../../shared/heard.ts';
+import { dropUnmatched, heardTopic, keywords, logHeard } from '../../shared/heard.ts';
 import { hearing } from './listen.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 
 const RETRY_MS = 15 * 60_000;
 const HEARD_KEEP_MS = 3 * 60_000;
+const HINT_WORDS = 40;
 /** je Sender: Protokoll der Themen (neuestes oben) */
 const logBy = new Map<string, TopicEntry[]>();
 
@@ -50,7 +51,10 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
 
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
-  const ear = hearing(s, now);
+  const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
+  const others = lists.flatMap((l) => l.items);
+  // Spickzettel: Namen und Begriffe aus den aktuellen Schlagzeilen – die Spracherkennung verhört sie dann seltener
+  const ear = hearing(s, now, keywords(others.map((e) => e.title).join('. '), HINT_WORDS).join(', '));
   const topic = ear.live && ear.text ? heardTopic(ear.text) : null;
   const before = logBy.get(s.id) ?? [];
   let log = before;
@@ -58,8 +62,6 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
   log = dropUnmatched(log, now, HEARD_KEEP_MS);
   // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
   const open = log.filter((e, i) => (i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS));
-  const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
-  const others = lists.flatMap((l) => l.items);
   const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
   const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
   open.forEach((e, i) => {

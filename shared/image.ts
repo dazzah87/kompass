@@ -27,7 +27,11 @@ export function clampCrop(width: number, height: number, c: Crop): Crop {
 }
 
 /** Quadratischer Ausschnitt (fuer runde Avatare); ohne Angabe aus der Bildmitte */
-export function squareCrop(width: number, height: number, crop: Crop = { cx: width / 2, cy: height / 2, zoom: 1 }): { sx: number; sy: number; size: number } {
+export function squareCrop(
+  width: number,
+  height: number,
+  crop: Crop = { cx: width / 2, cy: height / 2, zoom: 1 },
+): { sx: number; sy: number; size: number } {
   const { cx, cy, zoom } = clampCrop(width, height, crop);
   const size = Math.min(width, height) / zoom;
   return { sx: Math.round(cx - size / 2), sy: Math.round(cy - size / 2), size: Math.round(size) };

@@ -8,9 +8,10 @@ function format(kind: 'offset' | 'day', tz: string): Intl.DateTimeFormat {
   const key = `${kind}|${tz}`;
   let f = formats.get(key);
   if (!f) {
-    f = kind === 'offset'
-      ? new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
-      : new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    f =
+      kind === 'offset'
+        ? new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' })
+        : new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
     formats.set(key, f);
   }
   return f;
@@ -18,7 +19,10 @@ function format(kind: 'offset' | 'day', tz: string): Intl.DateTimeFormat {
 
 /** Abstand der Zeitzone zu UTC in Minuten zu einem Zeitpunkt (Sommerzeit beachtet) */
 export function tzOffsetMinutes(utcMs: number, tz: string): number {
-  const part = format('offset', tz).formatToParts(new Date(utcMs)).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const part =
+    format('offset', tz)
+      .formatToParts(new Date(utcMs))
+      .find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
   const m = /GMT([+-])(\d+)(?::(\d+))?/.exec(part);
   return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0;
 }

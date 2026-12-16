@@ -29,14 +29,16 @@ function setup(complete = true) {
 
 /** Falscher Python-Prozess: schreibt, was der Test vorgibt */
 function fake() {
-  const kids: { out: PassThrough; err: PassThrough; kill: ReturnType<typeof vi.fn>; ev: EventEmitter; args: string[] }[] = [];
+  const kids: { inp: PassThrough; out: PassThrough; err: PassThrough; kill: ReturnType<typeof vi.fn>; ev: EventEmitter; args: string[] }[] =
+    [];
   const run = vi.fn((_bin: string, args: string[]) => {
+    const inp = new PassThrough();
     const out = new PassThrough();
     const err = new PassThrough();
     const ev = new EventEmitter();
     const kill = vi.fn(() => ev.emit('close') || true);
-    kids.push({ out, err, kill, ev, args });
-    return { stdout: out, stderr: err, kill, on: (e: 'close' | 'error', f: (x?: unknown) => void) => ev.on(e, f) };
+    kids.push({ inp, out, err, kill, ev, args });
+    return { stdin: inp, stdout: out, stderr: err, kill, on: (e: 'close' | 'error', f: (x?: unknown) => void) => ev.on(e, f) };
   });
   return { run, kids };
 }
@@ -64,6 +66,18 @@ describe('Mithören', () => {
     expect(l.hearing(info, now + 51_000).text).toBe('Zweites Stück. Drittes Stück.'); // die letzten ~20 s zusammen
     expect(l.hearing(info, now + 51_000 + 80_000).live).toBe(false); // nichts Neues ⇒ nicht mehr live
     expect(f.run).toHaveBeenCalledTimes(1);
+  });
+  it('Spickzettel: als Zeile an den Lauf, nur wenn er sich ändert, ohne Zeilenumbrüche', async () => {
+    const { dir, script } = setup();
+    const f = fake();
+    const l = createListener(dir, script, f.run);
+    const got: string[] = [];
+    l.hearing(info, now, 'Schwesig, Dobrindt');
+    f.kids[0]!.inp.on('data', (b: Buffer) => got.push(b.toString()));
+    l.hearing(info, now + 5_000, 'Schwesig, Dobrindt');
+    l.hearing(info, now + 10_000, 'Merz\nAfD');
+    await tick();
+    expect(got.join('')).toBe('Schwesig, Dobrindt\nMerz AfD\n'); // der gleiche Zettel nicht doppelt
   });
   it('niemand fragt ⇒ nach 90 s beendet; Absturz ⇒ später neuer Versuch, Meldung höchstens einmal je Stunde', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

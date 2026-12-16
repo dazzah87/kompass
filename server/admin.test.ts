@@ -137,6 +137,36 @@ describe('Sicherungs-Export', () => {
     }
   });
 
+  it('kein Feld mit Schlüssel-Namen im ganzen Download (fängt auch künftige Konten ab)', async () => {
+    const db = getDb();
+    const before = { plex: db.plex, link: db.cookidoo.link, accounts: db.accounts };
+    db.plex = { url: 'http://plex.local:32400', secret: { accessToken: 'x' }, connectedAt: '2026-01-01T00:00:00Z' } as never;
+    db.cookidoo.link = { email: 'nutzer1@example.org', secret: { accessToken: 'x' }, connectedAt: '2026-01-01T00:00:00Z' } as never;
+    db.accounts = [
+      ...db.accounts,
+      { id: 'acc-walk', provider: 'caldav', name: 'x', memberId: null, calendars: [], secret: { password: 'x' } } as never,
+    ];
+    let r: Awaited<ReturnType<typeof t.call>>;
+    try {
+      r = await t.call('GET', '/admin/export', { cookie: admin });
+    } finally {
+      db.plex = before.plex;
+      db.cookidoo.link = before.link;
+      db.accounts = before.accounts;
+    }
+    const bad: string[] = [];
+    const walk = (v: unknown, path: string) => {
+      if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+      else if (v && typeof v === 'object')
+        for (const [k, x] of Object.entries(v)) {
+          if (/^(secret|password|passwordHash|accessToken|refreshToken|privateKey|token|hash)$/i.test(k)) bad.push(`${path}.${k}`);
+          walk(x, `${path}.${k}`);
+        }
+    };
+    walk(r.json, '');
+    expect(bad).toEqual([]);
+  });
+
   it('Dateiname trägt das Ortsdatum im Haushalt, nicht das UTC-Datum', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-31T23:30:00Z')); // in Berlin schon 1.1.2027, 0:30 Uhr

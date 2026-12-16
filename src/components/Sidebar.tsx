@@ -54,7 +54,7 @@ export function Sidebar() {
     shopping: { icon: ShoppingBasket, label: 'Einkauf', run: () => quickAdd('shopping') },
     contact: {
       icon: NAV_ENTRY.contacts.icon,
-      label: 'Nummer',
+      label: 'Lokales',
       run: () => {
         go('contacts');
         requestNewContact();
@@ -101,7 +101,7 @@ export function Sidebar() {
       {fab.anchor && (
         <Popover anchor={fab.anchor} onClose={fab.close} up>
           <div role="group" aria-label="Neu anlegen">
-            {/* Reihenfolge wie die Leiste (src/components/plusMenu.ts); „Nummer“ nur für Eltern */}
+            {/* Reihenfolge wie die Leiste (src/components/plusMenu.ts); „Lokales“ nur für Eltern */}
             {plusItems(settings, { contacts: canManage }).map((k) => {
               const { icon: Icon, label, run } = PLUS[k];
               return (

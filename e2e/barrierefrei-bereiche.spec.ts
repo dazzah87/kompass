@@ -7,13 +7,28 @@ import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE,
 freshData();
 
 /** Bereich → woran man erkennt, dass er fertig gezeichnet ist */
-const AREAS = { calendar: '.hdr-ctrl', school: '.tt-cell', chores: '.card', lists: '.card', vacation: '.ym', contacts: '.ct-row', settings: '.pane .card' };
+const AREAS = {
+  calendar: '.hdr-ctrl',
+  school: '.tt-cell',
+  chores: '.card',
+  lists: '.card',
+  vacation: '.ym',
+  contacts: '.ct-row',
+  settings: '.pane .card',
+};
 
 test.describe('Barrierefreiheit in allen Bereichen', () => {
   test.use({ storageState: auth('admin') });
   test.beforeAll(async () => {
     await adminApi('/settings', { features: { vacation: true, contacts: true, school: true } }, 'PUT');
-    await adminApi('/events', { title: 'Urlaub Ostsee', start: '2027-07-12', end: '2027-07-25', allDay: true, memberIds: [], vacation: true });
+    await adminApi('/events', {
+      title: 'Urlaub Ostsee',
+      start: '2027-07-12',
+      end: '2027-07-25',
+      allDay: true,
+      memberIds: [],
+      vacation: true,
+    });
     await adminApi('/contacts', { name: 'Kinderarzt', phone: '030 123456' });
   });
 
@@ -30,7 +45,10 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
     expect(await nameless(page)).toEqual(['- button', '- textbox']);
   });
 
-  for (const [name, vp] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, vp] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`jeder Knopf mit Namen, Tippflächen mind. 44 px (${name}): alle Bereiche`, async ({ page }) => {
       await erweitert(page);
       await page.setViewportSize(vp);
@@ -76,7 +94,10 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
     await expect(back, `${label}: Fokus zurück`).toBeFocused();
   }
 
-  for (const [name, vp] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, vp] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`Fenster: Termin, Aufgabe, Suche, Nummer, Urlaub, „Mein Tag“ (${name})`, async ({ page }) => {
       await page.setViewportSize(vp);
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -111,7 +132,15 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
 
       await page.goto('/#/contacts');
       const fab = page.getByRole('button', { name: 'Neu', exact: true });
-      await checkDialog(page, fab, async () => { await fab.click(); await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click(); }, 'Nummer eintragen');
+      await checkDialog(
+        page,
+        fab,
+        async () => {
+          await fab.click();
+          await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Lokales' }).click();
+        },
+        'Nummer eintragen',
+      );
 
       await page.goto('/#/vacation');
       const vac = page.getByRole('button', { name: 'Urlaub eintragen', exact: true });

@@ -3,7 +3,7 @@ import { onNewContact, requestNewContact, takeNewContact } from './newContact';
 
 vi.stubGlobal('window', new EventTarget()); // Node kennt EventTarget/Event, aber kein window
 
-describe('„Neu“ → „Nummer“', () => {
+describe('„Neu“ → „Lokales“', () => {
   it('Wunsch vor dem Nachladen der Ansicht geht nicht verloren, und nur einmal', () => {
     requestNewContact();
     const open = vi.fn();

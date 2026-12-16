@@ -31,7 +31,7 @@ test.describe('Bedienung im Alltag', () => {
       await page.goto('/#/vacation'); // „Nummer“ auch außerhalb von „Nummern“
       await page.getByRole('button', { name: 'Neu' }).click();
       const menu = page.getByRole('group', { name: 'Neu anlegen' });
-      await expect(menu.locator('.menu-item')).toHaveText(['Termin', 'To-Do', 'Nummer', 'Aufgabe']);
+      await expect(menu.locator('.menu-item')).toHaveText(['Termin', 'To-Do', 'Lokales', 'Aufgabe']);
       // Symbole wie in der Leiste: Termin = Kalender, To-Do = Listen, Nummer = Nummern, Aufgabe = Aufgaben
       const icon = (l: import('@playwright/test').Locator) => l.locator('svg').first().getAttribute('class');
       const nav = (name: string) => icon(page.locator('.nav-btn', { hasText: name }));
@@ -44,7 +44,7 @@ test.describe('Bedienung im Alltag', () => {
       ] as const) {
         expect(await icon(items.nth(i))).toBe(await nav(area));
       }
-      await menu.getByRole('button', { name: 'Nummer' }).click();
+      await menu.getByRole('button', { name: 'Lokales' }).click();
       await expect(page.getByRole('dialog', { name: 'Nummer eintragen' })).toBeVisible();
     } finally {
       await adminApi(

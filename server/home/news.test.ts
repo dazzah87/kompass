@@ -4,7 +4,7 @@ import { stationById } from '../../shared/home.ts';
 const G20 = 'Der G20-Gipfel hat in Miami begonnen. In Miami beraten die Regierungschefs.';
 const DEBT = 'Die Neuverschuldung in Brandenburg ist zu hoch, sagt der Rechnungshof. Die Neuverschuldung steigt weiter.';
 /** Was Kompass gerade „hört“ (server/home/listen.ts) */
-const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null }));
+const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null, heard: [] as { at: string; text: string }[] }));
 vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
 /** Sinn-Vergleich (server/home/sense.ts): aus, außer ein Test schaltet ihn ein und gibt die Fingerabdrücke vor */
 const brain = vi.hoisted(() => ({ on: false, vec: (_t: string): number[] | null => null }));
@@ -26,6 +26,7 @@ afterEach(() => {
   ear.live = true;
   ear.state = 'live';
   ear.text = G20;
+  ear.heard = [];
   brain.on = false;
 });
 
@@ -236,12 +237,30 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       items: expect.arrayContaining([expect.objectContaining({ title: 'Westendbrücke: Teile werden eingehoben' })]),
     });
     expect(lines[1]).toMatchObject({
+      kind: 'jetzt',
+      start: new Date(now).toISOString(),
       text: G20,
       topic: 'Miami · Regierungschefs · Gipfel',
       pick: 'Westendbrücke: Teile werden eingehoben',
       lead: 0.36,
       top: [{ title: 'Westendbrücke: Teile werden eingehoben', score: 0.96 }, expect.objectContaining({ score: 0.6 }), expect.anything()],
     });
+  });
+  it('Sinn-Vergleich: passt erst der ganze Beitrag (mehr gesagt als in den letzten ~20 s), zählt dessen Treffer', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    const ask = (t: string) => (t.includes('Brücke') ? [1, 0] : [0, 1]);
+    brain.vec = (t) => (t.startsWith('query:') ? ask(t) : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    const at = (ms: number) => new Date(now - ms).toISOString();
+    ear.heard = [
+      { at: at(90_000), text: 'Die Brücke von gestern.' }, // vor dem Beitrag ⇒ zählt nicht
+      { at: at(15_000), text: 'An der Westend-Brücke wird gebaut.' },
+      { at: at(5_000), text: G20 },
+    ];
+    expect((await newsFor(info, net(), now)).entries[0]!.items.map((n) => n.title)).toEqual(['Westendbrücke: Teile werden eingehoben']);
+    ear.heard = [{ at: at(5_000), text: G20 }]; // nur das zuletzt Gehörte ⇒ nichts eindeutig
+    resetNews();
+    expect((await newsFor(info, net(), now)).entries[0]!.items).toEqual([]);
   });
   it('Sinn-Vergleich: zu wenig ähnlich ⇒ keine Meldung (auch wenn Stichwörter passen); gestört ⇒ Wortabgleich', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

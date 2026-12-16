@@ -14,6 +14,9 @@ export type MitschriftLine =
   | {
       t: 'sense';
       at: string;
+      /** Beginn des Themas; `kind`: zuletzt Gehörtes (~20 s) oder der Beitrag bis jetzt */
+      start: string;
+      kind: 'jetzt' | 'beitrag';
       topic: string;
       text: string;
       top: { title: string; score: number }[];

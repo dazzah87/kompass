@@ -12,7 +12,7 @@ import { dropUnmatched, heardTopic, keywords, logHeard } from '../../shared/hear
 import { senseNote } from '../../shared/sense.ts';
 import { hearing } from './listen.ts';
 import { writeMitschrift } from './mitschrift.ts';
-import { bySense, type Sensed } from './newsSense.ts';
+import { senseEither, topicText, type Sensed, type SenseTry } from './newsSense.ts';
 import { senseUsable } from './sense.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
 
@@ -37,8 +37,8 @@ const told = new Map<string, 'open' | 'hit'>();
 const near = new Map<string, string>();
 /** Themen, bei denen die letzte Suche gestört war */
 const failedSearch = new Set<string>();
-/** je Thema: zuletzt Gehörtes (die letzten ~20 s) – damit fragt der Sinn-Vergleich; und wie ein Sinn-Treffer zustande kam */
-const textBy = new Map<string, string>();
+/** je Thema: zuletzt Gehörtes (~20 s) und der Beitrag bis jetzt – damit fragt der Sinn-Vergleich; und wie ein Treffer zustande kam */
+const textBy = new Map<string, { jetzt: string; beitrag: string }>();
 const hitNote = new Map<string, string>();
 /** Mitschrift (server/home/mitschrift.ts): zuletzt geschriebene Meldungsliste je Sender und Mitschrift je Thema – nur Neues */
 const listBy = new Map<string, string>();
@@ -58,7 +58,8 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
     failedSearch.delete(k);
     textBy.delete(k);
     hitNote.delete(k);
-    wroteBy.delete(k);
+    wroteBy.delete(`${k} jetzt`);
+    wroteBy.delete(`${k} beitrag`);
   }
   for (const e of after) {
     const k = tag(e);
@@ -100,7 +101,7 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
   let log = before;
   if (topic) log = logHeard(log, topic, now);
   log = dropUnmatched(log, now, HEARD_KEEP_MS);
-  if (topic && log[0] && ear.text) textBy.set(tag(log[0]), ear.text);
+  if (topic && log[0] && ear.text) textBy.set(tag(log[0]), { jetzt: ear.text, beitrag: topicText(ear.heard, Date.parse(log[0].at), now) });
   // gesucht wird nur für Themen ohne Meldung (jede Suche hat ihren eigenen 3-min-Speicher); steht die Meldung schon,
   // bleibt sie – auch wenn der Beitrag weiterläuft – und keine Meldung erscheint bei zwei Themen
   const open = log.filter((e, i) => !e.items.length && ((i === 0 && topic) || now - Date.parse(e.at) <= RETRY_MS));
@@ -112,10 +113,10 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
     const { items: hits, failed } = found[i]!;
     if (failed) failedSearch.add(tag(e));
     else failedSearch.delete(tag(e));
-    const sn = sensed[i];
+    const sn = sensed[i]?.pick;
     if (sn !== undefined && sn !== null) {
       fresh.set(e, sense(e, sn, taken));
-      return void (sn !== 'wait' && noteSense(e, sn, fresh.get(e)!, now));
+      return void noteSense(e, sensed[i]!.tries, fresh.get(e)!, now);
     }
     const items = matchTopic(e.topic, hits, others, now, taken);
     items.forEach((n) => taken.add(newsKey(n)));
@@ -141,7 +142,7 @@ function senseAll(open: TopicEntry[], found: { items: NewsEntry[] }[], others: N
   return Promise.all(
     open.map((e, i) => {
       const heard = textBy.get(tag(e));
-      return heard ? bySense(heard, [...found[i]!.items, ...others], taken, now) : null;
+      return heard ? senseEither(heard, [...found[i]!.items, ...others], taken, now) : null;
     }),
   );
 }
@@ -168,14 +169,18 @@ function noteLists(id: string, others: NewsEntry[], now: number) {
   void writeMitschrift({ t: 'news', at: new Date(now).toISOString(), items }, now);
 }
 
-/** Gehörtes mit den ähnlichsten Meldungen und der Entscheidung in die Mitschrift (je Thema nur, wenn neu gehört) */
-function noteSense(e: TopicEntry, sn: Sensed, items: NewsEntry[], now: number) {
-  const text = textBy.get(tag(e)) ?? '';
-  if (!text || wroteBy.get(tag(e)) === text) return;
-  wroteBy.set(tag(e), text);
+/** Gehörtes (zuletzt und ganzer Beitrag) mit den ähnlichsten Meldungen und der Entscheidung in die Mitschrift, je Text nur
+ *  einmal; `start` = Beginn des Themas, so zeigt die Mitschrift auch, wie lange es bis zur Meldung gedauert hat */
+function noteSense(e: TopicEntry, tries: SenseTry[], items: NewsEntry[], now: number) {
   const at = new Date(now).toISOString();
-  const lead = sn.best ? Math.round(sn.best.lead * 1000) / 1000 : null;
-  void writeMitschrift({ t: 'sense', at, topic: e.topic, text, top: sn.top, lead, pick: items[0]?.title ?? null }, now);
+  for (const { kind, text, sn } of tries) {
+    const k = `${tag(e)} ${kind}`;
+    if (!sn || sn === 'wait' || wroteBy.get(k) === text) continue;
+    wroteBy.set(k, text);
+    const lead = sn.best ? Math.round(sn.best.lead * 1000) / 1000 : null;
+    const pick = items[0]?.title ?? null;
+    void writeMitschrift({ t: 'sense', at, start: e.at, kind, topic: e.topic, text, top: sn.top, lead, pick }, now);
+  }
 }
 
 /** nur Tests */

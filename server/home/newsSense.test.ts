@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NewsEntry } from '../../shared/news.ts';
-import { bySense } from './newsSense.ts';
+import { bySense, senseEither, topicText } from './newsSense.ts';
 
 const now = Date.parse('2026-12-16T21:00:00Z');
 const e = (title: string, at: string | null = null): NewsEntry => ({ title, text: null, at, source: 'tagesschau' });
@@ -31,5 +31,26 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
     expect(await bySense('Indien', [pakt], new Set(), now, slow, 10)).toBe('wait');
     expect(await bySense('Indien', [pakt], new Set(), now, async (t) => t.map(() => null))).toBeNull();
     expect(await bySense('Indien', [], new Set(), now, vecs)).toEqual({ hit: null, best: null, top: [] });
+  });
+  it('Beitrag bis jetzt: ab ~20 s vor Beginn des Themas, höchstens die letzten 60 s', () => {
+    const h = (s: number, text: string) => ({ at: new Date(now - s * 1000).toISOString(), text });
+    const heard = [h(100, 'alt'), h(50, 'davor'), h(30, 'Anfang'), h(10, 'Mitte'), h(0, 'jetzt')];
+    expect(topicText(heard, now - 25_000, now)).toBe('Anfang Mitte jetzt'); // Thema seit 25 s
+    expect(topicText(heard, now - 200_000, now)).toBe('davor Anfang Mitte jetzt'); // langer Beitrag: nur die letzten 60 s
+  });
+  it('zuletzt Gehörtes oder ganzer Beitrag: ein Treffer zählt, sonst „wait“, sonst das zuletzt Gehörte', async () => {
+    const one = (hitOn: string) => async (texts: string[]) =>
+      texts.map((t) =>
+        t.startsWith('query:') ? (t.includes(hitOn) ? [1, 0] : [0, 0]) : t.includes('Indien') ? [0.95, 0.31] : [0.5, 0.87],
+      );
+    const both = { jetzt: 'Zölle sinken', beitrag: 'Indien und die EU. Zölle sinken' };
+    const viaBlock = await senseEither(both, [pakt, wetter], new Set(), now, one('Indien'));
+    expect(viaBlock.pick).toMatchObject({ hit: pakt });
+    expect(viaBlock.tries.map((t) => t.kind)).toEqual(['jetzt', 'beitrag']);
+    expect((await senseEither(both, [pakt, wetter], new Set(), now, one('nirgends'))).pick).toMatchObject({ hit: null });
+    const same = await senseEither({ jetzt: 'Indien', beitrag: 'Indien' }, [pakt], new Set(), now, vecs);
+    expect(same.tries).toHaveLength(1); // gleicher Text nur einmal
+    const slowBlock = async (t: string[]) => (t[0]!.includes('EU') ? new Promise<never>(() => {}) : one('Indien')(t));
+    expect((await senseEither(both, [pakt, wetter], new Set(), now, slowBlock, 10)).pick).toBe('wait');
   });
 });

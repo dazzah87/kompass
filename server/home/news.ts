@@ -11,6 +11,7 @@ import type { Station } from '../../shared/home.ts';
 import { dropUnmatched, heardTopic, keywords, logHeard } from '../../shared/heard.ts';
 import { senseNote } from '../../shared/sense.ts';
 import { hearing } from './listen.ts';
+import { writeMitschrift } from './mitschrift.ts';
 import { bySense, type Sensed } from './newsSense.ts';
 import { senseUsable } from './sense.ts';
 import { fetchText, load, resetSources, searchUrl, SOURCES, type Fetch } from './newsSources.ts';
@@ -39,6 +40,9 @@ const failedSearch = new Set<string>();
 /** je Thema: zuletzt Gehörtes (die letzten ~20 s) – damit fragt der Sinn-Vergleich; und wie ein Sinn-Treffer zustande kam */
 const textBy = new Map<string, string>();
 const hitNote = new Map<string, string>();
+/** Mitschrift (server/home/mitschrift.ts): zuletzt geschriebene Meldungsliste je Sender und Mitschrift je Thema – nur Neues */
+const listBy = new Map<string, string>();
+const wroteBy = new Map<string, string>();
 /** „Kurztext: …“ – gehörte Wörter, die nur im Kurztext stehen (der Kurztext selbst kommt nicht ins Protokoll) */
 const textNote = (words: string[], open: string, close: string) => (words.length ? `${open}Kurztext: ${words.join(', ')}${close}` : '');
 const tag = (e: TopicEntry) => e.at; // die Stichwörter wachsen, solange der Beitrag läuft
@@ -54,6 +58,7 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
     failedSearch.delete(k);
     textBy.delete(k);
     hitNote.delete(k);
+    wroteBy.delete(k);
   }
   for (const e of after) {
     const k = tag(e);
@@ -88,6 +93,7 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
   const ear = hearing(s, now, hintBy.get(s.id) ?? '');
   const lists = await Promise.all(SOURCES.map((src) => load(src, get, now)));
   const others = lists.flatMap((l) => l.items);
+  noteLists(s.id, others, now);
   hintBy.set(s.id, keywords(others.map((e) => e.title).join('. '), HINT_WORDS).join(', '));
   const topic = ear.live && ear.text ? heardTopic(ear.text) : null;
   const before = logBy.get(s.id) ?? [];
@@ -107,7 +113,10 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
     if (failed) failedSearch.add(tag(e));
     else failedSearch.delete(tag(e));
     const sn = sensed[i];
-    if (sn !== undefined && sn !== null) return void fresh.set(e, sense(e, sn, taken));
+    if (sn !== undefined && sn !== null) {
+      fresh.set(e, sense(e, sn, taken));
+      return void (sn !== 'wait' && noteSense(e, sn, fresh.get(e)!, now));
+    }
     const items = matchTopic(e.topic, hits, others, now, taken);
     items.forEach((n) => taken.add(newsKey(n)));
     fresh.set(e, items);
@@ -150,6 +159,25 @@ function sense(e: TopicEntry, sn: Sensed | 'wait', taken: Set<string>): NewsEntr
   return [];
 }
 
+/** Meldungsliste in die Mitschrift, wenn sie sich geändert hat */
+function noteLists(id: string, others: NewsEntry[], now: number) {
+  const keys = others.map(newsKey).join('|');
+  if (listBy.get(id) === keys) return;
+  listBy.set(id, keys);
+  const items = others.map(({ title, text, source, at }) => ({ title, text, source, at }));
+  void writeMitschrift({ t: 'news', at: new Date(now).toISOString(), items }, now);
+}
+
+/** Gehörtes mit den ähnlichsten Meldungen und der Entscheidung in die Mitschrift (je Thema nur, wenn neu gehört) */
+function noteSense(e: TopicEntry, sn: Sensed, items: NewsEntry[], now: number) {
+  const text = textBy.get(tag(e)) ?? '';
+  if (!text || wroteBy.get(tag(e)) === text) return;
+  wroteBy.set(tag(e), text);
+  const at = new Date(now).toISOString();
+  const lead = sn.best ? Math.round(sn.best.lead * 1000) / 1000 : null;
+  void writeMitschrift({ t: 'sense', at, topic: e.topic, text, top: sn.top, lead, pick: items[0]?.title ?? null }, now);
+}
+
 /** nur Tests */
 export const resetNews = () => {
   resetSources();
@@ -161,4 +189,6 @@ export const resetNews = () => {
   failedSearch.clear();
   textBy.clear();
   hitNote.clear();
+  listBy.clear();
+  wroteBy.clear();
 };

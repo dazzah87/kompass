@@ -102,6 +102,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/home/logo/:id': 'any', // Bereich „Musik“ – nur, wenn eingeschaltet (sonst 404)
   'GET /api/home/onair/:id': 'any',
   'GET /api/home/news/:id': 'any',
+  'GET /api/home/mitschrift': 'admin',
   'GET /api/cookidoo': 'manage', // Einkaufsliste ⇄ Cookidoo nur Eltern
   'GET /api/cookidoo/badge': 'any', // nur Zustand fürs Schild über der Einkaufsliste, ohne Konto/Fehlertext
   'POST /api/cookidoo/connect': 'manage',

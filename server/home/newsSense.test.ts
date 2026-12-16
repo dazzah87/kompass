@@ -14,6 +14,10 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
   it('beste Meldung mit Vorsprung; schon vergebene, doppelte und über 48 h alte fallen vorher weg', async () => {
     const got = await bySense('Freihandelszone mit Indien', [wetter, pakt, { ...pakt, source: 'rbb24' }], new Set(), now, vecs);
     expect(got).toMatchObject({ hit: pakt, best: { title: pakt.title } });
+    expect(got !== 'wait' && got?.top).toEqual([
+      { title: pakt.title, score: 0.95 },
+      { title: wetter.title, score: 0.5 },
+    ]);
     const asked: string[][] = [];
     const spy = async (t: string[]) => (asked.push(t), vecs(t));
     const old = e('EU und Indien: Gespräche', '2026-12-10T12:00:00Z');
@@ -26,6 +30,6 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
     const slow = () => new Promise<(number[] | null)[]>(() => {});
     expect(await bySense('Indien', [pakt], new Set(), now, slow, 10)).toBe('wait');
     expect(await bySense('Indien', [pakt], new Set(), now, async (t) => t.map(() => null))).toBeNull();
-    expect(await bySense('Indien', [], new Set(), now, vecs)).toEqual({ hit: null, best: null });
+    expect(await bySense('Indien', [], new Set(), now, vecs)).toEqual({ hit: null, best: null, top: [] });
   });
 });

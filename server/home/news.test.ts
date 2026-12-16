@@ -8,6 +8,8 @@ const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string 
 vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
 /** Sinn-Vergleich (server/home/sense.ts): aus, außer ein Test schaltet ihn ein und gibt die Fingerabdrücke vor */
 const brain = vi.hoisted(() => ({ on: false, vec: (_t: string): number[] | null => null }));
+const { writeMitschrift } = vi.hoisted(() => ({ writeMitschrift: vi.fn() }));
+vi.mock('./mitschrift.ts', () => ({ writeMitschrift }));
 vi.mock('./sense.ts', () => ({
   senseUsable: () => brain.on,
   senseVectors: vi.fn(async (texts: string[]) => texts.map((t) => brain.vec(t))),
@@ -220,6 +222,26 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     expect(log.mock.calls.map(([l]) => String(l))).toContain(
       '[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „Westendbrücke: Teile werden eingehoben“ (Sinn 0.96, Vorsprung 0.36)',
     );
+  });
+  it('Mitschrift: Meldungsliste nur, wenn neu; Gehörtes mit den ähnlichsten Meldungen und der Entscheidung, nur wenn neu gehört', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    writeMitschrift.mockClear();
+    brain.on = true;
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    await newsFor(info, net(), now);
+    await newsFor(info, net(), now + 5_000); // dasselbe gehört, dieselben Listen ⇒ nichts Neues
+    const lines = writeMitschrift.mock.calls.map(([l]) => l as { t: string });
+    expect(lines.map((l) => l.t)).toEqual(['news', 'sense']);
+    expect(lines[0]).toMatchObject({
+      items: expect.arrayContaining([expect.objectContaining({ title: 'Westendbrücke: Teile werden eingehoben' })]),
+    });
+    expect(lines[1]).toMatchObject({
+      text: G20,
+      topic: 'Miami · Regierungschefs · Gipfel',
+      pick: 'Westendbrücke: Teile werden eingehoben',
+      lead: 0.36,
+      top: [{ title: 'Westendbrücke: Teile werden eingehoben', score: 0.96 }, expect.objectContaining({ score: 0.6 }), expect.anything()],
+    });
   });
   it('Sinn-Vergleich: zu wenig ähnlich ⇒ keine Meldung (auch wenn Stichwörter passen); gestört ⇒ Wortabgleich', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

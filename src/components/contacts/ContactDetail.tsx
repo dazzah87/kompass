@@ -36,7 +36,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
   const open = hasHours(weekdays(c.openHours));
   const days = open
     ? weekdays(c.openHours)
-        .map((d, i) => ({ i, text: [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ') }))
+        .map((d, i) => ({ i, shut: !d.slots.length, text: [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ') }))
         .filter((d) => d.text || d.i === today)
     : [];
   const phone = groupWeek(c.phoneHours);
@@ -47,7 +47,11 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
         <table>
           <tbody>
             {days.map((d) => (
-              <tr key={d.i} className={d.i === today ? 'today' : undefined} aria-current={d.i === today ? 'date' : undefined}>
+              <tr
+                key={d.i}
+                className={d.i === today ? `today${d.shut ? ' shut' : ''}` : undefined}
+                aria-current={d.i === today ? 'date' : undefined}
+              >
                 <th scope="row">{DAY_LONG[d.i]}</th>
                 <td>
                   <Parts text={d.text || 'geschlossen'} />

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, detailName, hasDetails, type Contact } from '../../../shared/contacts';
 import { contactGlyph, KIND_GLYPH } from '../../../shared/contactGlyph';
-import { CONTACT_SHORT, contactPage, type ContactCat } from '../../../shared/contactFilter';
+import { contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useContacts, useFamilyMutation, useMedia, useNow, useTapGuard } from '../../hooks';
@@ -117,8 +117,8 @@ export function ContactsView() {
                 <section key={kind} className={`ct-group ${kind}`}>
                   {page.cat === 'all' && (
                     <h3>
-                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" />{' '}
-                      {kind === 'emergency' ? CONTACT_SHORT.emergency : CONTACT_LABEL[kind]} <span className="ct-cnt">{items.length}</span>
+                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}{' '}
+                      <span className="ct-cnt">{items.length}</span>
                     </h3>
                   )}
                   <div className="ct-rows">{items.map(row)}</div>

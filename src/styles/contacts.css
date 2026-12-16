@@ -56,6 +56,7 @@
 .ct-kinds .chip-btn { height: 44px; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .ct-row-num { flex: none; margin-left: auto; /* rechtsbündig; passt es nicht neben den Namen, rutscht die Nummer darunter */ font-size: var(--fs-md); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); }
 .ct-chev { flex: none; color: var(--muted); }
+.ct-chev-gap { flex: none; width: 20px; height: 20px; } /* Platz des Pfeils bei Zeilen ohne Details: Nummern bündig */
 .ct-row.sel .ct-chev { color: var(--primary); }
 .ct-status { flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-lg); font-size: var(--fs-sm); font-weight: var(--fw-bold); white-space: nowrap; background: var(--soft-2); color: var(--muted); }
 .ct-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
@@ -67,7 +68,7 @@
 .ct-kind { margin: 0; color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .ct-head .grow { min-width: 0; }
 .ct-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
-.ct-box p.ct-num { font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); white-space: nowrap; }
+.ct-box p.ct-num { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-wide); white-space: nowrap; }
 /* Untereinander: Notruf-Hilfe bzw. Sprechzeiten in voller Breite, darunter Telefon, Adresse, Webseite nebeneinander (so viele
    passen), dann die Notiz – nichts ragt seitlich heraus, auch auf schmaleren iPads (1024 px) */
 .ct-body { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
@@ -80,10 +81,10 @@
 .ct-box { background: var(--app); border-radius: var(--radius-md); padding: var(--space-lg); }
 .ct-box h4 { display: flex; align-items: center; gap: var(--space-xs); margin: 0 0 var(--space-sm); font-size: var(--fs-sm); font-weight: var(--fw-heavy); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--muted); }
 .ct-box h4:not(:first-child) { margin-top: var(--space-lg); }
-.ct-box p { margin: 0; font-weight: var(--fw-semibold); line-height: var(--lh-body); }
+.ct-box p { margin: 0; line-height: var(--lh-body); } /* normale Stärke: fett bleibt für Zeiten und Nummer */
 .ct-pre { white-space: pre-line; }
 .ct-nw { white-space: nowrap; }
-.ct-hours table { border-collapse: separate; border-spacing: 0; margin-left: calc(-1 * var(--space-sm)); width: 100%; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.ct-hours table { border-collapse: separate; border-spacing: 0; margin-left: calc(-1 * var(--space-sm)); width: 100%; font-variant-numeric: tabular-nums; }
 .ct-hours th { text-align: left; font-weight: var(--fw-bold); color: var(--muted); padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm); white-space: nowrap; width: 1%; min-width: 8.5em; }
 .ct-hours td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; }
 .ct-day-note { display: inline-block; color: var(--muted); } /* Zusatz („nur Termin“) direkt hinter der Uhrzeit, etwas leiser; passt er nicht mehr daneben, rutscht er als Ganzes unter die Uhrzeit */
@@ -91,6 +92,9 @@
 .ct-hours tr.today th, .ct-hours tr.today td { font-weight: var(--fw-heavy); background: var(--soft-2); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 .ct-hours tr.today th { color: var(--ok); color: color-mix(in srgb, var(--ok) 75%, var(--text)); /* etwas dunkler: Kontrast ≥ 4,5 auf dem Grün */ border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .ct-hours tr.today td { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+/* heute geschlossen: neutral statt grün – grün heißt überall „offen“ */
+.ct-hours tr.today.shut th, .ct-hours tr.today.shut td { background: var(--soft-2); }
+.ct-hours tr.today.shut th { color: var(--text); }
 .ct-web { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-weight: var(--fw-bold); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .ct-split { grid-template-columns: minmax(0, 1fr); }

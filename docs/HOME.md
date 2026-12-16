@@ -21,9 +21,9 @@ hinter „Liveradio“ stehen (`live`). JAM FM schickt zwischen den Liedern nur 
 ## Kurz gemeldet (Nachrichtensender)
 
 Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unter den Sendern (am iPhone unter dem Regal)
-**Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit, das neueste
+**Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit (seit wann die Meldung da ist; schlichter Text, keine Pille – nicht antippbar), das neueste
 oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Überschrift des Eintrags
-ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter ihr Kurztext, Quelle und Uhrzeit – kein
+ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter ihr Kurztext und die Quelle (ohne zweite Uhrzeit) – kein
 Link nach außen, keine Stichworte doppelt. Die gehörten Stichworte selbst zeigt Kompass nie (die Spracherkennung versteht Wörter oft falsch): ohne Meldung steht beim laufenden Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Ein Beitrag sammelt seine Stichwörter, solange es noch um dasselbe geht (bis zu 8; Abkürzungen wie ETF oder AfD zählen). Eine Meldung passt erst, wenn mindestens zwei (ab 6 gesammelten Stichwörtern drei) verschiedene gehörte Stichworte darin vorkommen, eins davon in der Überschrift; Allerweltswörter (feste Liste in `shared/heard.ts` und alles, was in vielen aktuellen Meldungen steht) zählen nicht (gesucht wird bei tagesschau je zwei Stichwörter zusammen, damit ein falsch verstandenes Wort nicht jede Suche verdirbt); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
 und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
@@ -37,8 +37,8 @@ nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das 
 die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
 Traktoren“ (`shared/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine
-zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand: „Hört mit“, „Mithören startet …“, „Mithören
-gestört“ (neuer Versuch nach 0,5 bis 30 Minuten, Meldung im Log höchstens einmal je Stunde) oder „Mithören aus“ (nicht
+zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand (am iPhone in eigener Zeile unter der Überschrift): „Erkennt Themen“, „Erkennung startet …“, „Erkennung
+gestört“ (neuer Versuch nach 0,5 bis 30 Minuten, Meldung im Log höchstens einmal je Stunde) oder „Erkennung aus“ (nicht
 eingerichtet – `kompass-update`); ohne Mithören kommt nichts Neues dazu. Eingerichtet wird es von `kompass-update`
 (`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit festem Prüfwert, nach `.whisper/`,
 etwa 0,5 GB).

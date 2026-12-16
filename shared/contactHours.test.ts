@@ -17,14 +17,19 @@ const week = (): Week => {
 
 describe('Sprechzeiten', () => {
   it('Stand: offen bis, ab … offen, geschlossen; Ende des Fensters zählt als geschlossen', () => {
-    expect(openStatus(week(), fri(9, 12))).toEqual({ kind: 'open', until: '11:30' });
-    expect(openStatus(week(), fri(7, 59))).toEqual({ kind: 'later', from: '8:00' });
+    expect(openStatus(week(), fri(9, 12))).toEqual({ kind: 'open', until: '11:30', appt: true }); // Freitag „nur Termin“
+    expect(openStatus(week(), fri(7, 59))).toEqual({ kind: 'later', from: '8:00', appt: true });
     expect(openStatus(week(), fri(11, 30))).toEqual({ kind: 'closed' });
     const mon = new Date(2026, 11, 7, 12, 30);
     expect(openStatus(week(), mon)).toEqual({ kind: 'later', from: '14:00' });
     expect(openStatus(week(), new Date(2026, 11, 13, 10))).toEqual({ kind: 'closed' }); // Sonntag
     expect(statusText({ kind: 'open', until: '11:30' })).toBe('bis 11:30 offen');
     expect(statusText({ kind: 'closed' })).toBe('geschlossen');
+  });
+  it('„nur Termin“ am heutigen Tag steht beim Stand – „offen“ allein hieße, man kann einfach hingehen', () => {
+    expect(statusText(openStatus(week(), fri(9))!)).toBe('bis 11:30 · nur Termin');
+    expect(statusText(openStatus(week(), fri(7))!)).toBe('ab 8:00 · nur Termin');
+    expect(statusText(openStatus(week(), new Date(2026, 11, 10, 9))!)).toBe('bis 12:00 offen'); // Donnerstag ohne Zusatz
   });
   it('ohne Zeiten kein Stand (auch wenn nur ein Zusatz eingetragen ist)', () => {
     expect(openStatus([], fri(9))).toBeNull();

@@ -31,7 +31,7 @@ export const CONTACT_KINDS: ContactKind[] = ['emergency', 'doctor', 'school', 'o
 /** Frühere Kategorien „Verein & Freizeit“ und „Haus & Handwerk“ (bis Datenstand 64): stehen jetzt unter „Weitere“ */
 export const LEGACY_KINDS = ['club', 'home'];
 export const CONTACT_LABEL: Record<ContactKind, string> = {
-  emergency: 'Notfall',
+  emergency: 'Im Notfall',
   doctor: 'Gesundheit',
   school: 'Schule & Kita',
   office: 'Ämter & Behörden',

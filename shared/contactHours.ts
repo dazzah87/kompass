@@ -55,7 +55,8 @@ export function parseWeek(v: unknown, what: string): Week | string {
   return hasHours(week) ? week : [];
 }
 
-export type OpenStatus = { kind: 'open'; until: string } | { kind: 'later'; from: string } | { kind: 'closed' };
+/** `appt`: heute laut Zusatz nur mit Termin („nur Termin“) – dann reicht „offen“ allein nicht, man kann nicht einfach hingehen */
+export type OpenStatus = { kind: 'open'; until: string; appt?: true } | { kind: 'later'; from: string; appt?: true } | { kind: 'closed' };
 /** Stand zum Zeitpunkt `now` (Ortszeit des Geräts), am Wochenende immer „geschlossen“; ohne Zeiten an Mo–Fr null */
 export function openStatus(w: Week, now: Date): OpenStatus | null {
   if (!weekdays(w).some((d) => d.slots.length)) return null;
@@ -63,12 +64,19 @@ export function openStatus(w: Week, now: Date): OpenStatus | null {
   const i = dayIndex(now);
   const today = isWeekend(i) ? [] : (w[i]?.slots ?? []);
   const cur = today.find(([a, b]) => mins(a) <= m && m < mins(b));
-  if (cur) return { kind: 'open', until: fmtTime(cur[1]) };
+  const appt = !isWeekend(i) && /termin/i.test(w[i]?.note ?? '') ? ({ appt: true } as const) : {};
+  if (cur) return { kind: 'open', until: fmtTime(cur[1]), ...appt };
   const next = today.find(([a]) => mins(a) > m);
-  return next ? { kind: 'later', from: fmtTime(next[0]) } : { kind: 'closed' };
+  return next ? { kind: 'later', from: fmtTime(next[0]), ...appt } : { kind: 'closed' };
 }
 export const statusText = (s: OpenStatus) =>
-  s.kind === 'open' ? `bis ${s.until} offen` : s.kind === 'later' ? `ab ${s.from} offen` : 'geschlossen';
+  s.kind === 'closed'
+    ? 'geschlossen'
+    : s.appt
+      ? `${s.kind === 'open' ? `bis ${s.until}` : `ab ${s.from}`} · nur Termin`
+      : s.kind === 'open'
+        ? `bis ${s.until} offen`
+        : `ab ${s.from} offen`;
 
 /** Gleiche Tage hintereinander zusammenfassen: „Mo–Fr 12:15–13:00“; leere Tage und das Wochenende fallen weg */
 export function groupWeek(w: Week): { label: string; text: string }[] {

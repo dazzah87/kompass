@@ -11,7 +11,7 @@
 .chip-btn.on svg { color: inherit; }
 /* Nummern */
 .contacts { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-lg); }
-/* Vorschläge nur, solange noch nichts eingetragen ist (im leeren Zustand); Anlegen geht über „Neu“ → „Nummer“ */
+/* Vorschläge nur, solange noch nichts eingetragen ist (im leeren Zustand); Anlegen geht über „Neu“ → „Lokales“ */
 .contacts-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-sm); }
 .contacts-bar .btn { max-width: 100%; white-space: normal; text-align: left; height: auto; min-height: 38px; gap: var(--space-xs); }
 /* Vorschläge: eine Nummer wird nie mitten drin umbrochen („116 117“) */

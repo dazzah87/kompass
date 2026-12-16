@@ -49,7 +49,7 @@ describe('Mithören', () => {
   it('nicht eingerichtet ⇒ startet nichts, nicht live', () => {
     const { dir, script } = setup(false);
     const f = fake();
-    expect(createListener(dir, script, f.run).hearing(info, now)).toEqual({ live: false, state: 'off', text: null });
+    expect(createListener(dir, script, f.run).hearing(info, now)).toEqual({ live: false, state: 'off', text: null, heard: [] });
     expect(f.run).not.toHaveBeenCalled();
   });
   it('startet beim ersten Abruf mit Modell und Stream, liefert das neueste Stück; Müll-Zeilen zählen nicht', async () => {
@@ -60,7 +60,8 @@ describe('Mithören', () => {
     expect(f.kids[0]!.args).toEqual([script, join(dir, 'model'), info.stream]);
     f.kids[0]!.out.write('Warnung: irgendwas\n{"at": 5}\n' + line(now + 5_000, 'Erstes Stück.') + line(now + 40_000, 'Zweites Stück.'));
     await tick();
-    expect(l.hearing(info, now + 41_000)).toEqual({ live: true, state: 'live', text: 'Zweites Stück.' }); // 35 s auseinander: nur das neueste
+    expect(l.hearing(info, now + 41_000)).toMatchObject({ live: true, state: 'live', text: 'Zweites Stück.' }); // 35 s auseinander: nur das neueste
+    expect(l.hearing(info, now + 41_000).heard.map((h) => h.text)).toEqual(['Erstes Stück.', 'Zweites Stück.']); // alle der letzten 3 min
     f.kids[0]!.out.write(line(now + 50_000, 'Drittes Stück.'));
     await tick();
     expect(l.hearing(info, now + 51_000).text).toBe('Zweites Stück. Drittes Stück.'); // die letzten ~20 s zusammen

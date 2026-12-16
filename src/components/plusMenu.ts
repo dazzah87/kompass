@@ -5,7 +5,7 @@ import type { Settings } from '../../shared/settings';
 export type PlusItem = 'event' | 'chores' | 'todo' | 'shopping' | 'contact';
 
 /** Termin zuerst (Kalender steht immer oben), dann je Bereich der Leiste sein Eintrag: Aufgaben → Aufgabe, Listen → To-Do
- *  und Einkauf, Nummern → Nummer (nur Eltern; wechselt zu „Lokales“ und öffnet dort das Formular).
+ *  und Einkauf, Lokales → Lokales (nur Eltern; wechselt zu „Lokales“ und öffnet dort das Formular).
  *  Schule, Urlaub und Musik haben nichts zum Anlegen. */
 export function plusItems(settings: Settings, opts: { contacts: boolean } /* Nummern pflegen nur Eltern */): PlusItem[] {
   const out: PlusItem[] = ['event'];

@@ -4,11 +4,13 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { stationById } from '../../shared/home.ts';
 import type { Env } from '../auth.ts';
 import { stationLogo } from '../home/logos.ts';
+import { readMitschrift } from '../home/mitschrift.ts';
 import { newsFor } from '../home/news.ts';
 import { onAir } from '../home/onAir.ts';
 import { hasNews } from '../../shared/news.ts';
+import { today } from '../config.ts';
 import { getDb } from '../store.ts';
-import { notFound } from './util.ts';
+import { adminOnly, notFound } from './util.ts';
 
 export const homeOn: MiddlewareHandler<Env> = async (c, next) => (getDb().settings.features.home ? next() : notFound(c));
 
@@ -34,4 +36,11 @@ export const homeRoutes = new Hono<Env>()
     if (!s || !hasNews(s.id)) return notFound(c);
     c.header('Cache-Control', 'no-store');
     return c.json(await newsFor(s));
+  })
+  // Mitschrift von „Kurz gemeldet“ zum Nachschärfen (heute und gestern, JSON-Zeilen) – nur Radiotext und Schlagzeilen
+  .get('/home/mitschrift', adminOnly, homeOn, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    c.header('Content-Disposition', `attachment; filename="mitschrift-${today()}.jsonl"`);
+    c.header('X-Content-Type-Options', 'nosniff');
+    return c.body(await readMitschrift(2), 200, { 'Content-Type': 'application/x-ndjson; charset=utf-8' });
   });

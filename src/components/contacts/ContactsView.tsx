@@ -1,7 +1,7 @@
 // Lokales (Wichtige Nummern), auch bei vielen Einträgen: oben „Jetzt offen“ und Reiter je Kategorie (Gesundheit, Schule & Kita,
 // Ämter, Im Notfall, Weitere nur wenn belegt, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
-// den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
+// den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Lokales“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, detailName, hasDetails, type Contact } from '../../../shared/contacts';
@@ -25,7 +25,7 @@ const emptyText = (cat: ContactCat, query: string, onlyOpen: boolean, canManage:
     ? `Nichts gefunden für „${query}“.`
     : onlyOpen
       ? 'Gerade hat nichts offen.'
-      : `Noch keine Nummern${cat === 'all' ? '' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
+      : `Noch keine Nummern${cat === 'all' ? '' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Lokales“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -39,7 +39,7 @@ export function ContactsView() {
   const [cat, setCat] = useState<ContactCat>('all');
   const [query, setQuery] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(false);
-  // Neue Nummer über „Neu“ (Plus) → „Nummer“; oben steht kein eigener Knopf mehr
+  // Neue Nummer über „Neu“ (Plus) → „Lokales“; oben steht kein eigener Knopf mehr
   useEffect(() => onNewContact(() => setEdit('new')), []);
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
   const presets = CONTACT_PRESETS.filter((p) => !list.some((c) => digits(c.phone) === digits(p.phone)));
@@ -75,7 +75,7 @@ export function ContactsView() {
           <p className="empty">Noch keine Nummern eingetragen.</p>
           <p className="hint">
             {canManage
-              ? 'Neue Nummern über das Plus unten → „Nummer“, oder zum Start:'
+              ? 'Neue Nummern über das Plus unten → „Lokales“, oder zum Start:'
               : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}
           </p>
           {/* Vorschläge nur beim allerersten Mal – danach keine eigene Leiste mehr */}

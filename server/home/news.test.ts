@@ -4,8 +4,16 @@ import { stationById } from '../../shared/home.ts';
 const G20 = 'Der G20-Gipfel hat in Miami begonnen. In Miami beraten die Regierungschefs.';
 const DEBT = 'Die Neuverschuldung in Brandenburg ist zu hoch, sagt der Rechnungshof. Die Neuverschuldung steigt weiter.';
 /** Was Kompass gerade „hört“ (server/home/listen.ts) */
-const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null }));
+const ear = vi.hoisted(() => ({ live: true, state: 'live', text: null as string | null, heard: [] as { at: string; text: string }[] }));
 vi.mock('./listen.ts', () => ({ hearing: vi.fn(() => ({ ...ear })) }));
+/** Sinn-Vergleich (server/home/sense.ts): aus, außer ein Test schaltet ihn ein und gibt die Fingerabdrücke vor */
+const brain = vi.hoisted(() => ({ on: false, vec: (_t: string): number[] | null => null }));
+const { writeMitschrift } = vi.hoisted(() => ({ writeMitschrift: vi.fn() }));
+vi.mock('./mitschrift.ts', () => ({ writeMitschrift }));
+vi.mock('./sense.ts', () => ({
+  senseUsable: () => brain.on,
+  senseVectors: vi.fn(async (texts: string[]) => texts.map((t) => brain.vec(t))),
+}));
 const { newsFor, resetNews } = await import('./news.ts');
 const { parseRss, parseTagesschau } = await import('./newsSources.ts');
 
@@ -18,6 +26,8 @@ afterEach(() => {
   ear.live = true;
   ear.state = 'live';
   ear.text = G20;
+  ear.heard = [];
+  brain.on = false;
 });
 
 const rss = (items: string) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>${items}</channel></rss>`;
@@ -202,6 +212,64 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
       ['G20-Treffen in Miami eröffnet'],
       ['Rechnungshof: Land plant Kredite'],
     ]);
+  });
+  it('Sinn-Vergleich eingerichtet: entscheidet nach dem Sinn (auch ohne gemeinsames Wort), Protokoll mit den Werten', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    // das Gehörte passt dem Sinn nach zur Westendbrücke, obwohl kein Stichwort übereinstimmt
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    const res = await newsFor(info, net(), now);
+    expect(res.entries[0]!.items.map((n) => n.title)).toEqual(['Westendbrücke: Teile werden eingehoben']);
+    expect(log.mock.calls.map(([l]) => String(l))).toContain(
+      '[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „Westendbrücke: Teile werden eingehoben“ (Sinn 0.96, Vorsprung 0.36)',
+    );
+  });
+  it('Mitschrift: Meldungsliste nur, wenn neu; Gehörtes mit den ähnlichsten Meldungen und der Entscheidung, nur wenn neu gehört', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    writeMitschrift.mockClear();
+    brain.on = true;
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    await newsFor(info, net(), now);
+    await newsFor(info, net(), now + 5_000); // dasselbe gehört, dieselben Listen ⇒ nichts Neues
+    const lines = writeMitschrift.mock.calls.map(([l]) => l as { t: string });
+    expect(lines.map((l) => l.t)).toEqual(['news', 'sense']);
+    expect(lines[0]).toMatchObject({
+      items: expect.arrayContaining([expect.objectContaining({ title: 'Westendbrücke: Teile werden eingehoben' })]),
+    });
+    expect(lines[1]).toMatchObject({
+      kind: 'jetzt',
+      start: new Date(now).toISOString(),
+      text: G20,
+      topic: 'Miami · Regierungschefs · Gipfel',
+      pick: 'Westendbrücke: Teile werden eingehoben',
+      lead: 0.36,
+      top: [{ title: 'Westendbrücke: Teile werden eingehoben', score: 0.96 }, expect.objectContaining({ score: 0.6 }), expect.anything()],
+    });
+  });
+  it('Sinn-Vergleich: passt erst der ganze Beitrag (mehr gesagt als in den letzten ~20 s), zählt dessen Treffer', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    const ask = (t: string) => (t.includes('Brücke') ? [1, 0] : [0, 1]);
+    brain.vec = (t) => (t.startsWith('query:') ? ask(t) : t.includes('Westendbrücke') ? [0.96, 0.28] : [0.6, 0.8]);
+    const at = (ms: number) => new Date(now - ms).toISOString();
+    ear.heard = [
+      { at: at(90_000), text: 'Die Brücke von gestern.' }, // vor dem Beitrag ⇒ zählt nicht
+      { at: at(15_000), text: 'An der Westend-Brücke wird gebaut.' },
+      { at: at(5_000), text: G20 },
+    ];
+    expect((await newsFor(info, net(), now)).entries[0]!.items.map((n) => n.title)).toEqual(['Westendbrücke: Teile werden eingehoben']);
+    ear.heard = [{ at: at(5_000), text: G20 }]; // nur das zuletzt Gehörte ⇒ nichts eindeutig
+    resetNews();
+    expect((await newsFor(info, net(), now)).entries[0]!.items).toEqual([]);
+  });
+  it('Sinn-Vergleich: zu wenig ähnlich ⇒ keine Meldung (auch wenn Stichwörter passen); gestört ⇒ Wortabgleich', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    brain.on = true;
+    brain.vec = (t) => (t.startsWith('query:') ? [1, 0] : [0.8, 0.6]);
+    expect((await newsFor(info, net(), now)).entries[0]!.items).toEqual([]);
+    resetNews();
+    brain.vec = () => null; // Modell gestört
+    expect((await newsFor(info, net(), now)).entries[0]!.items.map((n) => n.title)).toEqual(['G20-Treffen in Miami eröffnet']);
   });
   it('Thema ohne Treffer wird weiter gesucht und bekommt seine Meldung später', async () => {
     ear.text = DEBT;

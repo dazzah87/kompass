@@ -160,6 +160,9 @@ test.describe('Home: Kurz gemeldet', () => {
     // gehörte Stichworte (oft ungenau erkannt) stehen nie da, nur der Hinweis, dass Kompass sucht
     await expect(first.locator('.news-topic')).toHaveText('Kompass sucht die Meldung dazu …');
     await expect(first.locator('.news-tag')).toHaveText('Live');
+    // Hinweis und „Live“ auf einer Höhe (Mitte an Mitte)
+    const [w, l] = [await first.locator('.news-topic').boundingBox(), await first.locator('.news-tag').boundingBox()];
+    expect(Math.abs(w!.y + w!.height / 2 - (l!.y + l!.height / 2))).toBeLessThan(1.5);
     await expect(news).not.toContainText('Neuverschuldung');
     current = false;
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));

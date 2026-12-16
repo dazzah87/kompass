@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { choreIcon, doneText, finishesDay, kidLoginWarning, freeByEvents, readAloud, kidDayTodos, showsToday, slotOf, starFor, starsFromTomorrow, weekRow, weekStars } from './kidday.ts';
+import {
+  choreIcon,
+  doneText,
+  finishesDay,
+  kidLoginWarning,
+  freeByEvents,
+  readAloud,
+  kidDayTodos,
+  showsToday,
+  slotOf,
+  starFor,
+  starsFromTomorrow,
+  weekRow,
+  weekStars,
+} from './kidday.ts';
 
 describe('choreIcon', () => {
   it('nimmt ein vorhandenes Emoji, sonst ein passendes Bild', () => {
@@ -51,7 +65,9 @@ describe('showsToday', () => {
     expect(showsToday({ ...base, repeat: 'monthly', remind: { time: '08:00', monthDay: 9 } }, tue)).toBe(false);
     expect(showsToday({ ...base, repeat: 'none', remind: { time: '08:00', date: '2026-12-10' } }, tue)).toBe(false);
     expect(showsToday({ ...base, repeat: 'none', remind: { time: '08:00', date: '2026-12-01' } }, tue)).toBe(true); // überfällig
-    expect(showsToday({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 }, done: true, doneAt: 'x' }, '2026-12-09', '2026-12-09')).toBe(true);
+    expect(
+      showsToday({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 }, done: true, doneAt: 'x' }, '2026-12-09', '2026-12-09'),
+    ).toBe(true);
     expect(showsToday({ ...base, repeat: 'daily', remind: null }, tue)).toBe(true);
   });
 });
@@ -72,7 +88,9 @@ describe('Sterne-Regeln', () => {
 describe('kidDayTodos / weekRow', () => {
   const base = { list: 'chores' as const, repeat: 'daily' as const, remind: null, done: false, doneAt: null };
   const todos = [
-    { ...base, id: 'mine', memberId: 'k' }, { ...base, id: 'sib', memberId: 'x' }, { ...base, id: 'fam', memberId: null },
+    { ...base, id: 'mine', memberId: 'k' },
+    { ...base, id: 'sib', memberId: 'x' },
+    { ...base, id: 'fam', memberId: null },
     { ...base, id: 'todo', memberId: 'k', list: 'todo' as const },
     { ...base, id: 'sat', memberId: 'k', repeat: 'weekly' as const, remind: { time: '10:00', weekday: 6 } },
     { ...base, id: 'ranzen', memberId: 'k', repeat: 'school' as const },
@@ -108,8 +126,22 @@ describe('freeByEvents', () => {
   });
 
   it('eigener Termin mit „schulfrei“: nur für seine Personen; ohne Person für alle', () => {
-    const sick = { origin: 'local' as const, start: '2026-12-09', end: '2026-12-11', allDay: true, memberIds: ['k1'], local: { schoolFree: true } };
-    const bridge = { origin: 'local' as const, start: '2026-12-14', end: '2026-12-15', allDay: true, memberIds: [], local: { schoolFree: true } };
+    const sick = {
+      origin: 'local' as const,
+      start: '2026-12-09',
+      end: '2026-12-11',
+      allDay: true,
+      memberIds: ['k1'],
+      local: { schoolFree: true },
+    };
+    const bridge = {
+      origin: 'local' as const,
+      start: '2026-12-14',
+      end: '2026-12-15',
+      allDay: true,
+      memberIds: [],
+      local: { schoolFree: true },
+    };
     expect(freeByEvents([sick, bridge], 'k1')('2026-12-10')).toBe(true);
     expect(freeByEvents([sick, bridge], 'k2')('2026-12-10')).toBe(false);
     expect(freeByEvents([sick, bridge], 'k1')('2026-12-11')).toBe(false); // Ende ausschließlich
@@ -122,16 +154,23 @@ describe('freeByEvents', () => {
 describe('Vorlesen', () => {
   it('offene Aufgaben mit Uhrzeit, ohne Bild-Zeichen; sonst Lob bzw. nichts zu tun', () => {
     const t = (title: string, done = false, time?: string) => ({ title, done, remind: time ? { time } : null });
-    expect(readAloud('Nutzer 1', [t('🦷 Zähne putzen', false, '19:30'), t('Bett machen'), t('Lesen', true)]))
-      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um neunzehn Uhr dreißig. Bett machen.');
-    expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe('Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um achtzehn Uhr.');
+    expect(readAloud('Nutzer 1', [t('🦷 Zähne putzen', false, '19:30'), t('Bett machen'), t('Lesen', true)])).toBe(
+      'Hallo Nutzer 1! Noch 2 Aufgaben: Zähne putzen, um neunzehn Uhr dreißig. Bett machen.',
+    );
+    expect(readAloud('Nutzer 1', [t('Müll rausbringen', false, '18:00')])).toBe(
+      'Hallo Nutzer 1! Noch eine Aufgabe: Müll rausbringen, um achtzehn Uhr.',
+    );
     expect(readAloud('Nutzer 1', [t('Lesen', true)])).toBe('Geschafft, Nutzer 1! Du hast heute an alles gedacht.');
     expect(readAloud('Nutzer 1', [])).toBe('Hallo Nutzer 1! Heute hast du nichts zu tun.');
   });
 
   it('Aufgabe für alle wird als „für alle“ vorgelesen (wie das Schild auf der Karte)', () => {
-    expect(readAloud('Nutzer 1', [{ title: 'Tisch decken', done: false, remind: null, memberId: null }, { title: 'Lesen', done: false, remind: null, memberId: 'k1' }]))
-      .toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Tisch decken, für alle. Lesen.');
+    expect(
+      readAloud('Nutzer 1', [
+        { title: 'Tisch decken', done: false, remind: null, memberId: null },
+        { title: 'Lesen', done: false, remind: null, memberId: 'k1' },
+      ]),
+    ).toBe('Hallo Nutzer 1! Noch 2 Aufgaben: Tisch decken, für alle. Lesen.');
   });
 });
 
@@ -148,7 +187,11 @@ describe('kidLoginWarning', () => {
 });
 
 describe('finishesDay', () => {
-  const list = [{ id: 'a', done: true }, { id: 'b', done: false }, { id: 'c', done: true }];
+  const list = [
+    { id: 'a', done: true },
+    { id: 'b', done: false },
+    { id: 'c', done: true },
+  ];
   it('feiert, wenn die letzte offene Aufgabe abgehakt wird', () => expect(finishesDay(list, 'b')).toBe(true));
   it('nicht, wenn noch etwas offen ist oder wieder aufgehakt wird', () => {
     expect(finishesDay([...list, { id: 'd', done: false }], 'b')).toBe(false);

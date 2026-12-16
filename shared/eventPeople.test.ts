@@ -22,7 +22,10 @@ describe('Für wen bei Online-Terminen', () => {
   });
 
   it('räumt Einträge lange vergangener Termine auf, behält jüngere', () => {
-    const old: EventPeople = { 'acc:alt': { memberIds: ['m-2'], end: '2024-01-01T00:00:00Z' }, 'acc:neu': { memberIds: ['m-2'], end: '2026-11-01T00:00:00Z' } };
+    const old: EventPeople = {
+      'acc:alt': { memberIds: ['m-2'], end: '2024-01-01T00:00:00Z' },
+      'acc:neu': { memberIds: ['m-2'], end: '2026-11-01T00:00:00Z' },
+    };
     const map = withPeople(old, { id: 'acc:1' }, ['m-3'], end, ['m-1'], now);
     expect(Object.keys(map).sort()).toEqual(['acc:1', 'acc:neu']);
   });
@@ -93,7 +96,11 @@ describe('Für wen bei Online-Terminen', () => {
 
   describe('withoutMember', () => {
     it('streicht die gelöschte Person überall, Rest bleibt; nur sie gewählt ⇒ ganze Familie', () => {
-      const map: EventPeople = { 'acc:1': { memberIds: ['m-2', 'm-3'], end: '2026-12-01T00:00:00Z' }, 'acc:2': { memberIds: ['m-2'], end: '2026-12-01T00:00:00Z', series: true }, 'acc:3': { memberIds: ['m-1'], end: '2026-12-01T00:00:00Z' } };
+      const map: EventPeople = {
+        'acc:1': { memberIds: ['m-2', 'm-3'], end: '2026-12-01T00:00:00Z' },
+        'acc:2': { memberIds: ['m-2'], end: '2026-12-01T00:00:00Z', series: true },
+        'acc:3': { memberIds: ['m-1'], end: '2026-12-01T00:00:00Z' },
+      };
       const out = withoutMember(map, 'm-2');
       expect(out['acc:1']!.memberIds).toEqual(['m-3']);
       expect(out['acc:2']).toEqual({ memberIds: [], end: '2026-12-01T00:00:00Z', series: true });

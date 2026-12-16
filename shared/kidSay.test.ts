@@ -25,7 +25,9 @@ describe('VoiceOver in „Mein Tag“', () => {
   it('Karte als ein Satz, ohne Zeichen', () => {
     expect(cardSay({ text: 'Zähne putzen', forAll: false, later: false })).toBe('Zähne putzen');
     expect(cardSay({ text: '10 Minuten lesen', forAll: false, later: false })).toBe('zehn Minuten lesen');
-    expect(cardSay({ text: 'Tisch decken', time: '18:00', forAll: true, later: true })).toBe('Tisch decken, um achtzehn Uhr, für alle, Stern gibt es ab morgen');
+    expect(cardSay({ text: 'Tisch decken', time: '18:00', forAll: true, later: true })).toBe(
+      'Tisch decken, um achtzehn Uhr, für alle, Stern gibt es ab morgen',
+    );
   });
   it('Stufe', () => {
     expect(rankSay('Entdecker', 1, 'Forscher')).toBe('Du bist Entdecker. Noch ein Stern bis Forscher.');

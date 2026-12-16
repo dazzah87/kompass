@@ -3,12 +3,29 @@ import { alsoAway } from './away.ts';
 import { isBusiness, isMeal, isTrip } from './business.ts';
 
 const ev = (title: string, over: Partial<Parameters<typeof alsoAway>[0]> = {}) => ({
-  id: title, title, origin: 'feed' as const, allDay: true, start: '2027-03-17', end: '2027-03-19', memberIds: ['m-2'], ...over,
+  id: title,
+  title,
+  origin: 'feed' as const,
+  allDay: true,
+  start: '2027-03-17',
+  end: '2027-03-19',
+  memberIds: ['m-2'],
+  ...over,
 });
 
 describe('isBusiness', () => {
   it('erkennt die Stichwörter der Familie', () => {
-    for (const t of ['Dienstreise Berlin', 'Nutzer 2 Tagung', 'DGP 2027', 'Arbeitsessen Nutzer 2', 'Jahrestagung', 'Fachkongress Hamburg', 'Fortbildung', 'Konferenz', 'dienstlich unterwegs'])
+    for (const t of [
+      'Dienstreise Berlin',
+      'Nutzer 2 Tagung',
+      'DGP 2027',
+      'Arbeitsessen Nutzer 2',
+      'Jahrestagung',
+      'Fachkongress Hamburg',
+      'Fortbildung',
+      'Konferenz',
+      'dienstlich unterwegs',
+    ])
       expect(isBusiness(ev(t)), t).toBe(true);
   });
   it('nicht bei ähnlichen Wörtern', () => {
@@ -28,11 +45,20 @@ describe('isTrip', () => {
     expect(isTrip(ev('Arbeitsessen', { allDay: false, start: '2027-03-17T18:00:00Z', end: '2027-03-17T21:00:00Z' }))).toBe(false);
     expect(isTrip(ev('Urlaub'))).toBe(false);
   });
-  it('Essen', () => { expect(isMeal(ev('Arbeitsessen'))).toBe(true); expect(isMeal(ev('Tagung'))).toBe(false); });
+  it('Essen', () => {
+    expect(isMeal(ev('Arbeitsessen'))).toBe(true);
+    expect(isMeal(ev('Tagung'))).toBe(false);
+  });
 });
 
 describe('alsoAway', () => {
-  const dinner = ev('Arbeitsessen', { id: 'd', allDay: false, start: '2027-03-18T18:00:00Z', end: '2027-03-18T21:00:00Z', memberIds: ['m-1'] });
+  const dinner = ev('Arbeitsessen', {
+    id: 'd',
+    allDay: false,
+    start: '2027-03-18T18:00:00Z',
+    end: '2027-03-18T21:00:00Z',
+    memberIds: ['m-1'],
+  });
   const parents = ['m-1', 'm-2'];
   it('anderer Elternteil auf Dienstreise an dem Tag', () => {
     expect(alsoAway(dinner, [dinner, ev('Tagung Leipzig')], parents, 'Europe/Berlin')).toEqual(['m-2']);

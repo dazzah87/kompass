@@ -25,7 +25,10 @@ describe('Vorlagen', () => {
     expect(templateGroups(false)[0]!.kids).toBe(false);
   });
   it('schon vorhanden: gleiche Person, gleiche Tafel, Groß-/Kleinschreibung egal', () => {
-    const todos = [{ title: 'Bett machen', list: 'chores' as const, memberId: 'k1' }, { title: 'Lesen', list: 'todo' as const, memberId: 'k1' }];
+    const todos = [
+      { title: 'Bett machen', list: 'chores' as const, memberId: 'k1' },
+      { title: 'Lesen', list: 'todo' as const, memberId: 'k1' },
+    ];
     expect(hasTemplate(todos, 'k1', 'bett MACHEN')).toBe(true);
     expect(hasTemplate(todos, 'k2', 'Bett machen')).toBe(false);
     expect(hasTemplate(todos, 'k1', 'Lesen')).toBe(false);

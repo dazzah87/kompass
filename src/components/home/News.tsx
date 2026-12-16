@@ -41,7 +41,7 @@ function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
   const n = t.items[0];
   return (
     <li className={`news-topic-entry${now ? ' now' : ''}`}>
-      <div className="news-topic-head">
+      <div className={`news-topic-head${n ? '' : ' wait'}`}>
         {n ? <b className="news-topic">{n.title}</b> : <span className="news-topic news-wait muted">Kompass sucht die Meldung dazu …</span>}
         {now ? (
           <span className="news-tag news-live" title="Gerade im Radio">

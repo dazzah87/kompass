@@ -18,14 +18,17 @@ describe('Geburtstage', () => {
   });
   it('Einträge im Zeitraum, auch über den Jahreswechsel; Geburtsjahr selbst zählt nicht', () => {
     const fam = [m('a', '1985-01-02'), m('b', '2021-12-30'), m('c'), m('d', '2027-01-01')];
-    expect(birthdaysBetween(fam, '2026-12-28', '2027-01-05').map((x) => `${x.member.id} ${x.date} ${x.age}`))
-      .toEqual(['b 2026-12-30 5', 'a 2027-01-02 42']);
+    expect(birthdaysBetween(fam, '2026-12-28', '2027-01-05').map((x) => `${x.member.id} ${x.date} ${x.age}`)).toEqual([
+      'b 2026-12-30 5',
+      'a 2027-01-02 42',
+    ]);
   });
   it('Eingabe prüfen', () => {
     const today = '2026-12-04';
     expect(parseBirthday('2021-07-22', today)).toEqual({ ok: true, v: '2021-07-22' });
     expect(parseBirthday('', today)).toEqual({ ok: true, v: null });
     expect(parseBirthday(null, today)).toEqual({ ok: true, v: null });
-    for (const bad of ['2027-01-01', '1899-12-31', '2021-02-30', '22.07.2021', 42, undefined]) expect(parseBirthday(bad, today).ok).toBe(false);
+    for (const bad of ['2027-01-01', '1899-12-31', '2021-02-30', '22.07.2021', 42, undefined])
+      expect(parseBirthday(bad, today).ok).toBe(false);
   });
 });

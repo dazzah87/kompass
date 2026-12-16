@@ -1,22 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
 import { PASTELS } from './palette';
-import { DEFAULT_PERIODS, canHaveTimetable, isKidAmong, kidsAmong, parseTimetable, planFor, samePlan, subjectColor, upcomingPlan, abStartFor, cellsFor, weekLetter } from './timetable';
+import {
+  DEFAULT_PERIODS,
+  canHaveTimetable,
+  isKidAmong,
+  kidsAmong,
+  parseTimetable,
+  planFor,
+  samePlan,
+  subjectColor,
+  upcomingPlan,
+  abStartFor,
+  cellsFor,
+  weekLetter,
+} from './timetable';
 import { mondayKey } from './zone';
 
 describe('Stundenplan', () => {
   it('übernimmt gültige Stunden und Fächer, entfernt Leeres und Ungültiges', () => {
     const r = parseTimetable({
       periods: DEFAULT_PERIODS.slice(0, 2),
-      cells: { '1-0': { subject: ' Mathe ', room: 'R12' }, '1-1': { subject: '' }, '6-0': { subject: 'Sa' }, '2-5': { subject: 'zu spät' }, x: 1 },
+      cells: {
+        '1-0': { subject: ' Mathe ', room: 'R12' },
+        '1-1': { subject: '' },
+        '6-0': { subject: 'Sa' },
+        '2-5': { subject: 'zu spät' },
+        x: 1,
+      },
     });
-    expect(r).toEqual({ ok: true, v: { validFrom: null, periods: DEFAULT_PERIODS.slice(0, 2), cells: { '1-0': { subject: 'Mathe', room: 'R12' } } } });
+    expect(r).toEqual({
+      ok: true,
+      v: { validFrom: null, periods: DEFAULT_PERIODS.slice(0, 2), cells: { '1-0': { subject: 'Mathe', room: 'R12' } } },
+    });
   });
 
   it('lehnt falsche Zeiten ab', () => {
     expect(parseTimetable({ periods: [{ start: '8:00', end: '08:45' }] }).ok).toBe(false);
     expect(parseTimetable({ periods: [{ start: '09:00', end: '08:45' }] }).ok).toBe(false);
-    expect(parseTimetable({ periods: [{ start: '08:00', end: '08:45' }, { start: '08:30', end: '09:15' }] })).toMatchObject({ ok: false, error: expect.stringContaining('2. Stunde') });
+    expect(
+      parseTimetable({
+        periods: [
+          { start: '08:00', end: '08:45' },
+          { start: '08:30', end: '09:15' },
+        ],
+      }),
+    ).toMatchObject({ ok: false, error: expect.stringContaining('2. Stunde') });
     expect(parseTimetable({ periods: [] }).ok).toBe(false);
     expect(parseTimetable(null).ok).toBe(false);
   });
@@ -27,7 +56,26 @@ describe('Stundenplan', () => {
   });
   it('Fächer nie in Koralle (wirkt rot; Rot nur für Heute/Jetzt)', () => {
     const coral = PASTELS.find((p) => p.name === 'Koralle')!.hex;
-    const subjects = ['Mathe', 'Deutsch', 'Englisch', 'Sport', 'Musik', 'Kunst', 'Sachkunde', 'Religion', 'Ethik', 'Bio', 'Physik', 'Chemie', 'Erdkunde', 'Geschichte', 'Französisch', 'Latein', 'Informatik', 'Werken'];
+    const subjects = [
+      'Mathe',
+      'Deutsch',
+      'Englisch',
+      'Sport',
+      'Musik',
+      'Kunst',
+      'Sachkunde',
+      'Religion',
+      'Ethik',
+      'Bio',
+      'Physik',
+      'Chemie',
+      'Erdkunde',
+      'Geschichte',
+      'Französisch',
+      'Latein',
+      'Informatik',
+      'Werken',
+    ];
     expect(subjects.map(subjectColor)).not.toContain(coral);
   });
 });
@@ -77,7 +125,13 @@ describe('A/B-Wochen', () => {
   const cellsB = { '1-0': { subject: 'Kunst' } };
   const plan = { cells: cellsA, cellsB, abStart: '2026-12-07' }; // Montag einer A-Woche
   it('wechselt wöchentlich, auch rückwärts; ohne B-Plan keine Wochen', () => {
-    expect(['2026-12-07', '2026-12-11', '2026-12-14', '2026-12-21', '2026-11-30'].map((d) => weekLetter(plan, d))).toEqual(['A', 'A', 'B', 'A', 'B']);
+    expect(['2026-12-07', '2026-12-11', '2026-12-14', '2026-12-21', '2026-11-30'].map((d) => weekLetter(plan, d))).toEqual([
+      'A',
+      'A',
+      'B',
+      'A',
+      'B',
+    ]);
     expect(weekLetter({ cellsB: undefined, abStart: '2026-12-07' }, '2026-12-14')).toBeNull();
     expect(cellsFor(plan, '2026-12-15')).toBe(cellsB);
     expect(cellsFor({ cells: cellsA }, '2026-12-15')).toBe(cellsA);
@@ -89,7 +143,12 @@ describe('A/B-Wochen', () => {
   });
   it('Eingabe: B-Plan wird geprüft wie A, Startwoche Pflicht und auf Montag gerundet; ohne B-Plan wie bisher', () => {
     const periods = [{ start: '08:00', end: '08:45' }];
-    const r = parseTimetable({ periods, cells: cellsA, cellsB: { '1-0': { subject: ' Kunst ' }, '1-5': { subject: 'zu spät' } }, abStart: '2026-12-10' });
+    const r = parseTimetable({
+      periods,
+      cells: cellsA,
+      cellsB: { '1-0': { subject: ' Kunst ' }, '1-5': { subject: 'zu spät' } },
+      abStart: '2026-12-10',
+    });
     expect(r).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA, cellsB, abStart: '2026-12-07' } });
     expect(parseTimetable({ periods, cells: cellsA, cellsB: {} })).toMatchObject({ ok: false });
     expect(parseTimetable({ periods, cells: cellsA })).toEqual({ ok: true, v: { validFrom: null, periods, cells: cellsA } });
@@ -99,14 +158,20 @@ describe('A/B-Wochen', () => {
 describe('Kinder unabhängig von verknüpften Logins', () => {
   const today = '2026-12-09';
   it('kein Login mit eigener Person (Verwalter ohne Person) ⇒ Kinder bleiben Kinder', () => {
-    const all = [{ name: 'a', parent: false }, { name: 'k', parent: false }];
+    const all = [
+      { name: 'a', parent: false },
+      { name: 'k', parent: false },
+    ];
     expect(kidsAmong(all, today).map((m) => m.name)).toEqual(['a', 'k']);
     expect(isKidAmong(all[1]!, all, today)).toBe(true);
   });
   it('Platzhalter der Ersteinrichtung: erst Kinder, wenn ein Elternteil verknüpft ist', () => {
     const fresh = [{ name: 'n1', placeholder: true }, { name: 'n2', placeholder: true }, { name: 'k' }];
     expect(kidsAmong(fresh, today).map((m) => m.name)).toEqual(['k']);
-    const linked = [{ name: 'n1', placeholder: true, parent: true }, { name: 'n2', placeholder: true }];
+    const linked = [
+      { name: 'n1', placeholder: true, parent: true },
+      { name: 'n2', placeholder: true },
+    ];
     expect(kidsAmong(linked, today).map((m) => m.name)).toEqual(['n2']);
   });
   it('mit Elternteil: die übrigen (nicht Verwandte, nicht volljährig) sind Kinder', () => {

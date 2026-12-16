@@ -2,14 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { planDays } from './vacation.ts';
 import { awayTrips, bothAway } from './vacationAway.ts';
 
-const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({ title, start: from, end: toExcl, allDay: true, origin: 'feed' as const, memberIds });
+const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({
+  title,
+  start: from,
+  end: toExcl,
+  allDay: true,
+  origin: 'feed' as const,
+  memberIds,
+});
 const both = (events: ReturnType<typeof trip>[], parents = ['m-1', 'm-2']) =>
   bothAway(planDays(events, '2027-03-01', '2027-03-31'), parents, awayTrips(events));
 
 describe('awayTrips', () => {
   it('nur Dienstreisen mit Person, letzter Tag einschließlich, nach Datum', () => {
-    const list = awayTrips([trip('Tagung Leipzig', '2027-03-17', '2027-03-19', ['m-2']), trip('Dienstreise Berlin', '2027-03-16', '2027-03-19', ['m-1']),
-      trip('Urlaub', '2027-03-01', '2027-03-05', ['m-1']), trip('Tagung', '2027-03-01', '2027-03-02', [])]);
+    const list = awayTrips([
+      trip('Tagung Leipzig', '2027-03-17', '2027-03-19', ['m-2']),
+      trip('Dienstreise Berlin', '2027-03-16', '2027-03-19', ['m-1']),
+      trip('Urlaub', '2027-03-01', '2027-03-05', ['m-1']),
+      trip('Tagung', '2027-03-01', '2027-03-02', []),
+    ]);
     expect(list).toEqual([
       { title: 'Dienstreise Berlin', from: '2027-03-16', to: '2027-03-18', memberIds: ['m-1'] },
       { title: 'Tagung Leipzig', from: '2027-03-17', to: '2027-03-18', memberIds: ['m-2'] },

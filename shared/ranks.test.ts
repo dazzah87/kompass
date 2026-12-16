@@ -20,13 +20,21 @@ describe('rankFor', () => {
     expect(at(365)).toBeLessThan(RANKS.length - 1); // nach einem Jahr noch nicht oben
     for (let i = 6; i < RANKS.length; i++) {
       const days = (RANKS[i]!.from - RANKS[i - 1]!.from) / 3;
-      expect(days).toBeGreaterThanOrEqual(20); expect(days).toBeLessThanOrEqual(150);
+      expect(days).toBeGreaterThanOrEqual(20);
+      expect(days).toBeLessThanOrEqual(150);
     }
   });
   it('danach endlos: Weltraumentdecker 2, 3 …, immer mit nächstem Ziel; Unsinn ⇒ 0', () => {
     const top = RANKS[RANKS.length - 1]!.from;
-    expect(rankFor(top)).toMatchObject({ rank: { name: 'Weltraumentdecker' }, next: { name: 'Weltraumentdecker 2', from: top + ENDLESS_STEP } });
-    expect(rankFor(top + ENDLESS_STEP + 1)).toMatchObject({ index: RANKS.length, rank: { name: 'Weltraumentdecker 2' }, toNext: ENDLESS_STEP - 1 });
+    expect(rankFor(top)).toMatchObject({
+      rank: { name: 'Weltraumentdecker' },
+      next: { name: 'Weltraumentdecker 2', from: top + ENDLESS_STEP },
+    });
+    expect(rankFor(top + ENDLESS_STEP + 1)).toMatchObject({
+      index: RANKS.length,
+      rank: { name: 'Weltraumentdecker 2' },
+      toNext: ENDLESS_STEP - 1,
+    });
     expect(rankFor(top + 3 * ENDLESS_STEP).rank.name).toBe('Weltraumentdecker 4');
     expect(promotion(top + ENDLESS_STEP - 1, top + ENDLESS_STEP)?.name).toBe('Weltraumentdecker 2');
     expect(rankFor(-3).index).toBe(0);
@@ -59,7 +67,11 @@ describe('rankPath', () => {
     expect(p[0]!.toGo).toBe(0);
   });
   it('am Anfang ist der Entdecker „hier“, alles andere kommt noch', () => {
-    expect(rankPath(0).filter((s) => s.state === 'here').map((s) => s.rank.name)).toEqual(['Entdecker']);
+    expect(
+      rankPath(0)
+        .filter((s) => s.state === 'here')
+        .map((s) => s.rank.name),
+    ).toEqual(['Entdecker']);
     expect(rankPath(0).filter((s) => s.state === 'done')).toHaveLength(0);
   });
   it('nach der letzten festen Stufe geht der Weg mit einer weiteren weiter', () => {

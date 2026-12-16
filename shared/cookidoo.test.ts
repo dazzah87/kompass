@@ -4,14 +4,26 @@ import type { Todo } from './types';
 
 let n = 0;
 const todo = (title: string, extra: Partial<Todo> = {}): Todo => ({
-  id: `t${++n}`, title, list: 'shopping', memberId: null, done: false, doneAt: null, repeat: 'none', remind: null, createdAt: '', createdBy: null, ...extra,
+  id: `t${++n}`,
+  title,
+  list: 'shopping',
+  memberId: null,
+  done: false,
+  doneAt: null,
+  repeat: 'none',
+  remind: null,
+  createdAt: '',
+  createdBy: null,
+  ...extra,
 });
 const make = (title: string, done: boolean) => todo(title, { done });
 const ri = (kind: 'a' | 'i', id: string, title: string, owned = false): RemoteItem => ({ key: `${kind}:${id}`, kind, id, title, owned });
 
 describe('planSync', () => {
   it('erstes Verbinden: gleichnamige Einträge verknüpfen, Neues in beide Richtungen', () => {
-    const milk = todo('Milch'), bread = todo('Brot'), oldDone = todo('Käse', { done: true });
+    const milk = todo('Milch'),
+      bread = todo('Brot'),
+      oldDone = todo('Käse', { done: true });
     const base: Record<string, CookidooBase> = {};
     const r = planSync([ri('a', '1', 'milch'), ri('a', '2', 'Eier'), ri('a', '3', 'Salz', true)], [milk, bread, oldDone], base, make);
     expect(milk.cookidoo).toBe('a:1');
@@ -22,7 +34,8 @@ describe('planSync', () => {
   });
 
   it('Abhaken: die Seite, die vom letzten Stand abweicht, gewinnt', () => {
-    const a = todo('Milch', { cookidoo: 'a:1', done: true }), b = todo('Brot', { cookidoo: 'a:2' });
+    const a = todo('Milch', { cookidoo: 'a:1', done: true }),
+      b = todo('Brot', { cookidoo: 'a:2' });
     const base = { 'a:1': { title: 'Milch', owned: false }, 'a:2': { title: 'Brot', owned: false } };
     const r = planSync([ri('a', '1', 'Milch'), ri('a', '2', 'Brot', true)], [a, b], base, make);
     expect(r.ops).toEqual([{ op: 'own', key: 'a:1', kind: 'a', id: '1', owned: true }]);
@@ -32,8 +45,14 @@ describe('planSync', () => {
   });
 
   it('Umbenennen: eigene Einträge in beide Richtungen, Zutaten nur von Cookidoo', () => {
-    const a = todo('Hafermilch', { cookidoo: 'a:1' }), b = todo('Brot', { cookidoo: 'a:2' }), c = todo('Mehl (200 g)', { cookidoo: 'i:9' });
-    const base = { 'a:1': { title: 'Milch', owned: false }, 'a:2': { title: 'Brot', owned: false }, 'i:9': { title: 'Mehl (200 g)', owned: false } };
+    const a = todo('Hafermilch', { cookidoo: 'a:1' }),
+      b = todo('Brot', { cookidoo: 'a:2' }),
+      c = todo('Mehl (200 g)', { cookidoo: 'i:9' });
+    const base = {
+      'a:1': { title: 'Milch', owned: false },
+      'a:2': { title: 'Brot', owned: false },
+      'i:9': { title: 'Mehl (200 g)', owned: false },
+    };
     planSync([ri('a', '1', 'Milch'), ri('a', '2', 'Vollkornbrot'), ri('i', '9', 'Mehl (300 g)')], [a, b, c], base, make);
     const r = planSync([ri('a', '1', 'Milch'), ri('a', '2', 'Vollkornbrot'), ri('i', '9', 'Mehl (300 g)')], [a, b, c], base, make);
     expect(r.ops).toEqual([{ op: 'rename', key: 'a:1', id: '1', title: 'Hafermilch' }]);
@@ -44,7 +63,10 @@ describe('planSync', () => {
   it('in Kompass gelöscht: eigener Eintrag wird in Cookidoo entfernt, Zutat abgehakt und ausgeblendet', () => {
     const base: Record<string, CookidooBase> = { 'a:1': { title: 'Milch', owned: false }, 'i:9': { title: 'Mehl', owned: false } };
     const r = planSync([ri('a', '1', 'Milch'), ri('i', '9', 'Mehl')], [], base, make);
-    expect(r.ops).toEqual([{ op: 'remove', key: 'a:1', id: '1' }, { op: 'own', key: 'i:9', kind: 'i', id: '9', owned: true }]);
+    expect(r.ops).toEqual([
+      { op: 'remove', key: 'a:1', id: '1' },
+      { op: 'own', key: 'i:9', kind: 'i', id: '9', owned: true },
+    ]);
     expect(base['i:9']!.hidden).toBe(true);
     // Nächster Abgleich: Zutat bleibt weg, bis sie in Cookidoo wieder offen ist
     base['i:9']!.owned = true;
@@ -55,7 +77,8 @@ describe('planSync', () => {
   });
 
   it('in Cookidoo verschwunden: auch in Kompass weg; Verknüpfung ohne Stand fällt weg', () => {
-    const a = todo('Milch', { cookidoo: 'a:1' }), stale = todo('Brot', { cookidoo: 'a:7' });
+    const a = todo('Milch', { cookidoo: 'a:1' }),
+      stale = todo('Brot', { cookidoo: 'a:7' });
     const base: Record<string, CookidooBase> = { 'a:1': { title: 'Milch', owned: false } };
     const r = planSync([], [a, stale], base, make);
     expect(r.todos).toEqual([stale]);
@@ -82,10 +105,21 @@ describe('ingredientTitle', () => {
 
 describe('pairCreated', () => {
   it('ordnet über den Namen zu, auch wenn Cookidoo die Reihenfolge ändert; Rest über die Stelle', () => {
-    const created = [{ id: 'b', name: 'brot' }, { id: 'm', name: 'Milch' }];
+    const created = [
+      { id: 'b', name: 'brot' },
+      { id: 'm', name: 'Milch' },
+    ];
     expect(pairCreated(['Milch', 'Brot'], created).map((c) => c?.id)).toEqual(['m', 'b']);
     // anders geschriebener Name: über die Stelle; fehlt ein Eintrag, bleibt der Titel ohne
-    expect(pairCreated(['Äpfel', 'Milch'], [{ id: 'a', name: 'Aepfel' }, { id: 'm', name: 'Milch' }]).map((c) => c?.id)).toEqual(['a', 'm']);
+    expect(
+      pairCreated(
+        ['Äpfel', 'Milch'],
+        [
+          { id: 'a', name: 'Aepfel' },
+          { id: 'm', name: 'Milch' },
+        ],
+      ).map((c) => c?.id),
+    ).toEqual(['a', 'm']);
     expect(pairCreated(['Milch', 'Brot'], [{ id: 'b', name: 'Brot' }]).map((c) => c?.id)).toEqual([undefined, 'b']);
   });
 });

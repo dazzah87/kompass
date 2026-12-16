@@ -1,19 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_HOLIDAY, SCHOOL_HOLIDAYS, easter, holidaysOn, isRegion, isSchoolHoliday, publicHolidays, segmentSchool, type HolidayItem, type Region } from './holidays';
+import {
+  PUBLIC_HOLIDAY,
+  SCHOOL_HOLIDAYS,
+  easter,
+  holidaysOn,
+  isRegion,
+  isSchoolHoliday,
+  publicHolidays,
+  segmentSchool,
+  type HolidayItem,
+  type Region,
+} from './holidays';
 
 const days = (y: number, r: Parameters<typeof publicHolidays>[1]) => Object.fromEntries(publicHolidays(y, r).map((h) => [h.name, h.start]));
 
 describe('Feiertage (Rückfall ohne Netz)', () => {
   it('Ostern stimmt für bekannte Jahre', () => {
-    expect(['2024', '2025', '2026', '2027'].map((y) => easter(+y).toISOString().slice(0, 10)))
-      .toEqual(['2024-03-31', '2025-04-20', '2026-04-05', '2027-03-28']);
+    expect(['2024', '2025', '2026', '2027'].map((y) => easter(+y).toISOString().slice(0, 10))).toEqual([
+      '2024-03-31',
+      '2025-04-20',
+      '2026-04-05',
+      '2027-03-28',
+    ]);
   });
 
   it('Berlin 2026: Frauentag, bewegliche Feiertage', () => {
     const be = days(2026, 'BE');
     expect(be).toMatchObject({
-      'Internationaler Frauentag': '2026-03-08', Karfreitag: '2026-04-03', Ostermontag: '2026-04-06',
-      'Christi Himmelfahrt': '2026-05-14', Pfingstmontag: '2026-05-25', 'Tag der Deutschen Einheit': '2026-10-03',
+      'Internationaler Frauentag': '2026-03-08',
+      Karfreitag: '2026-04-03',
+      Ostermontag: '2026-04-06',
+      'Christi Himmelfahrt': '2026-05-14',
+      Pfingstmontag: '2026-05-25',
+      'Tag der Deutschen Einheit': '2026-10-03',
     });
     expect(be.Reformationstag).toBeUndefined();
     expect(Object.keys(be)).toHaveLength(10);
@@ -43,30 +62,55 @@ describe('Feiertage (Rückfall ohne Netz)', () => {
 });
 
 describe('Schulferien mehrerer Länder zusammenfassen', () => {
-  const school = (name: string, start: string, end: string, regions: Region[]): HolidayItem => ({ name, start, end, kind: 'school', regions });
+  const school = (name: string, start: string, end: string, regions: Region[]): HolidayItem => ({
+    name,
+    start,
+    end,
+    kind: 'school',
+    regions,
+  });
   it('ein Eintrag pro Abschnitt mit gleicher Länder-Menge (Herbstferien BE ≠ BB/HH)', () => {
-    const r = segmentSchool([school('Herbstferien', '2026-10-19', '2026-10-31', ['BE']), school('Herbstferien', '2026-10-20', '2026-10-30', ['BB', 'HH'])]);
+    const r = segmentSchool([
+      school('Herbstferien', '2026-10-19', '2026-10-31', ['BE']),
+      school('Herbstferien', '2026-10-20', '2026-10-30', ['BB', 'HH']),
+    ]);
     expect(r.map((i) => `${i.start}–${i.end} ${i.regions!.join(',')}`)).toEqual([
-      '2026-10-19–2026-10-19 BE', '2026-10-20–2026-10-30 BB,BE,HH', '2026-10-31–2026-10-31 BE',
+      '2026-10-19–2026-10-19 BE',
+      '2026-10-20–2026-10-30 BB,BE,HH',
+      '2026-10-31–2026-10-31 BE',
     ]);
   });
   it('verschiedene Namen bleiben getrennt; Feiertage unverändert; Lücken trennen', () => {
     const r = segmentSchool([
-      school('Zusätzlicher Ferientag', '2027-05-07', '2027-05-07', ['MV']), school('Zusätzlicher Ferientag', '2027-05-28', '2027-05-28', ['MV']),
-      school('Pfingstferien', '2027-05-18', '2027-05-21', ['BE']), { name: 'Pfingstmontag', start: '2027-05-17', end: '2027-05-17', kind: 'public' },
+      school('Zusätzlicher Ferientag', '2027-05-07', '2027-05-07', ['MV']),
+      school('Zusätzlicher Ferientag', '2027-05-28', '2027-05-28', ['MV']),
+      school('Pfingstferien', '2027-05-18', '2027-05-21', ['BE']),
+      { name: 'Pfingstmontag', start: '2027-05-17', end: '2027-05-17', kind: 'public' },
     ]);
     expect(r.map((i) => `${i.name} ${i.start}–${i.end}`)).toEqual([
-      'Zusätzlicher Ferientag 2027-05-07–2027-05-07', 'Pfingstmontag 2027-05-17–2027-05-17', 'Pfingstferien 2027-05-18–2027-05-21', 'Zusätzlicher Ferientag 2027-05-28–2027-05-28',
+      'Zusätzlicher Ferientag 2027-05-07–2027-05-07',
+      'Pfingstmontag 2027-05-17–2027-05-17',
+      'Pfingstferien 2027-05-18–2027-05-21',
+      'Zusätzlicher Ferientag 2027-05-28–2027-05-28',
     ]);
   });
   it('über den Monatswechsel durchgehend', () => {
-    const r = segmentSchool([school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BE']), school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BB'])]);
+    const r = segmentSchool([
+      school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BE']),
+      school('Weihnachtsferien', '2026-12-21', '2027-01-02', ['BB']),
+    ]);
     expect(r).toEqual([{ name: 'Weihnachtsferien', start: '2026-12-21', end: '2027-01-02', kind: 'school', regions: ['BB', 'BE'] }]);
   });
 });
 
 describe('Feiertage/Ferien an einem Tag (ein Weg für Stundenplan, Mein Tag, Urlaub, Countdown)', () => {
-  const ev = (title: string, start: string, end: string, calendarName: string, origin: 'holiday' | 'local' = 'holiday') => ({ title, start, end, calendarName, origin });
+  const ev = (title: string, start: string, end: string, calendarName: string, origin: 'holiday' | 'local' = 'holiday') => ({
+    title,
+    start,
+    end,
+    calendarName,
+    origin,
+  });
   const events = [
     ev('🎒 Herbstferien', '2026-10-19', '2026-10-31', SCHOOL_HOLIDAYS),
     ev('🎉 Reformationstag', '2026-10-31', '2026-11-01', PUBLIC_HOLIDAY),

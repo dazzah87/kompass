@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from './settings';
 import { kidDayOn, listOn } from './features';
 
-const with_ = (f: Partial<typeof DEFAULT_SETTINGS.features>, kidDay = true) =>
-  ({ ...DEFAULT_SETTINGS, features: { ...DEFAULT_SETTINGS.features, ...f }, todos: { ...DEFAULT_SETTINGS.todos, kidDay } });
+const with_ = (f: Partial<typeof DEFAULT_SETTINGS.features>, kidDay = true) => ({
+  ...DEFAULT_SETTINGS,
+  features: { ...DEFAULT_SETTINGS.features, ...f },
+  todos: { ...DEFAULT_SETTINGS.todos, kidDay },
+});
 
 describe('listOn', () => {
   it('Aufgaben und Listen sind anfangs an, Einkauf nur mit eigenem Schalter', () => {

@@ -7,7 +7,9 @@ describe('plainNotes', () => {
     expect(plainNotes('  ')).toBe('');
   });
   it('Google-HTML wird zu Text mit Zeilenumbrüchen', () => {
-    expect(plainNotes('Turnbeutel<br>Trinkflasche &amp; Snack<br/><a href="https://x.example">Link</a>')).toBe('Turnbeutel\nTrinkflasche & Snack\nLink');
+    expect(plainNotes('Turnbeutel<br>Trinkflasche &amp; Snack<br/><a href="https://x.example">Link</a>')).toBe(
+      'Turnbeutel\nTrinkflasche & Snack\nLink',
+    );
     expect(plainNotes('<p>Eins</p><p>Zwei</p>')).toBe('Eins\nZwei');
   });
   it('reiner Text bleibt, wie er ist', () => {

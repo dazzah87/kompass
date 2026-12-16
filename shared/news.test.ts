@@ -12,8 +12,10 @@ const e = (title: string, text: string | null = null, at = '2026-12-14T19:00:00Z
 describe('Kurz gemeldet: Wörter', () => {
   it('Wortstämme ohne Füllwörter, mit Zahlen-Kürzeln, lange Wörter gekürzt', () => {
     expect(stems('G20-Gipfel hat in Miami begonnen')).toEqual(['g20', 'gipfel', 'miami']);
-    expect(stems('Streik bei der BVG in Berlin')).toEqual(['streik']);
+    expect(stems('Streik bei der BVG in Berlin')).toEqual(['bvg', 'streik']);
     expect(stems('Klimakonferenz')).toEqual(['klimakonfere']);
+    expect(stems('Sparen fürs Alter: Das bietet der ETF-Markt')).toEqual(['etf', 'sparen', 'fürs', 'alter', 'bietet', 'markt']);
+    expect(stems('AfD-Spitzenkandidat')).toEqual(['afd', 'spitzenkandid']);
   });
   it('Suchbegriffe: die längsten Stichwörter, ohne Füllwörter und Ländernamen', () => {
     expect(searchWords('Brandenburgs Neuverschuldung zu hoch')).toEqual(['Neuverschuldung']);
@@ -60,6 +62,11 @@ describe('Kurz gemeldet: Suche und Protokoll', () => {
     ]);
     expect(searchPairs('Neuverschuldung')).toEqual([['Neuverschuldung']]);
     expect(searchPairs('und · der')).toEqual([]);
+  });
+  it('gesammelte Stichwörter eines Beitrags finden die Meldung (Beispiel aus dem echten Protokoll)', () => {
+    const etf = e('Sparen fürs Alter: Das bietet der ETF-Markt', 'Immer mehr Menschen legen Geld in Fonds an.');
+    expect(matchTopic('Altersvorsorge-Depot · Diversifikation', [etf], [], now)).toEqual([]); // nur „Alter“
+    expect(matchTopic('Altersvorsorge-Depot · Diversifikation · Fondsanteile', [etf], [], now)).toEqual([etf]); // + „Fonds“ im Text
   });
   it('beste knapp verfehlte Meldung mit Treffern', () => {
     const katze = e('Wildkatzen kehren zurück', 'Im Wald leben wieder mehr Tiere.');

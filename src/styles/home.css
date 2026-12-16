@@ -156,6 +156,8 @@
 .news-topic-head { display: flex; align-items: flex-start; gap: var(--space-sm); }
 .news-topic-head > .news-topic { flex: 1; min-width: 0; }
 .news-topic-head > .news-tag { flex: none; margin-top: var(--space-hair); }
+.news-topic-head.wait { align-items: center; }
+.news-topic-head.wait > .news-tag { margin-top: 0; }
 .news-tag.news-live { display: inline-flex; align-items: center; gap: var(--space-xs); background: var(--danger); color: var(--on-danger); box-shadow: none; text-transform: uppercase; letter-spacing: var(--ls-wide); }
 .news-live-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: news-live calc(var(--dur-slow) * 4) var(--ease) infinite; }
 @keyframes news-live { 50% { opacity: 0.25; } }

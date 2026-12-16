@@ -50,8 +50,10 @@ export const STOP: ReadonlySet<string> = new Set(
 
 /** Wortstämme (grob): Kleinbuchstaben, ab 4 Zeichen (Zahlen-Kürzel wie „g20“ ab 3), lange Wörter ohne die letzten 2 Zeichen */
 export function stems(text: string): string[] {
-  const words = text.toLowerCase().split(/[^a-z0-9äöüß]+/);
   const out = new Set<string>();
+  // Abkürzungen mit 3 Buchstaben (ETF, SPD, AfD) zählen; nur am Großschreiben erkennbar, deshalb vor dem Kleinmachen
+  for (const w of text.split(/[^A-Za-zÄÖÜäöüß0-9]+/)) if (/^[A-ZÄÖÜ][A-Za-zäöü]?[A-ZÄÖÜ]$/.test(w)) out.add(w.toLowerCase());
+  const words = text.toLowerCase().split(/[^a-z0-9äöüß]+/);
   for (const w of words) {
     if (STOP.has(w)) continue;
     if (w.length >= 4 || (w.length === 3 && /\d/.test(w) && /[a-zäöüß]/.test(w))) out.add(w.length > 6 ? w.slice(0, -2) : w);

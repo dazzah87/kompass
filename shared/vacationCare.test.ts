@@ -3,8 +3,24 @@ import { planDays, schoolBlocks } from './vacation.ts';
 import { careGivers, holidayCare } from './vacationCare.ts';
 
 // Sommerferien Mo 3.8. – Fr 14.8.2026 (zwei Wochen, 10 Arbeitstage)
-const school = { title: 'Sommerferien', start: '2026-08-03', end: '2026-08-15', allDay: true, origin: 'holiday' as const, memberIds: [], calendarName: 'Schulferien' };
-const vac = (from: string, toExcl: string, memberIds: string[]) => ({ title: 'Urlaub', start: from, end: toExcl, allDay: true, origin: 'local' as const, memberIds, local: { vacation: true } });
+const school = {
+  title: 'Sommerferien',
+  start: '2026-08-03',
+  end: '2026-08-15',
+  allDay: true,
+  origin: 'holiday' as const,
+  memberIds: [],
+  calendarName: 'Schulferien',
+};
+const vac = (from: string, toExcl: string, memberIds: string[]) => ({
+  title: 'Urlaub',
+  start: from,
+  end: toExcl,
+  allDay: true,
+  origin: 'local' as const,
+  memberIds,
+  local: { vacation: true },
+});
 const care = (events: object[], parents = ['m-1', 'm-2']) => {
   const days = planDays(events as never, '2026-08-01', '2026-08-31');
   return holidayCare(days, schoolBlocks(days), parents);
@@ -13,7 +29,11 @@ const care = (events: object[], parents = ['m-1', 'm-2']) => {
 describe('holidayCare', () => {
   it('Schulferien nur zur Übersicht (Kita offen): keine Lücken, nichts offen', () => {
     const days = planDays([school] as never, '2026-08-01', '2026-08-31');
-    const [c] = holidayCare(days, schoolBlocks(days).map((b) => ({ ...b, info: true })), ['m-1', 'm-2']);
+    const [c] = holidayCare(
+      days,
+      schoolBlocks(days).map((b) => ({ ...b, info: true })),
+      ['m-1', 'm-2'],
+    );
     expect(c).toMatchObject({ info: true, open: 0, gaps: [] });
   });
   it('ohne Urlaub: alle Arbeitstage offen, eine Lücke am Stück über das Wochenende hinweg', () => {
@@ -42,11 +62,20 @@ describe('holidayCare', () => {
 });
 
 describe('holidayCare mit Dienstreisen', () => {
-  const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({ title, start: from, end: toExcl, allDay: true, origin: 'feed' as const, memberIds });
+  const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({
+    title,
+    start: from,
+    end: toExcl,
+    allDay: true,
+    origin: 'feed' as const,
+    memberIds,
+  });
   it('Reisetage zählen nicht als betreut, auch wenn Urlaub eingetragen ist; die Lücke nennt die Reise', () => {
     const [c] = care([school, vac('2026-08-03', '2026-08-15', ['m-2']), trip('DGP Kongress', '2026-08-12', '2026-08-15', ['m-2'])]);
     expect(c!.open).toBe(3);
-    expect(c!.gaps).toEqual([{ from: '2026-08-12', to: '2026-08-14', days: 3, suggest: 'm-1', away: [{ id: 'm-2', title: 'DGP Kongress' }], blocked: ['m-2'] }]);
+    expect(c!.gaps).toEqual([
+      { from: '2026-08-12', to: '2026-08-14', days: 3, suggest: 'm-1', away: [{ id: 'm-2', title: 'DGP Kongress' }], blocked: ['m-2'] },
+    ]);
   });
   it('Gegenprobe: ohne Reise ist alles betreut; Reise nur an einem Teil der Lücke sperrt nicht', () => {
     expect(care([school, vac('2026-08-03', '2026-08-15', ['m-2'])])[0]!.open).toBe(0);
@@ -61,7 +90,12 @@ describe('careGivers', () => {
   it('Eltern mit Login; ohne Login alle Erwachsenen (keine Kinder, keine Verwandten)', () => {
     const fam = [m('a', { parent: true }), m('b', {}), m('k', { birthday: '2019-06-01' })];
     expect(careGivers(fam, '2026-12-10').map((x) => x.id)).toEqual(['a']);
-    const noLogin = [m('a', { birthday: '1980-03-01' }), m('b', { birthday: '1982-05-01' }), m('k', { birthday: '2019-06-01' }), m('o', { relative: true })];
+    const noLogin = [
+      m('a', { birthday: '1980-03-01' }),
+      m('b', { birthday: '1982-05-01' }),
+      m('k', { birthday: '2019-06-01' }),
+      m('o', { relative: true }),
+    ];
     expect(careGivers(noLogin, '2026-12-10').map((x) => x.id)).toEqual(['a', 'b']);
   });
 });

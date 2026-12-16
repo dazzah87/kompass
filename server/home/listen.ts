@@ -12,7 +12,8 @@ import type { Station } from '../../shared/home.ts';
 export type Heard = { at: string; text: string };
 /** off = nicht eingerichtet · start = läuft, noch nichts gehört · live = hört mit · pause = gestört, neuer Versuch später */
 export type EarState = 'off' | 'start' | 'live' | 'pause';
-export type Hearing = { live: boolean; state: EarState; text: string | null };
+/** `text`: die letzten ~20 s · `heard`: alle Stücke der letzten 3 min (für den Text eines ganzen Beitrags) */
+export type Hearing = { live: boolean; state: EarState; text: string | null; heard: Heard[] };
 type Child = {
   stdin?: NodeJS.WritableStream | null;
   stdout: NodeJS.ReadableStream | null;
@@ -137,7 +138,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
     if (!ready()) {
       if (!toldMissing) console.warn('[home] Mithören nicht eingerichtet (.whisper fehlt) – Themen kommen aus dem Stream');
       toldMissing = true;
-      return { live: false, state: 'off', text: null };
+      return { live: false, state: 'off', text: null, heard: [] };
     }
     const st = by.get(s.id) ?? {
       child: null,
@@ -166,7 +167,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
       .map((h) => h.text)
       .filter(Boolean)
       .join(' ');
-    return { live, state, text: text || null };
+    return { live, state, text: text || null, heard: live ? [...st.heard] : [] };
   }
 
   const stop = () => sweep(Number.POSITIVE_INFINITY);

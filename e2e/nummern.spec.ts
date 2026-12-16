@@ -391,6 +391,19 @@ test.describe('Lokales (Nummern)', () => {
       await expect(cats.getByRole('button', { name: /^Alle/ })).toHaveAttribute('aria-pressed', 'true');
       await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
       await expect(page.locator('.ct-group.office h3 .ct-tile svg')).toHaveClass(/lucide-landmark/);
+      // Abschnitt als getönter Kasten in seiner Farbe; Überschrift ohne Anzahl (steht im Reiter), Symbol ohne Kachel; Auswahl grau, nicht in der Farbe
+      const office = page.locator('.ct-group.office');
+      await expect(office.locator('h3')).toHaveText('Ämter & Behörden');
+      await expect(office.locator('h3 .ct-tile')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      const tint = await office.evaluate((el) => getComputedStyle(el).backgroundColor);
+      const doctorTint = await page.locator('.ct-group.doctor').evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(tint, 'Abschnitte je Kategorie unterschiedlich getönt').not.toBe(doctorTint);
+      // Titel der Details steht so weit oben im Kasten wie die Überschrift im Abschnitt (ohne Suche darüber also auf einer Höhe)
+      await page.locator('.ct-list .ct-row:has(.ct-chev)').first().click();
+      const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
+      const inHead = (await top('.ct-group h3')) - (await top('.ct-group'));
+      const inPane = (await top('.ct-pane h2')) - (await top('.ct-pane'));
+      expect(Math.abs(inHead - inPane), 'Details-Titel auf Höhe der Überschrift').toBeLessThanOrEqual(6);
       // frühere Kategorien Verein und Haus (ältere App) landen unter „Weitere“; keine eigenen Reiter mehr
       await expect(cats.getByRole('button')).toHaveCount(7);
       await expect(cats.getByRole('button', { name: /Weitere 4/ })).toBeVisible();

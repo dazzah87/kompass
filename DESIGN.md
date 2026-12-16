@@ -42,3 +42,4 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Schrift Inter** (Dez. 2026): ausprobiert und zurück zu Nunito.
 - **Karte „Heute“** (Dez. 2026): nach einem Tag wieder entfernt.
 - **Emojis je Zeile bei den Nummern** (Dez. 2026): sechsmal dasselbe Symbol untereinander. Ersetzt durch ruhige Strich-Symbole an der Überschrift.
+- **Lokales-Abschnitte als Farbkante, Register, einzelne Tasten, Karte, leise Liste** (16.12.2026): als Vorschau gebaut, gewählt wurde der getönte Kasten je Abschnitt. Ein Farbstreifen nur an einer Seite widerspricht ohnehin den Regeln von impeccable.

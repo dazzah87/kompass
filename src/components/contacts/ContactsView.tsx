@@ -114,11 +114,11 @@ export function ContactsView() {
             <nav className="ct-list" aria-label="Lokales">
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
-                <section key={kind} className={`ct-group ${kind}`}>
+                <section key={kind} className={`ct-group ${kind} k-${kind}`}>
+                  {/* ohne Anzahl: die steht schon im Reiter oben */}
                   {page.cat === 'all' && (
                     <h3>
-                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}{' '}
-                      <span className="ct-cnt">{items.length}</span>
+                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}
                     </h3>
                   )}
                   <div className="ct-rows">{items.map(row)}</div>

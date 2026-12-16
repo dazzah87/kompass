@@ -87,16 +87,21 @@ export function searchWords(topic: string): string[] {
   return words.sort((a, b) => b.length - a.length).slice(0, 3);
 }
 
-/** Meldungen zum Thema: mindestens zwei verschiedene gehörte Stichworte müssen darin vorkommen, eins davon in der Überschrift (ein einzelnes, oft
+/** Meldungen zum Thema: mindestens zwei (ab 6 Stichwörtern drei) verschiedene gehörte Stichworte müssen darin vorkommen, eins davon in der Überschrift (ein einzelnes, oft
  *  falsch verstandenes Wort führte sonst zu fremden Meldungen, z. B. Politik während einer Reportage); beste, dann neueste zuerst */
 export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()): NewsEntry[] {
-  const words = stems(topic);
+  // Allerweltswörter zählen nicht: was in vielen der allgemeinen Meldungen vorkommt (Länder, Gesetz, Angriffe …),
+  // sagt nichts über den Beitrag. Gezählt nur in den allgemeinen Listen – Suchtreffer enthalten das Wort ja immer.
+  const generic = Math.max(GENERIC, others.length / 12);
+  const words = stems(topic).filter((w) => others.filter((e) => score([w], e).hits).length < generic);
   if (words.length < 2) return [];
+  // Ein Beitrag sammelt bis zu 8 Wörter; je mehr Wörter, desto eher passen zwei zufällig ⇒ ab 6 Wörtern drei nötig
+  const need = words.length >= 6 ? 3 : 2;
   const seen = new Set<string>();
   return [...found, ...others]
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
     .map((e) => ({ e, s: score(words, e) }))
-    .filter(({ s }) => s.hits >= 2 && s.points >= 3) // zwei Stichworte, davon mindestens eins in der Überschrift
+    .filter(({ s }) => s.hits >= need && s.points >= need + 1) // davon mindestens eins in der Überschrift
     .sort((a, b) => b.s.points - a.s.points || time(b.e) - time(a.e))
     .filter(({ e }) => {
       const k = key(e);
@@ -107,6 +112,9 @@ export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[
     .slice(0, MAX_ITEMS)
     .map(({ e }) => e);
 }
+/** ab so vielen allgemeinen Meldungen (mindestens, sonst jede 12.) gilt ein Wort als Allerweltswort – große Themen des Tages
+ *  stehen zwar auch in mehreren Meldungen, aber selten in jeder zwölften */
+const GENERIC = 4;
 
 /** Fürs Server-Protokoll: die beste Meldung, die (noch) nicht passt – zeigt, woran ein Treffer scheiterte */
 export function nearest(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()) {

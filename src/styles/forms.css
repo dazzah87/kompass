@@ -6,6 +6,9 @@
   height: 48px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--soft); padding: 0 var(--space-lg); width: 100%;
 }
 .field textarea { height: 84px; padding: var(--space-md) var(--space-lg); resize: none; }
+/* Safari malt in Suchfeldern eine eigene Lupe (und ein Leeren-Kreuz) – unsere Felder haben beides selbst */
+input[type='search'] { -webkit-appearance: none; appearance: none; }
+input[type='search']::-webkit-search-decoration, input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md); }
 .field-row.date-time { grid-template-columns: 1.4fr 1fr; }
 .row.allday-switch { margin-left: auto; gap: var(--space-sm); font-weight: var(--fw-semibold); }

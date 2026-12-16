@@ -63,7 +63,7 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "date-fns": "^4.4.0",
-    "hono": "^5.0.1",
+    "hono": "^5.0.2",
     "node-ical": "^0.27.7"
   },
   "devDependencies": {
@@ -81,7 +81,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.91.0",
     "prettier": "^3.10.2",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",

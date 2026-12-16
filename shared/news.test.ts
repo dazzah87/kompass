@@ -16,6 +16,7 @@ describe('Kurz gemeldet: Wörter', () => {
     expect(stems('Klimakonferenz')).toEqual(['klimakonfere']);
     expect(stems('Sparen fürs Alter: Das bietet der ETF-Markt')).toEqual(['etf', 'sparen', 'fürs', 'alter', 'bietet', 'markt']);
     expect(stems('AfD-Spitzenkandidat')).toEqual(['afd', 'spitzenkandid']);
+    expect(stems('Die EU und die US-Regierung, TV')).toEqual(['regieru']); // zwei Buchstaben passten sonst zu Euro, Europa …
   });
   it('Suchbegriffe: die längsten Stichwörter, ohne Füllwörter und Ländernamen', () => {
     expect(searchWords('Brandenburgs Neuverschuldung zu hoch')).toEqual(['Neuverschuldung']);

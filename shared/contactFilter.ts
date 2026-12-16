@@ -41,7 +41,7 @@ export interface ContactPage {
   search: boolean;
   /** Alle Einträge (Zahl an „Alle“) */
   total: number;
-  /** Jetzt offen (nach Sprechzeiten) – Zahl am Schnellfilter */
+  /** Jetzt offen (nach Sprechzeiten, Notrufe immer) – Zahl am Schnellfilter, so viele zeigt die Liste mit dem Filter */
   openNow: number;
 }
 
@@ -60,6 +60,7 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string, now
   const groups = TAB_ORDER.filter((k) => valid === 'all' || k === valid)
     .map((k) => [k, of(k).filter(keep)] as [ContactKind, Contact[]])
     .filter(([, l]) => l.length > 0);
-  const openNow = list.filter((c) => isOpenNow(c, now)).length;
+  // zählt wie die Liste: Notrufe sind immer erreichbar
+  const openNow = list.filter((c) => c.kind === 'emergency' || isOpenNow(c, now)).length;
   return { cats, cat: valid, groups, search, total: list.length, openNow };
 }

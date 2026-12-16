@@ -2,7 +2,7 @@
 // (scripts/listen.py, server/home/listen.ts). Hier – rein, für Tests – wird aus dem Text das Thema: die auffälligsten
 // Hauptwörter (im Deutschen groß geschrieben), z. B. „Landwirte · Sternfahrt · Traktoren“. Damit sucht Kompass dann wie
 // bei den Themen aus dem Stream die passende Meldung (shared/news.ts).
-import { MAX_TOPICS, STOP, stems, type TopicEntry } from './news.ts';
+import { MAX_TOPICS, score, STOP, stems, type TopicEntry } from './news.ts';
 
 /** Häufige Hauptwörter ohne eigenes Thema */
 const PLAIN = new Set(
@@ -72,10 +72,25 @@ export function mergeTopic(old: string, topic: string, max = MAX_POOL): string {
 }
 const MAX_POOL = 8;
 
+/** Gemeinsame Wortstämme zweier Themen */
+const overlap = (a: string, b: string) => {
+  const sa = stems(a);
+  return stems(b).filter((w) => sa.some((x) => x.startsWith(w) || w.startsWith(x))).length;
+};
+
+/** Läuft der Beitrag noch? Ohne Meldung reicht ein gemeinsames Wort. Mit Meldung braucht es zwei – gemeinsam mit dem
+ *  Eintrag oder passend zur Meldung –, sonst bliebe die alte Meldung bei einem neuen Beitrag mit „Live“ stehen
+ *  (z. B. „Haushalt · Bundestag“, danach „Bundestag · Fußball · Bayern“) */
+function continues(e: TopicEntry, topic: string): boolean {
+  if (!e.items.length) return sameSubject(e.topic, topic);
+  const words = stems(topic);
+  return overlap(e.topic, topic) >= 2 || e.items.some((n) => score(words, n).hits >= 2);
+}
+
 /** Gehörtes Thema ins Protokoll: neues oben; geht es noch um dasselbe, sammelt der Eintrag die neuen Stichwörter
  *  (ein Beitrag dauert Minuten, jedes 30-s-Fenster bringt andere Wörter – zusammen passen sie zur Meldung); höchstens 20 */
 export function logHeard(log: readonly TopicEntry[], topic: string, now: number, max = MAX_TOPICS): TopicEntry[] {
-  if (log[0] && sameSubject(log[0].topic, topic)) {
+  if (log[0] && continues(log[0], topic)) {
     const merged = mergeTopic(log[0].topic, topic);
     return merged === log[0].topic ? [...log] : [{ ...log[0], topic: merged }, ...log.slice(1)];
   }

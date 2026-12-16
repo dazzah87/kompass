@@ -31,6 +31,23 @@ describe('Mithören: Thema aus gehörtem Text', () => {
     expect(dropUnmatched(log, now + 200_000, 180_000).map((e) => e.topic)).toEqual(['Landtag · Doppelhaushalt']);
     expect(sameSubject('Landwirte · Sternfahrt', 'Kürzungen · Agrardiesel')).toBe(false);
   });
+  it('mit Meldung: ein gemeinsames Wort reicht nicht – sonst stünde die alte Meldung beim neuen Beitrag mit „Live“', () => {
+    const hit = {
+      title: 'Bundestag beschließt Haushalt',
+      text: 'Der Haushalt für 2027 steht.',
+      at: '2026-12-16T09:00:00Z',
+      source: 'tagesschau',
+    };
+    const base = [{ ...logHeard([], 'Haushalt · Bundestag', now)[0]!, items: [hit] }];
+    const next = logHeard(base, 'Bundestag · Fußball · Bayern', now + 60_000);
+    expect(next.map((e) => [e.topic, e.items.length])).toEqual([
+      ['Bundestag · Fußball · Bayern', 0],
+      ['Haushalt · Bundestag', 1],
+    ]);
+    // passt zur gefundenen Meldung bzw. zwei gemeinsame Wörter ⇒ derselbe Beitrag, Stichwörter sammeln sich
+    expect(logHeard(base, 'Bundestag · Haushalt · Schuldenbremse', now + 60_000)).toHaveLength(1);
+    expect(logHeard(base, 'Haushalt · Kürzungen', now + 60_000)).toHaveLength(2);
+  });
   it('ein Beitrag sammelt seine Stichwörter (neue vorn, höchstens 8, Wortstämme nur einmal)', () => {
     expect(mergeTopic('ETF-Markt · Anlagemöglichkeiten', 'Altersvorsorge-Depot · ETF-Markt')).toBe(
       'Altersvorsorge-Depot · ETF-Markt · Anlagemöglichkeiten',

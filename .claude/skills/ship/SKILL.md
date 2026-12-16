@@ -18,7 +18,7 @@ Ziel: `main` bleibt grün. Eine Änderung ist erst fertig, wenn sie über einen 
 6. **Alle grün ⇒ übernehmen** (ohne Rückfrage, Wunsch des Nutzers):
    `gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`.
    GitHub führt selbst mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig.
-7. **Aufräumen:** `gh api -X DELETE repos/dazzah87/kompass/git/refs/heads/<zweig>`.
+7. **Aufräumen:** nichts zu tun – GitHub löscht den Zweig nach dem Übernehmen selbst (Einstellung „Automatically delete head branches“).
 8. **Bericht:** was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · bei Server-/UI-Code den Update-Befehl `kompass-update` (auf dem Server).
 
 ## Dependabot-PRs

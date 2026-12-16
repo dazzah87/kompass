@@ -21,14 +21,17 @@
 /* Liste: wächst mit der Breite (bis 460 px), damit Name und „bis 11:30 offen“ / „geschlossen“ in eine Zeile passen; rechts bleibt genug für die Sprechzeiten */
 /* Liste wie gruppierte Einstellungen: je Kategorie eine kleine Überschrift, darunter ein eigener Kasten mit Trennlinien */
 .ct-list { min-width: 0; }
-.ct-pane { min-width: 0; background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm); }
-.ct-pane { padding: var(--space-xl) var(--space-2xl); }
-.ct-group h3 { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-lg) var(--space-md) var(--space-sm); font-size: var(--fs-sm); font-weight: var(--fw-heavy); color: var(--muted); letter-spacing: var(--ls-caps); text-transform: uppercase; }
-.ct-group h3 .ct-tile { --s: 24px; }
-.ct-rows { background: var(--soft); border-radius: var(--radius-lg); overflow: hidden; }
+/* Details: knapper Rand, damit der Titel auf Höhe der ersten Abschnitts-Überschrift steht */
+.ct-pane { min-width: 0; background: var(--soft); border-radius: var(--radius-lg); padding: var(--space-sm) var(--space-lg) var(--space-lg); }
+/* Abschnitt als leicht getönter Kasten in der Farbe der Kategorie (.k-…) mit vollem Rand; Kopf in der Farbe, Symbol ohne Kachel
+   wie in den Reitern, ohne Anzahl (steht im Reiter); Zeilen auf hellem Grund. Rückfall ohne color-mix (Safari 16.0/16.1): graue Fläche. (16.12.2026, Entwurf E) */
+.ct-group { border: 1.5px solid var(--line-2); border-color: color-mix(in srgb, var(--k) 28%, transparent); background: var(--soft); background: color-mix(in srgb, var(--k) 8%, var(--app)); border-radius: var(--radius-lg); padding: var(--space-xs); }
+[data-theme='dark'] .ct-group { background: var(--soft); background: color-mix(in srgb, var(--k) 14%, var(--app)); }
+.ct-group + .ct-group { margin-top: var(--space-md); }
+.ct-group h3 { display: flex; align-items: center; gap: var(--space-xs); margin: var(--space-sm); font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--k-ink, var(--k)); }
+.ct-group h3 .ct-tile { --s: 22px; background: none; }
+.ct-rows { background: var(--app); border-radius: var(--radius-md); overflow: hidden; }
 .ct-rows > .ct-row + .ct-row { box-shadow: inset 0 1px 0 var(--line-2); }
-.ct-group:first-of-type h3 { margin-top: 0; }
-.ct-cnt { color: var(--muted); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 /* Zeilen ohne eigenes Symbol: Name fluchtet mit dem Kategorienamen (Kachel 28 px + Abstand) */
 .ct-list { --tile-sm: 28px; }
 .ct-list .ct-row { padding-left: var(--space-lg); border-radius: 0; }

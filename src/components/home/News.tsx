@@ -2,7 +2,7 @@
 // (Überschrift als Kopf, darunter Kurztext der Redaktion, holt der Kompass-Rechner – server/home/news.ts). Keine Links nach außen.
 // Protokoll dessen, was der Sender gerade bespricht: je Thema ein Eintrag (neuestes oben, höchstens 20) mit den Meldungen
 // dazu (eine je Thema); das oberste trägt rechts ein rotes „Live“, solange es läuft. Musik und Werbung zählen nicht (Server).
-// Fast live: beim Mithören alle 5 s, sonst alle 15 s. „Hört mit“ = Themen aus dem Gehörten (Server).
+// Fast live: beim Mithören alle 5 s, sonst alle 15 s. „Erkennt Themen“ = Themen aus dem Gehörten (Server).
 import { useQuery } from '@tanstack/react-query';
 import { Newspaper } from 'lucide-react';
 import { hasNews, type NewsEntry, type NewsFeed, type TopicEntry } from '../../../shared/news';
@@ -17,10 +17,10 @@ const STALE_MS = 10 * 60_000;
 
 /** Zustand des Mithörens im Kopf der Karte (server/home/listen.ts) */
 const EAR: Record<NewsFeed['ear'], string> = {
-  live: 'Hört mit',
-  start: 'Mithören startet …',
-  pause: 'Mithören gestört',
-  off: 'Mithören aus',
+  live: 'Erkennt Themen',
+  start: 'Erkennung startet …',
+  pause: 'Erkennung gestört',
+  off: 'Erkennung aus',
 };
 
 const clock = (at: string | null) => (at ? new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : null);
@@ -30,7 +30,8 @@ function Item({ n }: { n: NewsEntry }) {
   return (
     <div className="news-item">
       {n.text && <p>{n.text}</p>}
-      <span className="muted">{[n.source, clock(n.at)].filter(Boolean).join(' · ')}</span>
+      {/* nur die Quelle: die Uhrzeit steht einmal rechts im Kopf (seit wann die Meldung da ist) – zwei Zeiten verwirrten */}
+      <span className="muted">{n.source}</span>
     </div>
   );
 }

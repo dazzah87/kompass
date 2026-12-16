@@ -98,7 +98,7 @@ test.describe('Lokales (Nummern)', () => {
 
       // Liste: Status + Pfeil, keine Nummer; Antippen zeigt die Details rechts
       const row = page.locator('.ct-row', { hasText: 'Zahnärztin Dr. Muster' });
-      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
+      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 · nur Termin');
       await expect(row.locator('.ct-chev')).toHaveCount(1);
       await expect(row).not.toContainText('030 123 456');
       await row.click();
@@ -160,7 +160,7 @@ test.describe('Lokales (Nummern)', () => {
       await page.getByRole('dialog', { name: 'Nummer ändern' }).getByRole('button', { name: 'Löschen' }).click();
       await expect(row).toHaveCount(0);
       await page.getByRole('button', { name: 'Rückgängig' }).click();
-      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
+      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 · nur Termin');
       await expect(row.locator('.ct-chev')).toHaveCount(1);
     });
 
@@ -225,6 +225,12 @@ test.describe('Lokales (Nummern)', () => {
       await page.screenshot({ path: 'test-results/nummern-browser-1440.png' });
       await page.setViewportSize(IPAD);
       await page.screenshot({ path: 'test-results/nummern-ipad-1180.png' });
+      // heute geschlossen: neutral statt grün (grün heißt überall „offen“)
+      await page.locator('.ct-row', { has: page.locator('b', { hasText: /^Hausarztpraxis$/ }) }).click();
+      const shut = page.locator('.ct-pane tr.today.shut');
+      await expect(shut).toContainText('geschlossen');
+      await expect(shut.locator('td')).not.toHaveCSS('background-color', /rgba?\(40, 122, 79/);
+      await page.screenshot({ path: 'test-results/nummern-heute-zu-ipad.png' });
     });
 
     test('Wochenende: alle Praxen „geschlossen“ (auch mit Sa-Zeiten), Sa/So nicht in den Details, Bereitschaftsdienst ohne Stand', async ({
@@ -260,7 +266,7 @@ test.describe('Lokales (Nummern)', () => {
       await page.setViewportSize(IPHONE);
       await page.goto('/#/contacts');
       const row = page.locator('.ct-row', { hasText: 'Zahnärztin' });
-      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
+      await expect(row.locator('.ct-status')).toHaveText('bis 11:30 · nur Termin');
       await expect(page.locator('.ct-pane')).toHaveCount(0);
       const vp = page.viewportSize()!;
       for (const el of [row, page.locator('.ct-group.emergency')]) {
@@ -277,6 +283,10 @@ test.describe('Lokales (Nummern)', () => {
       await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notrufe bleiben bei „Jetzt offen“
       // die Zahl am Filter passt zur Liste (Notrufe zählen mit)
       await expect(openChip.locator('.ct-count')).toHaveText(String(await page.locator('.ct-list .ct-row').count()));
+      // auch die Reiter zählen mit dem Filter („Alle“ = so viele Zeilen wie die Liste)
+      await expect(page.getByRole('group', { name: 'Kategorien' }).getByRole('button', { name: /^Alle/ }).locator('.ct-count')).toHaveText(
+        String(await page.locator('.ct-list .ct-row').count()),
+      );
       await page.screenshot({ path: 'test-results/nummern-jetzt-offen-iphone.png' });
       await openChip.click();
       await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(1);

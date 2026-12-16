@@ -14,7 +14,8 @@ export function ContactRow({ c, now, selected, onOpen }: { c: Contact; now: Date
         {st && <span className={`ct-status ${st.kind}`}>{statusText(st)}</span>}
         {(!details || c.kind === 'emergency') && <span className="ct-row-num">{c.phone}</span>}
       </span>
-      {details && <ChevronRight size={20} className="ct-chev" aria-label="Details" />}
+      {/* ohne Details ein leerer Platz in Pfeilbreite: so stehen alle Nummern bündig */}
+      {details ? <ChevronRight size={20} className="ct-chev" aria-label="Details" /> : <span className="ct-chev-gap" aria-hidden />}
     </>
   );
   const cls = `ct-row${selected ? ' sel' : ''}`;

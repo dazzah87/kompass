@@ -97,12 +97,15 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(topics.first().locator('.news-item p')).toHaveText(g20.text);
     await expect(topics.first().getByText(g20.title)).toHaveCount(1);
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
+    // eine Uhrzeit je Eintrag (rechts im Kopf), als schlichter Text – unter der Meldung nur die Quelle
+    await expect(topics.nth(1).locator('.news-tag')).toHaveCSS('border-top-left-radius', '0px');
+    await expect(topics.locator('.news-item .muted').first()).toHaveText(/^[a-z0-9]+$/);
     const found = await page.evaluate(() =>
       new Date('2026-12-14T19:50:00Z').toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
     );
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(found);
     await expect(news.locator('a')).toHaveCount(0);
-    await expect(news.locator('.card-head .sub')).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
+    await expect(news.locator('.card-head .sub')).toHaveText(/^Erkennt Themen · Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
     const stage = await page.getByRole('region', { name: 'Läuft gerade' }).boundingBox();
     const shelf = await page.getByRole('region', { name: 'Musik wählen' }).boundingBox();
@@ -149,10 +152,10 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const sub = page.getByRole('region', { name: 'Kurz gemeldet' }).locator('.card-head .sub');
-    await expect(sub).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
+    await expect(sub).toHaveText(/^Erkennt Themen · Stand \d\d:\d\d$/);
     ear = 'pause';
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(sub).toHaveText(/^Mithören gestört · Stand \d\d:\d\d$/, { timeout: 20_000 });
+    await expect(sub).toHaveText(/^Erkennung gestört · Stand \d\d:\d\d$/, { timeout: 20_000 });
   });
 
   test('laufendes Thema ohne Meldung: nur „sucht …“, keine Stichworte; Musik/Werbung ⇒ Eintrag weg', async ({ page }) => {

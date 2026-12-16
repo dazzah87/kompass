@@ -86,6 +86,25 @@ describe('Kurz gemeldet: Protokoll vom 16.12.', () => {
     expect(matchTopic(topic, [], all, now)).toEqual([]);
     expect(matchTopic('Medienstaatsverträge · AfD-Fraktion · Landesregierung', [], all, now)).toEqual([landtag]);
   });
+  it('Protokoll 17:30: zwei gehörte Wörter, die dasselbe Wort der Meldung treffen, zählen einmal', () => {
+    const berlin = e('Rot-Grün-Rot in Berlin: SPD streitet über künftige Koalition', 'Die Gespräche ziehen sich.');
+    expect(matchTopic('Koalitionsverhandlungen · Mecklenburg-Vorpammern · Koalitionsausschuss', [berlin], [], now)).toEqual([]);
+  });
+  it('Protokoll 17:23: das große Thema des Tages steht in vielen Listen – doppelte zählen einmal, viele Treffer reichen', () => {
+    const lsa = e(
+      'Sachsen-Anhalt: Landtagsmehrheit unterstützt AfD-Antrag zur Kündigung von Medienstaatsverträgen',
+      'In Magdeburg stimmte die Fraktion zu.',
+    );
+    const more = [1, 2].map((i) => e(`Medienstaatsverträge ${i}: Sachsen-Anhalt plant Kündigung`, 'Die Fraktion berät.'));
+    // dieselbe Meldung in zwei Listen zählt einmal ⇒ „Medienstaatsverträge“ steht in 3 Meldungen, kein Allerweltswort
+    const all = [lsa, { ...lsa, source: 'rbb24' }, ...more];
+    // zwei Treffer ohne besonderes Wort reichen nicht; mit Magdeburg (nur in einer Meldung) schon
+    expect(matchTopic('Medienstaatsverträge · Fraktion · Wahlversprechen', [], all, now)).toEqual([]);
+    expect(matchTopic('Medienstaatsverträge · Magdeburg · Wahlversprechen', [], all, now)).toEqual([lsa]);
+    // viele Wörter, fünf Treffer: reicht auch ohne besonderes Wort
+    const pool = 'Medienstaatsverträge · Sachsen-Anhalt · Kündigung · Dezember · Fraktion · Wahlversprechen · Alternative';
+    expect(matchTopic(pool, [], all, now)).toEqual([lsa]);
+  });
   it('ARD und rbb sind keine Stichwörter', () => {
     expect(stems('RBB ARD SPD')).toEqual(['spd']);
   });

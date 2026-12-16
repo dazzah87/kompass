@@ -22,7 +22,8 @@ const PLAIN = new Set(
     'unternehmen sicherheit beziehung wahrnehmung einzelnen gesamt meldungen ' +
     // Wetter und Verkehr haben keine Meldung und vermischen sonst die Stichwörter des nächsten Beitrags
     'grad temperatur temperaturen tiefstemperaturen höchstwerte tiefstwerte wolken regen schnee sonne wind glätte nebel ' +
-    'straße spur sperrung baustelle stau fahrbahn ' +
+    'straße spur sperrung baustelle stau fahrbahn vorsicht fahrzeug norden süden osten westen werte blick ' +
+    'montag dienstag mittwoch donnerstag freitag samstag sonntag zurzeit beginn umstände ' +
     // Sendungs-Wörter
     'hauptstadtstudio ard-hauptstadtstudio korrespondent korrespondentin redaktion reporter reporterin'
   ).split(' '),

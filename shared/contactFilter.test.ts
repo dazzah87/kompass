@@ -95,4 +95,9 @@ describe('Schnellfilter „Jetzt offen“', () => {
   it('mit Reiter kombinierbar', () => {
     expect(contactPage(list, 'school', '', tue10, true).groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Kita']);
   });
+  it('Zahl am Filter passt zum gewählten Reiter (nicht alle Kategorien zusammen)', () => {
+    expect(contactPage(list, 'doctor', '', tue10).openNow).toBe(1); // nur der Hausarzt
+    expect(contactPage(list, 'school', '', tue10, true).openNow).toBe(1);
+    expect(contactPage(list, 'emergency', '', tue10).openNow).toBe(1);
+  });
 });

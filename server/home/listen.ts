@@ -17,7 +17,7 @@ type Child = {
   stdin?: NodeJS.WritableStream | null;
   stdout: NodeJS.ReadableStream | null;
   stderr: NodeJS.ReadableStream | null;
-  kill: () => boolean;
+  kill: (signal?: NodeJS.Signals) => boolean;
   on: (ev: 'close' | 'error', f: (e?: unknown) => void) => unknown;
 };
 type Spawn = (bin: string, args: string[]) => Child;
@@ -34,6 +34,16 @@ const LOG_EVERY_MS = 3_600_000;
 const STALL_MS = 3 * 60_000;
 /** Spickzettel höchstens so lang (Whisper nimmt ohnehin nur etwa 220 Wortteile davon) */
 const HINT_MAX = 600;
+/** So lange darf ein Lauf nach dem Beenden noch brauchen, dann hart beenden (hängt z. B. in der Erkennung) */
+const KILL_MS = 5_000;
+
+/** Lauf beenden: erst höflich, und ist er nach KILL_MS noch da, hart */
+function end(c: Child) {
+  let closed = false;
+  c.on('close', () => (closed = true));
+  c.kill();
+  setTimeout(() => closed || c.kill('SIGKILL'), KILL_MS).unref();
+}
 
 type State = {
   child: Child | null;
@@ -66,7 +76,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
   function fail(s: Station, st: State, why: string) {
     const c = st.child;
     st.child = null;
-    c?.kill();
+    if (c) end(c);
     const wait = BACKOFF_MS[Math.min(st.failures, BACKOFF_MS.length - 1)]!;
     st.failures += 1;
     st.nextTry = st.wanted + wait; // Uhr der Abrufe (hearing)
@@ -105,15 +115,19 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
         const c = st.child;
         st.child = null;
         st.heard = [];
-        c.kill();
+        end(c);
       }
   }
 
   /** Neuen Spickzettel als eine Zeile an den laufenden Lauf (scripts/listen.py liest ihn vor jedem Stück) */
   function tell(st: State) {
     if (!st.child?.stdin || st.hint === st.sent) return;
-    st.sent = st.hint;
-    st.child.stdin.write(`${st.hint}\n`);
+    const hint = st.hint;
+    st.sent = hint;
+    // ging das Schreiben schief, beim nächsten Abruf noch einmal (sonst bliebe der alte Spickzettel, bis sich die Schlagzeilen ändern)
+    st.child.stdin.write(`${hint}\n`, (e) => {
+      if (e && st.sent === hint) st.sent = '';
+    });
   }
 
   /** Gehörtes des Senders (die letzten ~20 s); startet das Mithören bei Bedarf. `hint`: Namen und Begriffe aus den

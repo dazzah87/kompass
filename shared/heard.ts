@@ -52,9 +52,12 @@ export function keywords(text: string, max = 3): string[] {
     .map((x) => x.word);
 }
 
-/** Thema aus gehörtem Text – nur mit mindestens 2 Stichwörtern (sonst zu wenig für eine Suche) */
+/** Thema aus gehörtem Text – nur mit mindestens 2 Stichwörtern (sonst zu wenig für eine Suche). Ohne Wörter, die beim
+ *  Abgleich nicht zählen (EU, US, TV, s. `stems`): sie belegten sonst Plätze und landeten beim Sammeln doppelt im Thema */
 export function heardTopic(text: string, max = 4): string | null {
-  const words = keywords(text, max);
+  const words = keywords(text, max + 4)
+    .filter((w) => stems(w).length > 0)
+    .slice(0, max);
   return words.length >= 2 ? words.join(' · ') : null;
 }
 

@@ -41,7 +41,7 @@ export interface ContactPage {
   search: boolean;
   /** Alle Einträge (Zahl an „Alle“) */
   total: number;
-  /** Jetzt offen (nach Sprechzeiten, Notrufe immer) – Zahl am Schnellfilter, so viele zeigt die Liste mit dem Filter */
+  /** Jetzt offen (nach Sprechzeiten, Notrufe immer) im gewählten Reiter und zur Suche – Zahl am Schnellfilter, so viele zeigt die Liste mit dem Filter */
   openNow: number;
 }
 
@@ -56,11 +56,11 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string, now
   const valid: ContactCat = cat === 'all' || cats.some(([k]) => k === cat) ? cat : 'all';
   const search = list.filter((c) => c.kind !== 'emergency').length >= SEARCH_FROM;
   const q = search ? query : '';
-  const keep = (c: Contact) => matchContact(c, q) && (!onlyOpen || c.kind === 'emergency' || isOpenNow(c, now));
-  const groups = TAB_ORDER.filter((k) => valid === 'all' || k === valid)
-    .map((k) => [k, of(k).filter(keep)] as [ContactKind, Contact[]])
-    .filter(([, l]) => l.length > 0);
-  // zählt wie die Liste: Notrufe sind immer erreichbar
-  const openNow = list.filter((c) => c.kind === 'emergency' || isOpenNow(c, now)).length;
+  const open = (c: Contact) => c.kind === 'emergency' || isOpenNow(c, now);
+  const keep = (c: Contact) => matchContact(c, q) && (!onlyOpen || open(c));
+  const shown = TAB_ORDER.filter((k) => valid === 'all' || k === valid);
+  const groups = shown.map((k) => [k, of(k).filter(keep)] as [ContactKind, Contact[]]).filter(([, l]) => l.length > 0);
+  // zählt wie die Liste mit eingeschaltetem Filter: im gewählten Reiter, mit Suche, Notrufe sind immer erreichbar
+  const openNow = shown.reduce((n, k) => n + of(k).filter((c) => matchContact(c, q) && open(c)).length, 0);
   return { cats, cat: valid, groups, search, total: list.length, openNow };
 }

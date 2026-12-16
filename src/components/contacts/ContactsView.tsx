@@ -19,13 +19,13 @@ import { ContactRow } from './ContactRow';
 import { GlyphIcon, GlyphTile } from './Glyph';
 
 const digits = (s: string) => s.replace(/\D/g, '');
-/** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
+/** Leere Liste: Suche ohne Treffer, „Jetzt offen“ ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch gar nichts */
 const emptyText = (cat: ContactCat, query: string, onlyOpen: boolean, canManage: boolean) =>
   query
     ? `Nichts gefunden für „${query}“.`
     : onlyOpen
       ? 'Gerade hat nichts offen.'
-      : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
+      : `Noch keine Nummern${cat === 'all' ? '' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();

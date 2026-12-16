@@ -119,4 +119,39 @@ describe('Mithören', () => {
     l.hearing(info, now + 400_000);
     expect(f.run).toHaveBeenCalledTimes(3);
   });
+  it('hängt der Lauf beim Beenden ⇒ nach 5 s hart beendet; schon beendet ⇒ nicht', () => {
+    vi.useFakeTimers();
+    try {
+      const { dir, script } = setup();
+      const f = fake();
+      const l = createListener(dir, script, f.run);
+      l.hearing(info, now);
+      f.kids[0]!.kill.mockImplementation(() => true); // reagiert nicht
+      l.stop();
+      vi.advanceTimersByTime(5_000);
+      expect(f.kids[0]!.kill).toHaveBeenLastCalledWith('SIGKILL');
+      l.hearing(info, now + 1_000);
+      l.stop(); // beendet sich brav (close)
+      vi.advanceTimersByTime(5_000);
+      expect(f.kids[1]!.kill).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('Spickzettel: schlägt das Schreiben fehl, geht er beim nächsten Abruf noch einmal raus', async () => {
+    const { dir, script } = setup();
+    const f = fake();
+    const l = createListener(dir, script, f.run);
+    l.hearing(info, now, 'Merz, Schwesig');
+    const inp = f.kids[0]!.inp;
+    const write = vi.spyOn(inp, 'write').mockImplementationOnce(((_c: unknown, cb?: (e?: Error) => void) => {
+      cb?.(new Error('EPIPE'));
+      return false;
+    }) as never);
+    l.hearing(info, now + 5_000, 'Merz, Schwesig, Dobrindt');
+    l.hearing(info, now + 10_000, 'Merz, Schwesig, Dobrindt');
+    await tick();
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(write.mock.calls[1]![0]).toBe('Merz, Schwesig, Dobrindt\n');
+  });
 });

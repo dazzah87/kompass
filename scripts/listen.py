@@ -52,8 +52,11 @@ HINT = {"text": ""}
 
 def hints() -> None:
     """Spickzettel vom Server: je Zeile Namen und Begriffe aus den aktuellen Schlagzeilen (die Erkennung bevorzugt sie)."""
-    for line in sys.stdin:
-        HINT["text"] = line.strip()[:600]
+    try:
+        for line in sys.stdin:
+            HINT["text"] = line.strip()[:600]
+    except Exception as e:  # z. B. kaputte Zeichen: melden statt still mit altem Spickzettel weiterzumachen
+        print(f"Spickzettel: {e}", file=sys.stderr, flush=True)
 
 
 def main() -> int:

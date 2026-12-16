@@ -30,10 +30,10 @@ test.describe('Lokales (Nummern)', () => {
       await expect(cats.getByRole('button', { name: /Weitere/ })).toHaveCount(0);
       await cats.getByRole('button', { name: /Ämter 0/ }).click();
       await expect(page.locator('.ct-none')).toHaveText(
-        'Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.',
+        'Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Lokales“.',
       );
       await page.getByRole('button', { name: 'Neu', exact: true }).click();
-      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Lokales' }).click();
       await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute(
         'aria-checked',
         'true',
@@ -74,7 +74,7 @@ test.describe('Lokales (Nummern)', () => {
 
       await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0); // kein eigener Knopf mehr oben
       await page.getByRole('button', { name: 'Neu', exact: true }).click();
-      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Nummer' }).click();
+      await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Lokales' }).click();
       const dlg = page.getByRole('dialog', { name: 'Nummer eintragen' });
       await dlg.getByLabel('Name', { exact: true }).fill('Zahnärztin Dr. Muster');
       await dlg.getByLabel('Ausführlicher Name').fill('Zahnarztpraxis Dr. Muster & Partner');

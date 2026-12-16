@@ -4,7 +4,13 @@ import type { Repeat, Todo } from './types.ts';
 import { weekday } from './zone.ts';
 
 export const TODO_REPEATS: NonEmpty<Repeat> = ['none', 'daily', 'school', 'weekly', 'monthly'];
-export const TODO_REPEAT_LABEL: Record<Repeat, string> = { none: 'einmalig', daily: 'täglich', school: 'an Schultagen', weekly: 'wöchentlich', monthly: 'monatlich' };
+export const TODO_REPEAT_LABEL: Record<Repeat, string> = {
+  none: 'einmalig',
+  daily: 'täglich',
+  school: 'an Schultagen',
+  weekly: 'wöchentlich',
+  monthly: 'monatlich',
+};
 /** Kurzform fuer den Knopf beim Anlegen */
 export const TODO_REPEAT_SHORT: Record<Repeat, string> = { none: '', daily: 'T', school: 'S', weekly: 'W', monthly: 'M' };
 
@@ -39,7 +45,11 @@ export function peopleFields(ids: string[], known: (id: string) => boolean): Peo
 
 /** Person gelöscht: aus dem Eintrag nehmen; war sie die erste, rückt die nächste nach (sonst alle) */
 export function withoutPerson(t: People, id: string): void {
-  const next = peopleFields(todoPeople(t).filter((m) => m !== id), () => true);
+  const next = peopleFields(
+    todoPeople(t).filter((m) => m !== id),
+    () => true,
+  );
   t.memberId = next.memberId;
-  if (next.alsoIds) t.alsoIds = next.alsoIds; else delete t.alsoIds;
+  if (next.alsoIds) t.alsoIds = next.alsoIds;
+  else delete t.alsoIds;
 }

@@ -5,7 +5,10 @@
 import { numberWord } from './numberWords.ts';
 
 /** goal = Aufgaben je Woche (Mo–So); allowance = Taschengeld in Euro bei erreichtem Ziel (null = ohne) */
-export interface WeekGoal { goal: number; allowance: number | null }
+export interface WeekGoal {
+  goal: number;
+  allowance: number | null;
+}
 
 export const DEFAULT_GOAL = 15;
 export const MAX_GOAL = 100;
@@ -36,7 +39,13 @@ export function parseWeekGoals(raw: unknown): Record<string, WeekGoal> | undefin
   return out;
 }
 
-export interface GoalState { done: number; goal: number; left: number; reached: boolean; progress: number }
+export interface GoalState {
+  done: number;
+  goal: number;
+  left: number;
+  reached: boolean;
+  progress: number;
+}
 
 export function goalState(done: number, g: Pick<WeekGoal, 'goal'>): GoalState {
   const n = Math.max(0, Math.floor(done));

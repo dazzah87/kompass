@@ -14,6 +14,7 @@ export type Heard = { at: string; text: string };
 export type EarState = 'off' | 'start' | 'live' | 'pause';
 export type Hearing = { live: boolean; state: EarState; text: string | null };
 type Child = {
+  stdin?: NodeJS.WritableStream | null;
   stdout: NodeJS.ReadableStream | null;
   stderr: NodeJS.ReadableStream | null;
   kill: () => boolean;
@@ -31,6 +32,8 @@ const BACKOFF_MS = [30_000, 2 * 60_000, 10 * 60_000, 30 * 60_000];
 const LOG_EVERY_MS = 3_600_000;
 /** Läuft, aber so lange nichts geschrieben ⇒ hängt (Stream steht, Erkennung hängt) ⇒ beenden und später neu */
 const STALL_MS = 3 * 60_000;
+/** Spickzettel höchstens so lang (Whisper nimmt ohnehin nur etwa 220 Wortteile davon) */
+const HINT_MAX = 600;
 
 type State = {
   child: Child | null;
@@ -41,9 +44,12 @@ type State = {
   failures: number;
   nextTry: number;
   logged: number;
+  /** Spickzettel für die Spracherkennung (Namen aus den Schlagzeilen), zuletzt an den Lauf geschickt */
+  hint: string;
+  sent: string;
 };
 
-export function createListener(dir: string, script: string, run: Spawn = (b, a) => spawn(b, a, { stdio: ['ignore', 'pipe', 'pipe'] })) {
+export function createListener(dir: string, script: string, run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'] })) {
   const python = join(dir, 'venv', 'bin', 'python');
   const model = join(dir, 'model');
   const ready = () => existsSync(python) && existsSync(join(model, 'model.bin')) && existsSync(script);
@@ -71,6 +77,8 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
     const child = run(python, [script, model, s.stream]);
     st.child = child;
     st.alive = st.wanted;
+    st.sent = '';
+    child.stdin?.on('error', () => {}); // Lauf schon beendet: „close“ kümmert sich
     let lastErr = '';
     if (child.stderr) createInterface({ input: child.stderr }).on('line', (l) => (lastErr = l.slice(0, 200)));
     if (child.stdout)
@@ -101,19 +109,39 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
       }
   }
 
-  /** Gehörtes des Senders (die letzten ~20 s); startet das Mithören bei Bedarf */
-  function hearing(s: Station, now = Date.now()): Hearing {
+  /** Neuen Spickzettel als eine Zeile an den laufenden Lauf (scripts/listen.py liest ihn vor jedem Stück) */
+  function tell(st: State) {
+    if (!st.child?.stdin || st.hint === st.sent) return;
+    st.sent = st.hint;
+    st.child.stdin.write(`${st.hint}\n`);
+  }
+
+  /** Gehörtes des Senders (die letzten ~20 s); startet das Mithören bei Bedarf. `hint`: Namen und Begriffe aus den
+   *  aktuellen Schlagzeilen, die die Spracherkennung bevorzugt (kostet keine Rechenzeit, erfindet nichts dazu) */
+  function hearing(s: Station, now = Date.now(), hint = ''): Hearing {
     sweep(now);
     if (!ready()) {
       if (!toldMissing) console.warn('[home] Mithören nicht eingerichtet (.whisper fehlt) – Themen kommen aus dem Stream');
       toldMissing = true;
       return { live: false, state: 'off', text: null };
     }
-    const st = by.get(s.id) ?? { child: null, heard: [], wanted: now, alive: now, failures: 0, nextTry: 0, logged: -LOG_EVERY_MS };
+    const st = by.get(s.id) ?? {
+      child: null,
+      heard: [],
+      wanted: now,
+      alive: now,
+      failures: 0,
+      nextTry: 0,
+      logged: -LOG_EVERY_MS,
+      hint: '',
+      sent: '',
+    };
     by.set(s.id, st);
     st.wanted = now;
+    st.hint = hint.replace(/[\r\n]+/g, ' ').slice(0, HINT_MAX);
     if (st.child && now - st.alive > STALL_MS) fail(s, st, 'seit 3 min nichts gehört');
     if (!st.child && now >= st.nextTry) start(s, st);
+    tell(st);
     st.heard = st.heard.filter((h) => now - Date.parse(h.at) <= KEEP_MS);
     const last = st.heard.at(-1);
     const live = !!st.child && !!last && now - Date.parse(last.at) <= LIVE_MS;

@@ -37,19 +37,31 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
   if (!h) return [];
   const out: Problem[] = [];
   if (h.checkError && now - Date.parse(h.checkError.since) >= CHECK_GRACE_MS) {
-    out.push({ id: 'check', action: 'info', title: 'Erinnerungen werden gerade nicht geprüft',
-      detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message, h.checkError.kind)}` });
+    out.push({
+      id: 'check',
+      action: 'info',
+      title: 'Erinnerungen werden gerade nicht geprüft',
+      detail: `Seit ${when(h.checkError.since, timeZone)} fallen fällige Erinnerungen aus. Ursache: ${plain(h.checkError.message, h.checkError.kind)}`,
+    });
   }
   for (const f of h.failing ?? []) {
     if (!pushFailing(f)) continue;
     // Statuscodes nicht zeigen (Ursache steht im Protokoll); Abhilfe geht nur am Gerät selbst
     const why = f.kind === 'rejected' ? 'Der Push-Dienst nimmt für dieses Gerät nichts mehr an' : 'Der Push-Dienst ist nicht erreichbar';
-    out.push({ id: `push:${f.owner}:${f.device}:${f.since}`, action: 'account', title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
-      detail: `Seit ${when(f.since, timeZone)}. ${why}. Abhilfe am „${f.device}“ selbst: Einstellungen → Konto → Erinnerungen aus- und wieder einschalten.` });
+    out.push({
+      id: `push:${f.owner}:${f.device}:${f.since}`,
+      action: 'account',
+      title: `Erinnerungen kommen auf „${f.device}“ (${f.owner}) nicht an`,
+      detail: `Seit ${when(f.since, timeZone)}. ${why}. Abhilfe am „${f.device}“ selbst: Einstellungen → Konto → Erinnerungen aus- und wieder einschalten.`,
+    });
   }
   for (const e of h.ended ?? []) {
-    out.push({ id: `push-ended:${e.owner}:${e.device}:${e.at}`, action: 'account', title: `Erinnerungen auf „${e.device}“ (${e.owner}) beendet`,
-      detail: `Seit ${when(e.at, timeZone)}: Die Anmeldung auf diesem Gerät ist abgelaufen. Abhilfe am „${e.device}“: neu anmelden, dann Einstellungen → Konto → Erinnerungen einschalten.` });
+    out.push({
+      id: `push-ended:${e.owner}:${e.device}:${e.at}`,
+      action: 'account',
+      title: `Erinnerungen auf „${e.device}“ (${e.owner}) beendet`,
+      detail: `Seit ${when(e.at, timeZone)}: Die Anmeldung auf diesem Gerät ist abgelaufen. Abhilfe am „${e.device}“: neu anmelden, dann Einstellungen → Konto → Erinnerungen einschalten.`,
+    });
   }
   return out;
 }
@@ -58,12 +70,20 @@ export function deliveryProblems(h: ReminderHealth | undefined, now = Date.now()
 export function holidayProblem(h: HolidayHealth | undefined, now = Date.now()): Problem | null {
   if (!h) return null;
   if (h.schoolMissing) {
-    return { id: 'holidays', action: 'look', title: 'Schulferien fehlen',
-      detail: `Kompass konnte die Ferien nicht laden${h.error ? ` (${plain(h.error, h.errorKind)})` : ''}. Bis dahin erscheinen Aufgaben „an Schultagen“ auch in den Ferien.` };
+    return {
+      id: 'holidays',
+      action: 'look',
+      title: 'Schulferien fehlen',
+      detail: `Kompass konnte die Ferien nicht laden${h.error ? ` (${plain(h.error, h.errorKind)})` : ''}. Bis dahin erscheinen Aufgaben „an Schultagen“ auch in den Ferien.`,
+    };
   }
   if (h.error && h.fetchedAt && now - Date.parse(h.fetchedAt) >= HOLIDAY_STALE_MS) {
-    return { id: 'holidays', action: 'look', title: 'Ferien und Feiertage seit Tagen nicht aktualisiert',
-      detail: `Kompass nutzt den letzten Stand. Ursache: ${plain(h.error, h.errorKind)}` };
+    return {
+      id: 'holidays',
+      action: 'look',
+      title: 'Ferien und Feiertage seit Tagen nicht aktualisiert',
+      detail: `Kompass nutzt den letzten Stand. Ursache: ${plain(h.error, h.errorKind)}`,
+    };
   }
   return null;
 }

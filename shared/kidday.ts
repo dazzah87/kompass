@@ -9,13 +9,30 @@ import { canHaveTimetable } from './timetable.ts';
 
 /** Bekannte Alltagswoerter ⇒ Bild, falls der Titel nicht schon mit einem Emoji beginnt */
 const ICONS: [RegExp, string][] = [
-  [/wäsche/i, '🧺'], [/staubsaug|saugen|fegen/i, '🧹'], [/einkauf/i, '🛒'],
-  [/zähne|zahn/i, '🦷'], [/schul|ranzen|tasche/i, '🎒'], [/bett/i, '🛏️'], [/anzieh|kleid|socken/i, '👕'],
+  [/wäsche/i, '🧺'],
+  [/staubsaug|saugen|fegen/i, '🧹'],
+  [/einkauf/i, '🛒'],
+  [/zähne|zahn/i, '🦷'],
+  [/schul|ranzen|tasche/i, '🎒'],
+  [/bett/i, '🛏️'],
+  [/anzieh|kleid|socken/i, '👕'],
   // Musik vor Lernen: „Klavier üben“ ⇒ 🎵, „Diktat üben“ ⇒ ✏️
-  [/instrument|klavier|gitarre|flöte|geige|trompete|schlagzeug|cello|musik/i, '🎵'], [/hausaufgab|lern|üben/i, '✏️'], [/aufräum|zimmer|spielzeug/i, '🧸'], [/händ|wasch/i, '🧼'], [/tisch|geschirr|spülmasch/i, '🍽️'],
-  [/müll|abfall|tonne/i, '🗑️'], [/pflanz|blume|gieß/i, '🪴'], [/hund|katze|füttern|tier/i, '🐾'], [/lesen|buch/i, '📖'],
-  [/dusch/i, '🚿'], [/bad|baden/i, '🛁'], [/haar|kämm/i, '🪮'], [/frühstück|essen/i, '🥣'], [/schuh/i, '👟'],
-  [/toilette|klo|pipi/i, '🚽'], [/creme|cremen/i, '🧴'],
+  [/instrument|klavier|gitarre|flöte|geige|trompete|schlagzeug|cello|musik/i, '🎵'],
+  [/hausaufgab|lern|üben/i, '✏️'],
+  [/aufräum|zimmer|spielzeug/i, '🧸'],
+  [/händ|wasch/i, '🧼'],
+  [/tisch|geschirr|spülmasch/i, '🍽️'],
+  [/müll|abfall|tonne/i, '🗑️'],
+  [/pflanz|blume|gieß/i, '🪴'],
+  [/hund|katze|füttern|tier/i, '🐾'],
+  [/lesen|buch/i, '📖'],
+  [/dusch/i, '🚿'],
+  [/bad|baden/i, '🛁'],
+  [/haar|kämm/i, '🪮'],
+  [/frühstück|essen/i, '🥣'],
+  [/schuh/i, '👟'],
+  [/toilette|klo|pipi/i, '🚽'],
+  [/creme|cremen/i, '🧴'],
 ];
 const LEADING = /^(\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*)\s*/u;
 
@@ -36,7 +53,11 @@ export function slotOf(t: Pick<Todo, 'remind' | 'routine'>, routines: Routine[] 
   return h < 11 ? 'Morgens' : h < 16 ? 'Mittags' : 'Abends';
 }
 
-export interface DoneLog { todoId: string; memberId: string; day: string }
+export interface DoneLog {
+  todoId: string;
+  memberId: string;
+  day: string;
+}
 
 /** Sterne = erledigte Aufgaben seit Montag (je Aufgabe und Tag einer); `before` = nur Tage davor (für die Vorwoche) */
 export const weekStars = (log: DoneLog[], memberId: string, weekStart: string, before?: string) =>
@@ -45,7 +66,12 @@ export const weekStars = (log: DoneLog[], memberId: string, weekStart: string, b
 /** Gehoert die Aufgabe auf „Mein Tag“ (today = YYYY-MM-DD)? Heute erledigte bleiben sichtbar (Erfolg zeigen).
  *  woechentlich mit Wochentag: nur an dem Tag · monatlich mit Tag: nur an dem Tag · einmalig mit Datum: ab dem Datum ·
  *  an Schultagen: nur, wenn heute Schule ist (`schoolDay`) · ohne Erinnerungstag: wie bisher jeden Tag (bis erledigt). */
-export function showsToday(t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'>, today: string, doneDay?: string | null, schoolDay = true): boolean {
+export function showsToday(
+  t: Pick<Todo, 'repeat' | 'remind' | 'done' | 'doneAt'>,
+  today: string,
+  doneDay?: string | null,
+  schoolDay = true,
+): boolean {
   if (t.done && doneDay === today) return true;
   if (t.repeat === 'school') return schoolDay; // nur an Schultagen (Wochenende, Feiertage, Ferien: nicht)
   const r = t.remind;
@@ -70,9 +96,20 @@ export const starFor = (t: Pick<Todo, 'memberId'>, by: string | null | undefined
 type DayTodo = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt'>;
 /** Aufgaben für „Mein Tag“: eigene + (wenn die Spalte „Alle“ an ist) die für alle – jeweils nur, was heute dran ist.
  *  dayOf = Tag (YYYY-MM-DD) eines Zeitpunkts in Ortszeit; schoolDay = ist heute Schule? */
-export function kidDayTodos<T extends DayTodo>(todos: T[], memberId: string, today: string, dayOf: (iso: string) => string, family: boolean, schoolDay = true): T[] {
-  return todos.filter((t) => t.list === 'chores' && (t.memberId === memberId || (family && t.memberId === null))
-    && showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null, schoolDay));
+export function kidDayTodos<T extends DayTodo>(
+  todos: T[],
+  memberId: string,
+  today: string,
+  dayOf: (iso: string) => string,
+  family: boolean,
+  schoolDay = true,
+): T[] {
+  return todos.filter(
+    (t) =>
+      t.list === 'chores' &&
+      (t.memberId === memberId || (family && t.memberId === null)) &&
+      showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null, schoolDay),
+  );
 }
 
 /** Woche als kleine Sterne-Reihe: höchstens `max` Sterne, Rest als „+N“ */
@@ -80,8 +117,10 @@ export const weekRow = (week: number, max = 7) => ({ stars: Math.min(Math.max(0,
 
 /** Frei laut Kalender? Feiertage/Schulferien stehen dort als Ganztags-Einträge (origin 'holiday', Ende ausschließlich);
  *  dazu eigene Termine mit „schulfrei“ für das Kind bzw. die ganze Familie (shared/schoolFree.ts). */
-export const freeByEvents = (events: (Pick<CalendarEvent, 'origin' | 'calendarName'> & SchoolFreeLike)[], memberId: string | null = null) =>
-  (day: string) => holidaysOn(events, day).length > 0 || schoolFreeOn(events, day, memberId).length > 0;
+export const freeByEvents =
+  (events: (Pick<CalendarEvent, 'origin' | 'calendarName'> & SchoolFreeLike)[], memberId: string | null = null) =>
+  (day: string) =>
+    holidaysOn(events, day).length > 0 || schoolFreeOn(events, day, memberId).length > 0;
 
 /** Vorlesen in „Mein Tag“ (für Kinder, die noch nicht lesen): offene Aufgaben mit Uhrzeit, sonst Lob */
 export function readAloud(name: string, todos: (Pick<Todo, 'title' | 'done' | 'remind'> & { memberId?: string | null })[]): string {

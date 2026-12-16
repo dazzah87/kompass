@@ -5,9 +5,15 @@ import { shortWhen, type Problem } from './problems.ts';
 import type { ErrorKind } from './types.ts';
 
 /** Zuletzt bemerkte Pause: von–bis (ISO) und wie viele Erinnerungen dabei ausfielen */
-export interface Pause { from: string; to: string; missed: number }
+export interface Pause {
+  from: string;
+  to: string;
+  missed: number;
+}
 export interface ReminderHealth {
-  sleepMinutes: number | null; pause: Pause | null; devices: number;
+  sleepMinutes: number | null;
+  pause: Pause | null;
+  devices: number;
   /** Geräte, an die zuletzt nichts zugestellt werden konnte (shared/health.ts) */
   failing?: PushFailure[];
   /** Geräte, deren Erinnerungen endeten, weil die Anmeldung ablief (at = seit wann) */
@@ -19,7 +25,15 @@ export interface ReminderHealth {
 /** Gerät bekommt nichts zugestellt. kind: rejected = Push-Dienst lehnt ab (z. B. 403, bleibt meist so),
  *  unreachable = Netz/Dienst gestört (5xx, 429, kein Netz – geht meist von selbst vorbei); count = Fehlversuche seit `since`,
  *  lastAt = letzter Fehlversuch */
-export interface PushFailure { device: string; owner: string; since: string; lastAt: string; reason: string; kind: PushFailureKind; count: number }
+export interface PushFailure {
+  device: string;
+  owner: string;
+  since: string;
+  lastAt: string;
+  reason: string;
+  kind: PushFailureKind;
+  count: number;
+}
 export type PushFailureKind = 'rejected' | 'unreachable';
 
 /** Höchstens so weit zurück verpasste Erinnerungen zählen (nach Tagen aus ist die Zahl ohnehin nur ein Hinweis) */
@@ -47,12 +61,21 @@ export function sleepProblems(h: ReminderHealth | undefined, now = Date.now(), t
   if (!h || !h.devices) return [];
   const out: Problem[] = [];
   if (h.pause && h.pause.missed > 0 && now - Date.parse(h.pause.to) < PAUSE_NOTICE_MS) {
-    out.push({ id: 'pause', action: 'sleep', title: `${h.pause.missed} ${h.pause.missed === 1 ? 'Erinnerung' : 'Erinnerungen'} verpasst`,
-      detail: `Der Kompass-Rechner war von ${when(h.pause.from, timeZone)} bis ${when(h.pause.to, timeZone)} nicht wach.` });
+    out.push({
+      id: 'pause',
+      action: 'sleep',
+      title: `${h.pause.missed} ${h.pause.missed === 1 ? 'Erinnerung' : 'Erinnerungen'} verpasst`,
+      detail: `Der Kompass-Rechner war von ${when(h.pause.from, timeZone)} bis ${when(h.pause.to, timeZone)} nicht wach.`,
+    });
   }
   if (h.sleepMinutes) {
-    out.push({ id: 'sleep', action: 'sleep', title: `Kompass-Rechner schläft nach ${h.sleepMinutes} Min. ein`,
-      detail: 'Dann kommen keine Erinnerungen. Am Mac: Systemeinstellungen → Energie → „Automatischen Ruhezustand bei ausgeschaltetem Display verhindern“ einschalten (oder im Terminal: sudo pmset -c sleep 0).' });
+    out.push({
+      id: 'sleep',
+      action: 'sleep',
+      title: `Kompass-Rechner schläft nach ${h.sleepMinutes} Min. ein`,
+      detail:
+        'Dann kommen keine Erinnerungen. Am Mac: Systemeinstellungen → Energie → „Automatischen Ruhezustand bei ausgeschaltetem Display verhindern“ einschalten (oder im Terminal: sudo pmset -c sleep 0).',
+    });
   }
   return out;
 }

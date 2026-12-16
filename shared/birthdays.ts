@@ -25,7 +25,11 @@ export function parseBirthday(v: unknown, today: string): { ok: true; v: string 
   return { ok: true, v };
 }
 
-export interface BirthdayItem { member: Member; date: string; age: number }
+export interface BirthdayItem {
+  member: Member;
+  date: string;
+  age: number;
+}
 
 /** Alle Geburtstage zwischen from und to (YYYY-MM-DD, beide inklusive), ab dem 1. Geburtstag. */
 export function birthdaysBetween(members: Member[], from: string, to: string): BirthdayItem[] {

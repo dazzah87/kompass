@@ -30,20 +30,39 @@ export function normalizeReminders(v: unknown): ReminderPrefs {
 
 export const leadLabel = (lead: number) => (lead === 0 ? 'Zu Beginn' : lead < 60 ? `${lead} Min. vorher` : `${lead / 60} Std. vorher`);
 
-export interface ReminderUser { id: string; memberId: string | null; reminders: ReminderPrefs }
-export interface DueReminder { userId: string; event: CalendarEvent }
+export interface ReminderUser {
+  id: string;
+  memberId: string | null;
+  reminders: ReminderPrefs;
+}
+export interface DueReminder {
+  userId: string;
+  event: CalendarEvent;
+}
 
 /** Betrifft der Termin diese Person? Familien-Termine (ohne Personen) immer; ohne verknuepfte Person alles.
  *  Termine/Aufgaben der Kinder (`kids`, ohne eigenes Eltern-Login) gelten fuer Eltern auch bei „Meine“ –
  *  Kinder haben kein Handy-Login, sonst bekaeme sie niemand. */
 export const concerns = (e: Pick<CalendarEvent, 'memberIds'>, u: ReminderUser, kids: ReadonlySet<string> = NO_KIDS) =>
-  u.reminders.scope === 'all' || !u.memberId || e.memberIds.length === 0 || e.memberIds.includes(u.memberId) || e.memberIds.some((m) => kids.has(m));
+  u.reminders.scope === 'all' ||
+  !u.memberId ||
+  e.memberIds.length === 0 ||
+  e.memberIds.includes(u.memberId) ||
+  e.memberIds.some((m) => kids.has(m));
 const NO_KIDS: ReadonlySet<string> = new Set();
 
 /** Erinnerungen, deren Zeitpunkt (Beginn − Vorlauf) in (from, to] liegt – höchstens `catchUp` zurück.
  *  Vorlauf: am eigenen Termin gewählt, sonst der des Logins; ganztags nur mit eigener Wahl (Beginn = Mitternacht in
  *  `timeZone`). Feiertage und Geburtstage nie. */
-export function dueReminders(events: CalendarEvent[], users: ReminderUser[], from: number, to: number, kids?: ReadonlySet<string>, catchUp = MAX_CATCH_UP_MS, timeZone = 'UTC'): DueReminder[] {
+export function dueReminders(
+  events: CalendarEvent[],
+  users: ReminderUser[],
+  from: number,
+  to: number,
+  kids?: ReadonlySet<string>,
+  catchUp = MAX_CATCH_UP_MS,
+  timeZone = 'UTC',
+): DueReminder[] {
   const start = Math.max(from, to - catchUp);
   const out: DueReminder[] = [];
   const seen = new Set<string>();
@@ -67,7 +86,12 @@ export function dueReminders(events: CalendarEvent[], users: ReminderUser[], fro
   return out;
 }
 
-export interface PushMessage { title: string; body: string; url: string; tag: string }
+export interface PushMessage {
+  title: string;
+  body: string;
+  url: string;
+  tag: string;
+}
 
 const DAY_WORDS = ['heute', 'morgen', 'übermorgen'];
 /** „heute“, „morgen“, „übermorgen“, sonst Wochentag – in der Ortszeit */
@@ -80,7 +104,11 @@ function dayWord(day: string, now: number, timeZone: string): string {
  *  ganztags „morgen · ganztägig“ */
 /** „für Nutzer 3“ / „für Nutzer 3 und Nutzer 4“ – nur Kinder: Eltern bekommen deren Erinnerungen und sollen sehen, für wen.
  *  Die eigenen Termine der Eltern bleiben ohne Namen. */
-export function forKids(ids: readonly (string | null)[], kids: ReadonlySet<string>, members: readonly { id: string; name: string }[]): string | undefined {
+export function forKids(
+  ids: readonly (string | null)[],
+  kids: ReadonlySet<string>,
+  members: readonly { id: string; name: string }[],
+): string | undefined {
   const names = members.filter((m) => kids.has(m.id) && ids.includes(m.id)).map((m) => m.name);
   if (!names.length) return undefined;
   return `für ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`}`;
@@ -88,18 +116,35 @@ export function forKids(ids: readonly (string | null)[], kids: ReadonlySet<strin
 
 /** who: „für Nutzer 3“ (forKids) oder nichts */
 export function reminderMessage(e: CalendarEvent, now: number, timeZone: string, who?: string): PushMessage {
-  const msg = (body: (string | undefined)[]) => ({ title: e.title || 'Termin', body: body.filter(Boolean).join(' · '), url: '/', tag: e.id });
+  const msg = (body: (string | undefined)[]) => ({
+    title: e.title || 'Termin',
+    body: body.filter(Boolean).join(' · '),
+    url: '/',
+    tag: e.id,
+  });
   if (e.allDay) return msg([dayWord(e.start.slice(0, 10), now, timeZone), 'ganztägig', who, e.location]);
   const begin = Date.parse(e.start);
   const time = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone }).format(begin);
   const mins = Math.round((begin - now) / 60_000);
   const h = Math.floor(mins / 60);
-  const when = mins <= 0 ? 'jetzt' : mins < 60 ? `in ${mins} Min.` : mins <= 180 ? `in ${h} Std.${mins % 60 ? ` ${mins % 60} Min.` : ''}` : dayWord(localDay(begin, timeZone), now, timeZone);
+  const when =
+    mins <= 0
+      ? 'jetzt'
+      : mins < 60
+        ? `in ${mins} Min.`
+        : mins <= 180
+          ? `in ${h} Std.${mins % 60 ? ` ${mins % 60} Min.` : ''}`
+          : dayWord(localDay(begin, timeZone), now, timeZone);
   return msg([when, `${time} Uhr`, who, e.location]);
 }
 
 /** Nur bekannte Push-Dienste der Browser-Hersteller – sonst koennte ein Abo den Server beliebige Adressen aufrufen lassen */
-const PUSH_HOSTS = [/^web\.push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^([a-z0-9-]+\.)*push\.services\.mozilla\.com$/, /^([a-z0-9-]+\.)*notify\.windows\.com$/];
+const PUSH_HOSTS = [
+  /^web\.push\.apple\.com$/,
+  /^fcm\.googleapis\.com$/,
+  /^([a-z0-9-]+\.)*push\.services\.mozilla\.com$/,
+  /^([a-z0-9-]+\.)*notify\.windows\.com$/,
+];
 
 export function isPushEndpoint(v: unknown): v is string {
   if (typeof v !== 'string' || v.length > 1000) return false;
@@ -122,7 +167,10 @@ export function deviceName(ua: string): string {
 }
 
 /** Angemeldete Geräte: gespeicherter Browser-Text ⇒ „iPhone“, „iPad“ … statt „Mozilla/5.0 (…“; Unbekanntes ⇒ „Browser“ */
-export const sessionName = (ua: string) => { const d = deviceName(ua); return d === 'Gerät' ? 'Browser' : d; };
+export const sessionName = (ua: string) => {
+  const d = deviceName(ua);
+  return d === 'Gerät' ? 'Browser' : d;
+};
 
 /** Name einer Browser-Sitzung in „Angemeldete Geräte“: das Gerät, das die App meldet; sonst aus dem Namen
  *  (alte Sitzungen speicherten den Browser-Text gekürzt auf 60 Zeichen – iPads hießen dort noch „Macintosh“) */

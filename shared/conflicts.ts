@@ -32,7 +32,10 @@ export function conflictIds(events: CalendarEvent[]): Set<string> {
     // sortiert nach Beginn: sobald einer nach dem Ende von a beginnt, kommt nichts mehr
     for (const b of list.slice(i + 1)) {
       if (Date.parse(b.start) >= end) break;
-      if (clash(a, b) && a.title !== b.title) { out.add(a.id); out.add(b.id); }
+      if (clash(a, b) && a.title !== b.title) {
+        out.add(a.id);
+        out.add(b.id);
+      }
     }
   });
   return out;

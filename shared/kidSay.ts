@@ -31,7 +31,14 @@ export const timeSay = timeWords;
 /** Aufgaben-Karte in „Mein Tag“ (ob erledigt, sagt VoiceOver selbst über den Schalter-Zustand) */
 /** goal = Kind mit Wochenziel statt Sternen: „zählt ab morgen“ */
 export function cardSay(c: { text: string; time?: string; forAll: boolean; later: boolean; goal?: boolean }): string {
-  return [spellNumbers(c.text), c.time && `um ${timeSay(c.time)}`, c.forAll && 'für alle', c.later && (c.goal ? 'zählt ab morgen' : 'Stern gibt es ab morgen')].filter(Boolean).join(', ');
+  return [
+    spellNumbers(c.text),
+    c.time && `um ${timeSay(c.time)}`,
+    c.forAll && 'für alle',
+    c.later && (c.goal ? 'zählt ab morgen' : 'Stern gibt es ab morgen'),
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 /** Stufe: „Du bist Entdecker. Noch fünf Sterne bis Forscher.“ */
@@ -39,7 +46,10 @@ export const rankSay = (rank: string, toNext: number, next: string) => `Du bist 
 
 /** Die eine Sternzahl oben in „Mein Tag“: mit Belohnungen die zum Einlösen (wie im Laden), sonst mit Stufen alle,
  *  sonst die der Woche – Kinder sollen nie zwei verschiedene Zahlen für „meine Sterne“ sehen. */
-export function headStars(c: Pick<StarCount, 'week' | 'total' | 'spendable'> | undefined, o: { ranks: boolean; rewards: boolean }): { n: number; label: string | null; say: string } {
+export function headStars(
+  c: Pick<StarCount, 'week' | 'total' | 'spendable'> | undefined,
+  o: { ranks: boolean; rewards: boolean },
+): { n: number; label: string | null; say: string } {
   const [n, label] = o.rewards ? [c?.spendable ?? 0, 'zum Einlösen'] : o.ranks ? [c?.total ?? 0, null] : [c?.week ?? 0, 'diese Woche'];
   return { n, label, say: `Du hast ${starsSay(n, true)}${label ? ` ${label}` : ''}.` };
 }

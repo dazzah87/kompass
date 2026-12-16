@@ -27,10 +27,12 @@ ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter 
 Link nach außen, keine Stichworte doppelt. Die gehörten Stichworte selbst zeigt Kompass nie (die Spracherkennung versteht Wörter oft falsch): ohne Meldung steht beim laufenden Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Ein Beitrag sammelt seine Stichwörter, solange es noch um dasselbe geht (bis zu 8; Abkürzungen wie ETF oder AfD zählen). Eine Meldung passt erst, wenn mindestens zwei (ab 6 gesammelten Stichwörtern drei) verschiedene gehörte Stichworte darin vorkommen, eins davon in der Überschrift; Allerweltswörter (feste Liste in `shared/heard.ts` und alles, was in vielen aktuellen Meldungen steht) zählen nicht (gesucht wird bei tagesschau je zwei Stichwörter zusammen, damit ein falsch verstandenes Wort nicht jede Suche verdirbt); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
 und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
+**Spickzettel:** Der Server gibt der Spracherkennung die 40 auffälligsten Namen und Begriffe aus den aktuellen Schlagzeilen mit (faster-whisper `hotwords`, per Zeile über stdin an `scripts/listen.py`); sie verhört sie dann seltener und erfindet sie nicht dazu (geprüft mit fremdem Text). Lange Wörter mit einem verhörten Buchstaben (ab 13 Buchstaben zwei) zählen beim Abgleich trotzdem (`meets` in `shared/news.ts`).
+
 **Nachschärfen:** Was gehört, gefunden und verworfen wurde, steht im Server-Protokoll – auf dem Server `sudo grep Gehört /var/log/kompass/server.log | tail -50` (je Thema „Gehört: …“, dann „… mit Meldung: … → Überschrift“ oder „… ohne Meldung: … (am nächsten: …)“).
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`
-startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell siehe unten) läuft
+startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“ – genauere schafft die Seedbox nicht in Echtzeit, gemessen am 16.12.2026 je 10-s-Stück: small 5,8 s, medium 29,9 s, large-v3-turbo 48,7 s) läuft
 nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten 20 Sekunden,
 die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
@@ -39,13 +41,7 @@ zwei Stichwörter und damit kein Thema. Im Kopf der Karte steht der Zustand: „
 gestört“ (neuer Versuch nach 0,5 bis 30 Minuten, Meldung im Log höchstens einmal je Stunde) oder „Mithören aus“ (nicht
 eingerichtet – `kompass-update`); ohne Mithören kommt nichts Neues dazu. Eingerichtet wird es von `kompass-update`
 (`scripts/whisper.sh`: Pakete von PyPI und das Modell von Hugging Face, alles mit festem Prüfwert, nach `.whisper/`,
-0,5–1,6 GB).
-
-**Welches Modell:** Beim Einrichten misst `scripts/whisper.sh`, welches Modell der Rechner in Echtzeit schafft, und nimmt
-das genaueste: „large-v3-turbo“, sonst „medium“, sonst „small“ (Probe: 10 s Ton in höchstens 6 s
-erkennen, zwei Prozessorkerne). Die gemessenen Zeiten stehen in der Ausgabe von `kompass-update` („Probe turbo: … s“),
-das gewählte Modell in `.whisper/stand`. Neu messen: `sudo rm /opt/kompass/.whisper/stand`, dann `kompass-update`.
-Fest wählen: `WHISPER_MODEL=turbo` (bzw. `small`, `medium`) beim Aufruf von `scripts/whisper.sh`.
+etwa 0,5 GB).
 
 Zu jedem Thema sucht der Kompass-Rechner bei der öffentlichen tagesschau-Schnittstelle (`tagesschau.de/api2u`,
 [Beschreibung](https://github.com/bundesAPI/tagesschau-api)) nach den bis zu drei längsten Stichwörtern und gleicht mit den

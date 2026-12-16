@@ -71,7 +71,10 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
       from: or(int(obj(d.evening).from, 0, 23), cur.display.evening?.from ?? DEFAULT_SETTINGS.display.evening.from),
     },
     // Fotos selbst nie über die Einstellungen (nur routes/album.ts) – sonst blieben Dateien ohne Eintrag liegen
-    photos: { on: or(bool(obj(d.photos).on), cur.display.photos?.on ?? DEFAULT_SETTINGS.display.photos.on), ids: [...(cur.display.photos?.ids ?? [])] },
+    photos: {
+      on: or(bool(obj(d.photos).on), cur.display.photos?.on ?? DEFAULT_SETTINGS.display.photos.on),
+      ids: [...(cur.display.photos?.ids ?? [])],
+    },
   };
   const td = obj(p.todos);
   const ct = { ...DEFAULT_SETTINGS.todos, ...cur.todos };
@@ -106,7 +109,9 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   const region = isRegion(h.region) ? h.region : ch.region;
   const picked = Array.isArray(h.schoolRegions) ? [...new Set(h.schoolRegions.filter(isRegion))] : null;
   next.holidays = {
-    region, public: or(bool(h.public), ch.public), school: or(bool(h.school), ch.school),
+    region,
+    public: or(bool(h.public), ch.public),
+    school: or(bool(h.school), ch.school),
     // Mindestens ein Land; alte Einstellungen ohne Liste: das Feiertags-Land
     schoolRegions: picked?.length ? picked : ch.schoolRegions?.length ? ch.schoolRegions : [region],
   };

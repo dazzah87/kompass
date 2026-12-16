@@ -37,7 +37,10 @@ export interface SyncAccountPrivate extends SyncAccount {
 }
 
 /** Wohin ein neuer Termin geschrieben wird */
-export interface WriteTarget { accountId: string; calendarId: string }
+export interface WriteTarget {
+  accountId: string;
+  calendarId: string;
+}
 
 /** Verweis auf einen synchronisierten Termin */
 export interface RemoteRef extends WriteTarget {

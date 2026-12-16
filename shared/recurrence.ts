@@ -3,7 +3,12 @@ import { addDays, addMonths, addWeeks, addYears, differenceInCalendarDays, forma
 import type { EventRepeat, LocalEvent } from './types.ts';
 
 export const REPEAT_LABEL: Record<EventRepeat, string> = {
-  none: 'Nie', daily: 'Täglich', weekly: 'Wöchentlich', biweekly: 'Alle 2 Wochen', monthly: 'Monatlich', yearly: 'Jährlich',
+  none: 'Nie',
+  daily: 'Täglich',
+  weekly: 'Wöchentlich',
+  biweekly: 'Alle 2 Wochen',
+  monthly: 'Monatlich',
+  yearly: 'Jährlich',
 };
 export const REPEATS = Object.keys(REPEAT_LABEL) as EventRepeat[];
 
@@ -18,12 +23,18 @@ export const MAX_OCCURRENCES = 5000; // Schutz vor Endlosschleifen
 
 function step(d: Date, repeat: EventRepeat, n: number): Date {
   switch (repeat) {
-    case 'daily': return addDays(d, n);
-    case 'weekly': return addWeeks(d, n);
-    case 'biweekly': return addWeeks(d, 2 * n);
-    case 'monthly': return addMonths(d, n); // 31. -> letzter Tag im kuerzeren Monat
-    case 'yearly': return addYears(d, n);
-    default: return d;
+    case 'daily':
+      return addDays(d, n);
+    case 'weekly':
+      return addWeeks(d, n);
+    case 'biweekly':
+      return addWeeks(d, 2 * n);
+    case 'monthly':
+      return addMonths(d, n); // 31. -> letzter Tag im kuerzeren Monat
+    case 'yearly':
+      return addYears(d, n);
+    default:
+      return d;
   }
 }
 
@@ -34,7 +45,11 @@ const key = (d: Date) => format(d, 'yyyy-MM-dd');
  * Ganztaegig: start/end als 'YYYY-MM-DD' (Ende exklusiv), sonst ISO-Zeitstempel.
  * Rechnet in der Zone des Prozesses bzw. Browsers; in fester Zone (Server): occurrencesIn in shared/recurrenceZone.ts.
  */
-export function occurrences(ev: Pick<LocalEvent, 'start' | 'end' | 'allDay' | 'repeat' | 'repeatUntil' | 'skip'>, from: Date, to: Date): { start: string; end: string }[] {
+export function occurrences(
+  ev: Pick<LocalEvent, 'start' | 'end' | 'allDay' | 'repeat' | 'repeatUntil' | 'skip'>,
+  from: Date,
+  to: Date,
+): { start: string; end: string }[] {
   const s0 = parseISO(ev.start);
   const e0 = parseISO(ev.end);
   const days = differenceInCalendarDays(e0, s0);

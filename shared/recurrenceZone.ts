@@ -15,12 +15,18 @@ export function inRangesIn(start: string, ranges: { start: string; end: string }
 /** Ortsdatum + Schritt der Serie (Tage/Wochen/Monate/Jahre) */
 function stepDay(day: string, repeat: EventRepeat, n: number): string {
   switch (repeat) {
-    case 'daily': return addDay(day, n);
-    case 'weekly': return addDay(day, 7 * n);
-    case 'biweekly': return addDay(day, 14 * n);
-    case 'monthly': return addMonth(day, n);
-    case 'yearly': return addMonth(day, 12 * n); // 29.02. -> 28.02.
-    default: return day;
+    case 'daily':
+      return addDay(day, n);
+    case 'weekly':
+      return addDay(day, 7 * n);
+    case 'biweekly':
+      return addDay(day, 14 * n);
+    case 'monthly':
+      return addMonth(day, n);
+    case 'yearly':
+      return addMonth(day, 12 * n); // 29.02. -> 28.02.
+    default:
+      return day;
   }
 }
 

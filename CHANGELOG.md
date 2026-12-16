@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: Mithören mit genauerem Sprachmodell:** `kompass-update` misst einmal, welches Modell der Server in Echtzeit schafft, und nimmt das genaueste – „large-v3“, „large-v3-turbo“, „medium“ oder wie bisher „small“. Die Zeiten stehen in der Ausgabe des Updates.
 - **Musik: „Kurz gemeldet“ ohne Zufallstreffer:** Allerweltswörter zählen nicht mehr (fest: Länder, Gesetz, Deutschland, Sicherheit …; dazu jedes Wort, das in vielen aktuellen Meldungen steht), und hat ein Beitrag 6 oder mehr Stichwörter gesammelt, müssen drei passen. Vorher brachte eine Gesundheits-Reportage Meldungen über Kiew, Patriot-Raketen und Vergesellschaftungen.
 - **Musik: „Kurz gemeldet“ nach dem ersten Protokoll nachgeschärft:** Ein Beitrag sammelt seine Stichwörter, solange er läuft (bis zu 8, Thema aus den letzten 20 statt 15 Sekunden) – vorher zerfiel ein dreiminütiger Beitrag in viele Einzelthemen mit je drei Wörtern, die keine Meldung trafen. Abkürzungen wie ETF, SPD oder AfD zählen jetzt als Stichwort.
 - **Musik: „Kurz gemeldet“:** „Kompass sucht die Meldung dazu …“ steht auf einer Höhe mit dem roten „Live“.

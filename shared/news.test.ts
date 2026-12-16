@@ -68,6 +68,28 @@ describe('Kurz gemeldet: verhörte Wörter', () => {
   });
 });
 
+describe('Kurz gemeldet: Protokoll vom 16.12.', () => {
+  it('gehörtes Wort steckt in einem zusammengesetzten Wort der Meldung', () => {
+    const swap = e('Ukraine und Russland setzen Gefangenenaustausch fort', 'Vertreter beider Seiten sprechen über ein Friedensabkommen.');
+    expect(matchTopic('Austausch · Friedensabkommen · Vertretern · Gesprächen', [swap], [], now)).toEqual([swap]);
+    expect(matchTopic('Tausch · Friedensabkommen', [swap], [], now)).toEqual([]); // kurze Wörter nicht
+  });
+  it('nur Allerweltswörter der Landespolitik reichen nicht – ein besonderes Wort muss dabei sein', () => {
+    const landtag = e(
+      'AfD-Antrag: Landtag stimmt für Kündigung von Medienstaatsverträgen',
+      'Die Fraktion und die Landesregierung streiten.',
+    );
+    const more = [1, 2].map((i) => e(`AfD ${i}: Landesregierung im Landtag`, 'Die Fraktion berät.'));
+    const all = [landtag, ...more];
+    const topic = 'BSW · Firmeninsolvenzen · AfD-Fraktionchef · Landesregierung · Rekorddoppelhaushalt · Haushaltspolitik';
+    expect(matchTopic(topic, [], all, now)).toEqual([]);
+    expect(matchTopic('Medienstaatsverträge · AfD-Fraktion · Landesregierung', [], all, now)).toEqual([landtag]);
+  });
+  it('ARD und rbb sind keine Stichwörter', () => {
+    expect(stems('RBB ARD SPD')).toEqual(['spd']);
+  });
+});
+
 describe('Kurz gemeldet: Suche und Protokoll', () => {
   it('Suche je zwei Stichwörter, damit ein falsch verstandenes Wort nicht alles verhindert', () => {
     expect(searchPairs('Wildkatzen · Armbrotztusche · Totholzstab')).toEqual([

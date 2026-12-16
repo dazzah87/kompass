@@ -15,6 +15,8 @@ describe('Mithören: Thema aus gehörtem Text', () => {
   it('Thema nur mit mindestens 2 Stichwörtern', () => {
     expect(heardTopic(HEARD)).toBe('Landwirte · Agrardiesel · Sternfahrt · Traktoren');
     expect(heardTopic('Guten Morgen, hier ist das Inforadio.')).toBeNull();
+    // Wetter und Verkehr haben keine Meldung (Protokoll 16.12.: „Grad · Tiefstemperaturen“ vermischte den nächsten Beitrag)
+    expect(heardTopic('Heute bis 5 Grad, Tiefstemperaturen um null. Auf der Straße Glätte, Sperrung auf der Spur.')).toBeNull();
   });
   it('dasselbe Thema ⇒ kein neuer Eintrag (sammelt die Stichwörter), neues oben; gehörte ohne Meldung fallen später weg', () => {
     let log = logHeard([], 'Landwirte · Sternfahrt · Traktoren', now);

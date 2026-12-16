@@ -134,6 +134,30 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     expect(ad.current).toBe(false);
     expect(ad.entries).toHaveLength(2);
   });
+  it('steht die Meldung, wird nicht mehr gesucht; Zeit = seit wann sie da ist; eine Meldung nur bei einem Thema', async () => {
+    ear.text = DEBT;
+    const none = vi.fn(async (url: string) =>
+      url.includes('/search/') ? JSON.stringify({ searchResults: [] }) : url.includes('rbb24') ? RBB : TS,
+    );
+    const first = await newsFor(info, none, now);
+    expect(first.entries[0]!.found).toBeUndefined();
+    const later = await newsFor(info, net(), now + 200_000); // Beitrag läuft weiter, Suche hat 3 min Speicher
+    expect(later.entries[0]).toMatchObject({ at: new Date(now).toISOString(), found: new Date(now + 200_000).toISOString() });
+    const get = net();
+    const again = await newsFor(info, get, now + 210_000); // dasselbe Thema, Meldung steht schon
+    expect(get.mock.calls.filter(([u]) => u.includes('/search/'))).toEqual([]);
+    expect(again.entries[0]!.found).toBe(later.entries[0]!.found);
+    // späteres Thema (nach einem anderen Beitrag), das zur selben Meldung passen würde ⇒ bekommt sie nicht noch einmal
+    ear.text = G20;
+    await newsFor(info, net(), now + 215_000);
+    ear.text = 'Der Rechnungshof warnt: Die Kredite wachsen. Kredite bleiben teuer, sagt der Rechnungshof.';
+    const other = await newsFor(info, net(), now + 220_000);
+    expect(other.entries.map((x) => x.items.map((n) => n.title))).toEqual([
+      [],
+      ['G20-Treffen in Miami eröffnet'],
+      ['Rechnungshof: Land plant Kredite'],
+    ]);
+  });
   it('Thema ohne Treffer wird weiter gesucht und bekommt seine Meldung später', async () => {
     ear.text = DEBT;
     const none = vi.fn(async (url: string) =>

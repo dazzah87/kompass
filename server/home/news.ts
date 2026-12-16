@@ -4,7 +4,7 @@
 // Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
 // Ein Thema ohne Treffer wird weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag – und fällt nach 3 min heraus.
 // Hört Kompass nicht mit (nicht eingerichtet, gestört), kommt nichts Neues dazu; die Karte zeigt den Grund (`ear`).
-import { matchTopic, nearest, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
+import { matchTopic, nearest, newsKey, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { dropUnmatched, heardTopic, keywords, logHeard } from '../../shared/heard.ts';
 import { hearing } from './listen.ts';
@@ -60,17 +60,23 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
   let log = before;
   if (topic) log = logHeard(log, topic, now);
   log = dropUnmatched(log, now, HEARD_KEEP_MS);
-  // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
-  const open = log.filter((e, i) => (i === 0 && topic) || (!e.items.length && now - Date.parse(e.at) <= RETRY_MS));
+  // gesucht wird nur für Themen ohne Meldung (jede Suche hat ihren eigenen 3-min-Speicher); steht die Meldung schon,
+  // bleibt sie – auch wenn der Beitrag weiterläuft – und keine Meldung erscheint bei zwei Themen
+  const open = log.filter((e, i) => !e.items.length && ((i === 0 && topic) || now - Date.parse(e.at) <= RETRY_MS));
   const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
-  const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
+  const taken = new Set(log.flatMap((e) => e.items.map(newsKey)));
+  const fresh = new Map<TopicEntry, NewsEntry[]>();
   open.forEach((e, i) => {
-    const n = fresh.get(e)!.length ? null : nearest(e.topic, found[i]!, others, now);
+    const items = matchTopic(e.topic, found[i]!, others, now, taken);
+    items.forEach((n) => taken.add(newsKey(n)));
+    fresh.set(e, items);
+    const n = items.length ? null : nearest(e.topic, found[i]!, others, now);
     if (n) near.set(tag(e), ` (am nächsten: „${n.title}“, ${n.hits} Stichwort${n.hits === 1 ? '' : 'e'})`);
   });
+  const at = new Date(now).toISOString();
   log = log.map((e) => {
     const items = fresh.get(e);
-    return items && items.length ? { ...e, items } : e;
+    return items && items.length ? { ...e, items, found: at } : e;
   });
   report(before, log);
   logBy.set(s.id, log);

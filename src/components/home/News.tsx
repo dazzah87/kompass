@@ -49,7 +49,7 @@ function Topic({ t, now }: { t: TopicEntry; now: boolean }) {
             Live
           </span>
         ) : (
-          <span className="news-tag">{clock(t.at)}</span>
+          <span className="news-tag">{clock(t.found ?? t.at)}</span>
         )}
       </div>
       {n && <Item n={n} />}
@@ -71,7 +71,10 @@ export function News({ p, id = 'home-news' }: { p: Player; id?: string }) {
   if (!sid) return null;
   const live = !!q.data?.current;
   // Themen ohne Meldung zeigt die Karte nicht – außer dem laufenden (dort „sucht …“)
-  const entries = (q.data?.entries ?? []).filter((t, i) => t.items.length || (i === 0 && live));
+  // Zeit = seit wann die Meldung da ist ⇒ danach sortiert, das laufende Thema bleibt oben
+  const all = q.data?.entries ?? [];
+  const when = (t: TopicEntry) => (live && t === all[0] ? Infinity : Date.parse(t.found ?? t.at) || 0);
+  const entries = all.filter((t, i) => t.items.length || (i === 0 && live)).sort((a, b) => when(b) - when(a));
   const updated = q.data?.updated ?? null;
   const old = !!q.data && (!updated || Date.now() - Date.parse(updated) > STALE_MS || q.isError);
   return (

@@ -99,9 +99,24 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     ]);
     expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
     const calls = get.mock.calls.length;
-    expect(calls).toBe(5); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche
+    expect(calls).toBe(7); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche je zwei Stichwörter (3×)
+    expect(
+      get.mock.calls.filter(([u]) => u.includes('/search/')).map(([u]) => decodeURIComponent(u.split('searchText=')[1]!.split('&')[0]!)),
+    ).toEqual(['Regierungschefs Gipfel', 'Regierungschefs Miami', 'Gipfel Miami']);
     await newsFor(info, get, now + 60_000);
     expect(get).toHaveBeenCalledTimes(calls);
+  });
+  it('Server-Protokoll: Gehörtes, Treffer und verworfene Themen mit der knapp verfehlten Meldung', async () => {
+    const info_ = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await newsFor(info, net(), now);
+    ear.text = 'Der Genetiker forscht an Wildkatzen. Wildkatzen leben im Harz, sagt der Genetiker.';
+    await newsFor(info, net(), now + 10_000);
+    ear.text = DEBT;
+    await newsFor(info, net(), now + 10_000 + 4 * 60_000);
+    const lines = info_.mock.calls.map(([l]) => String(l));
+    expect(lines).toContain('[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „G20-Treffen in Miami eröffnet“');
+    expect(lines.some((l) => /^\[home\] Gehört: „.*Wildkatzen/.test(l))).toBe(true);
+    expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen/.test(l))).toBe(true);
   });
   it('Themenwechsel: neues oben, altes bleibt mit seiner Meldung; Werbung/Musik ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
     await newsFor(info, net(), now);

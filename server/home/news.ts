@@ -4,7 +4,7 @@
 // Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
 // Ein Thema ohne Treffer wird weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag – und fällt nach 3 min heraus.
 // Hört Kompass nicht mit (nicht eingerichtet, gestört), kommt nichts Neues dazu; die Karte zeigt den Grund (`ear`).
-import { matchTopic, searchWords, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
+import { matchTopic, nearest, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { dropUnmatched, heardTopic, logHeard } from '../../shared/heard.ts';
 import { hearing } from './listen.ts';
@@ -15,16 +15,45 @@ const HEARD_KEEP_MS = 3 * 60_000;
 /** je Sender: Protokoll der Themen (neuestes oben) */
 const logBy = new Map<string, TopicEntry[]>();
 
+/** Suche bei tagesschau: je zwei Stichwörter eine Anfrage (jede mit eigenem 3-min-Speicher), Ergebnisse zusammen */
 async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry[]> {
-  const words = searchWords(topic);
-  return words.length ? (await load({ id: 'tagesschau', kind: 'json', url: searchUrl(words) }, get, now)).items : [];
+  const lists = await Promise.all(searchPairs(topic).map((w) => load({ id: 'tagesschau', kind: 'json', url: searchUrl(w) }, get, now)));
+  return lists.flatMap((l) => l.items);
+}
+
+/** Server-Protokoll zum Nachschärfen (`grep Gehört /var/log/kompass/server.log`): je Thema eine Zeile beim Hören, eine beim
+ *  Treffer bzw. beim Verwerfen mit der knapp verfehlten Meldung. Nur Gehörtes aus dem Radio, nichts Persönliches. */
+const told = new Map<string, 'open' | 'hit'>();
+const near = new Map<string, string>();
+const tag = (e: TopicEntry) => `${e.at} ${e.topic}`;
+function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
+  const kept = new Set(after.map(tag));
+  for (const e of before) {
+    const k = tag(e);
+    if (kept.has(k)) continue;
+    if (told.get(k) === 'open') console.log(`[home] Gehört ohne Meldung: „${e.topic}“${near.get(k) ?? ''}`);
+    told.delete(k);
+    near.delete(k);
+  }
+  for (const e of after) {
+    const k = tag(e);
+    if (e.items.length && told.get(k) !== 'hit') {
+      told.set(k, 'hit');
+      near.delete(k);
+      console.log(`[home] Gehört mit Meldung: „${e.topic}“ → „${e.items[0]!.title}“`);
+    } else if (!e.items.length && !told.has(k)) {
+      told.set(k, 'open');
+      console.log(`[home] Gehört: „${e.topic}“`);
+    }
+  }
 }
 
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
 export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
   const ear = hearing(s, now);
   const topic = ear.live && ear.text ? heardTopic(ear.text) : null;
-  let log = logBy.get(s.id) ?? [];
+  const before = logBy.get(s.id) ?? [];
+  let log = before;
   if (topic) log = logHeard(log, topic, now);
   log = dropUnmatched(log, now, HEARD_KEEP_MS);
   // gesucht wird für das laufende Thema und für frische ohne Treffer (jede Suche hat ihren eigenen 3-min-Speicher)
@@ -33,10 +62,15 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
   const others = lists.flatMap((l) => l.items);
   const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
   const fresh = new Map(open.map((e, i) => [e, matchTopic(e.topic, found[i]!, others, now)]));
+  open.forEach((e, i) => {
+    const n = fresh.get(e)!.length ? null : nearest(e.topic, found[i]!, others, now);
+    if (n) near.set(tag(e), ` (am nächsten: „${n.title}“, ${n.hits} Stichwort${n.hits === 1 ? '' : 'e'})`);
+  });
   log = log.map((e) => {
     const items = fresh.get(e);
     return items && items.length ? { ...e, items } : e;
   });
+  report(before, log);
   logBy.set(s.id, log);
   const ok = lists.map((l) => l.ok).filter((t): t is number => t !== null);
   const current = !!topic && !!log[0];
@@ -48,4 +82,6 @@ export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now
 export const resetNews = () => {
   resetSources();
   logBy.clear();
+  told.clear();
+  near.clear();
 };

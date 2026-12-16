@@ -22,6 +22,8 @@ export interface TopicEntry {
   items: NewsEntry[];
   /** aus dem Mithören (shared/heard.ts) statt aus dem Stream */
   heard?: boolean;
+  /** seit wann die Meldung dazu gefunden ist – die Karte zeigt diese Zeit (ein Beitrag läuft oft Minuten, bevor sie passt) */
+  found?: string;
 }
 /** entries: neuestes Thema oben; current = das erste läuft noch; ear = Zustand des Mithörens. updated = letzter geglückter Abruf (null = keine Quelle erreichbar) */
 export interface NewsFeed {
@@ -44,7 +46,7 @@ export const STOP: ReadonlySet<string> = new Set(
     'einer eines etwa fordert gegen gibt haben hatte heute gestern morgen immer jahr jahre jahren jetzt kann kaum können mehr muss müssen nach ' +
     'neue neuen neuer nicht noch nun oder ohne sagt sagte schon sein seine sich sind soll sollen sollte über unter viel viele vielen wegen ' +
     'weil weiter wenn werden wieder will wird wurde wurden zwei drei zwischen berlin berliner brandenburg brandenburger inforadio rbb24 ' +
-    'brandenburgs berlins nachrichten aktuell live interview gespräch hoch hohe hoher niedrig'
+    'brandenburgs berlins nachrichten aktuell live interview gespräch hoch hohe hoher niedrig rbb ard'
   ).split(' '),
 );
 
@@ -53,7 +55,8 @@ export function stems(text: string): string[] {
   const out = new Set<string>();
   // Abkürzungen mit genau 3 Buchstaben (ETF, SPD, AfD) zählen; nur am Großschreiben erkennbar, deshalb vor dem Kleinmachen.
   // Zwei Buchstaben (EU, US, TV) nicht: über den Wortanfang passten sie zu zu vielem (Euro, Europa, Eule)
-  for (const w of text.split(/[^A-Za-zÄÖÜäöüß0-9]+/)) if (/^[A-ZÄÖÜ][A-Za-zäöü][A-ZÄÖÜ]$/.test(w)) out.add(w.toLowerCase());
+  for (const w of text.split(/[^A-Za-zÄÖÜäöüß0-9]+/))
+    if (/^[A-ZÄÖÜ][A-Za-zäöü][A-ZÄÖÜ]$/.test(w) && !STOP.has(w.toLowerCase())) out.add(w.toLowerCase());
   const words = text.toLowerCase().split(/[^a-z0-9äöüß]+/);
   for (const w of words) {
     if (STOP.has(w)) continue;
@@ -82,15 +85,20 @@ export function meets(a: string, b: string): boolean {
   return allowed > 0 && distance(short, long.slice(0, short.length)) <= allowed;
 }
 
+/** Steckt das gehörte Wort in einem zusammengesetzten Wort der Meldung? („Austausch“ in „Gefangenenaustausch“) –
+ *  erst ab 6 Buchstaben, sonst passt fast alles */
+const within = (word: string, heard: string) => heard.length >= 6 && word.includes(heard);
+
 /** Punkte: Treffer in der Überschrift zählt doppelt; dazu, wie viele verschiedene Stichworte vorkommen */
 export function score(topic: string[], e: NewsEntry): { points: number; hits: number } {
   const title = stems(e.title);
   const text = e.text ? stems(e.text) : [];
+  const has = (words: string[], t: string) => words.some((w) => meets(w, t) || within(w, t));
   let points = 0;
   let hits = 0;
   for (const t of topic) {
-    if (title.some((w) => meets(w, t))) points += 2;
-    else if (text.some((w) => meets(w, t))) points += 1;
+    if (has(title, t)) points += 2;
+    else if (has(text, t)) points += 1;
     else continue;
     hits++;
   }
@@ -98,7 +106,7 @@ export function score(topic: string[], e: NewsEntry): { points: number; hits: nu
 }
 
 const time = (e: NewsEntry) => (e.at ? Date.parse(e.at) || 0 : 0);
-const key = (e: NewsEntry) => e.title.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+export const newsKey = (e: NewsEntry) => e.title.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
 
 /** Suchbegriffe zum Thema: die bis zu 3 längsten Stichwörter (ganze Wörter, ohne Füllwörter) */
 export function searchWords(topic: string): string[] {
@@ -106,25 +114,36 @@ export function searchWords(topic: string): string[] {
   return words.sort((a, b) => b.length - a.length).slice(0, 3);
 }
 
-/** Meldungen zum Thema: mindestens zwei (ab 6 Stichwörtern drei) verschiedene gehörte Stichworte müssen darin vorkommen, eins davon in der Überschrift (ein einzelnes, oft
+/** `taken`: Meldungen, die schon bei einem anderen Thema stehen (newsKey) – jede Meldung erscheint nur einmal.
+ *  Meldungen zum Thema: mindestens zwei (ab 6 Stichwörtern drei) verschiedene gehörte Stichworte müssen darin vorkommen, eins davon in der Überschrift (ein einzelnes, oft
  *  falsch verstandenes Wort führte sonst zu fremden Meldungen, z. B. Politik während einer Reportage); beste, dann neueste zuerst */
-export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()): NewsEntry[] {
+export function matchTopic(
+  topic: string,
+  found: NewsEntry[],
+  others: NewsEntry[],
+  now = Date.now(),
+  taken: ReadonlySet<string> = new Set(),
+): NewsEntry[] {
   // Allerweltswörter zählen nicht: was in vielen der allgemeinen Meldungen vorkommt (Länder, Gesetz, Angriffe …),
   // sagt nichts über den Beitrag. Gezählt nur in den allgemeinen Listen – Suchtreffer enthalten das Wort ja immer.
   const generic = Math.max(GENERIC, others.length / 12);
-  const words = stems(topic).filter((w) => others.filter((e) => score([w], e).hits).length < generic);
+  const count = new Map(stems(topic).map((w) => [w, others.filter((e) => score([w], e).hits).length]));
+  const words = [...count.keys()].filter((w) => count.get(w)! < generic);
   if (words.length < 2) return [];
+  // Mindestens ein Treffer muss etwas Besonderes sein (steht in höchstens 2 allgemeinen Meldungen, z. B. ein Name):
+  // „AfD · Landesregierung · Fraktion“ passen sonst zu jeder Landtagsmeldung
+  const special = (e: NewsEntry) => words.some((w) => count.get(w)! <= RARE && score([w], e).hits);
   // Ein Beitrag sammelt bis zu 8 Wörter; je mehr Wörter, desto eher passen zwei zufällig ⇒ ab 6 Wörtern drei nötig
   const need = words.length >= 6 ? 3 : 2;
   const seen = new Set<string>();
   return [...found, ...others]
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
     .map((e) => ({ e, s: score(words, e) }))
-    .filter(({ s }) => s.hits >= need && s.points >= need + 1) // davon mindestens eins in der Überschrift
+    .filter(({ e, s }) => s.hits >= need && s.points >= need + 1 && special(e)) // davon mindestens eins in der Überschrift
     .sort((a, b) => b.s.points - a.s.points || time(b.e) - time(a.e))
     .filter(({ e }) => {
-      const k = key(e);
-      if (!k || seen.has(k)) return false;
+      const k = newsKey(e);
+      if (!k || seen.has(k) || taken.has(k)) return false;
       seen.add(k);
       return true;
     })
@@ -134,6 +153,7 @@ export function matchTopic(topic: string, found: NewsEntry[], others: NewsEntry[
 /** ab so vielen allgemeinen Meldungen (mindestens, sonst jede 12.) gilt ein Wort als Allerweltswort – große Themen des Tages
  *  stehen zwar auch in mehreren Meldungen, aber selten in jeder zwölften */
 const GENERIC = 4;
+const RARE = 2;
 
 /** Fürs Server-Protokoll: die beste Meldung, die (noch) nicht passt – zeigt, woran ein Treffer scheiterte */
 export function nearest(topic: string, found: NewsEntry[], others: NewsEntry[], now = Date.now()) {

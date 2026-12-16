@@ -28,6 +28,13 @@ const NEWS = {
         },
       ],
     },
+    // Beitrag begann früher, die Meldung kam aber erst später ⇒ steht über der Westendbrücke, mit der Zeit der Meldung
+    {
+      topic: 'Kredite · Rechnungshof',
+      at: '2026-12-14T19:20:00Z',
+      found: '2026-12-14T19:50:00Z',
+      items: [{ title: 'Rechnungshof: Land plant Kredite', text: 'Das Land will mehr Geld leihen.', at: null, source: 'tagesschau' }],
+    },
     { topic: 'Interview mit der Wirtschaftssenatorin', at: '2026-12-14T19:31:00Z', items: [] },
   ],
   current: true,
@@ -77,7 +84,11 @@ test.describe('Home: Kurz gemeldet', () => {
     // je Thema ein Eintrag mit einer Meldung, neuestes oben; das laufende trägt rechts ein rotes „Live“, die anderen ihre Uhrzeit
     const topics = news.locator('.news-topic-entry');
     // Überschrift = Titel der Meldung (nur einmal); ältere Themen ohne Meldung fallen weg, gehörte Stichworte nie zu sehen
-    await expect(topics.locator('.news-topic')).toHaveText(NEWS.entries.filter((t) => t.items.length).map((t) => t.items[0]!.title));
+    await expect(topics.locator('.news-topic')).toHaveText([
+      g20.title,
+      'Rechnungshof: Land plant Kredite',
+      'Westendbrücke: Teile werden eingehoben',
+    ]);
     const live = topics.first().locator('.news-tag');
     await expect(live).toHaveText('Live');
     await expect(live).toHaveCSS('background-color', 'rgb(198, 61, 49)');
@@ -86,6 +97,10 @@ test.describe('Home: Kurz gemeldet', () => {
     await expect(topics.first().locator('.news-item p')).toHaveText(g20.text);
     await expect(topics.first().getByText(g20.title)).toHaveCount(1);
     await expect(topics.nth(1).locator('.news-tag')).toHaveText(/^\d\d:\d\d$/);
+    const found = await page.evaluate(() =>
+      new Date('2026-12-14T19:50:00Z').toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+    );
+    await expect(topics.nth(1).locator('.news-tag')).toHaveText(found);
     await expect(news.locator('a')).toHaveCount(0);
     await expect(news.locator('.card-head .sub')).toHaveText(/^Hört mit · Stand \d\d:\d\d$/);
     // Meldungen stehen rechts neben dem Player unter den Sendern und passen ganz auf den Bildschirm
@@ -176,7 +191,7 @@ test.describe('Home: Kurz gemeldet', () => {
     await page.goto('/#/home');
     await page.getByRole('button', { name: 'rbb24 Inforadio' }).click();
     const news = page.getByRole('region', { name: 'Kurz gemeldet' });
-    await expect(news.locator('.news-topic-entry')).toHaveCount(2);
+    await expect(news.locator('.news-topic-entry')).toHaveCount(3);
     if (SHOTS) {
       await news.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${SHOTS}/kurz-gemeldet-iphone.png` });

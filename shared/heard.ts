@@ -19,7 +19,12 @@ const PLAIN = new Set(
     // aus dem Server-Protokoll: führten zu fremden Meldungen
     'deutschland länder ländern gesetz gesetze arbeit tages situation situationen vorstellung vorstellungen ausmaß ansicht ' +
     'entscheidung herausforderung herausforderungen fragestellung fragestellungen vergleich richtung namen partner politik ' +
-    'unternehmen sicherheit beziehung wahrnehmung einzelnen gesamt'
+    'unternehmen sicherheit beziehung wahrnehmung einzelnen gesamt meldungen ' +
+    // Wetter und Verkehr haben keine Meldung und vermischen sonst die Stichwörter des nächsten Beitrags
+    'grad temperatur temperaturen tiefstemperaturen höchstwerte tiefstwerte wolken regen schnee sonne wind glätte nebel ' +
+    'straße spur sperrung baustelle stau fahrbahn ' +
+    // Sendungs-Wörter
+    'hauptstadtstudio ard-hauptstadtstudio korrespondent korrespondentin redaktion reporter reporterin'
   ).split(' '),
 );
 

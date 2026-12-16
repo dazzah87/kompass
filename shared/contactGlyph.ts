@@ -58,16 +58,6 @@ const BY_NAME: [RegExp, Glyph][] = [
   [/handwerk|klempner|elektrik|heizung/i, 'wrench'],
 ];
 
-/** Notfall-Kacheln zeigen Emojis (Wunsch: auf einen Blick erkennbar); sonst bleibt es bei Strich-Symbolen */
-const EMERGENCY_EMOJI: [RegExp, string][] = [
-  [/polizei/i, '🚓'],
-  [/feuerwehr|brand/i, '🚒'],
-  [/apothek/i, '💊'],
-  [/gift/i, '🧪'],
-  [/rettung|notarzt|krankenwagen|bereitschaft|notdienst/i, '🚑'],
-];
-export const emergencyEmoji = (name: string) => EMERGENCY_EMOJI.find(([re]) => re.test(name))?.[1] ?? '🚨';
-
 /** Symbol eines Eintrags: aus dem Namen, sonst das der Kategorie */
 export function contactGlyph(c: Pick<Contact, 'name' | 'kind'>): Glyph {
   return BY_NAME.find(([re]) => re.test(c.name))?.[1] ?? KIND_GLYPH[c.kind];

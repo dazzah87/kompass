@@ -22,27 +22,29 @@ const c = (kind: ContactKind, name: string, more: Partial<Contact> = {}): Contac
 });
 
 describe('Wichtige Nummern: Reiter und Suche', () => {
-  it('Notfall steht getrennt und bleibt bei Reiter und Suche sichtbar', () => {
+  it('Notfall ist der Reiter „Im Notfall“ hinten; „Weitere“ nur, wenn belegt', () => {
     const list = [c('emergency', 'Polizei', { phone: '110' }), c('doctor', 'Kinderarzt'), c('other', 'Trainer Fußball')];
-    const p = contactPage(list, 'other', 'zzz');
-    expect(p.sos.map((x) => x.name)).toEqual(['Polizei']);
+    const p = contactPage(list, 'all', '');
     expect(p.cats).toEqual([
       ['doctor', 1],
       ['school', 0],
       ['office', 0],
+      ['emergency', 1],
       ['other', 1],
     ]);
-    // Reiter „Weitere“ ⇒ nur Weitere; unter SEARCH_FROM gibt es kein Suchfeld, also versteckt „zzz“ nichts
-    expect(p.groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['other', ['Trainer Fußball']]]);
+    expect(p.groups.map(([k]) => k)).toEqual(['doctor', 'emergency', 'other']);
+    expect(p.total).toBe(3);
+    expect(contactPage(list, 'emergency', '').groups.map(([k, l]) => [k, l.map((x) => x.name)])).toEqual([['emergency', ['Polizei']]]);
+    expect(contactPage(list.slice(0, 2), 'all', '').cats.map(([k]) => k)).toEqual(['doctor', 'school', 'office', 'emergency']);
+    expect(contactPage(list.slice(0, 2), 'other', '').cat).toBe('all'); // leeres „Weitere“ gibt es nicht als Reiter
   });
   it('Reiter filtert; alle Kategorien als Reiter, auch leere (mit 0); leerer Reiter bleibt gewählt, zeigt nichts', () => {
     const list = [c('doctor', 'Kinderarzt'), c('doctor', 'Zahnarzt'), c('office', 'Bürgeramt')];
     expect(contactPage(list, 'doctor', '').groups.map(([k, l]) => [k, l.length])).toEqual([['doctor', 2]]);
-    expect(contactPage(list, 'all', '').cats.map(([k, n]) => `${k}:${n}`)).toEqual(['doctor:2', 'school:0', 'office:1', 'other:0']);
+    expect(contactPage(list, 'all', '').cats.map(([k, n]) => `${k}:${n}`)).toEqual(['doctor:2', 'school:0', 'office:1', 'emergency:0']);
     const empty = contactPage(list, 'school', '');
     expect(empty.cat).toBe('school');
     expect(empty.groups).toEqual([]);
-    expect(contactPage(list, 'emergency', '').cat).toBe('all'); // Notfall ist kein Reiter
     expect(contactPage([], 'all', '').cats).toHaveLength(4);
   });
   it('Suche erst ab SEARCH_FROM Einträgen (ohne Notfall)', () => {
@@ -83,12 +85,11 @@ describe('Schnellfilter „Jetzt offen“', () => {
   it('zählt und zeigt nur, was jetzt offen hat – Notfall bleibt', () => {
     const p = contactPage(list, 'all', '', tue10, true);
     expect(p.openNow).toBe(2);
-    expect(p.groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Hausarzt', 'Kita']);
-    expect(p.sos.map((x) => x.name)).toEqual(['Polizei']);
+    expect(p.groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Hausarzt', 'Kita', 'Polizei']); // Notruf bleibt
   });
   it('aus ⇒ alle; Samstag ⇒ nichts offen', () => {
-    expect(contactPage(list, 'all', '', tue10).groups.flatMap(([, l]) => l)).toHaveLength(4);
-    expect(contactPage(list, 'all', '', new Date(2026, 11, 19, 10), true).groups).toEqual([]);
+    expect(contactPage(list, 'all', '', tue10).groups.flatMap(([, l]) => l)).toHaveLength(5);
+    expect(contactPage(list, 'all', '', new Date(2026, 11, 19, 10), true).groups.map(([k]) => k)).toEqual(['emergency']);
   });
   it('mit Reiter kombinierbar', () => {
     expect(contactPage(list, 'school', '', tue10, true).groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Kita']);

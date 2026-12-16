@@ -63,12 +63,6 @@ export function openStatus(w: Week, now: Date): OpenStatus | null {
   const next = today.find(([a]) => mins(a) > m);
   return next ? { kind: 'later', from: fmtTime(next[0]) } : { kind: 'closed' };
 }
-/** Zeiten von heute für die Karte („8:00–12:00 & 15:00–18:00 · nur Termin“), '' am Wochenende oder ohne Zeiten heute */
-export function todayHours(w: Week, now: Date): string {
-  const i = dayIndex(now);
-  const d = isWeekend(i) ? undefined : w[i];
-  return d ? [fmtSlots(d.slots), d.note].filter(Boolean).join(' · ') : '';
-}
 export const statusText = (s: OpenStatus) => (s.kind === 'open' ? `bis ${s.until} offen` : s.kind === 'later' ? `ab ${s.from} offen` : 'geschlossen');
 
 /** Gleiche Tage hintereinander zusammenfassen: „Mo–Fr 12:15–13:00“; leere Tage und das Wochenende fallen weg */

@@ -20,7 +20,6 @@ import './styles/school.css';
 import './styles/vacation.css';
 import './styles/family.css';
 import './styles/contacts.css';
-import './styles/contacts-lokal.css';
 import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche
 import './styles/utils.css'; // zuletzt: Hilfsklassen statt Inline-Styles
 import './styles/scroll-hint.css'; // Weiterscroll-Hinweis überall

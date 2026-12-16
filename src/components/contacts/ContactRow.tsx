@@ -1,8 +1,7 @@
 // Eine Zeile der Wichtigen Nummern: Name, Stand („bis 11:30 offen“), bei Notfall oder ohne Details die Nummer, Pfeil bei Details.
-// Notfall-Zeilen beginnen mit einem Emoji (Polizei ≠ Feuerwehr …), sonst steht das Symbol nur einmal an der Kategorie.
+// Zeilen ohne Symbol – das steht nur einmal an der Überschrift der Kategorie (auch bei „Im Notfall“).
 import { ChevronRight } from 'lucide-react';
 import { hasDetails, type Contact } from '../../../shared/contacts';
-import { emergencyEmoji } from '../../../shared/contactGlyph';
 import { openStatus, statusText } from '../../../shared/contactHours';
 
 export function ContactRow({ c, now, selected, onOpen }: { c: Contact; now: Date; selected: boolean; onOpen?: () => void }) {
@@ -10,11 +9,6 @@ export function ContactRow({ c, now, selected, onOpen }: { c: Contact; now: Date
   const st = openStatus(c.openHours, now);
   const inner = (
     <>
-      {c.kind === 'emergency' && (
-        <span className="ct-emoji" aria-hidden>
-          {emergencyEmoji(c.name)}
-        </span>
-      )}
       <span className="ct-main">
         <b>{c.name}</b>
         {st && <span className={`ct-status ${st.kind}`}>{statusText(st)}</span>}

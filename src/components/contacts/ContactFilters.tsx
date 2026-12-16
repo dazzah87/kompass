@@ -1,12 +1,12 @@
-// Schnellfilter „Jetzt offen“ und Reiter je Kategorie (mit Anzahl) über den Karten, kurz beschriftet;
-// die Suche (ab SEARCH_FROM Einträgen) steht darunter.
+// Schnellfilter „Jetzt offen“ und Reiter je Kategorie (mit Anzahl) über Liste und Details, kurz beschriftet;
+// die Suche (ab SEARCH_FROM Einträgen) steht oben in der Liste.
 import { Search, X } from 'lucide-react';
 import { CONTACT_LABEL } from '../../../shared/contacts';
 import { KIND_GLYPH } from '../../../shared/contactGlyph';
 import { GlyphIcon } from './Glyph';
 import { CONTACT_SHORT, type ContactCat, type ContactPage } from '../../../shared/contactFilter';
 
-/** Schnellfilter „Jetzt offen“ (grün, mit Anzahl) vor den Reitern; beides lässt sich kombinieren */
+/** Vorne der Schnellfilter „Jetzt offen“ (grüner Punkt, mit Anzahl); er lässt sich mit den Reitern kombinieren */
 export function ContactCats({
   page,
   onCat,
@@ -34,7 +34,12 @@ export function ContactCats({
   );
   return (
     <div className="ct-cats" role="group" aria-label="Kategorien">
-      <button type="button" className={`chip-btn ct-open-chip${onlyOpen ? ' on' : ''}`} aria-pressed={onlyOpen} onClick={() => onOnlyOpen(!onlyOpen)}>
+      <button
+        type="button"
+        className={`chip-btn ct-open-chip${onlyOpen ? ' on' : ''}`}
+        aria-pressed={onlyOpen}
+        onClick={() => onOnlyOpen(!onlyOpen)}
+      >
         <span className="ct-dot" aria-hidden /> Jetzt offen <span className="ct-count">{page.openNow}</span>
       </button>
       <span className="ct-cats-sep" aria-hidden />

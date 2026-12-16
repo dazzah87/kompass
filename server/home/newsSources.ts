@@ -88,6 +88,8 @@ interface Slot {
   at: number;
   value: Promise<NewsEntry[]>;
   good?: { at: number; items: NewsEntry[] };
+  /** der letzte Abruf ging schief (der alte Stand kann trotzdem noch gelten) */
+  failed?: boolean;
 }
 const cache = new Map<string, Slot>();
 /** Jedes neue Radio-Thema ist eine eigene Suchadresse: Einträge ohne Abruf seit 30 min fliegen raus, damit die Liste nicht wächst */
@@ -97,8 +99,9 @@ function prune(now: number) {
 }
 const loggedAt = new Map<string, number>();
 
-/** Meldungen einer Quelle; `ok` = Zeit des letzten geglückten Abrufs (null = noch nie bzw. zu lange her) */
-export async function load(s: Source, get: Fetch, now: number): Promise<{ items: NewsEntry[]; ok: number | null }> {
+/** Meldungen einer Quelle; `ok` = Zeit des letzten geglückten Abrufs (null = noch nie bzw. zu lange her),
+ *  `failed` = der letzte Abruf ging schief */
+export async function load(s: Source, get: Fetch, now: number): Promise<{ items: NewsEntry[]; ok: number | null; failed: boolean }> {
   const slot = cache.get(s.url);
   if (!slot || now - slot.at >= KEEP_MS) {
     const prev = slot?.good;
@@ -118,6 +121,7 @@ export async function load(s: Source, get: Fetch, now: number): Promise<{ items:
           const msg = (e instanceof Error ? e.message : String(e)).replace(/\s+/g, ' ').slice(0, 160);
           console.warn(`[home] Meldungen von ${s.id} (${new URL(s.url).pathname}) nicht geholt: ${msg}`);
         }
+        next.failed = true;
         next.at = now - KEEP_MS + RETRY_MS; // bald wieder versuchen
         return prev && now - prev.at <= STALE_MS ? prev.items : [];
       });
@@ -127,7 +131,7 @@ export async function load(s: Source, get: Fetch, now: number): Promise<{ items:
   const cur = cache.get(s.url)!;
   const items = await cur.value;
   const ok = cur.good && now - cur.good.at <= STALE_MS ? cur.good.at : null;
-  return { items, ok };
+  return { items, ok, failed: !!cur.failed };
 }
 
 /** nur Tests */

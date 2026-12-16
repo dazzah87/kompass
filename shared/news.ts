@@ -171,9 +171,18 @@ export function nearest(topic: string, found: NewsEntry[], others: NewsEntry[], 
   const words = stems(topic);
   const best = [...found, ...others]
     .filter((e) => !e.at || now - time(e) <= MAX_AGE_MS)
-    .map((e) => ({ title: e.title, ...score(words, e) }))
+    .map((e) => ({ e, ...score(words, e) }))
     .sort((a, b) => b.points - a.points)[0];
-  return best && best.points > 0 ? best : null;
+  return best && best.points > 0 ? { title: best.e.title, hits: best.hits, inText: inText(topic, best.e) } : null;
+}
+
+/** Fürs Server-Protokoll: gehörte Wörter, die nur im Kurztext der Meldung stehen, nicht in der Überschrift. Damit lässt
+ *  sich eine Protokollzeile als Fall in shared/news-cases.txt nachstellen, ohne den Kurztext selbst mitzuschreiben */
+export function inText(topic: string, e: NewsEntry): string[] {
+  if (!e.text) return [];
+  return topic
+    .split(' · ')
+    .filter((w) => stems(w).length && !score(stems(w), { ...e, text: null }).hits && score(stems(w), { ...e, title: '' }).hits);
 }
 
 /** Suchanfragen: je zwei Stichwörter zusammen (die Suche verlangt alle Wörter – ein falsch verstandenes verhindert sonst jeden Treffer) */

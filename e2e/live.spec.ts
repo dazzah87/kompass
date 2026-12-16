@@ -10,29 +10,35 @@ test.describe('Live-Abgleich', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.locator('.blk').first()).toBeVisible();
-    await page.evaluate(() => { (window as unknown as { sameLoad: boolean }).sameLoad = true; }); // weg nach einem Neuladen
+    await page.evaluate(() => {
+      (window as unknown as { sameLoad: boolean }).sameLoad = true;
+    }); // weg nach einem Neuladen
     const phone = await browser.newContext({ storageState: auth('admin'), viewport: IPHONE, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
     try {
       const mobile = await phone.newPage();
       await mobile.goto('/#/calendar');
-      const send = (path: string, method: string, body: unknown) => mobile.evaluate(async ({ path, method, body }) => {
-        const r = await fetch(`/api${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`);
-        return r.json() as Promise<{ id: string }>;
-      }, { path, method, body });
+      const send = (path: string, method: string, body: unknown) =>
+        mobile.evaluate(
+          async ({ path, method, body }) => {
+            const r = await fetch(`/api${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`);
+            return r.json() as Promise<{ id: string }>;
+          },
+          { path, method, body },
+        );
 
       // Termin (Thema „events“) ⇒ Kalender
       await addEventToday(mobile, 'Live-Termin', 13, 0, 60);
       await expect(page.getByText('Live-Termin').first()).toBeVisible();
       // Einstellung (Thema „settings“) ⇒ Leiste bekommt „Nummern“
       const nav = page.locator('nav');
-      await expect(nav.getByRole('button', { name: 'Nummern' })).toHaveCount(0);
+      await expect(nav.getByRole('button', { name: 'Lokales' })).toHaveCount(0);
       await send('/settings', 'PUT', { features: { contacts: true } });
-      await expect(nav.getByRole('button', { name: 'Nummern' })).toBeVisible();
+      await expect(nav.getByRole('button', { name: 'Lokales' })).toBeVisible();
 
       // Aufgabe (Thema „todos“) ⇒ Aufgaben-Spalte; Person (Thema „members“) ⇒ Spaltenkopf
       await nav.getByRole('button', { name: 'Aufgaben' }).click();
-      const members = await mobile.evaluate(() => fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+      const members = (await mobile.evaluate(() => fetch('/api/members').then((r) => r.json()))) as { id: string; name: string }[];
       const kid = members[2]!;
       await expect(page.locator('h2', { hasText: kid.name }).first()).toBeVisible();
       await send('/todos', 'POST', { title: 'Live-Aufgabe', list: 'chores', memberId: kid.id });

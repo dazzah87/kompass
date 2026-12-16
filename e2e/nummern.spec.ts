@@ -1,10 +1,10 @@
-// Wichtige Nummern als Liste mit Details: Notfall mit Nummer, sonst „bis … offen“ + Pfeil, Details rechts (iPhone im Fenster);
+// Lokales (Wichtige Nummern) als Liste mit Details: Notfall als Reiter „Im Notfall“ mit Nummer, sonst „bis … offen“ + Pfeil, Details rechts (iPhone im Fenster);
 // Eltern pflegen direkt unter „Nummern“ (Sprechzeiten je Tag, Webseite, Kategorie; Strich-Symbole automatisch statt Emojis), kein Anruf-Knopf; Wand-iPad nur lesen.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, trackFetches, fetchCount } from './helpers.ts';
 
 freshData();
 
-test.describe('Nummern', () => {
+test.describe('Lokales (Nummern)', () => {
   test.beforeAll(async () => {
     await adminApi('/settings', { features: { contacts: true } }, 'PUT');
   });
@@ -26,7 +26,8 @@ test.describe('Nummern', () => {
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(0); // danach keine Vorschlagsleiste mehr
       // Alle Kategorien stehen als Reiter da, auch leere; leerer Reiter sagt, wie man dort einträgt, und wählt die Kategorie im Formular vor
       const cats = page.getByRole('group', { name: 'Kategorien' });
-      await expect(cats.getByRole('button')).toHaveCount(5); // Alle + 4 Kategorien
+      await expect(cats.getByRole('button')).toHaveCount(6); // Jetzt offen, Alle + Gesundheit, Schule & Kita, Ämter, Im Notfall („Weitere“ nur, wenn belegt)
+      await expect(cats.getByRole('button', { name: /Weitere/ })).toHaveCount(0);
       await cats.getByRole('button', { name: /Ämter 0/ }).click();
       await expect(page.locator('.ct-none')).toHaveText(
         'Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Nummer“.',
@@ -51,7 +52,7 @@ test.describe('Nummern', () => {
       const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
       await expect(apo).toContainText('0800 00 22833');
-      await expect(apo.locator('.ct-tile')).toHaveText('💊');
+      await expect(apo.locator('.ct-tile')).toHaveCount(0); // ohne Emoji
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
       await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
@@ -59,9 +60,7 @@ test.describe('Nummern', () => {
       const sos = page.locator('.ct-group.emergency .ct-row');
       await expect(sos.first()).toContainText('Polizei');
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
-      await expect(sos.first().locator('.ct-tile')).toHaveText('🚓'); // Notfall mit Emoji, sonst Strich-Symbole
-      await expect(sos.nth(1).locator('.ct-tile')).toHaveText('🚒');
-      await expect(sos.first().locator('.ct-tile')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); // Emoji ohne getönte Kachel
+      await expect(sos.first().locator('.ct-tile')).toHaveCount(0); // auch Notfall-Zeilen ohne Symbol – das steht an der Überschrift
       await expect(sos.first()).toContainText('110');
       // 112 und 110 haben die 5 W-Fragen als Details (Pfeil)
       await expect(sos.first().locator('.ct-chev')).toHaveCount(1);
@@ -264,11 +263,21 @@ test.describe('Nummern', () => {
       await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
       await expect(page.locator('.ct-pane')).toHaveCount(0);
       const vp = page.viewportSize()!;
-      for (const el of [row, page.locator('.ct-sos')]) {
+      for (const el of [row, page.locator('.ct-group.emergency')]) {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'nichts ragt über den Rand').toBeLessThanOrEqual(vp.width);
       }
       await page.screenshot({ path: 'test-results/nummern-iphone.png' });
+      // Schnellfilter „Jetzt offen“: nur, was gerade offen hat (Freitag 9:12: Zahnärztin ja, Hausarztpraxis Fr zu); Notfall bleibt
+      const openChip = page.getByRole('group', { name: 'Kategorien' }).getByRole('button', { name: /Jetzt offen/ });
+      await openChip.click();
+      await expect(openChip).toHaveAttribute('aria-pressed', 'true');
+      await expect(row).toBeVisible();
+      await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(0);
+      await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notrufe bleiben bei „Jetzt offen“
+      await page.screenshot({ path: 'test-results/nummern-jetzt-offen-iphone.png' });
+      await openChip.click();
+      await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(1);
       await row.click();
       const sheet = page.getByRole('dialog', { name: 'Zahnarztpraxis Dr. Muster & Partner' });
       await expect(sheet.locator('tr.today')).toContainText('8:00–11:30');
@@ -320,7 +329,7 @@ test.describe('Nummern', () => {
       await page.screenshot({ path: 'test-results/nummern-iphone-lang.png' });
     });
 
-    test('viele Kategorien: Notfall als Kacheln immer oben, Reiter mit Anzahl, Suche, Kategorie im Formular', async ({ page }) => {
+    test('viele Kategorien: Notfall als Reiter „Im Notfall“, Reiter mit Anzahl, Suche, Kategorie im Formular', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 11, 9, 12));
       for (const [kind, name] of [
         ['club', 'Trainer Fußball'],
@@ -341,23 +350,24 @@ test.describe('Nummern', () => {
       await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
       await expect(page.locator('.ct-group.office h3 .ct-tile svg')).toHaveClass(/lucide-landmark/);
       // frühere Kategorien Verein und Haus (ältere App) landen unter „Weitere“; keine eigenen Reiter mehr
-      await expect(cats.getByRole('button')).toHaveCount(5);
+      await expect(cats.getByRole('button')).toHaveCount(7);
       await expect(cats.getByRole('button', { name: /Weitere 4/ })).toBeVisible();
       await expect(cats.getByRole('button', { name: /Verein|Haus/ })).toHaveCount(0);
       await page.screenshot({ path: 'test-results/nummern-kategorien-ipad.png' });
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
-      await expect(page.locator('.ct-sos .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notfall bleibt
-      // Rechts nur, was zum Reiter passt: Einträge ohne Details ⇒ Hinweis statt Notruf-Details; Kachel angetippt, dann Reiter gewechselt ⇒ weg
+      await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toHaveCount(0); // Notfall ist ein eigener Reiter
+      // Rechts nur, was zum Reiter passt: Einträge ohne Details ⇒ Hinweis; unter „Im Notfall“ die 5 W, Reiter gewechselt ⇒ weg
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
       await expect(page.locator('.ct-pane')).toContainText('zeigen hier ihre Details');
-      await page.locator('.ct-sos .ct-row', { hasText: 'Polizei' }).click();
+      await cats.getByRole('button', { name: /Im Notfall/ }).click();
+      await page.locator('.ct-row', { hasText: 'Polizei' }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toBeVisible();
       await cats.getByRole('button', { name: /Weitere/ }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await cats.getByRole('button', { name: /^Alle/ }).click();
-      const search = page.getByRole('searchbox', { name: 'Nummern durchsuchen' });
+      const search = page.getByRole('searchbox', { name: 'Lokales durchsuchen' });
       await search.fill('musik');
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(1);
       await expect(page.locator('.ct-list .ct-row')).toContainText('Musikschule');
@@ -377,7 +387,7 @@ test.describe('Nummern', () => {
       expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'nichts seitlich').toBeLessThanOrEqual(vp.width);
       await page.setViewportSize(IPHONE);
       await expect(cats).toBeVisible();
-      for (const el of [cats, search, page.locator('.ct-sos')]) {
+      for (const el of [cats, search]) {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'iPhone: nichts ragt über den Rand').toBeLessThanOrEqual(IPHONE.width);
       }
@@ -403,8 +413,8 @@ test.describe('Nummern', () => {
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0); // rechts zuerst der erste Eintrag der Liste, nicht der Notruf
-      await page.locator('.ct-sos .ct-row', { hasText: 'Polizei' }).click();
-      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // Notfall-Kachel ⇒ die 5 W
+      await page.locator('.ct-row', { hasText: 'Polizei' }).click();
+      await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // Notruf ⇒ die 5 W
       await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');
       await expect(page.getByRole('button', { name: 'Neu', exact: true })).toHaveCount(0); // ohne Eltern-PIN kein „Neu“

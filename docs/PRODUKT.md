@@ -11,7 +11,7 @@ Vom Nutzer festgelegt. Vor Änderungen an Leiste, Einstellungen, Kalender, Aufga
 | Erinnerungen, Ablauf der Anmeldung am Handy | `docs/produkt/erinnerungen.md` |
 | Aufgaben, Listen, Routinen, Sterne, „Mein Tag“ | `docs/produkt/aufgaben.md` |
 | Stundenplan, Schulfrei, Urlaubsansicht | `docs/produkt/schule-urlaub.md` |
-| Wichtige Nummern | `docs/produkt/nummern.md` |
+| Lokales (Wichtige Nummern) | `docs/produkt/nummern.md` |
 | Wand-iPad, Eltern-PIN, Zoom, Mindestversion | `docs/produkt/wand-ipad.md` |
 | Erscheinungsbild (Grundsätze, wie neue Optik entsteht) | `DESIGN.md` |
 

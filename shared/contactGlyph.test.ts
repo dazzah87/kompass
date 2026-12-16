@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactGlyph, emergencyEmoji, KIND_GLYPH } from './contactGlyph';
+import { contactGlyph, KIND_GLYPH } from './contactGlyph';
 import { CONTACT_KINDS, CONTACT_PRESETS, type ContactKind } from './contacts';
 
 const g = (kind: ContactKind, name: string) => contactGlyph({ kind, name });
@@ -28,14 +28,6 @@ describe('Symbole der Wichtigen Nummern', () => {
     expect(g('other', 'Schlüsseldienst')).toBe('key');
     expect(g('other', 'Hausverwaltung')).toBe('house');
     expect(g('other', 'Babysitterin')).toBe('contact');
-  });
-  it('Notfall-Kacheln: Emoji aus dem Namen, sonst Sirene', () => {
-    expect(emergencyEmoji('Polizei')).toBe('🚓');
-    expect(emergencyEmoji('Feuerwehr & Notarzt')).toBe('🚒');
-    expect(emergencyEmoji('Apotheken-Notdienst')).toBe('💊');
-    expect(emergencyEmoji('Ärztlicher Bereitschaftsdienst')).toBe('🚑');
-    expect(emergencyEmoji('Giftnotruf')).toBe('🧪');
-    expect(emergencyEmoji('Notruf Ausland')).toBe('🚨');
   });
   it('jede Kategorie hat ein eigenes Symbol', () => {
     expect(new Set(CONTACT_KINDS.map((k) => KIND_GLYPH[k])).size).toBe(CONTACT_KINDS.length);

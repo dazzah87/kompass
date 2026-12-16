@@ -1,10 +1,11 @@
-// Wichtige Nummern bei vielen Einträgen (rein): Notfall getrennt, Kategorie-Reiter mit Anzahl, Suche über Name, Notiz, Nummer.
-import { CONTACT_KINDS, groupContacts, type Contact, type ContactKind } from './contacts.ts';
+// Lokales bei vielen Einträgen (rein): Kategorie-Reiter mit Anzahl (Notfall als „Im Notfall“ hinten), Schnellfilter „Jetzt offen“, Suche über Name, Notiz, Nummer.
+import { groupContacts, type Contact, type ContactKind } from './contacts.ts';
+import { openStatus } from './contactHours.ts';
 
 export type ContactCat = ContactKind | 'all';
 /** Kurz für die Reiter (alle in eine Zeile am iPad); die Überschrift in der Liste bleibt CONTACT_LABEL */
 export const CONTACT_SHORT: Record<ContactKind, string> = {
-  emergency: 'Notfall',
+  emergency: 'Im Notfall',
   doctor: 'Gesundheit',
   school: 'Schule & Kita',
   office: 'Ämter',
@@ -26,35 +27,39 @@ export function matchContact(c: Contact, query: string): boolean {
   return words.every((w) => hay.includes(w) || (/^\d+$/.test(w) && num.includes(w)));
 }
 
+/** Reihenfolge der Reiter und Abschnitte: Notfall steht als „Im Notfall“ hinten (Zugabe), „Weitere“ danach nur, wenn belegt */
+export const TAB_ORDER: ContactKind[] = ['doctor', 'school', 'office', 'emergency', 'other'];
+
 export interface ContactPage {
-  /** Notfall: immer sichtbar, unabhängig von Reiter und Suche */
-  sos: Contact[];
-  /** Reiter: alle Kategorien außer Notfall mit Anzahl, auch leere (zeigt, was es gibt; dort eintragen geht über „Neu“) */
+  /** Reiter mit Anzahl in TAB_ORDER, auch leere (zeigt, was es gibt; dort eintragen geht über „Neu“) – „Weitere“ nur, wenn belegt */
   cats: [ContactKind, number][];
   /** Gilt der gewählte Reiter noch? Sonst „Alle“ */
   cat: ContactCat;
-  /** Sichtbare Gruppen nach Reiter und Suche */
+  /** Sichtbare Gruppen nach Reiter, Suche und Schnellfilter */
   groups: [ContactKind, Contact[]][];
   /** Suche anbieten? */
   search: boolean;
-  /** Einträge außerhalb von Notfall */
+  /** Alle Einträge (Zahl an „Alle“) */
   total: number;
+  /** Jetzt offen (nach Sprechzeiten) – Zahl am Schnellfilter */
+  openNow: number;
 }
 
-export function contactPage(list: Contact[], cat: ContactCat, query: string): ContactPage {
+/** Hat der Eintrag laut Sprechzeiten gerade offen? (ohne Zeiten: nein) */
+export const isOpenNow = (c: Contact, now: Date) => openStatus(c.openHours, now)?.kind === 'open';
+
+/** `onlyOpen`: Schnellfilter „Jetzt offen“ – nur Einträge, die zum Zeitpunkt `now` offen haben; Notrufe bleiben (immer erreichbar) */
+export function contactPage(list: Contact[], cat: ContactCat, query: string, now = new Date(), onlyOpen = false): ContactPage {
   const all = groupContacts(list);
-  const sos = all.find(([k]) => k === 'emergency')?.[1] ?? [];
-  const rest = all.filter(([k]) => k !== 'emergency');
-  const total = rest.reduce((n, [, l]) => n + l.length, 0);
-  const cats = CONTACT_KINDS.filter((k) => k !== 'emergency').map(
-    (k) => [k, rest.find(([x]) => x === k)?.[1].length ?? 0] as [ContactKind, number],
-  );
-  const valid: ContactCat = cat === 'emergency' ? 'all' : cat;
-  const search = total >= SEARCH_FROM;
+  const of = (k: ContactKind) => all.find(([x]) => x === k)?.[1] ?? [];
+  const cats = TAB_ORDER.map((k) => [k, of(k).length] as [ContactKind, number]).filter(([k, n]) => k !== 'other' || n > 0);
+  const valid: ContactCat = cat === 'all' || cats.some(([k]) => k === cat) ? cat : 'all';
+  const search = list.filter((c) => c.kind !== 'emergency').length >= SEARCH_FROM;
   const q = search ? query : '';
-  const groups = rest
-    .filter(([k]) => valid === 'all' || k === valid)
-    .map(([k, l]) => [k, l.filter((c) => matchContact(c, q))] as [ContactKind, Contact[]])
+  const keep = (c: Contact) => matchContact(c, q) && (!onlyOpen || c.kind === 'emergency' || isOpenNow(c, now));
+  const groups = TAB_ORDER.filter((k) => valid === 'all' || k === valid)
+    .map((k) => [k, of(k).filter(keep)] as [ContactKind, Contact[]])
     .filter(([, l]) => l.length > 0);
-  return { sos, cats, cat: valid, groups, search, total };
+  const openNow = list.filter((c) => isOpenNow(c, now)).length;
+  return { cats, cat: valid, groups, search, total: list.length, openNow };
 }

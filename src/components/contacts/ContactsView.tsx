@@ -1,12 +1,12 @@
-// Wichtige Nummern, auch bei vielen Einträgen: oben Notfall als Kacheln (immer sichtbar), darunter Reiter je Kategorie
-// (Gesundheit, Schule & Kita, Ämter, Weitere, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
+// Lokales (Wichtige Nummern), auch bei vielen Einträgen: oben „Jetzt offen“ und Reiter je Kategorie (Gesundheit, Schule & Kita,
+// Ämter, Im Notfall, Weitere nur wenn belegt, mit Anzahl) und ab SEARCH_FROM Einträgen eine Suche; links die Liste
 // mit „bis 11:30 offen“ und Pfeil, rechts die Details (iPhone: Fenster). Für alle sichtbar (auch Wand-iPad), Eltern ändern über
 // den Stift in den Details bzw. Antippen eines Eintrags ohne Details; neu über „Neu“ → „Nummer“. Vorschläge (110, 112, 116 117, Apotheken-Notdienst) nur, solange noch keine Nummer eingetragen ist.
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { CONTACT_LABEL, CONTACT_PRESETS, detailName, hasDetails, type Contact } from '../../../shared/contacts';
 import { contactGlyph, KIND_GLYPH } from '../../../shared/contactGlyph';
-import { contactPage, type ContactCat } from '../../../shared/contactFilter';
+import { CONTACT_SHORT, contactPage, type ContactCat } from '../../../shared/contactFilter';
 import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useContacts, useFamilyMutation, useMedia, useNow, useTapGuard } from '../../hooks';
@@ -20,10 +20,12 @@ import { GlyphIcon, GlyphTile } from './Glyph';
 
 const digits = (s: string) => s.replace(/\D/g, '');
 /** Leere Liste: Suche ohne Treffer, leerer Reiter (alle Kategorien stehen immer da) oder noch nichts außer Notfall */
-const emptyText = (cat: ContactCat, query: string, canManage: boolean) =>
+const emptyText = (cat: ContactCat, query: string, onlyOpen: boolean, canManage: boolean) =>
   query
     ? `Nichts gefunden für „${query}“.`
-    : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
+    : onlyOpen
+      ? 'Gerade hat nichts offen.'
+      : `Noch keine Nummern${cat === 'all' ? ' außer Notfall' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Nummer“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -36,6 +38,7 @@ export function ContactsView() {
   const [sheet, setSheet] = useState<string | null>(null); // iPhone: Details im Fenster
   const [cat, setCat] = useState<ContactCat>('all');
   const [query, setQuery] = useState('');
+  const [onlyOpen, setOnlyOpen] = useState(false);
   // Neue Nummer über „Neu“ (Plus) → „Nummer“; oben steht kein eigener Knopf mehr
   useEffect(() => onNewContact(() => setEdit('new')), []);
   const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
@@ -45,14 +48,10 @@ export function ContactsView() {
   const takePreset = (p: (typeof presets)[number]) => {
     if (guard.take(p.phone)) add.mutate([p], { onSettled: () => guard.release(p.phone) });
   };
-  const page = contactPage(list, cat, query);
+  const page = contactPage(list, cat, query, now, onlyOpen);
   const listed = page.groups.flatMap(([, items]) => items).filter(hasDetails);
-  // Rechts nur, was zum Reiter passt: angetippt (Liste oder Notfall-Kachel), sonst der erste Eintrag der Liste; Notfall nur unter „Alle“
-  const shown =
-    [...listed, ...page.sos.filter(hasDetails)].find((c) => c.id === pick) ??
-    listed[0] ??
-    (page.cat === 'all' ? page.sos.find(hasDetails) : undefined) ??
-    null;
+  // Rechts nur, was zum Reiter passt: angetippt, sonst der erste Eintrag der Liste
+  const shown = listed.find((c) => c.id === pick) ?? listed[0] ?? null;
   const pickCat = (k: ContactCat) => {
     setCat(k);
     setPick(null);
@@ -100,29 +99,34 @@ export function ContactsView() {
           )}
         </div>
       )}
-      {page.sos.length > 0 && (
-        <section className="ct-group emergency" aria-label={CONTACT_LABEL.emergency}>
-          <div className="ct-sos">{page.sos.map(row)}</div>
-        </section>
-      )}
       {list.length > 0 && (
         <>
-          <ContactCats page={page} onCat={pickCat} />
+          <ContactCats
+            page={page}
+            onCat={pickCat}
+            onlyOpen={onlyOpen}
+            onOnlyOpen={(v) => {
+              setOnlyOpen(v);
+              setPick(null);
+            }}
+          />
           <div className="ct-split">
-            <nav className="ct-list" aria-label="Nummern">
+            <nav className="ct-list" aria-label="Lokales">
               {page.search && <ContactSearch query={query} onQuery={setQuery} />}
               {page.groups.map(([kind, items]) => (
                 <section key={kind} className={`ct-group ${kind}`}>
                   {page.cat === 'all' && (
                     <h3>
-                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}{' '}
-                      <span className="ct-cnt">{items.length}</span>
+                      <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" />{' '}
+                      {kind === 'emergency' ? CONTACT_SHORT.emergency : CONTACT_LABEL[kind]} <span className="ct-cnt">{items.length}</span>
                     </h3>
                   )}
-                  {items.map(row)}
+                  <div className="ct-rows">{items.map(row)}</div>
                 </section>
               ))}
-              {!page.groups.length && <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', canManage)}</p>}
+              {!page.groups.length && (
+                <p className="empty ct-none">{emptyText(page.cat, page.search ? query.trim() : '', onlyOpen, canManage)}</p>
+              )}
             </nav>
             {wide && (
               <div className="ct-pane">

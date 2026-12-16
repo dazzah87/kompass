@@ -14,7 +14,7 @@ const TITLES = {
   chores: 'Aufgaben',
   lists: 'Listen',
   vacation: 'Urlaub',
-  contacts: 'Wichtige Nummern',
+  contacts: 'Lokales',
   home: 'Musik',
   settings: 'Einstellungen',
 } as const;

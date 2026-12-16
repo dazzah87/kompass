@@ -63,6 +63,14 @@ describe('Kurz gemeldet: verhörte Wörter', () => {
     expect(meets(s('Bundestag'), s('Bundesrat'))).toBe(false);
     expect(meets(s('Landtag'), s('Landrat'))).toBe(false);
   });
+  it('Land und Bund bleiben getrennt: zwei andere Buchstaben am Wortanfang sind kein Verhörer', () => {
+    const s = (w: string) => stems(w)[0]!;
+    expect(meets(s('Landesregierung'), s('Bundesregierung'))).toBe(false);
+    expect(meets(s('Landesverfassungsgericht'), s('Bundesverfassungsgericht'))).toBe(false);
+    expect(meets(s('Landesinnenminister'), s('Bundesinnenminister'))).toBe(false);
+    const bund = e('Bundesregierung beschließt Haushalt');
+    expect(matchTopic('Landesregierung · Haushalt', [bund], [], now)).toEqual([]);
+  });
   it('aus dem echten Protokoll: verhörtes Wort plus richtiges finden die Meldung', () => {
     const mv = e('Mecklenburg-Vorpommern plant neue Regeln', 'Die Ministerpräsidentin stellte den Plan vor.');
     expect(matchTopic('Necklenburg · Ministerpräsidentin', [mv], [], now)).toEqual([mv]); // ohne Unschärfe: nur 1 Stichwort

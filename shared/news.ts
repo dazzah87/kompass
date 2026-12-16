@@ -77,11 +77,13 @@ function distance(a: string, b: string): number {
 }
 
 /** Passt ein Wortstamm zum anderen? Anfang gleich – oder bei langen Wörtern fast gleich, weil die Spracherkennung einzelne
- *  Buchstaben verhört („Necklenburg“, „Altersforsorge“): ab 9 Buchstaben einer, ab 13 zwei anders */
+ *  Buchstaben verhört („Necklenburg“, „Altersforsorge“): ab 9 Buchstaben einer, ab 13 zwei anders – in den ersten sechs
+ *  aber höchstens einer, sonst wären „Landes…“ und „Bundes…“ dasselbe Wort */
 export function meets(a: string, b: string): boolean {
   if (a.startsWith(b) || b.startsWith(a)) return true;
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   const allowed = short.length >= 13 ? 2 : short.length >= 9 ? 1 : 0;
+  if (allowed > 1 && distance(short.slice(0, 6), long.slice(0, 6)) > 1) return false;
   return allowed > 0 && distance(short, long.slice(0, short.length)) <= allowed;
 }
 

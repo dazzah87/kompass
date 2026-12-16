@@ -1,5 +1,6 @@
 // Wichtige Nummern bei vielen Einträgen (rein): Notfall getrennt, Kategorie-Reiter mit Anzahl, Suche über Name, Notiz, Nummer.
 import { CONTACT_KINDS, groupContacts, type Contact, type ContactKind } from './contacts.ts';
+import { openStatus } from './contactHours.ts';
 
 export type ContactCat = ContactKind | 'all';
 /** Kurz für die Reiter (alle in eine Zeile am iPad); die Überschrift in der Liste bleibt CONTACT_LABEL */
@@ -39,9 +40,15 @@ export interface ContactPage {
   search: boolean;
   /** Einträge außerhalb von Notfall */
   total: number;
+  /** Jetzt offen (nach Sprechzeiten), außerhalb von Notfall – Zahl am Schnellfilter */
+  openNow: number;
 }
 
-export function contactPage(list: Contact[], cat: ContactCat, query: string): ContactPage {
+/** Hat der Eintrag laut Sprechzeiten gerade offen? (ohne Zeiten: nein – Bereitschaft und Notruf stehen unter „Alle“) */
+export const isOpenNow = (c: Contact, now: Date) => openStatus(c.openHours, now)?.kind === 'open';
+
+/** `onlyOpen`: Schnellfilter „Jetzt offen“ – nur Einträge, die zum Zeitpunkt `now` offen haben (Notfall bleibt immer) */
+export function contactPage(list: Contact[], cat: ContactCat, query: string, now = new Date(), onlyOpen = false): ContactPage {
   const all = groupContacts(list);
   const sos = all.find(([k]) => k === 'emergency')?.[1] ?? [];
   const rest = all.filter(([k]) => k !== 'emergency');
@@ -54,7 +61,8 @@ export function contactPage(list: Contact[], cat: ContactCat, query: string): Co
   const q = search ? query : '';
   const groups = rest
     .filter(([k]) => valid === 'all' || k === valid)
-    .map(([k, l]) => [k, l.filter((c) => matchContact(c, q))] as [ContactKind, Contact[]])
+    .map(([k, l]) => [k, l.filter((c) => matchContact(c, q) && (!onlyOpen || isOpenNow(c, now)))] as [ContactKind, Contact[]])
     .filter(([, l]) => l.length > 0);
-  return { sos, cats, cat: valid, groups, search, total };
+  const openNow = rest.reduce((n, [, l]) => n + l.filter((c) => isOpenNow(c, now)).length, 0);
+  return { sos, cats, cat: valid, groups, search, total, openNow };
 }

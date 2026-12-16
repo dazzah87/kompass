@@ -48,20 +48,20 @@ test.describe('Lokales (Nummern)', () => {
         website: 'https://www.aponet.de/notdienstsuche',
       });
       // Apotheken-Notdienst: unter Notfall nach den Notrufen, mit Nummer, Details mit Handy-Kurzwahl und Link zur Notdienstsuche
-      const apo = page.locator('.ct-sos-pill').nth(2);
+      const apo = page.locator('.ct-group.emergency .ct-row').nth(2);
       await expect(apo).toContainText('Apotheken-Notdienst');
       await expect(apo).toContainText('0800 00 22833');
       await expect(apo).toContainText('💊');
       await apo.click();
       await expect(page.locator('.ct-pane')).toContainText('22833 (max. 69 ct/Min.)');
       await expect(page.locator('.ct-pane a[href="https://www.aponet.de/notdienstsuche"]')).toHaveCount(1);
-      // Notfall als schmale Leiste oben: Polizei zuerst, Emoji + kurze Nummer + Name
-      const sos = page.locator('.ct-sos-pill');
+      // Notfall als erster Abschnitt der Liste: Polizei zuerst, Emoji + Name + Nummer rechts
+      const sos = page.locator('.ct-group.emergency .ct-row');
       await expect(sos.first()).toContainText('Polizei');
       await expect(sos.nth(1)).toContainText('Feuerwehr & Notarzt');
       await expect(sos.first()).toContainText('🚓'); // Notfall mit Emoji, sonst Strich-Symbole
       await expect(sos.nth(1)).toContainText('🚒');
-      await expect(sos.first().locator('b')).toHaveText('110');
+      await expect(sos.first().locator('.ct-row-num')).toHaveText('110');
       // 112 und 110 haben die 5 W-Fragen als Details
       await sos.first().click();
       await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?');
@@ -147,8 +147,8 @@ test.describe('Lokales (Nummern)', () => {
 
       // Eintrag ohne Details: Nummer steht in der Liste, Antippen öffnet direkt das Formular
       await adminApi('/contacts', { kind: 'emergency', name: 'Giftnotruf', phone: '030 19240' });
-      const gift = page.locator('.ct-sos-pill', { hasText: 'Giftnotruf' });
-      await expect(gift).toContainText('030 19240'); // lange Nummer klein unter dem Namen
+      const gift = page.locator('.ct-group.emergency .ct-row', { hasText: 'Giftnotruf' });
+      await expect(gift).toContainText('030 19240');
       await gift.click();
       await expect(page.getByRole('dialog', { name: 'Nummer ändern' }).getByLabel('Name', { exact: true })).toHaveValue('Giftnotruf');
       await page.keyboard.press('Escape');
@@ -245,7 +245,7 @@ test.describe('Lokales (Nummern)', () => {
       await expect(row('Samstagspraxis').locator('.ct-status')).toHaveText('geschlossen');
       await expect(row('Kinderarzt').locator('.ct-status')).toHaveText('geschlossen');
       await expect(row('Bereitschaft Muster').locator('.ct-status')).toHaveCount(0);
-      await expect(page.locator('.ct-sos-strip .ct-status')).toHaveCount(0);
+      await expect(page.locator('.ct-group.emergency .ct-status')).toHaveCount(0);
       await row('Samstagspraxis').click();
       const pane = page.locator('.ct-pane');
       await expect(pane.locator('tbody th')).toHaveText(['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']);
@@ -261,7 +261,7 @@ test.describe('Lokales (Nummern)', () => {
       await expect(row.locator('.ct-status')).toHaveText('bis 11:30 offen');
       await expect(page.locator('.ct-pane')).toHaveCount(0);
       const vp = page.viewportSize()!;
-      for (const el of [row, page.locator('.ct-sos-strip')]) {
+      for (const el of [row, page.locator('.ct-group.emergency')]) {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'nichts ragt über den Rand').toBeLessThanOrEqual(vp.width);
       }
@@ -344,11 +344,11 @@ test.describe('Lokales (Nummern)', () => {
       await page.screenshot({ path: 'test-results/nummern-kategorien-ipad.png' });
       await cats.getByRole('button', { name: /Ämter/ }).click();
       await expect(page.locator('.ct-list .ct-row')).toHaveCount(2);
-      await expect(page.locator('.ct-sos-pill', { hasText: 'Polizei' })).toBeVisible(); // Notfall bleibt
+      await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notfall bleibt
       // Rechts nur, was zum Reiter passt: Einträge ohne Details ⇒ Hinweis statt Notruf-Details; Kachel angetippt, dann Reiter gewechselt ⇒ weg
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
       await expect(page.locator('.ct-pane')).toContainText('zeigen hier ihre Details');
-      await page.locator('.ct-sos-pill', { hasText: 'Polizei' }).click();
+      await page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toBeVisible();
       await cats.getByRole('button', { name: /Weitere/ }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0);
@@ -374,7 +374,7 @@ test.describe('Lokales (Nummern)', () => {
       expect(await page.evaluate(() => document.querySelector('.contacts')!.scrollWidth), 'nichts seitlich').toBeLessThanOrEqual(vp.width);
       await page.setViewportSize(IPHONE);
       await expect(cats).toBeVisible();
-      for (const el of [cats, search, page.locator('.ct-sos-strip')]) {
+      for (const el of [cats, search, page.locator('.ct-group.emergency')]) {
         const b = (await el.boundingBox())!;
         expect(b.x + b.width, 'iPhone: nichts ragt über den Rand').toBeLessThanOrEqual(IPHONE.width);
       }
@@ -400,7 +400,7 @@ test.describe('Lokales (Nummern)', () => {
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
       await expect(page.locator('.ct-pane .ct-guide')).toHaveCount(0); // rechts zuerst der erste Eintrag der Liste, nicht der Notruf
-      await page.locator('.ct-sos-pill', { hasText: 'Polizei' }).click();
+      await page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' }).click();
       await expect(page.locator('.ct-pane .ct-guide')).toContainText('Wer ist beteiligt?'); // Notfall-Kachel ⇒ die 5 W
       await page.locator('.ct-row', { hasText: 'Zahnärztin' }).click();
       await expect(page.locator('.ct-pane .ct-num')).toHaveText('030 123 456');

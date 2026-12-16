@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contactPage, matchContact, SEARCH_FROM } from './contactFilter';
+import { emptyWeek } from './contactHours';
 import type { Contact, ContactKind } from './contacts';
 
 let n = 0;
@@ -66,5 +67,30 @@ describe('Wichtige Nummern: Reiter und Suche', () => {
     expect(matchContact(x, 'mittwochs freitags')).toBe(false);
     expect(matchContact(x, '556677')).toBe(true);
     expect(matchContact(x, '  ')).toBe(true);
+  });
+});
+
+describe('Schnellfilter „Jetzt offen“', () => {
+  const week = (a: string, b: string) => emptyWeek().map((d, i) => (i < 5 ? { ...d, slots: [[a, b]] as [string, string][] } : d));
+  const list = [
+    c('emergency', 'Polizei', { phone: '110' }),
+    c('doctor', 'Hausarzt', { openHours: week('08:00', '12:00') }),
+    c('doctor', 'Zahnarzt', { openHours: week('14:00', '18:00') }),
+    c('doctor', 'Bereitschaft'),
+    c('school', 'Kita', { openHours: week('07:00', '16:00') }),
+  ];
+  const tue10 = new Date(2026, 11, 15, 10, 0);
+  it('zählt und zeigt nur, was jetzt offen hat – Notfall bleibt', () => {
+    const p = contactPage(list, 'all', '', tue10, true);
+    expect(p.openNow).toBe(2);
+    expect(p.groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Hausarzt', 'Kita']);
+    expect(p.sos.map((x) => x.name)).toEqual(['Polizei']);
+  });
+  it('aus ⇒ alle; Samstag ⇒ nichts offen', () => {
+    expect(contactPage(list, 'all', '', tue10).groups.flatMap(([, l]) => l)).toHaveLength(4);
+    expect(contactPage(list, 'all', '', new Date(2026, 11, 19, 10), true).groups).toEqual([]);
+  });
+  it('mit Reiter kombinierbar', () => {
+    expect(contactPage(list, 'school', '', tue10, true).groups.flatMap(([, l]) => l.map((x) => x.name))).toEqual(['Kita']);
   });
 });

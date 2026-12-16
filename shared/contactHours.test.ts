@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyWeek, groupWeek, openStatus, parseWeek, statusText, type Week } from './contactHours';
+import { emptyWeek, groupWeek, openStatus, parseWeek, statusText, todayHours, type Week } from './contactHours';
 
 // Freitag, 11.12.2026 (Ortszeit)
 const fri = (h: number, m = 0) => new Date(2026, 11, 11, h, m);
@@ -67,5 +67,19 @@ describe('überschneidende Zeiten', () => {
     expect(parseWeek(w([['08:00', '12:00'], ['11:00', '13:00']]), 'Sprechzeiten')).toMatch(/überschneiden.*Mo/);
     expect(parseWeek(w([['14:00', '18:00'], ['08:00', '14:30']]), 'Sprechzeiten')).toMatch(/überschneiden/);
     expect(typeof parseWeek(w([['08:00', '12:00'], ['12:00', '13:00']]), 'Sprechzeiten')).toBe('object');
+  });
+});
+
+describe('Zeiten von heute (Karte)', () => {
+  const w = emptyWeek();
+  w[1] = { slots: [['08:00', '12:00'], ['15:00', '18:00']], note: 'nur Termin' };
+  w[5] = { slots: [['09:00', '11:00']], note: '' };
+  it('Dienstag: beide Zeiten mit Zusatz', () => {
+    expect(todayHours(w, new Date(2026, 11, 15, 10))).toBe('8:00–12:00 & 15:00–18:00 · nur Termin');
+  });
+  it('Montag ohne Zeiten und Samstag (Wochenende entfällt) ⇒ leer', () => {
+    expect(todayHours(w, new Date(2026, 11, 14, 10))).toBe('');
+    expect(todayHours(w, new Date(2026, 11, 19, 10))).toBe('');
+    expect(todayHours([], new Date(2026, 11, 15, 10))).toBe('');
   });
 });

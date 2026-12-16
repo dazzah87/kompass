@@ -38,17 +38,36 @@ export function SettingsView() {
   const [chosen, setChosen] = useState<Tab | null>(() => {
     const linked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab');
     if (linked) return linked as Tab;
-    try { const t = localStorage.getItem(TAB_KEY); return t ? OLD_TAB[t] ?? (t as Tab) : null; } catch { return null; }
+    try {
+      const t = localStorage.getItem(TAB_KEY);
+      return t ? (OLD_TAB[t] ?? (t as Tab)) : null;
+    } catch {
+      return null;
+    }
   });
   const setTab = (t: Tab) => {
     setChosen(t);
-    try { localStorage.setItem(TAB_KEY, t); } catch { /* privater Modus: dann eben nicht merken */ }
+    try {
+      localStorage.setItem(TAB_KEY, t);
+    } catch {
+      /* privater Modus: dann eben nicht merken */
+    }
   };
   const [presetMember, setPresetMember] = useState<string | null>(null);
-  const [advanced, setAdvanced] = useState(() => { try { return localStorage.getItem(ADV_KEY) === '1'; } catch { return false; } });
+  const [advanced, setAdvanced] = useState(() => {
+    try {
+      return localStorage.getItem(ADV_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const toggleAdvanced = (v: boolean) => {
     setAdvanced(v);
-    try { localStorage.setItem(ADV_KEY, v ? '1' : '0'); } catch { /* privater Modus: nur fuer diese Sitzung */ }
+    try {
+      localStorage.setItem(ADV_KEY, v ? '1' : '0');
+    } catch {
+      /* privater Modus: nur fuer diese Sitzung */
+    }
   };
   // was nur der Verwalter kann, liegt hinter „Erweitert“
   const adminArea = isAdmin && advanced;
@@ -66,13 +85,24 @@ export function SettingsView() {
   const visible = tabs.filter((t) => t.show).sort((a, b) => a.label.localeCompare(b.label, 'de'));
   // ausgeblendeter Reiter (z. B. „Erweitert“ ausgeschaltet) ⇒ wieder der erste
   const tab: Tab = visible.find((t) => t.id === chosen)?.id ?? visible[0]?.id ?? 'display';
-  const createLogin = (memberId: string) => { toggleAdvanced(true); setPresetMember(memberId); setTab('admin'); };
+  const createLogin = (memberId: string) => {
+    toggleAdvanced(true);
+    setPresetMember(memberId);
+    setTab('admin');
+  };
 
   return (
     <div className="settings">
       <nav className="tabs">
         {visible.map(({ id, label, icon: Icon }) => (
-          <button key={id} className={`tab press${tab === id ? ' on' : ''}`} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}><Icon size={20} /> {label}</button>
+          <button
+            key={id}
+            className={`tab press${tab === id ? ' on' : ''}`}
+            onClick={() => setTab(id)}
+            aria-current={tab === id ? 'page' : undefined}
+          >
+            <Icon size={20} /> {label}
+          </button>
         ))}
         {isAdmin && (
           <label className="adv-toggle">
@@ -81,16 +111,35 @@ export function SettingsView() {
         )}
       </nav>
       <div className="pane">
-        <ProblemBanner tab={tab} full={tab === 'display'} onAll={() => setTab('display')}
-          onLook={(t) => { if (t === 'admin') toggleAdvanced(true); setTab(t); }} />
+        <ProblemBanner
+          tab={tab}
+          full={tab === 'display'}
+          onAll={() => setTab('display')}
+          onLook={(t) => {
+            if (t === 'admin') toggleAdvanced(true);
+            setTab(t);
+          }}
+        />
         {tab === 'display' && <DisplaySettings />}
         {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
         {tab === 'account' && <AccountSettings />}
         {tab === 'features' && <FeaturesSettings />}
         {tab === 'calendar' && <CalendarSettings />}
-        {tab === 'chores' && <><ChoresSettings /><RoutineSettings /></>}
+        {tab === 'chores' && (
+          <>
+            <ChoresSettings />
+            <RoutineSettings />
+          </>
+        )}
         {tab === 'kids' && <KidsSettings />}
-        {tab === 'admin' && <><StatusSettings /><UsersSettings presetMember={presetMember} /><TokenSettings /><DataSettings /></>}
+        {tab === 'admin' && (
+          <>
+            <StatusSettings />
+            <UsersSettings presetMember={presetMember} />
+            <TokenSettings />
+            <DataSettings />
+          </>
+        )}
         <VersionInfo />
       </div>
     </div>

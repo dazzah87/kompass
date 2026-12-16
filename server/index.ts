@@ -22,11 +22,13 @@ process.on('uncaughtException', (e) => {
 });
 
 const { initStore, flush } = await import('./store.ts');
+const { stopListening } = await import('./home/listen.ts');
 // Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
 stop = (code) => {
   const saved = flush();
   if (!saved) console.error('Beim Beenden konnte db.json nicht gespeichert werden – Änderungen seit dem letzten Speichern fehlen.');
   closeServer();
+  stopListening();
   process.exit(saved ? code : 1);
 };
 const { setupCode, setupRequired } = await import('./auth.ts');

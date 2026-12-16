@@ -137,6 +137,33 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     const lines = log.mock.calls.map(([l]) => String(l));
     expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen.*\(Suche gestört\)$/.test(l))).toBe(true);
   });
+  it('Server-Protokoll: Suche gerade gestört, obwohl sie vor Kurzem noch ging – steht trotzdem dabei', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ear.text = 'Der Genetiker forscht an Wildkatzen. Wildkatzen leben im Harz, sagt der Genetiker.';
+    await newsFor(info, net(), now); // Suche geht, findet nichts Passendes
+    await newsFor(info, net('/search/'), now + 190_000); // Beitrag läuft weiter, neue Suche scheitert
+    ear.text = DEBT;
+    await newsFor(info, net(), now + 200_000);
+    const lines = log.mock.calls.map(([l]) => String(l));
+    expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen.*\(Suche gestört\)$/.test(l))).toBe(true);
+  });
+  it('zwei Geräte fragen gleichzeitig: die Abrufe laufen nacheinander, kein Thema geht verloren', async () => {
+    let open = () => {};
+    const gate = new Promise<void>((r) => (open = r));
+    const get = vi.fn(async (url: string) => {
+      await gate;
+      return net()(url);
+    });
+    const first = newsFor(info, get, now);
+    await vi.waitFor(() => expect(get).toHaveBeenCalled());
+    ear.text = DEBT;
+    const second = newsFor(info, net(), now + 60_000);
+    open();
+    await first;
+    const res = await second;
+    expect(res.entries.map((x) => x.topic)).toEqual(['Neuverschuldung · Rechnungshof', 'Miami · Regierungschefs · Gipfel']);
+  });
   it('Themenwechsel: neues oben, altes bleibt mit seiner Meldung; Werbung/Musik ⇒ kein Eintrag, nichts „läuft gerade“', async () => {
     await newsFor(info, net(), now);
     ear.text = DEBT;

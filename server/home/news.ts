@@ -19,10 +19,10 @@ const logBy = new Map<string, TopicEntry[]>();
 const hintBy = new Map<string, string>();
 
 /** Suche bei tagesschau: je zwei Stichwörter eine Anfrage (jede mit eigenem 3-min-Speicher), Ergebnisse zusammen;
- *  `failed`: mindestens eine Anfrage ging nicht durch (kein gültiger Stand) – fürs Protokoll, sonst sähe das aus wie „nichts gefunden“ */
+ *  `failed`: mindestens eine Anfrage ging zuletzt schief – fürs Protokoll, sonst sähe das aus wie „nichts gefunden“ */
 async function search(topic: string, get: Fetch, now: number): Promise<{ items: NewsEntry[]; failed: boolean }> {
   const lists = await Promise.all(searchPairs(topic).map((w) => load({ id: 'tagesschau', kind: 'json', url: searchUrl(w) }, get, now)));
-  return { items: lists.flatMap((l) => l.items), failed: lists.some((l) => l.ok === null) };
+  return { items: lists.flatMap((l) => l.items), failed: lists.some((l) => l.failed) };
 }
 
 /** Server-Protokoll zum Nachschärfen (`grep Gehört /var/log/kompass/server.log`): je Thema eine Zeile beim Hören, eine beim
@@ -56,8 +56,20 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
   }
 }
 
+/** je Sender: der laufende Abruf. Fragen Wand-iPad und iPhone gleichzeitig, läuft der zweite erst danach – sonst
+ *  überschreibt einer das Protokoll des anderen (Meldung verschwindet kurz, Thema doppelt im Server-Protokoll) */
+const running = new Map<string, Promise<unknown>>();
+
 /** Protokoll des Senders, mit dem Thema von jetzt fortgeschrieben; `current` = das oberste läuft noch */
-export async function newsFor(s: Station, get: Fetch = fetchText, now = Date.now()): Promise<NewsFeed> {
+export function newsFor(s: Station, get: Fetch = fetchText, now?: number): Promise<NewsFeed> {
+  const run = (running.get(s.id) ?? Promise.resolve()).then(() => update(s, get, now ?? Date.now()));
+  const done = run.catch(() => {});
+  running.set(s.id, done);
+  void done.then(() => running.get(s.id) === done && running.delete(s.id));
+  return run;
+}
+
+async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
   // erst mithören (startet sofort), dann die Schlagzeilen holen (dauert beim Neuladen bis zu 8 s). Spickzettel: Namen und
   // Begriffe aus den Schlagzeilen des letzten Abrufs – die Spracherkennung verhört sie dann seltener
   const ear = hearing(s, now, hintBy.get(s.id) ?? '');
@@ -103,6 +115,7 @@ export const resetNews = () => {
   resetSources();
   logBy.clear();
   hintBy.clear();
+  running.clear();
   told.clear();
   near.clear();
   failedSearch.clear();

@@ -176,3 +176,5 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
 const listener = createListener(resolve('.whisper'), resolve('scripts', 'listen.py'));
 setInterval(() => listener.sweep(Date.now()), 30_000).unref();
 export const hearing = listener.hearing;
+/** beim Beenden des Servers: Mithören sofort stoppen statt auf den nächsten Schreibfehler des Skripts zu warten */
+export const stopListening = listener.stop;

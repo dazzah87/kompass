@@ -122,7 +122,9 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     ear.text = DEBT;
     await newsFor(info, net(), now + 10_000 + 4 * 60_000);
     const lines = info_.mock.calls.map(([l]) => String(l));
-    expect(lines).toContain('[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „G20-Treffen in Miami eröffnet“');
+    expect(lines).toContain(
+      '[home] Gehört mit Meldung: „Miami · Regierungschefs · Gipfel“ → „G20-Treffen in Miami eröffnet“ (Kurztext: Regierungschefs)',
+    );
     expect(lines.some((l) => /^\[home\] Gehört: „.*Wildkatzen/.test(l))).toBe(true);
     expect(lines.some((l) => /^\[home\] Gehört ohne Meldung: „.*Wildkatzen/.test(l))).toBe(true);
     expect(lines.some((l) => l.includes('Suche gestört'))).toBe(false);

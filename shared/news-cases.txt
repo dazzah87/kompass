@@ -1,0 +1,29 @@
+# Echte Fälle aus dem Server-Protokoll von „Kurz gemeldet“ (grep Gehört /var/log/kompass/server.log), geprüft von
+# shared/news-cases.test.ts – jede Änderung am Abgleich muss alle bestehen. Je Zeile „+“ = die Meldung gehört zum
+# Gehörten (muss passen) oder „-“ = gehört nicht dazu (darf nicht passen), dahinter die Protokollzeile unverändert.
+# Neue Fälle aus einem Protokoll einfach anhängen. Beim Prüfen gilt der heutige Stand: Füllwörter fallen aus dem Gehörten
+# heraus, die übrigen Überschriften dieser Datei stehen als „allgemeine Meldungen“ daneben (für die Allerweltswörter), und
+# „Kurztext: …“ (seit 16.12.2026 im Protokoll) sind gehörte Wörter, die nur im Kurztext der Meldung standen.
+
+# 16.12.2026 vormittags
+# nicht nachprüfbar (Treffer kam über den Kurztext, Protokoll von vor dem 16.12. 18 Uhr nennt ihn nicht):
+# 2026-12-16 10:40:21 [home] Gehört mit Meldung: „Vergesellschaftung · Wohnungskonzern · Gesetz“ → „Dobrindt will Vergesellschaftungen per Gesetz erschweren“
++ 2026-12-16 10:43:33 [home] Gehört mit Meldung: „Medienstaatsverträge · Senderanstalten · Sachsen-Anhalt“ → „Sachsen-Anhalt: Worum es beim AfD-Antrag zu Medien geht“
+- 2026-12-16 10:41:47 [home] Gehört ohne Meldung: „Grad · Berlin-Atlashof · Temperaturen“ (am nächsten: „Wolken, Temperaturen, Wind und Aussichten“, 1 Stichwort)
+- 2026-12-16 10:44:22 [home] Gehört ohne Meldung: „Verfassungsklage · Mietprobleme · Bundesgesetz“ (am nächsten: „Bundesgerichtshof: Teilerfolg für Bund im Corona-Maskenstreit“, 1 Stichwort)
+# Reportage über Gesundheit und Cyberangriffe: Allerweltswörter führten zu fremden Meldungen
+- 2026-12-16 11:09:56 [home] Gehört mit Meldung: „Patientendaten · Infrastruktur · Vorschriften · Institution · Blutbänke · Angriffe · Cyberangriffe · Sicherheit“ → „Raketenbeschuss durch Russland: Angriffe auf Kiew mit mehreren Toten“
+- 2026-12-16 11:12:46 [home] Gehört mit Meldung: „Gesundheits-Sicherheitsgesetz · Situationen · Wahrnehmung · Deutschland · Vorstellungen · Ländern · Beziehung · Resilienzfaktoren“ → „NATO-Länder kaufen "Patriot"-Raketen für 2,4 Milliarden Euro“
+- 2026-12-16 11:13:27 [home] Gehört mit Meldung: „Länder · Zweigetzfall · Dingen · Ausmaß · Nachbarschaft · Vorstellungen · Gesetze · Arbeit“ → „Dobrindt will Vergesellschaftungen per Gesetz erschweren“
+- 2026-12-16 11:17:28 [home] Gehört mit Meldung: „Sieg · Handball-Europameisterschaft · Ausrufezeichen · Krömer · Vorstandsvorsitzender · Wunsch · Willen“ → „Siegmunds erste Regierungserklärung: Viel Botschaft, wenig Konkretes“
++ 2026-12-16 11:20:31 [home] Gehört mit Meldung: „Schwesig · Heil · ARD-Hauptstadtstudio · SPD-Doppelspitze · Arbeitsminister · Präsidentin“ → „Schwesig will Heil als Co-Vorsitzenden vorschlagen“
+
+# 16.12.2026 nachmittags
+# nicht nachprüfbar (Treffer kam über den Kurztext, Protokoll von vor dem 16.12. 18 Uhr nennt ihn nicht):
+# 2026-12-16 16:45:01 [home] Gehört mit Meldung: „Kraftfahrtbundesamtes · Autofahrerinnen · Führerschein · Autofahrer“ → „Ab heute gilt der digitale Führerschein“
+- 2026-12-16 16:49:38 [home] Gehört mit Meldung: „BSW · Firmeninsolvenzen · AfD-Fraktionchef · Landesregierung · Rekorddoppelhaushalt · Haushaltspolitik · Schwerpunkte · SPD-Fraktionsvorsitzender“ → „Landtag stimmt für Antrag zur Kündigung von Medienstaatsverträgen“
++ 2026-12-16 17:22:18 [home] Gehört mit Meldung: „Heil · Mecklenburg-Vorpommerensministerpräsidentin · SPD-Doppelspitze · Arbeitsminister · Maschinenbauindustrie · Pharmaprodukte · Freihandelszonen · Handelsbarrieren“ → „Neue SPD-Führung: Schwesig für Doppelspitze mit Heil“
++ 2026-12-16 17:23:29 [home] Gehört ohne Meldung: „Medienstaatsverträge · Sachsen-Anhalt · Verträge · Dezember · Landtag-Fraktion · Magdeburg · Wahlversprechen · Alternative“ (am nächsten: „Sachsen-Anhalt: Landtagsmehrheit unterstützt AfD-Antrag zur Kündigung von Medienstaatsverträgen“, 5 Stichworte)
++ 2026-12-16 17:28:01 [home] Gehört mit Meldung: „SPD · Infratestima · Hubertus · Schwesig“ → „Schwesig will Heil als Co-Vorsitzenden vorschlagen“
+- 2026-12-16 17:30:17 [home] Gehört mit Meldung: „Koalitionsverhandlungen · Mecklenburg-Vorpammern · Koalitionsausschuss · Gespräche“ → „Rot-Grün-Rot in Berlin: SPD streitet über künftige Koalition“
+- 2026-12-16 17:30:31 [home] Gehört ohne Meldung: „Kurzaufblitzen · Gesellschaft · Genossinnen · Parteitag · Bundes-Tag-Abgeordnete · Arbeitsminister“ (am nächsten: „Kritik aus Berlin am Anti-Vergesellschaftungs-Gesetz der Bundesregierung“, 2 Stichworte)

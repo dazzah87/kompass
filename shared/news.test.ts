@@ -153,7 +153,10 @@ describe('Kurz gemeldet: Suche und Protokoll', () => {
   });
   it('beste knapp verfehlte Meldung mit Treffern', () => {
     const katze = e('Wildkatzen kehren zurück', 'Im Wald leben wieder mehr Tiere.');
-    expect(nearest('Wildkatzen · Haushalt', [], [katze], now)).toEqual({ title: katze.title, points: 2, hits: 1 });
+    expect(nearest('Wildkatzen · Haushalt', [], [katze], now)).toEqual({ title: katze.title, hits: 1, inText: [] });
+    // gehörte Wörter, die nur im Kurztext stehen, nennt das Protokoll (für shared/news-cases.txt)
+    const wald = e('Wildkatzen kehren zurück', 'Im Harz leben wieder mehr Tiere.');
+    expect(nearest('Wildkatzen · Harz · Haushalt', [], [wald], now)).toEqual({ title: wald.title, hits: 2, inText: ['Harz'] });
     expect(nearest('Brücke · Haushalt', [], [katze], now)).toBeNull();
   });
 });

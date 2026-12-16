@@ -4,7 +4,7 @@
 // Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
 // Ein Thema ohne Treffer wird weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag – und fällt nach 3 min heraus.
 // Hört Kompass nicht mit (nicht eingerichtet, gestört), kommt nichts Neues dazu; die Karte zeigt den Grund (`ear`).
-import { matchTopic, nearest, newsKey, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
+import { inText, matchTopic, nearest, newsKey, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';
 import type { Station } from '../../shared/home.ts';
 import { dropUnmatched, heardTopic, keywords, logHeard } from '../../shared/heard.ts';
 import { hearing } from './listen.ts';
@@ -31,6 +31,8 @@ const told = new Map<string, 'open' | 'hit'>();
 const near = new Map<string, string>();
 /** Themen, bei denen die letzte Suche gestört war */
 const failedSearch = new Set<string>();
+/** „Kurztext: …“ – gehörte Wörter, die nur im Kurztext stehen (der Kurztext selbst kommt nicht ins Protokoll) */
+const textNote = (words: string[], open: string, close: string) => (words.length ? `${open}Kurztext: ${words.join(', ')}${close}` : '');
 const tag = (e: TopicEntry) => e.at; // die Stichwörter wachsen, solange der Beitrag läuft
 function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
   const kept = new Set(after.map(tag));
@@ -48,7 +50,7 @@ function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
     if (e.items.length && told.get(k) !== 'hit') {
       told.set(k, 'hit');
       near.delete(k);
-      console.log(`[home] Gehört mit Meldung: „${e.topic}“ → „${e.items[0]!.title}“`);
+      console.log(`[home] Gehört mit Meldung: „${e.topic}“ → „${e.items[0]!.title}“${textNote(inText(e.topic, e.items[0]!), ' (', ')')}`);
     } else if (!e.items.length && !told.has(k)) {
       told.set(k, 'open');
       console.log(`[home] Gehört: „${e.topic}“`);
@@ -95,7 +97,7 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
     items.forEach((n) => taken.add(newsKey(n)));
     fresh.set(e, items);
     const n = items.length ? null : nearest(e.topic, hits, others, now);
-    if (n) near.set(tag(e), ` (am nächsten: „${n.title}“, ${n.hits} Stichwort${n.hits === 1 ? '' : 'e'})`);
+    if (n) near.set(tag(e), ` (am nächsten: „${n.title}“, ${n.hits} Stichwort${n.hits === 1 ? '' : 'e'}${textNote(n.inText, '; ', '')})`);
   });
   const at = new Date(now).toISOString();
   log = log.map((e) => {

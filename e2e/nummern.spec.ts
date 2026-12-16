@@ -288,6 +288,18 @@ test.describe('Lokales (Nummern)', () => {
       const openChip = page.getByRole('group', { name: 'Kategorien' }).getByRole('button', { name: /Jetzt offen/ });
       await openChip.click();
       await expect(openChip).toHaveAttribute('aria-pressed', 'true');
+      // als Schalter, nicht als zweiter Reiter: Haken statt Punkt, grüner Rand, nicht voll gefüllt wie „Alle“
+      await expect(openChip.locator('svg.lucide-check')).toHaveCount(1);
+      await expect(openChip.locator('.ct-dot')).toHaveCount(0);
+      const [chipBg, allBg] = await Promise.all([
+        openChip.evaluate((el) => getComputedStyle(el).backgroundColor),
+        page
+          .getByRole('group', { name: 'Kategorien' })
+          .getByRole('button', { name: /^Alle/ })
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      ]);
+      expect(chipBg, 'nur leicht getönt').not.toBe(allBg);
+      expect(await openChip.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset');
       await expect(row).toBeVisible();
       await expect(page.locator('.ct-list .ct-row', { hasText: 'Hausarztpraxis' })).toHaveCount(0);
       await expect(page.locator('.ct-group.emergency .ct-row', { hasText: 'Polizei' })).toBeVisible(); // Notrufe bleiben bei „Jetzt offen“

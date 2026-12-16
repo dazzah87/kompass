@@ -1,12 +1,12 @@
 // Schnellfilter „Jetzt offen“ und Reiter je Kategorie (mit Anzahl) über Liste und Details, kurz beschriftet;
 // die Suche (ab SEARCH_FROM Einträgen) steht oben in der Liste.
-import { Search, X } from 'lucide-react';
+import { Check, Search, X } from 'lucide-react';
 import { CONTACT_LABEL } from '../../../shared/contacts';
 import { KIND_GLYPH } from '../../../shared/contactGlyph';
 import { GlyphIcon } from './Glyph';
 import { CONTACT_SHORT, type ContactCat, type ContactPage } from '../../../shared/contactFilter';
 
-/** Vorne der Schnellfilter „Jetzt offen“ (grüner Punkt, mit Anzahl); er lässt sich mit den Reitern kombinieren */
+/** Vorne der Schnellfilter „Jetzt offen“ als Schalter (Umriss, grüner Punkt; an: Haken), mit Anzahl; er lässt sich mit den Reitern kombinieren */
 export function ContactCats({
   page,
   onCat,
@@ -40,7 +40,8 @@ export function ContactCats({
         aria-pressed={onlyOpen}
         onClick={() => onOnlyOpen(!onlyOpen)}
       >
-        <span className="ct-dot" aria-hidden /> Jetzt offen <span className="ct-count">{page.openNow}</span>
+        {onlyOpen ? <Check size={16} strokeWidth={3} aria-hidden /> : <span className="ct-dot" aria-hidden />} Jetzt offen{' '}
+        <span className="ct-count">{page.openNow}</span>
       </button>
       <span className="ct-cats-sep" aria-hidden />
       {chip('all', 'Alle', page.total)}

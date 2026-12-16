@@ -5,7 +5,10 @@ import type { Settings } from '../../shared/settings';
 import type { CalView } from '../../shared/types';
 import type { View } from '../ctx';
 
-export interface CalState { anchor: Date; mode: CalView | null }
+export interface CalState {
+  anchor: Date;
+  mode: CalView | null;
+}
 
 export function homeCal(cur: CalState, now: Date, keepView: boolean): CalState {
   return { anchor: now, mode: keepView ? cur.mode : null };
@@ -14,5 +17,14 @@ export function homeCal(cur: CalState, now: Date, keepView: boolean): CalState {
 /** Bereich abgeschaltet (Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender – samt passendem Titel */
 export function viewOff(view: View, f: Settings['features'] | undefined): boolean {
   if (!f) return false;
-  return (view === 'school' && !f.school) || (view === 'vacation' && !f.vacation) || (view === 'contacts' && !f.contacts);
+  // alle abschaltbaren Bereiche: sonst stünde z. B. „Musik“ über dem Kalender (MainBody zeigt dann den Kalender)
+  const off: Partial<Record<View, boolean>> = {
+    school: !f.school,
+    chores: !f.chores,
+    lists: !f.lists,
+    vacation: !f.vacation,
+    contacts: !f.contacts,
+    home: !f.home,
+  };
+  return !!off[view];
 }

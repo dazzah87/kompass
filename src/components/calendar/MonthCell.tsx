@@ -13,12 +13,27 @@ const MORE_H = 16;
 
 /** Ein Tag im Monats-/2-Wochen-Raster: kompakte Eintraege (Zeit klein, Titel bis 2 Zeilen), so viele wie passen, sonst „+N“.
  *  `lines` (Monat am iPhone): nur Farbbalken je Termin – Titel wären dort unlesbar klein; Tippen öffnet den Tag. */
-export function MonthCell({ label, dayName, events, className, onOpenDay, bars = 0, style, week, lines = false, clashes }: {
-  label: string; events: CalendarEvent[]; className: string; onOpenDay: () => void;
+export function MonthCell({
+  label,
+  dayName,
+  events,
+  className,
+  onOpenDay,
+  bars = 0,
+  style,
+  week,
+  lines = false,
+  clashes,
+}: {
+  label: string;
+  events: CalendarEvent[];
+  className: string;
+  onOpenDay: () => void;
   /** Ganzer Tag für VoiceOver, z. B. „Montag, 7. Dezember“ */
   dayName: string;
   /** Platz fuer so viele Balken mehrtaegiger Termine (liegen ueber den Kacheln, siehe MonthGrid) */
-  bars?: number; style?: CSSProperties;
+  bars?: number;
+  style?: CSSProperties;
   /** Kalenderwoche (nur im Montag jeder Zeile, wenn eingeschaltet) */
   week?: string;
   lines?: boolean;
@@ -33,18 +48,27 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
   const [dense, setDense] = useState(false);
 
   // Neue Termine oder neue Groesse -> erneut messen (wieder mit normaler Größe beginnen)
-  useLayoutEffect(() => { setShown(null); setDense(false); }, [events, bars]);
+  useLayoutEffect(() => {
+    setShown(null);
+    setDense(false);
+  }, [events, bars]);
   useLayoutEffect(() => {
     const el = cell.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => { setShown(null); setDense(false); });
+    const ro = new ResizeObserver(() => {
+      setShown(null);
+      setDense(false);
+    });
     ro.observe(el);
     // Schrift (Nunito) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
     // (kein ResizeObserver-Signal) – sonst bleibt ein falsches „+N“ bzw. ein abgeschnittener Termin stehen
     const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
     const remeasure = () => setShown(null);
     fonts?.addEventListener?.('loadingdone', remeasure);
-    return () => { ro.disconnect(); fonts?.removeEventListener?.('loadingdone', remeasure); };
+    return () => {
+      ro.disconnect();
+      fonts?.removeEventListener?.('loadingdone', remeasure);
+    };
   }, []);
   // Messen, solange alle sichtbar sind (vor dem Zeichnen -> kein Flackern)
   useLayoutEffect(() => {
@@ -55,9 +79,13 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
     const box = el.getBoundingClientRect();
     const k = box.height > 0 ? el.offsetHeight / box.height : 1;
     const bottoms = [...el.querySelectorAll<HTMLElement>('.mchip')].map((c) => (c.getBoundingClientRect().bottom - box.top) * k);
-    // „+N“ steht neben der Tageszahl (kostet keine Zeile); nur am iPhone (Farbbalken) unten und braucht dort Platz
-    const fit = fitCount(bottoms, el.clientHeight - 4, lines ? MORE_H : 0);
-    if (fit < bottoms.length && !dense && !lines) { setDense(true); return; } // eng neu messen
+    // „+N weitere“ steht als letzte Zeile unten (gut zu sehen, Antippen öffnet den Tag) und braucht dort Platz;
+    // passt unter die Balken gar kein Eintrag, steht es neben der Tageszahl („.top“)
+    const fit = fitCount(bottoms, el.clientHeight - 4, MORE_H);
+    if (fit < bottoms.length && !dense && !lines) {
+      setDense(true);
+      return;
+    } // eng neu messen
     setShown(fit);
   }, [shown, dense, lines]);
   const visible = shown === null ? events : events.slice(0, shown);
@@ -66,24 +94,59 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
     // Kachel selbst ist nur für Finger antippbar (öffnet den Tag); für VoiceOver und Tastatur ist das die Tageszahl.
     // Vorher war die ganze Kachel ein Knopf mit Knöpfen darin – VoiceOver kam an die Termine kaum heran.
     <div ref={cell} className={`${className}${dense ? ' dense' : ''}`} style={style} onClick={onOpenDay}>
-      <button className="d mday" aria-label={`${dayName}, Tag öffnen`} onClick={(x) => { x.stopPropagation(); onOpenDay(); }}>{label}</button>
-      {week && <span className="mkw" aria-label={`Kalenderwoche ${week}`}><span className="mkw-l">KW </span>{week}</span>}
+      <button
+        className="d mday"
+        aria-label={`${dayName}, Tag öffnen`}
+        onClick={(x) => {
+          x.stopPropagation();
+          onOpenDay();
+        }}
+      >
+        {label}
+      </button>
+      {week && (
+        <span className="mkw" aria-label={`Kalenderwoche ${week}`}>
+          <span className="mkw-l">KW </span>
+          {week}
+        </span>
+      )}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
-      {lines && visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
-      {lines && events.length > 0 && <span className="sr-only">{events.map((e) => (e.allDay ? e.title : `${fmt(new Date(e.start), 'HH:mm')} ${e.title}`)).join(', ')}</span>}
-      {!lines && visible.map((e) => (
-        <button key={e.id} className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`} style={cssVars({ '--c': eventColor(members, e) })} onClick={(x) => { x.stopPropagation(); openEvent(e); }}>
-          <span className="mwhen">
-            {clashes?.has(e.id) && <ClashMark size={12} />}
-            {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
-            {/* Koffer bei der Uhrzeit statt im Titel: in schmalen Kacheln bliebe sonst nur „💼 …“ */}
-            <BizMark e={e} size={12} />
-            <Badges e={e} members={members} size={14} max={2} inline />
-          </span>
-          <span className="mtt"><Title text={e.title} /></span>
-        </button>
-      ))}
-      {visible.length < events.length && <span className={`mmore${lines ? '' : ' top'}`}>+{events.length - visible.length}</span>}
+      {lines &&
+        visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
+      {lines && events.length > 0 && (
+        <span className="sr-only">
+          {events.map((e) => (e.allDay ? e.title : `${fmt(new Date(e.start), 'HH:mm')} ${e.title}`)).join(', ')}
+        </span>
+      )}
+      {!lines &&
+        visible.map((e) => (
+          <button
+            key={e.id}
+            className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`}
+            style={cssVars({ '--c': eventColor(members, e) })}
+            onClick={(x) => {
+              x.stopPropagation();
+              openEvent(e);
+            }}
+          >
+            <span className="mwhen">
+              {clashes?.has(e.id) && <ClashMark size={12} />}
+              {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
+              {/* Koffer bei der Uhrzeit statt im Titel: in schmalen Kacheln bliebe sonst nur „💼 …“ */}
+              <BizMark e={e} size={12} />
+              <Badges e={e} members={members} size={14} max={2} inline />
+            </span>
+            <span className="mtt">
+              <Title text={e.title} />
+            </span>
+          </button>
+        ))}
+      {visible.length < events.length && (
+        <span className={`mmore${!lines && visible.length === 0 ? ' top' : ''}`}>
+          +{events.length - visible.length}
+          {lines ? '' : ' weitere'}
+        </span>
+      )}
     </div>
   );
 }
@@ -92,5 +155,13 @@ export function MonthCell({ label, dayName, events, className, onOpenDay, bars =
 function Title({ text }: { text: string }) {
   const parts = splitSymbol(text);
   if (!parts) return <>{text}</>;
-  return <><span className="sym">{parts[0]}{'\u00A0'}</span>{parts[1]}</>;
+  return (
+    <>
+      <span className="sym">
+        {parts[0]}
+        {'\u00A0'}
+      </span>
+      {parts[1]}
+    </>
+  );
 }

@@ -63,7 +63,7 @@ test('Woche: vergangener Termin über einem früheren ist ganz grau – auch die
   expect(time).toBe(title);
 });
 
-test('Monat: unter vielen Balken steht „+N“ ganz sichtbar neben der Tageszahl', async ({ page }) => {
+test('Monat: unter vielen Balken steht „+N weitere“ ganz sichtbar neben der Tageszahl', async ({ page }) => {
   const mon = day(-((new Date().getDay() + 6) % 7)); // Montag dieser Woche: immer im Monat zu sehen
   const end = new Date(mon);
   end.setDate(end.getDate() + 7);
@@ -77,13 +77,15 @@ test('Monat: unter vielen Balken steht „+N“ ganz sichtbar neben der Tageszah
   }
   await page.goto('/#/calendar');
   await chooseView(page, 'Monat');
-  const more = page.locator('.mmore.top').first();
+  const more = page.locator('.mmore').first();
   await expect(more).toBeVisible();
+  await expect(more).toHaveText(/^\+\d+ weitere$/);
   const [m, cell, d] = await more.evaluate((el) =>
     [el, el.parentElement!, el.parentElement!.querySelector('.d')!].map((x) => x.getBoundingClientRect()),
   );
-  expect(m!.bottom).toBeLessThanOrEqual(cell!.bottom);
-  expect(Math.abs(m!.top + m!.height / 2 - (d!.top + d!.height / 2))).toBeLessThan(3); // auf Höhe der Tageszahl
+  expect(m!.bottom).toBeLessThanOrEqual(cell!.bottom); // ganz in der Kachel
+  expect(m!.right).toBeLessThanOrEqual(cell!.right);
+  expect(Math.abs(m!.top + m!.height / 2 - (d!.top + d!.height / 2))).toBeLessThan(3); // kein Eintrag passt: auf Höhe der Tageszahl
 });
 
 test('Monat: Symbol vorn hängt am Titel, das Wort darf trotzdem trennen (kein „Wochenein / kauf“)', async ({ page }) => {
@@ -156,17 +158,35 @@ test('iPhone-Liste: mit Fotos stehen alle Namen und der Ort auf einer Linie', as
   }
 });
 
-test('Monat: in voller Kachel steht „+N“ neben der Tageszahl, die Zeile darunter bekommt ein Eintrag', async ({ page }) => {
+test('Monat: in voller Kachel steht „+N weitere“ als letzte Zeile, Titel einzeilig mit „…“ ohne Trennung', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/calendar');
   await chooseView(page, 'Monat');
   const cell = page.locator('.mcell.today'); // setup.ts: zwölf Termine heute
   const more = cell.locator('.mmore');
-  await expect(more).toHaveClass(/\btop\b/);
-  const [m, d] = await Promise.all([more.boundingBox(), cell.locator('.d').boundingBox()]);
-  expect(Math.abs(m!.y + m!.height / 2 - (d!.y + d!.height / 2))).toBeLessThan(3);
-  // Kein Platz mehr für „+N“ unten nötig: der letzte Eintrag reicht bis knapp an den unteren Rand
-  const box = (await cell.boundingBox())!;
-  const last = (await cell.locator('.mchip').last().boundingBox())!;
-  expect(box.y + box.height - (last.y + last.height)).toBeLessThan(24);
+  await expect(more).toHaveText(/^\+\d+ weitere$/);
+  const [m, box, last] = await Promise.all([more.boundingBox(), cell.boundingBox(), cell.locator('.mchip').last().boundingBox()]);
+  expect(m!.y, 'unter dem letzten Eintrag').toBeGreaterThanOrEqual(last!.y + last!.height - 1);
+  expect(m!.y + m!.height, 'ganz in der Kachel').toBeLessThanOrEqual(box!.y + box!.height);
+  // Titel: eine Zeile, „…“ statt Silbentrennung
+  const tt = cell.locator('.mchip .mtt').first();
+  expect(await tt.evaluate((el) => [getComputedStyle(el).whiteSpace, getComputedStyle(el).textOverflow])).toEqual(['nowrap', 'ellipsis']);
+});
+
+test('iPhone-Liste: weiche Kante beim Scrollen beginnt erst unter der klebenden Tagesüberschrift', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
+  await page.goto('/#/calendar');
+  const head = page.locator('.ag-head.today');
+  await expect(head).toBeVisible();
+  const [offset, h] = await Promise.all([
+    page.locator('.agenda').evaluate((el) => {
+      const probe = el.appendChild(document.createElement('div')); // calc(…) in --sh-o in Pixel umrechnen
+      probe.style.height = 'var(--sh-o)';
+      const px = probe.getBoundingClientRect().height;
+      probe.remove();
+      return px;
+    }),
+    head.evaluate((el) => el.getBoundingClientRect().height),
+  ]);
+  expect(Math.abs(offset - h), 'Kante = Höhe der Überschrift (sonst ist „Heute …“ verblasst)').toBeLessThan(2);
 });

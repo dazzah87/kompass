@@ -24,9 +24,17 @@ describe('viewOff', () => {
     expect(viewOff('school', f)).toBe(true);
     expect(viewOff('vacation', f)).toBe(true);
   });
+  it('auch Musik, Aufgaben und Listen (sonst Titel „Musik“ über dem Kalender)', () => {
+    const g = { ...DEFAULT_SETTINGS.features, home: false, chores: false, lists: false };
+    expect(viewOff('home', g)).toBe(true);
+    expect(viewOff('chores', g)).toBe(true);
+    expect(viewOff('lists', g)).toBe(true);
+    expect(viewOff('calendar', g)).toBe(false);
+    expect(viewOff('settings', g)).toBe(false);
+  });
   it('eingeschaltet, fest vorhanden oder Einstellungen noch nicht geladen ⇒ bleiben', () => {
     expect(viewOff('contacts', f)).toBe(false);
-    expect(viewOff('chores', f)).toBe(false);
+    expect(viewOff('chores', { ...f, chores: true })).toBe(false);
     expect(viewOff('vacation', undefined)).toBe(false);
   });
 });

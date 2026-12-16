@@ -136,11 +136,13 @@
 /* Uhrzeit leichter und enger als der Titel – sonst wirkt jeder Eintrag wie zwei gleich schwere Zeilen (vor 0.5 war sie 10 px) */
 .mchip .mt { flex: none; font-size: var(--fs-xs); line-height: 1; font-weight: var(--fw-medium); color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent); font-variant-numeric: tabular-nums; }
 /* Titel darf zwei Zeilen haben, dann „…“ */
-.mchip .mtt { color: var(--ev-title); min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+/* Titel einzeilig mit „…“, ohne Silbentrennung – überall gleich (kein „Wo-chenein-…“ neben „Bäcker…“); schmale Kacheln: zwei Zeilen (unten) */
+.mchip .mtt { color: var(--ev-title); min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* „1. Weihnac…“ statt „1.…“ */
 .month.two-weeks { grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .month.two-weeks .mcell { padding: var(--space-sm); gap: var(--space-xs); }
 .month.two-weeks .d { font-size: var(--fs-md); min-width: auto; padding: 0 var(--space-sm); }
 .month.two-weeks .mchip { font-size: var(--fs-sm); padding: var(--space-xs) var(--space-sm); }
+.month.two-weeks .mchip .mtt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: break-word; } /* 2 Wochen: hohe Kacheln, zwei Zeilen ohne Trennung */
 /* Mehrtaegige Termine: Balken ueber den Kacheln einer Woche (--bar = Hoehe + Abstand, --dlab = Hoehe der Tageszahl) */
 /* --dlab = Innenabstand + Tageszahl (28px) + Abstand */
 .month { --bar: 21px; --dlab: 38px; }
@@ -159,9 +161,10 @@
 .mchip.mline { height: 6px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: color-mix(in oklab, var(--c) 70%, var(--cs)); }
 .month:has(.mline) .mcell { gap: var(--space-xs); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.mmore { flex: none; font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-bold); padding-left: var(--space-xs); line-height: 16px; }
-/* Kein Termin passt unter die Balken: „+N“ neben die Tageszahl statt unten abgeschnitten */
-.mmore.top { position: absolute; top: var(--space-sm); left: 40px; line-height: 28px; padding-left: 0; }
+/* Kein Termin passt unter die Balken: „+N weitere“ neben die Tageszahl statt unten abgeschnitten */
+.mmore.top { position: absolute; top: var(--space-sm); left: 40px; right: var(--space-sm); line-height: 28px; padding-left: 0; }
+.mcell:has(.mmore.top) .mkw { display: none; } /* sonst stößt es an „KW 51“ */
+.mmore { flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-bold); padding-left: var(--space-xs); line-height: 16px; }
 
 /* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
 .cal-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -170,6 +173,8 @@
 .agenda { flex: 1; min-height: 0; --bleed: var(--space-sm); width: calc(100% + 2 * var(--bleed)); max-width: calc(820px + 2 * var(--bleed));
   margin: 0 calc(-1 * var(--bleed)); align-self: center; padding: 0 var(--bleed) var(--fab-room); overflow-x: hidden; }
 .ag-head { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-lg) var(--space-xs) var(--space-sm); font-size: var(--fs-lg); position: sticky; top: 0; background: var(--app); z-index: 1; }
+/* Weiche Kante beim Weiterscrollen erst unter der klebenden Tagesüberschrift (Höhe: Innenabstand + 40-px-Plus), sonst ist „Heute …“ kaum lesbar */
+.agenda.sh-area { --sh-o: calc(var(--space-lg) + var(--space-sm) + 40px); }
 .ag-head span { color: var(--muted); font-weight: var(--fw-semibold); }
 .ag-head.today b { color: var(--accent); }
 .ag-head .add { margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius-pill); }
@@ -207,8 +212,7 @@
 @container (max-width: 80px) { .mkw-l { display: none; } }
 @container (max-width: 125px) {
   .mchip { flex-direction: column; align-items: stretch; gap: 0; }
-  .mchip .mtt { hyphens: manual; -webkit-hyphens: manual; } /* „Yoga…“ statt „Yog-…“ */
-  .mcell:has(.mmore.top) .mkw-l { display: none; } /* „+N“ neben der Tageszahl: nur „51“ statt „KW 51“, sonst stoßen sie zusammen */
+  .mchip .mtt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: break-word; } /* Uhrzeit über dem Titel: zwei Zeilen, ohne Trennung („Yoga…“ statt „Yog-…“) */
 }
 .mchip .mtt .sym { white-space: nowrap; }
 .mchip .mwhen .biz-mark { margin-right: 0; }
@@ -290,7 +294,7 @@
 .crowd-item .tm { font-variant-numeric: tabular-nums; font-weight: var(--fw-bold); color: var(--muted); }
 /* Volle Kachel im Monat: Titel einzeilig und enger, damit mehr Termine passen, bevor „+N“ kommt */
 .mcell.dense .mchip { padding-block: 0; }
-.mcell.dense .mchip .mtt { -webkit-line-clamp: 1; line-clamp: 1; hyphens: manual; -webkit-hyphens: manual; } /* einzeilig: „Hausaufgaben…“ statt „Hausauf-…“ */
+.mcell.dense .mchip .mtt { display: block; white-space: nowrap; } /* einzeilig, auch in schmalen Kacheln */
 /* Dienstlich: Koffer/Besteck vor dem Titel; Dienstreise-Balken zusätzlich schräg gestreift in der Personenfarbe (Pseudo-Element mit Deckkraft statt color-mix: Safari 16.0) */
 .biz-mark { display: inline-block; vertical-align: -0.12em; margin-right: 0.3em; flex: none; }
 .adbar.trip, .mbar.trip { position: relative; isolation: isolate; }

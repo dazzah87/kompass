@@ -7,6 +7,11 @@ Grundsätze der Optik in `DESIGN.md`.
 
 ## Vorgehen
 
+**Claude-Anweisungen aufgeteilt, Start-Hook für Cloud-Sitzungen** (16.12.2026)
+`CLAUDE.md` enthält nur noch, was jede Aufgabe braucht. Regeln für Server, Oberfläche und Browser-Tests stehen in `.claude/rules/` und laden nur, wenn Claude passende Dateien liest oder ändert. Der PR-Ablauf ist der Skill `/ship` (`.claude/skills/ship/SKILL.md`). Cloud-Sitzungen installieren die Pakete beim Start selbst (`.claude/hooks/session-start.sh`, mit `npm ci`, damit `package-lock.json` unverändert bleibt).
+*Warum:* weniger Tokens je Sitzung, wichtige Regeln gehen in einer langen Datei nicht unter, und `npm run check` läuft in jeder neuen Sitzung sofort.
+*Folge:* `server/docs.test.ts` prüft auch die Pfade und Befehle in `.claude/rules/` und im Skill. Lokal (Mac) tut der Hook nichts.
+
 **Phase bis Beta** (14.12.2026)
 Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt. Danach beginnt V0.1 in einem neuen Repository.
 *Warum:* Funktionen und Design sollen sich frei ändern dürfen. Der Neubau startet sauber statt mit gewachsenem Ballast.

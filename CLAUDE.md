@@ -46,10 +46,8 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.
-2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: e2e-Test; Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante.
-3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`.
-   **Gewollt geänderte Optik:** nie direkt auf `main`. Zweig `claude/<thema>` pushen ⇒ PR öffnen ⇒ alle neun Prüfungen grün (auch `e2e (1)`–`(4)` und `e2e (Safari 1)`/`(2)`, laufen nur im PR und auf `main`) ⇒ über den PR übernehmen (`gh api -X PUT repos/dazzah87/kompass/pulls/<nr>/merge -f merge_method=squash`, GitHub führt mit dem neuesten `main` zusammen – kein Neu-Angleichen nötig), Zweig löschen. Kein Bildvergleich nötig (freiwillig, nicht in den Prüfungen). Details: `docs/TESTING.md`.
-   **Dependabot-PRs:** Minor/Patch grün ⇒ ohne Rückfrage übernehmen; Major erst lesen (Änderungshinweise, betroffener Code), dann übernehmen oder begründet schließen (`docs/TESTING.md`).
+2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: e2e-Test.
+3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`. **Gewollt geänderte Optik** nie direkt auf `main`: über Zweig + PR mit Skill **`/ship`** (dort auch Dependabot-PRs).
 4. Bericht: was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · ggf. Update-Befehl.
 
 ## Sparsam arbeiten (Tokens)
@@ -59,23 +57,19 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 - Ausgaben kürzen: `npm run check > log; status=$?` und nur bei Fehler `tail` lesen.
 
 ## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
-- **Server** (Speichern, Sicherung, Login/PIN, Routen): `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
-- **UI**: bei neuer oder umgebauter Ansicht `design:design-critique` bzw. `/impeccable` (Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `docs/PRODUKT.md` geht vor; Design-Hook bewusst nicht eingerichtet), bei Farben/Schrift/Tippflächen `design:accessibility-review`. `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten. Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen – Ziel: Safari ab iPadOS 16, Neueres nur abgefangen (`docs/PRODUKT.md`).
-- **Größeres**: `feature-dev` + `feature-dev:code-reviewer`; PRs mit Server-Änderung: `pr-review-toolkit:silent-failure-hunter` bei `try`/`catch` und Rückfallwerten. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann (Projekt-Skills aus mattpocock/skills, MIT), `product-management` für Specs/Roadmap (Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`).
-- **Sicherheit**: `/claude-security` vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
-- **Browser**: Playwright-MCP (`browser_*`) für schnelles Ansehen in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.
+- Server- und UI-Plugins stehen in `.claude/rules/server.md` und `.claude/rules/ui.md` – sie laden automatisch, sobald Claude passende Dateien liest oder ändert. Browser-Tests: `.claude/rules/e2e.md`.
+- **Größeres**: `feature-dev` + `feature-dev:code-reviewer`. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann (Projekt-Skills aus mattpocock/skills, MIT), `product-management` für Specs/Roadmap (Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`).
 - **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
-2. Server prüft jede Eingabe (`json(…)`/`query(…)` aus `server/validate.ts`) und Rolle (`manage`/`adminOnly`); jede Änderung ruft `save('<topic>')` (Live-Sync).
+2. Server-Regeln (Eingaben, Rollen, `save`, Datenmodell, Imports): `.claude/rules/server.md`.
 3. Geheimnisse (Feed-URLs, Hashes, Tokens) nie in Antworten.
-4. Datenmodell geändert ⇒ `DB_VERSION`++, Schritt in `STEPS`, Test in `server/store.test.ts`.
-5. Dateien < ~150 Zeilen (formatiert < ~200; Formatierung schrittweise, `npm run format` für geänderte Dateien), Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
-6. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen mit „Rückgängig“ statt Rückfrage.
-7. Keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
-8. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`build:`.
+4. Dateien < ~150 Zeilen (formatiert < ~200; Formatierung schrittweise, `npm run format` für geänderte Dateien), Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
+5. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen mit „Rückgängig“ statt Rückfrage.
+6. Keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
+7. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`build:`.
 
 ## Selbstkontrolle – Pflicht
 1. **Erst lesen, dann behaupten**: Pfade, Props, Felder, Endpunkte nie aus dem Gedächtnis.
@@ -85,8 +79,6 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 5. **Doku = Code**: `server/docs.test.ts` prüft Pfade, `npm run …`-Befehle, Routen in `docs/API.md` und `.env.example`. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
 
 ## Stolperstellen
-- Sandbox ohne Netz zu Google/Microsoft/Apple/OpenHolidays/Open-Meteo: simuliert testen, als *nicht prüfbar* nennen.
-- e2e nutzen „DejaVu Sans“ (breiter als Apple-Schriften): Texte in Leisten/Knöpfen kürzen (`…`), nie überlaufen. Lokal: `E2E_CHROMIUM=<pfad> npx playwright test`; `page.route` aufräumen macht `e2e/helpers.ts`.
 - Nie `npm run check | grep … && git commit` (Pipe verschluckt den Fehlercode): erst `npm run check > log; status=$?`.
-- Server läuft mit Nodes eingebautem TypeScript: relative Imports **mit `.ts`**, keine `enum`/Parameter-Properties, `import type` für Typen.
+- Cloud-Sitzungen: `.claude/hooks/session-start.sh` installiert die Pakete beim Start (nur wenn sich `package.json`/`package-lock.json` geändert haben).
 - Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

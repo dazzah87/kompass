@@ -3,20 +3,35 @@ import { asEvent, type LooseEvent } from './testEvent';
 import type { CalendarEvent } from './types';
 import { mergeDuplicates } from './mergeEvents';
 
-const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({
-  id: 'x', title: 'Training', start: '2026-12-07T15:30:00.000Z', end: '2026-12-07T16:45:00.000Z', allDay: false,
-  memberIds: [], origin: 'feed', calendarId: 'a', calendarName: 'A', ...p,
-});
+const ev = (p: Partial<LooseEvent>): CalendarEvent =>
+  asEvent({
+    id: 'x',
+    title: 'Training',
+    start: '2026-12-07T15:30:00.000Z',
+    end: '2026-12-07T16:45:00.000Z',
+    allDay: false,
+    memberIds: [],
+    origin: 'feed',
+    calendarId: 'a',
+    calendarName: 'A',
+    ...p,
+  });
 
 describe('mergeDuplicates', () => {
   it('gleicher Termin aus zwei Kalendern ⇒ einmal, Personen zusammengelegt (Familie zählt nicht als Person)', () => {
-    const out = mergeDuplicates([ev({ id: '1', calendarId: 'a' }), ev({ id: '2', calendarId: 'b', memberIds: ['m-1'], location: 'Halle' })]);
+    const out = mergeDuplicates([
+      ev({ id: '1', calendarId: 'a' }),
+      ev({ id: '2', calendarId: 'b', memberIds: ['m-1'], location: 'Halle' }),
+    ]);
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ memberIds: ['m-1'], location: 'Halle' });
   });
 
   it('Personen beider Kalender bleiben, ohne Doppelte; Titel ohne Rücksicht auf Groß/Klein und Leerzeichen', () => {
-    const out = mergeDuplicates([ev({ id: '1', memberIds: ['m-1'] }), ev({ id: '2', calendarId: 'b', title: ' training ', memberIds: ['m-3', 'm-1'] })]);
+    const out = mergeDuplicates([
+      ev({ id: '1', memberIds: ['m-1'] }),
+      ev({ id: '2', calendarId: 'b', title: ' training ', memberIds: ['m-3', 'm-1'] }),
+    ]);
     expect(out.map((e) => e.memberIds)).toEqual([['m-1', 'm-3']]);
   });
 
@@ -40,7 +55,13 @@ describe('mergeDuplicates', () => {
   });
 
   it('mehrfach im selben Kalender + einmal im anderen ⇒ der andere wird mit dem ersten zusammengelegt', () => {
-    const out = mergeDuplicates([ev({ id: '1' }), ev({ id: '2' }), ev({ id: '3' }), ev({ id: '4', calendarId: 'b', memberIds: ['m-1'] }), ev({ id: '5', calendarId: 'b' })]);
+    const out = mergeDuplicates([
+      ev({ id: '1' }),
+      ev({ id: '2' }),
+      ev({ id: '3' }),
+      ev({ id: '4', calendarId: 'b', memberIds: ['m-1'] }),
+      ev({ id: '5', calendarId: 'b' }),
+    ]);
     expect(out.map((e) => e.id)).toEqual(['1', '2', '3']);
     expect(out[0]!.memberIds).toEqual(['m-1']);
   });

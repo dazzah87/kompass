@@ -25,7 +25,7 @@ async function search(topic: string, get: Fetch, now: number): Promise<NewsEntry
  *  Treffer bzw. beim Verwerfen mit der knapp verfehlten Meldung. Nur Gehörtes aus dem Radio, nichts Persönliches. */
 const told = new Map<string, 'open' | 'hit'>();
 const near = new Map<string, string>();
-const tag = (e: TopicEntry) => `${e.at} ${e.topic}`;
+const tag = (e: TopicEntry) => e.at; // die Stichwörter wachsen, solange der Beitrag läuft
 function report(before: readonly TopicEntry[], after: readonly TopicEntry[]) {
   const kept = new Set(after.map(tag));
   for (const e of before) {

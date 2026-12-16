@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { joinVacation, vacationToJoin } from './vacationJoin.ts';
 
-const vac = (memberIds: string[], start = '2026-12-22', end = '2026-12-23', title = 'Urlaub') =>
-  ({ title, start, end, allDay: true, memberIds, repeat: 'none' as const, vacation: true });
+const vac = (memberIds: string[], start = '2026-12-22', end = '2026-12-23', title = 'Urlaub') => ({
+  title,
+  start,
+  end,
+  allDay: true,
+  memberIds,
+  repeat: 'none' as const,
+  vacation: true,
+});
 
 describe('Urlaub gemeinsam', () => {
   it('gleiche Tage, andere Person ⇒ wird zusammengelegt', () => {

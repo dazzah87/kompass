@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ nach dem ersten Protokoll nachgeschärft:** Ein Beitrag sammelt seine Stichwörter, solange er läuft (bis zu 8, Thema aus den letzten 20 statt 15 Sekunden) – vorher zerfiel ein dreiminütiger Beitrag in viele Einzelthemen mit je drei Wörtern, die keine Meldung trafen. Abkürzungen wie ETF, SPD oder AfD zählen jetzt als Stichwort.
+- **Musik: „Kurz gemeldet“:** „Kompass sucht die Meldung dazu …“ steht auf einer Höhe mit dem roten „Live“.
 - **Musik: „Kurz gemeldet“ findet mehr:** Die Suche bei tagesschau verlangt nicht mehr alle drei gehörten Stichworte zugleich, sondern je zwei – ein falsch verstandenes Wort verhindert so nicht mehr jeden Treffer. Was gehört, gefunden oder knapp verfehlt wurde, steht zum Nachschärfen im Server-Protokoll (`docs/HOME.md`).
 - **Musik: „Kurz gemeldet“ ohne Stichworte, Meldungen treffsicherer:** Die gehörten Stichworte (oft falsch verstanden) stehen nicht mehr da; ohne passende Meldung zeigt das laufende Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Eine Meldung passt erst, wenn mindestens zwei verschiedene gehörte Stichworte darin vorkommen – ein einzelnes Wort brachte z. B. Politik während einer Reportage über Wildkatzen.
 - **iPhone: Kalenderwoche statt Datum oben links:** In Woche und 2 Wochen steht im Zeitraum-Knopf jetzt „KW 51“ bzw. „KW 51–52“ statt des oft abgeschnittenen Datums. Tag und Monat bleiben wie bisher; VoiceOver liest weiter den vollen Zeitraum vor.

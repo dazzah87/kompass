@@ -24,10 +24,20 @@ describe('zone', () => {
   it('baut Intl.DateTimeFormat je Zeitzone nur einmal (Anlegen ist teuer, Urlaubsansicht rechnet hunderte Tage)', () => {
     const Real = Intl.DateTimeFormat;
     let built = 0;
-    Intl.DateTimeFormat = class extends Real { constructor(...a: ConstructorParameters<typeof Real>) { super(...a); built++; } } as typeof Real;
+    Intl.DateTimeFormat = class extends Real {
+      constructor(...a: ConstructorParameters<typeof Real>) {
+        super(...a);
+        built++;
+      }
+    } as typeof Real;
     try {
-      for (let i = 0; i < 50; i++) { localDay(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); tzOffsetMinutes(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham'); }
-    } finally { Intl.DateTimeFormat = Real; }
+      for (let i = 0; i < 50; i++) {
+        localDay(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham');
+        tzOffsetMinutes(Date.UTC(2026, 0, 1) + i * 86400_000, 'Pacific/Chatham');
+      }
+    } finally {
+      Intl.DateTimeFormat = Real;
+    }
     expect(built).toBeLessThanOrEqual(2);
   });
 });

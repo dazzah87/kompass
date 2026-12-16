@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_ZOOM, clampCrop, imageType, squareCrop } from './image';
 
-const bytes = (...v: (number | string)[]) => new Uint8Array(v.flatMap((x) => (typeof x === 'string' ? [...x].map((c) => c.charCodeAt(0)) : [x])));
+const bytes = (...v: (number | string)[]) =>
+  new Uint8Array(v.flatMap((x) => (typeof x === 'string' ? [...x].map((c) => c.charCodeAt(0)) : [x])));
 
 describe('imageType', () => {
   it('erkennt JPEG, PNG, WebP an den Magic Bytes', () => {

@@ -3,10 +3,19 @@ import { feedUrlProblem, providerFromEmail, providerFromUrl } from './providers'
 
 describe('providerFromEmail', () => {
   it.each([
-    ['nutzer@gmail.com', 'google'], ['Nutzer@GoogleMail.com', 'google'],
-    ['nutzer@hotmail.de', 'outlook'], ['nutzer@outlook.com', 'outlook'], ['nutzer@live.de', 'outlook'], ['nutzer@msn.com', 'outlook'],
-    ['nutzer@icloud.com', 'icloud'], ['nutzer@me.com', 'icloud'], ['nutzer@mac.com', 'icloud'],
-    ['nutzer@gmx.de', 'ics'], ['nutzer@web.de', 'ics'], ['nutzer@yahoo.com', 'ics'], ['kaputt', 'ics'],
+    ['nutzer@gmail.com', 'google'],
+    ['Nutzer@GoogleMail.com', 'google'],
+    ['nutzer@hotmail.de', 'outlook'],
+    ['nutzer@outlook.com', 'outlook'],
+    ['nutzer@live.de', 'outlook'],
+    ['nutzer@msn.com', 'outlook'],
+    ['nutzer@icloud.com', 'icloud'],
+    ['nutzer@me.com', 'icloud'],
+    ['nutzer@mac.com', 'icloud'],
+    ['nutzer@gmx.de', 'ics'],
+    ['nutzer@web.de', 'ics'],
+    ['nutzer@yahoo.com', 'ics'],
+    ['kaputt', 'ics'],
   ])('%s -> %s', (email, provider) => expect(providerFromEmail(email)).toBe(provider));
 });
 

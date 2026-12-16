@@ -24,14 +24,14 @@ Läuft rbb24 Inforadio und ist im Regal der Reiter Radio offen, steht rechts unt
 **Kurz gemeldet**: ein Protokoll dessen, was im Radio gerade gesprochen wurde. Je Thema ein Eintrag mit Uhrzeit, das neueste
 oben, höchstens 20 – ältere fallen heraus. Das oberste trägt rechts ein rotes „Live“, solange es läuft. Überschrift des Eintrags
 ist die passendste Meldung dazu (eine, egal ob tagesschau oder rbb24), darunter ihr Kurztext, Quelle und Uhrzeit – kein
-Link nach außen, keine Stichworte doppelt. Die gehörten Stichworte selbst zeigt Kompass nie (die Spracherkennung versteht Wörter oft falsch): ohne Meldung steht beim laufenden Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Eine Meldung passt erst, wenn mindestens zwei verschiedene gehörte Stichworte darin vorkommen (gesucht wird bei tagesschau je zwei Stichwörter zusammen, damit ein falsch verstandenes Wort nicht jede Suche verdirbt); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
+Link nach außen, keine Stichworte doppelt. Die gehörten Stichworte selbst zeigt Kompass nie (die Spracherkennung versteht Wörter oft falsch): ohne Meldung steht beim laufenden Thema nur „Kompass sucht die Meldung dazu …“, ältere Themen ohne Meldung fallen weg. Ein Beitrag sammelt seine Stichwörter, solange es noch um dasselbe geht (bis zu 8; Abkürzungen wie ETF oder AfD zählen). Eine Meldung passt erst, wenn mindestens zwei verschiedene gehörte Stichworte darin vorkommen, eins davon in der Überschrift (gesucht wird bei tagesschau je zwei Stichwörter zusammen, damit ein falsch verstandenes Wort nicht jede Suche verdirbt); bei einem Interview also, was über die Person oder das Thema gemeldet wurde. Allgemeine Meldungen
 und die Schlagzeilen, die der Sender in seiner Themenzeile im Stream mitschickt, zeigt Kompass **nicht** – nur Gehörtes.
 
 **Nachschärfen:** Was gehört, gefunden und verworfen wurde, steht im Server-Protokoll – auf dem Server `sudo grep Gehört /var/log/kompass/server.log | tail -50` (je Thema „Gehört: …“, dann „… mit Meldung: … → Überschrift“ oder „… ohne Meldung: … (am nächsten: …)“).
 
 **Mithören:** Der Kompass-Rechner hört Inforadio selbst mit, solange jemand die Karte offen hat (`server/home/listen.ts`
 startet `scripts/listen.py`; nach 90 s ohne Abruf ist Schluss). Die Spracherkennung (faster-whisper, Modell „small“) läuft
-nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten zwei Stücken,
+nur auf diesem Rechner und schreibt alle 10 Sekunden mit, was gesagt wurde (das Thema kommt aus den letzten 20 Sekunden,
 die Karte fragt dann alle 5 Sekunden nach); nichts davon wird gespeichert, nur die letzten
 3 Minuten liegen im Speicher. Aus dem Text werden die auffälligsten Hauptwörter zum Thema, etwa „Landwirte · Sternfahrt ·
 Traktoren“ (`shared/heard.ts`) – auch für jede einzelne Meldung in den Nachrichten. Werbung und Musik ergeben meist keine

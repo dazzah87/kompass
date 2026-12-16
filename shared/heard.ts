@@ -43,8 +43,8 @@ export function keywords(text: string, max = 3): string[] {
 }
 
 /** Thema aus gehörtem Text – nur mit mindestens 2 Stichwörtern (sonst zu wenig für eine Suche) */
-export function heardTopic(text: string): string | null {
-  const words = keywords(text);
+export function heardTopic(text: string, max = 4): string | null {
+  const words = keywords(text, max);
   return words.length >= 2 ? words.join(' · ') : null;
 }
 
@@ -54,9 +54,22 @@ export function sameSubject(a: string, b: string): boolean {
   return stems(b).some((w) => sa.some((x) => x.startsWith(w) || w.startsWith(x)));
 }
 
-/** Gehörtes Thema ins Protokoll: neues oben, dasselbe wie zuletzt ⇒ nichts Neues; höchstens 20 */
+/** Stichwörter eines Beitrags sammeln: neue vorn, doppelte (auch Wortstamm) nur einmal, höchstens `max` */
+export function mergeTopic(old: string, topic: string, max = MAX_POOL): string {
+  const out: string[] = [];
+  for (const w of [...topic.split(' · '), ...old.split(' · ')])
+    if (w && !out.some((x) => sameSubject(x, w)) && out.length < max) out.push(w);
+  return out.join(' · ');
+}
+const MAX_POOL = 8;
+
+/** Gehörtes Thema ins Protokoll: neues oben; geht es noch um dasselbe, sammelt der Eintrag die neuen Stichwörter
+ *  (ein Beitrag dauert Minuten, jedes 30-s-Fenster bringt andere Wörter – zusammen passen sie zur Meldung); höchstens 20 */
 export function logHeard(log: readonly TopicEntry[], topic: string, now: number, max = MAX_TOPICS): TopicEntry[] {
-  if (log[0] && sameSubject(log[0].topic, topic)) return [...log];
+  if (log[0] && sameSubject(log[0].topic, topic)) {
+    const merged = mergeTopic(log[0].topic, topic);
+    return merged === log[0].topic ? [...log] : [{ ...log[0], topic: merged }, ...log.slice(1)];
+  }
   return [{ topic, at: new Date(now).toISOString(), items: [], heard: true }, ...log].slice(0, max);
 }
 

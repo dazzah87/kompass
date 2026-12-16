@@ -5,23 +5,53 @@ import { careLabel, careTitle, isoWeek, planFeed, tripColor, tripWho, weekRows }
 
 const care = (from: string, to: string): Care => ({ name: 'Sommerferien', from, to, days: [], open: 0, gaps: [] });
 const trip = (from: string, to: string): Trip => ({ title: 'Urlaub', from, to, days: 1, shared: true, memberIds: [], workdays: 1 });
-const bridge: Bridge = { take: ['2027-05-07'], from: '2027-05-06', to: '2027-05-09', total: 4, reason: 'Christi Himmelfahrt', inSchoolHolidays: false };
+const bridge: Bridge = {
+  take: ['2027-05-07'],
+  from: '2027-05-06',
+  to: '2027-05-09',
+  total: 4,
+  reason: 'Christi Himmelfahrt',
+  inSchoolHolidays: false,
+};
 
 describe('planFeed', () => {
   it('sortiert nach Datum; Urlaub in den Ferien steht in der Ferienkarte, sonst einzeln', () => {
-    const feed = planFeed([care('2027-07-08', '2027-08-20')], [bridge], [trip('2027-07-06', '2027-07-17'), trip('2027-03-01', '2027-03-05')], [['2027-06-14', ['Kind 1']]]);
-    expect(feed.map((i) => [i.kind, i.day])).toEqual([['trip', '2027-03-01'], ['bridge', '2027-05-07'], ['birthday', '2027-06-14'], ['care', '2027-07-08']]);
+    const feed = planFeed(
+      [care('2027-07-08', '2027-08-20')],
+      [bridge],
+      [trip('2027-07-06', '2027-07-17'), trip('2027-03-01', '2027-03-05')],
+      [['2027-06-14', ['Kind 1']]],
+    );
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([
+      ['trip', '2027-03-01'],
+      ['bridge', '2027-05-07'],
+      ['birthday', '2027-06-14'],
+      ['care', '2027-07-08'],
+    ]);
     expect(feed[3]!.kind === 'care' && feed[3]!.trips.map((t) => t.from)).toEqual(['2027-07-06']);
   });
   it('Urlaub in Schulferien nur zur Übersicht (Kita offen) steht einzeln', () => {
     const feed = planFeed([{ ...care('2027-07-08', '2027-08-20'), info: true }], [], [trip('2027-07-12', '2027-07-17')], []);
-    expect(feed.map((i) => [i.kind, i.day])).toEqual([['care', '2027-07-08'], ['trip', '2027-07-12']]);
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([
+      ['care', '2027-07-08'],
+      ['trip', '2027-07-12'],
+    ]);
   });
   it('Dienstreisen: in der Ferienkarte, „Beide unterwegs“ als eigener Eintrag nach Datum', () => {
     const t = (from: string, to: string) => ({ title: 'Tagung', from, to, memberIds: ['m-2'] });
     const both = { from: '2027-03-17', to: '2027-03-18', days: 2, trips: [] };
-    const feed = planFeed([care('2027-07-08', '2027-08-20')], [], [], [], [t('2027-08-11', '2027-08-13'), t('2027-03-17', '2027-03-18')], [both]);
-    expect(feed.map((i) => [i.kind, i.day])).toEqual([['away', '2027-03-17'], ['care', '2027-07-08']]);
+    const feed = planFeed(
+      [care('2027-07-08', '2027-08-20')],
+      [],
+      [],
+      [],
+      [t('2027-08-11', '2027-08-13'), t('2027-03-17', '2027-03-18')],
+      [both],
+    );
+    expect(feed.map((i) => [i.kind, i.day])).toEqual([
+      ['away', '2027-03-17'],
+      ['care', '2027-07-08'],
+    ]);
     expect(feed[1]!.kind === 'care' && feed[1]!.business.map((x) => x.from)).toEqual(['2027-08-11']);
   });
 });
@@ -69,7 +99,10 @@ describe('careTitle', () => {
 });
 
 describe('Reise: wer und welche Farbe', () => {
-  const members = [{ id: 'a', name: 'Nutzer 1', color: '#94cafe' }, { id: 'b', name: 'Nutzer 2', color: '#a8e6cf' }];
+  const members = [
+    { id: 'a', name: 'Nutzer 1', color: '#94cafe' },
+    { id: 'b', name: 'Nutzer 2', color: '#a8e6cf' },
+  ];
   it('Namen, ohne Personen „Familie“, Unbekanntes fällt weg', () => {
     expect(tripWho(members, ['a', 'b'])).toBe('Nutzer 1, Nutzer 2');
     expect(tripWho(members, [])).toBe('Familie');

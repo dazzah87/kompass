@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { countdownText, countdowns, holidayIcon, sleepsLabel } from './countdown';
 
 type E = Parameters<typeof countdowns>[0][number];
-const ev = (over: Partial<E>): E => ({ title: 'X', start: '2026-12-10', end: '2026-12-11', allDay: true, origin: 'local', memberIds: [], ...over });
+const ev = (over: Partial<E>): E => ({
+  title: 'X',
+  start: '2026-12-10',
+  end: '2026-12-11',
+  allDay: true,
+  origin: 'local',
+  memberIds: [],
+  ...over,
+});
 
 describe('Countdown für Vorfreude', () => {
   const events = [
@@ -26,16 +34,32 @@ describe('Countdown für Vorfreude', () => {
   });
   it('Ferien-Symbol passt zur Jahreszeit: Weihnachtsferien ❄️ statt Sonne', () => {
     expect(countdowns(events, 'kind', '2026-12-05', 5).find((c) => c.title === 'Weihnachtsferien')?.icon).toBe('❄️');
-    expect(['2027-02-01', '2027-03-29', '2027-05-18', '2027-07-08', '2027-10-04', '2027-12-23'].map(holidayIcon)).toEqual(['❄️', '🌷', '🌷', '🌞', '🍂', '❄️']);
+    expect(['2027-02-01', '2027-03-29', '2027-05-18', '2027-07-08', '2027-10-04', '2027-12-23'].map(holidayIcon)).toEqual([
+      '❄️',
+      '🌷',
+      '🌷',
+      '🌞',
+      '🍂',
+      '❄️',
+    ]);
   });
   it('höchstens drei Wochen voraus: 21-mal schlafen ja, 22 oder 56 nicht', () => {
-    const far = [['2027-01-22', 21], ['2027-01-23', 22], ['2027-02-26', 56]].map(([start, n]) => ev({ title: `Ferien ${n}`, start: String(start), local: { countdown: true } as never }));
+    const far = [
+      ['2027-01-22', 21],
+      ['2027-01-23', 22],
+      ['2027-02-26', 56],
+    ].map(([start, n]) => ev({ title: `Ferien ${n}`, start: String(start), local: { countdown: true } as never }));
     expect(countdowns(far, 'kind', '2027-01-01').map((c) => c.sleeps)).toEqual([21]);
   });
   it('kindgerecht: heute / morgen / noch N-mal schlafen; vorlesbar', () => {
     expect([0, 1, 2, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'übermorgen!', 'noch 4-mal schlafen']);
-    expect(countdownText([{ title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 }, { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 }, { title: 'Oma kommt', icon: '🎉', day: '', sleeps: 2 }]))
-      .toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag! Übermorgen: Oma kommt!');
+    expect(
+      countdownText([
+        { title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 },
+        { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 },
+        { title: 'Oma kommt', icon: '🎉', day: '', sleeps: 2 },
+      ]),
+    ).toBe('Noch 3-mal schlafen bis Urlaub Ostsee. Morgen: Mein Geburtstag! Übermorgen: Oma kommt!');
   });
   it('Termine mit „Vorfreude“: für mich oder die ganze Familie, nicht für andere', () => {
     const joy = [
@@ -50,7 +74,16 @@ describe('Countdown für Vorfreude', () => {
     ]);
   });
   it('Termin mit Uhrzeit: zählt der Ortstag (nicht der Tag in Weltzeit)', () => {
-    const flight = { title: 'Flug', start: '2027-07-09T22:30:00Z', end: '2027-07-10T03:00:00Z', allDay: false, origin: 'local' as const, memberIds: [], local: { vacation: true } as never, calendarName: '' };
+    const flight = {
+      title: 'Flug',
+      start: '2027-07-09T22:30:00Z',
+      end: '2027-07-10T03:00:00Z',
+      allDay: false,
+      origin: 'local' as const,
+      memberIds: [],
+      local: { vacation: true } as never,
+      calendarName: '',
+    };
     expect(countdowns([flight], 'k', '2027-07-07')).toEqual([{ title: 'Flug', icon: '🏖️', day: '2027-07-10', sleeps: 3 }]);
   });
 });

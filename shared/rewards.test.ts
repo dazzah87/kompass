@@ -22,7 +22,11 @@ describe('Belohnungen', () => {
     expect(all).not.toMatch(/Spielzeit|Tablet|Handy|Fernseh|Zocken|🎮|📱|aufbleiben/i);
   });
   it('einlösbar = gesammelt minus eingelöst (nie unter 0), je Kind', () => {
-    const log = [{ memberId: 'a', cost: 20 }, { memberId: 'a', cost: 15 }, { memberId: 'b', cost: 50 }];
+    const log = [
+      { memberId: 'a', cost: 20 },
+      { memberId: 'a', cost: 15 },
+      { memberId: 'b', cost: 50 },
+    ];
     expect(spendable(100, log, 'a')).toBe(65);
     expect(spendable(30, log, 'b')).toBe(0);
   });

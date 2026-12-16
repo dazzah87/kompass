@@ -7,7 +7,17 @@ describe('geocodable', () => {
     expect(geocodable('Kita Sonnenschein')).toBe('Kita Sonnenschein');
   });
   it('lässt Links, Online-Treffen und Unsinn weg', () => {
-    for (const t of ['https://example.org/raum', 'Zoom', 'Microsoft Teams-Besprechung', 'online', 'ab', '12345', '', null, 'x'.repeat(201)]) {
+    for (const t of [
+      'https://example.org/raum',
+      'Zoom',
+      'Microsoft Teams-Besprechung',
+      'online',
+      'ab',
+      '12345',
+      '',
+      null,
+      'x'.repeat(201),
+    ]) {
       expect(geocodable(t), String(t)).toBeNull();
     }
   });
@@ -23,7 +33,8 @@ describe('Kacheln', () => {
     expect([Math.floor(p.x), Math.floor(p.y)]).toEqual([35203, 21493]); // nachgerechnet mit asinh-Formel (OSM-Wiki „Slippy map tilenames“)
   });
   it('füllen den Ausschnitt lückenlos, Punkt genau in der Mitte', () => {
-    const w = 520, h = 170;
+    const w = 520,
+      h = 170;
     const tiles = tilesFor(berlin, w, h);
     expect(Math.min(...tiles.map((t) => t.left))).toBeLessThanOrEqual(0);
     expect(Math.max(...tiles.map((t) => t.left + TILE))).toBeGreaterThanOrEqual(w);

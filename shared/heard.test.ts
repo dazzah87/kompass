@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropUnmatched, heardTopic, keywords, logHeard, sameSubject } from './heard';
+import { dropUnmatched, heardTopic, keywords, logHeard, mergeTopic, sameSubject } from './heard';
 
 const HEARD =
   'Rund 300 Landwirte sind heute mit ihren Traktoren zu einer Sternfahrt nach Berlin aufgebrochen. Sie protestieren ' +
@@ -13,20 +13,26 @@ describe('Mithören: Thema aus gehörtem Text', () => {
     expect(keywords('Unterdessen sagte er, das sei gut. Vielen Dank.')).toEqual([]);
   });
   it('Thema nur mit mindestens 2 Stichwörtern', () => {
-    expect(heardTopic(HEARD)).toBe('Landwirte · Agrardiesel · Sternfahrt');
+    expect(heardTopic(HEARD)).toBe('Landwirte · Agrardiesel · Sternfahrt · Traktoren');
     expect(heardTopic('Guten Morgen, hier ist das Inforadio.')).toBeNull();
   });
-  it('dasselbe Thema ⇒ kein neuer Eintrag, neues oben; gehörte ohne Meldung fallen später weg', () => {
+  it('dasselbe Thema ⇒ kein neuer Eintrag (sammelt die Stichwörter), neues oben; gehörte ohne Meldung fallen später weg', () => {
     let log = logHeard([], 'Landwirte · Sternfahrt · Traktoren', now);
     log = logHeard(log, 'Sternfahrt · Polizei', now + 20_000);
-    expect(log.map((e) => e.topic)).toEqual(['Landwirte · Sternfahrt · Traktoren']);
+    expect(log.map((e) => e.topic)).toEqual(['Sternfahrt · Polizei · Landwirte · Traktoren']);
     log = logHeard(log, 'Landtag · Doppelhaushalt', now + 40_000);
     expect(log.map((e) => [e.topic, e.heard])).toEqual([
       ['Landtag · Doppelhaushalt', true],
-      ['Landwirte · Sternfahrt · Traktoren', true],
+      ['Sternfahrt · Polizei · Landwirte · Traktoren', true],
     ]);
     expect(dropUnmatched(log, now + 60_000, 180_000)).toHaveLength(2);
     expect(dropUnmatched(log, now + 200_000, 180_000).map((e) => e.topic)).toEqual(['Landtag · Doppelhaushalt']);
     expect(sameSubject('Landwirte · Sternfahrt', 'Kürzungen · Agrardiesel')).toBe(false);
+  });
+  it('ein Beitrag sammelt seine Stichwörter (neue vorn, höchstens 8, Wortstämme nur einmal)', () => {
+    expect(mergeTopic('ETF-Markt · Anlagemöglichkeiten', 'Altersvorsorge-Depot · ETF-Markt')).toBe(
+      'Altersvorsorge-Depot · ETF-Markt · Anlagemöglichkeiten',
+    );
+    expect(mergeTopic('A1 · B1 · C1 · D1 · E1 · F1 · G1 · H1'.replace(/1/g, 'aaaa'), 'Zzzzz').split(' · ')).toHaveLength(8);
   });
 });

@@ -4,7 +4,11 @@ import { DEFAULT_ROUTINES } from './routines';
 
 describe('mergeSettings', () => {
   it('übernimmt gültige Werte', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { familyName: ' Familie Muster ', calendar: { dayStart: 7, defaultView: '2week' }, tempUnit: 'f' });
+    const s = mergeSettings(DEFAULT_SETTINGS, {
+      familyName: ' Familie Muster ',
+      calendar: { dayStart: 7, defaultView: '2week' },
+      tempUnit: 'f',
+    });
     expect(s.familyName).toBe('Familie Muster');
     expect(s.calendar.dayStart).toBe(7);
     expect(s.calendar.defaultView).toBe('2week');
@@ -12,7 +16,11 @@ describe('mergeSettings', () => {
   });
 
   it('ignoriert ungültige Werte und verändert das Original nicht', () => {
-    const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'pink', calendar: { dayStart: 30, defaultView: 'year' }, display: { idleMinutes: -1 } });
+    const s = mergeSettings(DEFAULT_SETTINGS, {
+      theme: 'pink',
+      calendar: { dayStart: 30, defaultView: 'year' },
+      display: { idleMinutes: -1 },
+    });
     expect(s).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS.theme).toBe('auto');
   });
@@ -38,8 +46,16 @@ describe('normalizeSettings', () => {
 
 describe('Feiertage/Schulferien-Einstellung', () => {
   it('nimmt nur gültige Bundesländer', () => {
-    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'BB', school: false } }).holidays).toEqual({ region: 'BB', public: true, school: false, schoolRegions: ['BE'] });
-    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: ['BE', 'BB', 'BB', 'XX'] } }).holidays.schoolRegions).toEqual(['BE', 'BB']);
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'BB', school: false } }).holidays).toEqual({
+      region: 'BB',
+      public: true,
+      school: false,
+      schoolRegions: ['BE'],
+    });
+    expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: ['BE', 'BB', 'BB', 'XX'] } }).holidays.schoolRegions).toEqual([
+      'BE',
+      'BB',
+    ]);
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { schoolRegions: [] } }).holidays.schoolRegions).toEqual(['BE']);
     expect(mergeSettings(DEFAULT_SETTINGS, { holidays: { region: 'XX' } }).holidays.region).toBe('BE');
   });
@@ -60,7 +76,10 @@ describe('Abendmodus', () => {
     expect(DEFAULT_SETTINGS.display.evening).toEqual({ on: true, from: 19 });
     expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { from: 18 } } }).display.evening).toEqual({ on: true, from: 18 });
     expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { on: false } } }).display.evening).toEqual({ on: false, from: 19 });
-    expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { on: 'ja', from: 24 } } }).display.evening).toEqual({ on: true, from: 19 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { evening: { on: 'ja', from: 24 } } }).display.evening).toEqual({
+      on: true,
+      from: 19,
+    });
   });
 });
 
@@ -84,9 +103,18 @@ describe('Aufgaben-Einstellungen', () => {
   it('Spalte „Alle“ und „Mein Tag“ standardmäßig an, einzeln schaltbar, alte Daten ergänzt', () => {
     const on = { templates: true, ranks: true, rewards: false, countdown: true, routines: DEFAULT_ROUTINES, weekGoals: {} };
     expect(DEFAULT_SETTINGS.todos).toEqual({ keepDoneDays: 3, familyColumn: true, kidDay: true, ...on });
-    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({ keepDoneDays: 3, familyColumn: false, kidDay: true, ...on });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: false } }).todos).toEqual({
+      keepDoneDays: 3,
+      familyColumn: false,
+      kidDay: true,
+      ...on,
+    });
     expect(normalizeSettings({ todos: { keepDoneDays: 7 } }).todos).toEqual({ keepDoneDays: 7, familyColumn: true, kidDay: true, ...on });
-    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { templates: false, ranks: false } }).todos).toMatchObject({ templates: false, ranks: false, kidDay: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { todos: { templates: false, ranks: false } }).todos).toMatchObject({
+      templates: false,
+      ranks: false,
+      kidDay: true,
+    });
     expect(mergeSettings(DEFAULT_SETTINGS, { todos: { familyColumn: 'nein' } }).todos.familyColumn).toBe(true);
   });
 });
@@ -95,7 +123,16 @@ describe('Datenschutz-Standards', () => {
   it('Karte im Termin aus, bis man sie einschaltet; Wetter ebenso', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({ weather: true, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true, home: false });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({
+      weather: true,
+      vacation: false,
+      shopping: false,
+      contacts: false,
+      school: true,
+      chores: true,
+      lists: true,
+      home: false,
+    });
     // eingeschaltet bleibt eingeschaltet, auch wenn später etwas anderes geändert wird
     const on = mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } });
     expect(mergeSettings(on, { features: { vacation: true } }).features.weather).toBe(true);
@@ -128,7 +165,6 @@ describe('Einkaufsliste, Nummern, Belohnungen', () => {
   });
 });
 
-
 describe('Stundenplan', () => {
   it('anfangs an (wie bisher), abschaltbar, alte Einstellungen ohne Schalter bleiben an', () => {
     expect(DEFAULT_SETTINGS.features.school).toBe(true);
@@ -138,7 +174,7 @@ describe('Stundenplan', () => {
     expect(normalizeSettings(off).features.school).toBe(false);
     expect(mergeSettings(DEFAULT_SETTINGS, { features: { school: 'nein' } }).features.school).toBe(true);
   });
-  it('Farbe für „Alle“: anfangs Grau, nur Farben der Auswahl, \'\' setzt zurück', () => {
+  it("Farbe für „Alle“: anfangs Grau, nur Farben der Auswahl, '' setzt zurück", () => {
     expect(DEFAULT_SETTINGS.familyColor).toBe('');
     const teal = mergeSettings(DEFAULT_SETTINGS, { familyColor: '#80D6D0' });
     expect(teal.familyColor).toBe('#80d6d0');
@@ -153,7 +189,11 @@ describe('Stundenplan', () => {
 });
 
 describe('Ausgeblendet, weil ungenutzt (autoHidden)', () => {
-  const hidden = { ...DEFAULT_SETTINGS, features: { ...DEFAULT_SETTINGS.features, contacts: false, vacation: false }, autoHidden: { contacts: '2026-12-09', vacation: '2026-12-01' } };
+  const hidden = {
+    ...DEFAULT_SETTINGS,
+    features: { ...DEFAULT_SETTINGS.features, contacts: false, vacation: false },
+    autoHidden: { contacts: '2026-12-09', vacation: '2026-12-01' },
+  };
 
   it('die App kann den Vermerk nicht setzen', () => {
     expect(mergeSettings(DEFAULT_SETTINGS, { autoHidden: { shopping: '2026-12-09' } }).autoHidden).toEqual({});
@@ -181,6 +221,9 @@ describe('Aufgaben und Listen abschaltbar', () => {
 
   it('alte Einstellungen ohne Schalter: beides an; Unsinn wird ignoriert', () => {
     expect(normalizeSettings({ features: { school: false } }).features).toMatchObject({ chores: true, lists: true, school: false });
-    expect(mergeSettings(DEFAULT_SETTINGS, { features: { chores: 'nein', lists: 0 } }).features).toMatchObject({ chores: true, lists: true });
+    expect(mergeSettings(DEFAULT_SETTINGS, { features: { chores: 'nein', lists: 0 } }).features).toMatchObject({
+      chores: true,
+      lists: true,
+    });
   });
 });

@@ -42,6 +42,8 @@ function later<P extends object>(load: () => Promise<ComponentType<P>>, quiet = 
 }
 
 export const SettingsView = later(() => import('./settings').then((m) => m.SettingsView));
+// Entwurf „Heute“ (Tagesbühne / Familienzeitung)
+export const TodayView = later(() => import('./today/TodayView').then((m) => m.TodayView));
 export const ContactsView = later(() => import('./contacts/ContactsView').then((m) => m.ContactsView));
 export const HomeView = later(() => import('./home/HomeView').then((m) => m.HomeView));
 export const VacationView = later(() => import('./vacation/VacationView').then((m) => m.VacationView));

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mergeSettings } from '../../shared/settings';
 import { navItems } from './nav';
 
-const views = (s = DEFAULT_SETTINGS, showSchool = true) => navItems(s, showSchool).map((i) => i.v);
+const views = (s = DEFAULT_SETTINGS, showSchool = true) =>
+  navItems(s, showSchool)
+    .map((i) => i.v)
+    .filter((v) => v !== 'today');
 
 describe('Leiste: Stundenplan', () => {
   it('an (Standard): direkt unter Kalender', () => {

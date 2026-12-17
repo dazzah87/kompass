@@ -370,7 +370,7 @@ test.describe('App', () => {
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('group', { name: 'Mehr' });
-    await expect(menu.getByRole('button')).toHaveText([/Urlaub/, /Lokales/, /Einstellungen/]);
+    await expect(menu.getByRole('button')).toHaveText([/Listen/, /Urlaub/, /Lokales/, /Einstellungen/]); // Entwurf „Heute“ belegt einen Platz
     await page.screenshot({ path: 'test-results/iphone-mehr.png' });
     await menu.getByRole('button', { name: /Lokales/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);

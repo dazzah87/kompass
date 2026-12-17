@@ -1,6 +1,6 @@
 // Einträge der Leiste – eine Liste für iPad (Leiste links) und iPhone (unten).
 // Am iPhone passen nur vier Bereiche nebeneinander: der Rest steht dort unter „Mehr“.
-import { Backpack, CalendarDays, CircleCheckBig, ClipboardList, MapPin, Music, Plane } from 'lucide-react';
+import { Backpack, Sun, CalendarDays, CircleCheckBig, ClipboardList, MapPin, Music, Plane } from 'lucide-react';
 import type { NavFeature } from '../../shared/navOrder';
 import type { Settings } from '../../shared/settings';
 import type { View } from '../ctx';
@@ -16,6 +16,9 @@ export const COMPACT_SLOTS = 4;
 /** Kalender: steht immer oben, nicht sortierbar */
 export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: 'Kalender', icon: CalendarDays };
 
+/** Entwurf: „Heute“ über dem Kalender */
+export const TODAY_ENTRY: NavItem = { v: 'today', label: 'Heute', icon: Sun };
+
 /** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts); Stundenplan heißt in der Leiste „Schule“ */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {
   school: { v: 'school', label: 'Schule', icon: Backpack },
@@ -30,5 +33,5 @@ export const NAV_ENTRY: Record<NavFeature, NavItem> = {
  *  Stundenplan zusätzlich nur, wenn einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen). */
 export function navItems(settings: Settings, showSchool: boolean): NavItem[] {
   const on = (k: NavFeature) => settings.features[k] && (k !== 'school' || showSchool);
-  return [CALENDAR_ENTRY, ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
+  return [TODAY_ENTRY, CALENDAR_ENTRY, ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
 }

@@ -87,7 +87,7 @@ export function VacationTile() {
   const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
-    <Tile item={NAV_ENTRY.vacation} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
+    <Tile item={{ ...NAV_ENTRY.vacation, label: 'Vorfreude' }} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
       {list.length ? (
         list.map((c) => (
           <div key={c.title + c.day} className="st-line">

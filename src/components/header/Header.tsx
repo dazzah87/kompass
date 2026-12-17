@@ -9,7 +9,6 @@ import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from '../lazy';
 
 const TITLES = {
-  start: 'Übersicht',
   calendar: '',
   school: 'Stundenplan',
   chores: 'Aufgaben',
@@ -45,12 +44,17 @@ export function Header({ online }: { online: boolean }) {
       <div className="hdr-left">
         <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
           <Clock secs={settings.display.showSeconds} />
-          <span className="bar">|</span>
+          {view !== 'start' && <span className="bar">|</span>}
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
-          <h1>
-            {TITLES[view] || settings.familyName}
-            {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
-          </h1>
+          {/* Startseite: neben der großen Uhr kein Titel (nur für VoiceOver) */}
+          {view === 'start' ? (
+            <h1 className="sr-only">Startseite</h1>
+          ) : (
+            <h1>
+              {TITLES[view] || settings.familyName}
+              {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
+            </h1>
+          )}
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (

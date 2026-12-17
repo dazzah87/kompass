@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { focusDay, headline, lead, phaseOf, ridesIn, whereabouts } from './today';
+import { focusDay, laneRows, nextGroup, personDay, phaseOf, whereabouts } from './today';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m);
 const ev = (id: string, h1: number, h2: number, memberIds: string[] = [], ride?: { to?: string; from?: string }) => ({
@@ -40,31 +40,30 @@ describe('Wo ist wer', () => {
   });
 });
 
-describe('Schlagzeile', () => {
+describe('Als Nächstes', () => {
   const day = at(0);
-  it('leer: freier Tag', () => expect(headline([], day)).toBe('Ein freier Tag'));
-  it('ein Termin', () => expect(headline([ev('a', 9, 10)], day)).toBe('Ein Termin'));
-  it('Termine und Fahrten in Worten', () => {
-    const list = [ev('a', 9, 10, [], { to: 'p' }), ev('b', 11, 12, [], { from: 'p' }), ev('c', 14, 15)];
-    expect(headline(list, day)).toBe('Drei Termine, zwei Fahrten');
-    expect(ridesIn(list)).toBe(2);
+  it('der nächste Termin, dazu alles, was bis 15 Min. danach beginnt', () => {
+    const list = [ev('vorbei', 8, 9), ev('a', 15, 16, ['k']), ev('b', 15, 17, ['a']), ev('c', 16, 17)];
+    list[2]!.start = at(15, 10).toISOString();
+    expect(nextGroup(list, day, at(12)).map((e) => e.id)).toEqual(['a', 'b']);
   });
-  it('eine Fahrt', () => expect(headline([ev('a', 9, 10, [], { to: 'p' })], day)).toBe('Ein Termin, eine Fahrt'));
-  it('nur Termine dieses Tages', () => {
-    const tomorrow = { ...ev('x', 9, 10), start: new Date(2026, 11, 18, 9).toISOString(), end: new Date(2026, 11, 18, 10).toISOString() };
-    expect(headline([tomorrow], day)).toBe('Ein freier Tag');
+  it('nichts mehr: leer', () => expect(nextGroup([ev('x', 8, 9)], day, at(12))).toEqual([]));
+});
+
+describe('Tag einer Person', () => {
+  it('läuft gerade, als Nächstes, danach; Termine anderer zählen nicht', () => {
+    const list = [ev('schule', 8, 13, ['k']), ev('arzt', 15, 16, ['k']), ev('essen', 18, 19), ev('büro', 9, 17, ['a'])];
+    const d = personDay('k', list, at(0), at(10));
+    expect(d.running.map((e) => e.id)).toEqual(['schule']);
+    expect(d.next?.id).toBe('arzt');
+    expect(d.later.map((e) => e.id)).toEqual(['essen']);
   });
 });
 
-describe('Vorspann', () => {
-  it('kein, ein, mehrere Termine', () => {
-    expect(lead([])).toMatch(/nichts mit Uhrzeit/);
-    expect(lead([{ start: at(9, 5).toISOString(), title: 'Arzt' }])).toBe('Um 9:05 Uhr: Arzt. Sonst ist der Tag frei.');
-    expect(
-      lead([
-        { start: at(8).toISOString(), title: 'Fußball' },
-        { start: at(18).toISOString(), title: 'Essen' },
-      ]),
-    ).toBe('Los geht es um 8:00 Uhr mit Fußball, zuletzt steht um 18:00 Uhr Essen an.');
+describe('Zeilen einer Bahn', () => {
+  it('Überlappendes in die nächste Zeile, danach wieder oben', () => {
+    const r = laneRows([ev('büro', 8, 16), ev('abend', 15, 17), ev('essen', 18, 19)]);
+    expect([r.row.get('büro'), r.row.get('abend'), r.row.get('essen'), r.rows]).toEqual([0, 1, 0, 2]);
   });
+  it('ohne Überlappung eine Zeile', () => expect(laneRows([ev('a', 8, 9), ev('b', 9, 10)]).rows).toBe(1));
 });

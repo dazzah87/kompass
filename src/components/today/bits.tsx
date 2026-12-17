@@ -1,4 +1,4 @@
-// Kleine gemeinsame Teile der Entwürfe: Personen eines Termins, Fahrdienst.
+// Kleine gemeinsame Teile der Varianten: Personen eines Termins, Fahrdienst.
 import { Car } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';

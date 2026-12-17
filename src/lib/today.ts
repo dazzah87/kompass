@@ -9,8 +9,6 @@ type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay' | 'memberIds' | 'ride'>
 export type Phase = 'morning' | 'day' | 'evening';
 export const phaseOf = (now: Date): Phase => (now.getHours() < 10 ? 'morning' : now.getHours() < 17 ? 'day' : 'evening');
 
-export const GREETING: Record<Phase, string> = { morning: 'Guten Morgen', day: 'Hallo', evening: 'Guten Abend' };
-
 /** Abends geht es schon um morgen */
 export function focusDay(now: Date): Date {
   const d = new Date(now);
@@ -42,32 +40,33 @@ export function whereabouts<T extends Ev>(id: string, events: T[], now: Date): W
 export const timedOn = <T extends Ev>(events: T[], day: Date): T[] =>
   events.filter((e) => timed(e) && onDay(e, day)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 
-/** Bringen und Abholen an diesen Terminen (je eingetragene Fahrt eins) */
-export const ridesIn = (events: Ev[]) => events.reduce((n, e) => n + (e.ride?.to ? 1 : 0) + (e.ride?.from ? 1 : 0), 0);
-
-const WORDS = ['Kein', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
-const word = (n: number) => WORDS[n] ?? String(n);
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
-/** Schlagzeile: „Ein freier Tag“, „Ein Termin“, „Drei Termine, zwei Fahrten“ */
-export function headline(events: Ev[], day: Date): string {
-  const list = timedOn(events, day);
-  if (list.length === 0) return 'Ein freier Tag';
-  const head = list.length === 1 ? 'Ein Termin' : `${word(list.length)} Termine`;
-  const rides = ridesIn(list);
-  return rides === 0 ? head : `${head}, ${rides === 1 ? 'eine Fahrt' : `${lower(word(rides))} Fahrten`}`;
+/** Was als Nächstes beginnt – mit allem, was bis 15 Min. danach ebenfalls beginnt (gleichzeitige Termine).
+ *  `from`: ab wann (abends: Mitternacht des Tages, um den es geht) */
+export function nextGroup<T extends Ev>(events: T[], day: Date, from: Date): T[] {
+  const list = timedOn(events, day).filter((e) => Date.parse(e.start) >= +from);
+  const first = list[0];
+  if (!first) return [];
+  const until = Date.parse(first.start) + 15 * 60_000;
+  return list.filter((e) => Date.parse(e.start) <= until);
 }
 
-const clock = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+/** Tag einer Person: was gerade läuft, was als Nächstes kommt, was danach noch kommt */
+export function personDay<T extends Ev>(id: string, events: T[], day: Date, now: Date): { running: T[]; next?: T; later: T[] } {
+  const mine = timedOn(events, day).filter((e) => concerns(e, id));
+  const running = mine.filter((e) => Date.parse(e.start) <= +now && Date.parse(e.end) > +now);
+  const coming = mine.filter((e) => Date.parse(e.start) > +now);
+  return { running, next: coming[0], later: coming.slice(1) };
+}
 
-/** Vorspann unter der Schlagzeile: erster und letzter Termin in einem Satz */
-export function lead(list: Pick<CalendarEvent, 'start' | 'title'>[]): string {
-  const first = list[0];
-  const last = list[list.length - 1];
-  if (!first || !last) return 'Im Kalender steht nichts mit Uhrzeit. Zeit für die Familie.';
-  if (first === last) return `Um ${clock(first.start)} Uhr: ${first.title}. Sonst ist der Tag frei.`;
-  return `Los geht es um ${clock(first.start)} Uhr mit ${first.title}, zuletzt steht um ${clock(last.start)} Uhr ${last.title} an.`;
+/** Überlappende Termine einer Bahn auf Zeilen verteilen (erste freie Zeile): Zeile je Termin und Anzahl der Zeilen */
+export function laneRows<T extends Pick<CalendarEvent, 'id' | 'start' | 'end'>>(list: T[]): { row: Map<string, number>; rows: number } {
+  const ends: number[] = [];
+  const row = new Map<string, number>();
+  for (const e of [...list].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))) {
+    const free = ends.findIndex((end) => end <= Date.parse(e.start));
+    const r = free === -1 ? ends.length : free;
+    ends[r] = Date.parse(e.end);
+    row.set(e.id, r);
+  }
+  return { row, rows: Math.max(1, ends.length) };
 }

@@ -11,7 +11,7 @@ test.describe('Stundenplan', () => {
     await page.goto('/#/calendar');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
     const nav = (await page.locator('.nav-btn:visible').allInnerTexts()).map((t) => t.trim());
-    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Schule', 'Aufgaben', 'Listen']);
+    expect(nav.slice(0, 5)).toEqual(['Start', 'Kalender', 'Schule', 'Aufgaben', 'Listen']); // Entwurf „Heute“ steht als „Start“ oben
     await expect(page.getByLabel('Ansicht', { exact: true })).toBeVisible();
     await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();
@@ -98,12 +98,16 @@ test.describe('Stundenplan', () => {
     await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
     const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
     await dlg.getByLabel('Titel').fill('Krank');
-    await dlg.getByRole('group', { name: 'Für wen?' }).getByRole('button', { name: /Nutzer 3/ }).click();
+    await dlg
+      .getByRole('group', { name: 'Für wen?' })
+      .getByRole('button', { name: /Nutzer 3/ })
+      .click();
     await dlg.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
     await expect(dlg.getByRole('switch', { name: 'Schulfrei' })).toHaveCount(0); // mit Uhrzeit: kein Schalter
     await dlg.getByRole('switch', { name: 'Ganztägig' }).click();
     // Montag dieser Woche bis Freitag – egal an welchem Wochentag der Test läuft, die angezeigte Schulwoche ist frei
-    const d = new Date(); const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const d = new Date();
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
     const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     await dlg.getByLabel('Datum', { exact: true }).fill(key(mon));
     await dlg.getByLabel('Ende Datum').fill(key(new Date(+mon + 4 * 86400_000)));
@@ -123,7 +127,11 @@ test.describe('Stundenplan', () => {
       await expect(page.getByText('Krank').first()).toBeVisible();
       await page.screenshot({ path: 'test-results/schulfrei-stundenplan-iphone.png' });
     } finally {
-      const all = await adminApi(`/events?from=${new Date(+mon - 86400_000).toISOString()}&to=${new Date(+mon + 8 * 86400_000).toISOString()}`, undefined, 'GET') as { id: string; title: string }[];
+      const all = (await adminApi(
+        `/events?from=${new Date(+mon - 86400_000).toISOString()}&to=${new Date(+mon + 8 * 86400_000).toISOString()}`,
+        undefined,
+        'GET',
+      )) as { id: string; title: string }[];
       for (const e of all.filter((x) => x.title === 'Krank')) await adminApi(`/events/${e.id}`, undefined, 'DELETE');
     }
     await page.goto('/#/school');

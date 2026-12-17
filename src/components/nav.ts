@@ -16,8 +16,8 @@ export const COMPACT_SLOTS = 4;
 /** Kalender: steht immer oben, nicht sortierbar */
 export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: 'Kalender', icon: CalendarDays };
 
-/** Entwurf: „Heute“ über dem Kalender */
-export const TODAY_ENTRY: NavItem = { v: 'today', label: 'Heute', icon: Sun };
+/** Entwurf „Heute“ über dem Kalender; in der Leiste „Start“ (Knopf „Heute“ gibt es schon im Kalender) */
+export const TODAY_ENTRY: NavItem = { v: 'today', label: 'Start', icon: Sun };
 
 /** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts); Stundenplan heißt in der Leiste „Schule“ */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {

@@ -1,4 +1,4 @@
-// Entwurf „Heute“: Tagesbühne (A) und Familienzeitung (B) – Inhalt je Tageszeit; mit SHOTS=<ordner> auch Bilder zum Auswählen.
+// Entwurf „Heute“: drei Varianten der Tagesbühne – Inhalt je Tageszeit, gleichzeitige Termine; mit SHOTS=<ordner> auch Bilder zum Auswählen.
 import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
 import type { Page } from '@playwright/test';
 
@@ -14,9 +14,8 @@ const shot = async (page: Page, name: string) => {
   await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 };
 
-/** Nur für die Bilder: ein glaubwürdiger Familientag statt der Prüf-Termine aus setup.ts */
+/** Ein glaubwürdiger Familientag statt der Prüf-Termine aus setup.ts – mit drei gleichzeitigen Terminen um 15:30 */
 async function realisticDay(page: Page) {
-  if (!process.env.SHOTS) return;
   await page.evaluate(async () => {
     const day = new Date(new Date().setHours(0, 0, 0, 0));
     const q = `from=${day.toISOString()}&to=${new Date(+day + 3 * 864e5).toISOString()}`;
@@ -47,6 +46,8 @@ async function realisticDay(page: Page) {
       body: JSON.stringify({ id: fb.id, to: adult, from: adult, end: fb.end }),
     });
     if (!ride.ok) throw new Error(`Fahrt: ${ride.status} ${await ride.text()}`);
+    await add(0, 15, 30, 60, 'Elternabend Schule', [m[0]!], 'Grundschule');
+    await add(0, 15, 40, 50, 'Physiotherapie', [m[1]!]);
     await add(0, 18, 30, 75, 'Abendessen bei Oma', []);
     await add(1, 7, 45, 330, 'Schule', [m[2]!]);
     await add(1, 9, 30, 60, 'Elterngespräch Kita', [m[0]!, m[1]!], 'Kita Sonnenschein');
@@ -56,75 +57,67 @@ async function realisticDay(page: Page) {
 
 test.describe('Heute (Entwurf)', () => {
   test.use({ storageState: auth('admin') });
-
-  test('A Bühne: ein Wichtiges oben, je Person eine Bahn, Nadel nur tagsüber', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/today?stage');
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/#/today');
     await realisticDay(page);
-    for (const [name, time] of [
-      ['a-morgen-ipad', at(8, 15)],
-      ['a-mittag-ipad', at(12, 40)],
-    ] as const) {
-      await page.clock.setFixedTime(time);
-      await page.goto('/#/today?stage');
-      await page.reload(); // gleiche Adresse: sonst bliebe die Seite mit der alten Uhr stehen
-      await expect(page.locator('.hero')).toBeVisible();
-      await expect(page.locator('.lane').first()).toBeVisible();
+  });
+  const open = async (page: Page, variant: string, time: Date) => {
+    await page.clock.setFixedTime(time);
+    await page.goto(`/#/today?${variant}`);
+    await page.reload(); // gleiche Adresse: sonst bliebe die Seite mit der alten Uhr stehen
+  };
+
+  test(
+    '1 Als Nächstes: Abstand statt zweiter Uhrzeit, gleichzeitige Termine nebeneinander, abends morgen',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await open(page, 'next', at(14, 50));
+      await expect(page.locator('.nx-when')).toHaveText(/^In 40 Min\.$/);
+      await expect(page.locator('.nx-card')).toHaveCount(3); // 15:30, 15:35/15:40 – alle innerhalb von 15 Min.
       await expect(page.locator('.lanes-now')).toHaveCount(1);
-      await shot(page, name);
-    }
-    await page.clock.setFixedTime(at(19, 30));
-    await page.reload();
-    await expect(page.locator('.tb-date')).toContainText('Morgen ist');
-    await expect(page.locator('.lanes-now')).toHaveCount(0); // abends geht es um morgen: keine Jetzt-Nadel
-    await shot(page, 'a-abend-ipad');
+      await shot(page, '1-gleichzeitig-ipad');
+      await open(page, 'next', at(12, 40));
+      await shot(page, '1-einzeln-ipad');
+      await open(page, 'next', at(19, 30));
+      await expect(page.locator('.nx-when')).toHaveText(/^Morgen, /);
+      await expect(page.locator('.lanes-now')).toHaveCount(0); // abends geht es um morgen: keine Jetzt-Nadel
+      await shot(page, '1-abend-ipad');
+    },
+  );
+
+  test('2 Fahrplan: große Bahnen, die nächsten Termine zeigen den Abstand', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await open(page, 'lanes', at(14, 50));
+    await expect(page.locator('.lanes.big')).toBeVisible();
+    await expect(page.locator('.lane-ev.soon')).toHaveCount(3);
+    await expect(page.locator('.lane-ev.soon').first()).toContainText('in 40 Min.');
+    await shot(page, '2-fahrplan-ipad');
   });
 
-  test('beide Entwürfe im dunklen Design', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+  test('3 Je Person: eine Spalte pro Person, Wahl bleibt am Gerät', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    await page.clock.setFixedTime(at(12, 40));
-    await page.goto('/#/today');
-    await realisticDay(page);
-    for (const d of ['stage', 'paper']) {
-      await page.goto(`/#/today?${d}`);
-      await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await expect(page.locator('.td')).toBeVisible();
-      await shot(page, `${d === 'stage' ? 'a' : 'b'}-dunkel-ipad`);
-    }
-  });
-
-  test('B Zeitung: Schlagzeile, Vorspann, drei Spalten; Umschalter merkt sich die Wahl', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.clock.setFixedTime(at(12, 40));
-    await page.goto('/#/today');
-    await realisticDay(page);
-    await page.reload();
-    await page.getByRole('button', { name: 'B · Zeitung' }).click();
-    await expect(page.locator('.paper-head')).toHaveText(/Termin|freier Tag/);
-    await expect(page.locator('.paper-cols > section')).toHaveCount(3);
-    await shot(page, 'b-mittag-ipad');
+    await open(page, 'people', at(14, 50));
+    await expect(page.locator('.pc-col').first()).toBeVisible();
+    expect(await page.locator('.pc-col').count()).toBeGreaterThanOrEqual(3); // je Person eine Spalte
+    await shot(page, '3-je-person-ipad');
+    await page.getByRole('button', { name: '2 · Fahrplan' }).click();
     await page.goto('/#/calendar');
     await page.goto('/#/today');
-    await expect(page.locator('.paper')).toBeVisible(); // Wahl bleibt am Gerät
-    await page.clock.setFixedTime(at(19, 30));
-    await page.reload();
-    await expect(page.locator('.paper-dateline')).toContainText('Ausgabe für morgen');
-    await shot(page, 'b-abend-ipad');
+    await expect(page.locator('.lanes.big')).toBeVisible();
   });
 
-  test('iPhone: alles untereinander, nichts läuft seitlich über', async ({ page }) => {
+  test('dunkel und iPhone: nichts läuft seitlich über', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+    await page.setViewportSize(IPAD);
+    await open(page, 'next', at(14, 50));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await shot(page, '1-dunkel-ipad');
     await page.setViewportSize(IPHONE);
-    await page.clock.setFixedTime(at(12, 40));
-    await page.goto('/#/today');
-    await realisticDay(page);
-    for (const d of ['stage', 'paper']) {
-      await page.goto(`/#/today?${d}`);
-      await page.reload();
+    for (const v of ['next', 'lanes', 'people']) {
+      await open(page, v, at(14, 50));
       await expect(page.locator('.td')).toBeVisible();
       expect(await page.locator('.td').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
-      await shot(page, `${d === 'stage' ? 'a' : 'b'}-mittag-iphone`);
     }
   });
 });

@@ -1,72 +1,49 @@
-// „Heute“ (rein): Tageszeit, um welchen Tag es geht, wo jede Person gerade ist und die Schlagzeile des Tages.
-import type { CalendarEvent } from '../../shared/types';
+// Startseite (rein): nächster Feiertag, Einträge eines Tages in der Wochenübersicht, Stelle der „Jetzt“-Linie.
 import { addDays, startOfDay } from 'date-fns';
+import type { CalendarEvent } from '../../shared/types';
 import { longTimed } from './date';
 
-type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay' | 'memberIds' | 'ride'>;
+type Ev = Pick<CalendarEvent, 'id' | 'start' | 'end' | 'allDay'>;
 
-/** Morgens (bis 10 Uhr), tagsüber (bis 17 Uhr), abends */
-export type Phase = 'morning' | 'day' | 'evening';
-export const phaseOf = (now: Date): Phase => (now.getHours() < 10 ? 'morning' : now.getHours() < 17 ? 'day' : 'evening');
+/** Liegt der Termin (teilweise) an diesem Tag? Ganztägig: Ende exklusiv ('YYYY-MM-DD'). */
+const touches = (e: Ev, day: Date) => {
+  const s = startOfDay(day);
+  const next = addDays(s, 1);
+  if (e.allDay) return Date.parse(`${e.start}T00:00`) < +next && Date.parse(`${e.end}T00:00`) > +s;
+  return Date.parse(e.start) < +next && Date.parse(e.end) > +s;
+};
 
-/** Abends geht es schon um morgen */
-export function focusDay(now: Date): Date {
-  const d = new Date(now);
-  d.setHours(0, 0, 0, 0);
-  if (phaseOf(now) === 'evening') d.setDate(d.getDate() + 1);
-  return d;
+/** Nächster gesetzlicher Feiertag ab heute (ohne Schulferien), Titel ohne Symbol davor */
+export function nextHoliday<T extends Ev & Pick<CalendarEvent, 'title' | 'origin'>>(
+  events: T[],
+  now: Date,
+): (T & { title: string }) | undefined {
+  const today = startOfDay(now);
+  const h = events
+    .filter((e) => e.origin === 'holiday' && e.id.startsWith('hol-public-') && Date.parse(`${e.start}T00:00`) >= +today)
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
+  return h && { ...h, title: h.title.replace(/^[^\p{L}\p{N}]+/u, '') };
 }
 
-/** Termin betrifft die Person (Termine ohne Person gelten für alle) */
-const concerns = (e: Ev, id: string) => e.memberIds.length === 0 || e.memberIds.includes(id);
-const timed = (e: Ev) => !e.allDay && !longTimed(e);
-/** Termin liegt (teilweise) an diesem Tag */
-const onDay = (e: Ev, day: Date) => Date.parse(e.start) < +addDays(startOfDay(day), 1) && Date.parse(e.end) > +startOfDay(day);
-
-export type Whereabouts<T> = { kind: 'busy'; e: T } | { kind: 'next'; e: T } | { kind: 'free' };
-
-/** Wo ist die Person gerade: im laufenden Termin, als Nächstes (heute noch), sonst frei */
-export function whereabouts<T extends Ev>(id: string, events: T[], now: Date): Whereabouts<T> {
-  const t = now.getTime();
-  const mine = events.filter((e) => timed(e) && concerns(e, id)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  const busy = mine.find((e) => Date.parse(e.start) <= t && Date.parse(e.end) > t);
-  if (busy) return { kind: 'busy', e: busy };
-  const midnight = new Date(now).setHours(24, 0, 0, 0);
-  const next = mine.find((e) => Date.parse(e.start) > t && Date.parse(e.start) < midnight);
-  return next ? { kind: 'next', e: next } : { kind: 'free' };
+/** Einträge eines Tages: oben Ganztägiges (auch lange Termine mit Uhrzeit), darunter die Termine nach Beginn */
+export function dayItems<T extends Ev>(events: T[], day: Date): { banners: T[]; timed: T[] } {
+  const on = events.filter((e) => touches(e, day));
+  const bar = (e: T) => e.allDay || longTimed(e);
+  return {
+    banners: on.filter(bar),
+    timed: on.filter((e) => !bar(e)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start) || Date.parse(a.end) - Date.parse(b.end)),
+  };
 }
 
-/** Termine mit Uhrzeit an diesem Tag, nach Beginn */
-export const timedOn = <T extends Ev>(events: T[], day: Date): T[] =>
-  events.filter((e) => timed(e) && onDay(e, day)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-
-/** Was als Nächstes beginnt – mit allem, was bis 15 Min. danach ebenfalls beginnt (gleichzeitige Termine).
- *  `from`: ab wann (abends: Mitternacht des Tages, um den es geht) */
-export function nextGroup<T extends Ev>(events: T[], day: Date, from: Date): T[] {
-  const list = timedOn(events, day).filter((e) => Date.parse(e.start) >= +from);
-  const first = list[0];
-  if (!first) return [];
-  const until = Date.parse(first.start) + 15 * 60_000;
-  return list.filter((e) => Date.parse(e.start) <= until);
+/** Wo steht die „Jetzt“-Linie zwischen den Terminen des Tages: vor dem ersten, der noch nicht begonnen hat (-1 = keine, weil nicht heute) */
+export function nowIndex(timed: Ev[], day: Date, now: Date): number {
+  if (+startOfDay(day) !== +startOfDay(now)) return -1;
+  const i = timed.findIndex((e) => Date.parse(e.start) > +now);
+  return i === -1 ? timed.length : i;
 }
 
-/** Tag einer Person: was gerade läuft, was als Nächstes kommt, was danach noch kommt */
-export function personDay<T extends Ev>(id: string, events: T[], day: Date, now: Date): { running: T[]; next?: T; later: T[] } {
-  const mine = timedOn(events, day).filter((e) => concerns(e, id));
-  const running = mine.filter((e) => Date.parse(e.start) <= +now && Date.parse(e.end) > +now);
-  const coming = mine.filter((e) => Date.parse(e.start) > +now);
-  return { running, next: coming[0], later: coming.slice(1) };
-}
-
-/** Überlappende Termine einer Bahn auf Zeilen verteilen (erste freie Zeile): Zeile je Termin und Anzahl der Zeilen */
-export function laneRows<T extends Pick<CalendarEvent, 'id' | 'start' | 'end'>>(list: T[]): { row: Map<string, number>; rows: number } {
-  const ends: number[] = [];
-  const row = new Map<string, number>();
-  for (const e of [...list].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))) {
-    const free = ends.findIndex((end) => end <= Date.parse(e.start));
-    const r = free === -1 ? ends.length : free;
-    ends[r] = Date.parse(e.end);
-    row.set(e.id, r);
-  }
-  return { row, rows: Math.max(1, ends.length) };
-}
+/** Montag bis Sonntag der Woche von `d` */
+export const weekOf = (d: Date): Date[] => {
+  const mon = addDays(startOfDay(d), -((d.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+};

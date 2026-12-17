@@ -1,69 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { focusDay, laneRows, nextGroup, personDay, phaseOf, whereabouts } from './today';
+import { dayItems, nextHoliday, nowIndex, weekOf } from './today';
 
-const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m);
-const ev = (id: string, h1: number, h2: number, memberIds: string[] = [], ride?: { to?: string; from?: string }) => ({
+const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m);
+const ev = (id: string, d: number, h1: number, h2: number) => ({
   id,
-  start: at(h1).toISOString(),
-  end: at(h2).toISOString(),
+  start: at(d, h1).toISOString(),
+  end: at(d, h2).toISOString(),
   allDay: false,
-  memberIds,
-  ...(ride ? { ride } : {}),
+});
+const all = (id: string, start: string, end: string, extra: { origin?: 'holiday'; title?: string } = {}) => ({
+  id,
+  start,
+  end,
+  allDay: true,
+  title: id,
+  origin: 'local' as 'local' | 'holiday',
+  ...extra,
 });
 
-describe('Tageszeit', () => {
-  it('morgens bis 10, tagsüber bis 17, dann abends', () => {
-    expect([phaseOf(at(9, 59)), phaseOf(at(10)), phaseOf(at(16, 59)), phaseOf(at(17))]).toEqual(['morning', 'day', 'day', 'evening']);
+describe('Nächster Feiertag', () => {
+  const list = [
+    all('hol-school-2026-12-21--Weihnachtsferien', '2026-12-21', '2027-01-05', {
+      origin: 'holiday' as const,
+      title: '🎒 Weihnachtsferien',
+    }),
+    all('hol-public-2026-12-26--x', '2026-12-26', '2026-12-27', { origin: 'holiday' as const, title: '🎉 2. Weihnachtstag' }),
+    all('hol-public-2026-12-25--x', '2026-12-25', '2026-12-26', { origin: 'holiday' as const, title: '🎉 1. Weihnachtstag' }),
+    all('hol-public-2026-10-03--x', '2026-10-03', '2026-10-04', { origin: 'holiday' as const, title: '🎉 Tag der Deutschen Einheit' }),
+  ];
+  it('frühester gesetzlicher ab heute, ohne Ferien und Symbol', () => {
+    expect(nextHoliday(list, at(17, 9))?.title).toBe('1. Weihnachtstag');
   });
-  it('abends geht es um morgen, sonst um heute', () => {
-    expect(focusDay(at(12)).getDate()).toBe(17);
-    expect(focusDay(at(18)).getDate()).toBe(18);
-    expect(focusDay(at(18)).getHours()).toBe(0);
-  });
+  it('am Feiertag selbst: dieser', () => expect(nextHoliday(list, at(25, 20))?.title).toBe('1. Weihnachtstag'));
+  it('keiner: nichts', () => expect(nextHoliday([], at(17, 9))).toBeUndefined());
 });
 
-describe('Wo ist wer', () => {
-  const list = [ev('schule', 8, 13, ['k']), ev('arzt', 15, 16, ['a']), ev('essen', 18, 19)];
-  it('im laufenden Termin', () => {
-    expect(whereabouts('k', list, at(9))).toMatchObject({ kind: 'busy', e: { id: 'schule' } });
+describe('Einträge eines Tages', () => {
+  it('Ganztägiges oben, Termine nach Beginn; anderes Datum nicht', () => {
+    const r = dayItems(
+      [ev('b', 17, 15, 16), ev('a', 17, 8, 9), ev('morgen', 18, 8, 9), all('fest', '2026-12-17', '2026-12-18')],
+      at(17, 0),
+    );
+    expect(r.banners.map((e) => e.id)).toEqual(['fest']);
+    expect(r.timed.map((e) => e.id)).toEqual(['a', 'b']);
   });
-  it('sonst der nächste heute – Familientermine zählen für alle', () => {
-    expect(whereabouts('a', list, at(9))).toMatchObject({ kind: 'next', e: { id: 'arzt' } });
-    expect(whereabouts('k', list, at(14))).toMatchObject({ kind: 'next', e: { id: 'essen' } });
-  });
-  it('nichts mehr heute: frei; Fremdes zählt nicht', () => {
-    expect(whereabouts('a', [ev('x', 8, 9, ['k'])], at(10))).toEqual({ kind: 'free' });
-  });
-  it('ganztägige Einträge sind kein Aufenthaltsort', () => {
-    const urlaub = { id: 'u', start: '2026-12-17', end: '2026-12-18', allDay: true, memberIds: ['a'] };
-    expect(whereabouts('a', [urlaub], at(10))).toEqual({ kind: 'free' });
-  });
-});
-
-describe('Als Nächstes', () => {
-  const day = at(0);
-  it('der nächste Termin, dazu alles, was bis 15 Min. danach beginnt', () => {
-    const list = [ev('vorbei', 8, 9), ev('a', 15, 16, ['k']), ev('b', 15, 17, ['a']), ev('c', 16, 17)];
-    list[2]!.start = at(15, 10).toISOString();
-    expect(nextGroup(list, day, at(12)).map((e) => e.id)).toEqual(['a', 'b']);
-  });
-  it('nichts mehr: leer', () => expect(nextGroup([ev('x', 8, 9)], day, at(12))).toEqual([]));
-});
-
-describe('Tag einer Person', () => {
-  it('läuft gerade, als Nächstes, danach; Termine anderer zählen nicht', () => {
-    const list = [ev('schule', 8, 13, ['k']), ev('arzt', 15, 16, ['k']), ev('essen', 18, 19), ev('büro', 9, 17, ['a'])];
-    const d = personDay('k', list, at(0), at(10));
-    expect(d.running.map((e) => e.id)).toEqual(['schule']);
-    expect(d.next?.id).toBe('arzt');
-    expect(d.later.map((e) => e.id)).toEqual(['essen']);
+  it('Nachtschicht über Mitternacht an beiden Tagen, Reise ab 24 Std. als Balken', () => {
+    const nacht = { id: 'nacht', start: at(17, 22).toISOString(), end: at(18, 8).toISOString(), allDay: false };
+    const reise = { id: 'reise', start: at(17, 8).toISOString(), end: at(19, 18).toISOString(), allDay: false };
+    expect(dayItems([nacht], at(18, 0)).timed.map((e) => e.id)).toEqual(['nacht']);
+    expect(dayItems([reise], at(18, 0)).banners.map((e) => e.id)).toEqual(['reise']);
   });
 });
 
-describe('Zeilen einer Bahn', () => {
-  it('Überlappendes in die nächste Zeile, danach wieder oben', () => {
-    const r = laneRows([ev('büro', 8, 16), ev('abend', 15, 17), ev('essen', 18, 19)]);
-    expect([r.row.get('büro'), r.row.get('abend'), r.row.get('essen'), r.rows]).toEqual([0, 1, 0, 2]);
+describe('Jetzt-Linie', () => {
+  const list = [ev('a', 17, 8, 9), ev('b', 17, 12, 13), ev('c', 17, 15, 16)];
+  it('vor dem ersten, der noch nicht begonnen hat', () => expect(nowIndex(list, at(17, 0), at(17, 12, 30))).toBe(2));
+  it('alles vorbei: am Ende; nicht heute: keine', () => {
+    expect(nowIndex(list, at(17, 0), at(17, 20))).toBe(3);
+    expect(nowIndex(list, at(18, 0), at(17, 12))).toBe(-1);
   });
-  it('ohne Überlappung eine Zeile', () => expect(laneRows([ev('a', 8, 9), ev('b', 9, 10)]).rows).toBe(1));
+});
+
+describe('Woche', () => {
+  it('Montag bis Sonntag, auch vom Sonntag aus', () => {
+    const w = weekOf(at(20, 10));
+    expect([w[0]!.getDate(), w[6]!.getDate(), w.length]).toEqual([14, 20, 7]);
+  });
 });

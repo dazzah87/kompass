@@ -161,7 +161,8 @@ export function Shell({ me }: { me: User }) {
       <div className="app">
         <Sidebar />
         <main className="main">
-          <Header online={online} />
+          {/* Startseite: eigene große Uhr statt der Kopfzeile */}
+          {(ctx.view !== 'today' || ctx.compact) && <Header online={online} />}
           <OfflineBar online={online} />
           <ReminderBar />
           <AutoHiddenBar />

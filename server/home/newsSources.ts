@@ -12,6 +12,11 @@ export const SOURCES = [
   { id: 'tagesschau', kind: 'rss', url: 'https://www.tagesschau.de/xml/rss2/' },
   { id: 'tagesschau', kind: 'json', url: `${TS}/news/` }, // neueste Meldungen bundesweit
   { id: 'tagesschau', kind: 'json', url: `${TS}/news/?regions=3,4` }, // Berlin und Brandenburg
+  // je Ressort: die neuesten Meldungen bundesweit reichen nicht (Mitschrift 17.12.: Grippewelle und Wehrdienst liefen im
+  // Radio, standen aber in keiner der Listen oben)
+  ...(['inland', 'ausland', 'wirtschaft', 'sport', 'wissen'] as const).map(
+    (r) => ({ id: 'tagesschau', kind: 'json', url: `${TS}/news/?ressort=${r}` }) as const,
+  ),
 ] as const;
 export type Source = (typeof SOURCES)[number] | { id: string; kind: 'json' | 'rss'; url: string };
 /** Suche bei tagesschau nach dem Thema, das gerade im Radio läuft */

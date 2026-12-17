@@ -4,9 +4,11 @@
 import type { NewsEntry } from './news.ts';
 
 /** So ähnlich muss die beste Meldung mindestens sein … */
-export const SENSE_MIN = 0.82;
-/** … und so weit vor der nächstbesten zu einem anderen Thema liegen (bei Reportagen ohne Meldung liegen alle dicht beisammen) */
-export const SENSE_LEAD = 0.04;
+export const SENSE_MIN = 0.84;
+/** … und so weit vor der nächstbesten zu einem anderen Thema liegen (bei Reportagen ohne Meldung liegen alle dicht beisammen).
+ *  Eingestellt an der Mitschrift vom 17.12. früh (212 Vergleiche): richtige Meldungen ab Sinn 0,841 mit Vorsprung ≥ 0,02;
+ *  Beiträge ohne Meldung, Werbung und Verkehr nie über 0,019 Vorsprung, wenn der Sinn ≥ 0,84 war (Fälle in sense.test.ts) */
+export const SENSE_LEAD = 0.02;
 /** Meldungen, die einander so ähnlich sind, gelten als dasselbe Thema (zwei Meldungen zur SPD-Spitze sind keine Konkurrenz) */
 export const SAME_TOPIC = 0.9;
 

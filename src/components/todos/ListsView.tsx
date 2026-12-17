@@ -26,14 +26,25 @@ export function ListsView() {
         const mine = (todos.data ?? []).filter((t) => t.list === list && matches(filter, todoPeople(t))).sort(sortTodos);
         const done = mine.filter((t) => t.done).length;
         return (
-          <section className="card" key={list}>
+          <section className="card" key={list} data-focus={`list-${list}`}>
             <div className="card-head">
-              <div className="grow"><h2>{title}</h2><div className="sub">{mine.length - done} offen{list === 'shopping' && <CookidooBadge />}</div></div>
-              {done > 0 && <button className="btn ghost sm" onClick={() => clear.mutate({ list, ids: mine.filter((t) => t.done).map((t) => t.id) })}>Erledigte entfernen</button>}
+              <div className="grow">
+                <h2>{title}</h2>
+                <div className="sub">
+                  {mine.length - done} offen{list === 'shopping' && <CookidooBadge />}
+                </div>
+              </div>
+              {done > 0 && (
+                <button className="btn ghost sm" onClick={() => clear.mutate({ list, ids: mine.filter((t) => t.done).map((t) => t.id) })}>
+                  Erledigte entfernen
+                </button>
+              )}
             </div>
             <div className="scroll">
               {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Leer'}</div>}
-              {mine.map((t) => <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />)}
+              {mine.map((t) => (
+                <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />
+              ))}
             </div>
             <InlineAdd list={list} memberId={null} placeholder={placeholder} />
           </section>

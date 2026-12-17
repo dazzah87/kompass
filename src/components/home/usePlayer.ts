@@ -1,9 +1,10 @@
 // Bedienfeld des Players auf diesem Gerät (im Browser); per AirPlay geht der Ton auf Boxen. Quelle Radio oder Plex.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { stationById, type Station, type StationId } from '../../../shared/home';
 import type { PlexTrack } from '../../../shared/plex';
 import { onAirApi } from '../../apiHome';
+import { lastStation, rememberStation } from '../../lib/lastStation';
 import { radio, type Source } from '../../lib/radio';
 
 export interface Player {
@@ -27,6 +28,8 @@ export interface Player {
   canPrev: boolean;
   start: (id: StationId) => void;
   setVolume: (v: number) => void;
+  /** Solange nichts geladen ist: der zuletzt gehörte Sender dieses Geräts (Play startet ihn) */
+  last: Station | undefined;
   /** nur in Safari (dort gibt es die Auswahl der AirPlay-Boxen) */
   airplay: { wireless: boolean; pick: () => void } | null;
 }
@@ -43,6 +46,10 @@ export function usePlayer(): Player {
     refetchInterval: 20_000,
     retry: false,
   });
+  useEffect(() => {
+    if (id) rememberStation(id);
+  }, [id]);
+  const last = s.source ? undefined : lastStation();
   const onAir = id && on.data?.title ? [on.data.artist, on.data.title].filter(Boolean).join(' – ') : null;
   return {
     source: s.source,
@@ -57,7 +64,8 @@ export function usePlayer(): Player {
     canNext: s.source === 'radio' || (s.source === 'plex' && s.index + 1 < s.queue.length),
     canPrev: !!s.source,
     airplay: s.airplay ? { wireless: s.wireless, pick: () => radio.pickTarget() } : null,
-    play: () => radio.resume(),
+    last,
+    play: () => (last ? radio.play(last.id) : radio.resume()),
     pause: () => radio.pause(),
     stop: () => radio.stop(),
     next: () => radio.next(),

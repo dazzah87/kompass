@@ -9,7 +9,7 @@ import { Calm, Tile } from './Tile';
 const ENTRY = { v: 'start', label: 'Wetter', icon: CloudSun } as const;
 
 export function WeatherTile() {
-  const { settings } = useApp();
+  const { settings, compact } = useApp();
   const w = useWeather(settings.location.lat, settings.location.lon, settings.tempUnit);
   const d = w.data;
   if (!d)
@@ -21,7 +21,13 @@ export function WeatherTile() {
   const cur = describe(d.current.code, d.current.isDay);
   const today = d.daily[0];
   return (
-    <Tile item={{ ...ENTRY, label: settings.location.name || 'Wetter' }} plain line={`${Math.round(d.current.temp)}° ${cur.label}`}>
+    <Tile
+      item={{ ...ENTRY, label: settings.location.name || 'Wetter' }}
+      plain
+      // am iPhone eine Zeile: sonst schöbe das Wetter Aufgaben und Listen aus dem Bild
+      oneLine={compact}
+      line={`${Math.round(d.current.temp)}° ${cur.label}${today && compact ? ` · ${Math.round(today.max)}° / ${Math.round(today.min)}°` : ''}`}
+    >
       <div className="st-wx-now">
         <cur.icon size={56} strokeWidth={1.5} aria-hidden />
         <b>{Math.round(d.current.temp)}°</b>

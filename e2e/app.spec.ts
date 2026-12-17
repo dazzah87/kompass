@@ -346,14 +346,14 @@ test.describe('App', () => {
     await page.goto('/#/calendar');
     const nav = page.getByRole('navigation', { name: 'Navigation' });
     await expect(nav.getByRole('button', { name: 'Schule' })).toBeVisible();
-    await expect(nav.getByRole('button', { name: 'Urlaub' })).toBeHidden();
+    await expect(nav.getByRole('button', { name: 'Vorfreude' })).toBeHidden();
     const over = await page.evaluate(() =>
       [...document.querySelectorAll('.nav-label')].some((e) => e.scrollWidth > e.clientWidth + 1 && (e as HTMLElement).offsetParent),
     );
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('group', { name: 'Mehr' });
-    await expect(menu.getByRole('button')).toHaveText([/Listen/, /Urlaub/, /Lokales/, /Einstellungen/]); // Entwurf Startseite belegt einen der vier Plätze;
+    await expect(menu.getByRole('button')).toHaveText([/Listen/, /Vorfreude/, /Lokales/, /Einstellungen/]); // Entwurf Startseite belegt einen der vier Plätze;
     await page.screenshot({ path: 'test-results/iphone-mehr.png' });
     await menu.getByRole('button', { name: /Lokales/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);

@@ -25,7 +25,7 @@
 .st-group { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
 .st-group + .st-group { padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
 .st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.st-time.now { color: var(--accent); } /* Rot nur für „Jetzt“ */
+.st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
 .st-evs { display: flex; flex-direction: column; gap: var(--space-xs); }
 .st-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 't f' 'm f'; align-items: center; column-gap: var(--space-md);
   min-height: 52px; padding: var(--space-sm) var(--space-md); text-align: left; color: var(--evtext);
@@ -52,3 +52,6 @@
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
 .st-line-val { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .st-tile.short .st-head { min-height: 56px; }
+
+/* Zeilen, die direkt an ihre Stelle springen (Liste, Spalte einer Person) */
+.st-jump { width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }

@@ -72,3 +72,38 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine
   await expect(chores.locator('.st-body')).toHaveCount(0);
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
 });
+
+test('Zeilen springen direkt: To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  await page.getByRole('button', { name: /^To-Do:/ }).click();
+  await expect(page).toHaveURL(/#\/lists$/);
+  await expect(page.locator('[data-focus="list-todo"]')).toHaveClass(/focus-flash/);
+  await page.goto('/#/start');
+  await page.getByRole('button', { name: /^Aufgaben von Nutzer 3:/ }).click();
+  await expect(page).toHaveURL(/#\/chores$/);
+  await expect(page.locator('[data-focus="who-m-3"]')).toHaveClass(/focus-flash/);
+});
+
+test('iPhone: Wetter nur als eine Zeile; Musik bietet den zuletzt gehörten Sender an', async ({ page }) => {
+  await adminApi('/settings', { features: { home: true, weather: true } }, 'PUT');
+  const daily = { time: ['2026-12-17', '2026-12-18'], weather_code: [3, 3], temperature_2m_max: [5.2, 6], temperature_2m_min: [-1.1, 2] };
+  await page.route('https://api.open-meteo.com/**', (r) =>
+    r.fulfill({
+      json: {
+        current: { temperature_2m: 3.4, apparent_temperature: 1, weather_code: 3, is_day: 1, wind_speed_10m: 10 },
+        daily: { ...daily, precipitation_probability_max: [20, 50], sunrise: ['2026-12-17T08:14'], sunset: ['2026-12-17T15:53'] },
+      },
+    }),
+  );
+  await page.addInitScript(() => localStorage.setItem('pk.lastStation', 'info'));
+  await page.setViewportSize(IPHONE);
+  await page.goto('/#/start');
+  const wx = page.locator('.st-tile.st-start');
+  await expect(wx.locator('.st-line-val')).toHaveText('3° Bedeckt · 5° / -1°');
+  await expect(wx.locator('.st-body')).toHaveCount(0);
+  const music = page.locator('.st-tile.st-home');
+  await expect(music).toContainText('Zuletzt gehört');
+  await expect(music.getByRole('button', { name: 'rbb24 Inforadio abspielen' })).toBeEnabled();
+  await adminApi('/settings', { features: { home: false, weather: false } }, 'PUT');
+});

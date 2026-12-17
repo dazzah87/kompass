@@ -17,6 +17,7 @@ export function MiniPlayer() {
     radio.watchTargets();
   }, []); // Safari meldet AirPlay-Boxen erst, wenn es einen Player gibt
   const cover = p.track?.cover;
+  const station = p.station ?? p.last;
   return (
     <>
       <div className="mini-player" role="group" aria-label="Player">
@@ -26,16 +27,16 @@ export function MiniPlayer() {
           onClick={() => setOpen(true)}
           aria-label={`Player öffnen${p.title ? `: ${p.title}` : ''}`}
         >
-          {p.station ? (
-            <Cover key={p.station.id} s={p.station} />
+          {station ? (
+            <Cover key={station.id} s={station} />
           ) : (
             <span className="home-cover" aria-hidden>
               {cover ? <img src={plexCoverUrl(cover)} alt="" /> : <Music size={20} />}
             </span>
           )}
           <span className="mini-txt">
-            <b>{p.title ?? 'Nichts läuft'}</b>
-            {(p.connecting ?? p.line) && <span className="muted">{p.connecting ?? p.line}</span>}
+            <b>{p.title ?? p.last?.name ?? 'Nichts läuft'}</b>
+            {(p.connecting ?? p.line ?? p.last) && <span className="muted">{p.connecting ?? p.line ?? 'Zuletzt gehört'}</span>}
           </span>
         </button>
         {p.airplay && (
@@ -52,8 +53,8 @@ export function MiniPlayer() {
           type="button"
           className="btn icon home-play"
           onClick={p.playing ? p.pause : p.play}
-          disabled={!p.title}
-          aria-label={p.playing ? 'Pause' : 'Abspielen'}
+          disabled={!p.title && !p.last}
+          aria-label={p.playing ? 'Pause' : p.last ? `${p.last.name} abspielen` : 'Abspielen'}
         >
           {p.playing ? <Pause size={20} /> : <Play size={20} />}
         </button>

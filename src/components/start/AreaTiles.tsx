@@ -1,5 +1,5 @@
 // Kacheln der übrigen Bereiche: je eine kurze Zusammenfassung, Antippen des Kopfes öffnet den Bereich.
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Users } from 'lucide-react';
 import { countdowns } from '../../../shared/countdown';
 import { openStatus, statusText } from '../../../shared/contactHours';
@@ -8,22 +8,49 @@ import { useApp } from '../../ctx';
 import { useEventsReserve, useNow, useTimetables, useTodos } from '../../hooks';
 import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
+import { focusWhenReady } from '../../lib/focus';
 import { awayOnly, openByPerson, openOf, schoolDay } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Calm, Tile } from './Tile';
 
-function Person({ id, text }: { id: string; text: string }) {
+/** Zeile, die direkt an ihre Stelle im Bereich springt (eine Liste, die Spalte einer Person) */
+function Jump({ to, spot, label, children }: { to: 'lists' | 'chores'; spot: string; label: string; children: ReactNode }) {
+  const { go } = useApp();
+  return (
+    <button
+      type="button"
+      className="st-line st-jump press"
+      aria-label={label}
+      onClick={() => {
+        go(to);
+        focusWhenReady(spot);
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }) {
   const { members } = useApp();
   const m = memberOf(members, id);
-  return (
-    <div className="st-line">
+  const inner = (
+    <>
       <span className="avatar" style={cssVars({ '--s': '28px', '--c': m?.color })}>
         {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
       </span>
       <b>{m?.name ?? 'Familie'}</b>
       <span className="st-val">{text}</span>
-    </div>
+    </>
+  );
+  const name = m?.name ?? 'Familie';
+  return jump ? (
+    <Jump to="chores" spot={`who-${id || 'family'}`} label={`Aufgaben von ${name}: ${text}`}>
+      {inner}
+    </Jump>
+  ) : (
+    <div className="st-line">{inner}</div>
   );
 }
 
@@ -36,7 +63,7 @@ export function ChoresTile() {
   );
   return (
     <Tile item={NAV_ENTRY.chores} line={rows.length ? `${rows.reduce((n, r) => n + r.open, 0)} offen` : 'erledigt'}>
-      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} />) : <Calm>Alles erledigt</Calm>}
+      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} jump />) : <Calm>Alles erledigt</Calm>}
     </Tile>
   );
 }
@@ -45,17 +72,17 @@ export function ListsTile() {
   const { settings } = useApp();
   const todos = useTodos().data ?? [];
   const lists = [
-    { name: 'To-Do', ...openOf(todos, 'todo') },
-    ...(settings.features.shopping ? [{ name: 'Einkauf', ...openOf(todos, 'shopping') }] : []),
+    { name: 'To-Do', list: 'todo', ...openOf(todos, 'todo') },
+    ...(settings.features.shopping ? [{ name: 'Einkauf', list: 'shopping', ...openOf(todos, 'shopping') }] : []),
   ];
   return (
     <Tile item={NAV_ENTRY.lists} line={lists.map((l) => `${l.count} ${l.name}`).join(' · ')}>
       {lists.map((l) => (
         <div key={l.name} className="st-list">
-          <div className="st-line">
+          <Jump to="lists" spot={`list-${l.list}`} label={`${l.name}: ${l.count ? `${l.count} offen` : 'leer'}`}>
             <b>{l.name}</b>
             <span className="st-val">{l.count ? `${l.count} offen` : 'leer'}</span>
-          </div>
+          </Jump>
         </div>
       ))}
     </Tile>
@@ -87,7 +114,7 @@ export function VacationTile() {
   const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
-    <Tile item={{ ...NAV_ENTRY.vacation, label: 'Vorfreude' }} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
+    <Tile item={NAV_ENTRY.vacation} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
       {list.length ? (
         list.map((c) => (
           <div key={c.title + c.day} className="st-line">

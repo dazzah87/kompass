@@ -5,11 +5,13 @@ import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../ctx';
 import type { NavItem } from '../nav';
 
-/** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat) */
-export function Tile({ item, plain, line, children }: { item: NavItem; plain?: boolean; line?: ReactNode; children: ReactNode }) {
+/** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat).
+ *  oneLine: immer nur die Kurzfassung, auch bei „Normal“ (Wetter am iPhone) */
+export function Tile(props: { item: NavItem; plain?: boolean; oneLine?: boolean; line?: ReactNode; children: ReactNode }) {
+  const { item, plain, line, children } = props;
   const { go, prefs } = useApp();
   const Icon = item.icon;
-  const short = prefs.start === 'compact' && line !== undefined;
+  const short = (prefs.start === 'compact' || !!props.oneLine) && line !== undefined;
   const head = (
     <>
       <Icon size={20} aria-hidden />

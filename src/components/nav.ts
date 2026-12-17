@@ -27,7 +27,7 @@ export const NAV_ENTRY: Record<NavFeature, NavItem> = {
   school: { v: 'school', label: 'Schule', icon: Backpack },
   chores: { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
   lists: { v: 'lists', label: 'Listen', icon: ClipboardList },
-  vacation: { v: 'vacation', label: 'Urlaub', icon: Plane },
+  vacation: { v: 'vacation', label: 'Vorfreude', icon: Plane }, // Urlaub und Schulferien – kurz und ohne „Urlaub“ doppelt
   contacts: { v: 'contacts', label: 'Lokales', icon: MapPin },
   home: { v: 'home', label: 'Musik', icon: Music },
 };

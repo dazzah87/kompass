@@ -13,7 +13,7 @@ const TITLES = {
   school: 'Stundenplan',
   chores: 'Aufgaben',
   lists: 'Listen',
-  vacation: 'Urlaub',
+  vacation: 'Vorfreude',
   contacts: 'Lokales',
   home: 'Musik',
   settings: 'Einstellungen',

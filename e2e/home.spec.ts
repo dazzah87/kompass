@@ -164,9 +164,14 @@ test.describe('Home', () => {
       await page.setViewportSize(size);
       await page.goto('/#/home');
       const btn = page.getByRole('button', { name: 'radioeins' });
-      await expect(btn).toBeVisible(); // boundingBox wartet nicht – sonst null, solange der Bereich noch lädt
-      const b = await btn.boundingBox();
-      expect(Math.abs(b!.width - b!.height)).toBeLessThan(1);
+      await expect(btn).toBeVisible();
+      // boundingBox wartet nicht (null, solange der Bereich nach dem Größenwechsel neu aufbaut) – daher nachfragen, bis es passt
+      await expect
+        .poll(async () => {
+          const b = await btn.boundingBox();
+          return b ? Math.abs(b.width - b.height) : 99;
+        })
+        .toBeLessThan(1);
     }
   });
 

@@ -83,6 +83,13 @@ export async function chooseView(page: Page, name: string) {
   await page.locator('.menu-item', { hasText: name }).first().click();
 }
 
+/** Zeitraster ganz nach oben (vor dem Ziehen eines Termins): sonst liegt „↑ 1 früher“ (Termin 7 Uhr aus setup.ts) mittig
+ *  über dem oberen Rand des Kastens – donnerstags genau über der Heute-Spalte, und der Griff träfe die Pille statt den Termin */
+export async function gridToTop(page: Page) {
+  await page.locator('.tg-body').evaluate((el) => el.scrollTo({ top: 0 }));
+  await expect(page.locator('.tg-earlier')).toHaveCount(0);
+}
+
 /** Termin heute per API anlegen (aus der Seite heraus, damit Anmeldung und Herkunft stimmen) */
 export async function addEventToday(
   page: Page,

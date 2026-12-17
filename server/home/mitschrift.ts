@@ -1,5 +1,5 @@
-// „Kurz gemeldet“: Mitschrift zum Nachschärfen – je Tag eine Datei (JSON-Zeilen) in .mitschrift/ (nicht in Git, nicht in
-// der Sicherung): was beim Nachrichtensender erkannt wurde, die ähnlichsten Meldungen mit ihren Werten und die
+// „Kurz gemeldet“: Mitschrift zum Nachschärfen – je Tag eine Datei (JSON-Zeilen) in <DATA_DIR>/mitschrift/ (nicht in
+// der Sicherung; dort, weil der Dienst unter Linux nur in DATA_DIR schreiben darf): was beim Nachrichtensender erkannt wurde, die ähnlichsten Meldungen mit ihren Werten und die
 // Entscheidung, dazu die Meldungslisten, wenn sie sich ändern. Nur öffentlicher Radiotext und Schlagzeilen, nichts aus
 // der Familie. Dateien älter als 7 Tage fallen weg. Abholen: als Admin GET /api/home/mitschrift (docs/HOME.md).
 import { appendFile, mkdir, readdir, readFile, rm } from 'node:fs/promises';
@@ -78,6 +78,6 @@ export function createMitschrift(dir: string) {
   return { write, read };
 }
 
-const mitschrift = createMitschrift(resolve('.mitschrift'));
+const mitschrift = createMitschrift(resolve(process.env.DATA_DIR ?? './data', 'mitschrift'));
 export const writeMitschrift = mitschrift.write;
 export const readMitschrift = mitschrift.read;

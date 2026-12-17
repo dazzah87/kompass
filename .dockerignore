@@ -4,7 +4,6 @@ data
 .env.*
 !.env.example
 e2e/.auth
-.mitschrift
 *.log
 
 # Wird im Image neu erzeugt bzw. nicht gebraucht (Tests laufen in CI, nicht im Image)

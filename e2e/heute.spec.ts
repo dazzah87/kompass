@@ -108,7 +108,7 @@ test.describe('Startseite (Entwurf)', () => {
   };
 
   test(
-    'iPad: eine Uhr (keine Kopfzeile), Wetter, Woche mit Jetzt-Linie, Ganztägigem und freiem Tag',
+    'iPad: eine Uhr (keine Kopfzeile), Wetter, Fahrplan je Person mit Jetzt-Nadel und Ganztägigem',
     { tag: '@safari' },
     async ({ page }) => {
       await page.setViewportSize(IPAD);
@@ -117,24 +117,18 @@ test.describe('Startseite (Entwurf)', () => {
       await expect(page.locator('.hdr')).toHaveCount(0); // Uhr und Datum nur einmal
       await expect(page.locator('.hb-wx-temp')).toContainText('4°');
       await expect(page.locator('.hb-wx-days li')).toHaveCount(3);
-      await expect(page.locator('.hb-day')).toHaveCount(7);
-      const today = page.locator('.hb-day.today');
-      await expect(today.locator('.hb-now')).toHaveCount(1);
-      // Jetzt-Linie steht vor dem ersten Termin, der noch nicht begonnen hat
-      const after = today.locator('.hb-now + .hb-ev');
-      await expect(after).toContainText('15:30');
-      await expect(page.locator('.hb-banner', { hasText: 'Schulausflug' })).toBeVisible();
+      await expect(page.locator('.hb-lane')).toHaveCount(4); // drei Personen und „Alle“
+      await expect(page.getByRole('img', { name: 'Jetzt, 14:50' })).toBeVisible();
+      // Was gerade läuft, ist kräftig; der Status nennt, bis wann
+      await expect(page.locator('.hb-bar.on', { hasText: 'Büro' })).toBeVisible();
+      await expect(page.locator('.hb-lane-status', { hasText: 'bis 16:30 · Büro' })).toBeVisible();
       await shot(page, 'start-ipad');
-      // Person antippen filtert die Woche
-      const chip = page.locator('.hb-person').first();
-      await chip.click();
-      await expect(chip).toHaveAttribute('aria-pressed', 'true');
-      await chip.click();
-      // nächste Woche: keine Jetzt-Linie, „Diese Woche“ führt zurück
-      await page.getByRole('button', { name: 'Nächste Woche' }).click();
-      await expect(page.locator('.hb-day.today')).toHaveCount(0);
-      await page.getByRole('button', { name: 'Diese Woche' }).click();
-      await expect(page.locator('.hb-day.today')).toHaveCount(1);
+      // nächster Tag: keine Nadel, Ganztägiges oben, „Heute“ führt zurück
+      await page.getByRole('button', { name: 'Nächster Tag' }).click();
+      await expect(page.locator('.hb-needle')).toHaveCount(0);
+      await expect(page.locator('.hb-banner', { hasText: 'Schulausflug' })).toBeVisible();
+      await page.getByRole('button', { name: 'Heute', exact: true }).click();
+      await expect(page.locator('.hb-needle')).toHaveCount(1);
     },
   );
 
@@ -143,7 +137,7 @@ test.describe('Startseite (Entwurf)', () => {
     await page.setViewportSize(IPAD);
     await open(page, at(20, 30));
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('.hb-day.today .hb-now')).toHaveCount(1);
+    await expect(page.locator('.hb-needle')).toHaveCount(1);
     await shot(page, 'start-dunkel-ipad');
     await page.setViewportSize(IPHONE);
     await open(page, at(14, 50));

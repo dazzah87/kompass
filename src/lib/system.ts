@@ -19,7 +19,9 @@ export async function toggleFullscreen() {
 // darum bei jedem Tippen/jeder Taste nachfassen (Capture: auch wenn ein Knopf das Ereignis stoppt).
 const keeper = createWakeKeeper('wakeLock' in navigator ? navigator.wakeLock : undefined);
 for (const t of ['pointerdown', 'click', 'keydown'] as const) document.addEventListener(t, keeper.poke, { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keeper.poke(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keeper.poke();
+});
 
 /** Kann dieser Browser den Bildschirm wachhalten? (braucht https:// bzw. localhost) */
 export const wakeSupported = () => window.isSecureContext && 'wakeLock' in navigator;

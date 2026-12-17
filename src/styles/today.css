@@ -208,141 +208,21 @@
   border-color: var(--hb-green);
   color: var(--hb-on-green);
 }
-.hb-people {
+.hb-banners {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
-.hb-person {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 0 var(--space-lg) 0 var(--space-xs);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c) 28%, var(--hb-card));
-  color: var(--hb-ink);
-  font-weight: var(--fw-semibold);
-  border: 2px solid transparent;
-}
-.hb-person.on {
-  border-color: color-mix(in srgb, var(--c) 70%, var(--hb-ink));
-}
-
-.hb-days {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-sm);
-}
-.hb-day {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--hb-r-col);
-  background: var(--hb-col);
-}
-.hb-day.today {
-  background: var(--hb-today);
-}
-.hb-day-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-md) 0 var(--space-sm);
-}
-.hb-wd {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-caps);
-  text-transform: uppercase;
-  color: var(--hb-muted);
-}
-.hb-num {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-}
-.hb-day.today .hb-wd {
-  color: var(--hb-now);
-}
-.hb-day.today .hb-num {
-  background: var(--hb-green);
-  color: var(--hb-on-green);
-}
-.hb-day-body {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm) var(--space-sm);
-}
-
-.hb-ev,
 .hb-banner {
-  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-hair);
-  width: 100%;
-  text-align: left;
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
   border-radius: var(--hb-r-card);
-}
-.hb-ev {
-  --tone: color-mix(in srgb, var(--c) 55%, var(--hb-ink));
-  background: color-mix(in srgb, var(--c) 30%, var(--hb-card));
-  color: var(--hb-ink);
-}
-[data-theme='dark'] .hb-ev {
-  --tone: color-mix(in srgb, var(--c) 75%, var(--hb-ink));
-  background: color-mix(in srgb, var(--c) 16%, var(--hb-col));
-}
-.hb-ev-time {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--tone);
-  white-space: nowrap;
-}
-.hb-ev b,
-.hb-banner b {
-  font-size: var(--fs-md);
-  line-height: var(--lh-snug);
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: break-word;
-  max-width: 100%;
-}
-.hb-ev-who {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--fs-sm);
-  color: var(--hb-muted);
-}
-.hb-ev-who::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tone);
-}
-.hb-ev.past {
-  opacity: 0.5;
-}
-.hb-banner {
   background: var(--c);
   color: var(--evrun);
+  text-align: left;
 }
 [data-theme='dark'] .hb-banner {
   background: color-mix(in srgb, var(--c) 70%, var(--hb-col));
@@ -353,49 +233,195 @@
   letter-spacing: var(--ls-caps);
   text-transform: uppercase;
 }
+.hb-banner b {
+  font-size: var(--fs-md);
+}
 
-.hb-now {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--hb-now);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-}
-.hb-now::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.hb-now::after {
-  content: '';
+/* Fahrplan: links wer, rechts die Bahn über den Tag; die Nadel liegt über allen Bahnen */
+.hb-lanes {
+  --who: 220px;
+  position: relative;
   flex: 1;
-  height: 2px;
-  background: currentColor;
-}
-.hb-free {
-  margin: auto 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-sm);
-  color: var(--hb-muted);
-  font-weight: var(--fw-semibold);
-  font-size: var(--fs-sm);
 }
-.hb-free span {
-  width: 48px;
-  height: 48px;
+.hb-scale {
+  position: relative;
+  flex: none;
+  height: 24px;
+  margin-left: var(--who);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--hb-muted);
+}
+.hb-scale span {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  transform: translateX(-50%);
+}
+.hb-scale span:first-child {
+  transform: none;
+}
+.hb-scale span:last-child {
+  transform: translateX(-100%);
+}
+.hb-lane {
+  flex: 1;
+  min-height: 64px;
+  max-height: 132px;
+  display: grid;
+  grid-template-columns: var(--who) minmax(0, 1fr);
+  align-items: stretch;
+}
+.hb-lane-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  padding-right: var(--space-md);
+}
+.hb-lane-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--lh-snug);
+}
+.hb-lane-who b {
+  font-size: var(--fs-lg);
+}
+.hb-lane-fam {
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--hb-card);
+  background: var(--hb-col);
+  color: var(--hb-ink);
+}
+.hb-lane-status {
+  font-size: var(--fs-sm);
+  color: var(--hb-muted);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-track {
+  position: relative;
+  border-radius: var(--hb-r-col);
+  background: repeating-linear-gradient(to right, var(--hb-line) 0 1px, transparent 1px calc(100% / var(--cols))), var(--hb-col);
+}
+.hb-bar {
+  --gap: var(--space-xs);
+  --tone: color-mix(in srgb, var(--c) 55%, var(--hb-ink));
+  position: absolute;
+  top: calc(var(--gap) + var(--r) * (100% - var(--gap)) / var(--rows));
+  height: calc((100% - var(--gap)) / var(--rows) - var(--gap));
+  left: calc(var(--a) * 100%);
+  width: calc(var(--w) * 100%);
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-hair);
+  padding: 0 var(--space-md);
+  border-radius: var(--hb-r-card);
+  background: color-mix(in srgb, var(--c) 30%, var(--hb-card));
+  color: var(--hb-ink);
+  text-align: left;
+  overflow: hidden;
+}
+.hb-bar > * {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-bar b {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+  /* lange Titel brechen um (mit Trennstrich) statt abgeschnitten zu werden */
+  white-space: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.hb-bar span {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--tone);
+}
+.hb-bar.short {
+  padding: 0 var(--space-sm);
+}
+.hb-bar.short b {
+  font-size: var(--fs-sm);
+  -webkit-line-clamp: 3;
+}
+.hb-bar.short span {
+  display: none;
+}
+.hb-bar.on {
+  background: var(--c);
+  color: var(--evrun);
+}
+.hb-bar.on span {
+  color: inherit;
+}
+.hb-bar.past {
+  opacity: 0.5;
+}
+[data-theme='dark'] .hb-bar {
+  --tone: color-mix(in srgb, var(--c) 75%, var(--hb-ink));
+  background: color-mix(in srgb, var(--c) 22%, var(--hb-col));
+}
+[data-theme='dark'] .hb-bar.on {
+  background: color-mix(in srgb, var(--c) 70%, var(--hb-col));
+  color: var(--evrun);
+}
+.hb-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--who) + var(--x) * (100% - var(--who)));
+  width: 2px;
+  margin-left: -1px;
+  background: var(--hb-now);
+  pointer-events: none;
+}
+.hb-needle span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--hb-now);
+  color: var(--hb-on-green);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: 24px;
+}
+.hb-needle.end span {
+  left: auto;
+  right: -1px;
+  transform: none;
+}
+.hb-needle.start span {
+  left: -1px;
+  transform: none;
+}
+[data-theme='dark'] .hb-needle span {
+  color: var(--hb-bg);
 }
 
-/* iPhone: Kopfzeile der App bleibt (Uhr steht in der Statusleiste), Tage untereinander */
 @media (max-width: 760px) {
   .hb {
     flex: none;
@@ -423,49 +449,41 @@
   .hb-week-head {
     flex-wrap: wrap;
   }
-  .hb-week-head h2 {
-    width: 100%;
-  }
-  .hb-week-nav {
-    width: 100%;
-    flex-wrap: wrap;
-  }
   .hb-pill {
     padding: 0 var(--space-lg);
     white-space: nowrap;
   }
-  /* Plus-Knopf und Personen stehen auf dem iPhone schon in der App */
-  .hb-primary,
-  .hb-people {
+  /* Plus-Knopf steht auf dem iPhone schon in der App */
+  .hb-primary {
     display: none;
   }
-  .hb-days {
+  /* nur das Gesicht: Namen passen nicht neben die Bahn */
+  .hb-lanes {
+    --who: 52px;
     flex: none;
-    display: flex;
-    flex-direction: column;
   }
-  .hb-day {
+  .hb-lane {
     flex: none;
-    flex-direction: row;
+    height: 72px;
   }
-  .hb-day-head {
-    width: 56px;
-    flex: none;
-    padding: var(--space-md) 0;
+  .hb-lane-who {
+    padding-right: var(--space-sm);
   }
-  .hb-day-body {
-    flex: 1;
-    min-width: 0;
-    overflow: visible;
-    padding: var(--space-sm);
+  .hb-lane-name {
+    display: none;
   }
-  .hb-free {
-    flex-direction: row;
-    margin: 0;
-    padding: var(--space-sm) 0;
+  .hb-bar {
+    min-width: 24px;
+    padding: 0 var(--space-sm);
   }
-  .hb-free span {
-    width: 36px;
-    height: 36px;
+  /* kurze Termine nur als Farbfeld – Antippen öffnet sie */
+  .hb-bar.short b {
+    display: none;
+  }
+  .hb-bar b {
+    font-size: var(--fs-sm);
+  }
+  .hb-bar span {
+    display: none;
   }
 }

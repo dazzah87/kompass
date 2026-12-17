@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CHUNK_RELOAD_GAP_MS, IDLE_BEFORE_RELOAD_MS, isBusy, isNetworkError, JUST_LOADED_MS, reloadAfterChunkError, reloadNow } from './swUpdate';
+import {
+  CHUNK_RELOAD_GAP_MS,
+  IDLE_BEFORE_RELOAD_MS,
+  isBusy,
+  isNetworkError,
+  JUST_LOADED_MS,
+  reloadAfterChunkError,
+  reloadNow,
+} from './swUpdate';
 
 describe('neue Version am Wand-iPad', () => {
   it('lädt erst nach einer Ruhepause und nie mitten in einem Fenster neu', () => {
@@ -34,10 +42,18 @@ describe('fehlende Programmteile nach einem Update', () => {
 
 describe('nicht neu laden, solange etwas offen ist', () => {
   // kleiner Ersatz für document: nur querySelector und activeElement werden gebraucht
-  const doc = (match: string | null, active: { matches: (s: string) => boolean } | null = null) => ({
-    querySelector: (sel: string) => (match && sel.split(',').map((s) => s.trim()).includes(match) ? {} : null),
-    activeElement: active,
-  }) as unknown as Document;
+  const doc = (match: string | null, active: { matches: (s: string) => boolean } | null = null) =>
+    ({
+      querySelector: (sel: string) =>
+        match &&
+        sel
+          .split(',')
+          .map((s) => s.trim())
+          .includes(match)
+          ? {}
+          : null,
+      activeElement: active,
+    }) as unknown as Document;
   it('offenes Fenster (natives <dialog>) zählt als beschäftigt', () => {
     expect(isBusy(doc('dialog[open]'))).toBe(true);
     expect(isBusy(doc('[role="dialog"]'))).toBe(true);

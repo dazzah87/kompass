@@ -8,11 +8,16 @@ const ev = (id: string, start: string, end: string, allDay = false, title = id):
   ({ id, title, start, end, allDay, memberIds: [], origin: 'local' }) as unknown as CalendarEvent;
 
 describe('coveredEvents (Termine aus geladenen Zeiträumen)', () => {
-  const month: Range = { from: day(1), to: day(32), at: 10, events: [
-    ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z'),
-    ev('b', '2027-03-09', '2027-03-11', true),
-    ev('c', '2027-03-20T09:00:00Z', '2027-03-20T10:00:00Z'),
-  ] };
+  const month: Range = {
+    from: day(1),
+    to: day(32),
+    at: 10,
+    events: [
+      ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z'),
+      ev('b', '2027-03-09', '2027-03-11', true),
+      ev('c', '2027-03-20T09:00:00Z', '2027-03-20T10:00:00Z'),
+    ],
+  };
   it('Woche innerhalb des geladenen Monats: nur ihre Termine, nach Beginn sortiert', () => {
     expect(coveredEvents([month], day(8), day(15))?.map((e) => e.id)).toEqual(['b']);
     expect(coveredEvents([month], day(1), day(8))?.map((e) => e.id)).toEqual(['a']);
@@ -24,7 +29,12 @@ describe('coveredEvents (Termine aus geladenen Zeiträumen)', () => {
     expect(coveredEvents([], day(1), day(2))).toBeUndefined();
   });
   it('in mehreren Bereichen ⇒ einmal, der zuletzt geladene Stand gewinnt', () => {
-    const week: Range = { from: day(1), to: day(8), at: 99, events: [ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z', false, 'neu')] };
+    const week: Range = {
+      from: day(1),
+      to: day(8),
+      at: 99,
+      events: [ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z', false, 'neu')],
+    };
     const r = coveredEvents([month, week], day(1), day(8));
     expect(r).toHaveLength(1);
     expect(r![0]!.title).toBe('neu');
@@ -33,7 +43,10 @@ describe('coveredEvents (Termine aus geladenen Zeiträumen)', () => {
     // Woche nach dem Löschen von „c“ und dem Verschieben von „a“ neu geladen, der Monat ist älter
     const week: Range = { from: day(1), to: day(8), at: 99, events: [ev('a', '2027-03-03T09:00:00Z', '2027-03-03T10:00:00Z')] };
     const later: Range = { from: day(15), to: day(22), at: 99, events: [] };
-    expect(coveredEvents([month, week, later], day(1), day(32))?.map((e) => `${e.id} ${e.start.slice(0, 10)}`)).toEqual(['a 2027-03-03', 'b 2027-03-09']);
+    expect(coveredEvents([month, week, later], day(1), day(32))?.map((e) => `${e.id} ${e.start.slice(0, 10)}`)).toEqual([
+      'a 2027-03-03',
+      'b 2027-03-09',
+    ]);
     // Gegenprobe: ohne neueren Bereich über dieselbe Zeit bleibt der ältere Stand
     expect(coveredEvents([month], day(15), day(22))?.map((e) => e.id)).toEqual(['c']);
   });
@@ -64,8 +77,10 @@ describe('Ausfall: Termine aus Geladenem behalten ihr Alter', () => {
 describe('patchCachedEvent (Termin ziehen)', () => {
   it('ändert den Termin überall, erneuert aber keine Ladezeit; fremde Zeiträume bleiben dieselben', () => {
     const qc = new QueryClient();
-    const old = Date.now() - 2 * 86_400_000, fresh = Date.now() - 60_000;
-    const month = ['events', day(1), day(32)], other = ['events', day(32), day(60)];
+    const old = Date.now() - 2 * 86_400_000,
+      fresh = Date.now() - 60_000;
+    const month = ['events', day(1), day(32)],
+      other = ['events', day(32), day(60)];
     qc.setQueryData(month, [ev('a', '2027-03-02T09:00:00Z', '2027-03-02T10:00:00Z')], { updatedAt: fresh });
     const otherData = [ev('b', '2027-04-02T09:00:00Z', '2027-04-02T10:00:00Z')];
     qc.setQueryData(other, otherData, { updatedAt: old });

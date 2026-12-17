@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { b64, fromB64, hashFromUrl, pushSupport, syncDevice, type PushEnv } from './push';
 
-const env = (p: Partial<PushEnv> = {}): PushEnv => ({ secure: true, hasPush: true, ios: true, standalone: true, permission: 'default', ...p });
+const env = (p: Partial<PushEnv> = {}): PushEnv => ({
+  secure: true,
+  hasPush: true,
+  ios: true,
+  standalone: true,
+  permission: 'default',
+  ...p,
+});
 
 describe('pushSupport', () => {
   it('sagt, was zu tun ist', () => {
@@ -29,8 +36,14 @@ describe('syncDevice', () => {
   function stub(hasSub: boolean, storedId: string | null) {
     const store = new Map<string, string>(storedId ? [['kompass.pushId', storedId]] : []);
     const unsubscribe = vi.fn(async () => true);
-    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
-    vi.stubGlobal('navigator', { serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => (hasSub ? { unsubscribe } : null) } }) } });
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    });
+    vi.stubGlobal('navigator', {
+      serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => (hasSub ? { unsubscribe } : null) } }) },
+    });
     return { store, unsubscribe };
   }
   afterEach(() => vi.unstubAllGlobals());
@@ -68,9 +81,21 @@ describe('hashFromUrl', () => {
 
 describe('currentEnv (Gerät erkennen)', () => {
   afterEach(() => vi.unstubAllGlobals());
-  const setup = (ua: string, extra: { touch?: number; standalone?: boolean; display?: boolean; notification?: string | null; push?: boolean } = {}) => {
-    vi.stubGlobal('navigator', { userAgent: ua, maxTouchPoints: extra.touch ?? 0, standalone: extra.standalone, ...(extra.push === false ? {} : { serviceWorker: {} }) });
-    vi.stubGlobal('window', { isSecureContext: true, ...(extra.push === false ? {} : { PushManager: class {} }), ...(extra.notification === null ? {} : { Notification: {} }) });
+  const setup = (
+    ua: string,
+    extra: { touch?: number; standalone?: boolean; display?: boolean; notification?: string | null; push?: boolean } = {},
+  ) => {
+    vi.stubGlobal('navigator', {
+      userAgent: ua,
+      maxTouchPoints: extra.touch ?? 0,
+      standalone: extra.standalone,
+      ...(extra.push === false ? {} : { serviceWorker: {} }),
+    });
+    vi.stubGlobal('window', {
+      isSecureContext: true,
+      ...(extra.push === false ? {} : { PushManager: class {} }),
+      ...(extra.notification === null ? {} : { Notification: {} }),
+    });
     vi.stubGlobal('matchMedia', () => ({ matches: Boolean(extra.display) }));
     if (extra.notification !== null) vi.stubGlobal('Notification', { permission: extra.notification ?? 'default' });
   };
@@ -93,25 +118,43 @@ describe('currentEnv (Gerät erkennen)', () => {
 
 describe('Erinnerungen ein- und ausschalten', () => {
   beforeEach(() => vi.resetModules());
-  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
   const KEY = 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
   function browser(opts: { permission?: string; oldKey?: string | null; storedId?: string | null } = {}) {
     const store = new Map<string, string>(opts.storedId ? [['kompass.pushId', opts.storedId]] : []);
     const oldUnsub = vi.fn(async () => true);
-    const subscribe = vi.fn(async () => ({ toJSON: () => ({ endpoint: 'https://web.push.apple.com/x', keys: { p256dh: 'p', auth: 'a' } }) }));
-    const old = opts.oldKey === undefined ? null : { options: { applicationServerKey: opts.oldKey ? Buffer.from(opts.oldKey, 'base64url') : null }, unsubscribe: oldUnsub };
+    const subscribe = vi.fn(async () => ({
+      toJSON: () => ({ endpoint: 'https://web.push.apple.com/x', keys: { p256dh: 'p', auth: 'a' } }),
+    }));
+    const old =
+      opts.oldKey === undefined
+        ? null
+        : { options: { applicationServerKey: opts.oldKey ? Buffer.from(opts.oldKey, 'base64url') : null }, unsubscribe: oldUnsub };
     const pushManager = { getSubscription: async () => old, subscribe };
-    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    });
     vi.stubGlobal('Notification', { requestPermission: async () => opts.permission ?? 'granted' });
-    vi.stubGlobal('navigator', { serviceWorker: { ready: Promise.resolve({ pushManager }), getRegistration: async () => ({ pushManager }) } });
+    vi.stubGlobal('navigator', {
+      serviceWorker: { ready: Promise.resolve({ pushManager }), getRegistration: async () => ({ pushManager }) },
+    });
     return { store, oldUnsub, subscribe };
   }
   async function load(removed: string[] = []) {
-    vi.doMock('../api', () => ({ api: {
-      pushKey: async () => ({ publicKey: KEY }),
-      addPushDevice: async () => ({ id: 'dev1' }),
-      removePushDevice: async (id: string) => { removed.push(id); },
-    } }));
+    vi.doMock('../api', () => ({
+      api: {
+        pushKey: async () => ({ publicKey: KEY }),
+        addPushDevice: async () => ({ id: 'dev1' }),
+        removePushDevice: async (id: string) => {
+          removed.push(id);
+        },
+      },
+    }));
     return import('./push');
   }
 
@@ -156,7 +199,16 @@ describe('Mitteilung angetippt (App offen)', () => {
     let handler: ((e: MessageEvent) => void) | null = null;
     const loc = { origin: 'https://kompass.local', hash: '#/calendar' };
     vi.stubGlobal('location', loc);
-    vi.stubGlobal('navigator', { serviceWorker: { addEventListener: (_: string, f: (e: MessageEvent) => void) => { handler = f; }, removeEventListener: () => { handler = null; } } });
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        addEventListener: (_: string, f: (e: MessageEvent) => void) => {
+          handler = f;
+        },
+        removeEventListener: () => {
+          handler = null;
+        },
+      },
+    });
     const stop = listenForPushNavigation();
     handler!({ data: { type: 'anderes', url: '/#/chores' } } as MessageEvent);
     expect(loc.hash).toBe('#/calendar');

@@ -17,7 +17,10 @@ describe('Geräte-Einstellungen', () => {
   const store = new Map<string, string>();
   beforeEach(() => {
     store.clear();
-    globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } as Storage;
+    globalThis.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    } as Storage;
   });
   it('lädt Standardwerte, speichert und verträgt kaputte Daten', () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);

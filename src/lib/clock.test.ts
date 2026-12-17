@@ -3,16 +3,29 @@ import { onTick as tick, tickSubscribers } from './clock';
 
 const offs: (() => void)[] = [];
 /** angemeldet bleiben bis Testende (Modulzustand nicht in den nächsten Test tragen) */
-const onTick = (ms: number, fn: () => void) => { const off = tick(ms, fn); offs.push(off); return off; };
+const onTick = (ms: number, fn: () => void) => {
+  const off = tick(ms, fn);
+  offs.push(off);
+  return off;
+};
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-08T10:00:00.000Z')); });
-afterEach(() => { offs.splice(0).forEach((off) => off()); vi.unstubAllGlobals(); vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-08T10:00:00.000Z'));
+});
+afterEach(() => {
+  offs.splice(0).forEach((off) => off());
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe('eine gemeinsame Uhr', () => {
   it('acht Ansichten, ein Zeitgeber – jede im eigenen Takt, ausgerichtet', () => {
     const counts = [1000, 1000, 30_000, 30_000, 60_000, 60_000, 60_000, 60_000].map((ms) => {
       const c = { ms, n: 0 };
-      onTick(ms, () => { c.n++; });
+      onTick(ms, () => {
+        c.n++;
+      });
       return c;
     });
     expect(vi.getTimerCount()).toBe(1);

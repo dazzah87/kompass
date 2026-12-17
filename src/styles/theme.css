@@ -130,7 +130,7 @@
    Neue Scrollfläche ⇒ hier ergänzen. */
 html, body, .scroll, .pane, .tabs, .modal-bg, .popover, .results, .auth,
 .tg-body, .dn-col, .allday.open, .year-grid, .board, .contacts, .ct-cats, .plan, .vacation,
-.home.compact, .stage, .hb, .hb-day-body, .shelf-tabs, .shelf-body, .news-body, .kidday, .rank-map { overscroll-behavior: none; }
+.home.compact, .stage, .hb, .shelf-tabs, .shelf-body, .news-body, .kidday, .rank-map { overscroll-behavior: none; }
 html, body, #root { height: 100%; margin: 0; }
 /* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
    unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),

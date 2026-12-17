@@ -26,7 +26,13 @@ describe('allDayRows (Ganztags-Zeile in Woche/Tag)', () => {
     expect(r.lanes).toBe(3);
     expect(r.bars.map((b) => b.e.id)).toEqual(['urlaub', 'ferien']);
     // Mi/Do: Kita; Fr: Fest + Extra; Sa: Reise + Extra; So: Reise
-    expect(r.more).toEqual([{ col: 3, count: 1 }, { col: 4, count: 1 }, { col: 5, count: 2 }, { col: 6, count: 2 }, { col: 7, count: 1 }]);
+    expect(r.more).toEqual([
+      { col: 3, count: 1 },
+      { col: 4, count: 1 },
+      { col: 5, count: 2 },
+      { col: 6, count: 2 },
+      { col: 7, count: 1 },
+    ]);
   });
   it('aufgeklappt: alle Zeilen, kein „+N“', () => {
     const r = allDayRows([urlaub, ferien, kita, fest, reise, extra], week, 3, true);

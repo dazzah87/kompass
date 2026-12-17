@@ -12,7 +12,9 @@ export const reminderFits = (r: number[], allDay: boolean) => r.every((m) => rem
 /** Einträge der Liste. Ganztags gibt es ohne eigene Wahl keine Erinnerung – dort heißt „wie eingestellt“ schlicht „Keine“. */
 export function reminderOptions(allDay: boolean): { value: string; label: string }[] {
   const leads = reminderLeads(allDay).map((m) => ({ value: String(m), label: cap(leadText(m, allDay)) }));
-  return allDay ? [{ value: '', label: 'Keine' }, ...leads] : [{ value: '', label: 'Wie eingestellt' }, { value: 'none', label: 'Keine' }, ...leads];
+  return allDay
+    ? [{ value: '', label: 'Keine' }, ...leads]
+    : [{ value: '', label: 'Wie eingestellt' }, { value: 'none', label: 'Keine' }, ...leads];
 }
 
 /** Gespeicherte Wahl ⇒ Wert der Liste (passt sie nicht zur Art, steht „wie eingestellt“) */

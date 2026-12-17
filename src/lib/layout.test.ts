@@ -37,7 +37,11 @@ describe('layoutDay', () => {
   });
 
   it('fast gleichzeitig beginnende Termine bleiben nebeneinander, auch darüberliegend', () => {
-    const p = layoutDay([ev('a', at(9), at(14)), ev('b', at(9, 15), at(10)), ev('c', at(11), at(12)), ev('d', at(11, 20), at(12))], day, 60);
+    const p = layoutDay(
+      [ev('a', at(9), at(14)), ev('b', at(9, 15), at(10)), ev('c', at(11), at(12)), ev('d', at(11, 20), at(12))],
+      day,
+      60,
+    );
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
     expect([by.a!.left, by.a!.width, by.b!.left, by.b!.width]).toEqual([0, 0.5, 0.5, 0.5]);
     expect([by.c!.over, by.c!.left, by.c!.width, by.d!.left, by.d!.width]).toEqual([true, 0, 0.5, 0.5, 0.5]);
@@ -45,7 +49,11 @@ describe('layoutDay', () => {
 
   it('nutzt freie Spuren rechts daneben mit (nicht unnötig schmal)', () => {
     // a, b, x fast gleichzeitig (3 Spuren); c folgt auf b, Spur von x ist dann auch frei ⇒ c doppelt so breit
-    const p = layoutDay([ev('a', at(9), at(11)), ev('b', at(9, 10), at(9, 40)), ev('x', at(9, 12), at(9, 42)), ev('c', at(9, 44), at(10, 30))], day, 60);
+    const p = layoutDay(
+      [ev('a', at(9), at(11)), ev('b', at(9, 10), at(9, 40)), ev('x', at(9, 12), at(9, 42)), ev('c', at(9, 44), at(10, 30))],
+      day,
+      60,
+    );
     const by = Object.fromEntries(p.map((x) => [x.e.id, x]));
     expect(by.a!.lanes).toBe(3);
     expect(by.c!.lane).toBe(1);
@@ -54,7 +62,11 @@ describe('layoutDay', () => {
   });
 
   it('auch mehrfach übereinander: jeder in voller Breite, zuletzt beginnender oben', () => {
-    const p = layoutDay([0, 1, 2, 3, 4].map((h) => ev(`e${h}`, at(8 + h), at(20))), day, 60);
+    const p = layoutDay(
+      [0, 1, 2, 3, 4].map((h) => ev(`e${h}`, at(8 + h), at(20))),
+      day,
+      60,
+    );
     expect(p.map((x) => x.width)).toEqual([1, 1, 1, 1, 1]);
     expect(p.map((x) => x.e.id)).toEqual(['e0', 'e1', 'e2', 'e3', 'e4']); // Reihenfolge = Zeichen-Reihenfolge
   });
@@ -72,7 +84,10 @@ describe('allDayBars', () => {
   it('spannt mehrtägige Termine über Spalten und schneidet am Rand ab', () => {
     const days = [0, 1, 2, 3, 4].map((i) => new Date(2026, 10, 30 + i));
     const bars = allDayBars([ev('urlaub', '2026-11-28', '2026-12-02', true), ev('fest', '2026-12-03', '2026-12-04', true)], days);
-    expect(bars.map((b) => [b.e.id, b.col, b.span])).toEqual([['urlaub', 1, 2], ['fest', 4, 1]]);
+    expect(bars.map((b) => [b.e.id, b.col, b.span])).toEqual([
+      ['urlaub', 1, 2],
+      ['fest', 4, 1],
+    ]);
   });
 });
 
@@ -120,14 +135,18 @@ describe('weekBars (Monat: mehrtägige Termine als Balken)', () => {
   // Woche Mo 26.10. – So 01.11.2026
   const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, 26 + i));
   it('mehrtägige Ganztags-Termine werden Balken, eintägige nicht', () => {
-    const { bars, lanes } = weekBars([ev('herbst', '2026-10-19', '2026-11-01', true), ev('reform', '2026-10-31', '2026-11-01', true)], week);
+    const { bars, lanes } = weekBars(
+      [ev('herbst', '2026-10-19', '2026-11-01', true), ev('reform', '2026-10-31', '2026-11-01', true)],
+      week,
+    );
     expect(bars.map((b) => [b.e.id, b.col, b.span, b.lane, b.cutStart, b.cutEnd])).toEqual([['herbst', 1, 6, 0, true, false]]);
     expect(lanes).toBe(1);
   });
   it('überlappende bekommen eigene Spuren, freie Spuren werden wiederverwendet', () => {
-    const { bars, lanes } = weekBars([
-      ev('a', '2026-10-26', '2026-10-29', true), ev('b', '2026-10-27', '2026-10-30', true), ev('c', '2026-10-29', '2026-11-03', true),
-    ], week);
+    const { bars, lanes } = weekBars(
+      [ev('a', '2026-10-26', '2026-10-29', true), ev('b', '2026-10-27', '2026-10-30', true), ev('c', '2026-10-29', '2026-11-03', true)],
+      week,
+    );
     expect(bars.map((b) => `${b.e.id}:${b.col}+${b.span}@${b.lane}${b.cutEnd ? '>' : ''}`)).toEqual(['a:1+3@0', 'b:2+3@1', 'c:4+4@0>']);
     expect(lanes).toBe(2);
   });

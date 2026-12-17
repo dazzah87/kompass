@@ -14,7 +14,10 @@ export function gridStartHour(nowHour: number, from: number, spans: readonly (re
   for (let changed = true; changed;) {
     changed = false;
     for (const [s, e] of spans) {
-      if (s < t && e > t && s >= floor) { t = s; changed = true; }
+      if (s < t && e > t && s >= floor) {
+        t = s;
+        changed = true;
+      }
     }
   }
   return Math.max(from, Math.floor(t));
@@ -29,9 +32,11 @@ export function timedSpans(events: Pick<CalendarEvent, 'start' | 'end' | 'allDay
   const out: [number, number][] = [];
   for (const e of events) {
     if (e.allDay || longTimed(e)) continue; // stehen oben als Balken
-    const s = new Date(e.start), t = new Date(e.end);
+    const s = new Date(e.start),
+      t = new Date(e.end);
     for (const d of days) {
-      const d0 = startOfDay(d).getTime(), d1 = addDays(startOfDay(d), 1).getTime();
+      const d0 = startOfDay(d).getTime(),
+        d1 = addDays(startOfDay(d), 1).getTime();
       if (s.getTime() >= d1 || t.getTime() <= d0) continue;
       out.push([s.getTime() <= d0 ? 0 : wallHour(s), t.getTime() >= d1 ? 24 : wallHour(t)]);
     }

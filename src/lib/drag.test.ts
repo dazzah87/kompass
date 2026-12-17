@@ -14,7 +14,9 @@ describe('dragResult', () => {
     expect(Object.is(snapMinutes(-7, H), -0)).toBe(false);
   });
   it('Dauer ändern: nur das Ende, nie kürzer als 15 Min.', () => {
-    expect(dragResult(s, e, 'resize', 30, 0, H).end.getHours() * 60 + dragResult(s, e, 'resize', 30, 0, H).end.getMinutes()).toBe(15 * 60 + 30);
+    expect(dragResult(s, e, 'resize', 30, 0, H).end.getHours() * 60 + dragResult(s, e, 'resize', 30, 0, H).end.getMinutes()).toBe(
+      15 * 60 + 30,
+    );
     expect(dragResult(s, e, 'resize', -300, 0, H).end).toEqual(new Date(2026, 2, 10, 14, 15));
     expect(dragResult(s, e, 'resize', 30, 3, H).start).toBe(s);
   });

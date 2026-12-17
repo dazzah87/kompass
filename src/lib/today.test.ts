@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayItems, nextHoliday, nowIndex, weekOf } from './today';
+import { dayItems, hourSpan, laneRows, nextHoliday, timedOn, whereabouts } from './today';
 
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m);
 const ev = (id: string, d: number, h1: number, h2: number) => ({
@@ -52,18 +52,36 @@ describe('Einträge eines Tages', () => {
   });
 });
 
-describe('Jetzt-Linie', () => {
-  const list = [ev('a', 17, 8, 9), ev('b', 17, 12, 13), ev('c', 17, 15, 16)];
-  it('vor dem ersten, der noch nicht begonnen hat', () => expect(nowIndex(list, at(17, 0), at(17, 12, 30))).toBe(2));
-  it('alles vorbei: am Ende; nicht heute: keine', () => {
-    expect(nowIndex(list, at(17, 0), at(17, 20))).toBe(3);
-    expect(nowIndex(list, at(18, 0), at(17, 12))).toBe(-1);
-  });
-});
+describe('Fahrplan', () => {
+  const who = (e: ReturnType<typeof ev>, ...memberIds: string[]) => ({ ...e, memberIds });
+  const list = [who(ev('schule', 17, 8, 13), 'k'), who(ev('arzt', 17, 15, 16), 'a'), who(ev('essen', 17, 18, 19), 'k', 'a')];
 
-describe('Woche', () => {
-  it('Montag bis Sonntag, auch vom Sonntag aus', () => {
-    const w = weekOf(at(20, 10));
-    expect([w[0]!.getDate(), w[6]!.getDate(), w.length]).toEqual([14, 20, 7]);
+  it('wo ist die Person: im Termin, als Nächstes, frei', () => {
+    expect(whereabouts('k', list, at(17, 9))).toMatchObject({ kind: 'busy', e: { id: 'schule' } });
+    expect(whereabouts('a', list, at(17, 9))).toMatchObject({ kind: 'next', e: { id: 'arzt' } });
+    expect(whereabouts('k', list, at(17, 14))).toMatchObject({ kind: 'next', e: { id: 'essen' } });
+    expect(whereabouts('a', list, at(17, 20))).toEqual({ kind: 'free' });
+  });
+
+  it('Termine für andere zählen nicht', () => expect(whereabouts('x', list, at(17, 9))).toEqual({ kind: 'free' }));
+
+  it('überlappende Termine auf zwei Zeilen', () => {
+    const r = laneRows([ev('büro', 17, 8, 16), ev('abend', 17, 15, 17), ev('spät', 17, 18, 19)]);
+    expect(r.rows).toBe(2);
+    expect([r.row.get('büro'), r.row.get('abend'), r.row.get('spät')]).toEqual([0, 1, 0]);
+  });
+
+  it('ohne Überlappung eine Zeile', () => expect(laneRows([ev('a', 17, 8, 9), ev('b', 17, 9, 10)]).rows).toBe(1));
+
+  it('Stundenbereich 7–21, bei frühen oder späten Terminen breiter', () => {
+    expect(hourSpan([ev('a', 17, 8, 9)], at(17, 0))).toEqual({ from: 7, to: 21 });
+    expect(hourSpan([], at(17, 0))).toEqual({ from: 7, to: 21 });
+    expect(hourSpan([ev('früh', 17, 5, 6), ev('spät', 17, 22, 23)], at(17, 0))).toEqual({ from: 5, to: 23 });
+  });
+
+  it('Nachtschicht vom Vortag zählt, dehnt den Tag aber nicht', () => {
+    const night = { ...ev('nacht', 16, 22, 23), end: at(17, 8).toISOString() };
+    expect(timedOn([night], at(17, 0)).map((e) => e.id)).toEqual(['nacht']);
+    expect(hourSpan([night], at(17, 0)).from).toBe(7);
   });
 });

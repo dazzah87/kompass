@@ -2,7 +2,11 @@
 // Er wacht nur zur nächsten fälligen Stelle auf (z. B. volle Minute) und weckt genau die Ansichten, die dann dran sind.
 // Am Dauer-iPad spart das Weckvorgänge (vorher je Ansicht ein eigener Zeitgeber, alle leicht versetzt).
 
-interface Sub { ms: number; due: number; fn: () => void }
+interface Sub {
+  ms: number;
+  due: number;
+  fn: () => void;
+}
 const subs = new Set<Sub>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -20,7 +24,11 @@ function arm() {
 
 function fire() {
   const now = Date.now();
-  for (const s of [...subs]) if (s.due <= now) { s.due = nextDue(s.ms, now); s.fn(); }
+  for (const s of [...subs])
+    if (s.due <= now) {
+      s.due = nextDue(s.ms, now);
+      s.fn();
+    }
   arm();
 }
 
@@ -28,7 +36,10 @@ function fire() {
 function wake() {
   if (globalThis.document?.visibilityState === 'hidden') return;
   const now = Date.now();
-  for (const s of [...subs]) { s.due = nextDue(s.ms, now); s.fn(); }
+  for (const s of [...subs]) {
+    s.due = nextDue(s.ms, now);
+    s.fn();
+  }
   arm();
 }
 

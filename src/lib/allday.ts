@@ -2,7 +2,12 @@ import type { CalendarEvent } from '../../shared/types';
 import { asBar, onDay } from './date';
 import { allDayBars } from './layout';
 
-export interface DayBar { e: CalendarEvent; col: number; span: number; lane: number }
+export interface DayBar {
+  e: CalendarEvent;
+  col: number;
+  span: number;
+  lane: number;
+}
 
 /** Bis zu so vielen Zeilen stehen Ganztags-Termine (Woche/Tag) offen da; mehr ⇒ zugeklappt mit „+N“ je Tag. */
 export const ALLDAY_LANES = 3;
@@ -25,7 +30,8 @@ export function allDayRows(events: CalendarEvent[], days: Date[], maxLanes = ALL
   const overflow = lanes > maxLanes;
   if (!overflow || open) return { bars: all, more: [] as { col: number; count: number }[], lanes, overflow };
   const keep = maxLanes - 1;
-  const more = days.map((_, i) => ({ col: i + 1, count: all.filter((b) => b.lane >= keep && b.col <= i + 1 && b.col + b.span > i + 1).length }))
+  const more = days
+    .map((_, i) => ({ col: i + 1, count: all.filter((b) => b.lane >= keep && b.col <= i + 1 && b.col + b.span > i + 1).length }))
     .filter((m) => m.count > 0);
   return { bars: all.filter((b) => b.lane < keep), more, lanes: maxLanes, overflow };
 }

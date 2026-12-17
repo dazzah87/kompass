@@ -3,7 +3,13 @@
 import type { Placed } from './layout';
 
 /** Sammelkarte: Lage wie ein Termin (Pixel oben/Höhe, Anteil links/Breite) und die Termine darin, nach Beginn */
-export interface Crowd { top: number; height: number; left: number; width: number; items: Placed[] }
+export interface Crowd {
+  top: number;
+  height: number;
+  left: number;
+  width: number;
+  items: Placed[];
+}
 
 const bottom = (p: Placed) => p.top + p.height;
 const overlaps = (a: Placed, b: Placed) => a.top < bottom(b) && b.top < bottom(a);
@@ -25,15 +31,20 @@ export function crowds(placed: Placed[], minWidth = 0.5): { single: Placed[]; cr
   for (const g of groups) {
     for (const p of placed) {
       if (taken.has(p)) continue;
-      if (g.some((q) => q.lanes === p.lanes && q.over === p.over && overlaps(p, q))) { g.push(p); taken.add(p); }
+      if (g.some((q) => q.lanes === p.lanes && q.over === p.over && overlaps(p, q))) {
+        g.push(p);
+        taken.add(p);
+      }
     }
   }
   const out = groups.map((g): Crowd => {
     const top = Math.min(...g.map((p) => p.top));
     const left = Math.min(...g.map((p) => p.left));
     return {
-      top, height: Math.max(...g.map(bottom)) - top,
-      left, width: Math.max(...g.map((p) => p.left + p.width)) - left,
+      top,
+      height: Math.max(...g.map(bottom)) - top,
+      left,
+      width: Math.max(...g.map((p) => p.left + p.width)) - left,
       items: [...g].sort((a, b) => a.startMs - b.startMs || a.e.title.localeCompare(b.e.title)),
     };
   });

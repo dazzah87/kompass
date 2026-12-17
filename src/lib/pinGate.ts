@@ -8,10 +8,16 @@ let unlockedUntil = 0;
 let onUntil: ((ms: number) => void) | null = null;
 
 /** Die Oberfläche (PinHost) meldet hier, wie sie fragt – und bis wann entsperrt ist */
-export const setPinAsker = (f: Ask | null) => { ask = f; };
-export const setUnlockedUntil = (ms: number | null) => { unlockedUntil = ms ?? 0; };
+export const setPinAsker = (f: Ask | null) => {
+  ask = f;
+};
+export const setUnlockedUntil = (ms: number | null) => {
+  unlockedUntil = ms ?? 0;
+};
 /** Die Oberfläche hört hier, wenn der Server den Eltern-Modus verlängert hat (Anzeige der Restzeit) */
-export const onUnlockExtended = (f: ((ms: number) => void) | null) => { onUntil = f; };
+export const onUnlockExtended = (f: ((ms: number) => void) | null) => {
+  onUntil = f;
+};
 
 /** Server meldet nach einer Änderung im Eltern-Modus die neue Restzeit (Kopfzeile X-Parent-Left) */
 function noteExtension(res: Response, now = Date.now()) {
@@ -30,7 +36,9 @@ export const getUnlockedUntil = () => unlockedUntil;
 /** Einmal fragen (laufende Abfrage wird geteilt). true = entsperrt */
 export function askPin(): Promise<boolean> {
   if (!ask) return Promise.resolve(false);
-  pending ??= ask().finally(() => { pending = null; });
+  pending ??= ask().finally(() => {
+    pending = null;
+  });
   return pending;
 }
 
@@ -45,7 +53,10 @@ export async function withPin(run: () => Promise<Response>): Promise<Response> {
   const res = await run();
   noteExtension(res);
   if (res.status !== 403) return res;
-  const data = (await res.clone().json().catch(() => null)) as { pin?: boolean } | null;
+  const data = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as { pin?: boolean } | null;
   if (!data?.pin) return res;
   if (!(await askPin())) return res;
   const again = await run();

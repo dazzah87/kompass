@@ -1,5 +1,17 @@
 import type { LucideIcon } from 'lucide-react';
-import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Snowflake, Sun } from 'lucide-react';
+import {
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Moon,
+  Snowflake,
+  Sun,
+} from 'lucide-react';
 
 export interface Weather {
   current: { temp: number; feels: number; code: number; isDay: boolean; wind: number };
@@ -22,11 +34,17 @@ export async function fetchWeather(lat: number, lon: number, unit: 'c' | 'f' = '
   const j = await res.json();
   return {
     current: {
-      temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: j.current.weather_code,
-      isDay: j.current.is_day === 1, wind: j.current.wind_speed_10m,
+      temp: j.current.temperature_2m,
+      feels: j.current.apparent_temperature,
+      code: j.current.weather_code,
+      isDay: j.current.is_day === 1,
+      wind: j.current.wind_speed_10m,
     },
     daily: j.daily.time.map((date: string, i: number) => ({
-      date, code: j.daily.weather_code[i], max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i],
+      date,
+      code: j.daily.weather_code[i],
+      max: j.daily.temperature_2m_max[i],
+      min: j.daily.temperature_2m_min[i],
       rain: j.daily.precipitation_probability_max[i] ?? 0,
     })),
     sunrise: j.daily.sunrise[0],
@@ -34,7 +52,12 @@ export async function fetchWeather(lat: number, lon: number, unit: 'c' | 'f' = '
   };
 }
 
-export interface Geo { name: string; lat: number; lon: number; detail: string }
+export interface Geo {
+  name: string;
+  lat: number;
+  lon: number;
+  detail: string;
+}
 
 export async function searchPlaces(q: string): Promise<Geo[]> {
   const u = new URL('https://geocoding-api.open-meteo.com/v1/search');
@@ -45,7 +68,10 @@ export async function searchPlaces(q: string): Promise<Geo[]> {
   if (!res.ok) throw new Error('Ortssuche fehlgeschlagen');
   const j = await res.json();
   return (j.results ?? []).map((r: { name: string; latitude: number; longitude: number; admin1?: string; country?: string }) => ({
-    name: r.name, lat: r.latitude, lon: r.longitude, detail: [r.admin1, r.country].filter(Boolean).join(', '),
+    name: r.name,
+    lat: r.latitude,
+    lon: r.longitude,
+    detail: [r.admin1, r.country].filter(Boolean).join(', '),
   }));
 }
 

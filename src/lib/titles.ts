@@ -1,4 +1,5 @@
-const LEAD = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}])*)[ \t]+/u;
+const LEAD =
+  /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}])*)[ \t]+/u;
 
 /** Symbol am Titelanfang („🛒 Wocheneinkauf“) abtrennen: [Symbol, Rest] oder null ohne Symbol.
  *  Die Kachel bindet das Symbol mit geschützter Leerstelle in einem eigenen Element ans erste Wort (sonst stünde es in

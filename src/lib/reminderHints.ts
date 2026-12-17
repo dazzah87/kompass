@@ -20,12 +20,22 @@ export const hintKey = (e: Pick<CalendarEvent, 'id' | 'start'>) => `${e.id}|${e.
 export function dueHints<T extends Ev>(events: T[], now: Date, hidden: ReadonlySet<string> = new Set(), max = 3): T[] {
   const t = now.getTime();
   const seen = new Set<string>();
-  return events
-    .filter((e) => e.reminders?.length && e.origin !== 'holiday' && e.origin !== 'birthday' && firstAt(e) <= t && beginOf(e) > t && !hidden.has(hintKey(e)))
-    // derselbe Termin doppelt geliefert ⇒ ein Hinweis
-    .filter((e) => !seen.has(hintKey(e)) && Boolean(seen.add(hintKey(e))))
-    .sort((a, b) => beginOf(a) - beginOf(b))
-    .slice(0, max);
+  return (
+    events
+      .filter(
+        (e) =>
+          e.reminders?.length &&
+          e.origin !== 'holiday' &&
+          e.origin !== 'birthday' &&
+          firstAt(e) <= t &&
+          beginOf(e) > t &&
+          !hidden.has(hintKey(e)),
+      )
+      // derselbe Termin doppelt geliefert ⇒ ein Hinweis
+      .filter((e) => !seen.has(hintKey(e)) && Boolean(seen.add(hintKey(e))))
+      .sort((a, b) => beginOf(a) - beginOf(b))
+      .slice(0, max)
+  );
 }
 
 const dayWord = (d: Date, now: Date) => {
@@ -58,7 +68,8 @@ export function leadText(min: number, allDay: boolean): string {
 }
 
 /** Alle Erinnerungen eines Termins: „30 Min. vorher · 1 Tag vorher“ (nächste zuerst) */
-export const remindersText = (e: Pick<CalendarEvent, 'reminders' | 'allDay'>) => (e.reminders ?? []).map((m) => leadText(m, e.allDay)).join(' · ');
+export const remindersText = (e: Pick<CalendarEvent, 'reminders' | 'allDay'>) =>
+  (e.reminders ?? []).map((m) => leadText(m, e.allDay)).join(' · ');
 
 /** Gerätespeicher: weggetippte Hinweise (Schlüssel ⇒ Beginn des Termins; danach wird der Eintrag vergessen) */
 export const HIDDEN_KEY = 'pk.reminderHidden';
@@ -67,7 +78,9 @@ export function loadHidden(storage: Pick<Storage, 'getItem'> | null, now: number
   try {
     const all = JSON.parse(storage?.getItem(HIDDEN_KEY) ?? '{}') as Record<string, number>;
     return new Set(Object.keys(all).filter((k) => typeof all[k] === 'number' && all[k] > now));
-  } catch { return new Set(); }
+  } catch {
+    return new Set();
+  }
 }
 
 export function hideHint(storage: Pick<Storage, 'getItem' | 'setItem'> | null, e: Pick<CalendarEvent, 'id' | 'start'>, now: number): void {
@@ -75,5 +88,7 @@ export function hideHint(storage: Pick<Storage, 'getItem' | 'setItem'> | null, e
     const all = JSON.parse(storage?.getItem(HIDDEN_KEY) ?? '{}') as Record<string, number>;
     const kept = Object.fromEntries(Object.entries(all).filter(([, until]) => typeof until === 'number' && until > now));
     storage?.setItem(HIDDEN_KEY, JSON.stringify({ ...kept, [hintKey(e)]: beginOf(e) }));
-  } catch { /* privat/voll: dann nur bis zum Neuladen weg */ }
+  } catch {
+    /* privat/voll: dann nur bis zum Neuladen weg */
+  }
 }

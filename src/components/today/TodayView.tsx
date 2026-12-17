@@ -1,9 +1,9 @@
-// Startseite (Entwurf „Wohnzimmer“): große Uhr mit Wetter, darunter die Woche der Familie als weiche Karten.
+// Startseite (Entwurf „Wohnzimmer“): große Uhr mit Wetter, darunter der Fahrplan des Tages je Person.
 import { useNow } from '../../hooks';
 import { BoardTools } from './BoardTools';
 import { BoardWeather } from './BoardWeather';
 import { NextHoliday } from './NextHoliday';
-import { WeekPanel } from './WeekPanel';
+import { PlanPanel } from './PlanPanel';
 import { fmt } from '../../lib/date';
 import { getISOWeek } from 'date-fns';
 import '../../styles/today.css';
@@ -28,7 +28,7 @@ export function TodayView() {
           <BoardWeather />
         </div>
       </header>
-      <WeekPanel now={now} />
+      <PlanPanel now={now} />
     </div>
   );
 }

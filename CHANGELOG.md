@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik: „Kurz gemeldet“ – Grenzen nach echter Mitschrift:** Eine Meldung erscheint jetzt ab Sinn 0,84 mit 0,02 Vorsprung (vorher 0,82 und 0,04). In der Mitschrift vom 17.12. früh fehlten so Bürgermeisterwahl Neukölln, UN-Generalsekretär, Energie Cottbus und SPD-Spitze; Interview, Werbung und Verkehr bleiben weiter ohne Meldung.
 - **Musik: „Kurz gemeldet“ – Mitschrift auf dem Linux-Server:** Sie liegt jetzt im Datenordner (`mitschrift/`), weil der Dienst nur dort schreiben darf; vorher blieb der Abruf leer.
 - **Lokales: Abschnitte neu (Entwurf E, 16.12.):** Jeder Abschnitt (Gesundheit, Schule & Kita, Ämter, Im Notfall) ist ein leicht in seiner Farbe getönter Kasten mit Rand; die Überschrift steht in normaler Schrift in der Farbe, das Symbol ohne Kachel wie in den Reitern, ohne Anzahl (die steht im Reiter). Der ausgewählte Eintrag bleibt grau. Der Detailbereich hat weniger Rand, sein Titel steht auf Höhe der ersten Überschrift.
 - **Musik: „Kurz gemeldet“ schreibt mit:** Zum Nachschärfen merkt sich der Server je Tag, was beim Nachrichtensender erkannt wurde, welche Meldungen am ähnlichsten waren und was gewählt wurde, dazu die Meldungslisten (nur Radiotext und Schlagzeilen, 7 Tage, `.mitschrift/`). Als Admin unter `/api/home/mitschrift` herunterladen.

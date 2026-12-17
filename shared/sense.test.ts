@@ -38,4 +38,27 @@ describe('Kurz gemeldet: Sinn-Vergleich', () => {
     expect(bestSense(v(1, 0), [])).toBeNull();
     expect(senseNote({ i: 0, score: 0.8712, lead: 0.071 })).toBe('Sinn 0.87, Vorsprung 0.07');
   });
+  it('echte Werte aus der Mitschrift vom 17.12.: richtige Meldungen rein, Interview, Werbung und Verkehr raus', () => {
+    const fits = (score: number, lead: number) => senseFits({ i: 0, score, lead });
+    // richtig: UN-Generalsekretär, Energie Cottbus, Bürgermeister Neukölln, SPD-Spitze, Epstein-Akten
+    for (const [s, l] of [
+      [0.842, 0.027],
+      [0.841, 0.02],
+      [0.848, 0.02],
+      [0.855, 0.025],
+      [0.861, 0.026],
+      [0.901, 0.076],
+    ] as const)
+      expect(fits(s, l), `${s}/${l}`).toBe(true);
+    // falsch: Verkehr ⇒ „Marode Kanäle“, Werbung ⇒ Tarifstreit, KI-Interview ⇒ Familienreportage, Netflix ⇒ Sachsen-Anhalt
+    for (const [s, l] of [
+      [0.846, 0.019],
+      [0.846, 0.002],
+      [0.831, 0.02],
+      [0.835, 0.021],
+      [0.849, 0.008],
+      [0.864, 0.011],
+    ] as const)
+      expect(fits(s, l), `${s}/${l}`).toBe(false);
+  });
 });

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, mergeSettings } from '../../shared/settings';
 import { navItems } from './nav';
 
-const views = (s = DEFAULT_SETTINGS, showSchool = true) => navItems(s, showSchool).map((i) => i.v);
+// Entwurf Startseite steht immer ganz oben: hier nur, was darunter folgt
+const views = (s = DEFAULT_SETTINGS, showSchool = true) =>
+  navItems(s, showSchool)
+    .map((i) => i.v)
+    .filter((v) => v !== 'start');
+
+it('Entwurf Startseite: ganz oben, vor dem Kalender', () => expect(navItems(DEFAULT_SETTINGS, true)[0]!.v).toBe('start'));
 
 describe('Leiste: Stundenplan', () => {
   it('an (Standard): direkt unter Kalender', () => {

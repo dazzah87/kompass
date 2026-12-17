@@ -1,0 +1,134 @@
+// Kacheln der übrigen Bereiche: je eine kurze Zusammenfassung, Antippen des Kopfes öffnet den Bereich.
+import { useMemo } from 'react';
+import { Users } from 'lucide-react';
+import { countdowns } from '../../../shared/countdown';
+import { openStatus, statusText } from '../../../shared/contactHours';
+import { formatPhone } from '../../../shared/phone';
+import { planFor } from '../../../shared/timetable';
+import { useApp } from '../../ctx';
+import { useEventsReserve, useNow, useTimetables, useTodos } from '../../hooks';
+import { useContacts } from '../../hooks/family';
+import { dayKey, memberOf } from '../../lib/date';
+import { openByPerson, openOf, schoolDay } from '../../lib/start';
+import { NAV_ENTRY } from '../nav';
+import { Face, cssVars } from '../ui';
+import { Calm, Tile } from './Tile';
+
+function Person({ id, text }: { id: string; text: string }) {
+  const { members } = useApp();
+  const m = memberOf(members, id);
+  return (
+    <div className="st-line">
+      <span className="avatar" style={cssVars({ '--s': '28px', '--c': m?.color })}>
+        {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
+      </span>
+      <b>{m?.name ?? 'Familie'}</b>
+      <span className="st-val">{text}</span>
+    </div>
+  );
+}
+
+export function ChoresTile() {
+  const { members } = useApp();
+  const todos = useTodos().data ?? [];
+  const rows = openByPerson(
+    todos,
+    members.map((m) => m.id),
+  );
+  return (
+    <Tile item={NAV_ENTRY.chores}>
+      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} />) : <Calm>Alles erledigt</Calm>}
+    </Tile>
+  );
+}
+
+export function ListsTile() {
+  const { settings } = useApp();
+  const todos = useTodos().data ?? [];
+  const lists = [
+    { name: 'To-Do', ...openOf(todos, 'todo') },
+    ...(settings.features.shopping ? [{ name: 'Einkauf', ...openOf(todos, 'shopping') }] : []),
+  ];
+  return (
+    <Tile item={NAV_ENTRY.lists}>
+      {lists.map((l) => (
+        <div key={l.name} className="st-list">
+          <div className="st-line">
+            <b>{l.name}</b>
+            <span className="st-val">{l.count ? `${l.count} offen` : 'leer'}</span>
+          </div>
+          {l.titles.length > 0 && (
+            <p className="st-sub">
+              {l.titles.join(', ')}
+              {l.count > l.titles.length ? ' …' : ''}
+            </p>
+          )}
+        </div>
+      ))}
+    </Tile>
+  );
+}
+
+export function SchoolTile() {
+  const now = useNow(60_000);
+  const plans = useTimetables().data ?? [];
+  const day = dayKey(now);
+  const kids = [...new Set(plans.map((p) => p.memberId))];
+  const rows = kids.map((id) => {
+    const plan = planFor(plans, id, day);
+    const d = plan && schoolDay(plan, day, now.getDay());
+    return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei' };
+  });
+  return (
+    <Tile item={NAV_ENTRY.school}>{rows.length ? rows.map((r) => <Person key={r.id} {...r} />) : <Calm>Noch kein Stundenplan</Calm>}</Tile>
+  );
+}
+
+export function VacationTile() {
+  const { me } = useApp();
+  const now = useNow(60_000);
+  const events = useEventsReserve().data;
+  const today = dayKey(now);
+  const list = useMemo(() => countdowns(events ?? [], me.memberId ?? '', today, 2, 60), [events, me.memberId, today]);
+  return (
+    <Tile item={NAV_ENTRY.vacation}>
+      {list.length ? (
+        list.map((c) => (
+          <div key={c.title + c.day} className="st-line">
+            <span className="st-ico" aria-hidden>
+              {c.icon}
+            </span>
+            <b>{c.title}</b>
+            <span className="st-val">{c.sleeps === 0 ? 'heute' : c.sleeps === 1 ? 'morgen' : `in ${c.sleeps} Tagen`}</span>
+          </div>
+        ))
+      ) : (
+        <Calm>Nichts geplant in den nächsten zwei Monaten</Calm>
+      )}
+    </Tile>
+  );
+}
+
+export function ContactsTile() {
+  const now = useNow(60_000);
+  const contacts = useContacts().data ?? [];
+  const rank = (s: ReturnType<typeof openStatus>) => (s?.kind === 'open' ? 0 : s?.kind === 'later' ? 1 : 2);
+  const list = contacts
+    .map((c) => ({ c, s: openStatus(c.openHours, now) }))
+    .sort((a, b) => rank(a.s) - rank(b.s))
+    .slice(0, 3);
+  return (
+    <Tile item={NAV_ENTRY.contacts}>
+      {list.length ? (
+        list.map(({ c, s }) => (
+          <div key={c.id} className="st-line">
+            <b>{c.name}</b>
+            <span className={`st-val${s?.kind === 'open' ? ' ok' : ''}`}>{s ? statusText(s) : formatPhone(c.phone)}</span>
+          </div>
+        ))
+      ) : (
+        <Calm>Noch keine Nummern</Calm>
+      )}
+    </Tile>
+  );
+}

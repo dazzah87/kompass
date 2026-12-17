@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import type { Todo } from '../../shared/types';
+import { openByPerson, openOf, schoolDay, timeGroups } from './start';
+
+const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
+const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
+const now = new Date(2026, 11, 17, 12, 0);
+
+describe('Startseite: Termine nach Uhrzeit', () => {
+  const list = [
+    ev('büro', at(9), at(16, 30)),
+    ev('turnen', at(11, 30), at(12, 30)),
+    ev('a', at(17, 30), at(19)),
+    ev('b', at(17, 30), at(18)),
+    ev('c', at(19), at(20)),
+    ev('vorbei', at(8), at(9)),
+  ];
+  it('Laufendes unter „Jetzt“, Gleichzeitiges unter einer Uhrzeit', () => {
+    const { groups, more } = timeGroups(list, now);
+    expect(groups.map((g) => [g.label, g.events.map((e) => e.id)])).toEqual([
+      ['Jetzt', ['büro', 'turnen']],
+      ['17:30', ['a', 'b']],
+      ['19:00', ['c']],
+    ]);
+    expect(groups[0]!.now).toBe(true);
+    expect(more).toBe(0);
+  });
+  it('höchstens max Termine, der Rest zählt als „weitere“', () => {
+    const { groups, more } = timeGroups(list, now, 4);
+    expect(groups.map((g) => g.label)).toEqual(['Jetzt', '17:30']);
+    expect(more).toBe(1);
+  });
+  it('gleichzeitige Termine werden nie getrennt', () => {
+    const { groups, more } = timeGroups(list, now, 3);
+    expect(groups.map((g) => g.events.length)).toEqual([2]);
+    expect(more).toBe(3);
+  });
+});
+
+const todo = (p: Partial<Todo>): Todo => ({
+  id: 'x',
+  title: 't',
+  list: 'chores',
+  memberId: null,
+  done: false,
+  doneAt: null,
+  repeat: 'none',
+  remind: null,
+  createdAt: '',
+  createdBy: null,
+  ...p,
+});
+
+describe('Startseite: Listen und Aufgaben', () => {
+  const todos = [
+    todo({ title: 'Milch', list: 'shopping' }),
+    todo({ title: 'Brot', list: 'shopping', done: true }),
+    todo({ memberId: 'm-1' }),
+    todo({ memberId: 'm-1', done: true }),
+    todo({ memberId: 'm-2', alsoIds: ['m-1'] }),
+    todo({}),
+  ];
+  it('nur Offenes zählt', () => expect(openOf(todos, 'shopping')).toEqual({ count: 1, titles: ['Milch'] }));
+  it('je Person, Familienaufgaben zuletzt, Personen ohne Offenes fehlen', () =>
+    expect(openByPerson(todos, ['m-1', 'm-2', 'm-3'])).toEqual([
+      { id: 'm-1', open: 2 },
+      { id: 'm-2', open: 1 },
+      { id: '', open: 1 },
+    ]));
+});
+
+describe('Startseite: Schultag', () => {
+  const plan = {
+    periods: [
+      { start: '08:00', end: '08:45' },
+      { start: '08:50', end: '09:35' },
+      { start: '09:55', end: '10:40' },
+    ],
+    cells: { '4-0': { subject: 'Mathe' }, '4-2': { subject: 'Sport' } },
+  };
+  it('erstes Fach und Schulschluss', () =>
+    expect(schoolDay(plan, '2026-12-17', 4)).toEqual({ count: 2, first: 'Mathe', from: '08:00', until: '10:40' }));
+  it('Wochenende und Tage ohne Unterricht: nichts', () => {
+    expect(schoolDay(plan, '2026-12-19', 6)).toBeNull();
+    expect(schoolDay(plan, '2026-12-14', 1)).toBeNull();
+  });
+});

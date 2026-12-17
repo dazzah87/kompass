@@ -1,7 +1,7 @@
 import { useApp } from '../ctx';
 import { CalendarView } from './calendar';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ContactsView, HomeView, SettingsView, VacationView } from './lazy';
+import { ContactsView, HomeView, SettingsView, StartView, VacationView } from './lazy';
 import { ChoresView } from './lazy';
 import { ListsView } from './todos/ListsView';
 
@@ -12,6 +12,7 @@ export function MainBody() {
     <div className="main-body">
       {/* Absturz in einem Bereich: nur dieser zeigt „Neu laden“, Leiste und Kopfzeile bleiben (key: neuer Bereich = neuer Versuch) */}
       <ErrorBoundary key={view} area={view} onHome={goHome}>
+        {view === 'start' && <StartView />}
         {(view === 'calendar' || view === 'school') && <CalendarView />}
         {/* abgeschaltet (alte Adresse, Lesezeichen): Kalender statt leerer Seite */}
         {view === 'chores' && (settings.features.chores ? <ChoresView /> : <CalendarView />)}

@@ -11,7 +11,7 @@ test.describe('Stundenplan', () => {
     await page.goto('/#/calendar');
     await expect(page.locator('.nav-btn').first()).toBeVisible();
     const nav = (await page.locator('.nav-btn:visible').allInnerTexts()).map((t) => t.trim());
-    expect(nav.slice(0, 4)).toEqual(['Kalender', 'Schule', 'Aufgaben', 'Listen']);
+    expect(nav.slice(0, 5)).toEqual(['Start', 'Kalender', 'Schule', 'Aufgaben', 'Listen']);
     await expect(page.getByLabel('Ansicht', { exact: true })).toBeVisible();
     await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expect(page.locator('.tt-cell', { hasText: 'Mathe' }).first()).toBeVisible();

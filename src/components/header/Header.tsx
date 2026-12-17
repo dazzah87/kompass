@@ -9,6 +9,7 @@ import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from '../lazy';
 
 const TITLES = {
+  start: 'Übersicht',
   calendar: '',
   school: 'Stundenplan',
   chores: 'Aufgaben',

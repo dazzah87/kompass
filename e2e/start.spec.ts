@@ -1,0 +1,34 @@
+// Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen unter einer Uhrzeit.
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+
+freshData();
+test.use({ storageState: auth('admin') });
+
+test('Startseite zeigt nur eingeschaltete Bereiche, Kopf öffnet den Bereich', { tag: '@safari' }, async ({ page }) => {
+  await adminApi('/settings', { features: { home: false, contacts: true, vacation: false } }, 'PUT');
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const heads = page.locator('.st-head h2');
+  await expect(heads).toHaveText(['Heute', 'Schule', 'Aufgaben', 'Listen', 'Lokales']);
+  // Uhrzeit und Datum nur einmal: in der Kopfzeile
+  await expect(page.locator('.clock')).toHaveCount(1);
+  await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
+  await expect(page).toHaveURL(/#\/chores$/);
+});
+
+test('gleichzeitige Termine unter einer Uhrzeit, auch am iPhone', async ({ page }) => {
+  const s = new Date();
+  s.setHours(12, 30, 0, 0); // nach „Termin 12“ (läuft um 12:00), vor den übrigen Testterminen
+  const e = new Date(+s + 60 * 60_000);
+  for (const [title, who] of [
+    ['Fußball', 'm-3'],
+    ['Elternabend', 'm-2'],
+  ] as const)
+    await adminApi('/events', { title, start: s.toISOString(), end: e.toISOString(), allDay: false, memberIds: [who] });
+  await page.setViewportSize(IPHONE);
+  await page.goto('/#/start');
+  const group = page.locator('.st-group', { has: page.locator('.st-time', { hasText: '12:30' }) });
+  await expect(group.locator('.st-ev b')).toHaveText(['Fußball', 'Elternabend']);
+  await group.locator('.st-ev', { hasText: 'Fußball' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

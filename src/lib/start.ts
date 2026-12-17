@@ -1,0 +1,59 @@
+// Startseite (rein): Termine des Tages nach Uhrzeit gebündelt, Kurzfassungen für die Kacheln der übrigen Bereiche.
+import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
+import { cellKey, cellsFor } from '../../shared/timetable';
+import { fmt } from './date';
+import { nowAndNext } from './nowNext';
+
+type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
+
+/** Eine Zeile der Termin-Kachel: „Jetzt“ oder eine Uhrzeit, darunter alles, was zu dieser Zeit beginnt.
+ *  Gleichzeitige Termine stehen so unter einer Uhrzeit untereinander statt verstreut. */
+export interface TimeGroup<T> {
+  label: string;
+  now: boolean;
+  events: T[];
+}
+
+/** Laufendes als „Jetzt“, danach der Rest des Tages, gebündelt nach Beginn. Höchstens `max` Termine – eine Uhrzeit wird aber
+ *  nie geteilt: Gleichzeitiges steht ganz da oder gar nicht (sonst sähe es aus, als wäre um 18:30 nur ein Termin). */
+export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { groups: TimeGroup<T>[]; more: number } {
+  const { running, next } = nowAndNext(events, now, 99);
+  const all: TimeGroup<T>[] = [];
+  for (const e of [...running, ...next]) {
+    const isNow = running.includes(e);
+    const label = isNow ? 'Jetzt' : fmt(new Date(e.start), 'HH:mm');
+    const last = all.at(-1);
+    if (last && last.label === label) last.events.push(e);
+    else all.push({ label, now: isNow, events: [e] });
+  }
+  const groups: TimeGroup<T>[] = [];
+  let shown = 0;
+  for (const g of all) {
+    if (groups.length > 0 && shown + g.events.length > max) break;
+    groups.push(g);
+    shown += g.events.length;
+  }
+  return { groups, more: running.length + next.length - shown };
+}
+
+/** Offene Einträge einer Liste: Anzahl und die ersten Titel */
+export function openOf(todos: Todo[], list: Todo['list'], first = 3): { count: number; titles: string[] } {
+  const open = todos.filter((t) => t.list === list && !t.done);
+  return { count: open.length, titles: open.slice(0, first).map((t) => t.title) };
+}
+
+/** Offene Aufgaben je Person (ohne Person = „alle“, Schlüssel ''), in der Reihenfolge der Personen */
+export function openByPerson(todos: Todo[], memberIds: string[]): { id: string; open: number }[] {
+  const open = todos.filter((t) => t.list === 'chores' && !t.done);
+  const count = (id: string) => open.filter((t) => (t.memberId ?? '') === id || t.alsoIds?.includes(id)).length;
+  return [...memberIds, ''].map((id) => ({ id, open: count(id) })).filter((p) => p.open > 0);
+}
+
+/** Schultag eines Plans: Anzahl Stunden, erstes Fach und Schulschluss; null = kein Unterricht */
+export function schoolDay(plan: Pick<Timetable, 'periods' | 'cells' | 'cellsB' | 'abStart'>, day: string, weekday: number) {
+  if (weekday < 1 || weekday > 5) return null;
+  const cells = cellsFor(plan, day);
+  const lessons = plan.periods.map((p, i) => ({ p, c: cells[cellKey(weekday, i)] })).filter((x) => x.c);
+  if (!lessons.length) return null;
+  return { count: lessons.length, first: lessons[0]!.c!.subject, from: lessons[0]!.p.start, until: lessons.at(-1)!.p.end };
+}

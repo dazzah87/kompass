@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Entwurf Startseite „Übersicht“ (17.12.):** Neuer Punkt „Start“ ganz oben in der Leiste. Alle eingeschalteten Bereiche stehen als Kacheln auf einer Seite: Heute (was jetzt läuft, was noch kommt; Gleichzeitiges unter einer Uhrzeit), Schule, Aufgaben, Listen, Urlaub, Lokales, Musik. Uhrzeit, Datum und Wetter nur in der Kopfzeile. Zwei Varianten zur Wahl (A Kacheln, B „Heute“ groß mit ruhiger Liste).
 - **Musik: „Kurz gemeldet“ findet mehr Meldungen:** Neben den neuesten Meldungen holt Kompass auch die von tagesschau je Ressort (Inland, Ausland, Wirtschaft, Sport, Wissen). In der Mitschrift vom 17.12. fehlten sonst z. B. Grippewelle und Wehrdienst, weil sie in keiner Liste standen.
 - **Musik: „Kurz gemeldet“ – Grenzen nach echter Mitschrift:** Eine Meldung erscheint jetzt ab Sinn 0,84 mit 0,02 Vorsprung (vorher 0,82 und 0,04). In der Mitschrift vom 17.12. früh fehlten so Bürgermeisterwahl Neukölln, UN-Generalsekretär, Energie Cottbus und SPD-Spitze; Interview, Werbung und Verkehr bleiben weiter ohne Meldung.
 - **Musik: „Kurz gemeldet“ – Mitschrift auf dem Linux-Server:** Sie liegt jetzt im Datenordner (`mitschrift/`), weil der Dienst nur dort schreiben darf; vorher blieb der Abruf leer.

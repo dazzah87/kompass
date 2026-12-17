@@ -56,13 +56,14 @@ function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }
 
 export function ChoresTile() {
   const { members } = useApp();
-  const todos = useTodos().data ?? [];
+  const q = useTodos();
+  const todos = q.data ?? [];
   const rows = openByPerson(
     todos,
     members.map((m) => m.id),
   );
   return (
-    <Tile item={NAV_ENTRY.chores} line={rows.length ? `${rows.reduce((n, r) => n + r.open, 0)} offen` : 'erledigt'}>
+    <Tile item={NAV_ENTRY.chores} q={q} line={rows.length ? `${rows.reduce((n, r) => n + r.open, 0)} offen` : 'erledigt'}>
       {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} jump />) : <Calm>Alles erledigt</Calm>}
     </Tile>
   );
@@ -70,13 +71,14 @@ export function ChoresTile() {
 
 export function ListsTile() {
   const { settings } = useApp();
-  const todos = useTodos().data ?? [];
+  const q = useTodos();
+  const todos = q.data ?? [];
   const lists = [
     { name: 'To-Do', list: 'todo', ...openOf(todos, 'todo') },
     ...(settings.features.shopping ? [{ name: 'Einkauf', list: 'shopping', ...openOf(todos, 'shopping') }] : []),
   ];
   return (
-    <Tile item={NAV_ENTRY.lists} line={lists.map((l) => `${l.count} ${l.name}`).join(' · ')}>
+    <Tile item={NAV_ENTRY.lists} q={q} line={lists.map((l) => `${l.count} ${l.name}`).join(' · ')}>
       {lists.map((l) => (
         <div key={l.name} className="st-list">
           <Jump to="lists" spot={`list-${l.list}`} label={`${l.name}: ${l.count ? `${l.count} offen` : 'leer'}`}>
@@ -91,7 +93,8 @@ export function ListsTile() {
 
 export function SchoolTile() {
   const now = useNow(60_000);
-  const plans = useTimetables().data ?? [];
+  const q = useTimetables();
+  const plans = q.data ?? [];
   const day = dayKey(now);
   const kids = [...new Set(plans.map((p) => p.memberId))];
   const rows = kids.map((id) => {
@@ -100,7 +103,7 @@ export function SchoolTile() {
     return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei', short: d ? `bis ${d.until}` : 'frei' };
   });
   return (
-    <Tile item={NAV_ENTRY.school} line={rows.map((r) => r.short).join(' · ') || '–'}>
+    <Tile item={NAV_ENTRY.school} q={q} line={rows.map((r) => r.short).join(' · ') || '–'}>
       {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={r.text} />) : <Calm>Noch kein Stundenplan</Calm>}
     </Tile>
   );
@@ -109,12 +112,13 @@ export function SchoolTile() {
 export function VacationTile() {
   const { me } = useApp();
   const now = useNow(60_000);
-  const events = useEventsReserve().data;
+  const q = useEventsReserve();
+  const events = q.data;
   const today = dayKey(now);
   const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
-    <Tile item={NAV_ENTRY.vacation} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
+    <Tile item={NAV_ENTRY.vacation} q={q} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
       {list.length ? (
         list.map((c) => (
           <div key={c.title + c.day} className="st-line">
@@ -134,7 +138,8 @@ export function VacationTile() {
 
 export function ContactsTile() {
   const now = useNow(60_000);
-  const contacts = useContacts().data ?? [];
+  const q = useContacts();
+  const contacts = q.data ?? [];
   // nur, wer heute noch offen hat: jetzt offen zuerst, dann „ab …“
   const list = contacts
     .map((c) => ({ c, s: openStatus(c.openHours, now) }))
@@ -142,7 +147,7 @@ export function ContactsTile() {
     .sort((a, b) => (a.s.kind === 'open' ? 0 : 1) - (b.s.kind === 'open' ? 0 : 1))
     .slice(0, 3);
   return (
-    <Tile item={NAV_ENTRY.contacts} line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}>
+    <Tile item={NAV_ENTRY.contacts} q={q} line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}>
       {list.length ? (
         list.map(({ c, s }) => (
           <div key={c.id} className="st-line">

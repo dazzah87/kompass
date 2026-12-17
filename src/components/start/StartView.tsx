@@ -52,7 +52,8 @@ export function StartView() {
     .filter((v): v is NavFeature => v in TILES)
     // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
     .filter((v) => !(v === 'school' && settings.features.calendar));
-  const cols = useMasonry(`${areas.join()}|${settings.features.weather}|${prefs.start}`);
+  // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
+  const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${settings.features.weather}|${prefs.start}`);
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>

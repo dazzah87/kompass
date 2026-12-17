@@ -25,6 +25,13 @@ describe('mergeSettings', () => {
     expect(DEFAULT_SETTINGS.theme).toBe('auto');
   });
 
+  it('Leerlauf-Ziel: Startseite übernommen, Unbekanntes bleibt beim Kalender; Kalender abschaltbar', () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { display: { idleTarget: 'start' }, features: { calendar: false } });
+    expect([s.display.idleTarget, s.features.calendar]).toEqual(['start', false]);
+    expect(mergeSettings(s, { display: { idleTarget: 'irgendwo' } }).display.idleTarget).toBe('start');
+    expect(mergeSettings(DEFAULT_SETTINGS, { display: { idleTarget: 'irgendwo' } }).display.idleTarget).toBe('calendar');
+  });
+
   it('erlaubt dem Wand-Display nur das Design', () => {
     const s = mergeSettings(DEFAULT_SETTINGS, { theme: 'dark', familyName: 'Hack', features: { shopping: true } }, true);
     expect(s.theme).toBe('dark');

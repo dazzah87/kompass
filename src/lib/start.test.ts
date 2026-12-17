@@ -126,3 +126,12 @@ describe('Startseite: Schultage in „Heute“', () => {
     expect(schoolRows([plan], [allDay({ memberIds: ['anderes'], local: { schoolFree: true } })], now, day)).toHaveLength(1);
   });
 });
+
+describe('Startseite: viel Gleichzeitiges', () => {
+  it('läuft mehr gleichzeitig, als Platz ist: die erste Gruppe steht trotzdem ganz da, der Rest zählt als „weitere“', () => {
+    const many = ['a', 'b', 'c', 'd'].map((id) => ev(id, at(11), at(13)));
+    const r = timeGroups([...many, ev('später', at(15), at(16))], now, 3);
+    expect(r.groups.map((g) => g.events.length)).toEqual([4]);
+    expect(r.more).toBe(1);
+  });
+});

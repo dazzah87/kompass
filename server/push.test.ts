@@ -16,7 +16,10 @@ let admin = '';
 let parent = { cookie: '', user: { id: '', memberId: '' } };
 const sent: { url: string; headers: Record<string, string>; body: Buffer }[] = [];
 let status = 201;
-setSender(async (url, init) => { sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) }); return { status }; });
+setSender(async (url, init) => {
+  sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) });
+  return { status };
+});
 
 beforeAll(async () => {
   admin = await t.setupAdmin();
@@ -71,13 +74,24 @@ describe('Erinnerungen', () => {
       { ...p.sub, keys: { ...p.sub.keys, p256dh: Buffer.alloc(65, 3).toString('base64url') } },
       { ...p.sub, keys: { ...p.sub.keys, p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url') } }, // nicht auf der Kurve
       { endpoint: p.sub.endpoint },
-    ]) expect((await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body })).status).toBe(400);
+    ])
+      expect((await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body })).status).toBe(400);
   });
 
   it('ein unbrauchbarer Geräteschlüssel lässt den Versand scheitern, aber nichts abstürzen', async () => {
     const p = phone();
     const bad = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url');
-    const sub = { id: 'kaputt', userId: parent.user.id, sessionId: '', endpoint: p.sub.endpoint, p256dh: bad, auth: p.sub.keys.auth, device: 'iPhone', createdAt: '', lastOkAt: null };
+    const sub = {
+      id: 'kaputt',
+      userId: parent.user.id,
+      sessionId: '',
+      endpoint: p.sub.endpoint,
+      p256dh: bad,
+      auth: p.sub.keys.auth,
+      device: 'iPhone',
+      createdAt: '',
+      lastOkAt: null,
+    };
     await expect(sendTo(sub, { title: 't', body: 'b', tag: 't' } as never)).resolves.toBe('failed');
   });
 
@@ -87,7 +101,18 @@ describe('Erinnerungen', () => {
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub });
     const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 3 * 3600_000);
     const at = start.getTime() - 15 * 60_000;
-    const mk = (title: string, memberIds: string[]) => t.call('POST', '/events', { cookie: admin, body: { title, start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds, location: 'Praxis' } });
+    const mk = (title: string, memberIds: string[]) =>
+      t.call('POST', '/events', {
+        cookie: admin,
+        body: {
+          title,
+          start: start.toISOString(),
+          end: new Date(start.getTime() + 3600_000).toISOString(),
+          allDay: false,
+          memberIds,
+          location: 'Praxis',
+        },
+      });
     await mk('Zahnarzt', [parent.user.memberId]);
     // Termin des anderen Elternteils (Kinder zaehlen bei „Meine“ mit – s. push-todos.test.ts)
     const other = (await t.userCookie(admin, 'eltern9', 'member')).user.memberId;
@@ -127,12 +152,25 @@ describe('Erinnerungen', () => {
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
     const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 5 * 3600_000);
     const at = start.getTime() - 15 * 60_000;
-    await t.call('POST', '/events', { cookie: admin, body: { title: 'Nachholen', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    await t.call('POST', '/events', {
+      cookie: admin,
+      body: {
+        title: 'Nachholen',
+        start: start.toISOString(),
+        end: new Date(start.getTime() + 3600_000).toISOString(),
+        allDay: false,
+        memberIds: [parent.user.memberId],
+      },
+    });
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     const todos = getDb().todos;
     (getDb() as { todos: unknown }).todos = null; // lässt die Aufgaben-Erinnerungen werfen
     sent.length = 0;
-    try { await expect(checkReminders(at)).rejects.toThrow(); } finally { getDb().todos = todos; }
+    try {
+      await expect(checkReminders(at)).rejects.toThrow();
+    } finally {
+      getDb().todos = todos;
+    }
     expect(getDb().remindersCheckedAt).toBe(new Date(at - 60_000).toISOString());
     expect(await checkReminders(at + 60_000)).toBe(1);
     expect(sent).toHaveLength(1);
@@ -143,9 +181,29 @@ describe('Erinnerungen', () => {
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
     const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 7 * 3600_000);
     const at = start.getTime() - 15 * 60_000;
-    const ev = await t.call('POST', '/events', { cookie: admin, body: { title: 'Trotzdem', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
-    getDb().calendars.push({ id: 'weg', name: 'Verein', account: 'verein.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
-      url: 'https://kalender.invalid/verein.ics', lastSync: null, lastError: null, lastErrorKind: null });
+    const ev = await t.call('POST', '/events', {
+      cookie: admin,
+      body: {
+        title: 'Trotzdem',
+        start: start.toISOString(),
+        end: new Date(start.getTime() + 3600_000).toISOString(),
+        allDay: false,
+        memberIds: [parent.user.memberId],
+      },
+    });
+    getDb().calendars.push({
+      id: 'weg',
+      name: 'Verein',
+      account: 'verein.ics',
+      provider: 'ics',
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      url: 'https://kalender.invalid/verein.ics',
+      lastSync: null,
+      lastError: null,
+      lastErrorKind: null,
+    });
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     sent.length = 0;
     try {
@@ -158,22 +216,78 @@ describe('Erinnerungen', () => {
     }
   });
 
+  it('Kalender ausgeschaltet: keine Termin-Erinnerung, ein kaputter Kalender meldet keinen Fehler', async () => {
+    getDb().pushSubs = [];
+    await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
+    const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 9 * 3600_000);
+    const at = start.getTime() - 15 * 60_000;
+    const ev = await t.call('POST', '/events', {
+      cookie: admin,
+      body: {
+        title: 'Aus',
+        start: start.toISOString(),
+        end: new Date(start.getTime() + 3600_000).toISOString(),
+        allDay: false,
+        memberIds: [parent.user.memberId],
+      },
+    });
+    getDb().calendars.push({
+      id: 'weg2',
+      name: 'Verein',
+      account: 'verein.ics',
+      provider: 'ics',
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      url: 'https://kalender.invalid/verein.ics',
+      lastSync: null,
+      lastError: null,
+      lastErrorKind: null,
+    });
+    getDb().settings.features.calendar = false;
+    getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+    sent.length = 0;
+    try {
+      expect(await checkReminders(at)).toBe(0);
+      expect(sent).toHaveLength(0);
+    } finally {
+      getDb().settings.features.calendar = true;
+      getDb().calendars = getDb().calendars.filter((c) => c.id !== 'weg2');
+      getDb().events = getDb().events.filter((e) => e.id !== (ev.json as { id: string }).id);
+    }
+  });
+
   it('Push-Dienst kurz gestört: die Erinnerung wird erneut versucht statt still verloren', async () => {
     getDb().pushSubs = [];
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
     const start = new Date(Math.ceil(Date.now() / 60_000) * 60_000 + 7 * 3600_000);
     const at = start.getTime() - 15 * 60_000;
-    await t.call('POST', '/events', { cookie: admin, body: { title: 'Erneut', start: start.toISOString(), end: new Date(start.getTime() + 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    await t.call('POST', '/events', {
+      cookie: admin,
+      body: {
+        title: 'Erneut',
+        start: start.toISOString(),
+        end: new Date(start.getTime() + 3600_000).toISOString(),
+        allDay: false,
+        memberIds: [parent.user.memberId],
+      },
+    });
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     const tries: number[] = [];
     setRetryDelays([0, 0]);
-    setSender(async () => { tries.push(1); return { status: tries.length < 3 ? 503 : 201 }; });
+    setSender(async () => {
+      tries.push(1);
+      return { status: tries.length < 3 ? 503 : 201 };
+    });
     try {
       expect(await checkReminders(at)).toBe(1);
       expect(tries).toHaveLength(3);
       expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
     } finally {
-      setSender(async (url, init) => { sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) }); return { status }; });
+      setSender(async (url, init) => {
+        sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) });
+        return { status };
+      });
     }
   });
 
@@ -185,9 +299,21 @@ describe('Erinnerungen', () => {
     const me = getDb().users.find((u) => u.memberId === parent.user.memberId)!;
     const weekly = me.reminders.weekly;
     me.reminders.weekly = false;
-    onTestFinished(() => { me.reminders.weekly = weekly; });
+    onTestFinished(() => {
+      me.reminders.weekly = weekly;
+    });
     const base = Math.ceil(Date.now() / 60_000) * 60_000 + 30 * 86_400_000;
-    const mk = (title: string, h: number) => t.call('POST', '/events', { cookie: admin, body: { title, start: new Date(base + h * 3600_000).toISOString(), end: new Date(base + (h + 1) * 3600_000).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    const mk = (title: string, h: number) =>
+      t.call('POST', '/events', {
+        cookie: admin,
+        body: {
+          title,
+          start: new Date(base + h * 3600_000).toISOString(),
+          end: new Date(base + (h + 1) * 3600_000).toISOString(),
+          allDay: false,
+          memberIds: [parent.user.memberId],
+        },
+      });
     await mk('Verpasst 1', 2);
     await mk('Verpasst 2', 4);
     await mk('Nachgeholt', 8 + 0.2); // Erinnerung 7 Min. vor Ende der Pause ⇒ wird nachgeholt, nicht verpasst
@@ -195,7 +321,11 @@ describe('Erinnerungen', () => {
     getDb().remindersCheckedAt = new Date(base).toISOString();
     sent.length = 0;
     expect(await checkReminders(base + 8 * 3600_000)).toBe(1); // nur „Nachgeholt“
-    expect(getLastPause()).toMatchObject({ missed: 2, from: new Date(base).toISOString(), to: new Date(base + 8 * 3600_000).toISOString() });
+    expect(getLastPause()).toMatchObject({
+      missed: 2,
+      from: new Date(base).toISOString(),
+      to: new Date(base + 8 * 3600_000).toISOString(),
+    });
     const h = await t.call('GET', '/push/health', { cookie: parent.cookie });
     expect(h.json).toMatchObject({ pause: { missed: 2 }, devices: 1 });
     expect(h.json.sleepMinutes).toBeNull(); // Ruhezeit oben simuliert (unbekannt)
@@ -208,7 +338,9 @@ describe('Erinnerungen', () => {
     const r = await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 60, scope: 'all' } });
     expect(r.json.reminders).toEqual({ lead: 60, scope: 'all', weekly: true, weeklyAt: '18:00', trips: true });
     expect(r.json.passwordHash).toBeUndefined();
-    expect((await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3, weekly: false, weeklyAt: '18:00' } })).json.reminders).toEqual({ lead: 15, scope: 'mine', weekly: false, weeklyAt: '18:00', trips: true });
+    expect(
+      (await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 3, weekly: false, weeklyAt: '18:00' } })).json.reminders,
+    ).toEqual({ lead: 15, scope: 'mine', weekly: false, weeklyAt: '18:00', trips: true });
   });
 
   it('Testnachricht; abgelaufenes Geraet (410) wird entfernt', async () => {
@@ -224,7 +356,9 @@ describe('Erinnerungen', () => {
   it('Netzfehler laesst das Geraet bestehen', async () => {
     const p = phone();
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: p.sub });
-    setSender(async () => { throw new Error('offline'); });
+    setSender(async () => {
+      throw new Error('offline');
+    });
     expect((await t.call('POST', '/push/test', { cookie: parent.cookie })).json).toEqual({ sent: 0, total: 1 });
     expect(getDb().pushSubs).toHaveLength(1);
     setSender(async () => ({ status: 500 }));
@@ -245,13 +379,15 @@ describe('Erinnerungen', () => {
   });
 
   it('hoechstens 10 Geraete pro Login', async () => {
-    for (let i = 0; i < 10; i++) expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(201);
+    for (let i = 0; i < 10; i++)
+      expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(201);
     expect((await t.call('POST', '/push/subscriptions', { cookie: admin, body: phone().sub })).status).toBe(400);
   });
 });
 
 describe('Erinnerungen enden mit der Anmeldung des Geräts', () => {
-  const login = async (username: string) => (await t.call('POST', '/auth/login', { body: { username, password: `${username}-passwort-1` } })).cookie!;
+  const login = async (username: string) =>
+    (await t.call('POST', '/auth/login', { body: { username, password: `${username}-passwort-1` } })).cookie!;
   const devices = () => getDb().pushSubs.map((s) => s.device);
 
   it('Abmelden am iPhone beendet dessen Erinnerungen, andere Geräte bleiben', async () => {
@@ -270,7 +406,9 @@ describe('Erinnerungen enden mit der Anmeldung des Geräts', () => {
     const lost = await login('eltern4');
     await t.call('POST', '/push/subscriptions', { cookie: lost, body: phone().sub, headers: { 'user-agent': 'iPhone' } });
     expect(devices()).toEqual(['iPhone']);
-    expect((await t.call('PUT', '/me/password', { cookie: here, body: { current: 'eltern4-passwort-1', next: 'eltern4-passwort-2' } })).status).toBe(200);
+    expect(
+      (await t.call('PUT', '/me/password', { cookie: here, body: { current: 'eltern4-passwort-1', next: 'eltern4-passwort-2' } })).status,
+    ).toBe(200);
     sent.length = 0;
     expect((await t.call('POST', '/push/test', { cookie: here })).status).toBe(400);
     expect(sent).toHaveLength(0);

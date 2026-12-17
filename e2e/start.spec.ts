@@ -1,5 +1,5 @@
 // Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen unter einer Uhrzeit.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -106,4 +106,15 @@ test('iPhone: Wetter nur als eine Zeile; Musik bietet den zuletzt gehörten Send
   await expect(music).toContainText('Zuletzt gehört');
   await expect(music.getByRole('button', { name: 'rbb24 Inforadio abspielen' })).toBeEnabled();
   await adminApi('/settings', { features: { home: false, weather: false } }, 'PUT');
+});
+
+test('Leerlauf: mit „Zurück zu Startseite“ landet das Gerät nach der Wartezeit auf der Startseite', async ({ page }) => {
+  await adminApi('/settings', { display: { idleMinutes: 1, idleTarget: 'start' } }, 'PUT');
+  await page.clock.install({ time: noon() }); // tagsüber: nachts greift der Ruhemodus statt des Leerlaufs
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/chores');
+  await expect(page.locator('[data-focus^="who-"]').first()).toBeVisible(); // Einstellungen geladen, Wartezeit läuft
+  await page.clock.fastForward('01:05');
+  await expect(page).toHaveURL(/#\/start$/);
+  await adminApi('/settings', { display: { idleMinutes: 5, idleTarget: 'calendar' } }, 'PUT');
 });

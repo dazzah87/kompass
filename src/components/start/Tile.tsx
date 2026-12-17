@@ -7,8 +7,14 @@ import type { NavItem } from '../nav';
 
 /** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat).
  *  oneLine: immer nur die Kurzfassung, auch bei „Normal“ (Wetter am iPhone) */
-export function Tile(props: { item: NavItem; plain?: boolean; oneLine?: boolean; line?: ReactNode; children: ReactNode }) {
-  const { item, plain, line, children } = props;
+/** q: Abfrage der Kachel – solange sie nichts hat, „Lädt …“ bzw. „nicht erreichbar“ statt eines leeren Inhalts
+ *  (sonst stünde am Wand-iPad „Alles erledigt“, obwohl nur das Laden scheiterte) */
+type Q = { data?: unknown; isError: boolean };
+export function Tile(props: { item: NavItem; plain?: boolean; oneLine?: boolean; line?: ReactNode; q?: Q; children: ReactNode }) {
+  const { item, plain, q } = props;
+  const waiting = q !== undefined && q.data === undefined;
+  const line = waiting ? '…' : props.line;
+  const children = waiting ? <Calm>{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</Calm> : props.children;
   const { go, prefs } = useApp();
   const Icon = item.icon;
   const short = (prefs.start === 'compact' || !!props.oneLine) && line !== undefined;

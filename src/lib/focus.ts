@@ -5,7 +5,8 @@ type Find = (key: string) => Spot | null;
 
 const byAttr: Find = (key) => document.querySelector<HTMLElement>(`[data-focus="${key}"]`);
 
-export function focusWhenReady(key: string, find: Find = byAttr, tries = 40) {
+// bis zu 6 s: der Bereich wird beim ersten Mal erst geladen (übers Netz zu Hause auch mal langsamer)
+export function focusWhenReady(key: string, find: Find = byAttr, tries = 120) {
   const el = find(key);
   if (el) {
     el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });

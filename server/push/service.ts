@@ -53,20 +53,22 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     // erledigte Wiederkehr-Aufgaben erst wieder öffnen – sonst fehlt morgens die Erinnerung, wenn kein Gerät
     // nach Mitternacht die Aufgaben geladen hat (Wand-iPad im Ruhemodus, Handys zu)
     maintainTodos(new Date(now));
-    events = await getEvents(from, to, missing);
-    await notePause(users, last, now, kids);
-    // Kalender ausgeschaltet (Funktionen): keine Termin-Erinnerungen
-    due = db.settings.features.calendar ? dueReminders(events, users, last, now, kids, undefined, TZ) : [];
+    // Kalender ausgeschaltet (Funktionen): nichts aus Terminen – keine Erinnerungen, Wochenvorschau oder Dienstreise-Hinweise,
+    // und ein kaputter Kalender meldet dann auch keinen Fehler der Prüfung
+    const cal = db.settings.features.calendar;
+    events = cal ? await getEvents(from, to, missing) : [];
+    await notePause(users, last, now, kids, cal);
+    due = cal ? dueReminders(events, users, last, now, kids, undefined, TZ) : [];
     todos = dueTodoReminders(shownTodos(), users, last, now, TZ, kids, freeFor);
     // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar.
     // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
-    weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
+    weekly = cal ? users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt)) : [];
     monday = weekly[0] ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
     // Fehlt ein Kalender auch hier, sagt die Vorschau es (statt „eine ruhige Woche“ zu versprechen)
     week = monday
       ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)), weekMissing)
       : [];
-    trips = await tripsTomorrow(last, now, users, kids, missing);
+    trips = cal ? await tripsTomorrow(last, now, users, kids, missing) : [];
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
     if (db.remindersCheckedAt === new Date(now).toISOString()) db.remindersCheckedAt = new Date(last).toISOString();
@@ -128,10 +130,10 @@ const shownTodos = () => {
 };
 
 /** Lag zwischen zwei Prüfungen mehr als 15 Min.: zählen, welche Erinnerungen nicht mehr nachgeholt werden */
-async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>) {
+async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>, cal: boolean) {
   const gap = missedWindow(last, now);
   if (!gap) return;
-  const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + LOOK_AHEAD_MS));
+  const events = cal ? await getEvents(new Date(gap.from - 60_000), new Date(gap.to + LOOK_AHEAD_MS)) : [];
   let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity, TZ).length;
   // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
   for (let a = gap.from; a < gap.to; a += 12 * 3600_000)

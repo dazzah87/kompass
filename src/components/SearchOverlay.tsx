@@ -13,12 +13,12 @@ import { listOn } from '../../shared/features';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
 
-/** Was sich durchsuchen lässt – Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Funktionen) */
-function searchable(chores: boolean, lists: boolean) {
-  const parts = ['Termine', ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
-  const last = parts.pop()!;
+/** Was sich durchsuchen lässt – Termine, Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Funktionen) */
+function searchable(calendar: boolean, chores: boolean, lists: boolean) {
+  const parts = [...(calendar ? ['Termine'] : []), ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
+  const last = parts.pop();
   return {
-    placeholder: `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …`,
+    placeholder: last ? `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …` : 'Suchen …',
     todoHead: chores && lists ? 'Aufgaben & Listen' : chores ? 'Aufgaben' : 'Listen',
   };
 }
@@ -49,7 +49,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const todos = (d?.todos ?? []).filter((t) => listOn(settings, t.list));
   const events = settings.features.calendar ? (d?.events ?? []) : []; // Kalender aus: keine Termine
   const empty = d && events.length + todos.length === 0;
-  const { placeholder, todoHead } = searchable(settings.features.chores, settings.features.lists);
+  const { placeholder, todoHead } = searchable(settings.features.calendar, settings.features.chores, settings.features.lists);
 
   return createPortal(
     <dialog

@@ -45,7 +45,9 @@ export function TodayTile({ max = 6 }: { max?: number }) {
   return (
     <Tile item={{ ...CALENDAR_ENTRY, v: 'calendar', label: 'Heute' }}>
       {allDay.length > 0 && <p className="st-allday">{allDay.map((e) => e.title).join(' · ')}</p>}
-      {groups.length === 0 && <Calm>{q.isLoading ? 'Lädt …' : 'Heute steht nichts mehr an'}</Calm>}
+      {groups.length === 0 && (
+        <Calm>{q.isError && !q.data ? 'Termine gerade nicht erreichbar' : q.isLoading ? 'Lädt …' : 'Heute steht nichts mehr an'}</Calm>
+      )}
       {groups.map((g) => (
         <div key={g.label} className="st-group">
           <span className={`st-time${g.now ? ' now' : ''}`}>{g.label}</span>

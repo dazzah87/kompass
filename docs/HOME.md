@@ -47,7 +47,7 @@ etwa 0,6 GB).
 
 Zu jedem Thema sucht der Kompass-Rechner bei der öffentlichen tagesschau-Schnittstelle (`tagesschau.de/api2u`,
 [Beschreibung](https://github.com/bundesAPI/tagesschau-api)) nach je zwei der längsten Stichwörter zusammen (ein falsch verstandenes Wort verdirbt so nicht jede Suche) und gleicht mit den
-neuesten Meldungen von rbb24 (RSS) und tagesschau (RSS, bundesweit und Berlin/Brandenburg) ab. Findet sich nichts,
+neuesten Meldungen von rbb24 (RSS) und tagesschau (RSS, bundesweit, Berlin/Brandenburg und je Ressort: Inland, Ausland, Wirtschaft, Sport, Wissen) ab. Findet sich nichts,
 sucht Kompass weiter (Meldungen erscheinen oft erst nach dem Beitrag); ein Thema ohne Meldung fällt nach 3 Minuten heraus.
 
 Robust (`server/home/newsSources.ts`): Jede Quelle wird für sich geholt (höchstens alle 3 Minuten, nur solange jemand den

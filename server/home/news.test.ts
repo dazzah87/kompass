@@ -109,7 +109,7 @@ describe('Kurz gemeldet: Protokoll der Themen', () => {
     ]);
     expect(res.updated).toBe('2026-12-14T20:10:00.000Z');
     const calls = get.mock.calls.length;
-    expect(calls).toBe(7); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, Suche je zwei Stichwörter (3×)
+    expect(calls).toBe(12); // rbb24, tagesschau RSS, Nachrichten, Berlin/Brandenburg, 5 Ressorts, Suche je zwei Stichwörter (3×)
     expect(
       get.mock.calls.filter(([u]) => u.includes('/search/')).map(([u]) => decodeURIComponent(u.split('searchText=')[1]!.split('&')[0]!)),
     ).toEqual(['Regierungschefs Gipfel', 'Regierungschefs Miami', 'Gipfel Miami']);

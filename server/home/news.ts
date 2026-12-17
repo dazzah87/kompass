@@ -3,7 +3,8 @@
 // dazu bei tagesschau und in den Meldungen von rbb24/tagesschau die passende Meldung (server/home/newsSources.ts).
 // Zugeordnet wird nach dem Sinn (server/home/newsSense.ts, kleines Sprachmodell auf dem Server); ist das nicht
 // eingerichtet oder gestört, nach gemeinsamen Stichwörtern (matchTopic).
-// Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren).
+// Neueste Themen oben, höchstens 20; alles nur im Speicher (rbb erlaubt die Nutzung, nicht das Archivieren);
+// Ausnahme: die Mitschrift zum Nachschärfen (server/home/mitschrift.ts, 7 Tage).
 // Ein Thema ohne Treffer wird weiter gesucht – Meldungen erscheinen oft erst nach dem Beitrag – und fällt nach 3 min heraus.
 // Hört Kompass nicht mit (nicht eingerichtet, gestört), kommt nichts Neues dazu; die Karte zeigt den Grund (`ear`).
 import { inText, matchTopic, nearest, newsKey, searchPairs, type NewsEntry, type NewsFeed, type TopicEntry } from '../../shared/news.ts';

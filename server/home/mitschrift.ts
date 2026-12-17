@@ -1,7 +1,7 @@
 // „Kurz gemeldet“: Mitschrift zum Nachschärfen – je Tag eine Datei (JSON-Zeilen) in <DATA_DIR>/mitschrift/ (nicht in
 // der Sicherung; dort, weil der Dienst unter Linux nur in DATA_DIR schreiben darf): was beim Nachrichtensender erkannt wurde, die ähnlichsten Meldungen mit ihren Werten und die
-// Entscheidung, dazu die Meldungslisten, wenn sie sich ändern. Nur öffentlicher Radiotext und Schlagzeilen, nichts aus
-// der Familie. Dateien älter als 7 Tage fallen weg. Abholen: als Admin GET /api/home/mitschrift (docs/HOME.md).
+// Entscheidung, dazu die Meldungslisten, wenn sie sich ändern. Nur öffentlicher Radiotext und Meldungen (Überschrift mit
+// Kurztext), nichts aus der Familie. Dateien älter als 7 Tage fallen weg. Abholen: als Admin GET /api/home/mitschrift (docs/HOME.md).
 import { appendFile, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { today as localToday } from '../config.ts';

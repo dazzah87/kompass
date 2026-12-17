@@ -1,6 +1,8 @@
 // Startseite (rein): Termine des Tages nach Uhrzeit gebündelt, Kurzfassungen für die Kacheln der übrigen Bereiche.
 import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
-import { cellKey, cellsFor } from '../../shared/timetable';
+import { holidaysOn } from '../../shared/holidays';
+import { schoolFreeOn } from '../../shared/schoolFree';
+import { cellKey, cellsFor, planFor } from '../../shared/timetable';
 import { fmt } from './date';
 import { nowAndNext } from './nowNext';
 
@@ -59,6 +61,40 @@ export function schoolDay(plan: Pick<Timetable, 'periods' | 'cells' | 'cellsB' |
   const lessons = plan.periods.map((p, i) => ({ p, c: cells[cellKey(weekday, i)] })).filter((x) => x.c);
   if (!lessons.length) return null;
   return { count: lessons.length, first: lessons[0]!.c!.subject, from: lessons[0]!.p.start, until: lessons.at(-1)!.p.end };
+}
+
+/** Schultag als Zeile in „Heute“: von der ersten bis zur letzten Stunde, mit dem Kind als Person */
+export interface SchoolRow extends Ev {
+  id: string;
+  school: true;
+  memberIds: string[];
+  count: number;
+}
+export function schoolRow(d: { count: number; from: string; until: string }, day: Date, memberId: string): SchoolRow {
+  const at = (hm: string) => {
+    const [h = 0, m = 0] = hm.split(':').map(Number);
+    return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m).toISOString();
+  };
+  return {
+    id: `school-${memberId}`,
+    school: true,
+    memberIds: [memberId],
+    count: d.count,
+    start: at(d.from),
+    end: at(d.until),
+    allDay: false,
+  };
+}
+
+/** Alle Schultage von heute als Zeilen für „Heute“ – nicht an Feiertagen, in Ferien oder an eigenen „Schulfrei“-Tagen
+ *  (wie der Stundenplan selbst) */
+export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Date, day: string): SchoolRow[] {
+  if (holidaysOn(events, day).length) return [];
+  return [...new Set(plans.map((p) => p.memberId))].flatMap((id) => {
+    const plan = planFor(plans, id, day);
+    const d = plan && !schoolFreeOn(events, day, id).length && schoolDay(plan, day, now.getDay());
+    return d ? [schoolRow(d, now, id)] : [];
+  });
 }
 
 /** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.

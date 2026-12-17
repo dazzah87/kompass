@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Todo } from '../../shared/types';
-import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, timeGroups } from './start';
+import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
+import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, timeGroups } from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -91,15 +91,38 @@ describe('Startseite: Urlaub', () => {
     expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
 });
 
-describe('Startseite: Urlaub', () => {
-  it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
-    expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
-});
-
 describe('Startseite: Raster', () => {
   it('Zeilen nach Höhe samt Abstand, aufgerundet, mindestens eine', () => {
     expect(rowSpan(100, 16, 4)).toBe(29);
     expect(rowSpan(101, 16, 4)).toBe(30);
     expect(rowSpan(0, 0, 4)).toBe(1);
+  });
+});
+
+describe('Startseite: Schule in „Heute“', () => {
+  const row = schoolRow({ count: 5, from: '08:00', until: '12:35' }, now, 'kind');
+  it('läuft von der ersten bis zur letzten Stunde am selben Tag', () =>
+    expect([row.start, row.end, row.memberIds]).toEqual([at(8), at(12, 35), ['kind']]));
+  it('steht bis Schulschluss unter „Jetzt“, danach nicht mehr', () => {
+    expect(timeGroups([row], now).groups[0]?.label).toBe('Jetzt');
+    expect(timeGroups([row], new Date(2026, 11, 17, 13)).groups).toEqual([]);
+  });
+});
+
+describe('Startseite: Schultage in „Heute“', () => {
+  const plan = {
+    id: 't',
+    memberId: 'kind',
+    periods: [{ start: '08:00', end: '08:45' }],
+    cells: { '4-0': { subject: 'Mathe' } },
+  } as unknown as Timetable;
+  const day = '2026-12-17';
+  const allDay = (extra: object) =>
+    ({ id: 'x', title: 'Frei', start: day, end: '2026-12-18', allDay: true, memberIds: [], ...extra }) as unknown as CalendarEvent;
+  it('normaler Schultag: eine Zeile je Kind', () => expect(schoolRows([plan], [], now, day).map((r) => r.memberIds)).toEqual([['kind']]));
+  it('Feiertag oder Ferien: keine Schule', () => expect(schoolRows([plan], [allDay({ origin: 'holiday' })], now, day)).toEqual([]));
+  it('eigener „Schulfrei“-Termin: nur für dieses Kind frei', () => {
+    expect(schoolRows([plan], [allDay({ memberIds: ['kind'], local: { schoolFree: true } })], now, day)).toEqual([]);
+    expect(schoolRows([plan], [allDay({ memberIds: ['anderes'], local: { schoolFree: true } })], now, day)).toHaveLength(1);
   });
 });

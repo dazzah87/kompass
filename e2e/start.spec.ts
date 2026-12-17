@@ -1,5 +1,5 @@
 // Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen unter einer Uhrzeit.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -9,11 +9,25 @@ test('Startseite zeigt nur eingeschaltete Bereiche, Kopf öffnet den Bereich', {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const heads = page.locator('.st-head h2');
-  await expect(heads).toHaveText(['Heute', 'Schule', 'Aufgaben', 'Listen', 'Lokales']);
+  await expect(heads).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
   // Uhrzeit und Datum nur einmal: in der Kopfzeile
   await expect(page.locator('.clock')).toHaveCount(1);
   await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
+});
+
+test('Schultag steht in „Heute“, Tipp öffnet den Stundenplan; ohne Kalender wieder eigene Kachel', async ({ page }) => {
+  await page.clock.setSystemTime(new Date(midweek().setHours(7, 0))); // vor Schulbeginn an einem Schultag
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const row = page.locator('.st-ev', { hasText: 'Schule' });
+  await expect(row).toContainText(/\d+ Std\. · bis \d\d:\d\d/);
+  await row.click();
+  await expect(page).toHaveURL(/#\/school$/);
+  await adminApi('/settings', { features: { calendar: false } }, 'PUT');
+  await page.goto('/#/start');
+  await expect(page.locator('.st-head h2').first()).toHaveText('Schule');
+  await adminApi('/settings', { features: { calendar: true } }, 'PUT');
 });
 
 test('gleichzeitige Termine unter einer Uhrzeit, auch am iPhone', async ({ page }) => {

@@ -35,7 +35,8 @@ function useMasonry(key: string) {
     const tiles = [...box.children] as HTMLElement[];
     tiles.forEach(fit);
     if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
+    // erst im nächsten Bild anpassen: sofort gesetzt meldet der Browser „ResizeObserver loop“ als Fehler
+    const ro = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach((e) => fit(e.target as HTMLElement))));
     tiles.forEach((t) => ro.observe(t));
     return () => ro.disconnect();
   }, [key]);
@@ -48,7 +49,9 @@ export function StartView() {
   // dieselben Bereiche in derselben Reihenfolge wie in der Leiste
   const areas = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
     .map((i) => i.v)
-    .filter((v): v is NavFeature => v in TILES);
+    .filter((v): v is NavFeature => v in TILES)
+    // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
+    .filter((v) => !(v === 'school' && settings.features.calendar));
   const cols = useMasonry(`${areas.join()}|${settings.features.weather}|${prefs.start}`);
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus

@@ -21,7 +21,7 @@ export function WeatherTile() {
   const cur = describe(d.current.code, d.current.isDay);
   const today = d.daily[0];
   return (
-    <Tile item={{ ...ENTRY, label: settings.location.name || 'Wetter' }} plain>
+    <Tile item={{ ...ENTRY, label: settings.location.name || 'Wetter' }} plain line={`${Math.round(d.current.temp)}° ${cur.label}`}>
       <div className="st-wx-now">
         <cur.icon size={56} strokeWidth={1.5} aria-hidden />
         <b>{Math.round(d.current.temp)}°</b>

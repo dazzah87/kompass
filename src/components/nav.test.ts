@@ -43,3 +43,11 @@ describe('Leiste: eigene Reihenfolge', () => {
     expect(views(s)).toEqual(['calendar', 'chores', 'school', 'lists']);
   });
 });
+
+it('Kalender ausgeschaltet: fehlt in der Leiste, die Startseite bleibt', () =>
+  expect(navItems(mergeSettings(DEFAULT_SETTINGS, { features: { calendar: false } }), true).map((i) => i.v)).toEqual([
+    'start',
+    'school',
+    'chores',
+    'lists',
+  ]));

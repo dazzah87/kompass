@@ -220,6 +220,9 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // „Wer fährt, wer holt ab?“: db.eventRides (unten leer angelegt). Die höhere Version schützt den Rückweg.
   65: versionOnly,
+  // Kalender abschaltbar (settings.features.calendar, an) und Leerlauf-Ziel (settings.display.idleTarget, Kalender):
+  // normalizeSettings füllt beides. Die höhere Version schützt den Rückweg.
+  66: versionOnly,
 };
 
 export function migrate(raw: Old): Db {

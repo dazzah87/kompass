@@ -60,3 +60,7 @@ export function schoolDay(plan: Pick<Timetable, 'periods' | 'cells' | 'cellsB' |
   if (!lessons.length) return null;
   return { count: lessons.length, first: lessons[0]!.c!.subject, from: lessons[0]!.p.start, until: lessons.at(-1)!.p.end };
 }
+
+/** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.
+ *  Mit „dense“ rücken spätere Kacheln in Lücken weiter oben – auch links unter „Heute“, wenn dort Platz ist. */
+export const rowSpan = (height: number, gap: number, unit: number) => Math.max(1, Math.ceil((height + gap) / unit));

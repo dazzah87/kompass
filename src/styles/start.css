@@ -1,10 +1,11 @@
 /* Entwurf Startseite (src/components/start): Kacheln fließen in drei Spalten (iPhone: eine), ohne Lücken. */
 .start { flex: 1; min-height: 0; padding: var(--space-hair) var(--space-hair) var(--space-lg); }
-.st-cols { columns: 3; column-gap: var(--space-lg); }
+.st-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 4px; grid-auto-flow: row dense; column-gap: var(--space-lg); }
+.st-cols > * { align-self: start; } /* Höhe nach Inhalt: StartView.tsx misst sie und legt die belegten Zeilen fest */
 .start.compact { padding-bottom: var(--fab-room); }
-.start.compact .st-cols { columns: 1; }
+.start.compact .st-cols { grid-template-columns: minmax(0, 1fr); }
 
-.st-tile { display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--space-lg); break-inside: avoid; background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.st-tile { display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--space-lg); background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
 .st-head { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); color: var(--muted); text-align: left; }
 .st-head h2 { flex: 1; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); }
 .st-go { width: 32px; height: 32px; padding: var(--space-xs); border-radius: 50%; background: var(--soft); color: var(--muted); }
@@ -47,3 +48,7 @@
 
 /* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
 @media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } }
+
+/* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
+.st-line-val { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.st-tile.short .st-head { min-height: 56px; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../shared/settings';
-import { homeCal, viewOff } from './home';
+import { homeCal, homeView, viewOff } from './home';
 
 const now = new Date(2026, 11, 7, 9);
 const old = new Date(2026, 9, 1);
@@ -36,5 +36,18 @@ describe('viewOff', () => {
     expect(viewOff('contacts', f)).toBe(false);
     expect(viewOff('chores', { ...f, chores: true })).toBe(false);
     expect(viewOff('vacation', undefined)).toBe(false);
+  });
+});
+
+describe('Zurück: Startseite oder Kalender', () => {
+  const f = DEFAULT_SETTINGS.features;
+  it('nach Wahl, Kalender aus ⇒ immer Startseite', () => {
+    expect(homeView(f, 'calendar')).toBe('calendar');
+    expect(homeView(f, 'start')).toBe('start');
+    expect(homeView({ ...f, calendar: false }, 'calendar')).toBe('start');
+  });
+  it('Kalender aus: alte Links auf den Kalender gelten als abgeschaltet', () => {
+    expect(viewOff('calendar', { ...f, calendar: false })).toBe(true);
+    expect(viewOff('calendar', f)).toBe(false);
   });
 });

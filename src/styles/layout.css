@@ -6,14 +6,14 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .side { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-lg) 0 var(--space-xl); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */ gap: var(--space-sm); min-height: 0; }
-.logo { display: grid; place-items: center; margin: 0 auto var(--space-lg); width: 56px; height: 56px; border-radius: var(--radius-md); }
+.logo { position: relative; display: grid; place-items: center; width: 100%; height: 56px; margin: 0 0 var(--space-lg); border-radius: var(--radius-md); }
 .nav-btn {
   display: grid; justify-items: center; gap: var(--space-xs); padding: var(--space-md) 0 var(--space-sm); color: var(--side-text);
   font-size: var(--fs-xs); font-weight: var(--fw-semibold); position: relative;
 }
 .nav-btn.active { color: var(--side-active); }
 /* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
-.nav-btn.active::after {
+.nav-btn.active::after, .logo.active::after {
   content: ''; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 0; height: 0;
   border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 10px solid var(--brass);
 }
@@ -240,4 +240,5 @@
 .reminder-open svg { flex: none; }
 .reminder-place { opacity: .8; }
 .reminder-bar .reminder-close { flex: none; height: 48px; color: inherit; background: transparent; border-color: transparent; }
+
 

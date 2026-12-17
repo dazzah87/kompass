@@ -55,14 +55,17 @@ export async function checkReminders(now = Date.now()): Promise<number> {
     maintainTodos(new Date(now));
     events = await getEvents(from, to, missing);
     await notePause(users, last, now, kids);
-    due = dueReminders(events, users, last, now, kids, undefined, TZ);
+    // Kalender ausgeschaltet (Funktionen): keine Termin-Erinnerungen
+    due = db.settings.features.calendar ? dueReminders(events, users, last, now, kids, undefined, TZ) : [];
     todos = dueTodoReminders(shownTodos(), users, last, now, TZ, kids, freeFor);
     // Sonntags zur eingestellten Uhrzeit (Standard 18 Uhr): Vorschau auf die kommende Woche, je Login abschaltbar.
     // Im try: scheitert das Laden, holt die nächste Runde auch die Vorschau nach (statt sie endgültig zu verlieren)
     weekly = users.filter((u) => u.reminders.weekly && previewDue(last, now, TZ, u.reminders.weeklyAt));
     monday = weekly[0] ? previewDue(last, now, TZ, weekly[0].reminders.weeklyAt) : null;
     // Fehlt ein Kalender auch hier, sagt die Vorschau es (statt „eine ruhige Woche“ zu versprechen)
-    week = monday ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)), weekMissing) : [];
+    week = monday
+      ? await getEvents(new Date(zonedTime(monday, '00:00', TZ)), new Date(zonedTime(addDay(monday, 7), '00:00', TZ)), weekMissing)
+      : [];
     trips = await tripsTomorrow(last, now, users, kids, missing);
   } catch (e) {
     // Prüfung gescheitert: Zeitpunkt zurücksetzen, damit die nächste Runde diese Minuten nachholt (statt sie still zu überspringen)
@@ -85,12 +88,25 @@ export async function checkReminders(now = Date.now()): Promise<number> {
 }
 
 /** Täglich 18 Uhr: beginnt morgen eine Dienstreise eines Elternteils, Nachricht an die Eltern (shared/tripNotice.ts). Nur mit Kindern. */
-async function tripsTomorrow(last: number, now: number, users: Parameters<typeof tripNotices>[1], kids: ReadonlySet<string>, missing: string[]): Promise<TripNotice[]> {
+async function tripsTomorrow(
+  last: number,
+  now: number,
+  users: Parameters<typeof tripNotices>[1],
+  kids: ReadonlySet<string>,
+  missing: string[],
+): Promise<TripNotice[]> {
   const tomorrow = kids.size ? tripNoticeDue(last, now, TZ) : null;
   if (!tomorrow) return [];
   const members = getDb().members;
-  const parents = careGivers(members.map((m) => ({ ...m, parent: hasParentLogin(m.id) })), today(now)).map((m) => m.id);
-  const events = await getEvents(new Date(zonedTime(tomorrow, '00:00', TZ)), new Date(zonedTime(addDay(tomorrow, 1), '00:00', TZ)), missing);
+  const parents = careGivers(
+    members.map((m) => ({ ...m, parent: hasParentLogin(m.id) })),
+    today(now),
+  ).map((m) => m.id);
+  const events = await getEvents(
+    new Date(zonedTime(tomorrow, '00:00', TZ)),
+    new Date(zonedTime(addDay(tomorrow, 1), '00:00', TZ)),
+    missing,
+  );
   return tripNotices(events, users, tomorrow, parents, members, TZ);
 }
 
@@ -101,10 +117,15 @@ const incomplete = (msg: PushMessage, missing: string[]): PushMessage =>
 /** Zuletzt bemerkte Pause (Mac schlief, Dienst aus) – nur im Speicher; für den Hinweis in den Einstellungen */
 let lastPause: Pause | null = null;
 export const getLastPause = () => lastPause;
-export const resetPause = () => { lastPause = null; };
+export const resetPause = () => {
+  lastPause = null;
+};
 
 /** Aufgaben und Listen, die gerade an sind – Ausgeschaltetes erinnert nicht (shared/features.ts) */
-const shownTodos = () => { const db = getDb(); return db.todos.filter((t) => listOn(db.settings, t.list)); };
+const shownTodos = () => {
+  const db = getDb();
+  return db.todos.filter((t) => listOn(db.settings, t.list));
+};
 
 /** Lag zwischen zwei Prüfungen mehr als 15 Min.: zählen, welche Erinnerungen nicht mehr nachgeholt werden */
 async function notePause(users: Parameters<typeof dueReminders>[1], last: number, now: number, kids: ReadonlySet<string>) {
@@ -113,7 +134,8 @@ async function notePause(users: Parameters<typeof dueReminders>[1], last: number
   const events = await getEvents(new Date(gap.from - 60_000), new Date(gap.to + LOOK_AHEAD_MS));
   let missed = dueReminders(events, users, gap.from, gap.to, kids, Infinity, TZ).length;
   // Aufgaben-Erinnerungen in Halbtages-Stücken (sie rechnen je Kalendertag)
-  for (let a = gap.from; a < gap.to; a += 12 * 3600_000) missed += dueTodoReminders(shownTodos(), users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
+  for (let a = gap.from; a < gap.to; a += 12 * 3600_000)
+    missed += dueTodoReminders(shownTodos(), users, a, Math.min(a + 12 * 3600_000, gap.to), TZ, kids, freeFor, Infinity).length;
   lastPause = { from: new Date(last).toISOString(), to: new Date(now).toISOString(), missed };
   console.warn(`Erinnerungen: Pause ${lastPause.from} – ${lastPause.to}, ${missed} verpasst`);
 }
@@ -123,10 +145,22 @@ export function startReminders() {
   if (timer) return;
   const tick = () => {
     // nebenbei: Bereiche ausblenden, die vier Wochen niemand benutzt hat (server/featureUse.ts) – darf die Erinnerungen nicht aufhalten
-    try { hideUnused(); } catch (e) { console.warn(`Ungenutztes ausblenden: ${(e as Error).message}`); }
+    try {
+      hideUnused();
+    } catch (e) {
+      console.warn(`Ungenutztes ausblenden: ${(e as Error).message}`);
+    }
     return runCheck(checkReminders);
   };
   // kurz nach jeder vollen Minute pruefen, damit „14:15“ auch um 14:15 ankommt
-  const align = () => { timer = setTimeout(() => { void tick(); align(); }, 60_000 - (Date.now() % 60_000) + 2_000); };
+  const align = () => {
+    timer = setTimeout(
+      () => {
+        void tick();
+        align();
+      },
+      60_000 - (Date.now() % 60_000) + 2_000,
+    );
+  };
   align();
 }

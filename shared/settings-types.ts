@@ -30,8 +30,10 @@ export interface Settings {
     map: boolean;
   };
   display: {
-    /** Nach X Minuten ohne Beruehrung zurueck zu "Kalender, heute". 0 = aus */
+    /** Nach X Minuten ohne Beruehrung zurueck zu "Kalender, heute" bzw. zur Startseite (idleTarget). 0 = aus */
     idleMinutes: number;
+    /** Wohin der Leerlauf führt: Startseite oder Kalender (heute); Kalender aus ⇒ immer Startseite */
+    idleTarget: 'start' | 'calendar';
     showSeconds: boolean;
     /** Ruhemodus nachts am Wand-Display: grosse gedimmte Uhr + naechster Termin (from–to Uhr, ueber Mitternacht) */
     quiet: { from: number; to: number };
@@ -63,8 +65,10 @@ export interface Settings {
    *  · contacts = Wichtige Nummern (Ärzte, Schule, Notfall) ·
    *  school = Stundenplan (Leiste, Einstellungen; aus ⇒ Pläne bleiben gespeichert, nur unsichtbar) ·
    *  chores = Aufgaben (mit „Mein Tag“), lists = Listen (To-Do, Einkauf) – aus ⇒ Einträge bleiben gespeichert, nur unsichtbar
-   *  und ohne Erinnerung (shared/features.ts). Der Kalender ist immer an. */
+   *  und ohne Erinnerung (shared/features.ts). Auch der Kalender lässt sich abschalten (Dez. 2026, seit es die Startseite gibt):
+   *  dann ohne Leiste, Kachel „Heute“, „Neu → Termin“, Termine in der Suche und Termin-Erinnerungen. */
   features: {
+    calendar: boolean;
     weather: boolean;
     vacation: boolean;
     shopping: boolean;
@@ -96,6 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calendar: { defaultView: 'week', dayStart: 8, dayEnd: 18, showWeekNumbers: true, dimPast: false, map: false },
   display: {
     idleMinutes: 5,
+    idleTarget: 'calendar',
     showSeconds: false,
     quiet: { from: 22, to: 6 },
     evening: { on: true, from: 19 },
@@ -112,7 +117,17 @@ export const DEFAULT_SETTINGS: Settings = {
     routines: DEFAULT_ROUTINES,
     weekGoals: {},
   },
-  features: { weather: false, vacation: false, shopping: false, contacts: false, school: true, chores: true, lists: true, home: false },
+  features: {
+    calendar: true,
+    weather: false,
+    vacation: false,
+    shopping: false,
+    contacts: false,
+    school: true,
+    chores: true,
+    lists: true,
+    home: false,
+  },
   navOrder: [...NAV_FEATURES],
   autoHidden: {},
   holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] },

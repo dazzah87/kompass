@@ -32,3 +32,29 @@ test('gleichzeitige Termine unter einer Uhrzeit, auch am iPhone', async ({ page 
   await group.locator('.st-ev', { hasText: 'Fußball' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine Zeile', async ({ page }) => {
+  await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const tiles = page.locator('.st-tile');
+  await expect(tiles.first()).toBeVisible();
+  // nach dem Laden (Kacheln wachsen, das Raster passt sich an): keine zwei Kacheln übereinander
+  const overlaps = () =>
+    tiles.evaluateAll((els) => {
+      const r = els.map((e) => e.getBoundingClientRect());
+      return r.filter((a, i) => r.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))
+        .length;
+    });
+  await expect(page.locator('.st-tile', { hasText: 'Lokales' })).toBeVisible();
+  await expect.poll(overlaps).toBe(0);
+  await page.goto('/#/settings');
+  await page.locator('.tab', { hasText: 'Anzeige' }).click();
+  await page.locator('.set-row', { hasText: 'Darstellung' }).getByRole('radio', { name: 'Kompakt' }).click();
+  await page.goto('/#/start');
+  const chores = page.locator('.st-tile', { has: page.locator('h2', { hasText: 'Aufgaben' }) });
+  await expect(chores).toHaveClass(/short/);
+  await expect(chores.locator('.st-line-val')).toHaveText(/offen|erledigt/);
+  await expect(chores.locator('.st-body')).toHaveCount(0);
+  await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
+});

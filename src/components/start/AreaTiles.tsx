@@ -35,7 +35,7 @@ export function ChoresTile() {
     members.map((m) => m.id),
   );
   return (
-    <Tile item={NAV_ENTRY.chores}>
+    <Tile item={NAV_ENTRY.chores} line={rows.length ? `${rows.reduce((n, r) => n + r.open, 0)} offen` : 'erledigt'}>
       {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} />) : <Calm>Alles erledigt</Calm>}
     </Tile>
   );
@@ -49,7 +49,7 @@ export function ListsTile() {
     ...(settings.features.shopping ? [{ name: 'Einkauf', ...openOf(todos, 'shopping') }] : []),
   ];
   return (
-    <Tile item={NAV_ENTRY.lists}>
+    <Tile item={NAV_ENTRY.lists} line={lists.map((l) => `${l.count} ${l.name}`).join(' · ')}>
       {lists.map((l) => (
         <div key={l.name} className="st-list">
           <div className="st-line">
@@ -70,10 +70,12 @@ export function SchoolTile() {
   const rows = kids.map((id) => {
     const plan = planFor(plans, id, day);
     const d = plan && schoolDay(plan, day, now.getDay());
-    return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei' };
+    return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei', short: d ? `bis ${d.until}` : 'frei' };
   });
   return (
-    <Tile item={NAV_ENTRY.school}>{rows.length ? rows.map((r) => <Person key={r.id} {...r} />) : <Calm>Noch kein Stundenplan</Calm>}</Tile>
+    <Tile item={NAV_ENTRY.school} line={rows.map((r) => r.short).join(' · ') || '–'}>
+      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={r.text} />) : <Calm>Noch kein Stundenplan</Calm>}
+    </Tile>
   );
 }
 
@@ -83,8 +85,9 @@ export function VacationTile() {
   const events = useEventsReserve().data;
   const today = dayKey(now);
   const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
+  const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
-    <Tile item={NAV_ENTRY.vacation}>
+    <Tile item={NAV_ENTRY.vacation} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
       {list.length ? (
         list.map((c) => (
           <div key={c.title + c.day} className="st-line">
@@ -92,7 +95,7 @@ export function VacationTile() {
               {c.icon}
             </span>
             <b>{c.title}</b>
-            <span className="st-val">{c.sleeps === 0 ? 'heute' : c.sleeps === 1 ? 'morgen' : `in ${c.sleeps} Tagen`}</span>
+            <span className="st-val">{when(c.sleeps)}</span>
           </div>
         ))
       ) : (
@@ -112,7 +115,7 @@ export function ContactsTile() {
     .sort((a, b) => (a.s.kind === 'open' ? 0 : 1) - (b.s.kind === 'open' ? 0 : 1))
     .slice(0, 3);
   return (
-    <Tile item={NAV_ENTRY.contacts}>
+    <Tile item={NAV_ENTRY.contacts} line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}>
       {list.length ? (
         list.map(({ c, s }) => (
           <div key={c.id} className="st-line">

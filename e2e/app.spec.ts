@@ -6,16 +6,24 @@ freshData();
 test.describe('App', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Kompass ist der Punkt „Start“ ganz oben in der Leiste (kein Logo mehr darüber)', { tag: '@safari' }, async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/chores');
-    await expect(page.locator('.side .logo')).toHaveCount(0);
-    const start = page.locator('.side .nav-btn').first();
-    await expect(start).toHaveText('Start');
-    await expect(start.locator('.compass-mark')).toBeVisible();
-    await start.click();
-    await expect(page).toHaveURL(/#\/start$/);
-  });
+  test(
+    'Kompass-Logo oben öffnet die Startseite und ist dann markiert; „Start“ nur am iPhone in der Leiste',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/chores');
+      const logo = page.getByRole('button', { name: 'Startseite' });
+      await expect(logo).not.toHaveClass(/active/);
+      await expect(page.locator('.side .nav-btn:visible').first()).toHaveText('Kalender');
+      await logo.click();
+      await expect(page).toHaveURL(/#\/start$/);
+      await expect(logo).toHaveClass(/active/);
+      await expect(logo).toHaveAttribute('aria-current', 'page');
+      await page.setViewportSize(IPHONE);
+      await expect(logo).toBeHidden();
+      await expect(page.locator('.side .nav-btn:visible').first()).toHaveText('Start');
+    },
+  );
 
   test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
     await page.goto('/#/calendar');

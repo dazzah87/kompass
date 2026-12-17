@@ -14,11 +14,12 @@ export function homeCal(cur: CalState, now: Date, keepView: boolean): CalState {
   return { anchor: now, mode: keepView ? cur.mode : null };
 }
 
-/** Bereich abgeschaltet (Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender – samt passendem Titel */
+/** Bereich abgeschaltet (Funktionen)? Dann führen alte Links/Lesezeichen in den Kalender (Kalender aus: zur Startseite) – samt passendem Titel */
 export function viewOff(view: View, f: Settings['features'] | undefined): boolean {
   if (!f) return false;
   // alle abschaltbaren Bereiche: sonst stünde z. B. „Musik“ über dem Kalender (MainBody zeigt dann den Kalender)
   const off: Partial<Record<View, boolean>> = {
+    calendar: !f.calendar,
     school: !f.school,
     chores: !f.chores,
     lists: !f.lists,
@@ -28,3 +29,7 @@ export function viewOff(view: View, f: Settings['features'] | undefined): boolea
   };
   return !!off[view];
 }
+
+/** Wohin „zurück“ führt (Leerlauf am Wand-iPad, Bereich aus): Startseite, wenn gewählt oder der Kalender aus ist */
+export const homeView = (f: Settings['features'] | undefined, target: Settings['display']['idleTarget'] | undefined): View =>
+  f && !f.calendar ? 'start' : target === 'start' ? 'start' : 'calendar';

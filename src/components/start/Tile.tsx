@@ -1,28 +1,33 @@
 // Rahmen einer Kachel der Startseite: Kopf mit Symbol und Name (antippen öffnet den Bereich), darunter der Inhalt.
+// Kompakte Startseite (Gerät: Anzeige → Startseite): nur der Kopf mit `line` als Kurzfassung, ohne Inhalt.
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../ctx';
 import type { NavItem } from '../nav';
 
 /** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat) */
-export function Tile({ item, plain, children }: { item: NavItem; plain?: boolean; children: ReactNode }) {
-  const { go } = useApp();
+export function Tile({ item, plain, line, children }: { item: NavItem; plain?: boolean; line?: ReactNode; children: ReactNode }) {
+  const { go, prefs } = useApp();
   const Icon = item.icon;
+  const short = prefs.start === 'compact' && line !== undefined;
+  const head = (
+    <>
+      <Icon size={20} aria-hidden />
+      <h2>{item.label}</h2>
+      {short && <span className="st-line-val">{line}</span>}
+      {!plain && <ChevronRight size={20} className="st-go" aria-hidden />}
+    </>
+  );
   return (
-    <section className={`st-tile st-${item.v}`} aria-label={item.label}>
+    <section className={`st-tile st-${item.v}${short ? ' short' : ''}`} aria-label={item.label}>
       {plain ? (
-        <div className="st-head">
-          <Icon size={20} aria-hidden />
-          <h2>{item.label}</h2>
-        </div>
+        <div className="st-head">{head}</div>
       ) : (
         <button type="button" className="st-head" onClick={() => go(item.v)}>
-          <Icon size={20} aria-hidden />
-          <h2>{item.label}</h2>
-          <ChevronRight size={20} className="st-go" aria-hidden />
+          {head}
         </button>
       )}
-      <div className="st-body">{children}</div>
+      {!short && <div className="st-body">{children}</div>}
     </section>
   );
 }

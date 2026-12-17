@@ -8,6 +8,7 @@ import { useApp } from '../ctx';
 import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems, type NavItem } from './nav';
 import { requestNewContact } from '../lib/newContact';
 import { MoreButton } from './MoreButton';
+import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
 import { errMsg } from './settings/common';
@@ -15,7 +16,7 @@ import { useTapGuard } from '../hooks/taps';
 import { plusItems, type PlusItem } from './plusMenu';
 
 export function Sidebar() {
-  const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
+  const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast, compact } = useApp();
   const guard = useTapGuard();
   const problems = useProblems(canManage);
   const plans = useTimetables();
@@ -23,7 +24,8 @@ export function Sidebar() {
   const [spin, setSpin] = useState(false);
   const fab = usePopoverAnchor();
 
-  const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0);
+  // iPad/Rechner: die Startseite ist das Logo oben, nicht ein Punkt der Leiste
+  const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0).filter((i) => compact || i.v !== 'start');
   const extra = items.slice(COMPACT_SLOTS);
 
   // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es
@@ -63,6 +65,16 @@ export function Sidebar() {
 
   return (
     <nav className="side" aria-label="Navigation">
+      {/* iPad/Rechner: der Kompass oben ist die Startseite (mit Markierung, wenn sie offen ist); am iPhone steht sie als „Start“ unten */}
+      <button
+        className={`logo press${view === 'start' ? ' active' : ''}`}
+        onClick={() => go('start')}
+        aria-label="Startseite"
+        title="Startseite"
+        aria-current={view === 'start' ? 'page' : undefined}
+      >
+        <CompassMark />
+      </button>
       {items.map(({ v, label, icon: Icon }, i) => (
         <button
           key={v}

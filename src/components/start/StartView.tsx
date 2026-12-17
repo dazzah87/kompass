@@ -1,10 +1,11 @@
 // Entwurf Startseite: alle eingeschalteten Bereiche auf einer Seite, jeder als kleine Kachel mit dem Wichtigsten.
-// Die Kacheln fließen in Spalten: hat „Heute“ wenig, rücken die nächsten Kacheln darunter nach. Die Uhr steht hier größer in
+// Die Kacheln liegen in drei Spalten und rücken in Lücken nach (auch links unter „Heute“, wenn es wenig hat). Die Uhr steht hier größer in
 // der Kopfzeile, das Wetter als eigene Kachel (statt des kleinen Wetters oben).
-import type { ComponentType } from 'react';
+import { useLayoutEffect, useRef, type ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
 import { useTimetables } from '../../hooks';
+import { rowSpan } from '../../lib/start';
 import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
 import { MusicTile } from './MusicTile';
@@ -21,18 +22,39 @@ const TILES: Record<NavFeature, ComponentType> = {
   home: MusicTile,
 };
 
+const ROW = 4; // px je Rasterzeile (start.css: grid-auto-rows)
+const GAP = 16; // Abstand unter jeder Kachel (start.css: --space-lg)
+
+/** Jede Kachel belegt so viele Rasterzeilen, wie sie hoch ist – neu, sobald sich ihre Höhe ändert */
+function useMasonry(key: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const fit = (el: HTMLElement) => (el.style.gridRowEnd = `span ${rowSpan(el.offsetHeight, GAP, ROW)}`);
+    const tiles = [...box.children] as HTMLElement[];
+    tiles.forEach(fit);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
+    tiles.forEach((t) => ro.observe(t));
+    return () => ro.disconnect();
+  }, [key]);
+  return ref;
+}
+
 export function StartView() {
-  const { settings, canManage, compact } = useApp();
+  const { settings, canManage, compact, prefs } = useApp();
   const plans = useTimetables();
   // dieselben Bereiche in derselben Reihenfolge wie in der Leiste
   const areas = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
     .map((i) => i.v)
     .filter((v): v is NavFeature => v in TILES);
+  const cols = useMasonry(`${areas.join()}|${settings.features.weather}|${prefs.start}`);
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>
-      <div className="st-cols">
-        <TodayTile max={compact ? 4 : 7} />
+      <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}`} ref={cols}>
+        {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} />}
         {settings.features.weather && <WeatherTile />}
         {areas.map((a) => {
           const T = TILES[a];

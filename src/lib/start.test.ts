@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Todo } from '../../shared/types';
-import { awayOnly, openByPerson, openOf, schoolDay, timeGroups } from './start';
+import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, timeGroups } from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -94,4 +94,12 @@ describe('Startseite: Urlaub', () => {
 describe('Startseite: Urlaub', () => {
   it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
     expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
+});
+
+describe('Startseite: Raster', () => {
+  it('Zeilen nach Höhe samt Abstand, aufgerundet, mindestens eine', () => {
+    expect(rowSpan(100, 16, 4)).toBe(29);
+    expect(rowSpan(101, 16, 4)).toBe(30);
+    expect(rowSpan(0, 0, 4)).toBe(1);
+  });
 });

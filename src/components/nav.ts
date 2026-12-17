@@ -32,9 +32,9 @@ export const NAV_ENTRY: Record<NavFeature, NavItem> = {
   home: { v: 'home', label: 'Musik', icon: Music },
 };
 
-/** Kalender immer ganz oben (Startansicht, nicht abschaltbar), darunter die eingeschalteten Bereiche in der gewählten Reihenfolge.
+/** Startseite, dann der Kalender (abschaltbar, Dez. 2026), darunter die eingeschalteten Bereiche in der gewählten Reihenfolge.
  *  Stundenplan zusätzlich nur, wenn einer eingetragen ist (Eltern sehen ihn immer, um einen anzulegen). */
 export function navItems(settings: Settings, showSchool: boolean): NavItem[] {
   const on = (k: NavFeature) => settings.features[k] && (k !== 'school' || showSchool);
-  return [START_ENTRY, CALENDAR_ENTRY, ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
+  return [START_ENTRY, ...(settings.features.calendar ? [CALENDAR_ENTRY] : []), ...settings.navOrder.filter(on).map((k) => NAV_ENTRY[k])];
 }

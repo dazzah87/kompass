@@ -13,6 +13,7 @@ export const PROFILE_INFO: Record<SetupProfile, { title: string; hint: string }>
 
 type Features = Settings['features'];
 const OFF: Omit<Features, 'weather'> = {
+  calendar: true, // Kalender ist bei jedem Profil an
   vacation: false,
   shopping: false,
   contacts: false,

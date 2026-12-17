@@ -124,6 +124,7 @@ describe('Datenschutz-Standards', () => {
     expect(DEFAULT_SETTINGS.calendar.map).toBe(false);
     expect(DEFAULT_SETTINGS.features.weather).toBe(false); // schickt etwas nach draußen ⇒ neu eingerichtet aus
     expect(mergeSettings(DEFAULT_SETTINGS, { features: { weather: true } }).features).toEqual({
+      calendar: true,
       weather: true,
       vacation: false,
       shopping: false,

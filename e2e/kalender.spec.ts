@@ -8,6 +8,7 @@ import {
   IPAD_PORTRAIT,
   IPHONE,
   chooseView,
+  gridToTop,
   addEventToday,
   adminApi,
   expectTidyHeader,
@@ -144,7 +145,7 @@ test.describe('Kalender', () => {
     await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Zweimal-Zug' });
-    await blk.scrollIntoViewIfNeeded();
+    await gridToTop(page);
     // Neuladen der Termine nach dem ersten Zug kommt erst spät an (langsames Netz)
     await page.route('**/api/events?*', async (r) => {
       await new Promise((ok) => setTimeout(ok, 4000));
@@ -985,7 +986,7 @@ test.describe('Kalender', () => {
     await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Offline-Zieh' });
-    await blk.scrollIntoViewIfNeeded();
+    await gridToTop(page);
     const box = (await blk.boundingBox())!;
     await page.route('**/api/**', (r) => r.abort('internetdisconnected')); // Speichern und Neuladen scheitern
     await page.mouse.move(box.x + box.width / 2, box.y + 10);
@@ -1015,7 +1016,7 @@ test.describe('Kalender', () => {
     await page.reload();
     await chooseView(page, 'Woche');
     const blk = page.locator('.blk', { hasText: 'Konflikt-Zug' });
-    await blk.scrollIntoViewIfNeeded();
+    await gridToTop(page);
     const before = (await adminApi(`/events/${id}`, { notes: 'am Handy ergänzt' }, 'PATCH')) as { start: string };
     const box = (await blk.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + 10);
@@ -1043,7 +1044,7 @@ test.describe('Kalender', () => {
     await page.reload();
     await chooseView(page, 'Woche'); // Zeitraster (Tag zeigt am iPad „Jetzt & gleich“)
     const blk = page.locator('.blk', { hasText: 'Zieh-Test' });
-    await blk.scrollIntoViewIfNeeded();
+    await gridToTop(page);
     const box = (await blk.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + 10);
     await page.mouse.down();
@@ -1066,7 +1067,7 @@ test.describe('Kalender', () => {
     await chooseView(page, 'Woche');
     await expect(blk.locator('.bm')).toHaveText('09:00 – 10:00'); // eine Stunde: wie alle „von – bis“ über dem Titel
     // Rückgängig nach erneutem Ziehen
-    await blk.scrollIntoViewIfNeeded();
+    await gridToTop(page);
     const b2 = (await blk.boundingBox())!;
     await page.mouse.move(b2.x + b2.width / 2, b2.y + 10);
     await page.mouse.down();

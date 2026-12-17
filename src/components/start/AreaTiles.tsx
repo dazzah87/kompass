@@ -3,13 +3,12 @@ import { useMemo } from 'react';
 import { Users } from 'lucide-react';
 import { countdowns } from '../../../shared/countdown';
 import { openStatus, statusText } from '../../../shared/contactHours';
-import { formatPhone } from '../../../shared/phone';
 import { planFor } from '../../../shared/timetable';
 import { useApp } from '../../ctx';
 import { useEventsReserve, useNow, useTimetables, useTodos } from '../../hooks';
 import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
-import { openByPerson, openOf, schoolDay } from '../../lib/start';
+import { awayOnly, openByPerson, openOf, schoolDay } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Calm, Tile } from './Tile';
@@ -57,12 +56,6 @@ export function ListsTile() {
             <b>{l.name}</b>
             <span className="st-val">{l.count ? `${l.count} offen` : 'leer'}</span>
           </div>
-          {l.titles.length > 0 && (
-            <p className="st-sub">
-              {l.titles.join(', ')}
-              {l.count > l.titles.length ? ' …' : ''}
-            </p>
-          )}
         </div>
       ))}
     </Tile>
@@ -89,7 +82,7 @@ export function VacationTile() {
   const now = useNow(60_000);
   const events = useEventsReserve().data;
   const today = dayKey(now);
-  const list = useMemo(() => countdowns(events ?? [], me.memberId ?? '', today, 2, 60), [events, me.memberId, today]);
+  const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   return (
     <Tile item={NAV_ENTRY.vacation}>
       {list.length ? (
@@ -112,10 +105,11 @@ export function VacationTile() {
 export function ContactsTile() {
   const now = useNow(60_000);
   const contacts = useContacts().data ?? [];
-  const rank = (s: ReturnType<typeof openStatus>) => (s?.kind === 'open' ? 0 : s?.kind === 'later' ? 1 : 2);
+  // nur, wer heute noch offen hat: jetzt offen zuerst, dann „ab …“
   const list = contacts
     .map((c) => ({ c, s: openStatus(c.openHours, now) }))
-    .sort((a, b) => rank(a.s) - rank(b.s))
+    .flatMap(({ c, s }) => (s && s.kind !== 'closed' ? [{ c, s }] : []))
+    .sort((a, b) => (a.s.kind === 'open' ? 0 : 1) - (b.s.kind === 'open' ? 0 : 1))
     .slice(0, 3);
   return (
     <Tile item={NAV_ENTRY.contacts}>
@@ -123,11 +117,11 @@ export function ContactsTile() {
         list.map(({ c, s }) => (
           <div key={c.id} className="st-line">
             <b>{c.name}</b>
-            <span className={`st-val${s?.kind === 'open' ? ' ok' : ''}`}>{s ? statusText(s) : formatPhone(c.phone)}</span>
+            <span className={`st-val${s.kind === 'open' ? ' ok' : ''}`}>{statusText(s)}</span>
           </div>
         ))
       ) : (
-        <Calm>Noch keine Nummern</Calm>
+        <Calm>{contacts.length ? 'Heute hat nichts mehr offen' : 'Noch keine Nummern'}</Calm>
       )}
     </Tile>
   );

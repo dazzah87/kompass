@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Todo } from '../../shared/types';
-import { openByPerson, openOf, schoolDay, timeGroups } from './start';
+import { awayOnly, openByPerson, openOf, schoolDay, timeGroups } from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -84,4 +84,14 @@ describe('Startseite: Schultag', () => {
     expect(schoolDay(plan, '2026-12-19', 6)).toBeNull();
     expect(schoolDay(plan, '2026-12-14', 1)).toBeNull();
   });
+});
+
+describe('Startseite: Urlaub', () => {
+  it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
+    expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
+});
+
+describe('Startseite: Urlaub', () => {
+  it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
+    expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
 });

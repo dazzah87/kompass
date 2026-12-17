@@ -1,9 +1,11 @@
-/* Entwurf Startseite (src/components/start). A = Kacheln im Raster, B = „Heute“ groß links, Rest als ruhige Liste rechts. */
-.start { flex: 1; min-height: 0; display: grid; gap: var(--space-lg); padding: var(--space-hair) var(--space-hair) var(--space-lg); align-content: start; }
-.st-rest { display: grid; gap: var(--space-lg); align-content: start; min-width: 0; }
+/* Entwurf Startseite (src/components/start): Kacheln fließen in drei Spalten (iPhone: eine), ohne Lücken. */
+.start { flex: 1; min-height: 0; padding: var(--space-hair) var(--space-hair) var(--space-lg); }
+.st-cols { columns: 3; column-gap: var(--space-lg); }
+.start.compact { padding-bottom: var(--fab-room); }
+.start.compact .st-cols { columns: 1; }
 
-.st-tile { display: flex; flex-direction: column; min-width: 0; background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
-.st-head { display: flex; align-items: center; gap: var(--space-sm); min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); color: var(--muted); text-align: left; }
+.st-tile { display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--space-lg); break-inside: avoid; background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.st-head { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); color: var(--muted); text-align: left; }
 .st-head h2 { flex: 1; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); }
 .st-go { width: 32px; height: 32px; padding: var(--space-xs); border-radius: 50%; background: var(--soft); color: var(--muted); }
 .st-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-lg) var(--space-lg); }
@@ -15,7 +17,6 @@
 .st-val { flex: none; color: var(--muted); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .st-val.ok { color: var(--ok); }
 .st-ico { width: 28px; text-align: center; font-size: var(--fs-lg); }
-.st-sub { margin: calc(-1 * var(--space-xs)) 0 0; color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-list + .st-list { padding-top: var(--space-xs); border-top: 1px solid var(--line-2); }
 
 /* Kachel „Heute“: Uhrzeit links, alles was zu dieser Zeit beginnt rechts daneben untereinander */
@@ -33,27 +34,16 @@
 .st-faces { grid-area: f; display: flex; gap: var(--space-hair); }
 .st-more { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 
+/* Wetter: jetzt groß, darunter drei Tage */
+.st-wx-now { display: flex; align-items: center; gap: var(--space-md); color: var(--brass); }
+.st-wx-now > b { font-size: var(--fs-2xl); font-weight: var(--fw-bold); color: var(--text); font-variant-numeric: tabular-nums; }
+.st-wx-now > span { display: flex; flex-direction: column; color: var(--text); font-weight: var(--fw-semibold); }
+.st-wx-now small, .st-wx-days small { color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.st-wx-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
+.st-wx-days > div { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); font-variant-numeric: tabular-nums; }
+
 /* Musik: der kleine Player liegt flach in der Kachel */
 .st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
 
-/* A: Kacheln. „Heute“ links über die ganze Höhe, die Bereiche in zwei Spalten daneben */
-.draft-a { grid-template-columns: minmax(0, 1.25fr) minmax(0, 2fr); }
-.draft-a .st-rest { display: block; columns: 2; column-gap: var(--space-lg); } /* Spalten statt Raster: kurze Kacheln lassen keine Lücken */
-.draft-a .st-rest .st-tile { break-inside: avoid; margin-bottom: var(--space-lg); }
-
-/* B: „Heute“ groß, rechts eine Spalte ohne Kästen, nur durch Linien getrennt */
-.draft-b { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-.draft-b:not(.compact) { grid-template-rows: minmax(0, 1fr); padding-bottom: 0; }
-.draft-b:not(.compact) .st-calendar { overflow: hidden; margin-bottom: var(--space-lg); }
-.draft-b .st-rest { gap: 0; min-height: 0; padding-bottom: var(--space-lg); }
-.draft-b .st-rest .st-tile { background: none; border: 0; border-radius: 0; }
-.draft-b .st-rest .st-tile + .st-tile { border-top: 1px solid var(--line-2); }
-.draft-b .st-rest .st-head { padding-left: 0; }
-.draft-b .st-rest .st-body { padding-left: 0; padding-right: var(--space-md); }
-.draft-b .st-calendar .st-ev { min-height: 60px; }
-.draft-b .st-calendar .st-ev b { font-size: var(--fs-xl); }
-
-/* iPhone: alles untereinander */
-.start.compact { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--fab-room); }
-.start.compact .st-rest { display: grid; columns: auto; }
-.start.compact .st-rest .st-tile { margin-bottom: 0; }
+/* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
+@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } }

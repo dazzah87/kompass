@@ -6,40 +6,15 @@ freshData();
 test.describe('App', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Logo führt zur Startansicht', { tag: '@safari' }, async ({ page }) => {
+  test('Kompass ist der Punkt „Start“ ganz oben in der Leiste (kein Logo mehr darüber)', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
-    await page.getByLabel('Startansicht').click();
-    await expect(page).toHaveURL(/#\/calendar$/);
-    await expect(page.locator('.dayhead')).toHaveCount(7);
-  });
-
-  test('Kompass steht auf Höhe der Uhrzeit', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    const mitte = async (sel: string) => {
-      const b = (await page.locator(sel).boundingBox())!;
-      return b.y + b.height / 2;
-    };
-    for (const seite of ['calendar', 'chores', 'settings']) {
-      await page.goto(`/#/${seite}`);
-      await expect(page.locator('.hdr-title .clock')).toBeVisible();
-      expect(Math.abs((await mitte('.logo')) - (await mitte('.hdr-title .clock'))), seite).toBeLessThanOrEqual(1);
-    }
-  });
-
-  test('Logo behält die gewählte Kalenderansicht', async ({ page }) => {
-    await page.setViewportSize(IPAD);
-    await page.goto('/#/calendar');
-    const ansicht = page.getByRole('tablist', { name: 'Ansicht' });
-    await ansicht.getByRole('tab', { name: 'Monat' }).click();
-    await page.getByLabel('Startansicht').click();
-    await expect(ansicht.getByRole('tab', { name: 'Monat' })).toHaveAttribute('aria-selected', 'true');
-    await ansicht.getByRole('tab', { name: 'Woche', exact: true }).click();
-    await page.goto('/#/chores');
-    await page.getByLabel('Startansicht').click();
-    await expect(page).toHaveURL(/#\/calendar$/);
-    await expect(ansicht.getByRole('tab', { name: 'Woche', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.dayhead')).toHaveCount(7);
+    await expect(page.locator('.side .logo')).toHaveCount(0);
+    const start = page.locator('.side .nav-btn').first();
+    await expect(start).toHaveText('Start');
+    await expect(start.locator('.compass-mark')).toBeVisible();
+    await start.click();
+    await expect(page).toHaveURL(/#\/start$/);
   });
 
   test('Schrift Nunito liegt der App bei und lädt ohne Internet (inkl. Umlaute)', async ({ page }) => {
@@ -370,7 +345,7 @@ test.describe('App', () => {
     expect(over).toBe(false); // keine abgeschnittenen Namen
     await nav.getByRole('button', { name: 'Mehr' }).click();
     const menu = page.getByRole('group', { name: 'Mehr' });
-    await expect(menu.getByRole('button')).toHaveText([/Listen/, /Urlaub/, /Lokales/, /Einstellungen/]) // Entwurf Startseite belegt einen der vier Plätze;
+    await expect(menu.getByRole('button')).toHaveText([/Listen/, /Urlaub/, /Lokales/, /Einstellungen/]); // Entwurf Startseite belegt einen der vier Plätze;
     await page.screenshot({ path: 'test-results/iphone-mehr.png' });
     await menu.getByRole('button', { name: /Lokales/ }).click();
     await expect(page).toHaveURL(/#\/contacts$/);

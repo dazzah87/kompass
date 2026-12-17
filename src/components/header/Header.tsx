@@ -41,7 +41,7 @@ export function Header({ online }: { online: boolean }) {
   // … und alles steht in einer Zeile: Zeitraum (Menü mit Heute und Ansicht), Pfeile, Personen hinter einem Knopf, Suche
   const oneRow = phoneCal;
   return (
-    <header className={`hdr${oneRow ? ' one-row' : ''}`}>
+    <header className={`hdr${oneRow ? ' one-row' : ''}${view === 'start' ? ' big-clock' : ''}`}>
       <div className="hdr-left">
         <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
           <Clock secs={settings.display.showSeconds} />
@@ -68,7 +68,8 @@ export function Header({ online }: { online: boolean }) {
         {me.role === 'display' && <ParentChip />}
         {view !== 'settings' && !oneRow && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
-        <WeatherChip />
+        {/* Startseite: Wetter als eigene Kachel */}
+        {view !== 'start' && <WeatherChip />}
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">
           <Search size={24} />
         </button>

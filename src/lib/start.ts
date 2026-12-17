@@ -36,6 +36,9 @@ export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { gro
   return { groups, more: running.length + next.length - shown };
 }
 
+/** Kachel „Urlaub“: aus den Vorfreude-Zählern („Mein Tag“) nur Urlaub und Schulferien – keine Geburtstage und Feste */
+export const awayOnly = <T extends { icon: string }>(list: T[]) => list.filter((c) => c.icon !== '🎂' && c.icon !== '🎉');
+
 /** Offene Einträge einer Liste: Anzahl und die ersten Titel */
 export function openOf(todos: Todo[], list: Todo['list'], first = 3): { count: number; titles: string[] } {
   const open = todos.filter((t) => t.list === list && !t.done);

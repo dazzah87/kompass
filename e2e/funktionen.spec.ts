@@ -34,5 +34,9 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Mehr']);
   await expect(card.getByRole('button', { name: 'Musik nach unten' })).toBeVisible();
   await page.screenshot({ path: 'test-results/funktionen-sortieren-iphone.png' });
-  await adminApi('/settings', { features: { home: false }, navOrder: ['school', 'chores', 'lists', 'vacation', 'contacts', 'home'] }, 'PUT');
+  await adminApi(
+    '/settings',
+    { features: { home: false }, navOrder: ['school', 'chores', 'lists', 'vacation', 'contacts', 'home'] },
+    'PUT',
+  );
 });

@@ -1,14 +1,16 @@
 // Einträge der Leiste – eine Liste für iPad (Leiste links) und iPhone (unten).
 // Am iPhone passen nur vier Bereiche nebeneinander: der Rest steht dort unter „Mehr“.
-import { Backpack, CalendarDays, LayoutGrid, CircleCheckBig, ClipboardList, MapPin, Music, Plane } from 'lucide-react';
+import { createElement, type ComponentType } from 'react';
+import { Backpack, CalendarDays, CircleCheckBig, ClipboardList, MapPin, Music, Plane } from 'lucide-react';
 import type { NavFeature } from '../../shared/navOrder';
 import type { Settings } from '../../shared/settings';
 import type { View } from '../ctx';
+import { CompassMark } from './CompassMark';
 
 export interface NavItem {
   v: View;
   label: string;
-  icon: typeof CalendarDays;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 }
 /** Am iPhone direkt in der unteren Leiste (der Rest unter „Mehr“) */
 export const COMPACT_SLOTS = 4;
@@ -16,8 +18,9 @@ export const COMPACT_SLOTS = 4;
 /** Kalender: steht immer oben, nicht sortierbar */
 export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: 'Kalender', icon: CalendarDays };
 
-/** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite */
-export const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: LayoutGrid };
+/** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite. Symbol ist der Kompass (ersetzt das Logo oben) */
+const StartIcon = ({ size = 28 }: { size?: number }) => createElement(CompassMark, { size: size + 6 });
+export const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: StartIcon };
 
 /** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts); Stundenplan heißt in der Leiste „Schule“ */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {

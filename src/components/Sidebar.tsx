@@ -5,10 +5,9 @@ import { startOfDay } from 'date-fns';
 import { api } from '../api';
 import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
-import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems } from './nav';
+import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems, type NavItem } from './nav';
 import { requestNewContact } from '../lib/newContact';
 import { MoreButton } from './MoreButton';
-import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
 import { errMsg } from './settings/common';
@@ -16,7 +15,7 @@ import { useTapGuard } from '../hooks/taps';
 import { plusItems, type PlusItem } from './plusMenu';
 
 export function Sidebar() {
-  const { view, go, goHome, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
+  const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
   const guard = useTapGuard();
   const problems = useProblems(canManage);
   const plans = useTimetables();
@@ -47,7 +46,7 @@ export function Sidebar() {
     fn();
   };
   // Symbole wie in der Leiste: jeder Eintrag zeigt das Symbol seines Bereichs (To-Do: „Listen“; Einkauf behält als Ausnahme den Korb)
-  const PLUS: Record<PlusItem, { icon: typeof Plus; label: string; run: () => void }> = {
+  const PLUS: Record<PlusItem, { icon: NavItem['icon']; label: string; run: () => void }> = {
     event: { icon: CALENDAR_ENTRY.icon, label: 'Termin', run: () => openEvent({ start: startOfDay(new Date()) }) },
     chores: { icon: NAV_ENTRY.chores.icon, label: 'Aufgabe', run: () => quickAdd('chores') },
     todo: { icon: NAV_ENTRY.lists.icon, label: 'To-Do', run: () => quickAdd('todo') },
@@ -64,9 +63,6 @@ export function Sidebar() {
 
   return (
     <nav className="side" aria-label="Navigation">
-      <button className="logo press" onClick={goHome} aria-label="Startansicht" title="Startansicht">
-        <CompassMark />
-      </button>
       {items.map(({ v, label, icon: Icon }, i) => (
         <button
           key={v}

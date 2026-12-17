@@ -1,6 +1,6 @@
 // Entwurf Startseite: alle eingeschalteten Bereiche auf einer Seite, jeder als kleine Kachel mit dem Wichtigsten.
-// Uhrzeit, Datum und Wetter stehen nur in der Kopfzeile. Zwei Entwürfe: A = Kacheln, B = „Heute“ groß, Rest als ruhige Liste
-// (Umschalten im Entwurf: localStorage pk.startDraft = 'b').
+// Die Kacheln fließen in Spalten: hat „Heute“ wenig, rücken die nächsten Kacheln darunter nach. Die Uhr steht hier größer in
+// der Kopfzeile, das Wetter als eigene Kachel (statt des kleinen Wetters oben).
 import type { ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
@@ -9,6 +9,7 @@ import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
 import { MusicTile } from './MusicTile';
 import { TodayTile } from './TodayTile';
+import { WeatherTile } from './WeatherTile';
 import '../../styles/start.css';
 
 const TILES: Record<NavFeature, ComponentType> = {
@@ -20,14 +21,6 @@ const TILES: Record<NavFeature, ComponentType> = {
   home: MusicTile,
 };
 
-const draft = () => {
-  try {
-    return localStorage.getItem('pk.startDraft') === 'b' ? 'b' : 'a';
-  } catch {
-    return 'a';
-  }
-};
-
 export function StartView() {
   const { settings, canManage, compact } = useApp();
   const plans = useTimetables();
@@ -35,12 +28,12 @@ export function StartView() {
   const areas = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
     .map((i) => i.v)
     .filter((v): v is NavFeature => v in TILES);
-  // B am iPad: „Heute“ steht fest, nur die Liste rechts scrollt
-  const split = draft() === 'b' && !compact;
   return (
-    <div className={`start draft-${draft()}${compact ? ' compact' : ''}${split ? '' : ' scroll'}`}>
-      <TodayTile max={compact ? 4 : 7} />
-      <div className={`st-rest${split ? ' scroll' : ''}`}>
+    // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
+    <div className={`start scroll${compact ? ' compact' : ''}`}>
+      <div className="st-cols">
+        <TodayTile max={compact ? 4 : 7} />
+        {settings.features.weather && <WeatherTile />}
         {areas.map((a) => {
           const T = TILES[a];
           return <T key={a} />;

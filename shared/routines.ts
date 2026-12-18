@@ -2,6 +2,7 @@
 import { isTime } from './dates.ts';
 import { cleanText } from './text.ts';
 import type { Todo } from './todo-types.ts';
+import { addDay, localDay, msOfLocalDay } from './zone.ts';
 
 /** id = fest (Aufgaben verweisen darauf) · from = HH:MM, ab der die offenen Aufgaben des Tages erscheinen (null = immer) ·
  *  until = HH:MM, bis wann sie dastehen (null/fehlt = bis die nächste Routine beginnt; danach still ausgeblendet) */
@@ -96,10 +97,17 @@ export function newRoutine(routines: Routine[]): Routine {
   return { id, name: `Routine ${routines.length + 1}`, from: null };
 }
 
+/** Tag (YYYY-MM-DD) eines Zeitpunkts, wenn der Tag erst um `offsetMin` (Ortszeit) beginnt. In Ortszeit gerechnet, nicht als
+ *  feste Millisekunden: Am Tag der Zeitumstellung läge die Grenze sonst eine Stunde daneben (Abendroutine 18:00 ⇒ 19:00). */
+export function shiftedDay(ms: number, offsetMin: number, tz: string): string {
+  const day = localDay(ms, tz);
+  return offsetMin && msOfLocalDay(ms, tz) < offsetMin * 60_000 ? addDay(day, -1) : day;
+}
+
 /** Tag (YYYY-MM-DD), zu dem ein Zeitpunkt für diese Aufgabe gehört: bei Routinen mit Uhrzeit verschoben
- *  (Abendroutine um 00:30 abgehakt ⇒ noch der Vortag, wie beim Wieder-Öffnen). dayOf = Tag eines Zeitpunkts in Ortszeit. */
-export const routineDay = (t: Pick<Todo, 'routine'>, routines: Routine[], ms: number, dayOf: (ms: number) => string) =>
-  dayOf(ms - routineDayOffset(t, routines) * 60_000);
+ *  (Abendroutine um 00:30 abgehakt ⇒ noch der Vortag, wie beim Wieder-Öffnen). */
+export const routineDay = (t: Pick<Todo, 'routine'>, routines: Routine[], ms: number, tz: string) =>
+  shiftedDay(ms, routineDayOffset(t, routines), tz);
 
 const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 

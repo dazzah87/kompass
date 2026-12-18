@@ -24,16 +24,31 @@ export function sameSite(url: URL, serverUrl: string): boolean {
 }
 
 /** DAV-Anfrage mit Weiterleitungen (nur https, nur eigene Domain) und verstaendlichen Fehlern */
-async function dav(acc: SyncAccountPrivate, url: string, method: string, body?: string, headers: Record<string, string> = {}): Promise<RawResponse & { url: string }> {
+async function dav(
+  acc: SyncAccountPrivate,
+  url: string,
+  method: string,
+  body?: string,
+  headers: Record<string, string> = {},
+): Promise<RawResponse & { url: string }> {
   let u = new URL(url);
   for (let hop = 0; hop < 4; hop++) {
     if (u.protocol !== 'https:') throw new SyncError('Nur https-Server sind erlaubt');
-    if (!sameSite(u, acc.serverUrl ?? ICLOUD_URL)) throw new SyncError('Kalender-Server verweist auf eine fremde Adresse – aus Sicherheitsgründen gestoppt');
+    if (!sameSite(u, acc.serverUrl ?? ICLOUD_URL))
+      throw new SyncError('Kalender-Server verweist auf eine fremde Adresse – aus Sicherheitsgründen gestoppt');
     const res = await request(u, {
-      method, body,
-      headers: { Authorization: auth(acc), 'Content-Type': body?.startsWith('BEGIN:') ? 'text/calendar; charset=utf-8' : 'application/xml; charset=utf-8', ...headers },
+      method,
+      body,
+      headers: {
+        Authorization: auth(acc),
+        'Content-Type': body?.startsWith('BEGIN:') ? 'text/calendar; charset=utf-8' : 'application/xml; charset=utf-8',
+        ...headers,
+      },
     });
-    if (res.location) { u = new URL(res.location, u); continue; }
+    if (res.location) {
+      u = new URL(res.location, u);
+      continue;
+    }
     if (res.status === 401) throw new SyncError('Benutzername oder App-Passwort falsch', 401, true);
     if (res.status === 412) throw new SyncError('Termin wurde inzwischen woanders geändert – bitte neu laden', 412);
     if (res.status >= 400) throw new SyncError(`Kalender-Server antwortet mit HTTP ${res.status}`, res.status);
@@ -58,12 +73,21 @@ function inside(href: string | undefined, calendarUrl: string): string {
   const parsed = new URL(u);
   // nur ein Dateiname: kein Unterordner, kein ?… oder #… (das träfe wieder den Kalender selbst)
   let name: string;
-  try { name = decodeURIComponent(rest); } catch { name = ''; }
-  if (!name || name === '.' || name === '..' || /[/?#\\]/.test(name) || parsed.search || parsed.hash) throw new SyncError('Ungültiger Termin-Verweis');
+  try {
+    name = decodeURIComponent(rest);
+  } catch {
+    name = '';
+  }
+  if (!name || name === '.' || name === '..' || /[/?#\\]/.test(name) || parsed.search || parsed.hash)
+    throw new SyncError('Ungültiger Termin-Verweis');
   return u;
 }
 
-const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const stamp = (d: Date) =>
+  d
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '');
 
 export const caldav: Adapter = {
   async calendars(acc) {
@@ -73,7 +97,13 @@ export const caldav: Adapter = {
     if (!principal) throw new SyncError('Kalender-Konto nicht gefunden – stimmt die Server-Adresse?');
     const p2 = await dav(acc, abs(principal, p1.url), 'PROPFIND', PROPFIND('<c:calendar-home-set/>'), { Depth: '0' });
     const home = abs(decode(first(first(p2.body, 'calendar-home-set') ?? '', 'href') ?? ''), p2.url);
-    const p3 = await dav(acc, home, 'PROPFIND', PROPFIND('<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><d:current-user-privilege-set/>'), { Depth: '1' });
+    const p3 = await dav(
+      acc,
+      home,
+      'PROPFIND',
+      PROPFIND('<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><d:current-user-privilege-set/>'),
+      { Depth: '1' },
+    );
     return responses(p3.body, ['displayname', 'resourcetype', 'supported-calendar-component-set', 'current-user-privilege-set'])
       .filter((r) => has(r.props.resourcetype, 'calendar'))
       .filter((r) => !r.props['supported-calendar-component-set'] || r.props['supported-calendar-component-set'].includes('VEVENT'))
@@ -90,6 +120,8 @@ export const caldav: Adapter = {
 <c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${stamp(from)}" end="${stamp(to)}"/></c:comp-filter></c:comp-filter></c:filter>
 </c:calendar-query>`;
     const res = await dav(acc, cal, 'REPORT', body, { Depth: '1' });
+    // Wartungsseite o. Ä. mit 200: keine Liste – nicht als „keine Termine“ werten (sonst verschwänden alle still)
+    if (!has(res.body, 'multistatus')) throw new SyncError('Kalender-Server liefert keine Terminliste – bitte später erneut versuchen');
     let problem: string | null = null;
     const list = responses(res.body, ['getetag', 'calendar-data']).flatMap((r) => {
       const ics = decode(r.props['calendar-data']);
@@ -99,9 +131,17 @@ export const caldav: Adapter = {
       const read = eventsFromIcsChecked(ics, { id: 'caldav', name: '', memberIds: [] }, from, to);
       problem ??= read.problem;
       return read.events.map((e): RemoteEvent => ({
-        id: recurring ? `${uid}@${e.start}` : uid, seriesId: recurring ? uid : undefined, recurring,
-        title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: icsNotes(ics),
-        href: abs(r.href, cal), etag: decode(r.props.getetag) || undefined,
+        id: recurring ? `${uid}@${e.start}` : uid,
+        seriesId: recurring ? uid : undefined,
+        recurring,
+        title: e.title,
+        start: e.start,
+        end: e.end,
+        allDay: e.allDay,
+        location: e.location,
+        notes: icsNotes(ics),
+        href: abs(r.href, cal),
+        etag: decode(r.props.getetag) || undefined,
       }));
     });
     return withProblem(list, problem);

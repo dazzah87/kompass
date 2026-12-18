@@ -6,7 +6,7 @@ import { spendable, type Redemption } from '../shared/rewards.ts';
 import { routineDay } from '../shared/routines.ts';
 import type { StarCount, Todo } from '../shared/types.ts';
 import { addDay, mondayKey } from '../shared/zone.ts';
-import { today } from './config.ts';
+import { TZ, today } from './config.ts';
 import { isKid } from './people.ts';
 import { getDb } from './store.ts';
 
@@ -18,7 +18,7 @@ export function logDone(t: Todo, done: boolean, by: string | null | undefined, d
   if (t.list !== 'chores') return;
   const db = getDb();
   // Routine mit Uhrzeit: Stern für ihren Tag (Abendroutine nach Mitternacht zählt noch zum Vortag)
-  const dayOf = (ms: number) => routineDay(t, db.settings.todos.routines, ms, today);
+  const dayOf = (ms: number) => routineDay(t, db.settings.todos.routines, ms, TZ);
   const day = dayOf(Date.now());
   if (!done) {
     // auch bei noStar: ein Stern von vor dem Umschalten wird beim Öffnen zurückgenommen
@@ -44,9 +44,18 @@ export function starCounts(): Record<string, StarCount> {
   const db = getDb();
   const from = mondayKey(today());
   const last = addDay(from, -7);
-  return Object.fromEntries(db.members.map((m) => [m.id, {
-    week: weekStars(db.todoLog, m.id, from), lastWeek: weekStars(db.todoLog, m.id, last, from), total: db.starTotals[m.id] ?? 0, seen: db.rankSeen[m.id] ?? -1, spendable: spendableFor(m.id),
-  }]));
+  return Object.fromEntries(
+    db.members.map((m) => [
+      m.id,
+      {
+        week: weekStars(db.todoLog, m.id, from),
+        lastWeek: weekStars(db.todoLog, m.id, last, from),
+        total: db.starTotals[m.id] ?? 0,
+        seen: db.rankSeen[m.id] ?? -1,
+        spendable: spendableFor(m.id),
+      },
+    ]),
+  );
 }
 
 /** Noch einlösbare Sterne: alle gesammelten minus Eingelöstes */

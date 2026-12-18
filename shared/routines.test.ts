@@ -145,11 +145,16 @@ describe('Routinen', () => {
   });
 
   it('routineDay: Abendroutine nach Mitternacht gehört noch zum Vortag, ohne Routine zählt Mitternacht', () => {
-    const day = (ms: number) => new Date(ms).toISOString().slice(0, 10); // UTC als Ortszeit
+    const day = 'UTC'; // Ortszeit = UTC
     const t = Date.parse('2026-12-08T00:30:00Z');
     expect(routineDay({ routine: 'evening' }, R, t, day)).toBe('2026-12-07');
     expect(routineDay({ routine: 'evening' }, R, Date.parse('2026-12-08T18:00:00Z'), day)).toBe('2026-12-08');
     expect(routineDay({ routine: 'morning' }, R, Date.parse('2026-12-08T06:00:00Z'), day)).toBe('2026-12-08');
     expect(routineDay({ routine: null }, R, t, day)).toBe('2026-12-08');
+    // Zeitumstellung (Berlin, 28.03.2027): Abendroutine ab 18:00 – um 18:30 Sommerzeit ist schon ihr neuer Tag
+    expect(routineDay({ routine: 'evening' }, R, Date.parse('2027-03-28T16:30:00Z'), 'Europe/Berlin')).toBe('2027-03-28');
+    expect(routineDay({ routine: 'evening' }, R, Date.parse('2027-03-28T15:30:00Z'), 'Europe/Berlin')).toBe('2027-03-27'); // 17:30
+    // … und im Oktober (31.10.2027): 17:30 Winterzeit gehört noch zum Vortag
+    expect(routineDay({ routine: 'evening' }, R, Date.parse('2027-10-31T16:30:00Z'), 'Europe/Berlin')).toBe('2027-10-30');
   });
 });

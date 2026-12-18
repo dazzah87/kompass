@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SyncAccountPrivate } from '../../shared/types';
+import { cleanText } from '../../shared/text';
+import { NOTES_MAX } from '../events';
 import { fromGoogle, google, googleReminders, notesUnchanged, toGoogle } from './google';
 import { fromGraph, toGraph } from './microsoft';
 import { emailFromIdToken, finish, startUrl } from './oauth';
@@ -170,6 +172,11 @@ describe('Google: Beschreibung beim Ändern', () => {
     expect(notesUnchanged(long.slice(0, 1000), long)).toBe(true);
     expect(notesUnchanged('Turnbeutel', 'Turnbeutel')).toBe(true);
     expect(notesUnchanged(null, undefined)).toBe(true);
+  });
+  it('Windows-Zeilenumbrüche und Steuerzeichen bei Google: gekürzte Notiz gilt trotzdem als unverändert', () => {
+    // Kompass speichert die Notiz bereinigt (\r\n ⇒ \n, ohne Steuerzeichen) – der Vergleich muss Googles Text genauso sehen
+    const crlf = 'Zeile mit Videolink\r\n\u0007'.repeat(80);
+    expect(notesUnchanged(cleanText(crlf, NOTES_MAX, true), crlf)).toBe(true);
   });
   it('Gegenprobe: wirklich geändert oder bewusst gekürzt ⇒ mitschicken', () => {
     expect(notesUnchanged('Neue Notiz', long)).toBe(false);

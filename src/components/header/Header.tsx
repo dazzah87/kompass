@@ -39,17 +39,22 @@ export function Header({ online }: { online: boolean }) {
   const phoneCal = compact && view === 'calendar';
   // … und alles steht in einer Zeile: Zeitraum (Menü mit Heute und Ansicht), Pfeile, Personen hinter einem Knopf, Suche
   const oneRow = phoneCal;
+  // iPhone ohne Kalender-Knöpfe: Datum klein neben dem Titel statt in einer eigenen Zeile (Einstellungen: kein Datum – es sagt dort nichts)
+  const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
+  const inlineDate = compact && dated;
   return (
     <header className={`hdr${oneRow ? ' one-row' : ''}`}>
       <div className="hdr-left">
         <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
-          <Clock secs={settings.display.showSeconds} />
-          <span className="bar">|</span>
+          {/* iPhone: die Uhr steht schon in der Statusleiste – überall weglassen, wie im Kalender */}
+          {!compact && <Clock secs={settings.display.showSeconds} />}
+          {!compact && <span className="bar">|</span>}
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
           <h1>
             {TITLES[view] || settings.familyName}
             {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
           </h1>
+          {inlineDate && <span className="hdr-date hdr-day">{fmt(now, 'EEE, d. MMM')}</span>}
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (
@@ -57,10 +62,7 @@ export function Header({ online }: { online: boolean }) {
         ) : view === 'calendar' || view === 'school' ? (
           <CalendarControls />
         ) : (
-          // Einstellungen: kein Datum – es sagt dort nichts
-          view !== 'settings' && (
-            <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, compact ? 'EEE, d. MMM' : 'EEEE, d. MMMM yyyy')}</div>
-          )
+          dated && !compact && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</div>
         )}
       </div>
       <div className="hdr-right">

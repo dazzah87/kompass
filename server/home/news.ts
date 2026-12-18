@@ -107,8 +107,9 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
   // bleibt sie – auch wenn der Beitrag weiterläuft – und keine Meldung erscheint bei zwei Themen
   const open = log.filter((e, i) => !e.items.length && ((i === 0 && topic) || now - Date.parse(e.at) <= RETRY_MS));
   const found = await Promise.all(open.map((e) => search(e.topic, get, now)));
-  const taken = new Set(log.flatMap((e) => e.items.map(newsKey)));
-  const sensed = senseUsable(now) ? await senseAll(open, found, others, taken, now) : [];
+  const shown = log.flatMap((e) => e.items);
+  const taken = new Set(shown.map(newsKey));
+  const sensed = senseUsable(now) ? await senseAll(open, found, others, shown, now) : [];
   const fresh = new Map<TopicEntry, NewsEntry[]>();
   open.forEach((e, i) => {
     const { items: hits, failed } = found[i]!;
@@ -139,11 +140,11 @@ async function update(s: Station, get: Fetch, now: number): Promise<NewsFeed> {
 }
 
 /** Sinn-Vergleich für alle offenen Themen (je Thema das zuletzt Gehörte gegen Suchtreffer und allgemeine Meldungen) */
-function senseAll(open: TopicEntry[], found: { items: NewsEntry[] }[], others: NewsEntry[], taken: Set<string>, now: number) {
+function senseAll(open: TopicEntry[], found: { items: NewsEntry[] }[], others: NewsEntry[], shown: NewsEntry[], now: number) {
   return Promise.all(
     open.map((e, i) => {
       const heard = textBy.get(tag(e));
-      return heard ? senseEither(heard, [...found[i]!.items, ...others], taken, now) : null;
+      return heard ? senseEither(heard, [...found[i]!.items, ...others], shown, now) : null;
     }),
   );
 }

@@ -11,6 +11,12 @@ export const SENSE_MIN = 0.84;
 export const SENSE_LEAD = 0.02;
 /** Meldungen, die einander so ähnlich sind, gelten als dasselbe Thema (zwei Meldungen zur SPD-Spitze sind keine Konkurrenz) */
 export const SAME_TOPIC = 0.9;
+/** Meldungen, die einander so ähnlich sind, erzählen dieselbe Geschichte: steht eine davon schon da, kommt keine zweite
+ *  (Mitschrift 17./18.12.: dreimal Scheuer-Urteil 0,97, dreimal Brandenburger Haushalt ≥ 0,92; verschiedene Geschichten
+ *  höchstens 0,908 – Alba-Frauen und Handballerin Emily Vogel) */
+export const SAME_STORY = 0.91;
+/** Wetterbericht: kommt jede halbe Stunde im Radio, als Karte nutzlos („Wetterlage und Temperaturen“) */
+export const isWeather = (title: string) => /^wetter|wetterlage|temperaturen/i.test(title);
 
 /** Texte fürs Modell (multilingual-e5 erwartet diese Vorsilben) */
 export const queryText = (heard: string) => `query: ${heard}`;

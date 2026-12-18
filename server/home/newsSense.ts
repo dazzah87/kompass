@@ -1,6 +1,6 @@
 // „Kurz gemeldet“: Gehörtes per Sinn-Vergleich einer Meldung zuordnen (shared/sense.ts, Modell über server/home/sense.ts).
 import { newsKey, recent, type NewsEntry } from '../../shared/news.ts';
-import { bestSense, dot, passageText, queryText, senseFits, type SenseBest } from '../../shared/sense.ts';
+import { bestSense, dot, isWeather, passageText, queryText, SAME_STORY, senseFits, type SenseBest } from '../../shared/sense.ts';
 import type { Heard } from './listen.ts';
 import { senseVectors } from './sense.ts';
 
@@ -12,19 +12,22 @@ const WAIT_MS = 3_000;
 export type Sensed = { hit: NewsEntry | null; best: (SenseBest & { title: string }) | null; top: { title: string; score: number }[] };
 
 /** Beste Meldung zum Gehörten. 'wait' = rechnet noch (nichts zeigen, nicht auf Wörter ausweichen – das brächte die alten
- *  Fehltreffer), null = Sinn-Vergleich gestört ⇒ Wortabgleich. `taken`: Meldungen, die schon bei einem anderen Thema stehen */
+ *  Fehltreffer), null = Sinn-Vergleich gestört ⇒ Wortabgleich. `shown`: Meldungen, die schon auf der Karte stehen. Sie und
+ *  Wetterberichte bleiben im Vergleich (sonst rückte bei einem Beitrag zu einer schon gezeigten Geschichte eine falsche
+ *  nach vorn), werden aber nie Treffer – auch keine andere Meldung zu einer schon gezeigten Geschichte (`SAME_STORY`) */
 export async function bySense(
   heard: string,
   cands: readonly NewsEntry[],
-  taken: ReadonlySet<string>,
+  shown: readonly NewsEntry[],
   now: number,
   vectors = senseVectors,
   wait = WAIT_MS,
 ): Promise<Sensed | 'wait' | null> {
-  const seen = new Set(taken);
-  const list = cands.filter((e) => {
+  const old = new Set(shown.map(newsKey));
+  const seen = new Set<string>();
+  const list = [...cands, ...shown].filter((e) => {
     const k = newsKey(e);
-    if (!k || seen.has(k) || !recent(e, now)) return false;
+    if (!k || seen.has(k) || (!old.has(k) && !recent(e, now))) return false;
     seen.add(k);
     return true;
   });
@@ -37,11 +40,14 @@ export async function bySense(
   if (got.some((v) => !v)) return null;
   const [q, ...p] = got as number[][];
   const best = bestSense(q!, p)!;
+  const pick = list[best.i]!;
+  const told = list.some((e, j) => old.has(newsKey(e)) && dot(p[best.i]!, p[j]!) >= SAME_STORY);
   const top = p
     .map((v, i) => ({ title: list[i]!.title, score: Math.round(dot(q!, v) * 1000) / 1000 }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
-  return { hit: senseFits(best) ? list[best.i]! : null, best: { ...best, title: list[best.i]!.title }, top };
+  const hit = senseFits(best) && !told && !isWeather(pick.title) ? pick : null;
+  return { hit, best: { ...best, title: pick.title }, top };
 }
 
 /** Beitrag bis jetzt: alle Stücke ab ~20 s vor Beginn des Themas, höchstens die letzten 60 s (mehr verwässert und passt
@@ -64,14 +70,14 @@ export type SenseTry = { kind: 'jetzt' | 'beitrag'; text: string; sn: Sensed | '
 export async function senseEither(
   texts: { jetzt: string; beitrag: string },
   cands: readonly NewsEntry[],
-  taken: ReadonlySet<string>,
+  shown: readonly NewsEntry[],
   now: number,
   vectors = senseVectors,
   wait = WAIT_MS,
 ): Promise<{ pick: Sensed | 'wait' | null; tries: SenseTry[] }> {
   const asks: Omit<SenseTry, 'sn'>[] = [{ kind: 'jetzt', text: texts.jetzt }];
   if (texts.beitrag && texts.beitrag !== texts.jetzt) asks.push({ kind: 'beitrag', text: texts.beitrag });
-  const tries = await Promise.all(asks.map(async (a) => ({ ...a, sn: await bySense(a.text, cands, taken, now, vectors, wait) })));
+  const tries = await Promise.all(asks.map(async (a) => ({ ...a, sn: await bySense(a.text, cands, shown, now, vectors, wait) })));
   const hit = tries.find((t) => t.sn && t.sn !== 'wait' && t.sn.hit);
   const pick = hit ? hit.sn : tries.some((t) => t.sn === 'wait') ? 'wait' : tries[0]!.sn;
   return { pick, tries };

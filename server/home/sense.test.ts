@@ -139,6 +139,26 @@ describe('Sinn-Vergleich: Helfer auf dem Server', () => {
       vi.useRealTimers();
     }
   });
+  it('arbeitet noch (antwortet auf frühere Aufträge) ⇒ Zeitablauf eines späten Auftrags beendet ihn nicht', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      const { dir, script } = setup();
+      const f = fake();
+      const s = createSense(dir, script, f.run);
+      const texts = Array.from({ length: 40 }, (_, i) => `passage: ${i}`); // zwei Stapel (32 + 8)
+      const got = s.vectors(texts, Date.now());
+      await vi.advanceTimersByTimeAsync(50_000);
+      const kid = f.kids[0]!;
+      kid.out.write(`${JSON.stringify({ id: kid.asks[0]!.id, vecs: kid.asks[0]!.texts.map(() => [1]) })}\n`);
+      await vi.advanceTimersByTimeAsync(10_000); // zweiter Stapel läuft nach 60 s ab, aber vor 10 s kam noch eine Antwort
+      const v = await got;
+      expect(v.slice(0, 32).every(Boolean)).toBe(true);
+      expect(v.slice(32).every((x) => x === null)).toBe(true);
+      expect(kid.kill).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('Fehlerantwort eines Auftrags ⇒ mit Grund im Protokoll, Prozess läuft weiter', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { dir, script } = setup();

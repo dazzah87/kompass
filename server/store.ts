@@ -12,6 +12,7 @@ import { writeAtomic } from './writeAtomic.ts';
 import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
 import { sealCookidoo, unsealCookidoo } from './cookidoo/seal.ts';
 import { sealPlex, unsealPlex } from './plex/seal.ts';
+import { sealCalendars, unsealCalendars } from './calendarSeal.ts';
 
 export { assertNotNewer, migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type Session } from './schema.ts';
@@ -25,7 +26,12 @@ export let DATA_DIR = '';
 
 /** Stammt der Stand aus einer neueren Kompass-Version? (dann bricht der Start unten laut ab, statt älter zu laden) */
 function isNewer(raw: unknown): boolean {
-  try { assertNotNewer(raw); return false; } catch { return true; }
+  try {
+    assertNotNewer(raw);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 /** Laedt (oder erzeugt) die Datenbank. Tests uebergeben ein eigenes Verzeichnis. */
@@ -41,10 +47,16 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
     } catch (e) {
       // Nur eine Sicherung, mit der Kompass wirklich starten kann: Umwandlung probeweise an einer Kopie – scheiterte sie erst
       // nach dem Beiseitelegen, startete der nächste Versuch mit leerer Familie (und überschriebe alle Sicherungen)
-      const b = latestReadableBackup(DATA_DIR, (d) => { if (!isNewer(d)) migrate(structuredClone(d)); });
+      const b = latestReadableBackup(DATA_DIR, (d) => {
+        if (!isNewer(d)) migrate(structuredClone(d));
+      });
       // Ohne lesbare Sicherung NICHT leer starten und die Datei liegen lassen: sonst startet der nächste Versuch
       // (launchd) mit leerer Familie, die auch die Sicherung am zweiten Ort überschreiben würde
-      if (!b) throw new Error('db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/, mit der Kompass starten kann. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)', { cause: e });
+      if (!b)
+        throw new Error(
+          'db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/, mit der Kompass starten kann. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)',
+          { cause: e },
+        );
       // Sicherung aus einer neueren Version: abbrechen, BEVOR die Datei beiseiteliegt – sonst startet der nächste Versuch leer
       assertNotNewer(b.data);
       renameSync(dbFile, `${dbFile}.broken-${Date.now()}`);
@@ -63,6 +75,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       unsealAccounts(db, secretKey(DATA_DIR));
       unsealCookidoo(db, secretKey(DATA_DIR));
       unsealPlex(db, secretKey(DATA_DIR));
+      unsealCalendars(db, secretKey(DATA_DIR));
       persistNow();
       return db;
     }
@@ -95,7 +108,10 @@ function backupQuietly() {
   void offsiteBackup(dbFile); // zweiter Ort, verschlüsselt, im Hintergrund (wenn BACKUP_DIR gesetzt) – Fehler nur im Status
 }
 function dailyQuietly() {
-  try { dailyBackup(DATA_DIR, dbFile); localBackupError = null; } catch (e) {
+  try {
+    dailyBackup(DATA_DIR, dbFile);
+    localBackupError = null;
+  } catch (e) {
     // läuft vor jedem Speichern: derselbe Grund (volle Platte) nur einmal ins Protokoll, nicht bei jedem Versuch
     if (localBackupError !== (e as Error).message) console.error('Tägliche Sicherung fehlgeschlagen:', e);
     localBackupError = (e as Error).message;
@@ -104,14 +120,17 @@ function dailyQuietly() {
 
 /** Speichert sofort. Ein Fehler beendet den Dienst nicht: Meldung ins Log, neuer Versuch nach RETRY_SAVE_MS. */
 function persistNow(): boolean {
-  if (lazyTimer) { clearTimeout(lazyTimer); lazyTimer = null; } // dieser Schreibvorgang nimmt den Status mit
+  if (lazyTimer) {
+    clearTimeout(lazyTimer);
+    lazyTimer = null;
+  } // dieser Schreibvorgang nimmt den Status mit
   // Tageskopie VOR dem ersten Schreiben des Tages: sie hält den Stand vor der ersten Änderung fest
   // (sonst enthielte sie schon eine versehentliche Löschung vom Morgen); der zweite Ort folgt nach dem Schreiben
   dailyQuietly();
   try {
     // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
     const key = secretKey(DATA_DIR);
-    writeAtomic(dbFile, JSON.stringify(sealPlex(sealCookidoo(sealAccounts(db, key), key), key)));
+    writeAtomic(dbFile, JSON.stringify(sealCalendars(sealPlex(sealCookidoo(sealAccounts(db, key), key), key), key)));
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();
@@ -121,7 +140,10 @@ function persistNow(): boolean {
     }
     saveError = (e as Error).message;
     if (!timer) {
-      timer = setTimeout(() => { timer = null; persistNow(); }, RETRY_SAVE_MS);
+      timer = setTimeout(() => {
+        timer = null;
+        persistNow();
+      }, RETRY_SAVE_MS);
       timer.unref(); // hält den Prozess beim Beenden nicht auf
     }
     return false;
@@ -136,7 +158,10 @@ function persistNow(): boolean {
 export function save(...topics: Topic[]) {
   for (const t of new Set(topics)) notify(t);
   if (timer) return;
-  timer = setTimeout(() => { timer = null; persistNow(); }, 300);
+  timer = setTimeout(() => {
+    timer = null;
+    persistNow();
+  }, 300);
 }
 
 /** Statusfelder fallen bei jedem Abgleich an (Kalender minütlich, Erinnerungen): nicht jedes Mal db.json neu
@@ -144,7 +169,10 @@ export function save(...topics: Topic[]) {
 export const LAZY_SAVE_MS = 10 * 60_000;
 export function saveLater() {
   if (timer || lazyTimer) return;
-  lazyTimer = setTimeout(() => { lazyTimer = null; persistNow(); }, LAZY_SAVE_MS);
+  lazyTimer = setTimeout(() => {
+    lazyTimer = null;
+    persistNow();
+  }, LAZY_SAVE_MS);
   lazyTimer.unref();
 }
 

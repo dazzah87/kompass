@@ -126,7 +126,7 @@ Am Mac (Terminal, einmal `crontab -e`), täglich um 9 Uhr in die iCloud:
 0 9 * * * rsync -a sicherung@seedbox: "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
 ```
 
-`rrsync -ro` erlaubt dem Schlüssel nur das Lesen genau dieses Ordners – kein Anmelden, kein Schreiben. Bewusst nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+`rrsync -ro` erlaubt dem Schlüssel nur das Lesen genau dieses Ordners – kein Anmelden, kein Schreiben. Bewusst nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender und die Kalender-Links in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
 
 ## Notfall – kurz
 

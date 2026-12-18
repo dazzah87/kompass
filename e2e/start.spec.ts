@@ -75,6 +75,8 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine
 
 test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als eine Zeile am Ende', { tag: '@safari' }, async ({ page }) => {
   await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
+  // Keine Schulferien vorgeben: in GitHub holt der Server echte Ferien, und vor Weihnachten wäre „Vorfreude“ sonst nicht leer
+  await adminApi('/test/holidays', []);
   await page.clock.setFixedTime(new Date(new Date().setHours(13, 20, 0, 0))); // „Termin 13“ läuft, „Termin 14“ kommt in 40 Min
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');

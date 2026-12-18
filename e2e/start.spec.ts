@@ -10,8 +10,12 @@ test('Startseite zeigt nur eingeschaltete Bereiche, Kopf öffnet den Bereich', {
   await page.goto('/#/start');
   const heads = page.locator('.st-head h2');
   await expect(heads).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
-  // Uhrzeit und Datum nur einmal: in der Kopfzeile
+  // Uhrzeit und Datum nur einmal: in der Kopfzeile, das Datum in derselben Zeile wie die große Uhr
   await expect(page.locator('.clock')).toHaveCount(1);
+  await expect(page.locator('.hdr-date')).toHaveCount(1);
+  const [clock, date] = [await page.locator('.hdr-title .clock').boundingBox(), await page.locator('.hdr-title .st-date').boundingBox()];
+  expect(date!.x).toBeGreaterThan(clock!.x + clock!.width);
+  expect(date!.y).toBeLessThan(clock!.y + clock!.height);
   await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
 });
@@ -79,10 +83,11 @@ test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als ein
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const today = page.locator('.st-tile.st-calendar');
-  const next = today.locator('.st-group.next');
-  await expect(next.locator('.st-time')).toHaveText('14:00in 40 Min');
+  // Pfeil mit „in 40 Min“ genau einmal, direkt vor der Uhrzeit des nächsten Termins
+  await expect(today.locator('.st-in')).toHaveText('in 40 Min');
+  const next = today.locator('.st-in + .st-group');
+  await expect(next.locator('.st-time')).toHaveText('14:00');
   await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
-  await expect(today.locator('.st-group.next')).toHaveCount(1); // nur eine Uhrzeit ist „als Nächstes“
   // „Heute“ links über zwei Spalten, die nächste Kachel rechts daneben; Wetter nur oben in der Kopfzeile
   const chores = page.locator('.st-tile.st-chores');
   const [t, c] = [await today.boundingBox(), await chores.boundingBox()];

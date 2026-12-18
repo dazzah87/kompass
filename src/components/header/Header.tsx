@@ -60,6 +60,8 @@ export function Header({ online }: { online: boolean }) {
             </h1>
           )}
           {inlineDate && <span className="hdr-date hdr-day">{fmt(now, 'EEE, d. MMM')}</span>}
+          {/* Startseite am iPad: Datum in der Zeile der großen Uhr statt darunter – eine Zeile mehr Platz für die Kacheln */}
+          {view === 'start' && !compact && <span className="hdr-date st-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</span>}
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (
@@ -67,7 +69,9 @@ export function Header({ online }: { online: boolean }) {
         ) : view === 'calendar' || view === 'school' ? (
           <CalendarControls />
         ) : (
-          dated && !compact && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</div>
+          dated &&
+          !compact &&
+          view !== 'start' && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</div>
         )}
       </div>
       <div className="hdr-right">

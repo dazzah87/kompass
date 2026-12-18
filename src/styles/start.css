@@ -32,8 +32,9 @@
 .st-group + .st-group { padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
 .st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
-.st-in { display: block; margin-top: var(--space-hair); color: var(--primary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.st-group.next .st-ev { box-shadow: 0 0 0 2px var(--primary); }
+/* Pfeil zwischen „Jetzt“ (bzw. oben) und dem nächsten Termin: wie lange es noch dauert; ersetzt die Trennlinie */
+.st-in { display: flex; align-items: center; gap: var(--space-xs); margin: 0; padding-top: var(--space-xs); color: var(--primary); font-size: var(--fs-md); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.st-in + .st-group { padding-top: 0; border-top: 0; }
 /* „Heute“ groß (Blick aus zwei Metern) */
 .focus .st-calendar .st-group { grid-template-columns: 88px minmax(0, 1fr); }
 .focus .st-calendar .st-time { font-size: var(--fs-xl); }
@@ -53,7 +54,7 @@
 .st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
 
 /* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
-@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } }
+@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-xl); } }
 
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
 .st-stale { flex: none; color: var(--accent); font-size: var(--fs-sm); font-weight: var(--fw-medium); }

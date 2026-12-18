@@ -36,7 +36,7 @@
 /* „in 40 Min“ als Chip auf der Trennlinie vor dem nächsten Termin */
 .st-in { display: flex; align-items: center; gap: var(--space-sm); margin: 0; }
 .st-in::before, .st-in::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
-.st-in span { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--fs-sm); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.st-in span { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--fs-sm); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .st-in + .st-group { padding-top: 0; border-top: 0; }
 /* Morgen (iPad): kurze Liste, Farbe der Person als Streifen; „Als Nächstes“ schlicht grau */
 .st-day { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--line); }

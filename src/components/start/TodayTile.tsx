@@ -3,6 +3,7 @@
 // Vor dem nächsten Termin, der noch nicht läuft, steht „in 40 Min“ als Chip auf der Trennlinie. iPad: darunter Morgen.
 import { Fragment } from 'react';
 import { addDays, startOfDay } from 'date-fns';
+import { ArrowDown } from 'lucide-react';
 import type { CalendarEvent } from '../../../shared/types';
 import { matches, useApp } from '../../ctx';
 import { useEvents, useNow, useTimetables } from '../../hooks';
@@ -57,7 +58,10 @@ export function TodayTile({ max = 6, ahead = false }: { max?: number; ahead?: bo
         <Fragment key={g.label}>
           {i === next && (
             <p className="st-in">
-              <span>{startsIn(g.events[0]!.start, now)}</span>
+              <span>
+                <ArrowDown size={16} aria-hidden />
+                {startsIn(g.events[0]!.start, now)}
+              </span>
             </p>
           )}
           <div className="st-group">

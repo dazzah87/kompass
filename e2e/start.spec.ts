@@ -10,8 +10,12 @@ test('Startseite zeigt nur eingeschaltete Bereiche, Kopf öffnet den Bereich', {
   await page.goto('/#/start');
   const heads = page.locator('.st-head h2');
   await expect(heads).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
-  // Uhrzeit und Datum nur einmal: in der Kopfzeile
+  // Uhrzeit und Datum nur einmal: in der Kopfzeile, das Datum in derselben Zeile wie die große Uhr
   await expect(page.locator('.clock')).toHaveCount(1);
+  await expect(page.locator('.hdr-date')).toHaveCount(1);
+  const [clock, date] = [await page.locator('.hdr-title .clock').boundingBox(), await page.locator('.hdr-title .st-date').boundingBox()];
+  expect(date!.x).toBeGreaterThan(clock!.x + clock!.width);
+  expect(date!.y).toBeLessThan(clock!.y + clock!.height);
   await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
 });
@@ -81,24 +85,24 @@ test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als ein
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const today = page.locator('.st-tile.st-calendar');
-  const next = today.locator('.st-group.next');
-  await expect(next.locator('.st-time')).toHaveText('14:00in 40 Min');
+  // Pfeil mit „in 40 Min“ genau einmal, direkt vor der Uhrzeit des nächsten Termins
+  await expect(today.locator('.st-in')).toHaveText('in 40 Min');
+  const next = today.locator('.st-in + .st-group');
+  await expect(next.locator('.st-time')).toHaveText('14:00');
   await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
-  await expect(today.locator('.st-group.next')).toHaveCount(1); // nur eine Uhrzeit ist „als Nächstes“
-  // „Heute“ links, die übrigen Kacheln rechts daneben
+  // „Heute“ links über zwei Spalten, die nächste Kachel rechts daneben; Wetter nur oben in der Kopfzeile
   const chores = page.locator('.st-tile.st-chores');
   const [t, c] = [await today.boundingBox(), await chores.boundingBox()];
   expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x);
-  // leerer Bereich: nur Kopf mit Kurzsatz, unter allen Kacheln mit Inhalt
-  const vacation = page.locator('.st-tile.st-vacation');
-  await expect(vacation).toHaveClass(/idle/);
-  await expect(vacation.locator('.st-line-val')).toHaveText('nichts geplant');
-  await expect(vacation.locator('.st-body')).toHaveCount(0);
-  await expect(page.locator('.st-tile.st-contacts .st-line-val')).toHaveText('noch keine Nummern');
-  const [v, l] = [await vacation.boundingBox(), await page.locator('.st-tile.st-lists').boundingBox()];
-  expect(v!.y).toBeGreaterThan(l!.y + l!.height - 1);
-  await vacation.locator('.st-head').click();
-  await expect(page).toHaveURL(/#\/vacation$/);
+  expect(t!.width).toBeGreaterThan(c!.width * 1.8);
+  await expect(page.locator('.st-tile.st-start')).toHaveCount(0);
+  // leerer Bereich: nur Kopf mit Kurzsatz (Lokales ohne Nummern; Vorfreude nicht – je nach Datum stehen dort Schulferien)
+  const contacts = page.locator('.st-tile.st-contacts');
+  await expect(contacts).toHaveClass(/idle/);
+  await expect(contacts.locator('.st-line-val')).toHaveText('noch keine Nummern');
+  await expect(contacts.locator('.st-body')).toHaveCount(0);
+  await contacts.locator('.st-head').click();
+  await expect(page).toHaveURL(/#\/contacts$/);
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
 });
 

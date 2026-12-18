@@ -3,6 +3,7 @@ import { TZ } from '../config.ts';
 import { FEED_TRUNCATED } from '../ical.ts';
 import { accessToken, api, SyncError, withProblem, writeKey, type Adapter, type EventWrite, type RemoteEvent } from './adapter.ts';
 import { NOTES_MAX } from '../events.ts';
+import { cleanText } from '../../shared/text.ts';
 import { toRRule } from './rrule.ts';
 
 const BASE = 'https://www.googleapis.com/calendar/v3';
@@ -42,10 +43,12 @@ export function googleReminders(e: Pick<GEvent, 'reminders' | 'start'>, defaults
 const time = (iso: string, allDay: boolean): GTime & { timeZone?: string } =>
   allDay ? { date: iso.slice(0, 10) } : { dateTime: iso, timeZone: TZ };
 
-/** Notiz im Formular = Beschreibung bei Google, oder deren auf NOTES_MAX gekürzter Anfang? */
+/** Notiz im Formular = Beschreibung bei Google, oder deren auf NOTES_MAX gekürzter Anfang? Beide so bereinigt, wie Kompass
+ *  Notizen speichert (\r\n ⇒ \n, ohne Steuerzeichen) – sonst gälte eine lange Einladung mit Windows-Zeilenumbrüchen als
+ *  geändert, und Verschieben ersetzte sie bei Google durch die gekürzte Fassung. */
 export function notesUnchanged(notes: string | null | undefined, description: string | undefined): boolean {
-  const n = (notes ?? '').trim(),
-    d = (description ?? '').trim();
+  const n = cleanText(notes, Infinity, true),
+    d = cleanText(description, Infinity, true);
   return n === d || (d.length > NOTES_MAX && n.length >= NOTES_MAX - 10 && d.startsWith(n));
 }
 

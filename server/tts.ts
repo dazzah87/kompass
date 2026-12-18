@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Engine } from './ttsEngines.ts';
+import { messageOf } from './errorKind.ts';
 
 /** Längster Text (Zeichen) – „Mein Tag“ vorlesen bleibt weit darunter */
 export const MAX_TEXT = 600;
@@ -17,21 +18,35 @@ export const MAX_WAITING = 6;
 export type TtsErrorKind = 'bad' | 'off' | 'busy' | 'failed';
 export class TtsError extends Error {
   readonly kind: TtsErrorKind;
-  constructor(kind: TtsErrorKind, message: string) { super(message); this.kind = kind; }
+  constructor(kind: TtsErrorKind, message: string) {
+    super(message);
+    this.kind = kind;
+  }
 }
 
 /** Steuerzeichen raus, Leerraum zusammen – gleicher Satz ⇒ gleiche Datei im Zwischenspeicher */
-// eslint-disable-next-line no-control-regex
-export const cleanText = (text: string) => text.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+export const cleanText = (text: string) =>
+  text
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** „Range: bytes=a-b“ (Safari fragt Ton stückweise ab) ⇒ [start, ende] · null = ganze Datei · 'bad' = passt nicht */
 export function parseRange(header: string | undefined, size: number): [number, number] | null | 'bad' {
   if (!header) return null;
   const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
   if (!m || (m[1] === '' && m[2] === '')) return 'bad';
-  let start: number; let end: number;
-  if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; } // „die letzten N Bytes“
-  else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  let start: number;
+  let end: number;
+  if (m[1] === '') {
+    start = Math.max(0, size - Number(m[2]));
+    end = size - 1;
+  } // „die letzten N Bytes“
+  else {
+    start = Number(m[1]);
+    end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
   return start > end || start >= size ? 'bad' : [start, end];
 }
 
@@ -56,14 +71,19 @@ export function createTts({ cacheDir, engines }: { cacheDir: string; engines: ()
   const cached = (a: Audio) => {
     if (!existsSync(a.file)) return false;
     const now = new Date();
-    try { utimesSync(a.file, now, now); } catch { /* nur für die Reihenfolge beim Aufräumen */ }
+    try {
+      utimesSync(a.file, now, now);
+    } catch {
+      /* nur für die Reihenfolge beim Aufräumen */
+    }
     return true;
   };
 
   const prune = () => {
     const all = readdirSync(cacheDir);
     // Reste abgebrochener Läufe (Absturz, Neustart) nach einer Stunde weg
-    for (const f of all.filter((n) => n.endsWith('.tmp'))) if (Date.now() - statSync(join(cacheDir, f)).mtimeMs > 3_600_000) rmSync(join(cacheDir, f), { force: true });
+    for (const f of all.filter((n) => n.endsWith('.tmp')))
+      if (Date.now() - statSync(join(cacheDir, f)).mtimeMs > 3_600_000) rmSync(join(cacheDir, f), { force: true });
     const files = all.filter((f) => /\.(wav|mp3)$/.test(f));
     if (files.length <= CACHE_MAX) return;
     const aged = files.map((f) => ({ f, t: statSync(join(cacheDir, f)).mtimeMs })).sort((a, b) => a.t - b.t);
@@ -82,11 +102,15 @@ export function createTts({ cacheDir, engines }: { cacheDir: string; engines: ()
         await e.make(text, tmp);
         if (!existsSync(tmp) || statSync(tmp).size <= 44) throw new Error('kein Ton erzeugt');
         renameSync(tmp, a.file);
-        try { prune(); } catch (err) { console.error('[vorlesen] Zwischenspeicher aufräumen:', err); }
+        try {
+          prune();
+        } catch (err) {
+          console.error('[vorlesen] Zwischenspeicher aufräumen:', err);
+        }
         return a;
       } catch (err) {
         rmSync(tmp, { force: true });
-        why.push(`${e.id.split('|')[0]}: ${err instanceof Error ? err.message : String(err)}`);
+        why.push(`${e.id.split('|')[0]}: ${messageOf(err)}`);
         if (e !== list.at(-1)) console.error(`[vorlesen] ${why.at(-1)} – nächste Stimme`);
       }
     }
@@ -106,7 +130,12 @@ export function createTts({ cacheDir, engines }: { cacheDir: string; engines: ()
     if (same) return same;
     if (waiting >= MAX_WAITING) return Promise.reject(new TtsError('busy', 'Vorlesen gerade beschäftigt'));
     waiting++;
-    const p = chain.then(() => run(text, list)).finally(() => { waiting--; inflight.delete(key); });
+    const p = chain
+      .then(() => run(text, list))
+      .finally(() => {
+        waiting--;
+        inflight.delete(key);
+      });
     chain = p.catch(() => {});
     inflight.set(key, p);
     return p;

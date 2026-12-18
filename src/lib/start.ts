@@ -106,3 +106,13 @@ export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Dat
 /** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.
  *  Mit „dense“ rücken spätere Kacheln in Lücken weiter oben – auch links unter „Heute“, wenn dort Platz ist. */
 export const rowSpan = (height: number, gap: number, unit: number) => Math.max(1, Math.ceil((height + gap) / unit));
+
+/** Abfrage einer Kachel, so weit sie für „nicht aktuell“ zählt */
+export type TileQuery = { isError: boolean; data?: unknown; error?: unknown; dataUpdatedAt?: number };
+/** Der Kompass-Rechner antwortet, aber mit Fehler (ist er ganz weg, zeigt das die Offline-Leiste): den alten Stand kennzeichnen –
+ *  sonst stünde am Wand-iPad nach Stunden „Heute steht nichts mehr an“, obwohl nur das Neuladen scheitert */
+export function staleText(q: TileQuery): string | null {
+  const answered = typeof (q.error as { status?: unknown } | null)?.status === 'number';
+  if (!q.isError || q.data === undefined || !answered) return null;
+  return q.dataUpdatedAt ? `Nicht aktuell · Stand ${fmt(new Date(q.dataUpdatedAt), 'HH:mm')}` : 'Nicht aktuell';
+}

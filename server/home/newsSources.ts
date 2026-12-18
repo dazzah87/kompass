@@ -5,6 +5,7 @@
 import type { NewsEntry } from '../../shared/news.ts';
 import { normalizeFeedUrl, request } from '../net.ts';
 import { decode, elements, first } from '../sync/xml.ts';
+import { messageOf } from '../errorKind.ts';
 
 const TS = 'https://www.tagesschau.de/api2u';
 export const SOURCES = [
@@ -123,7 +124,7 @@ export async function load(s: Source, get: Fetch, now: number): Promise<{ items:
       .catch((e: unknown) => {
         if (now - (loggedAt.get(s.url) ?? -Infinity) >= LOG_MS) {
           loggedAt.set(s.url, now);
-          const msg = (e instanceof Error ? e.message : String(e)).replace(/\s+/g, ' ').slice(0, 160);
+          const msg = messageOf(e).replace(/\s+/g, ' ').slice(0, 160);
           console.warn(`[home] Meldungen von ${s.id} (${new URL(s.url).pathname}) nicht geholt: ${msg}`);
         }
         next.failed = true;

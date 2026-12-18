@@ -7,6 +7,7 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
+import { bugText } from '../errorKind.ts';
 
 const CIAM = 'https://ciam.prod.cookidoo.vorwerk-digital.com';
 const LIST = 'https://cookidoo.de/shopping/de-DE';
@@ -14,7 +15,7 @@ const redirect = (location: string, cookie?: string) =>
   new Response(null, { status: 302, headers: { location, ...(cookie ? { 'set-cookie': cookie } : {}) } });
 
 /** Cookidoo zum Nachstellen: Liste im Speicher, Anmeldung wie bei Vorwerk (Formular, Weiterleitungen, Code, Tokens) */
-function cookidoo(password = 'geheim', addBroken = false) {
+function cookidoo(password = 'geheim', addBroken: boolean | 'noIds' = false) {
   const list = {
     additionalItems: [{ id: 'x1', name: 'Eier', isOwned: false }],
     recipes: [
@@ -56,6 +57,7 @@ function cookidoo(password = 'geheim', addBroken = false) {
         const names = (JSON.parse(s.body) as { itemsValue: string[] }).itemsValue;
         const data = names.map((name) => ({ id: `n${++n}`, name, isOwned: false }));
         list.additionalItems.push(...data);
+        if (addBroken === 'noIds') return ok({ data: data.map(({ name }) => ({ name })) });
         return addBroken ? new Response('<html>Wartung</html>', { status: 200 }) : ok({ data });
       },
     ],
@@ -119,6 +121,32 @@ describe('API: Cookidoo', () => {
     const r = await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
     expect(r.json).toMatchObject({ connected: true, error: 'Cookidoo hat das Hinzufügen nicht bestätigt' });
     expect(shopping()).toEqual(['Milch', 'Brot', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
+  });
+
+  it('Hinzufügen bestätigt ohne Nummern ⇒ nächster Abgleich verknüpft nach Namen, nichts doppelt', async () => {
+    const { list } = cookidoo('geheim', 'noIds');
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    expect(shopping()).toEqual(['Milch', 'Brot', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
+    await syncCookidoo();
+    expect(shopping()).toEqual(['Milch [a:n1]', 'Brot [a:n2]', 'Eier [a:x1]', 'Mehl (200 g) [i:g1]']);
+    expect(list.additionalItems.map((a) => a.name)).toEqual(['Eier', 'Milch', 'Brot']);
+    await syncCookidoo();
+    expect(list.additionalItems).toHaveLength(3);
+  });
+
+  it('Programmfehler in Kompass ⇒ eigener Text, nicht „Cookidoo nicht erreichbar“', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ status: 200, ok: true })),
+    ); // Antwort ohne Kopfzeilen ⇒ TypeError in Kompass
+    await syncCookidoo();
+    const r = await t.call('GET', '/cookidoo', { cookie: admin });
+    expect(r.json).toMatchObject({ error: bugText('Cookidoo') });
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it('Abhaken und Löschen in Kompass kommen in Cookidoo an; Abhaken in Cookidoo kommt in Kompass an', async () => {

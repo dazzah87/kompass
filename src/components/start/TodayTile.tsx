@@ -38,7 +38,8 @@ export function TodayTile({ max = 6 }: { max?: number }) {
   const now = useNow(30_000);
   const day = startOfDay(now);
   const q = useEvents(day, addDays(day, 1));
-  const plans = useTimetables().data ?? [];
+  const tt = useTimetables();
+  const plans = tt.data ?? [];
   const school = schoolRows(plans, q.data ?? [], now, dayKey(now));
   const events = [...(q.data ?? []), ...school].filter((e) => matches(filter, e.memberIds));
   const allDay = allDayOn(q.data ?? [], now).filter((e) => matches(filter, e.memberIds));
@@ -46,11 +47,9 @@ export function TodayTile({ max = 6 }: { max?: number }) {
   // der nächste Termin, der noch nicht läuft: hervorgehoben, mit „in 40 Min“ unter der Uhrzeit
   const next = groups.findIndex((g) => !g.now);
   return (
-    <Tile item={{ ...CALENDAR_ENTRY, v: 'calendar', label: 'Heute' }}>
+    <Tile item={{ ...CALENDAR_ENTRY, v: 'calendar', label: 'Heute' }} q={q}>
       {allDay.length > 0 && <p className="st-allday">{allDay.map((e) => e.title).join(' · ')}</p>}
-      {groups.length === 0 && (
-        <Calm>{q.isError && !q.data ? 'Termine gerade nicht erreichbar' : q.isLoading ? 'Lädt …' : 'Heute steht nichts mehr an'}</Calm>
-      )}
+      {groups.length === 0 && <Calm>Heute steht nichts mehr an</Calm>}
       {groups.map((g, i) => (
         <div key={g.label} className={`st-group${i === next ? ' next' : ''}`}>
           <span className={`st-time${g.now ? ' now' : ''}`}>
@@ -65,6 +64,7 @@ export function TodayTile({ max = 6 }: { max?: number }) {
         </div>
       ))}
       {more > 0 && <p className="st-more">und {more} weitere heute</p>}
+      {tt.isError && !tt.data && <p className="st-more">Stundenplan gerade nicht erreichbar</p>}
     </Tile>
   );
 }

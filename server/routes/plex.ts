@@ -12,16 +12,14 @@ import { getDb, nowIso, save } from '../store.ts';
 import { f, json, query } from '../validate.ts';
 import { homeOn } from './home.ts';
 import { bad, manage, notFound } from './util.ts';
+import { userText } from '../errorKind.ts';
 
 /** Enthält der Cover-Schlüssel Plex' Änderungszeit des Bildes, dürfen Geräte es ein Jahr behalten, ohne nachzufragen */
 const coverCache = (key: string) => (isStableKey(key) ? 'private, max-age=31536000, immutable' : 'private, max-age=86400');
 
 const status = (): PlexStatus => ({ connected: !!getDb().plex, url: getDb().plex?.url ?? null });
 /** Fehler von Plex ⇒ 502 mit Text (nie 401: das hieße für die App „Kompass-Anmeldung abgelaufen“) */
-const fail = (c: Context, e: unknown) => {
-  if (!(e instanceof PlexError)) console.warn('[plex]', (e as Error).message);
-  return c.json({ error: e instanceof PlexError ? e.message : 'Plex-Server nicht erreichbar' }, 502);
-};
+const fail = (c: Context, e: unknown) => c.json({ error: userText(e, PlexError, 'Plex') }, 502);
 
 export const plexRoutes = new Hono<Env>()
   .get('/plex', manage, (c) => c.json(status()))
@@ -37,7 +35,7 @@ export const plexRoutes = new Hono<Env>()
     try {
       await findSection(link);
     } catch (e) {
-      return bad(c, e instanceof PlexError ? e.message : 'Plex-Server nicht erreichbar');
+      return bad(c, userText(e, PlexError, 'Plex'));
     }
     resetPlex(getDb().plex?.url === url);
     forgetLists();

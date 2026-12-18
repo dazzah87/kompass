@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import type { Station } from '../../shared/home.ts';
+import { messageOf } from '../errorKind.ts';
 
 export type Heard = { at: string; text: string };
 /** off = nicht eingerichtet · start = läuft, noch nichts gehört · live = hört mit · pause = gestört, neuer Versuch später */
@@ -106,7 +107,7 @@ export function createListener(dir: string, script: string, run: Spawn = (b, a) 
       });
     // „close“ statt „exit“: dann ist auch die letzte Fehlerzeile gelesen
     child.on('close', () => st.child === child && fail(s, st, `beendet${lastErr ? ` (${lastErr})` : ''}`));
-    child.on('error', (e) => st.child === child && fail(s, st, `startet nicht (${e instanceof Error ? e.message : String(e)})`));
+    child.on('error', (e) => st.child === child && fail(s, st, `startet nicht (${messageOf(e)})`));
   }
 
   /** Läufe ohne Nachfrage beenden */

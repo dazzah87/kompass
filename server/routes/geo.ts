@@ -6,11 +6,12 @@ import { geocode, tile } from '../geo.ts';
 import { getDb } from '../store.ts';
 import { f, query } from '../validate.ts';
 import { bad } from './util.ts';
+import { messageOf } from '../errorKind.ts';
 
 /** Karte nicht erreichbar: Grund ins Protokoll (gesperrt von OpenStreetMap? Platte voll?), aber nur bei neuem Grund */
 let lastWhy = '';
 function unreachable(c: Context<Env>, what: string, e: unknown) {
-  const why = `${what}: ${e instanceof Error ? e.message : String(e)}`;
+  const why = `${what}: ${messageOf(e)}`;
   if (why !== lastWhy) console.warn('[karte]', why);
   lastWhy = why;
   return c.json({ error: 'Karte gerade nicht erreichbar' }, 502);

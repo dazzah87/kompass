@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { messageOf } from '../errorKind.ts';
 
 type Child = {
   stdin?: NodeJS.WritableStream | null;
@@ -38,6 +39,8 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
   let nextTry = 0;
   let logged = -LOG_EVERY_MS;
   let seq = 0;
+  /** wann der Prozess zuletzt etwas geantwortet hat (oder gestartet ist) */
+  let heard = 0;
   const waiting = new Map<number, (v: Vec[] | null) => void>();
   const cache = new Map<string, Vec>();
   const inflight = new Map<string, Promise<Vec | null>>();
@@ -53,13 +56,20 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     setTimeout(() => closed || c.kill('SIGKILL'), KILL_MS).unref();
   }
 
+  let loggedAsk = -LOG_EVERY_MS;
+  /** höchstens einmal je Stunde ins Protokoll – getrennt für Störungen und einzelne gescheiterte Aufträge */
+  function note(msg: string, ask = false) {
+    const now = Date.now();
+    if (now - (ask ? loggedAsk : logged) < LOG_EVERY_MS) return;
+    if (ask) loggedAsk = now;
+    else logged = now;
+    console.warn(`[home] Sinn-Vergleich: ${msg}`);
+  }
+
   function fail(why: string) {
     stop();
-    const now = Date.now();
-    nextTry = now + RETRY_MS;
-    if (now - logged < LOG_EVERY_MS) return;
-    logged = now;
-    console.warn(`[home] Sinn-Vergleich: ${why} – neuer Versuch in 10 min, bis dahin Wortabgleich`);
+    nextTry = Date.now() + RETRY_MS;
+    note(`${why} – neuer Versuch in 10 min, bis dahin Wortabgleich`);
   }
 
   function start() {
@@ -67,18 +77,21 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     child = c;
     c.stdin?.on('error', () => {}); // schon beendet: „close“ kümmert sich
     let lastErr = '';
+    heard = Date.now();
     if (c.stderr) createInterface({ input: c.stderr }).on('line', (l) => (lastErr = l.slice(0, 200)));
     if (c.stdout)
       createInterface({ input: c.stdout }).on('line', (line) => {
+        heard = Date.now();
         try {
-          const v = JSON.parse(line) as { id?: unknown; vecs?: unknown };
+          const v = JSON.parse(line) as { id?: unknown; vecs?: unknown; error?: unknown };
+          if (typeof v.error === 'string') note(`Auftrag gescheitert (${v.error.slice(0, 200)}) – dafür Wortabgleich`, true);
           if (typeof v.id === 'number') waiting.get(v.id)?.(Array.isArray(v.vecs) ? (v.vecs as Vec[]) : null);
         } catch {
           /* keine JSON-Zeile (Hinweis einer Bibliothek) – überspringen */
         }
       });
     c.on('close', () => child === c && fail(`beendet${lastErr ? ` (${lastErr})` : ''}`));
-    c.on('error', (e) => child === c && fail(`startet nicht (${e instanceof Error ? e.message : String(e)})`));
+    c.on('error', (e) => child === c && fail(`startet nicht (${messageOf(e)})`));
   }
 
   function ask(texts: string[], now: number): Promise<Vec[] | null> {
@@ -89,7 +102,12 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     used = now;
     const id = ++seq;
     return new Promise((done) => {
-      const timer = setTimeout(() => finish(null), ASK_MS);
+      // hängt der Prozess (läuft, antwortet aber nicht), käme nie wieder etwas ⇒ beenden, Pause, Wortabgleich
+      const timer = setTimeout(() => {
+        finish(null);
+        // nur, wenn der Prozess so lange gar nichts gesagt hat – arbeitet er noch frühere Stapel ab, ist er nicht hängend
+        if (child && Date.now() - heard >= ASK_MS) fail(`antwortet nicht (${ASK_MS / 1000} s)`);
+      }, ASK_MS);
       timer.unref?.();
       function finish(v: Vec[] | null) {
         clearTimeout(timer);

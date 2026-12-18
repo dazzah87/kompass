@@ -8,18 +8,23 @@ import { cookidooHealth, cookidooStatus, resetCookidoo, syncCookidoo } from '../
 import { getDb, nowIso, save } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage } from './util.ts';
+import { userText } from '../errorKind.ts';
 
 /** Fehler ⇒ verständliche Antwort (nie Zugangsdaten oder Text von Vorwerk); nie 401 – das hieße für die App „Kompass-Anmeldung abgelaufen“ */
 const fail = (c: Context, e: unknown) => {
-  const ce = e instanceof CookidooError ? e : new CookidooError('Cookidoo gerade nicht erreichbar');
-  if (!(e instanceof CookidooError)) console.warn('[cookidoo]', (e as Error).message);
-  return c.json({ error: ce.message }, ([400, 409, 429].includes(ce.status) ? ce.status : ce.status === 401 ? 400 : 502) as 400);
+  const status = e instanceof CookidooError ? e.status : 502;
+  return c.json(
+    { error: userText(e, CookidooError, 'Cookidoo') },
+    ([400, 409, 429].includes(status) ? status : status === 401 ? 400 : 502) as 400,
+  );
 };
 
 export const cookidooRoutes = new Hono<Env>()
   .get('/cookidoo', manage, (c) => c.json(cookidooStatus()))
   /** Nur „verbunden/unterbrochen“ für das Schild über der Einkaufsliste – für alle Logins, ohne Konto und Fehlertext */
-  .get('/cookidoo/badge', (c) => c.json({ state: listOn(getDb().settings, 'shopping') ? cookidooBadge(cookidooHealth()) : 'off' as const }))
+  .get('/cookidoo/badge', (c) =>
+    c.json({ state: listOn(getDb().settings, 'shopping') ? cookidooBadge(cookidooHealth()) : ('off' as const) }),
+  )
 
   .post('/cookidoo/connect', manage, json({ email: f.string(), password: f.string() }), async (c) => {
     const { email = '', password = '' } = c.req.valid('json');
@@ -36,7 +41,9 @@ export const cookidooRoutes = new Hono<Env>()
       db.cookidoo = { link: { secret, email: mail, connectedAt: nowIso() }, items: same ? db.cookidoo.items : {} };
       resetCookidoo();
       save('todos');
-    } catch (e) { return fail(c, e); }
+    } catch (e) {
+      return fail(c, e);
+    }
     await syncCookidoo(); // gleich abgleichen: die App zeigt danach Ergebnis oder Fehler
     return c.json(cookidooStatus());
   })

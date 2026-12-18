@@ -9,6 +9,7 @@ import { withIdleTimeout } from '../plex/stream.ts';
 import { forgetLists, warmPlex } from '../plex/warm.ts';
 import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
+import { bugText } from '../errorKind.ts';
 
 const TOKEN = 'abcDEF123-geheim';
 const URL_ = 'http://127.0.0.1:32400';
@@ -285,6 +286,18 @@ describe('API: Plex-Musik', () => {
       status: 502,
       json: { error: 'Plex-Server nicht erreichbar' },
     });
+    // Programmfehler in Kompass (hier: Antwort ohne Kopfzeilen ⇒ TypeError) heißt nicht „Plex nicht erreichbar“
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ status: 200, ok: true })),
+    );
+    expect(await t.call('GET', '/home/plex/browse/album', { cookie: admin })).toMatchObject({
+      status: 502,
+      json: { error: bugText('Plex') },
+    });
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
     const huge = new ReadableStream({
       pull(c) {
         c.enqueue(new Uint8Array(256 * 1024));

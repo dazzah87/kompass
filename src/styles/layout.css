@@ -147,6 +147,10 @@
   .fab { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: var(--z-fab); width: 60px; height: 60px; }
   .hdr { flex-wrap: wrap; gap: var(--space-sm); }
   .hdr-title { font-size: var(--fs-xl); }
+  /* ohne Uhr (steht in der Statusleiste) ist der Titel das Kräftigste; das Datum steht klein daneben statt in eigener Zeile */
+  .hdr-title { min-width: 0; }
+  .hdr-title > h1:not(.clock):not(.bar) { color: var(--text); font-weight: var(--fw-bold); } /* so spezifisch wie die graue Regel oben */
+  .hdr-title .hdr-day { font-size: var(--fs-md); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .hdr-ctrl { margin-top: var(--space-sm); gap: var(--space-sm); }
   .pill { padding: 0 var(--space-md); }
   .ctl { height: 44px; min-width: 44px; padding: 0 var(--space-md); font-size: var(--fs-md); }

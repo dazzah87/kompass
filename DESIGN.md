@@ -43,3 +43,4 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Karte „Heute“** (Dez. 2026): nach einem Tag wieder entfernt.
 - **Emojis je Zeile bei den Nummern** (Dez. 2026): sechsmal dasselbe Symbol untereinander. Ersetzt durch ruhige Strich-Symbole an der Überschrift.
 - **Lokales-Abschnitte als Farbkante, Register, einzelne Tasten, Karte, leise Liste** (16.12.2026): als Vorschau gebaut, gewählt wurde der getönte Kasten je Abschnitt. Ein Farbstreifen nur an einer Seite widerspricht ohnehin den Regeln von impeccable.
+- **Gleichzeitige Termine in der Woche** (18.12.2026): Entwürfe „Sammelkarte schon ab 2 Terminen“ und „nebeneinander nur mit Titel“ gebaut, der Nutzer lässt es wie es ist (nebeneinander mit Uhrzeit, Sammelkarte erst ab 3).

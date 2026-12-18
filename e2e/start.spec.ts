@@ -83,18 +83,18 @@ test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als ein
   await expect(next.locator('.st-time')).toHaveText('14:00in 40 Min');
   await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
   await expect(today.locator('.st-group.next')).toHaveCount(1); // nur eine Uhrzeit ist „als Nächstes“
-  // „Heute“ links, die übrigen Kacheln rechts daneben
+  // „Heute“ links über zwei Spalten, die nächste Kachel rechts daneben; Wetter nur oben in der Kopfzeile
   const chores = page.locator('.st-tile.st-chores');
   const [t, c] = [await today.boundingBox(), await chores.boundingBox()];
   expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x);
-  // leerer Bereich: nur Kopf mit Kurzsatz, unter allen Kacheln mit Inhalt
+  expect(t!.width).toBeGreaterThan(c!.width * 1.8);
+  await expect(page.locator('.st-tile.st-start')).toHaveCount(0);
+  // leerer Bereich: nur Kopf mit Kurzsatz
   const vacation = page.locator('.st-tile.st-vacation');
   await expect(vacation).toHaveClass(/idle/);
   await expect(vacation.locator('.st-line-val')).toHaveText('nichts geplant');
   await expect(vacation.locator('.st-body')).toHaveCount(0);
   await expect(page.locator('.st-tile.st-contacts .st-line-val')).toHaveText('noch keine Nummern');
-  const [v, l] = [await vacation.boundingBox(), await page.locator('.st-tile.st-lists').boundingBox()];
-  expect(v!.y).toBeGreaterThan(l!.y + l!.height - 1);
   await vacation.locator('.st-head').click();
   await expect(page).toHaveURL(/#\/vacation$/);
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');

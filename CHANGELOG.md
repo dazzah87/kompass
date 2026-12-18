@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Startseite nutzt den Platz besser (18.12.):** Am iPad ist „Heute“ zwei Spalten breit; Aufgaben, Listen usw. stehen rechts daneben und rücken unter „Heute“ nach, statt alle rechts untereinander zu stehen (links blieb sonst viel leer). Die Wetter-Kachel entfällt, das Wetter steht wie überall oben in der Kopfzeile.
+
 ## 0.6.0 – 2026-12-18
 
 - **Fehler aus dem Audit vor v0.6 (18.12.):** **Startseite:** Antwortet der Kompass-Rechner beim Neuladen mit einem Fehler, steht in der Kachel „Nicht aktuell · Stand 10:35“ (vorher sah der alte Stand frisch aus, am Wand-iPad konnte so „Heute steht nichts mehr an“ stehen); lädt der Stundenplan nicht, steht das in „Heute“. **Kurz gemeldet:** Hängt der Sinn-Vergleich, wird er nach 60 s beendet und es geht 10 Minuten mit dem Wortabgleich weiter (vorher dauerhaft „sucht …“, ohne Protokollzeile); gescheiterte Aufträge stehen mit Grund im Protokoll. **Plex und Cookidoo:** Ein Fehler in Kompass heißt jetzt „Fehler in Kompass … – steht im Server-Protokoll“ statt „nicht erreichbar“.

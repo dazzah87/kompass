@@ -1,7 +1,7 @@
 // Startseite: alle eingeschalteten Bereiche auf einer Seite, jeder als kleine Kachel mit dem Wichtigsten.
-// iPad mit Kalender: „Heute“ links groß, die übrigen Kacheln rechts untereinander, leere als leise Zeile am Ende.
-// Ohne Kalender (und in der Kompakt-Ansicht) liegen die Kacheln in drei Spalten und rücken in Lücken nach.
-// Die Uhr steht hier größer in der Kopfzeile, das Wetter als eigene Kachel (statt des kleinen Wetters oben).
+// Die Kacheln liegen in drei Spalten und rücken in Lücken nach; am iPad mit Kalender ist „Heute“ zwei Spalten breit,
+// die übrigen füllen die dritte Spalte und den Platz unter „Heute“. Leere Bereiche: eine leise Zeile am Ende.
+// Die Uhr steht hier größer in der Kopfzeile, das Wetter wie überall klein oben.
 import { useLayoutEffect, useRef, type ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
@@ -11,7 +11,6 @@ import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
 import { MusicTile } from './MusicTile';
 import { TodayTile } from './TodayTile';
-import { WeatherTile } from './WeatherTile';
 import '../../styles/start.css';
 
 const TILES: Record<NavFeature, ComponentType> = {
@@ -27,15 +26,11 @@ const ROW = 4; // px je Rasterzeile (start.css: grid-auto-rows)
 const GAP = 16; // Abstand unter jeder Kachel (start.css: --space-lg)
 
 /** Jede Kachel belegt so viele Rasterzeilen, wie sie hoch ist – neu, sobald sich ihre Höhe ändert */
-function useMasonry(key: string, on: boolean) {
+function useMasonry(key: string) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
-    if (!on) {
-      for (const t of box.children) (t as HTMLElement).style.gridRowEnd = '';
-      return;
-    }
     const fit = (el: HTMLElement) => (el.style.gridRowEnd = `span ${rowSpan(el.offsetHeight, GAP, ROW)}`);
     const tiles = [...box.children] as HTMLElement[];
     tiles.forEach(fit);
@@ -44,7 +39,7 @@ function useMasonry(key: string, on: boolean) {
     const ro = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach((e) => fit(e.target as HTMLElement))));
     tiles.forEach((t) => ro.observe(t));
     return () => ro.disconnect();
-  }, [key, on]);
+  }, [key]);
   return ref;
 }
 
@@ -59,23 +54,16 @@ export function StartView() {
     .filter((v) => !(v === 'school' && settings.features.calendar));
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
-  const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${settings.features.weather}|${prefs.start}`, !focus);
-  const rest = (
-    <>
-      {/* iPhone: Wetter steht oben in der Kopfzeile */}
-      {settings.features.weather && !compact && <WeatherTile />}
-      {areas.map((a) => {
-        const T = TILES[a];
-        return <T key={a} />;
-      })}
-    </>
-  );
+  const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>
       <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}${focus ? ' focus' : ''}`} ref={cols}>
         {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} />}
-        {focus ? <div className="st-side">{rest}</div> : rest}
+        {areas.map((a) => {
+          const T = TILES[a];
+          return <T key={a} />;
+        })}
       </div>
     </div>
   );

@@ -96,14 +96,13 @@ test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als ein
   expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x);
   expect(t!.width).toBeGreaterThan(c!.width * 1.8);
   await expect(page.locator('.st-tile.st-start')).toHaveCount(0);
-  // leerer Bereich: nur Kopf mit Kurzsatz
-  const vacation = page.locator('.st-tile.st-vacation');
-  await expect(vacation).toHaveClass(/idle/);
-  await expect(vacation.locator('.st-line-val')).toHaveText('nichts geplant');
-  await expect(vacation.locator('.st-body')).toHaveCount(0);
-  await expect(page.locator('.st-tile.st-contacts .st-line-val')).toHaveText('noch keine Nummern');
-  await vacation.locator('.st-head').click();
-  await expect(page).toHaveURL(/#\/vacation$/);
+  // leerer Bereich: nur Kopf mit Kurzsatz (Lokales ohne Nummern; Vorfreude nicht – je nach Datum stehen dort Schulferien)
+  const contacts = page.locator('.st-tile.st-contacts');
+  await expect(contacts).toHaveClass(/idle/);
+  await expect(contacts.locator('.st-line-val')).toHaveText('noch keine Nummern');
+  await expect(contacts.locator('.st-body')).toHaveCount(0);
+  await contacts.locator('.st-head').click();
+  await expect(page).toHaveURL(/#\/contacts$/);
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
 });
 

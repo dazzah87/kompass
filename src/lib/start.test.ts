@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
-import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, staleText, startsIn, timeGroups } from './start';
+import {
+  awayOnly,
+  rowSpan,
+  openByPerson,
+  openOf,
+  schoolDay,
+  schoolRow,
+  schoolRows,
+  staleText,
+  startsIn,
+  timeGroups,
+  dayRows,
+  nextBusyDay,
+} from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -160,5 +173,33 @@ describe('Startseite: alter Stand', () => {
     expect(staleText({ isError: false, data: [], dataUpdatedAt: at })).toBeNull();
     expect(staleText({ isError: true, data: undefined, error: server })).toBeNull();
     expect(staleText({ isError: true, data: [], error: new TypeError('Failed to fetch'), dataUpdatedAt: at })).toBeNull();
+  });
+});
+
+describe('Startseite: Morgen und der nächste Tag mit Terminen', () => {
+  const day = (d: number, h?: number, m = 0) =>
+    h === undefined ? `2026-12-${String(d).padStart(2, '0')}` : new Date(2026, 11, d, h, m).toISOString();
+  const cal = (id: string, start: string, end: string, allDay = false) =>
+    ({ id, title: id, start, end, allDay, memberIds: [] }) as unknown as CalendarEvent;
+  const tomorrow = new Date(2026, 11, 18);
+  const list = [
+    cal('schwimmen', day(18, 9, 30), day(18, 10, 30)),
+    cal('markt', day(18), day(19), true),
+    cal('geburtstag', day(18, 15), day(18, 17)),
+    cal('heute', day(17, 15), day(17, 16)),
+    cal('zahnarzt', day(22, 8), day(22, 9)),
+  ];
+  it('Ganztägiges zuerst, dann nach Uhrzeit; andere Tage nicht', () => {
+    expect(dayRows(list, tomorrow).map((r) => [r.label, r.e.id])).toEqual([
+      ['ganztags', 'markt'],
+      ['09:30', 'schwimmen'],
+      ['15:00', 'geburtstag'],
+    ]);
+  });
+  it('leerer Tag: der nächste Tag mit Terminen, höchstens eine Woche voraus', () => {
+    expect(dayRows(list, new Date(2026, 11, 19))).toEqual([]);
+    const n = nextBusyDay(list, new Date(2026, 11, 19));
+    expect(n && [n.day.getDate(), n.first.label, n.first.e.id]).toEqual([22, '08:00', 'zahnarzt']);
+    expect(nextBusyDay(list, new Date(2026, 11, 19), 2)).toBeNull();
   });
 });

@@ -85,11 +85,14 @@ test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als ein
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const today = page.locator('.st-tile.st-calendar');
-  // „in 40 Min“ genau einmal, unter der Uhrzeit des nächsten Termins
-  await expect(today.locator('.st-in')).toHaveCount(1);
-  const next = today.locator('.st-group', { has: page.locator('.st-in') });
-  await expect(next.locator('.st-time')).toHaveText('14:00in 40 Min');
+  // „in 40 Min“ genau einmal, als Chip direkt vor dem nächsten Termin
+  await expect(today.locator('.st-in')).toHaveText('in 40 Min');
+  const next = today.locator('.st-in + .st-group');
+  await expect(next.locator('.st-time')).toHaveText('14:00');
   await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
+  // darunter Morgen: das mehrtägige „Ferienlager“ (setup.ts) als ganztags
+  await expect(today.locator('.st-day h3')).toHaveText(/^Morgen · /);
+  await expect(today.locator('.st-mini', { hasText: 'Ferienlager' }).locator('time')).toHaveText('ganztags');
   // „Heute“ links über zwei Spalten, die nächste Kachel rechts daneben; Wetter nur oben in der Kopfzeile
   const chores = page.locator('.st-tile.st-chores');
   const [t, c] = [await today.boundingBox(), await chores.boundingBox()];

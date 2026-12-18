@@ -59,7 +59,7 @@ export function StartView() {
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>
       <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}${focus ? ' focus' : ''}`} ref={cols}>
-        {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} />}
+        {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} ahead={focus} />}
         {areas.map((a) => {
           const T = TILES[a];
           return <T key={a} />;

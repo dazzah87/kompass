@@ -3,7 +3,9 @@ import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
 import { holidaysOn } from '../../shared/holidays';
 import { schoolFreeOn } from '../../shared/schoolFree';
 import { cellKey, cellsFor, planFor } from '../../shared/timetable';
-import { fmt } from './date';
+import { addDays, startOfDay } from 'date-fns';
+import { allDayOn } from './allday';
+import { asBar, fmt } from './date';
 import { nowAndNext } from './nowNext';
 
 type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
@@ -42,6 +44,35 @@ export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { gro
 export function startsIn(start: string, now: Date): string {
   const min = Math.max(1, Math.ceil((new Date(start).getTime() - now.getTime()) / 60_000));
   return min < 60 ? `in ${min} Min` : `in ${Math.round(min / 60)} Std.`;
+}
+
+/** Eine Zeile der kurzen Tagesliste („Morgen“): „ganztags“ oder die Uhrzeit des Beginns */
+export interface DayRow {
+  label: string;
+  e: CalendarEvent;
+}
+
+/** Termine eines Tages als kurze Liste: Ganztägiges zuerst, dann was an diesem Tag beginnt, nach Uhrzeit */
+export function dayRows(events: CalendarEvent[], day: Date): DayRow[] {
+  const from = startOfDay(day).getTime();
+  const to = addDays(startOfDay(day), 1).getTime();
+  const timed = events
+    .filter((e) => !asBar(e) && Date.parse(e.start) >= from && Date.parse(e.start) < to)
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  return [
+    ...allDayOn(events, day).map((e) => ({ label: 'ganztags', e })),
+    ...timed.map((e) => ({ label: fmt(new Date(e.start), 'HH:mm'), e })),
+  ];
+}
+
+/** Erster Tag nach `after` (höchstens `days` Tage weiter), an dem etwas ansteht – mit seiner ersten Zeile */
+export function nextBusyDay(events: CalendarEvent[], after: Date, days = 7): { day: Date; first: DayRow } | null {
+  for (let i = 1; i <= days; i++) {
+    const day = addDays(startOfDay(after), i);
+    const first = dayRows(events, day)[0];
+    if (first) return { day, first };
+  }
+  return null;
 }
 
 /** Kachel „Urlaub“: aus den Vorfreude-Zählern („Mein Tag“) nur Urlaub und Schulferien – keine Geburtstage und Feste */

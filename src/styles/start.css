@@ -33,8 +33,19 @@
 .st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
 /* Pfeil zwischen „Jetzt“ (bzw. oben) und dem nächsten Termin: wie lange es noch dauert; ersetzt die Trennlinie */
-.st-in { display: flex; align-items: center; gap: var(--space-xs); margin: 0; padding-top: var(--space-xs); color: var(--primary); font-size: var(--fs-md); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+/* „in 40 Min“ als Chip auf der Trennlinie vor dem nächsten Termin */
+.st-in { display: flex; align-items: center; gap: var(--space-sm); margin: 0; }
+.st-in::before, .st-in::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
+.st-in span { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--fs-sm); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .st-in + .st-group { padding-top: 0; border-top: 0; }
+/* Morgen (iPad): kurze Liste, Farbe der Person als Streifen; „Als Nächstes“ schlicht grau */
+.st-day { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--line); }
+.st-day h3 { margin: 0 0 var(--space-xs); color: var(--muted); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.st-mini { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-lg); text-align: left; }
+.st-mini time { color: var(--muted); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.st-mini b { min-width: 0; padding-left: var(--space-md); border-left: var(--stripe-l) solid var(--c); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-later { margin: var(--space-xs) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--line-2); color: var(--muted); font-size: var(--fs-md); }
+.st-later b { color: var(--text); font-weight: var(--fw-semibold); }
 /* „Heute“ groß (Blick aus zwei Metern) */
 .focus .st-calendar .st-group { grid-template-columns: 88px minmax(0, 1fr); }
 .focus .st-calendar .st-time { font-size: var(--fs-xl); }
@@ -54,7 +65,7 @@
 .st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
 
 /* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
-@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-xl); } }
+@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-2xl); } }
 
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
 .st-stale { flex: none; color: var(--accent); font-size: var(--fs-sm); font-weight: var(--fw-medium); }

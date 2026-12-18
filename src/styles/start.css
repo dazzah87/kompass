@@ -64,6 +64,7 @@
 @media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } }
 
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
+.st-stale { flex: none; color: var(--accent); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .st-line-val { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .st-tile.short .st-head { min-height: 56px; }
 

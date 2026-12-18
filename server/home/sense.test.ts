@@ -120,4 +120,36 @@ describe('Sinn-Vergleich: Helfer auf dem Server', () => {
     s.sweep(later + 91_000);
     expect(f.kids[1]!.kill).toHaveBeenCalled();
   });
+  it('hängt (läuft, antwortet nicht) ⇒ nach 60 s beendet, gemeldet, 10 min Pause statt dauerhaft „sucht …“', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      const { dir, script } = setup();
+      const f = fake();
+      const s = createSense(dir, script, f.run);
+      const got = s.vectors(['query: x'], Date.now());
+      await vi.advanceTimersByTimeAsync(59_000);
+      expect(f.kids[0]!.kill).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(await got).toEqual([null]);
+      expect(f.kids[0]!.kill).toHaveBeenCalled();
+      expect(warn.mock.calls[0]![0]).toMatch(/Sinn-Vergleich: antwortet nicht \(60 s\).*Wortabgleich/);
+      expect(s.usable(Date.now())).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('Fehlerantwort eines Auftrags ⇒ mit Grund im Protokoll, Prozess läuft weiter', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { dir, script } = setup();
+    const f = fake();
+    const s = createSense(dir, script, f.run);
+    const got = s.vectors(['query: x'], now);
+    await tick();
+    const kid = f.kids[0]!;
+    kid.out.write(`${JSON.stringify({ id: kid.asks[0]!.id, error: 'kaputt' })}\n`);
+    expect(await got).toEqual([null]);
+    expect(warn.mock.calls[0]![0]).toMatch(/Auftrag gescheitert \(kaputt\)/);
+    expect(kid.kill).not.toHaveBeenCalled();
+  });
 });

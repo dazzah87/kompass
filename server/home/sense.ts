@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { messageOf } from '../errorKind.ts';
 
 type Child = {
   stdin?: NodeJS.WritableStream | null;
@@ -53,13 +54,17 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     setTimeout(() => closed || c.kill('SIGKILL'), KILL_MS).unref();
   }
 
-  function fail(why: string) {
-    stop();
+  function note(msg: string) {
     const now = Date.now();
-    nextTry = now + RETRY_MS;
     if (now - logged < LOG_EVERY_MS) return;
     logged = now;
-    console.warn(`[home] Sinn-Vergleich: ${why} – neuer Versuch in 10 min, bis dahin Wortabgleich`);
+    console.warn(`[home] Sinn-Vergleich: ${msg}`);
+  }
+
+  function fail(why: string) {
+    stop();
+    nextTry = Date.now() + RETRY_MS;
+    note(`${why} – neuer Versuch in 10 min, bis dahin Wortabgleich`);
   }
 
   function start() {
@@ -71,14 +76,15 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     if (c.stdout)
       createInterface({ input: c.stdout }).on('line', (line) => {
         try {
-          const v = JSON.parse(line) as { id?: unknown; vecs?: unknown };
+          const v = JSON.parse(line) as { id?: unknown; vecs?: unknown; error?: unknown };
+          if (typeof v.error === 'string') note(`Auftrag gescheitert (${v.error.slice(0, 200)}) – dafür Wortabgleich`);
           if (typeof v.id === 'number') waiting.get(v.id)?.(Array.isArray(v.vecs) ? (v.vecs as Vec[]) : null);
         } catch {
           /* keine JSON-Zeile (Hinweis einer Bibliothek) – überspringen */
         }
       });
     c.on('close', () => child === c && fail(`beendet${lastErr ? ` (${lastErr})` : ''}`));
-    c.on('error', (e) => child === c && fail(`startet nicht (${e instanceof Error ? e.message : String(e)})`));
+    c.on('error', (e) => child === c && fail(`startet nicht (${messageOf(e)})`));
   }
 
   function ask(texts: string[], now: number): Promise<Vec[] | null> {
@@ -89,7 +95,11 @@ export function createSense(dir: string, script: string, run: Spawn = (b, a) => 
     used = now;
     const id = ++seq;
     return new Promise((done) => {
-      const timer = setTimeout(() => finish(null), ASK_MS);
+      // hängt der Prozess (läuft, antwortet aber nicht), käme nie wieder etwas ⇒ beenden, Pause, Wortabgleich
+      const timer = setTimeout(() => {
+        finish(null);
+        if (child) fail(`antwortet nicht (${ASK_MS / 1000} s)`);
+      }, ASK_MS);
       timer.unref?.();
       function finish(v: Vec[] | null) {
         clearTimeout(timer);

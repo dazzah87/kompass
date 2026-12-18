@@ -5,13 +5,13 @@ import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../ctx';
 import type { NavItem } from '../nav';
+import { staleText, type TileQuery } from '../../lib/start';
 
 /** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat) */
 /** q: Abfrage der Kachel – solange sie nichts hat, „Lädt …“ bzw. „nicht erreichbar“ statt eines leeren Inhalts
  *  (sonst stünde am Wand-iPad „Alles erledigt“, obwohl nur das Laden scheiterte) */
-type Q = { data?: unknown; isError: boolean };
 /** idle: Kurzsatz, wenn der Bereich gerade nichts hat („nichts geplant“) – erst, wenn geladen ist */
-export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; idle?: string; q?: Q; children: ReactNode }) {
+export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; idle?: string; q?: TileQuery; children: ReactNode }) {
   const { item, plain, q } = props;
   const waiting = q !== undefined && q.data === undefined;
   const idle = waiting ? undefined : props.idle;
@@ -19,11 +19,13 @@ export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; 
   const children = waiting ? <Calm>{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</Calm> : props.children;
   const { go, prefs } = useApp();
   const Icon = item.icon;
+  const stale = q ? staleText(q) : null;
   const short = idle !== undefined || (prefs.start === 'compact' && line !== undefined);
   const head = (
     <>
       <Icon size={20} aria-hidden />
       <h2>{item.label}</h2>
+      {stale && <span className="st-stale">{stale}</span>}
       {short && <span className="st-line-val">{line}</span>}
       {!plain && <ChevronRight size={20} className="st-go" aria-hidden />}
     </>

@@ -144,3 +144,24 @@ test('Leerlauf: mit „Zurück zu Startseite“ landet das Gerät nach der Warte
   await expect(page).toHaveURL(/#\/start$/);
   await adminApi('/settings', { display: { idleMinutes: 5, idleTarget: 'calendar' } }, 'PUT');
 });
+
+test('Rechner antwortet mit Fehler ⇒ Kachel zeigt „Nicht aktuell · Stand …“ statt still den alten Stand', async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const today = page.locator('.st-tile', { has: page.locator('h2', { hasText: 'Heute' }) });
+  await expect(today.locator('.st-ev').first()).toBeVisible();
+  await expect(page.locator('.st-stale')).toHaveCount(0);
+  // ab jetzt scheitert das Neuladen der Termine am Server; eine Änderung vom Handy stößt es an (Live-Abgleich)
+  await page.route('**/api/events?**', (r) => r.fulfill({ status: 500, json: { error: 'kaputt' } }));
+  const s = new Date();
+  s.setHours(15, 10, 0, 0);
+  await adminApi('/events', {
+    title: 'Neu',
+    start: s.toISOString(),
+    end: new Date(+s + 30 * 60_000).toISOString(),
+    allDay: false,
+    memberIds: ['m-2'],
+  });
+  await expect(today.locator('.st-stale')).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/, { timeout: 15_000 });
+  await expect(today.locator('.st-ev').first()).toBeVisible(); // alter Stand bleibt zu sehen
+});

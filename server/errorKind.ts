@@ -3,6 +3,9 @@
 import type { ErrorKind } from '../shared/types.ts';
 import { isNetworkError, SyncError } from './sync/adapter.ts';
 
+/** Meldung eines Fehlers, auch wenn etwas anderes als ein Error geworfen wurde */
+export const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 export function errorKind(e: unknown): ErrorKind {
   if (e instanceof SyncError && e.reconnect) return 'reconnect';
   if (isNetworkError(e)) return 'network';
@@ -11,3 +14,12 @@ export function errorKind(e: unknown): ErrorKind {
   if (status === 404) return 'notFound';
   return 'other';
 }
+
+/** Text für den Nutzer: bekannte Fehler eines Anbieters (`known`) mit ihrem Text; alles andere ist ein Programmfehler in
+ *  Kompass ⇒ ins Protokoll und als solcher benannt – nie „nicht erreichbar“, sonst sucht man den Fehler beim Anbieter */
+export function userText(e: unknown, known: abstract new (...args: never[]) => Error, area: string): string {
+  if (e instanceof known) return e.message;
+  console.warn(`[${area.toLowerCase()}]`, messageOf(e));
+  return bugText(area);
+}
+export const bugText = (area: string) => `Fehler in Kompass bei ${area} – steht im Server-Protokoll`;

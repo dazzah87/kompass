@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
-import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, startsIn, timeGroups } from './start';
+import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, staleText, startsIn, timeGroups } from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -146,5 +146,19 @@ describe('Startseite: bis zum nächsten Termin', () => {
   it('angebrochene Minute zählt mit, nie „in 0 Min“', () => {
     expect(startsIn(new Date(+now + 30_000).toISOString(), now)).toBe('in 1 Min');
     expect(startsIn(now.toISOString(), now)).toBe('in 1 Min');
+  });
+});
+
+describe('Startseite: alter Stand', () => {
+  const at = new Date(2026, 11, 17, 10, 35).getTime();
+  const server = { status: 500 };
+  it('Rechner antwortet mit Fehler, alter Stand da ⇒ „Nicht aktuell · Stand 10:35“', () => {
+    expect(staleText({ isError: true, data: [], error: server, dataUpdatedAt: at })).toBe('Nicht aktuell · Stand 10:35');
+    expect(staleText({ isError: true, data: [], error: server })).toBe('Nicht aktuell');
+  });
+  it('kein Fehler, nichts geladen oder Rechner ganz weg (Offline-Leiste) ⇒ nichts', () => {
+    expect(staleText({ isError: false, data: [], dataUpdatedAt: at })).toBeNull();
+    expect(staleText({ isError: true, data: undefined, error: server })).toBeNull();
+    expect(staleText({ isError: true, data: [], error: new TypeError('Failed to fetch'), dataUpdatedAt: at })).toBeNull();
   });
 });

@@ -5,6 +5,7 @@
 import { appendFile, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { today as localToday } from '../config.ts';
+import { messageOf } from '../errorKind.ts';
 
 const KEEP_DAYS = 7;
 const LOG_EVERY_MS = 3_600_000;
@@ -34,7 +35,7 @@ export function createMitschrift(dir: string) {
     const now = Date.now();
     if (now - logged < LOG_EVERY_MS) return;
     logged = now;
-    console.warn(`[home] Mitschrift: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[home] Mitschrift: ${messageOf(e)}`);
   };
 
   /** alte Tage löschen (einmal je Tag) */

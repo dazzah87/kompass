@@ -33,8 +33,7 @@
 .st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
 /* Pfeil zwischen „Jetzt“ (bzw. oben) und dem nächsten Termin: wie lange es noch dauert; ersetzt die Trennlinie */
-.st-in { display: flex; align-items: center; gap: var(--space-xs); margin: 0; padding-top: var(--space-xs); color: var(--primary); font-size: var(--fs-md); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-.st-in + .st-group { padding-top: 0; border-top: 0; }
+.st-in { display: block; margin-top: var(--space-hair); color: var(--primary); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
 /* „Heute“ groß (Blick aus zwei Metern) */
 .focus .st-calendar .st-group { grid-template-columns: 88px minmax(0, 1fr); }
 .focus .st-calendar .st-time { font-size: var(--fs-xl); }

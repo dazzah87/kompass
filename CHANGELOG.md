@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Startseite: „in 40 Min“ wieder unter der Uhrzeit (18.12.):** statt des Pfeils vor dem nächsten Termin, ohne Rahmen.
 - **Startseite nutzt den Platz besser (18.12.):** Am iPad ist „Heute“ zwei Spalten breit; Aufgaben, Listen usw. stehen rechts daneben und rücken unter „Heute“ nach, statt alle rechts untereinander zu stehen (links blieb sonst viel leer). Die Wetter-Kachel entfällt, das Wetter steht wie überall oben in der Kopfzeile. Das Datum steht neben der großen Uhr statt darunter. Der nächste Termin hat keinen Rahmen mehr; stattdessen steht davor ein Pfeil mit „in 40 Min“.
 - **iPhone: untere Leiste gleichmäßig (18.12.):** Der Kompass bei „Start“ ist so groß wie die anderen Symbole; „Start“ steht damit auf derselben Linie wie „Kalender“, „Aufgaben“ usw., und alle Punkte sind gleich hoch.
 

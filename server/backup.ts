@@ -1,5 +1,16 @@
 // Automatische Sicherungen von data/db.json (taeglich, 14 Tage) und Wiederherstellung bei defekter Datei.
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync } from 'node:fs';
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { today } from './config.ts';
 
@@ -19,14 +30,18 @@ export function dailyBackup(dataDir: string, dbFile: string, now = new Date()): 
   copySafely(dbFile, file);
   // Die Sicherung steht – scheitert nur das Aufräumen alter Kopien, ist das keine „Sicherung klappt nicht“-Meldung wert
   for (const old of listBackups(dataDir, now).slice(KEEP_BACKUPS)) {
-    try { unlinkSync(join(dir, old)); } catch (e) { console.warn(`[backup] alte Sicherung ${old} ließ sich nicht löschen: ${(e as Error).message}`); }
+    try {
+      unlinkSync(join(dir, old));
+    } catch (e) {
+      console.warn(`[backup] alte Sicherung ${old} ließ sich nicht löschen: ${(e as Error).message}`);
+    }
   }
   pruneOneTimeCopies(dataDir, now);
   return file;
 }
 
 /** Einmalige Kopien (vor Updates, vor dem Zurückspielen) bleiben ONE_TIME_DAYS Tage, die neuesten ONE_TIME_KEEP je Art immer.
- *  Ältere stammen teils von vor der Verschlüsselung und enthalten Kalenderzugänge im Klartext. */
+ *  Ältere stammen teils von vor der Verschlüsselung und enthalten Kalenderzugänge und -Links im Klartext. */
 export const ONE_TIME_DAYS = 60;
 export const ONE_TIME_KEEP = 3;
 const ONE_TIME = [/^vor-update-v\d+-(\d{13})\.json$/, /^vor-wiederherstellung-(\d{13})(?:\.json|-fotos)$/];
@@ -39,9 +54,20 @@ const OLD_KEY = /^secret\.key\.vor-wiederherstellung-(\d{13})$/;
 export function pruneOneTimeCopies(dataDir: string, now = new Date()): string[] {
   const gone: string[] = [];
   const remove = (base: string, n: string) => {
-    try { rmSync(join(base, n), { recursive: true, force: true }); gone.push(n); } catch (e) { console.warn(`[backup] alte Kopie ${n} ließ sich nicht löschen: ${(e as Error).message}`); }
+    try {
+      rmSync(join(base, n), { recursive: true, force: true });
+      gone.push(n);
+    } catch (e) {
+      console.warn(`[backup] alte Kopie ${n} ließ sich nicht löschen: ${(e as Error).message}`);
+    }
   };
-  const list = (d: string) => { try { return existsSync(d) ? readdirSync(d) : []; } catch { return []; } };
+  const list = (d: string) => {
+    try {
+      return existsSync(d) ? readdirSync(d) : [];
+    } catch {
+      return [];
+    }
+  };
   const old = (names: string[], re: RegExp) => {
     const stamps = [...new Set(names.map((n) => re.exec(n)?.[1]).filter((s): s is string => !!s))].sort().reverse();
     const drop = new Set(stamps.slice(ONE_TIME_KEEP).filter((s) => +now - Number(s) > ONE_TIME_DAYS * 86400_000));
@@ -50,7 +76,11 @@ export function pruneOneTimeCopies(dataDir: string, now = new Date()): string[] 
   const dir = backupDir(dataDir);
   const names = list(dir);
   const droppedRestores = new Set<string>();
-  for (const re of ONE_TIME) for (const n of old(names, re)) { remove(dir, n); if (re === ONE_TIME[1]) droppedRestores.add(re.exec(n)![1]!); }
+  for (const re of ONE_TIME)
+    for (const n of old(names, re)) {
+      remove(dir, n);
+      if (re === ONE_TIME[1]) droppedRestores.add(re.exec(n)![1]!);
+    }
   // Schlüssel gehen mit ihrer Wiederherstellung – oder für sich nach derselben Regel, wenn es keine Kopie daneben gibt
   const keys = list(dataDir);
   const oldKeys = new Set(old(keys, OLD_KEY));
@@ -65,14 +95,20 @@ export function backupBeforeMigration(dataDir: string, dbFile: string, fromVersi
   const dir = backupDir(dataDir);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = join(dir, `vor-update-v${fromVersion}-${Date.now()}.json`);
-  const same = readdirSync(dir).find((f) => f.startsWith(`vor-update-v${fromVersion}-`) && f.endsWith('.json') && sameContent(join(dir, f), dbFile));
+  const same = readdirSync(dir).find(
+    (f) => f.startsWith(`vor-update-v${fromVersion}-`) && f.endsWith('.json') && sameContent(join(dir, f), dbFile),
+  );
   if (same) renameSync(join(dir, same), file);
   else copySafely(dbFile, file);
   return file;
 }
 
 function sameContent(a: string, b: string): boolean {
-  try { return statSync(a).size === statSync(b).size && readFileSync(a).equals(readFileSync(b)); } catch { return false; }
+  try {
+    return statSync(a).size === statSync(b).size && readFileSync(a).equals(readFileSync(b));
+  } catch {
+    return false;
+  }
 }
 
 /** Erst vollständig in eine Zwischendatei, dann umbenennen: bricht das Kopieren ab (Platte voll),
@@ -84,7 +120,11 @@ function copySafely(from: string, to: string) {
     chmodSync(tmp, 0o600); // enthaelt Passwort-Hashes
     renameSync(tmp, to);
   } catch (e) {
-    try { rmSync(tmp, { force: true }); } catch { /* Grund steht schon in e */ } // halbe Kopie belegt sonst Platz
+    try {
+      rmSync(tmp, { force: true });
+    } catch {
+      /* Grund steht schon in e */
+    } // halbe Kopie belegt sonst Platz
     throw e;
   }
 }
@@ -103,14 +143,21 @@ export function newestFirst(names: string[], now = new Date()): string[] {
 export function listBackups(dataDir: string, now = new Date()): string[] {
   const dir = backupDir(dataDir);
   if (!existsSync(dir)) return [];
-  return newestFirst(readdirSync(dir).filter((f) => NAME.test(f)), now);
+  return newestFirst(
+    readdirSync(dir).filter((f) => NAME.test(f)),
+    now,
+  );
 }
 
 /** Zeitpunkt der neuesten täglichen Sicherung (Änderungszeit der Datei) – oder null, wenn es noch keine gibt */
 export function latestBackupAt(dataDir: string): string | null {
   const f = listBackups(dataDir)[0];
   if (!f) return null;
-  try { return statSync(join(backupDir(dataDir), f)).mtime.toISOString(); } catch { return null; }
+  try {
+    return statSync(join(backupDir(dataDir), f)).mtime.toISOString();
+  } catch {
+    return null;
+  }
 }
 
 /** Neueste lesbare Sicherung (fuer eine defekte db.json) – oder null */
@@ -121,7 +168,9 @@ export function latestReadableBackup(dataDir: string, usable: (data: unknown) =>
       const data: unknown = JSON.parse(readFileSync(file, 'utf8'));
       usable(data); // wirft, wenn Kompass mit dieser Sicherung nicht starten könnte (z. B. Umwandlung scheitert)
       return { file, data };
-    } catch (e) { console.warn(`[backup] Sicherung ${f} übersprungen: ${(e as Error).message}`); }
+    } catch (e) {
+      console.warn(`[backup] Sicherung ${f} übersprungen: ${(e as Error).message}`);
+    }
   }
   return null;
 }

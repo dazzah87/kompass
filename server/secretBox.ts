@@ -1,4 +1,5 @@
-// Zugangsdaten verbundener Kalender (Tokens, App-Passwörter) verschlüsselt in db.json und den täglichen Sicherungen.
+// Zugangsdaten verbundener Kalender (Tokens, App-Passwörter) verschlüsselt in db.json und den täglichen Sicherungen –
+// ebenso Kalender-Links (server/calendarSeal.ts), Plex und Cookidoo.
 // Schlüssel: data/secret.key (zufällig, nur für den Besitzer lesbar). Er liegt NICHT in data/backups – eine kopierte
 // db.json oder Tagessicherung allein verrät also keine Zugänge. Die Sicherung am zweiten Ort (selbst verschlüsselt)
 // nimmt ihn mit, damit verbundene Konten nach dem Zurückspielen weiter funktionieren.
@@ -28,7 +29,10 @@ export function secretKey(dataDir: string): Buffer {
   const file = join(dataDir, KEY_FILE);
   let key = existsSync(file) ? parseKey(readFileSync(file, 'utf8')) : null;
   if (!key) {
-    if (existsSync(file)) throw new Error(`${file} ist beschädigt – Kompass startet nicht, damit die Zugänge verbundener Kalender nicht verloren gehen. Datei aus einer Sicherung am zweiten Ort zurückholen oder löschen (dann Konten neu verbinden).`);
+    if (existsSync(file))
+      throw new Error(
+        `${file} ist beschädigt – Kompass startet nicht, damit die Zugänge verbundener Kalender nicht verloren gehen. Datei aus einer Sicherung am zweiten Ort zurückholen oder löschen (dann Konten neu verbinden und Kalender-Links neu eintragen).`,
+      );
     key = randomBytes(32);
     writeAtomic(file, key.toString('base64'));
   }
@@ -54,11 +58,22 @@ export function writeKey(dataDir: string, text: string) {
  *  meldete der Probelauf „geklappt“, und das echte Zurückspielen bräche ab). Gibt zurück, wie viele verschlüsselte
  *  Kalender-Zugänge er NICHT öffnet – die müssten danach neu verbunden werden (kein Abbruch: Konten, die schon vorher
  *  „neu verbinden“ meldeten, sollen das Zurückspielen nicht verhindern). */
-export function checkBackupKey(text: string, db: { accounts?: unknown }): number {
+export function checkBackupKey(text: string, db: { accounts?: unknown; calendars?: unknown }): number {
   const key = parseKey(text);
   if (!key) throw new Error('Schlüssel in der Sicherung ist ungültig');
-  const sealed = Array.isArray(db.accounts) ? (db.accounts as { secret?: unknown }[]).map((a) => a.secret).filter((s): s is string => typeof s === 'string' && s.startsWith(PREFIX)) : [];
-  return sealed.filter((s) => { try { open(s, key); return false; } catch { return true; } }).length;
+  const list = (v: unknown, field: string) => (Array.isArray(v) ? (v as Record<string, unknown>[]).map((x) => x?.[field]) : []);
+  // Konten (Zugangsdaten) und Kalender-Links (server/calendarSeal.ts)
+  const sealed = [...list(db.accounts, 'secret'), ...list(db.calendars, 'url')].filter(
+    (s): s is string => typeof s === 'string' && s.startsWith(PREFIX),
+  );
+  return sealed.filter((s) => {
+    try {
+      open(s, key);
+      return false;
+    } catch {
+      return true;
+    }
+  }).length;
 }
 
 const open = (stored: string, key: Buffer): Secret => {
@@ -77,13 +92,18 @@ export function seal(secret: Secret, key: Buffer): string {
 
 /** Entschlüsseln. Alter Klartext bleibt, wie er ist. Passt der Schlüssel nicht (Sicherung von einem anderen Rechner),
  *  ist das Konto ohne Zugang: es meldet „neu verbinden“, statt Kompass am Start zu hindern. */
-export function unseal(stored: unknown, key: Buffer): Secret {
+export function unseal(
+  stored: unknown,
+  key: Buffer,
+  what = 'Zugangsdaten eines Kontos nicht lesbar',
+  fix = 'bitte das Konto neu verbinden',
+): Secret {
   if (typeof stored !== 'string') return (stored ?? {}) as Secret;
   try {
     if (!stored.startsWith(PREFIX)) throw new Error('unbekanntes Format');
     return open(stored, key);
   } catch (e) {
-    console.warn(`[sync] Zugangsdaten eines Kontos nicht lesbar (${(e as Error).message}) – bitte das Konto neu verbinden`);
+    console.warn(`[sync] ${what} (${(e as Error).message}) – ${fix}`);
     return {};
   }
 }
@@ -101,8 +121,13 @@ export function unsealSecret(stored: unknown, key: Buffer): Secret {
 /** So steht ein Konto in db.json: Zugangsdaten als verschlüsselter Text */
 export type SealedAccount = Omit<SyncAccountPrivate, 'secret'> & { secret: string };
 /** db.json-Text mit verschlüsselten Zugangsdaten (das Objekt im Speicher bleibt unverändert) */
-export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(db: T, key: Buffer): Omit<T, 'accounts'> & { accounts: SealedAccount[] } =>
-  ({ ...db, accounts: db.accounts.map((a) => ({ ...a, secret: sealSecret(a.secret, key) })) });
+export const sealAccounts = <T extends { accounts: SyncAccountPrivate[] }>(
+  db: T,
+  key: Buffer,
+): Omit<T, 'accounts'> & { accounts: SealedAccount[] } => ({
+  ...db,
+  accounts: db.accounts.map((a) => ({ ...a, secret: sealSecret(a.secret, key) })),
+});
 
 /** Nach dem Laden: Zugangsdaten wieder im Klartext im Speicher */
 export function unsealAccounts(db: { accounts?: unknown }, key: Buffer) {

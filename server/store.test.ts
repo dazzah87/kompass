@@ -64,6 +64,18 @@ describe('migrate', () => {
   });
 });
 
+describe('migrate v66 -> v67', () => {
+  it('Kalender-Links bleiben unverändert (verschlüsselt wird beim Speichern, server/calendarSeal.ts)', () => {
+    const db = migrate({
+      ...seed(),
+      version: 66,
+      calendars: [{ id: 'o', provider: 'ics', url: 'https://example.org/k.ics', name: 'K', memberIds: [], enabled: true }],
+    });
+    expect(db.version).toBe(67);
+    expect(db.calendars[0]!.url).toBe('https://example.org/k.ics');
+  });
+});
+
 describe('migrate v3 -> v4', () => {
   it('macht aus memberId eine Liste und ergänzt Serienfelder', () => {
     const db = migrate({

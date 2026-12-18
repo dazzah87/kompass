@@ -18,4 +18,10 @@ describe('Fehlertext für den Nutzer', () => {
     expect(userText('kaputt', AreaError, 'Cookidoo')).toBe(bugText('Cookidoo'));
     expect(warn).toHaveBeenLastCalledWith('[cookidoo]', 'kaputt');
   });
+  it('Netz weg oder Zeitüberschreitung ⇒ „nicht erreichbar“, kein Programmfehler und nichts im Protokoll', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(userText(new TypeError('fetch failed'), AreaError, 'Cookidoo')).toBe('Cookidoo gerade nicht erreichbar');
+    expect(userText(new DOMException('zu lange', 'TimeoutError'), AreaError, 'Cookidoo')).toBe('Cookidoo gerade nicht erreichbar');
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

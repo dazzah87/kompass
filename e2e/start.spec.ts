@@ -85,7 +85,7 @@ test('Zeilen springen direkt: To-Do zur Liste, Person zu ihrer Spalte', async ({
   await expect(page.locator('[data-focus="who-m-3"]')).toHaveClass(/focus-flash/);
 });
 
-test('iPhone: Wetter nur als eine Zeile; Musik bietet den zuletzt gehörten Sender an', async ({ page }) => {
+test('iPhone: Wetter oben in der Kopfzeile statt als Kachel; Musik bietet den zuletzt gehörten Sender an', async ({ page }) => {
   await adminApi('/settings', { features: { home: true, weather: true } }, 'PUT');
   const daily = { time: ['2026-12-17', '2026-12-18'], weather_code: [3, 3], temperature_2m_max: [5.2, 6], temperature_2m_min: [-1.1, 2] };
   await page.route('https://api.open-meteo.com/**', (r) =>
@@ -99,9 +99,8 @@ test('iPhone: Wetter nur als eine Zeile; Musik bietet den zuletzt gehörten Send
   await page.addInitScript(() => localStorage.setItem('pk.lastStation', 'info'));
   await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
-  const wx = page.locator('.st-tile.st-start');
-  await expect(wx.locator('.st-line-val')).toHaveText('3° Bedeckt · 5° / -1°');
-  await expect(wx.locator('.st-body')).toHaveCount(0);
+  await expect(page.locator('.hdr .wx-chip')).toBeVisible();
+  await expect(page.locator('.st-tile.st-start')).toHaveCount(0);
   const music = page.locator('.st-tile.st-home');
   await expect(music).toContainText('Zuletzt gehört');
   await expect(music.getByRole('button', { name: 'rbb24 Inforadio abspielen' })).toBeEnabled();

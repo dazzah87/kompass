@@ -75,7 +75,8 @@ export function Header({ online }: { online: boolean }) {
         {view !== 'settings' && !oneRow && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         {/* Startseite: Wetter als eigene Kachel */}
-        {view !== 'start' && <WeatherChip />}
+        {/* Startseite am iPad: Wetter als Kachel statt hier; am iPhone bleibt es oben wie überall */}
+        {(view !== 'start' || compact) && <WeatherChip />}
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">
           <Search size={24} />
         </button>

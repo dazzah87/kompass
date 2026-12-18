@@ -59,7 +59,8 @@ export function StartView() {
     <div className={`start scroll${compact ? ' compact' : ''}`}>
       <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}`} ref={cols}>
         {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} />}
-        {settings.features.weather && <WeatherTile />}
+        {/* iPhone: Wetter steht oben in der Kopfzeile */}
+        {settings.features.weather && !compact && <WeatherTile />}
         {areas.map((a) => {
           const T = TILES[a];
           return <T key={a} />;

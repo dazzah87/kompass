@@ -107,3 +107,8 @@ a.btn { text-decoration: none; }
 .routine-row { gap: var(--space-sm); flex-wrap: wrap; }
 .routine-row > .field { min-width: 8em; margin: 0; }
 .routine-row .inline-input { min-height: 44px; width: 7em; } /* „ab“ und „bis“ gleich breit, Name füllt den Rest */
+
+/* Kurz markiert nach dem Sprung von der Startseite (src/lib/focus.ts) */
+.focus-flash { animation: focus-flash calc(var(--dur-slow) * 4) var(--ease); }
+@keyframes focus-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .focus-flash { animation: none; box-shadow: 0 0 0 3px var(--primary); } }

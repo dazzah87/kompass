@@ -21,7 +21,7 @@ import { useHashView, viewFromHash } from './hooks/route';
 import { showToast, useDayChange, useIdle, useSyncReturn } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
-import { homeCal, viewOff } from './lib/home';
+import { homeCal, homeView, viewOff } from './lib/home';
 import { mayCreate } from './lib/pinGate';
 import { Ctx, type AppCtx, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
@@ -81,10 +81,11 @@ export function Shell({ me }: { me: User }) {
     (keepView: boolean) => {
       overlays.closeAll();
       setFilter([]);
-      go('calendar');
+      // Leerlauf: Startseite oder Kalender (Einstellung); Logo/„zurück“: Kalender, solange er an ist
+      go(keepView ? homeView(s?.features, 'calendar') : homeView(s?.features, s?.display.idleTarget));
       setCalState((c) => homeCal(c, new Date(), keepView));
     },
-    [go, overlays, setCalState],
+    [go, overlays, setCalState, s?.features, s?.display.idleTarget],
   );
   const goHome = useCallback(() => home(true), [home]);
   const backHome = useCallback(() => {
@@ -100,8 +101,8 @@ export function Shell({ me }: { me: User }) {
   // Bereich abgeschaltet (Funktionen): alte Links/Lesezeichen (#/school, #/vacation …) landen im Kalender
   const off = viewOff(view, s?.features);
   useEffect(() => {
-    if (off) go('calendar');
-  }, [off, go]);
+    if (off) go(homeView(s?.features, 'calendar'));
+  }, [off, go, s?.features]);
   // Bereich geöffnet ⇒ zählt als benutzt (vier Wochen ohne ⇒ ausgeblendet); Fehler egal, morgen wird erneut gemeldet
   useEffect(() => {
     const f = usageToReport(view, dayKey(new Date()), localStorage);

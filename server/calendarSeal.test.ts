@@ -27,7 +27,7 @@ describe('Kalender-Links verschlüsselt', () => {
     const dir = tmp();
     initStore(dir);
     const raw = JSON.parse(readFileSync(join(dir, 'db.json'), 'utf8'));
-    raw.version = 66;
+    raw.version = 67;
     raw.calendars = [cal(LINK)];
     writeFileSync(join(dir, 'db.json'), JSON.stringify(raw));
     initStore(dir);

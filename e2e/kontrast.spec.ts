@@ -87,7 +87,7 @@ for (const theme of ['light', 'dark']) {
       await setTheme(page, theme);
       expect(await weakText(page), `${view}`).toEqual([]);
     }
-    for (const hash of ['chores', 'settings']) {
+    for (const hash of ['start', 'chores', 'settings']) {
       await page.evaluate((h) => {
         location.hash = `#/${h}`;
       }, hash);

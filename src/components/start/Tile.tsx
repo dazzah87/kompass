@@ -1,0 +1,43 @@
+// Rahmen einer Kachel der Startseite: Kopf mit Symbol und Name (antippen öffnet den Bereich), darunter der Inhalt.
+// Kompakte Startseite (Gerät: Anzeige → Startseite): nur der Kopf mit `line` als Kurzfassung, ohne Inhalt.
+import type { ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { useApp } from '../../ctx';
+import type { NavItem } from '../nav';
+
+/** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat) */
+/** q: Abfrage der Kachel – solange sie nichts hat, „Lädt …“ bzw. „nicht erreichbar“ statt eines leeren Inhalts
+ *  (sonst stünde am Wand-iPad „Alles erledigt“, obwohl nur das Laden scheiterte) */
+type Q = { data?: unknown; isError: boolean };
+export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; q?: Q; children: ReactNode }) {
+  const { item, plain, q } = props;
+  const waiting = q !== undefined && q.data === undefined;
+  const line = waiting ? '…' : props.line;
+  const children = waiting ? <Calm>{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</Calm> : props.children;
+  const { go, prefs } = useApp();
+  const Icon = item.icon;
+  const short = prefs.start === 'compact' && line !== undefined;
+  const head = (
+    <>
+      <Icon size={20} aria-hidden />
+      <h2>{item.label}</h2>
+      {short && <span className="st-line-val">{line}</span>}
+      {!plain && <ChevronRight size={20} className="st-go" aria-hidden />}
+    </>
+  );
+  return (
+    <section className={`st-tile st-${item.v}${short ? ' short' : ''}`} aria-label={item.label}>
+      {plain ? (
+        <div className="st-head">{head}</div>
+      ) : (
+        <button type="button" className="st-head" onClick={() => go(item.v)}>
+          {head}
+        </button>
+      )}
+      {!short && <div className="st-body">{children}</div>}
+    </section>
+  );
+}
+
+/** Leiser Satz, wenn eine Kachel nichts zu zeigen hat */
+export const Calm = ({ children }: { children: ReactNode }) => <p className="st-calm">{children}</p>;

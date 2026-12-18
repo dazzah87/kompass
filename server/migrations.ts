@@ -220,10 +220,13 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   },
   // „Wer fährt, wer holt ab?“: db.eventRides (unten leer angelegt). Die höhere Version schützt den Rückweg.
   65: versionOnly,
+  // Kalender abschaltbar (settings.features.calendar, an) und Leerlauf-Ziel (settings.display.idleTarget, Kalender):
+  // normalizeSettings füllt beides. Die höhere Version schützt den Rückweg.
+  66: versionOnly,
   // Kalender-Links verschlüsselt (calendars[].url als Text „v1:…“, server/calendarSeal.ts – beim Laden und Speichern,
   // nicht hier). Nichts umzustellen – die höhere Version hält die Datei von älteren Versionen fern (sie riefen den
   // verschlüsselten Text als Link ab, alle Kalender-Links meldeten einen Fehler).
-  66: versionOnly,
+  67: versionOnly,
 };
 
 export function migrate(raw: Old): Db {

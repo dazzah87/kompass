@@ -1,5 +1,5 @@
 // Reihenfolge der Bereiche in der Leiste (Einstellungen → Funktionen, für die ganze Familie).
-// Der Kalender gehört nicht dazu: er ist immer an und steht immer ganz oben.
+// Der Kalender gehört nicht dazu: er steht immer direkt unter der Startseite (abschaltbar über features.calendar).
 
 /** Sortierbare Bereiche, in der Standard-Reihenfolge (erst Geplantes, dann Erledigen, dann Einschaltbares) */
 export const NAV_FEATURES = ['school', 'chores', 'lists', 'vacation', 'contacts', 'home'] as const;

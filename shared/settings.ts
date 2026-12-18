@@ -61,6 +61,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   const d = obj(p.display);
   next.display = {
     idleMinutes: or(int(d.idleMinutes, 0, 120), cur.display.idleMinutes),
+    idleTarget: or(pick(d.idleTarget, ['start', 'calendar'] as const), cur.display.idleTarget ?? DEFAULT_SETTINGS.display.idleTarget),
     showSeconds: or(bool(d.showSeconds), cur.display.showSeconds),
     quiet: {
       from: or(int(obj(d.quiet).from, 0, 23), cur.display.quiet?.from ?? DEFAULT_SETTINGS.display.quiet.from),
@@ -92,6 +93,7 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
   };
   const pf = obj(p.features);
   next.features = {
+    calendar: or(bool(pf.calendar), cur.features.calendar ?? DEFAULT_SETTINGS.features.calendar),
     weather: or(bool(pf.weather), cur.features.weather ?? DEFAULT_SETTINGS.features.weather),
     vacation: or(bool(pf.vacation), cur.features.vacation ?? DEFAULT_SETTINGS.features.vacation),
     shopping: or(bool(pf.shopping), cur.features.shopping ?? DEFAULT_SETTINGS.features.shopping),

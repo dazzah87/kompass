@@ -12,6 +12,8 @@ export interface DevicePrefs {
   quiet: 'auto' | 'on' | 'off';
   /** Woche und 2 Wochen beginnen am Montag oder heute (Wand-iPad: die nächsten sieben Tage) */
   weekFrom: 'monday' | 'today';
+  /** Startseite: normal = Kacheln mit Inhalt, kompakt = je Bereich eine Zeile (nur „Heute“ und Musik behalten Inhalt) */
+  start: 'normal' | 'compact';
 }
 
 export const DEFAULT_PREFS: DevicePrefs = {
@@ -21,6 +23,7 @@ export const DEFAULT_PREFS: DevicePrefs = {
   awake: true,
   quiet: 'auto',
   weekFrom: 'monday',
+  start: 'normal',
 };
 /** Hoehe einer Stunde im Zeitraster (px). Normal = frueheres „Kompakt“; Kompakt passt einen ganzen Tag auf das iPad. */
 export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 36, normal: 46, large: 74 };
@@ -33,6 +36,7 @@ export function loadPrefs(): DevicePrefs {
     if (typeof p.awake !== 'boolean') p.awake = DEFAULT_PREFS.awake;
     if (!['auto', 'on', 'off'].includes(p.quiet)) p.quiet = DEFAULT_PREFS.quiet;
     if (p.weekFrom !== 'today') p.weekFrom = 'monday';
+    if (p.start !== 'compact') p.start = 'normal';
     if (!['family', 'auto', 'light', 'dark'].includes(p.theme)) p.theme = DEFAULT_PREFS.theme; // Holz gibt es nicht mehr
     return p;
   } catch {

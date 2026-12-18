@@ -1,4 +1,4 @@
-// Welche Bereiche gerade an sind (Einstellungen → Allgemein → Funktionen). Der Kalender ist immer an.
+// Welche Bereiche gerade an sind (Einstellungen → Allgemein → Funktionen). Auch der Kalender lässt sich abschalten (features.calendar).
 // Aufgaben und Listen lassen sich abschalten: ihre Einträge bleiben gespeichert, sind aber unsichtbar und erinnern nicht.
 import type { Settings } from './settings-types.ts';
 import type { TodoList } from './todo-types.ts';

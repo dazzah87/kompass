@@ -61,6 +61,18 @@ export function DisplaySettings() {
           </SetRow>
         )}
       </Card>
+      <Card title="Startseite">
+        <SetRow title="Darstellung" hint="Normal: Kacheln mit Inhalt · Kompakt: je Bereich eine Zeile, „Heute“ kürzer">
+          <Seg
+            value={prefs.start}
+            onChange={(start) => setPrefs({ start })}
+            options={[
+              ['normal', 'Normal'],
+              ['compact', 'Kompakt'],
+            ]}
+          />
+        </SetRow>
+      </Card>
       <Card title="Kalender">
         <SetRow title="Startansicht" hint={`„Familie“ = ${VIEW_LABEL[settings.calendar.defaultView]}`}>
           <Seg

@@ -13,11 +13,14 @@ import { listOn } from '../../shared/features';
 
 const LIST_ICON = { chores: CircleCheckBig, todo: ClipboardList, shopping: ShoppingBasket } as const;
 
-/** Was sich durchsuchen lässt – Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Funktionen) */
-function searchable(chores: boolean, lists: boolean) {
-  const parts = ['Termine', ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
-  const last = parts.pop()!;
-  return { placeholder: `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …`, todoHead: chores && lists ? 'Aufgaben & Listen' : chores ? 'Aufgaben' : 'Listen' };
+/** Was sich durchsuchen lässt – Termine, Aufgaben und Listen nur, wenn sie an sind (Einstellungen → Funktionen) */
+function searchable(calendar: boolean, chores: boolean, lists: boolean) {
+  const parts = [...(calendar ? ['Termine'] : []), ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
+  const last = parts.pop();
+  return {
+    placeholder: last ? `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …` : 'Suchen …',
+    todoHead: chores && lists ? 'Aufgaben & Listen' : chores ? 'Aufgaben' : 'Listen',
+  };
 }
 
 /** Suche ueber Termine (ein halbes Jahr zurueck, ein Jahr voraus), Aufgaben und Listen */
@@ -26,34 +29,73 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const ref = useDialog(onClose);
   const [input, setInput] = useState('');
   const [q, setQ] = useState('');
-  useEffect(() => { const t = setTimeout(() => setQ(input.trim()), 250); return () => clearTimeout(t); }, [input]);
+  useEffect(() => {
+    const t = setTimeout(() => setQ(input.trim()), 250);
+    return () => clearTimeout(t);
+  }, [input]);
   const res = useQuery({ queryKey: ['search', q], queryFn: () => api.search(q), enabled: q.length >= 2, staleTime: 10_000 });
 
-  const showEvent = (e: CalendarEvent) => { onClose(); go('calendar'); setCal({ anchor: parseISO(e.start) }); openEvent(e); };
-  const showTodo = (t: Todo) => { onClose(); go(t.list === 'chores' ? 'chores' : 'lists'); };
+  const showEvent = (e: CalendarEvent) => {
+    onClose();
+    go('calendar');
+    setCal({ anchor: parseISO(e.start) });
+    openEvent(e);
+  };
+  const showTodo = (t: Todo) => {
+    onClose();
+    go(t.list === 'chores' ? 'chores' : 'lists');
+  };
   const d = res.data;
   const todos = (d?.todos ?? []).filter((t) => listOn(settings, t.list));
-  const empty = d && d.events.length + todos.length === 0;
-  const { placeholder, todoHead } = searchable(settings.features.chores, settings.features.lists);
+  const events = settings.features.calendar ? (d?.events ?? []) : []; // Kalender aus: keine Termine
+  const empty = d && events.length + todos.length === 0;
+  const { placeholder, todoHead } = searchable(settings.features.calendar, settings.features.chores, settings.features.lists);
 
   return createPortal(
-    <dialog ref={ref} className="modal-bg" aria-label="Suche" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+    <dialog
+      ref={ref}
+      className="modal-bg"
+      aria-label="Suche"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="modal search-modal">
         <div className="search-box">
           <Search size={24} color="var(--muted)" />
-          <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} enterKeyHint="search" aria-label="Suchbegriff" />
-          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen"><X size={20} /></button>
+          <input
+            autoFocus
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={placeholder}
+            enterKeyHint="search"
+            aria-label="Suchbegriff"
+          />
+          <button className="btn ghost icon close-btn" onClick={onClose} aria-label="Schließen">
+            <X size={20} />
+          </button>
         </div>
         <div className="results">
           {q.length < 2 && <p className="hint u-center">Mindestens 2 Buchstaben eingeben</p>}
           {res.isFetching && !d && <p className="hint u-center">Suche …</p>}
           {empty && <p className="hint u-center">Nichts gefunden für „{q}“</p>}
-          {res.isError && q.length >= 2 && <p className="note err" role="alert">Suche klappt gerade nicht – Kompass-Rechner nicht erreichbar?</p>}
-          {!!d?.events.length && <div className="sep">Termine</div>}
-          {d?.events.map((e) => (
+          {res.isError && q.length >= 2 && (
+            <p className="note err" role="alert">
+              Suche klappt gerade nicht – Kompass-Rechner nicht erreichbar?
+            </p>
+          )}
+          {!!events.length && <div className="sep">Termine</div>}
+          {events.map((e) => (
             <button key={e.id} className="res" onClick={() => showEvent(e)}>
               <span className="dot" style={cssVars({ '--c': eventColor(members, e) })} />
-              <div className="grow"><b>{e.title}</b><span className="hint">{multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEE, d. MMM yyyy')} · ${timeRange(e)}`}{e.location ? ` · ${e.location}` : ''}</span></div>
+              <div className="grow">
+                <b>{e.title}</b>
+                <span className="hint">
+                  {multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEE, d. MMM yyyy')} · ${timeRange(e)}`}
+                  {e.location ? ` · ${e.location}` : ''}
+                </span>
+              </div>
             </button>
           ))}
           {!!todos.length && <div className="sep">{todoHead}</div>}
@@ -62,8 +104,13 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             return (
               <button key={t.id} className="res" onClick={() => showTodo(t)}>
                 <Icon size={24} color="var(--muted)" />
-                <div className="grow"><b style={t.done ? { textDecoration: 'line-through' } : undefined}>{t.title}</b>
-                  <span className="hint">{{ chores: 'Aufgabe', todo: 'To-Do', shopping: 'Einkauf' }[t.list]}{t.done ? ' · erledigt' : ''}</span></div>
+                <div className="grow">
+                  <b style={t.done ? { textDecoration: 'line-through' } : undefined}>{t.title}</b>
+                  <span className="hint">
+                    {{ chores: 'Aufgabe', todo: 'To-Do', shopping: 'Einkauf' }[t.list]}
+                    {t.done ? ' · erledigt' : ''}
+                  </span>
+                </div>
               </button>
             );
           })}

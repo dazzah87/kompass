@@ -3,7 +3,15 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
-import { fullscreenSupported, isAwake, isFullscreen, isStandalone, subscribeAwake, toggleFullscreen, wakeSupported } from '../../lib/system';
+import {
+  fullscreenSupported,
+  isAwake,
+  isFullscreen,
+  isStandalone,
+  subscribeAwake,
+  toggleFullscreen,
+  wakeSupported,
+} from '../../lib/system';
 import { Switch } from '../ui';
 import { AlbumSettings } from './AlbumSettings';
 import { Card, HourRange, HourSelect, NumberInput, Seg, SetRow } from './common';
@@ -15,7 +23,10 @@ function useFullscreen(): [boolean, () => void] {
     const f = () => setOn(isFullscreen());
     document.addEventListener('fullscreenchange', f);
     document.addEventListener('webkitfullscreenchange', f);
-    return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); };
+    return () => {
+      document.removeEventListener('fullscreenchange', f);
+      document.removeEventListener('webkitfullscreenchange', f);
+    };
   }, []);
   return [on, () => void toggleFullscreen()];
 }
@@ -27,27 +38,62 @@ export function ScreenSettings() {
   const awake = useSyncExternalStore(subscribeAwake, isAwake);
   const q = s.display.quiet;
   const ev = s.display.evening ?? DEFAULT_SETTINGS.display.evening; // gemerkter Stand von vor dem Update
-  const awakeHint = !prefs.awake ? 'Aus – das Gerät sperrt sich wie gewohnt'
-    : !wakeSupported() ? 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'
-    : awake ? 'An – der Bildschirm bleibt hell' : 'Wird beim nächsten Tippen aktiv';
+  const awakeHint = !prefs.awake
+    ? 'Aus – das Gerät sperrt sich wie gewohnt'
+    : !wakeSupported()
+      ? 'Braucht https:// – sonst am iPad: Anzeige & Helligkeit → Automatische Sperre → Nie'
+      : awake
+        ? 'An – der Bildschirm bleibt hell'
+        : 'Wird beim nächsten Tippen aktiv';
   return (
     <>
-      <Card title="Nachts" hint="Abendmodus: Bild gedimmt und warm. Ruhemodus: große, gedimmte Uhr und der nächste Termin, auf Wunsch zuerst Familienfotos.">
-        <SetRow title="Abend- und Ruhemodus" hint={`${ev.on ? `Abends ab ${ev.from} Uhr · ` : ''}Ruhe ${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}>
-          <Seg value={prefs.quiet} onChange={(quiet) => setPrefs({ quiet })} options={[['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]} />
+      <Card
+        title="Nachts"
+        hint="Abendmodus: Bild gedimmt und warm. Ruhemodus: große, gedimmte Uhr und der nächste Termin, auf Wunsch zuerst Familienfotos."
+      >
+        <SetRow
+          title="Abend- und Ruhemodus"
+          hint={`${ev.on ? `Abends ab ${ev.from} Uhr · ` : ''}Ruhe ${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}
+        >
+          <Seg
+            value={prefs.quiet}
+            onChange={(quiet) => setPrefs({ quiet })}
+            options={[
+              ['auto', 'Auto'],
+              ['on', 'An'],
+              ['off', 'Aus'],
+            ]}
+          />
         </SetRow>
         {canManage && (
           <SetRow title="Abendmodus" family hint={`Gedimmt bis ${q.to} Uhr morgens`}>
             <span className="hour-range">
-              {ev.on && <>ab <HourSelect value={ev.from} min={0} max={23} label="Abendmodus ab" onChange={(v) => save.mutate({ display: { evening: { ...ev, from: v } } })} /> Uhr</>}
+              {ev.on && (
+                <>
+                  ab{' '}
+                  <HourSelect
+                    value={ev.from}
+                    min={0}
+                    max={23}
+                    label="Abendmodus ab"
+                    onChange={(v) => save.mutate({ display: { evening: { ...ev, from: v } } })}
+                  />{' '}
+                  Uhr
+                </>
+              )}
               <Switch on={ev.on} onChange={(on) => save.mutate({ display: { evening: { ...ev, on } } })} label="Abendmodus" />
             </span>
           </SetRow>
         )}
         {canManage && (
           <SetRow title="Ruhezeit" family>
-            <HourRange label="Ruhemodus" from={q.from} to={q.to}
-              onFrom={(v) => save.mutate({ display: { quiet: { ...q, from: v } } })} onTo={(v) => save.mutate({ display: { quiet: { ...q, to: v } } })} />
+            <HourRange
+              label="Ruhemodus"
+              from={q.from}
+              to={q.to}
+              onFrom={(v) => save.mutate({ display: { quiet: { ...q, from: v } } })}
+              onTo={(v) => save.mutate({ display: { quiet: { ...q, to: v } } })}
+            />
           </SetRow>
         )}
         {canManage && <AlbumSettings />}
@@ -57,17 +103,45 @@ export function ScreenSettings() {
           <Switch on={prefs.awake} onChange={(awake) => setPrefs({ awake })} label="Bildschirm wachhalten" />
         </SetRow>
         {fullscreenSupported() && !isStandalone() && (
-          <SetRow title="Vollbild" hint="Ohne Browser-Leisten"><Switch on={fs} onChange={toggleFs} label="Vollbild" /></SetRow>
-        )}
-        {canManage && (
-          <SetRow title="Uhr mit Sekunden" family><Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" /></SetRow>
-        )}
-        {canManage && (
-          <SetRow title="Zurück zur Startansicht" family hint="Minuten ohne Berührung, danach „Kalender, heute“ (0 = nie)">
-            <NumberInput value={s.display.idleMinutes} min={0} max={120} label="Minuten" onChange={(v) => save.mutate({ display: { idleMinutes: v } })} />
+          <SetRow title="Vollbild" hint="Ohne Browser-Leisten">
+            <Switch on={fs} onChange={toggleFs} label="Vollbild" />
           </SetRow>
         )}
-        <p className="hint u-mb-0">Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.</p>
+        {canManage && (
+          <SetRow title="Uhr mit Sekunden" family>
+            <Switch on={s.display.showSeconds} onChange={(v) => save.mutate({ display: { showSeconds: v } })} label="Uhr mit Sekunden" />
+          </SetRow>
+        )}
+        {canManage && (
+          <SetRow
+            title="Zurück zur Startansicht"
+            family
+            hint="Minuten ohne Berührung, danach zur Startseite oder zu „Kalender, heute“ (0 = nie)"
+          >
+            <NumberInput
+              value={s.display.idleMinutes}
+              min={0}
+              max={120}
+              label="Minuten"
+              onChange={(v) => save.mutate({ display: { idleMinutes: v } })}
+            />
+          </SetRow>
+        )}
+        {canManage && s.display.idleMinutes > 0 && s.features.calendar && (
+          <SetRow title="Zurück zu" family hint="Wohin es nach den Minuten ohne Berührung geht">
+            <Seg
+              value={s.display.idleTarget}
+              onChange={(idleTarget) => save.mutate({ display: { idleTarget } })}
+              options={[
+                ['start', 'Startseite'],
+                ['calendar', 'Kalender'],
+              ]}
+            />
+          </SetRow>
+        )}
+        <p className="hint u-mb-0">
+          Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.
+        </p>
       </Card>
     </>
   );

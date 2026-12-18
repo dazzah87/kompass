@@ -63,7 +63,7 @@ export function Shell({ me }: { me: User }) {
 
   // Startansicht: Geraet > Familie (Standard: Woche Mo–So)
   const s = settings.data;
-  const startView: CalView = prefs.view !== 'family' ? prefs.view : (s?.calendar.defaultView ?? 'week');
+  const startView: CalView = s?.calendar.defaultView ?? 'week';
   const { nav: cal, setCal, setCalState } = useCalNav(view, startView, prefs.weekFrom === 'today');
 
   // zuletzt gesehene Ansicht außer Einstellungen: dorthin führt das Zahnrad zurück
@@ -73,7 +73,7 @@ export function Shell({ me }: { me: User }) {
   }, [view]);
 
   // Design: Geraet > Familie; "Auto" nach Uhrzeit
-  useApplyTheme(s ? effectiveTheme(s.theme, prefs.theme, hourNow.getHours(), s.autoDark) : null, s?.familyColor ?? '');
+  useApplyTheme(s ? effectiveTheme(s.theme, hourNow.getHours(), s.autoDark) : null, s?.familyColor ?? '');
 
   // Startansicht: Kalender, heute, Familien-Ansicht. Logo behält die gewählte Kalenderansicht,
   // Wand-Display nach X Min. ohne Berührung zurück zur eingestellten Startansicht (src/lib/home.ts)

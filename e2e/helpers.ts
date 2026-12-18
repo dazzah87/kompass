@@ -208,3 +208,11 @@ export async function expectWheelScrolls(page: Page, target: Locator, dy = 400) 
   await page.mouse.wheel(0, dy);
   await expect.poll(top).toBeGreaterThan(before);
 }
+
+/** Design für diesen Test festlegen, ohne die gemeinsamen Einstellungen zu ändern (Design gilt für alle Geräte) */
+export const forceTheme = (page: Page, theme: 'light' | 'dark') =>
+  page.route('**/api/settings', async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+    const s = (await (await r.fetch()).json()) as Record<string, unknown>;
+    await r.fulfill({ json: { ...s, theme } });
+  });

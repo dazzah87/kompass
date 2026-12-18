@@ -1,5 +1,5 @@
 // Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
-import { test, expect, erweitert, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, erweitert, auth, adminApi, forceTheme, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
 
@@ -306,7 +306,8 @@ test.describe('App', () => {
     const evening = new Date();
     evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });
-    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on', theme: 'light' })));
+    await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
+    await forceTheme(page, 'light');
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const dim = page.getByTestId('evening');

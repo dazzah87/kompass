@@ -1,4 +1,3 @@
-import { Users } from 'lucide-react';
 import type { ThemeName } from '../../../shared/types';
 import { CAL_VIEWS } from '../../../shared/settings';
 import { useApp } from '../../ctx';
@@ -13,44 +12,32 @@ const THEMES: { id: ThemeName; label: string; bg: string }[] = [
   { id: 'dark', label: 'Dunkel', bg: 'linear-gradient(90deg,#17414a 24%,#13232a 24%)' },
   { id: 'auto', label: 'Auto', bg: 'linear-gradient(135deg,#fbfcfb 50%,#13232a 50%)' },
 ];
-const THEME_BG = Object.fromEntries(THEMES.map((t) => [t.id, t.bg])) as Record<ThemeName, string>;
-const THEME_LABEL = Object.fromEntries(THEMES.map((t) => [t.id, t.label])) as Record<ThemeName, string>;
 
-/** Reiter „Anzeige“: nach Thema geordnet (Design, Kalender, Nachts, Bildschirm). In jeder Karte zuerst, was
- *  dieses Geraet betrifft; darunter fuer Eltern die Vorgabe der Familie (Schild „Alle Geraete“). „Familie“ am
- *  Geraet heisst: die Vorgabe der Familie uebernehmen. */
+/** Reiter „Anzeige“: nach Thema geordnet (Design, Startseite, Kalender, Nachts, Bildschirm). Design und Startansicht gelten für
+ *  alle Geräte (eine Einstellung, kein „dieses Gerät / Familie“ mehr – Wunsch des Nutzers, 18.12.2026); Größe und
+ *  Wochenbeginn bleiben je Gerät. */
 export function DisplaySettings() {
   const { settings, prefs, setPrefs, canManage } = useApp();
   const save = useSaveSettings();
-  const usesAuto = settings.theme === 'auto' || prefs.theme === 'auto';
-  const tiles: { id: 'family' | ThemeName; label: string; bg: string }[] = [
-    { id: 'family', label: 'Familie', bg: THEME_BG[settings.theme] },
-    ...THEMES,
-  ];
   return (
     <>
-      <Card title="Design" hint={`Für dieses Gerät. „Familie“ übernimmt das Design der Familie (${THEME_LABEL[settings.theme]}).`}>
-        <div className="tiles themes" role="radiogroup" aria-label="Design auf diesem Gerät">
-          {tiles.map((t) => (
+      <Card title="Design" hint="Gilt für alle Geräte. „Auto“: nachts dunkel, tagsüber hell.">
+        <div className="tiles themes" role="radiogroup" aria-label="Design">
+          {THEMES.map((t) => (
             <button
               key={t.id}
               role="radio"
-              aria-checked={prefs.theme === t.id}
-              className={`tile press${prefs.theme === t.id ? ' on' : ''}`}
-              onClick={() => setPrefs({ theme: t.id })}
+              aria-checked={settings.theme === t.id}
+              className={`tile press${settings.theme === t.id ? ' on' : ''}`}
+              onClick={() => save.mutate({ theme: t.id })}
             >
-              <i style={{ background: t.bg }}>{t.id === 'family' && <Users size={20} aria-hidden />}</i>
+              <i style={{ background: t.bg }} />
               {t.label}
             </button>
           ))}
         </div>
-        {canManage && (
-          <SetRow title="Design der Familie" family hint="Für alle Geräte, die „Familie“ gewählt haben">
-            <Seg value={settings.theme} onChange={(theme) => save.mutate({ theme })} options={THEMES.map((t) => [t.id, t.label])} />
-          </SetRow>
-        )}
-        {canManage && usesAuto && (
-          <SetRow title="Auto: dunkel" family hint="Nachts dunkel, tagsüber hell">
+        {canManage && settings.theme === 'auto' && (
+          <SetRow title="Auto: dunkel" hint="Nachts dunkel, tagsüber hell">
             <HourRange
               label="Dunkel"
               from={settings.autoDark.from}
@@ -74,21 +61,8 @@ export function DisplaySettings() {
         </SetRow>
       </Card>
       <Card title="Kalender">
-        <SetRow title="Startansicht" hint={`„Familie“ = ${VIEW_LABEL[settings.calendar.defaultView]}`}>
-          <Seg
-            value={prefs.view}
-            onChange={(view) => setPrefs({ view })}
-            options={[
-              ['family', 'Familie'],
-              ['day', 'Tag'],
-              ['week', 'Woche'],
-              ['2week', '2 Wochen'],
-              ['month', 'Monat'],
-            ]}
-          />
-        </SetRow>
         {canManage && (
-          <SetRow title="Startansicht der Familie" family hint="Für alle Geräte, die „Familie“ gewählt haben">
+          <SetRow title="Startansicht" family>
             <Seg
               value={settings.calendar.defaultView}
               onChange={(v) => save.mutate({ calendar: { defaultView: v } })}

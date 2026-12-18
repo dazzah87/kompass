@@ -1,6 +1,6 @@
 // Lokales (Wichtige Nummern) als Liste mit Details: Notfall als Reiter „Im Notfall“ mit Nummer, sonst „bis … offen“ + Pfeil, Details rechts (iPhone im Fenster);
 // Eltern pflegen direkt unter „Nummern“ (Sprechzeiten je Tag, Webseite, Kategorie; Strich-Symbole automatisch statt Emojis), kein Anruf-Knopf; Wand-iPad nur lesen.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, trackFetches, fetchCount } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, trackFetches, fetchCount, forceTheme } from './helpers.ts';
 
 freshData();
 
@@ -453,7 +453,7 @@ test.describe('Lokales (Nummern)', () => {
       await page.evaluate(() => document.querySelector('.contacts')!.scrollTo(0, 0));
       await page.screenshot({ path: 'test-results/nummern-kategorien-iphone.png' });
       // Dunkel: Kategorie-Symbole bleiben erkennbar (hellere Tinte auf getönter Kachel)
-      await page.evaluate(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+      await forceTheme(page, 'dark'); // Design gilt für alle Geräte – nur hier im Test umgestellt
       await page.setViewportSize(IPAD);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

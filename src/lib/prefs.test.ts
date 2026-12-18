@@ -3,13 +3,13 @@ import { DEFAULT_PREFS, effectiveTheme, loadPrefs, storePrefs, HOUR_PX } from '.
 
 describe('effectiveTheme', () => {
   const dark = { from: 20, to: 7 };
-  it('Gerät schlägt Familie, Auto richtet sich nach der Uhrzeit (auch über Mitternacht)', () => {
-    expect(effectiveTheme('light', 'family', 12, dark)).toBe('light');
-    expect(effectiveTheme('light', 'dark', 12, dark)).toBe('dark');
-    expect(effectiveTheme('auto', 'family', 12, dark)).toBe('light');
-    expect(effectiveTheme('auto', 'family', 21, dark)).toBe('dark');
-    expect(effectiveTheme('auto', 'family', 3, dark)).toBe('dark');
-    expect(effectiveTheme('light', 'auto', 14, { from: 13, to: 15 })).toBe('dark');
+  it('Hell und Dunkel fest, Auto richtet sich nach der Uhrzeit (auch über Mitternacht)', () => {
+    expect(effectiveTheme('light', 21, dark)).toBe('light');
+    expect(effectiveTheme('dark', 12, dark)).toBe('dark');
+    expect(effectiveTheme('auto', 12, dark)).toBe('light');
+    expect(effectiveTheme('auto', 21, dark)).toBe('dark');
+    expect(effectiveTheme('auto', 3, dark)).toBe('dark');
+    expect(effectiveTheme('auto', 14, { from: 13, to: 15 })).toBe('dark');
   });
 });
 
@@ -24,16 +24,13 @@ describe('Geräte-Einstellungen', () => {
   });
   it('lädt Standardwerte, speichert und verträgt kaputte Daten', () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
-    storePrefs({ ...DEFAULT_PREFS, theme: 'dark' });
-    expect(loadPrefs().theme).toBe('dark');
-    store.set('pk.prefs', JSON.stringify({ view: 'agenda' }));
-    expect(loadPrefs().view).toBe('family'); // entfernte Ansicht
+    // Design und Startansicht je Gerät gibt es nicht mehr (gelten für alle Geräte): alte Werte fallen weg
+    store.set('pk.prefs', JSON.stringify({ theme: 'dark', view: 'month', density: 'large' }));
+    expect(loadPrefs()).toEqual({ ...DEFAULT_PREFS, density: 'large' });
     store.set('pk.prefs', JSON.stringify({ start: 'riesig' }));
     expect(loadPrefs().start).toBe('normal'); // unbekannte Darstellung der Startseite
     store.set('pk.prefs', JSON.stringify({ start: 'compact' }));
     expect(loadPrefs().start).toBe('compact');
-    store.set('pk.prefs', JSON.stringify({ theme: 'wood' }));
-    expect(loadPrefs().theme).toBe('family'); // Holz gibt es nicht mehr ⇒ Design der Familie
     store.set('pk.prefs', JSON.stringify({ awake: 'ja' }));
     expect(loadPrefs().awake).toBe(true); // Unsinn -> Standard (an)
     storePrefs({ ...DEFAULT_PREFS, awake: false });

@@ -27,6 +27,24 @@ test.describe('App', () => {
     }
   });
 
+  test('iPhone: Kopfzeile ohne Uhr, Datum neben dem Titel', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    for (const seite of ['chores', 'lists']) {
+      await page.goto(`/#/${seite}`);
+      const titel = page.locator('.hdr-title h1');
+      const datum = page.locator('.hdr-title .hdr-date');
+      await expect(datum).toBeVisible();
+      await expect(page.locator('.hdr-title .clock')).toHaveCount(0); // die Uhr steht in der Statusleiste
+      const t = (await titel.boundingBox())!;
+      const d = (await datum.boundingBox())!;
+      expect(d.x, seite).toBeGreaterThan(t.x + t.width); // rechts daneben …
+      expect(d.y, seite).toBeLessThan(t.y + t.height); // … in derselben Zeile
+      expect(d.x + d.width, seite).toBeLessThanOrEqual(IPHONE.width); // nie über den Rand
+    }
+    await page.goto('/#/settings');
+    await expect(page.locator('.hdr-date')).toHaveCount(0);
+  });
+
   test('Logo behält die gewählte Kalenderansicht', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');

@@ -123,4 +123,29 @@ test.describe('Feinschliff', () => {
     expect(btn.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
     expect(Math.abs(btn.x - text.x)).toBeLessThanOrEqual(2);
   });
+  test(
+    'iPhone-Leiste: alle Punkte gleich hoch, Beschriftungen auf einer Linie, Symbole gleich verteilt',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize(IPHONE);
+      await page.goto('/#/lists');
+      const btns = page.locator('.side .nav-btn:visible');
+      await expect(btns).toHaveCount(5);
+      const boxes = await btns.evaluateAll((els) =>
+        els.map((b) => {
+          const r = b.getBoundingClientRect();
+          const i = b.querySelector('svg')!.getBoundingClientRect();
+          const l = b.querySelector('.nav-label')!.getBoundingClientRect();
+          return { h: r.height, w: r.width, icon: i.height, iconMid: i.left + i.width / 2, label: l.top };
+        }),
+      );
+      const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+      expect(spread(boxes.map((b) => b.h))).toBeLessThanOrEqual(0.5);
+      expect(spread(boxes.map((b) => b.w))).toBeLessThanOrEqual(0.5);
+      expect(spread(boxes.map((b) => b.icon))).toBeLessThanOrEqual(0.5); // Kompass „Start“ nicht größer als die anderen
+      expect(spread(boxes.map((b) => b.label))).toBeLessThanOrEqual(0.5);
+      const gaps = boxes.slice(1).map((b, i) => b.iconMid - boxes[i]!.iconMid);
+      expect(spread(gaps)).toBeLessThanOrEqual(1);
+    },
+  );
 });

@@ -65,7 +65,7 @@
 .st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
 
 /* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
-@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-xl); } }
+@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-2xl); } }
 
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
 .st-stale { flex: none; color: var(--accent); font-size: var(--fs-sm); font-weight: var(--fw-medium); }

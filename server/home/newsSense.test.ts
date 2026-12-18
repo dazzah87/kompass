@@ -11,8 +11,8 @@ const vecs = async (texts: string[]) =>
   texts.map((t) => (t.startsWith('query:') ? [1, 0] : t.includes('Indien') ? [0.95, 0.31] : [0.5, 0.87]));
 
 describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
-  it('beste Meldung mit Vorsprung; schon vergebene, doppelte und über 48 h alte fallen vorher weg', async () => {
-    const got = await bySense('Freihandelszone mit Indien', [wetter, pakt, { ...pakt, source: 'rbb24' }], new Set(), now, vecs);
+  it('beste Meldung mit Vorsprung; doppelte und über 48 h alte fallen vorher weg, schon gezeigte bleiben im Vergleich', async () => {
+    const got = await bySense('Freihandelszone mit Indien', [wetter, pakt, { ...pakt, source: 'rbb24' }], [], now, vecs);
     expect(got).toMatchObject({ hit: pakt, best: { title: pakt.title } });
     expect(got !== 'wait' && got?.top).toEqual([
       { title: pakt.title, score: 0.95 },
@@ -21,16 +21,30 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
     const asked: string[][] = [];
     const spy = async (t: string[]) => (asked.push(t), vecs(t));
     const old = e('EU und Indien: Gespräche', '2026-12-10T12:00:00Z');
-    expect(await bySense('Indien', [pakt, old, wetter], new Set(['euundindieneinigensichaufhandelspakt']), now, spy)).toMatchObject({
-      hit: null,
-    });
-    expect(asked[0]).toEqual(['query: Indien', 'passage: Wetter: Wolken und Regen']);
+    expect(await bySense('Indien', [old, wetter], [pakt], now, spy)).toMatchObject({ hit: null, best: { title: pakt.title } });
+    expect(asked[0]).toEqual(['query: Indien', 'passage: Wetter: Wolken und Regen', `passage: ${pakt.title}`]);
+  });
+  it('dieselbe Geschichte schon gezeigt (andere Meldung) ⇒ kein Treffer; Wetterbericht nie', async () => {
+    const pakt2 = e('Handelspakt mit Indien unterzeichnet');
+    const zoll = e('Zölle auf Stahl steigen');
+    const v = (t: string) => {
+      if (t.startsWith('query:')) return t.includes('Regen') ? [0, 0, 1] : [1, 0, 0];
+      if (t.includes('unterzeichnet')) return [0.97, 0.24, 0];
+      if (t.includes('Indien')) return [0.95, 0.31, 0];
+      if (t.includes('Wetter')) return [0, 0.2, 0.98];
+      return [0.2, 0.98, 0];
+    };
+    const vs = async (texts: string[]) => texts.map(v);
+    expect(await bySense('Indien', [pakt2, zoll], [], now, vs)).toMatchObject({ hit: pakt2 });
+    expect(await bySense('Indien', [pakt2, zoll], [pakt], now, vs)).toMatchObject({ hit: null, best: { title: pakt2.title } });
+    expect(await bySense('Indien', [pakt2, zoll], [zoll], now, vs)).toMatchObject({ hit: pakt2 }); // andere Geschichte gezeigt
+    expect(await bySense('Regen', [pakt2, wetter, zoll], [], now, vs)).toMatchObject({ hit: null, best: { title: wetter.title } });
   });
   it('rechnet zu lange ⇒ „wait“; Modell gestört ⇒ null (Wortabgleich); keine Meldungen ⇒ nichts', async () => {
     const slow = () => new Promise<(number[] | null)[]>(() => {});
-    expect(await bySense('Indien', [pakt], new Set(), now, slow, 10)).toBe('wait');
-    expect(await bySense('Indien', [pakt], new Set(), now, async (t) => t.map(() => null))).toBeNull();
-    expect(await bySense('Indien', [], new Set(), now, vecs)).toEqual({ hit: null, best: null, top: [] });
+    expect(await bySense('Indien', [pakt], [], now, slow, 10)).toBe('wait');
+    expect(await bySense('Indien', [pakt], [], now, async (t) => t.map(() => null))).toBeNull();
+    expect(await bySense('Indien', [], [], now, vecs)).toEqual({ hit: null, best: null, top: [] });
   });
   it('Beitrag bis jetzt: ab ~20 s vor Beginn des Themas, höchstens die letzten 60 s', () => {
     const h = (s: number, text: string) => ({ at: new Date(now - s * 1000).toISOString(), text });
@@ -44,13 +58,13 @@ describe('Kurz gemeldet: Zuordnung nach dem Sinn', () => {
         t.startsWith('query:') ? (t.includes(hitOn) ? [1, 0] : [0, 0]) : t.includes('Indien') ? [0.95, 0.31] : [0.5, 0.87],
       );
     const both = { jetzt: 'Zölle sinken', beitrag: 'Indien und die EU. Zölle sinken' };
-    const viaBlock = await senseEither(both, [pakt, wetter], new Set(), now, one('Indien'));
+    const viaBlock = await senseEither(both, [pakt, wetter], [], now, one('Indien'));
     expect(viaBlock.pick).toMatchObject({ hit: pakt });
     expect(viaBlock.tries.map((t) => t.kind)).toEqual(['jetzt', 'beitrag']);
-    expect((await senseEither(both, [pakt, wetter], new Set(), now, one('nirgends'))).pick).toMatchObject({ hit: null });
-    const same = await senseEither({ jetzt: 'Indien', beitrag: 'Indien' }, [pakt], new Set(), now, vecs);
+    expect((await senseEither(both, [pakt, wetter], [], now, one('nirgends'))).pick).toMatchObject({ hit: null });
+    const same = await senseEither({ jetzt: 'Indien', beitrag: 'Indien' }, [pakt], [], now, vecs);
     expect(same.tries).toHaveLength(1); // gleicher Text nur einmal
     const slowBlock = async (t: string[]) => (t[0]!.includes('EU') ? new Promise<never>(() => {}) : one('Indien')(t));
-    expect((await senseEither(both, [pakt, wetter], new Set(), now, slowBlock, 10)).pick).toBe('wait');
+    expect((await senseEither(both, [pakt, wetter], [], now, slowBlock, 10)).pick).toBe('wait');
   });
 });

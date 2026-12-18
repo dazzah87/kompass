@@ -22,7 +22,14 @@ const TTL = 60_000;
 /** Abgleich-Fenster: eine Woche zurueck, acht voraus – deckt Woche/2 Wochen/Monat ab */
 const windowNow = () => ({ from: new Date(Date.now() - 7 * DAY), to: new Date(Date.now() + 56 * DAY) });
 
-interface Entry { at: number; from: number; to: number; hash: string; events: RemoteEvent[]; problem?: string }
+interface Entry {
+  at: number;
+  from: number;
+  to: number;
+  hash: string;
+  events: RemoteEvent[];
+  problem?: string;
+}
 const cache = new Map<string, Entry>();
 const key = (accId: string, calId: string) => `${accId}\n${calId}`;
 /** Letzter Stand des Abgleich-Fensters je Kalender. Getrennt vom Zwischenspeicher: dort kann ein größeres Fenster liegen
@@ -67,7 +74,14 @@ async function load(acc: SyncAccountPrivate, calId: string, from: Date, to: Date
     throw isThrottle(e) ? notePause(k, e) : e;
   }
   endPause(k);
-  const entry = { at: Date.now(), from: +from, to: +to, events: [...events], problem: events.problem, hash: createHash('sha1').update(JSON.stringify(events)).digest('hex') };
+  const entry = {
+    at: Date.now(),
+    from: +from,
+    to: +to,
+    events: [...events],
+    problem: events.problem,
+    hash: createHash('sha1').update(JSON.stringify(events)).digest('hex'),
+  };
   // Das grosse Abgleich-Fenster nicht durch kleinere Abfragen ersetzen
   if (!hit || entry.to - entry.from >= hit.to - hit.from || Date.now() - hit.at >= TTL) cache.set(k, entry);
   return { ...entry, fresh: true };
@@ -79,29 +93,42 @@ export async function remoteEvents(from: Date, to: Date, missing?: string[]): Pr
   // Kalender bei jedem Abruf zwischen „Fehler“ und „ok“ – und jede Änderung lädt alle Geräte neu.
   // „Ok“ nur nach echten Abrufen: ein Treffer im Zwischenspeicher sagt nichts über den Anbieter und darf einen
   // gerade vom Abgleich gemeldeten Fehler nicht wieder löschen.
-  const out = await Promise.all(getDb().accounts.map(async (acc) => {
-    let error: unknown = null;
-    let problem: string | undefined;
-    let allFresh = true;
-    const lists = await Promise.all(acc.calendars.filter((c) => c.enabled).map(async (cal) => {
-      try {
-        const entry = await load(acc, cal.id, from, to);
-        markLoaded(key(acc.id, cal.id));
-        if (!entry.fresh) allFresh = false;
-        problem ??= entry.problem;
-        return inRange(entry.events, from, to).map((e) => toCalendarEvent(acc, cal.id, e));
-      } catch (e) {
-        error ??= e;
-        // Kurzer Aussetzer beim Anbieter: letzten guten Stand zeigen statt alle Termine (und ihre Erinnerungen)
-        // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
-        const old = cache.get(key(acc.id, cal.id));
-        const span = old && { from: old.from, to: old.to };
-        return lastGood(old && { events: old.events, span }, from, to, `${acc.email} (${cal.name})`, missing, key(acc.id, cal.id)).map((x) => toCalendarEvent(acc, cal.id, x));
-      }
-    }));
-    if (error || problem || (acc.lastError && allFresh)) setStatus(acc, error ?? (problem ? new SyncError(problem) : null));
-    return lists.flat();
-  }));
+  const out = await Promise.all(
+    getDb().accounts.map(async (acc) => {
+      let error: unknown = null;
+      let problem: string | undefined;
+      let allFresh = true;
+      const lists = await Promise.all(
+        acc.calendars
+          .filter((c) => c.enabled)
+          .map(async (cal) => {
+            try {
+              const entry = await load(acc, cal.id, from, to);
+              markLoaded(key(acc.id, cal.id));
+              if (!entry.fresh) allFresh = false;
+              problem ??= entry.problem;
+              return inRange(entry.events, from, to).map((e) => toCalendarEvent(acc, cal.id, e));
+            } catch (e) {
+              error ??= e;
+              // Kurzer Aussetzer beim Anbieter: letzten guten Stand zeigen statt alle Termine (und ihre Erinnerungen)
+              // verschwinden zu lassen – wie bei Kalender-Links; der Fehler steht trotzdem am Konto
+              const old = cache.get(key(acc.id, cal.id));
+              const span = old && { from: old.from, to: old.to };
+              return lastGood(
+                old && { events: old.events, span },
+                from,
+                to,
+                `${acc.email} (${cal.name})`,
+                missing,
+                key(acc.id, cal.id),
+              ).map((x) => toCalendarEvent(acc, cal.id, x));
+            }
+          }),
+      );
+      if (error || problem || (acc.lastError && allFresh)) setStatus(acc, error ?? (problem ? new SyncError(problem) : null));
+      return lists.flat();
+    }),
+  );
   return out.flat();
 }
 
@@ -110,11 +137,20 @@ export async function loadCalendars(acc: SyncAccountPrivate) {
   const fresh = await withAuth(acc, () => adapters[acc.provider].calendars(acc));
   const before = new Map(acc.calendars.map((c) => [c.id, c.enabled]));
   acc.calendars = fresh.map((c) => ({ ...c, enabled: before.get(c.id) ?? c.enabled }));
-  if (!acc.calendars.some((c) => c.id === acc.defaultCalendarId && c.writable)) acc.defaultCalendarId = acc.calendars.find((c) => c.writable && c.enabled)?.id ?? null;
+  if (!acc.calendars.some((c) => c.id === acc.defaultCalendarId && c.writable))
+    acc.defaultCalendarId = acc.calendars.find((c) => c.writable && c.enabled)?.id ?? null;
 }
 
-/** Alle 60 s abgleichen; bei Aenderungen (z. B. am Handy in Google eingetragen) alle Geraete benachrichtigen. */
-export async function pollOnce(): Promise<boolean> {
+let polling: Promise<boolean> | null = null;
+/** Alle 60 s abgleichen; bei Aenderungen (z. B. am Handy in Google eingetragen) alle Geraete benachrichtigen.
+ *  Läuft noch eine Runde (langsamer Anbieter, länger als 60 s), wartet der Aufruf auf diese statt eine zweite zu starten. */
+export function pollOnce(): Promise<boolean> {
+  return (polling ??= pollRound().finally(() => {
+    polling = null;
+  }));
+}
+
+async function pollRound(): Promise<boolean> {
   const { from, to } = windowNow();
   let changed = false;
   for (const acc of getDb().accounts) {

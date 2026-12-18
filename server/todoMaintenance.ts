@@ -1,7 +1,7 @@
 // Aufgaben-Pflege: wiederkehrende Aufgaben zurücksetzen, alte erledigte entfernen, Sterne-Protokoll kürzen.
 // maintainTodoData ist rein (Datenstand + Zeitpunkt rein, „geändert?“ raus); maintainTodos wendet es auf den
 // geladenen Stand an und speichert bei Änderung.
-import { routineDayOffset } from '../shared/routines.ts';
+import { routineDayOffset, shiftedDay } from '../shared/routines.ts';
 import { reopens } from '../shared/todos.ts';
 import { localDay, mondayKey } from '../shared/zone.ts';
 import { TZ } from './config.ts';
@@ -23,9 +23,9 @@ export function maintainTodoData(db: Pick<Db, 'todos' | 'todoLog' | 'settings'>,
   for (const t of db.todos) {
     if (!t.done || !t.doneAt) continue;
     // Routine mit Uhrzeit: ihr Tag beginnt zu dieser Uhrzeit (Abendroutine 18:00) – sonst um Mitternacht
-    const shift = routineDayOffset(t, routines) * 60_000;
-    const rToday = shift ? day(+now - shift) : today;
-    if (reopens(t.repeat, day(Date.parse(t.doneAt) - shift), rToday, shift ? mondayKey(rToday) : weekStart)) {
+    const shift = routineDayOffset(t, routines);
+    const rToday = shift ? shiftedDay(+now, shift, tz) : today;
+    if (reopens(t.repeat, shiftedDay(Date.parse(t.doneAt), shift, tz), rToday, shift ? mondayKey(rToday) : weekStart)) {
       t.done = false;
       t.doneAt = null;
       changed = true;

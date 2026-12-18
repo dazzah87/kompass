@@ -14,7 +14,7 @@ export const parseIcs = (text: string): ParsedIcs => ical.parseICS(text);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const text = (v: unknown): string => (typeof v === 'string' ? v : (v as { val?: string } | undefined)?.val ?? '');
+const text = (v: unknown): string => (typeof v === 'string' ? v : ((v as { val?: string } | undefined)?.val ?? ''));
 
 export type SrcInfo = Pick<CalendarSourcePrivate, 'id' | 'name' | 'memberIds'> & Partial<Pick<CalendarSourcePrivate, 'memberId'>>;
 
@@ -44,7 +44,13 @@ export function feedEvents(src: SrcInfo, entry: { data: ParsedIcs }, from: Date,
 }
 
 /** Wie feedEvents, meldet zusätzlich, ob eine Grenze erreicht wurde (`problem`) */
-export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from: Date, to: Date, limits = FEED_LIMITS): { events: CalendarEvent[]; problem: string | null } {
+export function feedEventsChecked(
+  src: SrcInfo,
+  entry: { data: ParsedIcs },
+  from: Date,
+  to: Date,
+  limits = FEED_LIMITS,
+): { events: CalendarEvent[]; problem: string | null } {
   const events: CalendarEvent[] = [];
   const until = Date.now() + limits.ms;
   let seen = 0;
@@ -55,7 +61,11 @@ export function feedEventsChecked(src: SrcInfo, entry: { data: ParsedIcs }, from
     if (outside(comp as VEvent, from, to)) continue;
     if (++seen > limits.events || events.length >= limits.instances || Date.now() > until) return { events, problem: FEED_TRUNCATED };
     // einzelner kaputter Termin: überspringen (reißt den Rest nicht mit), aber als Hinweis am Kalender melden
-    try { addInstances(events, src, comp as VEvent, from, to, limits); } catch (e) { if (!broken++) firstError = (e as Error).message; }
+    try {
+      addInstances(events, src, comp as VEvent, from, to, limits);
+    } catch (e) {
+      if (!broken++) firstError = (e as Error).message;
+    }
   }
   if (broken) logBroken(src, entry.data, broken, firstError);
   return { events, problem: broken ? FEED_UNREADABLE : null };
@@ -67,7 +77,9 @@ function logBroken(src: SrcInfo, data: ParsedIcs, count: number, message: string
   if (logged.has(data)) return;
   logged.add(data);
   // Grund ohne Steuerzeichen (fremder Text), ohne Titel oder Inhalt der Termine
-  console.warn(`[calendar] ${cleanText(src.name, 60)}: ${count} Termin(e) fehlerhaft, übersprungen – z. B. ${cleanText(message, 200) || 'unbekannter Fehler'}`);
+  console.warn(
+    `[calendar] ${cleanText(src.name, 60)}: ${count} Termin(e) fehlerhaft, übersprungen – z. B. ${cleanText(message, 200) || 'unbekannter Fehler'}`,
+  );
 }
 
 /** Einzeltermin klar außerhalb des Zeitraums (billig zu prüfen, zählt nicht gegen die Grenze) */
@@ -86,6 +98,7 @@ function addInstances(events: CalendarEvent[], src: SrcInfo, ev: VEvent, from: D
     if (events.length >= limits.instances) return;
     const start = inst.start as Date;
     if (!validDate(start)) continue;
+    if ((inst.event as VEvent | undefined)?.status === 'CANCELLED') continue; // einzeln abgesagt (RECURRENCE-ID mit STATUS:CANCELLED)
     const isAllDay = Boolean(inst.isFullDay);
     let end = validDate(inst.end) ? inst.end : start;
     if (isAllDay && end <= start) end = new Date(start.getTime() + 86400_000);

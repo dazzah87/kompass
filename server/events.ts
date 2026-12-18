@@ -8,6 +8,9 @@ import { cleanText } from '../shared/text.ts';
 import { localDay } from '../shared/zone.ts';
 import { TZ } from './config.ts';
 
+/** Längste Notiz eines Termins (längere Beschreibungen aus Online-Kalendern werden gekürzt angezeigt) */
+export const NOTES_MAX = 1000;
+
 export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };
 
@@ -71,7 +74,7 @@ export function parseEvent(input: object, prev?: LocalEvent): Result {
       start: allDay ? String(start) : new Date(String(start)).toISOString(),
       end: allDay ? String(end) : new Date(String(end)).toISOString(),
       location: optText(b.location, prev?.location, 120),
-      notes: optText(b.notes, prev?.notes, 1000, true),
+      notes: optText(b.notes, prev?.notes, NOTES_MAX, true),
       memberIds: members(b, prev?.memberIds ?? []),
       repeat,
       repeatUntil: repeat === 'none' ? null : (until as string | null),

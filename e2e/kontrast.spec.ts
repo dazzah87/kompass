@@ -2,7 +2,7 @@
 // Rechnet mit den Farben, die der Browser wirklich zeigt (Mischungen, Deckkraft, durchscheinende Hintergründe).
 // Ergänzt die Rechnung über alle Personenfarben in src/styles/theme.test.ts.
 import type { Page } from '@playwright/test';
-import { auth, chooseView, expect, freshData, IPAD, IPHONE, test } from './helpers.ts';
+import { auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, test } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -110,7 +110,7 @@ test('iPhone, Design dunkel: Terminliste gut lesbar', async ({ page }) => {
 });
 
 test('Design dunkel: gewählte Ansicht (Tag/Woche/Monat) hebt sich deutlich ab (≥ 3:1)', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' })));
+  await forceTheme(page, 'dark');
   await page.setViewportSize(IPAD);
   await page.goto('/');
   await chooseView(page, 'Woche');

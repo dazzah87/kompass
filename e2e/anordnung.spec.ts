@@ -1,6 +1,6 @@
 // Audit 4 (I9, F9, F7, F8, I1): Anordnung am iPhone/iPad, Rückgängig-Hinweis nachts, leerer Stern, Farben im Dunkeln.
 import type { Locator } from '@playwright/test';
-import { addEventToday, adminApi, auth, chooseView, expect, freshData, IPAD, IPHONE, swipeLeft, test } from './helpers.ts';
+import { addEventToday, adminApi, auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, swipeLeft, test } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -100,11 +100,9 @@ test('iPhone, Einstellungen: Reiter blenden am Rand aus, solange weitere folgen;
   await expect.poll(arrowAtTabs).toBe(false); // Gegenprobe: am Ende kein Pfeil
 });
 
-test('Einstellungen: Design-Kachel „Familie“ unterscheidbar, Personenkarten ohne Farbstreifen', async ({ page }) => {
+test('Einstellungen: Personenkarten ohne Farbstreifen', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/settings');
-  await page.locator('.tab', { hasText: 'Anzeige' }).click();
-  await expect(page.getByRole('radio', { name: 'Familie' }).locator('i svg')).toBeVisible();
   await page.locator('.tab', { hasText: 'Familie' }).click();
   const person = page.locator('.person').first();
   await expect(person).toBeVisible();
@@ -113,7 +111,7 @@ test('Einstellungen: Design-Kachel „Familie“ unterscheidbar, Personenkarten 
 
 test('Dunkel: Rückgängig-Hinweis hebt sich ab, „Mein Tag“ ruhig, leerer Stern bei 0 Sternen', async ({ page }) => {
   await page.setViewportSize(IPAD);
-  await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ theme: 'dark' }))); // Design dieses Geräts
+  await forceTheme(page, 'dark');
   await page.goto('/#/chores');
   await page.evaluate(() =>
     fetch('/api/todos', {

@@ -16,16 +16,19 @@ const calls: { method: string; url: string; body?: unknown }[] = [];
 
 const json = (status: number, data: unknown) => Promise.resolve(new Response(status === 204 ? null : JSON.stringify(data), { status }));
 function fakeGraph(input: RequestInfo | URL, init?: RequestInit) {
-  const url = String(input), method = init?.method ?? 'GET';
+  const url = String(input),
+    method = init?.method ?? 'GET';
   const body = typeof init?.body === 'string' && init.body.startsWith('{') ? JSON.parse(init.body) : init?.body;
   calls.push({ method, url, body });
   if (url === TOKEN_URL) return json(tokenAnswer.status, tokenAnswer.body);
-  if ((init?.headers as Record<string, string> | undefined)?.Authorization === 'Bearer abgelaufen') return json(401, { error: { message: 'expired' } });
+  if ((init?.headers as Record<string, string> | undefined)?.Authorization === 'Bearer abgelaufen')
+    return json(401, { error: { message: 'expired' } });
   if (url.includes('/calendarView?')) {
     if (!url.includes('/calendars/cal1/')) return json(200, { value: [] }); // Feiertags-Kalender: leer
     // wie Graph: nur Termine im gefragten Zeitraum, Zeiten in UTC ohne „Z“
     const q = new URL(url).searchParams;
-    const lo = Date.parse(q.get('startDateTime')!), hi = Date.parse(q.get('endDateTime')!);
+    const lo = Date.parse(q.get('startDateTime')!),
+      hi = Date.parse(q.get('endDateTime')!);
     const at = (e: Record<string, unknown>) => Date.parse(`${(e.start as { dateTime: string }).dateTime}Z`);
     return json(200, { value: graphEvents.filter((e) => at(e) >= lo && at(e) < hi) });
   }
@@ -36,14 +39,31 @@ function fakeGraph(input: RequestInfo | URL, init?: RequestInit) {
   return json(404, {});
 }
 
-const soon = (days: number, h: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 11) + `${String(h).padStart(2, '0')}:00:00.0000000`;
+const soon = (days: number, h: number) =>
+  new Date(Date.now() + days * DAY).toISOString().slice(0, 11) + `${String(h).padStart(2, '0')}:00:00.0000000`;
 const ev = (id: string, subject: string, extra: Record<string, unknown> = {}) => ({
-  id, subject, isAllDay: false, start: { dateTime: soon(1, 9) }, end: { dateTime: soon(1, 10) }, ...extra,
+  id,
+  subject,
+  isAllDay: false,
+  start: { dateTime: soon(1, 9) },
+  end: { dateTime: soon(1, 10) },
+  ...extra,
 });
 const account = (over: Partial<SyncAccountPrivate> = {}): SyncAccountPrivate => ({
-  id: 'ms1', memberId: 'm-2', provider: 'microsoft', email: 'nutzer@outlook.com', defaultCalendarId: 'cal1', lastSync: null, lastError: null, lastErrorKind: null,
-  calendars: [{ id: 'cal1', name: 'Hauptkalender', enabled: true, writable: true }, { id: 'ferien', name: 'Feiertage', enabled: true, writable: false }],
-  secret: { accessToken: 'gueltig', refreshToken: 'r-alt', expiresAt: Date.now() + 3600_000 }, ...over,
+  id: 'ms1',
+  memberId: 'm-2',
+  provider: 'microsoft',
+  email: 'nutzer@outlook.com',
+  defaultCalendarId: 'cal1',
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
+  calendars: [
+    { id: 'cal1', name: 'Hauptkalender', enabled: true, writable: true },
+    { id: 'ferien', name: 'Feiertage', enabled: true, writable: false },
+  ],
+  secret: { accessToken: 'gueltig', refreshToken: 'r-alt', expiresAt: Date.now() + 3600_000 },
+  ...over,
 });
 const tokenCalls = () => calls.filter((c) => c.url === TOKEN_URL);
 const week = () => remoteEvents(new Date(Date.now() - DAY), new Date(Date.now() + 7 * DAY));
@@ -65,12 +85,23 @@ describe('Outlook-Abgleich (simuliert)', () => {
     const day = new Date(Date.now() + 2 * DAY).toISOString().slice(0, 10);
     const next = new Date(Date.now() + 3 * DAY).toISOString().slice(0, 10);
     graphEvents.push(
-      { id: 'o2', subject: 'Schulfest', isAllDay: true, start: { dateTime: `${day}T00:00:00.0000000` }, end: { dateTime: `${next}T00:00:00.0000000` } },
+      {
+        id: 'o2',
+        subject: 'Schulfest',
+        isAllDay: true,
+        start: { dateTime: `${day}T00:00:00.0000000` },
+        end: { dateTime: `${next}T00:00:00.0000000` },
+      },
       ev('o3', 'Fußball', { type: 'occurrence', seriesMasterId: 'serie1' }),
     );
     const list = await week();
     const by = (id: string) => list.find((e) => e.id === `ms1:${id}`)!;
-    expect(by('o1')).toMatchObject({ title: 'Elternabend', memberIds: ['m-2'], calendarName: 'nutzer@outlook.com', remote: { accountId: 'ms1', calendarId: 'cal1', eventId: 'o1' } });
+    expect(by('o1')).toMatchObject({
+      title: 'Elternabend',
+      memberIds: ['m-2'],
+      calendarName: 'nutzer@outlook.com',
+      remote: { accountId: 'ms1', calendarId: 'cal1', eventId: 'o1' },
+    });
     expect(by('o2')).toMatchObject({ allDay: true, start: day, end: next });
     expect(by('o3')).toMatchObject({ series: 'ms1:~serie1', remote: { seriesId: 'serie1', recurring: true } });
   });
@@ -86,6 +117,15 @@ describe('Outlook-Abgleich (simuliert)', () => {
     expect(await pollOnce()).toBe(true);
     expect((await week()).map((e) => e.title)).toEqual(['Neu am Handy']); // Abgesagtes verschwindet
     expect(getDb().accounts[0]!.lastError).toBeNull();
+  });
+
+  it('Abgleich läuft nie doppelt: ein zweiter Aufruf während einer Runde wartet auf diese', async () => {
+    const a = pollOnce();
+    expect(pollOnce()).toBe(a);
+    await a;
+    const b = pollOnce(); // danach wieder eine neue Runde
+    expect(b).not.toBe(a);
+    await b;
   });
 
   it('abgelaufener Zugang: erneuert bei Microsoft und übernimmt den neuen Refresh-Token', async () => {
@@ -108,19 +148,31 @@ describe('Outlook-Abgleich (simuliert)', () => {
   });
 
   it('Zugang widerrufen (invalid_grant): „neu verbinden“ am Konto, andere Konten laufen weiter', async () => {
-    getDb().accounts.push(account({ id: 'ms2', memberId: null, email: 'zweit@outlook.com', calendars: [{ id: 'cal2', name: 'Schule', enabled: true, writable: true }] }));
+    getDb().accounts.push(
+      account({
+        id: 'ms2',
+        memberId: null,
+        email: 'zweit@outlook.com',
+        calendars: [{ id: 'cal2', name: 'Schule', enabled: true, writable: true }],
+      }),
+    );
     getDb().accounts[0]!.secret.expiresAt = Date.now() - 1;
     tokenAnswer = { status: 400, body: { error: 'invalid_grant', error_description: 'AADSTS70000' } };
     await pollOnce();
     const [broken, other] = getDb().accounts;
     expect(broken!.lastError).toMatch(/neu verbinden/);
     expect(other!.lastError).toBeNull();
-    expect((await t.call('GET', '/sync/accounts', { cookie: admin })).json.find((a: { id: string }) => a.id === 'ms1').lastError).toMatch(/neu verbinden/);
+    expect((await t.call('GET', '/sync/accounts', { cookie: admin })).json.find((a: { id: string }) => a.id === 'ms1').lastError).toMatch(
+      /neu verbinden/,
+    );
   });
 
   it('Graph gestört (503): Fehler am Konto, letzter Stand bleibt; danach verschwindet der Fehler wieder', async () => {
     await week();
-    vi.stubGlobal('fetch', vi.fn(() => json(503, { error: { message: 'Service unavailable' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => json(503, { error: { message: 'Service unavailable' } })),
+    );
     await pollOnce();
     const acc = getDb().accounts[0]!;
     expect(acc.lastError).toMatch(/^Anbieter hat gerade eine Störung – Kompass pausiert den Abgleich bis/);
@@ -131,7 +183,9 @@ describe('Outlook-Abgleich (simuliert)', () => {
     try {
       await pollOnce();
       expect(acc.lastError).toBeNull();
-    } finally { vi.restoreAllMocks(); }
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
 
@@ -141,13 +195,24 @@ describe('Outlook über die App schreiben (simuliert)', () => {
   it('anlegen, ändern, löschen landen bei Graph – danach wird neu geladen', async () => {
     await week();
     const n = calls.length;
-    const created = await t.call('POST', '/sync/events', { cookie: admin, body: { accountId: 'ms1', calendarId: 'cal1', title: 'Training', ...when, repeat: 'weekly', writeId: 'formular-1234567890ab' } });
+    const created = await t.call('POST', '/sync/events', {
+      cookie: admin,
+      body: { accountId: 'ms1', calendarId: 'cal1', title: 'Training', ...when, repeat: 'weekly', writeId: 'formular-1234567890ab' },
+    });
     expect(created.status).toBe(201);
-    expect(calls.find((c) => c.method === 'POST')).toMatchObject({ url: 'https://graph.microsoft.com/v1.0/me/calendars/cal1/events', body: { subject: 'Training', transactionId: 'formular-1234567890ab' } });
+    expect(calls.find((c) => c.method === 'POST')).toMatchObject({
+      url: 'https://graph.microsoft.com/v1.0/me/calendars/cal1/events',
+      body: { subject: 'Training', transactionId: 'formular-1234567890ab' },
+    });
     const ref = { accountId: 'ms1', calendarId: 'cal1', eventId: 'occ1', seriesId: 'serie1', recurring: true };
     expect((await t.call('PATCH', '/sync/events', { cookie: admin, body: { ref, title: 'Training (Halle)', ...when } })).status).toBe(200);
-    expect(calls.find((c) => c.method === 'PATCH')).toMatchObject({ url: 'https://graph.microsoft.com/v1.0/me/events/occ1', body: { subject: 'Training (Halle)' } });
-    expect((await t.call('POST', '/sync/events/delete', { cookie: admin, body: { ref, scope: 'series', start: when.start } })).status).toBe(200);
+    expect(calls.find((c) => c.method === 'PATCH')).toMatchObject({
+      url: 'https://graph.microsoft.com/v1.0/me/events/occ1',
+      body: { subject: 'Training (Halle)' },
+    });
+    expect((await t.call('POST', '/sync/events/delete', { cookie: admin, body: { ref, scope: 'series', start: when.start } })).status).toBe(
+      200,
+    );
     expect(calls.filter((c) => c.method === 'DELETE').map((c) => new URL(c.url).pathname)).toEqual(['/v1.0/me/events/serie1']);
     // Zwischenspeicher geleert: der nächste Abruf fragt Graph wirklich
     const before = calls.length;
@@ -157,7 +222,10 @@ describe('Outlook über die App schreiben (simuliert)', () => {
   });
 
   it('schreibt nicht in schreibgeschützte Outlook-Kalender', async () => {
-    const r = await t.call('POST', '/sync/events', { cookie: admin, body: { accountId: 'ms1', calendarId: 'ferien', title: 'x', ...when } });
+    const r = await t.call('POST', '/sync/events', {
+      cookie: admin,
+      body: { accountId: 'ms1', calendarId: 'ferien', title: 'x', ...when },
+    });
     expect(r.status).toBe(403);
     expect(calls.filter((c) => c.method !== 'GET')).toHaveLength(0);
   });

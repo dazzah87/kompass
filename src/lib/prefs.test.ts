@@ -17,7 +17,10 @@ describe('Geräte-Einstellungen', () => {
   const store = new Map<string, string>();
   beforeEach(() => {
     store.clear();
-    globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } as Storage;
+    globalThis.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    } as Storage;
   });
   it('lädt Standardwerte, speichert und verträgt kaputte Daten', () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
@@ -25,6 +28,10 @@ describe('Geräte-Einstellungen', () => {
     expect(loadPrefs().theme).toBe('dark');
     store.set('pk.prefs', JSON.stringify({ view: 'agenda' }));
     expect(loadPrefs().view).toBe('family'); // entfernte Ansicht
+    store.set('pk.prefs', JSON.stringify({ start: 'riesig' }));
+    expect(loadPrefs().start).toBe('normal'); // unbekannte Darstellung der Startseite
+    store.set('pk.prefs', JSON.stringify({ start: 'compact' }));
+    expect(loadPrefs().start).toBe('compact');
     store.set('pk.prefs', JSON.stringify({ theme: 'wood' }));
     expect(loadPrefs().theme).toBe('family'); // Holz gibt es nicht mehr ⇒ Design der Familie
     store.set('pk.prefs', JSON.stringify({ awake: 'ja' }));

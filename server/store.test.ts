@@ -152,6 +152,7 @@ describe('migrate v13 -> v14', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.settings.display).toEqual({
       idleMinutes: 9,
+      idleTarget: 'calendar',
       showSeconds: true,
       quiet: { from: 22, to: 6 },
       evening: { on: true, from: 19 },
@@ -337,7 +338,12 @@ describe('migrate v37 -> v38', () => {
     const old = { ...seed(), version: 37, settings: { ...seed().settings, display } } as Record<string, unknown>;
     const db = migrate(old);
     expect(db.version).toBe(DB_VERSION);
-    expect(db.settings.display).toEqual({ ...display, evening: { on: true, from: 19 }, photos: { on: false, ids: [] } });
+    expect(db.settings.display).toEqual({
+      ...display,
+      idleTarget: 'calendar',
+      evening: { on: true, from: 19 },
+      photos: { on: false, ids: [] },
+    });
   });
 });
 
@@ -672,6 +678,16 @@ describe('migrate v20 -> v21', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.settings.navOrder).toEqual(['school', 'chores', 'lists', 'vacation', 'contacts', 'home']);
     expect(db.settings.features.home).toBe(true);
+  });
+
+  it('v66 → 67: Kalender bleibt an, Leerlauf führt weiter in den Kalender', () => {
+    const old = { ...seed(), version: 66 } as Record<string, unknown>;
+    delete (old.settings as { features: Record<string, unknown> }).features.calendar;
+    delete (old.settings as { display: Record<string, unknown> }).display.idleTarget;
+    const db = migrate(old);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.features.calendar).toBe(true);
+    expect(db.settings.display.idleTarget).toBe('calendar');
   });
 
   it('v60 → 61: Cookidoo anfangs nicht verbunden, Einkaufsliste bleibt', () => {

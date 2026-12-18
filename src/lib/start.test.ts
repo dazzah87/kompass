@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
+import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, timeGroups } from './start';
+
+const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
+const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
+const now = new Date(2026, 11, 17, 12, 0);
+
+describe('Startseite: Termine nach Uhrzeit', () => {
+  const list = [
+    ev('büro', at(9), at(16, 30)),
+    ev('turnen', at(11, 30), at(12, 30)),
+    ev('a', at(17, 30), at(19)),
+    ev('b', at(17, 30), at(18)),
+    ev('c', at(19), at(20)),
+    ev('vorbei', at(8), at(9)),
+  ];
+  it('Laufendes unter „Jetzt“, Gleichzeitiges unter einer Uhrzeit', () => {
+    const { groups, more } = timeGroups(list, now);
+    expect(groups.map((g) => [g.label, g.events.map((e) => e.id)])).toEqual([
+      ['Jetzt', ['büro', 'turnen']],
+      ['17:30', ['a', 'b']],
+      ['19:00', ['c']],
+    ]);
+    expect(groups[0]!.now).toBe(true);
+    expect(more).toBe(0);
+  });
+  it('höchstens max Termine, der Rest zählt als „weitere“', () => {
+    const { groups, more } = timeGroups(list, now, 4);
+    expect(groups.map((g) => g.label)).toEqual(['Jetzt', '17:30']);
+    expect(more).toBe(1);
+  });
+  it('gleichzeitige Termine werden nie getrennt', () => {
+    const { groups, more } = timeGroups(list, now, 3);
+    expect(groups.map((g) => g.events.length)).toEqual([2]);
+    expect(more).toBe(3);
+  });
+});
+
+const todo = (p: Partial<Todo>): Todo => ({
+  id: 'x',
+  title: 't',
+  list: 'chores',
+  memberId: null,
+  done: false,
+  doneAt: null,
+  repeat: 'none',
+  remind: null,
+  createdAt: '',
+  createdBy: null,
+  ...p,
+});
+
+describe('Startseite: Listen und Aufgaben', () => {
+  const todos = [
+    todo({ title: 'Milch', list: 'shopping' }),
+    todo({ title: 'Brot', list: 'shopping', done: true }),
+    todo({ memberId: 'm-1' }),
+    todo({ memberId: 'm-1', done: true }),
+    todo({ memberId: 'm-2', alsoIds: ['m-1'] }),
+    todo({}),
+  ];
+  it('nur Offenes zählt', () => expect(openOf(todos, 'shopping')).toEqual({ count: 1, titles: ['Milch'] }));
+  it('je Person, Familienaufgaben zuletzt, Personen ohne Offenes fehlen', () =>
+    expect(openByPerson(todos, ['m-1', 'm-2', 'm-3'])).toEqual([
+      { id: 'm-1', open: 2 },
+      { id: 'm-2', open: 1 },
+      { id: '', open: 1 },
+    ]));
+});
+
+describe('Startseite: Schultag', () => {
+  const plan = {
+    periods: [
+      { start: '08:00', end: '08:45' },
+      { start: '08:50', end: '09:35' },
+      { start: '09:55', end: '10:40' },
+    ],
+    cells: { '4-0': { subject: 'Mathe' }, '4-2': { subject: 'Sport' } },
+  };
+  it('erstes Fach und Schulschluss', () =>
+    expect(schoolDay(plan, '2026-12-17', 4)).toEqual({ count: 2, first: 'Mathe', from: '08:00', until: '10:40' }));
+  it('Wochenende und Tage ohne Unterricht: nichts', () => {
+    expect(schoolDay(plan, '2026-12-19', 6)).toBeNull();
+    expect(schoolDay(plan, '2026-12-14', 1)).toBeNull();
+  });
+});
+
+describe('Startseite: Urlaub', () => {
+  it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
+    expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
+});
+
+describe('Startseite: Raster', () => {
+  it('Zeilen nach Höhe samt Abstand, aufgerundet, mindestens eine', () => {
+    expect(rowSpan(100, 16, 4)).toBe(29);
+    expect(rowSpan(101, 16, 4)).toBe(30);
+    expect(rowSpan(0, 0, 4)).toBe(1);
+  });
+});
+
+describe('Startseite: Schule in „Heute“', () => {
+  const row = schoolRow({ count: 5, from: '08:00', until: '12:35' }, now, 'kind');
+  it('läuft von der ersten bis zur letzten Stunde am selben Tag', () =>
+    expect([row.start, row.end, row.memberIds]).toEqual([at(8), at(12, 35), ['kind']]));
+  it('steht bis Schulschluss unter „Jetzt“, danach nicht mehr', () => {
+    expect(timeGroups([row], now).groups[0]?.label).toBe('Jetzt');
+    expect(timeGroups([row], new Date(2026, 11, 17, 13)).groups).toEqual([]);
+  });
+});
+
+describe('Startseite: Schultage in „Heute“', () => {
+  const plan = {
+    id: 't',
+    memberId: 'kind',
+    periods: [{ start: '08:00', end: '08:45' }],
+    cells: { '4-0': { subject: 'Mathe' } },
+  } as unknown as Timetable;
+  const day = '2026-12-17';
+  const allDay = (extra: object) =>
+    ({ id: 'x', title: 'Frei', start: day, end: '2026-12-18', allDay: true, memberIds: [], ...extra }) as unknown as CalendarEvent;
+  it('normaler Schultag: eine Zeile je Kind', () => expect(schoolRows([plan], [], now, day).map((r) => r.memberIds)).toEqual([['kind']]));
+  it('Feiertag oder Ferien: keine Schule', () => expect(schoolRows([plan], [allDay({ origin: 'holiday' })], now, day)).toEqual([]));
+  it('eigener „Schulfrei“-Termin: nur für dieses Kind frei', () => {
+    expect(schoolRows([plan], [allDay({ memberIds: ['kind'], local: { schoolFree: true } })], now, day)).toEqual([]);
+    expect(schoolRows([plan], [allDay({ memberIds: ['anderes'], local: { schoolFree: true } })], now, day)).toHaveLength(1);
+  });
+});
+
+describe('Startseite: viel Gleichzeitiges', () => {
+  it('läuft mehr gleichzeitig, als Platz ist: die erste Gruppe steht trotzdem ganz da, der Rest zählt als „weitere“', () => {
+    const many = ['a', 'b', 'c', 'd'].map((id) => ev(id, at(11), at(13)));
+    const r = timeGroups([...many, ev('später', at(15), at(16))], now, 3);
+    expect(r.groups.map((g) => g.events.length)).toEqual([4]);
+    expect(r.more).toBe(1);
+  });
+});

@@ -8,6 +8,7 @@ freshData();
 
 /** Bereich → woran man erkennt, dass er fertig gezeichnet ist */
 const AREAS = {
+  start: '.st-tile',
   calendar: '.hdr-ctrl',
   school: '.tt-cell',
   chores: '.card',

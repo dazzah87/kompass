@@ -5,16 +5,37 @@ freshData();
 
 /** Einmal vorbereiten: Ansicht an, Schulferien Berlin (vorgegeben, ohne Internet), zwei Urlaube, ein Geburtstag */
 async function prepare() {
-  await adminApi('/settings', { features: { vacation: true }, holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] } }, 'PUT');
+  await adminApi(
+    '/settings',
+    { features: { vacation: true }, holidays: { region: 'BE', public: true, school: true, schoolRegions: ['BE'] } },
+    'PUT',
+  );
   const school = (name: string, start: string, end: string) => ({ name, start, end, kind: 'school', regions: ['BE'] });
   await adminApi('/test/holidays', [
-    school('Weihnachtsferien', '2026-12-21', '2027-01-02'), school('Winterferien', '2027-02-01', '2027-02-06'),
-    school('Osterferien', '2027-03-22', '2027-04-02'), school('Sommerferien', '2027-07-08', '2027-08-20'),
-    school('Pfingstferien', '2027-05-18', '2027-05-18'), school('Herbstferien', '2027-10-11', '2027-10-23'),
+    school('Weihnachtsferien', '2026-12-21', '2027-01-02'),
+    school('Winterferien', '2027-02-01', '2027-02-06'),
+    school('Osterferien', '2027-03-22', '2027-04-02'),
+    school('Sommerferien', '2027-07-08', '2027-08-20'),
+    school('Pfingstferien', '2027-05-18', '2027-05-18'),
+    school('Herbstferien', '2027-10-11', '2027-10-23'),
   ]);
-  const members = await adminApi('/members', undefined, 'GET') as { id: string }[];
-  await adminApi('/events', { title: 'Urlaub Ostsee', start: '2027-07-12', end: '2027-07-25', allDay: true, memberIds: [], vacation: true });
-  await adminApi('/events', { title: 'Wandern', start: '2027-04-26', end: '2027-05-01', allDay: true, memberIds: [members[0]!.id], vacation: true });
+  const members = (await adminApi('/members', undefined, 'GET')) as { id: string }[];
+  await adminApi('/events', {
+    title: 'Urlaub Ostsee',
+    start: '2027-07-12',
+    end: '2027-07-25',
+    allDay: true,
+    memberIds: [],
+    vacation: true,
+  });
+  await adminApi('/events', {
+    title: 'Wandern',
+    start: '2027-04-26',
+    end: '2027-05-01',
+    allDay: true,
+    memberIds: [members[0]!.id],
+    vacation: true,
+  });
   await adminApi(`/members/${members[1]!.id}`, { birthday: '2018-05-20' }, 'PATCH');
 }
 
@@ -24,17 +45,17 @@ test.describe('Urlaubsansicht', () => {
   test('anfangs aus; eingeschaltet: Leiste „Urlaub“, Jahr, Tipps; Brückentag mit einem Tipp eintragen', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
-    await expect(page.locator('nav').getByRole('button', { name: 'Urlaub' })).toHaveCount(0);
+    await expect(page.locator('nav').getByRole('button', { name: 'Vorfreude' })).toHaveCount(0);
     await prepare();
     await page.reload();
-    await page.locator('nav').getByRole('button', { name: 'Urlaub' }).click();
+    await page.locator('nav').getByRole('button', { name: 'Vorfreude' }).click();
     await expect(page.locator('.ym')).toHaveCount(12);
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // Seite „Jahr“: alle zwölf Monate ohne Scrollen
     await page.getByRole('tab', { name: 'Planen' }).click();
     // links nur die Ferien; Urlaub in den Ferien steht in deren Karte (ohne Zählung der Urlaubstage – Backlog)
     const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
     const sToggle = summer.getByRole('button', { name: /^Sommerferien (auf|zu)klappen$/ });
-    if (await sToggle.getAttribute('aria-expanded') === 'false') await sToggle.click();
+    if ((await sToggle.getAttribute('aria-expanded')) === 'false') await sToggle.click();
     await expect(summer.locator('.care-trips')).toContainText('Familie (12.7.–24.7.)'); // nur wer und wann
     await expect(summer).toContainText('22/32 Tage offen');
     await expect(page.locator('.plan')).not.toContainText('Urlaubstage');
@@ -95,7 +116,14 @@ test.describe('Urlaubsansicht', () => {
 
   test('Gleiche Tage wie der Urlaub des anderen ⇒ ein Eintrag „Urlaub gemeinsam“', async ({ page }) => {
     await prepare();
-    await adminApi('/events', { title: 'Urlaub', start: '2027-09-13', end: '2027-09-18', allDay: true, memberIds: ['m-2'], vacation: true });
+    await adminApi('/events', {
+      title: 'Urlaub',
+      start: '2027-09-13',
+      end: '2027-09-18',
+      allDay: true,
+      memberIds: ['m-2'],
+      vacation: true,
+    });
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
     await page.locator('[data-day="2027-09-13"]').click();
@@ -103,16 +131,22 @@ test.describe('Urlaubsansicht', () => {
     await page.locator('.modal .member-pick').getByRole('button', { name: 'Nutzer 1' }).click(); // für sich selbst
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByText('Zum vorhandenen Urlaub dazugelegt – jetzt „Urlaub gemeinsam“')).toBeVisible();
-    const evs = await adminApi('/events?from=2027-09-01T00:00:00Z&to=2027-09-30T00:00:00Z', undefined, 'GET') as { title: string; memberIds: string[]; local?: { vacation?: boolean } }[];
+    const evs = (await adminApi('/events?from=2027-09-01T00:00:00Z&to=2027-09-30T00:00:00Z', undefined, 'GET')) as {
+      title: string;
+      memberIds: string[];
+      local?: { vacation?: boolean };
+    }[];
     const vac = evs.filter((e) => e.local?.vacation);
     expect(vac).toHaveLength(1);
     expect(vac[0]).toMatchObject({ title: 'Urlaub gemeinsam' });
     expect(vac[0]!.memberIds.sort()).toEqual(['m-1', 'm-2']);
   });
 
-  test('Ferienbetreuung: offene Ferientage je Schulferien, Vorschlag für ein Elternteil, „Eintragen“ belegt Urlaub vor', async ({ page }) => {
+  test('Ferienbetreuung: offene Ferientage je Schulferien, Vorschlag für ein Elternteil, „Eintragen“ belegt Urlaub vor', async ({
+    page,
+  }) => {
     await prepare();
-    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
+    const users = (await adminApi('/users', undefined, 'GET')) as { id: string; role: string }[];
     await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
@@ -122,7 +156,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(summer).toContainText('22/32 Tage offen');
     // auf- und zuklappen: zu nur die Kopfzeile, auf Kalender und darunter alle Lücken
     const toggle = summer.getByRole('button', { name: /^Sommerferien (auf|zu)klappen$/ });
-    if (await toggle.getAttribute('aria-expanded') === 'true') await toggle.click();
+    if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
     await expect(summer.locator('.mini-cal, .care-gap')).toHaveCount(0);
     await summer.getByRole('button', { name: 'Sommerferien aufklappen' }).click();
     await expect(summer.locator('.mini-cal :is(.all, .one)')).toHaveCount(10);
@@ -154,7 +188,12 @@ test.describe('Urlaubsansicht', () => {
     await expect(first).toHaveText(before);
     // Jahr: 12 Monate; Planen: 13 Monate (im Dezember auch die Weihnachtsferien des nächsten Jahres)
     const M = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sept', 'Okt', 'Nov', 'Dez'];
-    const ahead = (n: number) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return `${M[d.getMonth()]} ${d.getFullYear()}`; };
+    const ahead = (n: number) => {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + n);
+      return `${M[d.getMonth()]} ${d.getFullYear()}`;
+    };
     await expect(page.locator('.vac-head h2')).toHaveText(`${ahead(0)} – ${ahead(11)}`);
     await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.vac-head h2')).toHaveText(`${ahead(0)} – ${ahead(12)}`);
@@ -165,13 +204,19 @@ test.describe('Urlaubsansicht', () => {
 
   test('Kita-Kind: Betreuung nach den Kita-Schließzeiten statt nach den Schulferien', async ({ page }) => {
     await prepare();
-    const users = await adminApi('/users', undefined, 'GET') as { id: string; role: string }[];
+    const users = (await adminApi('/users', undefined, 'GET')) as { id: string; role: string }[];
     await adminApi(`/users/${users.find((u) => u.role === 'admin')!.id}`, { memberId: 'm-1' }, 'PATCH');
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
     await page.getByRole('tab', { name: 'Planen' }).click();
     await expect(page.locator('.plan-basis')).toContainText('Betreuung nach den Schulferien');
-    await adminApi('/events', { title: 'Kita geschlossen (Sommerschließzeit der Einrichtung, Turnus B)', start: '2027-07-05', end: '2027-07-26', allDay: true, memberIds: [] });
+    await adminApi('/events', {
+      title: 'Kita geschlossen (Sommerschließzeit der Einrichtung, Turnus B)',
+      start: '2027-07-05',
+      end: '2027-07-26',
+      allDay: true,
+      memberIds: [],
+    });
     await expect(page.locator('.plan-basis')).toContainText('Kita-Schließzeiten');
     // Kita-Schließzeit zählt; Schulferien davor/darin stehen nur zur Übersicht („Kita offen“), die danach zählen
     const kita = page.locator('.feed-card.care:not(.info)').first();
@@ -187,12 +232,18 @@ test.describe('Urlaubsansicht', () => {
     await expect(head.locator('h3 span')).toHaveText('Kita-Schließzeit');
     // Kopf bleibt einzeilig: Titel, Stand und Pfeil auf einer Höhe
     const [t, b] = [await head.locator('h3').boundingBox(), await head.locator('.care-toggle').boundingBox()];
-    expect(Math.abs((t!.y + t!.height / 2) - (b!.y + b!.height / 2))).toBeLessThan(4);
+    expect(Math.abs(t!.y + t!.height / 2 - (b!.y + b!.height / 2))).toBeLessThan(4);
     await expect(page.locator('.plan-bar').first()).toContainText('5.7.–25.7.');
     await expect(page.locator('.plan-bar', { hasText: 'Oster' })).toHaveCount(0); // Übersichts-Ferien zählen nicht
     await page.screenshot({ path: 'test-results/kita-schulferien-ipad.png', fullPage: true });
     // Schließzeit erst hinter dem sichtbaren Jahr: Kind ist dann noch in der Kita ⇒ auch die Herbstferien nur zur Übersicht
-    await adminApi('/events', { title: 'Kita geschlossen (Jahreswechsel)', start: '2027-12-24', end: '2028-01-03', allDay: true, memberIds: [] });
+    await adminApi('/events', {
+      title: 'Kita geschlossen (Jahreswechsel)',
+      start: '2027-12-24',
+      end: '2028-01-03',
+      allDay: true,
+      memberIds: [],
+    });
     await expect(page.locator('.feed-card.care.info', { hasText: 'Herbstferien' })).toContainText('Kita offen');
   });
 });

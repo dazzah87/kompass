@@ -8,7 +8,10 @@ freshData();
 test.describe('Barrierefreiheit', () => {
   test.use({ storageState: auth('admin') });
 
-  for (const [name, vp] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, vp] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`Tippflächen mind. 44 px (${name}): Kalender, Aufgaben, Listen, Einstellungen`, async ({ page }) => {
       await erweitert(page);
       await page.setViewportSize(vp);
@@ -18,6 +21,9 @@ test.describe('Barrierefreiheit', () => {
         await chooseView(page, v);
         expect(await tooSmall(page), `Kalender ${v}`).toEqual([]);
       }
+      await page.goto('/#/start');
+      await expect(page.locator('.st-tile').first()).toBeVisible();
+      expect(await tooSmall(page), 'Startseite').toEqual([]);
       for (const v of ['chores', 'lists']) {
         await page.goto(`/#/${v}`);
         await expect(page.locator('.card').first()).toBeVisible();
@@ -53,7 +59,10 @@ test.describe('Barrierefreiheit', () => {
     await page.goto('/#/calendar');
     await expect(page.locator('.hdr-ctrl')).toBeVisible();
     await page.keyboard.press('Tab');
-    const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement!); return [s.outlineStyle, s.outlineWidth]; });
+    const ring = await page.evaluate(() => {
+      const s = getComputedStyle(document.activeElement!);
+      return [s.outlineStyle, s.outlineWidth];
+    });
     expect(ring).toEqual(['solid', '3px']);
   });
 
@@ -64,12 +73,16 @@ test.describe('Barrierefreiheit', () => {
     await page.keyboard.press('Tab'); // Tastatur benutzt ⇒ :focus-visible gilt auch für den nächsten Fokus
     await page.locator('.side .nav-btn').first().focus();
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await page.evaluate((t) => {
+        document.documentElement.dataset.theme = t;
+      }, theme);
       const color = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor);
       expect(color, theme).toBe('rgb(212, 166, 74)');
     }
     // Gegenprobe: außerhalb der Leiste bleibt der Ring in --primary
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light';
+    });
     await page.locator('.hdr-ctrl button').first().focus();
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor)).toBe('rgb(23, 65, 74)');
   });
@@ -104,7 +117,12 @@ test.describe('Barrierefreiheit', () => {
     // Tab erreicht nur das Fenster (nach dem letzten Feld darf der Fokus in die Browserleiste – nie auf die Seite dahinter)
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => { const a = document.activeElement; return !a || a === document.body || Boolean(a.closest('dialog')); })).toBe(true);
+      expect(
+        await page.evaluate(() => {
+          const a = document.activeElement;
+          return !a || a === document.body || Boolean(a.closest('dialog'));
+        }),
+      ).toBe(true);
     }
     await page.keyboard.press('Escape');
     await expect(dlg).toHaveCount(0);

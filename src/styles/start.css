@@ -1,0 +1,57 @@
+/* Entwurf Startseite (src/components/start): Kacheln fließen in drei Spalten (iPhone: eine), ohne Lücken. */
+.start { flex: 1; min-height: 0; padding: var(--space-hair) var(--space-hair) var(--space-lg); }
+.st-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 4px; grid-auto-flow: row dense; column-gap: var(--space-lg); }
+.st-cols > * { align-self: start; } /* Höhe nach Inhalt: StartView.tsx misst sie und legt die belegten Zeilen fest */
+.start.compact { padding-bottom: var(--fab-room); }
+.start.compact .st-cols { grid-template-columns: minmax(0, 1fr); }
+
+.st-tile { display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--space-lg); background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.st-head { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); color: var(--muted); text-align: left; }
+.st-head h2 { flex: 1; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); }
+.st-go { width: 32px; height: 32px; padding: var(--space-xs); border-radius: 50%; background: var(--soft); color: var(--muted); }
+.st-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-lg) var(--space-lg); }
+.st-calm { margin: 0; color: var(--muted); font-size: var(--fs-md); }
+
+/* Zeilen der kleinen Kacheln: Person/Name links, Wert rechts */
+.st-line { display: flex; align-items: center; gap: var(--space-sm); min-height: 36px; font-size: var(--fs-md); }
+.st-line b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-semibold); }
+.st-val { flex: none; color: var(--muted); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.st-val.ok { color: var(--ok); }
+.st-ico { width: 28px; text-align: center; font-size: var(--fs-lg); }
+.st-list + .st-list { padding-top: var(--space-xs); border-top: 1px solid var(--line-2); }
+
+/* Kachel „Heute“: Uhrzeit links, alles was zu dieser Zeit beginnt rechts daneben untereinander */
+.st-allday { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--soft); font-weight: var(--fw-semibold); }
+.st-group { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+.st-group + .st-group { padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
+.st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
+.st-evs { display: flex; flex-direction: column; gap: var(--space-xs); }
+.st-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 't f' 'm f'; align-items: center; column-gap: var(--space-md);
+  min-height: 52px; padding: var(--space-sm) var(--space-md); text-align: left; color: var(--evtext);
+  background: var(--ev-bg); border-left: var(--stripe-l) solid var(--c); border-radius: var(--radius-md); }
+.st-ev b { grid-area: t; color: var(--ev-title); font-size: var(--fs-lg); line-height: var(--lh-snug); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-ev-meta { grid-area: m; font-size: var(--fs-sm); font-weight: var(--fw-semibold); opacity: .85; font-variant-numeric: tabular-nums; }
+.st-faces { grid-area: f; display: flex; gap: var(--space-hair); }
+.st-more { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+
+/* Wetter: jetzt groß, darunter drei Tage */
+.st-wx-now { display: flex; align-items: center; gap: var(--space-md); color: var(--brass); }
+.st-wx-now > b { font-size: var(--fs-2xl); font-weight: var(--fw-bold); color: var(--text); font-variant-numeric: tabular-nums; }
+.st-wx-now > span { display: flex; flex-direction: column; color: var(--text); font-weight: var(--fw-semibold); }
+.st-wx-now small, .st-wx-days small { color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.st-wx-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
+.st-wx-days > div { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); font-variant-numeric: tabular-nums; }
+
+/* Musik: der kleine Player liegt flach in der Kachel */
+.st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
+
+/* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
+@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } }
+
+/* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
+.st-line-val { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.st-tile.short .st-head { min-height: 56px; }
+
+/* Zeilen, die direkt an ihre Stelle springen (Liste, Spalte einer Person) */
+.st-jump { width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }

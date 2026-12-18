@@ -21,3 +21,6 @@ describe('Plus-Menü in der Reihenfolge der Leiste', () => {
     expect(plusItems(s({ features: { chores: false, lists: false } }), { contacts: false })).toEqual(['event']);
   });
 });
+
+it('Kalender aus: kein „Termin“ im Plus-Menü', () =>
+  expect(plusItems(s({ features: { calendar: false } }), { contacts: false })).toEqual(['chores', 'todo']));

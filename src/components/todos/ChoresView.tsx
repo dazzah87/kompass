@@ -56,7 +56,12 @@ export function ChoresView() {
           const done = mine.filter((t) => t.done).length;
           const allDone = mine.length > 0 && done === mine.length;
           return (
-            <section className={`card${allDone ? ' all-done' : ''}`} key={col.id ?? 'family'} style={cssVars({ '--c': col.color })}>
+            <section
+              className={`card${allDone ? ' all-done' : ''}`}
+              key={col.id ?? 'family'}
+              data-focus={`who-${col.id ?? 'family'}`}
+              style={cssVars({ '--c': col.color })}
+            >
               <div className="card-head">
                 <RingAvatar color={col.color} progress={mine.length ? done / mine.length : 0} label={col.name}>
                   {col.face}

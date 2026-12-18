@@ -13,7 +13,7 @@ const TITLES = {
   school: 'Stundenplan',
   chores: 'Aufgaben',
   lists: 'Listen',
-  vacation: 'Urlaub',
+  vacation: 'Vorfreude',
   contacts: 'Lokales',
   home: 'Musik',
   settings: 'Einstellungen',
@@ -43,17 +43,22 @@ export function Header({ online }: { online: boolean }) {
   const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
   const inlineDate = compact && dated;
   return (
-    <header className={`hdr${oneRow ? ' one-row' : ''}`}>
+    <header className={`hdr${oneRow ? ' one-row' : ''}${view === 'start' ? ' big-clock' : ''}`}>
       <div className="hdr-left">
         <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
           {/* iPhone: die Uhr steht schon in der Statusleiste – überall weglassen, wie im Kalender */}
           {!compact && <Clock secs={settings.display.showSeconds} />}
-          {!compact && <span className="bar">|</span>}
-          {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname */}
-          <h1>
-            {TITLES[view] || settings.familyName}
-            {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
-          </h1>
+          {!compact && view !== 'start' && <span className="bar">|</span>}
+          {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname.
+              Startseite am iPad: neben der großen Uhr kein Titel (nur für VoiceOver); am iPhone wie überall Titel + Datum */}
+          {view === 'start' ? (
+            <h1 className={compact ? undefined : 'sr-only'}>Startseite</h1>
+          ) : (
+            <h1>
+              {TITLES[view] || settings.familyName}
+              {!TITLES[view] && <span className="sr-only"> – Kalender</span>}
+            </h1>
+          )}
           {inlineDate && <span className="hdr-date hdr-day">{fmt(now, 'EEE, d. MMM')}</span>}
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
@@ -69,7 +74,9 @@ export function Header({ online }: { online: boolean }) {
         {me.role === 'display' && <ParentChip />}
         {view !== 'settings' && !oneRow && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
-        <WeatherChip />
+        {/* Startseite: Wetter als eigene Kachel */}
+        {/* Startseite am iPad: Wetter als Kachel statt hier; am iPhone bleibt es oben wie überall */}
+        {(view !== 'start' || compact) && <WeatherChip />}
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">
           <Search size={24} />
         </button>

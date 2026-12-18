@@ -1,0 +1,102 @@
+// Startseite (rein): Termine des Tages nach Uhrzeit gebündelt, Kurzfassungen für die Kacheln der übrigen Bereiche.
+import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
+import { holidaysOn } from '../../shared/holidays';
+import { schoolFreeOn } from '../../shared/schoolFree';
+import { cellKey, cellsFor, planFor } from '../../shared/timetable';
+import { fmt } from './date';
+import { nowAndNext } from './nowNext';
+
+type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
+
+/** Eine Zeile der Termin-Kachel: „Jetzt“ oder eine Uhrzeit, darunter alles, was zu dieser Zeit beginnt.
+ *  Gleichzeitige Termine stehen so unter einer Uhrzeit untereinander statt verstreut. */
+export interface TimeGroup<T> {
+  label: string;
+  now: boolean;
+  events: T[];
+}
+
+/** Laufendes als „Jetzt“, danach der Rest des Tages, gebündelt nach Beginn. Höchstens `max` Termine – eine Uhrzeit wird aber
+ *  nie geteilt: Gleichzeitiges steht ganz da oder gar nicht (sonst sähe es aus, als wäre um 18:30 nur ein Termin). */
+export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { groups: TimeGroup<T>[]; more: number } {
+  const { running, next } = nowAndNext(events, now, 99);
+  const all: TimeGroup<T>[] = [];
+  for (const e of [...running, ...next]) {
+    const isNow = running.includes(e);
+    const label = isNow ? 'Jetzt' : fmt(new Date(e.start), 'HH:mm');
+    const last = all.at(-1);
+    if (last && last.label === label) last.events.push(e);
+    else all.push({ label, now: isNow, events: [e] });
+  }
+  const groups: TimeGroup<T>[] = [];
+  let shown = 0;
+  for (const g of all) {
+    if (groups.length > 0 && shown + g.events.length > max) break;
+    groups.push(g);
+    shown += g.events.length;
+  }
+  return { groups, more: running.length + next.length - shown };
+}
+
+/** Kachel „Urlaub“: aus den Vorfreude-Zählern („Mein Tag“) nur Urlaub und Schulferien – keine Geburtstage und Feste */
+export const awayOnly = <T extends { icon: string }>(list: T[]) => list.filter((c) => c.icon !== '🎂' && c.icon !== '🎉');
+
+/** Offene Einträge einer Liste: Anzahl und die ersten Titel */
+export function openOf(todos: Todo[], list: Todo['list'], first = 3): { count: number; titles: string[] } {
+  const open = todos.filter((t) => t.list === list && !t.done);
+  return { count: open.length, titles: open.slice(0, first).map((t) => t.title) };
+}
+
+/** Offene Aufgaben je Person (ohne Person = „alle“, Schlüssel ''), in der Reihenfolge der Personen */
+export function openByPerson(todos: Todo[], memberIds: string[]): { id: string; open: number }[] {
+  const open = todos.filter((t) => t.list === 'chores' && !t.done);
+  const count = (id: string) => open.filter((t) => (t.memberId ?? '') === id || t.alsoIds?.includes(id)).length;
+  return [...memberIds, ''].map((id) => ({ id, open: count(id) })).filter((p) => p.open > 0);
+}
+
+/** Schultag eines Plans: Anzahl Stunden, erstes Fach und Schulschluss; null = kein Unterricht */
+export function schoolDay(plan: Pick<Timetable, 'periods' | 'cells' | 'cellsB' | 'abStart'>, day: string, weekday: number) {
+  if (weekday < 1 || weekday > 5) return null;
+  const cells = cellsFor(plan, day);
+  const lessons = plan.periods.map((p, i) => ({ p, c: cells[cellKey(weekday, i)] })).filter((x) => x.c);
+  if (!lessons.length) return null;
+  return { count: lessons.length, first: lessons[0]!.c!.subject, from: lessons[0]!.p.start, until: lessons.at(-1)!.p.end };
+}
+
+/** Schultag als Zeile in „Heute“: von der ersten bis zur letzten Stunde, mit dem Kind als Person */
+export interface SchoolRow extends Ev {
+  id: string;
+  school: true;
+  memberIds: string[];
+  count: number;
+}
+export function schoolRow(d: { count: number; from: string; until: string }, day: Date, memberId: string): SchoolRow {
+  const at = (hm: string) => {
+    const [h = 0, m = 0] = hm.split(':').map(Number);
+    return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m).toISOString();
+  };
+  return {
+    id: `school-${memberId}`,
+    school: true,
+    memberIds: [memberId],
+    count: d.count,
+    start: at(d.from),
+    end: at(d.until),
+    allDay: false,
+  };
+}
+
+/** Alle Schultage von heute als Zeilen für „Heute“ – nicht an Feiertagen, in Ferien oder an eigenen „Schulfrei“-Tagen
+ *  (wie der Stundenplan selbst) */
+export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Date, day: string): SchoolRow[] {
+  if (holidaysOn(events, day).length) return [];
+  return [...new Set(plans.map((p) => p.memberId))].flatMap((id) => {
+    const plan = planFor(plans, id, day);
+    const d = plan && !schoolFreeOn(events, day, id).length && schoolDay(plan, day, now.getDay());
+    return d ? [schoolRow(d, now, id)] : [];
+  });
+}
+
+/** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.
+ *  Mit „dense“ rücken spätere Kacheln in Lücken weiter oben – auch links unter „Heute“, wenn dort Platz ist. */
+export const rowSpan = (height: number, gap: number, unit: number) => Math.max(1, Math.ceil((height + gap) / unit));

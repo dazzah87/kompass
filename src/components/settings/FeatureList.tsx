@@ -93,8 +93,11 @@ export function FeatureList() {
       title="Funktionen"
       hint="Was es in Kompass gibt, in der Reihenfolge der Leiste – mit den Pfeilen umsortieren. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert. Was vier Wochen niemand öffnet, schaltet Kompass von selbst aus."
     >
-      <SetRow title="Kalender" hint="Startansicht – steht immer ganz oben in der Leiste">
-        <span className="muted">Immer an</span>
+      <SetRow
+        title="Kalender"
+        hint="Steht unter der Startseite ganz oben in der Leiste. Aus: kein Kalender, keine Kachel „Heute“, keine Termin-Erinnerungen"
+      >
+        <Switch on={s.features.calendar} onChange={(v) => save.mutate({ features: { calendar: v } })} label="Kalender" />
       </SetRow>
       {order.map(row)}
     </Card>

@@ -12,6 +12,7 @@ describe('Ersteinrichtung mit Profil', () => {
   it('„Nur Kalender“ schaltet alle Bereiche aus, Wetter bleibt aus', async () => {
     expect((await setup('calendar')).status).toBe(200);
     expect(getDb().settings.features).toEqual({
+      calendar: true,
       weather: false,
       vacation: false,
       shopping: false,

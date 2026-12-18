@@ -1,12 +1,13 @@
 // Kachel „Kalender“: Ganztägiges als Zeile oben, darunter was jetzt läuft und was heute noch kommt –
 // gebündelt nach Uhrzeit, damit gleichzeitige Termine sichtbar zusammenstehen. Der Schultag steht als eigene Zeile dazwischen.
+// Der nächste Termin ist umrandet und zeigt, wie lange es noch dauert.
 import { addDays, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../../shared/types';
 import { matches, useApp } from '../../ctx';
 import { useEvents, useNow, useTimetables } from '../../hooks';
 import { allDayOn } from '../../lib/allday';
 import { dayKey, eventColor, eventPeople, fmt, memberOf } from '../../lib/date';
-import { schoolRows, timeGroups, type SchoolRow } from '../../lib/start';
+import { schoolRows, startsIn, timeGroups, type SchoolRow } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 import { CALENDAR_ENTRY } from '../nav';
 import { Calm, Tile } from './Tile';
@@ -42,15 +43,20 @@ export function TodayTile({ max = 6 }: { max?: number }) {
   const events = [...(q.data ?? []), ...school].filter((e) => matches(filter, e.memberIds));
   const allDay = allDayOn(q.data ?? [], now).filter((e) => matches(filter, e.memberIds));
   const { groups, more } = timeGroups(events, now, max);
+  // der nächste Termin, der noch nicht läuft: hervorgehoben, mit „in 40 Min“ unter der Uhrzeit
+  const next = groups.findIndex((g) => !g.now);
   return (
     <Tile item={{ ...CALENDAR_ENTRY, v: 'calendar', label: 'Heute' }}>
       {allDay.length > 0 && <p className="st-allday">{allDay.map((e) => e.title).join(' · ')}</p>}
       {groups.length === 0 && (
         <Calm>{q.isError && !q.data ? 'Termine gerade nicht erreichbar' : q.isLoading ? 'Lädt …' : 'Heute steht nichts mehr an'}</Calm>
       )}
-      {groups.map((g) => (
-        <div key={g.label} className="st-group">
-          <span className={`st-time${g.now ? ' now' : ''}`}>{g.label}</span>
+      {groups.map((g, i) => (
+        <div key={g.label} className={`st-group${i === next ? ' next' : ''}`}>
+          <span className={`st-time${g.now ? ' now' : ''}`}>
+            {g.label}
+            {i === next && <small className="st-in">{startsIn(g.events[0]!.start, now)}</small>}
+          </span>
           <div className="st-evs">
             {g.events.map((e) => (
               <Row key={e.id} e={e} />

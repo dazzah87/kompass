@@ -12,7 +12,7 @@ import { focusWhenReady } from '../../lib/focus';
 import { awayOnly, openByPerson, openOf, schoolDay } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
-import { Calm, Tile } from './Tile';
+import { Tile } from './Tile';
 
 /** Zeile, die direkt an ihre Stelle im Bereich springt (eine Liste, die Spalte einer Person) */
 function Jump({ to, spot, label, children }: { to: 'lists' | 'chores'; spot: string; label: string; children: ReactNode }) {
@@ -63,8 +63,15 @@ export function ChoresTile() {
     members.map((m) => m.id),
   );
   return (
-    <Tile item={NAV_ENTRY.chores} q={q} line={rows.length ? `${rows.reduce((n, r) => n + r.open, 0)} offen` : 'erledigt'}>
-      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={`${r.open} offen`} jump />) : <Calm>Alles erledigt</Calm>}
+    <Tile
+      item={NAV_ENTRY.chores}
+      q={q}
+      line={`${rows.reduce((n, r) => n + r.open, 0)} offen`}
+      idle={rows.length ? undefined : 'alles erledigt'}
+    >
+      {rows.map((r) => (
+        <Person key={r.id} id={r.id} text={`${r.open} offen`} jump />
+      ))}
     </Tile>
   );
 }
@@ -103,8 +110,15 @@ export function SchoolTile() {
     return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei', short: d ? `bis ${d.until}` : 'frei' };
   });
   return (
-    <Tile item={NAV_ENTRY.school} q={q} line={rows.map((r) => r.short).join(' · ') || '–'}>
-      {rows.length ? rows.map((r) => <Person key={r.id} id={r.id} text={r.text} />) : <Calm>Noch kein Stundenplan</Calm>}
+    <Tile
+      item={NAV_ENTRY.school}
+      q={q}
+      line={rows.map((r) => r.short).join(' · ')}
+      idle={rows.length ? undefined : 'noch kein Stundenplan'}
+    >
+      {rows.map((r) => (
+        <Person key={r.id} id={r.id} text={r.text} />
+      ))}
     </Tile>
   );
 }
@@ -118,20 +132,21 @@ export function VacationTile() {
   const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
-    <Tile item={NAV_ENTRY.vacation} q={q} line={list[0] ? `${list[0].title} ${when(list[0].sleeps)}` : '–'}>
-      {list.length ? (
-        list.map((c) => (
-          <div key={c.title + c.day} className="st-line">
-            <span className="st-ico" aria-hidden>
-              {c.icon}
-            </span>
-            <b>{c.title}</b>
-            <span className="st-val">{when(c.sleeps)}</span>
-          </div>
-        ))
-      ) : (
-        <Calm>Nichts geplant in den nächsten zwei Monaten</Calm>
-      )}
+    <Tile
+      item={NAV_ENTRY.vacation}
+      q={q}
+      line={list[0] && `${list[0].title} ${when(list[0].sleeps)}`}
+      idle={list.length ? undefined : 'nichts geplant'}
+    >
+      {list.map((c) => (
+        <div key={c.title + c.day} className="st-line">
+          <span className="st-ico" aria-hidden>
+            {c.icon}
+          </span>
+          <b>{c.title}</b>
+          <span className="st-val">{when(c.sleeps)}</span>
+        </div>
+      ))}
     </Tile>
   );
 }
@@ -147,17 +162,18 @@ export function ContactsTile() {
     .sort((a, b) => (a.s.kind === 'open' ? 0 : 1) - (b.s.kind === 'open' ? 0 : 1))
     .slice(0, 3);
   return (
-    <Tile item={NAV_ENTRY.contacts} q={q} line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}>
-      {list.length ? (
-        list.map(({ c, s }) => (
-          <div key={c.id} className="st-line">
-            <b>{c.name}</b>
-            <span className={`st-val${s.kind === 'open' ? ' ok' : ''}`}>{statusText(s)}</span>
-          </div>
-        ))
-      ) : (
-        <Calm>{contacts.length ? 'Heute hat nichts mehr offen' : 'Noch keine Nummern'}</Calm>
-      )}
+    <Tile
+      item={NAV_ENTRY.contacts}
+      q={q}
+      line={`${list.filter((x) => x.s.kind === 'open').length} jetzt offen`}
+      idle={list.length ? undefined : contacts.length ? 'nichts mehr offen' : 'noch keine Nummern'}
+    >
+      {list.map(({ c, s }) => (
+        <div key={c.id} className="st-line">
+          <b>{c.name}</b>
+          <span className={`st-val${s.kind === 'open' ? ' ok' : ''}`}>{statusText(s)}</span>
+        </div>
+      ))}
     </Tile>
   );
 }

@@ -38,6 +38,12 @@ export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { gro
   return { groups, more: running.length + next.length - shown };
 }
 
+/** Wie lange bis zum nächsten Termin, für den Blick aus der Ferne: unter einer Stunde minutengenau, danach in ganzen Stunden */
+export function startsIn(start: string, now: Date): string {
+  const min = Math.max(1, Math.ceil((new Date(start).getTime() - now.getTime()) / 60_000));
+  return min < 60 ? `in ${min} Min` : `in ${Math.round(min / 60)} Std.`;
+}
+
 /** Kachel „Urlaub“: aus den Vorfreude-Zählern („Mein Tag“) nur Urlaub und Schulferien – keine Geburtstage und Feste */
 export const awayOnly = <T extends { icon: string }>(list: T[]) => list.filter((c) => c.icon !== '🎂' && c.icon !== '🎉');
 

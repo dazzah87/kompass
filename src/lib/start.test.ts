@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
-import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, timeGroups } from './start';
+import { awayOnly, rowSpan, openByPerson, openOf, schoolDay, schoolRow, schoolRows, startsIn, timeGroups } from './start';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m).toISOString();
 const ev = (id: string, s: string, e: string) => ({ id, start: s, end: e, allDay: false });
@@ -133,5 +133,18 @@ describe('Startseite: viel Gleichzeitiges', () => {
     const r = timeGroups([...many, ev('später', at(15), at(16))], now, 3);
     expect(r.groups.map((g) => g.events.length)).toEqual([4]);
     expect(r.more).toBe(1);
+  });
+});
+
+describe('Startseite: bis zum nächsten Termin', () => {
+  it('unter einer Stunde in Minuten, danach in Stunden', () => {
+    expect(startsIn(at(12, 40), now)).toBe('in 40 Min');
+    expect(startsIn(at(12, 59), now)).toBe('in 59 Min');
+    expect(startsIn(at(13), now)).toBe('in 1 Std.');
+    expect(startsIn(at(13, 50), now)).toBe('in 2 Std.');
+  });
+  it('angebrochene Minute zählt mit, nie „in 0 Min“', () => {
+    expect(startsIn(new Date(+now + 30_000).toISOString(), now)).toBe('in 1 Min');
+    expect(startsIn(now.toISOString(), now)).toBe('in 1 Min');
   });
 });

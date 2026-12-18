@@ -628,13 +628,6 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    // „Design der Familie“ hat seit dem Aus für Holz nur drei Knöpfe ⇒ bleibt neben dem Titel, darf aber nicht überlaufen
-    const fam = page.locator('.set-row', { has: page.locator('b', { hasText: /^Design der Familie(Alle Geräte)?$/ }) });
-    const [famSeg, famCard] = [await fam.locator('.seg').boundingBox(), await page.locator('.card', { has: fam }).boundingBox()];
-    expect(famSeg!.x + famSeg!.width).toBeLessThanOrEqual(famCard!.x + famCard!.width);
-    expect(
-      new Set(await fam.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)))).size,
-    ).toBe(1);
     for (const title of ['Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
@@ -774,18 +767,21 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.pane .card h2')).toHaveText(['Design', 'Startseite', 'Kalender', 'Nachts', 'Bildschirm']);
     // jede Einstellung genau einmal (früher: Design und Ruhezeit je zweimal, in „Für alle Geräte“ und „Nur dieses Gerät“)
     for (const t of ['Für alle Geräte', 'Nur dieses Gerät']) await expect(page.locator('.card h2', { hasText: t })).toHaveCount(0);
-    for (const t of ['Startansicht der Familie', 'Ruhezeit', 'Uhr mit Sekunden', 'Zurück zur Startansicht']) {
+    for (const t of ['Startansicht', 'Ruhezeit', 'Uhr mit Sekunden', 'Zurück zur Startansicht']) {
       await expect(page.locator('.set-row', { hasText: t }).first().locator('.scope')).toHaveText('Alle Geräte');
     }
     for (const t of ['Größe im Kalender', 'Bildschirm wachhalten'])
       await expect(page.locator('.set-row', { hasText: t }).locator('.scope')).toHaveCount(0);
-    // Design dieses Geräts: Kachel wählen, „Familie“ übernimmt wieder
-    const tiles = page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' });
-    await expect(tiles.getByRole('radio')).toHaveText(['Familie', 'Hell', 'Dunkel', 'Auto']); // Holz gibt es nicht mehr
+    // Design: nur Hell, Dunkel, Auto – eine Einstellung für alle Geräte (kein „Familie“ je Gerät mehr, 18.12.2026)
+    const tiles = page.getByRole('radiogroup', { name: 'Design' });
+    await expect(tiles.getByRole('radio')).toHaveText(['Hell', 'Dunkel', 'Auto']);
+    await expect(page.getByRole('radio', { name: 'Familie' })).toHaveCount(0);
+    await expect(page.locator('.set-row', { hasText: /Design der Familie|Startansicht der Familie/ })).toHaveCount(0);
     await tiles.getByRole('radio', { name: 'Dunkel' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await tiles.getByRole('radio', { name: 'Familie' }).click();
-    await expect(tiles.getByRole('radio', { name: 'Familie' })).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(async () => ((await adminApi('/settings', undefined, 'GET')) as { theme: string }).theme).toBe('dark'); // gespeichert für alle
+    await tiles.getByRole('radio', { name: 'Auto' }).click();
+    await expect(tiles.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
     // „Uhr“ und „Zurück zur Startansicht“ stehen nicht unter „Funktionen“, die Startansicht nicht unter „Kalender“
     await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await expect(page.getByRole('switch', { name: 'Uhr mit Sekunden' })).toHaveCount(0);
@@ -799,7 +795,7 @@ test.describe('Einstellungen', () => {
       await page.setViewportSize(size);
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Anzeige' }).click();
-      await page.getByRole('radiogroup', { name: 'Design auf diesem Gerät' }).getByRole('radio', { name: 'Auto' }).click();
+      await page.getByRole('radiogroup', { name: 'Design' }).getByRole('radio', { name: 'Auto' }).click();
       const row = page.locator('.set-row', { hasText: 'Auto: dunkel' });
       await expect(row.getByRole('spinbutton')).toHaveCount(0); // kein Zahlenfeld mit iOS-Tastatur mehr
       const from = row.getByRole('combobox', { name: 'Dunkel von' });

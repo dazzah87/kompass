@@ -1,5 +1,6 @@
 // Rahmen einer Kachel der Startseite: Kopf mit Symbol und Name (antippen öffnet den Bereich), darunter der Inhalt.
 // Kompakte Startseite (Gerät: Anzeige → Startseite): nur der Kopf mit `line` als Kurzfassung, ohne Inhalt.
+// Hat ein Bereich gerade nichts zu zeigen (`idle`), schrumpft die Kachel ebenso auf eine leise Zeile und rückt ans Ende.
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../ctx';
@@ -9,14 +10,16 @@ import type { NavItem } from '../nav';
 /** q: Abfrage der Kachel – solange sie nichts hat, „Lädt …“ bzw. „nicht erreichbar“ statt eines leeren Inhalts
  *  (sonst stünde am Wand-iPad „Alles erledigt“, obwohl nur das Laden scheiterte) */
 type Q = { data?: unknown; isError: boolean };
-export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; q?: Q; children: ReactNode }) {
+/** idle: Kurzsatz, wenn der Bereich gerade nichts hat („nichts geplant“) – erst, wenn geladen ist */
+export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; idle?: string; q?: Q; children: ReactNode }) {
   const { item, plain, q } = props;
   const waiting = q !== undefined && q.data === undefined;
-  const line = waiting ? '…' : props.line;
+  const idle = waiting ? undefined : props.idle;
+  const line = waiting ? '…' : (idle ?? props.line);
   const children = waiting ? <Calm>{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</Calm> : props.children;
   const { go, prefs } = useApp();
   const Icon = item.icon;
-  const short = prefs.start === 'compact' && line !== undefined;
+  const short = idle !== undefined || (prefs.start === 'compact' && line !== undefined);
   const head = (
     <>
       <Icon size={20} aria-hidden />
@@ -26,7 +29,7 @@ export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; 
     </>
   );
   return (
-    <section className={`st-tile st-${item.v}${short ? ' short' : ''}`} aria-label={item.label}>
+    <section className={`st-tile st-${item.v}${short ? ' short' : ''}${idle !== undefined ? ' idle' : ''}`} aria-label={item.label}>
       {plain ? (
         <div className="st-head">{head}</div>
       ) : (

@@ -1,12 +1,15 @@
-// Kachel „Musik“: der kleine Player (was läuft, Play/Pause); Antippen öffnet die ganze Bühne.
+// Kachel „Musik“: der kleine Player (was läuft, Play/Pause); Antippen öffnet die ganze Bühne. Nichts zum Abspielen ⇒ eine Zeile.
 import { MiniPlayer } from '../home/MiniPlayer';
+import { usePlayer } from '../home/usePlayer';
 import { NAV_ENTRY } from '../nav';
 import { Tile } from './Tile';
 import '../../styles/home.css';
 
 export function MusicTile() {
+  const p = usePlayer();
+  // ohne zuletzt gehörten Sender gibt es nichts abzuspielen: dann nur eine leise Zeile
   return (
-    <Tile item={NAV_ENTRY.home}>
+    <Tile item={NAV_ENTRY.home} idle={p.title || p.last ? undefined : 'nichts läuft'}>
       <MiniPlayer />
     </Tile>
   );

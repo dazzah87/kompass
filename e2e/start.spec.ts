@@ -73,6 +73,33 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
 });
 
+test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als eine Zeile am Ende', { tag: '@safari' }, async ({ page }) => {
+  await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
+  await page.clock.setFixedTime(new Date(new Date().setHours(13, 20, 0, 0))); // „Termin 13“ läuft, „Termin 14“ kommt in 40 Min
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const today = page.locator('.st-tile.st-calendar');
+  const next = today.locator('.st-group.next');
+  await expect(next.locator('.st-time')).toHaveText('14:00in 40 Min');
+  await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
+  await expect(today.locator('.st-group.next')).toHaveCount(1); // nur eine Uhrzeit ist „als Nächstes“
+  // „Heute“ links, die übrigen Kacheln rechts daneben
+  const chores = page.locator('.st-tile.st-chores');
+  const [t, c] = [await today.boundingBox(), await chores.boundingBox()];
+  expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x);
+  // leerer Bereich: nur Kopf mit Kurzsatz, unter allen Kacheln mit Inhalt
+  const vacation = page.locator('.st-tile.st-vacation');
+  await expect(vacation).toHaveClass(/idle/);
+  await expect(vacation.locator('.st-line-val')).toHaveText('nichts geplant');
+  await expect(vacation.locator('.st-body')).toHaveCount(0);
+  await expect(page.locator('.st-tile.st-contacts .st-line-val')).toHaveText('noch keine Nummern');
+  const [v, l] = [await vacation.boundingBox(), await page.locator('.st-tile.st-lists').boundingBox()];
+  expect(v!.y).toBeGreaterThan(l!.y + l!.height - 1);
+  await vacation.locator('.st-head').click();
+  await expect(page).toHaveURL(/#\/vacation$/);
+  await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
+});
+
 test('Zeilen springen direkt: To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');

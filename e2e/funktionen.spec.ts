@@ -17,7 +17,7 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   await expect(cal.getByRole('button')).toHaveCount(0);
   await expect(cal.getByRole('switch', { name: 'Kalender' })).toBeVisible();
   // erster Bereich kann nicht über den Kalender, letzter nicht weiter nach unten
-  await expect(card.getByRole('button', { name: 'Stundenplan nach oben' })).toBeDisabled();
+  await expect(card.getByRole('button', { name: 'Schule nach oben' })).toBeDisabled();
   await expect(card.getByRole('button', { name: 'Musik nach unten' })).toBeDisabled();
   // Musik über die anderen nach oben
   for (const _ of [1, 2, 3, 4, 5]) await card.getByRole('button', { name: 'Musik nach oben' }).click();

@@ -30,9 +30,9 @@ describe('freshlyHidden', () => {
 
 describe('hiddenText', () => {
   it('ein, zwei, drei Bereiche', () => {
-    expect(hiddenText(['school'])).toBe('Stundenplan wurde ausgeblendet – vier Wochen lang nicht benutzt');
-    expect(hiddenText(['school', 'vacation'])).toBe('Stundenplan und Urlaubsansicht wurden ausgeblendet – vier Wochen lang nicht benutzt');
-    expect(hiddenText(['shopping', 'school', 'contacts'])).toMatch(/^Einkaufsliste, Stundenplan und Lokales wurden/);
+    expect(hiddenText(['school'])).toBe('Schule wurde ausgeblendet – vier Wochen lang nicht benutzt');
+    expect(hiddenText(['school', 'vacation'])).toBe('Schule und Vorfreude wurden ausgeblendet – vier Wochen lang nicht benutzt');
+    expect(hiddenText(['shopping', 'school', 'contacts'])).toMatch(/^Einkaufsliste, Schule und Lokales wurden/);
   });
 });
 

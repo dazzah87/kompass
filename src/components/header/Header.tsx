@@ -7,15 +7,16 @@ import { CalendarControls } from './CalendarControls';
 import { CompactControls } from './CompactControls';
 import { FamilyBar } from './FamilyBar';
 import { WeatherChip } from '../lazy';
+import { AREA_NAME } from '../../lib/areas';
 
 const TITLES = {
   calendar: '',
-  school: 'Stundenplan',
-  chores: 'Aufgaben',
-  lists: 'Listen',
-  vacation: 'Vorfreude',
-  contacts: 'Lokales',
-  home: 'Musik',
+  school: AREA_NAME.school,
+  chores: AREA_NAME.chores,
+  lists: AREA_NAME.lists,
+  vacation: AREA_NAME.vacation,
+  contacts: AREA_NAME.contacts,
+  home: AREA_NAME.home,
   settings: 'Einstellungen',
 } as const;
 

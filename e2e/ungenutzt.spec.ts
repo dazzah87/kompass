@@ -42,7 +42,7 @@ test('Hinweis oben: „Wieder einschalten“ holt den Bereich zurück, „×“ 
 
   expect(await adminApi('/test/hide-unused', { feature: 'vacation' })).toEqual(['vacation']);
   await page.reload();
-  await expect(bar).toContainText('Urlaubsansicht wurde ausgeblendet');
+  await expect(bar).toContainText('Vorfreude wurde ausgeblendet');
   await page.screenshot({ path: 'test-results/ungenutzt-hinweis-ipad.png' });
   await bar.getByRole('button', { name: 'Hinweis ausblenden' }).click();
   await expect(bar).toHaveCount(0);

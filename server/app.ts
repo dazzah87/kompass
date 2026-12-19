@@ -92,7 +92,7 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Fehler immer im gewohnten Format {error} – z. B. kaputtes JSON (400) statt Klartext; Unerwartetes nur ins Protokoll
   app.onError((err, c) => {
     if (err instanceof InvalidInput) {
-      console.warn(`[eingabe] ${c.req.method} ${c.req.path}: ${err.message}`); // meist ein Fehler in der App – im Protokoll sichtbar
+      console.warn(`[eingabe] ${c.req.method} ${JSON.stringify(c.req.path)}: ${err.message}`); // meist ein Fehler in der App – im Protokoll sichtbar; Pfad in Anführungszeichen (kein Zeilenumbruch aus der Adresse)
       return c.json({ error: err.message }, 400);
     }
     if (err instanceof HTTPException)

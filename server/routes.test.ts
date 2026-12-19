@@ -1,7 +1,7 @@
 // API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Suche) ueber die echte App.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { photoDir } from './routes/photos.ts';
 import { getDb } from './store';
 import { maintainTodos } from './todoMaintenance.ts';
@@ -208,6 +208,13 @@ describe('Aufgaben & Listen', () => {
     expect((await send('POST', '/todos', { title: ' ' })).status).toBe(400);
     expect((await send('POST', '/todos', { title: 'x', list: 'quatsch' })).status).toBe(400); // unbekannte Liste: Fehler statt still „todo“
     expect((await send('POST', '/todos', { title: 'x' })).json.list).toBe('todo');
+    // Protokollzeile nennt Feld und Adresse; ein Zeilenumbruch aus der Adresse kann keine zweite Zeile fälschen
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const r = await send('PATCH', '/todos/x%0A[sync]%20gefälscht', { done: 'ja' });
+    expect(r).toMatchObject({ status: 400, json: { error: 'Ungültige Angabe: „done“' } });
+    expect(warn.mock.calls[0]![0]).toMatch(/^\[eingabe\] PATCH "/);
+    expect(warn.mock.calls[0]![0]).not.toContain('\n');
+    warn.mockRestore();
   });
 });
 

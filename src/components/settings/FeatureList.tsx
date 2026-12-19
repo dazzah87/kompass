@@ -6,19 +6,13 @@ import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
 import { Card, SetRow } from './common';
+import { AREA_NAME } from '../../lib/areas';
 
 /** Zusatz, wenn Kompass den Bereich ausgeblendet hat (vier Wochen ungenutzt, shared/featureUse.ts) */
 const withHidden = (hint: string, day: string | undefined) =>
   day ? `${hint} · Ausgeblendet am ${Number(day.slice(8))}.${Number(day.slice(5, 7))}., weil ihn vier Wochen niemand benutzt hat` : hint;
 
-const TITLE: Record<NavFeature, string> = {
-  school: 'Stundenplan',
-  chores: 'Aufgaben',
-  lists: 'Listen',
-  vacation: 'Urlaubsansicht',
-  contacts: 'Lokales',
-  home: 'Musik',
-};
+const TITLE: Record<NavFeature, string> = AREA_NAME;
 
 function hint(k: NavFeature, s: Settings): string {
   const f = s.features;

@@ -24,7 +24,7 @@ test.describe('Stundenplan', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Funktionen' }).click();
-    const sw = page.getByRole('switch', { name: 'Stundenplan' });
+    const sw = page.getByRole('switch', { name: 'Schule' });
     await expect(sw).toBeChecked();
     await sw.click();
     await expect(sw).not.toBeChecked();
@@ -37,7 +37,7 @@ test.describe('Stundenplan', () => {
     } finally {
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Funktionen' }).click();
-      await page.getByRole('switch', { name: 'Stundenplan' }).click();
+      await page.getByRole('switch', { name: 'Schule' }).click();
     }
     await expect(page.locator('.nav-btn:visible', { hasText: 'Schule' })).toHaveCount(1);
     await page.goto('/#/school');

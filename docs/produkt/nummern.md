@@ -1,4 +1,4 @@
-# Produktregeln: Lokales (Wichtige Nummern)
+# Produktregeln: Lokales
 
 Teil von `docs/PRODUKT.md` (dort die Übersicht und die Regeln für alles). Vom Nutzer festgelegt; Abweichungen nur nach Rückfrage.
 

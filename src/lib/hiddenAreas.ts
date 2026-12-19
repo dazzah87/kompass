@@ -2,16 +2,12 @@
 // Eltern sehen ihn einmal oben, mit „Wieder einschalten“. Rein bis auf den Gerätespeicher fürs Wegtippen.
 import { AUTO_FEATURES, type AutoFeature, type FeatureUse } from '../../shared/featureUse';
 import type { Settings } from '../../shared/settings-types';
+import { AREA_NAME } from './areas';
 
 /** So lange nach dem Ausblenden steht der Hinweis – danach erklären es nur noch die Einstellungen */
 export const HINT_DAYS = 14;
 
-export const AREA_TITLE: Record<AutoFeature, string> = {
-  shopping: 'Einkaufsliste',
-  school: 'Stundenplan',
-  contacts: 'Lokales',
-  vacation: 'Urlaubsansicht',
-};
+export const AREA_TITLE: Record<AutoFeature, string> = AREA_NAME;
 
 /** Schlüssel zum Wegtippen: wird derselbe Bereich später erneut ausgeblendet, ist das ein neuer Hinweis */
 export const hiddenKey = (k: AutoFeature, day: string) => `${k}|${day}`;
@@ -34,7 +30,7 @@ export function freshlyHidden(
   });
 }
 
-/** „Stundenplan wurde ausgeblendet“ · zwei: „Stundenplan und Urlaubsansicht wurden …“ */
+/** „Schule wurde ausgeblendet“ · zwei: „Schule und Vorfreude wurden …“ */
 export function hiddenText(keys: readonly AutoFeature[]): string {
   const names = keys.map((k) => AREA_TITLE[k]);
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names.at(-1)}` : names[0];

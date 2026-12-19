@@ -14,6 +14,7 @@ import { Popover } from './overlays';
 import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
 import { plusItems, type PlusItem } from './plusMenu';
+import { AREA_NAME } from '../lib/areas';
 
 export function Sidebar() {
   const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast, compact } = useApp();
@@ -55,7 +56,7 @@ export function Sidebar() {
     shopping: { icon: ShoppingBasket, label: 'Einkauf', run: () => quickAdd('shopping') },
     contact: {
       icon: NAV_ENTRY.contacts.icon,
-      label: 'Lokales',
+      label: AREA_NAME.contacts,
       run: () => {
         go('contacts');
         requestNewContact();

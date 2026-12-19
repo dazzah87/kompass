@@ -6,6 +6,7 @@ import type { NavFeature } from '../../shared/navOrder';
 import type { Settings } from '../../shared/settings';
 import type { View } from '../ctx';
 import { CompassMark } from './CompassMark';
+import { AREA_NAME } from '../lib/areas';
 
 export interface NavItem {
   v: View;
@@ -16,21 +17,21 @@ export interface NavItem {
 export const COMPACT_SLOTS = 4;
 
 /** Kalender: steht immer oben, nicht sortierbar */
-export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: 'Kalender', icon: CalendarDays };
+export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: AREA_NAME.calendar, icon: CalendarDays };
 
 /** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite. Symbol ist der Kompass (ersetzt das Logo oben).
  *  Gleiche Größe wie die anderen Symbole: der Ring füllt sie so weit wie deren Striche – größer schob „Start“ unten tiefer. */
 const StartIcon = ({ size = 28 }: { size?: number }) => createElement(CompassMark, { size });
 export const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: StartIcon };
 
-/** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts); Stundenplan heißt in der Leiste „Schule“ */
+/** Sortierbare Bereiche (Reihenfolge: Einstellungen → Funktionen, shared/navOrder.ts) (Namen: src/lib/areas.ts) */
 export const NAV_ENTRY: Record<NavFeature, NavItem> = {
-  school: { v: 'school', label: 'Schule', icon: Backpack },
-  chores: { v: 'chores', label: 'Aufgaben', icon: CircleCheckBig },
-  lists: { v: 'lists', label: 'Listen', icon: ClipboardList },
-  vacation: { v: 'vacation', label: 'Vorfreude', icon: Plane }, // Urlaub und Schulferien – kurz und ohne „Urlaub“ doppelt
-  contacts: { v: 'contacts', label: 'Lokales', icon: MapPin },
-  home: { v: 'home', label: 'Musik', icon: Music },
+  school: { v: 'school', label: AREA_NAME.school, icon: Backpack },
+  chores: { v: 'chores', label: AREA_NAME.chores, icon: CircleCheckBig },
+  lists: { v: 'lists', label: AREA_NAME.lists, icon: ClipboardList },
+  vacation: { v: 'vacation', label: AREA_NAME.vacation, icon: Plane },
+  contacts: { v: 'contacts', label: AREA_NAME.contacts, icon: MapPin },
+  home: { v: 'home', label: AREA_NAME.home, icon: Music },
 };
 
 /** Startseite, dann der Kalender (abschaltbar, Dez. 2026), darunter die eingeschalteten Bereiche in der gewählten Reihenfolge.

@@ -19,7 +19,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Termine, Serien, Feeds | `shared/recurrence.ts` → `server/calendar.ts` (Parsen `server/ical.ts`; Status/letzter Stand aller Quellen `server/sourceStatus.ts`); Abruf/SSRF `server/net.ts`; Anbieter `shared/providers.ts`; Demo `server/demo.ts` |
 | Zwei-Wege-Sync | `server/sync/*` (`service.ts` lesen, `auth.ts` Token, `toEvent.ts` Umwandlung, `write.ts` schreiben, `backoff.ts` Pause bei Drosselung, `ics.ts`/`icsZone.ts` iCal), Zugangsdaten verschlüsselt `server/secretBox.ts`, `server/routes/{sync,syncEvents}.ts`, `src/lib/targets.ts`, `docs/SYNC.md` |
 | Feiertage, Ferien | `shared/holidays.ts`, `server/holidays.ts` (Abruf `server/openHolidays.ts`) |
-| Stundenplan | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |
+| „Schule“ (`school`, Stundenplan) | `shared/timetable.ts`, `server/routes/timetables.ts`, `src/components/school/*` |
 | Erinnerungen (Push) | `shared/{reminders,weekPreview,todoReminders}.ts`, `server/push/*` (`send.ts` Versand, `service.ts` Prüfrunde), `public/push-sw.js`, `src/lib/push.ts` |
 | Fotos, Karte im Termin | `shared/{image,geo}.ts`, `server/{geo.ts,routes/photos.ts}`, `src/lib/photo.ts` |
 | Login, PIN, Bremse | `server/{auth,passwords,kdf,credentials,throttle,clientIp,elevation}.ts`, Eltern-PIN `server/parentPin.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
@@ -28,9 +28,9 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
 | Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne-Konto `server/stars.ts` (einziger Schreiber der Sterne-Felder) + `server/routes/stars.ts`, Pflege `server/todoMaintenance.ts` |
 | Einkaufsliste ⇄ Cookidoo | `shared/cookidoo.ts` (Abgleich, rein), `server/cookidoo/*` (`login.ts` Anmeldung, `api.ts` Liste, `service.ts` Runden, `seal.ts` verschlüsselt), `server/routes/cookidoo.ts`, `src/components/settings/CookidooSettings.tsx` |
-| Bereich „HomeKit“ (Player: Radio, Plex, AirPlay) | `shared/home.ts` (Sender, `parseOnAir`), Plex `shared/{plex,plexParse}.ts` + `server/plex/*` (`client.ts` Abruf, `library.ts` Listen/Cover, `stream.ts` Musik, `seal.ts`) + `server/routes/plex.ts`, Player `src/lib/radio.ts`, Logos `server/home/logos.ts`, „Läuft gerade“ `server/home/{icy,onAir}.ts`, `server/routes/home.ts`, `src/components/home/*`, `src/lib/{radio,logoFill}.ts`, `docs/HOME.md` |
+| Bereich „Musik“ (Schlüssel `home`: Radio, Plex, AirPlay) | `shared/home.ts` (Sender, `parseOnAir`), Plex `shared/{plex,plexParse}.ts` + `server/plex/*` (`client.ts` Abruf, `library.ts` Listen/Cover, `stream.ts` Musik, `seal.ts`) + `server/routes/plex.ts`, Player `src/lib/radio.ts`, Logos `server/home/logos.ts`, „Läuft gerade“ `server/home/{icy,onAir}.ts`, `server/routes/home.ts`, `src/components/home/*`, `src/lib/{radio,logoFill}.ts`, `docs/HOME.md` |
 | „Kurz gemeldet“ (Mithören beim Nachrichtensender) | Abgleich nach dem Sinn `shared/sense.ts` + `server/home/{sense,newsSense}.ts` + `scripts/sense.py` (Rückfall: Wortabgleich `shared/news.ts`), Stichwörter `shared/heard.ts`, echte Fälle `shared/news-cases.txt` (Protokollzeilen des Nutzers anhängen, Test `shared/news-cases.test.ts`), Server `server/home/{news,newsSources,listen}.ts`, Spracherkennung `scripts/{listen.py,whisper.sh}`, `docs/HOME.md` („Nachschärfen“) |
-| Urlaub, Nummern | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
+| „Vorfreude“ (`vacation`), „Lokales“ (`contacts`) | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
@@ -38,7 +38,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Hintergrundaufgaben, Geheimnisse, Netzfehler | Takt nur über `server/schedule.ts` (`startJob`, Zustand `server/jobs.ts`), was verschlüsselt gespeichert wird nur in `server/sealed.ts`, Netzfehler `server/netError.ts` → `server/errorKind.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Grundbausteine | `src/components/ui.tsx` (Modal, Field, …), `src/components/overlays.tsx` (Popover, Toast, Warnhinweis); Adresse/Ansicht `src/hooks/route.ts`, Design anwenden `src/hooks/theme.ts` (+ `public/theme-boot.js` vor dem Laden); Weiterscroll-Hinweis `src/lib/scrollHint.ts` + `src/lib/scrollHintWatch.ts` (Liste der Scrollflächen) |
-| Einstellungen, Kopfzeile, Leiste | `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
+| Einstellungen, Kopfzeile, Leiste | Namen der Bereiche nur in `src/lib/areas.ts`; `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
 | Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css`, Hilfsklassen `u-*` statt Inline-Styles in `src/styles/utils.css` |
 | Dienst (macOS/Linux) | `scripts/service.sh` → `scripts/{install-macos-service,install-linux-service}.sh`, `docs/SETUP-Linux.md` |
 | Sicherung, Wiederherstellen | `server/{backup,offsite,offsiteCrypto,bundle,restore,restore-cli,cliGuard,secretBox}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |

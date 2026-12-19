@@ -86,7 +86,7 @@ export function EventMore({
           {vacations && !toRemote && (
             <label className="row pause-row">
               <span className="grow">
-                Urlaub<small className="hint line">erscheint in der Urlaubsansicht</small>
+                Urlaub<small className="hint line">erscheint in „Vorfreude“</small>
               </span>
               <Switch on={f.vacation} onChange={(vacation) => set({ vacation })} label="Urlaub" />
             </label>

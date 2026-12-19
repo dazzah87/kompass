@@ -340,8 +340,8 @@ test.describe('Einstellungen', () => {
       // Größe der Datenbank mit den größten Teilen
       await expect(card.getByTestId('status-storage')).toContainText(/\d+ (KB|MB|Bytes) · .*Sicherungen/);
       // Nutzung je Bereich: nur eingeschaltete (der Stundenplan eines Kindes ist in Gebrauch), von Hand Ausgeschaltetes fehlt
-      await expect(card.getByTestId('status-usage').filter({ hasText: 'Stundenplan' })).toContainText('bleibt eingeblendet');
-      await expect(card.getByTestId('status-usage').filter({ hasText: 'Urlaubsansicht' })).toHaveCount(0);
+      await expect(card.getByTestId('status-usage').filter({ hasText: 'Schule' })).toContainText('bleibt eingeblendet');
+      await expect(card.getByTestId('status-usage').filter({ hasText: 'Vorfreude' })).toHaveCount(0);
       await page.screenshot({ path: `test-results/zustand-${name}.png`, fullPage: true });
     }
     // ein Gerät mit altem Stand (simuliert) wird als veraltet markiert, eines ohne Meldung als unbekannt

@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Safari-16-Prüfung gegen Browser-Daten (19.12.):** eslint misst CSS und Browser-Code an Browser-Daten für Safari 16.4; Ausnahmen stehen mit Begründung in `eslint.config.js`. Dabei gefunden und behoben: Unschärfe hinter Fenstern und Auswahlsperre am Kartenbild wirkten in Safari 16 nicht (fehlendes „-webkit-“).
+- **Abdeckung je Datei (19.12.):** Jede Datei braucht mindestens 80 % getestete Zeilen und 60 % Verzweigungen. 13 ältere Ausnahmen dürfen nur steigen. Die Hooks der Oberfläche (Live-Abgleich, Änderungen, Abfragen) zählen jetzt mit und haben Tests, ebenso die Musik-Schnittstelle.
 - **Ein Name je Bereich (19.12.):** Bereiche heißen überall wie in der Leiste: „Schule“ (vorher in Einstellungen, Titel und Hinweisen „Stundenplan“) und „Vorfreude“ (vorher „Urlaubsansicht“). Die Namen stehen an einer Stelle (`src/lib/areas.ts`).
 - **Hintergrundaufgaben einheitlich (19.12.):** Kalender-Abgleich, Cookidoo und das Vorwärmen der Plex-Musik laufen über einen gemeinsamen Taktgeber (nie doppelt, Fehler mit Grund im Protokoll). Plex steht jetzt auch unter Verwaltung → Zustand. Was in db.json verschlüsselt steht, regelt eine Liste (`server/sealed.ts`), und ein Test schlägt an, falls ein Geheimnis im Klartext auf die Platte ginge.
 - **Server meldet falsche Eingaben (19.12.):** Ein Feld mit falschem Typ oder unbekanntem Wert ergibt jetzt einen Fehler mit dem Namen des Felds (und eine Zeile im Server-Protokoll), statt still übergangen zu werden. Vorher meldete der Server „geklappt“, obwohl nichts gespeichert war.

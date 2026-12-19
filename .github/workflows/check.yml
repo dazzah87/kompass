@@ -117,31 +117,3 @@ jobs:
           name: playwright-ergebnisse-safari-${{ matrix.shard }}
           path: test-results
           retention-days: 7
-
-  # Docker-Image bauen und starten: antwortet es, und sind keine Familiendaten/Geheimnisse drin?
-  docker:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Lockvogel-Dateien anlegen (duerfen nie ins Image)
-        run: mkdir -p data && echo geheim > data/db.json && echo SECRET=1 > .env
-      - name: Bauen
-        run: |
-          docker build --target build -t kompass-build .
-          docker build -t kompass .
-      - name: Keine Familiendaten oder .env im Image
-        run: |
-          for img in kompass-build kompass; do
-            docker run --rm --entrypoint sh "$img" -c 'test ! -e /app/data/db.json && test ! -e /app/.env' \
-              || { echo "::error::$img enthaelt data/ oder .env"; exit 1; }
-          done
-      - name: Starten und Zustand pruefen
-        run: |
-          mkdir -p "$RUNNER_TEMP/data" && sudo chown 1000:1000 "$RUNNER_TEMP/data"
-          docker run -d --name kompass-test --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-            -v "$RUNNER_TEMP/data:/data" -p 8787:8787 kompass
-          for i in $(seq 1 30); do curl -fsS localhost:8787/api/health && exit 0; sleep 1; done
-          docker logs kompass-test; exit 1

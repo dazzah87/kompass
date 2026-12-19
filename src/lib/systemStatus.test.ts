@@ -17,7 +17,7 @@ describe('Zustand: Version je Gerät', () => {
     expect(deviceState('0.3.0+7a15a02', server)).toBe('ok');
     expect(deviceState('0.3.0+1111111', server)).toBe('old');
     expect(deviceState('0.2.0+7a15a02', server)).toBe('old');
-    expect(deviceState('0.3.0', server)).toBe('ok'); // ohne Git (Docker) zählt nur die Version
+    expect(deviceState('0.3.0', server)).toBe('ok'); // ohne Git zählt nur die Version
     expect(deviceState(null, server)).toBe('unknown');
     expect(deviceState('0.3.0+7a15a02', undefined)).toBe('unknown'); // Server noch nicht geladen
   });

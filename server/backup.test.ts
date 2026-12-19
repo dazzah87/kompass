@@ -51,13 +51,18 @@ describe('automatische Sicherungen', () => {
       expect(dailyBackup(dir, db, new Date('2026-12-01T10:00:00'))).toMatch(/db-2026-12-01\.json$/);
       expect(warn).toHaveBeenCalledWith(expect.stringMatching(/db-2026-11-01\.json ließ sich nicht löschen/));
       expect(existsSync(join(backupDir(dir), 'db-2026-11-02.json'))).toBe(false); // die übrigen werden weiter aufgeräumt
-    } finally { warn.mockRestore(); }
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('defekte db.json: letzte lesbare Sicherung wird wiederhergestellt', () => {
     const dir = tmp();
     mkdirSync(backupDir(dir), { recursive: true });
-    writeFileSync(join(backupDir(dir), 'db-2026-12-02.json'), JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }));
+    writeFileSync(
+      join(backupDir(dir), 'db-2026-12-02.json'),
+      JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }),
+    );
     writeFileSync(join(backupDir(dir), 'db-2026-12-03.json'), '{ kaputt'); // neueste, aber unlesbar
     writeFileSync(join(dir, 'db.json'), '{ ebenfalls kaputt');
     initStore(dir);
@@ -79,7 +84,10 @@ describe('automatische Sicherungen', () => {
   it('defekte db.json, neueste Sicherung lässt sich nicht umwandeln: ältere wird genommen, nie eine leere Familie', () => {
     const dir = tmp();
     mkdirSync(backupDir(dir), { recursive: true });
-    writeFileSync(join(backupDir(dir), 'db-2026-12-02.json'), JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }));
+    writeFileSync(
+      join(backupDir(dir), 'db-2026-12-02.json'),
+      JSON.stringify({ ...seed(), settings: { ...seed().settings, familyName: 'Familie Nutzer 1' } }),
+    );
     writeFileSync(join(backupDir(dir), 'db-2026-12-03.json'), JSON.stringify({ version: 30 })); // lesbar, aber Umwandlung wirft
     writeFileSync(join(dir, 'db.json'), '{ kaputt');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -165,7 +173,10 @@ describe('automatische Sicherungen', () => {
 });
 
 describe('Speichern mit Fehler', () => {
-  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('beendet den Dienst nicht, meldet den Fehler und speichert beim nächsten Versuch', async () => {
     const dir = tmp();
@@ -178,7 +189,7 @@ describe('Speichern mit Fehler', () => {
     getDb().settings.familyName = 'Familie Nutzer 2';
     expect(flush()).toBe(false); // beim Beenden: Fehlercode statt still „ok“
     expect(saveStatus()).toBeTruthy();
-    expect((await createApp().request('/api/health')).status).toBe(503); // Docker/Dienst-Prüfung sieht den Fehler
+    expect((await createApp().request('/api/health')).status).toBe(503); // Dienst-Prüfung sieht den Fehler
     rmSync(file, { recursive: true }); // Ursache behoben
     save();
     vi.advanceTimersByTime(RETRY_SAVE_MS);

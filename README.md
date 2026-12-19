@@ -125,8 +125,6 @@ cd /opt/kompass && npm run update              # Linux-Server, als root (Tipp: K
 cd ~/Developer/Kompass && npm run update     # Mac
 ```
 
-**Docker** (z. B. Linux-Server): `docker compose up -d --build` – Daten liegen in `./data`, Einstellungen in `.env`.
-
 ## Befehle
 
 | Befehl | Zweck |

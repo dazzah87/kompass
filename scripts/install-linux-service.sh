@@ -97,7 +97,7 @@ case "${1:-}" in
   *) echo "Unbekannt: $1 (install | stop | start | status | remove)"; exit 1 ;;
 esac
 
-command -v systemctl >/dev/null || { echo "systemd fehlt – ohne systemd geht Docker: docker compose up -d --build"; exit 1; }
+command -v systemctl >/dev/null || { echo "systemd fehlt – Kompass läuft als systemd-Dienst (docs/SETUP-Linux.md)"; exit 1; }
 NODE="$(command -v node)" || { echo "Node.js fehlt – Anleitung: docs/SETUP-Linux.md (Schritt 1)"; exit 1; }
 "$NODE" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)' \
   || { echo "Node.js $("$NODE" -v) ist zu alt – nötig ist 22.18 oder neuer (docs/SETUP-Linux.md, Schritt 1)"; exit 1; }

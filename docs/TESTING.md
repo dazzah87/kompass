@@ -124,13 +124,13 @@ npm run e2e                        # baut die App und testet
 
 ## CI
 
-GitHub Actions führt drei Jobs aus (öffentliches Repository: Minuten kosten nichts): `check` (wie oben, Node 22 und 26), `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt) und `docker`.
+GitHub Actions führt drei Jobs aus (öffentliches Repository: Minuten kosten nichts): `check` (wie oben, Node 22 und 26), `e2e` (Playwright, bei Fehlern mit Screenshots als Artefakt) und `e2e (Safari …)` (Safaris Technik).
 
 Wann was läuft (`.github/workflows/check.yml`):
-- **Jeder Pull Request** prüft alles (`check`, `e2e`, `docker`) – auch ein reiner Doku-PR. Ein PR ist also erst grün, wenn auch die Browser-Tests bestanden sind – erst dann übernehmen.
+- **Jeder Pull Request** prüft alles (`check`, `e2e`) – auch ein reiner Doku-PR. Ein PR ist also erst grün, wenn auch die Browser-Tests bestanden sind – erst dann übernehmen.
 - **Push auf `main`** prüft den übernommenen Stand noch einmal; ändert er **nur Doku** (`*.md`, `docs/`), läuft nichts. Ein bloßer Push auf einen Zweig startet keinen Lauf (dafür gibt es den PR oder „Run workflow“).
 - Ein neuer Push bricht den noch laufenden Lauf desselben PRs ab – auf `main` nicht (jeder übernommene Stand wird zu Ende geprüft).
-- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `docker`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` und `e2e (Safari 1)`/`(2)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
+- **`main` ist geschützt** (Settings → Rules → „main schützen“): nicht löschen, kein Force-Push, Pflichtprüfungen `check (22)`, `check (26)`, `e2e (1)`, `e2e (2)` (`e2e (3)`/`(4)` und `e2e (Safari 1)`/`(2)` laufen mit und müssen ebenfalls grün sein, bis das Ruleset sie aufnimmt). Der Verwalter des Repositorys darf die Regeln umgehen (nötig für direkte Pushes auf `main`) – deshalb vor dem Übernehmen selbst prüfen, dass alle grün sind. Wer die Jobs umbenennt, passt das Ruleset mit an.
 
 Die Browser-Tests schalten die Beispieldaten aus (`e2e/setup.ts`): Sie hängen am Wochentag und überlagerten sonst an manchen Tagen die Testtermine.
 

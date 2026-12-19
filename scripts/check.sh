@@ -9,6 +9,7 @@ step "Typen Server";       npx tsc -p tsconfig.server.json
 step "Formatierung";      bash scripts/format.sh
 step "Lint (eslint)";      npx eslint . --max-warnings=0
 step "Tests + Abdeckung";  npx vitest run --coverage
+step "Abdeckung je Datei"; node scripts/coverage-floor.ts
 step "Build (vite)";       npx vite build --logLevel warn
 # Startpaket (komprimiert) darf nicht unbemerkt wachsen – Seltenes wird erst bei Bedarf geladen (src/components/lazy.tsx)
 step "Startpaket-Größe"

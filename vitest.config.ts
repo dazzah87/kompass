@@ -13,10 +13,11 @@ export default defineConfig({
     env: { TZ: 'Europe/Berlin' },
     setupFiles: ['server/test-setup.ts'],
     testTimeout: 15_000,
-    // Abdeckung: nur Logik und Server (Oberflaeche prueft e2e). Schwellen = Untergrenze, darf nur steigen.
+    // Abdeckung: Logik, Server und die Hooks der Oberfläche (Komponenten prüft e2e). Schwellen = Untergrenze, darf nur steigen.
+    // Zusätzlich je Datei: scripts/coverage-floor.ts (liest den json-summary-Bericht).
     coverage: {
       provider: 'v8',
-      include: ['server/**/*.ts', 'shared/**/*.ts', 'src/lib/**/*.ts'],
+      include: ['server/**/*.ts', 'shared/**/*.ts', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
       exclude: [
         '**/*.test.ts',
         'server/test-utils.ts',
@@ -28,7 +29,7 @@ export default defineConfig({
         'src/lib/system.ts',
         'src/lib/photo.ts',
       ],
-      reporter: ['text-summary', 'html'],
+      reporter: ['text-summary', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
       thresholds: { statements: 95, branches: 90, functions: 95, lines: 97 },
     },

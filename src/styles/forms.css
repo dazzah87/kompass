@@ -1,5 +1,4 @@
 /* ===== Formulare, Fenster, Auswahl ================================== */
-/* ===== Formulare, Dialoge ============================================ */
 .field {
   display: grid;
   gap: var(--space-sm);
@@ -148,6 +147,7 @@ dialog:is(.modal-bg, .kidday)::backdrop {
   inset: 0;
   background: var(--scrim);
   display: grid;
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   overflow-y: auto;
   /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */

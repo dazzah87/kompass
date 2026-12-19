@@ -65,7 +65,7 @@ Schritte, die nur den Datenstand hochzählen, heißen `versionOnly` und werden n
 
 **Ziel ist Safari 16 auf dem Wand-iPad** (Dez. 2026)
 *Warum:* Das vorhandene Wand-iPad läuft mit iPadOS 16.7.
-*Folge:* Neue Web-Technik nur mit Rückfallebene. Fehlendes darf schlichter aussehen, nie kaputt (`docs/produkt/wand-ipad.md`).
+*Folge:* Neue Web-Technik nur mit Rückfallebene. Fehlendes darf schlichter aussehen, nie kaputt (`docs/produkt/wand-ipad.md`). Seit 19.12.2026 prüft eslint das gegen Browser-Daten; dafür kamen zwei Entwicklungs-Pakete dazu (`@eslint/css`, `eslint-plugin-compat`). Nicht erfasst: einzelne Methoden wie `AbortSignal.any` – dort gilt weiter Nachschlagen.
 
 **Gesichter nur als Foto oder Symbol, keine Kürzel** (14.12.2026)
 *Warum:* Buchstaben auf der Personenfarbe lasen sich in der Familie schlechter als ein Bild; Kinder erkennen Symbole sofort.

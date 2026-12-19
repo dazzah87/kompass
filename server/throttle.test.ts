@@ -6,7 +6,11 @@ import { fillThrottleForTest, pruneThrottle, resetLoginThrottle } from './thrott
 import { ADMIN, testApp } from './test-utils';
 
 let t = testApp();
-beforeEach(async () => { t = testApp(); await t.setupAdmin(); resetLoginThrottle(); });
+beforeEach(async () => {
+  t = testApp();
+  await t.setupAdmin();
+  resetLoginThrottle();
+});
 
 const login = (password: string, ip?: string, username = ADMIN.username) =>
   t.call('POST', '/auth/login', { body: { username, password }, headers: ip ? { 'x-forwarded-for': ip } : {} });
@@ -26,7 +30,9 @@ describe('Login-Bremse', () => {
     try {
       expect((await login('falsch-falsch', '100.64.0.66')).status).toBe(401); // 6. Versuch nach der Sperre
       expect((await login(ADMIN.password, '100.64.0.66')).status).toBe(429); // sofort wieder gesperrt
-    } finally { vi.useRealTimers(); }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('eine Flut an Zählern verdrängt keine bestehenden, sondern lehnt Neue kurz ab', async () => {
@@ -73,18 +79,21 @@ describe('Flut und IPv6', () => {
 });
 
 describe('Client-Adresse', () => {
-  const ctx = (peer: string, fwd?: string) => ({
-    env: { incoming: { socket: { remoteAddress: peer } } },
-    req: { header: (n: string) => (n === 'x-forwarded-for' ? fwd : undefined) },
-  }) as unknown as Context;
+  const ctx = (peer: string, fwd?: string) =>
+    ({
+      env: { incoming: { socket: { remoteAddress: peer } } },
+      req: { header: (n: string) => (n === 'x-forwarded-for' ? fwd : undefined) },
+    }) as unknown as Context;
 
   it('X-Forwarded-For gilt nur vom Proxy (localhost; mit TRUST_PROXY=1 auch eigenes Netz)', () => {
     expect(clientIp(ctx('127.0.0.1', '100.64.0.5'))).toBe('100.64.0.5'); // tailscale serve
     expect(clientIp(ctx('192.168.1.20', '127.0.0.1'))).toBe('192.168.1.20'); // direkt, gefälscht
     process.env.TRUST_PROXY = '1';
     try {
-      expect(clientIp(ctx('172.17.0.1', '203.0.113.9'))).toBe('203.0.113.9'); // Docker-Proxy
+      expect(clientIp(ctx('172.17.0.1', '203.0.113.9'))).toBe('203.0.113.9'); // Proxy im eigenen Netz
       expect(clientIp(ctx('203.0.113.50', '127.0.0.1'))).toBe('203.0.113.50'); // fremd, gefälscht
-    } finally { delete process.env.TRUST_PROXY; }
+    } finally {
+      delete process.env.TRUST_PROXY;
+    }
   });
 });

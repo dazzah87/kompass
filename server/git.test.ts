@@ -11,7 +11,7 @@ describe('gitInfo', () => {
     expect(Date.parse(g.date!)).not.toBeNaN();
   });
 
-  it('ohne git-Ordner (z. B. Docker) null statt Fehler', () => {
+  it('ohne git-Ordner null statt Fehler', () => {
     expect(gitInfo(mkdtempSync(join(tmpdir(), 'kompass-nogit-')))).toEqual({ commit: null, date: null });
   });
 });

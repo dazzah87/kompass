@@ -45,7 +45,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - **Eine Zeitzone:** `server/config.ts` liest `TZ` (Standard `Europe/Berlin`, unbekannte Zone ⇒ Hinweis + Berlin) und stellt den ganzen Server-Prozess darauf ein – auch wenn der Server-Rechner anders eingestellt ist. Ortsdaten rechnen Server und `shared/` als Text `YYYY-MM-DD` über `shared/zone.ts` (`localDay`, `mondayKey`, `addDay`; „heute“ = `today()` aus `config.ts`), nie über `toISOString()` (= UTC-Tag). Die App rechnet in der Zeit des Geräts.
 - **Termine für alle Ansichten** kommen über einen Weg: Server `getEvents` (`server/calendar.ts`: Links, Sync, eigene Termine, Feiertage, Geburtstage) – genutzt von `/api/events`, Suche, Erinnerungen und Wochenvorschau. Feiertage/Schulferien an einem Tag erkennen alle über `holidaysOn`/`isSchoolHoliday` (`shared/holidays.ts`).
 - **Schreiben:** Änderungen speichert `save()` gebündelt nach 300 ms. Reine Statusfelder (zuletzt abgeglichen, Push zugestellt, Erinnerungen geprüft) nur über `saveLater()` – höchstens alle 10 Min., beim nächsten echten Speichern oder beim Beenden.
-- **Zustand:** `GET /api/health` → `{ok, startedAt}` (angemeldet zusätzlich Version und Git-Stand; Docker-HEALTHCHECK, `npm run service:status`, `scripts/update.sh`).
+- **Zustand:** `GET /api/health` → `{ok, startedAt}` (angemeldet zusätzlich Version und Git-Stand; `npm run service:status`, `scripts/update.sh`).
 - **Sicherungen** (`server/backup.ts`): täglich eine Kopie von `db.json` in `data/backups/` (14 bleiben), vor jedem Datenstand-Update zusätzlich `vor-update-v<N>-….json`. Diese einmaligen Kopien und die vom Zurückspielen (`vor-wiederherstellung-…`, samt Fotos und beiseitegelegtem Schlüssel) bleiben 60 Tage, die neuesten 3 je Art immer (`pruneOneTimeCopies`, läuft mit der täglichen Sicherung). Ist `db.json` defekt, wird sie beiseitegelegt und die neueste lesbare Sicherung geladen.
 - **Downgrade-Schutz:** Stammt `db.json` aus einer neueren Version, startet der Server nicht (statt Felder zu verlieren) und sagt, was zu tun ist. Ebenso bei einer Datei ohne bekannte Datenversion (nicht aus Kompass oder beschädigt; `migrate` in `server/migrations.ts`).
 
@@ -74,7 +74,6 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 - Strenge CSP und Security-Header (`server/app.ts`).
 - Größenlimit für Anfragen: 256 KB JSON, 2 MB Fotos – auch ohne Größenangabe (gestreamt), sonst 413.
 - HSTS unter HTTPS; `Cross-Origin-Resource-Policy: same-origin`.
-- Docker: `.dockerignore` hält `data/` und `.env` aus dem Image (CI prüft das mit Lockvogel-Dateien); Container läuft als `node`, nur lesbar, ohne Zusatzrechte.
 - GitHub Actions auf feste Commits gepinnt; CI bricht bei hohen/kritischen `npm audit`-Funden ab.
 
 ## Urlaubsansicht

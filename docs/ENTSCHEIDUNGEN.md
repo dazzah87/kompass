@@ -7,6 +7,11 @@ Grundsätze der Optik in `DESIGN.md`.
 
 ## Vorgehen
 
+**Grundsätze für V0.1 schon jetzt umsetzen** (19.12.2026)
+Die Liste aus der Bestandsaufnahme vom 19.12. (ein Name je Bereich, Formatierung überall, strenge Eingabeprüfung, zentrale Fehleranzeige, gemeinsamer Rahmen für Hintergrundaufgaben und Geheimnisse, Kern und Zusätze getrennt, Abdeckung je Datei, Safari-16-Prüfung gegen Browser-Daten, keine Zahlen von Hand in der Doku, ein Betriebsweg) wird schon in diesem Repository umgesetzt, in kleinen PRs.
+*Warum:* Der Neubau als V0.1 soll auf erprobten Grundsätzen aufsetzen, nicht auf Plänen.
+*Folge:* Docker ist entfernt (Image, Compose-Datei, CI-Prüfung). Betrieb nur noch als Dienst: Linux mit systemd, der Mac bleibt Rückfall.
+
 **Claude-Anweisungen aufgeteilt, Start-Hook für Cloud-Sitzungen** (16.12.2026)
 `CLAUDE.md` enthält nur noch, was jede Aufgabe braucht. Regeln für Server, Oberfläche und Browser-Tests stehen in `.claude/rules/` und laden nur, wenn Claude passende Dateien liest oder ändert. Der PR-Ablauf ist der Skill `/ship` (`.claude/skills/ship/SKILL.md`). Cloud-Sitzungen installieren die Pakete beim Start selbst (`.claude/hooks/session-start.sh`, mit `npm ci`, damit `package-lock.json` unverändert bleibt).
 *Warum:* weniger Tokens je Sitzung, wichtige Regeln gehen in einer langen Datei nicht unter, und `npm run check` läuft in jeder neuen Sitzung sofort.
@@ -23,7 +28,7 @@ Auf dem Server läuft Node 26 LTS mit seinem npm 11. npm wird nicht einzeln hoch
 *Folge:* npm wechselt erst mit dem nächsten Node-LTS (dann `docs/SETUP-Linux.md` anpassen).
 
 **Optik nur über einen eigenen Zweig, grüne PRs ohne Rückfrage übernehmen** (Dez. 2026)
-*Warum:* `main` muss immer laufen, das Wand-iPad hängt am Server. Die fünf Prüfungen in GitHub sind die Freigabe.
+*Warum:* `main` muss immer laufen, das Wand-iPad hängt am Server. Die Pflichtprüfungen in GitHub sind die Freigabe.
 *Folge:* Optik-Änderungen kommen als PR mit Screenshot, neue Optik als höchstens zwei Entwürfe (`DESIGN.md`).
 
 **Formatierung schrittweise** (14.12.2026)

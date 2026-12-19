@@ -5,7 +5,10 @@ import { isPrivateIp } from './ip.ts';
 
 /** Der vom EIGENEN Proxy angehaengte (letzte) Eintrag ist vertrauenswuerdig, fruehere kann der Client faelschen. */
 export function pickForwardedIp(header: string | undefined): string | undefined {
-  const parts = (header ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const parts = (header ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
   return parts[parts.length - 1];
 }
 
@@ -20,15 +23,22 @@ export function ipKey(ip: string): string {
   const h = head ? head.split(':') : [];
   const t = tail ? tail.split(':') : [];
   const full = ip.includes('::') ? [...h, ...Array<string>(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
-  return `${full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+  return `${full
+    .slice(0, 4)
+    .map((x) => x.toLowerCase().replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
 }
 export const isLocal = (ip: string) => LOOPBACK.includes(ip);
 
 /** Client-Adresse. X-Forwarded-For gilt nur, wenn die Verbindung von einem Proxy kommt: localhost (z. B.
- *  `tailscale serve`, Caddy) oder mit TRUST_PROXY=1 auch aus dem eigenen Netz (z. B. Docker) – nie von irgendwem. */
+ *  `tailscale serve`, Caddy) oder mit TRUST_PROXY=1 auch aus dem eigenen Netz – nie von irgendwem. */
 export function clientIp(c: Context): string {
   let peer = 'unknown';
-  try { peer = getConnInfo(c).remote.address ?? 'unknown'; } catch { /* ohne Socket (Tests) */ }
+  try {
+    peer = getConnInfo(c).remote.address ?? 'unknown';
+  } catch {
+    /* ohne Socket (Tests) */
+  }
   const fwd = pickForwardedIp(c.req.header('x-forwarded-for'));
   if (fwd && (isLocal(peer) || (process.env.TRUST_PROXY === '1' && isPrivateIp(peer)))) return fwd;
   return peer;

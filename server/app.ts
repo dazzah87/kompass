@@ -70,9 +70,9 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   // Größere Grenze nur für das Foto-Hochladen – und erst NACH der Anmeldung (sonst hielte jeder Fremde 2 MB im Speicher)
   app.use('/api/*', (c, next) => (isPhotoUpload(c.req.method, c.req.path) ? next() : tooLarge(c, next)));
 
-  // Zustand fuer Docker/Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
+  // Zustand fuer die Dienst-Pruefung (ohne Anmeldung, ohne Familiendaten)
   // Version und Git-Stand nur für Angemeldete (verrät sonst Fremden, welcher Stand läuft)
-  // ok = Daten lassen sich speichern; sonst 503, damit Docker und Dienst-Prüfung „krank“ sehen statt still Daten zu verlieren
+  // ok = Daten lassen sich speichern; sonst 503, damit die Dienst-Prüfung „krank“ sehen statt still Daten zu verlieren
   app.get('/api/health', (c) => {
     const ok = saveStatus() === null;
     // remindersAt: zuletzt ganz durchgelaufene Erinnerungsprüfung (null = seit dem Start noch keine) – steht sie, fällt das auch von außen auf

@@ -87,7 +87,7 @@ export function SetupScreen() {
         </div>
         <h1>Willkommen 👋</h1>
         <p className="hint u-mt-0">
-          Lege das <b>Verwalter-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Docker-Log).
+          Lege das <b>Verwalter-Konto</b> an. Den Einrichtungscode findest du in der Ausgabe des Servers (Terminal / Dienst-Protokoll).
         </p>
         <Field label="Einrichtungscode">
           <input value={f.setupCode} onChange={(e) => set({ setupCode: e.target.value })} autoCapitalize="characters" autoCorrect="off" />

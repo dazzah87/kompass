@@ -11,5 +11,5 @@ case "$(uname -s)" in
   Linux)
     [ "${1:-}" = logfile ] && { echo "${KOMPASS_LOG_DIR:-/var/log/kompass}/server.log"; exit 0; }
     exec bash scripts/install-linux-service.sh "$@" ;;
-  *) echo "Dieses System wird als Dienst nicht unterstützt ($(uname -s)) – Docker geht überall: docker compose up -d --build" >&2; exit 1 ;;
+  *) echo "Dieses System wird als Dienst nicht unterstützt ($(uname -s))" >&2; exit 1 ;;
 esac

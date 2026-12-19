@@ -11,6 +11,7 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
   const [password, setPassword] = useState('');
   const [serverUrl, setServerUrl] = useState('');
   const add = useMutation({
+    meta: { errorShown: true },
     mutationFn: () =>
       api.connectCaldav({ memberId, email: email.trim(), password: password.trim(), serverUrl: icloud ? undefined : serverUrl.trim() }),
     onSuccess: () => {

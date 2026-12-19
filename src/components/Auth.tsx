@@ -17,6 +17,7 @@ export function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const login = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.login(username.trim().toLowerCase(), password),
     onSuccess: () => qc.invalidateQueries(),
   });
@@ -69,6 +70,7 @@ export function SetupScreen() {
   });
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const setup = useMutation({
+    meta: { errorShown: true },
     mutationFn: () =>
       api.setup({ setupCode: f.setupCode, username: f.username, displayName: f.displayName, password: f.password, profile: f.profile }),
     onSuccess: () => qc.invalidateQueries(),

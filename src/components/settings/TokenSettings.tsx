@@ -10,6 +10,7 @@ export function TokenSettings() {
   const [name, setName] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const tok = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.createToken(name || 'API-Token'),
     onSuccess: (r) => {
       setToken(r.token);

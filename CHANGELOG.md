@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Fehler beim Speichern sind sichtbar (19.12.):** Schlägt eine Änderung fehl (z. B. Kompass-Rechner kurz nicht erreichbar), erscheint unten „Nicht gespeichert – …“ mit dem Grund. Vorher sprangen etwa Haken oder Schalter still zurück, oder es sah aus, als hätte es geklappt (Person ändern, Kalender an/aus, „Erledigte löschen“). Stellen, die den Fehler schon selbst im Formular zeigen, bleiben wie sie sind.
 - **Alles einheitlich formatiert (19.12.):** Prettier prüft jetzt alle Code- und CSS-Dateien, nicht nur geänderte. Dateigrößen werden am formatierten Code gemessen: höchstens 250 Zeilen, die großen Stilvorlagen dürfen nur noch schrumpfen (`scripts/size.test.ts`).
 - **Docker entfernt (19.12.):** Kompass läuft nur noch als Dienst (Linux mit systemd, Mac als Rückfall). Image, Compose-Datei und die CI-Prüfung `docker` sind weg.
 - **Musik: „Kurz gemeldet“ ohne Doppelte und ohne Wetter:** Zu einer Geschichte erscheint nur noch eine Karte (vorher z. B. dreimal Scheuer-Urteil, dreimal Brandenburger Haushalt), Wetterberichte gar nicht. Läuft im Radio etwas zu einer schon gezeigten Geschichte, rückt auch keine falsche Meldung mehr nach.

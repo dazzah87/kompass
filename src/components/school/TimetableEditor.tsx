@@ -65,6 +65,7 @@ export function TimetableEditor({
   const [err, setErr] = useState('');
   const refresh = () => qc.invalidateQueries({ queryKey: ['timetables'] });
   const save = useMutation({
+    meta: { errorShown: true },
     mutationFn: () =>
       api.saveTimetable(member.id, {
         periods,
@@ -73,10 +74,7 @@ export function TimetableEditor({
         ...(cellsB ? { cellsB, abStart } : {}),
         ...(plan ? { previousValidFrom: plan.validFrom } : {}),
       }),
-    onSuccess: () => {
-      void refresh();
-      onDone();
-    },
+    onSuccess: () => Promise.all([refresh(), onDone()]),
     onError: (e) => setErr(errMsg(e)),
   });
   const submit = () => {

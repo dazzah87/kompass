@@ -15,6 +15,7 @@ export function CalendarEdit({ c, onDone, onRemove }: { c: CalendarSource; onDon
   const [url, setUrl] = useState('');
   const problem = feedUrlProblem(url);
   const save = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.updateCalendar(c.id, { account: name.trim(), name: name.trim(), ...(url.trim() ? { url: url.trim() } : {}) }),
     onSuccess: () => {
       onDone();

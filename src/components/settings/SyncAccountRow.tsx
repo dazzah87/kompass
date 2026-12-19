@@ -21,7 +21,7 @@ export function SyncAccountRow({ a }: { a: SyncAccount }) {
     mutationFn: (b: Parameters<typeof api.updateSyncAccount>[1]) => api.updateSyncAccount(a.id, b),
     onSuccess: refresh,
   });
-  const reload = useMutation({ mutationFn: () => api.refreshSyncAccount(a.id), onSuccess: refresh });
+  const reload = useMutation({ meta: { errorShown: true }, mutationFn: () => api.refreshSyncAccount(a.id), onSuccess: refresh });
   const undo = useUndo();
   const remove = () => undo.later(`sync:${a.id}`, `„${a.email}“ getrennt`, () => api.deleteSyncAccount(a.id).then(refresh));
   if (undo.hidden(`sync:${a.id}`)) return null;

@@ -13,6 +13,7 @@ export function CalendarWho({ c }: { c: CalendarSource }) {
   const { members, toast } = useApp();
   const qc = useQueryClient();
   const save = useMutation({
+    meta: { errorShown: true },
     mutationFn: (memberIds: string[]) => api.updateCalendar(c.id, { memberIds }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['calendars'] }).then(() => qc.invalidateQueries({ queryKey: ['events'] })),
     onError: (e) => toast({ text: errMsg(e) }),

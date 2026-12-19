@@ -18,9 +18,9 @@ export function WallSettings() {
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
   const [guide, setGuide] = useState(false);
-  const setP = useFamilyMutation(familyApi.setPin, PIN_KEYS);
+  const setP = useFamilyMutation(familyApi.setPin, PIN_KEYS, true);
   const remove = useFamilyMutation(familyApi.removePin, PIN_KEYS);
-  const unlock = useFamilyMutation(familyApi.resetPinLock, PIN_KEYS);
+  const unlock = useFamilyMutation(familyApi.resetPinLock, PIN_KEYS, true);
   const submit = () => {
     if (!isPin(pin)) return setErr('Die PIN hat 4 bis 6 Ziffern');
     setP.mutate([pin], {

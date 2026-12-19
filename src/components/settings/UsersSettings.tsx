@@ -21,6 +21,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const onError = (e: unknown) => setMsg({ ok: false, text: errMsg(e) });
   const upd = useMutation({
+    meta: { errorShown: true },
     mutationFn: (v: { id: string; p: Parameters<typeof api.updateUser>[1] }) => api.updateUser(v.id, v.p),
     onSuccess: () => void refresh(),
     onError,
@@ -28,6 +29,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
   const undo = useUndo();
   const removeLater = (id: string, text: string) => undo.later(`user:${id}`, text, () => api.deleteUser(id).then(refresh, onError));
   const revoke = useMutation({
+    meta: { errorShown: true },
     mutationFn: api.revokeUser,
     // eigenes Login: auch dieses Gerät ist abgemeldet ⇒ alles neu laden, dann erscheint die Anmeldung
     onSuccess: (_r, id) =>
@@ -42,6 +44,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur wenn eine Person vorgewaehlt wird
   }, [presetMember]);
   const add = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.addUser({ ...f, memberId: f.memberId || null, createPerson: f.role !== 'display' }),
     onSuccess: () => {
       setF(empty);

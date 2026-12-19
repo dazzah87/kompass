@@ -17,7 +17,7 @@ export function FeaturesSettings() {
   const { settings: s } = useApp();
   const save = useSaveSettings();
   const [q, setQ] = useState('');
-  const places = useMutation({ mutationFn: () => searchPlaces(q) });
+  const places = useMutation({ meta: { errorShown: true }, mutationFn: () => searchPlaces(q) });
   const pick = (g: Geo) => {
     save.mutate({ location: { name: g.name, lat: g.lat, lon: g.lon } });
     places.reset();

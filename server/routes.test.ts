@@ -206,7 +206,8 @@ describe('Aufgaben & Listen', () => {
     expect(getDb().todos.map((x) => x.id)).toEqual(expect.arrayContaining([c2.id]));
     expect(getDb().todos.map((x) => x.id)).not.toContain(c1.id);
     expect((await send('POST', '/todos', { title: ' ' })).status).toBe(400);
-    expect((await send('POST', '/todos', { title: 'x', list: 'quatsch' })).json.list).toBe('todo');
+    expect((await send('POST', '/todos', { title: 'x', list: 'quatsch' })).status).toBe(400); // unbekannte Liste: Fehler statt still „todo“
+    expect((await send('POST', '/todos', { title: 'x' })).json.list).toBe('todo');
   });
 });
 

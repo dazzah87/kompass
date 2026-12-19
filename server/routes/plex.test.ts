@@ -143,7 +143,7 @@ describe('API: Plex-Musik', () => {
     expect(past.headers.get('content-range')).toBe(`bytes */${audio.length}`);
   });
 
-  it('Alben „Neueste“ ⇒ Plex sortiert nach Hinzufügen; Unbekanntes ⇒ nach Titel; Wiedergabelisten gibt es nicht mehr', async () => {
+  it('Alben „Neueste“ ⇒ Plex sortiert nach Hinzufügen; Unbekanntes ⇒ Fehler; Wiedergabelisten gibt es nicht mehr', async () => {
     const seen = plex();
     await connect();
     const order = async (q: string) => {
@@ -152,7 +152,7 @@ describe('API: Plex-Musik', () => {
     };
     expect(await order('?sort=new')).toBe('addedAt:desc');
     expect(await order('?sort=title')).toBe('titleSort');
-    expect(await order('?sort=addedAt:desc')).toBe('titleSort');
+    expect((await t.call('GET', '/home/plex/browse/album?sort=addedAt:desc', { cookie: admin })).status).toBe(400); // Unbekanntes: Fehler
     expect(await order('')).toBe('titleSort');
     expect((await t.call('GET', '/home/plex/browse/playlist', { cookie: admin })).status).toBe(404);
   });

@@ -1,5 +1,5 @@
 // Einkaufsliste ⇄ Cookidoo: Karte unter Einstellungen → Funktionen (nur mit Einkaufsliste). Cookidoo selbst ist in den
-// Tests nicht erreichbar – die Antworten des Kompass-Servers sind nachgestellt (der Abgleich ist in server/routes/cookidoo.test.ts geprüft).
+// Tests nicht erreichbar – die Antworten des Kompass-Servers sind nachgestellt (der Abgleich ist in server/addons/cookidoo/routes/cookidoo.test.ts geprüft).
 import { test, expect, auth, adminApi, IPAD, freshData } from './helpers.ts';
 
 freshData();

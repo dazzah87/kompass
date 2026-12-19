@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
 import { choreIcon, finishesDay, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
-import { canSpeak, speak, stopSpeaking } from '../../lib/speak';
+import { canSpeak, speak, stopSpeaking } from '../../addons/tts/speak';
 import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
 import { flyStar } from '../../lib/starFlight';
 import { KidCheer } from './KidCheer';

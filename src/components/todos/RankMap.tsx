@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { rankFor, rankPath, type Station } from '../../../shared/ranks';
 import { starsSay } from '../../../shared/kidSay';
-import { canSpeak, speak } from '../../lib/speak';
+import { canSpeak, speak } from '../../addons/tts/speak';
 import { COL, HEIGHT, segmentPath, waveAt, wavePath } from '../../lib/rankWave';
 import { cssVars, Modal } from '../ui';
 

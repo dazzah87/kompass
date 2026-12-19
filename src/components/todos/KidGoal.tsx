@@ -2,7 +2,7 @@
 // Nur das eigene Ziel – nie ein Vergleich mit Geschwistern.
 import { useEffect, useRef } from 'react';
 import { euro, goalSay, goalState, type WeekGoal } from '../../../shared/weekGoal';
-import { canSpeak, speak } from '../../lib/speak';
+import { canSpeak, speak } from '../../addons/tts/speak';
 import { cssVars } from '../ui';
 
 export function KidGoal({ week, goal }: { week: number | undefined; goal: WeekGoal }) {

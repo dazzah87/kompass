@@ -91,7 +91,7 @@ describe('Anmeldung & Rollen', () => {
 
   it('API wird nie zwischengespeichert – außer die Route erlaubt es ausdrücklich (Bilder mit fester Kennung)', async () => {
     expect((await t.app.request('/api/auth/status')).headers.get('cache-control')).toBe('no-store');
-    // Gegenstück (Cover mit fester Kennung dürfen ein Jahr bleiben): server/routes/plex.test.ts
+    // Gegenstück (Cover mit fester Kennung dürfen ein Jahr bleiben): server/addons/music/routes/plex.test.ts
   });
 
   it('PUBLIC_URL mit https: HSTS und sicheres Cookie auch ohne X-Forwarded-Proto vom Proxy', async () => {

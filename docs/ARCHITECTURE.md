@@ -16,6 +16,10 @@
 | `server/` | `app.ts` (App-Fabrik), `config.ts` (Zeitzone), `auth.ts`, `store.ts` (Laden/Speichern), `writeAtomic.ts`, `people.ts` (Personen anlegen, Login ohne Hash), `schema.ts` (Aufbau, Startdaten), `migrations.ts` (alte Dateien anheben), `env.ts` (Kontext-Typ), `todoMaintenance.ts` (Aufgaben-Pflege, `maintainTodos`), `calendar.ts` (alle Quellen zusammen), `sourceStatus.ts` (Status und letzter guter Stand aller Kalenderquellen), `ical.ts` (iCal lesen), `routes/*` | jede Eingabe prüfen, jede Schreib-Route ruft `save(topic)` |
 | `src/` | React-App: `components/`, `lib/` (reine Helfer), `hooks/` (Datenabruf, Live-Sync, Änderungen), `api.ts` (HTTP-Client) | Komponenten dünn, Logik in `lib/` |
 
+## Kern und Zusätze
+
+Kalender, Aufgaben, Listen, Schule, Vorfreude und Lokales sind der Kern. Musik (Radio, Plex), Cookidoo, „Kurz gemeldet“ und Vorlesen sind Zusätze: Jeder liegt je Schicht in einem eigenen Ordner (`server/addons/<name>/`, `shared/addons/<name>/`, `src/addons/<name>/`) mit seinen Routen, seiner Logik und seiner Oberfläche. Der Kern bindet einen Zusatz nur an wenigen genannten Stellen ein (Start des Servers, Routen-Sammlung, Schalter in den Einstellungen, Kacheln); `scripts/addons.test.ts` führt diese Liste und lässt sie nur schrumpfen. Ein neuer Zusatz bekommt seinen eigenen Ordner und greift nicht in andere Zusätze.
+
 ## Datenmodell (`shared/types.ts`)
 
 - **Member** = Person der Familie (Name, Emoji, Personenfarbe). Kann ein Login haben oder nicht (Kinder).

@@ -1,8 +1,8 @@
 // Alles, was in db.json nur verschlüsselt stehen darf – an einer Stelle. Ein neuer geheimer Bereich wird HIER eingetragen
 // (Laden und Speichern nutzen nur diese Liste); server/sealed.test.ts prüft, dass kein Geheimnis im Klartext auf die Platte geht.
 import { sealCalendars, unsealCalendars } from './calendarSeal.ts';
-import { sealCookidoo, unsealCookidoo } from './cookidoo/seal.ts';
-import { sealPlex, unsealPlex } from './plex/seal.ts';
+import { sealCookidoo, unsealCookidoo } from './addons/cookidoo/seal.ts';
+import { sealPlex, unsealPlex } from './addons/music/plex/seal.ts';
 import type { Db } from './schema.ts';
 import { sealAccounts, unsealAccounts } from './secretBox.ts';
 

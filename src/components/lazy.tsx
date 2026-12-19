@@ -45,7 +45,7 @@ export const SettingsView = later(() => import('./settings').then((m) => m.Setti
 // Entwurf Startseite (Kacheln)
 export const StartView = later(() => import('./start/StartView').then((m) => m.StartView));
 export const ContactsView = later(() => import('./contacts/ContactsView').then((m) => m.ContactsView));
-export const HomeView = later(() => import('./home/HomeView').then((m) => m.HomeView));
+export const HomeView = later(() => import('../addons/music/ui/HomeView').then((m) => m.HomeView));
 export const VacationView = later(() => import('./vacation/VacationView').then((m) => m.VacationView));
 export const TimetableView = later(() => import('./school/TimetableView').then((m) => m.TimetableView));
 export const KidDay = later(() => import('./todos/KidDay').then((m) => m.KidDay));

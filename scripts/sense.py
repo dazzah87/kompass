@@ -1,4 +1,4 @@
-# Sinn-Vergleich für „Kurz gemeldet“ (server/home/sense.ts startet das hier, solange jemand Inforadio mit der Karte hört):
+# Sinn-Vergleich für „Kurz gemeldet“ (server/addons/news/sense.ts startet das hier, solange jemand Inforadio mit der Karte hört):
 # macht aus Texten „Sinn-Fingerabdrücke“ (Vektoren) mit dem kleinen Sprachmodell multilingual-e5-small (MIT, eingerichtet
 # von scripts/whisper.sh in .whisper/sense). Der Server vergleicht damit das Gehörte mit den Meldungen – ähnlicher Sinn,
 # auch wenn kaum ein Wort gleich ist. Je Zeile auf stdin {"id": 1, "texts": ["query: …", "passage: …"]}, je Zeile auf

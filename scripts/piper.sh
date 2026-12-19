@@ -3,7 +3,7 @@
 # Läuft am Ende von npm run update (kompass-update); einzeln: bash scripts/piper.sh
 # Lädt beides nach .piper/ (nicht in Git; Piper als Python-Umgebung .piper/venv) – nur mit festem Prüfwert (SHA-256), sonst wird nichts übernommen.
 # Schon eingerichtet ⇒ nichts zu tun. Nur Linux (x86_64/aarch64); anderswo und bei jedem Fehler liest Kompass
-# weiter mit der Gerätestimme (server/tts.ts meldet „nicht verfügbar“).
+# weiter mit der Gerätestimme (server/addons/tts/tts.ts meldet „nicht verfügbar“).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

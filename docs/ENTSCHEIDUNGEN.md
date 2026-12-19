@@ -11,6 +11,7 @@ Grundsätze der Optik in `DESIGN.md`.
 Die Liste aus der Bestandsaufnahme vom 19.12. (ein Name je Bereich, Formatierung überall, strenge Eingabeprüfung, zentrale Fehleranzeige, gemeinsamer Rahmen für Hintergrundaufgaben und Geheimnisse, Kern und Zusätze getrennt, Abdeckung je Datei, Safari-16-Prüfung gegen Browser-Daten, keine Zahlen von Hand in der Doku, ein Betriebsweg) wird schon in diesem Repository umgesetzt, in kleinen PRs.
 *Warum:* Der Neubau als V0.1 soll auf erprobten Grundsätzen aufsetzen, nicht auf Plänen.
 *Folge:* Docker ist entfernt (Image, Compose-Datei, CI-Prüfung). Betrieb nur noch als Dienst: Linux mit systemd, der Mac bleibt Rückfall.
+*Kern und Zusätze (19.12.2026):* Zusätze liegen je Schicht unter `addons/<name>/` statt in einem gemeinsamen Ordner über alle Schichten. So bleiben Bau, Tests und Prüfungen unverändert; für V0.1 kann daraus ein Ordner je Zusatz werden. Vorlesen bleibt vom Kern aus aufrufbar (Kinder-Ansicht), nur die Technik dahinter ist Zusatz.
 
 **Claude-Anweisungen aufgeteilt, Start-Hook für Cloud-Sitzungen** (16.12.2026)
 `CLAUDE.md` enthält nur noch, was jede Aufgabe braucht. Regeln für Server, Oberfläche und Browser-Tests stehen in `.claude/rules/` und laden nur, wenn Claude passende Dateien liest oder ändert. Der PR-Ablauf ist der Skill `/ship` (`.claude/skills/ship/SKILL.md`). Cloud-Sitzungen installieren die Pakete beim Start selbst (`.claude/hooks/session-start.sh`, mit `npm ci`, damit `package-lock.json` unverändert bleibt).
@@ -52,6 +53,7 @@ Kompass läuft auf der Seedbox (Debian 12) als systemd-Dienst. Der Mac dient nur
 Alles liegt in `data/db.json`, im Speicher gehalten und bei Änderungen neu geschrieben.
 *Warum:* Für eine Familie reicht das. Sicherung und Zurückspielen sind eine Datei, ohne Datenbankdienst.
 *Folge:* Was wächst, muss sich selbst begrenzen (Anmeldungen, Sterne-Protokoll, Orte, Kartenbilder, Sicherungen tun das). Die Größe steht unter Zustand. SQLite erst, wenn die Datei spürbar bremst (Ziel G4).
+*Bestätigt für V0.1 (19.12.2026):* Auch der Neubau startet mit einer JSON-Datei; in Node eingebautes SQLite (`node:sqlite`) bleibt der vorgesehene nächste Schritt, falls die Datei bremst. V0.1 beginnt mit leerem Datenstand bei Version 1: Die Umbauschritte dieses Repositories wandern nicht mit, ein Schritt entsteht erst, wenn echte Daten ihn brauchen. Der Rückweg-Schutz (`assertNotNewer`) bleibt.
 
 **Server mit Nodes eingebautem TypeScript** (Grundregel)
 *Warum:* Kein Bauschritt für den Server, weniger Werkzeuge.

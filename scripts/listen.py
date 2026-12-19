@@ -1,4 +1,4 @@
-# Mithören für „Kurz gemeldet“ (server/home/listen.ts startet das hier, solange jemand Inforadio mit der Karte hört):
+# Mithören für „Kurz gemeldet“ (server/addons/news/listen.ts startet das hier, solange jemand Inforadio mit der Karte hört):
 # liest den Radiostream, schneidet ihn in Stücke von CHUNK Sekunden und schreibt je Stück den erkannten Text als eine
 # JSON-Zeile auf stdout: {"at": "<ISO-Zeit>", "text": "…"}. Spracherkennung mit faster-whisper auf diesem Rechner
 # (Modell „small“ von scripts/whisper.sh in .whisper/model) – kein Ton und kein Text verlässt den Rechner.

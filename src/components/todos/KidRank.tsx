@@ -7,7 +7,7 @@ import { promotion, rankFor, type Rank } from '../../../shared/ranks';
 import { api } from '../../api';
 import { cssVars } from '../ui';
 import { promotedText, rankSay, starsSay } from '../../../shared/kidSay';
-import { canSpeak, speak } from '../../lib/speak';
+import { canSpeak, speak } from '../../addons/tts/speak';
 import { RankMap } from './RankMap';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */

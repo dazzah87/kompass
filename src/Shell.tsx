@@ -21,7 +21,7 @@ import { useHashView, viewFromHash } from './hooks/route';
 import { showToast, useDayChange, useIdle, useSyncReturn } from './appHooks';
 import { rollAnchor } from './lib/dayChange';
 import { gearTarget } from './lib/gear';
-import { homeCal, homeView, viewOff } from './lib/home';
+import { homeCal, homeView, viewOff } from './addons/music/lib/home';
 import { mayCreate } from './lib/pinGate';
 import { Ctx, type AppCtx, type View } from './ctx';
 import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
@@ -76,7 +76,7 @@ export function Shell({ me }: { me: User }) {
   useApplyTheme(s ? effectiveTheme(s.theme, hourNow.getHours(), s.autoDark) : null, s?.familyColor ?? '');
 
   // Startansicht: Kalender, heute, Familien-Ansicht. Logo behält die gewählte Kalenderansicht,
-  // Wand-Display nach X Min. ohne Berührung zurück zur eingestellten Startansicht (src/lib/home.ts)
+  // Wand-Display nach X Min. ohne Berührung zurück zur eingestellten Startansicht (src/addons/music/lib/home.ts)
   const home = useCallback(
     (keepView: boolean) => {
       overlays.closeAll();

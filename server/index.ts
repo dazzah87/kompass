@@ -22,8 +22,8 @@ process.on('uncaughtException', (e) => {
 });
 
 const { initStore, flush } = await import('./store.ts');
-const { stopListening } = await import('./home/listen.ts');
-const { stopSense } = await import('./home/sense.ts');
+const { stopListening } = await import('./addons/news/listen.ts');
+const { stopSense } = await import('./addons/news/sense.ts');
 // Beim Beenden speichern; klappt das nicht (z. B. Platte voll), laut melden statt still mit „ok“ zu enden
 stop = (code) => {
   const saved = flush();
@@ -49,9 +49,9 @@ const { startPolling } = await import('./sync/service.ts');
 startPolling();
 const { startReminders } = await import('./push/service.ts');
 startReminders();
-const { startCookidoo } = await import('./cookidoo/service.ts');
+const { startCookidoo } = await import('./addons/cookidoo/service.ts');
 startCookidoo(); // Einkaufsliste ⇄ Cookidoo, wenn verbunden
-const { startPlexWarm } = await import('./plex/warm.ts');
+const { startPlexWarm } = await import('./addons/music/plex/warm.ts');
 startPlexWarm(); // Plex-Listen und erste Cover bereithalten, damit „Musik“ schnell öffnet
 const port = Number(process.env.PORT ?? 8787);
 

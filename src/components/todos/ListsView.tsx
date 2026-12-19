@@ -4,7 +4,7 @@ import { api } from '../../api';
 import { matches, useApp } from '../../ctx';
 import { useMedia, useTodos } from '../../hooks';
 import { todoPeople } from '../../../shared/todos';
-import { CookidooBadge } from './CookidooBadge';
+import { CookidooBadge } from '../../addons/cookidoo/CookidooBadge';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 

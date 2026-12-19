@@ -6,7 +6,7 @@ import { useApp } from '../../ctx';
 import { REWARD_KEYS, useFamilyMutation, useRewards, useTapGuard } from '../../hooks';
 import { Modal } from '../ui';
 import { missingText, redeemedText } from '../../../shared/kidSay';
-import { canSpeak, speak } from '../../lib/speak';
+import { canSpeak, speak } from '../../addons/tts/speak';
 
 const say = (text: string) => {
   if (canSpeak()) speak(text);

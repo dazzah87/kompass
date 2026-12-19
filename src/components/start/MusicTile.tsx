@@ -1,6 +1,6 @@
 // Kachel „Musik“: der kleine Player (was läuft, Play/Pause); Antippen öffnet die ganze Bühne. Nichts zum Abspielen ⇒ eine Zeile.
-import { MiniPlayer } from '../home/MiniPlayer';
-import { usePlayer } from '../home/usePlayer';
+import { MiniPlayer } from '../../addons/music/ui/MiniPlayer';
+import { usePlayer } from '../../addons/music/ui/usePlayer';
 import { NAV_ENTRY } from '../nav';
 import { Tile } from './Tile';
 import '../../styles/home.css';

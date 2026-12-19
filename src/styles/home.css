@@ -150,7 +150,7 @@
   color: #1c2b2f;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
-/* Hintergrund = Eckfarbe des Logos (src/lib/logoFill.ts); quadratische Logos füllen die Fläche ganz, breite stehen davor */
+/* Hintergrund = Eckfarbe des Logos (src/addons/music/lib/logoFill.ts); quadratische Logos füllen die Fläche ganz, breite stehen davor */
 .home-cover.logo img {
   width: 82%;
   height: 70%;

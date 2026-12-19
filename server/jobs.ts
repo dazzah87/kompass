@@ -1,7 +1,7 @@
 // Wann jede Hintergrundaufgabe zuletzt geklappt hat (Einstellungen → Verwaltung → Zustand). Nur Zeitpunkte, keine Fehlertexte –
 // was genau klemmt, steht im Hinweis am Zahnrad (server/problems.ts).
 import { oldest, type JobStatus } from '../shared/jobs.ts';
-import { cookidooStatus } from './cookidoo/service.ts';
+import { cookidooStatus } from './addons/cookidoo/service.ts';
 import { lastCheckOk } from './push/service.ts';
 import { lastOk } from './schedule.ts';
 import { getDb } from './store.ts';

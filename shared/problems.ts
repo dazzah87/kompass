@@ -133,7 +133,7 @@ export function findProblems(
   return out;
 }
 
-/** Einkaufsliste ⇄ Cookidoo (server/cookidoo/service.ts) */
+/** Einkaufsliste ⇄ Cookidoo (server/addons/cookidoo/service.ts) */
 export interface CookidooHealth {
   reconnect: boolean;
   error: string | null;

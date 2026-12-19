@@ -5,15 +5,15 @@ import { adminRoutes } from './admin.ts';
 import { authRoutes } from './auth.ts';
 import { calendarRoutes } from './calendars.ts';
 import { contactRoutes } from './contacts.ts';
-import { cookidooRoutes } from './cookidoo.ts';
+import { cookidooRoutes } from '../addons/cookidoo/routes/cookidoo.ts';
 import { diagRoutes } from './diag.ts';
 import { eventRoutes } from './events.ts';
 import { familyRoutes } from './family.ts';
 import { geoRoutes } from './geo.ts';
 import { albumRoutes } from './album.ts';
-import { homeRoutes } from './home.ts';
+import { homeRoutes } from '../addons/music/routes/home.ts';
 import { photoRoutes } from './photos.ts';
-import { plexRoutes } from './plex.ts';
+import { plexRoutes } from '../addons/music/routes/plex.ts';
 import { pinRoutes } from './pin.ts';
 import { problemRoutes } from './problems.ts';
 import { pushRoutes } from './push.ts';
@@ -27,7 +27,7 @@ import { syncRoutes } from './sync.ts';
 import { syncEventRoutes } from './syncEvents.ts';
 import { timetableRoutes } from './timetables.ts';
 import { todoRoutes } from './todos.ts';
-import { ttsRoutes } from './tts.ts';
+import { ttsRoutes } from '../addons/tts/routes/tts.ts';
 
 export const apiRoutes = new Hono<Env>()
   .route('/', authRoutes)

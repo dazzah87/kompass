@@ -6,7 +6,7 @@ import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
 import { listOn } from '../shared/features.ts';
 import { TZ } from './config.ts';
-import { cookidooHealth } from './cookidoo/service.ts';
+import { cookidooHealth } from './addons/cookidoo/service.ts';
 import { holidayHealth } from './holidays.ts';
 import { macSleepMinutes } from './macSleep.ts';
 import { offsiteStatus } from './offsite.ts';

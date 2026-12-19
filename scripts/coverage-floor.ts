@@ -9,16 +9,16 @@ export const FLOOR = { lines: 80, branches: 60 };
 export const KNOWN: Record<string, { lines: number; branches: number }> = {
   'server/macSleep.ts': { lines: 25, branches: 22 },
   'server/cliGuard.ts': { lines: 46, branches: 60 },
-  'src/lib/logoFill.ts': { lines: 48, branches: 60 },
+  'src/addons/music/lib/logoFill.ts': { lines: 48, branches: 60 },
   'server/routes/testing.ts': { lines: 52, branches: 20 },
   'server/openHolidays.ts': { lines: 77, branches: 60 },
-  'server/plex/coverStore.ts': { lines: 79, branches: 60 },
+  'server/addons/music/plex/coverStore.ts': { lines: 79, branches: 60 },
   'src/hooks/dialog.ts': { lines: 80, branches: 50 },
   'server/routes/stream.ts': { lines: 80, branches: 40 },
   'server/logTime.ts': { lines: 80, branches: 0 },
   'server/sync/icsZone.ts': { lines: 80, branches: 50 },
   'shared/palette.ts': { lines: 80, branches: 25 },
-  'src/lib/lastStation.ts': { lines: 80, branches: 50 },
+  'src/addons/music/lib/lastStation.ts': { lines: 80, branches: 50 },
   'src/lib/newContact.ts': { lines: 80, branches: 50 },
 };
 

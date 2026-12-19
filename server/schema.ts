@@ -10,7 +10,7 @@ import type { GeoHit } from '../shared/geo.ts';
 import type { EventPeople } from '../shared/eventPeople.ts';
 import type { EventRides } from '../shared/rides.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
-import type { CookidooBase } from '../shared/cookidoo.ts';
+import type { CookidooBase } from '../shared/addons/cookidoo/cookidoo.ts';
 export const DB_VERSION = 68;
 
 export interface Session {
@@ -68,9 +68,9 @@ export interface Db {
   contacts: Contact[];
   /** Wann ein abschaltbarer Bereich zuletzt benutzt wurde (Tag) – nach vier Wochen ohne blendet Kompass ihn aus (server/featureUse.ts) */
   featureUse: FeatureUse;
-  /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
+  /** Einkaufsliste ⇄ Cookidoo: Anmeldung (Tokens verschlüsselt, server/addons/cookidoo/seal.ts) und zuletzt abgeglichener Stand je Eintrag */
   cookidoo: CookidooState;
-  /** Bereich „Musik“, Karte „Plexamp“: eigener Plex-Server (Schlüssel verschlüsselt, server/plex/seal.ts) oder null */
+  /** Bereich „Musik“, Karte „Plexamp“: eigener Plex-Server (Schlüssel verschlüsselt, server/addons/music/plex/seal.ts) oder null */
   plex: PlexLink | null;
   /** Bis wann Erinnerungen geprueft wurden (verhindert doppelte Nachrichten nach Neustart) */
   remindersCheckedAt: string | null;
@@ -89,7 +89,7 @@ export interface PushSub {
   lastOkAt: string | null;
 }
 
-/** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/cookidoo.ts) */
+/** Verbindung zu Cookidoo: nur Tokens, nie das Passwort; `items`: Stand je Eintrag („a:…“/„i:…“, shared/addons/cookidoo/cookidoo.ts) */
 export interface CookidooLink {
   secret: SyncAccountPrivate['secret'];
   email: string;

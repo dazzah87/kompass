@@ -26,4 +26,10 @@ describe('Abdeckung je Datei', () => {
       expect(v.branches).toBeLessThanOrEqual(FLOOR.branches);
     }
   });
+  it('Ausnahme, die gar nicht gemessen wird (Datei umgezogen), fällt auf', () => {
+    const known = { 'server/weg.ts': { lines: 25, branches: 22 } };
+    expect(tooLow({ '/repo/server/da.ts': f(100, 100) }, '/repo', known)).toEqual([
+      'server/weg.ts: steht als Ausnahme in der Liste, wird aber nicht gemessen',
+    ]);
+  });
 });

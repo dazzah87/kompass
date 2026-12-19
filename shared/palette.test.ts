@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASTELS, nextFreePastel } from './palette';
+import { PASTELS, nextFreePastel, pastelName } from './palette';
 
 describe('PASTELS', () => {
   it('hat 10 eindeutige, gültige Farben', () => {
@@ -25,5 +25,14 @@ describe('PASTELS', () => {
   it('nextFreePastel wählt die erste freie Farbe', () => {
     expect(nextFreePastel([])).toBe(PASTELS[0].hex);
     expect(nextFreePastel([PASTELS[0]!.hex.toUpperCase()])).toBe(PASTELS[1]!.hex);
+  });
+  it('alle Farben vergeben: reihum weiter', () => {
+    const all = PASTELS.map((p) => p.hex);
+    expect(nextFreePastel(all)).toBe(PASTELS[0]!.hex);
+    expect(nextFreePastel([...all, all[0]!])).toBe(PASTELS[1]!.hex);
+  });
+  it('pastelName nennt bekannte Farben beim Namen, fremde bleiben der Farbwert', () => {
+    expect(pastelName(PASTELS[0]!.hex.toUpperCase())).toBe(PASTELS[0]!.name);
+    expect(pastelName('#123456')).toBe('#123456');
   });
 });

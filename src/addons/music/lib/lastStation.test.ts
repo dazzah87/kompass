@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STATIONS } from '../../../../shared/addons/music/home';
 import { lastStation, rememberStation } from './lastStation';
 
@@ -30,5 +30,12 @@ describe('zuletzt gehörter Sender', () => {
     };
     expect(() => rememberStation(STATIONS[0]!.id, broken)).not.toThrow();
     expect(lastStation(broken)).toBeUndefined();
+  });
+  it('ohne Speicher (kein Browser): nichts gemerkt, kein Absturz', () => {
+    expect(lastStation(null)).toBeUndefined();
+    expect(() => rememberStation(STATIONS[0]!.id, null)).not.toThrow();
+    vi.stubGlobal('localStorage', undefined); // neuere Node-Versionen bringen selbst eins mit
+    expect(lastStation()).toBeUndefined();
+    vi.unstubAllGlobals();
   });
 });

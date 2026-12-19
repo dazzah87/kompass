@@ -8,8 +8,9 @@ import { cleanText } from '../shared/text.ts';
 import { localDay } from '../shared/zone.ts';
 import { TZ } from './config.ts';
 
-/** Längste Notiz eines Termins (längere Beschreibungen aus Online-Kalendern werden gekürzt angezeigt) */
-export const NOTES_MAX = 1000;
+import { NOTES_MAX } from '../shared/eventNotes.ts';
+
+export { NOTES_MAX };
 
 export type EventFields = Omit<LocalEvent, 'id' | 'createdBy' | 'updatedAt'>;
 type Result = { ok: true; v: EventFields } | { ok: false; error: string };

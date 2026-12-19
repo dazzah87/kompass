@@ -31,4 +31,9 @@ describe('zuletzt gehörter Sender', () => {
     expect(() => rememberStation(STATIONS[0]!.id, broken)).not.toThrow();
     expect(lastStation(broken)).toBeUndefined();
   });
+  it('ohne Speicher (kein Browser): nichts gemerkt, kein Absturz', () => {
+    expect(lastStation(null)).toBeUndefined();
+    expect(() => rememberStation(STATIONS[0]!.id, null)).not.toThrow();
+    expect(lastStation()).toBeUndefined();
+  });
 });

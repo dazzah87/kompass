@@ -22,7 +22,12 @@ describe('fetchJson', () => {
     expect(await fetchJson('SchoolHolidays', {})).toEqual({});
     expect(String(request.mock.calls[1]![0])).toBe('https://api.openholidaysapi.org/neu');
   });
-  it.each(['https://boese.example/x', 'http://openholidaysapi.org/x'])('folgt nicht nach %s', async (location) => {
+  it.each([
+    'https://boese.example/x',
+    'http://openholidaysapi.org/x',
+    'https://boeseopenholidaysapi.org/x',
+    'https://openholidaysapi.org.boese.example/x',
+  ])('folgt nicht nach %s', async (location) => {
     request.mockResolvedValue({ status: 302, body: '', location });
     await expect(fetchJson('PublicHolidays', {})).rejects.toMatchObject({ message: 'OpenHolidays: HTTP 302', status: 302 });
     expect(request).toHaveBeenCalledTimes(1);

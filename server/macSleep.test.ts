@@ -39,5 +39,8 @@ describe('macSleepMinutes', () => {
     answer(new Error('nicht gefunden'), '');
     const { macSleepMinutes } = await import('./macSleep.ts');
     expect(await macSleepMinutes(0)).toBeNull();
+    expect(await macSleepMinutes(60_000)).toBeNull();
+    expect(execFile).toHaveBeenCalledTimes(1); // auch „unbekannt“ wird zehn Minuten gemerkt
+    expect(execFile.mock.calls[0]!.slice(0, 2)).toEqual(['/usr/bin/pmset', ['-g']]);
   });
 });

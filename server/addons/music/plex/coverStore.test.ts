@@ -41,6 +41,12 @@ describe('Cover-Speicher', () => {
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
+  it('räumt von selbst auf: nach 100 gespeicherten Covern wird ausgedünnt', () => {
+    mkdirSync(dir(), { recursive: true });
+    for (let i = 0; i < 1600; i++) writeFileSync(join(dir(), `alt${i}`), '');
+    for (let i = 0; i < 100; i++) writeCover(`c${i}-7`, jpg);
+    expect(readdirSync(dir()).length).toBeLessThanOrEqual(1500);
+  });
   it('zu viele Dateien: die ältesten gehen, bis 90 % frei sind', () => {
     for (let i = 0; i < 12; i++) {
       writeCover(`c${i}-1`, jpg);

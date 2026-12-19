@@ -4,11 +4,23 @@ import { vtimezone } from './icsZone.ts';
 
 describe('vtimezone', () => {
   it('Berlin: Winter +0100, Sommer +0200', () => {
-    const z = vtimezone('Europe/Berlin', 2026).join('\n');
-    expect(z).toContain('TZID:Europe/Berlin');
-    expect(z).toContain('BEGIN:DAYLIGHT');
-    expect(z).toContain('TZOFFSETTO:+0200');
-    expect(z).toContain('TZOFFSETTO:+0100');
+    expect(vtimezone('Europe/Berlin', 2026)).toEqual([
+      'BEGIN:VTIMEZONE',
+      'TZID:Europe/Berlin',
+      'BEGIN:DAYLIGHT',
+      'DTSTART:19700329T020000',
+      'TZOFFSETFROM:+0100',
+      'TZOFFSETTO:+0200',
+      'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+      'END:DAYLIGHT',
+      'BEGIN:STANDARD',
+      'DTSTART:19701025T030000',
+      'TZOFFSETFROM:+0200',
+      'TZOFFSETTO:+0100',
+      'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+    ]);
   });
   it('Zone ohne Sommerzeit: nur STANDARD', () => {
     const z = vtimezone('Asia/Tokyo', 2026).join('\n');

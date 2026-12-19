@@ -15,13 +15,16 @@ function Win({ onClose, label }: { onClose: () => void; label: string }) {
 }
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
 describe('useDialog', () => {
   it('öffnet modal und setzt den Fokus auf das markierte Feld', () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
     render(<Win onClose={() => {}} label="Fenster" />);
     const d = document.querySelector('dialog')!;
+    expect(showModal).toHaveBeenCalledTimes(1); // modal, nicht nur sichtbar: der Rest der Seite ist gesperrt
     expect(d.open).toBe(true);
     expect(document.activeElement).toBe(d.querySelector('input'));
   });

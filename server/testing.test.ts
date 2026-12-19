@@ -31,6 +31,9 @@ describe('Test-Rücksetzen', () => {
     process.env.KOMPASS_E2E = '1';
     const t = testApp();
     const admin = await t.setupAdmin();
+    const wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
+    expect((await t.call('POST', '/test/hide-unused', { cookie: wall, body: { feature: 'contacts' } })).status).toBe(403);
+    expect((await t.call('POST', '/test/holidays', { cookie: wall, body: [] })).status).toBe(403);
     expect((await t.call('POST', '/test/hide-unused', { cookie: admin, body: { feature: 'quatsch' } })).status).toBe(400);
     getDb().settings.features.contacts = true;
     expect((await t.call('POST', '/test/hide-unused', { cookie: admin, body: { feature: 'contacts' } })).status).toBe(200);

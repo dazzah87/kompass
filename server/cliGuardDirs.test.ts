@@ -1,8 +1,9 @@
 // Datenordner der Notfall-Werkzeuge (server/cliGuard.ts), ohne eigenen Prozess: welcher Ordner gilt, ist es derselbe, hält die Sperre?
+import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { holdDataDir, sameDir, serviceDataDir } from './cliGuard.ts';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-guard-'));
@@ -31,8 +32,8 @@ describe('sameDir', () => {
 describe('holdDataDir', () => {
   const quiet = () => {
     const on = vi.spyOn(process, 'on').mockReturnValue(process);
-    vi.spyOn(process, 'once').mockReturnValue(process);
-    return on;
+    const once = vi.spyOn(process, 'once').mockReturnValue(process);
+    return Object.assign(on, { once });
   };
   it('sperrt den Ordner, nennt ihn und gibt die Sperre beim Beenden frei', () => {
     const dir = tmp();
@@ -44,9 +45,21 @@ describe('holdDataDir', () => {
     (on.mock.calls[0]![1] as () => void)(); // was beim Beenden läuft
     expect(existsSync(join(dir, '.lock'))).toBe(false);
   });
+  it('Strg-C und Beenden-Signal enden mit Code 130 (gibt die Sperre frei)', () => {
+    const on = quiet();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    holdDataDir(tmp());
+    expect(on.once.mock.calls.map((c) => c[0])).toEqual(['SIGINT', 'SIGTERM']);
+    for (const c of on.once.mock.calls) (c[1] as () => void)();
+    expect(exit.mock.calls).toEqual([[130], [130]]);
+  });
   it('hält ein laufender Kompass die Sperre, bricht das Werkzeug mit Fehler ab', () => {
     const dir = tmp();
-    writeFileSync(join(dir, '.lock'), String(process.ppid)); // lebender Node-Prozess, nicht der eigene
+    // ein anderer lebender Node-Prozess (nicht der eigene – dessen Sperre gälte als eigene)
+    const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+    onTestFinished(() => void other.kill());
+    writeFileSync(join(dir, '.lock'), String(other.pid));
     quiet();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -17,4 +17,11 @@ describe('Protokoll mit Uhrzeit', () => {
       ['2026-12-06 09:05:07', 'Fehler', 42],
     ]);
   });
+  it('ohne vorgegebene Uhr: die jetzige Zeit', () => {
+    const lines: unknown[][] = [];
+    const con = { log: (...a: unknown[]) => lines.push(a), warn: () => {}, error: () => {} };
+    stampConsole(con);
+    con.log('x');
+    expect(lines[0]![0]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  });
 });

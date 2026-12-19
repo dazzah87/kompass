@@ -17,7 +17,15 @@ export default defineConfig({
     // Zusätzlich je Datei: scripts/coverage-floor.ts (liest den json-summary-Bericht).
     coverage: {
       provider: 'v8',
-      include: ['server/**/*.ts', 'shared/**/*.ts', 'src/lib/**/*.ts', 'src/hooks/**/*.ts'],
+      // Zusätze: ihre Logik (lib/, Vorlesen) zählt wie src/lib
+      include: [
+        'server/**/*.ts',
+        'shared/**/*.ts',
+        'src/lib/**/*.ts',
+        'src/hooks/**/*.ts',
+        'src/addons/*/lib/**/*.ts',
+        'src/addons/tts/*.ts',
+      ],
       exclude: [
         '**/*.test.ts',
         'server/test-utils.ts',

@@ -17,4 +17,9 @@ describe('„Neu“ → „Lokales“', () => {
     expect(takeNewContact()).toBe(true);
     expect(takeNewContact()).toBe(false);
   });
+  it('ohne Wunsch öffnet sich nichts', () => {
+    const open = vi.fn();
+    onNewContact(open)();
+    expect(open).not.toHaveBeenCalled();
+  });
 });

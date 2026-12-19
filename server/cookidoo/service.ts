@@ -1,5 +1,6 @@
 // Abgleich Einkaufsliste ⇄ Cookidoo: alle paar Minuten und kurz nach jeder Änderung an der Einkaufsliste in Kompass.
 // Immer nur einer gleichzeitig. Die Entscheidung trifft shared/cookidoo.ts (planSync), hier nur Netz und Speichern.
+import { startJob } from '../schedule.ts';
 import { pairCreated, planSync, type CookidooOp } from '../../shared/cookidoo.ts';
 import { listOn } from '../../shared/features.ts';
 import type { Todo } from '../../shared/types.ts';
@@ -178,6 +179,5 @@ export function startCookidoo(ms = POLL_MS) {
       void syncCookidoo();
     }, SOON_MS);
   });
-  setTimeout(() => void syncCookidoo(), 5_000);
-  return setInterval(() => void syncCookidoo(), ms);
+  return startJob({ name: 'cookidoo', every: ms, first: 5_000, run: syncCookidoo });
 }

@@ -4,7 +4,9 @@ import type { CalendarEvent, SyncAccount, SyncAccountPrivate } from '../../share
 import { notify } from '../bus.ts';
 import { getDb } from '../store.ts';
 import { inRange, lastGood, markLoaded, noteStatus } from '../sourceStatus.ts';
-import { errorText, isNetworkError, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
+import { startJob } from '../schedule.ts';
+import { isNetworkError } from '../netError.ts';
+import { errorText, SyncError, type Adapter, type RemoteEvent, type RemoteList } from './adapter.ts';
 import { cleanText } from '../../shared/text.ts';
 import { toCalendarEvent } from './toEvent.ts';
 import { clearPause, endPause, isThrottle, notePause, pausedError } from './backoff.ts';
@@ -179,7 +181,5 @@ async function pollRound(): Promise<boolean> {
 }
 
 export function startPolling(ms = 60_000) {
-  const run = () => void pollOnce().catch((e) => console.warn('[sync]', e));
-  setTimeout(run, 2_000);
-  return setInterval(run, ms);
+  return startJob({ name: 'sync', every: ms, first: 2_000, run: pollOnce });
 }

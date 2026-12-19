@@ -7,6 +7,8 @@ import { resetPlex, SHELF_MAX } from '../plex/library.ts';
 import { parseItems } from '../../shared/plexParse.ts';
 import { withIdleTimeout } from '../plex/stream.ts';
 import { forgetLists, warmPlex } from '../plex/warm.ts';
+import { jobList } from '../jobs.ts';
+import { resetJobs, runJob } from '../schedule.ts';
 import { DATA_DIR, flush, getDb } from '../store.ts';
 import { testApp } from '../test-utils.ts';
 import { bugText } from '../errorKind.ts';
@@ -173,6 +175,18 @@ describe('API: Plex-Musik', () => {
     forgetLists();
     await warmPlex();
     expect(seen.length).toBe(calls); // Musik aus ⇒ kein Abruf
+  });
+
+  it('Zustand: Vorwärmen steht in der Übersicht, mit letztem Erfolg; ohne Musik nicht', async () => {
+    plex();
+    await connect();
+    resetJobs();
+    const job = () => jobList().find((j) => j.key === 'plex');
+    expect(job()).toEqual({ key: 'plex', lastOkAt: null });
+    expect(await runJob({ name: 'plex', run: warmPlex })).toBe(true);
+    expect(job()?.lastOkAt).toEqual(expect.any(String));
+    getDb().settings.features.home = false;
+    expect(job()).toBeUndefined();
   });
 
   it('Cover bleiben auf dem Kompass-Rechner: einmal von Plex, danach von der Platte (auch nach Neustart); Geräte behalten sie ein Jahr; Trennen leert', async () => {

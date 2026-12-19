@@ -1,7 +1,8 @@
 // Grund einer Störung festhalten, solange der Fehler noch als Objekt da ist (Status, Netzfehler, „neu verbinden“) –
 // gespeichert als `lastErrorKind`, damit Hinweise ihn nicht aus dem Text erraten müssen (shared/problems.ts).
 import type { ErrorKind } from '../shared/types.ts';
-import { isNetworkError, SyncError } from './sync/adapter.ts';
+import { isNetworkError } from './netError.ts';
+import { SyncError } from './sync/adapter.ts';
 
 /** Meldung eines Fehlers, auch wenn etwas anderes als ein Error geworfen wurde */
 export const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));

@@ -1,5 +1,6 @@
 // Gemeinsame Schnittstelle aller Anbieter. Jeder Adapter uebersetzt nur – Cache, Tokens und Rechte liegen in service.ts.
 import { createHash } from 'node:crypto';
+import { isNetworkError } from '../netError.ts';
 import type { SyncAccountPrivate, SyncCalendar } from '../../shared/types.ts';
 import type { EventWrite } from './ics.ts';
 import { retryAfterMs } from './retryAfter.ts';
@@ -59,14 +60,6 @@ export function accessToken(acc: SyncAccountPrivate): string {
   if (!t) throw new SyncError('Zugang abgelaufen – bitte Konto neu verbinden', 401, true);
   return t;
 }
-
-/** Netz-/Technikfehler (fetch: TypeError "fetch failed"; Node-Netzfehler tragen einen code: ENOTFOUND, ECONNRESET, …).
- *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden.
- *  Das gilt auch für Node-Fehler wie ERR_INVALID_URL (kaputte Adresse vom Anbieter) oder ERR_INVALID_ARG_TYPE. */
-export const isNetworkError = (e: unknown) =>
-  (e instanceof TypeError && e.message === 'fetch failed') ||
-  (e instanceof Error && e.name === 'TimeoutError') ||
-  (e instanceof Error && 'code' in e && !String(e.code).startsWith('ERR_INVALID'));
 
 /** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. „Neuer Versuch in 1 Minute“
  *  nur beim Abgleich (`polling`, der laeuft wirklich jede Minute) – nach einem Tipp (Verbinden, Neu laden) wiederholt nichts. */

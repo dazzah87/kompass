@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Hintergrundaufgaben einheitlich (19.12.):** Kalender-Abgleich, Cookidoo und das Vorwärmen der Plex-Musik laufen über einen gemeinsamen Taktgeber (nie doppelt, Fehler mit Grund im Protokoll). Plex steht jetzt auch unter Verwaltung → Zustand. Was in db.json verschlüsselt steht, regelt eine Liste (`server/sealed.ts`), und ein Test schlägt an, falls ein Geheimnis im Klartext auf die Platte ginge.
+- **Server meldet falsche Eingaben (19.12.):** Ein Feld mit falschem Typ oder unbekanntem Wert ergibt jetzt einen Fehler mit dem Namen des Felds (und eine Zeile im Server-Protokoll), statt still übergangen zu werden. Vorher meldete der Server „geklappt“, obwohl nichts gespeichert war.
 - **Fehler beim Speichern sind sichtbar (19.12.):** Schlägt eine Änderung fehl (z. B. Kompass-Rechner kurz nicht erreichbar), erscheint unten „Nicht gespeichert – …“ mit dem Grund. Vorher sprangen etwa Haken oder Schalter still zurück, oder es sah aus, als hätte es geklappt (Person ändern, Kalender an/aus, „Erledigte löschen“). Stellen, die den Fehler schon selbst im Formular zeigen, bleiben wie sie sind.
 - **Alles einheitlich formatiert (19.12.):** Prettier prüft jetzt alle Code- und CSS-Dateien, nicht nur geänderte. Dateigrößen werden am formatierten Code gemessen: höchstens 250 Zeilen, die großen Stilvorlagen dürfen nur noch schrumpfen (`scripts/size.test.ts`).
 - **Docker entfernt (19.12.):** Kompass läuft nur noch als Dienst (Linux mit systemd, Mac als Rückfall). Image, Compose-Datei und die CI-Prüfung `docker` sind weg.

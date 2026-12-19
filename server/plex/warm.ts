@@ -1,6 +1,7 @@
 // Plex vorwärmen: Damit „Musik“ beim ersten Öffnen nicht auf Plex warten muss, hält der Kompass-Rechner die Listen der Reiter
 // 10 Minuten bereit und holt sie (samt den ersten Covern auf die Platte, coverStore.ts) schon im Hintergrund – beim Start, nach
 // dem Verbinden und danach alle 10 Minuten. Fehler hier stören niemanden: dann lädt das Regal wie bisher direkt bei Plex.
+import { runJob, startJob } from '../schedule.ts';
 import type { PlexItem, PlexKind, PlexSort } from '../../shared/plex.ts';
 import type { PlexLink } from '../schema.ts';
 import { getDb } from '../store.ts';
@@ -42,7 +43,7 @@ export function warmSoon(): void {
   if (soon) clearTimeout(soon);
   soon = setTimeout(() => {
     soon = null;
-    void warmPlex();
+    void runJob(PLEX_JOB);
   }, 3000);
   soon.unref();
 }
@@ -60,7 +61,8 @@ async function coversOf(items: PlexItem[]): Promise<void> {
 
 let running: Promise<void> | null = null;
 
-/** Listen „Alben (Neueste)“ und „Interpreten“ holen, dann ihre ersten Cover – nur, wenn Musik an und Plex verbunden ist */
+/** Listen „Alben (Neueste)“ und „Interpreten“ holen, dann ihre ersten Cover – nur, wenn Musik an und Plex verbunden ist.
+ *  Wirft bei Fehlern (Protokoll und Zustand übernimmt der Rahmen, server/schedule.ts). */
 export function warmPlex(): Promise<void> {
   if (running) return running;
   if (!getDb().plex || !getDb().settings.features.home) return Promise.resolve();
@@ -76,8 +78,6 @@ export function warmPlex(): Promise<void> {
       }
       const ms = Date.now() - started;
       if (ms > 5000) console.log(`[plex] vorgewärmt in ${Math.round(ms / 1000)} s`);
-    } catch (e) {
-      console.warn('[plex] Vorwärmen fehlgeschlagen:', (e as Error).message);
     } finally {
       running = null;
     }
@@ -85,8 +85,9 @@ export function warmPlex(): Promise<void> {
   return running;
 }
 
+const PLEX_JOB = { name: 'plex', run: () => warmPlex() };
+
 /** Beim Start (kurz verzögert) und dann alle 10 Minuten */
-export function startPlexWarm(): void {
-  setTimeout(() => void warmPlex(), 5000).unref();
-  setInterval(() => void warmPlex(), LIST_MS - 30_000).unref();
+export function startPlexWarm() {
+  return startJob({ ...PLEX_JOB, every: LIST_MS - 30_000, first: 5000 });
 }

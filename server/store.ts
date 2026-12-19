@@ -9,10 +9,8 @@ import { offsiteBackup } from './offsite.ts';
 import { assertNotNewer, migrate } from './migrations.ts';
 import { DB_VERSION, seed, type Db } from './schema.ts';
 import { writeAtomic } from './writeAtomic.ts';
-import { sealAccounts, secretKey, unsealAccounts } from './secretBox.ts';
-import { sealCookidoo, unsealCookidoo } from './cookidoo/seal.ts';
-import { sealPlex, unsealPlex } from './plex/seal.ts';
-import { sealCalendars, unsealCalendars } from './calendarSeal.ts';
+import { secretKey } from './secretBox.ts';
+import { sealDb, unsealDb } from './sealed.ts';
 
 export { assertNotNewer, migrate } from './migrations.ts';
 export { DB_VERSION, nowIso, seed, uid, type Db, type Session } from './schema.ts';
@@ -72,10 +70,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       const v = (raw as { version?: number }).version ?? 0;
       if (v < DB_VERSION && existsSync(dbFile)) backupBeforeMigration(DATA_DIR, dbFile, v);
       db = migrate(raw);
-      unsealAccounts(db, secretKey(DATA_DIR));
-      unsealCookidoo(db, secretKey(DATA_DIR));
-      unsealPlex(db, secretKey(DATA_DIR));
-      unsealCalendars(db, secretKey(DATA_DIR));
+      unsealDb(db, secretKey(DATA_DIR));
       persistNow();
       return db;
     }
@@ -129,8 +124,7 @@ function persistNow(): boolean {
   dailyQuietly();
   try {
     // ohne Einrückung: etwa 30 % kleiner, auch in jeder Sicherung; Zugangsdaten nur verschlüsselt auf der Platte
-    const key = secretKey(DATA_DIR);
-    writeAtomic(dbFile, JSON.stringify(sealCalendars(sealPlex(sealCookidoo(sealAccounts(db, key), key), key), key)));
+    writeAtomic(dbFile, JSON.stringify(sealDb(db, secretKey(DATA_DIR))));
   } catch (e) {
     // Nicht alle 30 s dieselbe Meldung (auf voller Platte), aber bei neuem Grund und stündlich wieder – sonst rotiert sie weg
     const now = Date.now();

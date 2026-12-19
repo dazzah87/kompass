@@ -1,7 +1,7 @@
 // Zustand der Hintergrundaufgaben (Einstellungen → Verwaltung → Zustand): wann jede zuletzt geklappt hat.
 // Rein: der Server liefert die Zeitpunkte (server/jobs.ts), hier steht, ab wann das als „hängt“ gilt.
 
-export type JobKey = 'calendars' | 'reminders' | 'holidays' | 'cookidoo';
+export type JobKey = 'calendars' | 'reminders' | 'holidays' | 'cookidoo' | 'plex';
 /** lastOkAt: zuletzt ganz geklappt (Kalender: der am längsten nicht mehr geladene), null = seit dem Start noch nie */
 export interface JobStatus {
   key: JobKey;
@@ -13,6 +13,7 @@ export const JOB_TITLES: Record<JobKey, string> = {
   reminders: 'Erinnerungen prüfen',
   holidays: 'Feiertage & Ferien',
   cookidoo: 'Cookidoo abgleichen',
+  plex: 'Musik von Plex bereithalten',
 };
 
 const MIN = 60_000;
@@ -22,6 +23,7 @@ export const JOB_STALE_MS: Record<JobKey, number> = {
   reminders: 5 * MIN,
   holidays: 3 * 24 * 60 * MIN,
   cookidoo: 30 * MIN,
+  plex: 30 * MIN, // alle 9,5 Minuten
 };
 
 /** ok = läuft, old = zu lange nicht geklappt, unknown = seit dem Start noch nie (z. B. gerade neu gestartet) */

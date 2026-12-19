@@ -3,6 +3,7 @@
 import { oldest, type JobStatus } from '../shared/jobs.ts';
 import { cookidooStatus } from './cookidoo/service.ts';
 import { lastCheckOk } from './push/service.ts';
+import { lastOk } from './schedule.ts';
 import { getDb } from './store.ts';
 
 export function jobList(): JobStatus[] {
@@ -14,5 +15,6 @@ export function jobList(): JobStatus[] {
   if (db.holidayCache) out.push({ key: 'holidays', lastOkAt: db.holidayCache.fetchedAt });
   const cookidoo = cookidooStatus();
   if (cookidoo.connected) out.push({ key: 'cookidoo', lastOkAt: cookidoo.lastSync });
+  if (db.plex && db.settings.features.home) out.push({ key: 'plex', lastOkAt: lastOk('plex') });
   return out;
 }

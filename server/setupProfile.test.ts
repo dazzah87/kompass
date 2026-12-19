@@ -36,9 +36,8 @@ describe('Ersteinrichtung mit Profil', () => {
       weather: false,
     });
   });
-  it('ohne oder mit unbekanntem Profil: Standards', async () => {
-    expect((await setup('quatsch')).status).toBe(200);
-    expect(getDb().settings.features).toEqual(DEFAULT_SETTINGS.features);
+  it('ohne Profil: Standards; unbekanntes Profil: Fehler', async () => {
+    expect((await setup('quatsch')).status).toBe(400);
     expect((await setup()).status).toBe(200);
     expect(getDb().settings.features).toEqual(DEFAULT_SETTINGS.features);
   });

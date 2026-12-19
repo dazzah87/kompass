@@ -1,7 +1,8 @@
 // Termine in Online-Kalendern anlegen, aendern, loeschen (Google/Microsoft/iCloud) – danach neu laden (letzter Stand bleibt).
 import type { RemoteRef, SyncAccountPrivate, WriteTarget } from '../../shared/types.ts';
 import { getDb, save } from '../store.ts';
-import { isNetworkError, SyncError, type EventWrite } from './adapter.ts';
+import { isNetworkError } from '../netError.ts';
+import { SyncError, type EventWrite } from './adapter.ts';
 import { liftPause } from './backoff.ts';
 import { adapters, markStale } from './service.ts';
 import { withAuth } from './auth.ts';

@@ -60,7 +60,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 ## Sicherheit
 
 - Passwörter: scrypt nach OWASP (N=2^17, r=8, p=1), min. 10 Zeichen; ältere Hashes (N=2^15) gelten weiter und werden beim nächsten Login still erneuert (`needsRehash` in `server/passwords.ts`). Die scrypt-Ableitung selbst steht in `server/kdf.ts` (gemeinsam mit der Sicherung am zweiten Ort). Sitzungen serverseitig (sha256 des Tokens gespeichert), widerrufbar, gleitende Laufzeit; auch API-Tokens verfallen (1 Jahr ohne Benutzung).
-- Eingaben: Form je Route zentral (`server/validate.ts`, nur beschriebene Felder), Inhalt in der Route; Fehler immer als `{error}` (`app.onError`), Unerwartetes nur ins Protokoll.
+- Eingaben: Form je Route zentral (`server/validate.ts`, nur beschriebene Felder; falscher Typ oder unbekannter Wert ⇒ 400 mit dem Feldnamen, nie still weglassen), Inhalt in der Route; Fehler immer als `{error}` (`app.onError`), Unerwartetes nur ins Protokoll.
 - `/api/health` ohne Anmeldung nur `{ok, startedAt}`; Version/Git-Stand nur angemeldet.
 - Sicherung am zweiten Ort: AES-256-GCM, Schlüssel per scrypt aus `BACKUP_PASSWORD` (OWASP-Werte, stehen im Dateikopf `KOMPASS2` und sind über den Prüfwert geschützt; alte `KOMPASS1`-Dateien bleiben lesbar), eigener Salt/IV je Datei; Rechnen im Hintergrund (`server/offsiteCrypto.ts` über `server/kdf.ts`).
 - Eltern-PIN fürs Wand-iPad (ein Modul: `server/parentPin.ts`, Route nur HTTP): scrypt wie Passwörter (alter Hash wird beim nächsten Entsperren erneuert), nicht im Export; Entsperren gebremst wie der Login (5 Fehlversuche ⇒ 1, 2, 4 … Min.); Eltern-Modus nur im Speicher je Sitzung, 2 Min., Server prüft jede geschützte Route (403 `{pin: true}`); Tastenfeld jedes Mal gemischt.

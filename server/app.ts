@@ -10,6 +10,7 @@ import { gitInfo } from './git.ts';
 import { MAX_PHOTO_BYTES } from '../shared/image.ts';
 import { authenticate, isHttps, resolve, type Env } from './auth.ts';
 import { apiRoutes } from './routes/index.ts';
+import { InvalidInput } from './validate.ts';
 import { testingRoutes } from './routes/testing.ts';
 import { saveStatus } from './store.ts';
 import { lastCheckOk } from './push/round.ts';
@@ -90,6 +91,10 @@ export function createApp({ serveWeb = existsSync('dist') } = {}) {
   app.all('/api/*', (c) => c.json({ error: 'nicht gefunden' }, 404));
   // Fehler immer im gewohnten Format {error} – z. B. kaputtes JSON (400) statt Klartext; Unerwartetes nur ins Protokoll
   app.onError((err, c) => {
+    if (err instanceof InvalidInput) {
+      console.warn(`[eingabe] ${c.req.method} ${JSON.stringify(c.req.path)}: ${err.message}`); // meist ein Fehler in der App – im Protokoll sichtbar; Pfad in Anführungszeichen (kein Zeilenumbruch aus der Adresse)
+      return c.json({ error: err.message }, 400);
+    }
     if (err instanceof HTTPException)
       return c.json({ error: err.status === 400 ? 'Ungültige Anfrage (kein gültiges JSON)' : err.message }, err.status);
     console.error(err);

@@ -1,5 +1,6 @@
 // Zentrale Eingabeprüfung: jede Route beschreibt, welche Felder sie annimmt (Form + Typ).
-// Falscher Typ ⇒ Feld gilt als nicht angegeben; die fachliche Prüfung (Länge, Rechte, „gibt es die Person?“) bleibt in der Route.
+// Falscher Typ ⇒ Fehler 400 mit dem Namen des Felds (nie still weglassen: sonst „klappt“ eine Änderung, die nichts speichert);
+// unbekannte Felder werden verworfen. Die fachliche Prüfung (Länge, Rechte, „gibt es die Person?“) bleibt in der Route.
 // Die Form ist zugleich der Vertrag zur App: src/api.ts bekommt daraus die Eingabe-Typen (Hono RPC).
 import { validator } from 'hono/validator';
 
@@ -7,6 +8,9 @@ import { validator } from 'hono/validator';
 export type Field<T> = (v: unknown) => T | undefined;
 type Shape = Record<string, Field<unknown>>;
 export type Input<S extends Shape> = { [K in keyof S]?: S[K] extends Field<infer T> ? T : never };
+
+/** Eingabe passt nicht zur Form der Route – app.onError antwortet mit 400 und dieser Meldung */
+export class InvalidInput extends Error {}
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -38,12 +42,14 @@ export const f = {
 
 /** Nur die beschriebenen Felder kommen durch (Rest wird verworfen – auch __proto__ & Co.) */
 export function pick<S extends Shape>(shape: S, raw: unknown): Input<S> {
+  if (raw !== undefined && raw !== null && !isObject(raw)) throw new InvalidInput('Ungültige Anfrage');
   const src = isObject(raw) ? raw : {};
   const out: Record<string, unknown> = {};
   for (const [k, field] of Object.entries(shape)) {
-    if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+    if (!Object.prototype.hasOwnProperty.call(src, k) || src[k] === undefined) continue;
     const v = field(src[k]);
-    if (v !== undefined) out[k] = v;
+    if (v === undefined) throw new InvalidInput(`Ungültige Angabe: „${k}“`);
+    out[k] = v;
   }
   return out as Input<S>;
 }

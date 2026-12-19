@@ -52,6 +52,7 @@ Kompass läuft auf der Seedbox (Debian 12) als systemd-Dienst. Der Mac dient nur
 Alles liegt in `data/db.json`, im Speicher gehalten und bei Änderungen neu geschrieben.
 *Warum:* Für eine Familie reicht das. Sicherung und Zurückspielen sind eine Datei, ohne Datenbankdienst.
 *Folge:* Was wächst, muss sich selbst begrenzen (Anmeldungen, Sterne-Protokoll, Orte, Kartenbilder, Sicherungen tun das). Die Größe steht unter Zustand. SQLite erst, wenn die Datei spürbar bremst (Ziel G4).
+*Bestätigt für V0.1 (19.12.2026):* Auch der Neubau startet mit einer JSON-Datei; in Node eingebautes SQLite (`node:sqlite`) bleibt der vorgesehene nächste Schritt, falls die Datei bremst. V0.1 beginnt mit leerem Datenstand bei Version 1: Die Umbauschritte dieses Repositories wandern nicht mit, ein Schritt entsteht erst, wenn echte Daten ihn brauchen. Der Rückweg-Schutz (`assertNotNewer`) bleibt.
 
 **Server mit Nodes eingebautem TypeScript** (Grundregel)
 *Warum:* Kein Bauschritt für den Server, weniger Werkzeuge.

@@ -78,7 +78,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 2. **Fremde APIs** nur, was `tsc` oder eine aktuelle offizielle Quelle (Link) belegt. Unsicher ⇒ sagen.
 3. **Jede Änderung beweisen**: Logik ⇒ Test, der ohne Fix rot ist; UI ⇒ Screenshot + e2e; Bugfix ⇒ Ursache benennen.
 4. **Nur melden, was gelaufen ist**; Zahlen nur aus echter Ausgabe.
-5. **Doku = Code**: `server/docs.test.ts` prüft Pfade, `npm run …`-Befehle, Routen in `docs/API.md` und `.env.example`. Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
+5. **Doku = Code**: `server/docs.test.ts` prüft Pfade, `npm run …`-Befehle, Routen in `docs/API.md` und `.env.example`. Zahlen: Grenzen wie im Code, keine Messwerte von Hand (`server/docNumbers.test.ts`). Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
 
 ## Stolperstellen
 - Nie `npm run check | grep … && git commit` (Pipe verschluckt den Fehlercode): erst `npm run check > log; status=$?`.

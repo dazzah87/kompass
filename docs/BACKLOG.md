@@ -13,11 +13,7 @@ Kompass bleibt Experimentierfeld, bis der Nutzer es „Beta“ nennt: Funktionen
 
 **Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern; Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
 
-**Qualität (gemessen am 12.12.2026 mit `npm run check`):**
-- rund 21 000 Zeilen Code (Server 7 200, gemeinsam 3 500, App 10 300) und 213 Testdateien mit gut 1 800 Tests (Stand mit PR 230); Abdeckung 96 % der Anweisungen, 91 % der Verzweigungen.
-- 27 Browser-Testdateien (iPad und iPhone) in GitHub Actions, fünf Pflichtprüfungen vor jedem Übernehmen.
-- `npm audit`: 0 Lücken, keine offenen Dependabot-Meldungen.
-- Startpaket 130 von 136 KB (15.12.2026): Neues in der Startansicht möglichst über `lazy.tsx` nachladen.
+**Qualität:** Zahlen (Tests, Abdeckung, Größe des Startpakets) stehen bewusst nicht hier, sie veralten. Aktuell zeigt sie `npm run check`; die Grenzen stehen im Code und `server/docNumbers.test.ts` hält die Doku damit gleich. Ist das Startpaket nah an der Grenze: Neues in der Startansicht über `lazy.tsx` nachladen.
 
 **Code-Review 12.12.2026** (Sicherheits-Review der Server-Routen und des neuen Bereichs „Home“, Suche nach still verschluckten Fehlern, Frontend-Review mit Blick auf Safari 16, Störfall-Analyse des Betriebs): keine ausnutzbare Lücke gefunden. Die Kleinigkeiten sind in PR 230 behoben, u. a. ein echter Fehler am Wand-iPad: Fenster standen auf iPadOS 16 nicht mittig (CSS, das Safari erst ab 17.6 kennt). Was größer ist oder eine Entscheidung braucht, steht unten.
 

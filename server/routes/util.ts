@@ -21,7 +21,11 @@ export const manage = requireRole('admin', 'member');
 export const adminOnly = requireRole('admin');
 
 /** Wand-iPad: nur im Eltern-Modus (Eltern-PIN) – z. B. Termine ändern/löschen */
-export const wallPin: MiddlewareHandler<Env> = async (c, next) => { if (lockedWall(c.get('user'), c.get('session'))) return pinRequired(c); parentUse(c); return next(); };
+export const wallPin: MiddlewareHandler<Env> = async (c, next) => {
+  if (lockedWall(c.get('user'), c.get('session'))) return pinRequired(c);
+  parentUse(c);
+  return next();
+};
 /** Wand-iPad: Anlegen nur, wenn Kinder dürfen (Einstellung) oder im Eltern-Modus */
 // Dürfen Kinder ohnehin anlegen, verlängert Anlegen den Eltern-Modus nicht (sonst bliebe er offen, solange Kinder tippen)
 export const wallCreate: MiddlewareHandler<Env> = async (c, next) => {

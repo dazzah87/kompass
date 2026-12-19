@@ -3,11 +3,26 @@ import { reminderFromValue, reminderOptions, reminderSummary, reminderValue } fr
 
 describe('Auswahl „Erinnerung“', () => {
   it('mit Uhrzeit: wie eingestellt, keine, Vorläufe bis 1 Tag', () => {
-    expect(reminderOptions(false).map((o) => o.label)).toEqual(['Wie eingestellt', 'Keine', 'Zu Beginn', '5 Min. vorher', '15 Min. vorher', '30 Min. vorher', '1 Std. vorher', '2 Std. vorher', '1 Tag vorher']);
+    expect(reminderOptions(false).map((o) => o.label)).toEqual([
+      'Wie eingestellt',
+      'Keine',
+      'Zu Beginn',
+      '5 Min. vorher',
+      '15 Min. vorher',
+      '30 Min. vorher',
+      '1 Std. vorher',
+      '2 Std. vorher',
+      '1 Tag vorher',
+    ]);
   });
 
   it('ganztags: keine (= wie bisher), Vorabend, Vortag, zwei Tage vorher', () => {
-    expect(reminderOptions(true).map((o) => o.label)).toEqual(['Keine', 'Am Vortag um 18:00', 'Am Vortag um 09:00', '2 Tage vorher um 18:00']);
+    expect(reminderOptions(true).map((o) => o.label)).toEqual([
+      'Keine',
+      'Am Vortag um 18:00',
+      'Am Vortag um 09:00',
+      '2 Tage vorher um 18:00',
+    ]);
   });
 
   it('Wert ⇄ gespeichert, hin und zurück', () => {

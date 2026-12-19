@@ -7,14 +7,24 @@
 /* Schrift „Nunito“ (SIL Open Font License, src/styles/fonts/OFL-Nunito.txt): freundlich und rund, gut lesbar fuer Kinder.
    Liegt der App bei (kein Abruf aus dem Internet) und wird vom Service Worker fuer den Offline-Betrieb gemerkt. */
 @font-face {
-  font-family: 'Nunito'; font-style: normal; font-display: swap; font-weight: 200 1000;
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
   src: url('./fonts/nunito-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Nunito'; font-style: normal; font-display: swap; font-weight: 200 1000;
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
   src: url('./fonts/nunito-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
   --evening-a: 0.15; /* Abend-Schleier (layout.css .evening-dim): Haupt- und Grautext bleiben ≥ 4,5:1 (theme.test.ts) */
@@ -24,27 +34,58 @@
   --gut: 40px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
   /* Abstand: 4-px-Raster; --space-hair nur für enge Chips und Plaketten */
-  --space-hair: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
+  --space-hair: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
   /* weiche Kante, solange in einer Scrollfläche noch Inhalt folgt (scroll-hint.css) */
   --scroll-fade: 72px;
   /* Formstil „Kreis & Kante“: Inhalt eckig (sm Chips, md Karten/Termine/Felder, lg Spalten/Menüs/Fenster),
      alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
      „Mein Tag“ der Kinder bleibt weich (kidday.css setzt die Stufen dort größer). */
-  --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-pill: 999px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 999px;
   /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
-  --stripe: 4px; --stripe-l: 6px;
+  --stripe: 4px;
+  --stripe-l: 6px;
   /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur an den Stellen in fontXs.test.ts – nie in „Mein Tag“ oder für Kinder */
-  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 32px;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 32px;
   /* Zeilenhöhe: eng (Überschriften, große Titel), knapp (Titel in Kärtchen und Listen), Fließtext (Hinweise, Notizen). 1 für Symbole, Zahlen und einzeilige Plaketten */
-  --lh-tight: 1.15; --lh-snug: 1.2; --lh-body: 1.45;
+  --lh-tight: 1.15;
+  --lh-snug: 1.2;
+  --lh-body: 1.45;
   /* Buchstabenabstand: eng (große Überschriften, Uhr), weit (Ziffern, Kürzel), Großbuchstaben (Abschnittsnamen) */
-  --ls-tight: -0.015em; --ls-wide: 0.04em; --ls-caps: 0.08em;
+  --ls-tight: -0.015em;
+  --ls-wide: 0.04em;
+  --ls-caps: 0.08em;
   /* Schriftstärke */
-  --fw-light: 300; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800; --fw-black: 900;
+  --fw-light: 300;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --fw-black: 900;
   /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */
   /* Bewegung der Bedienung: kurz (Schalter, Menüs), normal (Fenster, Wischen, Blättern), langsam (Balken). Feiern in „Mein Tag“ und Ruhemodus haben eigene Zeiten */
-  --dur-fast: 0.15s; --dur: 0.2s; --dur-slow: 0.4s; --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* weich auslaufend, am Wand-iPad ausgewählt */
-  --z-fab: 30; --z-popover: 40; --z-party: 80; --z-top: 90;
+  --dur-fast: 0.15s;
+  --dur: 0.2s;
+  --dur-slow: 0.4s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* weich auslaufend, am Wand-iPad ausgewählt */
+  --z-fab: 30;
+  --z-popover: 40;
+  --z-party: 80;
+  --z-top: 90;
   --family: #d9e1de;
   --school: #3a8fb7; /* Schulferien im Urlaubsplaner */
   --fab-room: 88px; /* Platz unter dem runden Neu-Knopf (iPhone) */
@@ -60,32 +101,83 @@
   --quiet-text: #b89a5c;
 }
 /* „Bewegung reduzieren“: alles, was über --dur-* läuft, springt sofort (Schalter, Haken, Wischen inklusive) */
-@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0.01s; --dur: 0.01s; --dur-slow: 0.01s; } }
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01s;
+    --dur: 0.01s;
+    --dur-slow: 0.01s;
+  }
+}
 
 [data-theme='light'] {
   color-scheme: light;
   --clash: #946512;
-  --page: #e8edea; --side: #17414a; --app: #fbfcfb; --soft: #f0f4f2; --soft-2: #e4ebe8;
-  --line: #edf1ef; --line-2: #dce4e1; --text: #1c2b2f; --muted: #58696d;
+  --page: #e8edea;
+  --side: #17414a;
+  --app: #fbfcfb;
+  --soft: #f0f4f2;
+  --soft-2: #e4ebe8;
+  --line: #edf1ef;
+  --line-2: #dce4e1;
+  --text: #1c2b2f;
+  --muted: #58696d;
   --edge: #c2ccc8; /* Kante der Inhalte (Aufgaben-Karten) statt Schatten: ≥ 1,4:1 auf Karte und Spalte (theme.test.ts) */
-  --accent: #bf3f33; --on-accent: #fff; --primary: #17414a; --on-primary: #ffffff;
-  --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 100%; --evtext: #1c2b2f; --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
-  --evtint: 30%; --evrun: #1c2b2f; --evrunmix: 100%; --evbase: #fbfcfb; /* Personenfarben werden aufs Blatt gemischt */ /* Woche: Termine getönt, der laufende voll in Farbe (Schrift --evrun) */
-  --shadow: 0 12px 32px rgba(23, 65, 74, 0.12); --shadow-sm: 0 2px 8px rgba(23, 65, 74, 0.08);
-  --info: #1f5fbf; --danger: #c63d31; --ok: #287a4f; --on-danger: #fff; --on-ok: #fff;
+  --accent: #bf3f33;
+  --on-accent: #fff;
+  --primary: #17414a;
+  --on-primary: #ffffff;
+  --side-text: #9dbbbe;
+  --side-active: #ffffff;
+  --evmix: 100%;
+  --evtext: #1c2b2f;
+  --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
+  --evtint: 30%;
+  --evrun: #1c2b2f;
+  --evrunmix: 100%;
+  --evbase: #fbfcfb; /* Personenfarben werden aufs Blatt gemischt */ /* Woche: Termine getönt, der laufende voll in Farbe (Schrift --evrun) */
+  --shadow: 0 12px 32px rgba(23, 65, 74, 0.12);
+  --shadow-sm: 0 2px 8px rgba(23, 65, 74, 0.08);
+  --info: #1f5fbf;
+  --danger: #c63d31;
+  --ok: #287a4f;
+  --on-danger: #fff;
+  --on-ok: #fff;
   --on-person: #20363b; /* Kürzel im Personenkreis */
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --page: #0c171a; --side: #17414a; /* Petrol wie im hellen Thema: Leiste hebt sich klar vom Kartenblatt ab */ --app: #13232a; --soft: #1a2d33; --soft-2: #213840;
-  --line: rgba(255, 255, 255, 0.05); --line-2: rgba(255, 255, 255, 0.09); --text: #e6eeec; --muted: #8ba1a4;
+  --page: #0c171a;
+  --side: #17414a; /* Petrol wie im hellen Thema: Leiste hebt sich klar vom Kartenblatt ab */
+  --app: #13232a;
+  --soft: #1a2d33;
+  --soft-2: #213840;
+  --line: rgba(255, 255, 255, 0.05);
+  --line-2: rgba(255, 255, 255, 0.09);
+  --text: #e6eeec;
+  --muted: #8ba1a4;
   --edge: #33494f;
-  --accent: #ff6b5e; --on-accent: #1d1606; --primary: #e3b25a; --on-primary: var(--on-brass);
-  --side-text: #9dbbbe; --side-active: #ffffff; --evmix: 36%; --evtext: #f1f6f4; --evmeta: 100%;
-  --evtint: 12%; --evtitle: 100%; /* nachts: leise Tönung, Titel in der Personenfarbe (Gelb und Orange würden als Fläche oliv/braun) */ --evrun: #13232a; --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */ --evrunfam: 60%; /* „für alle“ noch weniger */
+  --accent: #ff6b5e;
+  --on-accent: #1d1606;
+  --primary: #e3b25a;
+  --on-primary: var(--on-brass);
+  --side-text: #9dbbbe;
+  --side-active: #ffffff;
+  --evmix: 36%;
+  --evtext: #f1f6f4;
+  --evmeta: 100%;
+  --evtint: 12%;
+  --evtitle: 100%; /* nachts: leise Tönung, Titel in der Personenfarbe (Gelb und Orange würden als Fläche oliv/braun) */
+  --evrun: #13232a;
+  --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */
+  --evrunfam: 60%; /* „für alle“ noch weniger */
   --evbase: #1b1d21; /* neutrales Dunkel statt Petrol: Personenfarben bleiben klar statt trüb */
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45); --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --info: #7ab0ff; --danger: #ff7a6e; --ok: #5fd39a; --on-danger: #1d1606; --on-ok: #0c171a;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --info: #7ab0ff;
+  --danger: #ff7a6e;
+  --ok: #5fd39a;
+  --on-danger: #1d1606;
+  --on-ok: #0c171a;
   --evening-a: 0; /* kein Schleier: das dunkle Design ist schon gedämpft, jeder Schleier drückte Grautext unter 4,5:1 */
   --on-person: #000000; /* Kreis ist im Dunkeln mit dem Blatt gemischt: #20363b käme nur auf 3,1:1 */
 }
@@ -97,9 +189,15 @@
    --cs = dunkle Variante nur für Schrift auf Hell (Kontrast ≥ 4,5:1); bei Gelb wirkt sie braun, daher nie für Ringe */
 /* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche.
    Relative Farben (oklch from …) kann Safari seit 18; für iPadOS 16/17 gilt die Näherung im @supports-Block darunter */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   --ev-bg: color-mix(in srgb, var(--c) var(--evtint), var(--evbase)); /* getönter Termin (Woche, Monat, Liste, Jetzt) */
-  --ev-title: color-mix(in srgb, var(--c) var(--evtitle, 0%), var(--evtext)); /* Titel: im Dunkeln in der Personenfarbe, sonst wie der Text */
+  --ev-title: color-mix(
+    in srgb,
+    var(--c) var(--evtitle, 0%),
+    var(--evtext)
+  ); /* Titel: im Dunkeln in der Personenfarbe, sonst wie der Text */
   --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
   --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
   /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
@@ -107,49 +205,134 @@
 }
 /* iPadOS 16/17 (Safari ohne relative Farben): dieselbe Farbe abgedunkelt – ähnlich, aber nicht exakt wie oben */
 @supports not (color: oklch(from red l c h)) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     --cs: color-mix(in oklch, var(--c, #dcdfe6) 55%, #000);
     --cr: color-mix(in oklch, var(--c, #dcdfe6) 82%, #000);
     --crl: color-mix(in oklch, var(--c, #dcdfe6) 75%, #000);
   }
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none;
+}
 /* Kein Gummiband/Herunterziehen auf dem iPad: nur die Seite und die Scrollflächen – nicht jedes Element. Sonst hält
    jedes Kind mit „overflow: hidden“ (Termin, Cover, gekürzter Text) das Mausrad fest, und nichts scrollt (e2e/maus.spec.ts).
    Neue Scrollfläche ⇒ hier ergänzen. */
-html, body, .scroll, .pane, .tabs, .modal-bg, .popover, .results, .auth,
-.tg-body, .dn-col, .allday.open, .year-grid, .board, .contacts, .ct-cats, .plan, .vacation,
-.home.compact, .stage, .shelf-tabs, .shelf-body, .news-body, .kidday, .rank-map { overscroll-behavior: none; }
-html, body, #root { height: 100%; margin: 0; }
+html,
+body,
+.scroll,
+.pane,
+.tabs,
+.modal-bg,
+.popover,
+.results,
+.auth,
+.tg-body,
+.dn-col,
+.allday.open,
+.year-grid,
+.board,
+.contacts,
+.ct-cats,
+.plan,
+.vacation,
+.home.compact,
+.stage,
+.shelf-tabs,
+.shelf-body,
+.news-body,
+.kidday,
+.rank-map {
+  overscroll-behavior: none;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
 /* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
    unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),
    wächst die App kurz nach dem Start auf volle Höhe. Nur hier: im Browser wäre 100vh zu hoch.
    Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap (WebKit-Fehler 254868) */
-@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
-body {
-  font-family: var(--font); color: var(--text); background: var(--page);
-  overflow: hidden; -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none; touch-action: manipulation; -webkit-font-smoothing: antialiased;
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
 }
-input, textarea, select { -webkit-user-select: text; user-select: text; font: inherit; color: var(--text); font-size: var(--fs-md); }
-button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
-button:disabled { cursor: default; }
-.scroll { overflow-y: auto; }
-.muted { color: var(--muted); }
-.grow { flex: 1; min-width: 0; }
-.row { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
-.row.sp { justify-content: space-between; }
-.press:active, .btn:active { transform: scale(0.95); }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--page);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+  font: inherit;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+.scroll {
+  overflow-y: auto;
+}
+.muted {
+  color: var(--muted);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.row.sp {
+  justify-content: space-between;
+}
+.press:active,
+.btn:active {
+  transform: scale(0.95);
+}
 
 /* Abends (data-evening, EveningDim.tsx) Grautext im Hellen dunkler, damit er unter dem Schleier ≥ 4,5:1 bleibt.
    :where hält die Gewichtung niedrig – „Kontrast erhöhen“ (darunter) gewinnt weiter. */
-[data-theme='light']:where([data-evening]) { --muted: #4d5e62; }
+[data-theme='light']:where([data-evening]) {
+  --muted: #4d5e62;
+}
 
 /* iPadOS „Kontrast erhöhen“: Nebentexte in voller Schriftfarbe, Linien und Ränder kräftiger */
 @media (prefers-contrast: more) {
   [data-theme] {
-    --muted: var(--text); --side-text: #ffffff;
-    --line: color-mix(in srgb, var(--text) 25%, transparent); --line-2: color-mix(in srgb, var(--text) 45%, transparent);
-    --edge: var(--line-2); --evmeta: 100%;
+    --muted: var(--text);
+    --side-text: #ffffff;
+    --line: color-mix(in srgb, var(--text) 25%, transparent);
+    --line-2: color-mix(in srgb, var(--text) 45%, transparent);
+    --edge: var(--line-2);
+    --evmeta: 100%;
   }
 }

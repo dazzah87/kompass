@@ -26,9 +26,15 @@ const tilesDir = () => join(store.DATA_DIR, 'tiles'); // DATA_DIR erst nach test
 let t: ReturnType<typeof testApp>;
 let admin: string;
 beforeEach(async () => {
-  t = testApp(); admin = await t.setupAdmin();
-  getDb().geoCache = {}; getDb().settings.calendar.map = true; clearTiles(); setGap(0); resetTileBudget();
-  calls.length = 0; mode = 'ok';
+  t = testApp();
+  admin = await t.setupAdmin();
+  getDb().geoCache = {};
+  getDb().settings.calendar.map = true;
+  clearTiles();
+  setGap(0);
+  resetTileBudget();
+  calls.length = 0;
+  mode = 'ok';
 });
 
 describe('Ort nachschlagen', () => {
@@ -117,7 +123,8 @@ describe('Kartenbilder', () => {
     let x = 0;
     for (let i = 0; i < TILE_USER_BUDGET; i++) expect((await t.call('GET', `/geo/tile/16/${x++}/7`, { cookie: admin })).status).toBe(200);
     expect((await t.call('GET', `/geo/tile/16/${x}/7`, { cookie: admin })).status).toBe(502); // eigener Anteil aufgebraucht …
-    for (const cookie of others.slice(0, 2)) { // … die anderen kommen weiter an Karten
+    for (const cookie of others.slice(0, 2)) {
+      // … die anderen kommen weiter an Karten
       for (let i = 0; i < TILE_USER_BUDGET; i++) expect((await t.call('GET', `/geo/tile/16/${x++}/7`, { cookie })).status).toBe(200);
     }
     expect((await t.call('GET', `/geo/tile/16/${x}/7`, { cookie: others[2]! })).status).toBe(502); // ganzes Kontingent weg

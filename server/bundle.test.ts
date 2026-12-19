@@ -17,8 +17,12 @@ describe('Sicherung mit Fotos', () => {
     const parts = [...packParts('{"version":1}', join(dir, 'photos'), 'k1')];
     expect(Math.max(...parts.map((p) => p.length))).toBeLessThan(big.length * 1.4); // höchstens ein Foto (Base64)
     const photos = Object.fromEntries(['a', 'b', 'c'].map((n) => [`album-${n}.jpg`, big.toString('base64')]));
-    expect(Buffer.concat(parts).toString()).toBe(JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: '{"version":1}', photos, key: 'k1' }));
-    expect(pack('{"a":"\u2028"}', join(dir, 'fehlt'))).toBe(JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: '{"a":"\u2028"}', photos: {} }));
+    expect(Buffer.concat(parts).toString()).toBe(
+      JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: '{"version":1}', photos, key: 'k1' }),
+    );
+    expect(pack('{"a":"\u2028"}', join(dir, 'fehlt'))).toBe(
+      JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: '{"a":"\u2028"}', photos: {} }),
+    );
   });
   it('Stück für Stück verschlüsselt in eine Datei: entschlüsselt genau der Inhalt', async () => {
     const dir = tmp();

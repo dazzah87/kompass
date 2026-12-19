@@ -4,7 +4,11 @@ import { askPin, ensureParent, mayCreate, onUnlockExtended, setPinAsker, setUnlo
 const pinNeeded = () => new Response(JSON.stringify({ error: 'Nur mit Eltern-PIN', pin: true }), { status: 403 });
 const okRes = () => new Response('{"ok":true}', { status: 200 });
 
-afterEach(() => { setPinAsker(null); setUnlockedUntil(null); onUnlockExtended(null); });
+afterEach(() => {
+  setPinAsker(null);
+  setUnlockedUntil(null);
+  onUnlockExtended(null);
+});
 
 describe('Eltern-PIN in der App', () => {
   it('Server verlängert den Eltern-Modus ⇒ App kennt die neue Restzeit (kein erneutes Fragen)', async () => {
@@ -38,9 +42,15 @@ describe('Eltern-PIN in der App', () => {
   });
   it('gleichzeitige Anfragen teilen sich eine Abfrage', async () => {
     let resolve!: (v: boolean) => void;
-    const asker = vi.fn(() => new Promise<boolean>((r) => { resolve = r; }));
+    const asker = vi.fn(
+      () =>
+        new Promise<boolean>((r) => {
+          resolve = r;
+        }),
+    );
     setPinAsker(asker);
-    const a = askPin(), b = askPin();
+    const a = askPin(),
+      b = askPin();
     resolve(true);
     expect(await Promise.all([a, b])).toEqual([true, true]);
     expect(asker).toHaveBeenCalledOnce();

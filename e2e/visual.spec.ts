@@ -21,8 +21,13 @@ test.beforeAll(async () => {
     ev('Training', at(14, 16, 45), at(14, 18, 15), ['m-3']),
     ev('Brückentag', '2030-03-15', '2030-03-16', [], true),
     ev('Wochenende am See', '2030-03-16', '2030-03-18', ['m-1', 'm-2', 'm-3'], true),
-  ]) await adminApi('/events', e);
-  for (const [title, memberId] of [['Zähne putzen', 'm-3'], ['Müll rausbringen', 'm-1'], ['Wäsche waschen', 'm-2']] as const) {
+  ])
+    await adminApi('/events', e);
+  for (const [title, memberId] of [
+    ['Zähne putzen', 'm-3'],
+    ['Müll rausbringen', 'm-1'],
+    ['Wäsche waschen', 'm-2'],
+  ] as const) {
     await adminApi('/todos', { title, list: 'chores', memberId, repeat: 'daily' });
   }
 });
@@ -32,12 +37,17 @@ test.describe('Bildvergleich', () => {
   // auf dem Mac glättet der Browser Schrift anders, der Vergleich würde fälschlich anschlagen
   test.skip(process.platform !== 'linux', 'Bildvergleich nur unter Linux (Referenzbilder aus GitHub Actions)');
   test.use({ storageState: auth('admin') });
-  test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NOW); });
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+  });
 
   // Kleine Abweichungen (Kantenglättung je Chromium-Version) erlaubt, verrutschte Bereiche nicht
   const same = { maxDiffPixelRatio: 0.001, animations: 'disabled' as const };
   // Erst vergleichen, wenn die Schrift (Nunito) geladen ist – sonst wackelt das Bild je nach Ladezeit (Ersatzschrift)
-  const fontsReady = (page: import('@playwright/test').Page) => page.evaluate(async () => { await document.fonts.ready; });
+  const fontsReady = (page: import('@playwright/test').Page) =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+    });
 
   test('Woche am iPad', async ({ page }) => {
     await page.setViewportSize(IPAD);
@@ -83,6 +93,9 @@ test.describe('Bildvergleich', () => {
     await expect(page.locator('.tab.on')).toHaveText(/Anzeige/);
     // Versionsstand ändert sich mit jedem Commit ⇒ abdecken
     await fontsReady(page);
-    await expect(page).toHaveScreenshot('einstellungen-ipad.png', { ...same, mask: [page.locator('.version-info, [data-testid="version"]')] });
+    await expect(page).toHaveScreenshot('einstellungen-ipad.png', {
+      ...same,
+      mask: [page.locator('.version-info, [data-testid="version"]')],
+    });
   });
 });

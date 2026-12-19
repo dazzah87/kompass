@@ -20,7 +20,12 @@ export function allowReport(sessionId: string, now = Date.now()): boolean {
 }
 export const resetReports = () => buckets.clear();
 
-export interface ClientError { message?: string; stack?: string; view?: string; version?: string }
+export interface ClientError {
+  message?: string;
+  stack?: string;
+  view?: string;
+  version?: string;
+}
 
 /** Eine Zeile fürs Log: Gerät, Bereich, Meldung, gekürzter Ablauf (keine Familiendaten – nur Programmtext) */
 export function logLine(e: ClientError, who: string, now = new Date()): string {

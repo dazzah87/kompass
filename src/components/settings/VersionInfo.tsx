@@ -15,10 +15,23 @@ export function VersionInfo() {
       <span>Kompass {versionLabel(APP)}</span>
       {off && server.data && (
         <div className="note warn version-off">
-          <span>Der Server läuft mit einem anderen Stand: {versionLabel({ version: server.data.version, commit: server.data.commit ?? null, date: server.data.date ?? null })}.</span>
+          <span>
+            Der Server läuft mit einem anderen Stand:{' '}
+            {versionLabel({ version: server.data.version, commit: server.data.commit ?? null, date: server.data.date ?? null })}.
+          </span>
           {/* Neu laden hilft fast immer; das Update auf dem Server kann nur der Verwalter */}
-          <span>Bitte neu laden.{isAdmin && <> Hilft das nicht: auf dem Server <code>kompass-update</code> ausführen.</>}</span>
-          <button className="btn sm" onClick={() => location.reload()}>Neu laden</button>
+          <span>
+            Bitte neu laden.
+            {isAdmin && (
+              <>
+                {' '}
+                Hilft das nicht: auf dem Server <code>kompass-update</code> ausführen.
+              </>
+            )}
+          </span>
+          <button className="btn sm" onClick={() => location.reload()}>
+            Neu laden
+          </button>
         </div>
       )}
     </footer>

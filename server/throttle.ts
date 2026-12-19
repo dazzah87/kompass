@@ -13,7 +13,13 @@ import { getDb } from './store.ts';
 // Danach steigende Sperre: 1, 2, 4 … max. 60 Minuten.
 
 /** long: Zähler eines echten Kontos oder der PIN – bleibt einen Tag; alles andere (fremde IPs, Zufallsnamen) 15 Min. */
-interface Bucket { n: number; until: number; last: number; long?: boolean; pin?: boolean }
+interface Bucket {
+  n: number;
+  until: number;
+  last: number;
+  long?: boolean;
+  pin?: boolean;
+}
 const buckets = new Map<string, Bucket>();
 const MAX_BUCKETS = 10_000;
 const STALE_MS = 15 * 60_000;
@@ -27,7 +33,10 @@ let verifying = 0;
 export const verifyBusy = () => verifying >= MAX_VERIFYING;
 
 /** Nur fuer Tests */
-export const resetLoginThrottle = () => { buckets.clear(); verifying = 0; };
+export const resetLoginThrottle = () => {
+  buckets.clear();
+  verifying = 0;
+};
 /** Nur fuer Tests: viele (abgelaufene) Fehlversuche auf einmal eintragen */
 export const fillThrottleForTest = (keys: string[]) => keys.forEach((k) => buckets.set(k, { n: 1, until: 0, last: Date.now() }));
 
@@ -71,7 +80,13 @@ export function reserve(keys: Key[]): number {
   // Flut: neue Zähler für Fremde (Zufallsnamen, neue IPs) kurz ablehnen, statt bestehende zu vergessen.
   // Echte Konten und die PIN kommen immer durch – die Flut sperrt die Familie nicht aus.
   const fresh = keys.filter(({ key }) => !buckets.has(key));
-  if (fresh.length && !keys.some((k) => k.long) && buckets.size + fresh.length > MAX_BUCKETS && pruneThrottle() + fresh.length > MAX_BUCKETS) return 60_000;
+  if (
+    fresh.length &&
+    !keys.some((k) => k.long) &&
+    buckets.size + fresh.length > MAX_BUCKETS &&
+    pruneThrottle() + fresh.length > MAX_BUCKETS
+  )
+    return 60_000;
   registerFail(keys);
   return 0;
 }
@@ -88,13 +103,19 @@ function registerFail(keys: Key[]) {
 export async function verifyLimited(secret: string, hash: string): Promise<boolean | 'busy'> {
   if (verifying >= MAX_VERIFYING) return 'busy';
   verifying++;
-  try { return await verifyPassword(secret, hash); } finally { verifying--; }
+  try {
+    return await verifyPassword(secret, hash);
+  } finally {
+    verifying--;
+  }
 }
 
 /** Eltern-PIN gerade gesperrt? Restzeit in ms (0 = frei) – für den Hinweis am Eltern-Handy */
 export const pinLockMs = (now = Date.now()) => Math.max(0, ...[...buckets.values()].filter((b) => b.pin).map((b) => b.until - now));
 /** Eltern heben die Sperre am eigenen Gerät auf (Kind hat am Wand-iPad zu oft falsch getippt) */
-export const clearPinLock = () => { for (const [k, b] of [...buckets]) if (b.pin) buckets.delete(k); };
+export const clearPinLock = () => {
+  for (const [k, b] of [...buckets]) if (b.pin) buckets.delete(k);
+};
 
 /** Erfolg: Zähler dieser Schlüssel löschen */
 export const clearKeys = (keys: Key[]) => keys.forEach(({ key }) => buckets.delete(key));
@@ -104,7 +125,8 @@ export function halveKeys(keys: Key[]) {
   for (const { key } of keys) {
     const b = buckets.get(key);
     const n = b ? Math.floor((b.n - 1) / 2) : 0;
-    if (b && n > 0) buckets.set(key, { ...b, n, until: 0 }); else buckets.delete(key);
+    if (b && n > 0) buckets.set(key, { ...b, n, until: 0 });
+    else buckets.delete(key);
   }
 }
 

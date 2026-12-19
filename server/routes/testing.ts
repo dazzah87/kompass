@@ -40,8 +40,14 @@ testingRoutes.post('/test/holidays', adminOnly, async (c) => {
   const y = new Date().getFullYear();
   // Feiertage wie im echten Abruf dabei (hier selbst berechnet)
   const pub = s.public ? [y - 1, y, y + 1].flatMap((year) => publicHolidays(year, s.region)) : [];
-  getDb().holidayCache = { publicRegion: s.public ? s.region : null, schoolRegions: s.school ? s.schoolRegions : [],
-    fetchedAt: new Date().toISOString(), from: `${y - 1}-07-01`, to: `${y + 1}-12-31`, items: [...pub, ...items] };
+  getDb().holidayCache = {
+    publicRegion: s.public ? s.region : null,
+    schoolRegions: s.school ? s.schoolRegions : [],
+    fetchedAt: new Date().toISOString(),
+    from: `${y - 1}-07-01`,
+    to: `${y + 1}-12-31`,
+    items: [...pub, ...items],
+  };
   save('events');
   return c.json({ ok: true });
 });

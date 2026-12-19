@@ -36,9 +36,24 @@ describe('DAV-XML', () => {
   });
 
   it('liefert dasselbe wie der frühere Regex (Gegenprobe über viele Formen)', () => {
-    const old = (xml: string, name: string) => [...xml.matchAll(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>)`, 'gi'))].map((m) => m[1] ?? '');
-    const samples = [MULTI, '<x a="1">a<x>b</x>c</x>', '<x>ohne Ende', '<x/><X>gross</X>', '<xy>nein</xy><x >ja</x>', '<x a="/">s</x>',
-      '<d:x>1</d:x><x>2</x><x/>', '</x><x>3</x>', '<x\n>4</x>', '<x>5</x ><x>6</x>', '<x>a<y>b</y></x><x/><x>', '<![CDATA[<x>]]><x>7</x>'];
+    const old = (xml: string, name: string) =>
+      [...xml.matchAll(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?(?:/>|>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>)`, 'gi'))].map(
+        (m) => m[1] ?? '',
+      );
+    const samples = [
+      MULTI,
+      '<x a="1">a<x>b</x>c</x>',
+      '<x>ohne Ende',
+      '<x/><X>gross</X>',
+      '<xy>nein</xy><x >ja</x>',
+      '<x a="/">s</x>',
+      '<d:x>1</d:x><x>2</x><x/>',
+      '</x><x>3</x>',
+      '<x\n>4</x>',
+      '<x>5</x ><x>6</x>',
+      '<x>a<y>b</y></x><x/><x>',
+      '<![CDATA[<x>]]><x>7</x>',
+    ];
     for (const xml of samples) for (const name of ['x', 'response', 'href', 'status']) expect(elements(xml, name)).toEqual(old(xml, name));
   });
 

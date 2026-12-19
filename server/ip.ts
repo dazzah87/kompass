@@ -6,12 +6,18 @@ import { isIP } from 'node:net';
 type V4 = [number, number, number, number];
 
 function privateV4([a, b, c]: V4): boolean {
-  return a === 0 || a === 10 || a === 127 || a >= 224 || // "dieses Netz", privat, Loopback, Multicast/Reserviert/Broadcast
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    a >= 224 || // "dieses Netz", privat, Loopback, Multicast/Reserviert/Broadcast
     (a === 100 && b >= 64 && b <= 127) || // CGNAT / Tailscale
     (a === 169 && b === 254) || // Link-Local, Cloud-Metadaten
-    (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
     (a === 192 && b === 0 && c === 0) || // IETF-Protokolle
-    (a === 198 && (b === 18 || b === 19)); // Benchmark-Netz
+    (a === 198 && (b === 18 || b === 19))
+  ); // Benchmark-Netz
 }
 
 /** IPv6 als 16 Bytes; null bei Unsinn. Versteht "::", eingebettetes a.b.c.d und Zonen (%eth0). */
@@ -21,7 +27,10 @@ export function v6Bytes(ip: string): number[] | null {
   let tail: number[] = [];
   const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(s);
   const v4 = dotted?.[1];
-  if (v4) { tail = v4.split('.').map(Number); s = `${s.slice(0, -v4.length)}0:0`; }
+  if (v4) {
+    tail = v4.split('.').map(Number);
+    s = `${s.slice(0, -v4.length)}0:0`;
+  }
   const [head, rest] = s.split('::');
   const h = head ? head.split(':') : [];
   const r = rest ? rest.split(':') : [];
@@ -54,8 +63,10 @@ export function isPrivateIp(ip: string): boolean {
   const v4 = embeddedV4(b);
   if (v4) return privateV4(v4);
   const [b0 = 0, b1 = 0] = b;
-  return (b0 & 0xfe) === 0xfc || // fc00::/7 Unique Local
+  return (
+    (b0 & 0xfe) === 0xfc || // fc00::/7 Unique Local
     (b0 === 0xfe && (b1 & 0xc0) === 0x80) || // fe80::/10 Link-Local
     (b0 === 0xfe && (b1 & 0xc0) === 0xc0) || // fec0::/10 Site-Local (veraltet)
-    b0 === 0xff; // Multicast
+    b0 === 0xff
+  ); // Multicast
 }

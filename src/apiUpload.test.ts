@@ -2,12 +2,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPinAsker } from './lib/pinGate';
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('Foto hochladen', () => {
   it('„PIN nötig“ ⇒ fragt nach der PIN und lädt dann hoch, statt einen Fehler zu zeigen', async () => {
     vi.stubGlobal('location', { origin: 'http://kompass.test' });
-    const fetch = vi.fn()
+    const fetch = vi
+      .fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ error: 'Nur mit Eltern-PIN', pin: true }), { status: 403 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'm-1', name: 'Nutzer 1' }), { status: 200 }));
     vi.stubGlobal('fetch', fetch);

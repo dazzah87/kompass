@@ -1,9 +1,11 @@
 // Kontraste der Farb-Tokens je Thema (WCAG 2.1: Text 4,5:1). Rechnet direkt aus theme.css.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+/** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
+const flat = (s: string) => s.replace(/\s+/g, ' ');
 import { PASTELS } from '../../shared/palette';
 
-const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
+const css = flat(readFileSync(new URL('./theme.css', import.meta.url), 'utf8'));
 const block = (sel: string) => css.slice(css.indexOf(sel)).split('}')[0] ?? '';
 const tokens = (theme: string) => {
   const out: Record<string, string> = {};
@@ -288,14 +290,14 @@ describe('Fokusring in der Leiste', () => {
     expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
   it('touch.css setzt Messing für die Leiste', () => {
-    const touch = readFileSync(new URL('./touch.css', import.meta.url), 'utf8');
+    const touch = flat(readFileSync(new URL('./touch.css', import.meta.url), 'utf8'));
     expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); }');
   });
 });
 
 // Audit F3: ausgeschalteter Schalter mit Rand in --muted (≥ 4,5:1 auf --soft-2, oben geprüft); ohne Rand nur 1,18:1
 it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
-  const forms = readFileSync(new URL('./forms.css', import.meta.url), 'utf8');
+  const forms = flat(readFileSync(new URL('./forms.css', import.meta.url), 'utf8'));
   expect(forms).toContain('.switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); }');
   for (const t of ['light', 'dark']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
 });

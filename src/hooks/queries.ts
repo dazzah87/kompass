@@ -23,10 +23,11 @@ export const useSyncAccounts = () => useQuery({ queryKey: ['sync', 'accounts'], 
  *  dauerhaft offenen Gerät nie. Wechsel (Kalender, Einstellungen) kommen sofort über die Live-Verbindung. */
 export function useProblems(enabled: boolean): Problem[] {
   const q = useQuery({ queryKey: ['problems'], queryFn: api.problems, enabled, refetchInterval: MIN });
-  return enabled ? q.data ?? NONE : NONE;
+  return enabled ? (q.data ?? NONE) : NONE;
 }
 const NONE: Problem[] = [];
-export const useBackupStatus = (enabled = true) => useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
+export const useBackupStatus = (enabled = true) =>
+  useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
@@ -55,10 +56,11 @@ export function useEvents(from: Date, to: Date, enabled = true) {
     queryKey: key,
     // Kompass-Rechner nicht erreichbar (keine Antwort, kein Fehlertext): aus schon Geladenem, wenn es den Zeitraum
     // abdeckt – mit seinem echten Alter (src/lib/eventCache.ts), damit der alte Stand nicht als frisch gilt
-    queryFn: () => api.events(new Date(f), new Date(t)).catch((e: unknown) => {
-      if (!(e instanceof ApiError)) keepFromCache(qc, key);
-      throw e;
-    }),
+    queryFn: () =>
+      api.events(new Date(f), new Date(t)).catch((e: unknown) => {
+        if (!(e instanceof ApiError)) keepFromCache(qc, key);
+        throw e;
+      }),
     refetchInterval: 5 * MIN,
     staleTime: 30_000,
     // beim Blättern: sofort aus Geladenem (z. B. Woche im Monat), sonst wie bisher die vorige Ansicht stehen lassen
@@ -72,7 +74,12 @@ export function useEvents(from: Date, to: Date, enabled = true) {
 export function useEventsReserve() {
   const today = new Date();
   const key = eventsKey(addDays(today, -7), addDays(today, 62));
-  return useQuery({ queryKey: key, queryFn: () => api.events(new Date(key[1]), new Date(key[2])), refetchInterval: 30 * MIN, staleTime: 30 * MIN });
+  return useQuery({
+    queryKey: key,
+    queryFn: () => api.events(new Date(key[1]), new Date(key[2])),
+    refetchInterval: 30 * MIN,
+    staleTime: 30 * MIN,
+  });
 }
 
 export function useWeather(lat?: number, lon?: number, unit: 'c' | 'f' = 'c') {

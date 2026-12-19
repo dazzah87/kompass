@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
-import { durationMinutes, formToInput, initialForm, isMultiDay, moreSummary, moveStartDate, moveStartTime, withDuration } from './eventForm';
+import {
+  durationMinutes,
+  formToInput,
+  initialForm,
+  isMultiDay,
+  moreSummary,
+  moveStartDate,
+  moveStartTime,
+  withDuration,
+} from './eventForm';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
-const ev = (p: Partial<LooseEvent>): CalendarEvent => asEvent({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+const ev = (p: Partial<LooseEvent>): CalendarEvent =>
+  asEvent({ id: 'e', title: 'Reise', start: '', end: '', allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
 describe('Termin-Formular', () => {
   it('behält bei mehrtägigen Terminen das Enddatum (Bugfix)', () => {
@@ -61,8 +71,19 @@ describe('Termin-Formular', () => {
   });
 
   it('Serie: Formular zeigt die ganze Serie (erstes Vorkommen), nicht das angetippte', () => {
-    const series = { id: 's', title: 'Training', start: local(2026, 12, 2, 17), end: local(2026, 12, 2, 18), allDay: false, memberIds: ['m-3'],
-      repeat: 'weekly' as const, repeatUntil: '2027-03-31', skip: [], createdBy: null, updatedAt: '' };
+    const series = {
+      id: 's',
+      title: 'Training',
+      start: local(2026, 12, 2, 17),
+      end: local(2026, 12, 2, 18),
+      allDay: false,
+      memberIds: ['m-3'],
+      repeat: 'weekly' as const,
+      repeatUntil: '2027-03-31',
+      skip: [],
+      createdBy: null,
+      updatedAt: '',
+    };
     const occurrence = ev({ id: 's:x', start: local(2026, 12, 16, 17), end: local(2026, 12, 16, 18), local: series });
     const f = initialForm(occurrence, null);
     expect([f.date, f.repeat, f.repeatUntil, f.memberIds]).toEqual(['2026-12-02', 'weekly', '2027-03-31', ['m-3']]);
@@ -72,7 +93,10 @@ describe('Termin-Formular', () => {
   it('Wiederholung: "bis" vor Beginn ist ein Fehler, ohne Wiederholung wird "bis" ignoriert', () => {
     const f = initialForm({ start: new Date(2026, 11, 4, 9) }, null);
     expect(formToInput({ ...f, title: 'x', repeat: 'weekly', repeatUntil: '2026-12-01' })).toMatch(/Wiederholen bis/);
-    expect(formToInput({ ...f, title: 'x', repeat: 'none', repeatUntil: '2026-12-01' })).toMatchObject({ repeat: 'none', repeatUntil: null });
+    expect(formToInput({ ...f, title: 'x', repeat: 'none', repeatUntil: '2026-12-01' })).toMatchObject({
+      repeat: 'none',
+      repeatUntil: null,
+    });
   });
 
   it('Schnellwahl Dauer, auch über Mitternacht', () => {
@@ -86,13 +110,34 @@ describe('Termin-Formular', () => {
 
 describe('Serie in den Schulferien pausieren', () => {
   it('nur bei Serien; geht beim Bearbeiten nicht verloren', () => {
-    const f = { ...initialForm({ start: new Date(2027, 2, 24, 16) }, null), title: 'Fußball', repeat: 'weekly' as const, pauseInHolidays: true };
+    const f = {
+      ...initialForm({ start: new Date(2027, 2, 24, 16) }, null),
+      title: 'Fußball',
+      repeat: 'weekly' as const,
+      pauseInHolidays: true,
+    };
     const v = formToInput(f);
     expect(typeof v !== 'string' && v.pauseInHolidays).toBe(true);
     const once = formToInput({ ...f, repeat: 'none' });
     expect(typeof once !== 'string' && once.pauseInHolidays).toBe(false);
-    const local = { id: 'x', title: 'Fußball', start: '2027-03-24T15:00:00.000Z', end: '2027-03-24T16:30:00.000Z', allDay: false, memberIds: [], repeat: 'weekly', repeatUntil: null, skip: [], pauseInHolidays: true, createdBy: null, updatedAt: '' } as const;
-    expect(initialForm({ ...local, origin: 'local', calendarId: null, calendarName: 'Familie', local } as unknown as CalendarEvent, null).pauseInHolidays).toBe(true);
+    const local = {
+      id: 'x',
+      title: 'Fußball',
+      start: '2027-03-24T15:00:00.000Z',
+      end: '2027-03-24T16:30:00.000Z',
+      allDay: false,
+      memberIds: [],
+      repeat: 'weekly',
+      repeatUntil: null,
+      skip: [],
+      pauseInHolidays: true,
+      createdBy: null,
+      updatedAt: '',
+    } as const;
+    expect(
+      initialForm({ ...local, origin: 'local', calendarId: null, calendarName: 'Familie', local } as unknown as CalendarEvent, null)
+        .pauseInHolidays,
+    ).toBe(true);
   });
 });
 
@@ -109,14 +154,23 @@ describe('Formular: Beginn verschieben und „Mehr“-Zusammenfassung', () => {
   it('fasst Serie, Ort, Notiz und Kalender zusammen', () => {
     const label = (r: string) => (r === 'weekly' ? 'Wöchentlich' : r);
     expect(moreSummary(base, label)).toBe('');
-    expect(moreSummary({ ...base, repeat: 'weekly', pauseInHolidays: true, location: ' Halle ', notes: 'x' }, label, 'Google')).toBe('Wöchentlich, nicht in den Ferien · Halle · Notiz · Google');
+    expect(moreSummary({ ...base, repeat: 'weekly', pauseInHolidays: true, location: ' Halle ', notes: 'x' }, label, 'Google')).toBe(
+      'Wöchentlich, nicht in den Ferien · Halle · Notiz · Google',
+    );
   });
 });
 
 describe('Urlaub eintragen', () => {
   it('Entwurf aus der Urlaubsansicht: ganztägig, „Urlaub“, eine Woche (oder bis zum gewählten Ende), ganze Familie', () => {
     const f = initialForm({ start: new Date(2027, 6, 5), vacation: true }, 'm-1');
-    expect(f).toMatchObject({ title: 'Urlaub', allDay: true, date: '2027-07-05', endDate: '2027-07-11', vacation: true, memberIds: ['m-1'] });
+    expect(f).toMatchObject({
+      title: 'Urlaub',
+      allDay: true,
+      date: '2027-07-05',
+      endDate: '2027-07-11',
+      vacation: true,
+      memberIds: ['m-1'],
+    });
     expect(initialForm({ start: new Date(2027, 6, 5), vacation: true }, null).memberIds).toEqual([]); // ohne eigene Person: Familie
     expect(initialForm({ start: new Date(2027, 6, 5), end: new Date(2027, 6, 9), vacation: true }, null).endDate).toBe('2027-07-09');
     const v = formToInput(f);
@@ -134,12 +188,42 @@ describe('Urlaub eintragen', () => {
     const timedF = { ...f, allDay: false };
     expect(formToInput(timedF)).toMatchObject({ allDay: false, schoolFree: false });
     expect(moreSummary(timedF, String)).toBe('');
-    const local = ev({ start: '2026-12-09', end: '2026-12-10', allDay: true, local: { id: 'e', title: 'Krank', start: '2026-12-09', end: '2026-12-10', allDay: true, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], schoolFree: true, createdBy: null, updatedAt: '' } });
+    const local = ev({
+      start: '2026-12-09',
+      end: '2026-12-10',
+      allDay: true,
+      local: {
+        id: 'e',
+        title: 'Krank',
+        start: '2026-12-09',
+        end: '2026-12-10',
+        allDay: true,
+        memberIds: [],
+        repeat: 'none',
+        repeatUntil: null,
+        skip: [],
+        schoolFree: true,
+        createdBy: null,
+        updatedAt: '',
+      },
+    });
     expect(initialForm(local, null).schoolFree).toBe(true);
   });
 
   it('Erinnerung: aus dem Termin übernommen, gespeichert, nach Wechsel der Art wieder „wie eingestellt“', () => {
-    const base = { id: 'e', title: 'Zahnarzt', start: local(2026, 12, 9, 10), end: local(2026, 12, 9, 11), allDay: false, memberIds: [], repeat: 'none' as const, repeatUntil: null, skip: [], createdBy: null, updatedAt: '' };
+    const base = {
+      id: 'e',
+      title: 'Zahnarzt',
+      start: local(2026, 12, 9, 10),
+      end: local(2026, 12, 9, 11),
+      allDay: false,
+      memberIds: [],
+      repeat: 'none' as const,
+      repeatUntil: null,
+      skip: [],
+      createdBy: null,
+      updatedAt: '',
+    };
     const f = initialForm(ev({ start: base.start, end: base.end, local: { ...base, reminders: [1440] } }), null);
     expect(f.reminders).toEqual([1440]);
     expect(formToInput(f)).toMatchObject({ reminders: [1440] });

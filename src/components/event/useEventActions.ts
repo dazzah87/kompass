@@ -26,7 +26,10 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   const local = existing?.local;
   const remote = existing?.remote;
   const refresh = () => qc.invalidateQueries({ queryKey: ['events'] });
-  const done = () => { void refresh(); onClose(); };
+  const done = () => {
+    void refresh();
+    onClose();
+  };
   const day = existing ? dayKey(parseISO(existing.start)) : '';
   const dayLabel = day ? fmt(parseISO(day), 'd. MMMM') : '';
 
@@ -47,13 +50,22 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       done();
     },
     onError: (e) => {
-      if (e instanceof ApiError && e.status === 409) { setBase(undefined); void refresh(); setErr(`${e.message} ${OVERWRITE_HINT}`); } else setErr(errMsg(e));
+      if (e instanceof ApiError && e.status === 409) {
+        setBase(undefined);
+        void refresh();
+        setErr(`${e.message} ${OVERWRITE_HINT}`);
+      } else setErr(errMsg(e));
     },
     onSettled: () => guard.release('save'),
   });
   // Doppel-Tipp sofort abfangen: `isPending` greift erst beim nächsten Zeichnen – zwei schnelle Tipps schickten sonst zweimal
   type SaveArgs = Parameters<typeof saving.mutate>[0];
-  const save = { isPending: saving.isPending, mutate: (a: SaveArgs) => { if (guard.take('save')) saving.mutate(a); } };
+  const save = {
+    isPending: saving.isPending,
+    mutate: (a: SaveArgs) => {
+      if (guard.take('save')) saving.mutate(a);
+    },
+  };
 
   const undo = useUndo();
   /** Loeschen mit echtem Rueckgaengig: sofort ausgeblendet, nach 6 s geloescht – auch Serien in Online-Kalendern */
@@ -64,7 +76,11 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
       const e = existing!;
       const keys = eventKeys(e);
       const series = local ? local.repeat !== 'none' : Boolean(remote?.recurring);
-      const text = !series ? `„${e.title}“ gelöscht` : scope === 'one' ? `„${e.title}“ am ${dayLabel} gelöscht` : `Serie „${e.title}“ gelöscht`;
+      const text = !series
+        ? `„${e.title}“ gelöscht`
+        : scope === 'one'
+          ? `„${e.title}“ am ${dayLabel} gelöscht`
+          : `Serie „${e.title}“ gelöscht`;
       const commit = async () => {
         try {
           await writer.remove(e, scope, day);

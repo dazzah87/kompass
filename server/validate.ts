@@ -15,7 +15,10 @@ export const f = {
   boolean: (): Field<boolean> => (v) => (typeof v === 'boolean' ? v : undefined),
   number: (): Field<number> => (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined),
   /** einer der erlaubten Werte */
-  oneOf: <const T extends string>(allowed: readonly T[]): Field<T> => (v) => (allowed.includes(v as T) ? (v as T) : undefined),
+  oneOf:
+    <const T extends string>(allowed: readonly T[]): Field<T> =>
+    (v) =>
+      allowed.includes(v as T) ? (v as T) : undefined,
   /** Verweis (z. B. Person): Text oder null (= niemand/Familie) */
   ref: (): Field<string | null> => (v) => (v === null || typeof v === 'string' ? v : undefined),
   /** Text oder null (z. B. „gilt ab“-Datum) */
@@ -24,10 +27,13 @@ export const f = {
   strings: (): Field<string[]> => (v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined),
   /** Zuordnung Text → Ja/Nein (anderes wird verworfen) */
   flags: (): Field<Record<string, boolean>> => (v) =>
-    isObject(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'boolean')) as Record<string, boolean> : undefined,
+    isObject(v) ? (Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'boolean')) as Record<string, boolean>) : undefined,
   /** Verschachtelte Struktur, die eine eigene, ausführliche Prüfung hat (Termin, Einstellungen, Stundenplan …) –
    *  Typ T ist der Vertrag zur App, geprüft wird in der Route */
-  nested: <T>(): Field<T> => (v) => (v === undefined ? undefined : (v as T)),
+  nested:
+    <T>(): Field<T> =>
+    (v) =>
+      v === undefined ? undefined : (v as T),
 };
 
 /** Nur die beschriebenen Felder kommen durch (Rest wird verworfen – auch __proto__ & Co.) */

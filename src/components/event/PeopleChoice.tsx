@@ -24,7 +24,8 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
   const change = (next: string[], to = scope) => {
     const n = ++latest.current;
     setValue(next);
-    api.setRemotePeople(e.id, next, e.end, e.series, to)
+    api
+      .setRemotePeople(e.id, next, e.end, e.series, to)
       .then(() => {
         if (n > saved.current.n) saved.current = { n, ids: next };
         return qc.invalidateQueries({ queryKey: ['events'] });
@@ -37,7 +38,15 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
   return (
     <FieldGroup label="Für wen? (nur in Kompass)">
       <MultiMemberPicker members={members} value={value} onChange={(next) => change(next)} />
-      {e.series && <SeriesScope value={scope} onChange={(to) => { setScope(to); if (to === 'series') change(value, to); }} />}
+      {e.series && (
+        <SeriesScope
+          value={scope}
+          onChange={(to) => {
+            setScope(to);
+            if (to === 'series') change(value, to);
+          }}
+        />
+      )}
     </FieldGroup>
   );
 }
@@ -46,7 +55,14 @@ export function PeopleChoice({ e }: { e: CalendarEvent }) {
 export function SeriesScope({ value, onChange }: { value: PeopleScope; onChange: (v: PeopleScope) => void }) {
   return (
     <div className="series-scope" aria-label="Gilt für">
-      <Seg value={value} onChange={onChange} options={[['one', 'Nur dieser Termin'], ['series', 'Ganze Serie']]} />
+      <Seg
+        value={value}
+        onChange={onChange}
+        options={[
+          ['one', 'Nur dieser Termin'],
+          ['series', 'Ganze Serie'],
+        ]}
+      />
     </div>
   );
 }

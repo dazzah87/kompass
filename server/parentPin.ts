@@ -11,8 +11,12 @@ import { clearPinLock, halveKeys, pinLockMs, reserve, throttleKeys, verifyBusy, 
 /** Fehler mit HTTP-Status, den die Route 1:1 weitergibt */
 export type PinFail = { ok: false; status: 400 | 401 | 403 | 429; error: string; retryAfter?: number };
 export type PinResult<T = object> = ({ ok: true } & T) | PinFail;
-const fail = (status: PinFail['status'], error: string, retryAfter?: number): PinFail =>
-  ({ ok: false, status, error, ...(retryAfter ? { retryAfter } : {}) });
+const fail = (status: PinFail['status'], error: string, retryAfter?: number): PinFail => ({
+  ok: false,
+  status,
+  error,
+  ...(retryAfter ? { retryAfter } : {}),
+});
 const done = { ok: true as const };
 
 /** Ändern, löschen, Sperre lösen: nur echte Eltern-Logins am eigenen Gerät – nicht das Wand-iPad im Eltern-Modus
@@ -75,7 +79,14 @@ export async function unlockPin(c: Context, sessionId: string, pin: string, now 
   halveKeys(keys);
   // Alter, schwächerer Hash ⇒ mit heutigen Werten neu – nur, wenn die PIN nicht inzwischen geändert wurde
   let mine = hash;
-  await upgradeHash(pin, () => getDb().parentPin ?? '', (next) => { getDb().parentPin = mine = next; save(); });
+  await upgradeHash(
+    pin,
+    () => getDb().parentPin ?? '',
+    (next) => {
+      getDb().parentPin = mine = next;
+      save();
+    },
+  );
   // PIN während des Erneuerns geändert/gelöscht ⇒ die alte öffnet nichts mehr
   if (getDb().parentPin !== mine) return fail(401, 'PIN falsch');
   return { ok: true, left: unlockElevation(sessionId, now) - now };
@@ -90,7 +101,12 @@ export function extendPin(sessionId: string, now = Date.now()) {
   return { left: until === null ? null : until - now };
 }
 
-export const lockPin = (sessionId: string) => { lockElevation(sessionId); };
+export const lockPin = (sessionId: string) => {
+  lockElevation(sessionId);
+};
 
 /** Nur für Tests: Eltern-Modus aller Sitzungen aus, Sperre weg */
-export const resetParentPinForTest = () => { lockAllElevations(); clearPinLock(); };
+export const resetParentPinForTest = () => {
+  lockAllElevations();
+  clearPinLock();
+};

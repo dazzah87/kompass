@@ -12,12 +12,13 @@ async function firstKid(page: Page) {
   return { col, name: label!.replace('Mein Tag – ', '') };
 }
 
-const starsOf = (page: Page, name: string) => page.evaluate(async (n) => {
-  const ms = await fetch('/api/members').then((r) => r.json()) as { id: string; name: string }[];
-  const id = ms.find((m) => m.name === n)!.id;
-  const s = await fetch('/api/todos/stars').then((r) => r.json()) as Record<string, { week: number; total: number }>;
-  return s[id]!;
-}, name);
+const starsOf = (page: Page, name: string) =>
+  page.evaluate(async (n) => {
+    const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+    const id = ms.find((m) => m.name === n)!.id;
+    const s = (await fetch('/api/todos/stars').then((r) => r.json())) as Record<string, { week: number; total: number }>;
+    return s[id]!;
+  }, name);
 
 test.describe('Sterne mit Augenmaß', () => {
   test.use({ storageState: auth('admin') });
@@ -55,7 +56,13 @@ test.describe('Sterne mit Augenmaß', () => {
       await open.click(); // dieselbe Karte wieder öffnen
       await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`🎯 ${before}`);
     } finally {
-      await page.evaluate(() => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ todos: { weekGoals: {} } }) }));
+      await page.evaluate(() =>
+        fetch('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ todos: { weekGoals: {} } }),
+        }),
+      );
     }
   });
 
@@ -75,8 +82,13 @@ test.describe('Sterne mit Augenmaß', () => {
     await row.getByRole('button', { name: 'Erledigt' }).click();
     await expect(row).toHaveClass(/done/);
     expect(await starsOf(page, name)).toEqual(before);
-    await page.evaluate(() => fetch('/api/todos').then((r) => r.json()).then((ts: { id: string; title: string }[]) =>
-      Promise.all(ts.filter((t) => t.title === 'Hände waschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' })))));
+    await page.evaluate(() =>
+      fetch('/api/todos')
+        .then((r) => r.json())
+        .then((ts: { id: string; title: string }[]) =>
+          Promise.all(ts.filter((t) => t.title === 'Hände waschen').map((t) => fetch(`/api/todos/${t.id}`, { method: 'DELETE' }))),
+        ),
+    );
   });
 
   test('Expedition: Weg zeigt das Stück bis zur nächsten Stufe; rechts blendet die Karte aus (es geht weiter)', async ({ page }) => {
@@ -93,8 +105,9 @@ test.describe('Sterne mit Augenmaß', () => {
     const share = Number((await part.getAttribute('stroke-dasharray'))!.split(' ')[0]);
     expect(share).toBeGreaterThan(0);
     expect(share).toBeLessThan(1);
-    expect(await map.locator('.rank-map').evaluate((e) => getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage)).toContain('gradient');
+    expect(await map.locator('.rank-map').evaluate((e) => getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage)).toContain(
+      'gradient',
+    );
     await page.screenshot({ path: 'test-results/expedition-weg-ipad.png' });
   });
 });
-

@@ -3,7 +3,7 @@
 ## Prüfskript
 
 ```bash
-npm run check      # tsc (zweiter Lauf tsconfig.server.json: Server ohne DOM, Importe mit .ts) → Prettier für gegenüber main geänderte Dateien (`npm run format` behebt) → eslint (0 Warnungen) → vitest + Abdeckungs-Schwellen → vite build → Startpaket-Größe (Grenze in scripts/check.sh; sonst über src/components/lazy.tsx nachladen) → smoke-test
+npm run check      # tsc (zweiter Lauf tsconfig.server.json: Server ohne DOM, Importe mit .ts) → Prettier für alle Code- und CSS-Dateien (`npm run format` behebt) → eslint (0 Warnungen) → vitest + Abdeckungs-Schwellen → vite build → Startpaket-Größe (Grenze in scripts/check.sh; sonst über src/components/lazy.tsx nachladen) → smoke-test
 ```
 
 Nur wenn alles grün ist, gilt eine Änderung als fertig.

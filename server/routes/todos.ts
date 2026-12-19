@@ -18,17 +18,24 @@ const LISTS = ['chores', 'todo', 'shopping'] as const satisfies readonly TodoLis
 /** Routine nur bei Aufgaben (chores) und nur, wenn es sie in den Einstellungen gibt – sonst keine */
 /** Für wen: To-Do-Liste darf mehrere Personen haben (memberIds), alles andere genau eine oder alle */
 const people = (b: { memberId?: string | null; memberIds?: string[] }, list: TodoList) =>
-  list === 'todo' && b.memberIds ? peopleFields(b.memberIds.slice(0, 50), (id) => memberRef(id) !== null) : { memberId: memberRef(b.memberId) };
+  list === 'todo' && b.memberIds
+    ? peopleFields(b.memberIds.slice(0, 50), (id) => memberRef(id) !== null)
+    : { memberId: memberRef(b.memberId) };
 
 const routineRef = (v: unknown, list: TodoList) =>
   list === 'chores' && getDb().settings.todos.routines.some((r) => r.id === v) ? (v as string) : null;
 
 /** Eingaben einer Aufgabe (zugleich Vertrag zur App) */
 const TodoIn = {
-  title: f.string(), list: f.oneOf(LISTS), memberId: f.ref(), repeat: f.oneOf(TODO_REPEATS),
+  title: f.string(),
+  list: f.oneOf(LISTS),
+  memberId: f.ref(),
+  repeat: f.oneOf(TODO_REPEATS),
   /** Mehrere Personen (nur To-Do-Liste, geht memberId vor); leer = alle */
   memberIds: f.strings(),
-  done: f.boolean(), remind: f.nested<Todo['remind']>(), routine: f.ref(),
+  done: f.boolean(),
+  remind: f.nested<Todo['remind']>(),
+  routine: f.ref(),
   /** Ohne Stern weiterführen (nur Aufgaben/chores, nur Eltern) */
   noStar: f.boolean(),
   /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
@@ -37,7 +44,10 @@ const TodoIn = {
 
 /** Aufgaben (chores), To-Dos und Einkaufsliste */
 export const todoRoutes = new Hono<Env>()
-  .get('/todos', (c) => { maintainTodos(); return c.json(getDb().todos); })
+  .get('/todos', (c) => {
+    maintainTodos();
+    return c.json(getDb().todos);
+  })
 
   .post('/todos', wallCreate, json(TodoIn), (c) => {
     const b = c.req.valid('json');
@@ -45,14 +55,24 @@ export const todoRoutes = new Hono<Env>()
     if (!title) return bad(c, 'Titel erforderlich');
     const list: TodoList = b.list ?? 'todo';
     // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
-    const same = list === 'shopping' && getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
+    const same =
+      list === 'shopping' &&
+      getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
     if (list === 'shopping') markUsed('shopping');
     if (same) return c.json({ ...same, duplicate: true as const }, 200);
     const repeat = b.repeat ?? 'none';
     const t: Todo = {
-      id: uid(), title, list, ...people(b, list),
-      done: false, doneAt: null, repeat, remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
-      routine: routineRef(b.routine, list), createdAt: nowIso(), createdBy: c.get('user').id,
+      id: uid(),
+      title,
+      list,
+      ...people(b, list),
+      done: false,
+      doneAt: null,
+      repeat,
+      remind: c.get('user').role === 'display' ? null : normalizeRemind(b.remind, repeat),
+      routine: routineRef(b.routine, list),
+      createdAt: nowIso(),
+      createdBy: c.get('user').id,
       ...(list === 'chores' && b.noStar ? { noStar: true } : {}),
     };
     getDb().todos.push(t);
@@ -78,11 +98,15 @@ export const todoRoutes = new Hono<Env>()
     if ('memberId' in b || (t.list === 'todo' && b.memberIds)) {
       const p = people(b, t.list);
       t.memberId = p.memberId;
-      if (p.alsoIds) t.alsoIds = p.alsoIds; else delete t.alsoIds;
+      if (p.alsoIds) t.alsoIds = p.alsoIds;
+      else delete t.alsoIds;
     }
     if (b.repeat) t.repeat = b.repeat;
     if ('routine' in b) t.routine = routineRef(b.routine, t.list);
-    if (b.noStar !== undefined) { if (b.noStar && t.list === 'chores') t.noStar = true; else delete t.noStar; }
+    if (b.noStar !== undefined) {
+      if (b.noStar && t.list === 'chores') t.noStar = true;
+      else delete t.noStar;
+    }
     // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
     const remind = c.get('user').role === 'display' ? undefined : b.remind;
     if (remind !== undefined || b.repeat) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);

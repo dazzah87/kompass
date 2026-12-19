@@ -5,7 +5,8 @@ import { DB_VERSION, getDb, migrate, seed } from './store';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
-let admin = '', wall = '';
+let admin = '',
+  wall = '';
 beforeEach(async () => {
   t = testApp();
   resetElevation();
@@ -13,9 +14,12 @@ beforeEach(async () => {
   wall = (await t.userCookie(admin, 'wand', 'display')).cookie;
 });
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-const add = (body: Record<string, unknown>, cookie = admin) => t.call('POST', '/todos', { cookie, body: { list: 'chores', memberId: null, ...body } });
+const add = (body: Record<string, unknown>, cookie = admin) =>
+  t.call('POST', '/todos', { cookie, body: { list: 'chores', memberId: null, ...body } });
 
 describe('Routinen', () => {
   it('Aufgabe mit Routine anlegen und ändern; unbekannte Routine oder andere Liste ⇒ keine', async () => {
@@ -46,7 +50,24 @@ describe('Routinen', () => {
   });
 
   it('alte Datei (v33) bekommt Morgen- und Abendroutine, Aufgaben bleiben ohne', () => {
-    const old = { ...seed(), version: 33, todos: [{ id: 't', title: 'A', list: 'chores', memberId: null, done: false, doneAt: null, repeat: 'daily', remind: null, createdAt: '', createdBy: null }] };
+    const old = {
+      ...seed(),
+      version: 33,
+      todos: [
+        {
+          id: 't',
+          title: 'A',
+          list: 'chores',
+          memberId: null,
+          done: false,
+          doneAt: null,
+          repeat: 'daily',
+          remind: null,
+          createdAt: '',
+          createdBy: null,
+        },
+      ],
+    };
     delete (old.settings.todos as Partial<typeof old.settings.todos>).routines;
     const db = migrate(old as never);
     expect(db.version).toBe(DB_VERSION);
@@ -61,12 +82,20 @@ describe('Routinen', () => {
     const id = (await add({ title: 'Zähne putzen abends', memberId: kid, repeat: 'daily', routine: 'evening' })).json.id as string;
     vi.setSystemTime(new Date('2026-12-08T00:30:00+01:00')); // Dienstag 00:30 – noch Montags Abendroutine
     await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: true } });
-    expect(getDb().todoLog.filter((l) => l.todoId === id).map((l) => l.day)).toEqual(['2026-12-07']);
+    expect(
+      getDb()
+        .todoLog.filter((l) => l.todoId === id)
+        .map((l) => l.day),
+    ).toEqual(['2026-12-07']);
     vi.setSystemTime(new Date('2026-12-08T18:30:00+01:00')); // Dienstagabend: wieder offen
     await t.call('GET', '/todos', { cookie: admin });
     expect(getDb().todos.find((x) => x.id === id)!.done).toBe(false);
     await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: true } });
-    expect(getDb().todoLog.filter((l) => l.todoId === id).map((l) => l.day)).toEqual(['2026-12-07', '2026-12-08']);
+    expect(
+      getDb()
+        .todoLog.filter((l) => l.todoId === id)
+        .map((l) => l.day),
+    ).toEqual(['2026-12-07', '2026-12-08']);
     expect(getDb().starTotals[kid]).toBe(2);
     // Wieder öffnen nimmt den Stern dieses Abends zurück
     await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { done: false } });

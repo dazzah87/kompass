@@ -20,7 +20,12 @@ export function AccountSettings() {
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const pw = useMutation({
     mutationFn: () => api.changePassword(cur, next),
-    onSuccess: () => { setCur(''); setNext(''); setPwMsg({ ok: true, text: 'Passwort geändert. Andere Geräte wurden abgemeldet.' }); void qc.invalidateQueries({ queryKey: ['sessions'] }); },
+    onSuccess: () => {
+      setCur('');
+      setNext('');
+      setPwMsg({ ok: true, text: 'Passwort geändert. Andere Geräte wurden abgemeldet.' });
+      void qc.invalidateQueries({ queryKey: ['sessions'] });
+    },
     onError: (e) => setPwMsg({ ok: false, text: errMsg(e) }),
   });
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: api.sessions });
@@ -33,20 +38,38 @@ export function AccountSettings() {
     <>
       <Card title="Mein Konto">
         <div className="list-item">
-          <div className="grow"><b>{me.displayName}</b><span className="hint">@{me.username}</span></div>
+          <div className="grow">
+            <b>{me.displayName}</b>
+            <span className="hint">@{me.username}</span>
+          </div>
           <span className="role">{ROLE_LABEL[me.role]}</span>
         </div>
       </Card>
-      {myPerson && <Card title="Mein Profil" hint="Kalender verbindest du unter „Kalender“."><PersonCard m={myPerson} login={me.username} defaultOpen own /></Card>}
+      {myPerson && (
+        <Card title="Mein Profil" hint="Kalender verbindest du unter „Kalender“.">
+          <PersonCard m={myPerson} login={me.username} defaultOpen own />
+        </Card>
+      )}
       <PhoneSetup /> {/* auch am Wand-Display: dort zeigt man den Code meistens */}
       {canEdit && <ReminderSettings />}
       {canEdit && (
         <Card title="Passwort ändern">
-          <form onSubmit={(e) => { e.preventDefault(); pw.mutate(); }}>
-            <Field label="Aktuelles Passwort"><input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
-            <Field label="Neues Passwort (min. 10 Zeichen)"><input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></Field>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              pw.mutate();
+            }}
+          >
+            <Field label="Aktuelles Passwort">
+              <input type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />
+            </Field>
+            <Field label="Neues Passwort (min. 10 Zeichen)">
+              <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+            </Field>
             {pwMsg && <div className={`note ${pwMsg.ok ? 'ok' : 'err'}`}>{pwMsg.text}</div>}
-            <button className="btn" type="submit" disabled={!cur || next.length < 10}>Ändern</button>
+            <button className="btn" type="submit" disabled={!cur || next.length < 10}>
+              Ändern
+            </button>
           </form>
         </Card>
       )}
@@ -54,14 +77,24 @@ export function AccountSettings() {
         {(sessions.data ?? []).map((s) => (
           <div className="list-item" key={s.id}>
             <div className="grow">
-              <b>{s.kind === 'token' ? '🔑 ' : ''}{s.name}{s.current && <span className="muted"> · dieses Gerät</span>}</b>
+              <b>
+                {s.kind === 'token' ? '🔑 ' : ''}
+                {s.name}
+                {s.current && <span className="muted"> · dieses Gerät</span>}
+              </b>
               <span className="hint">Zuletzt aktiv {fmt(new Date(s.lastSeenAt), 'd. MMM, HH:mm')}</span>
             </div>
-            {!s.current && <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>Abmelden</button>}
+            {!s.current && (
+              <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>
+                Abmelden
+              </button>
+            )}
           </div>
         ))}
       </Card>
-      <button className="btn danger logout" data-testid="logout" onClick={() => logout.mutate()}><LogOut size={20} /> Abmelden</button>
+      <button className="btn danger logout" data-testid="logout" onClick={() => logout.mutate()}>
+        <LogOut size={20} /> Abmelden
+      </button>
     </>
   );
 }

@@ -10,7 +10,16 @@ import { restoreBackup } from './restore';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-secret-'));
 const acc = (secret: SyncAccountPrivate['secret']): SyncAccountPrivate => ({
-  id: 'a1', memberId: null, provider: 'caldav', email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, lastErrorKind: null, secret,
+  id: 'a1',
+  memberId: null,
+  provider: 'caldav',
+  email: 'nutzer1@example.org',
+  calendars: [],
+  defaultCalendarId: null,
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
+  secret,
 });
 
 describe('Zugangsdaten verschlüsselt (E11)', () => {

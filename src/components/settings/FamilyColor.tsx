@@ -13,8 +13,14 @@ export function FamilyColor() {
   return (
     <Card title="Farbe für „Alle“" hint="Für Termine und Aufgaben der ganzen Familie (ohne bestimmte Person).">
       <SetRow title="Farbe" hint={own ? pastelName(s.familyColor) : 'Wie bisher'} family>
-        <Seg value={own ? 'own' : 'grey'} options={[['grey', 'Grau'], ['own', 'Eigene']]}
-          onChange={(v) => pick(v === 'grey' ? '' : nextFreePastel(members.map((m) => m.color)))} />
+        <Seg
+          value={own ? 'own' : 'grey'}
+          options={[
+            ['grey', 'Grau'],
+            ['own', 'Eigene'],
+          ]}
+          onChange={(v) => pick(v === 'grey' ? '' : nextFreePastel(members.map((m) => m.color)))}
+        />
       </SetRow>
       {own && <ColorPicker value={s.familyColor} onChange={pick} members={members} />}
     </Card>

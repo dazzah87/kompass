@@ -4,7 +4,17 @@ import { createUndoQueue, eventHidden, eventKeys } from './undo';
 function fakeTimers() {
   let next = 1;
   const t = new Map<number, () => void>();
-  return { timers: { set: (f: () => void) => { t.set(next, f); return next++; }, clear: (id: number) => void t.delete(id) }, fire: () => [...t.values()].forEach((f) => f()), count: () => t.size };
+  return {
+    timers: {
+      set: (f: () => void) => {
+        t.set(next, f);
+        return next++;
+      },
+      clear: (id: number) => void t.delete(id),
+    },
+    fire: () => [...t.values()].forEach((f) => f()),
+    count: () => t.size,
+  };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -27,7 +37,13 @@ describe('createUndoQueue', () => {
     const ft = fakeTimers();
     const q = createUndoQueue(ft.timers);
     let finish!: () => void;
-    q.defer('a', () => new Promise<void>((r) => { finish = r; }));
+    q.defer(
+      'a',
+      () =>
+        new Promise<void>((r) => {
+          finish = r;
+        }),
+    );
     ft.fire();
     await tick();
     expect(q.isPending('a')).toBe(false);
@@ -69,8 +85,10 @@ describe('createUndoQueue', () => {
 
   it('Seite verlassen: alles Ausstehende sofort ausführen', async () => {
     const q = createUndoQueue(fakeTimers().timers);
-    const a = vi.fn(); const b = vi.fn();
-    q.defer('a', a); q.defer('b', b);
+    const a = vi.fn();
+    const b = vi.fn();
+    q.defer('a', a);
+    q.defer('b', b);
     q.flush();
     await tick();
     expect(a).toHaveBeenCalled();
@@ -79,7 +97,8 @@ describe('createUndoQueue', () => {
 
   it('gleicher Schlüssel erneut: der alte wird sofort ausgeführt, nicht vergessen', async () => {
     const q = createUndoQueue(fakeTimers().timers);
-    const first = vi.fn(); const second = vi.fn();
+    const first = vi.fn();
+    const second = vi.fn();
     q.defer('a', first);
     q.defer('a', second);
     await tick();
@@ -90,7 +109,9 @@ describe('createUndoQueue', () => {
   it('Fehler beim Ausführen bricht nichts', async () => {
     const q = createUndoQueue(fakeTimers().timers);
     q.defer('a', () => Promise.reject(new Error('offline')));
-    q.defer('b', () => { throw new Error('kaputt'); });
+    q.defer('b', () => {
+      throw new Error('kaputt');
+    });
     expect(() => q.flush()).not.toThrow();
     await tick();
   });
@@ -99,7 +120,14 @@ describe('createUndoQueue', () => {
     const q = createUndoQueue(fakeTimers().timers);
     const onError = vi.fn();
     q.defer('a', () => Promise.reject(new Error('offline')), undefined, onError);
-    q.defer('b', () => { throw new Error('kaputt'); }, undefined, onError);
+    q.defer(
+      'b',
+      () => {
+        throw new Error('kaputt');
+      },
+      undefined,
+      onError,
+    );
     q.defer('c', () => Promise.resolve(), undefined, onError);
     q.flush();
     await tick();

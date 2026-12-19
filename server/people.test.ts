@@ -6,11 +6,28 @@ import { getDb } from './store';
 import { testApp } from './test-utils';
 
 const member = (name: string, extra: Partial<Member> = {}) => Object.assign(createMember(name), extra);
-const base = { passwordHash: '', createdAt: '', lastLoginAt: null, onboardedAt: null, reminders: { lead: 10, scope: 'mine' as const, weekly: false, weeklyAt: '18:00', trips: true } };
+const base = {
+  passwordHash: '',
+  createdAt: '',
+  lastLoginAt: null,
+  onboardedAt: null,
+  reminders: { lead: 10, scope: 'mine' as const, weekly: false, weeklyAt: '18:00', trips: true },
+};
 const parentLogin = (memberId: string | null, role: 'admin' | 'member' | 'display' = 'admin') =>
-  getDb().users.push({ ...base, id: `u${getDb().users.length + 1}`, username: `nutzer${getDb().users.length + 1}`, displayName: 'Nutzer', role, memberId });
+  getDb().users.push({
+    ...base,
+    id: `u${getDb().users.length + 1}`,
+    username: `nutzer${getDb().users.length + 1}`,
+    displayName: 'Nutzer',
+    role,
+    memberId,
+  });
 
-beforeEach(() => { testApp(); getDb().members = []; getDb().users = []; });
+beforeEach(() => {
+  testApp();
+  getDb().members = [];
+  getDb().users = [];
+});
 
 describe('isKid / kidIds', () => {
   it('Kind ja; Eltern-Login, Verwandte und Volljährige nein', () => {
@@ -46,7 +63,6 @@ describe('isKid / kidIds', () => {
     expect([isKid(a), isKid(b)]).toEqual([false, true]);
     expect([...kidIds()]).toEqual([b.id]);
   });
-
 });
 
 describe('Platzhalter der Ersteinrichtung', () => {

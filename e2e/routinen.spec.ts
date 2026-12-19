@@ -9,11 +9,18 @@ test.describe('Routinen', () => {
   test.use({ storageState: auth('admin') });
   let id = '';
   test.beforeAll(async () => {
-    id = ((await adminApi('/todos', { title: TITLE, list: 'chores', memberId: null, repeat: 'daily', routine: 'evening' })) as { id: string }).id;
+    id = (
+      (await adminApi('/todos', { title: TITLE, list: 'chores', memberId: null, repeat: 'daily', routine: 'evening' })) as { id: string }
+    ).id;
   });
-  test.afterAll(async () => { await adminApi(`/todos/${id}`, undefined, 'DELETE'); });
+  test.afterAll(async () => {
+    await adminApi(`/todos/${id}`, undefined, 'DELETE');
+  });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`${name}: tagsüber nur Hinweis, Antippen zeigt die Abendroutine, ab 18 Uhr und nachts ist sie da`, async ({ page }, info) => {
       await page.setViewportSize(size);
       await page.clock.setFixedTime(at(10));
@@ -71,14 +78,25 @@ test.describe('Routinen', () => {
     // bleibt in der gewählten Routine sichtbar (vorher nur unter „Alle“)
     await expect(col.locator('.item', { hasText: 'Zimmer aufräumen' })).toBeVisible();
     // neue Aufgabe in der Abendroutine (eine gleichnamige ohne Routine aus den Testdaten bleibt unberührt)
-    const made = await page.evaluate(() => fetch('/api/todos').then((r) => r.json())
-      .then((ts: { id: string; title: string; routine?: string | null }[]) => ts.filter((t) => t.title === 'Zimmer aufräumen' && t.routine === 'evening')));
+    const made = await page.evaluate(() =>
+      fetch('/api/todos')
+        .then((r) => r.json())
+        .then((ts: { id: string; title: string; routine?: string | null }[]) =>
+          ts.filter((t) => t.title === 'Zimmer aufräumen' && t.routine === 'evening'),
+        ),
+    );
     expect(made).toHaveLength(1);
     await adminApi(`/todos/${made[0]!.id}`, undefined, 'DELETE');
   });
 
   test('Morgenroutine endet um 12:00: vormittags da, nachmittags still weg', async ({ page }) => {
-    const m = (await adminApi('/todos', { title: 'Anziehen (Test)', list: 'chores', memberId: null, repeat: 'daily', routine: 'morning' })) as { id: string };
+    const m = (await adminApi('/todos', {
+      title: 'Anziehen (Test)',
+      list: 'chores',
+      memberId: null,
+      repeat: 'daily',
+      routine: 'morning',
+    })) as { id: string };
     try {
       await page.setViewportSize(IPAD);
       const item = page.locator('.item', { hasText: 'Anziehen (Test)' });
@@ -105,7 +123,9 @@ test.describe('Routinen', () => {
     await expect(page.getByLabel('Abendroutine bis')).toHaveValue('');
     await expect(page.getByLabel('Abendroutine bis').locator('option:checked')).toHaveText('05:00');
     // beide Zeilen gleich aufgebaut: Namensfelder gleich breit
-    const widths = await page.getByLabel('Name der Routine').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    const widths = await page
+      .getByLabel('Name der Routine')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
     expect(new Set(widths).size).toBe(1);
     await page.getByLabel('Abendroutine bis').selectOption('21:30');
     await expect(page.getByLabel('Abendroutine bis')).toHaveValue('21:30');

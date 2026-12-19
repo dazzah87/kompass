@@ -14,13 +14,27 @@ import { RemindPicker } from './RemindPicker';
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
 
 /** Anlegen/Bearbeiten; `memberId` = vorgewählte Person (z. B. „+ Aufgabe“ in ihrer Spalte), `routine` = oben gewählte Routine, `onDelete` = Löschen (mit Rückgängig) */
-export function TodoModal({ list, todo, onClose, memberId: preset, routine: presetRoutine = null, onDelete }: {
-  list: TodoList; todo?: Todo; onClose: () => void; memberId?: string | null; routine?: string | null; onDelete?: () => void;
+export function TodoModal({
+  list,
+  todo,
+  onClose,
+  memberId: preset,
+  routine: presetRoutine = null,
+  onDelete,
+}: {
+  list: TodoList;
+  todo?: Todo;
+  onClose: () => void;
+  memberId?: string | null;
+  routine?: string | null;
+  onDelete?: () => void;
 }) {
   const { members, me, toast, canManage, settings } = useApp();
   const { add, update } = useTodoMutations();
   const [title, setTitle] = useState(todo?.title ?? '');
-  const [memberId, setMemberId] = useState<string | null>(todo ? todo.memberId : preset !== undefined ? preset : list === 'shopping' ? null : me.memberId);
+  const [memberId, setMemberId] = useState<string | null>(
+    todo ? todo.memberId : preset !== undefined ? preset : list === 'shopping' ? null : me.memberId,
+  );
   // To-Do-Liste: auch mehrere Personen (leer = alle)
   const multi = list === 'todo';
   const [people, setPeople] = useState<string[]>(todo ? todoPeople(todo) : memberId ? [memberId] : []);
@@ -43,41 +57,109 @@ export function TodoModal({ list, todo, onClose, memberId: preset, routine: pres
     const t = title.trim();
     if (!t) return;
     const who = multi ? { memberIds: people } : { memberId };
-    const p = { title: t, ...who, repeat, ...(list === 'chores' ? { routine } : {}), ...(canManage ? { remind } : {}), ...(starSwitch ? { noStar } : {}) };
+    const p = {
+      title: t,
+      ...who,
+      repeat,
+      ...(list === 'chores' ? { routine } : {}),
+      ...(canManage ? { remind } : {}),
+      ...(starSwitch ? { noStar } : {}),
+    };
     if (todo) update.mutate({ id: todo.id, p });
     else reportAdd(add.mutateAsync({ ...p, list }), toast); // Fenster schließt gleich – Hinweis trotzdem zeigen
     onClose();
   };
   return (
     <Modal title={todo ? 'Bearbeiten' : LIST_TITLE[list]} onClose={onClose}>
-      <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="field"><input data-autofocus={!todo || undefined} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel" maxLength={120} aria-label="Titel" /></div>
-        {multi && <FieldGroup label="Für wen? (auch mehrere)"><MultiMemberPicker members={members} value={people} onChange={setPeople} /></FieldGroup>}
-        {list === 'chores' && <FieldGroup label="Für wen?"><MemberPicker members={members} value={memberId} onChange={setMemberId} /></FieldGroup>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <div className="field">
+          <input
+            data-autofocus={!todo || undefined}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Titel"
+            maxLength={120}
+            aria-label="Titel"
+          />
+        </div>
+        {multi && (
+          <FieldGroup label="Für wen? (auch mehrere)">
+            <MultiMemberPicker members={members} value={people} onChange={setPeople} />
+          </FieldGroup>
+        )}
+        {list === 'chores' && (
+          <FieldGroup label="Für wen?">
+            <MemberPicker members={members} value={memberId} onChange={setMemberId} />
+          </FieldGroup>
+        )}
         {list === 'chores' && (
           <FieldGroup label="Wiederholen">
-            <div className="row">{TODO_REPEATS.map((r) => (
-              <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
-            ))}</div>
+            <div className="row">
+              {TODO_REPEATS.map((r) => (
+                <button
+                  type="button"
+                  key={r}
+                  className={`btn sm ${repeat === r ? '' : 'ghost'}`}
+                  aria-pressed={repeat === r}
+                  onClick={() => setRepeat(r)}
+                >
+                  {TODO_REPEAT_LABEL[r]}
+                </button>
+              ))}
+            </div>
           </FieldGroup>
         )}
         {list === 'chores' && routines.length > 0 && (
           <FieldGroup label="Routine">
-            <div className="row">{[null, ...routines].map((r) => (
-              <button type="button" key={r?.id ?? 'none'} className={`btn sm ${routine === (r?.id ?? null) ? '' : 'ghost'}`} aria-pressed={routine === (r?.id ?? null)}
-                onClick={() => setRoutine(r?.id ?? null)}>{r ? `${r.name}${r.from ? ` · ab ${r.from}` : ''}` : 'keine'}</button>
-            ))}</div>
+            <div className="row">
+              {[null, ...routines].map((r) => (
+                <button
+                  type="button"
+                  key={r?.id ?? 'none'}
+                  className={`btn sm ${routine === (r?.id ?? null) ? '' : 'ghost'}`}
+                  aria-pressed={routine === (r?.id ?? null)}
+                  onClick={() => setRoutine(r?.id ?? null)}
+                >
+                  {r ? `${r.name}${r.from ? ` · ab ${r.from}` : ''}` : 'keine'}
+                </button>
+              ))}
+            </div>
           </FieldGroup>
         )}
         {starSwitch && (
           <div className="set-row">
-            <div className="grow"><b>Ohne Stern weiterführen</b>
-              <span className="hint">Schon Gewohnheit? Bleibt in „Mein Tag“, gibt aber keinen Stern mehr</span></div>
+            <div className="grow">
+              <b>Ohne Stern weiterführen</b>
+              <span className="hint">Schon Gewohnheit? Bleibt in „Mein Tag“, gibt aber keinen Stern mehr</span>
+            </div>
             <Switch on={noStar} onChange={setNoStar} label="Ohne Stern weiterführen" />
           </div>
         )}
         {list !== 'shopping' && canManage && <RemindPicker repeat={repeat} value={remind} onChange={setRemind} />}
-        <div className="row sp">{todo && onDelete && canManage ? <button type="button" className="btn danger" onClick={() => { onClose(); onDelete(); }}>Löschen</button> : <span />}<button className="btn" type="submit" disabled={!title.trim()}>{todo ? 'Speichern' : 'Hinzufügen'}</button></div>
+        <div className="row sp">
+          {todo && onDelete && canManage ? (
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => {
+                onClose();
+                onDelete();
+              }}
+            >
+              Löschen
+            </button>
+          ) : (
+            <span />
+          )}
+          <button className="btn" type="submit" disabled={!title.trim()}>
+            {todo ? 'Speichern' : 'Hinzufügen'}
+          </button>
+        </div>
       </form>
     </Modal>
   );

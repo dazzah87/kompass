@@ -22,7 +22,10 @@ export function generateVapidKeys(): VapidKeys {
 const hkdf = (salt: Buffer, ikm: Buffer, info: Buffer, len: number) => Buffer.from(hkdfSync('sha256', ikm, salt, info, len));
 
 /** Fuer Tests feste Werte, sonst zufaellig je Nachricht */
-export interface EncryptOptions { salt?: Buffer; senderPrivateKey?: Buffer }
+export interface EncryptOptions {
+  salt?: Buffer;
+  senderPrivateKey?: Buffer;
+}
 
 /** Nachricht fuer ein Abo verschluesseln: Kopf (Salt, Blockgroesse, Absender-Schluessel) + ein Datensatz */
 export function encrypt(payload: Buffer, uaPublic: Buffer, authSecret: Buffer, opts: EncryptOptions = {}): Buffer {
@@ -49,11 +52,13 @@ export function encrypt(payload: Buffer, uaPublic: Buffer, authSecret: Buffer, o
 /** VAPID-Kopfzeile: signiertes Token (ES256) fuer den Push-Dienst des Abos */
 export function vapidHeader(endpoint: string, keys: VapidKeys, subject: string, now = Date.now()): string {
   const pub = fromB64u(keys.publicKey);
-  const key = createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', d: keys.privateKey, x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)) } });
+  const key = createPrivateKey({
+    format: 'jwk',
+    key: { kty: 'EC', crv: 'P-256', d: keys.privateKey, x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)) },
+  });
   const json = (o: object) => b64u(Buffer.from(JSON.stringify(o)));
   const claims = { aud: new URL(endpoint).origin, exp: Math.floor(now / 1000) + 12 * 3600, sub: subject };
   const unsigned = `${json({ typ: 'JWT', alg: 'ES256' })}.${json(claims)}`;
   const sig = sign('sha256', Buffer.from(unsigned), { key, dsaEncoding: 'ieee-p1363' });
   return `vapid t=${unsigned}.${b64u(sig)}, k=${keys.publicKey}`;
 }
-

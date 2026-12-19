@@ -17,7 +17,10 @@ export const reloadNow = (now: number, lastInput: number, busy: boolean, loadedA
 
 /** Sofort beim Kompass-Rechner nach einer neuen Version fragen (z. B. nachdem er nach „npm run update“ wieder da ist) */
 export function checkForUpdate() {
-  navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => undefined);
+  navigator.serviceWorker
+    ?.getRegistration()
+    .then((r) => r?.update())
+    .catch(() => undefined);
 }
 
 /** Gerade offen: ein Fenster (Termin, „Mein Tag“, Suche …) oder ein Eingabefeld mit Cursor */
@@ -34,4 +37,5 @@ export const isNetworkError = (e: unknown) =>
 /** Nach einem Update fehlen der noch offenen alten Seite ihre nachgeladenen Teile (Einstellungen, „Mein Tag“ …):
  *  dann sofort neu laden – höchstens einmal in diesem Abstand, sonst droht eine Endlosschleife */
 export const CHUNK_RELOAD_GAP_MS = 5 * 60_000;
-export const reloadAfterChunkError = (now: number, lastReload: number | null) => lastReload === null || now - lastReload >= CHUNK_RELOAD_GAP_MS;
+export const reloadAfterChunkError = (now: number, lastReload: number | null) =>
+  lastReload === null || now - lastReload >= CHUNK_RELOAD_GAP_MS;

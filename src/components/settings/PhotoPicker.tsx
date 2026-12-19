@@ -17,26 +17,60 @@ export function PhotoPicker({ member }: { member: Member }) {
   const [err, setErr] = useState('');
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
   const run = async (fn: () => Promise<unknown>, refresh = true) => {
-    setBusy(true); setErr('');
-    try { await fn(); if (refresh) await qc.invalidateQueries({ queryKey: ['members'] }); } catch (e) { setErr(e instanceof PhotoError ? e.message : errMsg(e)); } finally { setBusy(false); }
+    setBusy(true);
+    setErr('');
+    try {
+      await fn();
+      if (refresh) await qc.invalidateQueries({ queryKey: ['members'] });
+    } catch (e) {
+      setErr(e instanceof PhotoError ? e.message : errMsg(e));
+    } finally {
+      setBusy(false);
+    }
   };
   const onFile = (f?: File) => f && run(async () => setPhoto(await loadPhoto(f)), false);
-  const close = () => { photo?.close(); setPhoto(null); };
+  const close = () => {
+    photo?.close();
+    setPhoto(null);
+  };
   const save = (c: Crop) => {
     const p = photo!;
     setPhoto(null);
-    void run(async () => { try { await api.uploadPhoto(member.id, await cropPhoto(p.img, c)); } finally { p.close(); } });
+    void run(async () => {
+      try {
+        await api.uploadPhoto(member.id, await cropPhoto(p.img, c));
+      } finally {
+        p.close();
+      }
+    });
   };
 
   return (
     <div className="row">
       <Avatar member={member} size={64} />
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          onFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
       <button type="button" className="btn ghost sm" disabled={busy} onClick={() => input.current?.click()}>
         <Camera size={16} /> {busy ? 'Einen Moment …' : member.photo ? 'Foto ändern' : 'Foto wählen'}
       </button>
-      {member.photo && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => run(() => api.deletePhoto(member.id))}><Trash2 size={16} /> Entfernen</button>}
-      {err && <span className="hint err-text" role="alert">{err}</span>}
+      {member.photo && (
+        <button type="button" className="btn ghost sm" disabled={busy} onClick={() => run(() => api.deletePhoto(member.id))}>
+          <Trash2 size={16} /> Entfernen
+        </button>
+      )}
+      {err && (
+        <span className="hint err-text" role="alert">
+          {err}
+        </span>
+      )}
       {photo && <PhotoCropper photo={photo} onDone={save} onCancel={close} />}
     </div>
   );

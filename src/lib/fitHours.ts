@@ -6,10 +6,21 @@ export const CORE_HOURS: readonly [number, number] = [8, 18];
 
 /** Sichtbare Stunden [von, bis) für die Termine `spans` ([Beginn, Ende] in Stunden, z. B. 9.5 = 9:30).
  *  `nowHour` (nur wenn heute gezeigt wird) bleibt mit der Jetzt-Linie im Bild. */
-export function fitHours(spans: readonly (readonly [number, number])[], nowHour: number | null = null, core = CORE_HOURS): [number, number] {
-  let lo = core[0], hi = core[1];
-  for (const [s, e] of spans) { lo = Math.min(lo, s); hi = Math.max(hi, e); }
-  if (nowHour !== null) { lo = Math.min(lo, nowHour); hi = Math.max(hi, nowHour + 0.5); }
+export function fitHours(
+  spans: readonly (readonly [number, number])[],
+  nowHour: number | null = null,
+  core = CORE_HOURS,
+): [number, number] {
+  let lo = core[0],
+    hi = core[1];
+  for (const [s, e] of spans) {
+    lo = Math.min(lo, s);
+    hi = Math.max(hi, e);
+  }
+  if (nowHour !== null) {
+    lo = Math.min(lo, nowHour);
+    hi = Math.max(hi, nowHour + 0.5);
+  }
   return [Math.max(0, Math.floor(lo)), Math.min(24, Math.ceil(hi))];
 }
 

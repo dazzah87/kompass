@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Alles einheitlich formatiert (19.12.):** Prettier prüft jetzt alle Code- und CSS-Dateien, nicht nur geänderte. Dateigrößen werden am formatierten Code gemessen: höchstens 250 Zeilen, die großen Stilvorlagen dürfen nur noch schrumpfen (`scripts/size.test.ts`).
 - **Docker entfernt (19.12.):** Kompass läuft nur noch als Dienst (Linux mit systemd, Mac als Rückfall). Image, Compose-Datei und die CI-Prüfung `docker` sind weg.
 - **Musik: „Kurz gemeldet“ ohne Doppelte und ohne Wetter:** Zu einer Geschichte erscheint nur noch eine Karte (vorher z. B. dreimal Scheuer-Urteil, dreimal Brandenburger Haushalt), Wetterberichte gar nicht. Läuft im Radio etwas zu einer schon gezeigten Geschichte, rückt auch keine falsche Meldung mehr nach.
 - **Startseite: Heute und Morgen (18.12.):** „in 40 Min“ steht als dunkler Chip auf der Trennlinie vor dem nächsten Termin (statt des Pfeils). Am iPad zeigt „Heute“ darunter auch Morgen als kurze Liste in den Farben der Personen; steht morgen nichts an, „Nichts geplant“ und schlicht grau der erste Termin der nächsten Woche („Als Nächstes: Di., 22. Dez. · 08:00 Zahnarzt“).

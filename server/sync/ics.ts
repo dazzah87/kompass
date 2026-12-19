@@ -24,14 +24,21 @@ export function fold(line: string): string {
   const out: string[] = [];
   let cur = '';
   for (const ch of line) {
-    if (Buffer.byteLength(cur + ch) > (out.length ? 74 : 75)) { out.push(cur); cur = ''; }
+    if (Buffer.byteLength(cur + ch) > (out.length ? 74 : 75)) {
+      out.push(cur);
+      cur = '';
+    }
     cur += ch;
   }
   out.push(cur);
   return out.join('\r\n ');
 }
 
-const utc = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const utc = (iso: string) =>
+  new Date(iso)
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '');
 const date = (key: string) => key.replace(/-/g, '');
 
 /**
@@ -44,21 +51,31 @@ export function buildIcs(uid: string, ev: EventWrite, tz: string, now = new Date
   const when = (key: 'DTSTART' | 'DTEND', v: string) =>
     ev.allDay ? `${key};VALUE=DATE:${date(v)}` : zoned ? `${key};TZID=${tz}:${wallTime(v, tz)}` : `${key}:${utc(v)}`;
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kompass//Familien-Dashboard//DE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Kompass//Familien-Dashboard//DE',
+    'CALSCALE:GREGORIAN',
     ...(zoned ? vtimezone(tz, new Date(ev.start).getFullYear()) : []),
-    'BEGIN:VEVENT', `UID:${uid.replace(/[\r\n]/g, '')}`, `DTSTAMP:${utc(now.toISOString())}`, when('DTSTART', ev.start), when('DTEND', ev.end),
+    'BEGIN:VEVENT',
+    `UID:${uid.replace(/[\r\n]/g, '')}`,
+    `DTSTAMP:${utc(now.toISOString())}`,
+    when('DTSTART', ev.start),
+    when('DTEND', ev.end),
     `SUMMARY:${icsText(ev.title)}`,
     ...(ev.location ? [`LOCATION:${icsText(ev.location)}`] : []),
     ...(ev.notes ? [`DESCRIPTION:${icsText(ev.notes)}`] : []),
     ...(rrule ? [`RRULE:${rrule}`] : []),
-    'END:VEVENT', 'END:VCALENDAR',
+    'END:VEVENT',
+    'END:VCALENDAR',
   ];
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
 /** Zeilen des Haupt-VEVENT (ohne RECURRENCE-ID) auf oberster Ebene – nicht die eines eingebetteten VALARM */
 function mainEvent(lines: string[]): { begin: number; end: number; top: (i: number) => boolean } | null {
-  const begin = lines.findIndex((l, i) => l === 'BEGIN:VEVENT' && !lines.slice(i, lines.indexOf('END:VEVENT', i)).some((x) => x.startsWith('RECURRENCE-ID')));
+  const begin = lines.findIndex(
+    (l, i) => l === 'BEGIN:VEVENT' && !lines.slice(i, lines.indexOf('END:VEVENT', i)).some((x) => x.startsWith('RECURRENCE-ID')),
+  );
   if (begin < 0) return null;
   const end = lines.indexOf('END:VEVENT', begin);
   const depth: number[] = [];
@@ -94,11 +111,22 @@ export function patchIcs(ics: string, ev: EventWrite, now = new Date()): string 
   const lines = unfoldLines(ics);
   const m = mainEvent(lines);
   if (!m) return null;
-  const replace = new Set(['DTSTART', 'DTEND', 'DURATION', 'SUMMARY', 'LOCATION', 'DTSTAMP', ...(ev.notes !== undefined ? ['DESCRIPTION'] : [])]);
+  const replace = new Set([
+    'DTSTART',
+    'DTEND',
+    'DURATION',
+    'SUMMARY',
+    'LOCATION',
+    'DTSTAMP',
+    ...(ev.notes !== undefined ? ['DESCRIPTION'] : []),
+  ]);
   const kept: string[] = [];
   for (let i = m.begin + 1; i < m.end; i++) {
     const l = lines[i]!;
-    if (!m.top(i)) { kept.push(l); continue; }
+    if (!m.top(i)) {
+      kept.push(l);
+      continue;
+    }
     const name = propName(l);
     if (replace.has(name)) continue;
     const seq = name === 'SEQUENCE' ? /:(\d+)$/.exec(l) : null;
@@ -106,7 +134,10 @@ export function patchIcs(ics: string, ev: EventWrite, now = new Date()): string 
   }
   const when = (key: 'DTSTART' | 'DTEND', v: string) => (ev.allDay ? `${key};VALUE=DATE:${date(v)}` : `${key}:${utc(v)}`);
   const fresh = [
-    `DTSTAMP:${utc(now.toISOString())}`, when('DTSTART', ev.start), when('DTEND', ev.end), `SUMMARY:${icsText(ev.title)}`,
+    `DTSTAMP:${utc(now.toISOString())}`,
+    when('DTSTART', ev.start),
+    when('DTEND', ev.end),
+    `SUMMARY:${icsText(ev.title)}`,
     ...(ev.location ? [`LOCATION:${icsText(ev.location)}`] : []),
     ...(ev.notes ? [`DESCRIPTION:${icsText(ev.notes)}`] : []),
   ];
@@ -122,9 +153,12 @@ export function addExdate(ics: string, occurrenceStart: string, allDay: boolean)
   const endIdx = m.end;
   const dtstart = lines.slice(m.begin, endIdx).find((l) => l.startsWith('DTSTART')) ?? '';
   const tzid = /TZID=([^:;]+)/.exec(dtstart)?.[1];
-  const ex = allDay || dtstart.includes('VALUE=DATE')
-    ? `EXDATE;VALUE=DATE:${date(occurrenceStart.slice(0, 10))}`
-    : tzid ? `EXDATE;TZID=${tzid}:${wallTime(occurrenceStart, tzid)}` : `EXDATE:${utc(occurrenceStart)}`;
+  const ex =
+    allDay || dtstart.includes('VALUE=DATE')
+      ? `EXDATE;VALUE=DATE:${date(occurrenceStart.slice(0, 10))}`
+      : tzid
+        ? `EXDATE;TZID=${tzid}:${wallTime(occurrenceStart, tzid)}`
+        : `EXDATE:${utc(occurrenceStart)}`;
   lines.splice(endIdx, 0, ex);
   return lines.map(fold).join('\r\n');
 }

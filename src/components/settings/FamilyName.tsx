@@ -8,8 +8,16 @@ export function FamilyName() {
   const save = useSaveSettings();
   return (
     <Card title="Familienname">
-      <div className="field"><label htmlFor="fn">Name der Familie (oben im Kalender)</label>
-        <input id="fn" key={s.familyName} defaultValue={s.familyName} maxLength={40} onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })} /></div>
+      <div className="field">
+        <label htmlFor="fn">Name der Familie (oben im Kalender)</label>
+        <input
+          id="fn"
+          key={s.familyName}
+          defaultValue={s.familyName}
+          maxLength={40}
+          onBlur={(e) => e.target.value.trim() && e.target.value !== s.familyName && save.mutate({ familyName: e.target.value })}
+        />
+      </div>
     </Card>
   );
 }

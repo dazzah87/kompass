@@ -13,11 +13,28 @@ export function toCalendarEvent(acc: SyncAccountPrivate, calId: string, e: Remot
   // Kennung der Serie für „Für wen?“ – „~“ trennt sie sicher von Termin-Kennungen
   const series = e.seriesId ? `${acc.id}:~${e.seriesId}` : undefined;
   return {
-    id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, location: e.location, notes: e.notes,
+    id,
+    title: e.title,
+    start: e.start,
+    end: e.end,
+    allDay: e.allDay,
+    location: e.location,
+    notes: e.notes,
     ...(e.reminders?.length ? { reminders: e.reminders } : {}),
     // „Für wen?“ in Kompass gewählt (shared/eventPeople.ts), sonst die Person des Kontos
-    ...chosenPeople(getDb().eventPeople, id, accountPeople(acc), series), ...(series ? { series } : {}), origin: 'remote', calendarId: calId,
+    ...chosenPeople(getDb().eventPeople, id, accountPeople(acc), series),
+    ...(series ? { series } : {}),
+    origin: 'remote',
+    calendarId: calId,
     calendarName: cal && cal.name !== 'Hauptkalender' ? `${acc.email} · ${cal.name}` : acc.email,
-    remote: { accountId: acc.id, calendarId: calId, eventId: e.id, seriesId: e.seriesId, href: e.href, etag: e.etag, recurring: e.recurring },
+    remote: {
+      accountId: acc.id,
+      calendarId: calId,
+      eventId: e.id,
+      seriesId: e.seriesId,
+      href: e.href,
+      etag: e.etag,
+      recurring: e.recurring,
+    },
   };
 }

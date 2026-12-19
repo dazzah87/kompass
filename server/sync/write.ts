@@ -54,7 +54,15 @@ export async function createRemote(target: WriteTarget, ev: EventWrite, writeId?
   await writing(acc, () => adapters[acc.provider].create(acc, target.calendarId, ev, writeId), writeId ? CREATE_HINT : AGAIN);
 }
 
-const handle = (ref: RemoteRef, start: string, allDay: boolean) => ({ id: ref.eventId, seriesId: ref.seriesId, href: ref.href, etag: ref.etag, recurring: ref.recurring, start, allDay });
+const handle = (ref: RemoteRef, start: string, allDay: boolean) => ({
+  id: ref.eventId,
+  seriesId: ref.seriesId,
+  href: ref.href,
+  etag: ref.etag,
+  recurring: ref.recurring,
+  start,
+  allDay,
+});
 
 export async function updateRemote(ref: RemoteRef, ev: EventWrite) {
   const acc = resolve(ref);
@@ -63,5 +71,9 @@ export async function updateRemote(ref: RemoteRef, ev: EventWrite) {
 
 export async function removeRemote(ref: RemoteRef, scope: 'one' | 'series', occurrence: { start: string; allDay: boolean }) {
   const acc = resolve(ref);
-  await writing(acc, () => adapters[acc.provider].remove(acc, ref.calendarId, handle(ref, occurrence.start, occurrence.allDay), scope), 'bitte gleich noch einmal löschen');
+  await writing(
+    acc,
+    () => adapters[acc.provider].remove(acc, ref.calendarId, handle(ref, occurrence.start, occurrence.allDay), scope),
+    'bitte gleich noch einmal löschen',
+  );
 }

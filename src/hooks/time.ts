@@ -10,7 +10,10 @@ export function useNow(ms = 1000, step?: (d: Date) => string) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     // gleiche Stufe ⇒ alten Stand behalten: React zeichnet dann nicht neu
-    return onTick(ms, () => { const d = new Date(); setNow((prev) => (step && step(prev) === step(d) ? prev : d)); });
+    return onTick(ms, () => {
+      const d = new Date();
+      setNow((prev) => (step && step(prev) === step(d) ? prev : d));
+    });
   }, [ms, step]);
   return now;
 }

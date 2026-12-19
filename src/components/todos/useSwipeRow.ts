@@ -6,10 +6,15 @@ export function useSwipeRow(enabled: boolean, onDelete: () => void) {
   const start = useRef<{ x: number; y: number; w: number; id: number; on: boolean } | null>(null);
   const [state, setState] = useState({ offset: 0, armed: false });
   const swiped = useRef(false);
-  const reset = () => { start.current = null; setState({ offset: 0, armed: false }); };
+  const reset = () => {
+    start.current = null;
+    setState({ offset: 0, armed: false });
+  };
   if (!enabled) return { handlers: {}, offset: 0, armed: false, swiped };
   return {
-    offset: state.offset, armed: state.armed, swiped,
+    offset: state.offset,
+    armed: state.armed,
+    swiped,
     handlers: {
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         swiped.current = false;
@@ -27,7 +32,11 @@ export function useSwipeRow(enabled: boolean, onDelete: () => void) {
         swiped.current = true;
         setState(swipeState(dx, s.w));
       },
-      onPointerUp: () => { const armed = state.armed && start.current?.on; reset(); if (armed) onDelete(); },
+      onPointerUp: () => {
+        const armed = state.armed && start.current?.on;
+        reset();
+        if (armed) onDelete();
+      },
       onPointerCancel: reset,
     },
   };

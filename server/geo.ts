@@ -25,17 +25,24 @@ const MAX_WAITING = 20;
 let queue: Promise<unknown> = Promise.resolve();
 let lastAt = 0;
 export let GAP_MS = 1100;
-export const setGap = (ms: number) => { GAP_MS = ms; lastAt = 0; };
+export const setGap = (ms: number) => {
+  GAP_MS = ms;
+  lastAt = 0;
+};
 let waiting = 0;
 function inTurn<T>(job: () => Promise<T>): Promise<T> {
   if (waiting >= MAX_WAITING) return Promise.reject(new Error('Zu viele Ortsanfragen'));
   waiting++;
-  const run = queue.finally(() => { waiting--; }).then(async () => {
-    const wait = lastAt + GAP_MS - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastAt = Date.now();
-    return job();
-  });
+  const run = queue
+    .finally(() => {
+      waiting--;
+    })
+    .then(async () => {
+      const wait = lastAt + GAP_MS - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      lastAt = Date.now();
+      return job();
+    });
   queue = run.catch(() => undefined);
   return run;
 }
@@ -56,7 +63,8 @@ export function geocode(text: string): Promise<GeoPoint | null> {
     const r = await request(u, { headers: { Accept: 'application/json' } });
     if (r.status !== 200) throw new Error(`Nominatim: HTTP ${r.status}`);
     const first = (JSON.parse(r.body) as { lat?: string; lon?: string }[])[0];
-    const lat = Number(first?.lat), lon = Number(first?.lon);
+    const lat = Number(first?.lat),
+      lon = Number(first?.lon);
     const found = first && Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
     remember(key, found);
     return found;
@@ -70,7 +78,11 @@ function remember(key: string, p: GeoPoint | null) {
   cache[key] = { lat: p?.lat ?? null, lon: p?.lon ?? null, at: nowIso() };
   // Begrenzen: älteste Einträge zuerst weg
   const keys = Object.keys(cache);
-  if (keys.length > MAX_PLACES) keys.sort((a, b) => (cache[a]?.at ?? '').localeCompare(cache[b]?.at ?? '')).slice(0, keys.length - MAX_PLACES).forEach((k) => delete cache[k]);
+  if (keys.length > MAX_PLACES)
+    keys
+      .sort((a, b) => (cache[a]?.at ?? '').localeCompare(cache[b]?.at ?? ''))
+      .slice(0, keys.length - MAX_PLACES)
+      .forEach((k) => delete cache[k]);
   save();
 }
 
@@ -88,7 +100,9 @@ export const TILE_BUDGET = 120;
 export const TILE_USER_BUDGET = 40;
 const TILE_WINDOW_MS = 3600_000;
 let fetched: { at: number; who: string }[] = [];
-export const resetTileBudget = () => { fetched = []; };
+export const resetTileBudget = () => {
+  fetched = [];
+};
 function takeTileBudget(who: string, now = Date.now()): boolean {
   fetched = fetched.filter((t) => now - t.at < TILE_WINDOW_MS);
   if (fetched.length >= TILE_BUDGET || fetched.filter((t) => t.who === who).length >= TILE_USER_BUDGET) return false;
@@ -131,9 +145,14 @@ export async function tile(z: number, x: number, y: number, who = ''): Promise<{
 /** Ablage begrenzen: älteste Kacheln zuerst weg */
 export function trimTiles(max = MAX_TILES) {
   if (!existsSync(tileDir())) return;
-  const files = readdirSync(tileDir()).filter((f) => f.endsWith('.png')).map((f) => ({ f, t: statSync(join(tileDir(), f)).mtimeMs }));
+  const files = readdirSync(tileDir())
+    .filter((f) => f.endsWith('.png'))
+    .map((f) => ({ f, t: statSync(join(tileDir(), f)).mtimeMs }));
   if (files.length <= max) return;
-  files.sort((a, b) => a.t - b.t).slice(0, files.length - max).forEach(({ f }) => rmSync(join(tileDir(), f), { force: true }));
+  files
+    .sort((a, b) => a.t - b.t)
+    .slice(0, files.length - max)
+    .forEach(({ f }) => rmSync(join(tileDir(), f), { force: true }));
 }
 
 export const clearTiles = () => rmSync(tileDir(), { recursive: true, force: true });

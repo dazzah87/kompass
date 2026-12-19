@@ -15,10 +15,18 @@ export function KidDayButton() {
   const kids = kidsAmong(members, today);
   if (me.role !== 'display' || !kidDayOn(settings) || kids.length === 0) return null;
   const only = kids.length === 1 ? kids[0] : undefined;
-  const choose = (id: string) => { pick.close(); openKidDay(id); };
+  const choose = (id: string) => {
+    pick.close();
+    openKidDay(id);
+  };
   return (
     <>
-      <button className="nav-btn" onPointerDown={pick.onPointerDown} onClick={(e) => (only ? openKidDay(only.id) : pick.toggle(e))} aria-expanded={only ? undefined : !!pick.anchor}>
+      <button
+        className="nav-btn"
+        onPointerDown={pick.onPointerDown}
+        onClick={(e) => (only ? openKidDay(only.id) : pick.toggle(e))}
+        aria-expanded={only ? undefined : !!pick.anchor}
+      >
         <Sparkles size={28} />
         <span className="nav-label">Mein Tag</span>
       </button>
@@ -27,7 +35,9 @@ export function KidDayButton() {
           <div className="kid-pick" role="group" aria-label="Wer bist du?">
             {kids.map((k) => (
               <button key={k.id} className="kid-pick-btn press" onClick={() => choose(k.id)}>
-                <span className="face" style={cssVars({ '--c': k.color })}><Face member={k} /></span>
+                <span className="face" style={cssVars({ '--c': k.color })}>
+                  <Face member={k} />
+                </span>
                 <span>{k.name}</span>
               </button>
             ))}

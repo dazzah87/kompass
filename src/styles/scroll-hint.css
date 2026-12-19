@@ -1,22 +1,75 @@
 /* Hinweis aufs Weiterscrollen (src/lib/scrollHintWatch.ts): weiche Kante an jeder Seite, hinter der noch Inhalt liegt */
 .sh-area {
-  --sh-t: 0px; --sh-b: 0px; --sh-l: 0px; --sh-r: 0px;
+  --sh-t: 0px;
+  --sh-b: 0px;
+  --sh-l: 0px;
+  --sh-r: 0px;
   --sh-o: 0px; /* obere Kante beginnt erst so weit unten – z. B. unter einer klebenden Überschrift (.agenda) */
-  -webkit-mask-image: linear-gradient(to bottom, #000 var(--sh-o), transparent var(--sh-o), #000 calc(var(--sh-o) + var(--sh-t)), #000 calc(100% - var(--sh-b)), transparent),
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      #000 var(--sh-o),
+      transparent var(--sh-o),
+      #000 calc(var(--sh-o) + var(--sh-t)),
+      #000 calc(100% - var(--sh-b)),
+      transparent
+    ),
     linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
-  mask-image: linear-gradient(to bottom, #000 var(--sh-o), transparent var(--sh-o), #000 calc(var(--sh-o) + var(--sh-t)), #000 calc(100% - var(--sh-b)), transparent),
+  mask-image:
+    linear-gradient(
+      to bottom,
+      #000 var(--sh-o),
+      transparent var(--sh-o),
+      #000 calc(var(--sh-o) + var(--sh-t)),
+      #000 calc(100% - var(--sh-b)),
+      transparent
+    ),
     linear-gradient(to right, transparent, #000 var(--sh-l), #000 calc(100% - var(--sh-r)), transparent);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
-.sh-area.sh-up { --sh-t: var(--scroll-fade); }
-.sh-area.sh-down { --sh-b: var(--scroll-fade); }
-.sh-area.sh-left { --sh-l: var(--scroll-fade); }
-.sh-area.sh-right { --sh-r: var(--scroll-fade); }
+.sh-area.sh-up {
+  --sh-t: var(--scroll-fade);
+}
+.sh-area.sh-down {
+  --sh-b: var(--scroll-fade);
+}
+.sh-area.sh-left {
+  --sh-l: var(--scroll-fade);
+}
+.sh-area.sh-right {
+  --sh-r: var(--scroll-fade);
+}
 /* kleiner Pfeil in der Kante (32 px sichtbar), Tippfläche 44 px: Antippen scrollt weiter. Die Ebene selbst lässt Tippen durch. */
-.sh-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
-.sh-mark {
-  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: auto; cursor: pointer;
-  width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted);
+.sh-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
 }
-.sh-mark::before { content: ''; position: absolute; inset: calc((100% - var(--space-3xl)) / 2); border-radius: var(--radius-pill); background: var(--app); opacity: .9; }
-.sh-mark svg { position: relative; }
+.sh-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+}
+.sh-mark::before {
+  content: '';
+  position: absolute;
+  inset: calc((100% - var(--space-3xl)) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--app);
+  opacity: 0.9;
+}
+.sh-mark svg {
+  position: relative;
+}

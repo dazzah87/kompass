@@ -13,9 +13,19 @@ const KEEP = new Set(['auth', 'settings', 'members', 'events', 'todos', 'timetab
 /** Ohne diese startet die App nicht – kommen immer zuerst */
 const FIRST = new Set(['auth', 'settings', 'members']);
 
-export interface Entry { key: readonly unknown[]; data: unknown; at: number }
+export interface Entry {
+  key: readonly unknown[];
+  data: unknown;
+  at: number;
+}
 /** app = App-Stand beim Merken: nach einem Update passt das alte Datenformat evtl. nicht mehr ⇒ verwerfen */
-export interface Snapshot { v: 1; user: string; app: string; savedAt: number; entries: Entry[] }
+export interface Snapshot {
+  v: 1;
+  user: string;
+  app: string;
+  savedAt: number;
+  entries: Entry[];
+}
 
 export const keeps = (key: readonly unknown[]) => typeof key[0] === 'string' && KEEP.has(key[0]);
 

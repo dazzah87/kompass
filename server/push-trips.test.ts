@@ -10,8 +10,12 @@ import { testApp } from './test-utils';
 
 const t = testApp();
 const sent: Buffer[] = [];
-setSender(async (_url, init) => { sent.push(Buffer.from(init.body as Uint8Array)); return { status: 201 }; });
-const home = phone(), away = phone();
+setSender(async (_url, init) => {
+  sent.push(Buffer.from(init.body as Uint8Array));
+  return { status: 201 };
+});
+const home = phone(),
+  away = phone();
 let admin = '';
 
 beforeAll(async () => {
@@ -29,7 +33,14 @@ async function sixPm() {
   const at = zonedTime('2027-03-16', '18:00', TZ);
   getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
   await checkReminders(at);
-  return sent.map((b) => { try { return { to: 'home', ...decrypt(b, home) }; } catch { return { to: 'away', ...decrypt(b, away) }; } })
+  return sent
+    .map((b) => {
+      try {
+        return { to: 'home', ...decrypt(b, home) };
+      } catch {
+        return { to: 'away', ...decrypt(b, away) };
+      }
+    })
     .filter((m) => m.tag?.startsWith('reise-'));
 }
 
@@ -39,7 +50,10 @@ describe('Erinnerung vor einer Dienstreise', () => {
   });
 
   it('Reise beginnt morgen: nur wer da bleibt bekommt „Morgen bist du allein“', async () => {
-    await t.call('POST', '/events', { cookie: admin, body: { title: 'Tagung Leipzig', start: '2027-03-17', end: '2027-03-20', allDay: true, memberIds: ['m-2'] } });
+    await t.call('POST', '/events', {
+      cookie: admin,
+      body: { title: 'Tagung Leipzig', start: '2027-03-17', end: '2027-03-20', allDay: true, memberIds: ['m-2'] },
+    });
     const msgs = await sixPm();
     expect(msgs).toHaveLength(1);
     expect(msgs[0]).toMatchObject({ to: 'home', title: 'Morgen bist du allein', body: 'Nutzer 2: Tagung Leipzig bis Fr 19.3.' });

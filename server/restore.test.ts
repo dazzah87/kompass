@@ -10,11 +10,14 @@ import { seed } from './schema.ts';
 const fail = vi.hoisted(() => ({ photos: false, rename: false, write: false }));
 vi.mock('./bundle.ts', async (orig) => {
   const m = await orig<typeof import('./bundle.ts')>();
-  return { ...m, writePhotos: (p: Record<string, string>, d: string) => {
-    if (!fail.photos) return m.writePhotos(p, d);
-    m.writePhotos(Object.fromEntries(Object.entries(p).slice(0, 1)), d); // halb geschrieben, dann Platte voll
-    throw new Error('ENOSPC');
-  } };
+  return {
+    ...m,
+    writePhotos: (p: Record<string, string>, d: string) => {
+      if (!fail.photos) return m.writePhotos(p, d);
+      m.writePhotos(Object.fromEntries(Object.entries(p).slice(0, 1)), d); // halb geschrieben, dann Platte voll
+      throw new Error('ENOSPC');
+    },
+  };
 });
 vi.mock('node:fs', async (orig) => {
   const m = await orig<typeof import('node:fs')>();
@@ -30,7 +33,11 @@ vi.mock('node:fs', async (orig) => {
 });
 const { restoreBackup } = await import('./restore.ts');
 
-afterEach(() => { fail.photos = false; fail.rename = false; fail.write = false; });
+afterEach(() => {
+  fail.photos = false;
+  fail.rename = false;
+  fail.write = false;
+});
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
 
 /** Datenordner mit db.json und einem alten Foto, dazu eine Sicherung mit zwei neuen Fotos */
@@ -41,7 +48,15 @@ function setup() {
   writeFileSync(join(dir, 'photos', 'm-x.png'), 'altes-png');
   const b64 = (s: string) => Buffer.from(s).toString('base64');
   const file = join(tmp('quelle'), 'kompass-2026-12-09.json');
-  writeFileSync(file, JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: JSON.stringify(seed()), photos: { 'm-a.jpg': b64('a'), 'm-b.jpg': b64('b') } }));
+  writeFileSync(
+    file,
+    JSON.stringify({
+      kind: 'kompass-sicherung',
+      version: 1,
+      db: JSON.stringify(seed()),
+      photos: { 'm-a.jpg': b64('a'), 'm-b.jpg': b64('b') },
+    }),
+  );
   return { dir, file };
 }
 const photos = (dir: string) => readdirSync(join(dir, 'photos'));

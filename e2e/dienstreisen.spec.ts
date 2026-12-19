@@ -5,14 +5,33 @@ import { test, expect, auth, adminApi, IPAD, freshData, chooseView } from './hel
 freshData();
 
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const plus = (days: number) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days); return d; };
+const plus = (days: number) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d;
+};
 /** Montag in etwa n Wochen */
-const monday = (weeks: number) => { const d = plus(weeks * 7); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
-const at = (d: Date, days: number) => { const x = new Date(d); x.setDate(x.getDate() + days); return key(x); };
+const monday = (weeks: number) => {
+  const d = plus(weeks * 7);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+};
+const at = (d: Date, days: number) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + days);
+  return key(x);
+};
 
 /** Zweites Elternteil: Login für Person 1 (Person 2 ist der Verwalter) */
 async function twoParents() {
-  await adminApi('/users', { username: 'elternteil2', displayName: 'Elternteil 2', role: 'admin', password: 'geheim-passwort-2', memberId: 'm-1' });
+  await adminApi('/users', {
+    username: 'elternteil2',
+    displayName: 'Elternteil 2',
+    role: 'admin',
+    password: 'geheim-passwort-2',
+    memberId: 'm-1',
+  });
   await adminApi('/settings', { features: { vacation: true } }, 'PUT');
 }
 
@@ -22,8 +41,15 @@ test.describe('Dienstreisen', () => {
 
   test('Kalender: Koffer am Tagungs-Balken, Besteck und „… auch weg“ am Arbeitsessen', async ({ page }) => {
     await adminApi('/events', { title: 'Tagung Mannheim', start: key(plus(0)), end: key(plus(2)), allDay: true, memberIds: ['m-2'] });
-    const s = plus(0); s.setHours(19, 0, 0, 0);
-    await adminApi('/events', { title: 'Arbeitsessen', start: s.toISOString(), end: new Date(+s + 2 * 3600_000).toISOString(), allDay: false, memberIds: ['m-1'] });
+    const s = plus(0);
+    s.setHours(19, 0, 0, 0);
+    await adminApi('/events', {
+      title: 'Arbeitsessen',
+      start: s.toISOString(),
+      end: new Date(+s + 2 * 3600_000).toISOString(),
+      allDay: false,
+      memberIds: ['m-1'],
+    });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await chooseView(page, 'Woche');

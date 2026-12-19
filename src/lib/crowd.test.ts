@@ -6,7 +6,14 @@ import { layoutDay } from './layout';
 const day = new Date(2026, 11, 7);
 const ev = (id: string, h: number, m: number, minutes: number) => {
   const s = new Date(2026, 11, 7, h, m);
-  return { id, title: id, start: s.toISOString(), end: new Date(+s + minutes * 60_000).toISOString(), allDay: false, memberIds: [] } as unknown as CalendarEvent;
+  return {
+    id,
+    title: id,
+    start: s.toISOString(),
+    end: new Date(+s + minutes * 60_000).toISOString(),
+    allDay: false,
+    memberIds: [],
+  } as unknown as CalendarEvent;
 };
 const place = (list: CalendarEvent[]) => layoutDay(list, day, 46, 7, 21);
 

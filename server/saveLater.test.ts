@@ -13,7 +13,10 @@ describe('saveLater', () => {
     dir = mkdtempSync(join(tmpdir(), 'kompass-lazy-'));
     initStore(dir);
   });
-  afterEach(() => { flush(); vi.useRealTimers(); });
+  afterEach(() => {
+    flush();
+    vi.useRealTimers();
+  });
 
   it('schreibt erst nach LAZY_SAVE_MS', () => {
     getDb().remindersCheckedAt = '2026-12-06T10:00:00.000Z';

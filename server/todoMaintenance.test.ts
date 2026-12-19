@@ -3,7 +3,18 @@ import { seed } from './schema';
 import { maintainTodoData } from './todoMaintenance';
 import type { Todo } from '../shared/types';
 
-const todo = (p: Partial<Todo>): Todo => ({ id: 't', title: 'Zähne putzen', list: 'chores', done: true, doneAt: null, repeat: 'daily', memberIds: [], createdAt: '2026-01-01T00:00:00Z', ...p } as Todo);
+const todo = (p: Partial<Todo>): Todo =>
+  ({
+    id: 't',
+    title: 'Zähne putzen',
+    list: 'chores',
+    done: true,
+    doneAt: null,
+    repeat: 'daily',
+    memberIds: [],
+    createdAt: '2026-01-01T00:00:00Z',
+    ...p,
+  }) as Todo;
 
 describe('Aufgaben-Pflege', () => {
   it('rechnet „heute“ in der Haushalts-Zeitzone, nicht in UTC', () => {
@@ -20,7 +31,11 @@ describe('Aufgaben-Pflege', () => {
 
   it('Routinen: Abendroutine öffnet sich erst um 18:00 wieder (nicht um Mitternacht), Morgenroutine um 05:00', () => {
     const db = seed(); // Berlin = UTC+1 im Dezember
-    const run = (p: Partial<Todo>, at: string) => { db.todos = [todo(p)]; maintainTodoData(db, new Date(at), 'Europe/Berlin'); return db.todos[0]!.done; };
+    const run = (p: Partial<Todo>, at: string) => {
+      db.todos = [todo(p)];
+      maintainTodoData(db, new Date(at), 'Europe/Berlin');
+      return db.todos[0]!.done;
+    };
     const evening = { routine: 'evening', doneAt: '2026-12-07T20:00:00Z' }; // 21:00 Berlin abgehakt
     expect(run(evening, '2026-12-07T23:30:00Z')).toBe(true); // 00:30 – Abendroutine noch dran, bleibt erledigt
     expect(run(evening, '2026-12-08T16:59:00Z')).toBe(true); // 17:59
@@ -41,7 +56,11 @@ describe('Aufgaben-Pflege', () => {
 
   it('kürzt das Sterne-Protokoll – aber erst nach den 60 Tagen, die erledigte Einmal-Aufgaben höchstens stehen bleiben', () => {
     const db = seed();
-    db.todoLog = [{ todoId: 'a', memberId: 'm', day: '2026-10-01' }, { todoId: 'b', memberId: 'm', day: '2026-12-01' }, { todoId: 'c', memberId: 'm', day: '2026-10-10' }];
+    db.todoLog = [
+      { todoId: 'a', memberId: 'm', day: '2026-10-01' },
+      { todoId: 'b', memberId: 'm', day: '2026-12-01' },
+      { todoId: 'c', memberId: 'm', day: '2026-10-10' },
+    ];
     expect(maintainTodoData(db, new Date('2026-12-06T12:00:00Z'))).toBe(true);
     // c (57 Tage alt) bleibt: sonst gäbe Öffnen + erneutes Abhaken dieser noch sichtbaren Aufgabe einen zweiten Stern
     expect(db.todoLog.map((l) => l.todoId)).toEqual(['b', 'c']);

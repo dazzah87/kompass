@@ -6,7 +6,16 @@ import { clearStars, markSeen, redeem, spendableFor, starCounts, unredeem } from
 import { getDb } from './store';
 import { testApp } from './test-utils';
 
-const r = (id: string, memberId: string, cost: number): Redemption => ({ id, memberId, rewardId: 'rw', title: 'Eis', icon: '🍦', cost, at: '2026-12-09T10:00:00.000Z', doneAt: null });
+const r = (id: string, memberId: string, cost: number): Redemption => ({
+  id,
+  memberId,
+  rewardId: 'rw',
+  title: 'Eis',
+  icon: '🍦',
+  cost,
+  at: '2026-12-09T10:00:00.000Z',
+  doneAt: null,
+});
 let kid: string;
 
 beforeEach(() => {

@@ -2,13 +2,30 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { canSpeak, speak, speakDevice, START_MS, stopSpeaking } from './speak';
 
 type Utt = { text: string; lang: string; rate: number; voice: unknown; onstart?: () => void; onerror?: (e: { error: string }) => void };
-class U { lang = ''; rate = 1; voice: unknown = null; text: string; constructor(text: string) { this.text = text; } }
-const synthWith = (voices: unknown[], speaking = false) => ({ cancel: vi.fn(), speak: vi.fn(), getVoices: () => voices, speaking, pending: false });
+class U {
+  lang = '';
+  rate = 1;
+  voice: unknown = null;
+  text: string;
+  constructor(text: string) {
+    this.text = text;
+  }
+}
+const synthWith = (voices: unknown[], speaking = false) => ({
+  cancel: vi.fn(),
+  speak: vi.fn(),
+  getVoices: () => voices,
+  speaking,
+  pending: false,
+});
 const said = (s: ReturnType<typeof synthWith>) => s.speak.mock.calls.map((c) => c[0] as Utt);
 const anna = { lang: 'de-DE', name: 'Anna (Erweitert)' };
 const petra = { lang: 'de-DE', name: 'Petra' };
 
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('Vorlesen', () => {
   it('nur mit Sprachausgabe', () => {

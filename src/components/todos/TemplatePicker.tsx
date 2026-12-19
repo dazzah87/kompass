@@ -10,8 +10,18 @@ import { useTodoMutations } from '../../hooks';
 import { cssVars, FieldGroup, Modal } from '../ui';
 
 /** `routine` = oben gewählte Routine: neue Aufgaben landen darin (sonst ohne Routine, z. B. aus „Mein Tag“) */
-export function TemplatePicker({ member, kid, todos, routine, onClose }: {
-  member: Member | null; kid: boolean; todos: Todo[]; routine?: Routine; onClose: () => void;
+export function TemplatePicker({
+  member,
+  kid,
+  todos,
+  routine,
+  onClose,
+}: {
+  member: Member | null;
+  kid: boolean;
+  todos: Todo[];
+  routine?: Routine;
+  onClose: () => void;
 }) {
   const { add } = useTodoMutations();
   const memberId = member?.id ?? null;
@@ -21,14 +31,39 @@ export function TemplatePicker({ member, kid, todos, routine, onClose }: {
   const [repeat, setRepeat] = useState<Todo['repeat']>('daily');
   const send = (title: string) => {
     setSent((s) => new Set(s).add(title));
-    add.mutate({ title, list: 'chores', memberId, repeat, routine: routine?.id ?? null }, { onError: () => setSent((s) => { const n = new Set(s); n.delete(title); return n; }) });
+    add.mutate(
+      { title, list: 'chores', memberId, repeat, routine: routine?.id ?? null },
+      {
+        onError: () =>
+          setSent((s) => {
+            const n = new Set(s);
+            n.delete(title);
+            return n;
+          }),
+      },
+    );
   };
   return (
-    <Modal title={`Vorlagen für ${member?.name ?? 'alle'}${routine ? ` · ${routine.name}` : ''}`} onClose={onClose} color={member?.color} wide>
+    <Modal
+      title={`Vorlagen für ${member?.name ?? 'alle'}${routine ? ` · ${routine.name}` : ''}`}
+      onClose={onClose}
+      color={member?.color}
+      wide
+    >
       <FieldGroup label="Wiederholen">
-        <div className="row">{TODO_REPEATS.map((r) => (
-          <button type="button" key={r} className={`btn sm ${repeat === r ? '' : 'ghost'}`} aria-pressed={repeat === r} onClick={() => setRepeat(r)}>{TODO_REPEAT_LABEL[r]}</button>
-        ))}</div>
+        <div className="row">
+          {TODO_REPEATS.map((r) => (
+            <button
+              type="button"
+              key={r}
+              className={`btn sm ${repeat === r ? '' : 'ghost'}`}
+              aria-pressed={repeat === r}
+              onClick={() => setRepeat(r)}
+            >
+              {TODO_REPEAT_LABEL[r]}
+            </button>
+          ))}
+        </div>
       </FieldGroup>
       <div className="tpl" style={cssVars({ '--c': member?.color })}>
         {templateGroups(kid).map((g) => (
@@ -39,10 +74,22 @@ export function TemplatePicker({ member, kid, todos, routine, onClose }: {
                 const has = sent.has(t.title) || hasTemplate(todos, memberId, t.title, routine?.id);
                 const { icon } = choreIcon(t.title);
                 return (
-                  <button key={t.title} type="button" className={`tpl-item press${has ? ' has' : ''}`} disabled={has} aria-label={`${t.title}${has ? ' (schon da)' : ' hinzufügen'}`}
-                    onClick={() => { if (!has) send(t.title); }}>
-                    <span className="pic" aria-hidden>{icon}</span>
-                    <span className="grow"><b>{t.title}</b></span>
+                  <button
+                    key={t.title}
+                    type="button"
+                    className={`tpl-item press${has ? ' has' : ''}`}
+                    disabled={has}
+                    aria-label={`${t.title}${has ? ' (schon da)' : ' hinzufügen'}`}
+                    onClick={() => {
+                      if (!has) send(t.title);
+                    }}
+                  >
+                    <span className="pic" aria-hidden>
+                      {icon}
+                    </span>
+                    <span className="grow">
+                      <b>{t.title}</b>
+                    </span>
                     {has ? <Check size={20} aria-hidden /> : <Plus size={20} aria-hidden />}
                   </button>
                 );

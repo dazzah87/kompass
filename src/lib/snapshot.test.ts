@@ -5,14 +5,21 @@ const e = (key: unknown[], at: number, data: unknown = { x: 1 }): Entry => ({ ke
 
 describe('Letzter Stand (snapshot)', () => {
   it('behält nur Familiendaten zum Anzeigen – keine Kalender-Links, Logins, Sitzungen, Suche, Wetter', () => {
-    for (const k of ['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars']) expect(keeps([k])).toBe(true);
-    for (const k of ['calendars', 'users', 'sessions', 'sync', 'search', 'weather', 'backup', 'push-devices', 'pin', 'geo']) expect(keeps([k])).toBe(false);
+    for (const k of ['auth', 'settings', 'members', 'events', 'todos', 'timetables', 'contacts', 'rewards', 'stars'])
+      expect(keeps([k])).toBe(true);
+    for (const k of ['calendars', 'users', 'sessions', 'sync', 'search', 'weather', 'backup', 'push-devices', 'pin', 'geo'])
+      expect(keeps([k])).toBe(false);
   });
   it('Wichtiges zuerst, dann das Neueste; Größengrenze wird eingehalten', () => {
     const big = 'x'.repeat(400);
     const all = [e(['events', 1, 2], 50, big), e(['events', 3, 4], 90, big), e(['calendars'], 99), e(['auth'], 1), e(['settings'], 2)];
     const s = makeSnapshot('u1', all, 1000, '', 600);
-    expect(s.entries.slice(0, 2).map((x) => x.key[0]).sort()).toEqual(['auth', 'settings']); // ohne sie startet nichts
+    expect(
+      s.entries
+        .slice(0, 2)
+        .map((x) => x.key[0])
+        .sort(),
+    ).toEqual(['auth', 'settings']); // ohne sie startet nichts
     expect(s.entries.map((x) => x.key[0])).toHaveLength(3);
     expect(s.entries[2]!.key).toEqual(['events', 3, 4]); // das zuletzt geladene passt noch, das ältere nicht
     expect(s).toMatchObject({ v: 1, user: 'u1', savedAt: 1000 });

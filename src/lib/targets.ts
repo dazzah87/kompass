@@ -1,7 +1,13 @@
 import type { SyncAccount, SyncProvider, WriteTarget } from '../../shared/types';
 
 /** Wohin ein neuer Termin geschrieben wird: ein verbundenes Konto oder nur Kompass (target = null). */
-export interface TargetOption { key: string; label: string; provider: SyncProvider | null; memberId: string | null; target: WriteTarget | null }
+export interface TargetOption {
+  key: string;
+  label: string;
+  provider: SyncProvider | null;
+  memberId: string | null;
+  target: WriteTarget | null;
+}
 
 export const LOCAL_KEY = 'local';
 export const PROVIDER_NAME: Record<SyncProvider, string> = { google: 'Google', microsoft: 'Outlook', caldav: 'iCloud' };
@@ -23,8 +29,13 @@ export function targetOptions(accounts: SyncAccount[], myMemberId: string | null
   const opts: TargetOption[] = list.map((a) => {
     const cal = writableCalendar(a)!;
     const name = a.provider === 'caldav' && !a.serverUrl?.includes('icloud.com') ? 'CalDAV' : PROVIDER_NAME[a.provider];
-    return { key: a.id, label: `${name} · ${a.email}${a.calendars.filter((c) => c.writable).length > 1 ? ` (${cal.name})` : ''}`,
-      provider: a.provider, memberId: a.memberId, target: { accountId: a.id, calendarId: cal.id } };
+    return {
+      key: a.id,
+      label: `${name} · ${a.email}${a.calendars.filter((c) => c.writable).length > 1 ? ` (${cal.name})` : ''}`,
+      provider: a.provider,
+      memberId: a.memberId,
+      target: { accountId: a.id, calendarId: cal.id },
+    };
   });
   return [...opts, { key: LOCAL_KEY, label: 'Nur in Kompass', provider: null, memberId: null, target: null }];
 }

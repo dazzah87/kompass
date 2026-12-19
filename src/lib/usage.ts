@@ -10,8 +10,16 @@ export function usageToReport(view: string, day: string, store: Store): AutoFeat
   const feature = featureOfView(view);
   if (!feature) return null;
   let seen: Record<string, string> = {};
-  try { seen = JSON.parse(store.getItem(KEY) ?? '{}') ?? {}; } catch { /* kaputt ⇒ neu anfangen */ }
+  try {
+    seen = JSON.parse(store.getItem(KEY) ?? '{}') ?? {};
+  } catch {
+    /* kaputt ⇒ neu anfangen */
+  }
   if (seen[feature] === day) return null;
-  try { store.setItem(KEY, JSON.stringify({ ...seen, [feature]: day })); } catch { /* Speicher voll/privat: dann eben öfter melden */ }
+  try {
+    store.setItem(KEY, JSON.stringify({ ...seen, [feature]: day }));
+  } catch {
+    /* Speicher voll/privat: dann eben öfter melden */
+  }
   return feature;
 }

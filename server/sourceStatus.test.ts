@@ -4,9 +4,12 @@ import { lastGood, noteStatus, type SourceStatus } from './sourceStatus.ts';
 import { testApp } from './test-utils';
 
 const ev = (start: string, end = start) => ({ start, end });
-const from = new Date('2026-12-01T00:00:00Z'), to = new Date('2026-12-08T00:00:00Z');
+const from = new Date('2026-12-01T00:00:00Z'),
+  to = new Date('2026-12-08T00:00:00Z');
 
-beforeEach(() => { testApp(); });
+beforeEach(() => {
+  testApp();
+});
 
 describe('noteStatus', () => {
   it('meldet nur einen Wechsel; ok setzt „zuletzt geladen“', () => {

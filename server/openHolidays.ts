@@ -7,8 +7,12 @@ import { request } from './net.ts';
 const API = 'https://openholidaysapi.org';
 
 interface ApiHoliday {
-  startDate?: string; endDate?: string; name?: { language?: string; text?: string }[] | string;
-  nationwide?: boolean; regionalScope?: string; subdivisions?: { code?: string }[];
+  startDate?: string;
+  endDate?: string;
+  name?: { language?: string; text?: string }[] | string;
+  nationwide?: boolean;
+  regionalScope?: string;
+  subdivisions?: { code?: string }[];
 }
 
 /** Antwort von /PublicHolidays bzw. /SchoolHolidays -> eigene Eintraege (Ende inklusive). */
@@ -32,7 +36,8 @@ export async function fetchJson(path: string, params: Record<string, string>): P
     if (r.status === 200) return JSON.parse(r.body);
     const next = r.location ? new URL(r.location, u) : null;
     // Weiterleitung nur innerhalb von openholidaysapi.org folgen
-    if (!next || !/(^|\.)openholidaysapi\.org$/.test(next.hostname) || next.protocol !== 'https:') throw Object.assign(new Error(`OpenHolidays: HTTP ${r.status}`), { status: r.status });
+    if (!next || !/(^|\.)openholidaysapi\.org$/.test(next.hostname) || next.protocol !== 'https:')
+      throw Object.assign(new Error(`OpenHolidays: HTTP ${r.status}`), { status: r.status });
     u = next;
   }
   throw new Error('OpenHolidays: zu viele Weiterleitungen');

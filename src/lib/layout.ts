@@ -3,7 +3,18 @@ import type { CalendarEvent } from '../../shared/types';
 import { asBar, dayKey, dayRange } from './date';
 
 /** `left`/`width`: Anteil der Tagesspalte (0–1); `over`: liegt ueber einem frueher beginnenden Termin. */
-export interface Placed { e: CalendarEvent; top: number; height: number; lane: number; lanes: number; left: number; width: number; over: boolean; startMs: number; endMs: number }
+export interface Placed {
+  e: CalendarEvent;
+  top: number;
+  height: number;
+  lane: number;
+  lanes: number;
+  left: number;
+  width: number;
+  over: boolean;
+  startMs: number;
+  endMs: number;
+}
 
 /** Beginnt ein Termin mind. so viel spaeter, liegt er in voller Breite darueber statt daneben (Titel oben bleibt sichtbar). */
 export const NEAR_MS = 45 * 60_000;
@@ -32,7 +43,9 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
   const depth: number[] = [];
   items.forEach((x, i) => {
     let d = 0;
-    items.slice(0, i).forEach((y, j) => { if (y.ve > x.s && x.s - y.s >= NEAR_MS) d = Math.max(d, (depth[j] ?? 0) + 1); });
+    items.slice(0, i).forEach((y, j) => {
+      if (y.ve > x.s && x.s - y.s >= NEAR_MS) d = Math.max(d, (depth[j] ?? 0) + 1);
+    });
     depth.push(d);
   });
 
@@ -40,22 +53,38 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
   const out: Placed[] = [];
   const state = new Map<number, { lanesEnd: number[]; cluster: Placed[]; end: number }>();
   const finish = (st: { lanesEnd: number[]; cluster: Placed[] }) => {
-    st.cluster.forEach((p) => { p.lanes = st.lanesEnd.length; });
-    st.cluster = []; st.lanesEnd = [];
+    st.cluster.forEach((p) => {
+      p.lanes = st.lanesEnd.length;
+    });
+    st.cluster = [];
+    st.lanesEnd = [];
   };
   items.forEach((x, i) => {
     const level = depth[i] ?? 0;
     const st = state.get(level) ?? { lanesEnd: [], cluster: [], end: -Infinity };
     state.set(level, st);
-    if (x.s >= st.end) { finish(st); st.end = -Infinity; }
+    if (x.s >= st.end) {
+      finish(st);
+      st.end = -Infinity;
+    }
     let lane = st.lanesEnd.findIndex((end) => end <= x.s);
-    if (lane < 0) { lane = st.lanesEnd.length; st.lanesEnd.push(x.ve); } else st.lanesEnd[lane] = x.ve;
+    if (lane < 0) {
+      lane = st.lanesEnd.length;
+      st.lanesEnd.push(x.ve);
+    } else st.lanesEnd[lane] = x.ve;
     st.end = Math.max(st.end, x.ve);
     // In den sichtbaren Bereich klemmen (mind. 30 Min. hoch)
     const top = Math.min(Math.max(wallH(x.s), fromHour), toHour - 0.5);
     const bottom = Math.max(Math.min(wallH(x.en), toHour), top + 0.5);
     const p: Placed = {
-      e: x.e, lane, lanes: 1, left: 0, width: 1, over: level > 0, startMs: x.s, endMs: x.en,
+      e: x.e,
+      lane,
+      lanes: 1,
+      left: 0,
+      width: 1,
+      over: level > 0,
+      startMs: x.s,
+      endMs: x.en,
       top: (top - fromHour) * hourH,
       height: Math.max((bottom - top) * hourH, 24),
     };
@@ -68,8 +97,15 @@ export function layoutDay(events: CalendarEvent[], day: Date, hourH: number, fro
   out.forEach((p, i) => {
     const laneW = 1 / p.lanes;
     const pe = Math.max(p.endMs, p.startMs + 30 * 60_000);
-    const busy = (lane: number) => out.some((q, j) => depth[j] === depth[i] && q.lanes === p.lanes && q.lane === lane
-      && q.startMs < pe && Math.max(q.endMs, q.startMs + 30 * 60_000) > p.startMs);
+    const busy = (lane: number) =>
+      out.some(
+        (q, j) =>
+          depth[j] === depth[i] &&
+          q.lanes === p.lanes &&
+          q.lane === lane &&
+          q.startMs < pe &&
+          Math.max(q.endMs, q.startMs + 30 * 60_000) > p.startMs,
+      );
     let span = 1;
     while (p.lane + span < p.lanes && !busy(p.lane + span)) span++;
     p.left = p.lane * laneW;
@@ -87,14 +123,23 @@ export function allDayBars(events: CalendarEvent[], days: Date[]) {
       const [from, to] = dayRange(e);
       const first = keys.findIndex((k) => k >= from && k < to);
       let last = -1;
-      keys.forEach((k, i) => { if (k >= from && k < to) last = i; });
+      keys.forEach((k, i) => {
+        if (k >= from && k < to) last = i;
+      });
       return first < 0 ? null : { e, col: first + 1, span: last - first + 1 };
     })
     .filter((x): x is { e: CalendarEvent; col: number; span: number } => x !== null)
     .sort((a, b) => a.col - b.col || b.span - a.span);
 }
 
-export interface WeekBar { e: CalendarEvent; col: number; span: number; lane: number; cutStart: boolean; cutEnd: boolean }
+export interface WeekBar {
+  e: CalendarEvent;
+  col: number;
+  span: number;
+  lane: number;
+  cutStart: boolean;
+  cutEnd: boolean;
+}
 
 /**
  * Monat/2 Wochen: mehrtaegige Ganztags-Termine (Ferien, Urlaub) und Termine mit Uhrzeit ab 24 Std. als durchgehender Balken pro Wochenzeile.

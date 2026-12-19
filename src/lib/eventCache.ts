@@ -3,7 +3,12 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { CalendarEvent } from '../../shared/types';
 
-export interface Range { from: number; to: number; at: number; events: CalendarEvent[] }
+export interface Range {
+  from: number;
+  to: number;
+  at: number;
+  events: CalendarEvent[];
+}
 
 /** Zeitpunkt (ms) – ganztägig: 'YYYY-MM-DD' als Ortszeit-Mitternacht, sonst ISO */
 const ms = (v: string, allDay: boolean) => {
@@ -35,7 +40,8 @@ export function covered(ranges: Range[], from: number, to: number): { events: Ca
     for (const e of r.events) {
       const k = `${e.id}|${e.start}`;
       if (seen.has(k)) continue;
-      const s = ms(e.start, e.allDay), en = ms(e.end, e.allDay);
+      const s = ms(e.start, e.allDay),
+        en = ms(e.end, e.allDay);
       // Ein später geladener Bereich über dieselbe Zeit hätte den Termin mitgebracht – fehlt er dort, ist er
       // inzwischen gelöscht oder verschoben und darf aus dem älteren Stand nicht wieder auftauchen
       if (newest.some((n) => n.at > r.at && n.from < en && n.to > s)) continue;
@@ -48,9 +54,13 @@ export function covered(ranges: Range[], from: number, to: number): { events: Ca
 
 /** Schon geladene Termin-Zeiträume (Abfragen ['events', von, bis]) mit ihrer Ladezeit */
 export const loadedRanges = (qc: QueryClient): Range[] =>
-  qc.getQueriesData<CalendarEvent[]>({ queryKey: ['events'] }).flatMap(([key, data]) =>
-    data && typeof key[1] === 'number' && typeof key[2] === 'number'
-      ? [{ from: key[1], to: key[2], at: qc.getQueryState(key)?.dataUpdatedAt ?? 0, events: data }] : []);
+  qc
+    .getQueriesData<CalendarEvent[]>({ queryKey: ['events'] })
+    .flatMap(([key, data]) =>
+      data && typeof key[1] === 'number' && typeof key[2] === 'number'
+        ? [{ from: key[1], to: key[2], at: qc.getQueryState(key)?.dataUpdatedAt ?? 0, events: data }]
+        : [],
+    );
 
 /** Kompass-Rechner nicht erreichbar: Termine aus Geladenem einsetzen – mit ihrer echten Ladezeit, nicht als frisch
  *  geladen. Die Abfrage selbst bleibt fehlgeschlagen und wird wie gewohnt wiederholt. false = Zeitraum nicht abgedeckt. */
@@ -66,6 +76,10 @@ export function keepFromCache(qc: QueryClient, key: readonly ['events', number, 
 export function patchCachedEvent(qc: QueryClient, id: string, fn: (e: CalendarEvent) => CalendarEvent): void {
   for (const [key, data] of qc.getQueriesData<CalendarEvent[]>({ queryKey: ['events'] })) {
     if (!data?.some((x) => x.id === id)) continue;
-    qc.setQueryData(key, data.map((x) => (x.id === id ? fn(x) : x)), { updatedAt: qc.getQueryState(key)?.dataUpdatedAt });
+    qc.setQueryData(
+      key,
+      data.map((x) => (x.id === id ? fn(x) : x)),
+      { updatedAt: qc.getQueryState(key)?.dataUpdatedAt },
+    );
   }
 }

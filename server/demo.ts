@@ -4,7 +4,6 @@ import { addDay, weekday, zonedTime } from '../shared/zone.ts';
 import { today as localToday, TZ } from './config.ts';
 import { getDb } from './store.ts';
 
-
 export function demoEvents(from: Date, to: Date): CalendarEvent[] {
   const m = getDb().members.map((x) => x.id);
   const out: CalendarEvent[] = [];
@@ -15,15 +14,34 @@ export function demoEvents(from: Date, to: Date): CalendarEvent[] {
     const start = new Date(zonedTime(addDay(monday, day), `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`, TZ));
     const end = new Date(start.getTime() + dur * 60_000);
     if (end < from || start > to) return;
-    out.push({ id: `demo-${day}-${h}${min}-${title}`, title, start: start.toISOString(), end: end.toISOString(), allDay: false,
-      location, memberIds: who === null || !m[who] ? [] : [m[who]], origin: 'demo', calendarId: 'cal-demo', calendarName: 'Demo' });
+    out.push({
+      id: `demo-${day}-${h}${min}-${title}`,
+      title,
+      start: start.toISOString(),
+      end: end.toISOString(),
+      allDay: false,
+      location,
+      memberIds: who === null || !m[who] ? [] : [m[who]],
+      origin: 'demo',
+      calendarId: 'cal-demo',
+      calendarName: 'Demo',
+    });
   };
   const allDay = (day: number, days: number, title: string, who: number | null) => {
     const s = addDay(monday, day);
     const e = addDay(monday, day + days);
     if (new Date(e) < from || new Date(s) > to) return;
-    out.push({ id: `demo-ad-${day}-${title}`, title, start: s, end: e,
-      allDay: true, memberIds: who === null || !m[who] ? [] : [m[who]], origin: 'demo', calendarId: 'cal-demo', calendarName: 'Demo' });
+    out.push({
+      id: `demo-ad-${day}-${title}`,
+      title,
+      start: s,
+      end: e,
+      allDay: true,
+      memberIds: who === null || !m[who] ? [] : [m[who]],
+      origin: 'demo',
+      calendarId: 'cal-demo',
+      calendarName: 'Demo',
+    });
   };
   for (let w = -14; w <= 21; w += 7) {
     add(w + 0, 6, 30, 150, '🩰 Ballett', 2, 'Tanzschule');

@@ -5,11 +5,22 @@ import { currentEnv } from '../../lib/push';
 import { qrPath } from '../../lib/qr';
 import { Card } from './common';
 
-const SCAN = <>Mit der <b>Kamera</b> den Code scannen und den Link in <b>Safari</b> öffnen.</>;
+const SCAN = (
+  <>
+    Mit der <b>Kamera</b> den Code scannen und den Link in <b>Safari</b> öffnen.
+  </>
+);
 const STEPS = [
-  <>Unten auf <b>Teilen</b> <Share size={16} className="inline-ico" /> tippen, dann <b>„Zum Home-Bildschirm“</b> <SquarePlus size={16} className="inline-ico" />.</>,
-  <>Kompass vom <b>Home-Bildschirm</b> öffnen und anmelden.</>,
-  <>Unter Einstellungen → Konto → <b>Erinnerungen</b> auf „Einschalten“ tippen und erlauben.</>,
+  <>
+    Unten auf <b>Teilen</b> <Share size={16} className="inline-ico" /> tippen, dann <b>„Zum Home-Bildschirm“</b>{' '}
+    <SquarePlus size={16} className="inline-ico" />.
+  </>,
+  <>
+    Kompass vom <b>Home-Bildschirm</b> öffnen und anmelden.
+  </>,
+  <>
+    Unter Einstellungen → Konto → <b>Erinnerungen</b> auf „Einschalten“ tippen und erlauben.
+  </>,
 ];
 
 export function PhoneSetup() {
@@ -29,10 +40,20 @@ export function PhoneSetup() {
           </svg>
         )}
         <ol className="num-steps">
-          {(onPhone ? STEPS : [SCAN, ...STEPS]).map((text, i) => <li key={i}><span className="n">{i + 1}</span><span>{text}</span></li>)}
+          {(onPhone ? STEPS : [SCAN, ...STEPS]).map((text, i) => (
+            <li key={i}>
+              <span className="n">{i + 1}</span>
+              <span>{text}</span>
+            </li>
+          ))}
         </ol>
       </div>
-      {!env.secure && <div className="note warn">Diese Adresse beginnt nicht mit https:// – Installation und Erinnerungen klappen nur über die https-Adresse (Tailscale). Den Code bitte von dort aus zeigen.</div>}
+      {!env.secure && (
+        <div className="note warn">
+          Diese Adresse beginnt nicht mit https:// – Installation und Erinnerungen klappen nur über die https-Adresse (Tailscale). Den Code
+          bitte von dort aus zeigen.
+        </div>
+      )}
     </Card>
   );
 }

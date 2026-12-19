@@ -17,18 +17,33 @@ if (!username || extra) {
 if (existsSync('.env')) process.loadEnvFile('.env'); // PORT und DATA_DIR wie beim Dienst
 const dataDir = process.env.DATA_DIR ?? './data';
 // Kein db.json ⇒ falscher Ordner (anderes DATA_DIR, falsches Verzeichnis): nicht still eine leere Datenbank anlegen
-if (!existsSync(join(dataDir, 'db.json'))) { console.error(`✘ Keine Kompass-Daten in ${dataDir} – im Kompass-Ordner aufrufen (DATA_DIR wie beim Dienst).`); process.exit(1); }
+if (!existsSync(join(dataDir, 'db.json'))) {
+  console.error(`✘ Keine Kompass-Daten in ${dataDir} – im Kompass-Ordner aufrufen (DATA_DIR wie beim Dienst).`);
+  process.exit(1);
+}
 holdDataDir(dataDir);
 initStore();
 const user = getDb().users.find((u) => u.username === username);
 if (!user) {
-  console.error(`Benutzer "${username}" nicht gefunden. Vorhanden: ${getDb().users.map((u) => u.username).join(', ') || '(keine)'}`);
+  console.error(
+    `Benutzer "${username}" nicht gefunden. Vorhanden: ${
+      getDb()
+        .users.map((u) => u.username)
+        .join(', ') || '(keine)'
+    }`,
+  );
   process.exit(1);
 }
 const password = await readSecret('Neues Passwort: ');
-if (process.stdin.isTTY && password !== await readSecret('Noch einmal: ')) { console.error('Die beiden Eingaben sind verschieden.'); process.exit(1); }
+if (process.stdin.isTTY && password !== (await readSecret('Noch einmal: '))) {
+  console.error('Die beiden Eingaben sind verschieden.');
+  process.exit(1);
+}
 const problem = passwordProblem(password);
-if (problem) { console.error(problem); process.exit(1); }
+if (problem) {
+  console.error(problem);
+  process.exit(1);
+}
 user.passwordHash = await hashPassword(password);
 getDb().sessions = getDb().sessions.filter((s) => s.userId !== user.id);
 flush();

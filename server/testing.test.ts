@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getDb } from './store.ts';
 import { testApp } from './test-utils.ts';
 
-afterEach(() => { delete process.env.KOMPASS_E2E; });
+afterEach(() => {
+  delete process.env.KOMPASS_E2E;
+});
 
 describe('Test-Rücksetzen', () => {
   it('im echten Betrieb gibt es die Routen nicht', async () => {

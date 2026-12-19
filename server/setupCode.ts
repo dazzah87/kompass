@@ -8,7 +8,10 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // ohne 0/O, 1/I
 const normalizeCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /** Einmal-Code (80 Bit, z. B. "K7QF-3MZP-…") fuer das erste Admin-Konto. Steht nur im Server-Log. */
-export const setupCode = [...randomBytes(16)].map((b) => ALPHABET[b % 32]).join('').replace(/(.{4})(?!$)/g, '$1-');
+export const setupCode = [...randomBytes(16)]
+  .map((b) => ALPHABET[b % 32])
+  .join('')
+  .replace(/(.{4})(?!$)/g, '$1-');
 export const setupRequired = () => getDb().users.length === 0;
 
 /** Prueft den Einrichtungscode mit Bremse je Gerät (IP). Kein gemeinsamer Zähler: sonst könnte jeder im Netz

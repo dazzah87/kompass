@@ -12,8 +12,15 @@ import { keyText, secretKey } from './secretBox.ts';
 const PW = 'richtig-langes-passwort';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
 let target = '';
-beforeEach(() => { target = tmp('ziel'); process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = PW; });
-afterEach(() => { delete process.env.BACKUP_DIR; delete process.env.BACKUP_PASSWORD; });
+beforeEach(() => {
+  target = tmp('ziel');
+  process.env.BACKUP_DIR = target;
+  process.env.BACKUP_PASSWORD = PW;
+});
+afterEach(() => {
+  delete process.env.BACKUP_DIR;
+  delete process.env.BACKUP_PASSWORD;
+});
 
 it('die verschlüsselte Tageskopie enthält den Schlüssel aus data/secret.key', async () => {
   const dir = tmp('data');

@@ -9,7 +9,8 @@ let SCRYPT: Cost = OWASP;
  *  Ohne Argument wieder die echten Werte. */
 export const setHashTestCost = (c: Cost | null = null) => {
   if (process.env.NODE_ENV !== 'test') throw new Error('Nur in Tests');
-  SCRYPT = c ?? OWASP; dummy = null;
+  SCRYPT = c ?? OWASP;
+  dummy = null;
 };
 /** Obergrenze beim Pruefen: ein manipulierter Hash soll den Server nicht mit Riesenwerten lahmlegen */
 const MAX = { N: 2 ** 18, r: 16, p: 4 };
@@ -22,8 +23,17 @@ function parse(stored: string): (Cost & { salt: Buffer; hash: Buffer }) | null {
   const [alg, N, r, p, s, h, extra] = stored.split('$');
   if (alg !== 'scrypt' || !s || !h || extra !== undefined) return null; // unvollstaendig/kaputt ⇒ nie gueltig
   const cost = { N: Number(N), r: Number(r), p: Number(p) };
-  const ok = Number.isInteger(cost.N) && cost.N >= 2 && (cost.N & (cost.N - 1)) === 0 && cost.N <= MAX.N
-    && Number.isInteger(cost.r) && cost.r >= 1 && cost.r <= MAX.r && Number.isInteger(cost.p) && cost.p >= 1 && cost.p <= MAX.p;
+  const ok =
+    Number.isInteger(cost.N) &&
+    cost.N >= 2 &&
+    (cost.N & (cost.N - 1)) === 0 &&
+    cost.N <= MAX.N &&
+    Number.isInteger(cost.r) &&
+    cost.r >= 1 &&
+    cost.r <= MAX.r &&
+    Number.isInteger(cost.p) &&
+    cost.p >= 1 &&
+    cost.p <= MAX.p;
   return ok ? { ...cost, salt: Buffer.from(s, 'base64'), hash: Buffer.from(h, 'base64') } : null;
 }
 

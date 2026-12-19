@@ -2,8 +2,10 @@
 // nicht das allgemeine Grün (--ok) oder ein festes Grau.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+/** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
+const flat = (s: string) => s.replace(/\s+/g, ' ');
 
-const read = (f: string) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
+const read = (f: string) => flat(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 const rule = (css: string, sel: string) => {
   const i = css.indexOf(`${sel} {`);
   expect(i, `${sel} fehlt`).toBeGreaterThanOrEqual(0);
@@ -11,10 +13,14 @@ const rule = (css: string, sel: string) => {
 };
 
 it.each([
-  ['components.css', '.card.all-done'], ['components.css', '.card.all-done .card-head .sub'],
-  ['components.css', '.check'], ['components.css', '.item.done .check'],
-  ['kidday.css', '.kid-card.done'], ['kidday.css', '.kid-card.done::after'],
-  ['kidday.css', '.kid-rank .bar i'], ['kidday.css', '.tpl-item.has svg'],
+  ['components.css', '.card.all-done'],
+  ['components.css', '.card.all-done .card-head .sub'],
+  ['components.css', '.check'],
+  ['components.css', '.item.done .check'],
+  ['kidday.css', '.kid-card.done'],
+  ['kidday.css', '.kid-card.done::after'],
+  ['kidday.css', '.kid-rank .bar i'],
+  ['kidday.css', '.tpl-item.has svg'],
 ])('%s %s in der Personenfarbe', (file, sel) => {
   const r = rule(read(file), sel);
   expect(r).toMatch(/var\(--c[rs]\)/); // Ringfarbe oder (bei Schrift) dunkle Variante der Personenfarbe

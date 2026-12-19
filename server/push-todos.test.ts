@@ -12,7 +12,10 @@ const t = testApp();
 let admin = '';
 let parent = { cookie: '', user: { id: '', memberId: '' } };
 const sent: Buffer[] = [];
-setSender(async (_url, init) => { sent.push(Buffer.from(init.body as Uint8Array)); return { status: 201 }; });
+setSender(async (_url, init) => {
+  sent.push(Buffer.from(init.body as Uint8Array));
+  return { status: 201 };
+});
 const dev = phone();
 
 beforeAll(async () => {
@@ -30,14 +33,19 @@ describe('Aufgaben mit Erinnerung', () => {
     // Wiederholung geaendert: unpassende Erinnerung entfaellt
     const w = (await mk({ repeat: 'weekly', remind: { time: '18:00', weekday: 2 } })).json;
     expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { repeat: 'monthly' } })).json.remind).toBeNull();
-    expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { remind: { time: '07:30', monthDay: 3 } } })).json.remind).toEqual({ time: '07:30', monthDay: 3 });
+    expect(
+      (await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { remind: { time: '07:30', monthDay: 3 } } })).json.remind,
+    ).toEqual({ time: '07:30', monthDay: 3 });
     expect((await t.call('PATCH', `/todos/${w.id}`, { cookie: parent.cookie, body: { remind: null } })).json.remind).toBeNull();
   });
 
   it('Wand-Display kann keine Erinnerung setzen', async () => {
     const { cookie } = await t.userCookie(admin, 'wand1', 'display');
     await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } }); // Kinder dürfen anlegen
-    expect((await t.call('POST', '/todos', { cookie, body: { title: 'Y', list: 'chores', repeat: 'daily', remind: { time: '18:00' } } })).json.remind).toBeNull();
+    expect(
+      (await t.call('POST', '/todos', { cookie, body: { title: 'Y', list: 'chores', repeat: 'daily', remind: { time: '18:00' } } })).json
+        .remind,
+    ).toBeNull();
     const id = getDb().todos.find((x) => x.title === 'Y')!.id;
     const r = await t.call('PATCH', `/todos/${id}`, { cookie, body: { remind: { time: '18:00' } } });
     expect(r.json.pin).toBe(true); // Ändern am Wand-iPad nur mit Eltern-PIN
@@ -48,7 +56,10 @@ describe('Aufgaben mit Erinnerung', () => {
     getDb().todos = [];
     const day = localDay(Date.now() + 86_400_000, TZ);
     const at = zonedTime(day, '19:30', TZ);
-    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Müll rausbringen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '19:30' } } });
+    await t.call('POST', '/todos', {
+      cookie: parent.cookie,
+      body: { title: 'Müll rausbringen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '19:30' } },
+    });
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     expect(await checkReminders(at)).toBe(1);
@@ -62,9 +73,19 @@ describe('Aufgaben mit Erinnerung', () => {
     getDb().todos = [];
     const day = localDay(Date.now() + 3 * 86_400_000, TZ);
     const at = zonedTime(day, '18:15', TZ);
-    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Blumen gießen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } } });
-    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Arzt anrufen', list: 'todo', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } } });
-    const check = async () => { sent.length = 0; getDb().remindersCheckedAt = new Date(at - 60_000).toISOString(); return checkReminders(at); };
+    await t.call('POST', '/todos', {
+      cookie: parent.cookie,
+      body: { title: 'Blumen gießen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } },
+    });
+    await t.call('POST', '/todos', {
+      cookie: parent.cookie,
+      body: { title: 'Arzt anrufen', list: 'todo', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '18:15' } },
+    });
+    const check = async () => {
+      sent.length = 0;
+      getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
+      return checkReminders(at);
+    };
     expect(await check()).toBe(2);
     await t.call('PUT', '/settings', { cookie: admin, body: { features: { chores: false } } });
     expect(await check()).toBe(1);
@@ -80,7 +101,10 @@ describe('Aufgaben mit Erinnerung', () => {
     getDb().todos = [];
     const day = localDay(Date.now() + 2 * 86_400_000, TZ);
     const at = zonedTime(day, '07:30', TZ);
-    await t.call('POST', '/todos', { cookie: parent.cookie, body: { title: 'Zähne putzen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '07:30' } } });
+    await t.call('POST', '/todos', {
+      cookie: parent.cookie,
+      body: { title: 'Zähne putzen', list: 'chores', memberId: parent.user.memberId, repeat: 'daily', remind: { time: '07:30' } },
+    });
     Object.assign(getDb().todos[0]!, { done: true, doneAt: new Date(zonedTime(addDay(day, -1), '19:00', TZ)).toISOString() });
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
@@ -97,24 +121,44 @@ describe('Kinder-Aufgaben', () => {
     getDb().todos = [];
     const day = localDay(Date.now() + 86_400_000, TZ);
     const at = zonedTime(day, '07:15', TZ);
-    for (const [title, memberId] of [['Zähne putzen', kid], ['Steuer', other]] as const)
-      await t.call('POST', '/todos', { cookie: parent.cookie, body: { title, list: 'chores', memberId, repeat: 'daily', remind: { time: '07:15' } } });
+    for (const [title, memberId] of [
+      ['Zähne putzen', kid],
+      ['Steuer', other],
+    ] as const)
+      await t.call('POST', '/todos', {
+        cookie: parent.cookie,
+        body: { title, list: 'chores', memberId, repeat: 'daily', remind: { time: '07:15' } },
+      });
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
     await checkReminders(at);
-    expect(sent.map((b) => decrypt(b, dev))).toMatchObject([{ title: '☑︎ Zähne putzen', body: `Noch offen (seit 07:15 Uhr) · für ${getDb().members.find((m) => m.id === kid)!.name}` }]);
+    expect(sent.map((b) => decrypt(b, dev))).toMatchObject([
+      { title: '☑︎ Zähne putzen', body: `Noch offen (seit 07:15 Uhr) · für ${getDb().members.find((m) => m.id === kid)!.name}` },
+    ]);
     await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true } });
   });
 });
 
 describe('Wochenvorschau', () => {
-  const nextSunday = () => { const d = localDay(Date.now(), TZ); return addDay(d, 7 - weekday(d) || 7); };
+  const nextSunday = () => {
+    const d = localDay(Date.now(), TZ);
+    return addDay(d, 7 - weekday(d) || 7);
+  };
 
   it('kommt Sonntag 18 Uhr mit den Terminen der Woche; abschaltbar', async () => {
     getDb().todos = [];
     const sun = nextSunday();
     const mon = addDay(sun, 1);
-    await t.call('POST', '/events', { cookie: parent.cookie, body: { title: 'Elternabend', start: new Date(zonedTime(addDay(mon, 2), '19:00', TZ)).toISOString(), end: new Date(zonedTime(addDay(mon, 2), '20:00', TZ)).toISOString(), allDay: false, memberIds: [parent.user.memberId] } });
+    await t.call('POST', '/events', {
+      cookie: parent.cookie,
+      body: {
+        title: 'Elternabend',
+        start: new Date(zonedTime(addDay(mon, 2), '19:00', TZ)).toISOString(),
+        end: new Date(zonedTime(addDay(mon, 2), '20:00', TZ)).toISOString(),
+        allDay: false,
+        memberIds: [parent.user.memberId],
+      },
+    });
     const at = zonedTime(sun, '18:00', TZ);
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
@@ -147,8 +191,19 @@ describe('Wochenvorschau', () => {
 
   it('fehlt ein Kalender ganz, verspricht die Vorschau keine ruhige Woche, sondern nennt ihn', async () => {
     await t.call('PUT', '/me/reminders', { cookie: parent.cookie, body: { lead: 15, scope: 'mine', weekly: true, weeklyAt: '18:00' } });
-    getDb().calendars.push({ id: 'weg', name: 'Verein', account: 'verein.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
-      url: 'https://kalender.invalid/verein.ics', lastSync: null, lastError: null, lastErrorKind: null });
+    getDb().calendars.push({
+      id: 'weg',
+      name: 'Verein',
+      account: 'verein.ics',
+      provider: 'ics',
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      url: 'https://kalender.invalid/verein.ics',
+      lastSync: null,
+      lastError: null,
+      lastErrorKind: null,
+    });
     const at = zonedTime(nextSunday(), '18:00', TZ);
     sent.length = 0;
     getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();

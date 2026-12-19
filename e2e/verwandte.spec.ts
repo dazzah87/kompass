@@ -6,9 +6,12 @@ freshData();
 test.describe('Verwandte', () => {
   test.use({ storageState: auth('admin') });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`${name}: Person als Verwandte markieren und wieder lösen`, async ({ page }) => {
-      const m = await adminApi('/members', { name: `Nutzer ${name}` }) as { id: string };
+      const m = (await adminApi('/members', { name: `Nutzer ${name}` })) as { id: string };
       try {
         await page.setViewportSize(size);
         await page.goto('/#/settings');
@@ -25,7 +28,7 @@ test.describe('Verwandte', () => {
         const box = await sw.boundingBox();
         expect(box!.height).toBeGreaterThanOrEqual(24);
         await page.screenshot({ path: `test-results/verwandte-${name.toLowerCase()}.png` });
-        const stored = (await adminApi('/members', undefined, 'GET') as { id: string; relative?: boolean }[]).find((x) => x.id === m.id);
+        const stored = ((await adminApi('/members', undefined, 'GET')) as { id: string; relative?: boolean }[]).find((x) => x.id === m.id);
         expect(stored?.relative).toBe(true);
         await sw.click();
         await expect(sw).toHaveAttribute('aria-checked', 'false');

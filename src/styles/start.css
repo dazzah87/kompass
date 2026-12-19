@@ -1,76 +1,342 @@
 /* Startseite (src/components/start): iPad mit Kalender „Heute“ links groß, sonst Kacheln in drei Spalten (iPhone: eine), ohne Lücken. */
-.start { flex: 1; min-height: 0; padding: var(--space-hair) var(--space-hair) var(--space-lg); }
-.st-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 4px; grid-auto-flow: row dense; column-gap: var(--space-lg); }
-.st-cols > * { align-self: start; } /* Höhe nach Inhalt: StartView.tsx misst sie und legt die belegten Zeilen fest */
-.start.compact { padding-bottom: var(--fab-room); }
-.start.compact .st-cols { grid-template-columns: minmax(0, 1fr); }
+.start {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-hair) var(--space-hair) var(--space-lg);
+}
+.st-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 4px;
+  grid-auto-flow: row dense;
+  column-gap: var(--space-lg);
+}
+.st-cols > * {
+  align-self: start;
+} /* Höhe nach Inhalt: StartView.tsx misst sie und legt die belegten Zeilen fest */
+.start.compact {
+  padding-bottom: var(--fab-room);
+}
+.start.compact .st-cols {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* iPad mit Kalender: „Heute“ zwei Spalten breit links, die übrigen Kacheln füllen die dritte Spalte und den Platz darunter */
-.st-cols.focus > .st-calendar { grid-column: 1 / span 2; }
+.st-cols.focus > .st-calendar {
+  grid-column: 1 / span 2;
+}
 /* Bereich ohne Inhalt: eine leise Zeile, ans Ende gerückt */
-.st-tile.idle { order: 1; background: none; border-style: dashed; }
-.st-tile.idle .st-line-val { color: var(--muted); font-weight: var(--fw-medium); }
+.st-tile.idle {
+  order: 1;
+  background: none;
+  border-style: dashed;
+}
+.st-tile.idle .st-line-val {
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+}
 
-.st-tile { display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--space-lg); background: var(--app); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
-.st-head { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg); color: var(--muted); text-align: left; }
-.st-head > svg { flex: none; } /* Symbol bleibt ganz, auch wenn die Kurzfassung lang ist */
-.st-head h2 { flex: 1; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text); }
-.st-go { flex: none; color: var(--muted); } /* der ganze Kopf ist die Tippfläche: Pfeil nur als Hinweis, ohne eigenen Knopf */
-.st-body { display: flex; flex-direction: column; gap: var(--space-sm); padding: 0 var(--space-lg) var(--space-lg); }
-.st-calm { margin: 0; color: var(--muted); font-size: var(--fs-md); }
+.st-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: var(--space-lg);
+  background: var(--app);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+}
+.st-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg);
+  color: var(--muted);
+  text-align: left;
+}
+.st-head > svg {
+  flex: none;
+} /* Symbol bleibt ganz, auch wenn die Kurzfassung lang ist */
+.st-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+.st-go {
+  flex: none;
+  color: var(--muted);
+} /* der ganze Kopf ist die Tippfläche: Pfeil nur als Hinweis, ohne eigenen Knopf */
+.st-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+.st-calm {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
 
 /* Zeilen der kleinen Kacheln: Person/Name links, Wert rechts */
-.st-line { display: flex; align-items: center; gap: var(--space-sm); min-height: 36px; font-size: var(--fs-md); }
-.st-line b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-semibold); }
-.st-val { flex: none; color: var(--muted); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-.st-val.ok { color: var(--ok); }
-.st-ico { width: 28px; text-align: center; font-size: var(--fs-lg); }
-.st-list + .st-list { padding-top: var(--space-xs); border-top: 1px solid var(--line-2); }
+.st-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 36px;
+  font-size: var(--fs-md);
+}
+.st-line b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-semibold);
+}
+.st-val {
+  flex: none;
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.st-val.ok {
+  color: var(--ok);
+}
+.st-ico {
+  width: 28px;
+  text-align: center;
+  font-size: var(--fs-lg);
+}
+.st-list + .st-list {
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line-2);
+}
 
 /* Kachel „Heute“: Uhrzeit links, alles was zu dieser Zeit beginnt rechts daneben untereinander */
-.st-allday { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--soft); font-weight: var(--fw-semibold); }
-.st-group { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
-.st-group + .st-group { padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
-.st-time { padding-top: var(--space-md); font-size: var(--fs-lg); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.st-time.now { color: var(--primary); } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
+.st-allday {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--soft);
+  font-weight: var(--fw-semibold);
+}
+.st-group {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+.st-group + .st-group {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--line-2);
+}
+.st-time {
+  padding-top: var(--space-md);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.st-time.now {
+  color: var(--primary);
+} /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
 /* Pfeil zwischen „Jetzt“ (bzw. oben) und dem nächsten Termin: wie lange es noch dauert; ersetzt die Trennlinie */
 /* „in 40 Min“ als Chip auf der Trennlinie vor dem nächsten Termin */
-.st-in { display: flex; align-items: center; gap: var(--space-sm); margin: 0; }
-.st-in::before, .st-in::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
-.st-in span { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: var(--fs-sm); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.st-in + .st-group { padding-top: 0; border-top: 0; }
+.st-in {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+}
+.st-in::before,
+.st-in::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+}
+.st-in span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.st-in + .st-group {
+  padding-top: 0;
+  border-top: 0;
+}
 /* Morgen (iPad): kurze Liste, Farbe der Person als Streifen; „Als Nächstes“ schlicht grau */
-.st-day { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); padding-top: var(--space-md); border-top: 1px solid var(--line); }
-.st-day h3 { margin: 0 0 var(--space-xs); color: var(--muted); font-size: var(--fs-md); font-weight: var(--fw-bold); }
-.st-mini { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-lg); text-align: left; }
-.st-mini time { color: var(--muted); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.st-mini b { min-width: 0; padding-left: var(--space-md); border-left: var(--stripe-l) solid var(--c); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-later { margin: var(--space-xs) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--line-2); color: var(--muted); font-size: var(--fs-md); }
-.st-later b { color: var(--text); font-weight: var(--fw-semibold); }
+.st-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--line);
+}
+.st-day h3 {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+.st-mini {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-lg);
+  text-align: left;
+}
+.st-mini time {
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.st-mini b {
+  min-width: 0;
+  padding-left: var(--space-md);
+  border-left: var(--stripe-l) solid var(--c);
+  font-weight: var(--fw-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-later {
+  margin: var(--space-xs) 0 0;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--line-2);
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+.st-later b {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
 /* „Heute“ groß (Blick aus zwei Metern) */
-.focus .st-calendar .st-group { grid-template-columns: 88px minmax(0, 1fr); }
-.focus .st-calendar .st-time { font-size: var(--fs-xl); }
-.focus .st-calendar .st-ev { min-height: 64px; }
-.focus .st-calendar .st-ev b { font-size: var(--fs-xl); }
-.st-evs { display: flex; flex-direction: column; gap: var(--space-xs); }
-.st-ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 't f' 'm f'; align-items: center; column-gap: var(--space-md);
-  min-height: 52px; padding: var(--space-sm) var(--space-md); text-align: left; color: var(--evtext);
-  background: var(--ev-bg); border-left: var(--stripe-l) solid var(--c); border-radius: var(--radius-md); }
-.st-ev b { grid-area: t; color: var(--ev-title); font-size: var(--fs-lg); line-height: var(--lh-snug); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-ev-meta { grid-area: m; font-size: var(--fs-sm); font-weight: var(--fw-semibold); opacity: .85; font-variant-numeric: tabular-nums; }
-.st-faces { grid-area: f; display: flex; gap: var(--space-hair); }
-.st-more { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
-
+.focus .st-calendar .st-group {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+.focus .st-calendar .st-time {
+  font-size: var(--fs-xl);
+}
+.focus .st-calendar .st-ev {
+  min-height: 64px;
+}
+.focus .st-calendar .st-ev b {
+  font-size: var(--fs-xl);
+}
+.st-evs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.st-ev {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 't f' 'm f';
+  align-items: center;
+  column-gap: var(--space-md);
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  color: var(--evtext);
+  background: var(--ev-bg);
+  border-left: var(--stripe-l) solid var(--c);
+  border-radius: var(--radius-md);
+}
+.st-ev b {
+  grid-area: t;
+  color: var(--ev-title);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-ev-meta {
+  grid-area: m;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.st-faces {
+  grid-area: f;
+  display: flex;
+  gap: var(--space-hair);
+}
+.st-more {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
 
 /* Musik: der kleine Player liegt flach in der Kachel */
-.st-tile .mini-player { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
+.st-tile .mini-player {
+  position: static;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
 
 /* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
-@media (min-width: 761px) { .hdr.big-clock .hdr-title .clock { font-size: 56px; } .hdr.big-clock .st-date { font-size: var(--fs-2xl); } }
+@media (min-width: 761px) {
+  .hdr.big-clock .hdr-title .clock {
+    font-size: 56px;
+  }
+  .hdr.big-clock .st-date {
+    font-size: var(--fs-2xl);
+  }
+}
 
 /* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
-.st-stale { flex: none; color: var(--accent); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
-.st-line-val { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-.st-tile.short .st-head { min-height: 56px; }
+.st-stale {
+  flex: none;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.st-line-val {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.st-tile.short .st-head {
+  min-height: 56px;
+}
 
 /* Zeilen, die direkt an ihre Stelle springen (Liste, Spalte einer Person) */
-.st-jump { width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.st-jump {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}

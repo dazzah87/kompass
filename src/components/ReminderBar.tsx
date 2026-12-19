@@ -8,7 +8,13 @@ import { eventColor } from '../lib/date';
 import { dueHints, hideHint, hintKey, loadHidden, whenText } from '../lib/reminderHints';
 import { cssVars } from './ui';
 
-const store = () => { try { return localStorage; } catch { return null; } };
+const store = () => {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+};
 
 export function ReminderBar() {
   const { members, openEvent } = useApp();
@@ -23,10 +29,21 @@ export function ReminderBar() {
         <div key={hintKey(e)} className="reminder-bar" style={cssVars({ '--c': eventColor(members, e) })}>
           <button className="reminder-open press" onClick={() => openEvent(e)}>
             <Bell size={20} aria-hidden />
-            <span><b>{e.title}</b> · {whenText(e, now)}{e.location && <span className="reminder-place"> · {e.location}</span>}</span>
+            <span>
+              <b>{e.title}</b> · {whenText(e, now)}
+              {e.location && <span className="reminder-place"> · {e.location}</span>}
+            </span>
           </button>
-          <button className="btn ghost icon reminder-close" aria-label={`Erinnerung „${e.title}“ ausblenden`}
-            onClick={() => { hideHint(store(), e, Date.now()); redraw((n) => n + 1); }}><X size={20} /></button>
+          <button
+            className="btn ghost icon reminder-close"
+            aria-label={`Erinnerung „${e.title}“ ausblenden`}
+            onClick={() => {
+              hideHint(store(), e, Date.now());
+              redraw((n) => n + 1);
+            }}
+          >
+            <X size={20} />
+          </button>
         </div>
       ))}
     </div>

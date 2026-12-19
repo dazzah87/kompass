@@ -60,7 +60,8 @@ function header(blob: Buffer): { cost: Cost; at: number; aad: Buffer | null } {
   if (blob.length >= 52 && magic.equals(V1.magic)) return { cost: V1.cost, at: 8, aad: null };
   if (blob.length >= 55 && magic.equals(V2)) {
     const [logN, r, p] = blob.subarray(8, 11);
-    if (logN! < 10 || logN! > MAX_LOG_N || r! < 1 || r! > 16 || p! < 1 || p! > 4) throw new Error('Unbekannte Schlüssel-Einstellungen in der Sicherung');
+    if (logN! < 10 || logN! > MAX_LOG_N || r! < 1 || r! > 16 || p! < 1 || p! > 4)
+      throw new Error('Unbekannte Schlüssel-Einstellungen in der Sicherung');
     return { cost: { N: 2 ** logN!, r: r!, p: p! }, at: 11, aad: blob.subarray(0, 11) };
   }
   throw new Error('Das ist keine verschlüsselte Kompass-Sicherung');
@@ -68,7 +69,9 @@ function header(blob: Buffer): { cost: Cost; at: number; aad: Buffer | null } {
 
 export function decrypt(blob: Buffer, password: string): Buffer {
   const { cost, at, aad } = header(blob);
-  const salt = blob.subarray(at, at + 16), iv = blob.subarray(at + 16, at + 28), tag = blob.subarray(at + 28, at + 44);
+  const salt = blob.subarray(at, at + 16),
+    iv = blob.subarray(at + 16, at + 28),
+    tag = blob.subarray(at + 28, at + 44);
   try {
     const d = createDecipheriv('aes-256-gcm', key(password, salt, cost), iv);
     if (aad) d.setAAD(aad);

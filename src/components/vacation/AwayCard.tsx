@@ -11,14 +11,21 @@ export function AwayCard({ b, members }: { b: BothAway; members: Member[] }) {
   return (
     <article className="feed-card care away open">
       <header>
-        <h3><span>Beide unterwegs</span> <small>{b.from === b.to ? dm(b.from) : `${dm(b.from)}–${dm(b.to)}`}</small></h3>
+        <h3>
+          <span>Beide unterwegs</span> <small>{b.from === b.to ? dm(b.from) : `${dm(b.from)}–${dm(b.to)}`}</small>
+        </h3>
         <span className="care-badge">{n(b.days, 'Tag', 'Tage')} ohne Eltern</span>
       </header>
       <div className="away-body">
         {b.trips.map((t) => (
           <p key={t.from + t.title + t.memberIds.join()} className="away-line">
-            <i className="feed-dot biz" style={cssVars({ '--c': tripColor(members, t.memberIds) })}><Briefcase size={16} /></i>
-            <b>{tripWho(members, t.memberIds)}</b> <span>{t.title} · {range(t.from, t.to)}</span>
+            <i className="feed-dot biz" style={cssVars({ '--c': tripColor(members, t.memberIds) })}>
+              <Briefcase size={16} />
+            </i>
+            <b>{tripWho(members, t.memberIds)}</b>{' '}
+            <span>
+              {t.title} · {range(t.from, t.to)}
+            </span>
           </p>
         ))}
         <p className="hint">Wer bringt das Kind hin, holt es ab und ist abends da?</p>

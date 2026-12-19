@@ -22,7 +22,14 @@ export function useAlsoAway(events: CalendarEvent[], members: Member[]): Map<str
     if (parents.length < 2) return out;
     for (const e of events) {
       const ids = alsoAway(e, events, parents);
-      if (ids.length) out.set(e.id, ids.map((id) => members.find((m) => m.id === id)?.name).filter(Boolean).join(' und '));
+      if (ids.length)
+        out.set(
+          e.id,
+          ids
+            .map((id) => members.find((m) => m.id === id)?.name)
+            .filter(Boolean)
+            .join(' und '),
+        );
     }
     return out;
   }, [events, members]);

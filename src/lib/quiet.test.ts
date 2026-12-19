@@ -3,7 +3,8 @@ import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { holdAwake, inEvening, inQuiet, nextUp, quietEnabled } from './quiet';
 
-const ev = (title: string, start: string, p: Partial<LooseEvent> = {}): CalendarEvent => asEvent({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
+const ev = (title: string, start: string, p: Partial<LooseEvent> = {}): CalendarEvent =>
+  asEvent({ id: title, title, start, end: start, allDay: false, memberIds: [], origin: 'local', calendarId: null, ...p });
 
 describe('inQuiet', () => {
   it('über Mitternacht und am Tag', () => {
@@ -17,7 +18,15 @@ describe('inQuiet', () => {
 describe('inEvening', () => {
   it('ab der Abendstunde bis zum Ende der Ruhezeit am Morgen, aus = nie', () => {
     const q = { to: 6 };
-    expect([18, 19, 22, 0, 5, 6, 12].map((h) => inEvening(h, { on: true, from: 19 }, q))).toEqual([false, true, true, true, true, false, false]);
+    expect([18, 19, 22, 0, 5, 6, 12].map((h) => inEvening(h, { on: true, from: 19 }, q))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
     expect(inEvening(20, { on: false, from: 19 }, q)).toBe(false);
     expect(inEvening(3, { on: true, from: 6 }, q)).toBe(false); // Beginn = Ende ⇒ aus
   });

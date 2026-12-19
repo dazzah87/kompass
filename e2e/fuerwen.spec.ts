@@ -5,10 +5,23 @@ import { test, expect, auth, IPAD, IPHONE, chooseView, freshData } from './helpe
 
 freshData();
 
-const at = (h: number, m: number) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.toISOString(); };
+const at = (h: number, m: number) => {
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d.toISOString();
+};
 
 async function fakeGoogle(page: Page) {
-  const account = { id: 'acc1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }], defaultCalendarId: 'primary', lastSync: null, lastError: null };
+  const account = {
+    id: 'acc1',
+    memberId: 'm-1',
+    provider: 'google',
+    email: 'nutzer1@example.org',
+    calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }],
+    defaultCalendarId: 'primary',
+    lastSync: null,
+    lastError: null,
+  };
   let people = ['m-1'];
   const sent: { method: string; url: string; body: unknown }[] = [];
   await page.route('**/api/sync/accounts', (r) => r.fulfill({ json: [account] }));
@@ -20,7 +33,18 @@ async function fakeGoogle(page: Page) {
   await page.route('**/api/events?*', async (r) => {
     const res = await r.fetch();
     const list = (await res.json()) as object[];
-    list.push({ id: 'acc1:g1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'remote', calendarId: 'primary', calendarName: 'nutzer1@example.org', remote: { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false } });
+    list.push({
+      id: 'acc1:g1',
+      title: 'Fußball im Stadion',
+      start: at(18, 30),
+      end: at(20, 30),
+      allDay: false,
+      memberIds: people,
+      origin: 'remote',
+      calendarId: 'primary',
+      calendarName: 'nutzer1@example.org',
+      remote: { accountId: 'acc1', calendarId: 'primary', eventId: 'g1', recurring: false },
+    });
     return r.fulfill({ response: res, json: list });
   });
   return sent;
@@ -29,7 +53,10 @@ async function fakeGoogle(page: Page) {
 test.describe('Für wen? bei Google-Terminen', () => {
   test.use({ storageState: auth('admin') });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`${name}: Personen wählen, nur in Kompass gespeichert`, async ({ page }) => {
       await page.setViewportSize(size);
       const sent = await fakeGoogle(page);
@@ -63,7 +90,18 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await page.route('**/api/events?*', async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as object[];
-      list.push({ id: 'f1:spiel@test:1', title: 'Fußball im Stadion', start: at(18, 30), end: at(20, 30), allDay: false, memberIds: people, origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: 'Block C, Reihe 12<br>Ausweis mitbringen' });
+      list.push({
+        id: 'f1:spiel@test:1',
+        title: 'Fußball im Stadion',
+        start: at(18, 30),
+        end: at(20, 30),
+        allDay: false,
+        memberIds: people,
+        origin: 'feed',
+        calendarId: 'f1',
+        calendarName: 'Google',
+        notes: 'Block C, Reihe 12<br>Ausweis mitbringen',
+      });
       return r.fulfill({ response: res, json: list });
     });
     await page.goto('/#/calendar');
@@ -85,12 +123,35 @@ test.describe('Für wen? bei Google-Terminen', () => {
   // Lange Notiz (z. B. Arzttermin mit Anfahrt und Absage-Link): Fenster wird breiter, kurze bleibt schmal
   test('Kalender-Link: lange Notiz macht das Fenster breiter', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const long = 'Zugangsinformationen:<br>* Im 1. OG mit Fahrstuhl<br>Um den Termin abzusagen oder zu verschieben, bitte den folgenden Link öffnen:<br>https://termine.example/gast/abc123?herkunft=ics_anhang<br><br>Über den Anbieter';
+    const long =
+      'Zugangsinformationen:<br>* Im 1. OG mit Fahrstuhl<br>Um den Termin abzusagen oder zu verschieben, bitte den folgenden Link öffnen:<br>https://termine.example/gast/abc123?herkunft=ics_anhang<br><br>Über den Anbieter';
     await page.route('**/api/events?*', async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as object[];
-      list.push({ id: 'f1:arzt@test:1', title: 'Termin beim Arzt', start: at(15, 0), end: at(15, 30), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: long });
-      list.push({ id: 'f1:kurz@test:1', title: 'Kurzer Termin', start: at(19, 0), end: at(19, 30), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Google', notes: 'Ausweis mitbringen' });
+      list.push({
+        id: 'f1:arzt@test:1',
+        title: 'Termin beim Arzt',
+        start: at(15, 0),
+        end: at(15, 30),
+        allDay: false,
+        memberIds: [],
+        origin: 'feed',
+        calendarId: 'f1',
+        calendarName: 'Google',
+        notes: long,
+      });
+      list.push({
+        id: 'f1:kurz@test:1',
+        title: 'Kurzer Termin',
+        start: at(19, 0),
+        end: at(19, 30),
+        allDay: false,
+        memberIds: [],
+        origin: 'feed',
+        calendarId: 'f1',
+        calendarName: 'Google',
+        notes: 'Ausweis mitbringen',
+      });
       return r.fulfill({ response: res, json: list });
     });
     await page.goto('/#/calendar');
@@ -117,7 +178,18 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await page.route('**/api/events?*', async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as object[];
-      list.push({ id: `f1:training@test:${Date.parse(at(17, 0))}`, series: 'f1:training@test', title: 'Training im Verein', start: at(17, 0), end: at(18, 0), allDay: false, memberIds: [], origin: 'feed', calendarId: 'f1', calendarName: 'Verein' });
+      list.push({
+        id: `f1:training@test:${Date.parse(at(17, 0))}`,
+        series: 'f1:training@test',
+        title: 'Training im Verein',
+        start: at(17, 0),
+        end: at(18, 0),
+        allDay: false,
+        memberIds: [],
+        origin: 'feed',
+        calendarId: 'f1',
+        calendarName: 'Verein',
+      });
       return r.fulfill({ response: res, json: list });
     });
     await page.goto('/#/calendar');
@@ -130,7 +202,11 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await who.getByRole('button', { name: /Nutzer 3/ }).click();
     await expect.poll(() => sent.length).toBe(3);
     await page.screenshot({ path: 'test-results/fuer-wen-serie-iPad.png' });
-    expect(sent.map((s) => [s.scope, s.series])).toEqual([['one', 'f1:training@test'], ['series', 'f1:training@test'], ['series', 'f1:training@test']]);
+    expect(sent.map((s) => [s.scope, s.series])).toEqual([
+      ['one', 'f1:training@test'],
+      ['series', 'f1:training@test'],
+      ['series', 'f1:training@test'],
+    ]);
     expect(sent.map((s) => s.memberIds)).toEqual([['m-1'], ['m-1'], ['m-1', 'm-3']]);
   });
 
@@ -140,7 +216,19 @@ test.describe('Für wen? bei Google-Terminen', () => {
     await page.route('**/api/events?*', async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as object[];
-      list.push({ id: `f1:training@test:${Date.parse(at(17, 0))}`, series: 'f1:training@test', peopleScope: 'series', title: 'Training im Verein', start: at(17, 0), end: at(18, 0), allDay: false, memberIds: ['m-1'], origin: 'feed', calendarId: 'f1', calendarName: 'Verein' });
+      list.push({
+        id: `f1:training@test:${Date.parse(at(17, 0))}`,
+        series: 'f1:training@test',
+        peopleScope: 'series',
+        title: 'Training im Verein',
+        start: at(17, 0),
+        end: at(18, 0),
+        allDay: false,
+        memberIds: ['m-1'],
+        origin: 'feed',
+        calendarId: 'f1',
+        calendarName: 'Verein',
+      });
       return r.fulfill({ response: res, json: list });
     });
     await page.goto('/#/calendar');

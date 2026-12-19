@@ -8,11 +8,20 @@ export function writeAtomic(file: string, text: string) {
   try {
     const fd = openSync(tmp, 'w', 0o600); // enthaelt Passwort-Hashes
     // writeFileSync schreibt so lange, bis alles drin ist (writeSync allein darf bei fast voller Platte still kürzen)
-    try { writeFileSync(fd, text); fsyncSync(fd); } finally { closeSync(fd); }
+    try {
+      writeFileSync(fd, text);
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
     renameSync(tmp, file);
   } catch (e) {
     // halbe Zwischendatei nicht liegen lassen (belegt sonst Platz auf voller Platte); der eigentliche Fehler bleibt der gemeldete
-    try { rmSync(tmp, { force: true }); } catch { /* z. B. Ordner schreibgeschützt: Grund steht schon in e */ }
+    try {
+      rmSync(tmp, { force: true });
+    } catch {
+      /* z. B. Ordner schreibgeschützt: Grund steht schon in e */
+    }
     throw e;
   }
 }

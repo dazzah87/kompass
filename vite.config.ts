@@ -23,10 +23,18 @@ function guardPrivate(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         let path: string;
-        try { path = decodeURIComponent((req.url ?? '').split('?')[0]!); } catch { path = req.url ?? ''; }
+        try {
+          path = decodeURIComponent((req.url ?? '').split('?')[0]!);
+        } catch {
+          path = req.url ?? '';
+        }
         const file = (path.startsWith('/@fs/') ? resolve(path.slice(4)) : resolve(root, `.${path}`)).toLowerCase();
         const name = file.slice(file.lastIndexOf(sep) + 1);
-        if (blocked.some((b) => file === b || file.startsWith(b + sep)) || name.startsWith('.env')) { res.statusCode = 403; res.end(); return; }
+        if (blocked.some((b) => file === b || file.startsWith(b + sep)) || name.startsWith('.env')) {
+          res.statusCode = 403;
+          res.end();
+          return;
+        }
         next();
       });
     },

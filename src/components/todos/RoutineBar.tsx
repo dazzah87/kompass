@@ -3,13 +3,32 @@ import { Clock } from 'lucide-react';
 import type { Routine } from '../../../shared/routines';
 
 /** Nur Routinen, die auch Aufgaben haben; value = gewählte Routine (null = alle) */
-export function RoutineBar({ routines, value, onChange }: { routines: Routine[]; value: string | null; onChange: (id: string | null) => void }) {
+export function RoutineBar({
+  routines,
+  value,
+  onChange,
+}: {
+  routines: Routine[];
+  value: string | null;
+  onChange: (id: string | null) => void;
+}) {
   if (!routines.length) return null;
   return (
     <div className="seg routine-bar" role="radiogroup" aria-label="Routine">
       {[null, ...routines].map((r) => {
         const on = value === (r?.id ?? null);
-        return <button key={r?.id ?? 'all'} type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(r?.id ?? null)}>{r?.name ?? 'Alle'}</button>;
+        return (
+          <button
+            key={r?.id ?? 'all'}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            className={on ? 'on' : ''}
+            onClick={() => onChange(r?.id ?? null)}
+          >
+            {r?.name ?? 'Alle'}
+          </button>
+        );
       })}
     </div>
   );
@@ -22,7 +41,10 @@ export function RoutineLater({ items, onPick }: { items: { routine: Routine; cou
     return (
       <button key={r.id} type="button" className="btn ghost routine-later" onClick={() => onPick(r.id)} aria-label={`${r.name} ${when}`}>
         <Clock size={20} aria-hidden />
-        <span><b>{r.name}</b><small>{when}</small></span>
+        <span>
+          <b>{r.name}</b>
+          <small>{when}</small>
+        </span>
       </button>
     );
   });

@@ -5,13 +5,17 @@ import { dirname, join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '..');
-const walk = (dir: string): string[] => readdirSync(join(ROOT, dir), { withFileTypes: true })
-  .flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [`${dir}/${e.name}`] : []));
+const walk = (dir: string): string[] =>
+  readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') && !e.name.endsWith('.test.ts') ? [`${dir}/${e.name}`] : [],
+  );
 
 /** Relative Importe einer Datei (import/export … from, auch `import type`, auch import('…')) innerhalb des Servers */
 function serverImports(file: string, src: string): string[] {
-  const specs = [...src.matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s+'(\.[^']+)'/gms), ...src.matchAll(/\bimport\(\s*'(\.[^']+)'\s*\)/g)]
-    .map((m) => m[1] ?? '');
+  const specs = [
+    ...src.matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s+'(\.[^']+)'/gms),
+    ...src.matchAll(/\bimport\(\s*'(\.[^']+)'\s*\)/g),
+  ].map((m) => m[1] ?? '');
   return specs.map((s) => normalize(join(dirname(file), s)).replace(/\\/g, '/')).filter((f) => f.startsWith('server/'));
 }
 
@@ -36,10 +40,15 @@ function findCycles(graph: Map<string, string[]>): string[][] {
 
 describe('Server-Importe', () => {
   it('erkennt einen Kreis (Gegenprobe)', () => {
-    const g = new Map([['server/a.ts', ['server/b.ts']], ['server/b.ts', ['server/a.ts']], ['server/c.ts', ['server/a.ts']]]);
+    const g = new Map([
+      ['server/a.ts', ['server/b.ts']],
+      ['server/b.ts', ['server/a.ts']],
+      ['server/c.ts', ['server/a.ts']],
+    ]);
     expect(findCycles(g)).toEqual([['server/a.ts', 'server/b.ts', 'server/a.ts']]);
-    expect(serverImports('server/elevation.ts', "import type { Env } from './auth.ts';\nexport { x } from '../shared/y.ts';"))
-      .toEqual(['server/auth.ts']);
+    expect(serverImports('server/elevation.ts', "import type { Env } from './auth.ts';\nexport { x } from '../shared/y.ts';")).toEqual([
+      'server/auth.ts',
+    ]);
   });
 
   it('bilden keinen Kreis', () => {

@@ -18,16 +18,20 @@ export function StarsSettings() {
   // nur Kinder (alte Sterne von Eltern aus der Zeit davor bleiben unsichtbar)
   const withStars = members.filter((m) => isKidAmong(m, members, today) && ((stars?.[m.id]?.total ?? 0) > 0 || undo.hidden(key(m.id))));
   if (!withStars.length) return null;
-  const reset = (id: string, name: string) => undo.later(key(id), `Sterne von ${name} auf 0 gesetzt`,
-    () => api.resetStars(id).finally(() => qc.invalidateQueries({ queryKey: ['stars'] })));
+  const reset = (id: string, name: string) =>
+    undo.later(key(id), `Sterne von ${name} auf 0 gesetzt`, () =>
+      api.resetStars(id).finally(() => qc.invalidateQueries({ queryKey: ['stars'] })),
+    );
   return (
     <Card title="Sterne" hint="Neu bei 0 beginnen: alle Sterne, die Woche, die Stufe und Eingelöstes.">
       {withStars.map((m) => {
         const pending = undo.hidden(key(m.id));
-        const total = pending ? 0 : stars?.[m.id]?.total ?? 0;
+        const total = pending ? 0 : (stars?.[m.id]?.total ?? 0);
         return (
           <SetRow key={m.id} title={m.name} hint={`⭐ ${total}`}>
-            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => reset(m.id, m.name)}>Auf 0 setzen</button>
+            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => reset(m.id, m.name)}>
+              Auf 0 setzen
+            </button>
           </SetRow>
         );
       })}

@@ -33,8 +33,21 @@ export function currentEnv(): PushEnv {
 }
 
 const ID_KEY = 'kompass.pushId';
-const readId = () => { try { return localStorage.getItem(ID_KEY); } catch { return null; } };
-const writeId = (v: string | null) => { try { if (v) localStorage.setItem(ID_KEY, v); else localStorage.removeItem(ID_KEY); } catch { /* privat */ } };
+const readId = () => {
+  try {
+    return localStorage.getItem(ID_KEY);
+  } catch {
+    return null;
+  }
+};
+const writeId = (v: string | null) => {
+  try {
+    if (v) localStorage.setItem(ID_KEY, v);
+    else localStorage.removeItem(ID_KEY);
+  } catch {
+    /* privat */
+  }
+};
 
 /** Server-Kennung dieses Geraets, wenn hier eingeschaltet UND dem Server bekannt (`known` = Liste vom Server).
  *  Kennt der Server es nicht mehr (anderswo entfernt, abgemeldet, abgelaufen), wird es auch hier ausgeschaltet –
@@ -53,7 +66,8 @@ export async function syncDevice(known: string[]): Promise<string | null> {
 /** Muss direkt aus einem Tippen kommen (Vorgabe von iOS) */
 export async function enablePush(): Promise<string> {
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') throw new Error('Mitteilungen nicht erlaubt – in den iPhone-Einstellungen unter Mitteilungen → Kompass einschalten.');
+  if (permission !== 'granted')
+    throw new Error('Mitteilungen nicht erlaubt – in den iPhone-Einstellungen unter Mitteilungen → Kompass einschalten.');
   const reg = await navigator.serviceWorker.ready;
   const { publicKey } = await api.pushKey();
   const old = await reg.pushManager.getSubscription();
@@ -74,14 +88,22 @@ export async function disablePush(): Promise<void> {
 }
 
 export function fromB64(s: string): Uint8Array<ArrayBuffer> {
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='));
+  const bin = atob(
+    s
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .padEnd(Math.ceil(s.length / 4) * 4, '='),
+  );
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
 export function b64(buf: ArrayBuffer | ArrayBufferView | null | undefined): string {
   if (!buf) return '';
   const bytes = buf instanceof ArrayBuffer ? new Uint8Array(buf) : new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 /** Ziel aus einer Mitteilung (nur eigene Adresse) ⇒ Seiten-Anker wie „#/chores“; sonst null */

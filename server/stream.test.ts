@@ -5,7 +5,9 @@ import { testApp } from './test-utils';
 
 const t = testApp();
 let admin = '';
-beforeAll(async () => { admin = await t.setupAdmin(); });
+beforeAll(async () => {
+  admin = await t.setupAdmin();
+});
 
 /** Oeffnet den Stream und liefert eine Funktion, die bis zum naechsten Ereignis liest (oder null bei Ende). */
 async function open(cookie: string) {
@@ -18,7 +20,8 @@ async function open(cookie: string) {
     for (;;) {
       const i = buf.indexOf('\n\n');
       if (i >= 0) {
-        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const block = buf.slice(0, i);
+        buf = buf.slice(i + 2);
         return { event: /event: (.*)/.exec(block)?.[1] ?? '', data: /data: (.*)/.exec(block)?.[1] ?? '' };
       }
       const { value, done } = await reader.read();
@@ -26,7 +29,14 @@ async function open(cookie: string) {
       buf += dec.decode(value, { stream: true });
     }
   };
-  return { res, next, close: () => { ctl.abort(); return reader.cancel().catch(() => {}); } };
+  return {
+    res,
+    next,
+    close: () => {
+      ctl.abort();
+      return reader.cancel().catch(() => {});
+    },
+  };
 }
 
 describe('Live-Aktualisierung', () => {
@@ -44,7 +54,8 @@ describe('Live-Aktualisierung', () => {
     await t.call('POST', '/todos', { cookie: admin, body: { title: 'Butter', list: 'shopping' } });
     expect(await a.next()).toEqual({ event: 'change', data: 'todos' });
     expect(await b.next()).toEqual({ event: 'change', data: 'todos' });
-    await a.close(); await b.close();
+    await a.close();
+    await b.close();
   });
 
   it('widerrufene Sitzung: Verbindung endet bei der nächsten Änderung', async () => {

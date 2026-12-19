@@ -4,7 +4,11 @@
 import type { ErrorKind } from '../shared/types.ts';
 import { nowIso, save, saveLater } from './store.ts';
 
-export interface SourceStatus { lastSync: string | null; lastError: string | null; lastErrorKind: ErrorKind | null }
+export interface SourceStatus {
+  lastSync: string | null;
+  lastError: string | null;
+  lastErrorKind: ErrorKind | null;
+}
 
 /** Status setzen. Nur ein Wechsel (Fehler ⇄ ok, anderer Grund) wird sofort gespeichert und an alle Geräte gemeldet;
  *  die reine Uhrzeit „zuletzt geladen“ später – sonst lüde jede Minute jedes Gerät neu. Rückgabe: hat sich etwas geändert? */
@@ -14,11 +18,15 @@ export function noteStatus(src: SourceStatus, error: string | null, kind: ErrorK
   src.lastError = error;
   src.lastErrorKind = k;
   if (!error) src.lastSync = nowIso();
-  if (changed) save('calendars'); else saveLater();
+  if (changed) save('calendars');
+  else saveLater();
   return changed;
 }
 
-interface Dated { start: string; end: string }
+interface Dated {
+  start: string;
+  end: string;
+}
 
 /** Termine, die den Zeitraum berühren */
 export const inRange = <T extends Dated>(events: readonly T[], from: Date, to: Date): T[] =>
@@ -40,7 +48,11 @@ export const resetAbsent = () => absent.clear();
  *  Termine dort still (Erinnerungen, Urlaubsplanung, Suche). `span` fehlt = der Stand gilt für jeden Zeitraum. */
 export function lastGood<T extends Dated>(
   old: { events: readonly T[]; span?: { from: number; to: number } } | undefined,
-  from: Date, to: Date, name: string, missing?: string[], key?: string,
+  from: Date,
+  to: Date,
+  name: string,
+  missing?: string[],
+  key?: string,
 ): T[] {
   if (!old && key) absent.add(key);
   if (!old || (old.span && (old.span.from > +from || old.span.to < +to))) missing?.push(name);

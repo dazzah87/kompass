@@ -6,7 +6,9 @@ import { useRef, useState } from 'react';
 export function usePopoverAnchor() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const openAtDown = useRef<boolean | null>(null);
-  const onPointerDown = () => { openAtDown.current = anchor !== null; };
+  const onPointerDown = () => {
+    openAtDown.current = anchor !== null;
+  };
   const toggle = (e: { currentTarget: HTMLElement }) => {
     const wasOpen = openAtDown.current ?? anchor !== null;
     openAtDown.current = null;

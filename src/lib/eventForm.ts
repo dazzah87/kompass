@@ -35,11 +35,20 @@ export interface EventForm {
 export type EventDraftInput = { start: Date; allDay?: boolean; memberIds?: string[]; vacation?: boolean; end?: Date };
 const isEvent = (x: CalendarEvent | EventDraftInput): x is CalendarEvent => 'id' in x;
 
-function fromLocal(e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'location' | 'notes'> & Partial<LocalEvent>): EventForm {
+function fromLocal(
+  e: Pick<LocalEvent, 'title' | 'start' | 'end' | 'allDay' | 'memberIds' | 'location' | 'notes'> & Partial<LocalEvent>,
+): EventForm {
   const base = {
-    title: e.title, memberIds: e.memberIds, location: e.location ?? '', notes: e.notes ?? '',
-    repeat: e.repeat ?? 'none', repeatUntil: e.repeatUntil ?? '', pauseInHolidays: e.pauseInHolidays ?? false,
-    vacation: e.vacation ?? false, countdown: e.countdown ?? false, schoolFree: e.schoolFree ?? false,
+    title: e.title,
+    memberIds: e.memberIds,
+    location: e.location ?? '',
+    notes: e.notes ?? '',
+    repeat: e.repeat ?? 'none',
+    repeatUntil: e.repeatUntil ?? '',
+    pauseInHolidays: e.pauseInHolidays ?? false,
+    vacation: e.vacation ?? false,
+    countdown: e.countdown ?? false,
+    schoolFree: e.schoolFree ?? false,
     reminders: e.reminders ?? null,
   };
   if (e.allDay) return { ...base, allDay: true, date: e.start, endDate: dayKey(addDays(parseISO(e.end), -1)), from: '09:00', to: '10:00' };
@@ -53,16 +62,49 @@ export function initialForm(src: CalendarEvent | EventDraftInput, defaultMember:
   if (isEvent(src)) return fromLocal(src.local ?? src);
   if (src.vacation) {
     const date = dayKey(src.start);
-    return { title: 'Urlaub', allDay: true, date, endDate: dayKey(src.end ?? addDays(src.start, 6)), from: '09:00', to: '10:00',
-      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: true, countdown: false, schoolFree: false, reminders: null, location: '', notes: '' };
+    return {
+      title: 'Urlaub',
+      allDay: true,
+      date,
+      endDate: dayKey(src.end ?? addDays(src.start, 6)),
+      from: '09:00',
+      to: '10:00',
+      memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []),
+      repeat: 'none',
+      repeatUntil: '',
+      pauseInHolidays: false,
+      vacation: true,
+      countdown: false,
+      schoolFree: false,
+      reminders: null,
+      location: '',
+      notes: '',
+    };
   }
   // Neuer Termin ohne Uhrzeit (z. B. "+" am Tag): naechste volle Stunde
   const s = src.start;
-  const start = src.allDay || (s.getHours() === 0 && s.getMinutes() === 0) ? new Date(new Date(s).setHours(Math.min(now.getHours() + 1, 22), 0, 0, 0)) : s;
+  const start =
+    src.allDay || (s.getHours() === 0 && s.getMinutes() === 0)
+      ? new Date(new Date(s).setHours(Math.min(now.getHours() + 1, 22), 0, 0, 0))
+      : s;
   const end = addHours(start, 1);
   return {
-    title: '', allDay: false, date: dayKey(start), endDate: dayKey(end), from: fmt(start, 'HH:mm'), to: fmt(end, 'HH:mm'),
-    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []), repeat: 'none', repeatUntil: '', pauseInHolidays: false, vacation: false, countdown: false, schoolFree: false, reminders: null, location: '', notes: '',
+    title: '',
+    allDay: false,
+    date: dayKey(start),
+    endDate: dayKey(end),
+    from: fmt(start, 'HH:mm'),
+    to: fmt(end, 'HH:mm'),
+    memberIds: src.memberIds ?? (defaultMember ? [defaultMember] : []),
+    repeat: 'none',
+    repeatUntil: '',
+    pauseInHolidays: false,
+    vacation: false,
+    countdown: false,
+    schoolFree: false,
+    reminders: null,
+    location: '',
+    notes: '',
   };
 }
 
@@ -71,8 +113,12 @@ export function formToInput(f: EventForm): EventInput | string {
   if (!f.title.trim()) return 'Bitte einen Titel eingeben';
   if (f.repeat !== 'none' && f.repeatUntil && f.repeatUntil < f.date) return '„Wiederholen bis“ muss nach dem Beginn liegen';
   const extra = {
-    title: f.title.trim(), memberIds: f.memberIds, location: f.location, notes: f.notes,
-    repeat: f.repeat, repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
+    title: f.title.trim(),
+    memberIds: f.memberIds,
+    location: f.location,
+    notes: f.notes,
+    repeat: f.repeat,
+    repeatUntil: f.repeat === 'none' ? null : f.repeatUntil || null,
     pauseInHolidays: f.repeat !== 'none' && f.pauseInHolidays,
     vacation: f.vacation,
     countdown: f.countdown,
@@ -138,6 +184,7 @@ export function moreSummary(f: EventForm, repeatLabel: (r: EventRepeat) => strin
     f.location.trim(),
     f.notes.trim() && 'Notiz',
     calendar,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
-

@@ -11,13 +11,30 @@ const calls: string[] = [];
 const fakeGoogle = (input: RequestInfo | URL, init?: RequestInit) => {
   calls.push(`${init?.method ?? 'GET'} ${String(input)}`);
   const items = String(input).includes('/events?')
-    ? [{ id: 'g1', summary: 'Fußball', start: { dateTime: '2026-12-05T18:30:00Z' }, end: { dateTime: '2026-12-05T20:30:00Z' } },
-      ...[1, 2, 3].map((d) => ({ id: `t_${d}`, recurringEventId: 't', summary: 'Training', start: { dateTime: `2026-12-0${d}T17:00:00Z` }, end: { dateTime: `2026-12-0${d}T18:00:00Z` } }))] : [];
+    ? [
+        { id: 'g1', summary: 'Fußball', start: { dateTime: '2026-12-05T18:30:00Z' }, end: { dateTime: '2026-12-05T20:30:00Z' } },
+        ...[1, 2, 3].map((d) => ({
+          id: `t_${d}`,
+          recurringEventId: 't',
+          summary: 'Training',
+          start: { dateTime: `2026-12-0${d}T17:00:00Z` },
+          end: { dateTime: `2026-12-0${d}T18:00:00Z` },
+        })),
+      ]
+    : [];
   return Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }));
 };
 const account: SyncAccountPrivate = {
-  id: 'acc1', memberId: 'm-1', provider: 'google', email: 'nutzer1@example.org', defaultCalendarId: 'primary', lastSync: null, lastError: null, lastErrorKind: null,
-  calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }], secret: { accessToken: 'gueltig', refreshToken: 'r', expiresAt: Date.now() + 3600_000 },
+  id: 'acc1',
+  memberId: 'm-1',
+  provider: 'google',
+  email: 'nutzer1@example.org',
+  defaultCalendarId: 'primary',
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
+  calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }],
+  secret: { accessToken: 'gueltig', refreshToken: 'r', expiresAt: Date.now() + 3600_000 },
 };
 
 beforeEach(async () => {
@@ -31,7 +48,10 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(fakeGoogle));
   getDb().accounts.push(structuredClone(account));
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const range = 'from=2026-12-01T00:00:00Z&to=2026-12-08T00:00:00Z';
 type Ev = { id: string; origin: string; title: string; series?: string; memberIds: string[] };
@@ -83,7 +103,9 @@ describe('Für wen? bei Google-Terminen', () => {
     const [a, b] = await trainings();
     expect(a!.series).toBe('acc1:~t');
     expect((await remote()).series).toBeUndefined();
-    expect((await put({ id: a!.id, series: 'acc1:~t', scope: 'series', memberIds: ['m-1', 'm-3'], end: '2026-12-01T18:00:00Z' })).status).toBe(200);
+    expect(
+      (await put({ id: a!.id, series: 'acc1:~t', scope: 'series', memberIds: ['m-1', 'm-3'], end: '2026-12-01T18:00:00Z' })).status,
+    ).toBe(200);
     expect((await put({ id: b!.id, series: 'acc1:~t', scope: 'one', memberIds: ['m-1'], end: '2026-12-02T18:00:00Z' })).status).toBe(200);
     expect((await trainings()).map((x) => x.memberIds)).toEqual([['m-1', 'm-3'], ['m-1'], ['m-1', 'm-3']]);
     expect(calls.filter((c) => !c.startsWith('GET'))).toHaveLength(0);

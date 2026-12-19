@@ -8,7 +8,9 @@ import { MAX_DEVICES_PER_USER } from './routes/push.ts';
 const t = testApp();
 let admin = '';
 
-beforeAll(async () => { admin = await t.setupAdmin(); });
+beforeAll(async () => {
+  admin = await t.setupAdmin();
+});
 
 describe('Geräte für Erinnerungen anmelden', () => {
   it('Grenze erreicht: Anmeldung abgelehnt, das gleiche Gerät eines anderen Logins bleibt angemeldet', async () => {
@@ -21,7 +23,11 @@ describe('Geräte für Erinnerungen anmelden', () => {
     expect((await t.call('POST', '/push/subscriptions', { cookie: other.cookie, body: shared.sub })).status).toBe(201);
     const res = await t.call('POST', '/push/subscriptions', { cookie: full.cookie, body: shared.sub });
     expect(res.status).toBe(400);
-    expect(getDb().pushSubs.filter((s) => s.endpoint === shared.sub.endpoint).map((s) => s.userId)).toEqual([other.user.id]);
+    expect(
+      getDb()
+        .pushSubs.filter((s) => s.endpoint === shared.sub.endpoint)
+        .map((s) => s.userId),
+    ).toEqual([other.user.id]);
   });
 
   it('gleiches Gerät meldet sich mit vollem Login erneut an: wird ersetzt, nicht abgelehnt', async () => {

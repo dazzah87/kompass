@@ -4,8 +4,18 @@ import { hiddenAbove } from '../../lib/gridScroll';
 
 /** Oben im Zeitraster: „↑ 2 früher“, wenn Termine über dem sichtbaren Teil beginnen; Antippen scrollt nach oben.
  *  Steht im Scrollbereich (sticky, Höhe 0) – braucht keinen eigenen Platz und deckt angeschnittene Kästen ab. */
-export function EarlierHint({ body, spans, from, hourPx, onUse }: {
-  body: React.RefObject<HTMLDivElement | null>; spans: readonly (readonly [number, number])[]; from: number; hourPx: number; onUse: () => void;
+export function EarlierHint({
+  body,
+  spans,
+  from,
+  hourPx,
+  onUse,
+}: {
+  body: React.RefObject<HTMLDivElement | null>;
+  spans: readonly (readonly [number, number])[];
+  from: number;
+  hourPx: number;
+  onUse: () => void;
 }) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -17,10 +27,18 @@ export function EarlierHint({ body, spans, from, hourPx, onUse }: {
     return () => el.removeEventListener('scroll', update);
   }, [body, spans, from, hourPx]);
   if (!n) return null;
-  const up = () => { onUse(); body.current?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const up = () => {
+    onUse();
+    body.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   return (
     <div className="tg-earlier">
-      <button type="button" className="press" onClick={up} aria-label={`${n} ${n === 1 ? 'früherer Termin' : 'frühere Termine'} – nach oben scrollen`}>
+      <button
+        type="button"
+        className="press"
+        onClick={up}
+        aria-label={`${n} ${n === 1 ? 'früherer Termin' : 'frühere Termine'} – nach oben scrollen`}
+      >
         <ChevronUp size={16} aria-hidden /> {n} früher
       </button>
     </div>

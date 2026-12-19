@@ -12,7 +12,13 @@ export const photoDir = () => join(DATA_DIR, 'photos');
 const dir = photoDir;
 /** Datei zu einem Namen ohne Endung (Personenfoto `<personId>`, Familienfoto `album-<id>`) */
 export const fileOf = (id: string): { path: string; type: ImageType } | null => {
-  const name = (() => { try { return readdirSync(dir()).find((f) => f.startsWith(`${id}.`)); } catch { return undefined; } })();
+  const name = (() => {
+    try {
+      return readdirSync(dir()).find((f) => f.startsWith(`${id}.`));
+    } catch {
+      return undefined;
+    }
+  })();
   return name ? { path: join(dir(), name), type: name.split('.').pop() as ImageType } : null;
 };
 /** Rohdaten einer Anfrage lesen und prüfen: Größe (vor und nach dem Lesen) und echtes Bildformat */
@@ -36,7 +42,10 @@ export const photoRoutes = new Hono<Env>()
     const f = m ? fileOf(m.id) : null;
     if (!f) return notFound(c);
     // URL enthaelt ?v=<version>, daher darf der Browser lange zwischenspeichern
-    return c.body(readFileSync(f.path), 200, { 'Content-Type': IMAGE_MIME[f.type], 'Cache-Control': 'private, max-age=31536000, immutable' });
+    return c.body(readFileSync(f.path), 200, {
+      'Content-Type': IMAGE_MIME[f.type],
+      'Cache-Control': 'private, max-age=31536000, immutable',
+    });
   })
   .put('/members/:id/photo', manage, async (c) => {
     const m = getDb().members.find((x) => x.id === c.req.param('id'));

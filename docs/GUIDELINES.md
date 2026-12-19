@@ -4,10 +4,10 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 
 ## Allgemein
 - **TypeScript strict**, kein `any` ohne begründenden Kommentar. Typen für Server und App in `shared/`.
-- **Klein und fokussiert**: eine Datei, eine Aufgabe; Richtwert < 150 Zeilen (sonst aufteilen, Re-Exporte für stabile Importe).
+- **Klein und fokussiert**: eine Datei, eine Aufgabe; höchstens 250 Zeilen formatiert, Richtwert < 150 (sonst aufteilen, Re-Exporte für stabile Importe). Gezählt wird am formatierten Code (`scripts/size.test.ts`).
 - **Reine Funktionen** für Logik (Datum, Layout, Validierung, Parsing) in `shared/` oder `src/lib/`, jeweils mit Test.
 - **Benennung**: Code auf Englisch, UI-Texte und Kommentare auf Deutsch. Kommentare erklären das *Warum*.
-- Formatierung: Prettier (`.prettierrc.json`: 140 Zeichen, einfache Anführungszeichen, Semikolons). Eingeführt schrittweise: `npm run check` prüft nur Dateien, die gegenüber `main` neu oder geändert sind; `npm run format` formatiert sie. Wer eine Datei anfasst, formatiert sie also einmal ganz – am besten als eigener Commit vor der eigentlichen Änderung.
+- Formatierung: Prettier (`.prettierrc.json`: 140 Zeichen, einfache Anführungszeichen, Semikolons). `npm run check` prüft alle Code- und CSS-Dateien, `npm run format` formatiert sie.
 
 ## Server
 - Jede Eingabe prüfen – zweistufig:

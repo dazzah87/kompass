@@ -6,7 +6,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` (Übersicht + was überall gilt, je Bereich `docs/produkt/*.md`) – vor Änderungen den passenden Teil lesen. **Optik:** Grundsätze und Ablauf in `DESIGN.md`.
 
 ## Befehle
-- `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → Formatierung geänderter Dateien (`npm run format`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
+- `npm run check` – **Pflicht vor Abschluss**: tsc (App + Server ohne DOM, `tsconfig.server.json`) → Formatierung aller Dateien (`npm run format`) → eslint (0 Warnungen) → vitest mit Schwellen → build → Startpaket-Größe (sonst über `lazy.tsx` auslagern) → smoke-test
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions; wichtige Tests mit `{ tag: '@safari' }` laufen dort zusätzlich mit Safaris Technik (`npm run e2e:safari`)
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
@@ -67,7 +67,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
 2. Server-Regeln (Eingaben, Rollen, `save`, Datenmodell, Imports): `.claude/rules/server.md`.
 3. Geheimnisse (Feed-URLs, Hashes, Tokens) nie in Antworten.
-4. Dateien < ~150 Zeilen (formatiert < ~200; Formatierung schrittweise, `npm run format` für geänderte Dateien), Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
+4. Dateien < ~150 Zeilen, höchstens 250 (formatiert gezählt, `scripts/size.test.ts`; Stilvorlagen dürfen nur schrumpfen), Komponenten dünn, keine neuen Abhängigkeiten ohne Grund.
 5. Touch-first (≥ 44 px), Ziel iPad-Safari. Löschen mit „Rückgängig“ statt Rückfrage.
 6. Keine echten Namen/Adressen/Links – Beispiele „Nutzer 1“, „nutzer1“.
 7. Commits: `feat:`/`fix:`/`refactor:`/`test:`/`docs:`/`build:`.

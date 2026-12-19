@@ -24,7 +24,7 @@ export const metaText = (b: Buffer) => {
  *  Leere Angaben, solche ohne StreamTitle und solche, die `skip` verwirft (z. B. nur der Sendername), werden übersprungen.
  *  undefined = noch kein Titel (weiterlesen). */
 export function icyTitle(buf: Buffer, metaint: number, skip: Skip = () => false): string | undefined {
-  for (let at = metaint; at < buf.length; ) {
+  for (let at = metaint; at < buf.length;) {
     const len = buf[at]! * 16;
     if (buf.length < at + 1 + len) return undefined;
     const meta = metaText(buf.subarray(at + 1, at + 1 + len)).replace(/\0+$/, '');

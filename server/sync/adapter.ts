@@ -26,7 +26,7 @@ export interface RemoteEvent {
 /** Termine eines Abrufs; problem = nicht alle kamen an (zu viele Seiten, fehlerhafte Einträge) – steht dann am Konto */
 export type RemoteList = RemoteEvent[] & { problem?: string };
 export const withProblem = (list: RemoteEvent[], problem: string | null | undefined): RemoteList =>
-  (problem ? Object.assign(list, { problem }) : list);
+  problem ? Object.assign(list, { problem }) : list;
 
 export type RemoteHandle = Pick<RemoteEvent, 'id' | 'seriesId' | 'href' | 'etag' | 'recurring' | 'start' | 'allDay'>;
 
@@ -64,32 +64,48 @@ export function accessToken(acc: SyncAccountPrivate): string {
  *  Andere TypeErrors sind Programmfehler – die sollen sichtbar bleiben, nicht als „Anbieter nicht erreichbar“ verschwinden.
  *  Das gilt auch für Node-Fehler wie ERR_INVALID_URL (kaputte Adresse vom Anbieter) oder ERR_INVALID_ARG_TYPE. */
 export const isNetworkError = (e: unknown) =>
-  (e instanceof TypeError && e.message === 'fetch failed') || (e instanceof Error && e.name === 'TimeoutError')
-  || (e instanceof Error && 'code' in e && !String(e.code).startsWith('ERR_INVALID'));
+  (e instanceof TypeError && e.message === 'fetch failed') ||
+  (e instanceof Error && e.name === 'TimeoutError') ||
+  (e instanceof Error && 'code' in e && !String(e.code).startsWith('ERR_INVALID'));
 
 /** Fehler fuer Menschen: eigene Meldungen bleiben, Netz-/Technikfehler werden uebersetzt. „Neuer Versuch in 1 Minute“
  *  nur beim Abgleich (`polling`, der laeuft wirklich jede Minute) – nach einem Tipp (Verbinden, Neu laden) wiederholt nichts. */
 export function errorText(e: unknown, polling = false): string {
   if (e instanceof Error && !isNetworkError(e)) return e.message;
-  return polling ? 'Anbieter gerade nicht erreichbar – neuer Versuch in 1 Minute' : 'Anbieter gerade nicht erreichbar – bitte gleich noch einmal versuchen';
+  return polling
+    ? 'Anbieter gerade nicht erreichbar – neuer Versuch in 1 Minute'
+    : 'Anbieter gerade nicht erreichbar – bitte gleich noch einmal versuchen';
 }
 
 /** Stabile Kennung aus dem Schlüssel gegen Doppelanlage: nur 0–9 und a–f (passt zu Googles „base32hex“ und als iCal-UID) */
 export const writeKey = (writeId: string) => createHash('sha256').update(writeId).digest('hex');
 
 /** JSON-Aufruf an Google/Microsoft (feste, oeffentliche Hosts). Fehler werden verstaendlich uebersetzt. */
-export async function api<T>(url: string, token: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<T> {
+export async function api<T>(
+  url: string,
+  token: string,
+  init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+): Promise<T> {
   const res = await fetch(url, {
     method: init.method ?? 'GET',
     signal: AbortSignal.timeout(15_000),
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      ...init.headers,
+    },
     body: init.body ? JSON.stringify(init.body) : undefined,
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = (data as { error?: { message?: string } }).error?.message ?? `HTTP ${res.status}`;
-    const err = new SyncError(res.status === 401 ? 'Anmeldung abgelaufen – bitte Konto neu verbinden' : msg, res.status, res.status === 401);
+    const err = new SyncError(
+      res.status === 401 ? 'Anmeldung abgelaufen – bitte Konto neu verbinden' : msg,
+      res.status,
+      res.status === 401,
+    );
     err.retryAfterMs = retryAfterMs(res.headers.get('retry-after'));
     throw err;
   }

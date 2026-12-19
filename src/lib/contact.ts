@@ -3,12 +3,21 @@
 
 const KEY = 'pk.contact';
 let last = 0;
-try { last = Number(localStorage.getItem(KEY)) || 0; } catch { /* privater Modus */ }
+try {
+  last = Number(localStorage.getItem(KEY)) || 0;
+} catch {
+  /* privater Modus */
+}
 
 export function markContact(now = Date.now()) {
   const write = now - last > 10_000; // höchstens alle 10 s schreiben
   last = now;
-  if (write) try { localStorage.setItem(KEY, String(now)); } catch { /* egal */ }
+  if (write)
+    try {
+      localStorage.setItem(KEY, String(now));
+    } catch {
+      /* egal */
+    }
 }
 export const lastContact = () => last;
 

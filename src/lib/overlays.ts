@@ -19,7 +19,9 @@ export function createOverlayStore() {
     get: () => state,
     subscribe: (f: () => void) => {
       subs.add(f);
-      return () => { subs.delete(f); };
+      return () => {
+        subs.delete(f);
+      };
     },
     set,
     openEvent: (event: CalendarEvent | EventDraft) => set({ event }),

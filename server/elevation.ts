@@ -9,15 +9,28 @@ const until = new Map<string, number>();
 /** Wann die PIN zuletzt eingegeben wurde (Grenze fürs bloße Tippen) */
 const since = new Map<string, number>();
 
-export const elevate = (sessionId: string, now = Date.now()) => { until.set(sessionId, now + ELEVATION_MS); return now + ELEVATION_MS; };
+export const elevate = (sessionId: string, now = Date.now()) => {
+  until.set(sessionId, now + ELEVATION_MS);
+  return now + ELEVATION_MS;
+};
 /** Richtige PIN ⇒ Eltern-Modus an, Zeitpunkt merken */
-export const unlockElevation = (sessionId: string, now = Date.now()) => { since.set(sessionId, now); return elevate(sessionId, now); };
-export const lockElevation = (sessionId: string) => { since.delete(sessionId); return until.delete(sessionId); };
+export const unlockElevation = (sessionId: string, now = Date.now()) => {
+  since.set(sessionId, now);
+  return elevate(sessionId, now);
+};
+export const lockElevation = (sessionId: string) => {
+  since.delete(sessionId);
+  return until.delete(sessionId);
+};
 /** Bis wann diese Sitzung entsperrt ist (ms) – oder null */
 export function elevatedUntil(sessionId: string, now = Date.now()): number | null {
   const u = until.get(sessionId);
   if (u === undefined) return null;
-  if (u <= now) { until.delete(sessionId); since.delete(sessionId); return null; }
+  if (u <= now) {
+    until.delete(sessionId);
+    since.delete(sessionId);
+    return null;
+  }
   return u;
 }
 /** Eltern-Modus gleitend: wer im Eltern-Modus etwas ändert, bekommt wieder die volle Zeit (sonst endet er mitten im
@@ -34,10 +47,14 @@ export function keepAliveElevation(sessionId: string, now = Date.now()): number 
   return elevate(sessionId, now);
 }
 /** PIN geändert oder gelöscht ⇒ jeder laufende Eltern-Modus endet sofort (die alte PIN soll nichts mehr offen halten) */
-export const lockAllElevations = () => { until.clear(); since.clear(); };
+export const lockAllElevations = () => {
+  until.clear();
+  since.clear();
+};
 
 /** Wand-iPad ohne Eltern-Modus? (Eltern-Logins sind nie betroffen) */
-export const lockedWall = (user: { role: string }, session: { id: string }) => user.role === 'display' && elevatedUntil(session.id) === null;
+export const lockedWall = (user: { role: string }, session: { id: string }) =>
+  user.role === 'display' && elevatedUntil(session.id) === null;
 /** Kinder dürfen am Wand-iPad anlegen (Einstellung) – sonst nur im Eltern-Modus */
 export const kidsMayCreate = () => getDb().settings.wall.kidsCreate;
 /** Eltern-Modus wird für diese Anfrage gebraucht und ist an ⇒ merken (verlängert ihn danach, `auth.ts`). Wahr, wenn so. */

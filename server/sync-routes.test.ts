@@ -11,7 +11,10 @@ beforeAll(async () => {
   process.env.GOOGLE_CLIENT_ID = 'test-id';
   process.env.GOOGLE_CLIENT_SECRET = 'test-secret';
 });
-afterAll(() => { delete process.env.GOOGLE_CLIENT_ID; delete process.env.GOOGLE_CLIENT_SECRET; });
+afterAll(() => {
+  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_SECRET;
+});
 
 const raw = (path: string) => t.app.request(`/api${path}`, { headers: { cookie: admin }, redirect: 'manual' });
 const syncMsg = (r: Response) => decodeURIComponent(new URL(r.headers.get('location')!, 'http://x').hash.split('sync=')[1] ?? '');
@@ -48,12 +51,22 @@ describe('Google verbinden scheitert unterwegs', () => {
   it('Netzfehler ⇒ „nicht erreichbar“, Programmfehler ⇒ allgemeine Meldung; das Original steht im Protokoll', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      vi.stubGlobal('fetch', async () => { throw new TypeError('fetch failed'); });
+      vi.stubGlobal('fetch', async () => {
+        throw new TypeError('fetch failed');
+      });
       expect(syncMsg(await raw(`/sync/oauth/google/callback?state=${await state()}&code=x`))).toMatch(/nicht erreichbar/);
-      vi.stubGlobal('fetch', async () => { throw new TypeError("Cannot read properties of undefined (reading 'x')"); });
+      vi.stubGlobal('fetch', async () => {
+        throw new TypeError("Cannot read properties of undefined (reading 'x')");
+      });
       expect(syncMsg(await raw(`/sync/oauth/google/callback?state=${await state()}&code=x`))).toBe('Verbindung fehlgeschlagen');
-      expect(warn).toHaveBeenCalledWith('[sync] Verbinden google:', expect.objectContaining({ message: expect.stringMatching(/Cannot read/) }));
-    } finally { vi.unstubAllGlobals(); warn.mockRestore(); }
+      expect(warn).toHaveBeenCalledWith(
+        '[sync] Verbinden google:',
+        expect.objectContaining({ message: expect.stringMatching(/Cannot read/) }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+      warn.mockRestore();
+    }
   });
 });
 
@@ -79,9 +92,29 @@ describe('Konten verwalten', () => {
     const full = getDb().members[0]!.id;
     const other = getDb().members[1]!.id;
     for (let i = 0; i < MAX_CALENDARS_PER_MEMBER; i++) {
-      getDb().accounts.push({ id: `voll-${i}`, provider: 'caldav', email: 'x', memberId: full, calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, secret: {} } as never);
+      getDb().accounts.push({
+        id: `voll-${i}`,
+        provider: 'caldav',
+        email: 'x',
+        memberId: full,
+        calendars: [],
+        defaultCalendarId: null,
+        lastSync: null,
+        lastError: null,
+        secret: {},
+      } as never);
     }
-    getDb().accounts.push({ id: 'wandert', provider: 'caldav', email: 'y', memberId: other, calendars: [], defaultCalendarId: null, lastSync: null, lastError: null, secret: { password: 'p' } } as never);
+    getDb().accounts.push({
+      id: 'wandert',
+      provider: 'caldav',
+      email: 'y',
+      memberId: other,
+      calendars: [],
+      defaultCalendarId: null,
+      lastSync: null,
+      lastError: null,
+      secret: { password: 'p' },
+    } as never);
     const r = await t.call('PATCH', '/sync/accounts/wandert', { cookie: admin, body: { memberId: full } });
     expect(r.json.error).toMatch(/Maximal/);
     expect(getDb().accounts.find((a) => a.id === 'wandert')!.memberId).toBe(other);
@@ -99,7 +132,9 @@ describe('Konten verwalten', () => {
   it('Standard-Kalender muss beschreibbar sein', async () => {
     const acc = getDb().accounts.find((a) => a.id === 'wandert')!;
     acc.calendars = [{ id: 'nur-lesen', name: 'Feiertage', color: '#ffffff', writable: false, enabled: true }] as never;
-    expect((await t.call('PATCH', '/sync/accounts/wandert', { cookie: admin, body: { defaultCalendarId: 'nur-lesen' } })).json.error).toMatch(/nicht beschreibbar/);
+    expect(
+      (await t.call('PATCH', '/sync/accounts/wandert', { cookie: admin, body: { defaultCalendarId: 'nur-lesen' } })).json.error,
+    ).toMatch(/nicht beschreibbar/);
   });
 });
 

@@ -4,7 +4,9 @@ import { getDb } from './store';
 import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
-let admin = '', wall = '', kid = '';
+let admin = '',
+  wall = '',
+  kid = '';
 
 beforeEach(async () => {
   t = testApp();
@@ -57,8 +59,22 @@ describe('Belohnungen', () => {
   });
 
   it('Person gelöscht ⇒ ihr Eingelöstes weg, aus Nummern ausgetragen', async () => {
-    getDb().redemptions.push({ id: 'x', memberId: kid, rewardId: 'r', title: 'Eis', icon: '🍦', cost: 5, at: new Date().toISOString(), doneAt: null });
-    const c = (await t.call('POST', '/contacts', { cookie: admin, body: { name: 'Kinderarzt', phone: '030 1234', kind: 'doctor', memberIds: [kid] } })).json.id as string;
+    getDb().redemptions.push({
+      id: 'x',
+      memberId: kid,
+      rewardId: 'r',
+      title: 'Eis',
+      icon: '🍦',
+      cost: 5,
+      at: new Date().toISOString(),
+      doneAt: null,
+    });
+    const c = (
+      await t.call('POST', '/contacts', {
+        cookie: admin,
+        body: { name: 'Kinderarzt', phone: '030 1234', kind: 'doctor', memberIds: [kid] },
+      })
+    ).json.id as string;
     await t.call('DELETE', `/members/${kid}`, { cookie: admin });
     expect(getDb().redemptions).toEqual([]);
     expect(getDb().contacts.find((k) => k.id === c)!.memberIds).toEqual([]);
@@ -69,9 +85,15 @@ describe('Wichtige Nummern', () => {
   it('alle sehen sie, nur Eltern ändern; ungültige Nummer abgelehnt', async () => {
     expect((await t.call('POST', '/contacts', { cookie: wall, body: { name: 'Schule', phone: '030 99' } })).status).toBe(403);
     expect((await t.call('POST', '/contacts', { cookie: admin, body: { name: 'Schule', phone: 'abc' } })).status).toBe(400);
-    const c = await t.call('POST', '/contacts', { cookie: admin, body: { name: 'Schule', phone: '030 99', kind: 'school', note: 'Sekretariat' } });
+    const c = await t.call('POST', '/contacts', {
+      cookie: admin,
+      body: { name: 'Schule', phone: '030 99', kind: 'school', note: 'Sekretariat' },
+    });
     expect(c.status).toBe(201);
-    expect((await t.call('PATCH', `/contacts/${c.json.id}`, { cookie: admin, body: { note: 'bis 13 Uhr' } })).json).toMatchObject({ name: 'Schule', note: 'bis 13 Uhr' });
+    expect((await t.call('PATCH', `/contacts/${c.json.id}`, { cookie: admin, body: { note: 'bis 13 Uhr' } })).json).toMatchObject({
+      name: 'Schule',
+      note: 'bis 13 Uhr',
+    });
     expect((await t.call('GET', '/contacts', { cookie: wall })).json).toHaveLength(1);
     expect((await t.call('DELETE', `/contacts/${c.json.id}`, { cookie: wall })).status).toBe(403);
     expect((await t.call('DELETE', `/contacts/${c.json.id}`, { cookie: admin })).status).toBe(200);

@@ -5,12 +5,18 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { git, setupUpdate } from './updateFixture.ts';
 
 let s: ReturnType<typeof setupUpdate>;
-beforeEach(() => { s = setupUpdate(); });
-const calls = () => (existsSync(join(s.root, 'npm-calls')) ? readFileSync(join(s.root, 'npm-calls'), 'utf8').split('\n').filter(Boolean) : []);
+beforeEach(() => {
+  s = setupUpdate();
+});
+const calls = () =>
+  existsSync(join(s.root, 'npm-calls')) ? readFileSync(join(s.root, 'npm-calls'), 'utf8').split('\n').filter(Boolean) : [];
 const ci = () => calls().filter((l) => l.startsWith('ci')).length;
 const builds = () => calls().filter((l) => l.startsWith('run build:ui')).length;
 const stand = () => readFileSync(join(s.work, 'node_modules', 'stand'), 'utf8').trim();
-const dist = (text: string) => { mkdirSync(join(s.work, 'dist'), { recursive: true }); writeFileSync(join(s.work, 'dist', 'index.html'), text); };
+const dist = (text: string) => {
+  mkdirSync(join(s.work, 'dist'), { recursive: true });
+  writeFileSync(join(s.work, 'dist', 'index.html'), text);
+};
 
 describe('npm run update: nur tun, was nötig ist', () => {
   it('nichts Neues und Kompass läuft mit diesem Stand ⇒ nichts installieren, bauen oder neu starten', () => {

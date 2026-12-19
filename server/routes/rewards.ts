@@ -56,11 +56,22 @@ export const rewardRoutes = new Hono<Env>()
     const reward = db.rewards.find((x) => x.id === c.req.param('id'));
     const { memberId } = c.req.valid('json');
     if (!reward || !memberId || !db.members.some((m) => m.id === memberId)) return notFound(c);
-    const r: Redemption = { id: `rd-${uid()}`, memberId, rewardId: reward.id, title: reward.title, icon: reward.icon, cost: reward.cost, at: nowIso(), doneAt: null };
+    const r: Redemption = {
+      id: `rd-${uid()}`,
+      memberId,
+      rewardId: reward.id,
+      title: reward.title,
+      icon: reward.icon,
+      cost: reward.cost,
+      at: nowIso(),
+      doneAt: null,
+    };
     if (!redeem(r, reward.cost)) return bad(c, 'Noch nicht genug Sterne');
     save('rewards');
     const kid = db.members.find((m) => m.id === memberId)?.name ?? 'Ein Kind';
-    void sendToParents(redeemMessage(r, kid)).catch((e) => console.warn(`Belohnung: Meldung an Eltern nicht verschickt: ${(e as Error).message}`));
+    void sendToParents(redeemMessage(r, kid)).catch((e) =>
+      console.warn(`Belohnung: Meldung an Eltern nicht verschickt: ${(e as Error).message}`),
+    );
     return c.json(r, 201);
   })
 

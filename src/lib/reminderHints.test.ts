@@ -3,10 +3,18 @@ import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import type { CalendarEvent } from '../../shared/types';
 import { HIDDEN_KEY, dueHints, hideHint, hintKey, leadText, loadHidden, remindersText, whenText } from './reminderHints';
 
-const ev = (over: Partial<LooseEvent>): CalendarEvent => asEvent({
-  id: 'a', title: 'Zahnarzt', start: new Date(2026, 11, 8, 14, 30).toISOString(), end: new Date(2026, 11, 8, 15, 30).toISOString(),
-  allDay: false, memberIds: [], origin: 'remote', calendarId: 'c', ...over,
-});
+const ev = (over: Partial<LooseEvent>): CalendarEvent =>
+  asEvent({
+    id: 'a',
+    title: 'Zahnarzt',
+    start: new Date(2026, 11, 8, 14, 30).toISOString(),
+    end: new Date(2026, 11, 8, 15, 30).toISOString(),
+    allDay: false,
+    memberIds: [],
+    origin: 'remote',
+    calendarId: 'c',
+    ...over,
+  });
 const at = (h: number, m = 0, day = 8) => new Date(2026, 11, day, h, m);
 
 describe('fällige Google-Erinnerungen', () => {
@@ -60,7 +68,15 @@ describe('Texte', () => {
 });
 
 describe('Wegtippen merken', () => {
-  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } }; };
+  const mem = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        m.set(k, v);
+      },
+    };
+  };
   it('bis zum Beginn, danach vergessen', () => {
     const s = mem();
     const e = ev({ reminders: [30] });

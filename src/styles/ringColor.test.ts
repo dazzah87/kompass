@@ -3,13 +3,18 @@
 // Rechnet die Formel aus theme.css nach (OKLCH → sRGB wie der Browser, ausserhalb von sRGB abgeschnitten).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+/** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
+const flat = (s: string) => s.replace(/\s+/g, ' ');
 import { PASTELS } from '../../shared/palette';
 
-const css = (f: string) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
+const css = (f: string) => flat(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
 const theme = css('theme.css');
 
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const toSrgb = (c: number) => { const x = Math.min(1, Math.max(0, c)); return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055; };
+const toSrgb = (c: number) => {
+  const x = Math.min(1, Math.max(0, c));
+  return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+};
 function oklch(hex: string): [number, number, number] {
   const [r, g, b] = [1, 3, 5].map((i) => toLin(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -21,17 +26,32 @@ function oklch(hex: string): [number, number, number] {
   return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
 }
 function hex(L: number, C: number, H: number): string {
-  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
-  return `#${rgb.map((x) => Math.round(toSrgb(x) * 255).toString(16).padStart(2, '0')).join('')}`;
+  const a = C * Math.cos((H * Math.PI) / 180),
+    b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+    s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return `#${rgb
+    .map((x) =>
+      Math.round(toSrgb(x) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 /** Formel einer Variablen aus theme.css: oklch(from var(--c …) <L> min(calc(c * k), cap) h) – L fest, „calc(l - d)“
  *  oder „min(calc(l - d), max)“ */
 function variant(name: '--cr' | '--crl' | '--cs') {
-  const m = new RegExp(`${name}: oklch\\(from var\\(--c[^)]*\\) (min\\(calc\\(l - ([\\d.]+)\\), ([\\d.]+)\\)|calc\\(l - ([\\d.]+)\\)|[\\d.]+) min\\(calc\\(c \\* ([\\d.]+)\\), ([\\d.]+)\\) h\\)`).exec(theme);
+  const m = new RegExp(
+    `${name}: oklch\\(from var\\(--c[^)]*\\) (min\\(calc\\(l - ([\\d.]+)\\), ([\\d.]+)\\)|calc\\(l - ([\\d.]+)\\)|[\\d.]+) min\\(calc\\(c \\* ([\\d.]+)\\), ([\\d.]+)\\) h\\)`,
+  ).exec(theme);
   expect(m, `${name}-Formel in theme.css nicht gefunden`).not.toBeNull();
   const [, lPart, dMin, lMax, d, k, cap] = m!;
   return (base: string) => {
@@ -40,7 +60,10 @@ function variant(name: '--cr' | '--crl' | '--cs') {
     return hex(l, Math.min(C * Number(k), Number(cap)), H);
   };
 }
-const lum = (h: string) => 0.2126 * toLin(parseInt(h.slice(1, 3), 16) / 255) + 0.7152 * toLin(parseInt(h.slice(3, 5), 16) / 255) + 0.0722 * toLin(parseInt(h.slice(5, 7), 16) / 255);
+const lum = (h: string) =>
+  0.2126 * toLin(parseInt(h.slice(1, 3), 16) / 255) +
+  0.7152 * toLin(parseInt(h.slice(3, 5), 16) / 255) +
+  0.0722 * toLin(parseInt(h.slice(5, 7), 16) / 255);
 const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 const paper = (t: string) => new RegExp(`\\[data-theme='${t}'\\][^}]*--app: (#[0-9a-f]{6})`).exec(theme)![1]!;
 
@@ -63,8 +86,13 @@ describe('Ringfarbe je Lieblingsfarbe', () => {
 
 it.each([
   ['layout.css', '.ring-btn.plain .face'], // Profilring Kopfzeile
-  ['components.css', '.check'], ['components.css', '.item.done .check'], ['components.css', '.avatar.on'], // Haken, „Für wen?“
-  ['components.css', '.card.all-done'], ['kidday.css', '.kid-card'], ['kidday.css', '.kid-card.done'], ['kidday.css', '.kid-rank .bar i'], // offene Karte: voller Ring
+  ['components.css', '.check'],
+  ['components.css', '.item.done .check'],
+  ['components.css', '.avatar.on'], // Haken, „Für wen?“
+  ['components.css', '.card.all-done'],
+  ['kidday.css', '.kid-card'],
+  ['kidday.css', '.kid-card.done'],
+  ['kidday.css', '.kid-rank .bar i'], // offene Karte: voller Ring
 ])('%s %s: Ring/Rahmen in --cr, nicht in der dunklen --cs', (file, sel) => {
   const src = css(file);
   const r = src.slice(src.indexOf(`${sel} {`), src.indexOf('}', src.indexOf(`${sel} {`)));

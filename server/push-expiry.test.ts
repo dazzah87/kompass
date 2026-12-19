@@ -14,7 +14,10 @@ const t = testApp();
 let admin = '';
 let parent = { cookie: '', user: { id: '', memberId: '' } };
 const sent: Buffer[] = [];
-setSender(async (_url, init) => { sent.push(Buffer.from(init.body as Uint8Array)); return { status: 201 }; });
+setSender(async (_url, init) => {
+  sent.push(Buffer.from(init.body as Uint8Array));
+  return { status: 201 };
+});
 
 beforeAll(async () => {
   admin = await t.setupAdmin();
@@ -22,7 +25,10 @@ beforeAll(async () => {
   for (const c of getDb().calendars) if (c.provider === 'demo') c.enabled = false;
 });
 
-const sessionOf = (userId: string) => getDb().sessions.filter((s) => s.userId === userId).at(-1)!;
+const sessionOf = (userId: string) =>
+  getDb()
+    .sessions.filter((s) => s.userId === userId)
+    .at(-1)!;
 
 describe('Anmeldung läuft ab', () => {
   it('7 Tage vorher um 18 Uhr: Nachricht ans Gerät selbst', async () => {
@@ -45,7 +51,8 @@ describe('Anmeldung läuft ab', () => {
   });
 
   it('abgelaufen ⇒ Hinweis am Zahnrad, bis das Gerät wieder angemeldet ist; Abmelden gibt keinen', async () => {
-    getDb().pushSubs = []; resetEnded();
+    getDb().pushSubs = [];
+    resetEnded();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const dev = phone();
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: dev.sub });
@@ -57,10 +64,14 @@ describe('Anmeldung läuft ab', () => {
     // wieder angemeldet (neues Abo, gleiches Gerät) ⇒ Hinweis weg
     s.expiresAt = keep;
     await t.call('POST', '/push/subscriptions', { cookie: parent.cookie, body: phone().sub });
-    expect(((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).some((p) => p.id.startsWith('push-ended:'))).toBe(false);
+    expect(
+      ((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).some((p) => p.id.startsWith('push-ended:')),
+    ).toBe(false);
     // Abmelden (Sitzung weg) ist gewollt ⇒ kein Hinweis
     getDb().sessions = getDb().sessions.filter((x) => x.id !== s.id);
-    expect(((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).some((p) => p.id.startsWith('push-ended:'))).toBe(false);
+    expect(
+      ((await t.call('GET', '/problems', { cookie: admin })).json as { id: string }[]).some((p) => p.id.startsWith('push-ended:')),
+    ).toBe(false);
     warn.mockRestore();
   });
 });

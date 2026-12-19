@@ -14,7 +14,14 @@ export const snapMinutes = (dy: number, hourPx: number, snap = SNAP_MIN) => {
 };
 
 /** Neue Zeiten: verschieben (Tage + Minuten) oder Dauer aendern (nur Ende, mind. eine Rasterstufe) */
-export function dragResult(start: Date, end: Date, mode: DragMode, dy: number, dayDelta: number, hourPx: number): { start: Date; end: Date } {
+export function dragResult(
+  start: Date,
+  end: Date,
+  mode: DragMode,
+  dy: number,
+  dayDelta: number,
+  hourPx: number,
+): { start: Date; end: Date } {
   const m = snapMinutes(dy, hourPx);
   if (mode === 'resize') {
     const e = addMinutes(end, m);

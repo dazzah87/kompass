@@ -10,10 +10,18 @@ let work = '';
 let publish: (flag?: string) => void;
 let update: (uid?: string, timeout?: number) => { code: number | null; out: string };
 
-beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
+beforeEach(() => {
+  ({ root, work, publish, update } = setupUpdate());
+});
 const stand = () => readFileSync(join(work, 'node_modules', 'stand'), 'utf8').trim();
-const ciCalls = () => readFileSync(join(root, 'npm-calls'), 'utf8').split('\n').filter((l) => l.startsWith('ci')).length;
-const lockTo = (pid: number | string) => { mkdirSync(join(work, '.update'), { recursive: true }); symlinkSync(String(pid), join(work, '.update', 'lock')); };
+const ciCalls = () =>
+  readFileSync(join(root, 'npm-calls'), 'utf8')
+    .split('\n')
+    .filter((l) => l.startsWith('ci')).length;
+const lockTo = (pid: number | string) => {
+  mkdirSync(join(work, '.update'), { recursive: true });
+  symlinkSync(String(pid), join(work, '.update', 'lock'));
+};
 // „fertig“ merkt sich den zuletzt fertig gebauten Stand (bleibt absichtlich)
 const left = () => (existsSync(join(work, '.update')) ? readdirSync(join(work, '.update')).filter((f) => f !== 'fertig') : []);
 
@@ -77,7 +85,9 @@ describe('npm run update: Pakete und Sperre', () => {
       expect(git(work, 'rev-parse', 'HEAD')).toBe(before);
       expect(stand()).toBe('alt');
       expect(readlinkSync(join(work, '.update', 'lock'))).toBe(String(other.pid)); // gehört dem anderen
-    } finally { other.kill(); }
+    } finally {
+      other.kill();
+    }
   });
 
   it('Sperre eines abgestürzten Updates (Prozess gibt es nicht mehr) ⇒ wird übernommen und am Ende entfernt', () => {
@@ -99,7 +109,9 @@ describe('npm run update: Pakete und Sperre', () => {
       expect(r.code).toBe(1);
       expect(r.out).toContain('Es läuft schon ein Update');
       expect(stand()).toBe('alt');
-    } finally { other.kill(); }
+    } finally {
+      other.kill();
+    }
   });
 
   it('Sperre ist eine kaputte Datei statt eines Verweises ⇒ wird trotzdem übernommen', () => {
@@ -120,13 +132,18 @@ describe('npm run update: Pakete und Sperre', () => {
     expect(left()).toEqual([]);
   });
 
-  it.skipIf(!existsSync('/proc/self/cmdline'))('Nummer der Sperre gehört nach einem Neustart einem fremden Prozess ⇒ trotzdem übernommen', () => {
-    const other = spawn('sleep', ['30']);
-    try {
-      lockTo(other.pid!);
-      const r = update();
-      expect(r.code, r.out).toBe(0);
-      expect(r.out).toContain('Sperre eines abgebrochenen Updates entfernt');
-    } finally { other.kill(); }
-  });
+  it.skipIf(!existsSync('/proc/self/cmdline'))(
+    'Nummer der Sperre gehört nach einem Neustart einem fremden Prozess ⇒ trotzdem übernommen',
+    () => {
+      const other = spawn('sleep', ['30']);
+      try {
+        lockTo(other.pid!);
+        const r = update();
+        expect(r.code, r.out).toBe(0);
+        expect(r.out).toContain('Sperre eines abgebrochenen Updates entfernt');
+      } finally {
+        other.kill();
+      }
+    },
+  );
 });

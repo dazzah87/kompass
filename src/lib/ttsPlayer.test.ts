@@ -7,10 +7,25 @@ afterEach(() => vi.useRealTimers());
 function setup({ online = true, status = true, playRejects = '' } = {}) {
   vi.useFakeTimers();
   let now = 0;
-  const el = { src: '', pause: vi.fn(), play: vi.fn(() => (playRejects ? Promise.reject(Object.assign(new Error('x'), { name: playRejects })) : Promise.resolve())), onplaying: null as (() => void) | null, onerror: null as (() => void) | null };
+  const el = {
+    src: '',
+    pause: vi.fn(),
+    play: vi.fn(() => (playRejects ? Promise.reject(Object.assign(new Error('x'), { name: playRejects })) : Promise.resolve())),
+    onplaying: null as (() => void) | null,
+    onerror: null as (() => void) | null,
+  };
   const deps = { make: vi.fn(() => el), online: () => online, now: () => now, status: vi.fn(async () => status) };
   const p = createPlayer(deps as never);
-  return { p, el, deps, fallback: vi.fn(), tick: (ms: number) => { now += ms; vi.advanceTimersByTime(ms); } };
+  return {
+    p,
+    el,
+    deps,
+    fallback: vi.fn(),
+    tick: (ms: number) => {
+      now += ms;
+      vi.advanceTimersByTime(ms);
+    },
+  };
 }
 
 describe('Ton vom Kompass-Server', () => {
@@ -46,11 +61,13 @@ describe('Ton vom Kompass-Server', () => {
   it('Safari verweigert das Abspielen ⇒ Gerätestimme; Abbruch durch neuen Satz ⇒ nicht', async () => {
     const denied = setup({ playRejects: 'NotAllowedError' });
     denied.p.play('Hallo', denied.fallback);
-    await Promise.resolve(); await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
     expect(denied.fallback).toHaveBeenCalledTimes(1);
     const aborted = setup({ playRejects: 'AbortError' });
     aborted.p.play('Hallo', aborted.fallback);
-    await Promise.resolve(); await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
     expect(aborted.fallback).not.toHaveBeenCalled();
   });
   it('neuer Satz oder Stopp: der alte löst keine Gerätestimme mehr aus', () => {

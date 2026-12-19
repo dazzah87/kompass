@@ -47,8 +47,20 @@ export function normalizeFeedUrl(raw: string): URL {
 }
 
 /** data = Rohbytes (z. B. Kartenbilder); body = dieselben Bytes als Text */
-export interface RawResponse { status: number; location?: string; etag?: string; body: string; data?: Buffer; type?: string }
-export interface RequestOptions { method?: string; headers?: Record<string, string>; body?: string; /** Gesamtdauer (Tests) */ deadlineMs?: number }
+export interface RawResponse {
+  status: number;
+  location?: string;
+  etag?: string;
+  body: string;
+  data?: Buffer;
+  type?: string;
+}
+export interface RequestOptions {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+  /** Gesamtdauer (Tests) */ deadlineMs?: number;
+}
 
 /**
  * Eine HTTP-Anfrage mit Zeit- und Groessenlimit; IP-Pruefung beim Verbinden (guardedLookup).
@@ -78,13 +90,23 @@ export function request(u: URL, opts: RequestOptions = {}): Promise<RawResponse>
         if (size > MAX_BYTES) req.destroy(new Error('Antwort ist zu groß'));
         else chunks.push(chunk);
       });
-      res.on('end', () => { clearTimeout(deadline); const data = Buffer.concat(chunks); resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] }); });
-      res.on('error', (e) => { clearTimeout(deadline); reject(e); });
+      res.on('end', () => {
+        clearTimeout(deadline);
+        const data = Buffer.concat(chunks);
+        resolve({ status, etag: res.headers.etag, body: data.toString('utf8'), data, type: res.headers['content-type'] });
+      });
+      res.on('error', (e) => {
+        clearTimeout(deadline);
+        reject(e);
+      });
     });
     const deadline = setTimeout(() => req.destroy(timeoutError()), opts.deadlineMs ?? DEADLINE_MS);
     deadline.unref();
     req.on('timeout', () => req.destroy(timeoutError()));
-    req.on('error', (e) => { clearTimeout(deadline); reject(e); });
+    req.on('error', (e) => {
+      clearTimeout(deadline);
+      reject(e);
+    });
     req.end(opts.body);
   });
 }
@@ -93,9 +115,13 @@ export async function fetchIcs(raw: string): Promise<string> {
   let u = normalizeFeedUrl(raw);
   for (let hop = 0; hop < 4; hop++) {
     const res = await request(u);
-    if (res.location) { u = normalizeFeedUrl(new URL(res.location, u).toString()); continue; }
+    if (res.location) {
+      u = normalizeFeedUrl(new URL(res.location, u).toString());
+      continue;
+    }
     // status: Grund für den Hinweis (server/errorKind.ts), ohne ihn aus dem Text zu lesen
-    if (res.status < 200 || res.status >= 300) throw Object.assign(new Error(`Kalender-Server antwortet mit HTTP ${res.status}`), { status: res.status });
+    if (res.status < 200 || res.status >= 300)
+      throw Object.assign(new Error(`Kalender-Server antwortet mit HTTP ${res.status}`), { status: res.status });
     if (!res.body.includes('BEGIN:VCALENDAR')) throw new Error('Das ist kein gültiger iCal-Feed');
     return res.body;
   }

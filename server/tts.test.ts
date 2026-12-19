@@ -11,22 +11,37 @@ import { PIPER_VOICE, piperEngine, type Engine } from './ttsEngines.ts';
 /** Nachgestelltes Piper: schreibt Kopf + gelesenen Text als „WAV“ nach -f; zählt Aufrufe in calls */
 function fakePiper(body = 'printf "RIFF%080d" 0 > "$out"; cat >> "$out"') {
   const dir = mkdtempSync(join(tmpdir(), 'kompass-piper-'));
-  mkdirSync(join(dir, 'piper')); mkdirSync(join(dir, 'voices'));
+  mkdirSync(join(dir, 'piper'));
+  mkdirSync(join(dir, 'voices'));
   writeFileSync(join(dir, 'voices', `${PIPER_VOICE}.onnx`), 'x');
   const bin = join(dir, 'piper', 'piper');
-  writeFileSync(bin, `#!/usr/bin/env bash\necho "$*" >> "${dir}/calls"\nwhile [ $# -gt 0 ]; do [ "$1" = -f ] && out="$2"; shift; done\n${body}\n`);
+  writeFileSync(
+    bin,
+    `#!/usr/bin/env bash\necho "$*" >> "${dir}/calls"\nwhile [ $# -gt 0 ]; do [ "$1" = -f ] && out="$2"; shift; done\n${body}\n`,
+  );
   chmodSync(bin, 0o755);
-  const calls = () => { try { return readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').length; } catch { return 0; } };
+  const calls = () => {
+    try {
+      return readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').length;
+    } catch {
+      return 0;
+    }
+  };
   return { dir, calls, cache: join(dir, 'cache'), engine: (timeoutMs?: number) => piperEngine(dir, timeoutMs) };
 }
 /** Nachgestellte zweite Stimme (Reihenfolge prüfen): ok ⇒ „MP3“, sonst Fehler */
 function fakeEngine(id = 'zweite') {
   const s = { ok: true, calls: 0 };
-  const engine: Engine = { id, ext: 'mp3', ready: () => true, make: async (text, out) => {
-    s.calls++;
-    if (!s.ok) throw new Error('Verbindung abgelehnt');
-    writeFileSync(out, `ID3${'0'.repeat(80)}${text}`);
-  } };
+  const engine: Engine = {
+    id,
+    ext: 'mp3',
+    ready: () => true,
+    make: async (text, out) => {
+      s.calls++;
+      if (!s.ok) throw new Error('Verbindung abgelehnt');
+      writeFileSync(out, `ID3${'0'.repeat(80)}${text}`);
+    },
+  };
   return { s, engine };
 }
 
@@ -54,7 +69,9 @@ describe('Vorlesen vom Server (server/tts.ts)', () => {
     expect(p.calls()).toBe(2);
   });
   it('gleichzeitige gleiche Anfragen ⇒ ein Lauf; nie zwei Piper zugleich', async () => {
-    const p = fakePiper('[ -e "$(dirname "$out")/busy" ] && exit 9; touch "$(dirname "$out")/busy"; sleep 0.1; printf "RIFF%080d" 0 > "$out"; rm "$(dirname "$out")/busy"');
+    const p = fakePiper(
+      '[ -e "$(dirname "$out")/busy" ] && exit 9; touch "$(dirname "$out")/busy"; sleep 0.1; printf "RIFF%080d" 0 > "$out"; rm "$(dirname "$out")/busy"',
+    );
     const tts = createTts({ cacheDir: p.cache, engines: () => [p.engine()] });
     await Promise.all([tts.audio('Eins'), tts.audio('Eins'), tts.audio('Zwei')]);
     expect(p.calls()).toBe(2);
@@ -64,22 +81,32 @@ describe('Vorlesen vom Server (server/tts.ts)', () => {
     expect(none.available()).toBe(false);
     await expect(none.audio('Hallo')).rejects.toMatchObject({ kind: 'off' });
     const p = fakePiper('echo kaputt >&2; exit 3');
-    const e = fakeEngine('erste'); e.s.ok = false;
+    const e = fakeEngine('erste');
+    e.s.ok = false;
     const tts = createTts({ cacheDir: p.cache, engines: () => [e.engine, p.engine()] });
     await expect(tts.audio('  ')).rejects.toMatchObject({ kind: 'bad' });
     await expect(tts.audio('x'.repeat(MAX_TEXT + 1))).rejects.toMatchObject({ kind: 'bad' });
-    await expect(tts.audio('Hallo')).rejects.toMatchObject({ kind: 'failed', message: expect.stringMatching(/erste: Verbindung abgelehnt · piper: .*kaputt/) });
+    await expect(tts.audio('Hallo')).rejects.toMatchObject({
+      kind: 'failed',
+      message: expect.stringMatching(/erste: Verbindung abgelehnt · piper: .*kaputt/),
+    });
     const empty = fakePiper('exit 0');
-    await expect(createTts({ cacheDir: empty.cache, engines: () => [empty.engine()] }).audio('Hallo')).rejects.toMatchObject({ message: expect.stringContaining('kein Ton') });
+    await expect(createTts({ cacheDir: empty.cache, engines: () => [empty.engine()] }).audio('Hallo')).rejects.toMatchObject({
+      message: expect.stringContaining('kein Ton'),
+    });
     const slow = fakePiper('sleep 5');
-    await expect(createTts({ cacheDir: slow.cache, engines: () => [slow.engine(100)] }).audio('Hallo')).rejects.toMatchObject({ kind: 'failed' });
+    await expect(createTts({ cacheDir: slow.cache, engines: () => [slow.engine(100)] }).audio('Hallo')).rejects.toMatchObject({
+      kind: 'failed',
+    });
     expect(readdirSync(slow.cache)).toEqual([]);
   });
   it('Piper fehlt als Programm ⇒ Fehler statt Absturz', async () => {
     const p = fakePiper();
     writeFileSync(join(p.dir, 'piper', 'piper'), 'kein Programm');
     chmodSync(join(p.dir, 'piper', 'piper'), 0o644);
-    await expect(createTts({ cacheDir: p.cache, engines: () => [p.engine()] }).audio('Hallo')).rejects.toMatchObject({ message: expect.stringContaining('startet nicht') });
+    await expect(createTts({ cacheDir: p.cache, engines: () => [p.engine()] }).audio('Hallo')).rejects.toMatchObject({
+      message: expect.stringContaining('startet nicht'),
+    });
   });
   it('zu viele Wartende ⇒ „beschäftigt“', async () => {
     const p = fakePiper('sleep 0.2; printf "RIFF%080d" 0 > "$out"');
@@ -110,7 +137,11 @@ describe('Vorlesen vom Server (server/tts.ts)', () => {
 
 describe('GET /api/tts', () => {
   let t: ReturnType<typeof testApp>;
-  beforeEach(() => { t = testApp(); setTts(null); resetTtsLimit(); });
+  beforeEach(() => {
+    t = testApp();
+    setTts(null);
+    resetTtsLimit();
+  });
 
   it('nur angemeldet; im Betrieb ohne Piper ⇒ 503 und Status „nicht da“', async () => {
     expect((await t.call('GET', '/tts/status')).status).toBe(401);

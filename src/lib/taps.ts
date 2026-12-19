@@ -18,6 +18,8 @@ export function tapGuard(now: () => number = Date.now): TapGuard {
       until.set(key, t + ms);
       return true;
     },
-    release(key) { until.delete(key); },
+    release(key) {
+      until.delete(key);
+    },
   };
 }

@@ -11,9 +11,10 @@ export const RECHECK_MS = 5 * 60_000;
 type El = Pick<HTMLAudioElement, 'src' | 'play' | 'pause'> & { onplaying: (() => void) | null; onerror: (() => void) | null };
 type Deps = { make: () => El; online: () => boolean; now: () => number; status: () => Promise<boolean> };
 
-const realStatus = () => fetch('/api/tts/status', { credentials: 'same-origin' })
-  .then((r) => (r.ok ? r.json() as Promise<{ available?: unknown }> : { available: false }))
-  .then((j) => j.available === true);
+const realStatus = () =>
+  fetch('/api/tts/status', { credentials: 'same-origin' })
+    .then((r) => (r.ok ? (r.json() as Promise<{ available?: unknown }>) : { available: false }))
+    .then((j) => j.available === true);
 const browser = (): Deps => ({
   make: () => new Audio() as unknown as El,
   online: () => typeof navigator === 'undefined' || navigator.onLine !== false,
@@ -29,15 +30,24 @@ export function createPlayer(deps: Deps = browser()) {
   let run = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const check = () => deps.status().then((ok) => {
-    state = ok ? 'yes' : 'no';
-    if (!ok) noUntil = deps.now() + RECHECK_MS;
-  }, () => { /* nicht erreichbar: weiter probieren, beim Abspielen zeigt sich's */ });
+  const check = () =>
+    deps.status().then(
+      (ok) => {
+        state = ok ? 'yes' : 'no';
+        if (!ok) noUntil = deps.now() + RECHECK_MS;
+      },
+      () => {
+        /* nicht erreichbar: weiter probieren, beim Abspielen zeigt sich's */
+      },
+    );
 
   /** Stimme vom Server nehmen? (offline oder kürzlich gescheitert ⇒ nein; nach der Pause neu nachfragen) */
   const usable = () => {
     if (!deps.online()) return false;
-    if (state === 'no' && deps.now() >= noUntil) { state = 'unknown'; void check(); }
+    if (state === 'no' && deps.now() >= noUntil) {
+      state = 'unknown';
+      void check();
+    }
     return state !== 'no';
   };
 
@@ -58,15 +68,24 @@ export function createPlayer(deps: Deps = browser()) {
       settled = true;
       clearTimeout(timer);
       a.pause();
-      state = 'no'; noUntil = deps.now() + RECHECK_MS;
+      state = 'no';
+      noUntil = deps.now() + RECHECK_MS;
       fallback();
     };
-    a.onplaying = () => { if (id === run) { settled = true; state = 'yes'; clearTimeout(timer); } };
+    a.onplaying = () => {
+      if (id === run) {
+        settled = true;
+        state = 'yes';
+        clearTimeout(timer);
+      }
+    };
     a.onerror = fail;
     timer = setTimeout(fail, WAIT_MS);
     a.src = `/api/tts?text=${encodeURIComponent(text)}`;
     // Abbruch durch den nächsten Satz (AbortError) ist kein Fehler
-    a.play()?.catch((e: unknown) => { if ((e as { name?: string })?.name !== 'AbortError') fail(); });
+    a.play()?.catch((e: unknown) => {
+      if ((e as { name?: string })?.name !== 'AbortError') fail();
+    });
   };
 
   return { check, usable, play, stop };

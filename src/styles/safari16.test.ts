@@ -4,7 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const dir = new URL('./', import.meta.url);
-const sheets = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => ({ f, css: readFileSync(new URL(f, dir), 'utf8') }));
+const sheets = readdirSync(dir)
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => ({ f, css: readFileSync(new URL(f, dir), 'utf8') }));
 /** Sicher ausrichten („safe center“) kann Safari erst ab 17.6 – stattdessen margin: auto am Kind */
 const SAFE_ALIGN = /(?:place|align|justify)-(?:items|content|self)\s*:[^;}]*\bsafe\b/;
 

@@ -7,8 +7,14 @@ import { getDb } from './store.ts';
 
 export function birthdayEvents(from: Date, to: Date): CalendarEvent[] {
   return birthdaysBetween(getDb().members, today(from), today(to)).map(({ member, date, age }) => ({
-    id: `bday-${member.id}-${date.slice(0, 4)}`, title: `🎂 ${member.name} wird ${age}`,
-    start: date, end: addDay(date, 1), allDay: true,
-    memberIds: [member.id], origin: 'birthday', calendarId: null, calendarName: 'Geburtstage',
+    id: `bday-${member.id}-${date.slice(0, 4)}`,
+    title: `🎂 ${member.name} wird ${age}`,
+    start: date,
+    end: addDay(date, 1),
+    allDay: true,
+    memberIds: [member.id],
+    origin: 'birthday',
+    calendarId: null,
+    calendarName: 'Geburtstage',
   }));
 }

@@ -15,12 +15,20 @@ import { today } from './config.ts';
 const PW = 'richtig-langes-passwort';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), `pk-${p}-`));
 let target = '';
-beforeEach(() => { target = tmp('icloud'); process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = PW; });
-afterEach(() => { delete process.env.BACKUP_DIR; delete process.env.BACKUP_PASSWORD; });
+beforeEach(() => {
+  target = tmp('icloud');
+  process.env.BACKUP_DIR = target;
+  process.env.BACKUP_PASSWORD = PW;
+});
+afterEach(() => {
+  delete process.env.BACKUP_DIR;
+  delete process.env.BACKUP_PASSWORD;
+});
 
 /** So hat Kompass bis 0.2 verschlüsselt: KOMPASS1, feste Werte N=2^15 */
 function encryptV1(plain: Buffer, password: string) {
-  const salt = randomBytes(16), iv = randomBytes(12);
+  const salt = randomBytes(16),
+    iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', scryptSync(password, salt, 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }), iv);
   const body = Buffer.concat([c.update(plain), c.final()]);
   return Buffer.concat([Buffer.from('KOMPASS1'), salt, iv, c.getAuthTag(), body]);
@@ -39,26 +47,33 @@ describe('Verschlüsselung', () => {
   it('Kopf geschützt: geänderte Werte ⇒ abgelehnt; unsinnig große Werte gar nicht erst berechnet', async () => {
     const blob = await encrypt(Buffer.from('x'), PW, { N: 2 ** 12, r: 8, p: 1 });
     expect(decrypt(blob, PW).toString()).toBe('x');
-    const p2 = Buffer.from(blob); p2[10] = 2; // p=2: anderer Schlüssel, und der Kopf ist im Prüfwert
+    const p2 = Buffer.from(blob);
+    p2[10] = 2; // p=2: anderer Schlüssel, und der Kopf ist im Prüfwert
     expect(() => decrypt(p2, PW)).toThrow('beschädigte Datei');
-    const huge = Buffer.from(blob); huge[8] = 30;
+    const huge = Buffer.from(blob);
+    huge[8] = 30;
     expect(() => decrypt(huge, PW)).toThrow('Unbekannte Schlüssel-Einstellungen');
   });
-
 
   it('hin und zurück; falsches Passwort und fremde Dateien klar abgelehnt', async () => {
     const blob = await encrypt(Buffer.from('{"familie":"Nutzer 1"}'), PW);
     expect(blob.includes(Buffer.from('Nutzer 1'))).toBe(false);
     expect(decrypt(blob, PW).toString()).toBe('{"familie":"Nutzer 1"}');
     expect(() => decrypt(blob, 'falsches-passwort-123')).toThrow('Falsches Passwort');
-    const broken = Buffer.from(blob); broken.writeUInt8(broken.readUInt8(broken.length - 1) ^ 1, broken.length - 1);
+    const broken = Buffer.from(blob);
+    broken.writeUInt8(broken.readUInt8(broken.length - 1) ^ 1, broken.length - 1);
     expect(() => decrypt(broken, PW)).toThrow('beschädigte Datei');
     expect(() => decrypt(Buffer.from('{"x":1}'), PW)).toThrow('keine verschlüsselte Kompass-Sicherung');
   });
 });
 
 describe('tägliche Sicherung am zweiten Ort', () => {
-  const db = () => { const d = tmp('data'); const f = join(d, 'db.json'); writeFileSync(f, JSON.stringify(seed())); return f; };
+  const db = () => {
+    const d = tmp('data');
+    const f = join(d, 'db.json');
+    writeFileSync(f, JSON.stringify(seed()));
+    return f;
+  };
   it('je Tag eine Datei, höchstens stündlich aufgefrischt, verschlüsselt; die letzten 30 bleiben', async () => {
     const f = db();
     const first = (await offsiteBackup(f))!;
@@ -74,7 +89,9 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     try {
       utimesSync(first, hoursAgo, hoursAgo);
       await offsiteBackup(f);
-    } finally { process.umask(mask); }
+    } finally {
+      process.umask(mask);
+    }
     expect(statSync(file).mode & 0o777).toBe(0o640);
     for (let d = 1; d <= 40; d++) await offsiteBackup(f, new Date(2027, 0, d, 12));
     expect(readdirSync(target)).toHaveLength(KEEP_OFFSITE);
@@ -97,7 +114,8 @@ describe('tägliche Sicherung am zweiten Ort', () => {
     expect(await offsiteBackup(f)).toBeNull();
     expect(offsiteStatus().lastError).toMatch(/Ordner für die Sicherung fehlt/);
     expect(existsSync(join(target, 'gibts-nicht'))).toBe(false); // nicht stillschweigend angelegt
-    process.env.BACKUP_DIR = target; process.env.BACKUP_PASSWORD = 'kurz';
+    process.env.BACKUP_DIR = target;
+    process.env.BACKUP_PASSWORD = 'kurz';
     await offsiteBackup(f);
     expect(offsiteStatus().lastError).toMatch(/mind|kürzer als 12/);
     const p = backupProblem(offsiteStatus());
@@ -157,9 +175,12 @@ describe('Hinweis', () => {
 });
 
 describe('Nachholen', () => {
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it('Änderung kurz nach der letzten Kopie landet nach Ablauf der Stunde am zweiten Ort', async () => {
-    await offsiteSettled(); cancelRefresh(); // nichts aus vorigen Tests
+    await offsiteSettled();
+    cancelRefresh(); // nichts aus vorigen Tests
     const f = join(tmp('daten'), 'db.json');
     writeFileSync(f, '{"stand":1}');
     const file = (await offsiteBackup(f))!;
@@ -179,9 +200,17 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
     const home = tmp('alt');
     initStore(home);
     getDb().members.push({ id: 'm-x', name: 'Nutzer 7', emoji: '🙂', color: '#a3c4f3' } as never);
-    getDb().events.push({ id: 'e-x', title: 'Zahnarzt', start: '2026-12-07T10:00:00.000Z', end: '2026-12-07T11:00:00.000Z', allDay: false, memberIds: ['m-x'] } as never);
+    getDb().events.push({
+      id: 'e-x',
+      title: 'Zahnarzt',
+      start: '2026-12-07T10:00:00.000Z',
+      end: '2026-12-07T11:00:00.000Z',
+      allDay: false,
+      memberIds: ['m-x'],
+    } as never);
     const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]); // JPEG-Anfang
-    mkdirSync(join(home, 'photos')); writeFileSync(join(home, 'photos', 'm-x.jpg'), photo);
+    mkdirSync(join(home, 'photos'));
+    writeFileSync(join(home, 'photos', 'm-x.jpg'), photo);
     await offsiteSettled(); // Sicherung beim Start abwarten
     for (const f of readdirSync(target)) rmSync(join(target, f)); // wie „über eine Stunde später“
     flush(); // speichert ⇒ zweite Sicherung mit aktuellem Stand (im Hintergrund)
@@ -200,11 +229,17 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
   });
   it('Sicherung mit Fotos: bisherige Fotos werden beiseitegelegt, kein altes Foto bleibt daneben liegen', async () => {
     const dir = tmp('daten');
-    initStore(dir); flush();
+    initStore(dir);
+    flush();
     mkdirSync(join(dir, 'photos'));
     writeFileSync(join(dir, 'photos', 'm-x.png'), 'altes-png');
     const backup = join(tmp('quelle'), 'kompass-2026-12-05.json.enc');
-    const bundle = JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: JSON.stringify(seed()), photos: { 'm-x.jpg': Buffer.from('neues-jpg').toString('base64') } });
+    const bundle = JSON.stringify({
+      kind: 'kompass-sicherung',
+      version: 1,
+      db: JSON.stringify(seed()),
+      photos: { 'm-x.jpg': Buffer.from('neues-jpg').toString('base64') },
+    });
     writeFileSync(backup, await encrypt(Buffer.from(bundle), PW));
     const r = restoreBackup(backup, dir, PW);
     expect(readdirSync(join(dir, 'photos'))).toEqual(['m-x.jpg']);
@@ -212,7 +247,8 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
   });
   it('alter Datenstand wird beim Laden angehoben; bisheriger Stand wird vorher beiseitegelegt', async () => {
     const dir = tmp('daten');
-    initStore(dir); flush();
+    initStore(dir);
+    flush();
     const old = join(tmp('quelle'), 'db-2026-01-01.json');
     writeFileSync(old, JSON.stringify({ ...seed(), version: 12 }));
     const r = restoreBackup(old, dir);
@@ -220,16 +256,19 @@ describe('Rückspiel-Test: Sicherung lässt sich wirklich zurückspielen', () =>
     expect(existsSync(r.savedCurrentAs!)).toBe(true);
   });
   it('falsches Passwort oder fremde Datei ⇒ nichts überschrieben', async () => {
-    const dir = tmp('daten'); mkdirSync(dir, { recursive: true });
+    const dir = tmp('daten');
+    mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'db.json'), '{"bleibt":true}');
     writeFileSync(join(target, 'kompass-2026-12-04.json.enc'), await encrypt(Buffer.from(JSON.stringify(seed())), PW));
     expect(() => restoreBackup(join(target, 'kompass-2026-12-04.json.enc'), dir, 'falsch-falsch-falsch')).toThrow('Falsches Passwort');
-    const junk = join(target, 'quatsch.json'); writeFileSync(junk, '{"x":1}');
+    const junk = join(target, 'quatsch.json');
+    writeFileSync(junk, '{"x":1}');
     expect(() => restoreBackup(junk, dir)).toThrow('keine gültige Kompass-Datei');
     expect(readFileSync(join(dir, 'db.json'), 'utf8')).toBe('{"bleibt":true}');
   });
   it('Sicherung aus einer neueren Kompass-Version ⇒ abgelehnt, nichts überschrieben', () => {
-    const dir = tmp('daten'); mkdirSync(dir, { recursive: true });
+    const dir = tmp('daten');
+    mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'db.json'), '{"bleibt":true}');
     const newer = join(tmp('quelle'), 'db-2027-01-01.json');
     writeFileSync(newer, JSON.stringify({ ...seed(), version: DB_VERSION + 1 }));

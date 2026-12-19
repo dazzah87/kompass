@@ -16,8 +16,11 @@ export function EveningDim() {
   // Grautext abends dunkler (theme.css [data-evening]), damit er unter dem Schleier lesbar bleibt
   useEffect(() => {
     const root = document.documentElement;
-    if (on) root.dataset.evening = ''; else delete root.dataset.evening;
-    return () => { delete root.dataset.evening; };
+    if (on) root.dataset.evening = '';
+    else delete root.dataset.evening;
+    return () => {
+      delete root.dataset.evening;
+    };
   }, [on]);
   if (!on) return null;
   return overlay(<div className="evening-dim" aria-hidden="true" data-testid="evening" />);

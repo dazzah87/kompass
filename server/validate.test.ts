@@ -2,10 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { f, pick } from './validate.ts';
 
 describe('zentrale Eingabeprüfung', () => {
-  const shape = { title: f.string(), done: f.boolean(), list: f.oneOf(['todo', 'chores']), memberId: f.ref(), n: f.number(), tags: f.strings(), on: f.flags() };
+  const shape = {
+    title: f.string(),
+    done: f.boolean(),
+    list: f.oneOf(['todo', 'chores']),
+    memberId: f.ref(),
+    n: f.number(),
+    tags: f.strings(),
+    on: f.flags(),
+  };
   it('nimmt nur beschriebene Felder im richtigen Typ', () => {
-    expect(pick(shape, { title: 'A', done: true, list: 'todo', memberId: null, n: 3, tags: ['x', 1], on: { a: true, b: 'ja' }, extra: 'weg' }))
-      .toEqual({ title: 'A', done: true, list: 'todo', memberId: null, n: 3, tags: ['x'], on: { a: true } });
+    expect(
+      pick(shape, { title: 'A', done: true, list: 'todo', memberId: null, n: 3, tags: ['x', 1], on: { a: true, b: 'ja' }, extra: 'weg' }),
+    ).toEqual({ title: 'A', done: true, list: 'todo', memberId: null, n: 3, tags: ['x'], on: { a: true } });
   });
   it('falscher Typ ⇒ wie nicht angegeben', () => {
     expect(pick(shape, { title: 5, done: 'ja', list: 'nope', memberId: 7, n: Number.NaN, tags: 'x', on: [] })).toEqual({});

@@ -3,7 +3,12 @@ import type { Db } from './schema.ts';
 
 /** Kraeftige Farben aus v1/v2 auf die neuen Pastelltoene abbilden */
 const LEGACY_COLORS: Record<string, string> = {
-  '#6f7ff0': '#b8d8f8', '#4c8dff': '#b8d8f8', '#ee7b7b': '#f8c4c1', '#ff5d6c': '#f8c4c1', '#f2b53a': '#fce7b2', '#ffc233': '#fce7b2',
+  '#6f7ff0': '#b8d8f8',
+  '#4c8dff': '#b8d8f8',
+  '#ee7b7b': '#f8c4c1',
+  '#ff5d6c': '#f8c4c1',
+  '#f2b53a': '#fce7b2',
+  '#ffc233': '#fce7b2',
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- alte Schemata haben andere Felder
@@ -23,33 +28,62 @@ export const LEGACY_STEPS: Record<number, (db: Db, raw: Old) => void> = {
     db.users = (db.users ?? []).map((u) => ({ ...u, onboardedAt: u.onboardedAt ?? u.lastLoginAt ?? null }));
   },
   // Mehrere Personen pro Termin + Serien
-  3: (db) => { db.events = (db.events ?? []).map(({ memberId, ...e }: Old) => ({ ...e, memberIds: memberId ? [memberId] : [], repeat: 'none', repeatUntil: null, skip: [] })); },
-  4: (db) => { db.accounts = []; },
-  5: (db) => { db.timetables = []; db.holidayCache = null; },
+  3: (db) => {
+    db.events = (db.events ?? []).map(({ memberId, ...e }: Old) => ({
+      ...e,
+      memberIds: memberId ? [memberId] : [],
+      repeat: 'none',
+      repeatUntil: null,
+      skip: [],
+    }));
+  },
+  4: (db) => {
+    db.accounts = [];
+  },
+  5: (db) => {
+    db.timetables = [];
+    db.holidayCache = null;
+  },
   // Schulferien fuer mehrere Laender: Zwischenspeicher hat neuen Aufbau -> neu laden
-  6: (db) => { db.holidayCache = null; },
+  6: (db) => {
+    db.holidayCache = null;
+  },
   // Feiertage/Schulferien nur abrufen, was eingeschaltet ist: Zwischenspeicher neu aufbauen
-  7: (db) => { db.holidayCache = null; },
+  7: (db) => {
+    db.holidayCache = null;
+  },
   // Serien koennen in den Schulferien pausieren (Feld optional), Aufgaben auch monatlich – nichts zu aendern,
   // die Version schuetzt nur davor, mit einer aelteren Kompass-Version zu starten.
   8: () => undefined,
   // Stundenplan „gilt ab“ (mehrere Plaene pro Person); vorhandene gelten ohne Startdatum. Personen: optional Geburtsdatum.
-  9: (db) => { for (const t of db.timetables) (t as { validFrom?: string | null }).validFrom ??= null; },
+  9: (db) => {
+    for (const t of db.timetables) (t as { validFrom?: string | null }).validFrom ??= null;
+  },
   // Erinnerungen per Push: Geraete-Abos, Schluessel, Einstellungen je Login
-  10: (db) => { db.vapid = null; db.pushSubs = []; db.remindersCheckedAt = null; },
+  10: (db) => {
+    db.vapid = null;
+    db.pushSubs = [];
+    db.remindersCheckedAt = null;
+  },
   // Erinnerungen an die Anmeldung des Geraets koppeln: juengste Sitzung des Logins, sonst Geraet entfernen
   11: (db) => {
     db.pushSubs = (db.pushSubs ?? []).flatMap((p) => {
-      const s = (db.sessions ?? []).filter((x) => x.userId === p.userId && x.kind === 'session').sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))[0];
+      const s = (db.sessions ?? [])
+        .filter((x) => x.userId === p.userId && x.kind === 'session')
+        .sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))[0];
       return s ? [{ ...p, sessionId: s.id }] : [];
     });
   },
   // Aufgaben mit Uhrzeit-Erinnerung; Wochenvorschau je Login (Standard: an – ergaenzt normalizeReminders unten)
-  12: (db) => { db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null })); },
+  12: (db) => {
+    db.todos = (db.todos ?? []).map((t) => ({ ...t, remind: null }));
+  },
   // Ruhemodus-Zeiten (settings.display.quiet) – ergaenzt normalizeSettings unten mit 22–6 Uhr
   13: () => undefined,
   // „Mein Tag“: Sterne zaehlen ab jetzt
-  14: (db) => { db.todoLog = []; },
+  14: (db) => {
+    db.todoLog = [];
+  },
   // Uhrzeit der Wochenvorschau je Login (Standard 18:00 – ergaenzt normalizeReminders unten)
   15: () => undefined,
   // Aufgaben: Spalte „Alle“ und „Mein Tag“ abschaltbar (settings.todos – ergaenzt normalizeSettings unten, Standard an)
@@ -60,9 +94,13 @@ export const LEGACY_STEPS: Record<number, (db: Db, raw: Old) => void> = {
     for (const l of db.todoLog ?? []) db.starTotals[l.memberId] = (db.starTotals[l.memberId] ?? 0) + 1;
   },
   // Karte im Termin: Zwischenspeicher fuer nachgeschlagene Orte; Schalter settings.calendar.map (normalizeSettings; seit v21 Standard aus)
-  18: (db) => { db.geoCache = {}; },
+  18: (db) => {
+    db.geoCache = {};
+  },
   // Stufen: gefeierte Beförderung fuer die ganze Familie merken (vorher je Geraet)
-  19: (db) => { db.rankSeen = {}; },
+  19: (db) => {
+    db.rankSeen = {};
+  },
   // Kurzbefehl-Schlüssel liefen nie ab ⇒ jetzt ein Jahr ab heute (verlängert sich bei Benutzung).
   // Wetter-Schalter settings.features.weather: neu eingerichtet aus; bestehende Installationen zeigten das Wetter
   // schon immer ⇒ dort bleibt es an (der Nutzer kann es unter Allgemein ausschalten).
@@ -70,6 +108,9 @@ export const LEGACY_STEPS: Record<number, (db: Db, raw: Old) => void> = {
     const until = new Date(Date.now() + 365 * 86400_000).toISOString();
     for (const s of db.sessions ?? []) if (!s.expiresAt) s.expiresAt = until;
     const st = db.settings as unknown as { features?: { weather?: boolean } } | undefined;
-    if (st) { st.features ??= {}; st.features.weather ??= true; }
+    if (st) {
+      st.features ??= {};
+      st.features.weather ??= true;
+    }
   },
 };

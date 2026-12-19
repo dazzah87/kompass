@@ -9,7 +9,10 @@ import { testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
-beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); });
+beforeEach(async () => {
+  t = testApp();
+  admin = await t.setupAdmin();
+});
 const get = (path: string) => t.call('GET', path, { cookie: admin });
 const send = (method: string, path: string, body?: unknown) => t.call(method, path, { cookie: admin, body });
 
@@ -35,8 +38,14 @@ describe('Personen', () => {
     const own = (await send('POST', '/calendars', { provider: 'google', url: 'https://calendar.google.com/a.ics', memberId: 'm-1' })).json;
     // „Für wen?“: Wahl an einem Termin ihres Kalenders und eine bei einem fremden Termin mit ihr
     const end = '2099-01-01T00:00:00Z';
-    getDb().eventPeople = { [`${own.id}:x`]: { memberIds: ['m-1'], end }, 'fremd:y': { memberIds: ['m-1', 'm-2'], end }, 'fremd:z': { memberIds: ['m-1'], end } };
-    const ev = (await send('POST', '/events', { title: 'Arzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberIds: ['m-1', 'm-2'] })).json;
+    getDb().eventPeople = {
+      [`${own.id}:x`]: { memberIds: ['m-1'], end },
+      'fremd:y': { memberIds: ['m-1', 'm-2'], end },
+      'fremd:z': { memberIds: ['m-1'], end },
+    };
+    const ev = (
+      await send('POST', '/events', { title: 'Arzt', allDay: true, start: '2026-12-10', end: '2026-12-11', memberIds: ['m-1', 'm-2'] })
+    ).json;
     const todo = (await send('POST', '/todos', { title: 'Müll', list: 'chores', memberId: 'm-1' })).json;
     await send('DELETE', '/members/m-1');
     const db = getDb();
@@ -51,12 +60,17 @@ describe('Personen', () => {
 
 describe('Kalender-Konten', () => {
   it('erkennt iCloud am Link, auch wenn "Anderer" gewählt wurde', async () => {
-    const r = await send('POST', '/calendars', { provider: 'ics', url: 'webcal://p42-caldav.icloud.com/published/2/abc', account: 'nutzer@icloud.com' });
+    const r = await send('POST', '/calendars', {
+      provider: 'ics',
+      url: 'webcal://p42-caldav.icloud.com/published/2/abc',
+      account: 'nutzer@icloud.com',
+    });
     expect(r.json).toMatchObject({ provider: 'icloud', name: 'nutzer@icloud.com' });
   });
 
   it('umhängen, abschalten, löschen; Limit gilt auch beim Umhängen', async () => {
-    const add = (memberId: string) => send('POST', '/calendars', { provider: 'outlook', url: 'https://outlook.live.com/a/calendar.ics', memberId });
+    const add = (memberId: string) =>
+      send('POST', '/calendars', { provider: 'outlook', url: 'https://outlook.live.com/a/calendar.ics', memberId });
     for (let i = 0; i < 5; i++) await add('m-2');
     const other = (await add('m-1')).json;
     expect((await send('PATCH', `/calendars/${other.id}`, { memberId: 'm-2' })).status).toBe(400);
@@ -70,7 +84,10 @@ describe('Kalender-Konten', () => {
     expect(cal).toMatchObject({ memberId: null, memberIds: [] });
     const r = await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1', 'm-2', 'm-1', 'gibts-nicht'] });
     expect(r.json).toMatchObject({ memberId: null, memberIds: ['m-1', 'm-2'] });
-    expect((await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1'] })).json).toMatchObject({ memberId: null, memberIds: ['m-1'] });
+    expect((await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1'] })).json).toMatchObject({
+      memberId: null,
+      memberIds: ['m-1'],
+    });
     await send('PATCH', `/calendars/${cal.id}`, { memberIds: ['m-1', 'm-2'] });
     await send('DELETE', '/members/m-1');
     expect(getDb().calendars.find((c) => c.id === cal.id)?.memberIds).toEqual(['m-2']);
@@ -83,8 +100,11 @@ describe('Termine', () => {
   const day = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
 
   it('Serie: liefert Vorkommen, einzelnes auslassen, ganze Serie löschen', async () => {
-    const ev = (await send('POST', '/events', { title: 'Training', start: day(2, 17), end: day(2, 18), repeat: 'weekly', memberIds: ['m-3'] })).json;
-    const list = async () => (await get(`/events?from=${day(1, 0)}&to=${day(31, 0)}`)).json.filter((e: { local?: { id: string } }) => e.local?.id === ev.id);
+    const ev = (
+      await send('POST', '/events', { title: 'Training', start: day(2, 17), end: day(2, 18), repeat: 'weekly', memberIds: ['m-3'] })
+    ).json;
+    const list = async () =>
+      (await get(`/events?from=${day(1, 0)}&to=${day(31, 0)}`)).json.filter((e: { local?: { id: string } }) => e.local?.id === ev.id);
     expect(await list()).toHaveLength(5); // 2., 9., 16., 23., 30.
     expect((await send('POST', `/events/${ev.id}/skip`, { date: '2026-12-16' })).status).toBe(200);
     expect(await list()).toHaveLength(4);
@@ -143,7 +163,6 @@ describe('Aufgaben & Listen', () => {
     expect(getDb().todos.find((x) => x.id === chore.id)!.memberId).toBeNull();
   });
 
-
   it('Einkaufsliste: gleicher offener Eintrag wird nicht doppelt angelegt (Groß/klein egal)', async () => {
     const first = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hafermilch', list: 'shopping' } });
     expect(first.status).toBe(201);
@@ -161,7 +180,8 @@ describe('Aufgaben & Listen', () => {
     const r = await t.call('POST', '/todos', { cookie: admin, body: { title: 'Filter wechseln', list: 'chores', repeat: 'monthly' } });
     expect(r.json.repeat).toBe('monthly');
     const todo = getDb().todos.find((x) => x.id === r.json.id)!;
-    todo.done = true; todo.doneAt = '2027-03-30T10:00:00.000Z';
+    todo.done = true;
+    todo.doneAt = '2027-03-30T10:00:00.000Z';
     maintainTodos(new Date('2027-03-31T12:00:00'));
     expect(todo.done).toBe(true);
     maintainTodos(new Date('2027-04-01T08:00:00'));
@@ -202,7 +222,8 @@ describe('Suche', () => {
 
 describe('Profilfotos', () => {
   const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-  const put = (body: BodyInit, type = 'image/jpeg') => t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: admin, 'content-type': type }, body });
+  const put = (body: BodyInit, type = 'image/jpeg') =>
+    t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: admin, 'content-type': type }, body });
 
   it('hochladen, abrufen (gleiche Bytes), ersetzen, löschen', async () => {
     const r = await put(jpg);
@@ -222,7 +243,11 @@ describe('Profilfotos', () => {
     expect((await put('<svg onload=alert(1)>', 'image/svg+xml')).status).toBe(400);
     expect((await put(new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).status).toBe(400);
     const ipad = await t.userCookie(admin, 'ipad', 'display');
-    const r = await t.app.request('/api/members/m-1/photo', { method: 'PUT', headers: { cookie: ipad.cookie, 'content-type': 'image/jpeg' }, body: jpg });
+    const r = await t.app.request('/api/members/m-1/photo', {
+      method: 'PUT',
+      headers: { cookie: ipad.cookie, 'content-type': 'image/jpeg' },
+      body: jpg,
+    });
     expect(r.status).toBe(403);
   });
 
@@ -235,7 +260,8 @@ describe('Profilfotos', () => {
 
 describe('Familienfotos (Ruhemodus)', () => {
   const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 4, 5, 6]);
-  const post = (body: BodyInit, cookie = admin) => t.app.request('/api/album', { method: 'POST', headers: { cookie, 'content-type': 'image/jpeg' }, body });
+  const post = (body: BodyInit, cookie = admin) =>
+    t.app.request('/api/album', { method: 'POST', headers: { cookie, 'content-type': 'image/jpeg' }, body });
 
   it('hochladen, abrufen (gleiche Bytes), löschen – Liste steht in den Einstellungen', async () => {
     const r = await post(jpg);
@@ -264,9 +290,11 @@ describe('Familienfotos (Ruhemodus)', () => {
   it('lehnt Nicht-Bilder und mehr als 40 Fotos ab, Wand-iPad darf nicht hochladen', async () => {
     expect((await post('<svg/>')).status).toBe(400);
     // echte Fotos sind ~0,5 MB – größer als die Grenze für JSON (256 KB), bis 2 MB erlaubt
-    const half = new Uint8Array(512 * 1024); half.set(jpg);
+    const half = new Uint8Array(512 * 1024);
+    half.set(jpg);
     expect((await post(half)).status).toBe(200);
-    const over = new Uint8Array(2 * 1024 * 1024 + 1); over.set(jpg);
+    const over = new Uint8Array(2 * 1024 * 1024 + 1);
+    over.set(jpg);
     expect((await post(over)).status).toBe(400);
     const ipad = await t.userCookie(admin, 'ipad', 'display');
     expect((await post(jpg, ipad.cookie)).status).toBe(403);
@@ -276,7 +304,13 @@ describe('Familienfotos (Ruhemodus)', () => {
 });
 
 describe('Stundenplan', () => {
-  const plan = { periods: [{ start: '08:00', end: '08:45' }, { start: '08:50', end: '09:35' }], cells: { '1-0': { subject: 'Mathe', room: '12' }, '5-1': { subject: 'Sport' } } };
+  const plan = {
+    periods: [
+      { start: '08:00', end: '08:45' },
+      { start: '08:50', end: '09:35' },
+    ],
+    cells: { '1-0': { subject: 'Mathe', room: '12' }, '5-1': { subject: 'Sport' } },
+  };
   it('Eltern legen an, alle sehen ihn, Display darf nicht ändern', async () => {
     const t = testApp();
     const admin = await t.setupAdmin();

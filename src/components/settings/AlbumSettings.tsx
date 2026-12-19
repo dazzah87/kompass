@@ -33,8 +33,15 @@ export function AlbumSettings() {
       setBusy(list.length > 1 ? `Foto ${n + 1} von ${list.length} …` : 'Einen Moment …');
       try {
         const photo = await loadPhoto(f);
-        try { qc.setQueryData(['settings'], await api.addAlbumPhoto(await shrinkPhoto(photo.img))); } finally { photo.close(); }
-      } catch (e) { setErr(e instanceof PhotoError ? e.message : errMsg(e)); break; }
+        try {
+          qc.setQueryData(['settings'], await api.addAlbumPhoto(await shrinkPhoto(photo.img)));
+        } finally {
+          photo.close();
+        }
+      } catch (e) {
+        setErr(e instanceof PhotoError ? e.message : errMsg(e));
+        break;
+      }
     }
     setBusy('');
   };
@@ -53,19 +60,42 @@ export function AlbumSettings() {
               {ids.map((id) => (
                 <li key={id}>
                   <img src={albumUrl(id)} alt="" loading="lazy" decoding="async" />
-                  <button type="button" className="album-del" aria-label="Foto entfernen" onClick={() => remove(id)}><X size={16} /></button>
+                  <button type="button" className="album-del" aria-label="Foto entfernen" onClick={() => remove(id)}>
+                    <X size={16} />
+                  </button>
                 </li>
               ))}
             </ul>
           )}
-          <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { void add([...(e.target.files ?? [])]); e.target.value = ''; }} />
+          <input
+            ref={input}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(e) => {
+              void add([...(e.target.files ?? [])]);
+              e.target.value = '';
+            }}
+          />
           <div className="row">
-            <button type="button" className="btn ghost sm" disabled={!!busy || ids.length >= MAX_ALBUM} onClick={() => input.current?.click()}>
+            <button
+              type="button"
+              className="btn ghost sm"
+              disabled={!!busy || ids.length >= MAX_ALBUM}
+              onClick={() => input.current?.click()}
+            >
               <ImagePlus size={16} /> {busy || 'Fotos hinzufügen'}
             </button>
-            <span className="hint">{ids.length ? `${ids.length} von ${MAX_ALBUM}` : 'Noch keine Fotos'} · bleiben auf dem Kompass-Rechner</span>
+            <span className="hint">
+              {ids.length ? `${ids.length} von ${MAX_ALBUM}` : 'Noch keine Fotos'} · bleiben auf dem Kompass-Rechner
+            </span>
           </div>
-          {err && <span className="hint err-text" role="alert">{err}</span>}
+          {err && (
+            <span className="hint err-text" role="alert">
+              {err}
+            </span>
+          )}
         </div>
       )}
     </>

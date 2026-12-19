@@ -16,7 +16,9 @@ function getTts() {
   return (tts = createTts({ cacheDir: join(DATA_DIR, 'tts-cache'), engines: () => [piper] }));
 }
 /** Nur für Tests: andere Stimmen/anderer Zwischenspeicher (null = wieder wie im Betrieb) */
-export const setTts = (t: Tts | null) => { tts = t; };
+export const setTts = (t: Tts | null) => {
+  tts = t;
+};
 
 const STATUS = { bad: 400, off: 503, busy: 503, failed: 502 } as const;
 
@@ -28,7 +30,10 @@ const fresh = new Map<string, number[]>();
 export const resetTtsLimit = () => fresh.clear();
 function allowNew(userId: string, now = Date.now()) {
   const recent = (fresh.get(userId) ?? []).filter((t) => now - t < NEW_WINDOW_MS);
-  if (recent.length >= NEW_LIMIT) { fresh.set(userId, recent); return false; }
+  if (recent.length >= NEW_LIMIT) {
+    fresh.set(userId, recent);
+    return false;
+  }
   recent.push(now);
   fresh.set(userId, recent);
   return true;

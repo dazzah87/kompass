@@ -12,9 +12,16 @@ export const streamRoutes = new Hono<Env>()
     const sessionId = c.get('session').id;
     return streamSSE(c, async (stream) => {
       let open = true;
-      const stop = () => { open = false; bus.off('change', on); };
+      const stop = () => {
+        open = false;
+        bus.off('change', on);
+      };
       const on = (topic: Topic) => {
-        if (!sessionAlive(sessionId)) { stop(); void stream.close(); return; }
+        if (!sessionAlive(sessionId)) {
+          stop();
+          void stream.close();
+          return;
+        }
         void stream.writeSSE({ event: 'change', data: topic });
       };
       bus.on('change', on);

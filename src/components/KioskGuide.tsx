@@ -7,9 +7,19 @@ export function KioskGuide({ onClose }: { onClose: () => void }) {
     <Modal title="Wand-iPad einrichten" onClose={onClose}>
       <p className="hint u-mt-0">Fünf Schritte, damit Kompass als Familien-Display den ganzen Tag läuft.</p>
       <ol className="kiosk-steps">
-        {KIOSK_STEPS.map((s) => <li key={s.title}><b>{s.title}</b><span className="hint">{s.how}</span></li>)}
+        {KIOSK_STEPS.map((s) => (
+          <li key={s.title}>
+            <b>{s.title}</b>
+            <span className="hint">{s.how}</span>
+          </li>
+        ))}
       </ol>
-      <div className="row sp"><span /><button className="btn" onClick={onClose}>Fertig</button></div>
+      <div className="row sp">
+        <span />
+        <button className="btn" onClick={onClose}>
+          Fertig
+        </button>
+      </div>
     </Modal>
   );
 }

@@ -3,7 +3,20 @@ import { describe, expect, it } from 'vitest';
 import type { LocalEvent } from '../shared/types.ts';
 import { localEvents } from './calendar.ts';
 
-const ev = (p: Partial<LocalEvent>): LocalEvent => ({ id: 'l1', title: 'Zahnarzt', start: '2026-12-10T09:00:00.000Z', end: '2026-12-10T10:00:00.000Z', allDay: false, memberIds: [], repeat: 'none', repeatUntil: null, skip: [], createdBy: null, updatedAt: '', ...p });
+const ev = (p: Partial<LocalEvent>): LocalEvent => ({
+  id: 'l1',
+  title: 'Zahnarzt',
+  start: '2026-12-10T09:00:00.000Z',
+  end: '2026-12-10T10:00:00.000Z',
+  allDay: false,
+  memberIds: [],
+  repeat: 'none',
+  repeatUntil: null,
+  skip: [],
+  createdBy: null,
+  updatedAt: '',
+  ...p,
+});
 const range = [new Date('2026-12-09T00:00:00.000Z'), new Date('2026-12-12T00:00:00.000Z')] as const;
 
 describe('localEvents: Erinnerung', () => {

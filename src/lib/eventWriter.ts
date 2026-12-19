@@ -22,22 +22,42 @@ export type DeleteScope = 'one' | 'series';
 /** Termin ⇒ Eingabe (Wiederherstellen, Verschieben bei Online-Terminen). Eigene Termine samt allen Schaltern –
  *  sonst käme ein wiederhergestellter Urlaub/Vorfreude-Termin/Ferien-Serie als normaler Termin zurück. */
 export const toInput = (e: CalendarEvent | LocalEvent): EventInput => ({
-  title: e.title, start: e.start, end: e.end, allDay: e.allDay, memberIds: e.memberIds, location: e.location, notes: e.notes,
-  repeat: 'repeat' in e ? e.repeat : 'none', repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
-  ...('repeat' in e ? { pauseInHolidays: Boolean(e.pauseInHolidays), vacation: Boolean(e.vacation), countdown: Boolean(e.countdown), schoolFree: Boolean(e.schoolFree), reminders: e.reminders ?? null } : {}),
+  title: e.title,
+  start: e.start,
+  end: e.end,
+  allDay: e.allDay,
+  memberIds: e.memberIds,
+  location: e.location,
+  notes: e.notes,
+  repeat: 'repeat' in e ? e.repeat : 'none',
+  repeatUntil: 'repeatUntil' in e ? e.repeatUntil : null,
+  ...('repeat' in e
+    ? {
+        pauseInHolidays: Boolean(e.pauseInHolidays),
+        vacation: Boolean(e.vacation),
+        countdown: Boolean(e.countdown),
+        schoolFree: Boolean(e.schoolFree),
+        reminders: e.reminders ?? null,
+      }
+    : {}),
 });
 
 export function eventWriter(api: EventApi) {
   return {
     /** Speichern aus dem Formular. `base` = Stand beim Öffnen (eigene Termine: 409 statt still überschreiben);
      *  Online-Termin: nur Geändertes an den Anbieter, „Für wen?“ nur in Kompass; neu: in `target` oder in Kompass. */
-    async save(e: CalendarEvent | null, v: EventInput, o: { target?: WriteTarget | null; scope?: PeopleScope; base?: string; writeId?: string } = {}): Promise<unknown> {
+    async save(
+      e: CalendarEvent | null,
+      v: EventInput,
+      o: { target?: WriteTarget | null; scope?: PeopleScope; base?: string; writeId?: string } = {},
+    ): Promise<unknown> {
       if (e?.local) return api.updateEvent(e.local.id, { ...v, ...(o.base ? { baseUpdatedAt: o.base } : {}) });
       if (e?.remote) {
         const todo = remoteChanges(e, v);
         if (todo.google) await api.updateRemoteEvent(e.remote, v);
         // „Ganze Serie“ gewählt: auch unveränderte Personen gelten danach für alle Termine der Serie
-        if (todo.people || (o.scope === 'series' && e.series)) await api.setRemotePeople(e.id, v.memberIds ?? [], v.end, e.series, o.scope ?? 'one');
+        if (todo.people || (o.scope === 'series' && e.series))
+          await api.setRemotePeople(e.id, v.memberIds ?? [], v.end, e.series, o.scope ?? 'one');
         return undefined;
       }
       return o.target ? api.addRemoteEvent(o.target, v, o.writeId) : api.addEvent(v);
@@ -45,7 +65,8 @@ export function eventWriter(api: EventApi) {
 
     /** Gezogen: `checked` = nur mit dem gezeigten Stand (eigene Termine), „Rückgängig“ schreibt ohne */
     move(e: CalendarEvent, start: Date, end: Date, checked = false): Promise<unknown> {
-      const s = start.toISOString(), en = end.toISOString();
+      const s = start.toISOString(),
+        en = end.toISOString();
       if (e.local) return api.updateEvent(e.local.id, { start: s, end: en, ...(checked ? { baseUpdatedAt: e.local.updatedAt } : {}) });
       return api.updateRemoteEvent(e.remote!, { ...toInput(e), start: s, end: en, allDay: false });
     },
@@ -60,7 +81,8 @@ export function eventWriter(api: EventApi) {
     /** Weg zurück nach dem Löschen – undefined, wo es nicht verlustfrei geht (Online-Serien) */
     restorer(e: CalendarEvent, scope: DeleteScope, day: string): (() => Promise<unknown>) | undefined {
       const { local, remote } = e;
-      if (local) return () => (scope === 'one' && local.repeat !== 'none' ? api.unskipOccurrence(local.id, day) : api.addEvent(toInput(local)));
+      if (local)
+        return () => (scope === 'one' && local.repeat !== 'none' ? api.unskipOccurrence(local.id, day) : api.addEvent(toInput(local)));
       if (remote && !remote.recurring) return () => api.addRemoteEvent(remote, toInput(e));
       return undefined;
     },

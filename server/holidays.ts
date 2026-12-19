@@ -19,8 +19,14 @@ let running: Promise<boolean> | null = null;
 /** Nach einem Fehler (z. B. kein Internet) eine Stunde warten statt bei jedem Kalenderabruf neu zu fragen */
 const RETRY_AFTER = 60 * 60_000;
 let failedAt = 0;
-let failedKey = '', lastError: string | null = null, lastKind: ErrorKind | null = null;
-export const resetHolidayBackoff = () => { failedAt = 0; lastError = null; lastKind = null; };
+let failedKey = '',
+  lastError: string | null = null,
+  lastKind: ErrorKind | null = null;
+export const resetHolidayBackoff = () => {
+  failedAt = 0;
+  lastError = null;
+  lastKind = null;
+};
 
 /** Was gebraucht wird: nur eingeschaltete Teile (Feiertags-Land, Schulferien-Laender) */
 type Want = { publicRegion: Region | null; schoolRegions: Region[] };
@@ -54,7 +60,8 @@ export function refreshHolidays(force = false): Promise<boolean> {
   if (!force && failedKey === key && Date.now() - failedAt < RETRY_AFTER) return Promise.resolve(false);
   running ??= (async () => {
     const y = new Date().getFullYear();
-    const from = `${y - 1}-07-01`, to = `${y + 1}-12-31`; // die API erlaubt hoechstens 3 Jahre
+    const from = `${y - 1}-07-01`,
+      to = `${y + 1}-12-31`; // die API erlaubt hoechstens 3 Jahre
     const [pub, ...schools] = await Promise.all([
       w.publicRegion ? fetchJson('PublicHolidays', { validFrom: from, validTo: to }) : Promise.resolve([]),
       ...w.schoolRegions.map((r) => fetchJson('SchoolHolidays', { validFrom: from, validTo: to, subdivisionCode: `DE-${r}` })),
@@ -63,7 +70,10 @@ export function refreshHolidays(force = false): Promise<boolean> {
     const publicItems = w.publicRegion ? parseOpenHolidays(pub, 'public', w.publicRegion) : [];
     // Drei Jahre ohne einen einzigen Ferientag gibt es nicht: leere Antwort = Störung beim Anbieter. Dann den alten Stand
     // behalten und melden, statt alle Schulferien still zu löschen (Erinnerungen „an Schultagen“, Pausen in den Ferien)
-    const empty = [...perRegion.filter(([, list]) => !list.length).map(([r]) => `Schulferien ${r}`), ...(w.publicRegion && !publicItems.length ? [`Feiertage ${w.publicRegion}`] : [])];
+    const empty = [
+      ...perRegion.filter(([, list]) => !list.length).map(([r]) => `Schulferien ${r}`),
+      ...(w.publicRegion && !publicItems.length ? [`Feiertage ${w.publicRegion}`] : []),
+    ];
     if (empty.length) throw new Error(`OpenHolidays lieferte keine Einträge (${empty.join(', ')}) – der bisherige Stand bleibt`);
     const items = [...publicItems, ...mergeSchool(perRegion)];
     const changed = !c || keyOf(c) !== key || JSON.stringify(c.items) !== JSON.stringify(items);
@@ -72,7 +82,17 @@ export function refreshHolidays(force = false): Promise<boolean> {
     lastError = null;
     lastKind = null;
     return changed;
-  })().catch((e: unknown) => { failedAt = Date.now(); failedKey = key; lastError = cleanText((e as Error).message, 200); lastKind = errorKind(e); throw e; }).finally(() => { running = null; });
+  })()
+    .catch((e: unknown) => {
+      failedAt = Date.now();
+      failedKey = key;
+      lastError = cleanText((e as Error).message, 200);
+      lastKind = errorKind(e);
+      throw e;
+    })
+    .finally(() => {
+      running = null;
+    });
   return running;
 }
 
@@ -92,14 +112,18 @@ export function holidayItems(from: Date, to: Date): HolidayItem[] {
   const s = getDb().settings.holidays;
   const c = getDb().holidayCache;
   // Ortsdatum im Haushalt: UTC-Tag wäre z. B. für Mitternacht in Berlin noch der Vortag
-  const f = today(from), t = today(to);
-  const pub = c && c.publicRegion === s.region && f >= c.from && t <= c.to
-    ? c.items.filter((i) => i.kind === 'public')
-    : yearsBetween(f, t).flatMap((y) => publicHolidays(y, s.region));
-  const school = (c?.items ?? []).filter((i) => i.kind === 'school').flatMap((i) => {
-    const regions = (i.regions ?? []).filter((r) => s.schoolRegions.includes(r));
-    return regions.length ? [{ ...i, regions }] : [];
-  });
+  const f = today(from),
+    t = today(to);
+  const pub =
+    c && c.publicRegion === s.region && f >= c.from && t <= c.to
+      ? c.items.filter((i) => i.kind === 'public')
+      : yearsBetween(f, t).flatMap((y) => publicHolidays(y, s.region));
+  const school = (c?.items ?? [])
+    .filter((i) => i.kind === 'school')
+    .flatMap((i) => {
+      const regions = (i.regions ?? []).filter((r) => s.schoolRegions.includes(r));
+      return regions.length ? [{ ...i, regions }] : [];
+    });
   return [...pub, ...school].filter((i) => (i.kind === 'public' ? s.public : s.school) && i.end >= f && i.start <= t);
 }
 
@@ -112,8 +136,14 @@ export function holidayEvents(from: Date, to: Date): CalendarEvent[] {
   return segmentSchool(holidayItems(from, to)).map((i) => {
     const where = i.kind === 'school' && all > 1 && i.regions && i.regions.length < all ? ` (${i.regions.join(', ')})` : '';
     return {
-      id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`, title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
-      start: i.start, end: addDay(i.end, 1), allDay: true, memberIds: [], origin: 'holiday', calendarId: null,
+      id: `hol-${i.kind}-${i.start}-${(i.regions ?? []).join('')}-${i.name}`,
+      title: `${i.kind === 'school' ? '🎒' : '🎉'} ${i.name}${where}`,
+      start: i.start,
+      end: addDay(i.end, 1),
+      allDay: true,
+      memberIds: [],
+      origin: 'holiday',
+      calendarId: null,
       calendarName: i.kind === 'school' ? SCHOOL_HOLIDAYS : PUBLIC_HOLIDAY,
     };
   });
@@ -127,7 +157,14 @@ export function isFreeDay(day: string): boolean {
 
 /** Für den Hinweis am Zahnrad: Fehlen Schulferien eines gewählten Landes (für heute)? Wann zuletzt geladen, woran gescheitert? */
 export function holidayHealth(): HolidayHealth {
-  const s = getDb().settings.holidays, c = getDb().holidayCache, day = today();
+  const s = getDb().settings.holidays,
+    c = getDb().holidayCache,
+    day = today();
   const covered = !!c && day >= c.from && day <= c.to && s.schoolRegions.every((r) => c.schoolRegions.includes(r));
-  return { schoolMissing: s.school && s.schoolRegions.length > 0 && !covered, error: lastError, errorKind: lastKind, fetchedAt: c?.fetchedAt ?? null };
+  return {
+    schoolMissing: s.school && s.schoolRegions.length > 0 && !covered,
+    error: lastError,
+    errorKind: lastKind,
+    fetchedAt: c?.fetchedAt ?? null,
+  };
 }

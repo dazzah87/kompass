@@ -22,10 +22,20 @@ export async function runCheck(check: () => Promise<unknown>, limitMs = CHECK_LI
   }
   const round = check();
   running = round;
-  void round.then(() => {}, () => {}).finally(() => { if (running === round) running = null; });
+  void round
+    .then(
+      () => {},
+      () => {},
+    )
+    .finally(() => {
+      if (running === round) running = null;
+    });
   let timeout: NodeJS.Timeout | undefined;
   const limit = new Promise<never>((_, fail) => {
-    timeout = setTimeout(() => fail(new Error(`Erinnerungsprüfung dauerte länger als ${Math.round(limitMs / 1000)} s – ein Kalender antwortet nicht`)), limitMs);
+    timeout = setTimeout(
+      () => fail(new Error(`Erinnerungsprüfung dauerte länger als ${Math.round(limitMs / 1000)} s – ein Kalender antwortet nicht`)),
+      limitMs,
+    );
   });
   try {
     await Promise.race([round, limit]);
@@ -43,4 +53,3 @@ function noteError(e: unknown) {
   checkError = { since: checkError?.since ?? new Date().toISOString(), message, kind: errorKind(e) };
   console.warn(`Erinnerungen: ${message}`);
 }
-

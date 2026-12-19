@@ -47,38 +47,78 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const today = dayKey(new Date());
   // hier am Wand-iPad heute angelegt ⇒ Stern erst ab morgen (Regel wie am Server)
   // „Ohne Stern weiterführen“: zählt gar nicht – also auch kein „ab morgen“
-  const later = (t: Todo) => !t.noStar && starsFromTomorrow(dayKey(new Date(t.createdAt)), me.role === 'display' && t.createdBy === me.id, today);
+  const later = (t: Todo) =>
+    !t.noStar && starsFromTomorrow(dayKey(new Date(t.createdAt)), me.role === 'display' && t.createdBy === me.id, today);
   // Doppel-Tipp auf dieselbe Karte: nicht gleich wieder aufhaken (Stern bliebe sonst weg) – bewusst später geht
   const guard = useTapGuard();
   const tap = (t: Todo, card: Element) => {
     if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t) && !t.noStar && !goal) flyStar(card, target.current);
     // letzte offene Aufgabe: Sternenregen, bewusst ohne Ansage (Wunsch der Familie) – „Vorlesen“ sagt das Lob weiterhin
-    if (!t.done) { setJust(t.id); window.setTimeout(() => setJust((j) => (j === t.id ? null : j)), 900); }
+    if (!t.done) {
+      setJust(t.id);
+      window.setTimeout(() => setJust((j) => (j === t.id ? null : j)), 900);
+    }
     if (finishesDay(todos, t.id)) setCheer(true);
-    toggle.mutate({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) }, {
-      // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
-      onError: () => { setCheer(false); toast({ text: `⚠️ ${KID_RETRY}` }); if (canSpeak()) speak(KID_RETRY); },
-    });
+    toggle.mutate(
+      { id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) },
+      {
+        // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
+        onError: () => {
+          setCheer(false);
+          toast({ text: `⚠️ ${KID_RETRY}` });
+          if (canSpeak()) speak(KID_RETRY);
+        },
+      },
+    );
   };
   return createPortal(
     <dialog ref={ref} className="kidday" style={cssVars({ '--c': member.color })} aria-label={`Mein Tag – ${member.name}`}>
       <header className="kid-head">
-        <span className="kid-face"><Face member={member} /></span>
+        <span className="kid-face">
+          <Face member={member} />
+        </span>
         <div className="grow">
           <h2>Mein Tag</h2>
-          <div className="sub">{todos.length === 0 ? 'Heute nichts zu tun' : open === 0 ? <>Alles geschafft! <span aria-hidden>🎉</span></> : `Noch ${open} ${open === 1 ? 'Aufgabe' : 'Aufgaben'}`}</div>
+          <div className="sub">
+            {todos.length === 0 ? (
+              'Heute nichts zu tun'
+            ) : open === 0 ? (
+              <>
+                Alles geschafft! <span aria-hidden>🎉</span>
+              </>
+            ) : (
+              `Noch ${open} ${open === 1 ? 'Aufgabe' : 'Aufgaben'}`
+            )}
+          </div>
         </div>
         <div className="kid-stars">
           <span className="sr-only">{head.say}</span>
-          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}><i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {head.n}</span>{head.label && <small aria-hidden>{head.label}</small>}
+          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>
+            <i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {head.n}
+          </span>
+          {head.label && <small aria-hidden>{head.label}</small>}
         </div>
-        {canSpeak() && <button className="btn ghost icon" onClick={() => speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())} aria-label="Vorlesen"><Volume2 size={28} /></button>}
-        <button className="btn ghost icon" onClick={onClose} aria-label="Schließen"><X size={28} /></button>
+        {canSpeak() && (
+          <button
+            className="btn ghost icon"
+            onClick={() =>
+              speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())
+            }
+            aria-label="Vorlesen"
+          >
+            <Volume2 size={28} />
+          </button>
+        )}
+        <button className="btn ghost icon" onClick={onClose} aria-label="Schließen">
+          <X size={28} />
+        </button>
       </header>
       {soon.length > 0 && <KidCountdown list={soon} />}
       {goal && <KidGoal week={count?.week} goal={goal} />}
-      {ranks && !goal && <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
+      {ranks && !goal && (
+        <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />
+      )}
       <div className="kid-body">
         {SLOTS.map((slot) => {
           const list = todos.filter((t) => slotOf(t, settings.todos.routines) === slot);
@@ -90,12 +130,23 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
                 {list.map((t) => {
                   const { icon, text } = choreIcon(t.title);
                   return (
-                    <button key={t.id} className={`kid-card press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`} aria-pressed={t.done} onClick={(e) => tap(t, e.currentTarget)}
-                      aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: !!goal })}>
-                      <span className="pic" aria-hidden>{icon}</span>
+                    <button
+                      key={t.id}
+                      className={`kid-card press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`}
+                      aria-pressed={t.done}
+                      onClick={(e) => tap(t, e.currentTarget)}
+                      aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: !!goal })}
+                    >
+                      <span className="pic" aria-hidden>
+                        {icon}
+                      </span>
                       <span className="label">{text}</span>
                       {t.remind && <span className="when">{t.remind.time}</span>}
-                      {t.memberId === null && <span className="for-all" aria-hidden><Users size={16} /> für alle</span>}
+                      {t.memberId === null && (
+                        <span className="for-all" aria-hidden>
+                          <Users size={16} /> für alle
+                        </span>
+                      )}
                       {later(t) && <span className="when">{goal ? 'zählt ab morgen' : '⭐ ab morgen'}</span>}
                     </button>
                   );
@@ -105,8 +156,16 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           );
         })}
         <div className="kid-actions">
-          {rewards && <button className="btn kid-more" onClick={() => setShop(true)}><Gift size={24} /> Belohnungen</button>}
-          {settings.todos.templates && canCreate && <button className="btn ghost kid-more" onClick={() => setTpl(true)}><ListPlus size={24} /> Aufgabe dazunehmen</button>}
+          {rewards && (
+            <button className="btn kid-more" onClick={() => setShop(true)}>
+              <Gift size={24} /> Belohnungen
+            </button>
+          )}
+          {settings.todos.templates && canCreate && (
+            <button className="btn ghost kid-more" onClick={() => setTpl(true)}>
+              <ListPlus size={24} /> Aufgabe dazunehmen
+            </button>
+          )}
         </div>
       </div>
       {cheer && <KidCheer onDone={endCheer} />}

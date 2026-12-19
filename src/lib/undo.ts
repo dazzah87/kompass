@@ -14,10 +14,14 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
   const committing = new Map<string, number>();
   const listeners = new Set<() => void>();
   let snapshot: ReadonlySet<string> = new Set();
-  const changed = () => { snapshot = new Set([...pending.keys(), ...committing.keys()]); listeners.forEach((l) => l()); };
+  const changed = () => {
+    snapshot = new Set([...pending.keys(), ...committing.keys()]);
+    listeners.forEach((l) => l());
+  };
   const settle = (key: string) => {
     const n = (committing.get(key) ?? 1) - 1;
-    if (n > 0) committing.set(key, n); else committing.delete(key);
+    if (n > 0) committing.set(key, n);
+    else committing.delete(key);
     changed();
   };
 
@@ -32,7 +36,12 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
     // Fehler nie verschlucken: der Eintrag ist ja schon ausgeblendet – ohne Hinweis taucht er still wieder auf
     const fail = (e: unknown) => p.onError?.(e);
     let done: Promise<unknown>;
-    try { done = Promise.resolve(p.commit()).catch(fail); } catch (e) { fail(e); done = Promise.resolve(); }
+    try {
+      done = Promise.resolve(p.commit()).catch(fail);
+    } catch (e) {
+      fail(e);
+      done = Promise.resolve();
+    }
     void done.finally(() => settle(key));
   };
 
@@ -48,20 +57,29 @@ export function createUndoQueue(timers: Timers = browserTimers, delay = UNDO_MS)
       changed();
       return () => {
         const p = pending.get(key);
-        if (p !== entry) { late?.(); return; }
+        if (p !== entry) {
+          late?.();
+          return;
+        }
         timers.clear(p.timer);
         pending.delete(key);
         changed();
       };
     },
     /** Alles Ausstehende jetzt ausfuehren (Seite wird verlassen/versteckt) */
-    flush() { [...pending.keys()].forEach(run); },
+    flush() {
+      [...pending.keys()].forEach(run);
+    },
     isPending: (key: string) => pending.has(key),
     keys: () => snapshot,
-    subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
   };
 }
-
 
 /** Schluessel fuer Termine: ein Vorkommen oder die ganze Serie */
 export const eventKeys = (e: { id: string; local?: { id: string } | null; remote?: { seriesId?: string; eventId: string } | null }) => ({

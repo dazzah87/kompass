@@ -13,7 +13,10 @@ export function PinHost() {
     setPinAsker(() => new Promise<boolean>((r) => setResolve(() => r)));
     // Eltern-Modus beim Benutzen verlängert ⇒ Anzeige der Restzeit nachziehen
     onUnlockExtended((until) => qc.setQueryData(['pin'], (d: { set: boolean } | undefined) => ({ set: d?.set ?? true, until })));
-    return () => { setPinAsker(null); onUnlockExtended(null); };
+    return () => {
+      setPinAsker(null);
+      onUnlockExtended(null);
+    };
   }, [qc]);
   useParentKeepAlive();
   if (!resolve) return null;
@@ -36,9 +39,15 @@ function useParentKeepAlive() {
       const now = Date.now();
       if (!keepAliveDue(now, last, getUnlockedUntil()) || !isParentWork(kind, e.target instanceof Element ? e.target : null)) return;
       last = now;
-      familyApi.extend().then((r) => noteLeft(r.left)).catch(() => { last = 0; }); // offline ⇒ beim nächsten Tippen neu
+      familyApi
+        .extend()
+        .then((r) => noteLeft(r.left))
+        .catch(() => {
+          last = 0;
+        }); // offline ⇒ beim nächsten Tippen neu
     };
-    const key = on('key'), pointer = on('pointer');
+    const key = on('key'),
+      pointer = on('pointer');
     document.addEventListener('keydown', key, true);
     document.addEventListener('input', key, true);
     document.addEventListener('pointerdown', pointer, true);

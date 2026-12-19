@@ -33,7 +33,13 @@ export async function cropPhoto(img: HTMLImageElement, crop: Crop, size = 320): 
   if (!ctx) throw new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
-  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.'))), 'image/jpeg', 0.85));
+  return new Promise<Blob>((res, rej) =>
+    canvas.toBlob(
+      (b) => (b ? res(b) : rej(new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.'))),
+      'image/jpeg',
+      0.85,
+    ),
+  );
 }
 
 /** Ganzes Foto (nicht zugeschnitten) auf höchstens `edge` Pixel an der längsten Seite verkleinern – für die Diashow */
@@ -46,7 +52,13 @@ export async function shrinkPhoto(img: HTMLImageElement, edge = ALBUM_EDGE): Pro
   if (!ctx) throw new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.'))), 'image/jpeg', 0.82));
+  return new Promise<Blob>((res, rej) =>
+    canvas.toBlob(
+      (b) => (b ? res(b) : rej(new PhotoError('Das Foto konnte nicht verkleinert werden. Bitte noch einmal versuchen.'))),
+      'image/jpeg',
+      0.82,
+    ),
+  );
 }
 
 export const albumUrl = (id: string) => `/api/album/${encodeURIComponent(id)}`;

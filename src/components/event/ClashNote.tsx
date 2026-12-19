@@ -19,7 +19,16 @@ export function ClashNote({ slot, ignore }: { slot: Slot | null; ignore: { id?: 
   if (!clashes.length) return null;
   return (
     <WarnNote testId="clash" title="Überschneidung:">
-      {clashes.slice(0, 2).map((c) => clashLine(c, eventPeople(members, c).map((m) => m.name), from)).join(' · ')}
+      {clashes
+        .slice(0, 2)
+        .map((c) =>
+          clashLine(
+            c,
+            eventPeople(members, c).map((m) => m.name),
+            from,
+          ),
+        )
+        .join(' · ')}
       {clashes.length > 2 && ` · +${clashes.length - 2}`}
     </WarnNote>
   );

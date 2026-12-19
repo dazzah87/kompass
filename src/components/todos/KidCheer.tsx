@@ -11,7 +11,9 @@ export function KidCheer({ onDone }: { onDone: () => void }) {
   return (
     <div className="kid-cheer" aria-hidden>
       {STARS.map((s, i) => (
-        <span key={i} style={{ left: `${s.left}%`, animationDelay: `${s.delay}s`, fontSize: `${s.size}px` }}>⭐</span>
+        <span key={i} style={{ left: `${s.left}%`, animationDelay: `${s.delay}s`, fontSize: `${s.size}px` }}>
+          ⭐
+        </span>
       ))}
       <b>🎉</b>
     </div>

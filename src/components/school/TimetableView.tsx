@@ -51,10 +51,20 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
     const kids = kidsAmong(members, dayKey(new Date()));
     return (
       <div className="empty tt-empty">
-        <p>Noch kein Stundenplan eingetragen.{canManage && (kids.length ? ' Für wen?' : ' Stundenpläne gibt es nur für Kinder – zuerst unter Einstellungen → Familie ein Kind anlegen.')}</p>
-        {canManage && <div className="row">{kids.map((m) => (
-          <button key={m.id} className="btn ghost" onClick={() => setEdit({ member: m })}><Plus size={20} /> Für {m.name} anlegen</button>
-        ))}</div>}
+        <p>
+          Noch kein Stundenplan eingetragen.
+          {canManage &&
+            (kids.length ? ' Für wen?' : ' Stundenpläne gibt es nur für Kinder – zuerst unter Einstellungen → Familie ein Kind anlegen.')}
+        </p>
+        {canManage && (
+          <div className="row">
+            {kids.map((m) => (
+              <button key={m.id} className="btn ghost" onClick={() => setEdit({ member: m })}>
+                <Plus size={20} /> Für {m.name} anlegen
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -66,7 +76,8 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
 
   // Frei wegen Feiertag/Ferien (gesetzlicher Feiertag vor Ferien-Name), eigenem Termin mit „schulfrei“ oder weil der Plan erst spaeter gilt
   const free: FreeDay = (d) => {
-    if (plan?.validFrom && dayKey(d) < plan.validFrom) return { title: 'Noch kein Unterricht', note: `Plan gilt ab ${fmt(parseISO(plan.validFrom), 'd.M.')}` };
+    if (plan?.validFrom && dayKey(d) < plan.validFrom)
+      return { title: 'Noch kein Unterricht', note: `Plan gilt ab ${fmt(parseISO(plan.validFrom), 'd.M.')}` };
     const [hit] = [...holidaysOn(events, dayKey(d)), ...schoolFreeOn(events, dayKey(d), child.id)];
     return hit && { title: hit.title, note: 'schulfrei' };
   };
@@ -74,28 +85,59 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
   return (
     <div className="tt">
       <div className="tt-top">
-        {withPlan.length > 1 && withPlan.map((m) => (
-          <button key={m.id} className={`chip-btn tt-kid${m.id === child.id ? ' on' : ''}`} onClick={() => setPick(m.id)}>
-            <span className="avatar" style={cssVars({ '--s': '26px', '--c': m.color })}><Face member={m} /></span>{m.name}
-          </button>
-        ))}
+        {withPlan.length > 1 &&
+          withPlan.map((m) => (
+            <button key={m.id} className={`chip-btn tt-kid${m.id === child.id ? ' on' : ''}`} onClick={() => setPick(m.id)}>
+              <span className="avatar" style={cssVars({ '--s': '26px', '--c': m.color })}>
+                <Face member={m} />
+              </span>
+              {m.name}
+            </button>
+          ))}
         {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
-        {letter && <span className="tt-week" aria-label={`${letter}-Woche`}>{letter}-Woche</span>}
+        {letter && (
+          <span className="tt-week" aria-label={`${letter}-Woche`}>
+            {letter}-Woche
+          </span>
+        )}
         {plan?.validFrom && <span className="hint">Gilt seit {fmt(parseISO(plan.validFrom), 'd.M.yyyy')}</span>}
         <span className="grow" />
-        {next && plan && <button className="btn ghost sm" onClick={() => jump(next)}><CalendarClock size={16} /> Neuer Plan ab {fmt(parseISO(next.validFrom!), 'd.M.yyyy')}</button>}
-        {canManage && plan && <button className="btn ghost sm" onClick={() => setEdit({ member: child, plan })}><Pencil size={16} /> Bearbeiten</button>}
-        {canManage && plan && !next && room && <button className="btn ghost sm" onClick={() => setEdit({ member: child, base: plan })}><CopyPlus size={16} /> Neuer Plan ab …</button>}
+        {next && plan && (
+          <button className="btn ghost sm" onClick={() => jump(next)}>
+            <CalendarClock size={16} /> Neuer Plan ab {fmt(parseISO(next.validFrom!), 'd.M.yyyy')}
+          </button>
+        )}
+        {canManage && plan && (
+          <button className="btn ghost sm" onClick={() => setEdit({ member: child, plan })}>
+            <Pencil size={16} /> Bearbeiten
+          </button>
+        )}
+        {canManage && plan && !next && room && (
+          <button className="btn ghost sm" onClick={() => setEdit({ member: child, base: plan })}>
+            <CopyPlus size={16} /> Neuer Plan ab …
+          </button>
+        )}
       </div>
       {!plan && next ? (
         <div className="empty tt-empty">
-          <p>Der Stundenplan von {child.name} gilt ab <b>{longDate(next.validFrom!)}</b>.</p>
+          <p>
+            Der Stundenplan von {child.name} gilt ab <b>{longDate(next.validFrom!)}</b>.
+          </p>
           <div className="row">
-            <button className="btn" onClick={() => jump(next)}><CalendarClock size={20} /> Zum Schulstart</button>
-            {canManage && <button className="btn ghost" onClick={() => setEdit({ member: child, plan: next })}><Pencil size={20} /> Bearbeiten</button>}
+            <button className="btn" onClick={() => jump(next)}>
+              <CalendarClock size={20} /> Zum Schulstart
+            </button>
+            {canManage && (
+              <button className="btn ghost" onClick={() => setEdit({ member: child, plan: next })}>
+                <Pencil size={20} /> Bearbeiten
+              </button>
+            )}
           </div>
         </div>
-      ) : shown && (compact ? <TimetableDayList days={days} plan={shown} free={free} /> : <TimetableWeekGrid days={days} plan={shown} free={free} />)}
+      ) : (
+        shown &&
+        (compact ? <TimetableDayList days={days} plan={shown} free={free} /> : <TimetableWeekGrid days={days} plan={shown} free={free} />)
+      )}
     </div>
   );
 }

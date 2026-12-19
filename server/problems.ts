@@ -15,16 +15,30 @@ import { getCheckError, getLastPause } from './push/service.ts';
 import { getDb, localBackupStatus, restoredStatus, saveStatus } from './store.ts';
 
 /** Stand der Sicherungen (auch für Daten & Sicherung, `GET /admin/backup`) */
-export const backupStatus = (): BackupStatus =>
-  ({ ...offsiteStatus(), saveError: saveStatus(), localError: localBackupStatus(), restoredFrom: restoredStatus() });
+export const backupStatus = (): BackupStatus => ({
+  ...offsiteStatus(),
+  saveError: saveStatus(),
+  localError: localBackupStatus(),
+  restoredFrom: restoredStatus(),
+});
 
 /** Kommen Erinnerungen an? (auch für Konto → Erinnerungen, `GET /push/health`) */
 export async function reminderHealth(): Promise<ReminderHealth> {
   const subs = pruneDevices();
   const owner = (id: string) => getDb().users.find((u) => u.id === id)?.displayName ?? '?';
-  const failing = subs.flatMap((s) => { const f = pushFailure(s.id); return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : []; });
+  const failing = subs.flatMap((s) => {
+    const f = pushFailure(s.id);
+    return f ? [{ device: s.device, owner: owner(s.userId), ...f }] : [];
+  });
   const ended = endedDevices().map((e) => ({ device: e.device, owner: owner(e.userId), at: e.at }));
-  return { sleepMinutes: await macSleepMinutes(), pause: getLastPause(), devices: subs.length, failing, ended, checkError: getCheckError() };
+  return {
+    sleepMinutes: await macSleepMinutes(),
+    pause: getLastPause(),
+    devices: subs.length,
+    failing,
+    ended,
+    checkError: getCheckError(),
+  };
 }
 
 /** Alle Hinweise für Eltern; Sicherung nur für Admins (nur sie kommen an den Server) – „kann nicht speichern“ für alle Eltern. Reihenfolge: Speichern/Sicherung,
@@ -37,7 +51,11 @@ export async function problemsFor(admin: boolean, now = Date.now()): Promise<Pro
   const h = holidayProblem(holidayHealth(), now);
   const ck = db.cookidoo.link && listOn(db.settings, 'shopping') ? cookidooProblem(cookidooHealth(), now) : null;
   return [
-    ...b, ...deliveryProblems(push, now, TZ), ...sleepProblems(push, now, TZ), ...(h ? [h] : []),
-    ...findProblems(db.calendars, db.accounts, now, isAbsent), ...(ck ? [ck] : []),
+    ...b,
+    ...deliveryProblems(push, now, TZ),
+    ...sleepProblems(push, now, TZ),
+    ...(h ? [h] : []),
+    ...findProblems(db.calendars, db.accounts, now, isAbsent),
+    ...(ck ? [ck] : []),
   ];
 }

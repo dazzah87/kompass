@@ -4,18 +4,54 @@ import { testApp } from './test-utils';
 
 const calls: string[] = [];
 let fail = false;
-const name = (text: string) => [{ language: 'DE', text }, { language: 'EN', text: 'x' }];
+const name = (text: string) => [
+  { language: 'DE', text },
+  { language: 'EN', text: 'x' },
+];
 const PUBLIC = [
   { startDate: '2026-12-25', endDate: '2026-12-25', name: name('1. Weihnachtstag'), nationwide: true, regionalScope: 'National' },
   { startDate: '2026-10-31', endDate: '2026-10-31', name: name('Reformationstag'), nationwide: false, subdivisions: [{ code: 'DE-BB' }] },
-  { startDate: '2026-03-08', endDate: '2026-03-08', name: name('Internationaler Frauentag'), nationwide: false, subdivisions: [{ code: 'DE-BE' }, { code: 'DE-MV' }] },
-  { startDate: '2026-08-08', endDate: '2026-08-08', name: name('Friedensfest'), nationwide: false, regionalScope: 'Local', subdivisions: [{ code: 'DE-BE' }] },
+  {
+    startDate: '2026-03-08',
+    endDate: '2026-03-08',
+    name: name('Internationaler Frauentag'),
+    nationwide: false,
+    subdivisions: [{ code: 'DE-BE' }, { code: 'DE-MV' }],
+  },
+  {
+    startDate: '2026-08-08',
+    endDate: '2026-08-08',
+    name: name('Friedensfest'),
+    nationwide: false,
+    regionalScope: 'Local',
+    subdivisions: [{ code: 'DE-BE' }],
+  },
 ];
 const SCHOOL: Record<string, object[]> = {
-  'DE-BE': [{ startDate: '2026-12-21', endDate: '2027-01-02', name: name('Weihnachtsferien'), nationwide: false, subdivisions: [{ code: 'DE-BE' }] }],
+  'DE-BE': [
+    {
+      startDate: '2026-12-21',
+      endDate: '2027-01-02',
+      name: name('Weihnachtsferien'),
+      nationwide: false,
+      subdivisions: [{ code: 'DE-BE' }],
+    },
+  ],
   'DE-BB': [
-    { startDate: '2026-12-21', endDate: '2027-01-02', name: name('Weihnachtsferien'), nationwide: false, subdivisions: [{ code: 'DE-BB' }] },
-    { startDate: '2026-12-07', endDate: '2026-12-08', name: name('Beweglicher Ferientag'), nationwide: false, subdivisions: [{ code: 'DE-BB' }] },
+    {
+      startDate: '2026-12-21',
+      endDate: '2027-01-02',
+      name: name('Weihnachtsferien'),
+      nationwide: false,
+      subdivisions: [{ code: 'DE-BB' }],
+    },
+    {
+      startDate: '2026-12-07',
+      endDate: '2026-12-08',
+      name: name('Beweglicher Ferientag'),
+      nationwide: false,
+      subdivisions: [{ code: 'DE-BB' }],
+    },
   ],
 };
 
@@ -24,15 +60,27 @@ vi.mock('./net.js', async (orig) => ({
   request: vi.fn(async (u: URL) => {
     calls.push(u.toString());
     if (fail) throw new Error('getaddrinfo ENOTFOUND');
-    return { status: 200, body: JSON.stringify(u.pathname === '/SchoolHolidays' ? SCHOOL[u.searchParams.get('subdivisionCode')!] ?? [] : PUBLIC) };
+    return {
+      status: 200,
+      body: JSON.stringify(u.pathname === '/SchoolHolidays' ? (SCHOOL[u.searchParams.get('subdivisionCode')!] ?? []) : PUBLIC),
+    };
   }),
 }));
-const { refreshHolidays, holidayHealth, holidayItems, isFreeDay, mergeSchool, parseOpenHolidays, resetHolidayBackoff } = await import('./holidays');
+const { refreshHolidays, holidayHealth, holidayItems, isFreeDay, mergeSchool, parseOpenHolidays, resetHolidayBackoff } =
+  await import('./holidays');
 const { getDb } = await import('./store');
 
 let t: ReturnType<typeof testApp>;
 let admin: string;
-beforeEach(async () => { t = testApp(); getDb().holidayCache = null; resetHolidayBackoff(); vi.restoreAllMocks(); admin = await t.setupAdmin(); calls.length = 0; fail = false; });
+beforeEach(async () => {
+  t = testApp();
+  getDb().holidayCache = null;
+  resetHolidayBackoff();
+  vi.restoreAllMocks();
+  admin = await t.setupAdmin();
+  calls.length = 0;
+  fail = false;
+});
 const dec = [new Date('2026-12-01T00:00:00Z'), new Date('2027-01-10T00:00:00Z')] as const;
 
 describe('Feiertage & Schulferien', () => {
@@ -148,12 +196,19 @@ describe('Feiertage & Schulferien', () => {
     await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BB'] } } });
     await expect(refreshHolidays()).rejects.toThrow();
     const school = holidayItems(...dec).filter((i) => i.kind === 'school');
-    expect(school.map((i) => [i.name, i.regions])).toEqual([['Beweglicher Ferientag', ['BB']], ['Weihnachtsferien', ['BB']]]);
+    expect(school.map((i) => [i.name, i.regions])).toEqual([
+      ['Beweglicher Ferientag', ['BB']],
+      ['Weihnachtsferien', ['BB']],
+    ]);
     // Land dazu, das noch nie abgerufen wurde: die bekannten bleiben
     await t.call('PUT', '/settings', { cookie: admin, body: { holidays: { schoolRegions: ['BB', 'HH'] } } });
     expect(holidayItems(...dec).filter((i) => i.kind === 'school')).toHaveLength(2);
     // Feiertage bleiben aus dem Speicher (gleiches Land)
-    expect(holidayItems(...dec).filter((i) => i.kind === 'public').map((i) => i.name)).toEqual(['1. Weihnachtstag']);
+    expect(
+      holidayItems(...dec)
+        .filter((i) => i.kind === 'public')
+        .map((i) => i.name),
+    ).toEqual(['1. Weihnachtstag']);
   });
 
   it('leere Antwort von OpenHolidays: alte Schulferien bleiben, Hinweis nennt die Störung', async () => {
@@ -162,7 +217,9 @@ describe('Feiertage & Schulferien', () => {
     SCHOOL['DE-BE'] = [];
     try {
       await expect(refreshHolidays(true)).rejects.toThrow(/keine Einträge \(Schulferien BE\)/);
-    } finally { SCHOOL['DE-BE'] = saved; }
+    } finally {
+      SCHOOL['DE-BE'] = saved;
+    }
     expect(holidayItems(...dec).map((h) => h.name)).toContain('Weihnachtsferien');
     expect(holidayHealth().error).toMatch(/bisherige Stand bleibt/);
   });
@@ -170,6 +227,14 @@ describe('Feiertage & Schulferien', () => {
   it('mergeSchool: gleiche Ferien zusammen, verschiedene getrennt, sortiert', () => {
     const w = { start: '2026-12-21', end: '2027-01-02', name: 'Weihnachtsferien', kind: 'school' as const };
     const h = { start: '2026-10-19', end: '2026-10-31', name: 'Herbstferien', kind: 'school' as const };
-    expect(mergeSchool([['BE', [w]], ['BB', [w, h]]])).toEqual([{ ...h, regions: ['BB'] }, { ...w, regions: ['BE', 'BB'] }]);
+    expect(
+      mergeSchool([
+        ['BE', [w]],
+        ['BB', [w, h]],
+      ]),
+    ).toEqual([
+      { ...h, regions: ['BB'] },
+      { ...w, regions: ['BE', 'BB'] },
+    ]);
   });
 });

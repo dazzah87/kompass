@@ -9,7 +9,10 @@ describe('letzte tägliche Sicherung', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kompass-latest-'));
     expect(latestBackupAt(dir)).toBeNull();
     mkdirSync(join(dir, 'backups'));
-    for (const [d, t] of [['2026-12-06', '2026-12-06T03:00:00Z'], ['2026-12-07', '2026-12-07T03:00:00Z']] as const) {
+    for (const [d, t] of [
+      ['2026-12-06', '2026-12-06T03:00:00Z'],
+      ['2026-12-07', '2026-12-07T03:00:00Z'],
+    ] as const) {
       const f = join(dir, 'backups', `db-${d}.json`);
       writeFileSync(f, '{}');
       utimesSync(f, new Date(t), new Date(t));

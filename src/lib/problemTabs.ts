@@ -2,7 +2,13 @@
 import type { Problem } from '../../shared/problems';
 
 export type LookTab = 'calendar' | 'admin' | 'account' | 'features';
-const TAB: Partial<Record<Problem['action'], LookTab>> = { look: 'calendar', reconnect: 'calendar', data: 'admin', account: 'account', features: 'features' };
+const TAB: Partial<Record<Problem['action'], LookTab>> = {
+  look: 'calendar',
+  reconnect: 'calendar',
+  data: 'admin',
+  account: 'account',
+  features: 'features',
+};
 
 /** Reiter, auf dem sich der Hinweis beheben lässt; ohne (Ruhezustand, nur Info) „Anzeige“ */
 export const problemTab = (p: Problem): LookTab | 'display' => TAB[p.action] ?? 'display';

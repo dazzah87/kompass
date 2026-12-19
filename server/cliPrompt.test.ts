@@ -7,7 +7,9 @@ describe('readSecret', () => {
     const input = new PassThrough();
     const output = new PassThrough();
     let shown = '';
-    output.on('data', (d: Buffer) => { shown += d.toString(); });
+    output.on('data', (d: Buffer) => {
+      shown += d.toString();
+    });
     const p = readSecret('Neues Passwort: ', input, output);
     input.end('geheim-passwort-1\nzweite Zeile\n');
     expect(await p).toBe('geheim-passwort-1');

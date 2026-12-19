@@ -27,14 +27,23 @@ const config = () => {
 
 /** Kopien am zweiten Ort, neueste zuerst (Zukunftsdaten einer falsch gehenden Uhr zuletzt, siehe newestFirst) */
 export function listOffsite(dir: string, now = new Date()): string[] {
-  return existsSync(dir) ? newestFirst(readdirSync(dir).filter((f) => NAME.test(f)), now) : [];
+  return existsSync(dir)
+    ? newestFirst(
+        readdirSync(dir).filter((f) => NAME.test(f)),
+        now,
+      )
+    : [];
 }
 
 /** Alte Tageskopien wegräumen. Scheitert das, ist die neue Sicherung trotzdem da – nur ins Protokoll, kein Fehler
  *  am Zahnrad (sonst hieße es „Sicherung klappt nicht“, obwohl sie gerade geklappt hat). */
 async function pruneOld(dir: string, now: Date) {
   for (const old of listOffsite(dir, now).slice(KEEP_OFFSITE)) {
-    try { await unlink(join(dir, old)); } catch (e) { console.warn(`Alte Sicherung ${old} ließ sich nicht löschen:`, (e as Error).message); }
+    try {
+      await unlink(join(dir, old));
+    } catch (e) {
+      console.warn(`Alte Sicherung ${old} ließ sich nicht löschen:`, (e as Error).message);
+    }
   }
 }
 
@@ -43,7 +52,9 @@ let busy: Promise<string | null> | null = null;
 /** Eine verschlüsselte Kopie je Tag am zweiten Ort, höchstens stündlich aufgefrischt (Stand des Tages).
  *  Läuft im Hintergrund (blockiert das Speichern nicht); Fehler landen im Status (Hinweis in den Einstellungen). */
 export function offsiteBackup(dbFile: string, now = new Date()): Promise<string | null> {
-  busy ??= write(dbFile, now).finally(() => { busy = null; });
+  busy ??= write(dbFile, now).finally(() => {
+    busy = null;
+  });
   return busy;
 }
 
@@ -51,12 +62,18 @@ let later: NodeJS.Timeout | null = null;
 /** Einmal nachholen (höchstens ein Zeitgeber gleichzeitig; hält den Prozess nicht am Leben) */
 function refreshLater(dbFile: string, ms: number) {
   if (later) return;
-  later = setTimeout(() => { later = null; void offsiteBackup(dbFile); }, ms + 1000);
+  later = setTimeout(() => {
+    later = null;
+    void offsiteBackup(dbFile);
+  }, ms + 1000);
   later.unref();
 }
 
 /** Für Tests: geplantes Nachholen verwerfen */
-export const cancelRefresh = () => { if (later) clearTimeout(later); later = null; };
+export const cancelRefresh = () => {
+  if (later) clearTimeout(later);
+  later = null;
+};
 
 /** Für Tests: auf eine laufende Sicherung warten */
 export const offsiteSettled = () => busy ?? Promise.resolve(null);
@@ -72,7 +89,11 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
     if (existsSync(file)) {
       const age = now.getTime() - (await stat(file)).mtimeMs;
       // Noch frisch: nicht jetzt, aber sobald die Stunde um ist – sonst fehlen die letzten Änderungen des Tages
-      if (age < REFRESH_MS) { lastError = null; refreshLater(dbFile, REFRESH_MS - age); return null; }
+      if (age < REFRESH_MS) {
+        lastError = null;
+        refreshLater(dbFile, REFRESH_MS - age);
+        return null;
+      }
     }
     // Erst vollständig in eine Zwischendatei, dann in einem Schritt umbenennen: bricht das Schreiben ab
     // (Strom weg, Absturz), bleibt die bisherige Tageskopie heil
@@ -103,9 +124,16 @@ async function write(dbFile: string, now: Date): Promise<string | null> {
 export function offsiteStatus(): BackupStatus {
   const cfg = config();
   if (!cfg) return { configured: false, dir: null, lastOkAt: null, lastError: null };
-  try { // Ordner unlesbar (z. B. kein Zugriff, Datei statt Ordner): als Fehler melden, nicht die ganze Statusabfrage scheitern lassen
+  try {
+    // Ordner unlesbar (z. B. kein Zugriff, Datei statt Ordner): als Fehler melden, nicht die ganze Statusabfrage scheitern lassen
     const newest = listOffsite(cfg.dir)[0];
-    return { configured: true, dir: cfg.dir, lastOkAt: newest ? new Date(statSync(join(cfg.dir, newest)).mtimeMs).toISOString() : null, lastError };
-  } catch (e) { return { configured: true, dir: cfg.dir, lastOkAt: null, lastError: `Ordner für die Sicherung nicht lesbar: ${(e as Error).message}` }; }
+    return {
+      configured: true,
+      dir: cfg.dir,
+      lastOkAt: newest ? new Date(statSync(join(cfg.dir, newest)).mtimeMs).toISOString() : null,
+      lastError,
+    };
+  } catch (e) {
+    return { configured: true, dir: cfg.dir, lastOkAt: null, lastError: `Ordner für die Sicherung nicht lesbar: ${(e as Error).message}` };
+  }
 }
-

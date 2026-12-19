@@ -20,24 +20,54 @@ describe('errorKind', () => {
 });
 
 describe('GET /problems', () => {
-  let t: ReturnType<typeof testApp>, admin = '';
-  beforeEach(async () => { t = testApp(); admin = await t.setupAdmin(); getDb().settings.holidays.school = false; });
+  let t: ReturnType<typeof testApp>,
+    admin = '';
+  beforeEach(async () => {
+    t = testApp();
+    admin = await t.setupAdmin();
+    getDb().settings.holidays.school = false;
+  });
 
   it('Kalender-Link mit gespeichertem Grund: fertiger Hinweis in Alltagssprache', async () => {
     const old = new Date(Date.now() - STALE_MS - 60_000).toISOString();
-    getDb().calendars.push({ id: 'x', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
-      url: 'https://schule.example/k.ics', lastSync: old, lastError: 'getaddrinfo ENOTFOUND schule.example', lastErrorKind: 'network' });
+    getDb().calendars.push({
+      id: 'x',
+      name: 'Schule',
+      account: 'schule.ics',
+      provider: 'ics',
+      memberId: null,
+      memberIds: [],
+      enabled: true,
+      url: 'https://schule.example/k.ics',
+      lastSync: old,
+      lastError: 'getaddrinfo ENOTFOUND schule.example',
+      lastErrorKind: 'network',
+    });
     const r = await t.call('GET', '/problems', { cookie: admin });
     expect(r.status).toBe(200);
-    expect(r.json).toEqual([{ id: 'cal:x', action: 'look', title: '„schule.ics“ lädt nicht', detail: 'Server nicht erreichbar – später erneut versucht' }]);
+    expect(r.json).toEqual([
+      { id: 'cal:x', action: 'look', title: '„schule.ics“ lädt nicht', detail: 'Server nicht erreichbar – später erneut versucht' },
+    ]);
     expect(JSON.stringify(r.json)).not.toContain('schule.example/k.ics'); // Link bleibt geheim
   });
 
   it('Konto: „neu verbinden“ nur nach dem gespeicherten Grund', async () => {
-    const acc = { id: 'a1', memberId: 'm-2', provider: 'google' as const, email: 'nutzer1@example.org', calendars: [], defaultCalendarId: null,
-      lastSync: new Date().toISOString(), lastError: 'Zugang abgelaufen – bitte neu verbinden', lastErrorKind: 'reconnect' as const, secret: {} };
+    const acc = {
+      id: 'a1',
+      memberId: 'm-2',
+      provider: 'google' as const,
+      email: 'nutzer1@example.org',
+      calendars: [],
+      defaultCalendarId: null,
+      lastSync: new Date().toISOString(),
+      lastError: 'Zugang abgelaufen – bitte neu verbinden',
+      lastErrorKind: 'reconnect' as const,
+      secret: {},
+    };
     getDb().accounts.push(acc);
-    expect((await t.call('GET', '/problems', { cookie: admin })).json).toMatchObject([{ id: 'acc:a1', action: 'reconnect', provider: 'google' }]);
+    expect((await t.call('GET', '/problems', { cookie: admin })).json).toMatchObject([
+      { id: 'acc:a1', action: 'reconnect', provider: 'google' },
+    ]);
     acc.lastErrorKind = 'other' as never;
     expect((await t.call('GET', '/problems', { cookie: admin })).json).toEqual([]); // frischer Abgleich, kein Zugangsproblem ⇒ noch Schonfrist
   });

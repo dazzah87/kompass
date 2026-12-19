@@ -8,7 +8,8 @@ import { pruneThrottle, resetLoginThrottle } from './auth';
 import { fillThrottleForTest } from './throttle';
 
 let t: ReturnType<typeof testApp>;
-let admin = '', wall = '';
+let admin = '',
+  wall = '';
 const ev = { title: 'Training', start: '2026-12-10', end: '2026-12-11', allDay: true, memberIds: [] };
 
 beforeEach(async () => {
@@ -35,7 +36,8 @@ describe('Eltern-PIN', () => {
 
   it('Wand-iPad ohne PIN: Termine nicht anlegen/ändern/löschen, Aufgaben nur abhaken – Server antwortet „PIN nötig“', async () => {
     const id = (await t.call('POST', '/events', { cookie: admin, body: ev })).json.id as string;
-    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne', list: 'chores', memberId: null } })).json.id as string;
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne', list: 'chores', memberId: null } })).json
+      .id as string;
     const denied = [
       await t.call('POST', '/events', { cookie: wall, body: ev }),
       await t.call('PATCH', `/events/${id}`, { cookie: wall, body: { title: 'X' } }),
@@ -120,7 +122,10 @@ describe('Eltern-PIN', () => {
     const start = Date.now();
     await unlock('4711');
     vi.useFakeTimers({ now: start, toFake: ['Date'] });
-    for (let m = 1; m < 15; m++) { vi.setSystemTime(start + m * 60_000); await t.call('POST', '/pin/extend', { cookie: wall }); }
+    for (let m = 1; m < 15; m++) {
+      vi.setSystemTime(start + m * 60_000);
+      await t.call('POST', '/pin/extend', { cookie: wall });
+    }
     vi.setSystemTime(start + 15 * 60_000 + 1000);
     expect((await t.call('POST', '/pin/extend', { cookie: wall })).json.left).toBeLessThan(60_000); // nicht mehr voll
     vi.setSystemTime(start + 17 * 60_000);
@@ -129,7 +134,8 @@ describe('Eltern-PIN', () => {
 
   it('Abhaken der Kinder verlängert den Eltern-Modus nicht (Eltern gehen weg ⇒ er läuft ab)', async () => {
     await t.call('PUT', '/pin', { cookie: admin, body: { pin: '4711' } });
-    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId: null } })).json.id as string;
+    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId: null } })).json
+      .id as string;
     const start = Date.now();
     await unlock('4711');
     vi.useFakeTimers({ now: start + 90_000, toFake: ['Date'] });
@@ -211,7 +217,9 @@ describe('Eltern-PIN', () => {
       }
       for (let i = 0; i < 3; i++) await unlock(String(2000 + i));
       expect((await unlock('4711')).status).toBe(429); // ohne Zurücksetzen längst über 5
-    } finally { vi.useRealTimers(); }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('viele gleichzeitige Versuche kommen nicht an der Bremse vorbei', async () => {
@@ -233,7 +241,14 @@ describe('Eltern-PIN', () => {
 
   it('Kinder dürfen anlegen: ein vorhandener Urlaub wird ohne PIN nicht verändert, sondern ein eigener angelegt', async () => {
     await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
-    const vac = (memberIds: string[], title = 'Urlaub') => ({ title, allDay: true, start: '2026-12-22', end: '2026-12-23', memberIds, vacation: true });
+    const vac = (memberIds: string[], title = 'Urlaub') => ({
+      title,
+      allDay: true,
+      start: '2026-12-22',
+      end: '2026-12-23',
+      memberIds,
+      vacation: true,
+    });
     const first = (await t.call('POST', '/events', { cookie: admin, body: vac(['m-1']) })).json;
     const r = await t.call('POST', '/events', { cookie: wall, body: vac([], 'Freizeitpark') });
     expect(r.status).toBe(201);
@@ -244,10 +259,20 @@ describe('Eltern-PIN', () => {
     await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } });
     const me = getDb().users.find((u) => u.role === 'display')!.id;
     const old = { ...ev, start: '2020-01-01', end: '2020-01-02' };
-    getDb().events.push(...Array.from({ length: MAX_WALL_EVENTS }, (_, i) => ({ ...old, id: `a${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never));
+    getDb().events.push(
+      ...Array.from(
+        { length: MAX_WALL_EVENTS },
+        (_, i) => ({ ...old, id: `a${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never,
+      ),
+    );
     expect((await t.call('POST', '/events', { cookie: wall, body: ev })).status).toBe(201); // Vergangenes zählt nicht
     const soon = { ...ev, start: '2099-01-01', end: '2099-01-02' };
-    getDb().events.push(...Array.from({ length: MAX_WALL_EVENTS }, (_, i) => ({ ...soon, id: `w${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never));
+    getDb().events.push(
+      ...Array.from(
+        { length: MAX_WALL_EVENTS },
+        (_, i) => ({ ...soon, id: `w${i}`, repeat: 'none', repeatUntil: null, createdBy: me, updatedAt: '' }) as never,
+      ),
+    );
     expect((await t.call('POST', '/events', { cookie: wall, body: ev })).status).toBe(400);
     expect((await t.call('POST', '/events', { cookie: admin, body: ev })).status).toBe(201); // Eltern weiter
   });

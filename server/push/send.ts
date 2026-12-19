@@ -12,14 +12,19 @@ const SUBJECT = REPO_URL;
 
 export function vapidKeys(): NonNullable<Db['vapid']> {
   const db = getDb();
-  if (!db.vapid) { db.vapid = generateVapidKeys(); save(); }
+  if (!db.vapid) {
+    db.vapid = generateVapidKeys();
+    save();
+  }
   return db.vapid;
 }
 
 export type Sender = (url: string, init: RequestInit) => Promise<{ status: number }>;
 let sender: Sender = (url, init) => fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(10_000) });
 /** Fuer Tests: Versand abfangen */
-export const setSender = (s: Sender) => { sender = s; };
+export const setSender = (s: Sender) => {
+  sender = s;
+};
 
 /** Zuletzt gescheiterte Zustellung je Gerät (nur im Speicher; bis zur nächsten geklappten) – für den Hinweis am Zahnrad */
 const failures = new Map<string, { since: string; lastAt: string; reason: string; kind: PushFailureKind; count: number }>();
@@ -47,10 +52,15 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   }
   try {
     ({ status } = await sender(sub.endpoint, {
-      method: 'POST', body: new Uint8Array(body),
+      method: 'POST',
+      body: new Uint8Array(body),
       headers: {
-        authorization, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream',
-        ttl: String(ttl), urgency: 'high', topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'kompass',
+        authorization,
+        'content-encoding': 'aes128gcm',
+        'content-type': 'application/octet-stream',
+        ttl: String(ttl),
+        urgency: 'high',
+        topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'kompass',
       },
     }));
   } catch (e) {
@@ -60,9 +70,17 @@ export async function sendTo(sub: PushSub, msg: PushMessage, ttl = 3600): Promis
   // 404/410: Geraet hat die Erlaubnis entzogen oder die App geloescht -> Abo entfernen
   if (status === 404 || status === 410) {
     console.warn(`Erinnerungen an ${sub.device} beendet: Push-Dienst kennt das Gerät nicht mehr (${status})`);
-    failures.delete(sub.id); db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id); save(); return 'gone';
+    failures.delete(sub.id);
+    db.pushSubs = db.pushSubs.filter((s) => s.id !== sub.id);
+    save();
+    return 'gone';
   }
-  if (status >= 200 && status < 300) { failures.delete(sub.id); sub.lastOkAt = nowIso(); saveLater(); return 'ok'; }
+  if (status >= 200 && status < 300) {
+    failures.delete(sub.id);
+    sub.lastOkAt = nowIso();
+    saveLater();
+    return 'ok';
+  }
   // 429 und 5xx: Dienst gestört oder überlastet (vorübergehend); übrige 4xx: lehnt dieses Gerät ab (z. B. 403)
   return fail(sub, `Push-Dienst antwortet ${status}`, status === 429 || status >= 500 ? 'unreachable' : 'rejected');
 }
@@ -88,11 +106,13 @@ export function pruneDevices(): PushSub[] {
     for (const s of db.pushSubs) {
       if (keep.includes(s)) continue;
       // abgelaufen (nicht abgemeldet): die Sitzung gibt es noch, nur ihre Zeit ist um ⇒ Hinweis für die Eltern
-      const expired = ok.has(s.userId) && db.sessions.some((x) => x.id === s.sessionId && x.expiresAt && Date.parse(x.expiresAt) <= Date.now());
+      const expired =
+        ok.has(s.userId) && db.sessions.some((x) => x.id === s.sessionId && x.expiresAt && Date.parse(x.expiresAt) <= Date.now());
       if (expired) ended.set(s.id, { device: s.device, userId: s.userId, at: nowIso() });
       console.warn(`Erinnerungen an ${s.device} beendet: ${expired ? 'Anmeldung abgelaufen' : 'abgemeldet'}`);
     }
-    db.pushSubs = keep; save();
+    db.pushSubs = keep;
+    save();
   }
   return keep;
 }
@@ -100,7 +120,9 @@ export function pruneDevices(): PushSub[] {
 /** Wartezeiten für neue Versuche, wenn der Push-Dienst kurz gestört ist (Netz weg, 429/5xx) – nur bei Erinnerungen */
 let retryDelays = [15_000, 60_000];
 /** Für Tests: Wartezeiten ersetzen */
-export const setRetryDelays = (d: number[]) => { retryDelays = d; };
+export const setRetryDelays = (d: number[]) => {
+  retryDelays = d;
+};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Eine Erinnerung an ein Gerät, bei vorübergehender Störung noch zweimal versuchen (sonst wäre sie still verloren) */
@@ -123,10 +145,19 @@ export async function sendToUser(userId: string, msg: PushMessage, retry = false
 
 /** An alle Eltern-Logins mit eingeschalteten Geräten (z. B. Belohnung eingelöst). Fehler nur im Protokoll. */
 export async function sendToParents(msg: PushMessage): Promise<number> {
-  const parents = new Set(getDb().users.filter((u) => u.role !== 'display').map((u) => u.id));
+  const parents = new Set(
+    getDb()
+      .users.filter((u) => u.role !== 'display')
+      .map((u) => u.id),
+  );
   const subs = pruneDevices().filter((s) => parents.has(s.userId));
   const results = await Promise.all(subs.map((s) => sendTo(s, msg)));
   return results.filter((r) => r === 'ok').length;
 }
 
-export const testMessage = (): PushMessage => ({ title: APP_NAME, body: 'Erinnerungen sind auf diesem Gerät eingeschaltet. 👍', url: '/', tag: 'test' });
+export const testMessage = (): PushMessage => ({
+  title: APP_NAME,
+  body: 'Erinnerungen sind auf diesem Gerät eingeschaltet. 👍',
+  url: '/',
+  tag: 'test',
+});

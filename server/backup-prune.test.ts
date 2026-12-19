@@ -19,7 +19,8 @@ const put = (dir: string, name: string) => writeFileSync(join(backupDir(dir), na
 describe('alte einmalige Kopien', () => {
   it('älter als die Frist ⇒ weg, samt Fotos und beiseitegelegtem Schlüssel; neuere und tägliche bleiben', () => {
     const dir = dataDir();
-    const old = ago(ONE_TIME_DAYS + 5), fresh = ago(2);
+    const old = ago(ONE_TIME_DAYS + 5),
+      fresh = ago(2);
     for (const d of [old, ago(200), ago(300), ago(400), fresh]) put(dir, `vor-update-v30-${d}.json`);
     put(dir, `vor-wiederherstellung-${old}.json`);
     mkdirSync(join(backupDir(dir), `vor-wiederherstellung-${old}-fotos`));
@@ -56,5 +57,4 @@ describe('alte einmalige Kopien', () => {
     for (const d of [ago(1), ago(90), ago(100), ago(110)]) writeFileSync(join(dir, `secret.key.vor-wiederherstellung-${d}`), 'k');
     expect(pruneOneTimeCopies(dir, now)).toEqual([`secret.key.vor-wiederherstellung-${ago(110)}`]);
   });
-
 });

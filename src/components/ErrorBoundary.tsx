@@ -21,28 +21,48 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
   state = { failed: false };
   private timer?: ReturnType<typeof setTimeout>;
 
-  static getDerivedStateFromError() { return { failed: true }; }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
 
   componentDidCatch(err: unknown) {
     reportCrash(err, this.props.area);
     // ein gemerkter Stand mit unpassenden Daten darf nicht nach jedem Neuladen wieder abstürzen
-    try { localStorage.removeItem(SNAPSHOT_KEY); } catch { /* egal */ }
+    try {
+      localStorage.removeItem(SNAPSHOT_KEY);
+    } catch {
+      /* egal */
+    }
     this.timer = setTimeout(() => location.reload(), AUTO_RELOAD_S * 1000);
   }
 
-  componentWillUnmount() { clearTimeout(this.timer); }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
 
-  private home = () => { clearTimeout(this.timer); this.setState({ failed: false }); this.props.onHome?.(); };
+  private home = () => {
+    clearTimeout(this.timer);
+    this.setState({ failed: false });
+    this.props.onHome?.();
+  };
 
   render() {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="crash" role="alert">
         <b>Hier hat etwas nicht geklappt.</b>
-        <p className="hint">Kompass hat den Fehler notiert. Neu laden hilft meistens – sonst passiert es in {AUTO_RELOAD_S} Sekunden von selbst.</p>
+        <p className="hint">
+          Kompass hat den Fehler notiert. Neu laden hilft meistens – sonst passiert es in {AUTO_RELOAD_S} Sekunden von selbst.
+        </p>
         <div className="row">
-          <button className="btn press" onClick={() => location.reload()}><RefreshCw size={20} /> Neu laden</button>
-          {this.props.onHome && <button className="btn ghost press" onClick={this.home}>Zur Startansicht</button>}
+          <button className="btn press" onClick={() => location.reload()}>
+            <RefreshCw size={20} /> Neu laden
+          </button>
+          {this.props.onHome && (
+            <button className="btn ghost press" onClick={this.home}>
+              Zur Startansicht
+            </button>
+          )}
         </div>
       </div>
     );

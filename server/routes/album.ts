@@ -19,7 +19,10 @@ export const albumRoutes = new Hono<Env>()
     const f = ALBUM_ID.test(id) && album().ids.includes(id) ? fileOf(name(id)) : null;
     if (!f) return notFound(c);
     // jede Kennung gehört zu genau einem Bild ⇒ darf lange zwischengespeichert werden
-    return c.body(readFileSync(f.path), 200, { 'Content-Type': IMAGE_MIME[f.type], 'Cache-Control': 'private, max-age=31536000, immutable' });
+    return c.body(readFileSync(f.path), 200, {
+      'Content-Type': IMAGE_MIME[f.type],
+      'Cache-Control': 'private, max-age=31536000, immutable',
+    });
   })
   .post('/album', manage, async (c) => {
     if (album().ids.length >= MAX_ALBUM) return bad(c, `Höchstens ${MAX_ALBUM} Fotos – bitte erst eins entfernen`);

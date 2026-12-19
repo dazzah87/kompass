@@ -5,9 +5,14 @@ freshData();
 
 test.describe('Farbe für „Alle“', () => {
   test.use({ storageState: auth('admin') });
-  test.afterEach(async () => { await adminApi('/settings', { familyColor: '' }, 'PUT'); });
+  test.afterEach(async () => {
+    await adminApi('/settings', { familyColor: '' }, 'PUT');
+  });
 
-  for (const [name, size] of [['iPad', IPAD], ['iPhone', IPHONE]] as const) {
+  for (const [name, size] of [
+    ['iPad', IPAD],
+    ['iPhone', IPHONE],
+  ] as const) {
     test(`anfangs Grau, „Eigene“ wählt eine Farbe, gilt überall und lässt sich zurücksetzen (${name})`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/#/settings');

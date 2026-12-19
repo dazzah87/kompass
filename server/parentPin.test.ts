@@ -12,7 +12,11 @@ import { resetLoginThrottle, throttleKeys } from './throttle.ts';
 const from = (ip: string) => ({ req: { header: (n: string) => (n === 'x-forwarded-for' ? ip : undefined) } }) as unknown as Context;
 const wall = from('100.64.0.5');
 
-beforeEach(() => { initStore(mkdtempSync(join(tmpdir(), 'kompass-pin-'))); resetLoginThrottle(); resetParentPinForTest(); });
+beforeEach(() => {
+  initStore(mkdtempSync(join(tmpdir(), 'kompass-pin-')));
+  resetLoginThrottle();
+  resetParentPinForTest();
+});
 
 describe('Eltern-PIN (Modul)', () => {
   it('festlegen und löschen nur am eigenen Gerät, 4–6 Ziffern, nur als Hash', async () => {

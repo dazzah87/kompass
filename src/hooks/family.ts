@@ -21,14 +21,24 @@ export const CONTACT_KEYS = [['contacts']];
 /** Eltern-Modus am Wand-iPad: bis wann entsperrt (nach richtiger Eltern-PIN, 2 Min.) – läuft von selbst ab */
 export function useParentMode(isWall: boolean) {
   // Restzeit vom Server ⇒ Ende nach der eigenen Uhr (Uhren von iPad und Server können abweichen)
-  const q = useQuery({ queryKey: ['pin'], queryFn: async () => { const r = await familyApi.pin(); return { set: r.set, until: r.left === null ? null : Date.now() + r.left, locked: r.locked }; }, enabled: isWall });
+  const q = useQuery({
+    queryKey: ['pin'],
+    queryFn: async () => {
+      const r = await familyApi.pin();
+      return { set: r.set, until: r.left === null ? null : Date.now() + r.left, locked: r.locked };
+    },
+    enabled: isWall,
+  });
   const until = q.data?.until ?? null;
   const [, rerender] = useState(0);
   useEffect(() => {
     setUnlockedUntil(until);
     const ms = (until ?? 0) - Date.now();
     if (ms <= 0) return;
-    const id = window.setTimeout(() => { setUnlockedUntil(null); rerender((n) => n + 1); }, ms + 50);
+    const id = window.setTimeout(() => {
+      setUnlockedUntil(null);
+      rerender((n) => n + 1);
+    }, ms + 50);
     return () => window.clearTimeout(id);
   }, [until]);
   return { pinSet: q.data?.set ?? false, pinLocked: q.data?.locked ?? 0, until, unlocked: isWall && until !== null && until > Date.now() };

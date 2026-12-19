@@ -5,10 +5,13 @@ import { isNetworkError } from './swUpdate';
 /** fetch, das erst antwortet, wenn `answer` aufgerufen wird – und wie der Browser auf Abbruch reagiert */
 function hanging() {
   let answer: () => void = () => {};
-  const f = vi.fn((_: RequestInfo | URL, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
-    answer = () => resolve(new Response('{}'));
-    init?.signal?.addEventListener('abort', () => reject(init.signal!.reason));
-  }));
+  const f = vi.fn(
+    (_: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((resolve, reject) => {
+        answer = () => resolve(new Response('{}'));
+        init?.signal?.addEventListener('abort', () => reject(init.signal!.reason));
+      }),
+  );
   return { f: f as unknown as typeof fetch, answer: () => answer() };
 }
 
@@ -20,7 +23,9 @@ describe('fetchWithin (Zeitlimit für Anfragen)', () => {
     expect(WRITE_TIMEOUT_MS).toBeGreaterThan(3 * 30_000);
   });
 
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('keine Antwort im Zeitlimit ⇒ Netzfehler (wie „keine Verbindung“)', async () => {
     vi.useFakeTimers();
@@ -59,6 +64,8 @@ describe('fetchWithin (Zeitlimit für Anfragen)', () => {
       const p = fetchWithin('/api/todos', { signal: own.signal }, 1000, f);
       own.abort();
       await expect(p).rejects.toMatchObject({ name: 'AbortError' });
-    } finally { vi.unstubAllGlobals(); }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

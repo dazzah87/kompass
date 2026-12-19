@@ -1,30 +1,140 @@
 /* ===== Einzelne Ansichten: Login, Ersteinrichtung, Karte, Fehlergrenze ===== */
 
 /* ===== Login ========================================================= */
-.auth { height: 100dvh; display: grid; place-items: center; padding: var(--space-2xl); background: var(--page); overflow-y: auto; }
-.auth form { width: min(420px, 100%); background: var(--app); border-radius: var(--radius-lg); padding: var(--space-3xl); box-shadow: var(--shadow); }
-.auth h1 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--fs-2xl); }
-.auth .logo { margin: 0; }
-.setup-profiles { flex-wrap: nowrap; }
-.setup-profiles button { flex: 1; min-width: 0; padding-inline: var(--space-sm); }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.auth {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2xl);
+  background: var(--page);
+  overflow-y: auto;
+}
+.auth form {
+  width: min(420px, 100%);
+  background: var(--app);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3xl);
+  box-shadow: var(--shadow);
+}
+.auth h1 {
+  margin: var(--space-lg) 0 var(--space-xs);
+  font-size: var(--fs-2xl);
+}
+.auth .logo {
+  margin: 0;
+}
+.setup-profiles {
+  flex-wrap: nowrap;
+}
+.setup-profiles button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--space-sm);
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-.progress-steps { display: flex; gap: var(--space-sm); margin-bottom: var(--space-lg); }
-.progress-steps i { flex: 1; height: 5px; border-radius: var(--radius-sm); background: var(--line-2); }
-.progress-steps i.on { background: var(--primary); }
-.auth .compass-mark { --needle-s: #c3cfcb; }
+.progress-steps {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.progress-steps i {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--radius-sm);
+  background: var(--line-2);
+}
+.progress-steps i.on {
+  background: var(--primary);
+}
+.auth .compass-mark {
+  --needle-s: #c3cfcb;
+}
 /* Karte im Termin (Kacheln von OpenStreetMap über den eigenen Server) */
-.evmap { position: relative; height: 170px; margin: var(--space-xs) 0 var(--space-lg); border-radius: var(--radius-md); overflow: hidden; background: var(--soft-2); border: 1px solid var(--line-2); }
-.evmap-in { position: absolute; left: 50%; top: 0; }
-.evmap-in img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; -webkit-user-drag: none; }
-[data-theme='dark'] .evmap-in img { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
-.evmap-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 34px; translate: -50% calc(1px - 100%); /* Spitze genau auf dem Ort */ filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
-.evmap-pin path { fill: var(--cs, var(--primary)); stroke: #fff; stroke-width: 1.5; }
-.evmap-pin circle { fill: #fff; }
-.evmap-osm { position: absolute; right: 0; bottom: 0; padding: var(--space-hair) var(--space-sm); font-size: var(--fs-xs); color: #333; background: rgb(255 255 255 / 0.8); border-top-left-radius: var(--radius-sm); pointer-events: none; }
+.evmap {
+  position: relative;
+  height: 170px;
+  margin: var(--space-xs) 0 var(--space-lg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--soft-2);
+  border: 1px solid var(--line-2);
+}
+.evmap-in {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+.evmap-in img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+[data-theme='dark'] .evmap-in img {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+.evmap-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 34px;
+  translate: -50% calc(1px - 100%); /* Spitze genau auf dem Ort */
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.evmap-pin path {
+  fill: var(--cs, var(--primary));
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.evmap-pin circle {
+  fill: #fff;
+}
+.evmap-osm {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-hair) var(--space-sm);
+  font-size: var(--fs-xs);
+  color: #333;
+  background: rgb(255 255 255 / 0.8);
+  border-top-left-radius: var(--radius-sm);
+  pointer-events: none;
+}
 /* Fehlergrenze (src/components/ErrorBoundary.tsx): ruhiger Hinweis statt weißer Seite */
-.crash { margin: var(--space-3xl) auto; max-width: 520px; padding: var(--space-3xl); border-radius: var(--radius-lg); background: var(--soft); display: flex; flex-direction: column; gap: var(--space-md); font-size: var(--fs-lg); }
-.crash .row { margin-top: var(--space-sm); }
+.crash {
+  margin: var(--space-3xl) auto;
+  max-width: 520px;
+  padding: var(--space-3xl);
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  font-size: var(--fs-lg);
+}
+.crash .row {
+  margin-top: var(--space-sm);
+}
 /* Termin aus einem Abo: Knopf zum Original (z. B. SpielerPlus zu-/absagen) */
-.ev-link { display: flex; justify-content: center; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-xs); min-height: 48px; text-decoration: none; white-space: normal; text-align: center; min-width: 0; }
+.ev-link {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 var(--space-xs);
+  min-height: 48px;
+  text-decoration: none;
+  white-space: normal;
+  text-align: center;
+  min-width: 0;
+}

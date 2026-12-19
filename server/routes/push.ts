@@ -19,12 +19,27 @@ export const MAX_DEVICES_PER_USER = 10;
 const onCurve = (b64: string): boolean => {
   const ecdh = createECDH('prime256v1');
   ecdh.generateKeys();
-  try { ecdh.computeSecret(Buffer.from(b64, 'base64url')); return true; } catch { return false; }
+  try {
+    ecdh.computeSecret(Buffer.from(b64, 'base64url'));
+    return true;
+  } catch {
+    return false;
+  }
 };
-const keyOk = (v: unknown, len: number): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(v) && Buffer.from(v, 'base64url').length === len;
+const keyOk = (v: unknown, len: number): v is string =>
+  typeof v === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(v) && Buffer.from(v, 'base64url').length === len;
 /** „Nicht zugestellt seit …“ erst, wenn es wirklich gestört ist (gleiche Regel wie der Hinweis, shared/health.ts) */
-const failedSince = (id: string) => { const f = pushFailure(id); return f && pushFailing(f) ? f.since : null; };
-const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({ id, device: name, createdAt, lastOkAt, failedSince: failedSince(id) });
+const failedSince = (id: string) => {
+  const f = pushFailure(id);
+  return f && pushFailing(f) ? f.since : null;
+};
+const device = ({ id, device: name, createdAt, lastOkAt }: PushSub): PushDevice => ({
+  id,
+  device: name,
+  createdAt,
+  lastOkAt,
+  failedSince: failedSince(id),
+});
 
 /** Anmeldung eines Geraets: PushSubscription.toJSON() aus dem Browser */
 const SubscriptionIn = { endpoint: f.string(), keys: f.nested<{ p256dh?: unknown; auth?: unknown }>() };
@@ -36,14 +51,20 @@ export const pushRoutes = new Hono<Env>()
   .get('/push/key', manage, (c) => c.json({ publicKey: vapidKeys().publicKey }))
 
   .get('/push/subscriptions', manage, (c) =>
-    c.json(pruneDevices().filter((s) => s.userId === c.get('user').id).map(device)))
+    c.json(
+      pruneDevices()
+        .filter((s) => s.userId === c.get('user').id)
+        .map(device),
+    ),
+  )
 
   .post('/push/subscriptions', manage, json(SubscriptionIn), (c) => {
     const b = c.req.valid('json');
     const keys = b.keys && typeof b.keys === 'object' ? b.keys : {};
     if (!isPushEndpoint(b.endpoint)) return bad(c, 'Unbekannter Push-Dienst');
     const { p256dh, auth } = keys;
-    if (!keyOk(p256dh, 65) || Buffer.from(p256dh, 'base64url')[0] !== 4 || !onCurve(p256dh) || !keyOk(auth, 16)) return bad(c, 'Schlüssel ungültig');
+    if (!keyOk(p256dh, 65) || Buffer.from(p256dh, 'base64url')[0] !== 4 || !onCurve(p256dh) || !keyOk(auth, 16))
+      return bad(c, 'Schlüssel ungültig');
     const db = getDb();
     const user = c.get('user');
     // dasselbe Geraet meldet sich erneut an (z. B. neuer Schluessel oder anderer Login darauf) -> ersetzen statt doppeln.
@@ -52,8 +73,15 @@ export const pushRoutes = new Hono<Env>()
     if (rest.filter((s) => s.userId === user.id).length >= MAX_DEVICES_PER_USER) return bad(c, `Höchstens ${MAX_DEVICES_PER_USER} Geräte`);
     db.pushSubs = rest;
     const sub: PushSub = {
-      id: uid(), userId: user.id, sessionId: c.get('session').id, endpoint: b.endpoint, p256dh, auth,
-      device: deviceName(c.req.header('user-agent') ?? ''), createdAt: nowIso(), lastOkAt: null,
+      id: uid(),
+      userId: user.id,
+      sessionId: c.get('session').id,
+      endpoint: b.endpoint,
+      p256dh,
+      auth,
+      device: deviceName(c.req.header('user-agent') ?? ''),
+      createdAt: nowIso(),
+      lastOkAt: null,
     };
     db.pushSubs.push(sub);
     save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte

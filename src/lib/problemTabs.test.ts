@@ -3,7 +3,11 @@ import type { Problem } from '../../shared/problems';
 import { problemTab, splitProblems } from './problemTabs';
 
 const p = (id: string, action: Problem['action']): Problem => ({ id, action, title: id, detail: '' });
-const cal = p('cal', 'look'), acc = p('acc', 'reconnect'), backup = p('backup', 'data'), push = p('push', 'account'), sleep = p('sleep', 'sleep');
+const cal = p('cal', 'look'),
+  acc = p('acc', 'reconnect'),
+  backup = p('backup', 'data'),
+  push = p('push', 'account'),
+  sleep = p('sleep', 'sleep');
 
 describe('splitProblems', () => {
   it('auf „Kalender“: Kalender-Hinweise hier ganz, keine Zeile zurück nach „Anzeige“', () => {

@@ -2,16 +2,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarSourcePrivate } from '../shared/types';
 
-const ICS = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:spiel@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261205T183000Z\r\nDTEND:20261205T203000Z\r\nSUMMARY:Fußball\r\nEND:VEVENT\r\n'
-  + 'BEGIN:VEVENT\r\nUID:training@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261201T170000Z\r\nDTEND:20261201T180000Z\r\nRRULE:FREQ=DAILY;COUNT=5\r\nSUMMARY:Training\r\nEND:VEVENT\r\nEND:VCALENDAR';
+const ICS =
+  'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:spiel@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261205T183000Z\r\nDTEND:20261205T203000Z\r\nSUMMARY:Fußball\r\nEND:VEVENT\r\n' +
+  'BEGIN:VEVENT\r\nUID:training@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261201T170000Z\r\nDTEND:20261201T180000Z\r\nRRULE:FREQ=DAILY;COUNT=5\r\nSUMMARY:Training\r\nEND:VEVENT\r\nEND:VCALENDAR';
 vi.mock('./net.js', async (orig) => ({ ...(await orig<typeof import('./net.ts')>()), fetchIcs: vi.fn(async () => ICS) }));
 const { invalidate } = await import('./calendar');
 const { getDb } = await import('./store');
 const { testApp } = await import('./test-utils');
 
 const feed: CalendarSourcePrivate = {
-  id: 'f1', name: 'Google', account: 'google.ics', provider: 'ics', memberId: null, memberIds: [], enabled: true,
-  url: 'https://kalender.example/privat.ics', lastSync: null, lastError: null, lastErrorKind: null,
+  id: 'f1',
+  name: 'Google',
+  account: 'google.ics',
+  provider: 'ics',
+  memberId: null,
+  memberIds: [],
+  enabled: true,
+  url: 'https://kalender.example/privat.ics',
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
 };
 let t: ReturnType<typeof testApp>;
 let admin: string;

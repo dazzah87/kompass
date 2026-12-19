@@ -5,9 +5,14 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backupBeforeMigration, backupDir } from './backup.ts';
 
-const copies = (dir: string) => readdirSync(backupDir(dir)).filter((f) => f.startsWith('vor-update-')).sort();
+const copies = (dir: string) =>
+  readdirSync(backupDir(dir))
+    .filter((f) => f.startsWith('vor-update-'))
+    .sort();
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('Kopie vor dem Anheben des Datenstands', () => {
   it('wiederholter Start mit gleichem Stand: nur eine Kopie, mit dem Zeitstempel des letzten Versuchs', () => {
@@ -27,9 +32,14 @@ describe('Kopie vor dem Anheben des Datenstands', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kompass-mig-'));
     const db = join(dir, 'db.json');
     vi.useFakeTimers();
-    writeFileSync(db, '{"version":3,"a":1}'); vi.setSystemTime(1000); backupBeforeMigration(dir, db, 3);
-    writeFileSync(db, '{"version":3,"a":2}'); vi.setSystemTime(2000); backupBeforeMigration(dir, db, 3);
-    vi.setSystemTime(3000); backupBeforeMigration(dir, db, 4);
+    writeFileSync(db, '{"version":3,"a":1}');
+    vi.setSystemTime(1000);
+    backupBeforeMigration(dir, db, 3);
+    writeFileSync(db, '{"version":3,"a":2}');
+    vi.setSystemTime(2000);
+    backupBeforeMigration(dir, db, 3);
+    vi.setSystemTime(3000);
+    backupBeforeMigration(dir, db, 4);
     expect(copies(dir)).toEqual(['vor-update-v3-1000.json', 'vor-update-v3-2000.json', 'vor-update-v4-3000.json']);
   });
 });

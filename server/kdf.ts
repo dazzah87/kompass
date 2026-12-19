@@ -17,7 +17,12 @@ export const kdfQueue = () => ({ running, waiting: waiting.length });
 async function limited<T>(job: () => Promise<T>): Promise<T> {
   if (running >= PARALLEL) await new Promise<void>((go) => waiting.push(go));
   running++;
-  try { return await job(); } finally { running--; waiting.shift()?.(); }
+  try {
+    return await job();
+  } finally {
+    running--;
+    waiting.shift()?.();
+  }
 }
 
 /** Schlüssel im Hintergrund ableiten (Server bleibt ansprechbar), mit gemeinsamer Grenze */

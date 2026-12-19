@@ -9,12 +9,19 @@ import { seed } from './schema.ts';
 
 const PW = 'richtig-langes-passwort';
 const tmp = () => mkdtempSync(join(tmpdir(), 'kompass-cli-'));
-const run = (script: string, args: string[], env: Record<string, string>, stdin = '', cwd = tmp()) => new Promise<{ code: number | null; out: string; err: string }>((done) => {
-  const clean = { ...process.env }; delete clean.BACKUP_PASSWORD; delete clean.DATA_DIR;
-  const p = execFile(process.execPath, [join(import.meta.dirname, script), ...args], { cwd, env: { ...clean, ...env }, timeout: 20_000 },
-    (e, out, err) => done({ code: e ? (e as { code?: number }).code ?? 1 : 0, out, err }));
-  p.stdin?.end(stdin);
-});
+const run = (script: string, args: string[], env: Record<string, string>, stdin = '', cwd = tmp()) =>
+  new Promise<{ code: number | null; out: string; err: string }>((done) => {
+    const clean = { ...process.env };
+    delete clean.BACKUP_PASSWORD;
+    delete clean.DATA_DIR;
+    const p = execFile(
+      process.execPath,
+      [join(import.meta.dirname, script), ...args],
+      { cwd, env: { ...clean, ...env }, timeout: 20_000 },
+      (e, out, err) => done({ code: e ? ((e as { code?: number }).code ?? 1) : 0, out, err }),
+    );
+    p.stdin?.end(stdin);
+  });
 /** Datenordner, den gerade ein laufender Kompass hält (die Sperrdatei nennt einen lebenden Node-Prozess) */
 const lockedDir = () => {
   const dir = tmp();
@@ -24,7 +31,12 @@ const lockedDir = () => {
 };
 const backup = async () => {
   const db = { ...seed(), members: [{ id: 'm-1', name: 'Nutzer 1', emoji: '🙂', color: '#a3c4f3' }] };
-  const bundle = JSON.stringify({ kind: 'kompass-sicherung', version: 1, db: JSON.stringify(db), photos: { 'm-1.jpg': Buffer.from('foto').toString('base64') } });
+  const bundle = JSON.stringify({
+    kind: 'kompass-sicherung',
+    version: 1,
+    db: JSON.stringify(db),
+    photos: { 'm-1.jpg': Buffer.from('foto').toString('base64') },
+  });
   const file = join(tmp(), 'kompass-2026-12-13.json.enc');
   writeFileSync(file, await encrypt(Buffer.from(bundle), PW));
   return file;

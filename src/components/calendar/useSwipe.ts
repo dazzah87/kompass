@@ -22,6 +22,8 @@ export function useSwipe(go: (dir: -1 | 1) => void) {
       const dir = swipeDirection(t.clientX - s.x, t.clientY - s.y, Date.now() - s.t);
       if (dir) go(dir);
     },
-    onTouchCancel: () => { start.current = null; },
+    onTouchCancel: () => {
+      start.current = null;
+    },
   };
 }

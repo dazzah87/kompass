@@ -8,7 +8,12 @@ export const DEFAULT_TZ = 'Europe/Berlin';
 /** Gültige IANA-Zone (z. B. Europe/Berlin)? Unbekannte Namen würden Intl sonst bei jedem Aufruf scheitern lassen. */
 export function validZone(tz: string | undefined): tz is string {
   if (!tz) return false;
-  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Liest TZ aus der Umgebung (.env), fällt auf Europe/Berlin zurück und stellt den Prozess auf diese Zone ein. */

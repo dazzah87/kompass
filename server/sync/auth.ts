@@ -10,7 +10,9 @@ function refreshOnce(acc: SyncAccountPrivate): Promise<void> {
   let p = refreshing.get(acc.id);
   if (!p) {
     // Neue Tokens sofort speichern – sonst waeren sie nach einem Neustart verloren
-    p = refreshToken(acc).then(() => save()).finally(() => refreshing.delete(acc.id));
+    p = refreshToken(acc)
+      .then(() => save())
+      .finally(() => refreshing.delete(acc.id));
     refreshing.set(acc.id, p);
   }
   return p;
@@ -23,7 +25,10 @@ export async function withAuth<T>(acc: SyncAccountPrivate, fn: () => Promise<T>)
   try {
     return await fn();
   } catch (e) {
-    if (oauth && e instanceof SyncError && e.status === 401) { await refreshOnce(acc); return fn(); }
+    if (oauth && e instanceof SyncError && e.status === 401) {
+      await refreshOnce(acc);
+      return fn();
+    }
     throw e;
   }
 }

@@ -1,175 +1,771 @@
 /* Urlaubsansicht: Jahr auf Kartenpapier – Urlaub grün (gemeinsam gefüllt, einzeln umrandet), Feiertage Messing,
    Schulferien hellblau (in allen Designs gleich), Geburtstag als Punkt; Rot nur für heute. */
-.vacation { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.vac-head { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
-.vac-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.vac-head .btn.sm { min-height: 44px; }
-.vacation .note { margin: 0; }
+.vacation {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.vac-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.vac-head h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+.vac-head .btn.sm {
+  min-height: 44px;
+}
+.vacation .note {
+  margin: 0;
+}
 
-.year-grid { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: var(--space-md); align-content: start; padding-bottom: var(--space-md); }
-.ym { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-md) var(--space-md) var(--space-md); }
-.ym h3 { margin: 0 0 var(--space-sm); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.ym h3 small { color: var(--muted); font-weight: var(--fw-semibold); }
-.ym-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-hair); }
-.ym-wd { font-size: var(--fs-xs); color: var(--muted); text-align: center; font-weight: var(--fw-bold); }
+.year-grid {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: var(--space-md);
+  align-content: start;
+  padding-bottom: var(--space-md);
+}
+.ym {
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-md) var(--space-md);
+}
+.ym h3 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.ym h3 small {
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.ym-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-hair);
+}
+.ym-wd {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  font-weight: var(--fw-bold);
+}
 
-.yd { position: relative; font-size: var(--fs-xs); line-height: 22px; text-align: center; border-radius: var(--radius-sm); font-variant-numeric: tabular-nums; }
-.yd.we { color: var(--muted); }
-.yd.sc { background: color-mix(in srgb, var(--school) 26%, transparent); }
-.yd.ho { background: color-mix(in srgb, var(--brass) 60%, var(--app)); color: var(--text); font-weight: var(--fw-bold); }
-.yd.vp { box-shadow: inset 0 0 0 2px var(--ok); font-weight: var(--fw-bold); }
-.yd.va { background: var(--ok); color: var(--on-ok); font-weight: var(--fw-bold); }
-.yd.bd::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--text); }
-.yd.va.bd::after { background: #fff; }
-.yd.today { outline: 2px solid var(--accent); outline-offset: -2px; }
+.yd {
+  position: relative;
+  font-size: var(--fs-xs);
+  line-height: 22px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.yd.we {
+  color: var(--muted);
+}
+.yd.sc {
+  background: color-mix(in srgb, var(--school) 26%, transparent);
+}
+.yd.ho {
+  background: color-mix(in srgb, var(--brass) 60%, var(--app));
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+.yd.vp {
+  box-shadow: inset 0 0 0 2px var(--ok);
+  font-weight: var(--fw-bold);
+}
+.yd.va {
+  background: var(--ok);
+  color: var(--on-ok);
+  font-weight: var(--fw-bold);
+}
+.yd.bd::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.yd.va.bd::after {
+  background: #fff;
+}
+.yd.today {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
-.y-legend { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); }
-.y-legend .yd { display: inline-block; width: 16px; height: 16px; line-height: 16px; vertical-align: -3px; margin-right: var(--space-xs); }
-
+.y-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.y-legend .yd {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  vertical-align: -3px;
+  margin-right: var(--space-xs);
+}
 
 /* iPhone: alles untereinander, eine Bildlaufleiste */
 @media (max-width: 760px) {
-  .vacation { overflow: auto; }
-    .year-grid, .plan { overflow: visible; }
-  .year-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .vacation {
+    overflow: auto;
+  }
+  .year-grid,
+  .plan {
+    overflow: visible;
+  }
+  .year-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
 }
 /* Urlaub direkt im Jahr eintragen */
-.year-grid.pickable .yd[data-day] { cursor: pointer; }
+.year-grid.pickable .yd[data-day] {
+  cursor: pointer;
+}
 /* Tage zum Antippen (Eltern): Monate breiter, jeder Tag mind. 44 px hoch – sonst trifft man am iPad/iPhone den Nachbartag */
-.year-grid.pickable { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.year-grid.pickable .yd { font-size: var(--fs-sm); line-height: 44px; }
-.yd.picked { background: var(--ok); color: var(--on-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent); }
-.vac-pick { font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-semibold); display: flex; align-items: center; gap: var(--space-md); min-height: 32px; }
-.vac-pick.on { color: var(--text); background: color-mix(in srgb, var(--ok) 14%, var(--app)); border-radius: var(--radius-md); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); }
+.year-grid.pickable {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.year-grid.pickable .yd {
+  font-size: var(--fs-sm);
+  line-height: 44px;
+}
+.yd.picked {
+  background: var(--ok);
+  color: var(--on-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.vac-pick {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 32px;
+}
+.vac-pick.on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--ok) 14%, var(--app));
+  border-radius: var(--radius-md);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+}
 
 /* Zwei Seiten (Jahr | Planen). „Jahr“: alle zwölf Monate ohne Scrollen – 4 × 3 am iPad quer, 3 × 4 hochkant;
    die Tage füllen die Höhe (bewusst kleiner als 44 px: Überblick zuerst, Urlaub trägt man selten ein) */
-.year-grid, .year-grid.pickable { flex: 1; min-height: 0; overflow: hidden; padding-bottom: 0; gap: var(--space-sm);
-  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
-.ym { display: flex; flex-direction: column; min-height: 0; padding: var(--space-sm) var(--space-md); }
-.ym h3 { margin-bottom: var(--space-xs); }
-.ym-grid { flex: 1; min-height: 0; grid-template-rows: auto repeat(6, minmax(0, 1fr)); }
-.yd, .year-grid.pickable .yd { display: grid; place-items: center; min-height: 0; line-height: 1; font-size: var(--fs-xs); }
-@media (max-width: 1000px) { .year-grid, .year-grid.pickable { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); } }
+.year-grid,
+.year-grid.pickable {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.ym {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-sm) var(--space-md);
+}
+.ym h3 {
+  margin-bottom: var(--space-xs);
+}
+.ym-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+}
+.yd,
+.year-grid.pickable .yd {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  line-height: 1;
+  font-size: var(--fs-xs);
+}
+@media (max-width: 1000px) {
+  .year-grid,
+  .year-grid.pickable {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (max-width: 760px) {
-  .year-grid, .year-grid.pickable { flex: none; overflow: visible; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
-  .ym-grid { grid-auto-rows: 44px; grid-template-rows: none; } /* iPhone: Tage tippgroß */
+  .year-grid,
+  .year-grid.pickable {
+    flex: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .ym-grid {
+    grid-auto-rows: 44px;
+    grid-template-rows: none;
+  } /* iPhone: Tage tippgroß */
 }
 /* Ferienbetreuung: ein Kästchen je Arbeitstag – Farbe/Anfangsbuchstabe = Elternteil mit Urlaub, ✓ = beide, Rahmen = offen */
-.vac-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); }
+.vac-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}
 
 /* „Planen“: Liste nach Datum (Datum links, Karte rechts) + Überblick rechts; Ferienkarten mit blauem Streifen links */
-.plan { --date-w: 64px; flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; gap: var(--space-lg); }
-.plan-feed { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-sm); padding-bottom: var(--space-lg); }
-.feed-month { margin: var(--space-md) 0 0; padding-left: calc(var(--date-w) + var(--space-md)); font-size: var(--fs-xs); font-weight: var(--fw-heavy); color: var(--muted); text-transform: uppercase; letter-spacing: var(--ls-caps); }
-.feed-row-wrap { display: flex; flex-direction: column; gap: var(--space-xs); }
-.feed-row { display: flex; gap: var(--space-md); align-items: flex-start; }
-.feed-date { width: var(--date-w); flex: none; text-align: center; padding-top: var(--space-sm); }
-.feed-date b { display: block; font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: 1; }
-.feed-date span { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--muted); }
-.feed-card { flex: 1; min-width: 0; background: var(--soft); border-radius: var(--radius-md); padding: var(--space-md) var(--space-lg); font-size: var(--fs-sm); }
-.feed-card header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
-.feed-card h3 { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-heavy); }
-.feed-card h3 small { margin-left: var(--space-xs); font-size: var(--fs-sm); color: var(--muted); font-weight: var(--fw-bold); }
-.feed-card p { margin: 0; }
-.feed-card .muted { color: var(--muted); }
-.feed-dot { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c, var(--ok)); color: var(--on-ok); }
-.feed-dot.bday { background: var(--app); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); }
-.feed-card.care { background: var(--app); box-shadow: inset var(--stripe-l) 0 0 var(--school), inset 0 0 0 1px var(--line-2); padding-left: var(--space-xl); }
-.feed-card.bridge { background: color-mix(in srgb, var(--brass) 14%, var(--app)); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); }
-.feed-card.bridge header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); }
-.bridge-tag { flex: none; font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-hair) var(--space-sm); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--brass) 40%, var(--app)); color: var(--text); }
-.plan-basis { margin: 0 0 0 calc(var(--date-w) + var(--space-md)); font-size: var(--fs-sm); color: var(--muted); }
-.feed-card.bridge h4 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-heavy); }
-.feed-card.bridge h4 small { font-weight: var(--fw-semibold); color: var(--muted); margin-left: var(--space-xs); }
-.care-badge { font-size: var(--fs-xs); font-weight: var(--fw-heavy); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); white-space: nowrap;
-  background: color-mix(in srgb, var(--danger) 12%, var(--app)); color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
-.care-badge.ok { background: color-mix(in srgb, var(--ok) 14%, var(--app)); color: var(--ok); }
+.plan {
+  --date-w: 64px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+.plan-feed {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-lg);
+}
+.feed-month {
+  margin: var(--space-md) 0 0;
+  padding-left: calc(var(--date-w) + var(--space-md));
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+}
+.feed-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.feed-row {
+  display: flex;
+  gap: var(--space-md);
+  align-items: flex-start;
+}
+.feed-date {
+  width: var(--date-w);
+  flex: none;
+  text-align: center;
+  padding-top: var(--space-sm);
+}
+.feed-date b {
+  display: block;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+.feed-date span {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+.feed-card {
+  flex: 1;
+  min-width: 0;
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--fs-sm);
+}
+.feed-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.feed-card h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-heavy);
+}
+.feed-card h3 small {
+  margin-left: var(--space-xs);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+}
+.feed-card p {
+  margin: 0;
+}
+.feed-card .muted {
+  color: var(--muted);
+}
+.feed-dot {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c, var(--ok));
+  color: var(--on-ok);
+}
+.feed-dot.bday {
+  background: var(--app);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.feed-card.care {
+  background: var(--app);
+  box-shadow:
+    inset var(--stripe-l) 0 0 var(--school),
+    inset 0 0 0 1px var(--line-2);
+  padding-left: var(--space-xl);
+}
+.feed-card.bridge {
+  background: color-mix(in srgb, var(--brass) 14%, var(--app));
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.feed-card.bridge header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.bridge-tag {
+  flex: none;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  padding: var(--space-hair) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brass) 40%, var(--app));
+  color: var(--text);
+}
+.plan-basis {
+  margin: 0 0 0 calc(var(--date-w) + var(--space-md));
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.feed-card.bridge h4 {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+}
+.feed-card.bridge h4 small {
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  margin-left: var(--space-xs);
+}
+.care-badge {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--danger) 12%, var(--app));
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+.care-badge.ok {
+  background: color-mix(in srgb, var(--ok) 14%, var(--app));
+  color: var(--ok);
+}
 /* Schulferien während der Kita-Zeit: nur zur Übersicht – flach, ohne Ferienstreifen, neutrales Schild */
-.feed-card.care.info { box-shadow: inset 0 0 0 1px var(--line-2); min-height: 44px; justify-content: center; }
-.feed-card.care.info h3 { color: var(--muted); }
-.care-badge.info { background: var(--line); color: var(--muted); font-weight: var(--fw-bold); }
-.bridge-gain { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--muted); }
-.bridge-body { display: flex; flex-direction: column; gap: var(--space-sm); }
-.feed-card.care { display: flex; flex-direction: column; gap: var(--space-sm); }
-.btn.sm.care-toggle { margin-left: auto; width: 44px; height: 44px; padding: 0; }
-.care-toggle svg { flex: none; }
-.care-toggle svg { transition: transform var(--dur-fast) var(--ease); }
-.feed-card.care.open .care-toggle svg { transform: rotate(180deg); }
-.feed-card.care header .care-badge { order: 0; }
+.feed-card.care.info {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  min-height: 44px;
+  justify-content: center;
+}
+.feed-card.care.info h3 {
+  color: var(--muted);
+}
+.care-badge.info {
+  background: var(--line);
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+}
+.bridge-gain {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+.bridge-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.feed-card.care {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.btn.sm.care-toggle {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.care-toggle svg {
+  flex: none;
+}
+.care-toggle svg {
+  transition: transform var(--dur-fast) var(--ease);
+}
+.feed-card.care.open .care-toggle svg {
+  transform: rotate(180deg);
+}
+.feed-card.care header .care-badge {
+  order: 0;
+}
 /* Kopf der Ferienkarte immer einzeilig: Titel kürzt sich mit „…“, Datum, Stand und Pfeil bleiben ganz */
-.feed-card.care header { flex-wrap: nowrap; }
-.feed-card.care h3 { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
-.feed-card.care h3 span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.feed-card.care h3 small, .feed-card.care header .care-badge, .feed-card.care .care-toggle { flex: none; }
-.care-body { display: flex; gap: var(--space-xl); align-items: flex-start; }
-.care-body .care-trips { flex-direction: column; padding-top: var(--space-xl); }
-.care-trips { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-weight: var(--fw-bold); color: var(--muted); font-size: var(--fs-sm); }
-.care-trips span { display: flex; align-items: center; gap: var(--space-xs); }
-.care-trips i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--ok)); }
-.care-gap { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; padding-top: var(--space-sm); border-top: 1px solid var(--line-2); }
-.care-gap p { flex: 1; min-width: 200px; }
-.care-warn { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: var(--fw-heavy);
-  background: color-mix(in srgb, var(--danger) 12%, var(--app)); color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
-.care-done { color: var(--ok); font-weight: var(--fw-bold); }
-.who-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.who-pick .btn { min-height: 44px; }
+.feed-card.care header {
+  flex-wrap: nowrap;
+}
+.feed-card.care h3 {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+.feed-card.care h3 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.feed-card.care h3 small,
+.feed-card.care header .care-badge,
+.feed-card.care .care-toggle {
+  flex: none;
+}
+.care-body {
+  display: flex;
+  gap: var(--space-xl);
+  align-items: flex-start;
+}
+.care-body .care-trips {
+  flex-direction: column;
+  padding-top: var(--space-xl);
+}
+.care-trips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.care-trips span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.care-trips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c, var(--ok));
+}
+.care-gap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--line-2);
+}
+.care-gap p {
+  flex: 1;
+  min-width: 200px;
+}
+.care-warn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: var(--fw-heavy);
+  background: color-mix(in srgb, var(--danger) 12%, var(--app));
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+.care-done {
+  color: var(--ok);
+  font-weight: var(--fw-bold);
+}
+.who-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.who-pick .btn {
+  min-height: 44px;
+}
 
 /* Kleiner Kalender in den Karten: Ferien Mo–Fr (Zeile = Kalenderwoche), Brückentag Mo–So */
-.mini-cal { --cell: 44px; flex: none; display: grid; grid-template-columns: 40px repeat(5, var(--cell)); gap: var(--space-xs); }
-.mini-cal.week { --cell: 1fr; grid-template-columns: repeat(7, 1fr); }
-.mini-cal b { font-size: var(--fs-xs); color: var(--muted); text-align: center; font-weight: var(--fw-bold); }
-.mini-cal small { font-size: var(--fs-xs); color: var(--muted); font-weight: var(--fw-bold); align-self: center; white-space: nowrap; }
-.mini-cal i { height: 36px;
- border-radius: var(--radius-sm); display: grid; place-items: center; font-style: normal; font-size: var(--fs-sm); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
-.mini-cal .out { visibility: hidden; }
-.mini-cal.week .out { visibility: visible; color: var(--muted); font-weight: var(--fw-semibold); }
-.mini-cal .all { background: var(--ok); color: var(--on-ok); }
-.mini-cal .one { background: var(--c); color: #3a3f4a; }
-.mini-cal .none { color: color-mix(in srgb, var(--danger) 85%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 10%, var(--app)) 0 5px, color-mix(in srgb, var(--danger) 22%, var(--app)) 5px 10px); }
-.mini-cal .hol { background: color-mix(in srgb, var(--brass) 45%, var(--app)); color: var(--text); }
-.mini-cal .plain { background: color-mix(in srgb, var(--school) 22%, var(--app)); }
-.mini-cal .we { background: var(--soft-2); color: var(--text); }
-.mini-cal .take { background: var(--primary); color: var(--on-primary); }
+.mini-cal {
+  --cell: 44px;
+  flex: none;
+  display: grid;
+  grid-template-columns: 40px repeat(5, var(--cell));
+  gap: var(--space-xs);
+}
+.mini-cal.week {
+  --cell: 1fr;
+  grid-template-columns: repeat(7, 1fr);
+}
+.mini-cal b {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  font-weight: var(--fw-bold);
+}
+.mini-cal small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+  align-self: center;
+  white-space: nowrap;
+}
+.mini-cal i {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.mini-cal .out {
+  visibility: hidden;
+}
+.mini-cal.week .out {
+  visibility: visible;
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.mini-cal .all {
+  background: var(--ok);
+  color: var(--on-ok);
+}
+.mini-cal .one {
+  background: var(--c);
+  color: #3a3f4a;
+}
+.mini-cal .none {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--danger) 10%, var(--app)) 0 5px,
+    color-mix(in srgb, var(--danger) 22%, var(--app)) 5px 10px
+  );
+}
+.mini-cal .hol {
+  background: color-mix(in srgb, var(--brass) 45%, var(--app));
+  color: var(--text);
+}
+.mini-cal .plain {
+  background: color-mix(in srgb, var(--school) 22%, var(--app));
+}
+.mini-cal .we {
+  background: var(--soft-2);
+  color: var(--text);
+}
+.mini-cal .take {
+  background: var(--primary);
+  color: var(--on-primary);
+}
 
-.plan-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: var(--space-lg); font-size: var(--fs-sm); padding-bottom: var(--space-lg); }
-.plan-side section { display: flex; flex-direction: column; gap: var(--space-sm); }
-.side-box { background: var(--soft); border-radius: var(--radius-md); padding: var(--space-lg); }
-.plan-side h3 { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-heavy); }
-.side-line { margin: 0; display: flex; align-items: center; gap: var(--space-sm); }
-.side-line small { color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.plan-sum { margin: 0 0 var(--space-xs); color: var(--muted); }
-.plan-sum b { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); color: color-mix(in srgb, var(--danger) 85%, var(--text)); margin-right: var(--space-xs); }
-.plan-bar { display: grid; grid-template-columns: 72px 1fr 64px; align-items: center; gap: var(--space-sm); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.plan-bar > i { height: 10px; border-radius: var(--radius-sm); overflow: hidden; background: color-mix(in srgb, var(--danger) 20%, var(--app)); }
-.plan-bar > i > i { display: block; height: 100%; width: var(--p); background: var(--ok); }
-.plan-bar b { text-align: right; }
-.plan-bar .open { color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
-.plan-bar .ok { color: var(--ok); }
-@media (max-width: 1000px) { .plan { flex-direction: column; align-items: stretch; } .plan-side { width: auto; } }
+.plan-side {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  font-size: var(--fs-sm);
+  padding-bottom: var(--space-lg);
+}
+.plan-side section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.side-box {
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+.plan-side h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-heavy);
+}
+.side-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.side-line small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.plan-sum {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+}
+.plan-sum b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  margin-right: var(--space-xs);
+}
+.plan-bar {
+  display: grid;
+  grid-template-columns: 72px 1fr 64px;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.plan-bar > i {
+  height: 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--danger) 20%, var(--app));
+}
+.plan-bar > i > i {
+  display: block;
+  height: 100%;
+  width: var(--p);
+  background: var(--ok);
+}
+.plan-bar b {
+  text-align: right;
+}
+.plan-bar .open {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+.plan-bar .ok {
+  color: var(--ok);
+}
+@media (max-width: 1000px) {
+  .plan {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .plan-side {
+    width: auto;
+  }
+}
 @media (max-width: 760px) {
-  .plan { overflow: visible; }
-  .plan { --date-w: 40px; }
-  .feed-date b { font-size: var(--fs-lg); }
-  .feed-card { padding: var(--space-md); }
-  .feed-card.care { padding-left: var(--space-lg); }
-  .bridge-body, .care-body { flex-direction: column; gap: var(--space-md); }
-  .mini-cal { --cell: 1fr; width: 100%; grid-template-columns: 40px repeat(5, 1fr); }
-  .mini-cal.week { grid-template-columns: repeat(7, 1fr); }
-  .mini-cal i { height: 44px; }
+  .plan {
+    overflow: visible;
+  }
+  .plan {
+    --date-w: 40px;
+  }
+  .feed-date b {
+    font-size: var(--fs-lg);
+  }
+  .feed-card {
+    padding: var(--space-md);
+  }
+  .feed-card.care {
+    padding-left: var(--space-lg);
+  }
+  .bridge-body,
+  .care-body {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .mini-cal {
+    --cell: 1fr;
+    width: 100%;
+    grid-template-columns: 40px repeat(5, 1fr);
+  }
+  .mini-cal.week {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .mini-cal i {
+    height: 44px;
+  }
 }
 
 /* Dienstreisen: Koffer am Tag im kleinen Kalender, in der Liste daneben und der Grund an der Lücke */
-.mini-cal i { position: relative; }
-.mini-cal i .biz { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--c); color: #1c2b2f; /* dunkel auf heller Personenfarbe, in beiden Designs */ box-shadow: 0 0 0 1.5px var(--app); }
-.care-trips i.biz { width: 18px; height: 18px; display: grid; place-items: center; color: #1c2b2f; }
-.care-why { color: color-mix(in srgb, var(--danger) 85%, var(--text)); font-weight: var(--fw-semibold); }
+.mini-cal i {
+  position: relative;
+}
+.mini-cal i .biz {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #1c2b2f; /* dunkel auf heller Personenfarbe, in beiden Designs */
+  box-shadow: 0 0 0 1.5px var(--app);
+}
+.care-trips i.biz {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: #1c2b2f;
+}
+.care-why {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  font-weight: var(--fw-semibold);
+}
 /* „Beide unterwegs“ */
-.feed-card.care.away { box-shadow: inset var(--stripe-l) 0 0 var(--danger), inset 0 0 0 1px var(--line-2); }
-.away-body { display: grid; gap: var(--space-sm); padding-top: var(--space-md); }
-.away-line { margin: 0; display: flex; align-items: center; gap: var(--space-sm); }
-.away-line b { min-width: 4.5em; }
-.away-body .hint { margin: 0; }
-.feed-dot.biz { color: #1c2b2f; }
+.feed-card.care.away {
+  box-shadow:
+    inset var(--stripe-l) 0 0 var(--danger),
+    inset 0 0 0 1px var(--line-2);
+}
+.away-body {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+}
+.away-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.away-line b {
+  min-width: 4.5em;
+}
+.away-body .hint {
+  margin: 0;
+}
+.feed-dot.biz {
+  color: #1c2b2f;
+}

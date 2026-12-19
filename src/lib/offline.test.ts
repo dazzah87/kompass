@@ -19,7 +19,10 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', fakeStorage);
   vi.stubGlobal('window', globalThis); // window.setTimeout = gefälschte Uhr
 });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('Letzter Stand auf dem Gerät', () => {
   it('angemeldet: merkt Familiendaten gebündelt nach 2 s', () => {
@@ -73,7 +76,17 @@ describe('Letzter Stand auf dem Gerät', () => {
   });
 
   it('voller Speicher oder privater Modus: kein Absturz', () => {
-    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('gesperrt'); }, setItem: () => { throw new Error('voll'); }, removeItem: () => { throw new Error('gesperrt'); } });
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('gesperrt');
+      },
+      setItem: () => {
+        throw new Error('voll');
+      },
+      removeItem: () => {
+        throw new Error('gesperrt');
+      },
+    });
     const qc = new QueryClient();
     expect(() => keepOffline(qc)).not.toThrow();
     qc.setQueryData(['auth'], auth('u1'));
@@ -86,7 +99,12 @@ describe('Letzter Stand auf dem Gerät', () => {
     qc.setQueryData(['auth'], auth('u1'));
     vi.advanceTimersByTime(2000);
     expect(saved()).toBeDefined();
-    vi.stubGlobal('localStorage', { ...fakeStorage, setItem: () => { throw new Error('voll'); } });
+    vi.stubGlobal('localStorage', {
+      ...fakeStorage,
+      setItem: () => {
+        throw new Error('voll');
+      },
+    });
     qc.setQueryData(['members'], [{ id: 'm1', name: 'Nutzer 1' }]);
     vi.advanceTimersByTime(2000);
     expect(saved()).toBeUndefined();

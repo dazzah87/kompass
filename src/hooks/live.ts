@@ -15,7 +15,9 @@ export function useLive() {
     let retry: number | undefined;
     let connected = false;
     let lastSeen = Date.now();
-    const alive = () => { lastSeen = Date.now(); };
+    const alive = () => {
+      lastSeen = Date.now();
+    };
     const open = () => {
       clearTimeout(retry);
       alive();
@@ -48,13 +50,17 @@ export function useLive() {
       open();
     };
     const timer = window.setInterval(watch, LIVE_PING_MS);
-    const wake = () => { if (document.visibilityState === 'visible') watch(); };
+    const wake = () => {
+      if (document.visibilityState === 'visible') watch();
+    };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('pageshow', wake);
     window.addEventListener('online', watch);
     open();
     return () => {
-      es?.close(); clearTimeout(retry); clearInterval(timer);
+      es?.close();
+      clearTimeout(retry);
+      clearInterval(timer);
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener('pageshow', wake);
       window.removeEventListener('online', watch);

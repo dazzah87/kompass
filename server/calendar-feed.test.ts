@@ -4,7 +4,8 @@ import type { CalendarSourcePrivate } from '../shared/types';
 
 let fail = false;
 let calls = 0;
-const ICS = (title: string) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261204T090000Z\r\nDTEND:20261204T100000Z\r\nSUMMARY:${title}\r\nLOCATION:Halle\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Ohne Ende\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:c@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261206T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+const ICS = (title: string) =>
+  `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261204T090000Z\r\nDTEND:20261204T100000Z\r\nSUMMARY:${title}\r\nLOCATION:Halle\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Ohne Ende\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:c@test\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261206T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR`;
 let title = 'Training';
 let body: string | null = null; // eigener Feed-Inhalt (sonst ICS(title))
 let delay = 5;
@@ -24,8 +25,18 @@ const { problemsFor } = await import('./problems');
 const { resetAbsent } = await import('./sourceStatus');
 
 const feed = (over: Partial<CalendarSourcePrivate> = {}): CalendarSourcePrivate => ({
-  id: 'f1', name: 'Schule', account: 'schule.ics', provider: 'ics', memberId: 'm-3', memberIds: ['m-3'], enabled: true,
-  url: 'https://schule.example/kalender.ics', lastSync: null, lastError: null, lastErrorKind: null, ...over,
+  id: 'f1',
+  name: 'Schule',
+  account: 'schule.ics',
+  provider: 'ics',
+  memberId: 'm-3',
+  memberIds: ['m-3'],
+  enabled: true,
+  url: 'https://schule.example/kalender.ics',
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
+  ...over,
 });
 const from = new Date('2026-12-01T00:00:00Z');
 const to = new Date('2026-12-08T00:00:00Z');
@@ -33,8 +44,13 @@ const to = new Date('2026-12-08T00:00:00Z');
 beforeEach(() => {
   testApp();
   getDb().calendars = [feed()];
-  invalidate('f1'); resetAbsent();
-  fail = false; calls = 0; title = 'Training'; body = null; delay = 5;
+  invalidate('f1');
+  resetAbsent();
+  fail = false;
+  calls = 0;
+  title = 'Training';
+  body = null;
+  delay = 5;
 });
 
 describe('Kalender-Links', () => {
@@ -78,7 +94,10 @@ describe('Kalender-Links', () => {
   });
 
   it('derselbe Termin in zwei Kalendern (Familie + Person) erscheint einmal, bei der Person', async () => {
-    getDb().calendars = [feed({ id: 'fam', memberId: null, memberIds: [], url: 'https://a.example/a.ics' }), feed({ id: 'dad', memberIds: ['m-1'], url: 'https://b.example/b.ics' })];
+    getDb().calendars = [
+      feed({ id: 'fam', memberId: null, memberIds: [], url: 'https://a.example/a.ics' }),
+      feed({ id: 'dad', memberIds: ['m-1'], url: 'https://b.example/b.ics' }),
+    ];
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed' && e.title === 'Training');
     expect(ev).toHaveLength(1);
     expect(ev[0]!.memberIds).toEqual(['m-1']);
@@ -118,7 +137,10 @@ describe('Kalender-Links', () => {
   });
 
   it('kaputter Termin im Feed (ohne Beginn) reißt nichts mit: eigene Termine und übrige Einträge bleiben', async () => {
-    body = ICS('Training').replace('END:VCALENDAR', 'BEGIN:VEVENT\r\nUID:kaputt\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:k2\r\nDTSTART:20261204T090000Z\r\nRRULE:FREQ=SECONDLY;COUNT=999999\r\nSUMMARY:y\r\nEND:VEVENT\r\nEND:VCALENDAR');
+    body = ICS('Training').replace(
+      'END:VCALENDAR',
+      'BEGIN:VEVENT\r\nUID:kaputt\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:k2\r\nDTSTART:20261204T090000Z\r\nRRULE:FREQ=SECONDLY;COUNT=999999\r\nSUMMARY:y\r\nEND:VEVENT\r\nEND:VCALENDAR',
+    );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ev = (await getEvents(from, to)).filter((e) => e.origin === 'feed');
     await getEvents(from, to);
@@ -166,7 +188,8 @@ describe('Kalender-Links', () => {
     await getEvents(from, to, missing);
     expect(missing).toEqual(['schule.ics']);
     expect((await problemsFor(false)).map((p) => p.id)).toContain('cal:f1');
-    fail = false; invalidate('f1');
+    fail = false;
+    invalidate('f1');
     await getEvents(from, to);
     expect((await problemsFor(false)).map((p) => p.id)).not.toContain('cal:f1');
   });

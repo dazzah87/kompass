@@ -35,6 +35,7 @@ Auf dem Server läuft Node 26 LTS mit seinem npm 11. npm wird nicht einzeln hoch
 Prettier prüft nur geänderte Dateien (`scripts/format.sh`).
 *Warum:* Alles auf einmal hätte 537 Dateien umgeschrieben und die Git-Historie unlesbar gemacht.
 *Folge:* Der Code wird nach und nach einheitlich. Dateien dürfen formatiert bis etwa 200 Zeilen lang sein.
+*Geändert am 19.12.2026:* alles auf einmal formatiert, geprüft werden seitdem alle Dateien (auch CSS). Der Neubau als V0.1 kommt sowieso, die Git-Historie wiegt weniger als ehrliche Dateigrößen. Höchstens 250 Zeilen je Code-Datei, gezählt am formatierten Code; die großen Stilvorlagen dürfen nur noch schrumpfen (`scripts/size.test.ts`).
 
 **Repository öffentlich** (10.12.2026)
 *Warum:* GitHub-Actions-Minuten. Öffentliche Repositories prüfen ohne Grenze.

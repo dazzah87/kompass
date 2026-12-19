@@ -27,6 +27,12 @@ export function serviceDataDir(envFile = '.env'): string {
 
 /** Derselbe Ordner? Auch über einen Verweis (Symlink) hinweg, soweit er schon existiert */
 export function sameDir(a: string, b: string): boolean {
-  const real = (p: string) => { try { return realpathSync(p); } catch { return resolve(p); } };
+  const real = (p: string) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return resolve(p);
+    }
+  };
   return real(a) === real(b);
 }

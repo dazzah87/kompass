@@ -14,7 +14,10 @@ function dir() {
 /** Nachgestelltes Programm: merkt sich Aufruf und Umgebung, schreibt den gelesenen Text nach -f */
 function fake(file: string, d: string) {
   mkdirSync(join(file, '..'), { recursive: true });
-  writeFileSync(file, `#!/usr/bin/env bash\necho "$* | $PYTHONDONTWRITEBYTECODE" > "${d}/call"\nwhile [ $# -gt 0 ]; do [ "$1" = -f ] && out="$2"; shift; done\ncat > "$out"\n`);
+  writeFileSync(
+    file,
+    `#!/usr/bin/env bash\necho "$* | $PYTHONDONTWRITEBYTECODE" > "${d}/call"\nwhile [ $# -gt 0 ]; do [ "$1" = -f ] && out="$2"; shift; done\ncat > "$out"\n`,
+  );
   chmodSync(file, 0o755);
 }
 

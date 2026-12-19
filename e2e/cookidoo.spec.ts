@@ -12,7 +12,11 @@ test('Cookidoo verbinden und trennen; Karte nur mit Einkaufsliste', async ({ pag
   let status: typeof off | typeof on = off;
   let sent: unknown = null;
   await page.route('**/api/cookidoo', (r) => r.fulfill({ json: r.request().method() === 'DELETE' ? (status = off) : status }));
-  await page.route('**/api/cookidoo/connect', (r) => { sent = r.request().postDataJSON(); status = on; return r.fulfill({ json: on }); });
+  await page.route('**/api/cookidoo/connect', (r) => {
+    sent = r.request().postDataJSON();
+    status = on;
+    return r.fulfill({ json: on });
+  });
   await page.setViewportSize(IPAD);
   await page.goto('/#/settings');
   await page.locator('.tab', { hasText: 'Funktionen' }).click();

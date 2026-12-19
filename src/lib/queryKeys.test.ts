@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { AFFECTS, QUERY_ROOTS } from './queryKeys';
 
 // Alle Quelltexte der App (ohne Tests)
-const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-  d.isDirectory() ? files(join(dir, d.name)) : /\.tsx?$/.test(d.name) && !d.name.includes('.test.') ? [join(dir, d.name)] : []);
-const source = files('src').map((f) => readFileSync(f, 'utf8')).join('\n');
+const files = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? files(join(dir, d.name)) : /\.tsx?$/.test(d.name) && !d.name.includes('.test.') ? [join(dir, d.name)] : [],
+  );
+const source = files('src')
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
 
 /** Erstes Wort jedes wörtlich geschriebenen Abfrage-Schlüssels: queryKey: ['x' …], setQueryData(['x' …], const KEY = ['x'] */
 const rootsIn = (code: string) =>

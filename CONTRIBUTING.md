@@ -14,7 +14,7 @@ npm run check        # Typen, Lint, Tests, Build, Smoke-Test – muss grün sein
 npm run e2e          # Browser-Tests (einmalig: npx playwright install chromium); Bildvergleich freiwillig: npm run e2e:bildvergleich
 ```
 Regeln: [docs/GUIDELINES.md](docs/GUIDELINES.md). Kurz: Typen in `shared/`, reine Logik mit Test, Server prüft jede Eingabe und Rolle,
-Dateien unter ~150 Zeilen, Touch-first (≥ 44 px), UI-Texte auf Deutsch, Code auf Englisch, keine neuen Abhängigkeiten ohne Grund.
+Dateien unter ~150 Zeilen (höchstens 250), Touch-first (≥ 44 px), UI-Texte auf Deutsch, Code auf Englisch, keine neuen Abhängigkeiten ohne Grund.
 
 ## Pull Requests
 - Klein und fokussiert; Commit-Präfixe `feat:` `fix:` `refactor:` `test:` `docs:` `build:` (Abhängigkeiten, GitHub Actions, Dependabot).

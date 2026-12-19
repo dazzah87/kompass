@@ -17,7 +17,9 @@ beforeAll(async () => {
 describe('Sterne', () => {
   it('abhaken = Stern, wieder öffnen = weg, gleicher Tag nur einmal; Familien-Aufgaben zählen nicht', async () => {
     const kid = getDb().members[2]!.id;
-    const mk = async (memberId: string | null) => (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId, repeat: 'daily' } })).json.id as string;
+    const mk = async (memberId: string | null) =>
+      (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zähne putzen', list: 'chores', memberId, repeat: 'daily' } })).json
+        .id as string;
     const a = await mk(kid);
     const fam = await mk(null);
     const stars = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].week;
@@ -36,7 +38,9 @@ describe('Sterne', () => {
   it('Öffnen und wieder Abhaken an einem späteren Tag gibt keinen zweiten Stern für dieselbe Erledigung', async () => {
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
-    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zimmer aufräumen', list: 'chores', memberId: kid, repeat: 'none' } })).json.id as string;
+    const id = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Zimmer aufräumen', list: 'chores', memberId: kid, repeat: 'none' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
     const after = await total();
     // wie an einem früheren Tag abgehakt
@@ -54,7 +58,9 @@ describe('Sterne', () => {
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
     const before = await total();
-    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Bett machen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const id = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Bett machen', list: 'chores', memberId: kid, repeat: 'daily' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
     await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } }); // doppelt = ein Stern
     expect(await total()).toBe(before + 1);
@@ -68,7 +74,9 @@ describe('Sterne', () => {
   it('Aufgabe für alle: ohne Kind kein Stern; in „Mein Tag“ abgehakt bekommt ihn das Kind (und gibt ihn beim Öffnen zurück)', async () => {
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
-    const fam = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Staubsaugen', list: 'chores', memberId: null, repeat: 'weekly' } })).json.id as string;
+    const fam = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Staubsaugen', list: 'chores', memberId: null, repeat: 'weekly' } })
+    ).json.id as string;
     const before = await total();
     await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true } }); // in der Spalte „Alle“: wer war's?
     expect(await total()).toBe(before);
@@ -85,8 +93,15 @@ describe('Sterne', () => {
     const parent = (await t.userCookie(admin, 'elternteil1', 'member')).user.memberId as string;
     expect(parent).toBeTruthy();
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[parent].total as number;
-    const own = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Müll rausbringen', list: 'chores', memberId: parent, repeat: 'daily' } })).json.id as string;
-    const fam = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Spülmaschine', list: 'chores', memberId: null, repeat: 'daily' } })).json.id as string;
+    const own = (
+      await t.call('POST', '/todos', {
+        cookie: admin,
+        body: { title: 'Müll rausbringen', list: 'chores', memberId: parent, repeat: 'daily' },
+      })
+    ).json.id as string;
+    const fam = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Spülmaschine', list: 'chores', memberId: null, repeat: 'daily' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${own}`, { cookie: admin, body: { done: true } });
     await t.call('PATCH', `/todos/${fam}`, { cookie: wall, body: { done: true, by: parent } });
     expect(await total()).toBe(0);
@@ -100,7 +115,9 @@ describe('Sterne', () => {
     await t.call('PUT', '/settings', { cookie: admin, body: { wall: { kidsCreate: true } } }); // Kinder dürfen anlegen
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
-    const mine = (await t.call('POST', '/todos', { cookie: wall, body: { title: 'Lesen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const mine = (
+      await t.call('POST', '/todos', { cookie: wall, body: { title: 'Lesen', list: 'chores', memberId: kid, repeat: 'daily' } })
+    ).json.id as string;
     const before = await total();
     await t.call('PATCH', `/todos/${mine}`, { cookie: wall, body: { done: true } });
     expect(await total()).toBe(before); // heute angelegt
@@ -108,7 +125,9 @@ describe('Sterne', () => {
     getDb().todos.find((x) => x.id === mine)!.createdAt = new Date(Date.now() - 86400_000).toISOString(); // „morgen“
     await t.call('PATCH', `/todos/${mine}`, { cookie: wall, body: { done: true } });
     expect(await total()).toBe(before + 1);
-    const parents = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Tisch decken', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const parents = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Tisch decken', list: 'chores', memberId: kid, repeat: 'daily' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${parents}`, { cookie: wall, body: { done: true } });
     expect(await total()).toBe(before + 2);
   });
@@ -131,8 +150,11 @@ describe('Sterne', () => {
   });
 
   it('Person gelöscht ⇒ ihre Sterne und Stufe auch', async () => {
-    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 9', emoji: '🙂', color: '#a3c4f3' } })).json.id as string;
-    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'daily' } })).json.id as string;
+    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 9', emoji: '🙂', color: '#a3c4f3' } })).json
+      .id as string;
+    const todo = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'daily' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${todo}`, { cookie: admin, body: { done: true } });
     await t.call('POST', `/todos/stars/${id}/seen`, { cookie: admin, body: { index: 0 } });
     expect(getDb().starTotals[id]).toBe(1);
@@ -143,11 +165,23 @@ describe('Sterne', () => {
   });
 
   it('Eltern setzen die Sterne eines Kindes auf 0 (alle, Woche, Stufe, Eingelöstes); Wand-iPad darf das nicht', async () => {
-    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 8', emoji: '🙂', color: '#a3c4f3' } })).json.id as string;
-    const todo = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Duschen', list: 'chores', memberId: id, repeat: 'daily' } })).json.id as string;
+    const id = (await t.call('POST', '/members', { cookie: admin, body: { name: 'Nutzer 8', emoji: '🙂', color: '#a3c4f3' } })).json
+      .id as string;
+    const todo = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Duschen', list: 'chores', memberId: id, repeat: 'daily' } })
+    ).json.id as string;
     await t.call('PATCH', `/todos/${todo}`, { cookie: admin, body: { done: true } });
     await t.call('POST', `/todos/stars/${id}/seen`, { cookie: admin, body: { index: 0 } });
-    getDb().redemptions.push({ id: 'rd-x', memberId: id, rewardId: 'rw-x', title: 'Eis', icon: '🍦', cost: 1, at: new Date().toISOString(), doneAt: null });
+    getDb().redemptions.push({
+      id: 'rd-x',
+      memberId: id,
+      rewardId: 'rw-x',
+      title: 'Eis',
+      icon: '🍦',
+      cost: 1,
+      at: new Date().toISOString(),
+      doneAt: null,
+    });
     const count = async () => (await t.call('GET', '/todos/stars', { cookie: admin })).json[id];
     expect((await count()).total).toBe(1);
     expect((await t.call('POST', `/todos/stars/${id}/reset`, { cookie: wall })).status).toBe(403);
@@ -156,7 +190,8 @@ describe('Sterne', () => {
     expect(getDb().redemptions.some((r) => r.memberId === id)).toBe(false);
     expect((await t.call('POST', '/todos/stars/gibtsnicht/reset', { cookie: admin })).status).toBe(404);
     // danach zählt es wieder ab 0 hoch
-    const next = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'none' } })).json.id as string;
+    const next = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Lesen', list: 'chores', memberId: id, repeat: 'none' } }))
+      .json.id as string;
     await t.call('PATCH', `/todos/${next}`, { cookie: admin, body: { done: true } });
     expect((await count()).total).toBe(1);
   });
@@ -166,7 +201,12 @@ describe('Sterne mit Augenmaß', () => {
   it('„Ohne Stern weiterführen“: abhaken gibt keinen Stern; nur Eltern dürfen umschalten', async () => {
     const kid = getDb().members[2]!.id;
     const stars = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid] as { week: number; total: number };
-    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Hände waschen', list: 'chores', memberId: kid, repeat: 'daily', noStar: true } })).json.id as string;
+    const id = (
+      await t.call('POST', '/todos', {
+        cookie: admin,
+        body: { title: 'Hände waschen', list: 'chores', memberId: kid, repeat: 'daily', noStar: true },
+      })
+    ).json.id as string;
     expect(getDb().todos.find((x) => x.id === id)!.noStar).toBe(true);
     const before = await stars();
     await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
@@ -180,7 +220,9 @@ describe('Sterne mit Augenmaß', () => {
   it('Stern vor dem Umschalten: Öffnen nimmt ihn trotzdem zurück', async () => {
     const kid = getDb().members[2]!.id;
     const total = async () => (await t.call('GET', '/todos/stars', { cookie: wall })).json[kid].total as number;
-    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Schuhe wegräumen', list: 'chores', memberId: kid, repeat: 'daily' } })).json.id as string;
+    const id = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Schuhe wegräumen', list: 'chores', memberId: kid, repeat: 'daily' } })
+    ).json.id as string;
     const before = await total();
     await t.call('PATCH', `/todos/${id}`, { cookie: wall, body: { done: true } });
     await t.call('PATCH', `/todos/${id}`, { cookie: admin, body: { noStar: true } });
@@ -189,7 +231,8 @@ describe('Sterne mit Augenmaß', () => {
   });
 
   it('Einkauf und To-Dos bekommen den Schalter nicht', async () => {
-    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Brief abschicken', list: 'todo', noStar: true } })).json.id as string;
+    const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Brief abschicken', list: 'todo', noStar: true } })).json
+      .id as string;
     expect(getDb().todos.find((x) => x.id === id)!.noStar).toBeUndefined();
   });
 

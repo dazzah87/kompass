@@ -12,7 +12,19 @@ import { RankMap } from './RankMap';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
 /** week = Sterne dieser Woche, als kleine Reihe (die große Zahl oben zeigt alle Sterne) */
-export function KidRank({ memberId, color, total, seen, week }: { memberId: string; color: string; total: number | undefined; seen: number; week: number }) {
+export function KidRank({
+  memberId,
+  color,
+  total,
+  seen,
+  week,
+}: {
+  memberId: string;
+  color: string;
+  total: number | undefined;
+  seen: number;
+  week: number;
+}) {
   const qc = useQueryClient();
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
@@ -26,7 +38,10 @@ export function KidRank({ memberId, color, total, seen, week }: { memberId: stri
         setParty(p);
         if (canSpeak()) speak(promotedText(p.name)); // auch ohne Lesen: neue Stufe hören
         // sofort hier merken (kein zweites Mal, falls die Antwort dauert), dann am Server fuer alle Geraete
-        qc.setQueryData<Record<string, { seen: number }>>(['stars'], (o) => o && { ...o, [memberId]: { ...o[memberId], seen: rankFor(total).index } });
+        qc.setQueryData<Record<string, { seen: number }>>(
+          ['stars'],
+          (o) => o && { ...o, [memberId]: { ...o[memberId], seen: rankFor(total).index } },
+        );
         api.rankSeen(memberId, rankFor(total).index).finally(() => qc.invalidateQueries({ queryKey: ['stars'] }));
       }
     }
@@ -35,23 +50,42 @@ export function KidRank({ memberId, color, total, seen, week }: { memberId: stri
   const s = rankFor(total ?? 0);
   return (
     <>
-      <button type="button" className="kid-rank" onClick={() => setMap(true)}
-        aria-label={`${rankSay(s.rank.name, s.toNext, s.next.name)} Diese Woche: ${starsSay(week)}. Expeditionskarte öffnen.`}>
-        <span className="pic" aria-hidden>{s.rank.icon}</span>
+      <button
+        type="button"
+        className="kid-rank"
+        onClick={() => setMap(true)}
+        aria-label={`${rankSay(s.rank.name, s.toNext, s.next.name)} Diese Woche: ${starsSay(week)}. Expeditionskarte öffnen.`}
+      >
+        <span className="pic" aria-hidden>
+          {s.rank.icon}
+        </span>
         <span className="grow" aria-hidden>
           <b>{s.rank.name}</b>
-          <span className="bar" style={cssVars({ '--p': s.progress })}><i /></span>
-          <small className="kid-next"><span className="kid-next-pre">Noch </span>{`${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}</small>
+          <span className="bar" style={cssVars({ '--p': s.progress })}>
+            <i />
+          </span>
+          <small className="kid-next">
+            <span className="kid-next-pre">Noch </span>
+            {`${s.toNext} ⭐ bis ${s.next.icon} ${s.next.name}`}
+          </small>
         </span>
         <WeekRow week={week} />
         <ChevronRight className="kid-rank-more" size={28} aria-hidden />
       </button>
       {map && <RankMap total={total ?? 0} color={color} onClose={() => setMap(false)} />}
       {party && (
-        <button className="kid-party" onClick={() => setParty(null)} aria-label={`Neue Stufe! Du bist jetzt ${party.name}. Tippe, um weiterzumachen.`}>
-          <span className="pic" aria-hidden>{party.icon}</span>
+        <button
+          className="kid-party"
+          onClick={() => setParty(null)}
+          aria-label={`Neue Stufe! Du bist jetzt ${party.name}. Tippe, um weiterzumachen.`}
+        >
+          <span className="pic" aria-hidden>
+            {party.icon}
+          </span>
           <b>Befördert!</b>
-          <span>Du bist jetzt <strong>{party.name}</strong></span>
+          <span>
+            Du bist jetzt <strong>{party.name}</strong>
+          </span>
           <small>Antippen zum Weitermachen</small>
         </button>
       )}
@@ -65,7 +99,10 @@ function WeekRow({ week }: { week: number }) {
   return (
     <span className="kid-week" aria-hidden>
       <small aria-hidden>Diese Woche</small>
-      <span aria-hidden>{stars ? '⭐'.repeat(stars) : <i className="kid-week-none">⭐</i>}{more > 0 && <b> +{more}</b>}</span>
+      <span aria-hidden>
+        {stars ? '⭐'.repeat(stars) : <i className="kid-week-none">⭐</i>}
+        {more > 0 && <b> +{more}</b>}
+      </span>
     </span>
   );
 }

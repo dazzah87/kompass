@@ -15,7 +15,10 @@ const RFC = {
 
 describe('Web-Push-Verschluesselung (RFC 8291)', () => {
   it('ergibt exakt das Beispiel aus dem Standard', () => {
-    const out = encrypt(fromB64u(RFC.plaintext), fromB64u(RFC.uaPublic), fromB64u(RFC.auth), { salt: fromB64u(RFC.salt), senderPrivateKey: fromB64u(RFC.asPrivate) });
+    const out = encrypt(fromB64u(RFC.plaintext), fromB64u(RFC.uaPublic), fromB64u(RFC.auth), {
+      salt: fromB64u(RFC.salt),
+      senderPrivateKey: fromB64u(RFC.asPrivate),
+    });
     const header = fromB64u(RFC.header);
     expect(b64u(out.subarray(0, header.length))).toBe(RFC.header);
     expect(b64u(out.subarray(header.length))).toBe(RFC.ciphertext);
@@ -38,9 +41,16 @@ describe('VAPID', () => {
     const [, token, k] = /^vapid t=([^,]+), k=(.+)$/.exec(h)!;
     expect(k).toBe(keys.publicKey);
     const [head = '', claims = '', sig = ''] = token!.split('.');
-    expect(JSON.parse(fromB64u(claims).toString())).toEqual({ aud: 'https://web.push.apple.com', exp: now / 1000 + 43200, sub: 'https://example.org' });
+    expect(JSON.parse(fromB64u(claims).toString())).toEqual({
+      aud: 'https://web.push.apple.com',
+      exp: now / 1000 + 43200,
+      sub: 'https://example.org',
+    });
     const pub = fromB64u(keys.publicKey);
-    const key = createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33)) } });
+    const key = createPublicKey({
+      format: 'jwk',
+      key: { kty: 'EC', crv: 'P-256', x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33)) },
+    });
     expect(verify('sha256', Buffer.from(`${head}.${claims}`), { key, dsaEncoding: 'ieee-p1363' }, fromB64u(sig))).toBe(true);
     expect(verify('sha256', Buffer.from(`${head}.x${claims}`), { key, dsaEncoding: 'ieee-p1363' }, fromB64u(sig))).toBe(false);
   });

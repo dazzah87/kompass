@@ -13,7 +13,13 @@ export function CookidooBadge() {
   if (state === 'off') return null;
   const paused = state === 'paused';
   return (
-    <span className={`ck-badge${paused ? ' paused' : ''}`} data-testid="cookidoo-badge" title={paused ? 'Abgleich mit Cookidoo unterbrochen – Eltern: Einstellungen → Funktionen' : 'Gleicht mit der Cookidoo-Einkaufsliste ab'}>
+    <span
+      className={`ck-badge${paused ? ' paused' : ''}`}
+      data-testid="cookidoo-badge"
+      title={
+        paused ? 'Abgleich mit Cookidoo unterbrochen – Eltern: Einstellungen → Funktionen' : 'Gleicht mit der Cookidoo-Einkaufsliste ab'
+      }
+    >
       <RefreshCw size={14} strokeWidth={2.5} aria-hidden="true" />
       {paused ? 'Cookidoo-Sync unterbrochen' : 'Cookidoo-Sync'}
     </span>

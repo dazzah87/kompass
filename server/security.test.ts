@@ -6,7 +6,9 @@ import { getDb } from './store';
 import { ADMIN, testApp } from './test-utils';
 
 let t: ReturnType<typeof testApp>;
-beforeEach(() => { t = testApp(); });
+beforeEach(() => {
+  t = testApp();
+});
 
 describe('Ersteinrichtung', () => {
   it('Code hat 80 Bit im Format XXXX-XXXX-XXXX-XXXX und ist tolerant bei Schreibweise', async () => {
@@ -18,16 +20,24 @@ describe('Ersteinrichtung', () => {
   it('bremst Raten des Codes je Gerät – ein Fremder sperrt die Einrichtung nicht für den Besitzer', async () => {
     const fremd = { 'x-forwarded-for': '192.168.1.66' }; // über den Proxy auf localhost, z. B. tailscale serve
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN }, headers: fremd })).status);
+    for (let i = 0; i < 6; i++)
+      statuses.push((await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN }, headers: fremd })).status);
     expect(statuses.slice(0, 5).every((s) => s === 403)).toBe(true);
     expect(statuses[5]).toBe(429);
-    for (let i = 0; i < 12; i++) await t.call('POST', '/auth/setup', { body: { setupCode: 'falsch', ...ADMIN }, headers: { 'x-forwarded-for': `192.168.1.${100 + i}` } });
+    for (let i = 0; i < 12; i++)
+      await t.call('POST', '/auth/setup', {
+        body: { setupCode: 'falsch', ...ADMIN },
+        headers: { 'x-forwarded-for': `192.168.1.${100 + i}` },
+      });
     expect((await t.call('POST', '/auth/setup', { body: { setupCode, ...ADMIN } })).status).toBe(200); // Besitzer am Mac
   });
 
   it('legt bei gleichzeitigen Anfragen nur EINEN Admin an', async () => {
     const body = { setupCode, ...ADMIN };
-    const [a, b] = await Promise.all([t.call('POST', '/auth/setup', { body }), t.call('POST', '/auth/setup', { body: { ...body, username: 'zweiter' } })]);
+    const [a, b] = await Promise.all([
+      t.call('POST', '/auth/setup', { body }),
+      t.call('POST', '/auth/setup', { body: { ...body, username: 'zweiter' } }),
+    ]);
     expect([a.status, b.status].sort()).toEqual([200, 409]);
     expect(getDb().users).toHaveLength(1);
   });
@@ -59,7 +69,14 @@ describe('Login-Bremse', () => {
 
   it('„Neu laden“ der Kalender-Links höchstens alle 30 s', async () => {
     const admin = await t.setupAdmin();
-    getDb().calendars.push({ id: 'k1', name: 'Schule', url: 'https://example.org/a.ics', color: '#cccccc', enabled: true, memberIds: [] } as never);
+    getDb().calendars.push({
+      id: 'k1',
+      name: 'Schule',
+      url: 'https://example.org/a.ics',
+      color: '#cccccc',
+      enabled: true,
+      memberIds: [],
+    } as never);
     const spy = vi.spyOn(calendar, 'invalidate');
     expect((await t.call('POST', '/calendars/refresh', { cookie: admin })).status).toBe(200);
     const first = spy.mock.calls.length;

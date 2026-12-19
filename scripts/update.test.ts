@@ -11,17 +11,36 @@ let work = '';
 let publish: (flag?: string) => void;
 let update: (uid?: string, timeout?: number, dataOwner?: string, extra?: Record<string, string>) => { code: number | null; out: string };
 
-beforeEach(() => { ({ root, work, publish, update } = setupUpdate()); });
+beforeEach(() => {
+  ({ root, work, publish, update } = setupUpdate());
+});
 
 describe('npm run update', () => {
   it('als root: Installieren und Bauen als eigener Nutzer ohne Rechte, ohne Installationsskripte; als normaler Nutzer wie gewohnt', () => {
     publish();
     expect(update('0').code).toBe(0);
-    const read = (f: string) => { try { return execFileSync('cat', [join(root, f)], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; } };
+    const read = (f: string) => {
+      try {
+        return execFileSync('cat', [join(root, f)], { encoding: 'utf8' })
+          .split('\n')
+          .filter(Boolean);
+      } catch {
+        return [];
+      }
+    };
     const calls = () => read('npm-calls').filter((l) => l.startsWith('ci'));
     expect(calls()).toEqual(['ci --no-fund --no-audit --ignore-scripts']);
-    expect(read('build-as')).toEqual(['kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts', 'kompass-bau-test npm run build:ui -- --logLevel warn']);
-    expect(read('system-calls')).toEqual(expect.arrayContaining([`chown kompass-bau-test: ${join(root, 'bau')}`, 'chown kompass-bau-test: node_modules', 'chown kompass-bau-test: dist']));
+    expect(read('build-as')).toEqual([
+      'kompass-bau-test npm ci --no-fund --no-audit --ignore-scripts',
+      'kompass-bau-test npm run build:ui -- --logLevel warn',
+    ]);
+    expect(read('system-calls')).toEqual(
+      expect.arrayContaining([
+        `chown kompass-bau-test: ${join(root, 'bau')}`,
+        'chown kompass-bau-test: node_modules',
+        'chown kompass-bau-test: dist',
+      ]),
+    );
     publish();
     expect(update().code).toBe(0);
     expect(calls()[1]).toBe('ci --no-fund --no-audit');
@@ -87,7 +106,8 @@ describe('npm run update', () => {
   });
 
   it('Bauen scheitert auch für die alte Version ⇒ Rückweg nimmt die schon gebaute Oberfläche, baut nicht neu', () => {
-    mkdirSync(join(work, 'dist')); writeFileSync(join(work, 'dist', 'index.html'), 'alt');
+    mkdirSync(join(work, 'dist'));
+    writeFileSync(join(work, 'dist', 'index.html'), 'alt');
     writeFileSync(join(root, 'BUILD_ALWAYS_FAILS'), 'x');
     publish();
     const r = update();
@@ -113,7 +133,9 @@ describe('npm run update', () => {
     publish('NO_START');
     const r = update();
     expect(r.code, r.out).toBe(2);
-    const restored = execFileSync('cat', [join(root, 'restored')], { encoding: 'utf8' }).trim().split('\n');
+    const restored = execFileSync('cat', [join(root, 'restored')], { encoding: 'utf8' })
+      .trim()
+      .split('\n');
     expect(restored).toHaveLength(1);
     expect(restored[0]).toMatch(/data\/backups\/vor-update-v25-\d+\.json$/);
     expect(r.out).toContain('Datenstand von vor dem Update');
@@ -124,7 +146,9 @@ describe('npm run update', () => {
     publish('NO_START');
     const r = update('0', undefined, 'kompass');
     expect(r.code, r.out).toBe(2);
-    const as = execFileSync('cat', [join(root, 'restored-as')], { encoding: 'utf8' }).trim().split('\n');
+    const as = execFileSync('cat', [join(root, 'restored-as')], { encoding: 'utf8' })
+      .trim()
+      .split('\n');
     expect(as).toHaveLength(1);
     expect(as[0]).toMatch(/^kompass data\/backups\/vor-update-v25-\d+\.json$/);
     expect(existsSync(join(root, 'restored'))).toBe(false); // nicht über „npm run restore“ als root

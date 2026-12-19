@@ -49,7 +49,9 @@ describe('Pause je Konto', () => {
     expect(pausedError('a', t0 + 3600_000)).toBeNull();
   });
   it('Störung (5xx) und Bremse (429) unterschiedlich benannt; andere Konten unberührt', () => {
-    expect(notePause('a', new SyncError('x', 502), t0).message).toMatch(/^Anbieter hat gerade eine Störung – Kompass pausiert den Abgleich bis \d\d:\d\d Uhr$/);
+    expect(notePause('a', new SyncError('x', 502), t0).message).toMatch(
+      /^Anbieter hat gerade eine Störung – Kompass pausiert den Abgleich bis \d\d:\d\d Uhr$/,
+    );
     expect(notePause('b', new SyncError('x', 429), t0).message).toMatch(/^Anbieter bremst/);
     expect(pausedError('c', t0)).toBeNull();
     endPause('a');

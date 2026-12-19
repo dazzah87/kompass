@@ -5,7 +5,8 @@ import { player } from './ttsPlayer';
 import { spellNumbers } from '../../shared/numberWords';
 
 /** Gibt es eine Sprachausgabe? (sonst Knopf ausblenden) */
-export const canSpeak = (w: { speechSynthesis?: unknown } = globalThis as never) => typeof w.speechSynthesis === 'object' && w.speechSynthesis !== null;
+export const canSpeak = (w: { speechSynthesis?: unknown } = globalThis as never) =>
+  typeof w.speechSynthesis === 'object' && w.speechSynthesis !== null;
 
 // Safari lädt die Stimmen erst nach: schon beim Start anfragen, damit beim ersten Tipp die gute Stimme bereitsteht.
 // (Nicht beim Tipp warten – iPad-Safari spricht nur direkt aus dem Tipp heraus.)
@@ -28,7 +29,9 @@ export function speak(said: string, p = player) {
   if (p.usable()) {
     run++; // Ersatzversuche der Gerätestimme beenden
     if (synth && (synth.speaking || synth.pending)) synth.cancel();
-    p.play(text, () => { if (synth) speakDevice(text, synth); });
+    p.play(text, () => {
+      if (synth) speakDevice(text, synth);
+    });
     return;
   }
   p.stop();
@@ -38,7 +41,11 @@ export function speak(said: string, p = player) {
 /** Mit der Gerätestimme vorlesen. Beste deutsche Stimme, nie Spaßstimmen.
  *  Manche Stimmen stehen in Safaris Liste, bleiben aber stumm (z. B. noch nicht ganz geladen): dann die nächste,
  *  zuletzt ohne feste Stimme (Gerät wählt). Der erste Versuch läuft direkt im Tipp – das verlangt iPad-Safari. */
-export function speakDevice(said: string, synth: SpeechSynthesis = speechSynthesis, Utterance: typeof SpeechSynthesisUtterance = SpeechSynthesisUtterance) {
+export function speakDevice(
+  said: string,
+  synth: SpeechSynthesis = speechSynthesis,
+  Utterance: typeof SpeechSynthesisUtterance = SpeechSynthesisUtterance,
+) {
   const text = spellNumbers(said); // Ziffern als Wörter – sonst sagen Apples deutsche Stimmen „Homograph“
   const id = ++run;
   if (synth.speaking || synth.pending) synth.cancel(); // cancel() direkt vor speak() schluckt in Safari sonst manchmal den Satz
@@ -54,10 +61,16 @@ export function speakDevice(said: string, synth: SpeechSynthesis = speechSynthes
       if (started || id !== run || i + 1 >= tries.length) return;
       started = true; // nur einmal weiter
       synth.cancel();
-      setTimeout(() => { if (id === run) attempt(i + 1); }, 60); // kurz Luft lassen nach cancel()
+      setTimeout(() => {
+        if (id === run) attempt(i + 1);
+      }, 60); // kurz Luft lassen nach cancel()
     };
-    u.onstart = () => { started = true; };
-    u.onerror = (e) => { if ((e as { error?: string }).error !== 'interrupted' && (e as { error?: string }).error !== 'canceled') next(); };
+    u.onstart = () => {
+      started = true;
+    };
+    u.onerror = (e) => {
+      if ((e as { error?: string }).error !== 'interrupted' && (e as { error?: string }).error !== 'canceled') next();
+    };
     if (i + 1 < tries.length) setTimeout(next, START_MS);
     synth.speak(u);
   };

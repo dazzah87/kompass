@@ -8,12 +8,17 @@ export const FIRST_PAUSE_MS = 2 * MIN;
 export const MAX_PAUSE_MS = 30 * MIN;
 const RETRY_AFTER_MAX_MS = 60 * MIN;
 
-interface Pause { until: number; wait: number; reason: string }
+interface Pause {
+  until: number;
+  wait: number;
+  reason: string;
+}
 const pauses = new Map<string, Pause>();
 
 /** Anbieter überlastet oder Kontingent aufgebraucht – kein Fehler des Kontos, warten hilft */
 export const isThrottle = (e: unknown): e is SyncError =>
-  e instanceof SyncError && (e.status === 429 || e.status >= 500 || (e.status === 403 && /rate ?limit|usage limit|quota|throttl/i.test(e.message)));
+  e instanceof SyncError &&
+  (e.status === 429 || e.status >= 500 || (e.status === 403 && /rate ?limit|usage limit|quota|throttl/i.test(e.message)));
 
 const clock = (at: number) => new Date(at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 

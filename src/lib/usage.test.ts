@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { usageToReport } from './usage';
 
-const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
+const mem = () => {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+};
 
 describe('usageToReport', () => {
   it('meldet einen Bereich je Tag nur einmal', () => {
@@ -18,7 +21,8 @@ describe('usageToReport', () => {
   });
 
   it('übersteht kaputten Speicher', () => {
-    const s = mem(); s.setItem('pk.usage', '{kaputt');
+    const s = mem();
+    s.setItem('pk.usage', '{kaputt');
     expect(usageToReport('vacation', '2026-12-09', s)).toBe('vacation');
   });
 });

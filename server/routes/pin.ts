@@ -21,4 +21,7 @@ export const pinRoutes = new Hono<Env>()
     return r.ok ? c.json({ left: r.left }, 200) : fail(c, r);
   })
   .post('/pin/extend', (c) => c.json(extendPin(c.get('session').id), 200))
-  .post('/pin/lock', (c) => { lockPin(c.get('session').id); return ok(c); });
+  .post('/pin/lock', (c) => {
+    lockPin(c.get('session').id);
+    return ok(c);
+  });

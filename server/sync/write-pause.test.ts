@@ -19,17 +19,27 @@ function fakeGoogle(input: RequestInfo | URL, init?: RequestInit) {
   if (url.includes('/events?')) {
     reads.push(Date.now());
     if (throttleReads) return json(429, { error: { message: 'Rate Limit Exceeded' } });
-    return json(200, { items: [{ id: 'g1', summary: 'Zahnarzt', start: { dateTime: '2026-12-04T09:00:00Z' }, end: { dateTime: '2026-12-04T10:00:00Z' } }] });
+    return json(200, {
+      items: [{ id: 'g1', summary: 'Zahnarzt', start: { dateTime: '2026-12-04T09:00:00Z' }, end: { dateTime: '2026-12-04T10:00:00Z' } }],
+    });
   }
   return json(404, {});
 }
 
 const account: SyncAccountPrivate = {
-  id: 'acc1', memberId: 'm-2', provider: 'google', email: 'nutzer@gmail.com', defaultCalendarId: 'primary', lastSync: null, lastError: null, lastErrorKind: null,
+  id: 'acc1',
+  memberId: 'm-2',
+  provider: 'google',
+  email: 'nutzer@gmail.com',
+  defaultCalendarId: 'primary',
+  lastSync: null,
+  lastError: null,
+  lastErrorKind: null,
   calendars: [{ id: 'primary', name: 'Hauptkalender', enabled: true, writable: true }],
   secret: { accessToken: 'gueltig', refreshToken: 'r', expiresAt: Date.now() + 3600_000 },
 };
-const from = new Date('2026-12-01'), to = new Date('2026-12-08');
+const from = new Date('2026-12-01'),
+  to = new Date('2026-12-08');
 const titles = async () => (await remoteEvents(from, to)).map((e) => e.title);
 const body = { accountId: 'acc1', calendarId: 'primary', title: 'Training', start: '2026-12-05T16:00:00Z', end: '2026-12-05T17:00:00Z' };
 
@@ -42,7 +52,10 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(fakeGoogle));
   getDb().accounts.push(structuredClone(account));
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 it('Speichern klappt, Lesen wird gebremst: bekannte Termine bleiben sichtbar (samt Erinnerungen)', async () => {
   expect(await titles()).toEqual(['Zahnarzt']);

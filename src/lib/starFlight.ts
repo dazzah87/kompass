@@ -23,12 +23,18 @@ export function flyStar(from: Element, to: Element | null) {
   el.style.top = `${y}px`;
   // im selben <dialog> wie die Karte (oberste Ebene) – sonst läge der Stern unter „Mein Tag“
   (from.closest('dialog') ?? document.body).appendChild(el);
-  if (typeof el.animate !== 'function') { el.remove(); return; }
-  const anim = el.animate([
-    { transform: 'translate(0, 0) scale(0.8)' },
-    { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - 70}px) scale(1.6)`, offset: 0.35 },
-    { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 0.8 },
-  ], { duration: 750, easing: 'ease-in' });
+  if (typeof el.animate !== 'function') {
+    el.remove();
+    return;
+  }
+  const anim = el.animate(
+    [
+      { transform: 'translate(0, 0) scale(0.8)' },
+      { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - 70}px) scale(1.6)`, offset: 0.35 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 0.8 },
+    ],
+    { duration: 750, easing: 'ease-in' },
+  );
   const done = () => el.remove();
   anim.onfinish = done;
   anim.oncancel = done;

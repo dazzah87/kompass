@@ -4,6 +4,7 @@ import { providerFromUrl } from '../../shared/providers.ts';
 import { MAX_CALENDARS_PER_MEMBER, type CalendarProvider, type CalendarSource, type CalendarSourcePrivate } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { invalidate, testFeed } from '../calendar.ts';
+import { markStale } from '../sync/service.ts';
 import { holidayHealth } from '../holidays.ts';
 import { normalizeFeedUrl } from '../net.ts';
 import { getDb, save, uid } from '../store.ts';
@@ -133,11 +134,13 @@ export const calendarRoutes = new Hono<Env>()
   .post('/calendars/test', manage, json({ url: f.string() }), async (c) => c.json(await testFeed(str(c.req.valid('json').url, 2000))))
 
   /** Alle dürfen (auch das Wand-iPad), aber höchstens alle 30 s – sonst holt jedes Antippen alle Kalender-Links
-   *  neu und der Anbieter drosselt sie. */
+   *  neu und der Anbieter drosselt sie. Verbundene Konten (Google, Microsoft, iCloud) gleich mit: sonst zeigten sie bis zu
+   *  einer Minute den alten Stand, und man musste mehrmals tippen. markStale behält den alten Stand, falls der Anbieter hakt. */
   .post('/calendars/refresh', (c) => {
     if (Date.now() - lastRefresh < REFRESH_GAP_MS) return ok(c);
     lastRefresh = Date.now();
     getDb().calendars.forEach((k) => invalidate(k.id));
+    getDb().accounts.forEach((a) => markStale(a.id));
     save('events');
     return ok(c);
   });

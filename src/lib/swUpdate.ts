@@ -11,16 +11,47 @@ export const RELOAD_RETRY_MS = 30_000;
 /** Seite gerade erst (neu) geladen: dann sofort die neue Version zeigen statt erst die alte */
 export const JUST_LOADED_MS = 15_000;
 
-/** Jetzt neu laden? Nur ohne offenes Fenster/Eingabefeld – direkt nach dem Öffnen sofort, sonst nach einer Ruhepause. */
-export const reloadNow = (now: number, lastInput: number, busy: boolean, loadedAt = -Infinity) =>
-  !busy && (now - loadedAt < JUST_LOADED_MS || now - lastInput >= IDLE_BEFORE_RELOAD_MS);
+/** So lange nach einem Tipp auf „Aktualisieren“/„Neu laden“ gilt: die neue Version sofort zeigen, keine Ruhepause abwarten */
+export const WANTED_MS = 60_000;
+/** Höchstens so lange auf eine gerade ladende neue Version warten, dann trotzdem neu laden */
+export const UPDATE_WAIT_MS = 15_000;
 
-/** Sofort beim Kompass-Rechner nach einer neuen Version fragen (z. B. nachdem er nach „npm run update“ wieder da ist) */
-export function checkForUpdate() {
-  navigator.serviceWorker
-    ?.getRegistration()
-    .then((r) => r?.update())
-    .catch(() => undefined);
+/** Jetzt neu laden? Nur ohne offenes Fenster/Eingabefeld – direkt nach dem Öffnen oder nach einem Tipp auf
+ *  „Aktualisieren“ sofort, sonst nach einer Ruhepause (das Wand-iPad soll niemandem unter dem Finger neu laden). */
+export const reloadNow = (now: number, lastInput: number, busy: boolean, loadedAt = -Infinity, wantedAt = -Infinity) =>
+  !busy && (now - loadedAt < JUST_LOADED_MS || now - wantedAt < WANTED_MS || now - lastInput >= IDLE_BEFORE_RELOAD_MS);
+
+let wantedAt = -Infinity;
+/** Zeitpunkt des letzten Tipps auf „Aktualisieren“/„Neu laden“ (für reloadNow) */
+export const updateWantedAt = () => wantedAt;
+
+type Sw = Pick<ServiceWorkerContainer, 'getRegistration'> | undefined;
+
+/** Beim Kompass-Rechner nach einer neuen Version fragen (z. B. nachdem er nach „npm run update“ wieder da ist).
+ *  true = eine neue Version wird gerade geladen und übernimmt gleich (dann lädt die Seite von selbst neu). */
+export async function checkForUpdate(sw: Sw = navigator.serviceWorker): Promise<boolean> {
+  try {
+    const r = await sw?.getRegistration();
+    if (!r) return false;
+    await r.update();
+    return !!(r.installing ?? r.waiting);
+  } catch {
+    return false; // Kompass-Rechner gerade nicht erreichbar: nächster Versuch beim Wiederverbinden bzw. stündlich
+  }
+}
+
+/** Tipp auf „Aktualisieren“: nach neuer Version fragen – kommt eine, lädt die Seite sofort neu statt erst in der Ruhepause */
+export function requestUpdate(sw: Sw = navigator.serviceWorker, now = Date.now()): Promise<boolean> {
+  wantedAt = now;
+  return checkForUpdate(sw);
+}
+
+/** „Neu laden“: erst die neue Version holen, dann neu laden. Ein bloßes location.reload() zeigte oft noch die alte Hülle
+ *  aus dem Zwischenspeicher – dafür musste man mehrmals tippen. */
+export async function reloadToNewest(sw: Sw = navigator.serviceWorker, reload = () => location.reload(), waitMs = UPDATE_WAIT_MS) {
+  // Neue Version unterwegs: sie lädt die Seite beim Übernehmen selbst neu (onNeedReload); bleibt sie hängen, trotzdem neu laden
+  if (await requestUpdate(sw)) setTimeout(reload, waitMs);
+  else reload();
 }
 
 /** Gerade offen: ein Fenster (Termin, „Mein Tag“, Suche …) oder ein Eingabefeld mit Cursor */

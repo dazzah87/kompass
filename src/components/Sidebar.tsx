@@ -15,6 +15,7 @@ import { errMsg } from './settings/common';
 import { useTapGuard } from '../hooks/taps';
 import { plusItems, type PlusItem } from './plusMenu';
 import { AREA_NAME } from '../lib/areas';
+import { requestUpdate } from '../lib/swUpdate';
 
 export function Sidebar() {
   const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast, compact } = useApp();
@@ -29,10 +30,12 @@ export function Sidebar() {
   const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0).filter((i) => compact || i.v !== 'start');
   const extra = items.slice(COMPACT_SLOTS);
 
-  // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es
+  // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es.
+  // Gibt es eine neue Kompass-Version, kommt sie gleich mit (die Seite lädt dann sofort neu).
   const refresh = async () => {
     if (!guard.take('refresh')) return;
     setSpin(true);
+    void requestUpdate();
     try {
       await api.refreshCalendars();
       await qc.invalidateQueries();

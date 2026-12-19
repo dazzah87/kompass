@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Aktualisieren klappt beim ersten Tipp (19.12.):** „Aktualisieren“ in der Leiste holt jetzt auch verbundene Konten (Google, Microsoft, iCloud) sofort neu – vorher zeigten sie bis zu einer Minute den alten Stand. Gibt es eine neue Kompass-Version, kommt sie gleich mit, statt erst nach zwei Minuten Ruhe. „Neu laden“ bei abweichendem Server-Stand wartet, bis die neue Version geladen ist; vorher erschien oft noch die alte.
 - **Testlücken geschlossen (19.12.):** Von 13 schwach getesteten Dateien bleibt eine Ausnahme (Live-Verbindung); neu getestet sind u. a. Datenordner-Sperre der Notfall-Werkzeuge, Abruf der Ferien, Cover-Speicher und Fenster-Fokus. Die Logik der Zusätze zählt wieder zur Abdeckung (war nach dem Umzug herausgefallen); eine Ausnahme ohne Messwert fällt jetzt auf.
 - **Kern und Zusätze getrennt (19.12.):** Musik (Radio, Plex), Cookidoo, „Kurz gemeldet“ und Vorlesen liegen jetzt in eigenen Ordnern (`addons/<name>/` in Server, gemeinsamem Teil und App). Ein Test hält fest, wo der Kern sie einbindet. Für Nutzer ändert sich nichts.
 - **Keine Zahlen von Hand in der Doku (19.12.):** Messwerte (Anzahl Tests, Zeilen, Abdeckung) sind aus der Doku entfernt; Grenzen, die die Doku nennt, gleicht ein Test mit dem Code ab (`server/docNumbers.test.ts`). Entscheidung zur Datenhaltung für V0.1 festgehalten (`docs/ENTSCHEIDUNGEN.md`).

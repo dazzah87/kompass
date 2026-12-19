@@ -1008,6 +1008,25 @@ test.describe('Kalender', () => {
     await expect(page.locator('.toast')).toContainText('Aktualisieren klappt gerade nicht');
   });
 
+  test('„Aktualisieren“ in der Leiste fragt auch nach einer neuen Kompass-Version', async ({ page }) => {
+    // update() des Service Workers mitzählen – nur so lässt sich die Nachfrage beim Kompass-Rechner beobachten
+    await page.addInitScript(() => {
+      const w = window as unknown as { swChecks: number };
+      w.swChecks = 0;
+      const orig = ServiceWorkerRegistration.prototype.update;
+      ServiceWorkerRegistration.prototype.update = function () {
+        w.swChecks++;
+        return orig.call(this);
+      };
+    });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const before = await page.evaluate(() => (window as unknown as { swChecks: number }).swChecks);
+    await page.getByRole('button', { name: 'Aktualisieren' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { swChecks: number }).swChecks)).toBeGreaterThan(before);
+  });
+
   test('Ziehen, während ein anderes Gerät den Termin geändert hat: nicht still überschrieben, Termin springt zurück', async ({ page }) => {
     await page.route('**/api/stream', (r) => r.abort()); // dieses Gerät erfährt von der Änderung am Handy nichts
     await page.setViewportSize(IPAD);

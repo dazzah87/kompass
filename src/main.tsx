@@ -1,12 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './api';
 import App from './App';
 import { ErrorBoundary, reportCrash } from './components/ErrorBoundary';
 import { keepOffline } from './lib/offline';
 import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS } from './lib/swUpdate';
+import { mutationErrorText } from './lib/mutationErrors';
+import { showToast } from './appHooks';
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
 import './styles/theme.css';
 import './styles/components.css';
@@ -31,6 +33,13 @@ const qc: QueryClient = new QueryClient({
     // Sitzung abgelaufen -> Login erneut pruefen
     onError: (e) => {
       if (e instanceof ApiError && e.status === 401) void qc.invalidateQueries({ queryKey: ['auth'] });
+    },
+  }),
+  // Änderung fehlgeschlagen ⇒ Hinweis unten, außer die Stelle zeigt den Fehler selbst (src/lib/mutationErrors.ts)
+  mutationCache: new MutationCache({
+    onError: (e, _vars, _ctx, mutation) => {
+      const text = mutationErrorText(e, mutation.meta);
+      if (text) showToast({ text });
     },
   }),
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, networkMode: 'always' } },

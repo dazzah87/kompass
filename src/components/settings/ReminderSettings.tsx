@@ -46,6 +46,7 @@ export function ReminderSettings() {
   }, [devices.data]);
 
   const toggle = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => (here ? disablePush().then(() => null) : enablePush()),
     onSuccess: (id) => {
       setHere(id);
@@ -55,6 +56,7 @@ export function ReminderSettings() {
     onError: (e) => setMsg({ ok: false, text: e instanceof Error && !('status' in e) ? e.message : errMsg(e) }),
   });
   const test = useMutation({
+    meta: { errorShown: true },
     mutationFn: api.testPush,
     onSuccess: (r) =>
       setMsg(

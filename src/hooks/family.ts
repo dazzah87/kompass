@@ -7,10 +7,12 @@ import { setUnlockedUntil } from '../lib/pinGate';
 export const useRewards = (enabled = true) => useQuery({ queryKey: ['rewards'], queryFn: familyApi.rewards, enabled });
 export const useContacts = (enabled = true) => useQuery({ queryKey: ['contacts'], queryFn: familyApi.contacts, enabled });
 
-/** Mutation, danach betroffene Daten neu laden (Sterne gehören bei Belohnungen dazu) */
-export function useFamilyMutation<A extends unknown[], R>(fn: (...a: A) => Promise<R>, keys: string[][]) {
+/** Mutation, danach betroffene Daten neu laden (Sterne gehören bei Belohnungen dazu).
+ *  errorShown: die Stelle zeigt Fehler selbst (sonst Hinweis unten, src/lib/mutationErrors.ts) */
+export function useFamilyMutation<A extends unknown[], R>(fn: (...a: A) => Promise<R>, keys: string[][], errorShown = false) {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorShown },
     mutationFn: (a: A) => fn(...a),
     onSettled: () => Promise.all(keys.map((k) => qc.invalidateQueries({ queryKey: k }))),
   });

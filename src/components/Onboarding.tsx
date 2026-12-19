@@ -18,6 +18,7 @@ export function Onboarding({ person }: { person: Member }) {
   const [emoji, setEmoji] = useState(person.emoji);
   const [color, setColor] = useState(person.color);
   const profile = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.saveProfile({ name, emoji, color }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['members'] });

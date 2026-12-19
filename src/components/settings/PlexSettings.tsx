@@ -15,6 +15,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
   const [url, setUrl] = useState(PLEX_DEFAULT_URL);
   const [token, setToken] = useState('');
   const add = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => plexApi.connect(url.trim(), token.trim()),
     onSuccess: (s) => {
       qc.setQueryData(KEY, s);
@@ -73,6 +74,7 @@ export function PlexSettings() {
   const st = useQuery({ queryKey: KEY, queryFn: plexApi.status, enabled: canManage });
   const [form, setForm] = useState(false);
   const off = useMutation({
+    meta: { errorShown: true },
     mutationFn: plexApi.disconnect,
     onSuccess: (s: PlexStatus) => {
       qc.setQueryData(KEY, s);

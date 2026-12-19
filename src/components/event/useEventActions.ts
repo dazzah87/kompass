@@ -41,6 +41,7 @@ export function useEventActions(existing: CalendarEvent | null, onClose: () => v
   // Ein zweites „Speichern“ danach überschreibt bewusst (ohne Stand).
   const [base, setBase] = useState(local?.updatedAt);
   const saving = useMutation({
+    meta: { errorShown: true },
     mutationFn: ({ v, target, scope = 'one' }: { v: EventInput; target: WriteTarget | null; scope?: PeopleScope }): Promise<unknown> =>
       writer.save(existing, v, { target, scope, base, writeId }),
     onSuccess: (r) => {

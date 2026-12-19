@@ -31,6 +31,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
     if (p) setProvider(p);
   };
   const test = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.testCalendar(url),
     onSuccess: (r) =>
       setMsg(
@@ -41,6 +42,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
     onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
   });
   const add = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.addCalendar({ provider, url, account: account.trim(), memberId }),
     onSuccess: () => {
       onDone();

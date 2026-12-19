@@ -15,6 +15,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const add = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => cookidooApi.connect(email.trim(), password),
     onSuccess: (s) => {
       qc.setQueryData(KEY, s);
@@ -70,8 +71,8 @@ export function CookidooSettings() {
       void qc.invalidateQueries({ queryKey: ['todos'] });
     },
   };
-  const sync = useMutation({ mutationFn: cookidooApi.sync, ...done });
-  const off = useMutation({ mutationFn: cookidooApi.disconnect, ...done });
+  const sync = useMutation({ meta: { errorShown: true }, mutationFn: cookidooApi.sync, ...done });
+  const off = useMutation({ meta: { errorShown: true }, mutationFn: cookidooApi.disconnect, ...done });
   if (!canManage) return null;
   const s = st.data;
   const hint = !s

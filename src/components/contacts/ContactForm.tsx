@@ -36,9 +36,9 @@ export function ContactForm({ contact, kind, onClose }: { contact: Contact | nul
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   const [err, setErr] = useState('');
   const [phoneOpen, setPhoneOpen] = useState(() => hasHours(f.phoneHours));
-  const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS);
-  const update = useFamilyMutation(familyApi.updateContact, CONTACT_KEYS);
-  const del = useFamilyMutation(familyApi.deleteContact, CONTACT_KEYS);
+  const add = useFamilyMutation(familyApi.addContact, CONTACT_KEYS, true);
+  const update = useFamilyMutation(familyApi.updateContact, CONTACT_KEYS, true);
+  const del = useFamilyMutation(familyApi.deleteContact, CONTACT_KEYS, true);
   const submit = () => {
     const v = parseContact(f);
     if (typeof v === 'string') return setErr(v);

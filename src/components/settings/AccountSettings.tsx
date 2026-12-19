@@ -19,6 +19,7 @@ export function AccountSettings() {
   const [next, setNext] = useState('');
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const pw = useMutation({
+    meta: { errorShown: true },
     mutationFn: () => api.changePassword(cur, next),
     onSuccess: () => {
       setCur('');

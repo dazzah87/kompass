@@ -1,15 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Role } from '../../../shared/types';
-import { ApiError } from '../../api';
 import { hourOptions } from '../../lib/hours';
-import { REACH_HINT } from '../../lib/contact';
 
-export const errMsg = (e: unknown) =>
-  e instanceof ApiError
-    ? e.message
-    : e instanceof TypeError
-      ? `Der Kompass-Rechner antwortet nicht. ${REACH_HINT} Dann gleich noch einmal versuchen.`
-      : 'Das hat nicht geklappt. Bitte noch einmal tippen.';
+export { errMsg } from '../../lib/mutationErrors';
 export const ROLE_LABEL: Record<Role, string> = { admin: 'Verwalter', member: 'Elternteil', display: 'Wand-iPad' };
 
 export function Card({ title, children, hint, id }: { title: string; children: ReactNode; hint?: ReactNode; id?: string }) {

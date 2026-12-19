@@ -27,7 +27,7 @@ export function useLive() {
         setOnline(true);
         void qc.invalidateQueries();
         // Wieder verbunden (z. B. Kompass-Rechner nach „npm run update“ neu gestartet) ⇒ gleich nach neuer Version sehen
-        if (connected) checkForUpdate();
+        if (connected) void checkForUpdate();
         connected = true;
       });
       es.addEventListener('ping', alive);

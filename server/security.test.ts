@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as calendar from './calendar';
+import * as syncService from './sync/service';
 import { pickForwardedIp, pruneThrottle, resetLoginThrottle, sessionAlive, setupCode } from './auth';
 import { fetchIcs, guardedLookup } from './net';
 import { getDb } from './store';
@@ -77,13 +78,18 @@ describe('Login-Bremse', () => {
       enabled: true,
       memberIds: [],
     } as never);
+    getDb().accounts.push({ id: 'a1', provider: 'google', calendars: [] } as never);
     const spy = vi.spyOn(calendar, 'invalidate');
+    const stale = vi.spyOn(syncService, 'markStale');
     expect((await t.call('POST', '/calendars/refresh', { cookie: admin })).status).toBe(200);
     const first = spy.mock.calls.length;
     expect(first).toBeGreaterThan(0);
+    expect(stale).toHaveBeenCalledWith('a1'); // verbundene Konten gleich mit, nicht erst nach einer Minute
     expect((await t.call('POST', '/calendars/refresh', { cookie: admin })).status).toBe(200);
     expect(spy).toHaveBeenCalledTimes(first); // zweites Antippen gleich danach: nichts neu holen
+    expect(stale).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+    stale.mockRestore();
   });
 
   it('räumt alte Zähler auf', async () => {

@@ -6,7 +6,7 @@ import { ApiError } from './api';
 import App from './App';
 import { ErrorBoundary, reportCrash } from './components/ErrorBoundary';
 import { keepOffline } from './lib/offline';
-import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS } from './lib/swUpdate';
+import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS, updateWantedAt } from './lib/swUpdate';
 import { mutationErrorText } from './lib/mutationErrors';
 import { showToast } from './appHooks';
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
@@ -57,7 +57,9 @@ for (const t of ['pointerdown', 'keydown'] as const)
     { capture: true, passive: true },
   );
 const reloadWhenIdle = () =>
-  reloadNow(Date.now(), lastInput, isBusy(document), loadedAt) ? location.reload() : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS);
+  reloadNow(Date.now(), lastInput, isBusy(document), loadedAt, updateWantedAt())
+    ? location.reload()
+    : setTimeout(reloadWhenIdle, RELOAD_RETRY_MS);
 registerSW({
   immediate: true,
   onRegisteredSW: (_url, r) => {

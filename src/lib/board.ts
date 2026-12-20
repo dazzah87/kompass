@@ -48,18 +48,20 @@ export function nextUp(rows: DayRow[], now: Date): { id: string; text: string } 
   return { id: r.e.id, text: Date.parse(r.e.start) <= now.getTime() ? 'läuft' : startsIn(r.e.start, now) };
 }
 
-type Chore = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt' | 'createdAt'>;
+type Chore = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt' | 'createdAt' | 'routine'>;
 
-/** Was heute dran ist (wie „Mein Tag“, für alle Personen): Offenes zuerst, Erledigtes von heute darunter.
- *  schoolDay: ist heute für diese Person Schule? */
+/** Was heute dran ist (wie „Mein Tag“ und die Aufgaben-Spalten, für alle Personen): Offenes zuerst, Erledigtes von heute darunter.
+ *  schoolDay: ist heute für diese Person Schule? due: Routine gerade in ihrem Zeitfenster (`routineDue`) – sonst ließe sich
+ *  die Abendroutine schon morgens abhaken. family: Spalte „Alle“ an – sonst stehen Aufgaben ohne Person nirgends sonst. */
 export function todayChores<T extends Chore>(
   todos: T[],
   today: string,
   dayOf: (iso: string) => string,
-  schoolDay: (memberId: string | null) => boolean,
+  o: { schoolDay: (memberId: string | null) => boolean; due: (t: T) => boolean; family: boolean },
 ): T[] {
   return todos
-    .filter((t) => t.list === 'chores' && showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null, schoolDay(t.memberId)))
+    .filter((t) => t.list === 'chores' && (o.family || t.memberId !== null) && o.due(t))
+    .filter((t) => showsToday(t, today, t.doneAt ? dayOf(t.doneAt) : null, o.schoolDay(t.memberId)))
     .filter((t) => !t.done || (t.doneAt !== null && dayOf(t.doneAt) === today))
     .sort((a, b) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt));
 }

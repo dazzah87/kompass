@@ -4,9 +4,10 @@
 import type { ReactNode } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { freeByEvents } from '../../../shared/kidday';
+import { routineDue } from '../../../shared/routines';
 import { isSchoolDay } from '../../../shared/todos';
 import { matches, useApp } from '../../ctx';
-import { useEvents, useNow, useTodos } from '../../hooks';
+import { useEvents, useRoutineClock, useTodos } from '../../hooks';
 import { todayChores } from '../../lib/board';
 import { dayKey } from '../../lib/date';
 import { BoardAgenda } from './BoardAgenda';
@@ -19,7 +20,8 @@ import '../../styles/start-board-days.css';
 /** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter den Personen */
 export function BoardView({ children }: { children: ReactNode }) {
   const { filter, settings } = useApp();
-  const now = useNow(30_000);
+  // jede Minute: Routinen erscheinen in ihrem Zeitfenster (wie in den Aufgaben-Spalten und „Mein Tag“)
+  const { now, time } = useRoutineClock(settings.todos.routines);
   const day = startOfDay(now);
   const q = useEvents(day, addDays(day, 9));
   const todos = useTodos();
@@ -27,12 +29,11 @@ export function BoardView({ children }: { children: ReactNode }) {
   const events = all.filter((e) => matches(filter, e.memberIds));
   const today = dayKey(now);
   const chores = settings.features.chores
-    ? todayChores(
-        todos.data ?? [],
-        today,
-        (iso) => dayKey(new Date(iso)),
-        (id) => isSchoolDay(today, freeByEvents(all, id)),
-      )
+    ? todayChores(todos.data ?? [], today, (iso) => dayKey(new Date(iso)), {
+        schoolDay: (id) => isSchoolDay(today, freeByEvents(all, id)),
+        due: (t) => routineDue(t, settings.todos.routines, time),
+        family: settings.todos.familyColumn,
+      })
     : [];
   return (
     <div className="bd">

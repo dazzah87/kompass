@@ -58,6 +58,7 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
 }
 
 export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: Date; q: TileQuery }) {
+  const { go } = useApp();
   const stale = staleText(q);
   const p = boardPlan(events, now);
   // wenig los: Termine größer setzen statt Fläche frei zu lassen
@@ -71,9 +72,15 @@ export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: 
           <Day d={p.today} name="Heute" up={nextUp(p.today.rows, now)} />
           <Day d={p.tomorrow} name="Morgen" />
           {p.later && (
-            <p className="st-later bd-later">
-              Als Nächstes: {fmt(p.later.day, 'EEE, d. MMM')} · {p.later.first.label} <b>{p.later.first.e.title}</b>
-            </p>
+            <div className="bd-day">
+              <button type="button" className="bd-dayhead" onClick={() => go('calendar')}>
+                <h2>Als Nächstes</h2>
+                <span>{fmt(p.later.day, 'EEE, d. MMM')}</span>
+              </button>
+              <p className="bd-later">
+                {p.later.first.label} <b>{p.later.first.e.title}</b>
+              </p>
+            </div>
           )}
         </>
       )}

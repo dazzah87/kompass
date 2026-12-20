@@ -1,4 +1,4 @@
-// Rechts: eine Karte „Familie“ mit je einer Zeile pro Person – Bild, Name, „2 / 5“ der heutigen Aufgaben mit Balken in ihrer Farbe, darunter ihr
+// Rechts: eine Karte „Familie“ mit je einer Zeile pro Person – Bild, Name, Balken der heutigen Aufgaben in ihrer Farbe mit „2 von 5 Aufgaben erledigt“, darunter ihr
 // nächster Termin heute. Antippen springt zur Spalte der Person bei den Aufgaben.
 // Darunter eine zweite Karte mit den übrigen Bereichen als Zeilen.
 import type { ReactNode } from 'react';
@@ -34,14 +34,14 @@ export function BoardPeople(props: { events: CalendarEvent[]; chores: Todo[]; no
                   {all && <Star size={20} className="bd-star" aria-label="alles erledigt" />}
                 </b>
                 {tasks && p.total > 0 && (
-                  <span className="bd-count">
-                    {p.done} / {p.total}
-                  </span>
-                )}
-                {tasks && p.total > 0 && (
                   <span className="bd-bar" style={cssVars({ '--p': p.part })}>
                     <i />
                   </span>
+                )}
+                {tasks && p.total > 0 && (
+                  <small>
+                    {p.done} von {p.total} Aufgaben erledigt
+                  </small>
                 )}
                 <small>{next ? `${fmt(new Date(next.start), 'HH:mm')} ${next.title}` : 'Heute kein Termin mehr'}</small>
               </span>

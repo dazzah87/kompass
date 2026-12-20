@@ -1,27 +1,28 @@
 // Mitte: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; danach nur „Als Nächstes“ als Text.
-// Je Tag die Zahl groß (heute im roten Kreis), darunter Ganztägiges als Zeile und die Termine mit Uhrzeit in der
-// Farbe der Person. Antippen öffnet den Termin, die Tageszeile den Kalender.
+// Vergangenes steht nicht mehr einzeln da; der nächste Termin ist hervorgehoben („in 40 Min“ bzw. „läuft“).
+// Antippen öffnet den Termin, die Überschrift den Kalender.
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { boardPlan, isPast, type BoardDay } from '../../lib/board';
+import { boardPlan, nextUp, type BoardDay } from '../../lib/board';
 import { eventColor, eventPeople, fmt } from '../../lib/date';
 import { staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 
-function Row({ r, now }: { r: DayRow; now: Date }) {
+function Row({ r, up }: { r: DayRow; up?: string }) {
   const { members, openEvent } = useApp();
   const people = eventPeople(members, r.e);
   const bar = r.label === 'ganztags';
   return (
     <button
       type="button"
-      className={`bd-ev press${bar ? ' bar' : ''}${isPast(r.e, now) ? ' past' : ''}`}
+      className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ''}`}
       style={cssVars({ '--c': eventColor(members, r.e) })}
       onClick={() => openEvent(r.e)}
     >
       {!bar && (
         <time>
           {r.label} – {fmt(new Date(r.e.end), 'HH:mm')}
+          {up && <span className="bd-in">{up}</span>}
         </time>
       )}
       <b>{r.e.title}</b>
@@ -36,21 +37,21 @@ function Row({ r, now }: { r: DayRow; now: Date }) {
   );
 }
 
-function Day({ d, tag, now }: { d: BoardDay; tag: string; now: Date }) {
+/** up: der Termin, auf den es jetzt ankommt (nur heute) */
+function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; text: string } | null }) {
   const { go } = useApp();
+  const past = d.past > 0 ? `${d.past} ${d.past === 1 ? 'Termin' : 'Termine'} vorbei` : '';
   return (
-    <div className={`bd-day${tag === 'Heute' ? ' today' : ''}`}>
+    <div className="bd-day">
       <button type="button" className="bd-dayhead" onClick={() => go('calendar')}>
-        <span className="bd-num">{fmt(d.day, 'd')}</span>
-        <span className="bd-caps">
-          {fmt(d.day, 'EEEE')} · {fmt(d.day, 'MMMM')}
-        </span>
-        <span className="bd-tag">{tag}</span>
+        <h2>{name}</h2>
+        {/* das Datum von heute steht groß in der Kopfzeile – hier nur beim Morgen */}
+        <span>{name === 'Heute' ? past : fmt(d.day, 'EEE, d. MMM')}</span>
       </button>
       {d.rows.map((r) => (
-        <Row key={r.e.id} r={r} now={now} />
+        <Row key={r.e.id} r={r} up={up?.id === r.e.id ? up.text : undefined} />
       ))}
-      {!d.rows.length && <p className="bd-calm">Nichts geplant</p>}
+      {!d.rows.length && <p className="bd-calm">{d.past ? 'Heute steht nichts mehr an' : 'Nichts geplant'}</p>}
       {d.more > 0 && <p className="bd-calm">und {d.more} weitere</p>}
     </div>
   );
@@ -59,14 +60,16 @@ function Day({ d, tag, now }: { d: BoardDay; tag: string; now: Date }) {
 export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: Date; q: TileQuery }) {
   const stale = staleText(q);
   const p = boardPlan(events, now);
+  // wenig los: Termine größer setzen statt Fläche frei zu lassen
+  const roomy = p.today.rows.length + p.tomorrow.rows.length <= 4;
   return (
-    <section className="bd-card bd-agenda" aria-label="Heute und morgen">
+    <section className={`bd-card bd-agenda${roomy ? ' roomy' : ''}`} aria-label="Heute und morgen">
       {stale && <p className="st-stale">{stale}</p>}
       {q.data === undefined && <p className="bd-calm">{q.isError ? 'Gerade nicht erreichbar' : 'Lädt …'}</p>}
       {q.data !== undefined && (
         <>
-          <Day d={p.today} tag="Heute" now={now} />
-          <Day d={p.tomorrow} tag="Morgen" now={now} />
+          <Day d={p.today} name="Heute" up={nextUp(p.today.rows, now)} />
+          <Day d={p.tomorrow} name="Morgen" />
           {p.later && (
             <p className="st-later bd-later">
               Als Nächstes: {fmt(p.later.day, 'EEE, d. MMM')} · {p.later.first.label} <b>{p.later.first.e.title}</b>

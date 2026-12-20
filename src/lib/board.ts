@@ -3,7 +3,7 @@ import { addDays, startOfDay } from 'date-fns';
 import { showsToday } from '../../shared/kidday';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { asBar } from './date';
-import { dayRows, nextBusyDay, type DayRow } from './start';
+import { dayRows, nextBusyDay, startsIn, type DayRow } from './start';
 
 /** Gruß nach Tageszeit (Stunde 0–23) */
 export const greeting = (hour: number) => (hour < 5 ? 'Gute Nacht' : hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend');
@@ -13,31 +13,37 @@ export interface BoardDay {
   rows: DayRow[];
   /** so viele Termine passen nicht mehr auf die Seite („und 2 weitere“) */
   more: number;
+  /** so viele Termine sind heute schon vorbei – sie stehen nicht mehr einzeln da */
+  past: number;
 }
 
-/** Schon vorbei (nur Termine mit Uhrzeit)? Dann steht er blasser da – und weicht zuerst, wenn der Platz knapp ist */
+/** Schon vorbei (nur Termine mit Uhrzeit)? Dann steht er nicht mehr in der Liste */
 export const isPast = (e: CalendarEvent, now: Date) => !asBar(e) && Date.parse(e.end) <= now.getTime();
 
-/** Mitte der Tafel ohne Scrollen: Heute und Morgen mit zusammen höchstens `budget` Zeilen, danach nur noch
- *  „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen; ist heute zu voll, weichen zuerst vergangene Termine. */
+/** Mitte der Tafel ohne Scrollen: Heute (ohne Vergangenes) und Morgen mit zusammen höchstens `budget` Zeilen,
+ *  danach nur noch „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen. */
 export function boardPlan(
   events: CalendarEvent[],
   now: Date,
   budget = 7,
 ): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
-  const [all0, all1] = [dayRows(events, d0), dayRows(events, d1)];
-  const room0 = Math.max(1, budget - Math.min(all1.length, 2));
-  const drop = Math.max(0, all0.length - room0);
-  // vergangene Termine weichen zuerst (die ältesten zuerst), sie zählen nicht als „weitere“
-  const gone = new Set(all0.filter((r) => isPast(r.e, now)).slice(0, drop));
-  const rows0 = all0.filter((r) => !gone.has(r)).slice(0, room0);
+  const [day0, all1] = [dayRows(events, d0), dayRows(events, d1)];
+  const all0 = day0.filter((r) => !isPast(r.e, now));
+  const rows0 = all0.slice(0, Math.max(1, budget - Math.min(all1.length, 2)));
   const rows1 = all1.slice(0, Math.max(0, budget - rows0.length));
   return {
-    today: { day: d0, rows: rows0, more: all0.length - gone.size - rows0.length },
-    tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length },
+    today: { day: d0, rows: rows0, more: all0.length - rows0.length, past: day0.length - all0.length },
+    tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length, past: 0 },
     later: nextBusyDay(events, d1),
   };
+}
+
+/** Der Termin, auf den es jetzt ankommt: der erste mit Uhrzeit in der Liste von heute – „läuft“ oder „in 40 Min“ */
+export function nextUp(rows: DayRow[], now: Date): { id: string; text: string } | null {
+  const r = rows.find((x) => !asBar(x.e));
+  if (!r) return null;
+  return { id: r.e.id, text: Date.parse(r.e.start) <= now.getTime() ? 'läuft' : startsIn(r.e.start, now) };
 }
 
 type Chore = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt' | 'createdAt'>;

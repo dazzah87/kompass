@@ -23,7 +23,7 @@ export const isPast = (e: CalendarEvent, now: Date) => !asBar(e) && Date.parse(e
 export function boardPlan(
   events: CalendarEvent[],
   now: Date,
-  budget = 8,
+  budget = 7,
 ): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
   const [all0, all1] = [dayRows(events, d0), dayRows(events, d1)];

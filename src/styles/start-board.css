@@ -203,3 +203,15 @@
 .bd-list .done .avatar {
   opacity: 0.55;
 }
+/* Rest der Aufgaben als leise Zeile; die Karte scrollt nie */
+.bd-tasks {
+  overflow: hidden;
+}
+.bd-rest {
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}

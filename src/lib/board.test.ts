@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { boardDays, greeting, isPast, nextFor, progressOf, todayChores } from './board';
+import { boardPlan, greeting, isPast, nextFor, progressOf, taskPlan, todayChores } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -21,18 +21,25 @@ describe('greeting', () => {
   });
 });
 
-describe('boardDays', () => {
-  it('zeigt Heute und Morgen immer, spätere Tage nur mit Terminen', () => {
-    const days = boardDays([ev('Zahnarzt', at(19, 9), at(19, 10))], now);
-    expect(days.map((d) => [d.day.getDate(), d.tag, d.rows.length])).toEqual([
-      [16, 'Heute', 0],
-      [17, 'Morgen', 0],
-      [19, '', 1],
-    ]);
+describe('boardPlan', () => {
+  it('Heute und Morgen, Späteres nur als „Als Nächstes“', () => {
+    const p = boardPlan(
+      [ev('Schwimmen', at(16, 16), at(16, 17)), ev('Ausflug', '2026-12-16', '2026-12-17', [], true), ev('Zahnarzt', at(19, 9), at(19, 10))],
+      now,
+    );
+    expect(p.today.rows.map((r) => r.label)).toEqual(['ganztags', '16:00']); // Ganztägiges vor den Uhrzeiten
+    expect([p.tomorrow.day.getDate(), p.tomorrow.rows.length]).toEqual([17, 0]);
+    expect([p.later?.day.getDate(), p.later?.first.e.title]).toEqual([19, 'Zahnarzt']);
   });
-  it('Ganztägiges steht vor den Uhrzeiten', () => {
-    const [today] = boardDays([ev('Schwimmen', at(16, 16), at(16, 17)), ev('Ausflug', '2026-12-16', '2026-12-17', [], true)], now);
-    expect(today!.rows.map((r) => r.label)).toEqual(['ganztags', '16:00']);
+  it('zu voll: vergangene Termine weichen zuerst, dann „weitere“; Morgen behält zwei Zeilen', () => {
+    const today = [7, 8, 10, 11, 12, 13, 14, 15, 16].map((h) => ev(`h${h}`, at(16, h), at(16, h, 30)));
+    const tomorrow = [9, 10, 11].map((h) => ev(`m${h}`, at(17, h), at(17, h, 30)));
+    const p = boardPlan([...today, ...tomorrow], now, 8);
+    // 9 Termine heute, Platz für 6: h7 und h8 sind vorbei und weichen, einer bleibt als „weitere“
+    expect(p.today.rows.map((r) => r.e.title)).toEqual(['h10', 'h11', 'h12', 'h13', 'h14', 'h15']);
+    expect(p.today.more).toBe(1);
+    expect([p.tomorrow.rows.length, p.tomorrow.more]).toEqual([2, 1]);
+    expect(p.later).toBeNull();
   });
 });
 
@@ -100,5 +107,13 @@ describe('nextFor', () => {
     ];
     expect(nextFor(events, 'm-1', now)?.title).toBe('früh');
     expect(nextFor(events, 'm-3', now)).toBeUndefined();
+  });
+});
+
+describe('taskPlan', () => {
+  it('nur Offenes, höchstens so viele wie passen; Rest und Erledigtes als Zahlen', () => {
+    const list = [false, false, false, true, true].map((done, i) => ({ id: i, done }));
+    expect(taskPlan(list, 2)).toEqual({ rows: [list[0], list[1]], more: 1, done: 2 });
+    expect(taskPlan(list)).toMatchObject({ more: 0, done: 2 });
   });
 });

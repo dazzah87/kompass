@@ -3,31 +3,42 @@ import { addDays, startOfDay } from 'date-fns';
 import { showsToday } from '../../shared/kidday';
 import type { CalendarEvent, Todo } from '../../shared/types';
 import { asBar } from './date';
-import { dayRows, type DayRow } from './start';
+import { dayRows, nextBusyDay, type DayRow } from './start';
 
 /** Gruß nach Tageszeit (Stunde 0–23) */
 export const greeting = (hour: number) => (hour < 5 ? 'Gute Nacht' : hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend');
 
 export interface BoardDay {
   day: Date;
-  /** „Heute“, „Morgen“ oder leer */
-  tag: string;
   rows: DayRow[];
+  /** so viele Termine passen nicht mehr auf die Seite („und 2 weitere“) */
+  more: number;
 }
 
-/** Die nächsten Tage: Heute und Morgen immer (auch leer), spätere Tage nur, wenn etwas ansteht */
-export function boardDays(events: CalendarEvent[], now: Date, days = 7): BoardDay[] {
-  const out: BoardDay[] = [];
-  for (let i = 0; i < days; i++) {
-    const day = addDays(startOfDay(now), i);
-    const rows = dayRows(events, day);
-    if (i < 2 || rows.length) out.push({ day, tag: i === 0 ? 'Heute' : i === 1 ? 'Morgen' : '', rows });
-  }
-  return out;
-}
-
-/** Schon vorbei (nur Termine mit Uhrzeit)? Dann steht er blasser da */
+/** Schon vorbei (nur Termine mit Uhrzeit)? Dann steht er blasser da – und weicht zuerst, wenn der Platz knapp ist */
 export const isPast = (e: CalendarEvent, now: Date) => !asBar(e) && Date.parse(e.end) <= now.getTime();
+
+/** Mitte der Tafel ohne Scrollen: Heute und Morgen mit zusammen höchstens `budget` Zeilen, danach nur noch
+ *  „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen; ist heute zu voll, weichen zuerst vergangene Termine. */
+export function boardPlan(
+  events: CalendarEvent[],
+  now: Date,
+  budget = 8,
+): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
+  const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
+  const [all0, all1] = [dayRows(events, d0), dayRows(events, d1)];
+  const room0 = Math.max(1, budget - Math.min(all1.length, 2));
+  const drop = Math.max(0, all0.length - room0);
+  // vergangene Termine weichen zuerst (die ältesten zuerst), sie zählen nicht als „weitere“
+  const gone = new Set(all0.filter((r) => isPast(r.e, now)).slice(0, drop));
+  const rows0 = all0.filter((r) => !gone.has(r)).slice(0, room0);
+  const rows1 = all1.slice(0, Math.max(0, budget - rows0.length));
+  return {
+    today: { day: d0, rows: rows0, more: all0.length - gone.size - rows0.length },
+    tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length },
+    later: nextBusyDay(events, d1),
+  };
+}
 
 type Chore = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt' | 'createdAt'>;
 
@@ -58,4 +69,10 @@ export function nextFor(events: CalendarEvent[], memberId: string, now: Date): C
   return events
     .filter((e) => !asBar(e) && e.memberIds.includes(memberId) && Date.parse(e.end) > now.getTime() && Date.parse(e.start) < end)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
+}
+
+/** Liste „Heute zu tun“ ohne Scrollen: nur Offenes, höchstens `max` Zeilen – der Rest als Zahlen darunter */
+export function taskPlan<T extends Pick<Todo, 'done'>>(chores: T[], max = 5) {
+  const open = chores.filter((t) => !t.done);
+  return { rows: open.slice(0, max), more: Math.max(0, open.length - max), done: chores.length - open.length };
 }

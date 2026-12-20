@@ -3,6 +3,16 @@
 .bd-agenda {
   padding: var(--space-lg) var(--space-xl);
 }
+/* Mitte scrollt nie: boardPlan (src/lib/board.ts) begrenzt die Zeilen */
+.bd-agenda {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.bd-later {
+  margin-top: var(--space-lg);
+  font-size: var(--fs-lg);
+}
 .bd-day {
   display: flex;
   flex-direction: column;
@@ -210,39 +220,4 @@
 }
 .bd-areas .st-body {
   padding: 0 var(--space-md) var(--space-md);
-}
-/* Kopfzeile: das Datum, groß */
-@media (min-width: 761px) {
-  .hdr.big-clock .hdr-title > h1.st-family {
-    color: var(--text);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-heavy);
-  }
-}
-/* Übrige Bereiche unter den Personen: je eine Zeile, der Abstand kommt von der Spalte */
-.bd-people .st-tile {
-  flex: none;
-  margin-bottom: 0;
-}
-.bd-wx {
-  width: 100%;
-  color: inherit;
-  text-align: left;
-}
-.bd-people {
-  overflow-x: hidden;
-}
-.bd-people > * {
-  min-width: 0;
-}
-/* Zeile eines Bereichs: Name fest, die Kurzfassung bekommt den Rest der Breite und bricht um statt abzuschneiden */
-.bd-people .st-head h2 {
-  flex: none;
-}
-.bd-people .st-line-val {
-  flex: 1;
-  min-width: 0;
-  max-width: none;
-  white-space: normal;
-  line-height: var(--lh-snug);
 }

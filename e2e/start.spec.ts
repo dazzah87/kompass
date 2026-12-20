@@ -1,28 +1,49 @@
-// Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen unter einer Uhrzeit.
+// Startseite: am iPad mit Kalender die „Tafel“ (Startkarte, Aufgaben, Heute und Morgen, Familie), sonst alle
+// eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen dort unter einer Uhrzeit.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
 
-test('Startseite zeigt nur eingeschaltete Bereiche, Kopf öffnet den Bereich', { tag: '@safari' }, async ({ page }) => {
+test(
+  'iPad: Tafel mit Startkarte, Aufgaben, Terminen und Familie – Bereiche als Zeilen, nichts scrollt',
+  { tag: '@safari' },
+  async ({ page }) => {
+    await adminApi('/settings', { features: { home: false, contacts: true, vacation: false } }, 'PUT');
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/start');
+    for (const part of ['.bd-clock', '.bd-tasks', '.bd-agenda', '.bd-family']) await expect(page.locator(part)).toBeVisible();
+    // Uhrzeit nur einmal: groß in der Startkarte; oben steht das Datum als Überschrift, das kleine Wetter fehlt dort
+    await expect(page.locator('.bd-time')).toHaveCount(1);
+    await expect(page.locator('.hdr .clock')).toHaveCount(0);
+    await expect(page.locator('.hdr-title h1')).toHaveText(/^\S+, \d+\. \S+$/);
+    await expect(page.locator('.hdr .wx-chip')).toHaveCount(0);
+    // Bereiche mit Inhalt als Zeilen unter der Familie; „Lokales“ ohne Nummern steht nicht da
+    const areas = page.locator('.bd-areas .st-tile:visible h2');
+    await expect(areas).toHaveText(['Schule', 'Listen']);
+    await expect(page.locator('.bd-areas .st-contacts')).toBeHidden();
+    // keine Spalte scrollt
+    const overflow = await page
+      .locator('.bd-agenda, .bd-tasks, .bd-people')
+      .evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.className));
+    expect(overflow).toEqual([]);
+    await page.locator('.bd-areas .st-head', { hasText: 'Listen' }).click();
+    await expect(page).toHaveURL(/#\/lists$/);
+  },
+);
+
+test('iPhone: nur eingeschaltete Bereiche als Kacheln, Kopf öffnet den Bereich', async ({ page }) => {
   await adminApi('/settings', { features: { home: false, contacts: true, vacation: false } }, 'PUT');
-  await page.setViewportSize(IPAD);
+  await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
-  const heads = page.locator('.st-head h2');
-  await expect(heads).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
-  // Uhrzeit und Datum nur einmal: in der Kopfzeile, das Datum in derselben Zeile wie die große Uhr
-  await expect(page.locator('.clock')).toHaveCount(1);
-  await expect(page.locator('.hdr-date')).toHaveCount(1);
-  const [clock, date] = [await page.locator('.hdr-title .clock').boundingBox(), await page.locator('.hdr-title .st-date').boundingBox()];
-  expect(date!.x).toBeGreaterThan(clock!.x + clock!.width);
-  expect(date!.y).toBeLessThan(clock!.y + clock!.height);
+  await expect(page.locator('.st-head h2')).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
   await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
 });
 
 test('Schultag steht in „Heute“, Tipp öffnet den Stundenplan; ohne Kalender wieder eigene Kachel', async ({ page }) => {
   await page.clock.setSystemTime(new Date(midweek().setHours(7, 0))); // vor Schulbeginn an einem Schultag
-  await page.setViewportSize(IPAD);
+  await page.setViewportSize(IPHONE); // am iPad steht die Schule als Zeile bei den Bereichen
   await page.goto('/#/start');
   const row = page.locator('.st-ev', { hasText: 'Schule' });
   await expect(row).toContainText(/\d+ Std\. · bis \d\d:\d\d/);
@@ -51,12 +72,16 @@ test('gleichzeitige Termine unter einer Uhrzeit, auch am iPhone', async ({ page 
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
-test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine Zeile', async ({ page }) => {
+test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt auch am iPad je Bereich eine Zeile', async ({ page }) => {
   await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
   await page.setViewportSize(IPAD);
+  await page.goto('/#/settings');
+  await page.locator('.tab', { hasText: 'Anzeige' }).click();
+  await page.locator('.set-row', { hasText: 'Darstellung' }).getByRole('radio', { name: 'Kompakt' }).click();
   await page.goto('/#/start');
   const tiles = page.locator('.st-tile');
   await expect(tiles.first()).toBeVisible();
+  await expect(page.locator('.bd')).toHaveCount(0); // Kacheln statt Tafel
   // nach dem Laden (Kacheln wachsen, das Raster passt sich an): keine zwei Kacheln übereinander
   const overlaps = () =>
     tiles.evaluateAll((els) => {
@@ -66,10 +91,6 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine
     });
   await expect(page.locator('.st-tile', { hasText: 'Lokales' })).toBeVisible();
   await expect.poll(overlaps).toBe(0);
-  await page.goto('/#/settings');
-  await page.locator('.tab', { hasText: 'Anzeige' }).click();
-  await page.locator('.set-row', { hasText: 'Darstellung' }).getByRole('radio', { name: 'Kompakt' }).click();
-  await page.goto('/#/start');
   const chores = page.locator('.st-tile', { has: page.locator('h2', { hasText: 'Aufgaben' }) });
   await expect(chores).toHaveClass(/short/);
   await expect(chores.locator('.st-line-val')).toHaveText(/offen|erledigt/);
@@ -77,40 +98,46 @@ test('Kacheln überlappen nie; „Kompakt“ unter Anzeige zeigt je Bereich eine
   await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
 });
 
-test('iPad: „Heute“ links groß mit nächstem Termin, leere Bereiche als eine Zeile am Ende', { tag: '@safari' }, async ({ page }) => {
-  await adminApi('/settings', { features: { contacts: true, vacation: true } }, 'PUT');
-  // Keine Schulferien vorgeben: in GitHub holt der Server echte Ferien, und vor Weihnachten wäre „Vorfreude“ sonst nicht leer
-  await adminApi('/test/holidays', []);
-  await page.clock.setFixedTime(new Date(new Date().setHours(13, 20, 0, 0))); // „Termin 13“ läuft, „Termin 14“ kommt in 40 Min
+test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen darunter', { tag: '@safari' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date(new Date().setHours(13, 40, 0, 0))); // „Termin 13“ ist vorbei, „Termin 14“ kommt in 20 Min
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  const today = page.locator('.st-tile.st-calendar');
-  // „in 40 Min“ genau einmal, als Chip direkt vor dem nächsten Termin
-  await expect(today.locator('.st-in')).toHaveText('in 40 Min');
-  const next = today.locator('.st-in + .st-group');
-  await expect(next.locator('.st-time')).toHaveText('14:00');
-  await expect(next.locator('.st-ev b')).toHaveText(/Termin 14/);
-  // darunter Morgen: das mehrtägige „Ferienlager“ (setup.ts) als ganztags
-  await expect(today.locator('.st-day h3')).toHaveText(/^Morgen · /);
-  await expect(today.locator('.st-mini', { hasText: 'Ferienlager' }).locator('time')).toHaveText('ganztags');
-  // „Heute“ links über zwei Spalten, die nächste Kachel rechts daneben; Wetter nur oben in der Kopfzeile
-  const chores = page.locator('.st-tile.st-chores');
-  const [t, c] = [await today.boundingBox(), await chores.boundingBox()];
-  expect(t!.x + t!.width).toBeLessThanOrEqual(c!.x);
-  expect(t!.width).toBeGreaterThan(c!.width * 1.8);
-  await expect(page.locator('.st-tile.st-start')).toHaveCount(0);
-  // leerer Bereich: nur Kopf mit Kurzsatz (Lokales ohne Nummern; Vorfreude nicht – je nach Datum stehen dort Schulferien)
-  const contacts = page.locator('.st-tile.st-contacts');
-  await expect(contacts).toHaveClass(/idle/);
-  await expect(contacts.locator('.st-line-val')).toHaveText('noch keine Nummern');
-  await expect(contacts.locator('.st-body')).toHaveCount(0);
-  await contacts.locator('.st-head').click();
-  await expect(page).toHaveURL(/#\/contacts$/);
-  await adminApi('/settings', { features: { contacts: false, vacation: false } }, 'PUT');
+  const [today, tomorrow] = [page.locator('.bd-day').nth(0), page.locator('.bd-day').nth(1)];
+  await expect(today.locator('.bd-dayhead')).toHaveText(/^Heute\d+ Termine vorbei$/); // Termin 7 bis 13 (setup.ts) und was frühere Tests anlegten
+  // „in 20 Min“ genau einmal, am nächsten Termin
+  await expect(page.locator('.bd-in')).toHaveText('in 20 Min');
+  await expect(today.locator('.bd-ev.next b')).toHaveText(/Termin 14/);
+  await expect(today.locator('.bd-ev', { hasText: 'Termin 13' })).toHaveCount(0);
+  // Morgen: das mehrtägige „Ferienlager“ (setup.ts) als Zeile ohne Uhrzeit
+  await expect(tomorrow.locator('.bd-dayhead h2')).toHaveText('Morgen');
+  await expect(tomorrow.locator('.bd-ev.bar')).toHaveText(/Ferienlager/);
+  // voller Tag: trotzdem scrollt die Mitte nicht
+  expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  // Termin antippen öffnet ihn
+  await today.locator('.bd-ev.next').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });
 
-test('Zeilen springen direkt: To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {
+test('iPad: Aufgabe direkt abhaken; Person springt zu ihrer Spalte', async ({ page }) => {
   await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  // höchstens fünf offene Aufgaben stehen da; die erste abhaken
+  const first = page.locator('.bd-check').first();
+  const title = (await first.locator('span').textContent())!;
+  const who = (await first.locator('xpath=..').locator('.avatar').getAttribute('title'))!;
+  const person = page.locator('.bd-person', { hasText: who });
+  const before = (await person.getAttribute('aria-label'))!;
+  await first.click();
+  await expect(page.locator('.bd-list li', { hasText: title })).toHaveCount(0); // Erledigtes steht nur noch als Zahl da
+  await expect(page.locator('.bd-rest')).toHaveText(/1 erledigt/);
+  await expect(person).not.toHaveAttribute('aria-label', before);
+  await person.click();
+  await expect(page).toHaveURL(/#\/chores$/);
+  await expect(page.locator('[data-focus="who-m-3"]')).toHaveClass(/focus-flash/);
+});
+
+test('iPhone: Zeilen springen direkt – To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {
+  await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
   await page.getByRole('button', { name: /^To-Do:/ }).click();
   await expect(page).toHaveURL(/#\/lists$/);
@@ -154,11 +181,11 @@ test('Leerlauf: mit „Zurück zu Startseite“ landet das Gerät nach der Warte
   await adminApi('/settings', { display: { idleMinutes: 5, idleTarget: 'calendar' } }, 'PUT');
 });
 
-test('Rechner antwortet mit Fehler ⇒ Kachel zeigt „Nicht aktuell · Stand …“ statt still den alten Stand', async ({ page }) => {
+test('Rechner antwortet mit Fehler ⇒ Startseite zeigt „Nicht aktuell · Stand …“ statt still den alten Stand', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  const today = page.locator('.st-tile', { has: page.locator('h2', { hasText: 'Heute' }) });
-  await expect(today.locator('.st-ev').first()).toBeVisible();
+  const today = page.locator('.bd-agenda');
+  await expect(today.locator('.bd-ev').first()).toBeVisible();
   await expect(page.locator('.st-stale')).toHaveCount(0);
   // ab jetzt scheitert das Neuladen der Termine am Server; eine Änderung vom Handy stößt es an (Live-Abgleich)
   await page.route('**/api/events?**', (r) => r.fulfill({ status: 500, json: { error: 'kaputt' } }));
@@ -172,5 +199,5 @@ test('Rechner antwortet mit Fehler ⇒ Kachel zeigt „Nicht aktuell · Stand �
     memberIds: ['m-2'],
   });
   await expect(today.locator('.st-stale')).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/, { timeout: 15_000 });
-  await expect(today.locator('.st-ev').first()).toBeVisible(); // alter Stand bleibt zu sehen
+  await expect(today.locator('.bd-ev').first()).toBeVisible(); // alter Stand bleibt zu sehen
 });

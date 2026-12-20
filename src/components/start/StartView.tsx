@@ -1,7 +1,6 @@
-// Startseite: alle eingeschalteten Bereiche auf einer Seite, jeder als kleine Kachel mit dem Wichtigsten.
-// Die Kacheln liegen in drei Spalten und rücken in Lücken nach; am iPad mit Kalender ist „Heute“ zwei Spalten breit,
-// die übrigen füllen die dritte Spalte und den Platz unter „Heute“. Leere Bereiche: eine leise Zeile am Ende.
-// Die Uhr steht hier größer in der Kopfzeile, das Wetter wie überall klein oben.
+// Startseite. Am iPad mit Kalender die „Tafel“ (BoardView.tsx): Startkarte, Aufgaben, Heute und Morgen, Familie – ohne Scrollen.
+// Sonst (iPhone, Kalender aus, „Kompakt“): alle eingeschalteten Bereiche als Kacheln in drei Spalten (iPhone: eine),
+// die in Lücken nachrücken. Leere Bereiche: eine leise Zeile am Ende.
 import { useLayoutEffect, useRef, type ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
@@ -56,7 +55,7 @@ export function StartView() {
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
-  // Entwurf „Tafel“: am iPad mit Kalender drei feste Spalten statt der Kacheln
+  // am iPad mit Kalender die Tafel; die übrigen Bereiche stehen dort als Zeilen unter der Familie
   if (focus)
     return (
       <BoardView>
@@ -71,8 +70,8 @@ export function StartView() {
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>
-      <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}${focus ? ' focus' : ''}`} ref={cols}>
-        {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} ahead={focus} />}
+      <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}`} ref={cols}>
+        {settings.features.calendar && <TodayTile max={3} />}
         {areas.map((a) => {
           const T = TILES[a];
           return <T key={a} />;

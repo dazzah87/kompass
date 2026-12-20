@@ -35,10 +35,10 @@ describe('boardPlan', () => {
     const today = [7, 8, 10, 11, 12, 13, 14, 15, 16].map((h) => ev(`h${h}`, at(16, h), at(16, h, 30)));
     const tomorrow = [9, 10, 11].map((h) => ev(`m${h}`, at(17, h), at(17, h, 30)));
     const p = boardPlan([...today, ...tomorrow], now, 7);
-    // h7 und h8 sind vorbei; von den übrigen 7 passen 5, Morgen bekommt 2
+    // h7 und h8 sind vorbei; von den übrigen 7 passen 5
     expect(p.today.rows.map((r) => r.e.title)).toEqual(['h10', 'h11', 'h12', 'h13', 'h14']);
     expect([p.today.past, p.today.more]).toEqual([2, 2]);
-    expect([p.tomorrow.rows.length, p.tomorrow.more]).toEqual([2, 1]);
+    expect([p.tomorrow.rows.length, p.tomorrow.more]).toEqual([1, 2]); // zwei „weitere“-Zeilen: Morgen gibt eine Zeile ab
     expect(p.later).toBeNull();
   });
 });

@@ -25,13 +25,15 @@ export const isPast = (e: CalendarEvent, now: Date) => !asBar(e) && Date.parse(e
 export function boardPlan(
   events: CalendarEvent[],
   now: Date,
-  budget = 7,
+  budget = 6,
 ): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
   const [day0, all1] = [dayRows(events, d0), dayRows(events, d1)];
   const all0 = day0.filter((r) => !isPast(r.e, now));
   const rows0 = all0.slice(0, Math.max(1, budget - Math.min(all1.length, 2)));
-  const rows1 = all1.slice(0, Math.max(0, budget - rows0.length));
+  // zwei Zeilen „und … weitere“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger
+  const tight = all0.length > rows0.length && all1.length > budget - rows0.length ? 1 : 0;
+  const rows1 = all1.slice(0, Math.max(tight, budget - rows0.length - tight));
   return {
     today: { day: d0, rows: rows0, more: all0.length - rows0.length, past: day0.length - all0.length },
     tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length, past: 0 },

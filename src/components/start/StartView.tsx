@@ -48,16 +48,26 @@ export function StartView() {
   const { settings, canManage, compact, prefs } = useApp();
   const plans = useTimetables();
   // dieselben Bereiche in derselben Reihenfolge wie in der Leiste
-  const areas = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
+  const every = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
     .map((i) => i.v)
-    .filter((v): v is NavFeature => v in TILES)
-    // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
-    .filter((v) => !(v === 'school' && settings.features.calendar));
+    .filter((v): v is NavFeature => v in TILES);
+  // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
+  const areas = every.filter((v) => !(v === 'school' && settings.features.calendar));
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
   // Entwurf „Tafel“: am iPad mit Kalender drei feste Spalten statt der Kacheln
-  if (focus) return <BoardView />;
+  if (focus)
+    return (
+      <BoardView>
+        {every
+          .filter((a) => a !== 'chores') // Aufgaben stehen links und bei den Personen
+          .map((a) => {
+            const T = TILES[a];
+            return <T key={a} />;
+          })}
+      </BoardView>
+    );
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>

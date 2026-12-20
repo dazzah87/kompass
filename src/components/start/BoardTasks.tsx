@@ -26,7 +26,7 @@ export function BoardTasks({ chores, loading }: { chores: Todo[]; loading: boole
                 aria-label={`${t.title}: ${t.done ? 'wieder öffnen' : 'erledigt'}`}
                 onClick={() => toggle.mutate({ id: t.id, done: !t.done })}
               >
-                <i>{t.done && <Check size={18} strokeWidth={3.5} aria-hidden />}</i>
+                <i>{t.done && <Check size={16} strokeWidth={3.5} aria-hidden />}</i>
                 <span>{t.title}</span>
               </button>
               <span className="avatar" style={cssVars({ '--s': '28px' })} title={m?.name ?? 'Alle'}>

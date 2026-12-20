@@ -1,5 +1,7 @@
 // Startseite als „Tafel“ (iPad mit Kalender): links Uhr mit Wetter und die Aufgaben von heute, in der Mitte die
-// nächsten Tage, rechts je Person eine Karte mit ihrem Stand. Die Daten werden hier einmal geholt und verteilt.
+// nächsten Tage, rechts je Person eine Karte mit ihrem Stand,
+// darunter die übrigen Bereiche als je eine Zeile. Die Daten werden hier einmal geholt und verteilt.
+import type { ReactNode } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { freeByEvents } from '../../../shared/kidday';
 import { isSchoolDay } from '../../../shared/todos';
@@ -12,8 +14,10 @@ import { BoardClock } from './BoardClock';
 import { BoardPeople } from './BoardPeople';
 import { BoardTasks } from './BoardTasks';
 import '../../styles/start-board.css';
+import '../../styles/start-board-days.css';
 
-export function BoardView() {
+/** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter den Personen */
+export function BoardView({ children }: { children: ReactNode }) {
   const { filter, settings } = useApp();
   const now = useNow(30_000);
   const day = startOfDay(now);
@@ -37,7 +41,9 @@ export function BoardView() {
         {settings.features.chores && <BoardTasks chores={chores} loading={todos.data === undefined} />}
       </div>
       <BoardAgenda events={events} now={now} q={q} />
-      <BoardPeople events={all} chores={chores} now={now} />
+      <BoardPeople events={all} chores={chores} now={now}>
+        {children}
+      </BoardPeople>
     </div>
   );
 }

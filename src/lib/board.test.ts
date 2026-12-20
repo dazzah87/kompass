@@ -73,10 +73,12 @@ describe('todayChores', () => {
     remind: null,
     done: false,
     doneAt: null as string | null,
+    routine: null as string | null,
     createdAt: id,
     ...o,
   });
   const dayOf = (iso: string) => iso.slice(0, 10);
+  const every = { schoolDay: () => true, due: () => true, family: true };
   it('Offenes zuerst, heute Erledigtes darunter, älter Erledigtes und andere Listen nicht', () => {
     const list = todayChores(
       [
@@ -87,13 +89,22 @@ describe('todayChores', () => {
       ],
       '2026-12-16',
       dayOf,
-      () => true,
+      every,
     );
     expect(list.map((x) => x.id)).toEqual(['b', 'a']);
   });
   it('„an Schultagen“ nur, wenn die Person heute Schule hat', () => {
     const todos = [t('a', { repeat: 'school' }), t('b', { repeat: 'school', memberId: 'm-2' })];
-    expect(todayChores(todos, '2026-12-16', dayOf, (id) => id === 'm-2').map((x) => x.id)).toEqual(['b']);
+    expect(todayChores(todos, '2026-12-16', dayOf, { ...every, schoolDay: (id) => id === 'm-2' }).map((x) => x.id)).toEqual(['b']);
+  });
+  it('Routine außerhalb ihres Zeitfensters nicht (sonst morgens die Abendroutine abhakbar)', () => {
+    const todos = [t('a', { routine: 'abend' }), t('b')];
+    expect(todayChores(todos, '2026-12-16', dayOf, { ...every, due: (x) => x.routine !== 'abend' }).map((x) => x.id)).toEqual(['b']);
+  });
+  it('Aufgaben für alle nur, wenn die Spalte „Alle“ an ist', () => {
+    const todos = [t('a', { memberId: null }), t('b')];
+    expect(todayChores(todos, '2026-12-16', dayOf, { ...every, family: false }).map((x) => x.id)).toEqual(['b']);
+    expect(todayChores(todos, '2026-12-16', dayOf, every).map((x) => x.id)).toEqual(['a', 'b']);
   });
 });
 

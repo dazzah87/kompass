@@ -3,7 +3,7 @@
 import { Check, Users } from 'lucide-react';
 import type { Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { useTodoMutations } from '../../hooks';
+import { useTapGuard, useTodoMutations } from '../../hooks';
 import { taskPlan } from '../../lib/board';
 import { colorOf, memberOf } from '../../lib/date';
 import { Face, cssVars } from '../ui';
@@ -11,6 +11,8 @@ import { Face, cssVars } from '../ui';
 export function BoardTasks({ chores, loading }: { chores: Todo[]; loading: boolean }) {
   const { members, go } = useApp();
   const { toggle } = useTodoMutations();
+  // abgehakt ⇒ die Zeile verschwindet und die nächste rückt unter den Finger: ein schneller zweiter Tipp darf sie nicht mit abhaken
+  const guard = useTapGuard();
   const plan = taskPlan(chores);
   const rest = [plan.more > 0 && `und ${plan.more} weitere`, plan.done > 0 && `${plan.done} erledigt`].filter(Boolean).join(' · ');
   return (
@@ -28,7 +30,7 @@ export function BoardTasks({ chores, loading }: { chores: Todo[]; loading: boole
                 className="bd-check press"
                 aria-pressed={t.done}
                 aria-label={`${t.title}: ${t.done ? 'wieder öffnen' : 'erledigt'}`}
-                onClick={() => toggle.mutate({ id: t.id, done: !t.done })}
+                onClick={() => guard.take('list', 600) && toggle.mutate({ id: t.id, done: !t.done })}
               >
                 <i>{t.done && <Check size={16} strokeWidth={3.5} aria-hidden />}</i>
                 <span>{t.title}</span>

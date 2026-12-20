@@ -1,5 +1,6 @@
-// Rechts: je Person eine Karte – Bild, Name, „2 / 5“ der heutigen Aufgaben mit Balken in ihrer Farbe, darunter ihr
+// Rechts: eine Karte „Familie“ mit je einer Zeile pro Person – Bild, Name, „2 / 5“ der heutigen Aufgaben mit Balken in ihrer Farbe, darunter ihr
 // nächster Termin heute. Antippen springt zur Spalte der Person bei den Aufgaben.
+// Darunter eine zweite Karte mit den übrigen Bereichen als Zeilen.
 import type { ReactNode } from 'react';
 import { Star } from 'lucide-react';
 import type { CalendarEvent, Todo } from '../../../shared/types';
@@ -16,56 +17,61 @@ export function BoardPeople(props: { events: CalendarEvent[]; chores: Todo[]; no
   const tasks = settings.features.chores;
   return (
     <div className="bd-people scroll">
-      {members.map((m) => {
-        const p = progressOf(chores, m.id);
-        const next = nextFor(events, m.id, now);
-        const all = p.total > 0 && p.done === p.total;
-        const inner = (
-          <>
-            <span className="avatar" style={cssVars({ '--s': '56px' })}>
-              <Face member={m} />
-            </span>
-            <span className="bd-who">
-              <b>
-                {m.name}
-                {all && <Star size={20} className="bd-star" aria-label="alles erledigt" />}
-              </b>
-              {tasks && p.total > 0 && (
-                <span className="bd-count">
-                  {p.done} / {p.total}
-                </span>
-              )}
-              {tasks && p.total > 0 && (
-                <span className="bd-bar" style={cssVars({ '--p': p.part })}>
-                  <i />
-                </span>
-              )}
-              <small>{next ? `${fmt(new Date(next.start), 'HH:mm')} ${next.title}` : 'Heute kein Termin mehr'}</small>
-            </span>
-          </>
-        );
-        const style = cssVars({ '--c': m.color });
-        return tasks ? (
-          <button
-            key={m.id}
-            type="button"
-            className="bd-card bd-person press"
-            style={style}
-            aria-label={`${m.name}: ${p.total ? `${p.done} von ${p.total} Aufgaben erledigt` : 'keine Aufgaben heute'}`}
-            onClick={() => {
-              go('chores');
-              focusWhenReady(`who-${m.id}`);
-            }}
-          >
-            {inner}
-          </button>
-        ) : (
-          <div key={m.id} className="bd-card bd-person" style={style}>
-            {inner}
-          </div>
-        );
-      })}
-      <ShortTiles.Provider value={true}>{props.children}</ShortTiles.Provider>
+      <section className="bd-card bd-family" aria-label="Familie">
+        <h2 className="bd-caps">Familie</h2>
+        {members.map((m) => {
+          const p = progressOf(chores, m.id);
+          const next = nextFor(events, m.id, now);
+          const all = p.total > 0 && p.done === p.total;
+          const inner = (
+            <>
+              <span className="avatar" style={cssVars({ '--s': '48px' })}>
+                <Face member={m} />
+              </span>
+              <span className="bd-who">
+                <b>
+                  {m.name}
+                  {all && <Star size={20} className="bd-star" aria-label="alles erledigt" />}
+                </b>
+                {tasks && p.total > 0 && (
+                  <span className="bd-count">
+                    {p.done} / {p.total}
+                  </span>
+                )}
+                {tasks && p.total > 0 && (
+                  <span className="bd-bar" style={cssVars({ '--p': p.part })}>
+                    <i />
+                  </span>
+                )}
+                <small>{next ? `${fmt(new Date(next.start), 'HH:mm')} ${next.title}` : 'Heute kein Termin mehr'}</small>
+              </span>
+            </>
+          );
+          const style = cssVars({ '--c': m.color });
+          return tasks ? (
+            <button
+              key={m.id}
+              type="button"
+              className="bd-person press"
+              style={style}
+              aria-label={`${m.name}: ${p.total ? `${p.done} von ${p.total} Aufgaben erledigt` : 'keine Aufgaben heute'}`}
+              onClick={() => {
+                go('chores');
+                focusWhenReady(`who-${m.id}`);
+              }}
+            >
+              {inner}
+            </button>
+          ) : (
+            <div key={m.id} className="bd-person" style={style}>
+              {inner}
+            </div>
+          );
+        })}
+      </section>
+      <section className="bd-card bd-areas" aria-label="Bereiche">
+        <ShortTiles.Provider value={true}>{props.children}</ShortTiles.Provider>
+      </section>
     </div>
   );
 }

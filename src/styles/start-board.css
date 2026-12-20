@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr) minmax(280px, 1.15fr);
   gap: var(--space-lg);
   padding: var(--space-hair) var(--space-hair) var(--space-lg);
 }

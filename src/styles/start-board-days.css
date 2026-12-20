@@ -86,15 +86,26 @@
   opacity: 0.55;
 }
 
-/* Personen */
-.bd-person {
+/* Rechts: eine Karte „Familie“ (je Person eine Zeile, durch Linien getrennt) und eine Karte mit den übrigen Bereichen */
+.bd-family,
+.bd-areas {
   flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.bd-family {
+  padding: var(--space-xl) var(--space-xl) var(--space-sm);
+}
+.bd-person {
   display: flex;
   align-items: center;
   gap: var(--space-lg);
-  padding: var(--space-lg);
+  padding: var(--space-lg) 0;
   color: var(--text);
   text-align: left;
+}
+.bd-person + .bd-person {
+  border-top: 1px solid var(--line-2);
 }
 .bd-who {
   flex: 1;
@@ -146,6 +157,60 @@
   white-space: nowrap;
 }
 
+/* Kopfzeile: das Datum, groß */
+@media (min-width: 761px) {
+  .hdr.big-clock .hdr-title > h1.st-family {
+    color: var(--text);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-heavy);
+  }
+}
+.bd-wx {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+}
+.bd-people {
+  overflow-x: hidden;
+}
+.bd-people > * {
+  min-width: 0;
+}
+/* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */
+.bd-areas {
+  padding: var(--space-xs) var(--space-sm);
+}
+.bd-areas .st-tile {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+/* leere Bereiche bleiben an ihrem Platz in der Reihenfolge der Leiste – sonst säßen die Trennlinien falsch */
+.bd-areas .st-tile.idle {
+  order: 0;
+  border-style: solid;
+}
+.bd-areas .st-tile + .st-tile {
+  border-top: 1px solid var(--line-2);
+}
+.bd-areas .st-head {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+}
+.bd-areas .st-head h2 {
+  flex: none;
+}
+.bd-areas .st-line-val {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  text-align: right;
+}
+.bd-areas .st-body {
+  padding: 0 var(--space-md) var(--space-md);
+}
 /* Kopfzeile: das Datum, groß */
 @media (min-width: 761px) {
   .hdr.big-clock .hdr-title > h1.st-family {

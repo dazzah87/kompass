@@ -1,6 +1,6 @@
 // Kachel „Kalender“: Ganztägiges als Zeile oben, darunter was jetzt läuft und was heute noch kommt –
 // gebündelt nach Uhrzeit, damit gleichzeitige Termine sichtbar zusammenstehen. Der Schultag steht als eigene Zeile dazwischen.
-// Vor dem nächsten Termin, der noch nicht läuft, steht „in 40 Min“ als Chip auf der Trennlinie. iPad: darunter Morgen.
+// Vor dem nächsten Termin, der noch nicht läuft, steht „in 40 Min“ als Chip auf der Trennlinie. (Am iPad mit Kalender steht stattdessen die Tafel, BoardView.tsx.)
 import { Fragment } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { ArrowDown } from 'lucide-react';
@@ -13,7 +13,6 @@ import { schoolRows, startsIn, timeGroups, type SchoolRow } from '../../lib/star
 import { Face, cssVars } from '../ui';
 import { CALENDAR_ENTRY } from '../nav';
 import { Calm, Tile } from './Tile';
-import { TomorrowPart } from './TomorrowPart';
 
 function Row({ e }: { e: CalendarEvent | SchoolRow }) {
   const { members, openEvent, go } = useApp();
@@ -36,12 +35,11 @@ function Row({ e }: { e: CalendarEvent | SchoolRow }) {
   );
 }
 
-/** ahead: darunter auch Morgen (bzw. den nächsten Tag mit Terminen) zeigen – am iPad, wo Platz ist */
-export function TodayTile({ max = 6, ahead = false }: { max?: number; ahead?: boolean }) {
+export function TodayTile({ max = 6 }: { max?: number }) {
   const { filter } = useApp();
   const now = useNow(30_000);
   const day = startOfDay(now);
-  const q = useEvents(day, addDays(day, ahead ? 9 : 1)); // Morgen und bis zu eine Woche danach
+  const q = useEvents(day, addDays(day, 1));
   const tt = useTimetables();
   const plans = tt.data ?? [];
   const school = schoolRows(plans, q.data ?? [], now, dayKey(now));
@@ -76,7 +74,6 @@ export function TodayTile({ max = 6, ahead = false }: { max?: number; ahead?: bo
       ))}
       {more > 0 && <p className="st-more">und {more} weitere heute</p>}
       {tt.isError && !tt.data && <p className="st-more">Stundenplan gerade nicht erreichbar</p>}
-      {ahead && q.data && <TomorrowPart events={q.data.filter((e) => matches(filter, e.memberIds))} now={now} />}
     </Tile>
   );
 }

@@ -1,0 +1,217 @@
+/* Startseite als „Tafel“ (src/components/start/Board*.tsx, iPad mit Kalender): drei feste Spalten –
+   links Uhr/Wetter und Aufgaben von heute, Mitte die nächsten Tage, rechts je Person eine Karte. */
+.bd {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 30fr) minmax(0, 35fr) minmax(280px, 35fr); /* 30 / 35 / 35 */
+  gap: var(--space-lg);
+  padding: var(--space-hair) var(--space-hair) var(--space-lg);
+}
+.bd-card {
+  min-width: 0;
+  background: var(--app);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+}
+.bd-side,
+.bd-people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-height: 0;
+}
+.bd-caps {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+.bd-calm {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+/* Startkarte: die eine laute Stelle der Seite – Petrol wie die Leiste, darauf Gruß, Uhr, Überblick und Wetter */
+.bd-clock {
+  flex: none;
+  padding: var(--space-xl);
+  border-color: var(--side);
+  background: var(--side);
+  color: var(--side-active);
+}
+.bd-clock .bd-caps,
+.bd-clock .bd-sum,
+.bd-clock .bd-time span,
+.bd-clock .bd-wx small,
+.bd-clock .bd-days span,
+.bd-clock .bd-days svg {
+  color: var(--side-text);
+}
+.bd-clock .bd-wx {
+  border-color: color-mix(in srgb, var(--side-text) 35%, transparent);
+}
+.bd-greet {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-snug);
+}
+.bd-time {
+  margin: var(--space-xs) 0;
+  font-size: 64px;
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+  letter-spacing: var(--ls-tight);
+  font-variant-numeric: tabular-nums;
+}
+.bd-time span {
+  color: var(--muted);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+}
+.bd-sum {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+.bd-wx {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--line-2);
+}
+.bd-wx svg {
+  flex: none;
+  color: var(--brass);
+}
+.bd-wx b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+.bd-wx span {
+  min-width: 0;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+}
+.bd-wx small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-days li {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--space-sm);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.bd-days span {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+}
+.bd-days svg {
+  grid-row: 2 / span 2;
+  color: var(--muted);
+}
+.bd-days small {
+  color: var(--side-text);
+}
+
+/* Aufgaben von heute */
+.bd-tasks {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md) var(--space-xl) var(--space-lg);
+}
+.bd-head {
+  min-height: 44px;
+  text-align: left;
+}
+.bd-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.bd-check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 48px;
+  padding: var(--space-xs) 0;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}
+.bd-check i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--cr);
+  border-radius: 50%;
+  color: var(--on-person);
+}
+.bd-check span {
+  min-width: 0;
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
+}
+.bd-list .done .bd-check i {
+  background: var(--cr);
+}
+.bd-list .done .bd-check span {
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  text-decoration: line-through;
+}
+.bd-list .done .avatar {
+  opacity: 0.55;
+}
+/* Rest der Aufgaben als leise Zeile; die Karte scrollt nie */
+.bd-tasks {
+  overflow: hidden;
+}
+.bd-rest {
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+}

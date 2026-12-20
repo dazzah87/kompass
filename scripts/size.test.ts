@@ -20,7 +20,7 @@ const GROWN: Record<string, number> = {
   'src/styles/kidday.css': 690,
   'src/styles/layout.css': 926,
   'src/styles/settings.css': 687,
-  'src/styles/start.css': 342,
+  'src/styles/start.css': 272,
   'src/styles/theme.css': 338,
   'src/styles/vacation.css': 771,
 };

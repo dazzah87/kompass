@@ -10,6 +10,7 @@ import { rowSpan } from '../../lib/start';
 import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
 import { MusicTile } from './MusicTile';
+import { BoardView } from './BoardView';
 import { TodayTile } from './TodayTile';
 import '../../styles/start.css';
 
@@ -55,6 +56,8 @@ export function StartView() {
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
+  // Entwurf „Tafel“: am iPad mit Kalender drei feste Spalten statt der Kacheln
+  if (focus) return <BoardView />;
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>

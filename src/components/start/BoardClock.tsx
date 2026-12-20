@@ -1,4 +1,4 @@
-// Startkarte links oben (Petrol): Datum, Gruß, große Uhr, was heute ansteht in einem Satz, darunter das Wetter mit den nächsten Tagen.
+// Startkarte links oben (Petrol): Gruß, große Uhr, was heute ansteht in einem Satz, darunter das Wetter mit den nächsten Tagen.
 import type { CalendarEvent, Todo } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow, usePopoverAnchor, useWeather } from '../../hooks';
@@ -30,7 +30,6 @@ export function BoardClock({ events, chores, now }: { events: CalendarEvent[]; c
   const planned = dayRows(events, now).length;
   return (
     <section className="bd-card bd-clock" aria-label="Heute im Überblick">
-      <p className="bd-caps">{fmt(now, 'EEEE, d. MMMM')}</p>
       <h2 className="bd-greet">{greeting(now.getHours())}</h2>
       <Time secs={settings.display.showSeconds} />
       <p className="bd-sum">

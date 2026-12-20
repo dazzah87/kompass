@@ -146,7 +146,7 @@
   white-space: nowrap;
 }
 
-/* Kopfzeile: nur der Familienname, groß */
+/* Kopfzeile: das Datum, groß */
 @media (min-width: 761px) {
   .hdr.big-clock .hdr-title > h1.st-family {
     color: var(--text);

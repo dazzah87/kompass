@@ -55,7 +55,7 @@
   border-color: color-mix(in srgb, var(--side-text) 35%, transparent);
 }
 .bd-greet {
-  margin: var(--space-xs) 0 var(--space-md);
+  margin: 0 0 var(--space-md);
   font-size: var(--fs-xl);
   font-weight: var(--fw-heavy);
   line-height: var(--lh-snug);

@@ -127,47 +127,6 @@
   flex-direction: column;
 }
 
-/* Rechts: Karte „Familie“ – je Person eine Kopfzeile, darunter ihre Aufgaben; Gruppen durch Linien getrennt */
-.bd-person {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 44px;
-  color: var(--text);
-  text-align: left;
-}
-.bd-person small {
-  flex: 1;
-  min-width: 0;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bd-person b {
-  flex: none;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-}
-.bd-list li + .bd-head-row {
-  border-top: 1px solid var(--line-2);
-}
-/* Kreis der Aufgabe mittig unter dem Bild der Person */
-.bd-task {
-  padding-left: var(--space-xs);
-}
-.bd-star {
-  flex: none;
-  color: var(--clash); /* im Hellen dunkleres Messing: sichtbar auf dem Blatt */
-  fill: var(--clash);
-}
-
 /* Kopfzeile: das Datum, groß */
 @media (min-width: 761px) {
   .hdr.big-clock .hdr-title > h1.st-family {

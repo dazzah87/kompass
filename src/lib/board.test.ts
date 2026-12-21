@@ -63,4 +63,3 @@ describe('isPast', () => {
     expect(isPast(ev('c', '2026-12-15', '2026-12-16', [], true), now)).toBe(false);
   });
 });
-

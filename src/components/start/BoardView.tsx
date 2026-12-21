@@ -9,7 +9,6 @@ import { BoardClock } from './BoardClock';
 import { ShortTiles } from './Tile';
 import '../../styles/start-board.css';
 import '../../styles/start-board-days.css';
-import '../../styles/start-board-drafts.css';
 
 /** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter der Startkarte */
 export function BoardView({ children }: { children: ReactNode }) {
@@ -19,7 +18,7 @@ export function BoardView({ children }: { children: ReactNode }) {
   const q = useEvents(day, addDays(day, 9));
   const events = (q.data ?? []).filter((e) => matches(filter, e.memberIds));
   return (
-    <div className={`bd ${localStorage.getItem('pk.boardDraft') ?? ''}`}>
+    <div className="bd">
       <div className="bd-side">
         <BoardClock now={now} />
         <section className="bd-card bd-areas" aria-label="Bereiche">

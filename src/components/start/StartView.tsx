@@ -1,7 +1,6 @@
-// Startseite: alle eingeschalteten Bereiche auf einer Seite, jeder als kleine Kachel mit dem Wichtigsten.
-// Die Kacheln liegen in drei Spalten und rücken in Lücken nach; am iPad mit Kalender ist „Heute“ zwei Spalten breit,
-// die übrigen füllen die dritte Spalte und den Platz unter „Heute“. Leere Bereiche: eine leise Zeile am Ende.
-// Die Uhr steht hier größer in der Kopfzeile, das Wetter wie überall klein oben.
+// Startseite. Am iPad mit Kalender die „Tafel“ (BoardView.tsx): Startkarte, Aufgaben, Heute und Morgen, Familie – ohne Scrollen.
+// Sonst (iPhone, Kalender aus, „Kompakt“): alle eingeschalteten Bereiche als Kacheln in drei Spalten (iPhone: eine),
+// die in Lücken nachrücken. Leere Bereiche: eine leise Zeile am Ende.
 import { useLayoutEffect, useRef, type ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
@@ -10,6 +9,7 @@ import { rowSpan } from '../../lib/start';
 import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
 import { MusicTile } from './MusicTile';
+import { BoardView } from './BoardView';
 import { TodayTile } from './TodayTile';
 import '../../styles/start.css';
 
@@ -47,19 +47,31 @@ export function StartView() {
   const { settings, canManage, compact, prefs } = useApp();
   const plans = useTimetables();
   // dieselben Bereiche in derselben Reihenfolge wie in der Leiste
-  const areas = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
+  const every = navItems(settings, canManage || (plans.data?.length ?? 0) > 0)
     .map((i) => i.v)
-    .filter((v): v is NavFeature => v in TILES)
-    // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
-    .filter((v) => !(v === 'school' && settings.features.calendar));
+    .filter((v): v is NavFeature => v in TILES);
+  // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
+  const areas = every.filter((v) => !(v === 'school' && settings.features.calendar));
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
+  // am iPad mit Kalender die Tafel; die übrigen Bereiche stehen dort als Zeilen unter der Familie
+  if (focus)
+    return (
+      <BoardView>
+        {every
+          .filter((a) => a !== 'chores') // Aufgaben stehen links und bei den Personen
+          .map((a) => {
+            const T = TILES[a];
+            return <T key={a} />;
+          })}
+      </BoardView>
+    );
   return (
     // Spalten in einer eigenen Hülle: in der Scrollfläche selbst liefen sie bei fester Höhe seitlich hinaus
     <div className={`start scroll${compact ? ' compact' : ''}`}>
-      <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}${focus ? ' focus' : ''}`} ref={cols}>
-        {settings.features.calendar && <TodayTile max={compact || prefs.start === 'compact' ? 3 : 7} ahead={focus} />}
+      <div className={`st-cols${prefs.start === 'compact' ? ' short' : ''}`} ref={cols}>
+        {settings.features.calendar && <TodayTile max={3} />}
         {areas.map((a) => {
           const T = TILES[a];
           return <T key={a} />;

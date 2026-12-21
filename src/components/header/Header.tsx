@@ -33,7 +33,7 @@ function Clock({ secs }: { secs: boolean }) {
 
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
 export function Header({ online }: { online: boolean }) {
-  const { settings, view, toggleSettings, compact, openSearch, canManage, me } = useApp();
+  const { settings, view, toggleSettings, compact, openSearch, canManage, me, prefs } = useApp();
   const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
   // iPhone im Kalender: die Uhrzeit steht schon in der Statusleiste – Titel nur für VoiceOver, Steuerung rückt hoch
@@ -43,17 +43,19 @@ export function Header({ online }: { online: boolean }) {
   // iPhone ohne Kalender-Knöpfe: Datum klein neben dem Titel statt in einer eigenen Zeile (Einstellungen: kein Datum – es sagt dort nichts)
   const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
   const inlineDate = compact && dated;
+  // Startseite als „Tafel“ (iPad mit Kalender): Uhr, Datum und Wetter stehen dort in der Startkarte – hier groß das Datum
+  const board = view === 'start' && !compact && settings.features.calendar && prefs.start !== 'compact';
   return (
     <header className={`hdr${oneRow ? ' one-row' : ''}${view === 'start' ? ' big-clock' : ''}`}>
       <div className="hdr-left">
         <div className={`hdr-title${phoneCal ? ' sr-only' : ''}`}>
           {/* iPhone: die Uhr steht schon in der Statusleiste – überall weglassen, wie im Kalender */}
-          {!compact && <Clock secs={settings.display.showSeconds} />}
+          {!compact && !board && <Clock secs={settings.display.showSeconds} />}
           {!compact && view !== 'start' && <span className="bar">|</span>}
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname.
               Startseite am iPad: neben der großen Uhr kein Titel (nur für VoiceOver); am iPhone wie überall Titel + Datum */}
           {view === 'start' ? (
-            <h1 className={compact ? undefined : 'sr-only'}>Startseite</h1>
+            <h1 className={compact ? undefined : board ? 'st-family' : 'sr-only'}>{board ? fmt(now, 'EEEE, d. MMMM') : 'Startseite'}</h1>
           ) : (
             <h1>
               {TITLES[view] || settings.familyName}
@@ -62,7 +64,7 @@ export function Header({ online }: { online: boolean }) {
           )}
           {inlineDate && <span className="hdr-date hdr-day">{fmt(now, 'EEE, d. MMM')}</span>}
           {/* Startseite am iPad: Datum in der Zeile der großen Uhr statt darunter – eine Zeile mehr Platz für die Kacheln */}
-          {view === 'start' && !compact && <span className="hdr-date st-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</span>}
+          {view === 'start' && !compact && !board && <span className="hdr-date st-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</span>}
           {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (
@@ -79,7 +81,8 @@ export function Header({ online }: { online: boolean }) {
         {me.role === 'display' && <ParentChip />}
         {view !== 'settings' && !oneRow && <FamilyBar />}
         {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
-        <WeatherChip />
+        {/* Startseite als Tafel: das Wetter steht dort groß in der Startkarte */}
+        {!board && <WeatherChip />}
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">
           <Search size={24} />
         </button>

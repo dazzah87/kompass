@@ -32,6 +32,15 @@ describe('fetchJson', () => {
     await expect(fetchJson('PublicHolidays', {})).rejects.toMatchObject({ message: 'OpenHolidays: HTTP 302', status: 302 });
     expect(request).toHaveBeenCalledTimes(1);
   });
+  it('Oberflächen-Tests (KOMPASS_E2E=1) fragen nie nach – Ergebnis unabhängig von echten Ferien', async () => {
+    vi.stubEnv('KOMPASS_E2E', '1');
+    try {
+      await expect(fetchJson('SchoolHolidays', {})).rejects.toThrow('abgeschaltet');
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it('Fehler ohne Weiterleitung nennt den Status, endlose Weiterleitungen brechen ab', async () => {
     request.mockResolvedValue({ status: 503, body: '' });
     await expect(fetchJson('PublicHolidays', {})).rejects.toMatchObject({ status: 503 });

@@ -22,7 +22,7 @@ test.describe('Barrierefreiheit', () => {
         expect(await tooSmall(page), `Kalender ${v}`).toEqual([]);
       }
       await page.goto('/#/start');
-      await expect(page.locator('.st-tile').first()).toBeVisible();
+      await expect(page.locator('.st-tile, .bd-clock').first()).toBeVisible();
       expect(await tooSmall(page), 'Startseite').toEqual([]);
       for (const v of ['chores', 'lists']) {
         await page.goto(`/#/${v}`);

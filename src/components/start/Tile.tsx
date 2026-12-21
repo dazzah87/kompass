@@ -1,11 +1,14 @@
 // Rahmen einer Kachel der Startseite: Kopf mit Symbol und Name (antippen öffnet den Bereich), darunter der Inhalt.
 // Kompakte Startseite (Gerät: Anzeige → Startseite): nur der Kopf mit `line` als Kurzfassung, ohne Inhalt.
 // Hat ein Bereich gerade nichts zu zeigen (`idle`), schrumpft die Kachel ebenso auf eine leise Zeile und rückt ans Ende.
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useApp } from '../../ctx';
 import type { NavItem } from '../nav';
 import { staleText, type TileQuery } from '../../lib/start';
+
+/** Tafel-Startseite: Bereiche stehen dort immer als eine Zeile (wie „Kompakt“) */
+export const ShortTiles = createContext(false);
 
 /** plain: Kopf ohne Sprung in einen Bereich (z. B. Wetter, das keinen eigenen Bereich hat) */
 /** q: Abfrage der Kachel – solange sie nichts hat, „Lädt …“ bzw. „nicht erreichbar“ statt eines leeren Inhalts
@@ -20,7 +23,8 @@ export function Tile(props: { item: NavItem; plain?: boolean; line?: ReactNode; 
   const { go, prefs } = useApp();
   const Icon = item.icon;
   const stale = q ? staleText(q) : null;
-  const short = idle !== undefined || (prefs.start === 'compact' && line !== undefined);
+  const row = useContext(ShortTiles);
+  const short = idle !== undefined || ((row || prefs.start === 'compact') && line !== undefined);
   const head = (
     <>
       <Icon size={20} aria-hidden />

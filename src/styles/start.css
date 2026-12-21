@@ -1,4 +1,5 @@
-/* Startseite (src/components/start): iPad mit Kalender „Heute“ links groß, sonst Kacheln in drei Spalten (iPhone: eine), ohne Lücken. */
+/* Startseite als Kacheln (src/components/start; iPhone, Kalender aus, „Kompakt“): drei Spalten (iPhone: eine), ohne Lücken.
+   Die Tafel am iPad mit Kalender steht in start-board.css und start-board-days.css. */
 .start {
   flex: 1;
   min-height: 0;
@@ -19,10 +20,6 @@
 }
 .start.compact .st-cols {
   grid-template-columns: minmax(0, 1fr);
-}
-/* iPad mit Kalender: „Heute“ zwei Spalten breit links, die übrigen Kacheln füllen die dritte Spalte und den Platz darunter */
-.st-cols.focus > .st-calendar {
-  grid-column: 1 / span 2;
 }
 /* Bereich ohne Inhalt: eine leise Zeile, ans Ende gerückt */
 .st-tile.idle {
@@ -172,73 +169,6 @@
 .st-in + .st-group {
   padding-top: 0;
   border-top: 0;
-}
-/* Morgen (iPad): kurze Liste, Farbe der Person als Streifen; „Als Nächstes“ schlicht grau */
-.st-day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--line);
-}
-.st-day h3 {
-  margin: 0 0 var(--space-xs);
-  color: var(--muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
-}
-.st-mini {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-md);
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-lg);
-  text-align: left;
-}
-.st-mini time {
-  color: var(--muted);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-}
-.st-mini b {
-  min-width: 0;
-  padding-left: var(--space-md);
-  border-left: var(--stripe-l) solid var(--c);
-  font-weight: var(--fw-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.st-later {
-  margin: var(--space-xs) 0 0;
-  padding-top: var(--space-sm);
-  border-top: 1px solid var(--line-2);
-  color: var(--muted);
-  font-size: var(--fs-md);
-}
-.st-later b {
-  color: var(--text);
-  font-weight: var(--fw-semibold);
-}
-/* „Heute“ groß (Blick aus zwei Metern) */
-.focus .st-calendar .st-group {
-  grid-template-columns: 88px minmax(0, 1fr);
-}
-.focus .st-calendar .st-time {
-  font-size: var(--fs-xl);
-}
-.focus .st-calendar .st-ev {
-  min-height: 64px;
-}
-.focus .st-calendar .st-ev b {
-  font-size: var(--fs-xl);
 }
 .st-evs {
   display: flex;

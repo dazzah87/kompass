@@ -120,7 +120,9 @@ test.describe('Stundenplan', () => {
     await expect(dlg).toHaveCount(0);
     try {
       await page.goto('/#/school');
-      await expect(page.locator('.tt-free', { hasText: 'Krank' })).toHaveCount(5);
+      // Feiertage dieser Woche (z. B. 1. Weihnachtstag) bleiben als Feiertag stehen – frei sind trotzdem alle fünf Tage
+      await expect(page.locator('.tt-free')).toHaveCount(5);
+      await expect(page.locator('.tt-free', { hasText: 'Krank' }).first()).toBeVisible();
       await expect(page.locator('.tt-cell', { hasText: 'Mathe' })).toHaveCount(0);
       await page.screenshot({ path: 'test-results/schulfrei-stundenplan-ipad.png' });
       await page.setViewportSize(IPHONE);

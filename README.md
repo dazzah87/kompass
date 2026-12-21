@@ -15,7 +15,7 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner – was nach draußen geht 
 ## Funktionen
 
 **Startseite**
-- Alle eingeschalteten Bereiche als **Kacheln auf einer Seite**, in der Reihenfolge der Leiste: am iPad **„Heute“** links groß (der nächste Termin markiert, „in 40 Min“), daneben Wetter, Aufgaben, Listen, Vorfreude, Lokales („wer hat heute noch offen“) und Musik. Bereiche ohne Neues schrumpfen auf eine Zeile. Am iPad öffnet sie das Kompass-Logo oben in der Leiste, am iPhone „Start“; je Gerät „Normal“ oder „Kompakt“. Das Wand-iPad kann nach Leerlauf hierher statt zum Kalender zurückkehren.
+- Am iPad eine **Tafel ohne Scrollen**: links die **Startkarte** (Gruß, große Uhr, „4 Termine · 5 Aufgaben offen“, Wetter mit den nächsten Tagen) und die Aufgaben von heute zum Abhaken, in der Mitte **Heute und Morgen** (der nächste Termin hervorgehoben, „in 40 Min“; danach „Als Nächstes“), rechts die **Familie** mit dem Aufgaben-Stand und nächsten Termin je Person, darunter Listen, Vorfreude, Lokales und Musik als Zeilen. Am iPhone (und am iPad mit „Kompakt“ oder ohne Kalender) alle eingeschalteten Bereiche als Kacheln in der Reihenfolge der Leiste; Bereiche ohne Neues schrumpfen auf eine Zeile. Am iPad öffnet sie das Kompass-Logo oben in der Leiste, am iPhone „Start“. Das Wand-iPad kann nach Leerlauf hierher statt zum Kalender zurückkehren.
 
 **Kalender**
 - Google, Outlook/Hotmail/Microsoft 365 und iCloud **lesen und schreiben** – Änderungen vom Handy erscheinen nach spätestens einer Minute. Alternativ „nur lesen“ per Kalender-Link.

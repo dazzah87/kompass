@@ -1,0 +1,242 @@
+/* Startseite als „Tafel“, zweiter Teil: die nächsten Tage (Mitte), Personen und übrige Bereiche (rechts), Kopfzeile. */
+/* Die nächsten Tage */
+.bd-agenda {
+  padding: var(--space-sm) var(--space-xl) var(--space-md);
+}
+/* Mitte scrollt nie: boardPlan (src/lib/board.ts) begrenzt die Zeilen */
+.bd-agenda {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* „Als Nächstes“: Überschrift und Abstand wie bei Heute und Morgen, darunter eine Textzeile statt Terminkarten */
+.bd-later {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* „Als Nächstes“ ist nur ein Ausblick: kleinere Überschrift als Heute und Morgen */
+.bd-dayhead.small h2 {
+  font-size: var(--fs-md);
+}
+.bd-later b {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.bd-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.bd-day + .bd-day {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line-2);
+}
+.bd-dayhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  text-align: left;
+}
+.bd-dayhead h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+.bd-dayhead span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.bd-ev {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'z f' 't f';
+  align-items: center;
+  column-gap: var(--space-md);
+  min-height: 52px;
+  padding: var(--space-xs) var(--space-md);
+  text-align: left;
+  color: var(--evtext);
+  background: var(--ev-bg);
+  border-left: var(--stripe-l) solid var(--c);
+  border-radius: var(--radius-md);
+}
+.bd-ev time {
+  grid-area: z;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.bd-ev b {
+  grid-area: t;
+  color: var(--ev-title);
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-ev.bar {
+  min-height: 44px;
+  grid-template-areas: 't f';
+}
+/* Der nächste Termin: größer, mit „in 40 Min“ bzw. „läuft“ in Rot (Rot heißt Jetzt) */
+.bd-ev.next {
+  min-height: 64px;
+}
+.bd-ev.next b,
+.roomy .bd-ev b {
+  font-size: var(--fs-lg);
+}
+.bd-ev.next time {
+  opacity: 1;
+}
+.bd-in {
+  margin-left: var(--space-md);
+  padding: var(--space-hair) var(--space-md);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--fw-bold);
+}
+/* wenig los: Termine größer statt leerer Fläche */
+.roomy .bd-ev {
+  min-height: 64px;
+}
+.roomy .bd-ev.bar {
+  min-height: 52px;
+}
+.roomy .bd-ev time {
+  font-size: var(--fs-md);
+}
+
+/* Rechts: eine Karte „Familie“ (je Person eine Zeile, durch Linien getrennt) und eine Karte mit den übrigen Bereichen */
+.bd-family,
+.bd-areas {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.bd-family {
+  padding: var(--space-md) var(--space-xl) var(--space-xs);
+}
+.bd-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 56px;
+  padding: var(--space-sm) 0;
+  color: var(--text);
+  text-align: left;
+}
+.bd-person + .bd-person {
+  border-top: 1px solid var(--line-2);
+}
+.bd-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+/* Balken und „2 von 5“ in einer Zeile */
+.bd-prog {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.bd-prog small {
+  flex: none;
+}
+.bd-star {
+  color: var(--clash); /* im Hellen dunkleres Messing: sichtbar auf dem Blatt */
+  fill: var(--clash);
+}
+.bd-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--soft-2);
+  overflow: hidden;
+}
+.bd-bar i {
+  display: block;
+  width: calc(var(--p) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cr);
+  transition: width var(--dur-slow) var(--ease);
+}
+.bd-who small {
+  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kopfzeile: das Datum, groß */
+@media (min-width: 761px) {
+  .hdr.big-clock .hdr-title > h1.st-family {
+    color: var(--text);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-heavy);
+  }
+}
+.bd-wx {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+}
+.bd-people {
+  overflow: hidden;
+}
+.bd-people > * {
+  min-width: 0;
+}
+/* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */
+.bd-areas {
+  padding: var(--space-xs) var(--space-sm);
+}
+.bd-areas .st-tile {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+/* Bereiche ohne Inhalt („noch kein Stundenplan“) stehen auf der Startseite nicht; sind alle leer, entfällt die Karte */
+.bd-areas .st-tile.idle,
+.bd-areas:not(:has(.st-tile:not(.idle))) {
+  display: none;
+}
+.bd-areas .st-tile:not(.idle) ~ .st-tile:not(.idle) {
+  border-top: 1px solid var(--line-2);
+}
+.bd-areas .st-head {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+}
+.bd-areas .st-head h2 {
+  flex: none;
+}
+.bd-areas .st-line-val {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  text-align: right;
+}
+.bd-areas .st-body {
+  padding: 0 var(--space-md) var(--space-md);
+}

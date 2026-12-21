@@ -89,11 +89,15 @@ test.describe('Urlaubsansicht', () => {
   test('Jahr am iPad: zwölf Monate ohne Scrollen, Tage kompakt; iPhone: Tage mind. 44 px hoch', async ({ page }) => {
     await prepare();
     await page.setViewportSize(IPAD);
-    await page.goto('/#/vacation');
+    await page.goto('/#/start'); // lädt die Stile der Startseite – sie dürfen das Jahr nicht verändern
+    await expect(page.locator('.bd')).toBeVisible();
+    await page.locator('nav').getByRole('button', { name: 'Vorfreude' }).click();
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 });
     const pad = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;
     expect(pad.width).toBeGreaterThanOrEqual(30); // bewusst kompakt (Überblick zuerst, entschieden 9.12.2026)
     expect(pad.height).toBeGreaterThanOrEqual(18);
+    // auch ein Geburtstag (20.5.) ist nur ein Tag mit Punkt und verschiebt seinen Monat nicht
+    expect((await page.locator('[data-day="2027-05-20"]').boundingBox())!.width).toBeCloseTo(pad.width, 0);
     await page.screenshot({ path: 'test-results/urlaub-tage-iPad.png' });
     await page.setViewportSize(IPHONE);
     const phone = (await page.locator('[data-day="2027-06-09"]').boundingBox())!;

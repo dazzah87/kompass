@@ -14,7 +14,7 @@ function cls(p: PlanDay | undefined, today: boolean, picked: boolean): string {
     p.school && 'sc',
     p.holiday && 'ho',
     p.vacation.length && (p.vacation.some((v) => v.shared) ? 'va' : 'vp'),
-    p.birthdays.length && 'bd',
+    p.birthdays.length && 'bday',
     today && 'today',
     picked && 'picked',
   ]
@@ -108,7 +108,7 @@ export function Legend({ school }: { school: boolean }) {
         </span>
       )}
       <span>
-        <i className="yd bd" /> Geburtstag
+        <i className="yd bday" /> Geburtstag
       </span>
     </div>
   );

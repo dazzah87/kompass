@@ -87,7 +87,7 @@
   color: var(--on-ok);
   font-weight: var(--fw-bold);
 }
-.yd.bd::after {
+.yd.bday::after {
   content: '';
   position: absolute;
   top: 2px;
@@ -97,7 +97,7 @@
   border-radius: 50%;
   background: var(--text);
 }
-.yd.va.bd::after {
+.yd.va.bday::after {
   background: #fff;
 }
 .yd.today {

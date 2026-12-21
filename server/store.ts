@@ -52,7 +52,7 @@ export function initStore(dir = process.env.DATA_DIR ?? './data'): Db {
       // (launchd) mit leerer Familie, die auch die Sicherung am zweiten Ort überschreiben würde
       if (!b)
         throw new Error(
-          'db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/, mit der Kompass starten kann. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: npm run restore -- <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)',
+          'db.json ist defekt und es gibt keine lesbare Sicherung in data/backups/, mit der Kompass starten kann. Kompass startet nicht, damit nichts überschrieben wird. Zurückspielen: node server/restore-cli.ts <Sicherung vom zweiten Ort> (docs/SETUP-macOS.md)',
           { cause: e },
         );
       // Sicherung aus einer neueren Version: abbrechen, BEVOR die Datei beiseiteliegt – sonst startet der nächste Versuch leer

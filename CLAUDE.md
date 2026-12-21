@@ -10,7 +10,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions; wichtige Tests mit `{ tag: '@safari' }` laufen dort zusätzlich mit Safaris Technik (`npm run e2e:safari`)
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
-- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `cd /opt/kompass && npm run update` als root aus, `scripts/update.sh`)
+- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `scripts/update.sh` als root aus; als root nie `npm run …`, siehe `docs/SETUP-Linux.md`)
 
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |

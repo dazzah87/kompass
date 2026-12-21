@@ -2,14 +2,14 @@
 # Kompass aktualisieren (macOS und Linux): holen → installieren (npm ci) → bauen → Dienst neu starten → pruefen.
 # Gibt es nichts Neues und Kompass läuft mit genau diesem Stand, endet es gleich („nichts zu tun“). Sind die Pakete
 # (package.json, package-lock.json) unverändert, wird nur die Oberfläche neu gebaut, ohne npm ci.
-#   npm run update -- --neu   trotzdem alles neu installieren, bauen und starten (z. B. zum Reparieren)
+#   bash scripts/update.sh --neu   trotzdem alles neu installieren, bauen und starten (z. B. zum Reparieren)
 # Am Linux-Terminal läuft es in einer eigenen Sitzung und übersteht eine abreißende SSH-Verbindung (setsid, unten).
 # Installieren und Bauen laufen auf dem Linux-Server als Nutzer „kompass-bau“ ohne Rechte (scripts/build.sh).
-#   npm run update
+#   bash scripts/update.sh
 # Bricht bei jedem Fehler mit klarer Meldung ab. .env wird nie angefasst, Familiendaten (data/) nur im Notfall unten.
 # Laeuft die neue Version nicht (Installieren, Bauen, Start oder Pruefung scheitert), kehrt es automatisch
 # zur vorherigen Version zurueck und startet diese wieder (Ende mit Code 2). Hatte die neue Version den Datenstand
-# schon angehoben, wird dabei die Kopie von vor dem Update zurueckgelegt (npm run restore; der Stand danach bleibt liegen).
+# schon angehoben, wird dabei die Kopie von vor dem Update zurueckgelegt (node server/restore-cli.ts; der Stand danach bleibt liegen).
 # Die Pakete (node_modules) der laufenden Version liegen waehrend des Updates in .update/: scheitert npm ci (z. B. kein
 # Internet), kommen sie zurueck – der Dienst startet dann auch nach dem naechsten Neustart, und der Rueckweg braucht
 # kein Internet. Nur ein Update zur Zeit (Sperre .update/lock; bleibt sie nach einem Absturz liegen, wird sie erkannt).
@@ -19,6 +19,12 @@
 # Alles steckt in main(): bash liest die Funktion komplett ein, bevor sie laeuft.
 # So stoert es nicht, dass `git pull` dieses Skript waehrend der Ausfuehrung aktualisiert.
 set -euo pipefail
+# npm stellt node_modules/.bin vor alle Programme, und den Ordner füllen die Pakete: raus damit, bevor hier (auf dem Server als
+# root) ein Programm startet. bash selbst hat npm dann schon gestartet – darum dort den direkten Befehl nehmen.
+clean=""; IFS=: read -ra parts <<< "$PATH"
+for p in "${parts[@]}"; do case "$p" in */node_modules/.bin|*/node-gyp-bin) ;; *) clean="$clean${clean:+:}$p" ;; esac; done
+export PATH="$clean"
+[ "$EUID" = 0 ] && [ -n "${npm_lifecycle_event:-}" ] && echo "Hinweis: als root bitte ohne npm starten: bash scripts/update.sh (docs/SETUP-Linux.md)" >&2
 
 main() {
   cd "$(dirname "$0")/.."
@@ -60,18 +66,18 @@ main() {
     local other; other="$(readlink .update/lock 2>/dev/null || true)"
     # Sperre gerade freigegeben (anderes Update fertig): normal neu anlegen statt übernehmen – „mv -f“ unten könnte sonst
     # die Sperre eines dritten Updates überschreiben, das sie inzwischen angelegt hat
-    if [ -z "$other" ] && [ ! -e .update/lock ] && [ ! -L .update/lock ]; then ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"; fi
+    if [ -z "$other" ] && [ ! -e .update/lock ] && [ ! -L .update/lock ]; then ln -s "$$" .update/lock 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: bash scripts/update.sh"; fi
   fi
   if [ "$(readlink .update/lock 2>/dev/null || true)" != "$$" ]; then
-    update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: npm run update – ist sicher keins mehr aktiv: rm .update/lock"
+    update_alive "$other" && fail "Es läuft schon ein Update (Prozess $other). Erst abwarten, dann erneut: bash scripts/update.sh – ist sicher keins mehr aktiv: rm .update/lock"
     # Übernehmen nur mit eigenem Übernahme-Zeichen („ln -s“ gelingt nur einem) und danach erneut prüfen: sonst könnte ein
     # zweites Update, das dieselbe verwaiste Sperre gesehen hat, die frisch übernommene Sperre des ersten wegräumen
     local taker; taker="$(readlink .update/takeover 2>/dev/null || true)"
     if [ -n "$taker" ] && ! update_alive "$taker"; then rm -f .update/takeover; fi # Übernahme brach selbst ab
-    ln -s "$$" .update/takeover 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+    ln -s "$$" .update/takeover 2>/dev/null || fail "Es läuft schon ein Update. Erst abwarten, dann erneut: bash scripts/update.sh"
     if [ "$(readlink .update/lock 2>/dev/null || true)" != "$other" ]; then
       rm -f .update/takeover
-      fail "Es läuft schon ein Update. Erst abwarten, dann erneut: npm run update"
+      fail "Es läuft schon ein Update. Erst abwarten, dann erneut: bash scripts/update.sh"
     fi
     ln -s "$$" ".update/lock-neu-$$" && mv -f ".update/lock-neu-$$" .update/lock
     rm -f .update/takeover
@@ -98,7 +104,7 @@ main() {
   fi
   if ! git diff --quiet || ! git diff --cached --quiet; then
     git status --short --untracked-files=no
-    fail "Hier wurden Dateien geändert (siehe oben). Erst klären, z. B. mit „git stash“, dann erneut: npm run update"
+    fail "Hier wurden Dateien geändert (siehe oben). Erst klären, z. B. mit „git stash“, dann erneut: bash scripts/update.sh"
   fi
 
   local before; before="$(git rev-parse HEAD)"
@@ -118,7 +124,7 @@ main() {
   # Schon VOR dem Update: ein Neustart jetzt verlöre alles seit dem letzten Speichern
   local running; running="$(curl -sS -m 2 "http://localhost:$port/api/health" 2>/dev/null || true)"
   cannot_save "$running" \
-    "Kompass kann gerade db.json nicht speichern (Platte voll?). Erst Platz schaffen, dann erneut: npm run update – ein Neustart jetzt verlöre die letzten Änderungen." || true
+    "Kompass kann gerade db.json nicht speichern (Platte voll?). Erst Platz schaffen, dann erneut: bash scripts/update.sh – ein Neustart jetzt verlöre die letzten Änderungen." || true
 
   # Antwortet der NEU gestartete Server? (Startzeit nach $1, sekundengenau – Server liefert ms, „date“ nicht)
   healthy() {
@@ -159,7 +165,7 @@ main() {
     if [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && [ "$owner" != root ]; then
       runuser -u "$owner" -- node server/restore-cli.ts "$1"
     else
-      npm run restore -- "$1"
+      node server/restore-cli.ts "$1"
     fi
   }
 
@@ -189,7 +195,7 @@ main() {
      && printf '%s' "$running" | grep -q '"startedAt"'; then
     voice
     printf '\n\033[1;32m✔ Kompass läuft schon mit dem neuesten Stand (%s) – nichts zu tun.\033[0m\n' "${after:0:7}"
-    echo "  Trotzdem alles neu installieren, bauen und starten: npm run update -- --neu"
+    echo "  Trotzdem alles neu installieren, bauen und starten: bash scripts/update.sh --neu"
     return 0
   fi
   # Pakete seit dem letzten fertigen Stand unverändert: kein npm ci (spart Zeit und Internet), nur neu bauen
@@ -234,7 +240,7 @@ main() {
     step "Datenstand von vor dem Update zurücklegen"
     bash scripts/service.sh stop || true
     restore_copy "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Kompass ist jetzt AUS.
-  Von Hand: npm run restore -- \"$copy\" und danach npm run service:start (beides im Ordner $(pwd)).
+  Von Hand: node server/restore-cli.ts \"$copy\" und danach bash scripts/service.sh start (beides im Ordner $(pwd)).
   Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy "$install"; then
@@ -245,7 +251,7 @@ main() {
     exit 2
   fi
   fail "Auch die alte Version startet nicht mehr – Kompass ist jetzt AUS.
-  Zustand: npm run service:status · erneut starten: npm run service:start (im Ordner $(pwd)).
+  Zustand: bash scripts/service.sh status · erneut starten: bash scripts/service.sh start (im Ordner $(pwd)).
   Bitte die Zeilen oben weitergeben (z. B. an Claude)."
 }
 

@@ -61,7 +61,7 @@ check_paths() {
     case "$DIR/" in "$BACKUP"/*) echo "✘ BACKUP_DIR darf nicht der Kompass-Ordner (oder darüber) sein: $BACKUP"; exit 1 ;; esac
   fi
 }
-# Dateien, die root angelegt hat (z. B. npm run restore), gehoeren danach wieder dem Dienst.
+# Dateien, die root angelegt hat (z. B. node server/restore-cli.ts), gehoeren danach wieder dem Dienst.
 # Das Protokoll oeffnet systemd als root: der Ordner bleibt deshalb root (sonst koennte der Dienst ihn umbiegen).
 own_data() {
   mkdir -p "$DATA" "$LOGDIR"; chown -R "$RUN_USER:" "$DATA"; chmod 700 "$DATA"
@@ -73,16 +73,16 @@ case "${1:-}" in
     systemctl disable --now "$UNIT" 2>/dev/null || true
     rm -f "$UNIT_FILE" "$LOGROTATE_FILE"; systemctl daemon-reload
     if [ -f scripts/install-linux-autoupdate.sh ]; then bash scripts/install-linux-autoupdate.sh remove || true; fi
-    echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: npm run service:install"; exit 0 ;;
+    echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: bash scripts/service.sh"; exit 0 ;;
   stop)
     # Immer anhalten – auch einen Dienst, der gerade in der Neustart-Schleife hängt („activating“ ist nicht „active“)
     was=running; running || was=""
     systemctl stop "$UNIT" 2>/dev/null || true
-    if [ -n "$was" ]; then echo "Dienst angehalten. Startet beim nächsten Hochfahren wieder (dauerhaft aus: npm run service:remove)."
+    if [ -n "$was" ]; then echo "Dienst angehalten. Startet beim nächsten Hochfahren wieder (dauerhaft aus: bash scripts/service.sh remove)."
     else echo "Dienst läuft nicht (angehalten, falls er gerade neu startete)."; fi
     exit 0 ;;
   start)
-    [ -f "$UNIT_FILE" ] || { echo "Noch nicht eingerichtet: npm run service:install"; exit 1; }
+    [ -f "$UNIT_FILE" ] || { echo "Noch nicht eingerichtet: bash scripts/service.sh"; exit 1; }
     if ! running; then check_paths; own_data; bash scripts/rotate-log.sh "$LOGDIR/server.log"; systemctl reset-failed "$UNIT" 2>/dev/null || true; systemctl start "$UNIT"; started || not_started; fi
     echo "✔ Dienst läuft (http://localhost:$PORT)."; exit 0 ;;
   status)
@@ -133,7 +133,7 @@ Description=Kompass Familien-Dashboard
 After=network-online.target
 Wants=network-online.target
 # Startet er gar nicht (z. B. Fehler im Datenstand), nicht endlos weiter versuchen: hoechstens 10 Starts in 10 Minuten (gut 2 Minuten Versuche),
-# dann bleibt er aus („failed“). Wieder an: npm run service:start (setzt die Sperre zurueck).
+# dann bleibt er aus („failed“). Wieder an: bash scripts/service.sh start (setzt die Sperre zurueck).
 StartLimitIntervalSec=600
 StartLimitBurst=10
 
@@ -191,7 +191,7 @@ $LOGDIR/server.log {
 }
 ROT
 else
-  echo "Hinweis: logrotate fehlt – server.log wird nur bei jedem Neustart auf 5 MB begrenzt (einrichten: sudo apt install logrotate, dann npm run service:install)."
+  echo "Hinweis: logrotate fehlt – server.log wird nur bei jedem Neustart auf 5 MB begrenzt (einrichten: sudo apt install logrotate, dann bash scripts/service.sh)."
 fi
 systemctl daemon-reload
 systemctl stop "$UNIT" 2>/dev/null || true

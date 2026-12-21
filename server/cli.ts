@@ -1,7 +1,7 @@
 // Notfall-Werkzeug: Passwort zuruecksetzen, wenn man sich ausgesperrt hat.
 //   npm run reset-password -- <benutzername>      (fragt das neue Passwort verdeckt ab)
 // Das Passwort steht bewusst NICHT in der Befehlszeile: dort sähen es andere Konten des Rechners (Prozessliste).
-// Server vorher stoppen (npm run service:stop) – läuft er noch auf diesen Daten, bricht das Werkzeug ab (sonst überschriebe er die Datei).
+// Server vorher stoppen (bash scripts/service.sh stop) – läuft er noch auf diesen Daten, bricht das Werkzeug ab (sonst überschriebe er die Datei).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hashPassword, passwordProblem } from './auth.ts';

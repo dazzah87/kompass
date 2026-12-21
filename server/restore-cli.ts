@@ -1,10 +1,10 @@
 // Notfall-Werkzeug: Sicherung zurückspielen.
-//   npm run service:stop
-//   npm run restore -- <datei>        (data/backups/db-….json oder kompass-….json.enc vom zweiten Ort)
-//   npm run service:start
-// Nur prüfen (Probelauf, Kompass darf weiterlaufen):  npm run restore -- --probe <datei>
+//   bash scripts/service.sh stop
+//   node server/restore-cli.ts <datei>        (data/backups/db-….json oder kompass-….json.enc vom zweiten Ort)
+//   bash scripts/service.sh start
+// Nur prüfen (Probelauf, Kompass darf weiterlaufen):  node server/restore-cli.ts --probe <datei>
 // Üben (echt zurückspielen, aber in einen eigenen Ordner; Kompass darf weiterlaufen):
-//   DATA_DIR=./data-uebung npm run restore -- <datei>
+//   DATA_DIR=./data-uebung node server/restore-cli.ts <datei>
 // Verschlüsselte Sicherungen brauchen BACKUP_PASSWORD (aus .env; fehlt es, wird es verdeckt abgefragt).
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +16,7 @@ if (existsSync('.env')) process.loadEnvFile('.env'); // setzt nichts, was beim A
 const probe = process.argv.includes('--probe');
 const file = process.argv.slice(2).find((a) => a !== '--probe');
 if (!file) {
-  console.error('Welche Datei? npm run restore -- <datei>   (nur prüfen: npm run restore -- --probe <datei>)');
+  console.error('Welche Datei? node server/restore-cli.ts <datei>   (nur prüfen: node server/restore-cli.ts --probe <datei>)');
   process.exit(1);
 }
 const dataDir = resolve(process.env.DATA_DIR ?? './data');
@@ -43,7 +43,7 @@ try {
       console.log(
         `  Übung: Kompass nicht mit diesem Ordner starten (Erinnerungen und Kalender-Abgleich liefen sonst doppelt). Danach löschen: rm -rf "${dataDir}"`,
       );
-    else console.log('  Jetzt starten: npm run service:start');
+    else console.log('  Jetzt starten: bash scripts/service.sh start');
   }
 } catch (e) {
   console.error(`✘ ${(e as Error).message}`);

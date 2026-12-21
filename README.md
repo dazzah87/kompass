@@ -96,7 +96,7 @@ Nach draußen geht nur Folgendes, jeweils ohne Familiendaten oder nur, wenn ihr 
 
 ```bash
 cd /opt/kompass && bash scripts/build.sh            # als Nutzer „kompass-bau“ ohne Rechte
-npm run service:install                             # systemd-Dienst mit Autostart
+bash scripts/service.sh                             # systemd-Dienst mit Autostart
 grep Einrichtungscode /var/log/kompass/server.log
 ```
 
@@ -121,7 +121,7 @@ Kalender mit Lese- und Schreibzugriff: **[docs/SYNC.md](docs/SYNC.md)**.
 
 **Update** (holt, baut, startet neu und prüft, dass die neue Version antwortet):
 ```bash
-cd /opt/kompass && npm run update              # Linux-Server, als root (Tipp: Kurzbefehl kompass-update, docs/SETUP-Linux.md)
+cd /opt/kompass && bash scripts/update.sh      # Linux-Server, als root (Tipp: Kurzbefehl kompass-update, docs/SETUP-Linux.md)
 cd ~/Developer/Kompass && npm run update     # Mac
 ```
 

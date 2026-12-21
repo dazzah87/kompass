@@ -3,6 +3,12 @@
 #   bash scripts/service.sh [stop|start|status|remove]   ohne Angabe: installieren/aktualisieren (und starten)
 #   bash scripts/service.sh logfile                      Pfad des Server-Protokolls (fuer scripts/update.sh)
 set -euo pipefail
+# npm stellt node_modules/.bin vor alle Programme, und den Ordner füllen die Pakete: raus damit, bevor hier (auf dem Server als
+# root) ein Programm startet. bash selbst hat npm dann schon gestartet – darum dort den direkten Befehl nehmen.
+clean=""; IFS=: read -ra parts <<< "$PATH"
+for p in "${parts[@]}"; do case "$p" in */node_modules/.bin|*/node-gyp-bin) ;; *) clean="$clean${clean:+:}$p" ;; esac; done
+export PATH="$clean"
+[ "$EUID" = 0 ] && [ -n "${npm_lifecycle_event:-}" ] && echo "Hinweis: als root bitte ohne npm starten: bash scripts/service.sh (docs/SETUP-Linux.md)" >&2
 cd "$(dirname "$0")/.."
 case "$(uname -s)" in
   Darwin)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nächtliches Update ein- oder ausschalten (Linux, systemd): AUTO_UPDATE=1 in .env ⇒ Zeitplan kompass-update.timer,
 # jede Nacht um 4 Uhr scripts/auto-update.sh (Update mit Rücknahme, Ergebnis als Hinweis am Zahnrad). Sonst wird er entfernt.
-# Aufgerufen von scripts/install-linux-service.sh (npm run service:install bzw. remove). Braucht root.
+# Aufgerufen von scripts/install-linux-service.sh (bash scripts/service.sh bzw. remove). Braucht root.
 #   bash scripts/install-linux-autoupdate.sh          nach .env einrichten oder entfernen
 #   bash scripts/install-linux-autoupdate.sh remove   immer entfernen
 set -euo pipefail
@@ -16,7 +16,7 @@ off() {
   [ -f "$TIMER" ] || [ -f "$SERVICE" ] || return 0
   systemctl disable --now kompass-update.timer >/dev/null 2>&1 || true
   rm -f "$TIMER" "$SERVICE"; systemctl daemon-reload
-  echo "Nächtliches Update aus (einschalten: AUTO_UPDATE=1 in .env, dann npm run service:install)."
+  echo "Nächtliches Update aus (einschalten: AUTO_UPDATE=1 in .env, dann bash scripts/service.sh)."
 }
 if [ "${1:-}" = remove ] || [ "$(env_value AUTO_UPDATE)" != 1 ]; then off; exit 0; fi
 

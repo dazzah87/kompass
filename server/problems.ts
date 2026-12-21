@@ -1,11 +1,13 @@
 // Hinweise am Zahnrad – fertig auf dem Server zusammengestellt: Kalender-Links und Konten (mit gespeichertem Grund),
-// Sicherung (nur Admin), Erinnerungen, Ruhezustand, Feiertage, Cookidoo. Die App holt eine Liste statt fünf Abfragen.
+// Sicherung und nächtliches Update (nur Admin), Erinnerungen, Ruhezustand, Feiertage, Cookidoo. Die App holt eine Liste statt fünf Abfragen.
 import { isAbsent } from './sourceStatus.ts';
 import { backupProblems, cookidooProblem, findProblems, saveProblem, type BackupStatus, type Problem } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
 import { sleepProblems, type ReminderHealth } from '../shared/sleep.ts';
 import { listOn } from '../shared/features.ts';
 import { TZ } from './config.ts';
+import { autoUpdateProblem } from '../shared/autoUpdate.ts';
+import { autoUpdateOn, readAutoUpdate, SERVER_STARTED } from './autoUpdate.ts';
 import { cookidooHealth } from './addons/cookidoo/service.ts';
 import { holidayHealth } from './holidays.ts';
 import { macSleepMinutes } from './macSleep.ts';
@@ -48,10 +50,12 @@ export async function problemsFor(admin: boolean, now = Date.now()): Promise<Pro
   const push = await reminderHealth();
   const status = backupStatus();
   const b = admin ? backupProblems(status, now) : status.saveError ? [saveProblem(null)] : [];
+  const up = admin ? autoUpdateProblem(autoUpdateOn(), readAutoUpdate(), SERVER_STARTED, now, TZ) : null;
   const h = holidayProblem(holidayHealth(), now);
   const ck = db.cookidoo.link && listOn(db.settings, 'shopping') ? cookidooProblem(cookidooHealth(), now) : null;
   return [
     ...b,
+    ...(up ? [up] : []),
     ...deliveryProblems(push, now, TZ),
     ...sleepProblems(push, now, TZ),
     ...(h ? [h] : []),

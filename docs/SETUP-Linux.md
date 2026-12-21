@@ -97,6 +97,8 @@ Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/
 
 Gibt es nichts Neues und läuft Kompass mit genau diesem Stand, endet das Update gleich mit „nichts zu tun“ (kein Installieren, Bauen, Neustart). Sind die Pakete gleich geblieben (`package.json`, `package-lock.json`), wird nur die Oberfläche neu gebaut, ohne `npm ci`. Alles trotzdem neu (z. B. zum Reparieren): `npm run update -- --neu`.
 
+**Nächtlich von selbst:** `AUTO_UPDATE=1` in `.env`, dann `npm run service:install`. Das richtet den systemd-Zeitplan `kompass-update.timer` ein: jede Nacht um 4 Uhr (Zeitzone aus `TZ`) dasselbe Update mit Rücknahme; war der Server um 4 Uhr aus, gleich nach dem Hochfahren (`scripts/install-linux-autoupdate.sh`, `scripts/auto-update.sh`). Protokoll der letzten Runde: `.update/auto-update.log` (auch `journalctl -u kompass-update`). Scheitert ein Update, wird es zurückgenommen oder lief drei Tage keine Runde, zeigt das Zahnrad dem Admin einen Hinweis; ein gelungenes Update von Hand räumt ihn ab. Wieder aus: `AUTO_UPDATE=0`, dann `npm run service:install`. Wann lief es zuletzt, wann als Nächstes: `systemctl list-timers kompass-update.timer`.
+
 **Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update -- "$@"' kompass-update "$@"` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update` (oder `kompass-update --neu`).
 
 ## Sicherung

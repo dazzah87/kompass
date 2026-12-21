@@ -81,8 +81,13 @@ export function nextFor(events: CalendarEvent[], memberId: string, now: Date): C
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
 }
 
+/** Wie viele Zeilen der Höhe `row` ganz in `avail` Pixel passen – höchstens `max`, mindestens eine
+ *  (noch nicht gemessen ⇒ `max`) */
+export const fitRows = (avail: number, row: number, max: number) =>
+  avail > 0 && row > 0 ? Math.max(1, Math.min(max, Math.floor(avail / row))) : max;
+
 /** Liste „Heute zu tun“ ohne Scrollen: nur Offenes, höchstens `max` Zeilen – der Rest als Zahlen darunter */
-export function taskPlan<T extends Pick<Todo, 'done'>>(chores: T[], max = 5) {
+export function taskPlan<T extends Pick<Todo, 'done'>>(chores: T[], max = 4) {
   const open = chores.filter((t) => !t.done);
   return { rows: open.slice(0, max), more: Math.max(0, open.length - max), done: chores.length - open.length };
 }

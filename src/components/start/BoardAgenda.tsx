@@ -73,7 +73,7 @@ export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: 
           <Day d={p.tomorrow} name="Morgen" />
           {p.later && (
             <div className="bd-day">
-              <button type="button" className="bd-dayhead" onClick={() => go('calendar')}>
+              <button type="button" className="bd-dayhead small" onClick={() => go('calendar')}>
                 <h2>Als Nächstes</h2>
                 <span>{fmt(p.later.day, 'EEE, d. MMM')}</span>
               </button>

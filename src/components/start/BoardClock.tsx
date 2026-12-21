@@ -46,7 +46,7 @@ export function BoardClock({ events, chores, now }: { events: CalendarEvent[]; c
             aria-expanded={!!pop.anchor}
             aria-label="Wetter – Vorhersage zeigen"
           >
-            <cur.icon size={28} strokeWidth={1.75} aria-hidden />
+            <cur.icon size={24} strokeWidth={1.75} aria-hidden />
             <b>{Math.round(w.current.temp)}°</b>
             <span>
               {cur.label}
@@ -60,7 +60,7 @@ export function BoardClock({ events, chores, now }: { events: CalendarEvent[]; c
               return (
                 <li key={d.date}>
                   <span>{fmt(parseKey(d.date), 'EEEEEE')}</span>
-                  <D.icon size={24} aria-label={D.label} />
+                  <D.icon size={20} aria-label={D.label} />
                   <b>{Math.round(d.max)}°</b>
                   <small>{Math.round(d.min)}°</small>
                 </li>

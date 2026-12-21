@@ -38,7 +38,7 @@
 /* Startkarte: die eine laute Stelle der Seite – Petrol wie die Leiste, darauf Gruß, Uhr, Überblick und Wetter */
 .bd-clock {
   flex: none;
-  padding: var(--space-xl);
+  padding: var(--space-lg) var(--space-xl);
   border-color: var(--side);
   background: var(--side);
   color: var(--side-active);
@@ -55,14 +55,14 @@
   border-color: color-mix(in srgb, var(--side-text) 35%, transparent);
 }
 .bd-greet {
-  margin: 0 0 var(--space-md);
-  font-size: var(--fs-xl);
+  margin: 0;
+  font-size: var(--fs-lg);
   font-weight: var(--fw-heavy);
   line-height: var(--lh-snug);
 }
 .bd-time {
   margin: var(--space-xs) 0;
-  font-size: 64px;
+  font-size: 52px;
   font-weight: var(--fw-heavy);
   line-height: 1;
   letter-spacing: var(--ls-tight);
@@ -70,21 +70,21 @@
 }
 .bd-time span {
   color: var(--muted);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
 }
 .bd-sum {
   margin: 0;
   color: var(--muted);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
 }
 .bd-wx {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  margin-top: var(--space-lg);
-  padding-top: var(--space-lg);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
   border-top: 1px solid var(--line-2);
 }
 .bd-wx svg {
@@ -92,7 +92,7 @@
   color: var(--brass);
 }
 .bd-wx b {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-heavy);
   line-height: 1;
 }
@@ -114,7 +114,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-sm);
-  margin: var(--space-md) 0 0;
+  margin: var(--space-sm) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -146,15 +146,17 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--space-md) var(--space-xl) var(--space-lg);
+  padding: var(--space-sm) var(--space-xl) var(--space-sm);
 }
 .bd-head {
   min-height: 44px;
   text-align: left;
 }
+/* füllt die Karte; BoardTasks misst, wie viele Zeilen ganz hineinpassen */
 .bd-list {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -170,10 +172,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  min-height: 48px;
-  padding: var(--space-xs) 0;
+  min-height: 44px;
+  padding: 0;
   color: var(--text);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   text-align: left;
 }
@@ -181,8 +183,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border: 3px solid var(--cr);
   border-radius: 50%;
   color: var(--on-person);
@@ -190,7 +192,9 @@
 .bd-check span {
   min-width: 0;
   line-height: var(--lh-snug);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bd-list .done .bd-check i {
   background: var(--cr);
@@ -208,8 +212,8 @@
   overflow: hidden;
 }
 .bd-rest {
+  flex: none;
   min-height: 44px;
-  margin-top: auto;
   color: var(--muted);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);

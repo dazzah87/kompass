@@ -72,6 +72,7 @@ case "${1:-}" in
   remove)
     systemctl disable --now "$UNIT" 2>/dev/null || true
     rm -f "$UNIT_FILE" "$LOGROTATE_FILE"; systemctl daemon-reload
+    if [ -f scripts/install-linux-autoupdate.sh ]; then bash scripts/install-linux-autoupdate.sh remove || true; fi
     echo "Dienst entfernt (kein Autostart mehr). Wieder einrichten: npm run service:install"; exit 0 ;;
   stop)
     # Immer anhalten – auch einen Dienst, der gerade in der Neustart-Schleife hängt („activating“ ist nicht „active“)
@@ -199,5 +200,7 @@ systemctl reset-failed "$UNIT" 2>/dev/null || true # nach zu vielen Fehlstarts s
 systemctl enable --now "$UNIT" >/dev/null 2>&1 || { echo "✘ Dienst ließ sich nicht starten: systemctl status $UNIT"; exit 1; }
 started || not_started
 echo "✔ Dienst läuft (nur auf diesem Rechner: http://localhost:$PORT). Log: $LOGDIR/server.log"
+# Nächtliches Update nach .env (AUTO_UPDATE=1) ein- oder ausschalten – darf scheitern: der Dienst läuft ja
+if [ -f scripts/install-linux-autoupdate.sh ]; then bash scripts/install-linux-autoupdate.sh || echo "(Nächtliches Update gerade nicht eingerichtet – Grund siehe oben.)"; fi
 # Den Einrichtungscode gibt es nur, solange noch niemand eingerichtet ist (dann steht er beim Start im Protokoll)
 if tail -n 200 "$LOGDIR/server.log" 2>/dev/null | grep -q Einrichtungscode; then echo "  Einrichtungscode (Ersteinrichtung): grep Einrichtungscode $LOGDIR/server.log"; fi

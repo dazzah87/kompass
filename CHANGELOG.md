@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Nächtliches Update (21.12.):** Mit `AUTO_UPDATE=1` in `.env` aktualisiert sich Kompass auf dem Linux-Server jede Nacht um 4 Uhr selbst (wie `kompass-update`, mit Rücknahme). Scheitert ein Update, wird es zurückgenommen oder läuft der Zeitplan drei Tage nicht, zeigt das Zahnrad dem Admin einen Hinweis. Einschalten: `docs/SETUP-Linux.md`, „Aktualisieren“.
 - **Aktualisieren klappt beim ersten Tipp (19.12.):** „Aktualisieren“ in der Leiste holt jetzt auch verbundene Konten (Google, Microsoft, iCloud) sofort neu – vorher zeigten sie bis zu einer Minute den alten Stand. Gibt es eine neue Kompass-Version, kommt sie gleich mit, statt erst nach zwei Minuten Ruhe. „Neu laden“ bei abweichendem Server-Stand wartet, bis die neue Version geladen ist; vorher erschien oft noch die alte.
 - **Testlücken geschlossen (19.12.):** Von 13 schwach getesteten Dateien bleibt eine Ausnahme (Live-Verbindung); neu getestet sind u. a. Datenordner-Sperre der Notfall-Werkzeuge, Abruf der Ferien, Cover-Speicher und Fenster-Fokus. Die Logik der Zusätze zählt wieder zur Abdeckung (war nach dem Umzug herausgefallen); eine Ausnahme ohne Messwert fällt jetzt auf.
 - **Kern und Zusätze getrennt (19.12.):** Musik (Radio, Plex), Cookidoo, „Kurz gemeldet“ und Vorlesen liegen jetzt in eigenen Ordnern (`addons/<name>/` in Server, gemeinsamem Teil und App). Ein Test hält fest, wo der Kern sie einbindet. Für Nutzer ändert sich nichts.

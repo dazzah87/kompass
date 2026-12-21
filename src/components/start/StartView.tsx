@@ -1,4 +1,4 @@
-// Startseite. Am iPad mit Kalender die „Tafel“ (BoardView.tsx): Startkarte, Aufgaben, Heute und Morgen, Familie – ohne Scrollen.
+// Startseite. Am iPad mit Kalender die „Tafel“ (BoardView.tsx): Startkarte mit den Bereichen darunter, daneben Heute und Morgen – ohne Scrollen.
 // Sonst (iPhone, Kalender aus, „Kompakt“): alle eingeschalteten Bereiche als Kacheln in drei Spalten (iPhone: eine),
 // die in Lücken nachrücken. Leere Bereiche: eine leise Zeile am Ende.
 import { useLayoutEffect, useRef, type ComponentType } from 'react';
@@ -55,16 +55,14 @@ export function StartView() {
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
-  // am iPad mit Kalender die Tafel; die übrigen Bereiche stehen dort als Zeilen unter der Familie
+  // am iPad mit Kalender die Tafel; die Bereiche stehen dort als Zeilen unter der Startkarte
   if (focus)
     return (
       <BoardView>
-        {every
-          .filter((a) => a !== 'chores') // Aufgaben stehen links und bei den Personen
-          .map((a) => {
-            const T = TILES[a];
-            return <T key={a} />;
-          })}
+        {every.map((a) => {
+          const T = TILES[a];
+          return <T key={a} />;
+        })}
       </BoardView>
     );
   return (

@@ -1,10 +1,10 @@
-/* Startseite als „Tafel“ (src/components/start/Board*.tsx, iPad mit Kalender): drei feste Spalten –
-   links Uhr/Wetter und Aufgaben von heute, Mitte die nächsten Tage, rechts je Person eine Karte. */
+/* Startseite als „Tafel“ (src/components/start/Board*.tsx, iPad mit Kalender): zwei Spalten –
+   links Uhr/Wetter und darunter die Bereiche als Zeilen, rechts breit die nächsten Tage. */
 .bd {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(260px, 30fr) minmax(0, 35fr) minmax(280px, 35fr); /* 30 / 35 / 35 */
+  grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); /* 40 / 60 */
   gap: var(--space-lg);
   padding: var(--space-hair) var(--space-hair) var(--space-lg);
 }
@@ -130,70 +130,4 @@
 }
 .bd-days small {
   color: var(--side-text);
-}
-
-/* Karte „Familie“ (rechts): Personen mit ihren Aufgaben von heute; scrollt nie */
-.bd-family {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: var(--space-sm) var(--space-xl) var(--space-sm);
-}
-.bd-head {
-  min-height: 44px;
-  text-align: left;
-}
-/* füllt die Karte; BoardPeople misst, wie viele Zeilen ganz hineinpassen */
-.bd-list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bd-list li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-.bd-check {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  min-height: 44px;
-  padding: 0;
-  color: var(--text);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
-  text-align: left;
-}
-.bd-check i {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 3px solid var(--cr);
-  border-radius: 50%;
-  color: var(--on-person);
-}
-.bd-check span {
-  min-width: 0;
-  line-height: var(--lh-snug);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Rest der Aufgaben als leise Zeile */
-.bd-rest {
-  flex: none;
-  min-height: 44px;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
-  text-align: left;
 }

@@ -1,4 +1,4 @@
-// Startseite: am iPad mit Kalender die „Tafel“ (Startkarte, Aufgaben, Heute und Morgen, Familie), sonst alle
+// Startseite: am iPad mit Kalender die „Tafel“ (Startkarte mit den Bereichen darunter, Heute und Morgen), sonst alle
 // eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen dort unter einer Uhrzeit.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } from './helpers.ts';
 
@@ -9,31 +9,31 @@ freshData();
 test.use({ storageState: auth('admin') });
 
 test(
-  'iPad: Tafel mit Startkarte, Aufgaben, Terminen und Familie – Bereiche als Zeilen, nichts scrollt',
+  'iPad: Tafel mit Startkarte und Terminen – Bereiche (auch Aufgaben) als Zeilen, nichts scrollt',
   { tag: '@safari' },
   async ({ page }) => {
     await adminApi('/settings', { features: { home: false, contacts: true, vacation: false } }, 'PUT');
     await page.setViewportSize(IPAD);
     await page.goto('/#/start');
-    for (const part of ['.bd-clock', '.bd-agenda', '.bd-family']) await expect(page.locator(part)).toBeVisible();
+    for (const part of ['.bd-clock', '.bd-agenda']) await expect(page.locator(part)).toBeVisible();
     // Uhrzeit nur einmal: groß in der Startkarte; oben steht das Datum als Überschrift, das kleine Wetter fehlt dort
     await expect(page.locator('.bd-time')).toHaveCount(1);
     await expect(page.locator('.hdr .clock')).toHaveCount(0);
     await expect(page.locator('.hdr-title h1')).toHaveText(/^\S+, \d+\. \S+$/);
     await expect(page.locator('.hdr .wx-chip')).toHaveCount(0);
-    // Bereiche mit Inhalt als Zeilen unter der Familie; „Lokales“ ohne Nummern steht nicht da
+    // Bereiche mit Inhalt als Zeilen unter der Startkarte; „Lokales“ ohne Nummern steht nicht da
     const areas = page.locator('.bd-areas .st-tile:visible h2');
-    await expect(areas).toHaveText(['Schule', 'Listen']);
+    await expect(areas).toHaveText(['Schule', 'Aufgaben', 'Listen']);
     await expect(page.locator('.bd-areas .st-contacts')).toBeHidden();
     // keine Spalte scrollt
     const overflow = () =>
       page
-        .locator('.bd-side, .bd-agenda, .bd-family, .bd-list')
+        .locator('.bd-side, .bd-agenda')
         .evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.className));
     expect(await overflow()).toEqual([]);
-    // auch am Wand-iPad (1024 × 768, abzüglich Statusleiste) nicht – und keine Aufgabe ragt halb in die Zeile „und … weitere“
+    // auch am Wand-iPad (1024 × 768, abzüglich Statusleiste) nicht
     await page.setViewportSize(WALL);
-    await expect(page.locator('.bd-list li').first()).toBeVisible();
+    await expect(page.locator('.bd-ev').first()).toBeVisible();
     await expect.poll(overflow).toEqual([]);
     expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
     await page.setViewportSize(IPAD);
@@ -128,22 +128,12 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
-test('iPad: Aufgabe direkt abhaken; Person springt zu ihrer Spalte', async ({ page }) => {
+test('iPad: Zeile „Aufgaben“ der Tafel öffnet die Aufgaben', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  // Aufgaben stehen unter ihrer Person (Kopfzeile nur mit Bild, der Name steht in der Beschriftung); die erste abhaken
-  const first = page.locator('.bd-check').first();
-  const title = (await first.locator('span').textContent())!;
-  const person = page.locator('.bd-head-row:has(+ .bd-task) .bd-person').first();
-  await expect(person).toHaveAttribute('aria-label', /^\S+ \d: \d von \d Aufgaben erledigt$/);
-  const before = (await person.getAttribute('aria-label'))!;
-  await first.click();
-  await expect(page.locator('.bd-list li', { hasText: title })).toHaveCount(0); // Erledigtes steht nur noch als Zahl da
-  await expect(page.locator('.bd-rest')).toHaveText(/1 erledigt/);
-  await expect(person).not.toHaveAttribute('aria-label', before);
-  await person.click();
+  await expect(page.locator('.bd-areas .st-chores .st-line-val')).toHaveText(/offen|erledigt/);
+  await page.locator('.bd-areas .st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
-  await expect(page.locator('[data-focus^="who-"].focus-flash')).toHaveCount(1);
 });
 
 test('iPhone: Zeilen springen direkt – To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {

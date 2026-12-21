@@ -28,7 +28,7 @@ cd /opt/kompass
 bash scripts/build.sh
 ```
 
-Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. Installieren und Bauen (`scripts/build.sh`) laufen als eigener Nutzer `kompass-bau` ohne Rechte, der nur `node_modules/` und `dist/` beschreiben darf, und ohne Installationsskripte der Pakete: Bau-Werkzeuge aus npm laufen so nie als root. `npm run update` macht das genauso; nur der Neustart des Dienstes läuft als root.
+Der Ordner gehört root; der Dienst darf ihn nur lesen und schreibt nur in `data/`. Installieren und Bauen (`scripts/build.sh`) laufen als eigener Nutzer `kompass-bau` ohne Rechte, der nur `node_modules/` und `dist/` beschreiben darf, und ohne Installationsskripte der Pakete: Bau-Werkzeuge aus npm laufen so nie als root. `bash scripts/update.sh` macht das genauso; nur der Neustart des Dienstes läuft als root.
 Bitte nicht unter `/root` oder einem Home-Ordner ablegen – dort kann der Dienst-Nutzer nicht lesen.
 Ältere Installationen holen noch über einen Deploy-Key (`git remote -v` zeigt `github-kompass:`); das funktioniert weiter. Umstellen ist möglich, aber nicht nötig: `git -C /opt/kompass remote set-url origin https://github.com/dazzah87/kompass.git`.
 
@@ -44,20 +44,20 @@ Kalender-Sync mit Google/Microsoft: `PUBLIC_URL` auf die Tailscale-Adresse aus S
 ## 4. Als Dienst starten
 
 ```bash
-npm run service:install
+bash scripts/service.sh
 grep Einrichtungscode /var/log/kompass/server.log   # nur bei ganz neuer Einrichtung (ohne mitgebrachte Daten)
 ```
 
 Das legt den Nutzer `kompass` und den systemd-Dienst `kompass` an: Start beim Hochfahren, Neustart nach Absturz, gehärtet (kein Schreiben außer `data/` und `BACKUP_DIR`).
-Startet er gar nicht (zehn Versuche in gut zwei Minuten), gibt systemd auf, statt endlos weiterzuversuchen. Grund im Log nachsehen, beheben, dann `npm run service:start`.
+Startet er gar nicht (zehn Versuche in gut zwei Minuten), gibt systemd auf, statt endlos weiterzuversuchen. Grund im Log nachsehen, beheben, dann `bash scripts/service.sh start`.
 Log: `/var/log/kompass/server.log` (wird bei jedem Neustart auf 5 MB begrenzt, im Dauerbetrieb wöchentlich bzw. ab 10 MB per logrotate, 4 ältere Stände).
 
 | Befehl | Zweck |
 |---|---|
-| `npm run service:status` | zeigt, ob der Server läuft, antwortet und speichern kann (kann er nicht speichern: Fehlercode 1) |
-| `npm run service:stop` | hält ihn an – bis zum nächsten Hochfahren (oder bis `service:start`) |
-| `npm run service:start` | startet ihn wieder |
-| `npm run service:remove` | ganz aus: kein Autostart mehr |
+| `bash scripts/service.sh status` | zeigt, ob der Server läuft, antwortet und speichern kann (kann er nicht speichern: Fehlercode 1) |
+| `bash scripts/service.sh stop` | hält ihn an – bis zum nächsten Hochfahren (oder bis `service.sh start`) |
+| `bash scripts/service.sh start` | startet ihn wieder |
+| `bash scripts/service.sh remove` | ganz aus: kein Autostart mehr |
 
 ## 5. Tailscale (https-Adresse für iPad und iPhones)
 
@@ -80,14 +80,14 @@ Keine Ports freigeben, kein `tailscale funnel`.
    ```bash
    rsync -a ~/Developer/Kompass/data/ root@seedbox:/opt/kompass/data/
    ```
-3. Auf dem Server: `cd /opt/kompass && npm run service:install` (übernimmt die Daten für den Dienst-Nutzer).
+3. Auf dem Server: `cd /opt/kompass && bash scripts/service.sh` (übernimmt die Daten für den Dienst-Nutzer).
 4. Auf dem Wand-iPad und den iPhones die **neue https-Adresse** öffnen, anmelden und neu zum Home-Bildschirm hinzufügen. Erinnerungen dort neu einschalten (Einstellungen → Konto).
 5. Der Mac kann danach zum Testen dienen, ohne echte Daten: `DATA_DIR=./data-test npm run dev`.
 
 ## Aktualisieren
 
 ```bash
-cd /opt/kompass && npm run update
+cd /opt/kompass && bash scripts/update.sh
 ```
 
 Gleicher Ablauf wie am Mac: holen, bauen, neu starten, prüfen – und automatisch zurück, wenn die neue Version nicht läuft.
@@ -95,11 +95,13 @@ Die Pakete der laufenden Version liegen dabei in `.update/` bereit: Scheitert da
 
 Zum Schluss richtet das Update einmalig die Vorlesestimme **Eva** ein (`scripts/piper.sh`: Piper aus dem weitergeführten Projekt OHF-Voice/piper1-gpl als Python-Paket von PyPI und die Stimme von Hugging Face, alles mit festem Prüfwert, nach `.piper/`; braucht `python3-venv`). Klappt das nicht, läuft Kompass trotzdem und liest mit der Gerätestimme; das nächste Update versucht es erneut. Ebenso richtet es das **Mithören** für „Kurz gemeldet“ ein (`scripts/whisper.sh`: Spracherkennung faster-whisper von PyPI, das Modell „small“ und fürs Zuordnen nach dem Sinn das kleine Modell multilingual-e5-small von Hugging Face, mit festem Prüfwert, nach `.whisper/`, etwa 0,6 GB Platz und beim Mithören rund 1 GB Arbeitsspeicher und vier Prozessorkerne mit niedriger Priorität).
 
-Gibt es nichts Neues und läuft Kompass mit genau diesem Stand, endet das Update gleich mit „nichts zu tun“ (kein Installieren, Bauen, Neustart). Sind die Pakete gleich geblieben (`package.json`, `package-lock.json`), wird nur die Oberfläche neu gebaut, ohne `npm ci`. Alles trotzdem neu (z. B. zum Reparieren): `npm run update -- --neu`.
+Gibt es nichts Neues und läuft Kompass mit genau diesem Stand, endet das Update gleich mit „nichts zu tun“ (kein Installieren, Bauen, Neustart). Sind die Pakete gleich geblieben (`package.json`, `package-lock.json`), wird nur die Oberfläche neu gebaut, ohne `npm ci`. Alles trotzdem neu (z. B. zum Reparieren): `bash scripts/update.sh --neu`.
 
-**Nächtlich von selbst:** `AUTO_UPDATE=1` in `.env`, dann `npm run service:install`. Das richtet den systemd-Zeitplan `kompass-update.timer` ein: jede Nacht um 4 Uhr (Zeitzone aus `TZ`) dasselbe Update mit Rücknahme; war der Server um 4 Uhr aus, gleich nach dem Hochfahren (`scripts/install-linux-autoupdate.sh`, `scripts/auto-update.sh`). Protokoll der letzten Runde: `.update/auto-update.log` (auch `journalctl -u kompass-update`). Scheitert ein Update, wird es zurückgenommen oder lief drei Tage keine Runde, zeigt das Zahnrad dem Admin einen Hinweis; ein gelungenes Update von Hand räumt ihn ab. Wieder aus: `AUTO_UPDATE=0`, dann `npm run service:install`. Wann lief es zuletzt, wann als Nächstes: `systemctl list-timers kompass-update.timer`.
+**Nächtlich von selbst:** `AUTO_UPDATE=1` in `.env`, dann `bash scripts/service.sh`. Das richtet den systemd-Zeitplan `kompass-update.timer` ein: jede Nacht um 4 Uhr (Zeitzone aus `TZ`) dasselbe Update mit Rücknahme; war der Server um 4 Uhr aus, gleich nach dem Hochfahren (`scripts/install-linux-autoupdate.sh`, `scripts/auto-update.sh`). Protokoll der letzten Runde: `.update/auto-update.log` (auch `journalctl -u kompass-update`). Scheitert ein Update, wird es zurückgenommen oder lief drei Tage keine Runde, zeigt das Zahnrad dem Admin einen Hinweis; ein gelungenes Update von Hand räumt ihn ab. Wieder aus: `AUTO_UPDATE=0`, dann `bash scripts/service.sh`. Wann lief es zuletzt, wann als Nächstes: `systemctl list-timers kompass-update.timer`.
 
-**Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && npm run update -- "$@"' kompass-update "$@"` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update` (oder `kompass-update --neu`).
+**Als root nie über `npm run …`:** npm sucht Programme (`bash`, `git` …) zuerst in `node_modules/.bin`, und den Ordner füllen die Pakete – ein manipuliertes Paket bekäme so alle Rechte. Darum stehen hier überall die direkten Befehle.
+
+**Tipp – kurzer Befehl:** ein kleines Skript `/usr/local/bin/kompass-update` mit `sudo bash -c 'cd /opt/kompass && bash scripts/update.sh "$@"' kompass-update "$@"` erlaubt das Update auch als normaler Nutzer mit einem Wort: `kompass-update` (oder `kompass-update --neu`).
 
 ## Sicherung
 
@@ -110,7 +112,7 @@ BACKUP_DIR=/srv/kompass-sicherung              # vorher: mkdir -p /srv/kompass-s
 BACKUP_PASSWORD="mindestens-12-zeichen-gut-aufheben"
 ```
 
-Danach `npm run service:install`. Das gibt den Ordner dem Dienst (schreiben) und der Gruppe `kompass-sicherung` (nur lesen); neue Sicherungsdateien sind für diese Gruppe lesbar.
+Danach `bash scripts/service.sh`. Das gibt den Ordner dem Dienst (schreiben) und der Gruppe `kompass-sicherung` (nur lesen); neue Sicherungsdateien sind für diese Gruppe lesbar.
 Der Ordner liegt noch auf demselben Server – also von dort regelmäßig wegholen. Dafür einmal einen eigenen Nutzer `sicherung` anlegen, der nur diesen Ordner lesen darf:
 
 ```bash
@@ -136,13 +138,13 @@ Alle Befehle als root im Ordner `/opt/kompass`.
 
 | Was passiert | Was tun |
 | --- | --- |
-| Kompass antwortet nicht | `npm run service:status` zeigt, ob der Dienst läuft. Hat systemd nach zehn Fehlstarts aufgegeben: Ursache im Protokoll (`tail -50 /var/log/kompass/server.log`), dann `npm run service:start`. |
+| Kompass antwortet nicht | `bash scripts/service.sh status` zeigt, ob der Dienst läuft. Hat systemd nach zehn Fehlstarts aufgegeben: Ursache im Protokoll (`tail -50 /var/log/kompass/server.log`), dann `bash scripts/service.sh start`. |
 | „Kann db.json nicht speichern“ | Meist ist die Platte voll (`df -h /opt/kompass`). Platz schaffen (Seedbox: alte Downloads), dann speichert Kompass von selbst wieder – Änderungen bleiben bis dahin im Speicher, also den Dienst nicht neu starten. |
-| Update brach mittendrin ab (Strom, SSH weg) | `npm run update` erneut: Pakete aus `.update/` werden zurückgelegt, eine verwaiste Sperre wird erkannt. |
-| Update meldet „Kompass ist jetzt AUS“ | Die angezeigten Befehle ausführen (Datenstand zurücklegen, `npm run service:start`). |
+| Update brach mittendrin ab (Strom, SSH weg) | `bash scripts/update.sh` erneut: Pakete aus `.update/` werden zurückgelegt, eine verwaiste Sperre wird erkannt. |
+| Update meldet „Kompass ist jetzt AUS“ | Die angezeigten Befehle ausführen (Datenstand zurücklegen, `bash scripts/service.sh start`). |
 | Sicherung am zweiten Ort fehlt | Ordner (`BACKUP_DIR`) prüfen bzw. einhängen; Kompass läuft ohne ihn weiter und zeigt den Hinweis in den Einstellungen. |
 | Uhrzeiten stimmen nicht | `timedatectl` – Zeitabgleich muss an sein (`NTP service: active`). |
-| Daten kaputt oder versehentlich gelöscht | Probelauf `npm run restore -- --probe <Datei>`, dann `npm run restore -- <Datei>` (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
+| Daten kaputt oder versehentlich gelöscht | Probelauf `node server/restore-cli.ts --probe <Datei>`, dann `node server/restore-cli.ts <Datei>` (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
 
 Wo liegt `BACKUP_PASSWORD`? Nicht nur in `.env` auf dem Server – zusätzlich in einem Passwort-Manager, sonst ist die Sicherung am zweiten Ort nach einem Totalausfall wertlos.
 
@@ -152,10 +154,10 @@ Am besten am Mac, mit der Datei, die dort angekommen ist – so ist geprüft, wa
 
 ```bash
 cd ~/Developer/Kompass && git pull && npm ci      # gleicher Stand wie der Server, sonst ist die Sicherung „zu neu“
-DATA_DIR=./data-uebung npm run restore -- "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/kompass-<neuestes Datum>.json.enc"
+DATA_DIR=./data-uebung node server/restore-cli.ts "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/kompass-<neuestes Datum>.json.enc"
 ```
 
 Das Werkzeug fragt nach dem Passwort (verdeckt, aus dem Passwort-Manager einfügen; steht in der `.env` des Macs schon ein `BACKUP_PASSWORD`, nimmt es das) und spielt die Sicherung echt in den Ordner `data-uebung` zurück. Kommt „✔ Zurückgespielt“ mit der richtigen Zahl an Personen, eigenen Terminen und Fotos, ist alles in Ordnung. Danach den Ordner löschen: `rm -rf data-uebung`.
 Kompass **nicht** mit diesem Ordner starten: Die Kopie enthält die echten Kalender-Konten und Handys – Erinnerungen und Kalender-Abgleich liefen sonst doppelt.
-Dasselbe geht auf dem Server (als root in `/opt/kompass`, z. B. `DATA_DIR=/tmp/kompass-uebung npm run restore -- /srv/kompass-sicherung/<datei>`), prüft aber nicht, ob die Datei beim Abholer ankommt.
+Dasselbe geht auf dem Server (als root in `/opt/kompass`, z. B. `DATA_DIR=/tmp/kompass-uebung node server/restore-cli.ts /srv/kompass-sicherung/<datei>`), prüft aber nicht, ob die Datei beim Abholer ankommt.
 Gesperrt ist nur der Ordner, auf dem Kompass gerade läuft: Dort bricht das Werkzeug ab, bis der Dienst gestoppt ist.

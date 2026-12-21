@@ -2,7 +2,7 @@
 # Mithören für „Kurz gemeldet“ einrichten: Spracherkennung faster-whisper (SYSTRAN, MIT) + Modell „small“
 # (Systran/faster-whisper-small, MIT, von Hugging Face); dazu fürs Zuordnen nach dem Sinn das kleine Sprachmodell
 # multilingual-e5-small (intfloat, MIT; ONNX-Fassung von Xenova, scripts/sense.py). Läuft nur auf diesem Rechner, kein Ton verlässt ihn.
-# Läuft am Ende von npm run update (kompass-update); einzeln: bash scripts/whisper.sh
+# Läuft am Ende von bash scripts/update.sh (kompass-update); einzeln: bash scripts/whisper.sh
 # Lädt nach .whisper/ (nicht in Git; Python-Umgebung .whisper/venv, Modelle .whisper/model und .whisper/sense, etwa 0,6 GB) – nur mit festem
 # Prüfwert (SHA-256), sonst wird nichts übernommen. Schon eingerichtet ⇒ nichts zu tun. Nur Linux (x86_64/aarch64);
 # anderswo und bei jedem Fehler nimmt „Kurz gemeldet“ die Themen aus dem Stream (server/addons/news/listen.ts).

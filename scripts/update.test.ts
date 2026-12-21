@@ -47,6 +47,18 @@ describe('npm run update', () => {
     expect(read('build-as')).toHaveLength(2); // als normaler Nutzer kein Nutzerwechsel
   });
 
+  it('über npm gestartet: Programme aus node_modules/.bin kommen nicht zum Zug (sonst liefe ein fremdes git als root)', () => {
+    publish();
+    const bin = join(work, 'node_modules', '.bin');
+    mkdirSync(bin, { recursive: true });
+    for (const cmd of ['git', 'curl', 'mkdir']) {
+      writeFileSync(join(bin, cmd), `#!/bin/sh\ntouch "${join(root, 'fremd')}"\nexit 1\n`, { mode: 0o755 });
+    }
+    const r = update('0', undefined, undefined, { PATH: `${bin}:${join(root, 'bin')}:${process.env.PATH}` });
+    expect(r.code, r.out).toBe(0);
+    expect(existsSync(join(root, 'fremd'))).toBe(false);
+  });
+
   it('am Terminal (Linux): läuft in eigener Sitzung; reißt die Verbindung ab, wird das Update trotzdem fertig', async () => {
     if (spawnSync('setsid', ['--help'], { encoding: 'utf8' }).stdout?.includes('--wait') !== true) return; // ohne setsid (Mac): wie bisher
     publish();
@@ -151,7 +163,7 @@ describe('npm run update', () => {
       .split('\n');
     expect(as).toHaveLength(1);
     expect(as[0]).toMatch(/^kompass data\/backups\/vor-update-v25-\d+\.json$/);
-    expect(existsSync(join(root, 'restored'))).toBe(false); // nicht über „npm run restore“ als root
+    expect(existsSync(join(root, 'restored'))).toBe(false); // nicht als root
   });
 
   it('keine neue Version, aber Server antwortet nicht ⇒ klare Meldung, kein Zurück', () => {

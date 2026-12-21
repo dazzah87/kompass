@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pakete installieren (npm ci) und die Oberfläche bauen – von npm run update und bei der Einrichtung.
+# Pakete installieren (npm ci) und die Oberfläche bauen – von bash scripts/update.sh und bei der Einrichtung.
 # Als root (Linux-Server, kompass-update): als eigener Nutzer „kompass-bau“ ohne Rechte. Bau-Werkzeuge aus npm
 # (Vite, Plugins) laufen so nie mit allen Rechten; schreiben darf er nur node_modules/, dist/ und sein eigenes Zuhause.
 # Der Neustart des Dienstes bleibt bei root (scripts/update.sh). Als normaler Nutzer (Mac) wie gewohnt.

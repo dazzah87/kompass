@@ -10,7 +10,7 @@ export interface AutoUpdateResult {
 /** Läuft täglich: so lange ohne Runde, obwohl eingeschaltet ⇒ Zeitplan fehlt oder hängt */
 export const AUTO_UPDATE_STALE_MS = 3 * 86_400_000;
 
-const STALE_DETAIL = 'Auf dem Server prüfen: systemctl status kompass-update.timer – eingerichtet wird er mit npm run service:install.';
+const STALE_DETAIL = 'Auf dem Server prüfen: systemctl status kompass-update.timer – eingerichtet wird er mit bash scripts/service.sh.';
 
 /** Hinweis zum nächtlichen Update, sonst null. Ein Fehlschlag gilt, bis Kompass danach neu gestartet ist
  *  (z. B. durch ein gelungenes Update von Hand) – `startedAt` = Start des laufenden Servers. */

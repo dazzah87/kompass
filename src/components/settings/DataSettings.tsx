@@ -40,8 +40,8 @@ export function DataSettings() {
             <div className="grow">
               <b>{problem ? problem.detail : `Zuletzt gesichert: ${fmt(new Date(backup.lastOkAt!), 'EEEE, d. MMMM, HH:mm')} Uhr`}</b>
               <span className="hint">
-                Ordner: <code>{backup.dir}</code> · Zurückspielen: <code>npm run restore -- &lt;datei&gt;</code> · Üben:{' '}
-                <code>npm run restore -- --probe &lt;datei&gt;</code>
+                Ordner: <code>{backup.dir}</code> · Zurückspielen: <code>node server/restore-cli.ts &lt;datei&gt;</code> · Üben:{' '}
+                <code>node server/restore-cli.ts --probe &lt;datei&gt;</code>
               </span>
             </div>
           </div>

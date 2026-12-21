@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Update ohne npm als root (21.12.):** Auf dem Server starten Update und Dienst jetzt direkt (`bash scripts/update.sh`, `bash scripts/service.sh`) statt über `npm run …`. npm bevorzugt Programme aus den installierten Paketen – ein manipuliertes Paket hätte so beim Update alle Rechte bekommen können. Wer den Kurzbefehl `kompass-update` nutzt, stellt ihn einmal um (`docs/SETUP-Linux.md`).
 - **Vorfreude: Jahr wieder gerade (21.12.):** Monate mit einem Geburtstag waren seit der neuen Startseite auseinandergezogen (Geburtstags-Punkt und Startseiten-Tafel hießen im Stil gleich). Der Punkt hat jetzt einen eigenen Namen.
 - **Nächtliches Update (21.12.):** Mit `AUTO_UPDATE=1` in `.env` aktualisiert sich Kompass auf dem Linux-Server jede Nacht um 4 Uhr selbst (wie `kompass-update`, mit Rücknahme). Scheitert ein Update, wird es zurückgenommen oder läuft der Zeitplan drei Tage nicht, zeigt das Zahnrad dem Admin einen Hinweis. Einschalten: `docs/SETUP-Linux.md`, „Aktualisieren“.
 - **Startseite: Aufgaben wie in den Spalten (20.12.):** „Heute zu tun“, „Aufgaben offen“ und der Stand je Person zeigen Routinen nur in ihrem Zeitfenster – vorher stand die Abendroutine schon morgens da und ließ sich vorzeitig abhaken. Aufgaben „für alle“ erscheinen nur, wenn die Spalte „Alle“ an ist. Nach dem Abhaken rückt die nächste Aufgabe nach; ein schneller zweiter Tipp hakt sie nicht mehr versehentlich mit ab.

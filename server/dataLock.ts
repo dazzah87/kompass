@@ -53,7 +53,7 @@ export function lockDataDir(dir: string, pid = process.pid): () => void {
       if (other === pid) return () => {}; // eigene Sperre (z. B. zweiter Aufruf)
       if (alive(other)) {
         throw new Error(
-          `Kompass läuft schon auf diesen Daten (Prozess ${other}, ${file}). Zwei Dienste würden sich db.json gegenseitig überschreiben – erst den anderen beenden (npm run service:stop). Ist sicher keiner mehr aktiv: rm ${file}`,
+          `Kompass läuft schon auf diesen Daten (Prozess ${other}, ${file}). Zwei Dienste würden sich db.json gegenseitig überschreiben – erst den anderen beenden (bash scripts/service.sh stop). Ist sicher keiner mehr aktiv: rm ${file}`,
           { cause: e },
         );
       }

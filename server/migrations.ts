@@ -283,7 +283,7 @@ export function assertNotNewer(raw: unknown) {
   const v = (raw as { version?: unknown } | null)?.version;
   if (typeof v === 'number' && v > DB_VERSION) {
     throw new Error(
-      `db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: npm run update`,
+      `db.json stammt aus einer neueren Kompass-Version (Datenstand ${v}, diese Version kennt ${DB_VERSION}). Bitte Kompass aktualisieren: bash scripts/update.sh`,
     );
   }
 }

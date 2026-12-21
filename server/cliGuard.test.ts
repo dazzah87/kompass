@@ -97,7 +97,7 @@ it('Zurückspielen in den Ordner des Dienstes (DATA_DIR beim Aufruf = DATA_DIR a
   const r = await run('restore-cli.ts', [await backup()], { DATA_DIR: live }, `${PW}\n`, home);
   expect(r.code).toBe(0);
   expect(r.out).not.toContain('rm -rf');
-  expect(r.out).toContain('npm run service:start');
+  expect(r.out).toContain('bash scripts/service.sh start');
   // Gegenprobe: anderer Ordner neben demselben Dienst ⇒ Übung mit Aufräum-Hinweis für genau diesen Ordner
   const drill = join(tmp(), 'uebung');
   const d = await run('restore-cli.ts', [await backup()], { DATA_DIR: drill }, `${PW}\n`, home);

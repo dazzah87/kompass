@@ -14,8 +14,7 @@
   border: 1px solid var(--edge);
   border-radius: var(--radius-lg);
 }
-.bd-side,
-.bd-people {
+.bd-side {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -44,7 +43,6 @@
   color: var(--side-active);
 }
 .bd-clock .bd-caps,
-.bd-clock .bd-sum,
 .bd-clock .bd-time span,
 .bd-clock .bd-wx small,
 .bd-clock .bd-days span,
@@ -72,12 +70,6 @@
   color: var(--muted);
   font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
-}
-.bd-sum {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
 }
 .bd-wx {
   display: flex;
@@ -140,19 +132,19 @@
   color: var(--side-text);
 }
 
-/* Aufgaben von heute */
-.bd-tasks {
-  flex: 1;
+/* Karte „Familie“ (rechts): Personen mit ihren Aufgaben von heute; scrollt nie */
+.bd-family {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   padding: var(--space-sm) var(--space-xl) var(--space-sm);
 }
 .bd-head {
   min-height: 44px;
   text-align: left;
 }
-/* füllt die Karte; BoardTasks misst, wie viele Zeilen ganz hineinpassen */
+/* füllt die Karte; BoardPeople misst, wie viele Zeilen ganz hineinpassen */
 .bd-list {
   flex: 1 1 0;
   min-height: 0;
@@ -196,21 +188,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bd-list .done .bd-check i {
-  background: var(--cr);
-}
-.bd-list .done .bd-check span {
-  color: var(--muted);
-  font-weight: var(--fw-medium);
-  text-decoration: line-through;
-}
-.bd-list .done .avatar {
-  opacity: 0.55;
-}
-/* Rest der Aufgaben als leise Zeile; die Karte scrollt nie */
-.bd-tasks {
-  overflow: hidden;
-}
+/* Rest der Aufgaben als leise Zeile */
 .bd-rest {
   flex: none;
   min-height: 44px;

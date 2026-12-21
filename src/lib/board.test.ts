@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { boardPlan, fitRows, greeting, isPast, nextFor, nextUp, progressOf, taskPlan, todayChores } from './board';
+import { boardPlan, familyPlan, greeting, isPast, nextFor, nextUp, todayChores } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -108,18 +108,6 @@ describe('todayChores', () => {
   });
 });
 
-describe('progressOf', () => {
-  it('zählt nur die eigenen Aufgaben; ohne Aufgaben Anteil 0', () => {
-    const list = [
-      { memberId: 'm-1', done: true },
-      { memberId: 'm-1', done: false },
-      { memberId: null, done: true },
-    ];
-    expect(progressOf(list, 'm-1')).toEqual({ done: 1, total: 2, part: 0.5 });
-    expect(progressOf(list, 'm-2')).toEqual({ done: 0, total: 0, part: 0 });
-  });
-});
-
 describe('nextFor', () => {
   it('der früheste eigene Termin heute, der noch nicht vorbei ist', () => {
     const events = [
@@ -134,20 +122,21 @@ describe('nextFor', () => {
   });
 });
 
-describe('taskPlan', () => {
-  it('nur Offenes, höchstens so viele wie passen; Rest und Erledigtes als Zahlen', () => {
-    const list = [false, false, false, true, true].map((done, i) => ({ id: i, done }));
-    expect(taskPlan(list, 2)).toEqual({ rows: [list[0], list[1]], more: 1, done: 2 });
-    expect(taskPlan(list)).toMatchObject({ more: 0, done: 2 });
-    expect(taskPlan([...list, ...list])).toMatchObject({ more: 2, done: 4 }); // anfangs höchstens vier
+describe('familyPlan', () => {
+  const t = (memberId: string | null, done = false) => ({ memberId, done });
+  const list = [t('a'), t('a'), t('a'), t('b'), t('b', true), t(null), t('c', true)];
+  it('verteilt die Zeilen reihum: erst jede Person eine, dann die zweite', () => {
+    const p = familyPlan(['a', 'b', 'c', null], list, 4);
+    expect(p.groups.map((g) => g.rows.length)).toEqual([2, 1, 0, 1]);
+    expect(p).toMatchObject({ more: 1, done: 2 });
+    expect(p.groups[1]).toMatchObject({ done: 1, total: 2 });
   });
-});
-
-describe('fitRows', () => {
-  it('nur ganze Zeilen, die in die Höhe passen – mindestens eine, höchstens max', () => {
-    expect(fitRows(200, 44, 4)).toBe(4);
-    expect(fitRows(130, 44, 4)).toBe(2); // 2,95 Zeilen ⇒ 2, die dritte würde abgeschnitten
-    expect(fitRows(20, 44, 4)).toBe(1);
-    expect(fitRows(0, 44, 4)).toBe(4); // noch nicht gemessen
+  it('wenig Platz: die ersten Personen zuerst; nie mehr als max', () => {
+    expect(familyPlan(['a', 'b', null], list, 2).groups.map((g) => g.rows.length)).toEqual([1, 1, 0]);
+    expect(familyPlan(['a', 'b', null], list, 0).more).toBe(5);
+    expect(familyPlan(['a', 'b', null], list, 99, 3).groups.map((g) => g.rows.length)).toEqual([1, 1, 1]);
+  });
+  it('alles passt: kein Rest', () => {
+    expect(familyPlan(['a', 'b', null], list, 10)).toMatchObject({ more: 0 });
   });
 });

@@ -1,6 +1,5 @@
-// Startseite als „Tafel“ (iPad mit Kalender): links Uhr mit Wetter und die Aufgaben von heute, in der Mitte die
-// nächsten Tage, rechts je Person eine Karte mit ihrem Stand,
-// darunter die übrigen Bereiche als je eine Zeile. Die Daten werden hier einmal geholt und verteilt.
+// Startseite als „Tafel“ (iPad mit Kalender): links Uhr mit Wetter und darunter die übrigen Bereiche als je eine Zeile,
+// in der Mitte die nächsten Tage, rechts die Familie – je Person der nächste Termin und ihre Aufgaben von heute. Die Daten werden hier einmal geholt und verteilt.
 import type { ReactNode } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { freeByEvents } from '../../../shared/kidday';
@@ -13,7 +12,7 @@ import { dayKey } from '../../lib/date';
 import { BoardAgenda } from './BoardAgenda';
 import { BoardClock } from './BoardClock';
 import { BoardPeople } from './BoardPeople';
-import { BoardTasks } from './BoardTasks';
+import { ShortTiles } from './Tile';
 import '../../styles/start-board.css';
 import '../../styles/start-board-days.css';
 
@@ -38,13 +37,13 @@ export function BoardView({ children }: { children: ReactNode }) {
   return (
     <div className="bd">
       <div className="bd-side">
-        <BoardClock events={events} chores={chores} now={now} />
-        {settings.features.chores && <BoardTasks chores={chores} loading={todos.data === undefined} />}
+        <BoardClock now={now} />
+        <section className="bd-card bd-areas" aria-label="Bereiche">
+          <ShortTiles.Provider value={true}>{children}</ShortTiles.Provider>
+        </section>
       </div>
       <BoardAgenda events={events} now={now} q={q} />
-      <BoardPeople events={all} chores={chores} now={now}>
-        {children}
-      </BoardPeople>
+      <BoardPeople events={all} chores={chores} now={now} loading={todos.data === undefined} />
     </div>
   );
 }

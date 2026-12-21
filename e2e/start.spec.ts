@@ -15,7 +15,7 @@ test(
     await adminApi('/settings', { features: { home: false, contacts: true, vacation: false } }, 'PUT');
     await page.setViewportSize(IPAD);
     await page.goto('/#/start');
-    for (const part of ['.bd-clock', '.bd-tasks', '.bd-agenda', '.bd-family']) await expect(page.locator(part)).toBeVisible();
+    for (const part of ['.bd-clock', '.bd-agenda', '.bd-family']) await expect(page.locator(part)).toBeVisible();
     // Uhrzeit nur einmal: groß in der Startkarte; oben steht das Datum als Überschrift, das kleine Wetter fehlt dort
     await expect(page.locator('.bd-time')).toHaveCount(1);
     await expect(page.locator('.hdr .clock')).toHaveCount(0);
@@ -28,7 +28,7 @@ test(
     // keine Spalte scrollt
     const overflow = () =>
       page
-        .locator('.bd-agenda, .bd-tasks, .bd-list, .bd-people')
+        .locator('.bd-side, .bd-agenda, .bd-family, .bd-list')
         .evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.className));
     expect(await overflow()).toEqual([]);
     // auch am Wand-iPad (1024 × 768, abzüglich Statusleiste) nicht – und keine Aufgabe ragt halb in die Zeile „und … weitere“
@@ -131,11 +131,11 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
 test('iPad: Aufgabe direkt abhaken; Person springt zu ihrer Spalte', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  // höchstens vier offene Aufgaben stehen da; die erste abhaken
+  // Aufgaben stehen unter ihrer Person (Kopfzeile nur mit Bild, der Name steht in der Beschriftung); die erste abhaken
   const first = page.locator('.bd-check').first();
   const title = (await first.locator('span').textContent())!;
-  const who = (await first.locator('xpath=..').locator('.avatar').getAttribute('title'))!;
-  const person = page.locator(`.bd-person[aria-label^="${who}:"]`); // Personen nur als Bild, der Name steht in der Beschriftung
+  const person = page.locator('.bd-head-row:has(+ .bd-task) .bd-person').first();
+  await expect(person).toHaveAttribute('aria-label', /^\S+ \d: \d von \d Aufgaben erledigt$/);
   const before = (await person.getAttribute('aria-label'))!;
   await first.click();
   await expect(page.locator('.bd-list li', { hasText: title })).toHaveCount(0); // Erledigtes steht nur noch als Zahl da
@@ -143,7 +143,7 @@ test('iPad: Aufgabe direkt abhaken; Person springt zu ihrer Spalte', async ({ pa
   await expect(person).not.toHaveAttribute('aria-label', before);
   await person.click();
   await expect(page).toHaveURL(/#\/chores$/);
-  await expect(page.locator('[data-focus="who-m-3"]')).toHaveClass(/focus-flash/);
+  await expect(page.locator('[data-focus^="who-"].focus-flash')).toHaveCount(1);
 });
 
 test('iPhone: Zeilen springen direkt – To-Do zur Liste, Person zu ihrer Spalte', async ({ page }) => {
@@ -193,7 +193,10 @@ test('Leerlauf: mit „Zurück zu Startseite“ landet das Gerät nach der Warte
 
 test('Rechner antwortet mit Fehler ⇒ Startseite zeigt „Nicht aktuell · Stand …“ statt still den alten Stand', async ({ page }) => {
   await page.setViewportSize(IPAD);
+  // erst weiter, wenn der Live-Abgleich verbunden ist – sonst verpasst die Seite die Änderung unten (wackelte vorher)
+  const live = page.waitForResponse((r) => r.url().endsWith('/api/stream'));
   await page.goto('/#/start');
+  await live;
   const today = page.locator('.bd-agenda');
   await expect(today.locator('.bd-ev').first()).toBeVisible();
   await expect(page.locator('.st-stale')).toHaveCount(0);

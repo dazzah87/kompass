@@ -66,13 +66,6 @@ export function todayChores<T extends Chore>(
     .sort((a, b) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt));
 }
 
-/** Stand einer Person: erledigt von wie vielen heute (0 bis 1 als Anteil; ohne Aufgaben 0) */
-export function progressOf(list: Pick<Todo, 'memberId' | 'done'>[], memberId: string) {
-  const mine = list.filter((t) => t.memberId === memberId);
-  const done = mine.filter((t) => t.done).length;
-  return { done, total: mine.length, part: mine.length ? done / mine.length : 0 };
-}
-
 /** Nächster Termin der Person heute, der noch nicht vorbei ist (mit Uhrzeit) */
 export function nextFor(events: CalendarEvent[], memberId: string, now: Date): CalendarEvent | undefined {
   const end = addDays(startOfDay(now), 1).getTime();
@@ -81,13 +74,23 @@ export function nextFor(events: CalendarEvent[], memberId: string, now: Date): C
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
 }
 
-/** Wie viele Zeilen der Höhe `row` ganz in `avail` Pixel passen – höchstens `max`, mindestens eine
- *  (noch nicht gemessen ⇒ `max`) */
-export const fitRows = (avail: number, row: number, max: number) =>
-  avail > 0 && row > 0 ? Math.max(1, Math.min(max, Math.floor(avail / row))) : max;
-
-/** Liste „Heute zu tun“ ohne Scrollen: nur Offenes, höchstens `max` Zeilen – der Rest als Zahlen darunter */
-export function taskPlan<T extends Pick<Todo, 'done'>>(chores: T[], max = 4) {
-  const open = chores.filter((t) => !t.done);
-  return { rows: open.slice(0, max), more: Math.max(0, open.length - max), done: chores.length - open.length };
+/** Karte „Familie“ ohne Scrollen: je Person (Reihenfolge `ids`, `null` = Spalte „Alle“) ihre offenen Aufgaben von heute.
+ *  `slots` Aufgaben-Zeilen passen hin (höchstens `max`); sie werden reihum verteilt, damit jede Person mit Offenem
+ *  mindestens eine Zeile bekommt, bevor eine zweite zwei hat. Der Rest steht als Zahl darunter. */
+export function familyPlan<T extends Pick<Todo, 'done' | 'memberId'>>(ids: (string | null)[], chores: T[], slots: number, max = 6) {
+  const groups = ids.map((id) => {
+    const mine = chores.filter((t) => t.memberId === id);
+    const open = mine.filter((t) => !t.done);
+    return { id, open, rows: [] as T[], done: mine.length - open.length, total: mine.length };
+  });
+  let free = Math.max(0, Math.min(max, slots));
+  for (let round = 0; free > 0; round++) {
+    const takers = groups.filter((g) => g.open.length > round);
+    if (!takers.length) break;
+    for (const g of takers.slice(0, free)) g.rows.push(g.open[round]!);
+    free -= Math.min(free, takers.length);
+  }
+  const shown = groups.reduce((n, g) => n + g.rows.length, 0);
+  const open = groups.reduce((n, g) => n + g.open.length, 0);
+  return { groups, more: open - shown, done: groups.reduce((n, g) => n + g.done, 0) };
 }

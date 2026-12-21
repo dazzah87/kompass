@@ -30,6 +30,8 @@ export function parseOpenHolidays(json: unknown, kind: HolidayItem['kind'], regi
 }
 
 export async function fetchJson(path: string, params: Record<string, string>): Promise<unknown> {
+  // Oberflächen-Tests laufen ohne echte Ferien: sonst hinge das Ergebnis vom Kalender ab (z. B. Weihnachtsferien in GitHub Actions)
+  if (process.env.KOMPASS_E2E === '1') throw new Error('OpenHolidays: in Oberflächen-Tests abgeschaltet');
   let u = new URL(`${API}/${path}?${new URLSearchParams({ countryIsoCode: 'DE', languageIsoCode: 'DE', ...params })}`);
   for (let hop = 0; hop < 2; hop++) {
     const r = await request(u, { headers: { Accept: 'application/json' } });

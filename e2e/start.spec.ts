@@ -2,6 +2,9 @@
 // eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen dort unter einer Uhrzeit.
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } from './helpers.ts';
 
+/** Wand-iPad: 1024 × 768 im Querformat, oben 20 px Statusleiste */
+const WALL = { width: 1024, height: 748 };
+
 freshData();
 test.use({ storageState: auth('admin') });
 
@@ -23,10 +26,17 @@ test(
     await expect(areas).toHaveText(['Schule', 'Listen']);
     await expect(page.locator('.bd-areas .st-contacts')).toBeHidden();
     // keine Spalte scrollt
-    const overflow = await page
-      .locator('.bd-agenda, .bd-tasks, .bd-people')
-      .evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.className));
-    expect(overflow).toEqual([]);
+    const overflow = () =>
+      page
+        .locator('.bd-agenda, .bd-tasks, .bd-list, .bd-people')
+        .evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.className));
+    expect(await overflow()).toEqual([]);
+    // auch am Wand-iPad (1024 × 768, abzüglich Statusleiste) nicht – und keine Aufgabe ragt halb in die Zeile „und … weitere“
+    await page.setViewportSize(WALL);
+    await expect(page.locator('.bd-list li').first()).toBeVisible();
+    await expect.poll(overflow).toEqual([]);
+    expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    await page.setViewportSize(IPAD);
     await page.locator('.bd-areas .st-head', { hasText: 'Listen' }).click();
     await expect(page).toHaveURL(/#\/lists$/);
   },
@@ -121,11 +131,11 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
 test('iPad: Aufgabe direkt abhaken; Person springt zu ihrer Spalte', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  // höchstens fünf offene Aufgaben stehen da; die erste abhaken
+  // höchstens vier offene Aufgaben stehen da; die erste abhaken
   const first = page.locator('.bd-check').first();
   const title = (await first.locator('span').textContent())!;
   const who = (await first.locator('xpath=..').locator('.avatar').getAttribute('title'))!;
-  const person = page.locator('.bd-person', { hasText: who });
+  const person = page.locator(`.bd-person[aria-label^="${who}:"]`); // Personen nur als Bild, der Name steht in der Beschriftung
   const before = (await person.getAttribute('aria-label'))!;
   await first.click();
   await expect(page.locator('.bd-list li', { hasText: title })).toHaveCount(0); // Erledigtes steht nur noch als Zahl da

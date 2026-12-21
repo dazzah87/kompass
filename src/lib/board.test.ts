@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { boardPlan, greeting, isPast, nextFor, nextUp, progressOf, taskPlan, todayChores } from './board';
+import { boardPlan, fitRows, greeting, isPast, nextFor, nextUp, progressOf, taskPlan, todayChores } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -139,5 +139,15 @@ describe('taskPlan', () => {
     const list = [false, false, false, true, true].map((done, i) => ({ id: i, done }));
     expect(taskPlan(list, 2)).toEqual({ rows: [list[0], list[1]], more: 1, done: 2 });
     expect(taskPlan(list)).toMatchObject({ more: 0, done: 2 });
+    expect(taskPlan([...list, ...list])).toMatchObject({ more: 2, done: 4 }); // anfangs höchstens vier
+  });
+});
+
+describe('fitRows', () => {
+  it('nur ganze Zeilen, die in die Höhe passen – mindestens eine, höchstens max', () => {
+    expect(fitRows(200, 44, 4)).toBe(4);
+    expect(fitRows(130, 44, 4)).toBe(2); // 2,95 Zeilen ⇒ 2, die dritte würde abgeschnitten
+    expect(fitRows(20, 44, 4)).toBe(1);
+    expect(fitRows(0, 44, 4)).toBe(4); // noch nicht gemessen
   });
 });

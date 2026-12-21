@@ -1,5 +1,5 @@
-// Rechts: eine Karte „Familie“ mit je einer Zeile pro Person – Bild, Name, Balken der heutigen Aufgaben in ihrer Farbe mit „2 von 5 Aufgaben erledigt“, darunter ihr
-// nächster Termin heute. Antippen springt zur Spalte der Person bei den Aufgaben.
+// Rechts: eine Karte „Familie“ mit je einer Zeile pro Person – Bild (ohne Namen: das Bild sagt, wer es ist), Balken der heutigen
+// Aufgaben in ihrer Farbe mit „2 von 5“, darunter ihr nächster Termin heute. Antippen springt zur Spalte der Person bei den Aufgaben.
 // Darunter eine zweite Karte mit den übrigen Bereichen als Zeilen.
 import type { ReactNode } from 'react';
 import { Star } from 'lucide-react';
@@ -16,7 +16,7 @@ export function BoardPeople(props: { events: CalendarEvent[]; chores: Todo[]; no
   const { members, go, settings } = useApp();
   const tasks = settings.features.chores;
   return (
-    <div className="bd-people scroll">
+    <div className="bd-people">
       <section className="bd-card bd-family" aria-label="Familie">
         <h2 className="bd-caps">Familie</h2>
         {members.map((m) => {
@@ -25,23 +25,20 @@ export function BoardPeople(props: { events: CalendarEvent[]; chores: Todo[]; no
           const all = p.total > 0 && p.done === p.total;
           const inner = (
             <>
-              <span className="avatar" style={cssVars({ '--s': '48px' })}>
+              <span className="avatar" style={cssVars({ '--s': '40px' })} title={m.name}>
                 <Face member={m} />
               </span>
               <span className="bd-who">
-                <b>
-                  {m.name}
-                  {all && <Star size={20} className="bd-star" aria-label="alles erledigt" />}
-                </b>
                 {tasks && p.total > 0 && (
-                  <span className="bd-bar" style={cssVars({ '--p': p.part })}>
-                    <i />
+                  <span className="bd-prog">
+                    <span className="bd-bar" style={cssVars({ '--p': p.part })}>
+                      <i />
+                    </span>
+                    <small>
+                      {p.done} von {p.total}
+                    </small>
+                    {all && <Star size={16} className="bd-star" aria-label="alles erledigt" />}
                   </span>
-                )}
-                {tasks && p.total > 0 && (
-                  <small>
-                    {p.done} von {p.total} Aufgaben erledigt
-                  </small>
                 )}
                 <small>{next ? `${fmt(new Date(next.start), 'HH:mm')} ${next.title}` : 'Heute kein Termin mehr'}</small>
               </span>

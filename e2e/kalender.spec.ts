@@ -215,7 +215,10 @@ test.describe('Kalender', () => {
 
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
+    // erst weiter, wenn der Live-Abgleich verbunden ist – sonst verpasst die Seite die Termine unten
+    const live = page.waitForResponse((r) => r.url().endsWith('/api/stream'));
     await page.goto('/#/calendar');
+    await live;
     const day = new Date();
     day.setHours(0, 0, 0, 0);
     const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

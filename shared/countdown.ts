@@ -33,7 +33,7 @@ export function countdowns(events: Ev[], memberId: string | null, today: string,
     const day = firstDay(e);
     const sleeps = nights(today, day);
     if (sleeps < 0 || sleeps > horizon) continue;
-    if (isVacation(e) && mine(e)) out.push({ title: e.title, icon: '🏖️', day, sleeps });
+    if (isVacation(e) && mine(e)) out.push({ title: e.title, icon: '🧳', day, sleeps });
     else if (e.origin === 'birthday')
       out.push({
         title: memberId !== null && e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title),

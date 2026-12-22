@@ -81,13 +81,15 @@ export function VacationView() {
   return (
     <div className="vacation">
       <div className="vac-head">
-        <button className="btn ghost sm press" onClick={() => setShift(shift - 1)} aria-label="Einen Monat zurück">
-          <ChevronLeft size={20} />
-        </button>
-        <h2>{title}</h2>
-        <button className="btn ghost sm press" onClick={() => setShift(shift + 1)} aria-label="Einen Monat weiter">
-          <ChevronRight size={20} />
-        </button>
+        <div className="period">
+          <button className="ctl press" onClick={() => setShift(shift - 1)} aria-label="Einen Monat zurück">
+            <ChevronLeft size={20} />
+          </button>
+          <h2>{title}</h2>
+          <button className="ctl press" onClick={() => setShift(shift + 1)} aria-label="Einen Monat weiter">
+            <ChevronRight size={20} />
+          </button>
+        </div>
         {shift !== 0 && (
           <button className="btn ghost sm" onClick={() => setShift(0)}>
             Ab heute
@@ -109,7 +111,7 @@ export function VacationView() {
         )}
       </div>
       {!settings.holidays.school && (
-        <div className="note row">
+        <div className="note row u-m-0">
           <span className="grow">Schulferien sind aus – sie lassen sich in den Einstellungen unter „Kalender“ einschalten.</span>
           {canManage && (
             <button className="btn ghost sm" onClick={() => go('settings')}>
@@ -158,6 +160,7 @@ export function VacationView() {
           feed={feed}
           cares={cares}
           basis={basis}
+          school={settings.holidays.school}
           days={plan.days}
           members={members}
           parents={parents}

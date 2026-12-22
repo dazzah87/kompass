@@ -21,8 +21,8 @@
 .vac-head .btn.sm {
   min-height: 44px;
 }
-.vacation .note {
-  margin: 0;
+.vac-head .period {
+  flex: none;
 }
 
 .year-grid {

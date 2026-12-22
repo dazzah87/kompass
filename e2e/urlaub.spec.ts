@@ -1,4 +1,5 @@
 // Urlaubsansicht: einschalten, Jahr mit Urlauben/Ferien/Feiertagen, Brückentage, Tipp als Urlaub eintragen.
+import type { Locator } from '@playwright/test';
 import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
 
 freshData();
@@ -182,7 +183,30 @@ test.describe('Urlaubsansicht', () => {
   test('Pfeile springen einen Monat; Planen: Ferien je Monat, rechts Überblick und Brückentage', async ({ page }) => {
     await prepare();
     await page.setViewportSize(IPAD);
+    // Pfeile wie im Kalender (gleiche Größe, Rand und Schatten)
+    const look = (label: string) =>
+      page.getByLabel(label, { exact: true }).evaluate((e) => {
+        const s = getComputedStyle(e);
+        return [s.width, s.height, s.borderTopWidth, s.boxShadow, s.backgroundColor, s.color];
+      });
+    await page.goto('/#/calendar');
+    const arrow = await look('Weiter');
     await page.goto('/#/vacation');
+    expect(await look('Einen Monat weiter')).toEqual(arrow);
+    // iPhone: der Zeitraum steht in einer Zeile zwischen den Pfeilen, die Seitenwahl liegt nicht darüber
+    await page.setViewportSize(IPHONE);
+    const at = async (l: Locator) => (await l.boundingBox())!;
+    const [prev, title, next, tabs] = [
+      await at(page.getByLabel('Einen Monat zurück')),
+      await at(page.locator('.vac-head h2')),
+      await at(page.getByLabel('Einen Monat weiter')),
+      await at(page.locator('.vac-head .seg')),
+    ];
+    expect(title.x).toBeGreaterThanOrEqual(prev.x + prev.width);
+    expect(next.x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(title.height).toBeLessThan(prev.height);
+    expect(tabs.y).toBeGreaterThanOrEqual(next.y + next.height);
+    await page.setViewportSize(IPAD);
     const first = page.locator('.ym h3').first();
     const before = await first.innerText();
     const second = await page.locator('.ym h3').nth(1).innerText();

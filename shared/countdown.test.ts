@@ -33,7 +33,7 @@ describe('Countdown für Vorfreude', () => {
     expect(countdowns(events, 'kind', '2026-12-05')).toEqual([
       { title: 'Nutzer 2 wird 9', icon: '🎂', day: '2026-12-06', sleeps: 1 },
       { title: 'Mein Geburtstag', icon: '🎂', day: '2026-12-12', sleeps: 7 },
-      { title: 'Urlaub Ostsee', icon: '🏖️', day: '2026-12-20', sleeps: 15 },
+      { title: 'Urlaub Ostsee', icon: '🧳', day: '2026-12-20', sleeps: 15 },
     ]);
     expect(countdowns(events, 'kind', '2026-12-05', 5).map((c) => c.title)).toContain('Weihnachtsferien');
     expect(countdowns(events, 'kind', '2026-12-05', 9, 10).map((c) => c.title)).toEqual(['Nutzer 2 wird 9', 'Mein Geburtstag']); // Horizont
@@ -61,7 +61,7 @@ describe('Countdown für Vorfreude', () => {
     expect([0, 1, 2, 4].map(sleepsLabel)).toEqual(['heute!', 'morgen!', 'übermorgen!', 'noch 4-mal schlafen']);
     expect(
       countdownText([
-        { title: 'Urlaub Ostsee', icon: '🏖️', day: '', sleeps: 3 },
+        { title: 'Urlaub Ostsee', icon: '🧳', day: '', sleeps: 3 },
         { title: 'Mein Geburtstag', icon: '🎂', day: '', sleeps: 1 },
         { title: 'Oma kommt', icon: '🎉', day: '', sleeps: 2 },
       ]),
@@ -90,6 +90,6 @@ describe('Countdown für Vorfreude', () => {
       local: { vacation: true } as never,
       calendarName: '',
     };
-    expect(countdowns([flight], 'k', '2027-07-07')).toEqual([{ title: 'Flug', icon: '🏖️', day: '2027-07-10', sleeps: 3 }]);
+    expect(countdowns([flight], 'k', '2027-07-07')).toEqual([{ title: 'Flug', icon: '🧳', day: '2027-07-10', sleeps: 3 }]);
   });
 });

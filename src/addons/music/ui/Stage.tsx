@@ -53,7 +53,7 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
     : p.connecting
       ? p.connecting
       : !loaded
-        ? 'Unter Radio oder Plex etwas antippen'
+        ? 'Tippe an, was du hören möchtest'
         : p.playing
           ? 'Läuft'
           : 'Pausiert';

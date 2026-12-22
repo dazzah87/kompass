@@ -9,6 +9,7 @@ import { Shelf } from './Shelf';
 import { Stage } from './Stage';
 import { usePlayer } from './usePlayer';
 import '../../../styles/home.css';
+import '../../../styles/home-radio.css';
 
 export function HomeView() {
   const { compact } = useApp();

@@ -1,0 +1,35 @@
+/* Musik ohne Plex (iPad): die Sender füllen das Regal groß und mit Namen, statt klein in der Ecke zu stehen.
+   Mit „Kurz gemeldet“ darunter bleiben sie klein, sonst fehlt den Meldungen der Platz (home.css). */
+.home-station-name {
+  display: none;
+}
+.home:not(.compact):not(.has-news) .shelf.only-radio .home-stations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: space-evenly;
+  justify-items: center;
+  min-height: 100%;
+}
+/* Knopf = rundes Logo (Fokus-Ring rundherum), der Name hängt darunter und lässt sich mit antippen; niedriges Fenster: kleiner */
+.home:not(.compact):not(.has-news) .shelf.only-radio .home-station {
+  --d: min(176px, 25vh);
+  position: relative;
+  width: calc(var(--d) + 2 * var(--space-xs));
+  height: calc(var(--d) + 2 * var(--space-xs));
+  margin-bottom: var(--space-3xl);
+}
+.home:not(.compact):not(.has-news) .shelf.only-radio .home-cover.round {
+  width: var(--d);
+  height: var(--d);
+  font-size: var(--fs-xl);
+}
+.home:not(.compact):not(.has-news) .shelf.only-radio .home-station-name {
+  display: block;
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}

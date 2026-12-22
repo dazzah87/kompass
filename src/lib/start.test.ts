@@ -126,7 +126,7 @@ describe('Startseite: Schultag', () => {
 
 describe('Startseite: Urlaub', () => {
   it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
-    expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
+    expect(awayOnly([{ icon: '🎂' }, { icon: '🧳' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🧳', '❄️']));
 });
 
 describe('Startseite: „und … weitere“', () => {

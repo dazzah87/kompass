@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Musik ohne Plex (23.12.):** Am iPad füllen die Sender die rechte Seite groß und mit Namen, statt klein über leerer Fläche zu stehen. Der Hinweis links nennt keine Reiter mehr, die es ohne Plex nicht gibt.
+- **Vorfreude (23.12.):** Die Pfeile zum Blättern sehen aus wie im Kalender. Sind Schulferien ausgeschaltet, steht das unter „Planen“ auch so da. Urlaube haben in „Mein Tag“ einen Koffer statt eines Sonnenschirms, das passt auch zum Skiurlaub.
 - **Startseite: der Termin von jetzt groß (22.12.):** Der laufende oder nächste Termin steht unter „Heute“ doppelt so groß und voll in der Farbe der Person. So ist er am Wand-iPad auch aus zwei Metern zu lesen.
 - **Stundenplan: heute in der Farbe des Kindes (22.12.):** Statt bunter Kacheln je Fach (die aussahen wie die Farben der Personen) sind alle Tage ruhig grau, nur heute ist in der Farbe des Kindes getönt. Die laufende Stunde ist kräftig hervorgehoben.
 - **Gemeinsame Termine erkennbar (22.12.):** Ein Termin für mehrere Personen sah bisher aus wie der Termin der ersten. Jetzt ist er neutral getönt, und die Farbleiste links zeigt die Farben aller Beteiligten (Kalender, Startseite).

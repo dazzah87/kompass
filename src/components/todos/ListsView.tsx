@@ -17,7 +17,7 @@ export function ListsView() {
   const clear = useMutation({ mutationFn: api.clearDone, onSettled: () => qc.invalidateQueries({ queryKey: ['todos'] }) });
   const panels: { list: TodoList; title: string; placeholder: string }[] = [
     { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …' },
-    { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt? …' },
+    { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt?' },
   ].filter((p) => p.list !== 'shopping' || settings.features.shopping) as { list: TodoList; title: string; placeholder: string }[];
   if (stacked) panels.reverse();
   return (

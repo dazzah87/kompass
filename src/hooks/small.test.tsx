@@ -10,7 +10,7 @@ import { useHashView, viewFromHash } from './route';
 import { useRoutineClock } from './routines';
 import { useTapGuard } from './taps';
 import { useApplyTheme } from './theme';
-import { useMedia, useNow } from './time';
+import { useMedia, useNow, useWindowHeight } from './time';
 
 afterEach(() => {
   cleanup();
@@ -63,6 +63,17 @@ describe('Uhr und Bildschirm', () => {
     expect(result.current).toBe(true);
     unmount();
     expect(mq.removeEventListener).toHaveBeenCalled();
+  });
+  it('useWindowHeight folgt dem Drehen und räumt auf', () => {
+    vi.stubGlobal('innerHeight', 748);
+    const { result, unmount } = renderHook(() => useWindowHeight());
+    expect(result.current).toBe(748);
+    vi.stubGlobal('innerHeight', 1024);
+    act(() => void window.dispatchEvent(new Event('resize')));
+    expect(result.current).toBe(1024);
+    const off = vi.spyOn(globalThis, 'removeEventListener');
+    unmount();
+    expect(off).toHaveBeenCalledWith('resize', expect.any(Function));
   });
 });
 

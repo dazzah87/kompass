@@ -158,6 +158,9 @@ export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Dat
 export const schoolShort = (row: SchoolRow | undefined, now: Date) =>
   !row ? 'frei' : Date.parse(row.end) <= +now ? 'schon aus' : `bis ${fmt(new Date(row.end), 'HH:mm')}`;
 
+/** „und 1 weiterer“ / „und 3 weitere“ (Termine) */
+export const moreText = (n: number) => `und ${n} ${n === 1 ? 'weiterer' : 'weitere'}`;
+
 /** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.
  *  Mit „dense“ rücken spätere Kacheln in Lücken weiter oben – auch links unter „Heute“, wenn dort Platz ist. */
 export const rowSpan = (height: number, gap: number, unit: number) => Math.max(1, Math.ceil((height + gap) / unit));

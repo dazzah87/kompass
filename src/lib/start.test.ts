@@ -12,6 +12,7 @@ import {
   schoolShort,
   staleText,
   startsIn,
+  moreText,
   timeGroups,
   dayRows,
   nextBusyDay,
@@ -126,6 +127,10 @@ describe('Startseite: Schultag', () => {
 describe('Startseite: Urlaub', () => {
   it('nur Urlaub und Ferien, keine Geburtstage oder Feste', () =>
     expect(awayOnly([{ icon: '🎂' }, { icon: '🏖️' }, { icon: '🎉' }, { icon: '❄️' }]).map((c) => c.icon)).toEqual(['🏖️', '❄️']));
+});
+
+describe('Startseite: „und … weitere“', () => {
+  it('Einzahl und Mehrzahl', () => expect([1, 2].map(moreText)).toEqual(['und 1 weiterer', 'und 2 weitere']));
 });
 
 describe('Startseite: Raster', () => {

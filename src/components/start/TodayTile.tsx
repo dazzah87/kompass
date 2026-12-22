@@ -9,7 +9,7 @@ import { matches, useApp } from '../../ctx';
 import { useEvents, useNow, useTimetables } from '../../hooks';
 import { allDayOn } from '../../lib/allday';
 import { dayKey, eventVars, eventPeople, fmt, memberOf } from '../../lib/date';
-import { schoolRows, startsIn, timeGroups, type SchoolRow } from '../../lib/start';
+import { moreText, schoolRows, startsIn, timeGroups, type SchoolRow } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 import { CALENDAR_ENTRY } from '../nav';
 import { Calm, Tile } from './Tile';
@@ -72,7 +72,7 @@ export function TodayTile({ max = 6 }: { max?: number }) {
           </div>
         </Fragment>
       ))}
-      {more > 0 && <p className="st-more">und {more} weitere heute</p>}
+      {more > 0 && <p className="st-more">{moreText(more)} heute</p>}
       {tt.isError && !tt.data && <p className="st-more">Stundenplan gerade nicht erreichbar</p>}
     </Tile>
   );

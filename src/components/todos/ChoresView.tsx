@@ -37,7 +37,7 @@ export function ChoresView() {
       .map((m) => ({ id: m.id, name: m.name, color: m.color, face: <Face member={m} /> })),
     // Spalte „Alle“ (Aufgaben ohne Person) – abschaltbar unter Einstellungen → Aufgaben
     ...(settings.todos.familyColumn
-      ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={24} /> }]
+      ? [{ id: null, name: 'Alle', color: settings.familyColor || 'var(--muted)', face: <Users size={24} color="var(--on-person)" /> }]
       : []),
   ];
   // „Mein Tag“ eines Kindes zeigt auch Aufgaben „für alle“: Spalte sagt erst „Alles erledigt“, wenn die auch fertig sind

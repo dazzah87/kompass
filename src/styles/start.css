@@ -139,7 +139,6 @@
 .st-time.now {
   color: var(--primary);
 } /* „Jetzt“ hervorgehoben, aber nicht rot wie eine Warnung */
-/* Pfeil zwischen „Jetzt“ (bzw. oben) und dem nächsten Termin: wie lange es noch dauert; ersetzt die Trennlinie */
 /* „in 40 Min“ als Chip auf der Trennlinie vor dem nächsten Termin */
 .st-in {
   display: flex;
@@ -194,9 +193,11 @@
   color: var(--ev-title);
   font-size: var(--fs-lg);
   line-height: var(--lh-snug);
+  display: -webkit-box; /* am iPhone ist neben Uhrzeit und Gesichtern wenig Platz: Titel über höchstens zwei Zeilen */
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .st-ev-meta {
   grid-area: m;
@@ -235,7 +236,6 @@
   }
 }
 
-/* Kompakte Startseite: je Bereich nur der Kopf mit Kurzfassung */
 .st-stale {
   flex: none;
   color: var(--accent);

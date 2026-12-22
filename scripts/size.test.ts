@@ -17,7 +17,7 @@ const GROWN: Record<string, number> = {
   'src/styles/forms.css': 617,
   'src/styles/home.css': 774,
   'src/styles/kidday.css': 690,
-  'src/styles/layout.css': 910,
+  'src/styles/layout.css': 909,
   'src/styles/settings.css': 687,
   'src/styles/start.css': 272,
   'src/styles/theme.css': 338,

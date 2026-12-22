@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); /* 40 / 60 */
+  grid-template-columns: minmax(280px, 5fr) minmax(0, 7fr); /* gut 40 / 60 – links passt so „Urlaub Ostsee in 9 Tagen“ auch am Wand-iPad */
   gap: var(--space-lg);
   padding: var(--space-hair) var(--space-hair) var(--space-lg);
 }
@@ -20,14 +20,6 @@
   gap: var(--space-lg);
   min-height: 0;
 }
-.bd-caps {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-caps);
-  text-transform: uppercase;
-}
 .bd-calm {
   margin: 0;
   color: var(--muted);
@@ -42,7 +34,6 @@
   background: var(--side);
   color: var(--side-active);
 }
-.bd-clock .bd-caps,
 .bd-clock .bd-time span,
 .bd-clock .bd-wx small,
 .bd-clock .bd-days span,

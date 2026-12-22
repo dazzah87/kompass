@@ -107,16 +107,46 @@
   min-height: 44px;
   grid-template-areas: 't f';
 }
-/* Der nächste Termin: größer, mit „in 40 Min“ bzw. „läuft“ in Rot (Rot heißt Jetzt) */
+/* Der laufende oder nächste Termin: groß und voll in Farbe, aus 2 m lesbar; mit „läuft“ bzw. „in 40 Min“ */
 .bd-ev.next {
-  min-height: 64px;
+  --evtext: var(--evrun);
+  --evtitle: 0%; /* Titel auch im Dunkeln in --evrun, nicht in der Personenfarbe */
+  min-height: 104px;
+  align-content: center;
+  row-gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-xl);
+  background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase));
 }
-.bd-ev.next b,
-.roomy .bd-ev b {
-  font-size: var(--fs-lg);
+/* für mehrere oder alle: neutrale Fläche, nachts gedämpft (wie im Kalender) */
+.bd-ev.next.fam {
+  background: color-mix(in srgb, var(--c) var(--evrunfam, var(--evrunmix)), var(--evbase));
 }
 .bd-ev.next time {
+  font-size: var(--fs-xl);
   opacity: 1;
+}
+.bd-ev.next b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+}
+.bd-ev.next .bd-in {
+  font-size: var(--fs-lg);
+}
+/* niedriges Fenster (iPad in Safari mit Leisten): etwas kleiner, sonst wird unten etwas abgeschnitten */
+@media (max-height: 723px) {
+  .bd-ev.next {
+    min-height: 76px;
+  }
+  .bd-ev.next time,
+  .bd-ev.next .bd-in {
+    font-size: var(--fs-md);
+  }
+  .bd-ev.next b {
+    font-size: var(--fs-xl);
+  }
+}
+.roomy .bd-ev:not(.next) b {
+  font-size: var(--fs-lg);
 }
 .bd-in {
   margin-left: var(--space-md);
@@ -128,13 +158,13 @@
   font-weight: var(--fw-bold);
 }
 /* wenig los: Termine größer statt leerer Fläche */
-.roomy .bd-ev {
+.roomy .bd-ev:not(.next) {
   min-height: 64px;
 }
 .roomy .bd-ev.bar {
   min-height: 52px;
 }
-.roomy .bd-ev time {
+.roomy .bd-ev:not(.next) time {
   font-size: var(--fs-md);
 }
 
@@ -160,7 +190,7 @@
 }
 /* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */
 .bd-areas {
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-xl); /* Trennlinien bündig mit Startkarte und Terminen */
 }
 .bd-areas .st-tile {
   min-width: 0;
@@ -177,7 +207,7 @@
   border-top: 1px solid var(--line-2);
 }
 .bd-areas .st-head {
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  padding: var(--space-sm) 0;
 }
 .bd-areas .st-head h2 {
   flex: none;
@@ -191,7 +221,7 @@
   text-align: right;
 }
 .bd-areas .st-body {
-  padding: 0 var(--space-md) var(--space-md);
+  padding: 0 0 var(--space-md);
 }
 
 /* Wand-iPad (1024 × 748): Zeilen niedriger, damit auch alle sechs Bereiche mit Wetter ohne Scrollen passen */

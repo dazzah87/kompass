@@ -57,7 +57,7 @@ export function Cover({
   );
 }
 
-/** Schnellstart: nur die runden Logos, der laufende mit Ring */
+/** Schnellstart: die runden Logos, der laufende mit Ring; ohne Plex groß und mit Namen (home-radio.css) */
 export function StationPicks({ on, onPick }: { on: StationId | null; onPick: (id: StationId) => void }) {
   return (
     <div className="home-stations" role="group" aria-label="Sender">
@@ -71,6 +71,7 @@ export function StationPicks({ on, onPick }: { on: StationId | null; onPick: (id
           aria-label={s.name}
         >
           <Cover key={s.id} s={s} round />
+          <span className="home-station-name">{s.name}</span>
         </button>
       ))}
     </div>

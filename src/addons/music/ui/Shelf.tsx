@@ -15,7 +15,9 @@ const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten' 
 
 /** onRadio: meldet, ob gerade der Reiter Radio zu sehen ist (dann zeigt HomeView „Kurz gemeldet“) */
 export function Shelf({ onRadio }: { onRadio?: (radio: boolean) => void } = {}) {
-  const plex = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, staleTime: 60_000 }).data?.configured ?? false;
+  const plexState = useQuery({ queryKey: ['home', 'plex'], queryFn: plexApi.home, staleTime: 60_000 }).data;
+  const plex = plexState?.configured ?? false;
+  const onlyRadio = plexState?.configured === false; // erst wenn es feststeht, sonst springen die Sender mit Plex kurz auf groß
   const s = useSyncExternalStore(radio.subscribe, radio.get);
   const qc = useQueryClient();
   useEffect(() => {
@@ -34,7 +36,7 @@ export function Shelf({ onRadio }: { onRadio?: (radio: boolean) => void } = {}) 
   const radioShown = !searching && shown === 'radio';
   useEffect(() => onRadio?.(radioShown), [radioShown, onRadio]);
   return (
-    <section className="card shelf" aria-label="Musik wählen">
+    <section className={`card shelf${onlyRadio ? ' only-radio' : ''}`} aria-label="Musik wählen">
       <div className="shelf-head">
         {tabs.length > 1 && (
           <div className="seg shelf-tabs" role="tablist" aria-label="Quelle">

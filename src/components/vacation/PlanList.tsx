@@ -14,6 +14,7 @@ export function PlanList({
   feed,
   cares,
   basis,
+  school,
   days,
   members,
   parents,
@@ -23,6 +24,8 @@ export function PlanList({
   feed: FeedItem[];
   cares: Care[];
   basis: 'school' | 'kita';
+  /** Schulferien in den Einstellungen eingeschaltet */
+  school: boolean;
   days: Map<string, PlanDay>;
   members: Member[];
   parents: Member[];
@@ -44,7 +47,9 @@ export function PlanList({
           <p className="hint">
             {basis === 'kita'
               ? 'Keine Kita-Schließzeiten in diesem Zeitraum.'
-              : 'Keine Schulferien in diesem Zeitraum – oder Schulferien sind in den Einstellungen aus.'}
+              : school
+                ? 'Keine Schulferien in diesem Zeitraum.'
+                : 'Hier stehen die Schulferien, sobald sie eingeschaltet sind.'}
           </p>
         )}
         {feed.map((it) => {

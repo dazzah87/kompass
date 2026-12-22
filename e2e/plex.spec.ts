@@ -86,6 +86,22 @@ test.describe('Musik mit Plex', () => {
     await expect(page.getByRole('button', { name: 'radioeins' })).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Quelle' })).toHaveCount(0);
     await expect(page.getByRole('searchbox')).toHaveCount(0);
+    // der Hinweis nennt keine Reiter, die es ohne Plex nicht gibt
+    await expect(page.getByText('Tippe an, was du hören möchtest')).toBeVisible();
+    // die Sender füllen das Regal: groß, mit Namen, alle ohne Scrollen
+    const picks = page.locator('.home-station');
+    await expect(picks.locator('.home-station-name')).toHaveText(['rbb24 Inforadio', 'radioeins', 'JAM FM', '94,3 rs2']);
+    await expect(picks.first().locator('.home-station-name')).toBeVisible();
+    for (const height of [IPAD.height, 640]) {
+      await page.setViewportSize({ width: 1024, height });
+      const [shelf, last] = [
+        (await page.locator('.shelf').boundingBox())!,
+        (await picks.last().locator('.home-station-name').boundingBox())!,
+      ];
+      expect(last.y + last.height).toBeLessThanOrEqual(shelf.y + shelf.height);
+      expect(last.y + last.height).toBeGreaterThan(shelf.y + shelf.height * 0.75);
+      expect(await page.locator('.shelf-body').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+    }
   });
 
   test(

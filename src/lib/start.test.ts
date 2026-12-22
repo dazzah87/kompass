@@ -9,6 +9,7 @@ import {
   schoolDay,
   schoolRow,
   schoolRows,
+  schoolShort,
   staleText,
   startsIn,
   timeGroups,
@@ -157,6 +158,12 @@ describe('Startseite: Schultage in „Heute“', () => {
     ({ id: 'x', title: 'Frei', start: day, end: '2026-12-18', allDay: true, memberIds: [], ...extra }) as unknown as CalendarEvent;
   it('normaler Schultag: eine Zeile je Kind', () => expect(schoolRows([plan], [], now, day).map((r) => r.memberIds)).toEqual([['kind']]));
   it('Feiertag oder Ferien: keine Schule', () => expect(schoolRows([plan], [allDay({ origin: 'holiday' })], now, day)).toEqual([]));
+  it('Kurzfassung: bis Schulschluss die Uhrzeit, danach „schon aus“, ohne Schule „frei“', () => {
+    const row = schoolRows([plan], [], now, day)[0];
+    expect(schoolShort(row, new Date(2026, 11, 17, 8, 44))).toBe('bis 08:45');
+    expect(schoolShort(row, new Date(2026, 11, 17, 8, 45))).toBe('schon aus');
+    expect(schoolShort(undefined, now)).toBe('frei');
+  });
   it('eigener „Schulfrei“-Termin: nur für dieses Kind frei', () => {
     expect(schoolRows([plan], [allDay({ memberIds: ['kind'], local: { schoolFree: true } })], now, day)).toEqual([]);
     expect(schoolRows([plan], [allDay({ memberIds: ['anderes'], local: { schoolFree: true } })], now, day)).toHaveLength(1);
@@ -173,11 +180,12 @@ describe('Startseite: viel Gleichzeitiges', () => {
 });
 
 describe('Startseite: bis zum nächsten Termin', () => {
-  it('unter einer Stunde in Minuten, danach in Stunden', () => {
+  it('bis drei Stunden auf die Minute, danach in halben Stunden – nie aufgerundet', () => {
     expect(startsIn(at(12, 40), now)).toBe('in 40 Min');
     expect(startsIn(at(12, 59), now)).toBe('in 59 Min');
     expect(startsIn(at(13), now)).toBe('in 1 Std.');
-    expect(startsIn(at(13, 50), now)).toBe('in 2 Std.');
+    expect(startsIn(at(13, 40), now)).toBe('in 1 Std. 40 Min'); // vorher „in 2 Std.“
+    expect(startsIn(at(20, 40), now)).toBe('in 8½ Std.');
   });
   it('angebrochene Minute zählt mit, nie „in 0 Min“', () => {
     expect(startsIn(new Date(+now + 30_000).toISOString(), now)).toBe('in 1 Min');

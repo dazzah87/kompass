@@ -11,6 +11,20 @@ export const IPAD = { width: 1180, height: 820 };
 export const IPAD_PORTRAIT = { width: 820, height: 1180 };
 export const IPHONE = { width: 390, height: 844 };
 
+/** Antwort von Open-Meteo für Tests mit Wetter (`page.route('https://api.open-meteo.com/**', …)`) */
+export const WEATHER = {
+  current: { temperature_2m: 3.4, apparent_temperature: 1, weather_code: 3, is_day: 1, wind_speed_10m: 10 },
+  daily: {
+    time: ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'],
+    weather_code: [3, 3, 61, 3],
+    temperature_2m_max: [5.2, 6, 4, 3],
+    temperature_2m_min: [-1.1, 2, 1, 0],
+    precipitation_probability_max: [20, 50, 80, 10],
+    sunrise: ['2026-12-17T08:14'],
+    sunset: ['2026-12-17T15:53'],
+  },
+};
+
 /** Für jeden Test: kein Wetter-Abruf, überall dieselbe breite Schrift (DejaVu Sans) – ungünstigster Fall fürs Layout
  *  und gleiche Ergebnisse lokal und in GitHub Actions (dort fehlen Apple-Schriften).
  *  Uhr im Browser: heute 12:00, läuft von dort normal weiter – kein Test hängt von der Tageszeit ab

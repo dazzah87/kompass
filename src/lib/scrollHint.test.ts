@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenSides, markSpot } from './scrollHint';
+import { dayCut, hiddenSides, markSpot } from './scrollHint';
 
 const area = (o: Partial<Parameters<typeof hiddenSides>[0]> = {}) => ({
   scrollTop: 0,
@@ -23,6 +23,19 @@ describe('hiddenSides', () => {
     expect([...hiddenSides(area({ scrollWidth: 900 }))]).toEqual(['right']);
     expect([...hiddenSides(area({ scrollWidth: 900, scrollLeft: 600 }))]).toEqual(['left']);
   });
+});
+
+describe('dayCut', () => {
+  it('Tag steht genau am oberen Rand (auch mit Bruchteil): nicht angeschnitten', () => {
+    expect(
+      dayCut(100, [
+        { top: 20, bottom: 100 },
+        { top: 100, bottom: 400 },
+      ]),
+    ).toBe(false);
+    expect(dayCut(100, [{ top: 99.5, bottom: 400 }])).toBe(false);
+  });
+  it('in einen Tag hineingescrollt: angeschnitten', () => expect(dayCut(100, [{ top: 60, bottom: 400 }])).toBe(true));
 });
 
 describe('markSpot', () => {

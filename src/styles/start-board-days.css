@@ -43,6 +43,24 @@
   min-height: 44px;
   text-align: left;
 }
+.bd-more {
+  min-height: 44px;
+  text-align: left;
+}
+/* Kurzfassung aus Name und Zeit („Urlaub Ostsee“ + „in 8 Tagen“): gekürzt wird nur der Name */
+.st-split {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+.st-split > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-split > :last-child {
+  flex: none;
+}
 .bd-dayhead h2 {
   margin: 0;
   color: var(--text);

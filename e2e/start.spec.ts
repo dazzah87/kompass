@@ -1,22 +1,9 @@
 // Startseite: am iPad mit Kalender die „Tafel“ (Startkarte mit den Bereichen darunter, Heute und Morgen), sonst alle
 // eingeschalteten Bereiche als Kacheln; gleichzeitige Termine stehen dort unter einer Uhrzeit.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon, WEATHER } from './helpers.ts';
 
 /** Wand-iPad: 1024 × 768 im Querformat, oben 20 px Statusleiste */
 const WALL = { width: 1024, height: 748 };
-
-const WEATHER = {
-  current: { temperature_2m: 3.4, apparent_temperature: 1, weather_code: 3, is_day: 1, wind_speed_10m: 10 },
-  daily: {
-    time: ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'],
-    weather_code: [3, 3, 61, 3],
-    temperature_2m_max: [5.2, 6, 4, 3],
-    temperature_2m_min: [-1.1, 2, 1, 0],
-    precipitation_probability_max: [20, 50, 80, 10],
-    sunrise: ['2026-12-17T08:14'],
-    sunset: ['2026-12-17T15:53'],
-  },
-};
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -136,6 +123,12 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   await expect(tomorrow.locator('.bd-ev.bar')).toHaveText(/Ferienlager/);
   // voller Tag: trotzdem scrollt die Mitte nicht
   expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  // „und … weitere“ ist groß genug zum Tippen und öffnet den Kalender
+  const more = today.getByRole('button', { name: /^und \d+ weitere$/ });
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await more.click();
+  await expect(page).toHaveURL(/#\/calendar$/);
+  await page.goto('/#/start');
   // Termin antippen öffnet ihn
   await today.locator('.bd-ev.next').click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -226,6 +219,18 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-areas .st-tile:visible h2')).toHaveText(['Schule', 'Aufgaben', 'Listen', 'Vorfreude', 'Lokales', 'Musik']);
   const cut = () => page.locator('.bd-side').evaluate((e) => e.scrollHeight - e.clientHeight);
   await expect.poll(cut).toBeLessThanOrEqual(1);
+  // Leiste: Neu-Knopf bleibt rund, „Aktualisieren“ gut zu treffen, nichts ragt heraus
+  const size = (sel: string) => page.locator(sel).evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
+  expect(await size('.side .fab')).toEqual([64, 64]);
+  expect(await size('.side .side-tool')).toEqual([48, 48]);
+  expect(await page.locator('.side').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+  // Vorfreude: gekürzt wird höchstens der Name, nie „in 5 Tagen“
+  const when = page.locator('.bd-areas .st-vacation .st-split > :last-child');
+  await expect(when).toHaveText(/^(in \d+ Tagen|morgen)$/);
+  const [w, line] = [await when.boundingBox(), await page.locator('.bd-areas .st-vacation .st-line-val').boundingBox()];
+  expect(w!.x + w!.width).toBeLessThanOrEqual(line!.x + line!.width + 1);
+  // Schule (bis 09:35) ist um 12 Uhr vorbei
+  await expect(page.locator('.bd-areas .st-school .st-line-val')).toHaveText(/schon aus|frei/);
 });
 
 test('iPad: „Aufgaben“ zählt nur, was heute dran ist – eine Aufgabe für einen anderen Wochentag nicht', async ({ page }) => {

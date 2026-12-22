@@ -1,5 +1,5 @@
 // Live-Abgleich zwischen Geräten: eine Änderung am Handy erscheint am Wand-iPad ohne Neuladen (src/hooks/live.ts).
-import { test, expect, auth, IPAD, IPHONE, freshData, addEventToday } from './helpers.ts';
+import { test, expect, auth, IPAD, IPHONE, freshData, addEventToday, adminApi } from './helpers.ts';
 
 freshData();
 
@@ -50,5 +50,24 @@ test.describe('Live-Abgleich', () => {
     } finally {
       await phone.close();
     }
+  });
+
+  test('Aufgabe vom Handy genau beim Öffnen von „Aufgaben“ erscheint trotzdem', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const live = page.waitForResponse((r) => r.url().endsWith('/api/stream'));
+    await page.goto('/#/calendar');
+    await live;
+    // erster Abruf der Aufgaben: Antwort steht schon fest, kommt aber erst nach der Änderung an
+    let first = true;
+    await page.route('**/api/todos', async (r) => {
+      if (!first || r.request().method() !== 'GET') return r.continue();
+      first = false;
+      const old = await r.fetch();
+      await adminApi('/todos', { title: 'Gerade eben', list: 'chores', memberId: 'm-3' });
+      await page.waitForTimeout(300); // die Meldung „geändert“ ist da, während der Abruf noch läuft
+      await r.fulfill({ response: old });
+    });
+    await page.locator('nav').getByRole('button', { name: 'Aufgaben' }).click();
+    await expect(page.getByText('Gerade eben')).toBeVisible();
   });
 });

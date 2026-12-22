@@ -25,6 +25,11 @@ export function hiddenSides(el: Scroll): Set<Side> {
   return s;
 }
 
+/** Tagesliste mit klebenden Überschriften: Ist oben gerade ein Tag angeschnitten? Steht ein Tag genau am oberen Rand
+ *  (so öffnet die Liste mit „Heute“), ist er ganz zu sehen – dann keine weiche Kante, sie verblasste den ersten Termin. */
+export const dayCut = (areaTop: number, days: readonly { top: number; bottom: number }[]) =>
+  days.some((d) => d.top < areaTop - 1 && d.bottom > areaTop + 1);
+
 /** Wo der kleine Pfeil steht: unten mittig, sonst rechts mittig; nichts bei kleinen Flächen oder ohne verborgenen Inhalt.
  *  Nach oben/links kein Pfeil – dort war man schon, die weiche Kante reicht. */
 export function markSpot(r: Box, hidden: Set<Side>): { x: number; y: number; dir: 'down' | 'right' } | null {

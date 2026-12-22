@@ -1,0 +1,28 @@
+/* iPhone: Kalender-Kopfzeile in einer Zeile: Zeitraum · Pfeile · Personen · Wetter · Suche (Header.tsx, CompactControls.tsx).
+   Der Zeitraum wird nie gekürzt: enge Abstände, und passt es trotzdem nicht (schmales iPhone, „KW 52–53“, „-12°“),
+   rutscht die rechte Gruppe in eine zweite Zeile (Browser-Test mit Wetter: e2e/kalender.spec.ts). */
+@media (max-width: 760px) {
+  .hdr.one-row {
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .hdr.one-row .hdr-left:has(.hdr-ctrl) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hdr.one-row .hdr-ctrl {
+    margin-top: 0;
+    gap: var(--space-xs);
+  }
+  .hdr.one-row .hdr-right {
+    flex: none;
+    margin-left: auto;
+    gap: var(--space-xs);
+  }
+  .hdr.one-row .period-btn {
+    gap: var(--space-xs);
+  }
+  .hdr.one-row .wx-chip {
+    padding: 0 var(--space-xs);
+  }
+}

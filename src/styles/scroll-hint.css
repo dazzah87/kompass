@@ -28,6 +28,10 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+/* Tageslisten: jede Überschrift so hoch wie --sh-o (.agenda in calendar.css), auch ohne Plus-Knopf (Schule) */
+.agenda .ag-head {
+  min-height: calc(var(--space-lg) + var(--space-sm) + 40px);
+}
 .sh-area.sh-up {
   --sh-t: var(--scroll-fade);
 }

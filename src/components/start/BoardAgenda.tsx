@@ -1,6 +1,6 @@
 // Mitte: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; danach nur „Als Nächstes“ als Text.
 // Vergangenes steht nicht mehr einzeln da; der nächste Termin ist hervorgehoben („in 40 Min“ bzw. „läuft“).
-// Antippen öffnet den Termin, die Überschrift den Kalender.
+// Antippen öffnet den Termin, Überschrift und „und … weitere“ den Kalender.
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { boardPlan, nextUp, type BoardDay } from '../../lib/board';
@@ -52,7 +52,11 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
         <Row key={r.e.id} r={r} up={up?.id === r.e.id ? up.text : undefined} />
       ))}
       {!d.rows.length && <p className="bd-calm">{d.past ? 'Heute steht nichts mehr an' : 'Nichts geplant'}</p>}
-      {d.more > 0 && <p className="bd-calm">und {d.more} weitere</p>}
+      {d.more > 0 && (
+        <button type="button" className="bd-calm bd-more press" onClick={() => go('calendar')}>
+          und {d.more} weitere
+        </button>
+      )}
     </div>
   );
 }

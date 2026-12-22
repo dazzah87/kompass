@@ -14,6 +14,7 @@ import {
   expectTidyHeader,
   freshData,
   noon,
+  WEATHER,
   trackFetches,
   fetchCount,
 } from './helpers.ts';
@@ -41,6 +42,52 @@ test.describe('Kalender', () => {
     await expectTidyHeader(page);
     await page.locator('.nav-btn', { hasText: 'Schule' }).click();
     await expectTidyHeader(page);
+  });
+
+  for (const width of [375, 390, 402])
+    test(`iPhone ${width}: Zeitraum auch mit Wetter ungekürzt`, { tag: '@safari' }, async ({ page }) => {
+      await adminApi('/settings', { features: { weather: true } }, 'PUT');
+      await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/#/calendar');
+      await expect(page.locator('.hdr .wx-chip')).toBeVisible();
+      await expectTidyHeader(page);
+      for (const view of ['Tag', 'Monat', '2 Wochen']) {
+        await chooseView(page, view);
+        await expectTidyHeader(page);
+      }
+    });
+
+  test('iPhone: Liste öffnet mit „Heute“ ohne verblassten ersten Termin; beim Hineinscrollen kommt die weiche Kante', async ({ page }) => {
+    // Sonntag: sechs Tage liegen über „Heute“ – die Liste ist also sicher gescrollt
+    const sunday = noon();
+    sunday.setDate(sunday.getDate() + ((7 - sunday.getDay()) % 7));
+    await page.clock.setSystemTime(sunday);
+    await page.setViewportSize({ ...IPHONE, height: 500 });
+    await adminApi('/events', {
+      title: 'Langer Sonntag',
+      start: new Date(new Date(sunday).setHours(13)).toISOString(),
+      end: new Date(new Date(sunday).setHours(14)).toISOString(),
+      allDay: false,
+      memberIds: [],
+    });
+    for (let h = 14; h < 22; h++)
+      await adminApi('/events', {
+        title: `Sonntag ${h}`,
+        start: new Date(new Date(sunday).setHours(h)).toISOString(),
+        end: new Date(new Date(sunday).setHours(h, 30)).toISOString(),
+        allDay: false,
+        memberIds: [],
+      });
+    await page.goto('/#/calendar');
+    const list = page.locator('.agenda');
+    await expect(list.locator('.ag-day.today .ag-item').first()).toBeVisible();
+    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+    await expect(list).toHaveClass(/sh-down/);
+    await expect(list).not.toHaveClass(/sh-up/);
+    await list.hover();
+    await page.mouse.wheel(0, 60);
+    await expect(list).toHaveClass(/sh-up/);
   });
 
   test('iPhone: Tagesliste bleibt beim Minutentakt, wo man hingescrollt hat', { tag: '@safari' }, async ({ page }) => {
@@ -168,7 +215,10 @@ test.describe('Kalender', () => {
 
   test('iPad: Kalender nutzt die Breite, Knöpfe mit Haarlinie, Ganztägiges so groß wie Termine', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 1024 }); // 13"-Wand-iPad
+    // erst weiter, wenn der Live-Abgleich verbunden ist – sonst verpasst die Seite die Termine unten
+    const live = page.waitForResponse((r) => r.url().endsWith('/api/stream'));
     await page.goto('/#/calendar');
+    await live;
     const day = new Date();
     day.setHours(0, 0, 0, 0);
     const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

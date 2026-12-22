@@ -4,7 +4,7 @@
 // Überschneidung: Messing-Rahmen + ⚠ vor der Uhrzeit (ClashMark); die Erklärung steht im geöffneten Termin (ClashNote).
 import { Repeat } from 'lucide-react';
 import type { CalendarEvent, Member } from '../../../shared/types';
-import { eventColor, FAMILY_COLOR, fmt, segmentLabel } from '../../lib/date';
+import { eventColor, eventVars, FAMILY_COLOR, fmt, segmentLabel } from '../../lib/date';
 import { blockMode, type Placed } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { ClashMark } from './ClashMark';
@@ -89,7 +89,7 @@ export function TimeBlock({
       aria-current={running ? 'time' : undefined}
       style={{
         ...cssVars({
-          '--c': color,
+          ...eventVars(members, p.e),
           '--top': `${p.top}px`,
           '--h': `${p.height - 2 + dh}px`,
           '--lines': lines,

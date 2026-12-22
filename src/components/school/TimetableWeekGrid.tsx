@@ -1,5 +1,5 @@
 import { isSameDay } from 'date-fns';
-import { SCHOOL_DAYS, cellKey, subjectColor } from '../../../shared/timetable';
+import { SCHOOL_DAYS, cellKey, lessonRuns } from '../../../shared/timetable';
 import type { Timetable } from '../../../shared/types';
 import { useNow } from '../../hooks';
 import { fmt } from '../../lib/date';
@@ -8,11 +8,15 @@ import { cssVars } from '../ui';
 /** Warum an einem Tag kein Unterricht ist (Feiertag, Ferien, Plan gilt erst spaeter) – oder undefined */
 export type FreeDay = (d: Date) => { title: string; note: string } | undefined;
 
+/** Klassen einer Stunde: heute in der Farbe des Kindes getönt, die laufende voll in Farbe */
+export const lessonClass = (today: boolean, runs: boolean) => (today ? ` today${runs ? ' now' : ''}` : '');
+
 /** iPad: Stundenplan als Raster Mo–Fr. Freie Tage werden als ganze Spalte angezeigt. */
-export function TimetableWeekGrid({ days, plan, free }: { days: Date[]; plan: Timetable; free: FreeDay }) {
+export function TimetableWeekGrid({ days, plan, free, color }: { days: Date[]; plan: Timetable; free: FreeDay; color: string }) {
   const now = useNow(60_000);
+  const time = fmt(now, 'HH:mm');
   return (
-    <div className="tt-grid scroll" style={cssVars({ '--rows': String(plan.periods.length) })}>
+    <div className="tt-grid scroll" style={cssVars({ '--rows': String(plan.periods.length), '--c': color })}>
       <div />
       {days.map((d, j) => (
         <div key={+d} className={`tt-day${isSameDay(d, now) ? ' today' : ''}`} style={{ gridColumn: j + 2 }}>
@@ -41,8 +45,10 @@ export function TimetableWeekGrid({ days, plan, free }: { days: Date[]; plan: Ti
                 </div>
               );
             if (off) return null;
+            const today = !!day && isSameDay(day, now);
+            const runs = today && lessonRuns(p, time);
             return c ? (
-              <div key={wd} className="tt-cell" style={{ ...at, ...cssVars({ '--c': subjectColor(c.subject) }) }}>
+              <div key={wd} className={`tt-cell${lessonClass(today, runs)}`} style={at} aria-current={runs ? 'time' : undefined}>
                 <b>{c.subject}</b>
                 {c.room && <small>{c.room}</small>}
               </div>

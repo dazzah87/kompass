@@ -38,6 +38,8 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 5. **Verworfenes notieren:** Was probiert und verworfen wurde, kommt mit Datum (und Grund, wenn bekannt) hierher. So wird es nicht noch einmal versucht.
 
 ## Verworfen
+- **Startseite: Termin bei der Uhr** (22.12.2026): Der laufende Termin groß in der Startkarte unter der Uhrzeit, dafür ohne die Wettertage. Gewählt: groß in der Liste unter „Heute“, die Startkarte bleibt.
+- **Stundenplan mit Fächerfarben** (22.12.2026): Die Kacheln nutzten dieselben Farben wie die Personen, und mehrere Fächer teilten sich eine. Auch ein Entwurf mit kleinem Farbpunkt je Fach wurde verworfen. Gewählt: neutral, nur heute in der Farbe des Kindes.
 - **Holz-Design** (Dez. 2026): entfernt. Wer es hatte, bekam „Auto“.
 - **Schrift Inter** (Dez. 2026): ausprobiert und zurück zu Nunito.
 - **Karte „Heute“** (Dez. 2026): nach einem Tag wieder entfernt.

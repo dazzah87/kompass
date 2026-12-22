@@ -140,7 +140,7 @@ export function VacationTile() {
   const q = useEventsReserve();
   const events = q.data;
   const today = dayKey(now);
-  const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId ?? '', today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
+  const list = useMemo(() => awayOnly(countdowns(events ?? [], me.memberId, today, 9, 60)).slice(0, 2), [events, me.memberId, today]);
   const when = (n: number) => (n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`);
   return (
     <Tile

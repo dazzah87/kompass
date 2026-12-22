@@ -10,7 +10,6 @@ export const MAX_LINES = 250;
 const GROWN: Record<string, number> = {
   'server/migrations.ts': 289,
   'src/components/ui.tsx': 268,
-  'src/components/school/TimetableEditor.tsx': 253,
   'src/styles/calendar.css': 1363,
   'src/styles/components.css': 442,
   'src/styles/contacts.css': 572,

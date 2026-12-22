@@ -118,6 +118,24 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   await expect(page.locator('.bd-in')).toHaveText('in 20 Min');
   await expect(today.locator('.bd-ev.next b')).toHaveText(/Termin 14/);
   await expect(today.locator('.bd-ev', { hasText: 'Termin 13' })).toHaveCount(0);
+  // aus 2 m lesbar: doppelt so groß wie die anderen Termine und kräftig in Farbe statt nur getönt
+  const look = (sel: string) =>
+    today
+      .locator(sel)
+      .first()
+      .evaluate((e) => [parseFloat(getComputedStyle(e.querySelector('b')!).fontSize), getComputedStyle(e).backgroundColor] as const);
+  const [big, other] = [await look('.bd-ev.next'), await look('.bd-ev:not(.next):not(.bar)')];
+  expect(big[0]).toBeGreaterThanOrEqual(2 * other[0]);
+  expect(big[1]).not.toBe(other[1]);
+  // im Dunkeln: Titel in dunkler Schrift wie die Uhrzeit, nicht in der Personenfarbe auf derselben Farbe
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  // color-mix kommt als „color(srgb 0.07 …)“ zurück, eine einfache Farbe als „rgb(19, …)“: beides auf 0–255 bringen
+  const ink = (sel: string) =>
+    page.locator(`.bd-ev.next ${sel}`).evaluate((e) => {
+      const c = getComputedStyle(e).color;
+      return (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => Math.round(Number(n) * (c.startsWith('color') ? 255 : 1)));
+    });
+  expect(await ink('b')).toEqual(await ink('time'));
   // Morgen: das mehrtägige „Ferienlager“ (setup.ts) als Zeile ohne Uhrzeit
   await expect(tomorrow.locator('.bd-dayhead h2')).toHaveText('Morgen');
   await expect(tomorrow.locator('.bd-ev.bar')).toHaveText(/Ferienlager/);

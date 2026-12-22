@@ -1,6 +1,4 @@
 // Stundenplan: Pruefung und Hilfen (rein). Wochentage 1 = Montag … 5 = Freitag.
-import { cyclic } from './arrays.ts';
-import { PASTELS } from './palette.ts';
 import type { Member, Period, Timetable, TimetableCell } from './types.ts';
 import { ageOn } from './birthdays.ts';
 import { isDateKey, isTime } from './dates.ts';
@@ -30,16 +28,8 @@ export const cellKey = (day: number, period: number) => `${day}-${period}`;
 
 const text = (v: unknown, max: number) => cleanText(v, max);
 
-/** Fächerfarben: die Pastelltöne ohne Koralle – volle Kacheln in Koralle wirken rot, und Rot steht nur für Heute/Jetzt (docs/PRODUKT.md) */
-const SUBJECT_COLORS = PASTELS.filter((p) => p.name !== 'Koralle') as unknown as typeof PASTELS;
-
-/** Gleiches Fach = gleiche Farbe (Gross/Klein und Emoji egal) */
-export function subjectColor(subject: string): string {
-  const k = subject.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  let h = 0;
-  for (const ch of k) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return cyclic(SUBJECT_COLORS, h).hex;
-}
+/** Läuft die Stunde gerade? `time` als „HH:MM“; zum Ende ist sie vorbei */
+export const lessonRuns = (p: { start: string; end: string }, time: string) => p.start <= time && time < p.end;
 
 export type TimetableResult = { ok: true; v: Omit<Timetable, 'memberId'> } | { ok: false; error: string };
 

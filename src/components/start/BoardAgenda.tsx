@@ -1,11 +1,11 @@
 // Mitte: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; danach nur „Als Nächstes“ als Text.
-// Vergangenes steht nicht mehr einzeln da; der nächste Termin ist hervorgehoben („in 40 Min“ bzw. „läuft“).
+// Vergangenes steht nicht mehr einzeln da; der laufende oder nächste Termin steht groß da („in 40 Min“ bzw. „läuft“).
 // Antippen öffnet den Termin, Überschrift und „und … weitere“ den Kalender.
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useWindowHeight } from '../../hooks';
 import { boardBudget, boardPlan, nextUp, type BoardDay } from '../../lib/board';
-import { eventColor, eventPeople, fmt } from '../../lib/date';
+import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { moreText, staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 
@@ -16,8 +16,8 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
   return (
     <button
       type="button"
-      className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ''}`}
-      style={cssVars({ '--c': eventColor(members, r.e) })}
+      className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ''}${people.length === 1 ? '' : ' fam'}`}
+      style={cssVars(eventVars(members, r.e))}
       onClick={() => openEvent(r.e)}
     >
       {!bar && (
@@ -29,7 +29,7 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
       <b>{r.e.title}</b>
       <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'ganze Familie'}>
         {people.map((m) => (
-          <span key={m.id} className="avatar" style={cssVars({ '--s': '28px', '--c': m.color })}>
+          <span key={m.id} className="avatar" style={cssVars({ '--s': up ? '44px' : '28px', '--c': m.color })}>
             <Face member={m} />
           </span>
         ))}

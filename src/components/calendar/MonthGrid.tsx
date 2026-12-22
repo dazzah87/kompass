@@ -3,7 +3,7 @@ import { isSameDay, isSameMonth } from 'date-fns';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, eventColor, eventsOn, fmt } from '../../lib/date';
+import { dayKey, eventVars, eventsOn, fmt } from '../../lib/date';
 import { weekBars } from '../../lib/layout';
 import { cssVars } from '../ui';
 import { MonthCell } from './MonthCell';
@@ -69,7 +69,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
             style={{
               gridRow: w + 1 + head,
               gridColumn: `${b.col} / span ${b.span}`,
-              ...cssVars({ '--c': eventColor(members, b.e), '--lane': b.lane }),
+              ...cssVars({ ...eventVars(members, b.e), '--lane': b.lane }),
             }}
             onClick={() => openEvent(b.e)}
           >

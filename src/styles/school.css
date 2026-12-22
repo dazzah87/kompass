@@ -89,9 +89,17 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase));
+  background: var(--soft);
+}
+/* Farbe heißt Person: heute in der Farbe des Kindes getönt (wie Termine), die laufende Stunde voll – andere Tage neutral */
+.tt-cell.today {
+  background: var(--ev-bg);
   color: var(--evtext);
-  border: 1px solid color-mix(in srgb, var(--c) 70%, #000 8%);
+  border-left: var(--stripe-l) solid var(--c);
+}
+.tt-cell.today.now {
+  background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase));
+  color: var(--evrun);
 }
 .tt-cell b {
   font-size: var(--fs-lg);

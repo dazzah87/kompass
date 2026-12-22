@@ -224,8 +224,8 @@ describe.each(['light', 'dark'])('Schrift auf Personenfarben, Thema %s', (theme)
     ['calendar.css', '.dn-ends', '--evmix'],
     ['calendar.css', '.dn-who', '--evmix'],
     ['calendar.css', '.dn-place', '--evmix'],
-    ['school.css', '.tt-cell small', '--evmix'],
-    ['school.css', '.tt-line .tt-n', '--evmix'],
+    ['school.css', '.tt-cell small', '--evtint'],
+    ['school.css', '.tt-line .tt-n', '--evtint'],
   ];
   it.each(dimmed)('%s %s ≥ 4,5:1', (name, sel, mixVar) => {
     expect(rule(file(name), sel), `${sel} fehlt`).not.toBe('');
@@ -233,6 +233,13 @@ describe.each(['light', 'dark'])('Schrift auf Personenfarben, Thema %s', (theme)
     for (const p of PASTELS) {
       const bg = mixHex(p.hex, t['--evbase']!, pctOf(theme, mixVar));
       expect(ratio(mixHex(t['--evtext']!, bg, op), bg), p.name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it.each(['.tt-cell small', '.tt-line .tt-n'])('laufende Stunde im Stundenplan: %s ≥ 4,5:1', (sel) => {
+    const op = opacityOf(file('school.css'), sel);
+    for (const p of PASTELS) {
+      const bg = mixHex(p.hex, t['--evbase']!, pctOf(theme, '--evrunmix'));
+      expect(ratio(mixHex(t['--evrun']!, bg, op), bg), p.name).toBeGreaterThanOrEqual(4.5);
     }
   });
   it('Restzeit im laufenden Termin (große Schrift) ≥ 3:1', () => {

@@ -177,6 +177,8 @@ test.describe('App', () => {
   test('Design steht vor dem ersten Bild: dunkles Wand-iPad blitzt beim Start nicht hell auf', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
+    // erst wenn die App ihr Design gemerkt hat – sonst überschreibt sie „dark“ gleich wieder (wackelte in Safari)
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.theme'))).not.toBeNull();
     await page.evaluate(() => localStorage.setItem('pk.theme', 'dark'));
     // Anmeldung und Einstellungen kommen spät – bis dahin muss das gemerkte Design gelten
     await page.route('**/api/auth/**', async (r) => {

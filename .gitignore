@@ -35,3 +35,6 @@ __pycache__/
 .whisper.new/
 .whisper.old/
 playwright-ergebnis.json
+
+# Ausgaben des Taste-Skills (.claude/skills/design-taste-frontend): Entwürfe und Screenshots nur lokal
+.taste-skill/

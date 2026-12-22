@@ -175,3 +175,14 @@
 .bd-areas .st-body {
   padding: 0 var(--space-md) var(--space-md);
 }
+
+/* Wand-iPad (1024 × 748): Zeilen niedriger, damit auch alle sechs Bereiche mit Wetter ohne Scrollen passen */
+@media (max-height: 780px) {
+  .bd-areas .st-tile.short .st-head {
+    min-height: 48px;
+    padding-block: 0;
+  }
+  .bd-areas .mini-player {
+    margin-top: 0;
+  }
+}

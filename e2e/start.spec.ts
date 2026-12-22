@@ -5,6 +5,19 @@ import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, midweek, noon } 
 /** Wand-iPad: 1024 × 768 im Querformat, oben 20 px Statusleiste */
 const WALL = { width: 1024, height: 748 };
 
+const WEATHER = {
+  current: { temperature_2m: 3.4, apparent_temperature: 1, weather_code: 3, is_day: 1, wind_speed_10m: 10 },
+  daily: {
+    time: ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'],
+    weather_code: [3, 3, 61, 3],
+    temperature_2m_max: [5.2, 6, 4, 3],
+    temperature_2m_min: [-1.1, 2, 1, 0],
+    precipitation_probability_max: [20, 50, 80, 10],
+    sunrise: ['2026-12-17T08:14'],
+    sunset: ['2026-12-17T15:53'],
+  },
+};
+
 freshData();
 test.use({ storageState: auth('admin') });
 
@@ -150,15 +163,7 @@ test('iPhone: Zeilen springen direkt – To-Do zur Liste, Person zu ihrer Spalte
 
 test('iPhone: Wetter oben in der Kopfzeile statt als Kachel; Musik bietet den zuletzt gehörten Sender an', async ({ page }) => {
   await adminApi('/settings', { features: { home: true, weather: true } }, 'PUT');
-  const daily = { time: ['2026-12-17', '2026-12-18'], weather_code: [3, 3], temperature_2m_max: [5.2, 6], temperature_2m_min: [-1.1, 2] };
-  await page.route('https://api.open-meteo.com/**', (r) =>
-    r.fulfill({
-      json: {
-        current: { temperature_2m: 3.4, apparent_temperature: 1, weather_code: 3, is_day: 1, wind_speed_10m: 10 },
-        daily: { ...daily, precipitation_probability_max: [20, 50], sunrise: ['2026-12-17T08:14'], sunset: ['2026-12-17T15:53'] },
-      },
-    }),
-  );
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
   await page.addInitScript(() => localStorage.setItem('pk.lastStation', 'info'));
   await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
@@ -203,4 +208,37 @@ test('Rechner antwortet mit Fehler ⇒ Startseite zeigt „Nicht aktuell · Stan
   });
   await expect(today.locator('.st-stale')).toHaveText(/^Nicht aktuell · Stand \d\d:\d\d$/, { timeout: 15_000 });
   await expect(today.locator('.bd-ev').first()).toBeVisible(); // alter Stand bleibt zu sehen
+});
+
+test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { tag: '@safari' }, async ({ page }) => {
+  await adminApi('/settings', { features: { home: true, weather: true, contacts: true, vacation: true } }, 'PUT');
+  const open = { slots: [['07:00', '20:00']], note: '' };
+  await adminApi('/contacts', { kind: 'doctor', name: 'Praxis', phone: '030 1234567', openHours: Array(7).fill(open) });
+  await page.clock.setSystemTime(midweek());
+  const key = (days: number) => new Date(+midweek() + days * 86400_000).toISOString().slice(0, 10);
+  await adminApi('/events', { title: 'Urlaub Ostsee', start: key(5), end: key(9), allDay: true, memberIds: [], vacation: true });
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
+  await page.addInitScript(() => localStorage.setItem('pk.lastStation', 'info'));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  await expect(page.locator('.bd-days li').first()).toBeVisible();
+  await expect(page.locator('.bd-areas .st-home')).toContainText('Zuletzt gehört');
+  await expect(page.locator('.bd-areas .st-tile:visible h2')).toHaveText(['Schule', 'Aufgaben', 'Listen', 'Vorfreude', 'Lokales', 'Musik']);
+  const cut = () => page.locator('.bd-side').evaluate((e) => e.scrollHeight - e.clientHeight);
+  await expect.poll(cut).toBeLessThanOrEqual(1);
+});
+
+test('iPad: „Aufgaben“ zählt nur, was heute dran ist – eine Aufgabe für einen anderen Wochentag nicht', async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const line = page.locator('.bd-areas .st-chores .st-line-val');
+  await expect(line).toHaveText(/^\d+ offen$/);
+  const before = Number.parseInt((await line.textContent()) ?? '', 10);
+  const add = (title: string, weekday: number) =>
+    adminApi('/todos', { list: 'chores', title, memberId: 'm-3', repeat: 'weekly', remind: { weekday, time: '08:00' } });
+  const today = ((noon().getDay() + 6) % 7) + 1;
+  await add('Anderer Tag', (today % 7) + 1);
+  await add('Heute', today);
+  await page.reload();
+  await expect(line).toHaveText(`${before + 1} offen`);
 });

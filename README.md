@@ -127,6 +127,8 @@ cd ~/Developer/Kompass && npm run update     # Mac
 
 ## Befehle
 
+Auf dem Linux-Server als root nie `npm run …`, sondern die direkten Befehle aus [docs/SETUP-Linux.md](docs/SETUP-Linux.md).
+
 | Befehl | Zweck |
 |---|---|
 | `npm run update` | auf die neueste Version aktualisieren (holen, bauen, Dienst neu starten, prüfen) |

@@ -4,6 +4,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Startseite: drei Korrekturen (22.12.):** „Aufgaben“ zählt wieder nur, was heute dran ist (Routinen in ihrem Zeitfenster, Aufgaben „für alle“ nur mit Spalte „Alle“) – jetzt auch am iPhone. Termine über Mitternacht bleiben unter „Heute“, bis sie zu Ende sind. Am Wand-iPad passen auch alle sechs Bereiche mit Wetter ins Bild; vorher war die Musik unten abgeschnitten.
+- **Notfall-Befehle auf dem Server (22.12.):** Sicherung zurückspielen und Passwort zurücksetzen laufen laut Anleitung mit den Rechten des Dienstes (`runuser -u kompass -- …`) statt als root oder über npm (`docs/SETUP-Linux.md`, „Zurückspielen“).
 - **Update ohne npm als root (21.12.):** Auf dem Server starten Update und Dienst jetzt direkt (`bash scripts/update.sh`, `bash scripts/service.sh`) statt über `npm run …`. npm bevorzugt Programme aus den installierten Paketen – ein manipuliertes Paket hätte so beim Update alle Rechte bekommen können. Wer den Kurzbefehl `kompass-update` nutzt, stellt ihn einmal um (`docs/SETUP-Linux.md`).
 - **Vorfreude: Jahr wieder gerade (21.12.):** Monate mit einem Geburtstag waren seit der neuen Startseite auseinandergezogen (Geburtstags-Punkt und Startseiten-Tafel hießen im Stil gleich). Der Punkt hat jetzt einen eigenen Namen.
 - **Nächtliches Update (21.12.):** Mit `AUTO_UPDATE=1` in `.env` aktualisiert sich Kompass auf dem Linux-Server jede Nacht um 4 Uhr selbst (wie `kompass-update`, mit Rücknahme). Scheitert ein Update, wird es zurückgenommen oder läuft der Zeitplan drei Tage nicht, zeigt das Zahnrad dem Admin einen Hinweis. Einschalten: `docs/SETUP-Linux.md`, „Aktualisieren“.

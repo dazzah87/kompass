@@ -4,6 +4,7 @@ import {
   awayOnly,
   rowSpan,
   openByPerson,
+  openToday,
   openOf,
   schoolDay,
   schoolRow,
@@ -80,6 +81,28 @@ describe('Startseite: Listen und Aufgaben', () => {
       { id: 'm-2', open: 1 },
       { id: '', open: 1 },
     ]));
+});
+
+describe('Startseite: heute offene Aufgaben', () => {
+  const every = { schoolDay: () => true, due: () => true, family: true };
+  const titles = (list: Todo[], o: Partial<Parameters<typeof openToday<Todo>>[2]> = {}) =>
+    openToday(list, '2026-12-16', { ...every, ...o }).map((t) => t.title);
+  it('Erledigtes und andere Listen nicht', () =>
+    expect(titles([todo({ title: 'a' }), todo({ title: 'b', done: true }), todo({ title: 'c', list: 'todo' })])).toEqual(['a']));
+  it('Routine außerhalb ihres Zeitfensters nicht (sonst zählte morgens die Abendroutine)', () =>
+    expect(titles([todo({ title: 'a', routine: 'abend' }), todo({ title: 'b' })], { due: (t) => t.routine !== 'abend' })).toEqual(['b']));
+  it('wöchentlich nur am eigenen Tag, „an Schultagen“ nur, wenn die Person Schule hat', () => {
+    const weekly = (title: string, weekday: number) =>
+      todo({ title, repeat: 'weekly', remind: { weekday, time: '08:00' } as Todo['remind'] });
+    expect(titles([weekly('Mi', 3), weekly('Fr', 5)])).toEqual(['Mi']);
+    const school = [todo({ title: 'a', repeat: 'school', memberId: 'm-1' }), todo({ title: 'b', repeat: 'school', memberId: 'm-2' })];
+    expect(titles(school, { schoolDay: (id) => id === 'm-2' })).toEqual(['b']);
+  });
+  it('Aufgaben für alle nur, wenn die Spalte „Alle“ an ist', () => {
+    const list = [todo({ title: 'a', memberId: null }), todo({ title: 'b', memberId: 'm-1' })];
+    expect(titles(list)).toEqual(['a', 'b']);
+    expect(titles(list, { family: false })).toEqual(['b']);
+  });
 });
 
 describe('Startseite: Schultag', () => {

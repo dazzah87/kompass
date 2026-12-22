@@ -41,6 +41,22 @@ describe('boardPlan', () => {
     expect([p.tomorrow.rows.length, p.tomorrow.more]).toEqual([1, 2]); // zwei „weitere“-Zeilen: Morgen gibt eine Zeile ab
     expect(p.later).toBeNull();
   });
+  it('was gestern begann und noch läuft, steht bis zum Ende unter Heute (Nachtdienst)', () => {
+    const list = [
+      ev('Nachtdienst', at(15, 22), at(16, 6)),
+      ev('Kino', at(15, 20), at(15, 22)),
+      ev('Schwimmen', at(16, 16), at(16, 17)),
+      ev('Ausflug', '2026-12-16', '2026-12-17', [], true),
+    ];
+    const rows = (h: number, m: number) => boardPlan(list, new Date(2026, 11, 16, h, m)).today.rows;
+    expect(rows(0, 30).map((r) => [r.label, r.e.title])).toEqual([
+      ['ganztags', 'Ausflug'],
+      ['22:00', 'Nachtdienst'],
+      ['16:00', 'Schwimmen'],
+    ]);
+    expect(nextUp(rows(0, 30), new Date(2026, 11, 16, 0, 30))).toEqual({ id: 'Nachtdienst', text: 'läuft' });
+    expect(rows(6, 0).map((r) => r.e.title)).toEqual(['Ausflug', 'Schwimmen']);
+  });
 });
 
 describe('nextUp', () => {

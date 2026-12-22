@@ -90,8 +90,7 @@
 .yd.bday::after {
   content: '';
   position: absolute;
-  top: 2px;
-  right: 2px;
+  inset: var(--dot, 2px 2px auto auto);
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -114,6 +113,7 @@
   font-weight: var(--fw-semibold);
 }
 .y-legend .yd {
+  --dot: 5.5px auto auto 5.5px; /* Geburtstags-Punkt mittig statt oben rechts */
   display: inline-block;
   width: 16px;
   height: 16px;

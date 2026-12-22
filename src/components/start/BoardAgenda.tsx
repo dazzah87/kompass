@@ -3,9 +3,10 @@
 // Antippen öffnet den Termin, Überschrift und „und … weitere“ den Kalender.
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { boardPlan, nextUp, type BoardDay } from '../../lib/board';
+import { useWindowHeight } from '../../hooks';
+import { boardBudget, boardPlan, nextUp, type BoardDay } from '../../lib/board';
 import { eventColor, eventPeople, fmt } from '../../lib/date';
-import { staleText, type DayRow, type TileQuery } from '../../lib/start';
+import { moreText, staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 
 function Row({ r, up }: { r: DayRow; up?: string }) {
@@ -54,7 +55,7 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
       {!d.rows.length && <p className="bd-calm">{d.past ? 'Heute steht nichts mehr an' : 'Nichts geplant'}</p>}
       {d.more > 0 && (
         <button type="button" className="bd-calm bd-more press" onClick={() => go('calendar')}>
-          und {d.more} weitere
+          {moreText(d.more)}
         </button>
       )}
     </div>
@@ -64,7 +65,7 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
 export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: Date; q: TileQuery }) {
   const { go } = useApp();
   const stale = staleText(q);
-  const p = boardPlan(events, now);
+  const p = boardPlan(events, now, boardBudget(useWindowHeight()));
   // wenig los: Termine größer setzen statt Fläche frei zu lassen
   const roomy = p.today.rows.length + p.tomorrow.rows.length <= 4;
   return (

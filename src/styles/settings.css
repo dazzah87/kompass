@@ -417,7 +417,7 @@
     margin-left: auto;
   }
   .tiles.themes {
-    gap: var(--space-sm);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .region-chips.codes {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,4 +1,4 @@
-// Zeit und Bildschirm: aktuelle Uhrzeit (ausgerichtet tickend), Media-Queries.
+// Zeit und Bildschirm: aktuelle Uhrzeit (ausgerichtet tickend), Media-Queries, Fensterhöhe.
 import { useEffect, useState } from 'react';
 import { onTick } from '../lib/clock';
 
@@ -27,4 +27,15 @@ export function useMedia(query: string) {
     return () => mq.removeEventListener('change', on);
   }, [query]);
   return m;
+}
+
+/** Höhe des Fensters in px, folgt dem Drehen des iPads */
+export function useWindowHeight() {
+  const [h, setH] = useState(() => innerHeight);
+  useEffect(() => {
+    const on = () => setH(innerHeight);
+    addEventListener('resize', on);
+    return () => removeEventListener('resize', on);
+  }, []);
+  return h;
 }

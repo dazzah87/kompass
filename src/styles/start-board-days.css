@@ -160,7 +160,7 @@
 }
 /* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */
 .bd-areas {
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-xl); /* Trennlinien bündig mit Startkarte und Terminen */
 }
 .bd-areas .st-tile {
   min-width: 0;
@@ -177,7 +177,7 @@
   border-top: 1px solid var(--line-2);
 }
 .bd-areas .st-head {
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  padding: var(--space-sm) 0;
 }
 .bd-areas .st-head h2 {
   flex: none;
@@ -191,7 +191,7 @@
   text-align: right;
 }
 .bd-areas .st-body {
-  padding: 0 var(--space-md) var(--space-md);
+  padding: 0 0 var(--space-md);
 }
 
 /* Wand-iPad (1024 × 748): Zeilen niedriger, damit auch alle sechs Bereiche mit Wetter ohne Scrollen passen */

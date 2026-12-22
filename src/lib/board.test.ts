@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '../../shared/types';
-import { boardPlan, greeting, isPast, nextUp } from './board';
+import { boardBudget, boardPlan, greeting, isPast, nextUp } from './board';
 
 const ev = (title: string, start: string, end: string, memberIds: string[] = [], allDay = false) =>
   ({ id: title, title, start, end, allDay, memberIds }) as CalendarEvent;
@@ -56,6 +56,12 @@ describe('boardPlan', () => {
     ]);
     expect(nextUp(rows(0, 30), new Date(2026, 11, 16, 0, 30))).toEqual({ id: 'Nachtdienst', text: 'läuft' });
     expect(rows(6, 0).map((r) => r.e.title)).toEqual(['Ausflug', 'Schwimmen']);
+  });
+});
+
+describe('boardBudget', () => {
+  it('Wand-iPad 6 Zeilen, höhere Fenster mehr, niedrige weniger – mit Grenzen', () => {
+    expect([400, 700, 748, 779, 820, 1024, 1366].map(boardBudget)).toEqual([3, 5, 6, 6, 7, 10, 10]);
   });
 });
 

@@ -59,6 +59,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 - Plugins, Skills und Review-Agenten gezielt: nur, wenn sie für diese Änderung einen Mehrwert bringen (z. B. Sicherheits-Review bei Login-Code, Design-Kritik bei neuer Ansicht), nicht routinemäßig bei jedem Schritt.
 - Bilder kosten viel: nur ansehen, was zur Entscheidung nötig ist; nicht dieselbe Ansicht mehrfach.
 - Ausgaben kürzen: `npm run check > log; status=$?` und nur bei Fehler `tail` lesen.
+- `/caveman` bzw. `/ultracave` (Projekt-Skills, Caveman 5.1.0, Apache-2.0, unverändert, ohne Hooks und Proxy): sehr knappe Antworten, nur auf Wunsch des Nutzers, aus mit „stop caveman“. Betrifft nur den Chat: Deutsch, der Bericht (Arbeitsablauf 4) und normale Sätze in Code, Doku, Commits und PRs bleiben.
 
 ## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
 - Server- und UI-Plugins stehen in `.claude/rules/server.md` und `.claude/rules/ui.md` – sie laden automatisch, sobald Claude passende Dateien liest oder ändert. Browser-Tests: `.claude/rules/e2e.md`.

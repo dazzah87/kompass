@@ -9,7 +9,7 @@ Hilfreich: betroffene Version (steht unter Einstellungen, z. B. „Version 0.6.0
 Keine echten Namen, Termine, Kalender-Links oder Tokens mitschicken. Wir antworten so bald wie möglich und nennen dich auf Wunsch nach der Behebung.
 
 ## Unterstützte Version
-Nur der aktuelle Stand von `main`. Aktualisieren: `npm run update` (geht bei Fehlern automatisch zur vorherigen Version zurück).
+Nur der aktuelle Stand von `main`. Aktualisieren: `bash scripts/update.sh` (geht bei Fehlern automatisch zur vorherigen Version zurück).
 
 ## Betrieb: Das solltest du wissen
 - **Nicht offen ins Internet stellen.** Zugriff von unterwegs über Tailscale o. ä. (siehe [docs/SETUP-Linux.md](docs/SETUP-Linux.md) bzw. [docs/SETUP-macOS.md](docs/SETUP-macOS.md)).

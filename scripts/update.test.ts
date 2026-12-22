@@ -166,6 +166,15 @@ describe('npm run update', () => {
     expect(existsSync(join(root, 'restored'))).toBe(false); // nicht als root
   });
 
+  it('als root: Zurücklegen scheitert ⇒ auch der Befehl zum Nachholen läuft als Dienstnutzer', () => {
+    writeFileSync(join(root, 'RESTORE_FAILS'), 'x');
+    publish('MIGRATES');
+    publish('NO_START');
+    const r = update('0', undefined, 'kompass');
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('Von Hand: runuser -u kompass -- node server/restore-cli.ts "data/backups/vor-update-v25-');
+  });
+
   it('keine neue Version, aber Server antwortet nicht ⇒ klare Meldung, kein Zurück', () => {
     writeFileSync(join(work, 'NO_START'), 'x'); // lokal kaputt (nicht im Git), auf GitHub nichts Neues
     const r = update();

@@ -1,7 +1,7 @@
 // Startseite als „Tafel“ (iPad): reine Logik für Gruß und die Tage der Vorschau.
 import { addDays, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
-import { asBar } from './date';
+import { asBar, fmt } from './date';
 import { dayRows, nextBusyDay, startsIn, type DayRow } from './start';
 
 /** Gruß nach Tageszeit (Stunde 0–23) */
@@ -19,6 +19,18 @@ export interface BoardDay {
 /** Schon vorbei (nur Termine mit Uhrzeit)? Dann steht er nicht mehr in der Liste */
 export const isPast = (e: CalendarEvent, now: Date) => !asBar(e) && Date.parse(e.end) <= now.getTime();
 
+/** Heute: läuft noch von gestern (Nachtdienst 22:00–06:00)? Steht nach Ganztägigem vor den Terminen, die heute beginnen */
+function todayRows(events: CalendarEvent[], now: Date): DayRow[] {
+  const from = startOfDay(now).getTime();
+  const rows = dayRows(events, now);
+  const night = events
+    .filter((e) => !asBar(e) && Date.parse(e.start) < from && Date.parse(e.end) > now.getTime())
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .map((e) => ({ label: fmt(new Date(e.start), 'HH:mm'), e }));
+  const bars = rows.filter((r) => asBar(r.e));
+  return [...bars, ...night, ...rows.slice(bars.length)];
+}
+
 /** Mitte der Tafel ohne Scrollen: Heute (ohne Vergangenes) und Morgen mit zusammen höchstens `budget` Zeilen,
  *  danach nur noch „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen. */
 export function boardPlan(
@@ -27,7 +39,7 @@ export function boardPlan(
   budget = 6,
 ): { today: BoardDay; tomorrow: BoardDay; later: ReturnType<typeof nextBusyDay> } {
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
-  const [day0, all1] = [dayRows(events, d0), dayRows(events, d1)];
+  const [day0, all1] = [todayRows(events, now), dayRows(events, d1)];
   const all0 = day0.filter((r) => !isPast(r.e, now));
   const rows0 = all0.slice(0, Math.max(1, budget - Math.min(all1.length, 2)));
   // zwei Zeilen „und … weitere“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger

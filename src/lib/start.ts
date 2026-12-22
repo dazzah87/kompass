@@ -2,6 +2,7 @@
 import type { CalendarEvent, Timetable, Todo } from '../../shared/types';
 import { holidaysOn } from '../../shared/holidays';
 import { schoolFreeOn } from '../../shared/schoolFree';
+import { showsToday } from '../../shared/kidday';
 import { cellKey, cellsFor, planFor } from '../../shared/timetable';
 import { addDays, startOfDay } from 'date-fns';
 import { allDayOn } from './allday';
@@ -82,6 +83,26 @@ export const awayOnly = <T extends { icon: string }>(list: T[]) => list.filter((
 export function openOf(todos: Todo[], list: Todo['list'], first = 3): { count: number; titles: string[] } {
   const open = todos.filter((t) => t.list === list && !t.done);
   return { count: open.length, titles: open.slice(0, first).map((t) => t.title) };
+}
+
+type Chore = Pick<Todo, 'list' | 'memberId' | 'repeat' | 'remind' | 'done' | 'doneAt' | 'routine'>;
+
+/** Was heute noch zu tun ist (wie „Mein Tag“, für alle Personen).
+ *  schoolDay: ist heute für diese Person Schule? due: Routine gerade in ihrem Zeitfenster (`routineDue`) – sonst zählte morgens
+ *  schon die Abendroutine. family: Spalte „Alle“ an – sonst stehen Aufgaben ohne Person nirgends. */
+export function openToday<T extends Chore>(
+  todos: T[],
+  today: string,
+  o: { schoolDay: (memberId: string | null) => boolean; due: (t: T) => boolean; family: boolean },
+): T[] {
+  return todos.filter(
+    (t) =>
+      t.list === 'chores' &&
+      !t.done &&
+      (o.family || t.memberId !== null) &&
+      o.due(t) &&
+      showsToday(t, today, null, o.schoolDay(t.memberId)),
+  );
 }
 
 /** Offene Aufgaben je Person (ohne Person = „alle“, Schlüssel ''), in der Reihenfolge der Personen */

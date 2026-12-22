@@ -1,5 +1,6 @@
 // Notfall-Werkzeug: Passwort zuruecksetzen, wenn man sich ausgesperrt hat.
-//   npm run reset-password -- <benutzername>      (fragt das neue Passwort verdeckt ab)
+//   node server/cli.ts <benutzername>      (fragt das neue Passwort verdeckt ab)
+// Linux-Server als root: runuser -u kompass -- node server/cli.ts <benutzername> (Rechte des Dienstes, dem data/ gehört)
 // Das Passwort steht bewusst NICHT in der Befehlszeile: dort sähen es andere Konten des Rechners (Prozessliste).
 // Server vorher stoppen (bash scripts/service.sh stop) – läuft er noch auf diesen Daten, bricht das Werkzeug ab (sonst überschriebe er die Datei).
 import { existsSync } from 'node:fs';
@@ -11,7 +12,9 @@ import { flush, getDb, initStore } from './store.ts';
 
 const [username, extra] = process.argv.slice(2);
 if (!username || extra) {
-  console.error('Aufruf: npm run reset-password -- <benutzername>\nDas neue Passwort wird danach verdeckt abgefragt.');
+  console.error(
+    'Aufruf: node server/cli.ts <benutzername>\nLinux-Server als root: runuser -u kompass -- node server/cli.ts <benutzername>\nDas neue Passwort wird danach verdeckt abgefragt.',
+  );
   process.exit(1);
 }
 if (existsSync('.env')) process.loadEnvFile('.env'); // PORT und DATA_DIR wie beim Dienst

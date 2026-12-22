@@ -160,8 +160,9 @@ main() {
 
   # Kopie zurückspielen – als root (kompass-update) mit den Rechten des Dienstnutzers, dem data/ gehört: sonst folgte
   # ein Schritt mit allen Rechten Verknüpfungen, die der Dienst in data/ anlegen kann (Audit H5)
+  data_owner() { echo "${KOMPASS_TEST_DATA_OWNER:-$(stat -c %U "$data_dir" 2>/dev/null || echo root)}"; }
   restore_copy() {
-    local owner; owner="${KOMPASS_TEST_DATA_OWNER:-$(stat -c %U "$data_dir" 2>/dev/null || echo root)}"
+    local owner; owner="$(data_owner)"
     if [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && [ "$owner" != root ]; then
       runuser -u "$owner" -- node server/restore-cli.ts "$1"
     else
@@ -239,8 +240,10 @@ main() {
   if [ -n "$copy" ]; then
     step "Datenstand von vor dem Update zurücklegen"
     bash scripts/service.sh stop || true
+    local by="" owner; owner="$(data_owner)"
+    [ "${KOMPASS_TEST_UID:-$(id -u)}" = 0 ] && [ "$owner" != root ] && by="runuser -u $owner -- "
     restore_copy "$copy" || fail "Datenstand ließ sich nicht zurücklegen ($copy). Kompass ist jetzt AUS.
-  Von Hand: node server/restore-cli.ts \"$copy\" und danach bash scripts/service.sh start (beides im Ordner $(pwd)).
+  Von Hand: ${by}node server/restore-cli.ts \"$copy\" und danach bash scripts/service.sh start (beides im Ordner $(pwd)).
   Bitte die Zeilen oben weitergeben (z. B. an Claude)."
   fi
   if deploy "$install"; then

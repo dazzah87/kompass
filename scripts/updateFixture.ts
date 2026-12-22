@@ -42,7 +42,7 @@ export function setupUpdate() {
     join(root, 'bin', 'runuser'),
     [
       'if [ "$3 $4" = "-- env" ]; then u="$2"; shift 4; [ "$1" = -i ] && shift; while [ "${1#*=}" != "$1" ]; do shift; done; echo "$u $*" >> "$HOME/build-as"; exec "$@"; fi',
-      'echo "$2 $6" >> "$HOME/restored-as"',
+      'echo "$2 $6" >> "$HOME/restored-as"; [ ! -f "$HOME/RESTORE_FAILS" ]',
     ].join('\n'),
   );
   // Nutzer anlegen und Besitz ändern (scripts/build.sh als root): nur protokollieren

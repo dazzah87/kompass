@@ -130,7 +130,20 @@ Am Mac (Terminal, einmal `crontab -e`), täglich um 9 Uhr in die iCloud:
 0 9 * * * rsync -a sicherung@seedbox: "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Kompass-Sicherung/"
 ```
 
-`rrsync -ro` erlaubt dem Schlüssel nur das Lesen genau dieses Ordners – kein Anmelden, kein Schreiben. Bewusst nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender und die Kalender-Links in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. Zurückspielen: wie in `docs/SETUP-macOS.md` (Abschnitt „Zurückspielen“), Befehle als root in `/opt/kompass`.
+`rrsync -ro` erlaubt dem Schlüssel nur das Lesen genau dieses Ordners – kein Anmelden, kein Schreiben. Bewusst nicht `root`: ein gestohlener Mac-Schlüssel gäbe sonst vollen Zugriff auf den Server. Die Dateien sind verschlüsselt; ohne `BACKUP_PASSWORD` lassen sie sich nicht öffnen. Sie enthalten auch den Schlüssel `data/secret.key`, mit dem Kompass die Zugangsdaten verbundener Kalender und die Kalender-Links in `db.json` verschlüsselt – wer `data/` von Hand umzieht, nimmt ihn mit. 
+
+### Zurückspielen
+
+Als root in `/opt/kompass`:
+
+```bash
+bash scripts/service.sh stop
+runuser -u kompass -- node server/restore-cli.ts "<Pfad zur Sicherung>"   # data/backups/db-….json oder kompass-….json.enc
+bash scripts/service.sh start
+```
+
+`runuser -u kompass --` ist wichtig: Das Werkzeug schreibt so mit den Rechten des Dienstes, dem `data/` gehört, nicht mit allen Rechten. Die Sicherung muss der Nutzer `kompass` lesen können – eine vom Mac geholte Datei also z. B. nach `/tmp` legen, nicht nach `/root`. Was dabei beiseitegelegt wird und wie der Probelauf geht: `docs/SETUP-macOS.md`, Abschnitt „Zurückspielen“.
+**Passwort vergessen?** Ebenso bei angehaltenem Dienst: `runuser -u kompass -- node server/cli.ts <benutzername>`.
 
 ## Notfall – kurz
 
@@ -144,7 +157,7 @@ Alle Befehle als root im Ordner `/opt/kompass`.
 | Update meldet „Kompass ist jetzt AUS“ | Die angezeigten Befehle ausführen (Datenstand zurücklegen, `bash scripts/service.sh start`). |
 | Sicherung am zweiten Ort fehlt | Ordner (`BACKUP_DIR`) prüfen bzw. einhängen; Kompass läuft ohne ihn weiter und zeigt den Hinweis in den Einstellungen. |
 | Uhrzeiten stimmen nicht | `timedatectl` – Zeitabgleich muss an sein (`NTP service: active`). |
-| Daten kaputt oder versehentlich gelöscht | Probelauf `node server/restore-cli.ts --probe <Datei>`, dann `node server/restore-cli.ts <Datei>` (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
+| Daten kaputt oder versehentlich gelöscht | Probelauf `runuser -u kompass -- node server/restore-cli.ts --probe <Datei>`, dann wie unter „Zurückspielen“ (Dateien in `data/backups/` oder vom zweiten Ort, mit `BACKUP_PASSWORD`). |
 
 Wo liegt `BACKUP_PASSWORD`? Nicht nur in `.env` auf dem Server – zusätzlich in einem Passwort-Manager, sonst ist die Sicherung am zweiten Ort nach einem Totalausfall wertlos.
 

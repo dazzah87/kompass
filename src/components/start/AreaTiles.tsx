@@ -3,13 +3,16 @@ import { useMemo, type ReactNode } from 'react';
 import { Users } from 'lucide-react';
 import { countdowns } from '../../../shared/countdown';
 import { openStatus, statusText } from '../../../shared/contactHours';
+import { freeByEvents } from '../../../shared/kidday';
+import { routineDue } from '../../../shared/routines';
 import { planFor } from '../../../shared/timetable';
+import { isSchoolDay } from '../../../shared/todos';
 import { useApp } from '../../ctx';
-import { useEventsReserve, useNow, useTimetables, useTodos } from '../../hooks';
+import { useEventsReserve, useNow, useRoutineClock, useTimetables, useTodos } from '../../hooks';
 import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
 import { focusWhenReady } from '../../lib/focus';
-import { awayOnly, openByPerson, openOf, schoolDay } from '../../lib/start';
+import { awayOnly, openByPerson, openOf, openToday, schoolDay } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Tile } from './Tile';
@@ -55,9 +58,17 @@ function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }
 }
 
 export function ChoresTile() {
-  const { members } = useApp();
+  const { members, settings } = useApp();
   const q = useTodos();
-  const todos = q.data ?? [];
+  const events = useEventsReserve().data ?? []; // Feiertage, Ferien, „schulfrei“ für Aufgaben an Schultagen
+  // jede Minute: Routinen zählen nur in ihrem Zeitfenster (wie in den Aufgaben-Spalten und „Mein Tag“)
+  const { now, time } = useRoutineClock(settings.todos.routines);
+  const today = dayKey(now);
+  const todos = openToday(q.data ?? [], today, {
+    schoolDay: (id) => isSchoolDay(today, freeByEvents(events, id)),
+    due: (t) => routineDue(t, settings.todos.routines, time),
+    family: settings.todos.familyColumn,
+  });
   const rows = openByPerson(
     todos,
     members.map((m) => m.id),

@@ -2,6 +2,8 @@
 //   bash scripts/service.sh stop
 //   node server/restore-cli.ts <datei>        (data/backups/db-….json oder kompass-….json.enc vom zweiten Ort)
 //   bash scripts/service.sh start
+// Linux-Server als root: runuser -u kompass -- node server/restore-cli.ts <datei> – sonst folgte das Schreiben mit allen
+// Rechten Verknüpfungen, die der Dienst in data/ anlegen kann
 // Nur prüfen (Probelauf, Kompass darf weiterlaufen):  node server/restore-cli.ts --probe <datei>
 // Üben (echt zurückspielen, aber in einen eigenen Ordner; Kompass darf weiterlaufen):
 //   DATA_DIR=./data-uebung node server/restore-cli.ts <datei>

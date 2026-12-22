@@ -5,6 +5,7 @@ import { LIVE_PING_MS, liveIsStale } from '../../shared/live';
 import type { Topic } from '../../shared/types';
 import { checkForUpdate } from '../lib/swUpdate';
 import { AFFECTS } from '../lib/queryKeys';
+import { refreshQueries } from '../lib/refreshQueries';
 
 /** Live-Verbindung: Aenderungen von anderen Geraeten (iPhone, App) erscheinen sofort. */
 export function useLive() {
@@ -25,7 +26,7 @@ export function useLive() {
       es.addEventListener('hello', () => {
         alive();
         setOnline(true);
-        void qc.invalidateQueries();
+        void refreshQueries(qc);
         // Wieder verbunden (z. B. Kompass-Rechner nach „npm run update“ neu gestartet) ⇒ gleich nach neuer Version sehen
         if (connected) void checkForUpdate();
         connected = true;
@@ -33,7 +34,7 @@ export function useLive() {
       es.addEventListener('ping', alive);
       es.addEventListener('change', (e) => {
         alive();
-        for (const k of AFFECTS[(e as MessageEvent).data as Topic] ?? []) void qc.invalidateQueries({ queryKey: [k] });
+        for (const k of AFFECTS[(e as MessageEvent).data as Topic] ?? []) void refreshQueries(qc, k);
       });
       es.onerror = () => {
         setOnline(false);

@@ -27,6 +27,11 @@
 /* Ausgenommen: Termine im Raster, im Monat und Ganztags-Balken – so groß wie ihre Dauer bzw. 28 px (überlaufend
    abgeschnitten, ein Rand ginge verloren); dort öffnet auch Tippen auf den Tag. */
 
+/* Schreibmarke in der Kompass-Farbe statt im Blau des Browsers */
+:is(input, textarea) {
+  caret-color: var(--primary);
+}
+
 /* Fokus sichtbar (iPad mit Tastatur, Mac): überall derselbe Ring; Tippen mit dem Finger zeigt ihn bei Knöpfen nicht */
 :focus-visible {
   outline: 3px solid var(--primary);

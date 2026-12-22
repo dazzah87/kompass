@@ -31,6 +31,9 @@ function todayRows(events: CalendarEvent[], now: Date): DayRow[] {
   return [...bars, ...night, ...rows.slice(bars.length)];
 }
 
+/** So viele Termin-Zeilen passen bei dieser Fensterhöhe: 6 am Wand-iPad (748 px), je 56 px (Zeile mit Abstand) eine mehr oder weniger */
+export const boardBudget = (height: number) => Math.min(10, Math.max(3, 6 + Math.floor((height - 724) / 56)));
+
 /** Mitte der Tafel ohne Scrollen: Heute (ohne Vergangenes) und Morgen mit zusammen höchstens `budget` Zeilen,
  *  danach nur noch „Als Nächstes“ als Text. Morgen behält bis zu zwei Zeilen. */
 export function boardPlan(

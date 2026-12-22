@@ -518,14 +518,13 @@
   }
   .hdr {
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-sm);
-  }
-  .hdr-title {
-    font-size: var(--fs-xl);
   }
   /* ohne Uhr (steht in der Statusleiste) ist der Titel das Kräftigste; das Datum steht klein daneben statt in eigener Zeile */
   .hdr-title {
     min-width: 0;
+    font-size: var(--fs-xl);
   }
   .hdr-title > h1:not(.clock):not(.bar) {
     color: var(--text);

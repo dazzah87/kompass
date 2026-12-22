@@ -124,7 +124,7 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   // voller Tag: trotzdem scrollt die Mitte nicht
   expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   // „und … weitere“ ist groß genug zum Tippen und öffnet den Kalender
-  const more = today.getByRole('button', { name: /^und \d+ weitere$/ });
+  const more = today.getByRole('button', { name: /^und \d+ weiterer?$/ });
   expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await more.click();
   await expect(page).toHaveURL(/#\/calendar$/);
@@ -132,6 +132,38 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   // Termin antippen öffnet ihn
   await today.locator('.bd-ev.next').click();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abgeschnitten', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(new Date().setHours(7, 10, 0, 0))); // voller Tag (Termin 7 bis 18, setup.ts)
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/start');
+  const rows = page.locator('.bd-ev');
+  // [Breite, Höhe, Zeilen]: iPad in Safari mit Leisten, Wand-iPad, knapp vor/nach dem Sprung, iPad, iPad Pro, Hochformat
+  for (const [width, height, n] of [
+    [1024, 670, 5],
+    [WALL.width, WALL.height, 6],
+    [1180, 779, 6],
+    [1180, 780, 7],
+    [IPAD.width, IPAD.height, 7],
+    [1366, 1024, 10],
+    [820, 1180, 10],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(rows).toHaveCount(n);
+    const cut = await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight);
+    expect(cut, `${width}×${height}`).toBeLessThanOrEqual(1);
+  }
+});
+
+test('iPhone: langer Titel steht über zwei Zeilen statt nach dem ersten Wort abgeschnitten', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(new Date().setHours(13, 40, 0, 0)));
+  await page.setViewportSize(IPHONE);
+  await page.goto('/#/start');
+  const title = page.locator('.st-ev b', { hasText: 'Termin 14' });
+  const [box, line] = [await title.boundingBox(), await title.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight))];
+  expect(Math.round(box!.height / line)).toBe(2);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test('iPad: Zeile „Aufgaben“ der Tafel öffnet die Aufgaben', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Hinweis aufs Weiterscrollen in allen Scrollflächen: weiche Kante (Klassen sh-up/-down/-left/-right, src/styles/scroll-hint.css)
 // und ein kleiner Pfeil unten bzw. rechts; Antippen scrollt ein Stück weiter. Ohne Scrollbalken (iPad, iPhone) sieht man sonst nicht, dass es weitergeht.
 // Läuft per JS statt Scroll-Animation, damit es auch in Safari 16 (Wand-iPad) wirkt.
-import { hiddenSides, markSpot, SIDES } from './scrollHint';
+import { dayCut, hiddenSides, markSpot, SIDES } from './scrollHint';
 
 /** Alle Flächen, die scrollen können (neue Scrollfläche ⇒ hier eintragen) */
 export const SCROLL_AREAS =
@@ -45,6 +45,10 @@ export function startScrollHints() {
         el.classList.add('sh-area');
       }
       const hidden = hiddenSides(el);
+      if (hidden.has('up') && el.matches('.agenda')) {
+        const days = [...el.querySelectorAll('.ag-day')].map((d) => d.getBoundingClientRect());
+        if (!dayCut(el.getBoundingClientRect().top, days)) hidden.delete('up');
+      }
       for (const side of SIDES) el.classList.toggle(`sh-${side}`, hidden.has(side));
       const spot = markSpot(el.getBoundingClientRect(), hidden);
       // nur, wo die Fläche zu sehen ist (nicht unter einem Fenster oder dem Ruhemodus)

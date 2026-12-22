@@ -639,7 +639,7 @@
   .compact-ctrl .period-btn {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 0 var(--space-md);
+    padding: 0 var(--space-sm);
     font-variant-numeric: tabular-nums;
   }
   .compact-ctrl .period-text {
@@ -653,22 +653,6 @@
   }
   .compact-ctrl .ctl.hl svg {
     color: inherit;
-  }
-  /* Kalender am iPhone in einer Zeile: Zeitraum · Pfeile · Personen · Suche (Header.tsx) */
-  /* passt das Wetter nicht mehr daneben, rutscht die rechte Gruppe in eine zweite Zeile statt den Zeitraum zu kürzen */
-  .hdr.one-row {
-    align-items: center;
-  }
-  .hdr.one-row .hdr-left:has(.hdr-ctrl) {
-    flex: 1 1 15em;
-    min-width: 0;
-  }
-  .hdr.one-row .hdr-ctrl {
-    margin-top: 0;
-  }
-  .hdr.one-row .hdr-right {
-    flex: none;
-    margin-left: auto;
   }
   .tg-body {
     padding-bottom: var(--fab-room);

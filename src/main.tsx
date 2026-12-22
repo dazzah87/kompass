@@ -18,6 +18,7 @@ import './styles/kidday.css';
 import './styles/views.css';
 import './styles/calendar.css';
 import './styles/layout.css';
+import './styles/header-one-row.css';
 import './styles/school.css';
 import './styles/vacation.css';
 import './styles/family.css';

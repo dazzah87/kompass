@@ -59,3 +59,17 @@
 dialog:focus-visible {
   outline: none;
 }
+
+/* Leiste (iPad): Neu-Knopf und „Aktualisieren“ behalten ihre Größe, auch wenn es eng wird – sonst quetscht die Leiste sie zusammen */
+.side > :is(.fab, .side-tool) {
+  flex: none;
+}
+/* … dafür rücken ab sieben Bereichen (mit „Mein Tag“; gezählt samt Kompass oben und dem hier versteckten „Mehr“) die Punkte zusammen */
+@media (min-width: 761px) and (max-height: 850px) {
+  .side:has(> .nav-btn:nth-of-type(9)) > .nav-btn {
+    padding-block: var(--space-xs);
+  }
+  .side:has(> .nav-btn:nth-of-type(9)) > .logo {
+    margin-bottom: var(--space-sm);
+  }
+}

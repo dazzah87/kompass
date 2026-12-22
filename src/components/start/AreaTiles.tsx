@@ -5,14 +5,13 @@ import { countdowns } from '../../../shared/countdown';
 import { openStatus, statusText } from '../../../shared/contactHours';
 import { freeByEvents } from '../../../shared/kidday';
 import { routineDue } from '../../../shared/routines';
-import { planFor } from '../../../shared/timetable';
 import { isSchoolDay } from '../../../shared/todos';
 import { useApp } from '../../ctx';
 import { useEventsReserve, useNow, useRoutineClock, useTimetables, useTodos } from '../../hooks';
 import { useContacts } from '../../hooks/family';
 import { dayKey, memberOf } from '../../lib/date';
 import { focusWhenReady } from '../../lib/focus';
-import { awayOnly, openByPerson, openOf, openToday, schoolDay } from '../../lib/start';
+import { awayOnly, openByPerson, openOf, openToday, schoolRows, schoolShort } from '../../lib/start';
 import { NAV_ENTRY } from '../nav';
 import { Face, cssVars } from '../ui';
 import { Tile } from './Tile';
@@ -112,13 +111,14 @@ export function ListsTile() {
 export function SchoolTile() {
   const now = useNow(60_000);
   const q = useTimetables();
+  const events = useEventsReserve().data ?? []; // Feiertage, Ferien, „schulfrei“: dann „frei“ statt des Stundenplans
   const plans = q.data ?? [];
-  const day = dayKey(now);
+  const today = schoolRows(plans, events, now, dayKey(now));
   const kids = [...new Set(plans.map((p) => p.memberId))];
   const rows = kids.map((id) => {
-    const plan = planFor(plans, id, day);
-    const d = plan && schoolDay(plan, day, now.getDay());
-    return { id, text: d ? `${d.count} Std. · bis ${d.until}` : 'heute frei', short: d ? `bis ${d.until}` : 'frei' };
+    const row = today.find((r) => r.memberIds.includes(id));
+    const short = schoolShort(row, now);
+    return { id, text: row ? `${row.count} Std. · ${short}` : 'heute frei', short };
   });
   return (
     <Tile
@@ -146,7 +146,13 @@ export function VacationTile() {
     <Tile
       item={NAV_ENTRY.vacation}
       q={q}
-      line={list[0] && `${list[0].title} ${when(list[0].sleeps)}`}
+      line={
+        list[0] && (
+          <span className="st-split">
+            <span>{list[0].title}</span> <span>{when(list[0].sleeps)}</span>
+          </span>
+        )
+      }
       idle={list.length ? undefined : 'nichts geplant'}
     >
       {list.map((c) => (

@@ -7,7 +7,7 @@ import { cellKey, cellsFor, planFor } from '../../shared/timetable';
 import { addDays, startOfDay } from 'date-fns';
 import { allDayOn } from './allday';
 import { asBar, fmt } from './date';
-import { nowAndNext } from './nowNext';
+import { nowAndNext, soonText } from './nowNext';
 
 type Ev = Pick<CalendarEvent, 'start' | 'end' | 'allDay'>;
 
@@ -41,10 +41,9 @@ export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { gro
   return { groups, more: running.length + next.length - shown };
 }
 
-/** Wie lange bis zum nächsten Termin, für den Blick aus der Ferne: unter einer Stunde minutengenau, danach in ganzen Stunden */
+/** Wie lange bis zum nächsten Termin: bis drei Stunden minutengenau, danach in halben Stunden – wie in der Tagesansicht, nie aufgerundet */
 export function startsIn(start: string, now: Date): string {
-  const min = Math.max(1, Math.ceil((new Date(start).getTime() - now.getTime()) / 60_000));
-  return min < 60 ? `in ${min} Min` : `in ${Math.round(min / 60)} Std.`;
+  return soonText({ start, end: start, allDay: false }, now).replace(/Min\.$/, 'Min');
 }
 
 /** Eine Zeile der kurzen Tagesliste („Morgen“): „ganztags“ oder die Uhrzeit des Beginns */
@@ -154,6 +153,10 @@ export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Dat
     return d ? [schoolRow(d, now, id)] : [];
   });
 }
+
+/** Kurzfassung „Schule“ für ein Kind: „bis 12:30“, nach der letzten Stunde „schon aus“, ohne Schule heute „frei“ */
+export const schoolShort = (row: SchoolRow | undefined, now: Date) =>
+  !row ? 'frei' : Date.parse(row.end) <= +now ? 'schon aus' : `bis ${fmt(new Date(row.end), 'HH:mm')}`;
 
 /** Raster der Startseite: Zeilen sind `unit` px hoch, eine Kachel belegt so viele, wie sie samt Abstand braucht.
  *  Mit „dense“ rücken spätere Kacheln in Lücken weiter oben – auch links unter „Heute“, wenn dort Platz ist. */

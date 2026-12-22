@@ -106,3 +106,9 @@
 .u-cols-2 {
   grid-template-columns: 1fr 1fr !important;
 }
+
+/* Termin für mehrere Personen: Farbleiste links mit einem Abschnitt je Person (eventVars in src/lib/date.ts).
+   Über das style-Attribut, damit es auch nach „border: 0“ der einzelnen Karten gilt */
+[style*='--who:'] {
+  border-image: var(--who) 1;
+}

@@ -1,5 +1,5 @@
 import type { CalendarEvent, Member } from '../../../shared/types';
-import { eventColor, fmt } from '../../lib/date';
+import { eventVars, fmt } from '../../lib/date';
 import type { Crowd } from '../../lib/crowd';
 import { usePopoverAnchor } from '../../hooks';
 import { cssVars } from '../ui';
@@ -17,7 +17,7 @@ export function CrowdBlock({ c, members, onOpen }: { c: Crowd; members: Member[]
         className="blk crowd press"
         aria-label={`${c.items.length} Termine gleichzeitig`}
         style={cssVars({
-          '--c': eventColor(members, first.e),
+          ...eventVars(members, first.e),
           '--top': `${c.top}px`,
           '--h': `${c.height - 2}px`,
           '--l': c.left,
@@ -32,7 +32,7 @@ export function CrowdBlock({ c, members, onOpen }: { c: Crowd; members: Member[]
         <span className="bt">{c.items.length} Termine</span>
         <span className="crowd-dots" aria-hidden>
           {c.items.map((p) => (
-            <i key={p.e.id} style={cssVars({ '--c': eventColor(members, p.e) })} />
+            <i key={p.e.id} style={cssVars(eventVars(members, p.e))} />
           ))}
         </span>
         <span className="bm">{c.items.map((p) => p.e.title).join(' · ')}</span>
@@ -45,7 +45,7 @@ export function CrowdBlock({ c, members, onOpen }: { c: Crowd; members: Member[]
               <button
                 key={p.e.id}
                 className="menu-item crowd-item"
-                style={cssVars({ '--c': eventColor(members, p.e) })}
+                style={cssVars(eventVars(members, p.e))}
                 onClick={() => {
                   pop.close();
                   onOpen(p.e);

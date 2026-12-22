@@ -8,7 +8,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { matches, useApp } from '../../ctx';
 import { useEvents, useNow, useTimetables } from '../../hooks';
 import { allDayOn } from '../../lib/allday';
-import { dayKey, eventColor, eventPeople, fmt, memberOf } from '../../lib/date';
+import { dayKey, eventVars, eventPeople, fmt, memberOf } from '../../lib/date';
 import { schoolRows, startsIn, timeGroups, type SchoolRow } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 import { CALENDAR_ENTRY } from '../nav';
@@ -18,10 +18,10 @@ function Row({ e }: { e: CalendarEvent | SchoolRow }) {
   const { members, openEvent, go } = useApp();
   const school = 'school' in e;
   const people = school ? e.memberIds.flatMap((id) => memberOf(members, id) ?? []) : eventPeople(members, e);
-  const color = school ? (people[0]?.color ?? 'var(--accent)') : eventColor(members, e);
+  const color = school ? { '--c': people[0]?.color ?? 'var(--accent)' } : eventVars(members, e);
   const until = `bis ${fmt(new Date(e.end), 'HH:mm')}`;
   return (
-    <button type="button" className="st-ev press" style={cssVars({ '--c': color })} onClick={() => (school ? go('school') : openEvent(e))}>
+    <button type="button" className="st-ev press" style={cssVars(color)} onClick={() => (school ? go('school') : openEvent(e))}>
       <b>{school ? 'Schule' : e.title}</b>
       <span className="st-ev-meta">{school ? `${e.count} Std. · ${until}` : until}</span>
       <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'ganze Familie'}>

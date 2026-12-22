@@ -136,7 +136,11 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
         </div>
       ) : (
         shown &&
-        (compact ? <TimetableDayList days={days} plan={shown} free={free} /> : <TimetableWeekGrid days={days} plan={shown} free={free} />)
+        (compact ? (
+          <TimetableDayList color={child.color} days={days} plan={shown} free={free} />
+        ) : (
+          <TimetableWeekGrid color={child.color} days={days} plan={shown} free={free} />
+        ))
       )}
     </div>
   );

@@ -126,11 +126,24 @@ export const memberOf = (members: Member[], id: string | null | undefined) => me
 /** Farbe „für alle“ (kein oder unbekannter Mitglied) */
 export const FAMILY_COLOR = 'var(--family)';
 export const colorOf = (members: Member[], id: string | null | undefined) => memberOf(members, id)?.color ?? FAMILY_COLOR;
-/** Farbe eines Termins = erste beteiligte Person */
-export const eventColor = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>) => colorOf(members, e.memberIds[0]);
 /** Beteiligte Personen eines Termins (ohne Doppelte, unbekannte weggelassen); leer = Familie */
 export const eventPeople = (members: Member[], e: Pick<CalendarEvent, 'memberIds'>): Member[] =>
   [...new Set(e.memberIds)].map((id) => memberOf(members, id)).filter((m): m is Member => !!m);
+type Who = Pick<CalendarEvent, 'memberIds'>;
+/** Farbe eines Termins: die der Person; bei mehreren (oder allen) die neutrale Familienfarbe – sonst sähe er aus wie der Termin der ersten */
+export const eventColor = (members: Member[], e: Who) => {
+  const who = eventPeople(members, e);
+  return who.length === 1 ? who[0]!.color : FAMILY_COLOR;
+};
+/** Stil eines Termins: Farbe und bei mehreren Personen eine Farbleiste mit gleich großen Abschnitten je Person (utils.css, `--who`) */
+export const eventVars = (members: Member[], e: Who): Record<string, string> => {
+  const who = eventPeople(members, e);
+  const color = { '--c': eventColor(members, e) };
+  if (who.length < 2) return color;
+  const part = 100 / who.length;
+  const stops = who.map((m, i) => `${m.color} ${Math.round(i * part)}% ${Math.round((i + 1) * part)}%`);
+  return { ...color, '--who': `linear-gradient(to bottom, ${stops.join(', ')})` };
+};
 
 /** Uhrzeit im Zeitraster fuer den sichtbaren Teil eines Tages: mehrtaegig ⇒ „ab 15:00“ / „bis 13:00“ / „ganzer Tag“
  *  statt verwirrendem „15:00 – 13:00“. dayStart/dayEnd = Grenzen des Tages (ms). */

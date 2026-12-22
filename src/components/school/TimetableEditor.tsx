@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, Trash2 } from 'lucide-react';
-import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, abStartFor, cellKey, subjectColor, weekLetter } from '../../../shared/timetable';
+import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, abStartFor, cellKey, weekLetter } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
 import { Switch } from '../ui';
 import type { Member, Period, Timetable, TimetableCell } from '../../../shared/types';
@@ -31,7 +31,7 @@ const SUBJECTS = [
 ];
 
 /**
- * Stundenplan eintragen: Zeiten links, Fach + Raum je Feld. Gleiche Faecher bekommen automatisch dieselbe Farbe.
+ * Stundenplan eintragen: Zeiten links, Fach + Raum je Feld.
  * „Gilt ab“: fuer Einschulung oder neues Schuljahr. `base` = neuer Plan als Kopie (dann ist das Datum Pflicht).
  */
 export function TimetableEditor({
@@ -209,11 +209,7 @@ export function TimetableEditor({
               const k = cellKey(d, i);
               const c = cells[k];
               return (
-                <div
-                  key={k}
-                  className="tt-cell edit"
-                  style={{ gridColumn: j + 2, gridRow: i + 2, ...cssVars({ '--c': c?.subject ? subjectColor(c.subject) : 'var(--soft)' }) }}
-                >
+                <div key={k} className="tt-cell edit" style={{ gridColumn: j + 2, gridRow: i + 2 }}>
                   <input
                     list="tt-subjects"
                     value={c?.subject ?? ''}
@@ -244,8 +240,7 @@ export function TimetableEditor({
           <Minus size={16} /> Letzte Stunde
         </button>
         <span className="hint">
-          Leere Felder = frei. Gleiche Fächer bekommen automatisch dieselbe Farbe. „Gilt ab“ leer = gilt sofort; mit Datum z. B. für
-          Einschulung oder das neue Schuljahr.
+          Leere Felder = frei. „Gilt ab“ leer = gilt sofort; mit Datum z. B. für Einschulung oder das neue Schuljahr.
         </span>
       </div>
     </div>

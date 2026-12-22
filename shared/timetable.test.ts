@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Timetable } from './types';
-import { PASTELS } from './palette';
 import {
   DEFAULT_PERIODS,
   canHaveTimetable,
@@ -9,7 +8,7 @@ import {
   parseTimetable,
   planFor,
   samePlan,
-  subjectColor,
+  lessonRuns,
   upcomingPlan,
   abStartFor,
   cellsFor,
@@ -50,33 +49,9 @@ describe('Stundenplan', () => {
     expect(parseTimetable(null).ok).toBe(false);
   });
 
-  it('gleiches Fach bekommt immer dieselbe Farbe', () => {
-    expect(subjectColor('Mathe')).toBe(subjectColor('📐 mathe'));
-    expect(subjectColor('Mathe')).toMatch(/^#[0-9a-f]{6}$/);
-  });
-  it('Fächer nie in Koralle (wirkt rot; Rot nur für Heute/Jetzt)', () => {
-    const coral = PASTELS.find((p) => p.name === 'Koralle')!.hex;
-    const subjects = [
-      'Mathe',
-      'Deutsch',
-      'Englisch',
-      'Sport',
-      'Musik',
-      'Kunst',
-      'Sachkunde',
-      'Religion',
-      'Ethik',
-      'Bio',
-      'Physik',
-      'Chemie',
-      'Erdkunde',
-      'Geschichte',
-      'Französisch',
-      'Latein',
-      'Informatik',
-      'Werken',
-    ];
-    expect(subjects.map(subjectColor)).not.toContain(coral);
+  it('laufende Stunde: ab Beginn, zum Ende nicht mehr', () => {
+    const p = { start: '09:55', end: '10:40' };
+    expect(['09:54', '09:55', '10:39', '10:40'].map((t) => lessonRuns(p, t))).toEqual([false, true, true, false]);
   });
 });
 

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, dayTime, eventColor, eventsOn, FAMILY_COLOR, fmt, memberOf } from '../../lib/date';
+import { dayKey, dayTime, eventColor, eventVars, eventsOn, FAMILY_COLOR, fmt, memberOf } from '../../lib/date';
 import { isOver, isRunning } from '../../lib/nowNext';
 import { Face, cssVars } from '../ui';
 import { ClashMark, useClashes } from './ClashMark';
@@ -65,7 +65,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
                 key={e.id}
                 className={`ag-item press${dimPast && isOver(e, now) ? ' past' : ''}${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
                 aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined}
-                style={cssVars({ '--c': color })}
+                style={cssVars(eventVars(members, e))}
                 onClick={() => openEvent(e)}
               >
                 <span className="ag-time">

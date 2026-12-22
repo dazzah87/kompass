@@ -4,7 +4,7 @@
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { boardPlan, nextUp, type BoardDay } from '../../lib/board';
-import { eventColor, eventPeople, fmt } from '../../lib/date';
+import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
 
@@ -16,7 +16,7 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
     <button
       type="button"
       className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ''}`}
-      style={cssVars({ '--c': eventColor(members, r.e) })}
+      style={cssVars(eventVars(members, r.e))}
       onClick={() => openEvent(r.e)}
     >
       {!bar && (

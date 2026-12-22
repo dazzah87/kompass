@@ -20,6 +20,18 @@ test.describe('Stundenplan', () => {
     await expect(page.getByLabel('Ansicht', { exact: true })).toHaveCount(0); // Stundenplan blaettert nur wochenweise
   });
 
+  test('nur heute in der Farbe des Kindes, die laufende Stunde hervorgehoben', { tag: '@safari' }, async ({ page }) => {
+    await page.clock.setSystemTime(new Date(midweek().setHours(8, 10))); // 1. Stunde: 8:00–8:45
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
+      await page.goto('/#/school');
+      await expect(page.locator('.tt-cell.now')).toHaveCount(1);
+      await expect(page.locator('.tt-cell.now')).toHaveAttribute('aria-current', 'time');
+      await expect(page.locator('.tt-cell.today')).toHaveCSS('border-left-color', 'rgb(251, 212, 109)'); // Nutzer 3: Vanille
+      expect(await page.locator('.tt-cell:not(.today)').count()).toBeGreaterThan(0);
+    }
+  });
+
   test('Stundenplan lässt sich unter Funktionen abschalten: weg aus Leiste und Einstellungen, Plan bleibt', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');

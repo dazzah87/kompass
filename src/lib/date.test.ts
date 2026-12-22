@@ -6,6 +6,8 @@ import {
   dayTime,
   multiDay,
   eventPeople,
+  eventVars,
+  FAMILY_COLOR,
   eventsOn,
   mondayOf,
   onDay,
@@ -122,6 +124,19 @@ describe('Beteiligte Personen', () => {
     expect(eventPeople(all, { memberIds: ['b', 'c'] }).map((x) => x.name)).toEqual(['Papa', 'Kind']);
     expect(eventPeople(all, { memberIds: ['a', 'a', 'weg'] }).map((x) => x.name)).toEqual(['Mama']);
     expect(eventPeople(all, { memberIds: [] })).toEqual([]);
+  });
+  it('Farbe: eine Person ⇒ ihre; mehrere ⇒ neutral mit einem Abschnitt der Farbleiste je Person; alle ⇒ nur neutral', () => {
+    const [a, b] = [
+      { ...m('a', 'Mama'), color: '#94cafe' },
+      { ...m('b', 'Papa'), color: '#80d6d0' },
+    ];
+    const all = [a, b];
+    expect(eventVars(all, { memberIds: ['a', 'weg'] })).toEqual({ '--c': a.color });
+    expect(eventVars(all, { memberIds: [] })).toEqual({ '--c': FAMILY_COLOR });
+    expect(eventVars(all, { memberIds: ['a', 'b'] })).toEqual({
+      '--c': FAMILY_COLOR,
+      '--who': `linear-gradient(to bottom, ${a.color} 0% 50%, ${b.color} 50% 100%)`,
+    });
   });
 });
 

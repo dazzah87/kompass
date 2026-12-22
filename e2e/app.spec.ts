@@ -401,11 +401,11 @@ test.describe('Absturzschutz', () => {
   test.use({ storageState: auth('admin') });
   test('kaputte Daten: Hinweis mit „Neu laden“ statt weißer Seite, Meldung an den Rechner; Leiste bleibt bedienbar', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    // ein Termin mit kaputten Daten (z. B. nach einem Fehler auf dem Rechner): Personen fehlen ganz
+    // ein Termin mit kaputten Daten (z. B. nach einem Fehler auf dem Rechner): Personen sind keine Liste (fehlen sie nur, zählt er als „für alle“)
     await page.route(/\/api\/events\?/, async (r) => {
       const res = await r.fetch();
       const list = (await res.json()) as Record<string, unknown>[];
-      await r.fulfill({ response: res, json: [...list, { ...list[0], id: 'kaputt', memberIds: null }] });
+      await r.fulfill({ response: res, json: [...list, { ...list[0], id: 'kaputt', memberIds: 5 }] });
     });
     const report = page.waitForRequest((q) => q.url().endsWith('/api/client-error') && q.method() === 'POST');
     await page.goto('/#/calendar');

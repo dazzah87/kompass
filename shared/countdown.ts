@@ -25,19 +25,24 @@ const strip = (t: string) => t.replace(/^[🎒🎉🎂]\s*/u, '').replace(/\s*\(
 /** Höchstens drei Wochen voraus: „56-mal schlafen“ ist für Kinder zu weit weg, um sich darauf zu freuen */
 export const COUNTDOWN_DAYS = 21;
 
-export function countdowns(events: Ev[], memberId: string, today: string, max = 3, horizon = COUNTDOWN_DAYS): Countdown[] {
+/** memberId null = Gerät ohne eigene Person (Wand-iPad): was irgendwen in der Familie betrifft */
+export function countdowns(events: Ev[], memberId: string | null, today: string, max = 3, horizon = COUNTDOWN_DAYS): Countdown[] {
   const out: Countdown[] = [];
+  const mine = (e: Ev) => memberId === null || e.memberIds.length === 0 || e.memberIds.includes(memberId);
   for (const e of events) {
     const day = firstDay(e);
     const sleeps = nights(today, day);
     if (sleeps < 0 || sleeps > horizon) continue;
-    if (isVacation(e) && (e.memberIds.length === 0 || e.memberIds.includes(memberId)))
-      out.push({ title: e.title, icon: '🏖️', day, sleeps });
+    if (isVacation(e) && mine(e)) out.push({ title: e.title, icon: '🏖️', day, sleeps });
     else if (e.origin === 'birthday')
-      out.push({ title: e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title), icon: '🎂', day, sleeps });
+      out.push({
+        title: memberId !== null && e.memberIds.includes(memberId) ? 'Mein Geburtstag' : strip(e.title),
+        icon: '🎂',
+        day,
+        sleeps,
+      });
     else if (isSchoolHoliday(e)) out.push({ title: strip(e.title), icon: holidayIcon(day), day, sleeps });
-    else if (e.local?.countdown && (e.memberIds.length === 0 || e.memberIds.includes(memberId)))
-      out.push({ title: e.title, icon: '🎉', day, sleeps });
+    else if (e.local?.countdown && mine(e)) out.push({ title: e.title, icon: '🎉', day, sleeps });
   }
   const seen = new Set<string>();
   return out

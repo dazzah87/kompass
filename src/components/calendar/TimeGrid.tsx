@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useNow } from '../../hooks';
-import { dayKey, eventColor, fmt } from '../../lib/date';
+import { dayKey, eventVars, fmt } from '../../lib/date';
 import { layoutDay } from '../../lib/layout';
 import { allDayRows } from '../../lib/allday';
 import { HOUR_PX } from '../../lib/prefs';
@@ -119,7 +119,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
             <button
               key={e.id}
               className={`adbar press${isTrip(e) ? ' trip' : ''}`}
-              style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars({ '--c': eventColor(members, e) }) }}
+              style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars(eventVars(members, e)) }}
               onClick={() => openEvent(e)}
             >
               <span>

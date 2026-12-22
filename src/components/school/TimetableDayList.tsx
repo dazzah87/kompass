@@ -1,16 +1,17 @@
 import { isSameDay } from 'date-fns';
-import { cellKey, subjectColor } from '../../../shared/timetable';
+import { cellKey, lessonRuns } from '../../../shared/timetable';
 import type { Timetable } from '../../../shared/types';
 import { useNow } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { cssVars } from '../ui';
-import type { FreeDay } from './TimetableWeekGrid';
+import { lessonClass, type FreeDay } from './TimetableWeekGrid';
 
 /** iPhone: Stundenplan als Liste pro Tag (das 5-Spalten-Raster waere zu eng). */
-export function TimetableDayList({ days, plan, free }: { days: Date[]; plan: Timetable; free: FreeDay }) {
+export function TimetableDayList({ days, plan, free, color }: { days: Date[]; plan: Timetable; free: FreeDay; color: string }) {
   const now = useNow(60_000);
+  const time = fmt(now, 'HH:mm');
   return (
-    <div className="agenda scroll">
+    <div className="agenda scroll" style={cssVars({ '--c': color })}>
       {days.map((d, j) => {
         const off = free(d);
         const lessons = plan.periods.map((p, i) => ({ p, i, c: plan.cells[cellKey(j + 1, i)] })).filter((x) => x.c);
@@ -28,7 +29,11 @@ export function TimetableDayList({ days, plan, free }: { days: Date[]; plan: Tim
               <p className="hint ag-empty">kein Unterricht</p>
             ) : (
               lessons.map(({ p, i, c }) => (
-                <div key={i} className="tt-cell tt-line" style={cssVars({ '--c': subjectColor(c!.subject) })}>
+                <div
+                  key={i}
+                  className={`tt-cell tt-line${lessonClass(isSameDay(d, now), lessonRuns(p, time))}`}
+                  aria-current={isSameDay(d, now) && lessonRuns(p, time) ? 'time' : undefined}
+                >
                   <span className="tt-n">{i + 1}.</span>
                   <b>{c!.subject}</b>
                   <small>{c!.room}</small>

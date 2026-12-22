@@ -23,6 +23,12 @@ describe('Countdown für Vorfreude', () => {
     ev({ title: 'Zahnarzt', start: '2026-12-07' }),
     ev({ title: 'Urlaub vorbei', start: '2026-11-01', end: '2026-11-08', local: { vacation: true } as never }),
   ];
+  it('ohne eigene Person (Wand-iPad): Urlaub von jedem, Geburtstage mit Namen', () => {
+    const list = countdowns(events, null, '2026-12-05', 9).map((c) => c.title);
+    expect(list).toContain('Urlaub Papa');
+    expect(list).toContain('Nutzer 3 wird 7');
+    expect(countdowns(events, 'kind', '2026-12-05', 9).map((c) => c.title)).not.toContain('Urlaub Papa');
+  });
   it('Urlaub (eigener/Familie), Geburtstage, Ferienbeginn – nächstes zuerst, höchstens 3', () => {
     expect(countdowns(events, 'kind', '2026-12-05')).toEqual([
       { title: 'Nutzer 2 wird 9', icon: '🎂', day: '2026-12-06', sleeps: 1 },

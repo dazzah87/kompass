@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { eventColor, fmt } from '../../lib/date';
+import { eventVars, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
 import { splitSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
@@ -111,8 +111,7 @@ export function MonthCell({
         </span>
       )}
       {bars > 0 && <span className="mbar-space" style={cssVars({ '--n': bars })} aria-hidden />}
-      {lines &&
-        visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars({ '--c': eventColor(members, e) })} aria-hidden />)}
+      {lines && visible.map((e) => <span key={e.id} className="mchip mline" style={cssVars(eventVars(members, e))} aria-hidden />)}
       {lines && events.length > 0 && (
         <span className="sr-only">
           {events.map((e) => (e.allDay ? e.title : `${fmt(new Date(e.start), 'HH:mm')} ${e.title}`)).join(', ')}
@@ -123,7 +122,7 @@ export function MonthCell({
           <button
             key={e.id}
             className={`mchip${clashes?.has(e.id) ? ' clash' : ''}`}
-            style={cssVars({ '--c': eventColor(members, e) })}
+            style={cssVars(eventVars(members, e))}
             onClick={(x) => {
               x.stopPropagation();
               openEvent(e);

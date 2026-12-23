@@ -100,4 +100,29 @@ test.describe('Dienstreisen', () => {
     await expect(side.locator('small', { hasText: 'Nutzer' })).toHaveCount(0); // nur Datum, ohne Namen
     await page.screenshot({ path: 'test-results/dienstreisen-planen.png' });
   });
+
+  test('Jahr: Reisetage in der Farbe der Person, beide weg = geteilt, Legende', { tag: '@safari' }, async ({ page }) => {
+    const mo = monday(14);
+    await adminApi('/events', { title: 'Dienstreise Hamburg', start: at(mo, 1), end: at(mo, 4), allDay: true, memberIds: ['m-1'] });
+    await adminApi('/events', { title: 'Tagung Bonn', start: at(mo, 3), end: at(mo, 5), allDay: true, memberIds: ['m-2'] });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    const day = (n: number) => page.locator(`[data-day="${at(mo, n)}"]`);
+    const fill = (n: number) =>
+      day(n).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { color: s.backgroundColor, layers: s.backgroundImage.match(/linear-gradient/g)?.length };
+      });
+    await expect(day(1)).toHaveClass(/\baway\b/);
+    await expect(day(1)).toHaveAttribute('title', /Dienstreise Hamburg \(Nutzer 1\)/);
+    const [one, both, two] = [await fill(1), await fill(3), await fill(4)];
+    expect(one.layers).toBe(1); // nur die Streifen
+    expect(both.layers).toBe(2); // Streifen über zwei Farben
+    expect(one.color).not.toBe('rgba(0, 0, 0, 0)');
+    expect(two.color).not.toBe(one.color);
+    await expect(day(0)).not.toHaveClass(/\baway\b/);
+    await expect(day(5)).not.toHaveClass(/\baway\b/);
+    await expect(page.locator('.y-legend')).toContainText('Dienstreise');
+    await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // weiter ohne Scrollen
+  });
 });

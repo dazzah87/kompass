@@ -1,7 +1,7 @@
 // Dienstreisen in der Urlaubsplanung (rein): kommende Reisen der Eltern („Unterwegs“) und Tage, an denen alle Eltern
 // gleichzeitig unterwegs sind („Beide unterwegs“ – auch wenn Kita oder Schule offen sind: wer bringt, holt ab, ist abends da?).
 import { isTrip } from './business.ts';
-import type { CalendarEvent } from './types.ts';
+import type { CalendarEvent, Member } from './types.ts';
 import { daysOf, type PlanDay } from './vacation.ts';
 import { addDay } from './zone.ts';
 
@@ -48,4 +48,13 @@ export function bothAway(days: Map<string, PlanDay>, parentIds: readonly string[
   }
   for (const b of out) b.trips = trips.filter((t) => t.from <= b.to && t.to >= b.from && t.memberIds.some((id) => parentIds.includes(id)));
   return out;
+}
+
+/** Hintergrund eines Reisetags im Jahr: Farbe jeder Person, die an dem Tag weg ist (mehrere gleich breit nebeneinander,
+ *  in der Reihenfolge der Familie); undefined = keine bekannte Person, dann gilt die neutrale Farbe */
+export function awayPaint(away: PlanDay['away'], members: readonly Pick<Member, 'id' | 'color'>[]): string | undefined {
+  const colors = members.filter((m) => away.some((a) => a.memberIds.includes(m.id))).map((m) => m.color);
+  if (colors.length < 2) return colors[0];
+  const at = (i: number) => `${Math.round((i / colors.length) * 100)}%`;
+  return `linear-gradient(90deg, ${colors.map((c, i) => `${c} ${at(i)} ${at(i + 1)}`).join(', ')})`;
 }

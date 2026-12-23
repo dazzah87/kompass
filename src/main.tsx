@@ -21,6 +21,7 @@ import './styles/layout.css';
 import './styles/header-one-row.css';
 import './styles/school.css';
 import './styles/vacation.css';
+import './styles/vacation-away.css';
 import './styles/family.css';
 import './styles/contacts.css';
 import './styles/touch.css'; // Tippflächen-Regeln gelten für alle Bereiche

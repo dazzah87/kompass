@@ -1,6 +1,10 @@
-// Zwölf kleine Monate: Wochenende, Feiertage, Schulferien, Urlaub und Geburtstage auf einen Blick (nur ansehen).
+// Zwölf kleine Monate: Wochenende, Feiertage, Schulferien, Urlaub, Dienstreisen und Geburtstage auf einen Blick (nur ansehen).
+import type { Member } from '../../../shared/types';
 import type { PlanDay } from '../../../shared/vacation';
+import { awayPaint } from '../../../shared/vacationAway';
+import { tripWho } from '../../../shared/vacationFeed';
 import { addDay, weekday } from '../../../shared/zone';
+import { cssVars } from '../ui';
 import { MONTHS } from './planParts';
 
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -14,6 +18,7 @@ function cls(p: PlanDay | undefined, today: boolean, picked: boolean): string {
     p.school && 'sc',
     p.holiday && 'ho',
     p.vacation.length && (p.vacation.some((v) => v.shared) ? 'va' : 'vp'),
+    p.away.length && 'away',
     p.birthdays.length && 'bday',
     today && 'today',
     picked && 'picked',
@@ -22,17 +27,19 @@ function cls(p: PlanDay | undefined, today: boolean, picked: boolean): string {
     .join(' ');
 }
 
-function label(day: string, p: PlanDay | undefined): string {
+function label(day: string, p: PlanDay | undefined, members: Member[]): string {
   const parts = [
     p?.holiday,
     p?.school && `Schulferien: ${p.school}`,
     ...(p?.vacation.map((v) => v.title) ?? []),
+    ...(p?.away.map((a) => (a.memberIds.length ? `${a.title} (${tripWho(members, a.memberIds)})` : a.title)) ?? []),
     ...(p?.birthdays.map((b) => `🎂 ${b}`) ?? []),
   ];
   return [`${Number(day.slice(8))}.${Number(day.slice(5, 7))}.`, ...parts.filter(Boolean)].join(' · ');
 }
 
-function Month({ first, days, today, picked }: { first: string; days: Map<string, PlanDay>; today: string; picked: string | null }) {
+type MonthProps = { first: string; days: Map<string, PlanDay>; members: Member[]; today: string; picked: string | null };
+function Month({ first, days, members, today, picked }: MonthProps) {
   const cells: (string | null)[] = Array.from({ length: weekday(first) - 1 }, () => null);
   for (let d = first; d.slice(0, 7) === first.slice(0, 7); d = addDay(d, 1)) cells.push(d);
   return (
@@ -46,15 +53,21 @@ function Month({ first, days, today, picked }: { first: string; days: Map<string
             {w.slice(0, 1)}
           </span>
         ))}
-        {cells.map((d, i) =>
-          d ? (
-            <span key={d} data-day={d} className={cls(days.get(d), d === today, d === picked)} title={label(d, days.get(d))}>
+        {cells.map((d, i) => {
+          if (!d) return <span key={`e${i}`} />;
+          const p = days.get(d);
+          return (
+            <span
+              key={d}
+              data-day={d}
+              className={cls(p, d === today, d === picked)}
+              style={p?.away.length ? cssVars({ '--away': awayPaint(p.away, members) }) : undefined}
+              title={label(d, p, members)}
+            >
               {Number(d.slice(8))}
             </span>
-          ) : (
-            <span key={`e${i}`} />
-          ),
-        )}
+          );
+        })}
       </div>
     </section>
   );
@@ -64,12 +77,14 @@ function Month({ first, days, today, picked }: { first: string; days: Map<string
 export function YearGrid({
   months,
   days,
+  members,
   today,
   onDay,
   picked = null,
 }: {
   months: string[];
   days: Map<string, PlanDay>;
+  members: Member[];
   today: string;
   onDay?: (day: string) => void;
   picked?: string | null;
@@ -84,7 +99,7 @@ export function YearGrid({
   return (
     <div className={`year-grid${onDay ? ' pickable' : ''}`} onClick={click}>
       {months.map((m) => (
-        <Month key={m} first={m} days={days} today={today} picked={picked} />
+        <Month key={m} first={m} days={days} members={members} today={today} picked={picked} />
       ))}
     </div>
   );
@@ -98,6 +113,9 @@ export function Legend({ school }: { school: boolean }) {
       </span>
       <span>
         <i className="yd vp" /> Urlaub (einzeln)
+      </span>
+      <span>
+        <i className="yd away" /> Dienstreise
       </span>
       <span>
         <i className="yd ho" /> Feiertag

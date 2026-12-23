@@ -1,4 +1,4 @@
-// Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Schulferien, Feiertage, Geburtstage),
+// Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Dienstreisen, Schulferien, Feiertage, Geburtstage),
 // „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage (ohne Zählung von Urlaubstagen, siehe Backlog).
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Funktionen → Urlaubsansicht).
 import { useMemo, useState } from 'react';
@@ -142,6 +142,7 @@ export function VacationView() {
           <YearGrid
             months={months}
             days={plan.days}
+            members={members}
             today={today}
             picked={pick}
             onDay={

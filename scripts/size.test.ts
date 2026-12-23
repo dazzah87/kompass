@@ -21,7 +21,7 @@ const GROWN: Record<string, number> = {
   'src/styles/settings.css': 687,
   'src/styles/start.css': 272,
   'src/styles/theme.css': 338,
-  'src/styles/vacation.css': 771,
+  'src/styles/vacation.css': 716,
 };
 
 /** Erlaubte Zeilen einer Datei */

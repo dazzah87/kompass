@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planDays } from './vacation.ts';
-import { awayTrips, bothAway } from './vacationAway.ts';
+import { awayPaint, awayTrips, bothAway } from './vacationAway.ts';
 
 const trip = (title: string, from: string, toExcl: string, memberIds: string[]) => ({
   title,
@@ -39,5 +39,24 @@ describe('bothAway', () => {
   it('Gegenprobe: nacheinander statt gleichzeitig; nur ein Elternteil', () => {
     expect(both([papa, trip('Tagung', '2027-03-19', '2027-03-20', ['m-2'])])).toEqual([]);
     expect(both([papa], ['m-1'])).toEqual([]);
+  });
+});
+
+describe('awayPaint', () => {
+  const members = [
+    { id: 'm-1', color: '#111111' },
+    { id: 'm-2', color: '#222222' },
+    { id: 'm-3', color: '#333333' },
+  ];
+  const on = (...ids: string[]) => ({ title: 'Tagung', memberIds: ids });
+  it('eine Person: ihre Farbe, auch bei zwei Reisen am selben Tag', () => {
+    expect(awayPaint([on('m-2'), on('m-2')], members)).toBe('#222222');
+  });
+  it('mehrere: gleich breit geteilt, in der Reihenfolge der Familie', () => {
+    expect(awayPaint([on('m-2'), on('m-1')], members)).toBe('linear-gradient(90deg, #111111 0% 50%, #222222 50% 100%)');
+    expect(awayPaint([on('m-1', 'm-2', 'm-3')], members)).toContain('#222222 33% 67%');
+  });
+  it('ohne (bekannte) Person: keine eigene Farbe', () => {
+    expect(awayPaint([on(), on('weg')], members)).toBeUndefined();
   });
 });

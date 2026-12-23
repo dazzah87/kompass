@@ -1,5 +1,5 @@
 // Termine für mehrere Personen: neutral mit einem Abschnitt der Farbleiste je Person; Urlaub mit ausgewählten Personen am Wand-iPad.
-import { test, expect, auth, adminApi, chooseView, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, chooseView, freshData, noon } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('wall'), viewport: { width: 1024, height: 748 } });
@@ -25,4 +25,14 @@ test('gemeinsamer Termin: beide Farben an der Leiste, einer allein ohne', { tag:
   await expect(page.locator('.adbar', { hasText: 'Gemeinsam' })).toBeVisible();
   expect(await stripe('Gemeinsam')).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
   expect(await stripe('Ferienlager')).toBe('none');
+});
+
+test('Tagesansicht: Karte „Jetzt“ hat bei gemeinsamen Terminen die Farbleiste links', { tag: '@safari' }, async ({ page }) => {
+  const at = (min: number) => new Date(+noon() + min * 60_000).toISOString();
+  await adminApi('/events', { title: 'Läuft zusammen', start: at(-30), end: at(60), allDay: false, memberIds: ['m-1', 'm-2'] });
+  await page.goto('/#/calendar');
+  await chooseView(page, 'Tag');
+  const card = page.locator('.dn-now', { hasText: 'Läuft zusammen' });
+  await expect(card).toHaveCSS('border-width', '0px 0px 0px 6px');
+  expect(await card.evaluate((e) => getComputedStyle(e).borderImageSource)).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
 });

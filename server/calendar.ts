@@ -7,8 +7,9 @@ import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
-import { isNamedTrip } from '../shared/tripTitle.ts';
+import { markNamedTrips } from '../shared/tripTitle.ts';
 import { withRides } from '../shared/rides.ts';
+import { localDay } from '../shared/zone.ts';
 import { inRangesIn, occurrencesIn } from '../shared/recurrenceZone.ts';
 import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { errorKind } from './errorKind.ts';
@@ -158,8 +159,7 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
     ...localEvents(db.events, from, to, schoolHolidays),
   ]);
   // „Name in Ort“ als Reise kennzeichnen; „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
-  const parents = parentMembers();
-  const marked = all.map((e) => (isNamedTrip(e, parents) ? { ...e, trip: true as const } : e));
+  const marked = markNamedTrips(all, parentMembers(), localDay(+from, TZ), localDay(+to, TZ), TZ);
   return withRides(marked, db.eventRides).sort((a, b) => a.start.localeCompare(b.start));
 }
 

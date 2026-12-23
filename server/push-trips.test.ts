@@ -88,4 +88,15 @@ describe('„Name in Ort“ als Dienstreise', () => {
     expect(events.find((e) => e.title === `${kid} in HH`)).toBeDefined();
     expect(events.find((e) => e.title === `${kid} in HH`)?.trip).toBeUndefined();
   });
+
+  it('Ort mitten im Familien-Urlaub: kein Kennzeichen (GET /events)', async () => {
+    const add = (title: string, start: string, end: string, memberIds: string[]) =>
+      t.call('POST', '/events', { cookie: admin, body: { title, start, end, allDay: true, memberIds } });
+    await add('Urlaub', '2027-08-02', '2027-08-14', []);
+    await add('Nutzer 2 in Rom', '2027-08-04', '2027-08-07', ['m-2']);
+    const res = await t.call('GET', '/events?from=2027-08-01T00:00:00Z&to=2027-08-20T00:00:00Z', { cookie: admin });
+    const rome = (res.json as { title: string; trip?: true }[]).find((e) => e.title === 'Nutzer 2 in Rom');
+    expect(rome).toBeDefined();
+    expect(rome!.trip).toBeUndefined();
+  });
 });

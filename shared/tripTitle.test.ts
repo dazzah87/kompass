@@ -43,9 +43,13 @@ describe('isNamedTrip', () => {
   it('„Reha“ und „Kur“ schließen Orte mit gleichem Anfang nicht aus', () => {
     expect(isNamedTrip(ev('Nutzer 1 in Kurhessen'), parents)).toBe(true);
   });
-  it('nur ganztägig, nur für genau diesen Elternteil, nie Feiertag oder Geburtstag', () => {
+  it('mit Uhrzeit: ab 24 Std. ja (Mi 8 Uhr bis Fr 18 Uhr), kürzer nicht', () => {
+    const timed = (start: string, end: string) => ev('Nutzer 1 in HH', { allDay: false, start, end });
+    expect(isNamedTrip(timed('2027-01-13T07:00:00.000Z', '2027-01-15T17:00:00.000Z'), parents)).toBe(true);
+    expect(isNamedTrip(timed('2027-01-13T07:00:00.000Z', '2027-01-13T17:00:00.000Z'), parents)).toBe(false);
+  });
+  it('nur für genau diesen Elternteil, nie Feiertag oder Geburtstag', () => {
     const t = 'Nutzer 1 in HH';
-    expect(isNamedTrip(ev(t, { allDay: false }), parents)).toBe(false);
     expect(isNamedTrip(ev(t, { memberIds: ['m-2'] }), parents)).toBe(false);
     expect(isNamedTrip(ev(t, { memberIds: ['m-1', 'm-2'] }), parents)).toBe(false);
     expect(isNamedTrip(ev(t, { memberIds: [] }), parents)).toBe(false);

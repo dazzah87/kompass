@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Vorfreude: Dienstreisen im Jahr (23.12.):** Die Seite „Jahr“ zeigt jetzt auch Dienstreisen, gestreift in der Farbe der Person wie im Kalender. Sind beide Eltern weg, ist der Tag zweifarbig. Bisher standen Dienstreisen nur unter „Planen“.
 - **Musik ohne Plex (23.12.):** Am iPad füllen die Sender die rechte Seite groß und mit Namen, statt klein über leerer Fläche zu stehen. Der Hinweis links nennt keine Reiter mehr, die es ohne Plex nicht gibt.
 - **Vorfreude (23.12.):** Die Pfeile zum Blättern sehen aus wie im Kalender. Sind Schulferien ausgeschaltet, steht das unter „Planen“ auch so da. Urlaube haben in „Mein Tag“ einen Koffer statt eines Sonnenschirms, das passt auch zum Skiurlaub.
 - **Startseite: der Termin von jetzt groß (22.12.):** Der laufende oder nächste Termin steht unter „Heute“ doppelt so groß und voll in der Farbe der Person. So ist er am Wand-iPad auch aus zwei Metern zu lesen.

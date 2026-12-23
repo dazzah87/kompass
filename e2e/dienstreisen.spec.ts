@@ -128,10 +128,14 @@ test.describe('Dienstreisen', () => {
 
   test('„Name in Ort“ ohne das Wort Dienstreise: gestreift in Kalender und Jahr', async ({ page }) => {
     const mo = monday(1);
-    await adminApi('/events', { title: 'Nutzer 1 in HH', start: at(mo, 2), end: at(mo, 5), allDay: true, memberIds: ['m-1'] });
+    // mit Uhrzeit (Mi 8 Uhr bis Fr 18 Uhr), wie Termine aus Google oft ankommen
+    const time = (days: number, h: number) => new Date(new Date(`${at(mo, days)}T00:00:00`).setHours(h)).toISOString();
+    await adminApi('/events', { title: 'Nutzer 1 in HH', start: time(2, 8), end: time(4, 18), allDay: false, memberIds: ['m-1'] });
     await page.setViewportSize(IPAD);
     await page.goto('/#/vacation');
     for (const n of [2, 3, 4]) await expect(page.locator(`[data-day="${at(mo, n)}"]`)).toHaveClass(/\baway\b/);
+    await page.getByRole('tab', { name: 'Planen' }).click();
+    await expect(page.locator('.plan-side .side-sec', { hasText: 'Unterwegs' })).toContainText('Nutzer 1 in HH');
     await page.goto('/#/calendar');
     await chooseView(page, 'Woche');
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();

@@ -1,6 +1,7 @@
 // Reise am Titel „Name in Ort“ erkennen (rein): „Nutzer 1 in HH“, „Nutzer 1 nach Köln“ – so trägt die Familie Dienstreisen ein,
 // ohne „Dienstreise“ dazuzuschreiben. Braucht die Namen der Eltern, deshalb setzt der Server das Kennzeichen `trip`
 // (server/calendar.ts); shared/business.ts wertet es aus.
+import { isLong } from './business.ts';
 import type { CalendarEvent, Member } from './types.ts';
 import { isVacation } from './vacation.ts';
 
@@ -8,12 +9,12 @@ import { isVacation } from './vacation.ts';
 const NOT_A_PLACE =
   /^(elternzeit|mutterschutz|teilzeit|kurzarbeit|rente|pension|reha|kur|quarantäne|klinik|krankenhaus|kita|schule|hause|homeoffice|home|bereitschaft|ferien)(?![a-zäöüß])/i;
 
-/** Der ganztägige Termin gehört genau einem Elternteil, und der Titel lautet „<sein Name> in|nach <Ort>“ (Ort großgeschrieben) */
+/** Der Termin ist ganztägig oder ab 24 Std. lang (Mi 8 Uhr bis Fr 18 Uhr), gehört genau einem Elternteil, und der Titel lautet „<sein Name> in|nach <Ort>“ (Ort großgeschrieben) */
 export function isNamedTrip(
   e: Pick<CalendarEvent, 'title' | 'start' | 'end' | 'allDay' | 'origin' | 'memberIds' | 'local' | 'calendarName'>,
   parents: readonly Pick<Member, 'id' | 'name'>[],
 ): boolean {
-  if (!e.allDay || e.memberIds.length !== 1 || e.origin === 'holiday' || e.origin === 'birthday' || isVacation(e)) return false;
+  if (!isLong(e) || e.memberIds.length !== 1 || e.origin === 'holiday' || e.origin === 'birthday' || isVacation(e)) return false;
   const full = parents
     .find((p) => p.id === e.memberIds[0])
     ?.name.trim()

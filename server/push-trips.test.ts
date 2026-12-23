@@ -68,11 +68,23 @@ describe('„Name in Ort“ als Dienstreise', () => {
         body: { title, start: '2027-01-13', end: '2027-01-16', allDay: true, memberIds: [memberId] },
       });
     await add('Nutzer 2 in HH', 'm-2');
+    // so kommt er oft aus Google: mit Uhrzeit über mehrere Tage
+    await t.call('POST', '/events', {
+      cookie: admin,
+      body: {
+        title: 'Nutzer 2 in Köln',
+        start: '2027-01-13T07:00:00.000Z',
+        end: '2027-01-15T17:00:00.000Z',
+        allDay: false,
+        memberIds: ['m-2'],
+      },
+    });
     const kid = getDb().members.find((m) => m.id === 'm-3')!.name;
     await add(`${kid} in HH`, 'm-3');
     const res = await t.call('GET', '/events?from=2027-01-12T00:00:00Z&to=2027-01-17T00:00:00Z', { cookie: admin });
     const events = res.json as { title: string; trip?: true }[];
     expect(events.find((e) => e.title === 'Nutzer 2 in HH')?.trip).toBe(true);
+    expect(events.find((e) => e.title === 'Nutzer 2 in Köln')?.trip).toBe(true);
     expect(events.find((e) => e.title === `${kid} in HH`)).toBeDefined();
     expect(events.find((e) => e.title === `${kid} in HH`)?.trip).toBeUndefined();
   });

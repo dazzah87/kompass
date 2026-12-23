@@ -18,9 +18,11 @@ export const isBusiness = (e: Ev) =>
   (e.trip || WORD.test(e.title)) &&
   !isKitaClosed({ title: e.title, origin: e.origin, allDay: e.allDay ?? false });
 
+/** Ganztägig oder ab 24 Std.: die Person ist den ganzen Tag weg (im Kalender ein Balken) */
+export const isLong = (e: Pick<CalendarEvent, 'allDay' | 'start' | 'end'>) => e.allDay || Date.parse(e.end) - Date.parse(e.start) >= DAY;
+
 /** Dienstreise: dienstlich und ganztägig bzw. ab 24 Std. – zählt in der Ferienbetreuung als „nicht da“ */
-export const isTrip = (e: Ev & Pick<CalendarEvent, 'allDay' | 'start' | 'end'>) =>
-  isBusiness(e) && (e.allDay || Date.parse(e.end) - Date.parse(e.start) >= DAY);
+export const isTrip = (e: Ev & Pick<CalendarEvent, 'allDay' | 'start' | 'end'>) => isBusiness(e) && isLong(e);
 
 /** Essen statt Reise (für das Symbol im Kalender): nur zusammengesetzt (Arbeitsessen, Abendessen) – nicht die Stadt Essen */
 export const isMeal = (e: Pick<CalendarEvent, 'title'>) => /[a-zäöüß]essen(?![a-zäöüß])/i.test(e.title);

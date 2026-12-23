@@ -112,3 +112,7 @@
 [style*='--who:'] {
   border-image: var(--who) 1;
 }
+/* Karte „Jetzt“ hat sonst rundum einen dünnen Rand statt einer Leiste – für mehrere Personen die Leiste wie bei „Gleich“ */
+.dn-now[style*='--who:'] {
+  border-width: 0 0 0 var(--stripe-l);
+}

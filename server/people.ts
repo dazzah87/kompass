@@ -2,6 +2,7 @@
 import { nextFreePastel } from '../shared/palette.ts';
 import { isKidAmong } from '../shared/timetable.ts';
 import type { Member, User, UserPrivate } from '../shared/types.ts';
+import { careGivers } from '../shared/vacationCare.ts';
 import { today } from './config.ts';
 import { getDb, uid } from './store.ts';
 
@@ -18,6 +19,9 @@ export function createMember(name: string, emoji = ''): Member {
 
 /** Hat die Person einen Eltern-Login (Superadmin/Eltern, nicht das Wand-iPad)? */
 export const hasParentLogin = (memberId: string) => getDb().users.some((u) => u.memberId === memberId && u.role !== 'display');
+
+/** Eltern (heute) – dieselbe Regel wie in der Urlaubsplanung */
+export const parentMembers = (day = today()): Member[] => careGivers(withParent(), day);
 
 /** Personen mit Eltern-Markierung wie in GET /members */
 const withParent = () => getDb().members.map((m) => ({ ...m, parent: hasParentLogin(m.id) }));

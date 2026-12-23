@@ -125,4 +125,16 @@ test.describe('Dienstreisen', () => {
     await expect(page.locator('.y-legend')).toContainText('Dienstreise');
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // weiter ohne Scrollen
   });
+
+  test('„Name in Ort“ ohne das Wort Dienstreise: gestreift in Kalender und Jahr', async ({ page }) => {
+    const mo = monday(1);
+    await adminApi('/events', { title: 'Nutzer 1 in HH', start: at(mo, 2), end: at(mo, 5), allDay: true, memberIds: ['m-1'] });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    for (const n of [2, 3, 4]) await expect(page.locator(`[data-day="${at(mo, n)}"]`)).toHaveClass(/\baway\b/);
+    await page.goto('/#/calendar');
+    await chooseView(page, 'Woche');
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await expect(page.locator('.adbar.trip', { hasText: 'Nutzer 1 in HH' }).locator('.biz-mark')).toBeVisible();
+  });
 });

@@ -7,6 +7,7 @@ import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
+import { isNamedTrip } from '../shared/tripTitle.ts';
 import { withRides } from '../shared/rides.ts';
 import { inRangesIn, occurrencesIn } from '../shared/recurrenceZone.ts';
 import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
@@ -19,6 +20,7 @@ import { feedEventsChecked, parseIcs, READ_PROBLEMS, type ParsedIcs } from './ic
 import { cleanText } from '../shared/text.ts';
 import { fetchIcs } from './net.ts';
 import { getDb } from './store.ts';
+import { parentMembers } from './people.ts';
 import { lastGood, markLoaded, noteStatus } from './sourceStatus.ts';
 
 const TTL_MS = 5 * 60 * 1000;
@@ -155,8 +157,10 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
     ...feeds.flat(),
     ...localEvents(db.events, from, to, schoolHolidays),
   ]);
-  // „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
-  return withRides(all, db.eventRides).sort((a, b) => a.start.localeCompare(b.start));
+  // „Name in Ort“ als Reise kennzeichnen; „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
+  const parents = parentMembers();
+  const marked = all.map((e) => (isNamedTrip(e, parents) ? { ...e, trip: true as const } : e));
+  return withRides(marked, db.eventRides).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

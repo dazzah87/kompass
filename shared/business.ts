@@ -1,9 +1,10 @@
-// Dienstlich (rein): Termine wie „Dienstreise“, „Tagung“, „Kongress“, „DGP“ oder „Arbeitsessen“ am Titel erkennen.
+// Dienstlich (rein): Termine wie „Dienstreise“, „Tagung“, „Kongress“, „DGP“ oder „Arbeitsessen“ am Titel erkennen;
+// „Name in Ort“ erkennt der Server (`trip`, shared/tripTitle.ts).
 // Reise = ganztägig oder ab 24 Std. (die Person ist den ganzen Tag weg); sonst nur zu dieser Uhrzeit (z. B. Arbeitsessen).
 import { isKitaClosed } from './kita.ts';
 import type { CalendarEvent } from './types.ts';
 
-type Ev = Pick<CalendarEvent, 'title' | 'origin'> & Partial<Pick<CalendarEvent, 'allDay'>>;
+type Ev = Pick<CalendarEvent, 'title' | 'origin'> & Partial<Pick<CalendarEvent, 'allDay' | 'trip'>>;
 /** Ganze Wörter; „…tagung“/„…kongress“ auch als Wortende (Jahrestagung, Fachkongress), aber nicht „Tagungsraum“.
  *  Bewusst ohne „Messe“ (Gottesdienst) und „…konferenz“ (Videokonferenz, Klassenkonferenz: man ist nicht weg). */
 const WORD =
@@ -14,7 +15,7 @@ const DAY = 24 * 3600_000;
 export const isBusiness = (e: Ev) =>
   e.origin !== 'holiday' &&
   e.origin !== 'birthday' &&
-  WORD.test(e.title) &&
+  (e.trip || WORD.test(e.title)) &&
   !isKitaClosed({ title: e.title, origin: e.origin, allDay: e.allDay ?? false });
 
 /** Dienstreise: dienstlich und ganztägig bzw. ab 24 Std. – zählt in der Ferienbetreuung als „nicht da“ */

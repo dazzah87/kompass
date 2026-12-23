@@ -18,7 +18,8 @@ import { invalidate } from '../calendar.ts';
 import { clearCache } from '../sync/service.ts';
 import { clearStars } from '../stars.ts';
 import { withoutPerson } from '../../shared/todos.ts';
-import { bad, isColor, manage, notFound, ok, str } from './util.ts';
+import { setLeave } from '../../shared/leave.ts';
+import { adminOnly, bad, isColor, manage, notFound, ok, str } from './util.ts';
 
 /** Eingaben einer Person (`birthday`: YYYY-MM-DD; null oder "" löscht) */
 const MemberIn = {
@@ -80,7 +81,6 @@ export const familyRoutes = new Hono<Env>()
       if (bd.v) m.birthday = bd.v;
       else delete m.birthday;
     }
-    // Urlaubstage im Jahr: 1–100; 0 = nicht mehr verfolgen
     // Verwandte (z. B. Großeltern): zählen nie als Kind; false entfernt das Feld
     if (b.relative !== undefined) {
       if (b.relative) m.relative = true;
@@ -88,6 +88,18 @@ export const familyRoutes = new Hono<Env>()
     }
     // „Verwandte“ ändert „Mein Tag“, Sterne und Stundenplan – offene Geräte sollen das sofort sehen
     save('members', 'events', ...(b.relative !== undefined || wasPlaceholder ? (['todos', 'timetables'] as const) : []));
+    return c.json(m, 200);
+  })
+
+  /** Urlaubstage (nur Verwalter): Anspruch je Jahr und/oder Resturlaub, der im Jahr `year` dazukommt */
+  .put('/members/:id/leave', adminOnly, json({ days: f.number(), year: f.number(), carry: f.number() }), (c) => {
+    const m = getDb().members.find((x) => x.id === c.req.param('id'));
+    if (!m) return notFound(c);
+    const r = setLeave(m.leave, c.req.valid('json'), Number(today().slice(0, 4)));
+    if (!r.ok) return bad(c, r.error);
+    if (r.v) m.leave = r.v;
+    else delete m.leave;
+    save('members');
     return c.json(m, 200);
   })
 

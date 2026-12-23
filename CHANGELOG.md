@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Vorfreude: Urlaubstage je Person (23.12.):** Der Superadmin trägt unter Einstellungen → Familie bei jedem Elternteil den Jahresanspruch ein (gilt jedes Jahr neu) und den Resturlaub aus dem Vorjahr. „Planen“ zeigt dann je Person und Jahr, wie viele Tage noch frei sind: „noch 12 · 23 von 35 verplant (inkl. 5 aus 2026)“. Gezählt werden Arbeitstage ohne Wochenende, Feiertage und Dienstreisen; gemeinsamer Urlaub zählt für beide.
 - **Dienstreisen auch als „Name in Ort“ (23.12.):** Ein ganztägiger Termin eines Elternteils wie „Nutzer 1 in HH“ gilt jetzt als Dienstreise, auch ohne das Wort im Titel: mit Koffer und Streifen im Kalender, in „Vorfreude“ und beim Hinweis am Vorabend. Für private Reisen „Urlaub“ in den Titel schreiben.
 - **Vorfreude: Dienstreisen im Jahr (23.12.):** Die Seite „Jahr“ zeigt jetzt auch Dienstreisen, gestreift in der Farbe der Person wie im Kalender. Sind beide Eltern weg, ist der Tag zweifarbig. Bisher standen Dienstreisen nur unter „Planen“.
 - **Drei Korrekturen aus dem Code-Review (23.12.):** Wird das nächtliche Update abgebrochen (dauert über eine Stunde), zeigt das Zahnrad das gleich statt erst nach drei Tagen. Der Befehl zum Zurückspielen einer Sicherung in den Einstellungen läuft mit den Rechten des Dienstes statt als root. In der Tagesansicht hat auch die große Karte „Jetzt“ bei gemeinsamen Terminen die Farbleiste.

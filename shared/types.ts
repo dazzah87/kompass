@@ -1,5 +1,6 @@
 // Gemeinsame Typen fuer Server, Web-App und (spaeter) iOS-App. Eine Quelle der Wahrheit.
 
+import type { Leave } from './leave.ts';
 export type { CalView, Settings, ThemeName } from './settings.ts';
 export { PASTELS } from './palette.ts';
 export type * from './sync-types.ts';
@@ -31,6 +32,8 @@ export interface Member {
   birthday?: string | null;
   /** Verwandte (z. B. Großeltern, optional): zählt nie als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan, Termine nicht wie Kindertermine bei den Erinnerungen. Fehlt = nein */
   relative?: boolean;
+  /** Urlaubstage je Jahr und Resturlaub (shared/leave.ts), trägt nur der Verwalter ein. Fehlt = nicht gezählt */
+  leave?: Leave;
   /** Platzhalter aus der Ersteinrichtung („Nutzer 1“ …): zählt erst als Kind, wenn ein Eltern-Login mit einer Person
    *  verknüpft ist. Fällt weg, sobald jemand die Person bearbeitet. Fehlt = keine Platzhalter-Person */
   placeholder?: boolean;

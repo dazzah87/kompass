@@ -71,7 +71,7 @@ describe('migrate v67 -> v68', () => {
       version: 66,
       calendars: [{ id: 'o', provider: 'ics', url: 'https://example.org/k.ics', name: 'K', memberIds: [], enabled: true }],
     });
-    expect(db.version).toBe(68);
+    expect(db.version).toBe(DB_VERSION);
     expect(db.calendars[0]!.url).toBe('https://example.org/k.ics');
   });
 });
@@ -1046,6 +1046,14 @@ describe('Migrationsschritte', () => {
     expect(db.version).toBe(DB_VERSION);
     expect(db.plex).toBeNull();
     expect(db.cookidoo).toEqual({ link: null, items: {} });
+  });
+
+  it('v68 → 69: Urlaubstage je Person sind optional – Personen bleiben unverändert', () => {
+    const old = { ...seed(), version: 68 };
+    const before = structuredClone(old.members);
+    const db = migrate(old as unknown as Record<string, unknown>);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.members).toEqual(before);
   });
 
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {

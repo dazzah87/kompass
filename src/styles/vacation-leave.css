@@ -1,0 +1,59 @@
+/* „Vorfreude“ → Planen: Urlaubstage je Person (rechts oben) */
+.leave .btn {
+  align-self: flex-start;
+}
+.leave-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.leave .seg {
+  background: var(--app);
+}
+.leave .seg button {
+  padding: var(--space-sm) var(--space-md);
+}
+.leave-row {
+  display: grid;
+  gap: var(--space-xs);
+}
+.leave-row p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-weight: var(--fw-bold);
+}
+.leave-row p span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leave-row p b {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+.leave-row .over {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+.leave-row > i {
+  height: 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--app);
+}
+.leave-row > i > i {
+  display: block;
+  height: 100%;
+  width: var(--p);
+  background: var(--c);
+}
+.leave-row small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}

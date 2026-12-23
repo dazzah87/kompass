@@ -27,6 +27,7 @@ export type TodoInput = Json<typeof client.todos.$post>;
 export type UserInput = Json<typeof client.users.$post>;
 export type CalendarInput = Json<typeof client.calendars.$post>;
 export type MemberInput = Json<typeof client.members.$post>;
+type LeaveInput = Json<(typeof client.members)[':id']['leave']['$put']>;
 
 const iso = (d: Date) => d.toISOString();
 
@@ -82,6 +83,7 @@ export const api = {
   members: () => ok(client.members.$get()),
   addMember: (m: MemberInput) => ok(client.members.$post({ json: m })),
   updateMember: (id: string, m: MemberInput) => ok(client.members[':id'].$patch({ param: { id }, json: m })),
+  setLeave: (id: string, leave: LeaveInput) => ok(client.members[':id'].leave.$put({ param: { id }, json: leave })),
   deleteMember: (id: string) => ok(client.members[':id'].$delete({ param: { id } })),
   /** Foto: rohe Bilddaten statt JSON */
   uploadPhoto: async (id: string, photo: Blob) =>

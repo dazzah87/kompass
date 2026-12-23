@@ -86,7 +86,7 @@ export function planDays(events: Ev[], from: string, to: string): Map<string, Pl
 }
 
 /** Frei ohne Urlaubstag: Wochenende oder Feiertag */
-const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
+export const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
 
 export interface Bridge {
   /** Urlaubstage, die man nehmen müsste */

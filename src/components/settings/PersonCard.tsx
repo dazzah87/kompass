@@ -14,6 +14,7 @@ import { schoolEditLink } from '../../lib/schoolLink';
 import { Face, cssVars, Field, FieldGroup, Switch } from '../ui';
 import { SetRow } from './common';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
+import { LeaveFields } from './LeaveFields';
 import { PhotoPicker } from './PhotoPicker';
 import { useUndo } from '../../useUndo';
 
@@ -104,6 +105,7 @@ export function PersonCard({
               <Switch on={!!m.relative} onChange={(relative) => upd.mutate({ relative })} label="Verwandte" />
             </SetRow>
           )}
+          <LeaveFields m={m} />
           <FieldGroup label="Foto">
             <PhotoPicker member={m} />
           </FieldGroup>

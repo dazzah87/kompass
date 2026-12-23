@@ -85,7 +85,7 @@ Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` 
 `shared/vacation.ts` (rein) baut aus den Kalender-Einträgen eines Jahres (`GET /api/events`, bis 400 Tage) einen Tagesplan: Urlaub
 (`LocalEvent.vacation` oder Ganztags-Termin mit „Urlaub“ im Titel), Schulferien/Feiertage (`origin: 'holiday'`), Geburtstage.
 Daraus: Brückentage (1–2 Arbeitstage zwischen freien Tagen mit Feiertag ⇒ ≥ 4 Tage frei), Schulferien mit/ohne Urlaub,
-verplante Urlaubstage. Oberfläche: `src/components/vacation/*` (nur geladen, wenn geöffnet), Schalter `settings.features.vacation`.
+Urlaubstage je Person (`shared/leave.ts`: Anspruch + Resturlaub aus `Member.leave`, verplante Tage aus dem Kalender). Oberfläche: `src/components/vacation/*` (nur geladen, wenn geöffnet), Schalter `settings.features.vacation`.
 
 ## Live-Sync
 

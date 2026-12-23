@@ -1,4 +1,4 @@
-// Rechts neben den Ferien: wie viele Ferientage noch ohne Elternteil sind (je Ferien ein Balken), darunter Brückentage,
+// Rechts neben den Ferien: Urlaubstage je Person (LeaveCard), wie viele Ferientage noch ohne Elternteil sind (je Ferien ein Balken), darunter Brückentage,
 // Geburtstage und Urlaube außerhalb der Ferien – ohne Legende (die Farben erklären die Karten selbst: Personenfarbe, grün = beide, rot gestreift = niemand).
 import { Briefcase, Cake, Plane } from 'lucide-react';
 import type { AwayTrip } from '../../../shared/vacationAway';
@@ -7,9 +7,13 @@ import type { PlanDay } from '../../../shared/vacation';
 import type { Care } from '../../../shared/vacationCare';
 import type { FeedItem } from '../../../shared/vacationFeed';
 import { cssVars } from '../ui';
+import { LeaveCard } from './LeaveCard';
 import { BridgeCard } from './BridgeCard';
 import { careLabel, tripColor, tripWho } from '../../../shared/vacationFeed';
 import { dm, short } from './planParts';
+
+/** Kalenderjahre, die der sichtbare Zeitraum berührt */
+const planYears = (days: Map<string, PlanDay>) => [...new Set([...days.keys()].map((d) => Number(d.slice(0, 4))))];
 
 export function PlanSide({
   feed,
@@ -37,6 +41,7 @@ export function PlanSide({
   const mixed = cares.some((c) => c.kita) && cares.some((c) => !c.kita);
   return (
     <aside className="plan-side">
+      <LeaveCard years={planYears(days)} people={parents} />
       {parents.length > 0 && cares.length > 0 && (
         <section className="side-box">
           <h3>Ferienbetreuung</h3>

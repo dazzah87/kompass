@@ -33,7 +33,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | „Kurz gemeldet“ (Zusatz: Mithören beim Nachrichtensender) | `shared/addons/news/*` (Abgleich nach dem Sinn `sense.ts`, Rückfall Wortabgleich `news.ts`, Stichwörter `heard.ts`, echte Fälle `news-cases.txt` – Protokollzeilen des Nutzers anhängen, Test `news-cases.test.ts`), `server/addons/news/*` (`news.ts`, `newsSources.ts`, `listen.ts`, `sense.ts`, `newsSense.ts`), `src/addons/news/News.tsx`, Spracherkennung `scripts/{listen.py,whisper.sh,sense.py}`, `docs/HOME.md` („Nachschärfen“) |
 | Vorlesen (Zusatz) | `server/addons/tts/*` (`tts.ts`, `ttsEngines.ts`, `routes/tts.ts`), `src/addons/tts/*` (`speak.ts`, `ttsPlayer.ts`, `voice.ts`) |
 | Kern und Zusätze | Zusätze liegen je Schicht unter `addons/<name>/`; wer von außen hineingreifen darf, steht in `scripts/addons.test.ts` (Liste darf nur schrumpfen) |
-| „Vorfreude“ (`vacation`), „Lokales“ (`contacts`) | `shared/{vacation,contacts}.ts`, `src/components/{vacation,contacts}/*` |
+| „Vorfreude“ (`vacation`, Urlaubstage `leave`), „Lokales“ (`contacts`) | `shared/{vacation,leave,contacts}.ts`, `src/components/{vacation,contacts}/*` |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |

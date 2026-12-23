@@ -43,6 +43,7 @@ const ROUTES: Record<string, Level> = {
   'POST /api/members': 'manage',
   'PATCH /api/members/:id': 'manage',
   'DELETE /api/members/:id': 'manage',
+  'PUT /api/members/:id/leave': 'admin',
   'GET /api/members/:id/photo': 'any',
   'PUT /api/members/:id/photo': 'manage',
   'DELETE /api/members/:id/photo': 'manage',

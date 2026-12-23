@@ -1,6 +1,6 @@
 // Ferienbetreuung (rein): wer ist an welchem Arbeitstag der Schulferien bei den Kindern – abgeleitet aus den Urlauben
 // der Eltern. Lücken = Arbeitstage ohne Elternteil im Urlaub; Vorschlag = wer in diesen Ferien bisher weniger übernimmt.
-import type { Block, PlanDay } from './vacation.ts';
+import { off, type Block, type PlanDay } from './vacation.ts';
 import { addDay } from './zone.ts';
 import { isKidAmong } from './timetable.ts';
 import type { Member } from './types.ts';
@@ -29,10 +29,9 @@ export interface Care {
   gaps: CareGap[];
 }
 
-const off = (p: PlanDay) => p.weekend || Boolean(p.holiday);
 const awayOn = (p: PlanDay | undefined, id: string) => Boolean(p?.away.some((a) => a.memberIds.includes(id)));
 /** Urlaub der ganzen Familie (niemand gewählt) zählt für alle Eltern – außer an Tagen auf Dienstreise */
-const freeOn = (p: PlanDay, parentIds: string[]) =>
+export const freeOn = (p: PlanDay, parentIds: string[]) =>
   parentIds.filter((id) => !awayOn(p, id) && p.vacation.some((v) => v.memberIds.length === 0 || v.memberIds.includes(id)));
 
 /** Je Schulferien-Abschnitt: Arbeitstage mit den freien Eltern und die Lücken mit Vorschlag (gleichmäßig verteilt) */

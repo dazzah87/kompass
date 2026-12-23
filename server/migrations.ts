@@ -103,8 +103,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
     db.featureUse = {};
   },
   // Sterne mit Augenmaß: „Ohne Stern weiterführen“ (Todo.noStar, optional, fehlt = mit Stern) und Wochenziel je Kind
-  // (settings.todos.weekGoals, normalizeSettings legt {} an). Nichts umzustellen – die höhere Version schützt den Rückweg
-  // (eine ältere Version würde beides still verwerfen und wieder Sterne vergeben).
+  // (settings.todos.weekGoals, normalizeSettings legt {} an). Die höhere Version schützt den Rückweg (wie oben).
   44: versionOnly,
   // Raster nach den Terminen: „Sichtbar von–bis“ ist jetzt nur die Spanne, die immer zu sehen ist (Termine davor oder
   // danach erweitern sie). Der alte Standard 6–22 wird zum neuen 8–18; selbst gewählte Zeiten bleiben.
@@ -115,8 +114,7 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
       c.dayEnd = 18;
     }
   },
-  // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Nichts umzustellen –
-  // die höhere Version schützt den Rückweg (eine ältere Version würde die weiteren Personen still verwerfen).
+  // To-Do-Liste: ein Eintrag für mehrere Personen (Todo.alsoIds, optional, fehlt = nur memberId). Rückweg wie oben.
   46: versionOnly,
   // Routinen mit Ende (Routine.until, optional): Die Morgenroutine stand bis 18:00 offen da. Sie endet jetzt um 12:00 –
   // nur, wo sie noch ab ihrer Uhrzeit gilt; ohne Uhrzeit oder andere Routinen bleibt alles wie es war.
@@ -227,6 +225,8 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   // nicht hier). Nichts umzustellen – die höhere Version hält die Datei von älteren Versionen fern (sie riefen den
   // verschlüsselten Text als Link ab, alle Kalender-Links meldeten einen Fehler).
   67: versionOnly,
+  // Urlaubstage je Person (Member.leave, shared/leave.ts, optional, fehlt = nicht gezählt). Rückweg wie oben.
+  68: versionOnly,
 };
 
 export function migrate(raw: Old): Db {

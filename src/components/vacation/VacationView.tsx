@@ -1,5 +1,5 @@
 // Urlaubsansicht in zwei Seiten: „Jahr“ = zwölf Monate auf einen Blick (Urlaube, Dienstreisen, Schulferien, Feiertage, Geburtstage),
-// „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage (ohne Zählung von Urlaubstagen, siehe Backlog).
+// „Planen“ = Liste nach Datum: Ferien mit Betreuung, Brückentage, Urlaube, Geburtstage, Urlaubstage je Person (LeaveCard).
 // Eigene Ansicht in der Leiste, nur wenn eingeschaltet (Einstellungen → Funktionen → Urlaubsansicht).
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane } from 'lucide-react';

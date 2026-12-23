@@ -53,13 +53,12 @@ test.describe('Urlaubsansicht', () => {
     await expect(page.locator('.ym')).toHaveCount(12);
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // Seite „Jahr“: alle zwölf Monate ohne Scrollen
     await page.getByRole('tab', { name: 'Planen' }).click();
-    // links nur die Ferien; Urlaub in den Ferien steht in deren Karte (ohne Zählung der Urlaubstage – Backlog)
+    // links nur die Ferien; Urlaub in den Ferien steht in deren Karte
     const summer = page.locator('.feed-card.care', { hasText: 'Sommerferien' });
     const sToggle = summer.getByRole('button', { name: /^Sommerferien (auf|zu)klappen$/ });
     if ((await sToggle.getAttribute('aria-expanded')) === 'false') await sToggle.click();
     await expect(summer.locator('.care-trips')).toContainText('Familie (12.7.–24.7.)'); // nur wer und wann
     await expect(summer).toContainText('22/32 Tage offen');
-    await expect(page.locator('.plan')).not.toContainText('Urlaubstage');
     // rechts: Brückentag mit Kalendervorschau (Feiertag, der Urlaubstag, Wochenende)
     const bridge = page.locator('.plan-side .feed-card.bridge', { hasText: 'Christi Himmelfahrt' });
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');

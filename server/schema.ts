@@ -11,7 +11,7 @@ import type { EventPeople } from '../shared/eventPeople.ts';
 import type { EventRides } from '../shared/rides.ts';
 import type { FeatureUse } from '../shared/featureUse.ts';
 import type { CookidooBase } from '../shared/addons/cookidoo/cookidoo.ts';
-export const DB_VERSION = 68;
+export const DB_VERSION = 69;
 
 export interface Session {
   id: string;

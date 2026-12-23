@@ -53,6 +53,8 @@ interface EventBase {
   /** Erinnerungen aus dem Online-Kalender (bisher nur Google): Minuten vor Beginn, aufsteigend.
    *  Ganztags: vor Mitternacht des ersten Tages (900 = Vortag 09:00). */
   reminders?: number[];
+  /** Vom Server erkannt: Reise eines Elternteils am Titel „Name in Ort“ (shared/tripTitle.ts); nie gespeichert */
+  trip?: true;
 }
 
 /**

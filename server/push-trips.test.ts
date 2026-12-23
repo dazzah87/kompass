@@ -59,3 +59,21 @@ describe('Erinnerung vor einer Dienstreise', () => {
     expect(msgs[0]).toMatchObject({ to: 'home', title: 'Morgen bist du allein', body: 'Nutzer 2: Tagung Leipzig bis Fr 19.3.' });
   });
 });
+
+describe('„Name in Ort“ als Dienstreise', () => {
+  it('GET /events kennzeichnet nur den Termin eines Elternteils, nicht den des Kindes', async () => {
+    const add = (title: string, memberId: string) =>
+      t.call('POST', '/events', {
+        cookie: admin,
+        body: { title, start: '2027-01-13', end: '2027-01-16', allDay: true, memberIds: [memberId] },
+      });
+    await add('Nutzer 2 in HH', 'm-2');
+    const kid = getDb().members.find((m) => m.id === 'm-3')!.name;
+    await add(`${kid} in HH`, 'm-3');
+    const res = await t.call('GET', '/events?from=2027-01-12T00:00:00Z&to=2027-01-17T00:00:00Z', { cookie: admin });
+    const events = res.json as { title: string; trip?: true }[];
+    expect(events.find((e) => e.title === 'Nutzer 2 in HH')?.trip).toBe(true);
+    expect(events.find((e) => e.title === `${kid} in HH`)).toBeDefined();
+    expect(events.find((e) => e.title === `${kid} in HH`)?.trip).toBeUndefined();
+  });
+});

@@ -2,7 +2,7 @@
 
 Familien-Dashboard (iPad-Wanddisplay + iPhones), MIT. Node 26 LTS (mind. 22.18). TypeScript: React-PWA (`src/`), Node/Hono-Server (`server/`), gemeinsame Typen/Logik (`shared/`). Daten in `data/db.json` (Kalender-Zugangsdaten darin verschlüsselt mit `data/secret.key`, `server/secretBox.ts`) – echte Familiendaten, für Claude gesperrt (`.claude/settings.json`).
 Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`, systemd-Dienst, nur über Tailscale (https) – `docs/SETUP-Linux.md`. Der **Mac** (`~/Developer/Kompass`, zsh, Homebrew) dient nur zum Testen (`DATA_DIR=./data-test npm run dev`); sein launchd-Dienst ist aus und bleibt als Rückfall. Befehle nur für macOS/Unix. UI-Texte und Doku **Deutsch**, Code-Bezeichner Englisch. Antworten: Deutsch, knapp, ohne Fachjargon.
-**Phase bis Beta** (Entscheidung des Nutzers, 14.12.2026): Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt – Funktionen und Design dürfen kommen und wieder gehen. Danach Neustart mit **V0.1 in einem neuen GitHub-Repository**, von Anfang an sauber und sicher aufgebaut. Bis dahin **keine Mühe in Release-Tags, Versionsnummern oder Datenstand-Pflege** über das Nötige hinaus (Rückweg-Schutz bleibt).
+**Phase bis Beta** (Entscheidung des Nutzers, 14.12.2026): Kompass ist ein Experimentierfeld, bis der Nutzer es „Beta“ nennt – Funktionen und Design dürfen kommen und wieder gehen. Danach Neustart mit **V0.1 in einem neuen GitHub-Repository**, von Anfang an sauber und sicher aufgebaut. Bis dahin **keine Mühe in Release-Tags, Versionsnummern oder Datenstand-Pflege** über das Nötige hinaus (Rückweg-Schutz bleibt). Seit 21.12.2026 (Nutzer): nur Feinschliff und was der Betrieb braucht, keine neuen Funktionen.
 **Produktregeln** (Leiste, Einstellungen, Kalender, Aufgaben, Wand-iPad, Datenschutz): `docs/PRODUKT.md` (Übersicht + was überall gilt, je Bereich `docs/produkt/*.md`) – vor Änderungen den passenden Teil lesen. **Optik:** Grundsätze und Ablauf in `DESIGN.md`.
 
 ## Befehle
@@ -10,7 +10,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 - `npx vitest run <datei>` – gezielt testen
 - `npm run e2e` – Browser-Tests (`e2e/<bereich>.spec.ts`, Hilfen `e2e/helpers.ts`, iPad/iPhone), auch in GitHub Actions; wichtige Tests mit `{ tag: '@safari' }` laufen dort zusätzlich mit Safaris Technik (`npm run e2e:safari`)
 - `npm run dev` – Server :8787 + Vite :5173 · `npm run icons` – App-Icons aus `public/icon.svg`
-- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `scripts/update.sh` als root aus; als root nie `npm run …`, siehe `docs/SETUP-Linux.md`)
+- Update beim Nutzer (am Ende nennen, wenn Server-/UI-Code geändert): auf dem Server `kompass-update` (führt `scripts/update.sh` als root aus; als root nie `npm run …`, siehe `docs/SETUP-Linux.md`); sonst kommt es nachts um 4 Uhr von selbst (`AUTO_UPDATE=1`)
 
 ## Karte (nur lesen, was die Aufgabe braucht)
 | Thema | Dateien |
@@ -24,6 +24,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Fotos, Karte im Termin | `shared/{image,geo}.ts`, `server/{geo.ts,routes/photos.ts}`, `src/lib/photo.ts` |
 | Login, PIN, Bremse | `server/{auth,passwords,kdf,credentials,throttle,clientIp,elevation}.ts`, Eltern-PIN `server/parentPin.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
 | API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts`, Abfrage-Schlüssel + Live-Sync `src/lib/queryKeys.ts` (Anschluss: Fehler, Zeitlimit, PIN `src/apiClient.ts`) |
+| Startseite | `src/components/start/*` (iPad-Tafel `BoardView.tsx`), `src/lib/{start,board}.ts` (Zeilenzahl nach Fensterhöhe), `src/styles/{start,start-board,start-board-days}.css` |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
 | Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne-Konto `server/stars.ts` (einziger Schreiber der Sterne-Felder) + `server/routes/stars.ts`, Pflege `server/todoMaintenance.ts` |
@@ -84,5 +85,5 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 
 ## Stolperstellen
 - Nie `npm run check | grep … && git commit` (Pipe verschluckt den Fehlercode): erst `npm run check > log; status=$?`.
-- Cloud-Sitzungen: `.claude/hooks/session-start.sh` installiert die Pakete beim Start (nur wenn sich `package.json`/`package-lock.json` geändert haben).
+- Cloud-Sitzungen: `.claude/hooks/session-start.sh` installiert die Pakete beim Start (nur wenn sich `package.json`/`package-lock.json` geändert haben). Fehlt `node_modules` (Sitzung außerhalb des Repos gestartet): `npm ci`.
 - Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

@@ -4,7 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
-- **Dienstreisen auch als „Name in Ort“ (23.12.):** Ein ganztägiger Termin eines Elternteils wie „Nutzer 1 in HH“ gilt jetzt als Dienstreise, auch ohne das Wort im Titel: mit Koffer und Streifen im Kalender, in „Vorfreude“ und beim Hinweis am Vorabend. Für private Reisen „Urlaub“ in den Titel schreiben.
+- **Dienstreisen auch als „Name in Ort“ (23.12.):** Ein Termin eines Elternteils wie „Nutzer 1 in HH“ (ganztägig oder ab 24 Stunden) gilt jetzt als Dienstreise, auch ohne das Wort im Titel: mit Koffer und Streifen im Kalender, in „Vorfreude“ und beim Hinweis am Vorabend. Für private Reisen „Urlaub“ in den Titel schreiben.
 - **Vorfreude: Dienstreisen im Jahr (23.12.):** Die Seite „Jahr“ zeigt jetzt auch Dienstreisen, gestreift in der Farbe der Person wie im Kalender. Sind beide Eltern weg, ist der Tag zweifarbig. Bisher standen Dienstreisen nur unter „Planen“.
 - **Drei Korrekturen aus dem Code-Review (23.12.):** Wird das nächtliche Update abgebrochen (dauert über eine Stunde), zeigt das Zahnrad das gleich statt erst nach drei Tagen. Der Befehl zum Zurückspielen einer Sicherung in den Einstellungen läuft mit den Rechten des Dienstes statt als root. In der Tagesansicht hat auch die große Karte „Jetzt“ bei gemeinsamen Terminen die Farbleiste.
 - **Musik ohne Plex (23.12.):** Am iPad füllen die Sender die rechte Seite groß und mit Namen, statt klein über leerer Fläche zu stehen. Der Hinweis links nennt keine Reiter mehr, die es ohne Plex nicht gibt.
@@ -209,6 +209,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 ## 0.5.0 – 2026-12-10
 
 ### Aus dem Audit vor 0.5
+
 - **Sicherung zuverlässiger:** Ist `db.json` defekt, startet Kompass mit der neuesten Sicherung, die es wirklich lesen kann (nicht nur mit der neuesten Datei). Die Tageskopie entsteht vor der ersten Änderung des Tages. Ein Datenexport (JSON) wird beim Zurückspielen als „keine Sicherung“ erkannt; der Knopf heißt jetzt „Daten exportieren (JSON)“. Alle Sicherungs-Hinweise erscheinen am Zahnrad, nicht nur der erste.
 - **Erinnerungen trotz fehlendem Kalender:** Fehlt der Stand eines Kalenders, nennt die Erinnerungsprüfung ihn, statt still Erinnerungen auszulassen. Gekürzte Antworten von Google/Outlook (Seitengrenze) und fehlerhafte iCloud-Termine erscheinen als Hinweis am Kalender.
 - **Karte im Termin:** höchstens 120 Kartenkacheln je Stunde (Rücksicht auf OpenStreetMap), danach das zuletzt geladene Bild.
@@ -218,6 +219,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Repository öffentlich:** Sicherheitslücken privat über GitHub melden (SECURITY.md), Secret scanning an. Jeder Pull Request prüft jetzt alles samt Browser-Tests, auch reine Doku-Änderungen (vorher fehlten dort die Pflichtprüfungen für `main`); ein Push auf einen Zweig ohne PR startet keinen Lauf mehr. Anleitungen holen ohne Deploy-Key bzw. `gh auth login`.
 
 ### Geändert
+
 - **Keine Verbindung:** Die Hinweise „Kompass-Rechner nicht erreichbar“, „Keine Verbindung“ und „Server nicht erreichbar“ fragen jetzt „Ist das Gerät online und Tailscale an?“ – unterwegs ist ein ausgeschaltetes Tailscale der häufigste Grund.
 - **Kleine Darstellungsfehler (UI-Review):** Im Termin-Formular sitzt der Haken an der gewählten Person kleiner am Rand und verdeckt das Kürzel nicht mehr. „Mein Tag“ am iPhone zeigt „10 ⭐ bis 🥾 Wanderer“ in einer Zeile, und eine Woche ohne Stern zeigt einen blassen Stern statt „☆“. Schmale Termine in der Woche brechen als „11:00“ / „– 15:00“ um, der Strich hängt nicht mehr am Zeilenende. Ein To-Do für mehrere Personen hat seinen Kreis in der Familienfarbe statt in der Farbe der ersten Person.
 - **Urlaub → Planen:** Kita-Karten heißen nur „Kita-Schließtag“ (ein Tag) bzw. „Kita-Schließzeit“ (mehrere Tage); unter einer Lücke steht kein „Vorschlag: …“ mehr; links folgen nach der letzten Kita-Schließzeit die Schulferien (Kind kommt in die Schule); Überblick rechts kurz „x von y Schließtagen noch offen“.
@@ -231,9 +233,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **VoiceOver im Monat:** Die Kachel ist kein Knopf mehr, in dem weitere Knöpfe stecken. Die Tageszahl öffnet den Tag („Montag, 7. Dezember, Tag öffnen“), die Termine sind einzeln erreichbar. Mit dem Finger bleibt die ganze Kachel antippbar.
 
 ### Entfernt
+
 - **Essensplaner:** Bereich „Essen“, sein Schalter unter Einstellungen → Allgemein und die Treffer in der Suche sind weg. Gespeicherte Mahlzeiten werden beim Update gelöscht (die Sicherung „vor-update“ enthält sie noch). Die Einkaufsliste bleibt unverändert.
 
 ### Neu
+
 - **Urlaubsansicht in zwei Seiten:** „Jahr“ zeigt alle zwölf Monate auf einen Blick, „Planen“ die Ferien nach Datum. Neu dort: **Ferienbetreuung** – je Schulferien eine Karte mit kleinem Kalender, wer Urlaub hat, welche Tage noch offen sind; jede Lücke lässt sich für ein Elternteil (Vorschlag hervorgehoben) oder gemeinsam eintragen. Rechts Überblick, Brückentage als Vorschlag mit Wochenvorschau, Geburtstage. **Kita statt Schule:** ganztägige Termine „Kita geschlossen“ ersetzen für die Betreuung die Schulferien. Ein ganztägiger Termin „frei“ für eine Person zählt wie Urlaub. Die Urlaubstage je Elternteil sind vorerst ausgeblendet.
 - **To-Do für mehrere:** In der To-Do-Liste lässt sich ein Eintrag mehreren Personen geben (bei „Für wen?“ einfach mehrere antippen). Die Zeile zeigt alle Gesichter und Namen, der Personen-Filter und die Erinnerungen berücksichtigen jede davon. Aufgaben mit Sternen bleiben bei einer Person.
 - **„Mein Tag“ – „Alles geschafft“ leise:** Beim Abhaken der letzten Aufgabe regnet es nur noch Sterne, das Lob wird nicht mehr laut gesprochen (der Knopf „Vorlesen“ sagt es weiterhin). Mehr Bewegung: Beim Abhaken hüpft das Bild und der Haken springt herein, der Stern oben funkelt ab und zu, das Stufen-Symbol schwebt leicht (alles aus bei „Bewegung reduzieren“).
@@ -247,12 +251,15 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Termin mit langer Notiz breiter:** Hat ein Termin aus Google/Outlook/iCloud eine lange Notiz (z. B. Anfahrt und Absage-Link), öffnet sich das Fenster breiter, damit weniger gescrollt werden muss.
 
 ### Prüfungen
+
 - **Barrierefreiheit in allen Bereichen:** Die automatische Prüfung deckt jetzt auch Stundenplan, Urlaub, Nummern, „Mein Tag“ und alle wichtigen Fenster ab und schlägt an, sobald ein Knopf oder Feld keinen Namen für VoiceOver hat.
 
 ### Geräte
+
 - **Ab iPadOS 16.4:** Kompass läuft wieder auf älteren iPads und iPhones (bisher iPadOS 27). Menüs klappen dort auf statt abzustürzen, Personenfarben werden angenähert, Anfragen brechen sauber ab.
 
 ### Optik und Bedienung
+
 - **Holz-Design entfernt:** Es gibt nur noch Hell, Dunkel und Auto. Wer Holz gewählt hatte, bekommt automatisch „Auto“ (tagsüber hell, nachts dunkel) – für die Familie wie für einzelne Geräte.
 - **„Mein Tag“ – Haken gut sichtbar:** Der Haken auf erledigten Kärtchen ist jetzt dunkel statt weiß – auch bei Gelb und Grün klar zu erkennen (vorher teils nur 2:1 Kontrast).
 - **Designsystem – Bewegung:** Menüs, Fenster, Blättern und Hinweise bewegen sich in drei einheitlichen Tempi (0,15 / 0,2 / 0,4 s) statt sechs. Der Rückgängig-Hinweis gleitet bei „Bewegung reduzieren“ nicht mehr herein. Die Bewegung läuft weich aus (am Wand-iPad ausgewählt).
@@ -306,6 +313,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Erinnerungen:** Erneuert der Push-Dienst ein Abo, meldet sich das Gerät selbst neu beim Server an.
 
 ### Ausfälle sichtbar
+
 - **Erinnerungen kommen nicht an:** Lehnt der Push-Dienst ein Gerät dauerhaft ab (z. B. 403) oder ist er mindestens dreimal in Folge und länger als eine Stunde nicht erreichbar (ein kurzer Aussetzer meldet nichts mehr, auch nicht Stunden später; die Geräteliste folgt derselben Regel), steht oben in den Einstellungen „Erinnerungen kommen auf „iPhone“ (…) nicht an“ mit Abhilfe. In der Geräteliste heißt es dann „Nicht zugestellt seit …“ statt weiter „Zuletzt zugestellt“.
 - **Erinnerungsprüfung scheitert:** Klappt die minütliche Prüfung länger als 5 Minuten nicht, erscheint „Erinnerungen werden gerade nicht geprüft“ mit Ursache.
 - **Wochenvorschau:** Scheitert am Sonntag das Laden der Woche, holt die nächste Minute die Vorschau nach, statt sie zu verlieren.
@@ -316,6 +324,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Schulferien fehlen:** Konnte Kompass die Ferien eines gewählten Landes nicht laden, steht oben in den Einstellungen „Schulferien fehlen“ – sonst erschienen Aufgaben „an Schultagen“ unbemerkt auch in den Ferien. Nach einer Woche ohne Aktualisierung gibt es einen Hinweis.
 
 ### Sicherheit und Betrieb
+
 - **Sicherungen bei falsch gehender Server-Uhr:** Eine Kopie mit einem Datum in der Zukunft gilt nicht mehr als neueste – sonst hätte Kompass bei einer defekten Datei einen veralteten Stand geladen und die Sicherung frisch gemeldet, obwohl keine neue mehr entstand. Solche Kopien werden beim Aufräumen zuerst gelöscht (gilt auch am zweiten Ort).
 - **Erinnerungen:** Eine wegen der Geräte-Grenze abgelehnte Anmeldung meldet kein anderes Gerät mehr ab.
 - **Rückweg eines Updates:** Die Kopie von vor dem Update wird mit den Rechten des Dienstnutzers zurückgespielt statt als root (Audit H5).
@@ -347,6 +356,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Online-Kalender:** Programmfehler erscheinen als solche statt als „Anbieter gerade nicht erreichbar“.
 
 ### Behoben
+
 - **Probelauf beim Zurückspielen** prüft jetzt auch den Schlüssel der Sicherung (vorher „geklappt“, und das echte Zurückspielen brach ab) und nennt Kalender-Zugänge, die danach neu verbunden werden müssen.
 - **Alte Kopien** vor Updates und vor dem Zurückspielen werden nach 60 Tagen aufgeräumt (die neuesten 3 je Art bleiben); ältere enthielten Kalenderzugänge im Klartext.
 - **Zurückspielen:** Lässt sich die Datenbank nicht ersetzen, kommen auch die bisherigen Fotos zurück an ihren Platz (vorher blieben die Fotos der Sicherung neben dem alten Stand liegen); eigener Test für den Rückweg.
@@ -357,6 +367,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 - **Hängende Verbindung:** Anfragen an den Kompass-Rechner geben ohne Antwort auf (Lesen nach 45 Sekunden, Ändern nach 2 Minuten) und zählen wie „keine Verbindung“ (Knöpfe bleiben nicht endlos beschäftigt, der letzte Stand greift).
 
 ### Intern
+
 - **Sterne-Konto** (`server/stars.ts`): einziger Ort, der Sterne, Wochen-Log, gefeierte Stufe und Eingelöstes schreibt; „Neu beginnen“ und „Person löschen“ nutzen dieselbe Aufräumliste, Regeln ohne HTTP getestet.
 - **Termin-Schreiber** (`src/lib/eventWriter.ts`): Formular, Ziehen und Rückgängig fragen nicht mehr selbst nach eigener oder Online-Herkunft; der Umbau Termin → Eingabe steht nur noch einmal (mit Fake-Schnittstelle getestet).
 - Neue Browser-Tests: Änderung am Handy erscheint live am Wand-iPad; Ziehen mit Konflikt. Rückgängig-Tests ohne 6,5 s echtes Warten, „ist nicht da“-Prüfungen erst nach sichtbarem Signal. Test, dass der minütliche Zeitgeber Fehler der Erinnerungsprüfung meldet.
@@ -371,6 +382,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abendmodus, Zustand unter Verwaltung und Erinnerungen aus Google – dazu die Fehler aus dem Review vor dem Release behoben.
 
 ### Neu
+
 - **Schulfrei-Tage:** Ein ganztägiger Termin (z. B. „Krank“, beweglicher Ferientag, Brückentag) bekommt unter „Mehr“ den Schalter „Schulfrei“. An diesen Tagen zeigt der Stundenplan „frei“ mit dem Titel des Termins, und Aufgaben „an Schultagen“ erscheinen weder in „Mein Tag“ noch als Erinnerung. Das gilt nur für die Personen des Termins – ohne Person für alle Kinder. Nur bei Terminen in Kompass, nicht bei Online-Kalendern. Datenstand 40.
 - **Personentyp „Verwandte“ (optional):** Unter Einstellungen → Familie lässt sich eine Person ohne eigenen Login als „Verwandte“ markieren, z. B. Großeltern. Sie zählt dann nicht mehr als Kind, auch ohne Geburtsdatum: kein „Mein Tag“, keine Sterne, kein Stundenplan, und ihre Termine lösen bei „Meine Termine“ keine Erinnerungen bei den Eltern aus. Ohne Schalter bleibt alles wie bisher.
 - **Abendmodus am Wand-iPad:** Ab 19 Uhr liegt ein warmer, halbdunkler Schleier über Kompass – weniger helles, bläuliches Licht vor dem Schlafengehen. Er endet morgens mit der Ruhezeit (anfangs 6 Uhr), Tippen funktioniert wie immer. Uhrzeit und An/Aus unter Einstellungen → Anzeige → Nachts; gilt wie der Ruhemodus („Auto“ = nur am Wand-iPad). Die Helligkeit der iPad-Beleuchtung selbst kann eine Web-App nicht ändern.
@@ -390,6 +402,7 @@ Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abe
 - **„Für wen?“ auch bei Kalender-Links** (z. B. Google als iCal-Link): direkt in der Termin-Ansicht antippen; am Wand-iPad nach Eltern-PIN.
 
 ### Geändert
+
 - **Schnellerer Start:** Das Termin-Fenster wird erst beim ersten Antippen geladen (offline weiterhin vorab gespeichert). Das Startpaket sinkt von 136 auf 129 KB und liegt wieder unter der Grenze.
 - **Woche ruhiger:** Termine sind nur noch hell getönt mit einer Farbleiste links in der Personenfarbe. Der laufende Termin ist voll eingefärbt und leicht angehoben, die heutige Spalte ist leicht rot hinterlegt. Am iPhone gilt dasselbe für die Tagesliste.
 - Pakete aktualisiert: `lucide-react` 1.89.0, `typescript-eslint` 8.75.0 (`npm audit`: 0 Lücken).
@@ -405,6 +418,7 @@ Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abe
 - **Doku auf den Betrieb auf einem Linux-Server angepasst:** README, SECURITY, Einrichtungs- und Sync-Anleitungen sowie zwei Hinweise in der App (Sicherung am zweiten Ort, Speicherfehler) nennen den Kompass-Rechner statt nur den Mac. Beim Umzug vom Mac jetzt `service:remove` statt `service:stop` – sonst startet der alte Mac-Dienst bei der nächsten Anmeldung wieder und verschickt doppelte Erinnerungen.
 
 ### Behoben
+
 - **Wochenkopf ohne doppeltes Satzzeichen:** „Mo. 7“ statt „Mo., 7“.
 - **Neu → Termin** beginnt zur nächsten vollen Stunde (z. B. 13:00) statt minutengenau (12:52).
 - **Fehler sichtbar:** Die Suche sagt, wenn sie nicht klappt; unter Verwaltung → Zustand steht „Nicht erreichbar“ statt dauerhaft „wird geladen …“.
@@ -448,6 +462,7 @@ Betrieb auf einem Linux-Server, Schulfrei-Tage, Personentyp „Verwandte“, Abe
 Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesserungen fürs Wand-iPad.
 
 ### Neu
+
 - **Besser bedienbar mit VoiceOver und Tastatur:** Fenster („Neuer Termin“, Suche, „Mein Tag“ …) sind jetzt echte Fenster des Browsers: Die Seite dahinter ist für VoiceOver und die Tab-Taste unerreichbar, Escape schließt, danach steht der Fokus wieder auf dem Knopf, der das Fenster geöffnet hat. Eingabefelder sind mit ihrer Beschriftung verbunden (VoiceOver liest „Benutzername“ statt nur „Textfeld“; Antippen der Beschriftung setzt den Cursor ins Feld). Mit Tastatur zeigt ein deutlicher Ring, wo man gerade ist. Zu kleine Tippflächen sind jetzt mind. 44 px groß (Zahlenfelder, Suche am iPhone, Personenwahl, Stundenplan bearbeiten, Wetter, Aufgabentexte); Termine im Kalender bleiben so groß wie ihre Dauer.
 - **Design-Werte statt fester Zahlen:** Abstände, Rundungen, Schriftgrößen und -stärken kommen aus wenigen Stufen in `src/styles/theme.css` (vorher 33 Schriftgrößen, 22 Rundungen). Kaum sichtbar: Halbe Pixel und Zwischenwerte rücken auf die nächste Stufe. Doppelt vergebene Klassen sind aufgelöst (Umschalter in Kopfzeile und Einstellungen sind jetzt eine Klasse; die Fortschrittsleiste der Ersteinrichtung steht wieder nebeneinander statt untereinander).
 - **Neue Schrift „Nunito“:** freundlicher und runder, auch für Kinder gut lesbar. Sie liegt der App bei (kein Abruf aus dem Internet) und funktioniert auch offline.
@@ -485,6 +500,7 @@ Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesser
 - **Eigene Symbole:** Polizei 🚓, Feuerwehr 🚒, Rettungsdienst 🚑, Giftnotruf ☠️, Zahnarzt 🦷, Kita 🧸 … – automatisch aus dem Namen oder selbst gewählt.
 
 ### Behoben
+
 - **Personenfoto hochladen** klappte nicht (der Browser blockierte es); jetzt geht es wieder, und Fotos lassen sich vorher zuschneiden.
 - **Speichern bei fast voller Platte:** `db.json` wird immer vollständig geschrieben – vorher konnte sie in diesem Fall still abgeschnitten werden.
 - **Nach einem Update:** Öffnet man Einstellungen, „Mein Tag“, Stundenplan oder Suche, bevor die Seite neu geladen hat, lädt sie jetzt sofort neu statt „Hier hat etwas nicht geklappt“ zu zeigen.
@@ -503,6 +519,7 @@ Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesser
 - Ein Zwischenstand der Prüfwerkzeuge war versehentlich im Projekt gelandet; eine Prüfung verhindert das jetzt.
 
 ### Geändert
+
 - **Eine Zeitzone überall:** Der Server rechnet Termine, Erinnerungen und Tagwechsel durchgehend in der eingestellten Zeitzone (`TZ`) – auch wenn der Rechner anders eingestellt ist.
 - **Kompass arbeitet sparsamer:** Der Kalender-Abruf schreibt `db.json` höchstens alle 10 Minuten statt bei jedem Abruf; die App zeichnet nicht mehr minütlich alles neu. Startpaket kleiner (134 → 128 KB), Datumstexte über die eingebauten Browser-Werkzeuge.
 - **Mindestversion iPadOS 27** fürs Wand-iPad (siehe Anleitung „iPad als Wand-Display“). Zoom bleibt bewusst gesperrt.
@@ -522,6 +539,7 @@ Barrierefreiheit, stärkere Schlüssel, aufgeräumte Technik und viele Verbesser
 Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktionen (unten).
 
 ### Fehler behoben
+
 - Urlaubsansicht und Countdown: Urlaubs-Termine **mit Uhrzeit** (z. B. Abflug 0:30 Uhr) wurden einen Tag zu früh gezählt – jetzt zählt der Tag, wie er auf der Uhr steht.
 - Update: Scheitert eine neue Version, nachdem sie den Datenstand schon umgestellt hat, startete die alte Version beim automatischen Zurückgehen nicht mehr („Daten aus einer neueren Version“). Jetzt wird dabei die Kopie von vor dem Update zurückgelegt. (Greift ab dem übernächsten Update – das laufende Update nutzt noch das bisherige Skript.)
 - Suche: Escape schließt sie jetzt (wie alle anderen Fenster); für VoiceOver ein richtiges Fenster. Schließen-Knopf 44 px.
@@ -530,6 +548,7 @@ Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktio
 - Online-Kalender: Nach dem Öffnen eines größeren Zeitraums (Urlaubsansicht, weit vorgeblätterter Monat) meldete der Minuten-Abgleich jedes Mal eine Änderung – alle Geräte luden neu, Google & Co. wurden ständig für den ganzen Zeitraum gefragt. Der Abgleich vergleicht jetzt nur mit seinem eigenen letzten Stand; echte Änderungen erscheinen sofort.
 
 ### Neu
+
 - **Urlaubstage je Elternteil** (Urlaubsansicht): Jahresanspruch eintragen ⇒ „15 von 30 verplant · noch 15“ je Jahr. Gezählt werden Arbeitstage (ohne Wochenende/Feiertage) mit eigenem oder Familien-Urlaub; Überlappungen nur einmal.
 - **A/B-Wochen im Stundenplan**: Schalter beim Bearbeiten, beide Wochen eintragen, „Diese Woche ist eine A-/B-Woche“ – die Ansicht zeigt jede Woche den passenden Plan mit Kennzeichen „A-Woche“/„B-Woche“.
 - **Countdown für Vorfreude** in „Mein Tag“: „noch 5-mal schlafen“ (bis eine Woche als Monde zum Zählen) bis Urlaub, Geburtstag oder Ferienbeginn; wird mit vorgelesen. Abschaltbar unter Einstellungen → Aufgaben.
@@ -632,11 +651,13 @@ Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktio
 - Gemeinsame Termine (ab zwei Personen) zeigen Foto bzw. Emoji aller Beteiligten – in Woche, 2 Wochen und Monat (iPhone-Monat: ausgeblendet, zu schmal). Termine einer Person tragen nur ihre Farbe, ohne Kürzel oder Gesicht (ruhiger). Farbe gemeinsamer Termine = erste Person.
 
 ### Geändert
+
 - Fehlermeldungen durchgehend auf Deutsch mit Umlauten (z. B. „Rolle ungültig“ statt „ungueltig“, „Nicht angemeldet“ statt „unauthorized“).
 - Jede Server-Datei beginnt mit einer Zeile, wofür sie da ist.
 - Datenstand 9 (neue Felder; ältere Kompass-Versionen starten damit bewusst nicht).
 
 ### Sicherheit
+
 - Kalender-Links/CalDAV: private Adressen in versteckter IPv6-Schreibweise (z. B. `[::ffff:127.0.0.1]`, NAT64, 6to4, Teredo) und weitere interne Bereiche werden jetzt erkannt und blockiert.
 - Wand-Display kann Aufgaben auch am Server vorbei nicht mehr löschen (vorher nur in der Oberfläche gesperrt).
 - Texteingaben ohne unsichtbare Steuer-/Schreibrichtungszeichen (Namen ließen sich sonst optisch fälschen).
@@ -647,16 +668,19 @@ Projekt-Überprüfung: alle Bereiche durchgesehen; seit 0.1.0 viele neue Funktio
 Erste gezählte Version: Architektur-Überprüfung (Sicherheit, Betrieb, Aktualität).
 
 ### Neu
+
 - Tägliche automatische Sicherung von `db.json` (14 Tage) und Sicherung vor jedem Datenstand-Update; defekte Datei → neueste lesbare Sicherung wird geladen.
 - `GET /api/health` für Docker-HEALTHCHECK und `npm run service:status`.
 
 ### Geändert
+
 - Node 26 LTS empfohlen (mindestens 22.18). Server läuft mit Nodes eingebautem TypeScript – `tsx` entfällt.
 - `.env` wird von Node selbst gelesen (Anführungszeichen und Kommentare erlaubt).
 - React & Co. nur noch Build-Werkzeuge: kleineres Server-/Docker-Image.
 - CI: Node 22 und 26, `npm audit`, Docker-Image-Test; Actions auf feste Commits gepinnt.
 
 ### Sicherheit
+
 - `.dockerignore`: Familiendaten und `.env` gelangen nie ins Docker-Image.
 - Größenlimit für Anfragen (256 KB, Fotos 2 MB), auch bei gestreamten Anfragen.
 - HSTS unter HTTPS, `Cross-Origin-Resource-Policy`.

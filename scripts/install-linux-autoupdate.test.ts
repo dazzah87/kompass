@@ -1,6 +1,6 @@
 // Nächtliches Update (systemd-Zeitplan): nur mit AUTO_UPDATE=1, sonst entfernt; Ergebnis-Datei für den Hinweis am Zahnrad.
 // systemctl ist nachgestellt; die Unit-Dateien landen in einem Temp-Ordner.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -99,6 +99,18 @@ describe('auto-update.sh', () => {
     expect(r.out).toContain('Holen fehlgeschlagen'); // Protokoll auch im Journal
     expect(result()).toMatchObject({ code: 1, message: 'Holen fehlgeschlagen (Internet? gh)' });
     expect(readFileSync(join(work, '.update', 'auto-update.log'), 'utf8')).toContain('Holen fehlgeschlagen');
+  });
+
+  it('von systemd abgebrochen: Ergebnis steht da, und das Zurücklegen in update.sh läuft zu Ende', async () => {
+    fakeUpdate(`trap 'sleep 0.5; touch zurueckgelegt; exit 130' TERM; touch laeuft; sleep 30 & wait`);
+    const p = spawn('bash', ['scripts/auto-update.sh'], { cwd: work, detached: true, stdio: 'ignore' });
+    const ended = new Promise<number | null>((done) => p.on('exit', done));
+    await expect.poll(() => existsSync(join(work, 'laeuft')), { timeout: 10_000 }).toBe(true);
+    process.kill(-p.pid!, 'SIGTERM'); // wie systemd: an alle Prozesse der Einheit
+    expect(await ended).toBe(143);
+    expect(result().code).toBe(143);
+    expect(result().message).toContain('Abgebrochen');
+    expect(existsSync(join(work, 'zurueckgelegt'))).toBe(true);
   });
 
   it('zurückgenommen: Code 2', () => {

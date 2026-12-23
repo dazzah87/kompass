@@ -1,8 +1,8 @@
 // Urlaubstage je Person (rein): Anspruch gilt jedes Jahr neu, Resturlaub aus dem Vorjahr trägt der Verwalter je Jahr ein.
 // Verplant = Arbeitstage (Mo–Fr ohne gesetzliche Feiertage) mit eigenem oder Familien-Urlaub – abgeleitet aus dem Kalender,
-// nichts davon wird gespeichert. Tage auf Dienstreise zählen nicht (wie in der Ferienbetreuung).
+// nichts davon wird gespeichert. Tage auf Dienstreise zählen nicht (wie in der Ferienbetreuung), freie Tage („Nutzer 1 frei“) auch nicht.
 import { publicHolidays, type Region } from './holidays.ts';
-import { off, planDays } from './vacation.ts';
+import { daysOf, isVacation, off, planDays } from './vacation.ts';
 import { freeOn } from './vacationCare.ts';
 
 export interface Leave {
@@ -49,6 +49,9 @@ export interface LeaveState {
   /** negativ = mehr verplant als da */ left: number;
 }
 
+/** „Nutzer 1 frei“ ohne „Urlaub“ (Ausgleichstag, fester freier Tag): die Person ist da, es kostet aber keinen Urlaubstag */
+const isFreeDay = (e: Parameters<typeof planDays>[0][number]) => isVacation(e) && !e.local?.vacation && !/urlaub/i.test(e.title);
+
 /** Stand je Person (nur Personen mit Anspruch) in einem Kalenderjahr. Die Feiertage rechnet Kompass selbst aus –
  *  sie zählen auch dann nicht als Urlaubstag, wenn sie im Kalender ausgeblendet sind. */
 export function leaveStates(
@@ -59,13 +62,16 @@ export function leaveStates(
 ): Map<string, LeaveState> {
   const days = planDays(events, `${year}-01-01`, `${year}-12-31`);
   const holidays = new Set(publicHolidays(year, region).map((h) => h.start));
-  const work = [...days].filter(([d, p]) => !off(p) && !holidays.has(d)).map(([, p]) => p);
+  const work = [...days].filter(([d, p]) => !off(p) && !holidays.has(d));
+  const freeDays = events.filter(isFreeDay);
   const out = new Map<string, LeaveState>();
   for (const { id, leave } of people) {
     if (!leave?.days) continue;
     const carry = leave.carry[year] ?? 0;
     const total = leave.days + carry;
-    const planned = work.filter((p) => freeOn(p, [id]).length).length;
+    // auch mitten im Familien-Urlaub: wer an dem Tag ohnehin frei hat, braucht keinen Urlaubstag
+    const free = new Set(freeDays.filter((e) => e.memberIds.includes(id)).flatMap((e) => daysOf(e)));
+    const planned = work.filter(([d, p]) => !free.has(d) && freeOn(p, [id]).length).length;
     out.set(id, { carry, total, planned, left: total - planned });
   }
   return out;

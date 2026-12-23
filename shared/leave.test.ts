@@ -27,6 +27,15 @@ describe('leaveStates', () => {
     expect(of(e, 2026).get('a')!.planned).toBe(4); // Mo 28. – Do 31.12.
     expect(of(e, 2027).get('a')!.planned).toBe(5); // Mo 4. – Fr 8.1. (Neujahr frei)
   });
+  it('„frei“ (Ausgleichstag) kostet keinen Urlaubstag, auch nicht im Familien-Urlaub', () => {
+    const friday = ev('Nutzer 1 frei', '2027-07-16', '2027-07-17', ['a']);
+    expect(of([friday]).get('a')!.planned).toBe(0);
+    const s = of([friday, ev('Urlaub', '2027-07-12', '2027-07-17')]);
+    expect([s.get('a')!.planned, s.get('b')!.planned]).toEqual([4, 5]);
+    // ausdrücklich Urlaub: im Titel oder per Schalter
+    expect(of([ev('Nutzer 1 frei (Urlaub)', '2027-07-16', '2027-07-17', ['a'])]).get('a')!.planned).toBe(1);
+    expect(of([{ ...friday, local: { vacation: true } } as Ev]).get('a')!.planned).toBe(1);
+  });
   it('mehr verplant als da ⇒ negativ', () => {
     const s = leaveStates([{ id: 'a', leave: { days: 2, carry: {} } }], [ev('Urlaub', '2027-07-12', '2027-07-17')], 2027, 'BE');
     expect(s.get('a')!.left).toBe(-3);

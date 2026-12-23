@@ -10,6 +10,8 @@ paths:
 
 - Touch-first (≥ 44 px), Ziel iPad-Safari ab iPadOS 16 – Neueres nur mit Rückfallebene (`docs/PRODUKT.md`). Löschen mit „Rückgängig“ statt Rückfrage.
 - Optik: Grundsätze und Ablauf in `DESIGN.md`; Design-Werte in `src/styles/theme.css`, Hilfsklassen `u-*` statt Inline-Styles (`src/styles/utils.css`).
+- Das Wand-iPad hat 1024×768 (sichtbar 1024×748): Startseite und Wand-Ansichten dort ansehen und testen.
+- Das Wand-Login gehört zu keiner Person: Was nach „meine“ filtert, muss dort alles zeigen.
 - Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante. Gewollt geänderte Optik geht nie direkt auf `main` (Skill `/ship`).
 
 ## Plugins (wo sie Mehrwert bringen, im Bericht nennen)

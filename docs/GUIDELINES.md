@@ -43,7 +43,7 @@ Ziel: Code, den man in einem Jahr noch versteht, und Änderungen, die nichts and
 - Bugfix ⇒ zuerst Test, der den Fehler zeigt; Gegenprobe: ohne Fix muss er rot sein.
 - Elemente finden über Rolle und Namen (`getByRole('button', { name: … })`, Beschriftung), für reine Struktur `data-testid`. Wörtliche Texte nur prüfen, wenn der Text selbst die Regel ist (z. B. „noch 3-mal schlafen“) – sonst macht jede Umformulierung Tests rot.
 - Komponenten mit eigener Logik (Tastenfeld, Formular-Regeln) bei Änderungen gezielt mit Testing Library testen (`*.test.tsx` neben der Datei, Umgebung `happy-dom`); Aussehen und Abläufe bleiben in `e2e/`.
-- `npm run check` muss grün sein. Keine `eslint-disable` ohne Begründung im Kommentar.
+- `npm run check` muss grün sein. Keine `eslint-disable` ohne Begründung im Kommentar. Ein Promise braucht `await`, `.catch` oder ein bewusstes `void` (eslint `no-floating-promises`); Änderungen am Server laufen über `useMutation`, dann meldet sich ein Fehler von selbst.
 
 ## Git
 - Kleine Commits, Präfix: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `build:` (Abhängigkeiten, CI). `data/` und `.env` niemals committen.

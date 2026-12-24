@@ -54,7 +54,7 @@ export function PhotoPicker({ member }: { member: Member }) {
         accept="image/*"
         hidden
         onChange={(e) => {
-          onFile(e.target.files?.[0]);
+          void onFile(e.target.files?.[0]); // Fehler zeigt run() selbst
           e.target.value = '';
         }}
       />

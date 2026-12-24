@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **„Mein Tag“: Fehler beim Merken einer neuen Stufe sichtbar (24.12.):** Konnte der Server die gefeierte Stufe nicht speichern, erfuhr es niemand. Jetzt erscheint unten „Nicht gespeichert – …“ wie bei jeder anderen Änderung. Eine neue Prüfregel findet vergessene Fehlerbehandlung künftig beim Prüfen.
 - **„Frei“ kostet keinen Urlaubstag (23.12.):** Ein Termin wie „Nutzer 1 frei“ (Ausgleichstag, fester freier Tag) wird bei den Urlaubstagen nicht mehr abgezogen, auch nicht mitten im Familien-Urlaub. In der Ferienbetreuung zählt der Tag weiter als betreut.
 - **Urlaub gilt nicht mehr als Dienstreise (23.12.):** „Nutzer 1 in Rom (Urlaub)“ mit Uhrzeit bekam Koffer, Streifen und den Hinweis „Morgen bist du allein“. Ein Ort mitten im eingetragenen Urlaub („Nutzer 1 in Rom“) hob dort den Urlaub auf, bei den Urlaubstagen fehlten diese Tage. Auch „in Therapie“, „in Rehaklinik“ oder „in Altersteilzeit“ ist keine Dienstreise mehr. Eine echte Dienstreise im Urlaub erkennt Kompass weiter an „Dienstreise“ im Titel.
 - **Vorfreude: Urlaubstage je Person (23.12.):** Der Superadmin trägt unter Einstellungen → Familie bei jedem Elternteil den Jahresanspruch ein (gilt jedes Jahr neu) und den Resturlaub aus dem Vorjahr. „Planen“ zeigt dann je Person und Jahr, wie viele Tage noch frei sind: „noch 12 · 23 von 35 verplant (inkl. 5 aus 2026)“. Gezählt werden Arbeitstage ohne Wochenende, Feiertage und Dienstreisen; gemeinsamer Urlaub zählt für beide.

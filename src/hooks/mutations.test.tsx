@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import type { Todo } from '../../shared/types';
 import { api } from '../api';
 import { familyApi } from '../apiFamily';
 import { useFamilyMutation } from './family';
-import { reportAdd, useSaveSettings, useTodoMutations } from './mutations';
+import { reportAdd, useRankSeen, useSaveSettings, useTodoMutations } from './mutations';
 
 const todo = (id: string, p: Partial<Todo> = {}) => ({ id, title: id, list: 'todo', done: false, memberId: null, ...p }) as Todo;
 
@@ -54,6 +54,33 @@ describe('useTodoMutations', () => {
     const { result } = renderHook(() => useTodoMutations(), { wrapper });
     act(() => result.current.update.mutate({ id: 'a', p: { title: 'Neu', memberIds: ['m1', 'm2'] } }));
     await waitFor(() => expect(todos()[0]).toMatchObject({ title: 'Neu', memberId: 'm1', alsoIds: ['m2'] }));
+  });
+});
+
+describe('useRankSeen', () => {
+  const run = async (answer: Promise<unknown>) => {
+    const onError = vi.fn();
+    const qc = new QueryClient({ mutationCache: new MutationCache({ onError }), defaultOptions: { mutations: { retry: false } } });
+    qc.setQueryData(['stars'], { kind1: { seen: 0, total: 10 }, kind2: { seen: 3, total: 40 } });
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
+    const send = vi.spyOn(api, 'rankSeen').mockReturnValue(answer as never);
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useRankSeen(), { wrapper });
+    act(() => result.current.mutate({ memberId: 'kind1', index: 1 }));
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stars'] }));
+    expect(send).toHaveBeenCalledWith('kind1', 1);
+    return { onError, stars: qc.getQueryData(['stars']) };
+  };
+
+  it('Fehler beim Merken der Stufe kommt beim gemeinsamen Hinweis an', async () => {
+    const { onError } = await run(Promise.reject(new Error('weg')));
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it('Gegenprobe: klappt es, kein Fehler; nur das eine Kind ändert sich', async () => {
+    const { onError, stars } = await run(Promise.resolve({ ok: true }));
+    expect(onError).not.toHaveBeenCalled();
+    expect(stars).toEqual({ kind1: { seen: 1, total: 10 }, kind2: { seen: 3, total: 40 } });
   });
 });
 

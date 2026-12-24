@@ -1,4 +1,5 @@
-// Gegenprobe zur Safari-16.4-Prüfung in eslint.config.js: Zu Neues fällt auf, Erlaubtes nicht.
+// Gegenproben zu eslint.config.js: Safari 16.4 (zu Neues fällt auf, Erlaubtes nicht) und vergessene Fehlerbehandlung.
+// Code-Proben brauchen den Pfad einer echten Datei: die Prüfung mit Typen kennt nur Dateien aus tsconfig.json (der Inhalt wird ersetzt).
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
@@ -13,9 +14,19 @@ describe('Safari-16.4-Prüfung', () => {
     expect(await lint('.a {\n  color: color-mix(in srgb, red, blue);\n  scrollbar-width: none;\n}\n', 'src/styles/probe.css')).toEqual([]);
   });
   it('Browser-Code: Schnittstelle, die Safari 16.4 fehlt, fällt auf', async () => {
-    expect(await lint('export const s = requestIdleCallback(() => {});\n', 'src/lib/probe.ts')).toEqual(['compat/compat']);
+    expect(await lint('export const s = requestIdleCallback(() => {});\n', 'src/lib/clock.ts')).toEqual(['compat/compat']);
   });
   it('Server-Code wird daran nicht gemessen', async () => {
-    expect(await lint('export const s = requestIdleCallback(() => {});\n', 'server/probe.ts')).toEqual([]);
+    expect(await lint('export const s = requestIdleCallback(() => {});\n', 'server/bus.ts')).toEqual([]);
+  });
+});
+
+describe('Vergessene Fehlerbehandlung', () => {
+  const rule = '@typescript-eslint/no-floating-promises';
+  it.each(['src/lib/clock.ts', 'server/bus.ts', 'shared/app.ts'])('Promise ohne Fehlerbehandlung fällt auf: %s', async (file) => {
+    expect(await lint("fetch('/x').finally(() => {});\n", file)).toEqual([rule]);
+  });
+  it('mit .catch oder bewusstem void geht es durch', async () => {
+    expect(await lint("fetch('/x').catch(() => {});\nvoid fetch('/x');\n", 'src/lib/clock.ts')).toEqual([]);
   });
 });

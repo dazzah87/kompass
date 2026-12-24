@@ -1,10 +1,9 @@
 // Stufe bei „Mein Tag“: aktueller Rang, Weg zur nächsten Stufe, Feier bei der Beförderung. Antippen ⇒ Expeditionskarte.
-import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { weekRow } from '../../../shared/kidday';
 import { promotion, rankFor, type Rank } from '../../../shared/ranks';
-import { api } from '../../api';
+import { useRankSeen } from '../../hooks';
 import { cssVars } from '../ui';
 import { promotedText, rankSay, starsSay } from '../../../shared/kidSay';
 import { canSpeak, speak } from '../../addons/tts/speak';
@@ -25,7 +24,7 @@ export function KidRank({
   seen: number;
   week: number;
 }) {
-  const qc = useQueryClient();
+  const { mutate: markSeen } = useRankSeen();
   const prev = useRef<number | undefined>(undefined);
   const [party, setParty] = useState<Rank | null>(null);
   const [map, setMap] = useState(false);
@@ -38,15 +37,11 @@ export function KidRank({
         setParty(p);
         if (canSpeak()) speak(promotedText(p.name)); // auch ohne Lesen: neue Stufe hören
         // sofort hier merken (kein zweites Mal, falls die Antwort dauert), dann am Server fuer alle Geraete
-        qc.setQueryData<Record<string, { seen: number }>>(
-          ['stars'],
-          (o) => o && { ...o, [memberId]: { ...o[memberId], seen: rankFor(total).index } },
-        );
-        api.rankSeen(memberId, rankFor(total).index).finally(() => qc.invalidateQueries({ queryKey: ['stars'] }));
+        markSeen({ memberId, index: rankFor(total).index });
       }
     }
     prev.current = total;
-  }, [total, memberId, seen, qc]);
+  }, [total, memberId, seen, markSeen]);
   const s = rankFor(total ?? 0);
   return (
     <>

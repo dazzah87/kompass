@@ -1,4 +1,4 @@
-# Prueft jeden Pull Request und jeden Stand auf main: Typen, Lint, Tests, Build, Smoke-Test, Browser-Tests, Docker.
+# Prueft jeden Pull Request und jeden Stand auf main: Typen, Lint, Tests, Build, Smoke-Test, Browser-Tests.
 # Alle Jobs laufen im Pull Request – so ist ein PR erst gruen, wenn auch die Browser-Tests bestanden sind,
 # und die Pflichtpruefungen fuer main (Ruleset „main schützen“) sind immer vorhanden, auch bei reinen Doku-PRs.
 # Actions sind auf feste Commits gepinnt (Lieferketten-Schutz); Dependabot haelt sie aktuell.

@@ -83,6 +83,16 @@ export default tseslint.config(
     },
   },
   {
+    // Vergessene Fehlerbehandlung: ein Promise ohne await, .catch oder bewusstes „void“ scheitert sonst still (braucht Typen)
+    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'shared/**/*.ts'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+    },
+  },
+  {
     // Browser-Code: Web-Schnittstellen, die Safari 16.4 fehlen (Daten: MDN über eslint-plugin-compat)
     files: ['src/**/*.{ts,tsx}', 'shared/**/*.ts', 'public/**/*.js'],
     ignores: ['**/*.test.{ts,tsx}'],

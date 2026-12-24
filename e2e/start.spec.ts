@@ -138,7 +138,8 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   expect(await ink('b')).toEqual(await ink('time'));
   // Morgen: das mehrtägige „Ferienlager“ (setup.ts) als Zeile ohne Uhrzeit
   await expect(tomorrow.locator('.bd-dayhead h2')).toHaveText('Morgen');
-  await expect(tomorrow.locator('.bd-ev.bar')).toHaveText(/Ferienlager/);
+  // nach Titel suchen: an Feiertagen steht dort eine weitere Zeile (am 24.12. „1. Weihnachtstag“)
+  await expect(tomorrow.locator('.bd-ev.bar', { hasText: 'Ferienlager' })).toHaveCount(1);
   // voller Tag: trotzdem scrollt die Mitte nicht
   expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   // „und … weitere“ ist groß genug zum Tippen und öffnet den Kalender

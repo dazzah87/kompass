@@ -2,16 +2,16 @@
 
 Ist-Stand, was als Nächstes kommen kann, und bewusst verschobene Ideen – jeweils mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen (es steht im CHANGELOG).
 
-Stand: **15.12.2026** – Version 0.5.0 (10.12.), seitdem alles unter „Unveröffentlicht“ im CHANGELOG (bis zur Beta keine neuen Versionen).
+Stand: **24.12.2026** – Version 0.6.0 (18.12.), seitdem alles unter „Unveröffentlicht“ im CHANGELOG (bis zur Beta keine neuen Versionen).
 
 ## Phase bis Beta (Entscheidung 14.12.2026)
 Kompass bleibt Experimentierfeld, bis der Nutzer es „Beta“ nennt: Funktionen werden ein- und wieder ausgebaut, das Design ändert sich. Danach beginnt **V0.1 in einem neuen GitHub-Repository**, von Anfang an richtig, sicher und neu aufgebaut. Bis dahin keine Arbeit in Release-Tags, Versionen und Datenstand-Pflege über das Nötige hinaus. Was wir hier lernen (Produktregeln, Tests, Betrieb), ist die Vorlage für den Neubau.
 
-## Ist-Stand (Projekt-Review 12.12.2026)
+## Ist-Stand (Projekt-Review 12.12.2026, Funktionen ergänzt 24.12.2026)
 
-**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, „Wer fährt, wer holt ab?“ und Vorschlägen aus bisherigen Terminen, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. Urlaubsplanung mit Ferienbetreuung, Kita-Schließzeiten und Dienstreisen. Wichtige Nummern mit Sprechzeiten. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Neu: Bereich „Musik“ (Radio, per AirPlay auf Boxen).
+**Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, „Wer fährt, wer holt ab?“ und Vorschlägen aus bisherigen Terminen, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. „Vorfreude“ mit Urlaubsplanung, Ferienbetreuung, Kita-Schließzeiten, Dienstreisen und Urlaubstagen je Person. „Lokales“ mit wichtigen Nummern und Sprechzeiten. Startseite mit allen Bereichen. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Zusätze: „Musik“ (Radio und Plex, per AirPlay auf Boxen) mit „Kurz gemeldet“, Einkaufsliste mit Cookidoo.
 
-**Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern; Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
+**Betrieb:** Linux-Server (Seedbox, `/opt/kompass`, systemd), nur über Tailscale. Update mit `kompass-update` inkl. Rücknahme bei Fehlern, auf Wunsch jede Nacht von selbst (`AUTO_UPDATE=1`); Bauen ohne root-Rechte. Tägliche Sicherung plus verschlüsselte Sicherung am zweiten Ort, die jetzt auch abgeholt werden kann (PR 224). Mac nur noch zum Testen.
 
 **Qualität:** Zahlen (Tests, Abdeckung, Größe des Startpakets) stehen bewusst nicht hier, sie veralten. Aktuell zeigt sie `npm run check`; die Grenzen stehen im Code und `server/docNumbers.test.ts` hält die Doku damit gleich. Ist das Startpaket nah an der Grenze: Neues in der Startansicht über `lazy.tsx` nachladen.
 
@@ -42,7 +42,7 @@ Nach Wirkung sortiert. Alles Kleine ist in PR 230 erledigt, die meisten übrigen
 - Vom Nutzer gestrichen (nicht wieder vorschlagen): Termine/Stundenplan in „Mein Tag“, Erinnerungen als Schritt der Ersteinrichtung, Fortschritt je Belohnung für Kinder, die nicht lesen, Hinweise an Eltern aus „Mein Tag“ (Einlösen, Wochenziel), Hinweis auf die Einkaufsliste unter „Listen“, Warnung am Zahnrad ohne Sicherung am zweiten Ort (Audit A7), Ausfall-Alarm von außen und „Mein Tag“ am Wand-iPad größer (beide 13.12.).
 
 ## Wartet auf andere
-Zuletzt geprüft: 12.12.2026 (unverändert).
+Zuletzt geprüft: 12.12.2026 (unverändert), Build-Werkzeuge und TypeScript 24.12.2026.
 
 ### IServ-Anbindung (Stundenplan)
 - **Ziel:** Stundenplan des Kindes automatisch aus IServ statt von Hand.
@@ -57,7 +57,7 @@ Zuletzt geprüft: 12.12.2026 (unverändert).
 - **Weiter, sobald:** `npm view workbox-build@latest dependencies.glob` ≥ 14 verlangt. Dann `overrides` entfernen, `npm install`, `npm audit`, `npm run check`.
 
 ### TypeScript 7
-- TypeScript 7.0 ist erschienen, aber `typescript-eslint` (zuletzt 8.75) unterstützt nur TypeScript < 6.1. In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
+- TypeScript 7.0 ist erschienen, aber `typescript-eslint` (zuletzt 8.77) unterstützt nur TypeScript < 6.1. In `.github/dependabot.yml` sind TypeScript-Hauptversionen deshalb ausgeschlossen.
 - **Weiter, sobald:** `npm view typescript-eslint peerDependencies` TypeScript 7 erlaubt. Dann Ausschluss entfernen, `typescript` auf `~7.0` heben, `npm run check`.
 
 ### Git-Verlauf bei GitHub bereinigen lassen

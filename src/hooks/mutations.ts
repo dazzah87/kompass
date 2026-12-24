@@ -72,3 +72,15 @@ export function useTodoMutations() {
   });
   return { toggle, remove, add, update };
 }
+
+/** Gefeierte Stufe merken: sofort hier, dann am Server für alle Geräte. Scheitert es, meldet das der gemeinsame Hinweis unten. */
+export function useRankSeen() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ memberId, index }: { memberId: string; index: number }) => api.rankSeen(memberId, index),
+    onMutate: ({ memberId, index }) => {
+      qc.setQueryData<Record<string, { seen: number }>>(['stars'], (o) => o && { ...o, [memberId]: { ...o[memberId], seen: index } });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['stars'] }),
+  });
+}

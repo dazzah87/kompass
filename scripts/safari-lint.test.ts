@@ -1,10 +1,16 @@
 // Gegenproben zu eslint.config.js: Safari 16.4 (zu Neues fällt auf, Erlaubtes nicht) und vergessene Fehlerbehandlung.
 // Code-Proben brauchen den Pfad einer echten Datei: die Prüfung mit Typen kennt nur Dateien aus tsconfig.json (der Inhalt wird ersetzt).
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const lint = async (text: string, filePath: string) => (await eslint.lintText(text, { filePath }))[0]!.messages.map((m) => m.ruleId);
+
+// Die erste Code-Probe lädt die Typen des ganzen Projekts. Neben den anderen Tests dauert das in GitHub über 15 s,
+// daher einmal vorab mit eigener Frist – die Proben selbst sind danach schnell.
+beforeAll(async () => {
+  await lint('export {};\n', 'src/lib/clock.ts');
+}, 90_000);
 
 describe('Safari-16.4-Prüfung', () => {
   it('CSS: unbekannte neue Eigenschaft fällt auf', async () => {

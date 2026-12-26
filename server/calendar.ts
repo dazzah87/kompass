@@ -7,9 +7,9 @@ import { calendarMembers } from '../shared/calendarMembers.ts';
 import { parseEventReminders } from '../shared/eventReminders.ts';
 import { mergeDuplicates } from '../shared/mergeEvents.ts';
 import { chosenPeople } from '../shared/eventPeople.ts';
-import { markNamedTrips } from '../shared/tripTitle.ts';
+import { markNamedTrips, tripContext } from '../shared/tripTitle.ts';
 import { withRides } from '../shared/rides.ts';
-import { localDay } from '../shared/zone.ts';
+import { addDay, zonedTime } from '../shared/zone.ts';
 import { inRangesIn, occurrencesIn } from '../shared/recurrenceZone.ts';
 import type { CalendarEvent, CalendarSourcePrivate, ErrorKind, FeedTestResult, LocalEvent } from '../shared/types.ts';
 import { errorKind } from './errorKind.ts';
@@ -121,6 +121,19 @@ export function localEvents(events: LocalEvent[], from: Date, to: Date, pauses: 
 /** missing: hier landen die Namen der Kalender, von denen gerade gar kein Stand vorliegt (Abruf scheiterte, nichts
  *  zwischengespeichert – typisch direkt nach einem Neustart). Für die Erinnerungen: deren Termine fehlen still. */
 export async function getEvents(from: Date, to: Date, missing?: string[]): Promise<CalendarEvent[]> {
+  const all = await collect(from, to, missing);
+  // „Name in Ort“ als Reise kennzeichnen. Ragt die Reise aus dem Zeitraum (z. B. nur ein Tag geladen), zählt auch der Urlaub an ihren übrigen Tagen
+  const parents = parentMembers();
+  const need = tripContext(all, parents, TZ);
+  const start = need ? zonedTime(need.first, '00:00', TZ) : +from;
+  const end = need ? zonedTime(addDay(need.last, 1), '00:00', TZ) : +to;
+  const around = start < +from || end > +to ? await collect(new Date(Math.min(start, +from)), new Date(Math.max(end, +to))) : all;
+  // „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
+  return withRides(markNamedTrips(all, parents, TZ, around), getDb().eventRides).sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** Termine aller Quellen im Zeitraum, Doppelte zusammengefasst */
+async function collect(from: Date, to: Date, missing?: string[]): Promise<CalendarEvent[]> {
   const db = getDb();
   const feeds = await Promise.all(
     db.calendars
@@ -151,16 +164,13 @@ export async function getEvents(from: Date, to: Date, missing?: string[]): Promi
   const remote = await remoteEvents(from, to, missing);
   const schoolHolidays = holidayItems(from, to).filter((i) => i.kind === 'school');
   // Derselbe Termin aus mehreren Kalendern nur einmal (z. B. Vereinskalender als Link und im Google-Kalender abonniert)
-  const all = mergeDuplicates([
+  return mergeDuplicates([
     ...holidayEvents(from, to),
     ...birthdayEvents(from, to),
     ...remote,
     ...feeds.flat(),
     ...localEvents(db.events, from, to, schoolHolidays),
   ]);
-  // „Name in Ort“ als Reise kennzeichnen; „Wer fährt, wer holt ab?“ – freiwillig, nur wo eingetragen
-  const marked = markNamedTrips(all, parentMembers(), localDay(+from, TZ), localDay(+to, TZ), TZ);
-  return withRides(marked, db.eventRides).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 export async function testFeed(url: string): Promise<FeedTestResult> {

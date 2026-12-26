@@ -27,10 +27,10 @@ beforeAll(async () => {
   await t.call('POST', '/push/subscriptions', { cookie: admin, body: away.sub });
 });
 
-/** Di 16.3.2027 18:00 prüfen (kein Sonntag: keine Wochenvorschau) und die Nachrichten je Gerät lesen */
-async function sixPm() {
+/** Um 18:00 prüfen (Vorgabe Di 16.3.2027, kein Sonntag: keine Wochenvorschau) und die Nachrichten je Gerät lesen */
+async function sixPm(day = '2027-03-16') {
   sent.length = 0;
-  const at = zonedTime('2027-03-16', '18:00', TZ);
+  const at = zonedTime(day, '18:00', TZ);
   getDb().remindersCheckedAt = new Date(at - 60_000).toISOString();
   await checkReminders(at);
   return sent
@@ -98,5 +98,17 @@ describe('„Name in Ort“ als Dienstreise', () => {
     const rome = (res.json as { title: string; trip?: true }[]).find((e) => e.title === 'Nutzer 2 in Rom');
     expect(rome).toBeDefined();
     expect(rome!.trip).toBeUndefined();
+  });
+
+  // Am Vorabend wird nur ein Tag geladen – entscheiden muss trotzdem die ganze Reise
+  it('Hinweis am Vorabend: Abreise am Samstag vor dem Urlaub ⇒ keiner; Reise über den Urlaub hinaus ⇒ Hinweis', async () => {
+    const add = (title: string, start: string, end: string, memberIds: string[]) =>
+      t.call('POST', '/events', { cookie: admin, body: { title, start, end, allDay: true, memberIds } });
+    await add('Urlaub', '2027-07-12', '2027-07-24', []); // Mo–Fr, zwei Wochen
+    await add('Nutzer 2 in Rom', '2027-07-10', '2027-07-26', ['m-2']);
+    expect(await sixPm('2027-07-09')).toEqual([]);
+    await add('Urlaub', '2027-09-06', '2027-09-18', []);
+    await add('Nutzer 2 in Köln', '2027-09-16', '2027-09-22', ['m-2']); // Do im Urlaub bis Di danach
+    expect((await sixPm('2027-09-15')).map((m) => m.body)).toEqual(['Nutzer 2: Nutzer 2 in Köln bis Di 21.9.']);
   });
 });

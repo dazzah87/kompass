@@ -77,6 +77,10 @@ export default async function setup() {
     }[];
     for (const c of cals.filter((x) => x.provider === 'demo')) await api(`/calendars/${c.id}`, { enabled: false }, admin.cookie, 'PATCH');
 
+    // Feiertage aus: sie hängen am Datum und belegen am 25./26.12. usw. eine Ganztags-Zeile – eigene Termine der Tests
+    // rutschten dann unter „+N weitere“. Tests, die Feiertage brauchen, schalten sie selbst ein (wand, urlaub).
+    await api('/settings', { holidays: { public: false } }, admin.cookie, 'PUT');
+
     // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
     const day = new Date();
     for (let h = 7; h < 19; h++) {

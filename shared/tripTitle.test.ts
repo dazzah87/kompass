@@ -31,6 +31,12 @@ describe('isNamedTrip', () => {
       'Nutzer 1 in Reha-Klinik',
       'Nutzer 1 in Therapie',
       'Nutzer 1 in Altersteilzeit',
+      'Nutzer 1 in Rehabilitation',
+      'Nutzer 1 in Rehamaßnahme',
+      'Nutzer 1 in Mutter-Kind-Kur',
+      'Nutzer 1 in Therapiezentrum Nord',
+      'Nutzer 1 in Sanatorium',
+      'Nutzer 1 in Psychiatrie',
       'Nutzer 1 nach Hause',
       'Nutzer 1 in der Stadt',
       'Nutzer 1 in Hamburg (Urlaub)',
@@ -79,7 +85,7 @@ describe('markNamedTrips', () => {
   // Mo 12.7. – Fr 23.7.2027
   const holiday = (memberIds: string[]) => ev('Urlaub', { start: '2027-07-12', end: '2027-07-24', memberIds });
   const rome = (start: string, end: string, title = 'Nutzer 1 in Rom') => ev(title, { start, end });
-  const mark = (list: object[]) => markNamedTrips(list as CalendarEvent[], parents, '2027-07-01', '2027-07-31', 'Europe/Berlin');
+  const mark = (list: object[]) => markNamedTrips(list as CalendarEvent[], parents, 'Europe/Berlin');
   const trip = (list: object[]) => mark(list).some((e) => e.trip);
 
   it('ohne Urlaub oder nur mit dem Urlaub der anderen Person: Dienstreise', () => {
@@ -100,6 +106,11 @@ describe('markNamedTrips', () => {
   });
   it('reicht die Reise über den Urlaub hinaus, bleibt sie Dienstreise', () => {
     expect(trip([rome('2027-07-22', '2027-07-28'), holiday([])])).toBe(true);
+  });
+  it('nur am Wochenende: Urlaub am Arbeitstag davor oder danach genügt', () => {
+    expect(trip([rome('2027-07-10', '2027-07-12'), holiday([])])).toBe(false); // Sa/So vor dem Urlaub
+    expect(trip([rome('2027-07-24', '2027-07-26'), holiday([])])).toBe(false); // … danach
+    expect(trip([rome('2027-07-31', '2027-08-02'), holiday([])])).toBe(true);
   });
   it('„Dienstreise“ im Titel gilt auch im Urlaub', () => {
     expect(mark([rome('2027-07-14', '2027-07-17', 'Dienstreise Rom'), holiday([])]).some(isTrip)).toBe(true);

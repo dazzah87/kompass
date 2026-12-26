@@ -175,9 +175,14 @@ test.describe('Wand-Display (Kinder)', () => {
       await expect(day.locator('.kid-card', { hasText: 'Zähne putzen' })).toBeVisible();
       return day.locator('.kid-card', { hasText: 'Schulranzen packen' });
     };
-    await expect(await dayOf('2026-12-07T12:00:00')).toBeVisible(); // Montag
-    await expect(await dayOf('2026-12-25T12:00:00')).toHaveCount(0); // 1. Weihnachtstag (Freitag)
-    await expect(await dayOf('2026-12-12T12:00:00')).toHaveCount(0); // Samstag
+    await adminApi('/settings', { holidays: { public: true } }, 'PUT'); // in den Testdaten aus (setup.ts)
+    try {
+      await expect(await dayOf('2026-12-07T12:00:00')).toBeVisible(); // Montag
+      await expect(await dayOf('2026-12-25T12:00:00')).toHaveCount(0); // 1. Weihnachtstag (Freitag)
+      await expect(await dayOf('2026-12-12T12:00:00')).toHaveCount(0); // Samstag
+    } finally {
+      await adminApi('/settings', { holidays: { public: false } }, 'PUT'); // gilt sonst für die übrigen Tests der Datei
+    }
   });
 
   test('Belohnungen: Kind löst in „Mein Tag“ ein (Sterne weg), „Rückgängig“ gibt sie zurück; Vorlesen', async ({ page }) => {

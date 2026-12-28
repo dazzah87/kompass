@@ -9,11 +9,18 @@
 .seg button {
   transition: transform var(--dur-fast) var(--ease);
 }
+/* Verschiebbare Termine ohne Übergang: Beim Loslassen fällt der Zug-Abstand weg, während der Termin schon an der neuen
+   Stelle steht – weich zurückgenommen, schösse er erst über das Ziel hinaus. */
+.can-drag {
+  transition: none;
+}
 :is(.press, .btn, .nav-btn, .chip-btn, .seg button):active:not(:disabled) {
   transform: scale(0.95);
 }
-:is(.dn-card, .kid-card, .reward-card).press:active:not(:disabled) {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  :is(.dn-card, .kid-card, .reward-card).press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 :where(button:not(.press, .btn, .nav-btn, .chip-btn, .switch, .seg button, :disabled), a[href], summary, [role='button']):active {
   opacity: 0.7;

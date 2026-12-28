@@ -63,9 +63,24 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 
 ## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
 - Server- und UI-Plugins stehen in `.claude/rules/server.md` und `.claude/rules/ui.md` – sie laden automatisch, sobald Claude passende Dateien liest oder ändert. Browser-Tests: `.claude/rules/e2e.md`.
-- **Größeres**: vorher `superpowers:brainstorming` und `superpowers:writing-plans` (Pläne nicht ins Repo), danach `pr-review-toolkit:code-reviewer` auf den Diff. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann, `/grill-me` (Plan vor größerer Funktion ausfragen), `/retro` (nach einer Sitzung: Anweisungen und Prüfungen verbessern; Stil `writing-for-agents`, gilt auch beim Ändern von CLAUDE.md/`.claude/rules/`) (Projekt-Skills aus mattpocock/skills, MIT), `product-management` für Specs/Roadmap (Ergebnis nach `docs/BACKLOG.md` bzw. `docs/PRODUKT.md`).
+- **Größeres**: vorher `superpowers:brainstorming` und `superpowers:writing-plans` (Pläne nicht ins Repo), danach `pr-review-toolkit:code-reviewer` auf den Diff. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann, `/grill-me` (Plan vor größerer Funktion ausfragen), `/retro` (nach einer Sitzung: Anweisungen und Prüfungen verbessern; Stil `writing-for-agents`, gilt auch beim Ändern von CLAUDE.md/`.claude/rules/`) (Projekt-Skills aus mattpocock/skills, MIT).
 - **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
+
+## Skill-Vorrang
+- Prozess (Reihenfolge, Planung, Verifikation): Superpowers.
+- Kleine Änderungen (ein bis zwei Dateien, klarer Auftrag, kein neues Verhalten):
+  ohne Brainstorming und Plan direkt umsetzen, danach verifizieren.
+- Backend-Inhalte (Schema, Queries, Migrationen, Auth, Fehlerpfade): Backend Design,
+  aufgerufen innerhalb des Superpowers-Ablaufs, nicht davor.
+- Tests: TDD für neue Logik und Bugfixes; was getestet wird, entscheidet
+  testing-with-discernment.
+- Debugging: systematic-debugging; debugging-discipline nur bei Prod-/Staging-Vorfällen.
+- Frontend: Impeccable für Gestaltung und Prüfung (critique, audit, polish),
+  Modern Web Guidance für Technik.
+- UI-Prüfung und Screenshots: Playwright. Andere Browser nur, wenn ein Login nötig ist.
+- Apple design nur für Gestenphysik heranziehen, wenn ich es verlange;
+  die Stilrichtung bestimmt Impeccable.
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).

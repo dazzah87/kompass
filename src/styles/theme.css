@@ -314,11 +314,6 @@ button:disabled {
 .row.sp {
   justify-content: space-between;
 }
-.press:active,
-.btn:active {
-  transform: scale(0.95);
-}
-
 /* Abends (data-evening, EveningDim.tsx) Grautext im Hellen dunkler, damit er unter dem Schleier ≥ 4,5:1 bleibt.
    :where hält die Gewichtung niedrig – „Kontrast erhöhen“ (darunter) gewinnt weiter. */
 [data-theme='light']:where([data-evening]) {

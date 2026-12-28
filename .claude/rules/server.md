@@ -15,4 +15,4 @@ paths:
 ## Plugins (wo sie Mehrwert bringen, im Bericht nennen)
 - Speichern, Sicherung, Login/PIN, Routen: `backend-design:security-reviewer` auf den Diff; bei Sicherung/Speichern/Abruf auch `backend-design:incident-thinker`; `DB_VERSION`++ ⇒ `backend-design:migration-safety`.
 - PRs mit Server-Änderung: `pr-review-toolkit:silent-failure-hunter` bei `try`/`catch` und Rückfallwerten.
-- `/claude-security` vor Releases und nach größeren Server-Änderungen; Bedrohungsmodell nur per `/claude-security:threat-model` (vom Nutzer getippt). Berichte `CLAUDE-SECURITY-*/` nie committen.
+- Nach größeren Server-Änderungen zusätzlich `/security-review` über den ganzen Zweig (in Claude Code eingebaut).

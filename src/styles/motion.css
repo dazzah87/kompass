@@ -1,0 +1,96 @@
+/* ===== Bewegung und Bediengefühl: Drücken, Fenster, Menüs, Meldung (Grundsätze: DESIGN.md) =====
+   Direkt nach theme.css geladen: eigene Übergänge einzelner Bauteile gehen vor. */
+/* Drücken ist überall spürbar: Knöpfe geben weich nach, große Karten nur wenig (sonst wandert der Rand sichtbar).
+   Alles übrige Antippbare (Termine, Zeilen, Menüs) wird kurz blasser – das graue Aufleuchten von Safari ist oben abgeschaltet. */
+.press,
+.btn,
+.nav-btn,
+.chip-btn,
+.seg button {
+  transition: transform var(--dur-fast) var(--ease);
+}
+/* Verschiebbare Termine ohne Übergang: Beim Loslassen fällt der Zug-Abstand weg, während der Termin schon an der neuen
+   Stelle steht – weich zurückgenommen, schösse er erst über das Ziel hinaus. */
+.can-drag {
+  transition: none;
+}
+:is(.press, .btn, .nav-btn, .chip-btn, .seg button):active:not(:disabled) {
+  transform: scale(0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.dn-card, .kid-card, .reward-card).press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+:where(button:not(.press, .btn, .nav-btn, .chip-btn, .switch, .seg button, :disabled), a[href], summary, [role='button']):active {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.press, .btn, .nav-btn, .chip-btn, .seg button):active:not(:disabled) {
+    transform: none;
+    opacity: 0.7;
+  }
+}
+
+/* Öffnen: Fenster gleitet leicht hoch (@keyframes, damit es auch am Wand-iPad mit Safari 16 so ist). Die Fläche
+   dahinter blendet nur ein, wo es @starting-style gibt – mit ihrer Unschärfe wäre das am alten iPad teuer. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-bg[open] {
+    transition: opacity var(--dur-fast) var(--ease);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  dialog.modal-bg[open] > .modal {
+    animation: modal-in var(--dur) var(--ease);
+  }
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* Menü am Knopf */
+@media (prefers-reduced-motion: no-preference) {
+  .popover {
+    --from: -4px; /* kommt aus der Richtung des Knopfs */
+    opacity: 0;
+    translate: 0 var(--from);
+    transition: opacity, translate, display, overlay;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease);
+    transition-behavior: allow-discrete;
+  }
+  .popover.up {
+    --from: 4px;
+  }
+  .popover:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: var(--dur-fast);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--from);
+    }
+  }
+}
+
+/* Meldung geht denselben Weg zurück, etwas schneller (ToastHost in overlays.tsx) */
+.toast {
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.toast.leaving {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+}
+
+/* nur mit Maus: am iPad bliebe das Feld nach dem Tippen grau */
+@media (hover: hover) {
+  .admore:hover {
+    background: var(--line-2);
+  }
+}

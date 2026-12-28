@@ -75,7 +75,7 @@ test.describe('Einstellungen', () => {
       await page.getByRole('button', { name: 'Neu', exact: true }).click();
       await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Termin' }).click();
       const modal = page.getByRole('dialog', { name: 'Neuer Termin' }).locator('.modal');
-      // Einblenden (@starting-style: kommt 12 px von unten) erst abwarten – gemessen wird die Ruhelage
+      // Einblenden (modal-in in motion.css: kommt 12 px von unten) erst abwarten – gemessen wird die Ruhelage
       await modal.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
       const ev = await modal.boundingBox();
       if (ev!.height < IPAD.height - 40) expect(Math.abs(ev!.y + ev!.height / 2 - IPAD.height / 2)).toBeLessThan(4);

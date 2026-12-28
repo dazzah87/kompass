@@ -24,7 +24,7 @@ function Row({ e }: { e: CalendarEvent | SchoolRow }) {
     <button type="button" className="st-ev press" style={cssVars(color)} onClick={() => (school ? go('school') : openEvent(e))}>
       <b>{school ? 'Schule' : e.title}</b>
       <span className="st-ev-meta">{school ? `${e.count} Std. · ${until}` : until}</span>
-      <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'ganze Familie'}>
+      <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'Alle'}>
         {people.map((m) => (
           <span key={m.id} className="avatar" style={cssVars({ '--s': '26px', '--c': m.color })}>
             <Face member={m} />

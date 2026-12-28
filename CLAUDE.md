@@ -67,6 +67,15 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 - **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
 
+## Skill-Vorrang
+- Prozess (Reihenfolge, Planung, Verifikation): Superpowers.
+- Backend-Inhalte (Schema, Queries, Migrationen, Auth, Fehlerpfade): Backend Design,
+  aufgerufen innerhalb des Superpowers-Ablaufs, nicht davor.
+- Tests: TDD für neue Logik und Bugfixes; was getestet wird, entscheidet
+  testing-with-discernment.
+- Debugging: systematic-debugging; debugging-discipline nur bei Prod-/Staging-Vorfällen.
+- Frontend: Taste für Gestaltung, Modern Web Guidance für Technik.
+
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).
 2. Server-Regeln (Eingaben, Rollen, `save`, Datenmodell, Imports): `.claude/rules/server.md`.

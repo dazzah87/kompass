@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CompassMark } from './CompassMark';
 import { ApiError, api } from '../api';
+import { APP_NAME } from '../../shared/app';
 import { PROFILE_INFO, SETUP_PROFILES, type SetupProfile } from '../../shared/setupProfiles';
 import { Field } from './ui';
 import { REACH_HINT } from '../lib/contact';
@@ -32,8 +33,7 @@ export function LoginScreen() {
         <div className="logo">
           <CompassMark size={56} />
         </div>
-        <h1>Anmelden</h1>
-        <p className="hint u-mt-0">Familienkalender</p>
+        <h1 className="u-mb-8">Bei {APP_NAME} anmelden</h1>
         <div className="field">
           <label htmlFor="u">Benutzername</label>
           <input

@@ -12,7 +12,7 @@ import { Face, cssVars } from '../ui';
 function Row({ r, up }: { r: DayRow; up?: string }) {
   const { members, openEvent } = useApp();
   const people = eventPeople(members, r.e);
-  const bar = r.label === 'ganztags';
+  const bar = r.label === 'ganztägig';
   return (
     <button
       type="button"

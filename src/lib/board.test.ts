@@ -27,7 +27,7 @@ describe('boardPlan', () => {
       [ev('Schwimmen', at(16, 16), at(16, 17)), ev('Ausflug', '2026-12-16', '2026-12-17', [], true), ev('Zahnarzt', at(19, 9), at(19, 10))],
       now,
     );
-    expect(p.today.rows.map((r) => r.label)).toEqual(['ganztags', '16:00']); // Ganztägiges vor den Uhrzeiten
+    expect(p.today.rows.map((r) => r.label)).toEqual(['ganztägig', '16:00']); // Ganztägiges vor den Uhrzeiten
     expect([p.tomorrow.day.getDate(), p.tomorrow.rows.length]).toEqual([17, 0]);
     expect([p.later?.day.getDate(), p.later?.first.e.title]).toEqual([19, 'Zahnarzt']);
   });
@@ -41,6 +41,20 @@ describe('boardPlan', () => {
     expect([p.tomorrow.rows.length, p.tomorrow.more]).toEqual([1, 2]); // zwei „weitere“-Zeilen: Morgen gibt eine Zeile ab
     expect(p.later).toBeNull();
   });
+  it('„Als Nächstes“ ist neu: was heute oder morgen schon läuft, zählt nicht noch einmal', () => {
+    const trip = ev('Ferienlager', '2026-12-16', '2026-12-20', [], true);
+    expect(boardPlan([trip, ev('Zahnarzt', at(19, 9), at(19, 10))], now).later?.first.e.title).toBe('Zahnarzt');
+    expect(boardPlan([trip], now).later).toBeNull();
+  });
+  it('Morgen gekürzt: Mehrtägiges von heute weicht zuerst, sonst bleibt es oben stehen', () => {
+    const trip = ev('Ferienlager', '2026-12-16', '2026-12-20', [], true);
+    const today = [11, 12, 13, 14].map((h) => ev(`h${h}`, at(16, h), at(16, h, 30)));
+    const tomorrow = [9, 15].map((h) => ev(`m${h}`, at(17, h), at(17, h, 30)));
+    const p = (budget: number) => boardPlan([trip, ...today, ...tomorrow], now, budget).tomorrow;
+    expect(p(6).rows.map((r) => r.e.title)).toEqual(['m9']);
+    expect(p(6).more).toBe(2);
+    expect(p(8).rows.map((r) => r.e.title)).toEqual(['Ferienlager', 'm9', 'm15']);
+  });
   it('was gestern begann und noch läuft, steht bis zum Ende unter Heute (Nachtdienst)', () => {
     const list = [
       ev('Nachtdienst', at(15, 22), at(16, 6)),
@@ -50,7 +64,7 @@ describe('boardPlan', () => {
     ];
     const rows = (h: number, m: number) => boardPlan(list, new Date(2026, 11, 16, h, m)).today.rows;
     expect(rows(0, 30).map((r) => [r.label, r.e.title])).toEqual([
-      ['ganztags', 'Ausflug'],
+      ['ganztägig', 'Ausflug'],
       ['22:00', 'Nachtdienst'],
       ['16:00', 'Schwimmen'],
     ]);
@@ -66,7 +80,7 @@ describe('boardBudget', () => {
 });
 
 describe('nextUp', () => {
-  const rows = (...e: CalendarEvent[]) => e.map((x) => ({ label: x.allDay ? 'ganztags' : 'x', e: x }));
+  const rows = (...e: CalendarEvent[]) => e.map((x) => ({ label: x.allDay ? 'ganztägig' : 'x', e: x }));
   it('der erste Termin mit Uhrzeit: „läuft“ oder wie lange noch', () => {
     const allDay = ev('Ausflug', '2026-12-16', '2026-12-17', [], true);
     expect(nextUp(rows(allDay, ev('Büro', at(16, 9), at(16, 10)), ev('Sport', at(16, 12), at(16, 13))), now)).toEqual({

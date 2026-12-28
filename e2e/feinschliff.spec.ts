@@ -149,3 +149,38 @@ test.describe('Feinschliff', () => {
     },
   );
 });
+
+test.describe('Durchgang mit dem Taste-Skill (28.12.2026)', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('iPhone: „Neuer Termin“ steht mittig und ragt nicht über den Rand', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/calendar');
+    await page.getByRole('button', { name: /^Neu/ }).first().click();
+    await page.locator('.menu-item', { hasText: 'Termin' }).first().click();
+    const box = (await page.locator('.modal').boundingBox())!;
+    expect(Math.abs(box.x - (IPHONE.width - box.x - box.width))).toBeLessThanOrEqual(1);
+  });
+
+  test('Notruf: Nummer steht groß über der Anleitung', async ({ page }) => {
+    await adminApi('/settings', { features: { contacts: true } }, 'PUT');
+    await adminApi('/contacts', { kind: 'emergency', name: 'Feuerwehr & Notarzt', phone: '112' });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/contacts');
+    const num = page.locator('.ct-pane .ct-num');
+    await expect(num).toHaveText('112');
+    await expect(num).toHaveCSS('font-size', '32px');
+    const guide = (await page.locator('.ct-pane .ct-guide').boundingBox())!;
+    expect((await num.boundingBox())!.y).toBeLessThan(guide.y);
+  });
+
+  test('iPhone, Musik ohne Plex: Sender in zwei Spalten mit Namen', async ({ page }) => {
+    await adminApi('/settings', { features: { home: true } }, 'PUT');
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/home');
+    await expect(page.locator('.home-station-name').first()).toBeVisible();
+    const [a, b, c] = await Promise.all([0, 1, 2].map((i) => page.locator('.home-station').nth(i).boundingBox()));
+    expect(a!.y).toBe(b!.y);
+    expect(c!.y).toBeGreaterThan(a!.y);
+  });
+});

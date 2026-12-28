@@ -94,7 +94,7 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
               {m.name}
             </button>
           ))}
-        {withPlan.length === 1 && <b className="tt-name">Stundenplan von {child.name}</b>}
+        {withPlan.length === 1 && <b className="tt-name">{compact ? child.name : `Stundenplan von ${child.name}`}</b>}
         {letter && (
           <span className="tt-week" aria-label={`${letter}-Woche`}>
             {letter}-Woche
@@ -108,8 +108,12 @@ export function TimetableView({ days, events }: { days: Date[]; events: Calendar
           </button>
         )}
         {canManage && plan && (
-          <button className="btn ghost sm" onClick={() => setEdit({ member: child, plan })}>
-            <Pencil size={16} /> Bearbeiten
+          <button
+            className={`btn ghost sm${compact ? ' icon' : ''}`}
+            aria-label="Bearbeiten"
+            onClick={() => setEdit({ member: child, plan })}
+          >
+            <Pencil size={16} /> {!compact && 'Bearbeiten'}
           </button>
         )}
         {canManage && plan && !next && room && (

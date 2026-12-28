@@ -26,7 +26,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
     <>
       <FamilyName />
       <Card
-        title="Familie"
+        title="Personen"
         hint="Tippe auf eine Person: Name, Geburtstag, Foto und Lieblingsfarbe. Kalender verbindest du unter „Kalender“."
       >
         {members.map((m) => (

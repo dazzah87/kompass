@@ -227,7 +227,7 @@ describe('Startseite: Morgen und der nächste Tag mit Terminen', () => {
   ];
   it('Ganztägiges zuerst, dann nach Uhrzeit; andere Tage nicht', () => {
     expect(dayRows(list, tomorrow).map((r) => [r.label, r.e.id])).toEqual([
-      ['ganztags', 'markt'],
+      ['ganztägig', 'markt'],
       ['09:30', 'schwimmen'],
       ['15:00', 'geburtstag'],
     ]);

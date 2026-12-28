@@ -270,6 +270,8 @@
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   color: var(--evtext);
+  word-break: normal; /* Ziffern nie mitten in „15:00“ trennen */
+  overflow-wrap: normal;
 }
 .blk.tall .tx .bm {
   display: block;
@@ -294,11 +296,7 @@
 .blk.snug .tx .bt {
   line-height: var(--lh-tight);
 }
-/* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn; Ziffern nie mitten in „15:00“ trennen */
-.blk .tx .bm {
-  word-break: normal;
-  overflow-wrap: normal;
-}
+/* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn */
 @container (max-width: 80px) {
   .blk.snug .bm-end {
     display: none;
@@ -307,7 +305,7 @@
 .blk .bm-end {
   white-space: nowrap;
 }
-.blk .tx .badges {
+.blk:not(.tall) .tx .badges {
   margin-left: var(--space-xs);
 }
 .blk.short {

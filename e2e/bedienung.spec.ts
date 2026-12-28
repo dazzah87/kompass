@@ -66,7 +66,7 @@ test.describe('Bedienung im Alltag', () => {
     await expect(sw).toHaveCount(0);
     await dlg.getByRole('button', { name: 'Nutzer 1' }).click(); // Kind
     await expect(sw).toBeVisible();
-    await dlg.getByRole('button', { name: 'Familie' }).click(); // „Alle“
+    await dlg.getByRole('button', { name: 'Alle' }).click(); // „Alle“
     await expect(sw).toBeVisible();
   });
 

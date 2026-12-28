@@ -10,7 +10,7 @@ export const MAX_LINES = 250;
 const GROWN: Record<string, number> = {
   'server/migrations.ts': 289,
   'src/components/ui.tsx': 268,
-  'src/styles/calendar.css': 1363,
+  'src/styles/calendar.css': 1361,
   'src/styles/components.css': 442,
   'src/styles/contacts.css': 572,
   'src/styles/family.css': 268,
@@ -50,6 +50,6 @@ describe('Dateigrößen', () => {
   });
   it('Gegenprobe: ohne Eintrag gilt die Grenze', () => {
     expect(limitFor('src/neu.ts')).toBe(MAX_LINES);
-    expect(limitFor('src/styles/calendar.css')).toBe(1363);
+    expect(limitFor('src/styles/calendar.css')).toBe(1361);
   });
 });

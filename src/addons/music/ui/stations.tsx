@@ -29,7 +29,7 @@ export function Cover({
   const small = !round && natural > 0 ? { maxWidth: Math.min(LOGO_MAX, Math.max(natural, 160)) } : null;
   return (
     <span
-      className={`home-cover${round ? ' round' : ''}${s ? ' logo' : ''}${fill?.square ? ' full' : ''}`}
+      className={`home-cover${round ? ' round' : ''}${s ? (broken ? ' name' : ' logo') : ''}${fill?.square ? ' full' : ''}`}
       style={fill || small ? { ...small, ...(fill ? { background: fill.bg } : null) } : undefined}
       aria-hidden
     >

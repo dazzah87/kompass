@@ -34,7 +34,7 @@ export function Avatar({
   const cls = `avatar${on ? ' on' : ''}`;
   const content = member ? <Face member={member} /> : <span className="fam">{label ?? 'Alle'}</span>;
   return onClick ? (
-    <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? 'Familie'} aria-pressed={on}>
+    <button type="button" className={cls} style={style} onClick={onClick} aria-label={member?.name ?? label ?? 'Alle'} aria-pressed={on}>
       {content}
     </button>
   ) : (

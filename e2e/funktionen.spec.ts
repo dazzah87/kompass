@@ -62,7 +62,7 @@ test('Kalender ausschalten: fehlt in der Leiste und im Plus-Menü, Startseite oh
   // Suche zeigt keine Termine (und bietet sie auch nicht an)
   await page.getByRole('button', { name: 'Suche', exact: true }).click();
   const dlg = page.getByRole('dialog', { name: 'Suche' });
-  await expect(dlg.getByLabel('Suchbegriff')).not.toHaveAttribute('placeholder', /Termine/);
+  await expect(dlg.getByText(/ab 2 Buchstaben/)).toHaveText(/^Aufgaben und Listen/);
   await dlg.getByLabel('Suchbegriff').fill('versteckttermin');
   await expect(dlg.getByRole('button', { name: /Versteckttermin/ })).toHaveCount(0);
   await page.keyboard.press('Escape');

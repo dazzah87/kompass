@@ -112,6 +112,14 @@ function Guide({ steps }: { steps: [string, string][] }) {
 export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Date; onEdit?: () => void; inSheet?: boolean }) {
   const times = hasHours(weekdays(c.openHours)) || hasHours(weekdays(c.phoneHours)) || !!c.hours;
   const guide = emergencyGuide(c);
+  // Im Notfall zählt zuerst die Nummer: groß ganz oben statt unter der Anleitung
+  const urgent = c.kind === 'emergency';
+  const phone = (
+    <section className="ct-box">
+      <h4>Telefon</h4>
+      <p className={`ct-num${urgent ? ' u-fs-2xl' : ''}`}>{formatPhone(c.phone)}</p>
+    </section>
+  );
   return (
     <div className="ct-detail">
       <div className="ct-head">
@@ -126,28 +134,28 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         )}
       </div>
       <div className="ct-body">
+        {urgent && phone}
         {guide && <Guide steps={guide} />}
         {times && <Hours c={c} now={now} />}
-        <div className="ct-side">
-          <section className="ct-box">
-            <h4>Telefon</h4>
-            <p className="ct-num">{formatPhone(c.phone)}</p>
-          </section>
-          {c.address && (
-            <section className="ct-box">
-              <h4>Adresse</h4>
-              <p className="ct-pre">{c.address}</p>
-            </section>
-          )}
-          {c.website && (
-            <section className="ct-box">
-              <h4>Webseite</h4>
-              <a className="ct-web" href={c.website} target="_blank" rel="noopener noreferrer">
-                {websiteLabel(c.website)} <ExternalLink size={16} aria-hidden />
-              </a>
-            </section>
-          )}
-        </div>
+        {(!urgent || c.address || c.website) && (
+          <div className="ct-side">
+            {!urgent && phone}
+            {c.address && (
+              <section className="ct-box">
+                <h4>Adresse</h4>
+                <p className="ct-pre">{c.address}</p>
+              </section>
+            )}
+            {c.website && (
+              <section className="ct-box">
+                <h4>Webseite</h4>
+                <a className="ct-web" href={c.website} target="_blank" rel="noopener noreferrer">
+                  {websiteLabel(c.website)} <ExternalLink size={16} aria-hidden />
+                </a>
+              </section>
+            )}
+          </div>
+        )}
         {c.note && (
           <section className="ct-box ct-note">
             <h4>Notiz</h4>

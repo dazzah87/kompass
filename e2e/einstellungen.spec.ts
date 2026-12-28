@@ -96,7 +96,7 @@ test.describe('Einstellungen', () => {
     for (const l of labels) expect(l, 'Reiter haben genau ein Wort').toMatch(/^\S+$/);
     // Kalender verbinden unter „Kalender“ (nicht mehr unter „Familie“); Familienname steht unter „Familie“
     await page.locator('.tab', { hasText: 'Familie' }).click();
-    await expect(page.locator('.pane .card h2')).toHaveText(['Familienname', 'Familie', 'Farbe für „Alle“']);
+    await expect(page.locator('.pane .card h2')).toHaveText(['Familienname', 'Personen', 'Farbe für „Alle“']);
     await expect(page.getByRole('button', { name: /Kalender verbinden/ })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
     await expect(page.locator('.pane .card h2')).toHaveText([
@@ -160,13 +160,13 @@ test.describe('Einstellungen', () => {
         await page.locator('.cal-acc-box', { has: toggle }).screenshot({ path: `test-results/kalender-fuer-wen-zu-${size.width}.png` });
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(who.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
         await who.getByRole('button', { name: 'Nutzer 1' }).click();
         // früher: Auswahl einer Person schob den Kalender zu ihr – er verschwand aus dieser Liste
         await expect(who.getByRole('button', { name: 'Nutzer 1' })).toHaveAttribute('aria-pressed', 'true');
         await who.getByRole('button', { name: 'Nutzer 3' }).click();
         await expect(who.getByRole('button', { name: 'Nutzer 3' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(who.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'false');
         // Speichern läuft im Hintergrund – warten, bis der Server beide Personen hat (sonst rot auf langsamen Rechnern)
         const saved = async () => {
           const list = (await page.request.get('/api/calendars').then((r) => r.json())) as {
@@ -181,8 +181,8 @@ test.describe('Einstellungen', () => {
         const box = (await page.locator('.cal-acc-box', { has: who }).boundingBox())!;
         expect(box.x + box.width, 'passt in die Breite').toBeLessThanOrEqual(size.width);
         await page.locator('.cal-acc-box', { has: who }).screenshot({ path: `test-results/kalender-fuer-wen-${size.width}.png` });
-        await who.getByRole('button', { name: 'Familie' }).click();
-        await expect(who.getByRole('button', { name: 'Familie' })).toHaveAttribute('aria-pressed', 'true');
+        await who.getByRole('button', { name: 'Alle' }).click();
+        await expect(who.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
         await expect.poll(saved).toEqual({ memberId: null, count: 0 });
         await toggle.click();
         await expect(who).toHaveCount(0);
@@ -254,7 +254,7 @@ test.describe('Einstellungen', () => {
       await person.getByRole('button', { name: /Für wen\?$/ }).click();
       const who = person.getByRole('group', { name: 'Für wen: Eigener' });
       await expect(who.getByRole('button', { name: 'Nutzer 1' })).toHaveAttribute('aria-pressed', 'true');
-      await expect(who.getByRole('button', { name: 'Familie' })).toHaveCount(0);
+      await expect(who.getByRole('button', { name: 'Alle' })).toHaveCount(0);
       await person.screenshot({ path: 'test-results/kalender-person-ipad.png' });
     } finally {
       await adminApi(`/calendars/${cal.id}`, undefined, 'DELETE');

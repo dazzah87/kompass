@@ -23,7 +23,7 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
       .map((id) => memberOf(members, id))
       .filter(Boolean)
       .map((m) => memberLabel(m!))
-      .join(', ') || 'Familie';
+      .join(', ') || 'Alle';
   return (
     <Modal title="Termin" onClose={onClose} roomy={isLongNotes(notes)}>
       <div className="ev-detail" style={cssVars({ '--c': eventColor(members, e) })}>

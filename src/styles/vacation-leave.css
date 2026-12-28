@@ -1,6 +1,7 @@
 /* „Vorfreude“ → Planen: Urlaubstage je Person (rechts oben) */
 .leave .btn {
   align-self: flex-start;
+  background: var(--app); /* auf dem grauen Kasten sonst nicht als Knopf zu erkennen */
 }
 .leave-head {
   display: flex;

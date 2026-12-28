@@ -9,7 +9,7 @@ export function FamilyName() {
   return (
     <Card title="Familienname">
       <div className="field">
-        <label htmlFor="fn">Name der Familie (oben im Kalender)</label>
+        <label htmlFor="fn">Steht oben im Kalender</label>
         <input
           id="fn"
           key={s.familyName}

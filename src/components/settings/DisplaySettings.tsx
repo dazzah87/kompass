@@ -37,7 +37,7 @@ export function DisplaySettings() {
           ))}
         </div>
         {canManage && settings.theme === 'auto' && (
-          <SetRow title="Auto: dunkel" hint="Nachts dunkel, tagsüber hell">
+          <SetRow title="Auto: dunkel">
             <HourRange
               label="Dunkel"
               from={settings.autoDark.from}
@@ -49,7 +49,7 @@ export function DisplaySettings() {
         )}
       </Card>
       <Card title="Startseite">
-        <SetRow title="Darstellung" hint="Normal: Kacheln mit Inhalt · Kompakt: je Bereich eine Zeile, „Heute“ kürzer">
+        <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich nur eine Zeile">
           <Seg
             value={prefs.start}
             onChange={(start) => setPrefs({ start })}
@@ -70,7 +70,7 @@ export function DisplaySettings() {
             />
           </SetRow>
         )}
-        <SetRow title="Woche beginnt" hint="Für Woche und 2 Wochen · „Heute“ zeigt immer die nächsten Tage (Wand-iPad)">
+        <SetRow title="Woche beginnt" hint="Gilt für Woche und 2 Wochen. „Heute“ zeigt immer die nächsten Tage">
           <Seg
             value={prefs.weekFrom}
             onChange={(weekFrom) => setPrefs({ weekFrom })}

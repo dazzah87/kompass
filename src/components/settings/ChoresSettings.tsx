@@ -23,7 +23,7 @@ export function ChoresSettings() {
       >
         <Switch on={s.todos.familyColumn} onChange={(v) => save.mutate({ todos: { familyColumn: v } })} label="Spalte Alle" />
       </SetRow>
-      <SetRow title="Vorlagen" hint="Übliche Aufgaben mit einem Tipp hinzufügen (neben dem Eingabefeld und bei „Mein Tag“)">
+      <SetRow title="Vorlagen" hint="Übliche Aufgaben mit einem Tipp hinzufügen, neben „+ Aufgabe“ und in „Mein Tag“">
         <Switch on={s.todos.templates} onChange={(v) => save.mutate({ todos: { templates: v } })} label="Vorlagen" />
       </SetRow>
       <SetRow title="Erledigtes aufräumen" hint="Einmalige Aufgaben; wiederkehrende setzen sich selbst zurück">

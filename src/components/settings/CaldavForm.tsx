@@ -70,7 +70,11 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
           maxLength={200}
         />
       </Field>
-      {add.error && <div className="note err">{errMsg(add.error)}</div>}
+      {add.error && (
+        <div className="note err" role="alert">
+          {errMsg(add.error)}
+        </div>
+      )}
       <div className="row">
         <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
           {add.isPending ? 'Verbinde …' : 'Verbinden'}

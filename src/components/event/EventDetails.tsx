@@ -1,6 +1,6 @@
 import { memberLabel } from '../../../shared/initial';
 import { parseISO } from 'date-fns';
-import { ExternalLink, Lock, MapPin, StickyNote } from 'lucide-react';
+import { ExternalLink, Lock, MapPin, Pencil, StickyNote } from 'lucide-react';
 import { linkLabel } from '../../../shared/eventLink';
 import { isLongNotes, plainNotes } from '../../../shared/eventNotes';
 import type { CalendarEvent } from '../../../shared/types';
@@ -13,8 +13,9 @@ import { PeopleChoice, choosable } from './PeopleChoice';
 import { ReminderNote } from './ReminderNote';
 import { RideChoice, drivers } from './RideChoice';
 
-/** Termin aus Google/Outlook/iCloud: nur ansehen (bearbeiten geht im jeweiligen Kalender). */
-export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: () => void; note?: string }) {
+/** Termin nur ansehen: aus Google/Outlook/iCloud (bearbeiten geht im jeweiligen Kalender) oder am gesperrten Wand-iPad
+ *  (`onEdit`: Knopf „Bearbeiten“ statt Hinweis). */
+export function EventDetails({ e, onClose, note, onEdit }: { e: CalendarEvent; onClose: () => void; note?: string; onEdit?: () => void }) {
   const { members, me } = useApp();
   const notes = plainNotes(e.notes);
   const adults = choosable(e) ? drivers(e, members) : [];
@@ -59,9 +60,18 @@ export function EventDetails({ e, onClose, note }: { e: CalendarEvent; onClose: 
       )}
       <EventMap place={e.location} color={eventColor(members, e)} />
       <ClashNote slot={e} ignore={{ id: e.id }} />
-      <div className="note">
-        <Lock size={14} /> {note ?? `Aus „${e.calendarName}“ – bitte dort bearbeiten. Änderungen erscheinen hier nach wenigen Minuten.`}
-      </div>
+      {onEdit ? (
+        <div className="row sp form-acts">
+          <span />
+          <button type="button" className="btn ghost" onClick={onEdit}>
+            <Pencil size={20} /> Bearbeiten
+          </button>
+        </div>
+      ) : (
+        <div className="note">
+          <Lock size={14} /> {note ?? `Aus „${e.calendarName}“ – bitte dort bearbeiten. Änderungen erscheinen hier nach wenigen Minuten.`}
+        </div>
+      )}
     </Modal>
   );
 }

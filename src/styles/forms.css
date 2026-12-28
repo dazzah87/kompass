@@ -200,7 +200,7 @@ dialog:is(.modal-bg, .kidday)::backdrop {
   font-size: var(--fs-lg);
 }
 .ev-detail {
-  border-left: var(--stripe-l) solid var(--cs);
+  border-left: var(--stripe-l) solid var(--c); /* Farbe wie im Kalender (die dunkle Schriftfarbe wirkte bei Gelb braun) */
   padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
   margin-bottom: var(--space-lg);
 }

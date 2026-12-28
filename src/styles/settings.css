@@ -390,7 +390,6 @@
 .hour-range .inline-input {
   color: var(--text);
   padding: 0 var(--space-sm);
-  font: inherit;
   font-weight: var(--fw-semibold);
 }
 @container (max-width: 560px) {

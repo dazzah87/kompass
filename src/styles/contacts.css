@@ -113,16 +113,16 @@
 .ct-group + .ct-group {
   margin-top: var(--space-md);
 }
-.ct-group h3 {
+.ct-group h2 {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
   margin: var(--space-sm);
   font-size: var(--fs-md);
   font-weight: var(--fw-heavy);
-  color: var(--k-ink, var(--k));
+  color: color-mix(in srgb, var(--k-ink, var(--k)) 65%, var(--text)); /* Kategorie-Farbe allein wäre als Schrift zu hell */
 }
-.ct-group h3 .ct-tile {
+.ct-group h2 .ct-tile {
   --s: 22px;
   background: none;
 }
@@ -396,7 +396,7 @@
   border-radius: var(--radius-md);
   padding: var(--space-lg);
 }
-.ct-box h4 {
+.ct-box h3 {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -407,7 +407,7 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.ct-box h4:not(:first-child) {
+.ct-box h3:not(:first-child) {
   margin-top: var(--space-lg);
 }
 .ct-box p {

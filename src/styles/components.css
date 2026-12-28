@@ -289,7 +289,7 @@
 .member-pick .fam {
   font-size: var(--fs-xs);
   font-weight: var(--fw-heavy);
-  color: var(--muted);
+  color: var(--on-person); /* auf dem Familienkreis in beiden Designs lesbar */
 }
 
 /* Profilfotos fuellen den runden Avatar */

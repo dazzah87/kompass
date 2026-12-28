@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { Search, Settings as Gear } from 'lucide-react';
+import { APP_NAME } from '../../../shared/app';
 import { ParentChip } from './ParentChip';
-import { useApp } from '../../ctx';
+import { useApp, type View } from '../../ctx';
 import { useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
@@ -20,6 +22,9 @@ const TITLES = {
   settings: 'Einstellungen',
 } as const;
 
+/** Nur hier wirkt die Personen-Auswahl; in Vorfreude, Lokales und Musik bliebe Antippen ohne Folge */
+const FILTERED = new Set<View>(['start', 'calendar', 'school', 'chores', 'lists']);
+
 /** Uhr oben links: eigene Komponente, damit der Sekundentakt nur sie neu zeichnet */
 function Clock({ secs }: { secs: boolean }) {
   const now = useNow(secs ? 1000 : 60_000); // ohne Sekunden: einmal pro Minute (auf die volle Minute) – spart Akku
@@ -36,6 +41,11 @@ export function Header({ online }: { online: boolean }) {
   const { settings, view, toggleSettings, compact, openSearch, canManage, me, prefs } = useApp();
   const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
+  // Titel des Browser-Tabs (Verlauf, VoiceOver): die offene Ansicht
+  const page = view === 'start' ? 'Startseite' : TITLES[view] || AREA_NAME.calendar;
+  useEffect(() => {
+    document.title = `${page} – ${APP_NAME}`;
+  }, [page]);
   // iPhone im Kalender: die Uhrzeit steht schon in der Statusleiste – Titel nur für VoiceOver, Steuerung rückt hoch
   const phoneCal = compact && view === 'calendar';
   // … und alles steht in einer Zeile: Zeitraum (Menü mit Heute und Ansicht), Pfeile, Personen hinter einem Knopf, Suche
@@ -79,8 +89,8 @@ export function Header({ online }: { online: boolean }) {
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}
-        {view !== 'settings' && !oneRow && <FamilyBar />}
-        {view !== 'settings' && <span className="hdr-sep" aria-hidden />}
+        {FILTERED.has(view) && !oneRow && <FamilyBar />}
+        {(FILTERED.has(view) || me.role === 'display') && view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         {/* Startseite als Tafel: das Wetter steht dort groß in der Startkarte */}
         {!board && <WeatherChip />}
         <button className="gear press always" onClick={openSearch} aria-label="Suche" title="Suche">

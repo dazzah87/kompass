@@ -223,6 +223,7 @@
    Neue Scrollfläche ⇒ hier ergänzen. */
 html,
 body,
+.side,
 .scroll,
 .pane,
 .tabs,
@@ -256,8 +257,7 @@ body,
 }
 /* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
    unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),
-   wächst die App kurz nach dem Start auf volle Höhe. Nur hier: im Browser wäre 100vh zu hoch.
-   Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap (WebKit-Fehler 254868) */
+   wächst die App kurz nach dem Start auf volle Höhe. Nur hier: im Browser wäre 100vh zu hoch. Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap (WebKit-Fehler 254868) */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body {

@@ -63,7 +63,7 @@ export function Shelf({ onRadio }: { onRadio?: (radio: boolean) => void } = {}) 
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Plex durchsuchen"
+              placeholder="Plex durchsuchen …"
               aria-label="Plex durchsuchen"
               enterKeyHint="search"
               maxLength={100}

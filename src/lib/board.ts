@@ -31,10 +31,12 @@ function todayRows(events: CalendarEvent[], now: Date): DayRow[] {
   return [...bars, ...night, ...rows.slice(bars.length)];
 }
 
-/** Kürzen, wenn nicht alles passt: zuerst weichen Termine, die schon unter Heute stehen (mehrtägige), Reihenfolge bleibt */
-function cutTomorrow(all: DayRow[], n: number, today: DayRow[]): DayRow[] {
-  const known = new Set(today.map((r) => r.e));
-  const keep = new Set([...all.filter((r) => !known.has(r.e)), ...all.filter((r) => known.has(r.e))].slice(0, n));
+/** Kürzen, wenn nicht alles passt: zuerst weicht, was schon unter Heute steht (`known`), dann Ganztägiges – ein Termin mit
+ *  Uhrzeit darf nicht unbemerkt fehlen. Die Reihenfolge bleibt. */
+function cut(all: DayRow[], n: number, known: DayRow[] = []): DayRow[] {
+  const seen = new Set(known.map((r) => r.e));
+  const rank = (r: DayRow) => (seen.has(r.e) ? 2 : asBar(r.e) ? 1 : 0);
+  const keep = new Set([...all].sort((a, b) => rank(a) - rank(b)).slice(0, n));
   return all.filter((r) => keep.has(r));
 }
 
@@ -51,10 +53,10 @@ export function boardPlan(
   const [d0, d1] = [startOfDay(now), addDays(startOfDay(now), 1)];
   const [day0, all1] = [todayRows(events, now), dayRows(events, d1)];
   const all0 = day0.filter((r) => !isPast(r.e, now));
-  const rows0 = all0.slice(0, Math.max(1, budget - Math.min(all1.length, 2)));
+  const rows0 = cut(all0, Math.max(1, budget - Math.min(all1.length, 2)));
   // zwei Zeilen „und … weitere“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger
   const tight = all0.length > rows0.length && all1.length > budget - rows0.length ? 1 : 0;
-  const rows1 = cutTomorrow(all1, Math.max(tight, budget - rows0.length - tight), rows0);
+  const rows1 = cut(all1, Math.max(tight, budget - rows0.length - tight), rows0);
   // „Als Nächstes“ ist etwas Neues: was heute oder morgen schon läuft, zählt nicht noch einmal
   const shown = new Set([...day0, ...all1].map((r) => r.e));
   return {

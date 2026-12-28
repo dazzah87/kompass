@@ -87,7 +87,7 @@ export function TodoRow({
           className="check press"
           onClick={() => toggle.mutate({ id: t.id, done: !t.done })}
           disabled={later}
-          aria-label={later ? `Erst ${routine?.from ? `ab ${routine.from}` : 'später'}` : t.done ? 'Wieder öffnen' : 'Erledigt'}
+          aria-label={later ? `Erst ${routine?.from ? `ab ${routine.from}` : 'später'}` : `„${t.title}“ erledigt`}
           aria-pressed={t.done}
         >
           {t.done && <Check size={24} strokeWidth={3.5} />}
@@ -108,7 +108,9 @@ export function TodoRow({
           onKeyDown={
             canManage
               ? (e) => {
-                  if (e.key === 'Enter') setEdit(true);
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault(); // Leertaste scrollt sonst die Liste
+                  setEdit(true);
                 }
               : undefined
           }

@@ -55,6 +55,19 @@ describe('boardPlan', () => {
     expect(p(6).more).toBe(2);
     expect(p(8).rows.map((r) => r.e.title)).toEqual(['Ferienlager', 'm9', 'm15']);
   });
+  it('Heute gekürzt: Ganztägiges weicht vor Terminen mit Uhrzeit, der nächste Termin bleibt immer', () => {
+    const bars = ['A', 'B', 'C', 'D', 'E'].map((t) => ev(t, '2026-12-16', '2026-12-17', [], true));
+    const timed = [
+      ev('Elternabend', at(16, 11), at(16, 12)),
+      ev('Fußball', at(16, 16), at(16, 17)),
+      ev('Einkaufen', at(16, 18), at(16, 19)),
+    ];
+    const p = boardPlan([...bars.slice(0, 3), ...timed, ev('X', at(17, 9), at(17, 10)), ev('Y', at(17, 11), at(17, 12))], now, 6);
+    expect(p.today.rows.map((r) => r.e.title)).toEqual(['A', 'Elternabend', 'Fußball', 'Einkaufen']);
+    expect(p.today.more).toBe(2);
+    expect(nextUp(boardPlan([...bars, timed[0]!], now, 3).today.rows, now)?.id).toBe('Elternabend');
+  });
+
   it('was gestern begann und noch läuft, steht bis zum Ende unter Heute (Nachtdienst)', () => {
     const list = [
       ev('Nachtdienst', at(15, 22), at(16, 6)),

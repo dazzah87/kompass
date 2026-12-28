@@ -17,7 +17,7 @@ test.describe('Lokales (Nummern)', () => {
       await trackFetches(page);
       await page.setViewportSize(IPAD);
       await page.goto('/#/contacts');
-      await expect(page.getByText('Noch keine Nummern eingetragen.')).toBeVisible();
+      await expect(page.getByText('Noch nichts eingetragen.')).toBeVisible();
       await expect(page.getByRole('button', { name: /Vorschlag übernehmen/ })).toHaveCount(4); // nur im leeren Zustand
       await page.getByRole('button', { name: /Vorschlag übernehmen: Polizei/ }).dblclick(); // Doppel-Tipp ⇒ trotzdem nur einmal
       await expect(page.locator('.ct-row', { hasText: 'Polizei' })).toHaveCount(1);
@@ -29,9 +29,7 @@ test.describe('Lokales (Nummern)', () => {
       await expect(cats.getByRole('button')).toHaveCount(6); // Jetzt offen, Alle + Gesundheit, Schule & Kita, Ämter, Im Notfall („Weitere“ nur, wenn belegt)
       await expect(cats.getByRole('button', { name: /Weitere/ })).toHaveCount(0);
       await cats.getByRole('button', { name: /Ämter 0/ }).click();
-      await expect(page.locator('.ct-none')).toHaveText(
-        'Noch keine Nummern unter „Ämter & Behörden“. Eintragen über das Plus unten → „Lokales“.',
-      );
+      await expect(page.locator('.ct-none')).toHaveText('Noch nichts unter „Ämter & Behörden“. Eintragen über das Plus unten → „Lokales“.');
       await page.getByRole('button', { name: 'Neu', exact: true }).click();
       await page.getByRole('group', { name: 'Neu anlegen' }).getByRole('button', { name: 'Lokales' }).click();
       await expect(page.getByRole('dialog', { name: 'Nummer eintragen' }).getByRole('radio', { name: /Ämter & Behörden/ })).toHaveAttribute(
@@ -69,7 +67,7 @@ test.describe('Lokales (Nummern)', () => {
       await sos.nth(1).click();
       await expect(page.locator('.ct-pane .ct-guide')).toContainText('Welche Verletzungen oder Beschwerden?');
       await expect(page.locator('.ct-pane .ct-guide li')).toHaveCount(5);
-      await expect(page.locator('.ct-pane .ct-guide h4')).toHaveText('Beim Anruf: Die 5 W-Fragen');
+      await expect(page.locator('.ct-pane .ct-guide h3')).toHaveText('Beim Anruf: Die 5 W-Fragen');
       await page.screenshot({ path: 'test-results/nummern-112-ipad.png' });
 
       await expect(page.getByRole('button', { name: 'Nummer eintragen' })).toHaveCount(0); // kein eigener Knopf mehr oben
@@ -129,7 +127,7 @@ test.describe('Lokales (Nummern)', () => {
       await expect(pane.locator('.ct-kind')).toHaveText('Gesundheit');
       await expect(pane.locator('.ct-head h2')).toHaveCSS('font-size', '18px'); // Titel der Details etwas kleiner
       await expect(row.locator('.ct-tile')).toHaveCount(0);
-      await expect(page.locator('.ct-group.doctor h3')).toContainText('Gesundheit');
+      await expect(page.locator('.ct-group.doctor h2')).toContainText('Gesundheit');
       // ändern über den Stift in den Details
       await pane.getByRole('button', { name: 'Ändern' }).click();
       const edit = page.getByRole('dialog', { name: 'Nummer ändern' });
@@ -390,18 +388,18 @@ test.describe('Lokales (Nummern)', () => {
       const cats = page.getByRole('group', { name: 'Kategorien' });
       await expect(cats.getByRole('button', { name: /^Alle/ })).toHaveAttribute('aria-pressed', 'true');
       await expect(cats.getByRole('button', { name: /Ämter 2/ })).toBeVisible();
-      await expect(page.locator('.ct-group.office h3 .ct-tile svg')).toHaveClass(/lucide-landmark/);
+      await expect(page.locator('.ct-group.office h2 .ct-tile svg')).toHaveClass(/lucide-landmark/);
       // Abschnitt als getönter Kasten in seiner Farbe; Überschrift ohne Anzahl (steht im Reiter), Symbol ohne Kachel; Auswahl grau, nicht in der Farbe
       const office = page.locator('.ct-group.office');
-      await expect(office.locator('h3')).toHaveText('Ämter & Behörden');
-      await expect(office.locator('h3 .ct-tile')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(office.locator('h2')).toHaveText('Ämter & Behörden');
+      await expect(office.locator('h2 .ct-tile')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       const tint = await office.evaluate((el) => getComputedStyle(el).backgroundColor);
       const doctorTint = await page.locator('.ct-group.doctor').evaluate((el) => getComputedStyle(el).backgroundColor);
       expect(tint, 'Abschnitte je Kategorie unterschiedlich getönt').not.toBe(doctorTint);
       // Titel der Details steht so weit oben im Kasten wie die Überschrift im Abschnitt (ohne Suche darüber also auf einer Höhe)
       await page.locator('.ct-list .ct-row:has(.ct-chev)').first().click();
       const top = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
-      const inHead = (await top('.ct-group h3')) - (await top('.ct-group'));
+      const inHead = (await top('.ct-group h2')) - (await top('.ct-group'));
       const inPane = (await top('.ct-pane h2')) - (await top('.ct-pane'));
       expect(Math.abs(inHead - inPane), 'Details-Titel auf Höhe der Überschrift').toBeLessThanOrEqual(6);
       // frühere Kategorien Verein und Haus (ältere App) landen unter „Weitere“; keine eigenen Reiter mehr
@@ -457,7 +455,7 @@ test.describe('Lokales (Nummern)', () => {
       await page.setViewportSize(IPAD);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await expect(page.locator('.ct-group.doctor h3 .ct-tile')).toBeVisible();
+      await expect(page.locator('.ct-group.doctor h2 .ct-tile')).toBeVisible();
       await page.screenshot({ path: 'test-results/nummern-kategorien-ipad-dunkel.png' });
     });
   });

@@ -43,7 +43,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
   const phone = groupWeek(c.phoneHours);
   return (
     <section className="ct-box ct-hours">
-      {open && <h4>Sprechzeiten</h4>}
+      {open && <h3>Sprechzeiten</h3>}
       {open && (
         <table>
           <tbody>
@@ -67,7 +67,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
       )}
       {phone.length > 0 && (
         <>
-          <h4>Telefonsprechstunde</h4>
+          <h3>Telefonsprechstunde</h3>
           <table>
             <tbody>
               {phone.map((p) => (
@@ -84,7 +84,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
       )}
       {c.hours && (
         <>
-          <h4>{open || phone.length ? 'Hinweise' : 'Sprechzeiten'}</h4>
+          <h3>{open || phone.length ? 'Hinweise' : 'Sprechzeiten'}</h3>
           <p className="ct-pre">{c.hours}</p>
         </>
       )}
@@ -96,7 +96,7 @@ function Hours({ c, now }: { c: Contact; now: Date }) {
 function Guide({ steps }: { steps: [string, string][] }) {
   return (
     <section className="ct-box ct-guide">
-      <h4>Beim Anruf: Die 5 W-Fragen</h4>
+      <h3>Beim Anruf: Die 5 W-Fragen</h3>
       <ol>
         {steps.map(([q, hint]) => (
           <li key={q}>
@@ -116,7 +116,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
   const urgent = c.kind === 'emergency';
   const phone = (
     <section className="ct-box">
-      <h4>Telefon</h4>
+      <h3>Telefon</h3>
       <p className={`ct-num${urgent ? ' u-fs-2xl' : ''}`}>{formatPhone(c.phone)}</p>
     </section>
   );
@@ -142,13 +142,13 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
             {!urgent && phone}
             {c.address && (
               <section className="ct-box">
-                <h4>Adresse</h4>
+                <h3>Adresse</h3>
                 <p className="ct-pre">{c.address}</p>
               </section>
             )}
             {c.website && (
               <section className="ct-box">
-                <h4>Webseite</h4>
+                <h3>Webseite</h3>
                 <a className="ct-web" href={c.website} target="_blank" rel="noopener noreferrer">
                   {websiteLabel(c.website)} <ExternalLink size={16} aria-hidden />
                 </a>
@@ -158,7 +158,7 @@ export function ContactDetail({ c, now, onEdit, inSheet }: { c: Contact; now: Da
         )}
         {c.note && (
           <section className="ct-box ct-note">
-            <h4>Notiz</h4>
+            <h3>Notiz</h3>
             <p>{c.note}</p>
           </section>
         )}

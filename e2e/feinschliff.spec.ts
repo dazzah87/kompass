@@ -184,3 +184,75 @@ test.describe('Durchgang mit dem Taste-Skill (28.12.2026)', () => {
     expect(c!.y).toBeGreaterThan(a!.y);
   });
 });
+
+test.describe('Durchgang mit Impeccable (28.12.2026)', () => {
+  test.use({ storageState: auth('admin') });
+
+  test('Neuer Termin: Tippen daneben schließt nur, solange nichts eingegeben ist', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/calendar');
+    const open = async () => {
+      await page.getByRole('button', { name: /^Neu/ }).first().click();
+      await page.locator('.menu-item', { hasText: 'Termin' }).first().click();
+    };
+    const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });
+    await open();
+    await expect(dlg).toBeVisible();
+    await page.mouse.click(8, 400);
+    await expect(dlg).toHaveCount(0);
+    await open();
+    await dlg.getByLabel('Titel').fill('Halb getippt');
+    await page.mouse.click(8, 400);
+    await expect(dlg.getByLabel('Titel')).toHaveValue('Halb getippt');
+    await dlg.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(dlg).toHaveCount(0);
+  });
+
+  test('Titel fehlt: Hinweis direkt am Feld, Fokus springt hinein (Termin und Aufgabe)', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    for (const [area, item, name] of [
+      ['calendar', 'Termin', 'Neuer Termin'],
+      ['chores', '', 'Neue Aufgabe'],
+    ] as const) {
+      await page.goto(`/#/${area}`);
+      if (item) {
+        await page.getByRole('button', { name: 'Neu', exact: true }).click();
+        await page.locator('.menu-item', { hasText: item }).first().click();
+      } else await page.locator('.add-todo').first().click(); // iPhone, Aufgaben: kein runder Knopf
+      const dlg = page.getByRole('dialog', { name });
+      await dlg.getByRole('button', { name: 'Speichern' }).click();
+      const title = dlg.getByLabel('Titel');
+      await expect(title).toBeFocused();
+      await expect(title).toHaveAttribute('aria-invalid', 'true');
+      await expect(title).toHaveAccessibleDescription('Bitte einen Titel eingeben');
+      await title.fill('x');
+      await expect(dlg.getByText('Bitte einen Titel eingeben')).toHaveCount(0);
+      await dlg.getByRole('button', { name: 'Abbrechen' }).click();
+    }
+  });
+
+  test('iPhone quer: Leiste lässt sich bis „Neu“ schieben', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/#/calendar');
+    const neu = page.getByRole('button', { name: 'Neu', exact: true });
+    await neu.scrollIntoViewIfNeeded();
+    await expect(neu).toBeInViewport({ ratio: 1 });
+    await neu.click();
+    await expect(page.locator('.menu-item').first()).toBeVisible();
+  });
+
+  test('Personen oben nur, wo die Auswahl etwas bewirkt', async ({ page }) => {
+    await adminApi('/settings', { features: { home: true, contacts: true, vacation: true } }, 'PUT');
+    await page.setViewportSize(IPAD);
+    for (const [area, n] of [
+      ['chores', 1],
+      ['home', 0],
+      ['contacts', 0],
+      ['vacation', 0],
+    ] as const) {
+      await page.goto(`/#/${area}`);
+      await expect(page.locator('.gear').first()).toBeVisible();
+      await expect(page.locator('.family-bar')).toHaveCount(n);
+    }
+  });
+});

@@ -8,10 +8,16 @@ import type { Repeat, Todo, TodoList, TodoRemind } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { reportAdd, useTodoMutations } from '../../hooks';
 import { dayKey } from '../../lib/date';
+import { TitleField } from '../TitleField';
 import { MemberPicker, Modal, FieldGroup, MultiMemberPicker, Switch } from '../ui';
 import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
+const TITLE_HINT: Record<TodoList, string> = {
+  chores: 'Was? z. B. Müll rausbringen',
+  todo: 'Was? z. B. Pass verlängern',
+  shopping: 'Was fehlt? z. B. Milch',
+};
 
 /** Anlegen/Bearbeiten; `memberId` = vorgewählte Person (z. B. „+ Aufgabe“ in ihrer Spalte), `routine` = oben gewählte Routine, `onDelete` = Löschen (mit Rückgängig) */
 export function TodoModal({
@@ -32,6 +38,7 @@ export function TodoModal({
   const { members, me, toast, canManage, settings } = useApp();
   const { add, update } = useTodoMutations();
   const [title, setTitle] = useState(todo?.title ?? '');
+  const [noTitle, setNoTitle] = useState(0);
   const [memberId, setMemberId] = useState<string | null>(
     todo ? todo.memberId : preset !== undefined ? preset : list === 'shopping' ? null : me.memberId,
   );
@@ -55,7 +62,7 @@ export function TodoModal({
   const starSwitch = list === 'chores' && canManage && settings.todos.kidDay && earnsStars;
   const submit = () => {
     const t = title.trim();
-    if (!t) return;
+    if (!t) return setNoTitle((n) => n + 1);
     const who = multi ? { memberIds: people } : { memberId };
     const p = {
       title: t,
@@ -77,16 +84,7 @@ export function TodoModal({
           submit();
         }}
       >
-        <div className="field">
-          <input
-            data-autofocus={!todo || undefined}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Titel"
-            maxLength={120}
-            aria-label="Titel"
-          />
-        </div>
+        <TitleField autoFocus={!todo} value={title} onChange={setTitle} placeholder={TITLE_HINT[list]} tries={noTitle} />
         {multi && (
           <FieldGroup label="Für wen? (auch mehrere)">
             <MultiMemberPicker members={members} value={people} onChange={setPeople} />
@@ -141,7 +139,7 @@ export function TodoModal({
           </div>
         )}
         {list !== 'shopping' && canManage && <RemindPicker repeat={repeat} value={remind} onChange={setRemind} />}
-        <div className="row sp">
+        <div className="row sp form-acts">
           {todo && onDelete && canManage ? (
             <button
               type="button"
@@ -156,9 +154,14 @@ export function TodoModal({
           ) : (
             <span />
           )}
-          <button className="btn" type="submit" disabled={!title.trim()}>
-            {todo ? 'Speichern' : 'Hinzufügen'}
-          </button>
+          <div className="row">
+            <button type="button" className="btn ghost" onClick={onClose}>
+              Abbrechen
+            </button>
+            <button className="btn" type="submit">
+              Speichern
+            </button>
+          </div>
         </div>
       </form>
     </Modal>

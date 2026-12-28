@@ -1,13 +1,23 @@
 // Mitte: Heute und Morgen untereinander, begrenzt auf das, was ohne Scrollen passt; danach nur „Als Nächstes“ als Text.
 // Vergangenes steht nicht mehr einzeln da; der laufende oder nächste Termin steht groß da („in 40 Min“ bzw. „läuft“).
 // Antippen öffnet den Termin, Überschrift und „und … weitere“ den Kalender.
-import type { CalendarEvent } from '../../../shared/types';
+import type { CalendarEvent, Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useWindowHeight } from '../../hooks';
 import { boardBudget, boardPlan, nextUp, type BoardDay } from '../../lib/board';
 import { eventVars, eventPeople, fmt } from '../../lib/date';
 import { moreText, staleText, type DayRow, type TileQuery } from '../../lib/start';
 import { Face, cssVars } from '../ui';
+
+const Faces = ({ people, size }: { people: Member[]; size: number }) => (
+  <span className="st-faces" role="img" aria-label={people.map((m) => m.name).join(', ') || 'Alle'}>
+    {people.map((m) => (
+      <span key={m.id} className="avatar" style={cssVars({ '--s': `${size}px`, '--c': m.color })}>
+        <Face member={m} />
+      </span>
+    ))}
+  </span>
+);
 
 function Row({ r, up }: { r: DayRow; up?: string }) {
   const { members, openEvent } = useApp();
@@ -27,13 +37,7 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
         </time>
       )}
       <b>{r.e.title}</b>
-      <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'ganze Familie'}>
-        {people.map((m) => (
-          <span key={m.id} className="avatar" style={cssVars({ '--s': up ? '44px' : '28px', '--c': m.color })}>
-            <Face member={m} />
-          </span>
-        ))}
-      </span>
+      <Faces people={people} size={up ? 44 : 28} />
     </button>
   );
 }
@@ -63,7 +67,7 @@ function Day({ d, name, up }: { d: BoardDay; name: string; up?: { id: string; te
 }
 
 export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: Date; q: TileQuery }) {
-  const { go } = useApp();
+  const { go, members } = useApp();
   const stale = staleText(q);
   const p = boardPlan(events, now, boardBudget(useWindowHeight()));
   // wenig los: Termine größer setzen statt Fläche frei zu lassen
@@ -83,7 +87,7 @@ export function BoardAgenda({ events, now, q }: { events: CalendarEvent[]; now: 
                 <span>{fmt(p.later.day, 'EEE, d. MMM')}</span>
               </button>
               <p className="bd-later">
-                {p.later.first.label} <b>{p.later.first.e.title}</b>
+                {p.later.first.label} <b>{p.later.first.e.title}</b> <Faces people={eventPeople(members, p.later.first.e)} size={24} />
               </p>
             </div>
           )}

@@ -103,7 +103,11 @@ export function StatusSettings() {
         return <Row key={u.feature} state={state} title={AREA_TITLE[u.feature]} testId="status-usage" detail={text} />;
       })}
       <h3 className="status-sub">Geräte</h3>
-      {status.isError && <p className="note err">Geräte ließen sich nicht laden.</p>}
+      {status.isError && (
+        <p className="note err" role="alert">
+          Geräte ließen sich nicht laden.
+        </p>
+      )}
       {devices.map((d) => {
         const state = deviceState(d.app, server);
         return (

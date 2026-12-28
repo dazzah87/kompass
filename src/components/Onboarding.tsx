@@ -53,7 +53,11 @@ export function Onboarding({ person }: { person: Member }) {
           <FieldGroup label="Lieblingsfarbe">
             <ColorPicker value={color} onChange={setColor} members={members} selfId={person.id} />
           </FieldGroup>
-          {profile.isError && <div className="note err">{errMsg(profile.error)}</div>}
+          {profile.isError && (
+            <div className="note err" role="alert">
+              {errMsg(profile.error)}
+            </div>
+          )}
           <div className="row sp">
             <span />
             <button className="btn" type="submit" disabled={!name.trim() || profile.isPending}>

@@ -55,7 +55,11 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
         <li>Unten links „XML anzeigen“ („View XML“) – es öffnet sich eine neue Seite.</li>
         <li>In deren Adresszeile alles hinter „X-Plex-Token=“ kopieren (bis zum nächsten „&amp;“, falls eins folgt) und hier einfügen.</li>
       </ol>
-      {add.error && <div className="note err">{errMsg(add.error)}</div>}
+      {add.error && (
+        <div className="note err" role="alert">
+          {errMsg(add.error)}
+        </div>
+      )}
       <div className="row">
         <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
           {add.isPending ? 'Verbinde …' : 'Verbinden'}
@@ -103,7 +107,11 @@ export function PlexSettings() {
         )}
       </SetRow>
       {form && <ConnectForm onDone={() => setForm(false)} />}
-      {off.error && <div className="note err">{errMsg(off.error)}</div>}
+      {off.error && (
+        <div className="note err" role="alert">
+          {errMsg(off.error)}
+        </div>
+      )}
     </Card>
   );
 }

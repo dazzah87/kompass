@@ -161,7 +161,7 @@ test.describe('Aufgaben & Listen', () => {
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByRole('button', { name: kid, pressed: true })).toBeVisible(); // Person der Spalte vorgewählt
     await dlg.getByLabel('Titel').fill('Plus-Test');
-    await dlg.getByRole('button', { name: 'Hinzufügen' }).click();
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
     await expect(kidCol.locator('.item', { hasText: 'Plus-Test' })).toBeVisible();
   });
 
@@ -187,7 +187,7 @@ test.describe('Aufgaben & Listen', () => {
       );
       await page.reload();
       const row = page.locator('.item', { hasText: 'Undo-Test' });
-      await row.getByRole('button', { name: 'Erledigt' }).click();
+      await row.getByRole('button', { name: /“ erledigt$/ }).click();
       await expect(row).toHaveClass(/done/);
       await swipeLeft(page, row); // nach links wischen = löschen
       await expect(row).toHaveCount(0);
@@ -476,7 +476,7 @@ test.describe('Aufgaben & Listen', () => {
     );
     await page.reload();
     const row = page.locator('.item', { hasText: 'Spät-Undo' });
-    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: /“ erledigt$/ }).click();
     await swipeLeft(page, row);
     const gone = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/api/todos/'));
     await page.evaluate(() => {

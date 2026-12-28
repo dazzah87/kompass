@@ -2,7 +2,7 @@
 // Rechnet mit den Farben, die der Browser wirklich zeigt (Mischungen, Deckkraft, durchscheinende Hintergründe).
 // Ergänzt die Rechnung über alle Personenfarben in src/styles/theme.test.ts.
 import type { Page } from '@playwright/test';
-import { auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, test } from './helpers.ts';
+import { adminApi, auth, chooseView, expect, forceTheme, freshData, IPAD, IPHONE, test } from './helpers.ts';
 
 freshData();
 test.use({ storageState: auth('admin') });
@@ -98,6 +98,33 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', { name: 'Kinder', exact: true }).last().click();
     await setTheme(page, theme);
     expect(await weakText(page), 'Einstellungen → Kinder').toEqual([]);
+  });
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`iPad, Design ${theme}: Lokales, „Neue Aufgabe“ und Platzhalter gut lesbar`, async ({ page }) => {
+    await adminApi('/settings', { features: { contacts: true } }, 'PUT');
+    for (const kind of ['emergency', 'doctor', 'school', 'office', 'other'])
+      await adminApi('/contacts', { kind, name: `Eintrag ${kind}`, phone: '030 1234567' });
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/contacts');
+    await expect(page.locator('.ct-group')).not.toHaveCount(0);
+    await setTheme(page, theme);
+    expect(await weakText(page), 'Lokales').toEqual([]);
+    await page.goto('/#/chores');
+    await page.locator('.add-todo').first().click();
+    const dlg = page.getByRole('dialog', { name: 'Neue Aufgabe' });
+    await expect(dlg).toBeVisible();
+    await setTheme(page, theme);
+    expect(await weakText(page), 'Neue Aufgabe').toEqual([]);
+    // Platzhalter wie gedämpfte Schrift statt Standardgrau des Browsers
+    const [hint, muted] = await dlg
+      .getByLabel('Titel')
+      .evaluate((el) => [
+        getComputedStyle(el, '::placeholder').color,
+        getComputedStyle(document.querySelector('.modal .hint, .modal label') ?? el).color,
+      ]);
+    expect(hint).toBe(muted);
   });
 }
 

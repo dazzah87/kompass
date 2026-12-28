@@ -75,11 +75,11 @@ test.describe('Sterne mit Augenmaß', () => {
     const sw = dlg.getByRole('switch', { name: 'Ohne Stern weiterführen' });
     await expect(sw).toHaveAttribute('aria-checked', 'false'); // freiwillig: anfangs aus
     await sw.click();
-    await dlg.getByRole('button', { name: 'Hinzufügen' }).click();
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
     const row = col.locator('.item', { hasText: 'Hände waschen' });
     await expect(row).toContainText('Ohne Stern');
     const before = await starsOf(page, name);
-    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: /“ erledigt$/ }).click();
     await expect(row).toHaveClass(/done/);
     expect(await starsOf(page, name)).toEqual(before);
     await page.evaluate(() =>

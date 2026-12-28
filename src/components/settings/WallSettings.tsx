@@ -66,7 +66,11 @@ export function WallSettings() {
           )}
         </form>
       </SetRow>
-      {err && <div className="note err">{err}</div>}
+      {err && (
+        <div className="note err" role="alert">
+          {err}
+        </div>
+      )}
       {pinLocked > 0 && (
         <SetRow
           title="PIN am Wand-iPad gesperrt"

@@ -13,7 +13,7 @@ test('Öffnen wird gemeldet; vier Wochen ungenutzt ⇒ ausgeblendet mit Hinweis,
   await expect.poll(() => fetchCount(page, /^POST \/api\/usage$/)).toBe(1);
   await page.goto('/#/calendar');
   await page.goto('/#/contacts');
-  await expect(page.getByText('Noch keine Nummern eingetragen.')).toBeVisible();
+  await expect(page.getByText('Noch nichts eingetragen.')).toBeVisible();
   expect(await fetchCount(page, /^POST \/api\/usage$/), 'je Tag nur einmal').toBe(1);
 
   expect(await adminApi('/test/hide-unused', { feature: 'contacts' })).toEqual(['contacts']);

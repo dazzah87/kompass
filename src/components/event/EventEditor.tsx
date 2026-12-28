@@ -1,4 +1,5 @@
 // Termin anlegen/bearbeiten: oben das Wichtige (Was, Für wen, Wann), alles Seltene unter „Mehr“.
+import { TitleField } from '../TitleField';
 import { useMemo, useState } from 'react';
 import { Cloud, Repeat, Trash2 } from 'lucide-react';
 import { kidDayOn } from '../../../shared/features';
@@ -38,6 +39,7 @@ export function EventEditor({
   const multi = multiWanted || isMultiDay(f);
   const [askDelete, setAskDelete] = useState(false);
   const [err, setErr] = useState('');
+  const [noTitle, setNoTitle] = useState(0);
   const [peopleScope, setPeopleScope] = useState<PeopleScope>(existing?.peopleScope ?? 'one');
   const { save, remove, recurring, dayLabel, editing, isRemote } = useEventActions(existing, onClose, setErr);
 
@@ -61,6 +63,7 @@ export function EventEditor({
 
   const submit = () => {
     setErr('');
+    if (!f.title.trim()) return setNoTitle((n) => n + 1);
     if (typeof draft === 'string') return setErr(draft);
     if (!editing && !target) return setErr('Bitte auswählen, in welchem Kalender der Termin gespeichert wird');
     save.mutate({
@@ -94,16 +97,13 @@ export function EventEditor({
           </div>
         )}
         {isRemote && <ReminderNote e={existing!} />}
-        <div className="field">
-          <input
-            data-autofocus={!editing || undefined}
-            value={f.title}
-            onChange={(e) => setF({ ...f, title: e.target.value })}
-            placeholder="Was? z. B. ⚽ Fußball"
-            maxLength={120}
-            aria-label="Titel"
-          />
-        </div>
+        <TitleField
+          autoFocus={!editing}
+          value={f.title}
+          onChange={(title) => setF({ ...f, title })}
+          placeholder="Was? z. B. ⚽ Fußball"
+          tries={noTitle}
+        />
         {!editing && <TemplateChips query={f.title} onPick={(t) => setF(applyTemplate(f, t))} />}
         {mustChoose && <TargetPicker {...targets} />}
         {(!toRemote || isRemote) && (

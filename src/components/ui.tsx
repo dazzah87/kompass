@@ -5,7 +5,7 @@ import type { Member } from '../../shared/types';
 import { photoUrl } from '../lib/photo';
 import { Ctx } from '../ctx';
 import { createPortal } from 'react-dom';
-import { useDialog, useTopLayerHost } from '../hooks/dialog';
+import { useBackdropClose, useDialog, useTopLayerHost } from '../hooks/dialog';
 
 /** Ueberlagerungen (Menues, Meldungen, Ruhebild) direkt in <body> bzw. ins oberste offene Fenster: so bleiben sie
  *  bildschirmfuellend, auch wenn der Knopf in einer Karte mit eigenem Positionsrahmen sitzt (container-type, transform …),
@@ -153,17 +153,10 @@ export function Modal({
   roomy?: boolean;
 }) {
   const ref = useDialog(onClose);
+  const backdrop = useBackdropClose(ref, onClose);
   const id = useId(); // Überschrift = Name des Fensters (VoiceOver, Tests)
   return createPortal(
-    <dialog
-      ref={ref}
-      className="modal-bg"
-      aria-labelledby={id}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <dialog ref={ref} className="modal-bg" aria-labelledby={id} onClick={backdrop}>
       {/* Farbe der Person als gerader Streifen oben – vom runden Rand sauber abgeschnitten (kein Bogen über dem Fenster) */}
       <div
         className={`modal${wide ? ' wide' : roomy ? ' roomy' : ''}`}

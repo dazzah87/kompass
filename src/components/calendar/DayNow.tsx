@@ -39,7 +39,7 @@ export function DayNow({ days, events }: { days: Date[]; events: CalendarEvent[]
     <div className="dn">
       {strip}
       <section aria-label="Jetzt" className="dn-col">
-        <h3 className="dn-label now">Jetzt</h3>
+        <h2 className="dn-label now">Jetzt</h2>
         {main ? (
           <NowCard e={main} left={leftText(main, now)} done={progress(main, now)} clash={clashes.has(main.id)} />
         ) : (
@@ -52,7 +52,7 @@ export function DayNow({ days, events }: { days: Date[]; events: CalendarEvent[]
         ))}
       </section>
       <section aria-label="Gleich" className="dn-col">
-        <h3 className="dn-label">Gleich</h3>
+        <h2 className="dn-label">Gleich</h2>
         {next.length ? (
           next.map((e) => <EventCard key={e.id} e={e} note={soonText(e, now)} clash={clashes.has(e.id)} />)
         ) : (

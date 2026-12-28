@@ -31,6 +31,13 @@ function todayRows(events: CalendarEvent[], now: Date): DayRow[] {
   return [...bars, ...night, ...rows.slice(bars.length)];
 }
 
+/** Kürzen, wenn nicht alles passt: zuerst weichen Termine, die schon unter Heute stehen (mehrtägige), Reihenfolge bleibt */
+function cutTomorrow(all: DayRow[], n: number, today: DayRow[]): DayRow[] {
+  const known = new Set(today.map((r) => r.e));
+  const keep = new Set([...all.filter((r) => !known.has(r.e)), ...all.filter((r) => known.has(r.e))].slice(0, n));
+  return all.filter((r) => keep.has(r));
+}
+
 /** So viele Termin-Zeilen passen bei dieser Fensterhöhe: 6 am Wand-iPad (748 px), je 56 px (Zeile mit Abstand) eine mehr oder weniger */
 export const boardBudget = (height: number) => Math.min(10, Math.max(3, 6 + Math.floor((height - 724) / 56)));
 
@@ -47,11 +54,16 @@ export function boardPlan(
   const rows0 = all0.slice(0, Math.max(1, budget - Math.min(all1.length, 2)));
   // zwei Zeilen „und … weitere“ kosten selbst Platz: dann bekommt Morgen eine Zeile weniger
   const tight = all0.length > rows0.length && all1.length > budget - rows0.length ? 1 : 0;
-  const rows1 = all1.slice(0, Math.max(tight, budget - rows0.length - tight));
+  const rows1 = cutTomorrow(all1, Math.max(tight, budget - rows0.length - tight), rows0);
+  // „Als Nächstes“ ist etwas Neues: was heute oder morgen schon läuft, zählt nicht noch einmal
+  const shown = new Set([...day0, ...all1].map((r) => r.e));
   return {
     today: { day: d0, rows: rows0, more: all0.length - rows0.length, past: day0.length - all0.length },
     tomorrow: { day: d1, rows: rows1, more: all1.length - rows1.length, past: 0 },
-    later: nextBusyDay(events, d1),
+    later: nextBusyDay(
+      events.filter((e) => !shown.has(e)),
+      d1,
+    ),
   };
 }
 

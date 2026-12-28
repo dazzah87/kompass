@@ -42,13 +42,12 @@ function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }
       <span className="avatar" style={cssVars({ '--s': '28px', '--c': m?.color })}>
         {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
       </span>
-      <b>{m?.name ?? 'Familie'}</b>
+      <b>{m?.name ?? 'Alle'}</b>
       <span className="st-val">{text}</span>
     </>
   );
-  const name = m?.name ?? 'Familie';
   return jump ? (
-    <Jump to="chores" spot={`who-${id || 'family'}`} label={`Aufgaben von ${name}: ${text}`}>
+    <Jump to="chores" spot={`who-${id || 'family'}`} label={`Aufgaben ${m ? `von ${m.name}` : 'für alle'}: ${text}`}>
       {inner}
     </Jump>
   ) : (

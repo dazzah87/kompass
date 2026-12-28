@@ -47,6 +47,9 @@
   margin-block: var(--space-md) !important;
 }
 
+.u-fs-2xl {
+  font-size: var(--fs-2xl);
+}
 .u-fs-sm {
   font-size: var(--fs-sm) !important;
 }

@@ -46,7 +46,7 @@ export function startsIn(start: string, now: Date): string {
   return soonText({ start, end: start, allDay: false }, now).replace(/Min\.$/, 'Min');
 }
 
-/** Eine Zeile der kurzen Tagesliste („Morgen“): „ganztags“ oder die Uhrzeit des Beginns */
+/** Eine Zeile der kurzen Tagesliste („Morgen“): „ganztägig“ oder die Uhrzeit des Beginns */
 export interface DayRow {
   label: string;
   e: CalendarEvent;
@@ -60,7 +60,7 @@ export function dayRows(events: CalendarEvent[], day: Date): DayRow[] {
     .filter((e) => !asBar(e) && Date.parse(e.start) >= from && Date.parse(e.start) < to)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   return [
-    ...allDayOn(events, day).map((e) => ({ label: 'ganztags', e })),
+    ...allDayOn(events, day).map((e) => ({ label: 'ganztägig', e })),
     ...timed.map((e) => ({ label: fmt(new Date(e.start), 'HH:mm'), e })),
   ];
 }

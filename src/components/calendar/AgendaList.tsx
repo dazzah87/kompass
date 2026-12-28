@@ -94,7 +94,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
                               {m!.name}
                             </span>
                           ))
-                      : 'Familie'}
+                      : 'Alle'}
                     {e.location && (
                       <>
                         {' '}

@@ -38,7 +38,7 @@ export function PlanList({
   return (
     <div className="plan">
       <div className="plan-feed">
-        <p className="hint plan-basis">
+        <p className={cares.length ? 'hint plan-basis' : 'hint u-m-0'}>
           {basis === 'kita'
             ? 'Betreuung nach den Kita-Schließzeiten (ganztägige Termine „Kita geschlossen“). Schulferien stehen zur Übersicht dabei und zählen erst nach der letzten Schließzeit.'
             : 'Betreuung nach den Schulferien. Kind in der Kita? Schließzeiten als ganztägigen Termin „Kita geschlossen“ eintragen – dann zählen diese.'}

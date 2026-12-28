@@ -147,6 +147,7 @@ dialog:is(.modal-bg, .kidday)::backdrop {
   inset: 0;
   background: var(--scrim);
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* langer Text in einer Zeile drückt das Fenster nicht breiter als das iPhone */
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   overflow-y: auto;
@@ -396,11 +397,10 @@ dialog:is(.modal-bg, .kidday)::backdrop {
   background: var(--soft);
 }
 .res .dot {
-  width: 12px;
+  width: 6px;
   height: 34px;
   border-radius: var(--radius-sm);
-  background: var(--c);
-  border-left: var(--stripe) solid var(--cs);
+  background: var(--who, var(--c));
   flex: none;
 }
 .res b {

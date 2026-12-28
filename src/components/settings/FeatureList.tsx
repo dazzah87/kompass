@@ -22,11 +22,9 @@ function hint(k: NavFeature, s: Settings): string {
         ? 'Die Tafel mit einer Spalte je Person, dazu „Mein Tag“ für die Kinder'
         : 'Aus – Aufgaben bleiben gespeichert, ohne Erinnerung; „Mein Tag“ ist mit aus';
     case 'lists':
-      return f.lists
-        ? 'To-Do und Einkauf – Dinge, die nicht an einer Person hängen'
-        : 'Aus – Einträge bleiben gespeichert, ohne Erinnerung';
+      return f.lists ? 'To-Dos und Einkaufsliste' : 'Aus – Einträge bleiben gespeichert, ohne Erinnerung';
     case 'school':
-      return withHidden('Schulstunden der Kinder, in der Leiste „Schule“', s.autoHidden.school);
+      return withHidden('Stundenpläne der Kinder', s.autoHidden.school);
     case 'contacts':
       return withHidden(
         'Notfall, Ärzte, Schule, Ämter … – mit Sprechzeiten und Adresse; Eltern pflegen sie direkt dort',
@@ -85,11 +83,11 @@ export function FeatureList() {
   return (
     <Card
       title="Funktionen"
-      hint="Was es in Kompass gibt, in der Reihenfolge der Leiste – mit den Pfeilen umsortieren. Ausgeschaltetes verschwindet aus der Leiste, die Daten bleiben gespeichert. Was vier Wochen niemand öffnet, schaltet Kompass von selbst aus."
+      hint="Mit den Pfeilen änderst du die Reihenfolge in der Leiste. Was du ausschaltest, bleibt gespeichert. Die meisten Bereiche schaltet Kompass selbst aus, wenn sie vier Wochen niemand benutzt."
     >
       <SetRow
         title="Kalender"
-        hint="Steht unter der Startseite ganz oben in der Leiste. Aus: kein Kalender, keine Kachel „Heute“, keine Termin-Erinnerungen"
+        hint="Steht in der Leiste immer ganz oben. Ausgeschaltet gibt es auch keine Termine auf der Startseite und keine Termin-Erinnerungen"
       >
         <Switch on={s.features.calendar} onChange={(v) => save.mutate({ features: { calendar: v } })} label="Kalender" />
       </SetRow>

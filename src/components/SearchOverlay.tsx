@@ -7,7 +7,7 @@ import { api } from '../api';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../hooks/dialog';
 import { useApp } from '../ctx';
-import { eventColor, fmt, multiDay, timeRange } from '../lib/date';
+import { eventVars, fmt, multiDay, timeRange } from '../lib/date';
 import { cssVars } from './ui';
 import { listOn } from '../../shared/features';
 
@@ -18,7 +18,7 @@ function searchable(calendar: boolean, chores: boolean, lists: boolean) {
   const parts = [...(calendar ? ['Termine'] : []), ...(chores ? ['Aufgaben'] : []), ...(lists ? ['Listen'] : [])];
   const last = parts.pop();
   return {
-    placeholder: last ? `${parts.length ? `${parts.join(', ')} und ` : ''}${last} suchen …` : 'Suchen …',
+    what: last ? `${parts.length ? `${parts.join(', ')} und ` : ''}${last} · ` : '',
     todoHead: chores && lists ? 'Aufgaben & Listen' : chores ? 'Aufgaben' : 'Listen',
   };
 }
@@ -49,7 +49,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const todos = (d?.todos ?? []).filter((t) => listOn(settings, t.list));
   const events = settings.features.calendar ? (d?.events ?? []) : []; // Kalender aus: keine Termine
   const empty = d && events.length + todos.length === 0;
-  const { placeholder, todoHead } = searchable(settings.features.calendar, settings.features.chores, settings.features.lists);
+  const { what, todoHead } = searchable(settings.features.calendar, settings.features.chores, settings.features.lists);
 
   return createPortal(
     <dialog
@@ -68,7 +68,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             autoFocus
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={placeholder}
+            placeholder="Suchen …"
             enterKeyHint="search"
             aria-label="Suchbegriff"
           />
@@ -77,7 +77,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="results">
-          {q.length < 2 && <p className="hint u-center">Mindestens 2 Buchstaben eingeben</p>}
+          {q.length < 2 && <p className="hint u-center">{what}ab 2 Buchstaben</p>}
           {res.isFetching && !d && <p className="hint u-center">Suche …</p>}
           {empty && <p className="hint u-center">Nichts gefunden für „{q}“</p>}
           {res.isError && q.length >= 2 && (
@@ -88,7 +88,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           {!!events.length && <div className="sep">Termine</div>}
           {events.map((e) => (
             <button key={e.id} className="res" onClick={() => showEvent(e)}>
-              <span className="dot" style={cssVars({ '--c': eventColor(members, e) })} />
+              <span className="dot" style={cssVars(eventVars(members, e))} />
               <div className="grow">
                 <b>{e.title}</b>
                 <span className="hint">

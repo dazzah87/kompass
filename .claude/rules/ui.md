@@ -15,7 +15,7 @@ paths:
 - Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante. Gewollt geänderte Optik geht nie direkt auf `main` (Skill `/ship`).
 
 ## Plugins (wo sie Mehrwert bringen, im Bericht nennen)
-- Neue oder umgebaute Ansicht: zuerst `design-taste-frontend` (Skill-Vorrang in `CLAUDE.md`). `design:design-critique` oder `/impeccable` nur auf Wunsch (Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `docs/PRODUKT.md` geht vor; Design-Hook bewusst nicht eingerichtet).
+- Neue oder umgebaute Ansicht: zuerst `design-taste-frontend` (Skill-Vorrang in `CLAUDE.md`), größere Änderungen am Aussehen danach mit `frontend-design` prüfen (auch dabei gehen `DESIGN.md` und `docs/PRODUKT.md` vor). `design:design-critique` oder `/impeccable` nur auf Wunsch (Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `docs/PRODUKT.md` geht vor; Design-Hook bewusst nicht eingerichtet).
 - Farben/Schrift/Tippflächen: `design:accessibility-review`.
 - `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten.
 - `design-taste-frontend` (Taste Skill 2.6, `.claude/skills/design-taste-frontend/`, MIT, Kompaktpaket ohne Hook) für Entwurfsideen und Kritik an neuen oder umgebauten Ansichten, Art `dashboard`. `DESIGN.md` und `docs/PRODUKT.md` gehen vor: keine neuen Schriften, Farben oder Formen daraus übernehmen, Safari 16 bleibt Maßstab. Den Skripten keine echten Namen oder Daten geben.

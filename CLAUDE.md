@@ -74,7 +74,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 - Tests: TDD für neue Logik und Bugfixes; was getestet wird, entscheidet
   testing-with-discernment.
 - Debugging: systematic-debugging; debugging-discipline nur bei Prod-/Staging-Vorfällen.
-- Frontend: Taste für Gestaltung, Modern Web Guidance für Technik.
+- Frontend: Taste für Gestaltung, Modern Web Guidance für Technik; größere Änderungen am Aussehen danach mit frontend-design prüfen.
 
 ## Regeln
 1. Typen zuerst in `shared/`; reine Logik dort oder in `src/lib/` – **mit Test** daneben (`*.test.ts`).

@@ -19,5 +19,9 @@ paths:
 - Farben/Schrift/Tippflächen: `design:accessibility-review`.
 - `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten.
 - `design-taste-frontend` (Taste Skill 2.6, `.claude/skills/design-taste-frontend/`, MIT, Kompaktpaket ohne Hook) für Entwurfsideen und Kritik an neuen oder umgebauten Ansichten, Art `dashboard`. `DESIGN.md` und `docs/PRODUKT.md` gehen vor: keine neuen Schriften, Farben oder Formen daraus übernehmen, Safari 16 bleibt Maßstab. Entweder dieser Skill oder `/impeccable`, nicht beide. Den Skripten keine echten Namen oder Daten geben.
+- Skills von Emil Kowalski (`emilkowalski/skills`, Stand 3ee2f06, MIT, unverändert, nur Text) für Bewegung und Feinschliff: `emil-design-eng` (eine Animation oder ein Bauteil), `improve-animations` (vorhandene Bewegung prüfen: `review`, `audit`, `find`, `remove`, `interrupt`, `performance`), `choreograph`, `gestures`, `mobile-native`, `break-ui` (Härtetest mit Extremdaten), `fix-layout-shift`, `animation-vocabulary`, `ui-research`. Nur auf Wunsch: `/prototype`, `/learn-taste`. Dabei gilt:
+  - `DESIGN.md` und `docs/PRODUKT.md` gehen vor: kurze Bewegung ohne Federn, Werte aus `src/styles/theme.css`, höchstens zwei Entwürfe (auch bei `/prototype`), Tippflächen ≥ 44 px.
+  - Safari 16 kennt `@starting-style` nicht: nur, wenn es ohne die Animation genauso funktioniert.
+  - Nichts installieren (kein Motion, Sonner, `playwright-core`); vorhandenes Playwright nutzen. Pläne, Videos und Messungen nicht ins Repo. `break-ui` nur mit erfundenen Namen und Testdaten.
 - Vor neuem HTML/CSS/Browser-JS `modern-web-guidance` fragen.
 - Playwright-MCP (`browser_*`) für schnelles Ansehen in der laufenden App (`npm run dev`); dauerhafte Prüfungen bleiben e2e-Tests in `e2e/`.

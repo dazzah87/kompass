@@ -49,7 +49,7 @@ export function DisplaySettings() {
         )}
       </Card>
       <Card title="Startseite">
-        <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich nur eine Zeile">
+        <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich eine Zeile, nur „Heute“ und Musik mehr">
           <Seg
             value={prefs.start}
             onChange={(start) => setPrefs({ start })}

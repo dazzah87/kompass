@@ -1,6 +1,6 @@
 // Bewegung und Bediengefühl: Drücken ist überall spürbar, Fenster und Meldungen kommen und gehen weich,
 // „Bewegung reduzieren“ gilt immer, ein zweiter Finger stört das Wischen nicht.
-import { test, expect, auth, IPAD, freshData, swipeLeft } from './helpers.ts';
+import { test, expect, auth, IPAD, freshData, swipeLeft, addEventToday, chooseView } from './helpers.ts';
 import type { Locator, Page } from '@playwright/test';
 
 freshData();
@@ -34,17 +34,17 @@ const addTodo = async (page: Page, title: string) => {
   return row;
 };
 
-test('Drücken ist spürbar: Leiste, Umschalter und Termine geben nach', { tag: '@safari' }, async ({ page }) => {
+test('Drücken ist spürbar: Leiste gibt nach, Menüzeilen werden blasser', { tag: '@safari' }, async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/calendar');
   const nav = page.locator('.side .nav-btn', { hasText: 'Aufgaben' });
   await expect(nav).toBeVisible();
   expect((await pressed(page, nav)).scale).toBeCloseTo(0.95, 2);
-  // Zeilen und Termine schrumpfen nicht, sie werden blasser
-  const event = page.locator('.blk, .dn-card, .adbar').first();
-  await expect(event).toBeVisible();
-  const e = await pressed(page, event);
-  expect(e.scale < 0.99 || e.opacity < 0.8).toBe(true);
+  // Menüzeilen schrumpfen nicht, sie werden blasser
+  await page.getByRole('button', { name: 'Neu', exact: true }).click();
+  const item = page.locator('.menu-item', { hasText: 'Termin' });
+  await expect(item).toHaveCSS('opacity', '1');
+  expect(await pressed(page, item)).toEqual({ scale: 1, opacity: 0.7 });
 });
 
 test('„Bewegung reduzieren“: Drücken nur blasser, Fenster ohne Bewegung', async ({ page }) => {
@@ -54,6 +54,17 @@ test('„Bewegung reduzieren“: Drücken nur blasser, Fenster ohne Bewegung', a
   const nav = page.locator('.side .nav-btn', { hasText: 'Aufgaben' });
   await expect(nav).toBeVisible();
   expect(await pressed(page, nav)).toEqual({ scale: 1, opacity: 0.7 });
+  // große Karten (Kinder, Belohnungen, Tag) haben einen eigenen Wert: auch der gilt dann nicht
+  await page.evaluate(() => {
+    const b = document.createElement('button');
+    b.className = 'press kid-card';
+    b.textContent = 'Karten-Probe';
+    b.style.cssText = 'position:fixed;top:200px;left:300px;width:200px;height:100px;z-index:9999';
+    document.body.append(b);
+  });
+  const card = page.getByRole('button', { name: 'Karten-Probe' });
+  expect(await pressed(page, card)).toEqual({ scale: 1, opacity: 0.7 });
+  await card.evaluate((e) => e.remove());
   await page.getByRole('button', { name: 'Neu', exact: true }).click();
   await page.locator('.menu-item', { hasText: 'Termin' }).click();
   await expect(page.locator('.modal')).toBeVisible();
@@ -67,6 +78,37 @@ test('Fenster gleitet hoch, auch ohne @starting-style (Safari 16)', { tag: '@saf
   await page.locator('.menu-item', { hasText: 'Termin' }).click();
   await expect(page.locator('.modal')).toBeVisible();
   expect(await page.locator('.modal').evaluate((e) => getComputedStyle(e).animationName)).toBe('modal-in');
+});
+
+test('Verschobener Termin schießt beim Loslassen nicht über das Ziel hinaus', { tag: '@safari' }, async ({ page }) => {
+  await page.setViewportSize(IPAD);
+  await page.goto('/#/calendar');
+  // abends, hinter allen anderen: zieht er an einem vorbei, ordnet React ihn um und der Fehler bliebe verborgen
+  await addEventToday(page, 'Loslass-Probe', 20, 0, 60);
+  await page.reload();
+  await chooseView(page, 'Woche');
+  const blk = page.locator('.blk', { hasText: 'Loslass-Probe' });
+  await blk.scrollIntoViewIfNeeded();
+  const box = (await blk.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 10);
+  await page.mouse.down();
+  await expect(blk).toHaveClass(/dragging/); // lange gehalten
+  await page.mouse.move(box.x + box.width / 2, box.y + 10 + 92, { steps: 6 }); // zwei Stunden
+  // jedes Bild ab dem Loslassen: tiefste Stelle des Termins
+  await blk.evaluate((el) => {
+    const w = window as unknown as { lowest: number };
+    w.lowest = 0;
+    const look = () => {
+      w.lowest = Math.max(w.lowest, el.getBoundingClientRect().top);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.mouse.up();
+  await expect(page.locator('.toast')).toContainText('22:00–23:00');
+  await expect.poll(async () => Math.round((await blk.boundingBox())!.y - box.y)).toBe(92);
+  const lowest = await page.evaluate(() => (window as unknown as { lowest: number }).lowest);
+  expect(lowest - box.y).toBeLessThan(100);
 });
 
 test('Meldung blendet beim Schließen aus und ist dann weg', async ({ page }) => {

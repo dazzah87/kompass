@@ -18,7 +18,7 @@ import { RideChoice, drivers } from './RideChoice';
 export function EventDetails({ e, onClose, note, onEdit }: { e: CalendarEvent; onClose: () => void; note?: string; onEdit?: () => void }) {
   const { members, me } = useApp();
   const notes = plainNotes(e.notes);
-  const adults = choosable(e) ? drivers(e, members) : [];
+  const adults = choosable(e) || onEdit ? drivers(e, members) : [];
   const who =
     e.memberIds
       .map((id) => memberOf(members, id))

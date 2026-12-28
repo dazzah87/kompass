@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronUp } from 'lucide-react';
 import { hiddenAbove } from '../../lib/gridScroll';
+import { reducedMotion } from '../../lib/starFlight';
 
 /** Oben im Zeitraster: „↑ 2 früher“, wenn Termine über dem sichtbaren Teil beginnen; Antippen scrollt nach oben.
  *  Steht im Scrollbereich (sticky, Höhe 0) – braucht keinen eigenen Platz und deckt angeschnittene Kästen ab. */
@@ -29,7 +30,7 @@ export function EarlierHint({
   if (!n) return null;
   const up = () => {
     onUse();
-    body.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    body.current?.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
   return (
     <div className="tg-earlier">

@@ -11,6 +11,7 @@ import { mutationErrorText } from './lib/mutationErrors';
 import { showToast } from './appHooks';
 // Reihenfolge wichtig: Themes zuerst, iPhone-Anpassungen (in layout.css) nach den Komponenten
 import './styles/theme.css';
+import './styles/motion.css';
 import './styles/components.css';
 import './styles/forms.css';
 import './styles/settings.css';

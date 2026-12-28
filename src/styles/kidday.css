@@ -670,7 +670,7 @@
 }
 @keyframes kid-check {
   from {
-    transform: scale(0);
+    transform: scale(0.5);
   }
 }
 @keyframes kid-twinkle {

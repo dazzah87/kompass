@@ -8,10 +8,10 @@ const hm = (iso: string) => fmt(new Date(iso), 'HH:mm');
 /** „12:30 – 13:30 Uhr“ */
 const span = (e: Pick<CalendarEvent, 'start' | 'end'>) => `${hm(e.start)} – ${hm(e.end)} Uhr`;
 
-/** Personen eines Termins mit Gesicht; ohne Person = „ganze Familie“ */
+/** Personen eines Termins mit Gesicht; ohne Person = „Alle“ */
 export function Who({ e, members }: { e: CalendarEvent; members: Member[] }) {
   const people = eventPeople(members, e);
-  if (!people.length) return <span className="dn-who">ganze Familie</span>;
+  if (!people.length) return <span className="dn-who">Alle</span>;
   return (
     <span className="dn-who">
       {people.map((m) => (

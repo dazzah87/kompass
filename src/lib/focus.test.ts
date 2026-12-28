@@ -12,7 +12,19 @@ const spot = () => {
 
 describe('Sprung an eine Stelle', () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('„Bewegung reduzieren“: springt hin, statt zu gleiten', () => {
+    const el = spot();
+    focusWhenReady('x', () => el);
+    expect(el.scrollIntoView).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    focusWhenReady('x', () => el);
+    expect(el.scrollIntoView).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }));
+  });
 
   it('wartet, bis der Bereich da ist, rollt hin und markiert kurz', () => {
     const el = spot();

@@ -27,7 +27,7 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
         </time>
       )}
       <b>{r.e.title}</b>
-      <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'ganze Familie'}>
+      <span className="st-faces" aria-label={people.map((m) => m.name).join(', ') || 'Alle'}>
         {people.map((m) => (
           <span key={m.id} className="avatar" style={cssVars({ '--s': up ? '44px' : '28px', '--c': m.color })}>
             <Face member={m} />

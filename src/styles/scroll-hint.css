@@ -32,6 +32,10 @@
 .agenda .ag-head {
   min-height: calc(var(--space-lg) + var(--space-sm) + 40px);
 }
+/* Zeitraster: schmale Kante – breit sah ein Termin von morgen so blass aus wie ein vergangener */
+.tg-body.sh-area {
+  --scroll-fade: var(--space-3xl);
+}
 .sh-area.sh-up {
   --sh-t: var(--scroll-fade);
 }

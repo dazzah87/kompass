@@ -94,7 +94,11 @@ function Detail({ open, onOpen, onBack, back }: { open: Open; onOpen: (o: Open) 
       <button type="button" className="btn ghost sm plex-back" onClick={onBack}>
         <ChevronLeft size={20} /> {back}
       </button>
-      {q.isError && <div className="note err">{errMsg(q.error)}</div>}
+      {q.isError && (
+        <div className="note err" role="alert">
+          {errMsg(q.error)}
+        </div>
+      )}
       {d && (
         <>
           <div className="plex-head">
@@ -142,7 +146,12 @@ export function PlexShelf({ kind }: { kind: PlexKind }) {
         back={path.length > 1 ? 'Interpret' : { album: 'Alben', artist: 'Interpreten' }[kind]}
       />
     );
-  if (q.isError) return <div className="note err">{errMsg(q.error)}</div>;
+  if (q.isError)
+    return (
+      <div className="note err" role="alert">
+        {errMsg(q.error)}
+      </div>
+    );
   const pick = (s: PlexSort) => {
     albumSort = s;
     setSort(s);
@@ -178,7 +187,12 @@ export function PlexSearch({ q }: { q: string }) {
         back="Suche"
       />
     );
-  if (r.isError) return <div className="note err">{errMsg(r.error)}</div>;
+  if (r.isError)
+    return (
+      <div className="note err" role="alert">
+        {errMsg(r.error)}
+      </div>
+    );
   if (!r.data) return <p className="muted shelf-empty">Sucht …</p>;
   return (
     <>

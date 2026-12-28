@@ -49,7 +49,11 @@ export function LoginScreen() {
           <label htmlFor="p">Passwort</label>
           <input id="p" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        {login.isError && <div className="note err">{msg(login.error)}</div>}
+        {login.isError && (
+          <div className="note err" role="alert">
+            {msg(login.error)}
+          </div>
+        )}
         <button className="btn u-full" type="submit" disabled={!username || !password || login.isPending}>
           Anmelden
         </button>
@@ -111,7 +115,11 @@ export function SetupScreen() {
         <Field label="Passwort wiederholen">
           <input type="password" autoComplete="new-password" value={f.repeat} onChange={(e) => set({ repeat: e.target.value })} />
         </Field>
-        {mismatch && <div className="note err">Passwörter stimmen nicht überein</div>}
+        {mismatch && (
+          <div className="note err" role="alert">
+            Passwörter stimmen nicht überein
+          </div>
+        )}
         <div className="field">
           <span className="field-label" id="setup-profile">
             Wofür nutzt ihr Kompass?
@@ -134,7 +142,11 @@ export function SetupScreen() {
             {PROFILE_INFO[f.profile].hint} Später änderbar unter Einstellungen → Funktionen.
           </p>
         </div>
-        {setup.isError && <div className="note err">{msg(setup.error)}</div>}
+        {setup.isError && (
+          <div className="note err" role="alert">
+            {msg(setup.error)}
+          </div>
+        )}
         <button className="btn u-full" type="submit" disabled={!f.setupCode || f.password.length < 10 || mismatch || setup.isPending}>
           Konto anlegen
         </button>

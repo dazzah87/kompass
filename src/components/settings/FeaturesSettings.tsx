@@ -65,7 +65,11 @@ export function FeaturesSettings() {
                 Suchen
               </button>
             </form>
-            {places.isError && <div className="note err">Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.</div>}
+            {places.isError && (
+              <div className="note err" role="alert">
+                Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.
+              </div>
+            )}
             {places.data?.length === 0 && <div className="note">Kein Ort „{q.trim()}“ gefunden. Mit Postleitzahl versuchen?</div>}
             {places.data?.map((g) => (
               <button key={`${g.lat},${g.lon}`} className="list-item u-full u-left" onClick={() => pick(g)}>

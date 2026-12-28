@@ -47,7 +47,11 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={200} />
       </Field>
       <p className="hint">Das Passwort geht nur einmal an Vorwerk und wird nicht gespeichert.</p>
-      {add.error && <div className="note err">{errMsg(add.error)}</div>}
+      {add.error && (
+        <div className="note err" role="alert">
+          {errMsg(add.error)}
+        </div>
+      )}
       <div className="row">
         <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
           {add.isPending ? 'Verbinde …' : 'Verbinden'}
@@ -105,7 +109,11 @@ export function CookidooSettings() {
         )}
       </SetRow>
       {form && <ConnectForm onDone={() => setForm(false)} />}
-      {(sync.error ?? off.error) && <div className="note err">{errMsg(sync.error ?? off.error)}</div>}
+      {(sync.error ?? off.error) && (
+        <div className="note err" role="alert">
+          {errMsg(sync.error ?? off.error)}
+        </div>
+      )}
     </Card>
   );
 }

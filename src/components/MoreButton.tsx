@@ -1,6 +1,6 @@
 // iPhone: „Mehr“ unten rechts. Ohne weitere Bereiche direkt zu den Einstellungen; sonst ein Menü mit den Bereichen,
 // die nicht mehr in die Leiste passen (z. B. Essen, Urlaub, Nummern) und den Einstellungen.
-import { Settings as Gear } from 'lucide-react';
+import { Ellipsis, Settings as Gear } from 'lucide-react';
 import { useApp } from '../ctx';
 import { usePopoverAnchor } from '../hooks';
 import type { NavItem } from './nav';
@@ -10,6 +10,7 @@ export function MoreButton({ extra, dot }: { extra: NavItem[]; dot: boolean }) {
   const { view, go } = useApp();
   const menu = usePopoverAnchor();
   const active = view === 'settings' || extra.some((x) => x.v === view);
+  const Icon = extra.length ? Ellipsis : Gear;
   const pick = (v: NavItem['v']) => {
     menu.close();
     go(v);
@@ -22,7 +23,7 @@ export function MoreButton({ extra, dot }: { extra: NavItem[]; dot: boolean }) {
         onPointerDown={menu.onPointerDown}
         onClick={(e) => (extra.length ? menu.toggle(e) : go('settings'))}
       >
-        <Gear size={28} strokeWidth={active ? 2.3 : 1.9} />
+        <Icon size={28} strokeWidth={active ? 2.3 : 1.9} />
         <span className="nav-label">Mehr</span>
       </button>
       {menu.anchor && (

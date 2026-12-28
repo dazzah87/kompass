@@ -44,7 +44,7 @@ test.describe('Routinen', () => {
       await page.reload();
       await expect(item).toBeVisible();
       await expect(item).not.toHaveClass(/later/);
-      await expect(item.getByRole('button', { name: 'Erledigt' })).toBeEnabled();
+      await expect(item.getByRole('button', { name: /“ erledigt$/ })).toBeEnabled();
       await expect(item).toContainText('Abendroutine');
       await expect(hint).toHaveCount(0);
       await expect(page.getByRole('radiogroup', { name: 'Routine' })).toBeVisible();

@@ -10,19 +10,24 @@ import { TodoRow, sortTodos } from './TodoRow';
 
 /** Listen: To-Do; Einkauf nur mit eingeschalteter Einkaufsliste – am iPhone (untereinander) Einkauf zuerst: im Laden ohne Scrollen */
 export function ListsView() {
-  const { members, filter, settings } = useApp();
+  const { members, filter, settings, canCreate } = useApp();
   const todos = useTodos();
   const qc = useQueryClient();
   const stacked = useMedia('(max-width: 760px)');
   const clear = useMutation({ mutationFn: api.clearDone, onSettled: () => qc.invalidateQueries({ queryKey: ['todos'] }) });
-  const panels: { list: TodoList; title: string; placeholder: string }[] = [
-    { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …' },
-    { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt?' },
-  ].filter((p) => p.list !== 'shopping' || settings.features.shopping) as { list: TodoList; title: string; placeholder: string }[];
+  const panels: { list: TodoList; title: string; placeholder: string; empty: string }[] = [
+    { list: 'todo', title: 'To-Do', placeholder: 'Neues To-Do …', empty: 'Nichts zu erledigen' },
+    { list: 'shopping', title: 'Einkauf', placeholder: 'Was fehlt?', empty: 'Nichts einzukaufen' },
+  ].filter((p) => p.list !== 'shopping' || settings.features.shopping) as {
+    list: TodoList;
+    title: string;
+    placeholder: string;
+    empty: string;
+  }[];
   if (stacked) panels.reverse();
   return (
     <div className="board">
-      {panels.map(({ list, title, placeholder }) => {
+      {panels.map(({ list, title, placeholder, empty }) => {
         const mine = (todos.data ?? []).filter((t) => t.list === list && matches(filter, todoPeople(t))).sort(sortTodos);
         const done = mine.filter((t) => t.done).length;
         return (
@@ -41,12 +46,14 @@ export function ListsView() {
               )}
             </div>
             <div className="scroll">
-              {mine.length === 0 && <div className="empty">{todos.isPending ? 'Lade …' : 'Leer'}</div>}
+              {mine.length === 0 && (
+                <div className="empty">{todos.isPending ? 'Lade …' : filter.length ? 'Für diese Auswahl steht hier nichts' : empty}</div>
+              )}
               {mine.map((t) => (
                 <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />
               ))}
             </div>
-            <InlineAdd list={list} memberId={null} placeholder={placeholder} />
+            {canCreate && <InlineAdd list={list} memberId={null} placeholder={placeholder} />}
           </section>
         );
       })}

@@ -97,7 +97,11 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
           spellCheck={false}
         />
       </Field>
-      {problem && <div className="note err">{problem}</div>}
+      {problem && (
+        <div className="note err" role="alert">
+          {problem}
+        </div>
+      )}
       {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
       <div className="row">
         <button className="btn ghost sm" disabled={!url || !!problem || test.isPending} onClick={() => test.mutate()}>

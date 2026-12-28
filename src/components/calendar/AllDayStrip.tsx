@@ -10,7 +10,7 @@ export function AllDayStrip({ list }: { list: CalendarEvent[] }) {
   if (!list.length) return null;
   return (
     <section className="ad-strip" aria-label="Ganztägig">
-      <h3 className="dn-label">Ganztägig</h3>
+      <h2 className="dn-label">Ganztägig</h2>
       {list.map((e) => (
         <button key={e.id} className="ad-chip press" style={cssVars({ '--c': eventColor(members, e) })} onClick={() => openEvent(e)}>
           {eventPeople(members, e).map((m) => (

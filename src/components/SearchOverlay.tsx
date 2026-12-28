@@ -7,7 +7,7 @@ import { api } from '../api';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../hooks/dialog';
 import { useApp } from '../ctx';
-import { eventVars, fmt, multiDay, timeRange } from '../lib/date';
+import { eventPeople, eventVars, fmt, multiDay, timeRange } from '../lib/date';
 import { cssVars } from './ui';
 import { listOn } from '../../shared/features';
 
@@ -94,6 +94,11 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
                 <span className="hint">
                   {multiDay(e) ? timeRange(e) : `${fmt(parseISO(e.start), 'EEE, d. MMM yyyy')} · ${timeRange(e)}`}
                   {e.location ? ` · ${e.location}` : ''}
+                  {` · ${
+                    eventPeople(members, e)
+                      .map((m) => m.name)
+                      .join(', ') || 'Alle'
+                  }`}
                 </span>
               </div>
             </button>

@@ -166,7 +166,11 @@ export function ContactForm({ contact, kind, onClose }: { contact: Contact | nul
             aria-label="Notiz"
           />
         </div>
-        {err && <div className="note err">{err}</div>}
+        {err && (
+          <div className="note err" role="alert">
+            {err}
+          </div>
+        )}
         <div className="row sp">
           {contact ? (
             <button type="button" className="btn ghost" onClick={() => remove(contact)}>

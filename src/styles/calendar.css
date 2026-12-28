@@ -410,10 +410,7 @@
   box-shadow:
     0 0 0 2px var(--app),
     0 2px 6px rgb(0 0 0 / 0.12);
-}
-/* … und liegt auch über einem laufenden (angehobenen) Termin – sonst wären ihre Titel links abgeschnitten */
-.blk.over {
-  z-index: 4;
+  z-index: 4; /* auch über einem laufenden (angehobenen) Termin – sonst wären ihre Titel links abgeschnitten */
 }
 /* vergangene Termine nicht durchscheinend, sonst schimmert der Text darunter durch */
 .blk.past.over {
@@ -460,6 +457,8 @@
 .badges.inline {
   position: static;
   display: inline-flex;
+  align-items: center;
+  line-height: 1; /* sonst macht „+1“ hinter den Gesichtern die Zeile doppelt so hoch */
   vertical-align: middle;
 }
 .mchip .mwhen {
@@ -595,7 +594,6 @@
   color: color-mix(in srgb, var(--evtext) var(--evmeta), transparent);
   font-variant-numeric: tabular-nums;
 }
-/* Titel darf zwei Zeilen haben, dann „…“ */
 /* Titel einzeilig mit „…“, ohne Silbentrennung – überall gleich (kein „Wo-chenein-…“ neben „Bäcker…“); schmale Kacheln: zwei Zeilen (unten) */
 .mchip .mtt {
   color: var(--ev-title);
@@ -827,6 +825,7 @@
   color: var(--app); /* umgekehrt zum Blatt: hebt sich in jedem Design ab, auch nachts */
   box-shadow: var(--shadow);
   font-weight: var(--fw-semibold);
+  width: max-content; /* sonst nur halbe Breite (left: 50 %) und am iPhone viele Zeilen */
   max-width: calc(100vw - 32px);
   animation: rise var(--dur) var(--ease);
 }

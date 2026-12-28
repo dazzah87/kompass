@@ -25,7 +25,7 @@ const emptyText = (cat: ContactCat, query: string, onlyOpen: boolean, canManage:
     ? `Nichts gefunden für „${query}“.`
     : onlyOpen
       ? 'Gerade hat nichts offen.'
-      : `Noch keine Nummern${cat === 'all' ? '' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Lokales“.' : ''}`;
+      : `Noch nichts${cat === 'all' ? '' : ` unter „${CONTACT_LABEL[cat]}“`}.${canManage ? ' Eintragen über das Plus unten → „Lokales“.' : ''}`;
 
 export function ContactsView() {
   const { canManage } = useApp();
@@ -72,10 +72,10 @@ export function ContactsView() {
     <div className="contacts">
       {!list.length && (
         <div className="card contacts-empty">
-          <p className="empty">Noch keine Nummern eingetragen.</p>
+          <p className="empty">Noch nichts eingetragen.</p>
           <p className="hint">
             {canManage
-              ? 'Neue Nummern über das Plus unten → „Lokales“, oder zum Start:'
+              ? 'Neues über das Plus unten → „Lokales“, oder zum Start:'
               : 'Eltern tragen sie hier ein (am Wand-iPad nach der Eltern-PIN).'}
           </p>
           {/* Vorschläge nur beim allerersten Mal – danach keine eigene Leiste mehr */}
@@ -117,9 +117,9 @@ export function ContactsView() {
                 <section key={kind} className={`ct-group ${kind} k-${kind}`}>
                   {/* ohne Anzahl: die steht schon im Reiter oben */}
                   {page.cat === 'all' && (
-                    <h3>
+                    <h2>
                       <GlyphTile glyph={KIND_GLYPH[kind]} kind={kind} size="sm" /> {CONTACT_LABEL[kind]}
-                    </h3>
+                    </h2>
                   )}
                   <div className="ct-rows">{items.map(row)}</div>
                 </section>

@@ -41,7 +41,11 @@ export function TokenSettings() {
           <KeyRound size={20} /> Erzeugen
         </button>
       </form>
-      {tok.isError && <div className="note err">{errMsg(tok.error)}</div>}
+      {tok.isError && (
+        <div className="note err" role="alert">
+          {errMsg(tok.error)}
+        </div>
+      )}
       {token && (
         <div className="note">
           <b>Nur jetzt sichtbar – bitte sicher speichern:</b>

@@ -1,6 +1,6 @@
 // Fenster als natives <dialog> (showModal): der Browser hält den Fokus im Fenster, macht den Rest der Seite für
 // VoiceOver und Tab-Taste unerreichbar (inert), schließt mit Escape und gibt den Fokus danach zurück.
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type MouseEvent, type RefObject } from 'react';
 import { lastModality, returnFocus, trackModality } from '../lib/focusReturn';
 
 if (typeof window !== 'undefined') trackModality(window, document.documentElement);
@@ -49,6 +49,24 @@ export function useDialog(onClose: () => void) {
     };
   }, []);
   return ref;
+}
+
+/** Tippen neben das Fenster schließt es – außer im Formular wurde schon etwas eingegeben: ein Fehltipp darf den Text nicht
+ *  verwerfen. Schließen, Abbrechen und Escape gehen weiter. */
+export function useBackdropClose(ref: RefObject<HTMLDialogElement | null>, onClose: () => void) {
+  const typed = useRef(false);
+  useEffect(() => {
+    const d = ref.current;
+    const note = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('form')) typed.current = true;
+    };
+    d?.addEventListener('input', note);
+    return () => d?.removeEventListener('input', note);
+  }, [ref]);
+  return (e: MouseEvent) => {
+    e.stopPropagation();
+    if (e.target === e.currentTarget && !typed.current) onClose();
+  };
 }
 
 /** Oberstes offenes Fenster – Menüs, Meldungen und das Ruhebild gehören dort hinein, sonst lägen sie darunter

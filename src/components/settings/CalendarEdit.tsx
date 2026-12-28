@@ -50,8 +50,16 @@ export function CalendarEdit({ c, onDone, onRemove }: { c: CalendarSource; onDon
           spellCheck={false}
         />
       </Field>
-      {problem && <div className="note err">{problem}</div>}
-      {save.error && <div className="note err">{errMsg(save.error)}</div>}
+      {problem && (
+        <div className="note err" role="alert">
+          {problem}
+        </div>
+      )}
+      {save.error && (
+        <div className="note err" role="alert">
+          {errMsg(save.error)}
+        </div>
+      )}
       <div className="row">
         <button className="btn sm" type="submit" disabled={!name.trim() || !!problem || save.isPending}>
           Speichern

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // Fenster als natives <dialog>: öffnet modal, Escape fragt React, Fokus kehrt zum Knopf zurück, oberstes Fenster ist bekannt.
-import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useDialog, useTopLayerHost } from './dialog';
+import { useBackdropClose, useDialog, useTopLayerHost } from './dialog';
 
 function Win({ onClose, label }: { onClose: () => void; label: string }) {
   const ref = useDialog(onClose);
@@ -17,6 +17,33 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
+});
+
+function Form({ onClose }: { onClose: () => void }) {
+  const ref = useDialog(onClose);
+  return (
+    <dialog ref={ref} onClick={useBackdropClose(ref, onClose)}>
+      <input aria-label="Suche" />
+      <form>
+        <input aria-label="Titel" />
+      </form>
+    </dialog>
+  );
+}
+describe('useBackdropClose', () => {
+  it('daneben tippen schließt, im Fenster nicht – und nicht mehr, sobald im Formular etwas eingegeben ist', () => {
+    const onClose = vi.fn();
+    const view = render(<Form onClose={onClose} />);
+    const d = document.querySelector('dialog')!;
+    fireEvent.click(view.getByLabelText('Titel'));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.input(view.getByLabelText('Suche'), { target: { value: 'x' } }); // kein Formular: nichts zu verlieren
+    fireEvent.click(d);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.input(view.getByLabelText('Titel'), { target: { value: 'Zahnarzt' } });
+    fireEvent.click(d);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('useDialog', () => {

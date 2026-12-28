@@ -56,9 +56,9 @@ test.describe('Wand-Display (Kinder)', () => {
   test('Aufgaben abhaken ja, löschen nein', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/chores');
-    const check = page.getByRole('button', { name: 'Erledigt' }).first();
+    const check = page.getByRole('button', { name: /“ erledigt$/ }).first();
     await check.click();
-    await expect(page.getByRole('button', { name: 'Wieder öffnen' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /“ erledigt$/, pressed: true }).first()).toBeVisible();
     // Wischen löscht am Wand-iPad nichts
     const row = page.locator('.item').first();
     const title = await row.innerText();
@@ -249,12 +249,15 @@ test.describe('Wand-Display (Kinder)', () => {
     page,
   }) => {
     await adminApi('/pin', { pin: '4711' }, 'PUT');
-    await adminApi('/events', { title: 'Zahnarzt Wand', start: localDay(0), end: localDay(1), allDay: true, memberIds: [] });
+    await adminApi('/events', { title: 'Zahnarzt Wand', start: localDay(0), end: localDay(1), allDay: true, memberIds: ['m-3'] });
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Eltern-Modus (PIN)' })).toBeVisible();
     await page.getByText('Zahnarzt Wand').first().click();
-    await page.getByRole('button', { name: 'Löschen' }).click();
+    // gesperrt nur nachlesen: kein Formular, „Bearbeiten“ fragt die PIN, bevor jemand etwas eintippt
+    await expect(page.getByRole('dialog', { name: 'Termin' }).locator('input, .btn.danger')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Wer fährt? (freiwillig)' })).toBeVisible(); // Fahrdienst bleibt nachlesbar
+    await page.getByRole('button', { name: 'Bearbeiten' }).click();
     const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
     const type = async (digits: string) => {
       for (const d of digits) await pin.getByRole('button', { name: d, exact: true }).click();
@@ -264,6 +267,8 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(pin.getByRole('alert')).toContainText('PIN falsch');
     await page.screenshot({ path: 'test-results/pin-ipad.png' });
     await type('4711');
+    await expect(pin).toHaveCount(0);
+    await page.getByRole('button', { name: 'Löschen' }).click();
     await expect(page.getByText('„Zahnarzt Wand“ gelöscht')).toBeVisible();
     const chip = page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' });
     await expect(chip).toContainText(/[12]:\d\d/);

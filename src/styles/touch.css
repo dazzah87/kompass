@@ -24,12 +24,18 @@
   position: absolute;
   inset: min(0px, calc(50% - 22px)) 0;
 }
-/* Ausgenommen: Termine im Raster, im Monat und Ganztags-Balken – so groß wie ihre Dauer bzw. 28 px (überlaufend
+/* Ausgenommen: Termine im Raster, im Monat und Ganztags-Balken – so groß wie ihre Dauer bzw. im Monat 14–28 px (überlaufend
    abgeschnitten, ein Rand ginge verloren); dort öffnet auch Tippen auf den Tag. */
 
 /* Schreibmarke in der Kompass-Farbe statt im Blau des Browsers */
 :is(input, textarea) {
   caret-color: var(--primary);
+}
+
+/* Platzhalter wie gedämpfte Schrift – das Standardgrau des Browsers käme im Dunkeln nur auf 3:1 */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 /* Fokus sichtbar (iPad mit Tastatur, Mac): überall derselbe Ring; Tippen mit dem Finger zeigt ihn bei Knöpfen nicht */
@@ -76,5 +82,14 @@ dialog:focus-visible {
   }
   .side:has(> .nav-btn:nth-of-type(9)) > .logo {
     margin-bottom: var(--space-sm);
+  }
+}
+/* iPhone quer: Leiste höher als der Bildschirm ⇒ sie scrollt, sonst wären die unteren Bereiche und „Neu“ unerreichbar */
+@media (min-width: 761px) and (max-height: 640px) {
+  .side {
+    overflow-y: auto;
+  }
+  .side > * {
+    flex-shrink: 0;
   }
 }

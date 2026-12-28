@@ -21,7 +21,7 @@ test.describe('Speicherfehler', () => {
       r.request().method() === 'PATCH' ? r.fulfill({ status: 500, json: { error: 'Speicher voll' } }) : r.fallback(),
     );
     const row = page.locator('.item', { hasText: 'Fehler-Test' });
-    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: /“ erledigt$/ }).click();
     await expect(page.locator('.toast')).toContainText('Nicht gespeichert – Speicher voll');
     await expect(row).not.toHaveClass(/done/);
   });
@@ -38,7 +38,7 @@ test.describe('Speicherfehler', () => {
     );
     await page.reload();
     const row = page.locator('.item', { hasText: 'Klappt-Test' });
-    await row.getByRole('button', { name: 'Erledigt' }).click();
+    await row.getByRole('button', { name: /“ erledigt$/ }).click();
     await expect(row).toHaveClass(/done/);
     await expect(page.locator('.toast', { hasText: 'Nicht gespeichert' })).toHaveCount(0);
   });

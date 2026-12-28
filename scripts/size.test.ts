@@ -9,8 +9,8 @@ export const MAX_LINES = 250;
 /** Bis zum Aufteilen geduldet: Höchststand je Datei (nach dem Verkleinern hier senken oder streichen) */
 const GROWN: Record<string, number> = {
   'server/migrations.ts': 289,
-  'src/components/ui.tsx': 268,
-  'src/styles/calendar.css': 1360,
+  'src/components/ui.tsx': 261,
+  'src/styles/calendar.css': 1359,
   'src/styles/components.css': 442,
   'src/styles/contacts.css': 572,
   'src/styles/family.css': 268,
@@ -18,7 +18,7 @@ const GROWN: Record<string, number> = {
   'src/styles/home.css': 774,
   'src/styles/kidday.css': 690,
   'src/styles/layout.css': 909,
-  'src/styles/settings.css': 687,
+  'src/styles/settings.css': 686,
   'src/styles/start.css': 272,
   'src/styles/theme.css': 333,
   'src/styles/vacation.css': 716,
@@ -50,6 +50,6 @@ describe('Dateigrößen', () => {
   });
   it('Gegenprobe: ohne Eintrag gilt die Grenze', () => {
     expect(limitFor('src/neu.ts')).toBe(MAX_LINES);
-    expect(limitFor('src/styles/calendar.css')).toBe(1360);
+    expect(limitFor('src/styles/calendar.css')).toBe(1359);
   });
 });

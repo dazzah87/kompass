@@ -1,5 +1,5 @@
 // Überlagerungen und Hinweise: Menü am Knopf (natives popover), Meldung unten, Warnung im Formular
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { hideToast, useToast } from '../appHooks';
 import { overlay } from './ui';
@@ -80,13 +80,23 @@ function legacyPopover(el: HTMLElement, anchor: HTMLElement | null, up: boolean 
 
 /** Meldung unten am Bildschirm, optional mit "Rueckgaengig". VoiceOver hört sie über ariaNotify: eine Live-Region,
  *  die erst mit dem Text entsteht, wird oft nicht angesagt. */
-export function ToastBar({ text, onUndo, onClose }: { text: string; onUndo?: () => void; onClose: () => void }) {
+export function ToastBar({
+  text,
+  onUndo,
+  onClose,
+  leaving,
+}: {
+  text: string;
+  onUndo?: () => void;
+  onClose: () => void;
+  leaving?: boolean;
+}) {
   const undo = Boolean(onUndo);
   useEffect(() => {
     document.ariaNotify?.(undo ? `${text}. Rückgängig möglich.` : text);
   }, [text, undo]);
   return overlay(
-    <div className="toast">
+    <div className={`toast${leaving ? ' leaving' : ''}`} inert={leaving}>
       <span>{text}</span>
       {onUndo && (
         <button
@@ -113,8 +123,19 @@ export function WarnNote({ title, children, alert, testId }: { title: string; ch
   );
 }
 
+/** So lange blendet die Meldung aus (--dur-fast) */
+const LEAVE_MS = 150;
+
 /** Meldung unten: liest den Meldungs-Speicher selbst, damit eine Meldung nicht die ganze App neu zeichnet */
 export function ToastHost() {
   const toast = useToast();
-  return toast && <ToastBar text={toast.text} onUndo={toast.undo} onClose={hideToast} />;
+  // beim Schließen bleibt die letzte Meldung noch kurz stehen und blendet aus (.toast.leaving)
+  const [shown, setShown] = useState(toast);
+  if (toast && toast !== shown) setShown(toast);
+  useEffect(() => {
+    if (toast || !shown) return;
+    const t = window.setTimeout(() => setShown(null), LEAVE_MS);
+    return () => window.clearTimeout(t);
+  }, [toast, shown]);
+  return shown && <ToastBar text={shown.text} onUndo={shown.undo} onClose={hideToast} leaving={!toast} />;
 }

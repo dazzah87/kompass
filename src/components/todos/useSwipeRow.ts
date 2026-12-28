@@ -17,6 +17,7 @@ export function useSwipeRow(enabled: boolean, onDelete: () => void) {
     swiped,
     handlers: {
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+        if (!e.isPrimary) return; // zweiter Finger: die Zeile gehört dem ersten
         swiped.current = false;
         start.current = { x: e.clientX, y: e.clientY, w: e.currentTarget.offsetWidth, id: e.pointerId, on: false };
       },
@@ -32,12 +33,15 @@ export function useSwipeRow(enabled: boolean, onDelete: () => void) {
         swiped.current = true;
         setState(swipeState(dx, s.w));
       },
-      onPointerUp: () => {
-        const armed = state.armed && start.current?.on;
+      onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+        if (e.pointerId !== start.current?.id) return;
+        const armed = state.armed && start.current.on;
         reset();
         if (armed) onDelete();
       },
-      onPointerCancel: reset,
+      onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
+        if (e.pointerId === start.current?.id) reset();
+      },
     },
   };
 }

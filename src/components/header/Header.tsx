@@ -3,7 +3,7 @@ import { Search, Settings as Gear } from 'lucide-react';
 import { APP_NAME } from '../../../shared/app';
 import { ParentChip } from './ParentChip';
 import { useApp, type View } from '../../ctx';
-import { useNow, useProblems } from '../../hooks';
+import { useBoard, useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
 import { CompactControls } from './CompactControls';
@@ -39,7 +39,7 @@ function Clock({ secs }: { secs: boolean }) {
 
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
 export function Header({ online }: { online: boolean }) {
-  const { settings, view, toggleSettings, compact, openSearch, canManage, me, prefs } = useApp();
+  const { settings, view, toggleSettings, compact, openSearch, canManage, me } = useApp();
   const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
   // Titel des Browser-Tabs (Verlauf, VoiceOver): die offene Ansicht
@@ -56,7 +56,7 @@ export function Header({ online }: { online: boolean }) {
   const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
   const inlineDate = dated && (compact || view !== 'start');
   // Startseite als „Tafel“ (iPad mit Kalender): Uhr, Datum und Wetter stehen dort in der Startkarte – hier groß das Datum
-  const board = view === 'start' && !compact && settings.features.calendar && prefs.start !== 'compact';
+  const board = useBoard() && view === 'start';
   return (
     <header className={`hdr${oneRow ? ' one-row' : ''}${view === 'start' ? ' big-clock' : ''}`}>
       <div className="hdr-left">

@@ -69,6 +69,11 @@ export function boardPlan(
   };
 }
 
+/** Wenig los: Termine größer setzen statt Fläche frei zu lassen – nur, wenn alles dasteht („und … weitere“ kostet selbst Platz)
+ *  und das Fenster nicht niedrig ist (iPad in Safari mit Leisten), sonst wird unten etwas abgeschnitten */
+export const boardRoomy = (p: Pick<ReturnType<typeof boardPlan>, 'today' | 'tomorrow'>, height: number) =>
+  height >= 724 && !p.today.more && !p.tomorrow.more && p.today.rows.length + p.tomorrow.rows.length <= 4;
+
 /** Der Termin, auf den es jetzt ankommt: der erste mit Uhrzeit in der Liste von heute – „läuft“ oder „in 40 Min“ */
 export function nextUp(rows: DayRow[], now: Date): { id: string; text: string } | null {
   const r = rows.find((x) => !asBar(x.e));

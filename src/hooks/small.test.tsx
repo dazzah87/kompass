@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Ctx, type AppCtx } from '../ctx';
+import { useBoard } from './board';
 import { useCalNav } from './calNav';
 import { usePopoverAnchor } from './popover';
 import { useHashView, viewFromHash } from './route';
@@ -63,6 +65,23 @@ describe('Uhr und Bildschirm', () => {
     expect(result.current).toBe(true);
     unmount();
     expect(mq.removeEventListener).toHaveBeenCalled();
+  });
+  it('useBoard: Tafel nur am iPad mit Kalender und genug Höhe, nicht am iPhone (auch quer)', () => {
+    const board = (compact: boolean, tall: boolean, o: { calendar?: boolean; start?: string } = {}) => {
+      vi.stubGlobal('matchMedia', () => ({ matches: tall, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+      const app = {
+        compact,
+        settings: { features: { calendar: o.calendar ?? true } },
+        prefs: { start: o.start ?? 'full' },
+      } as unknown as AppCtx;
+      const wrapper = ({ children }: { children: ReactNode }) => <Ctx.Provider value={app}>{children}</Ctx.Provider>;
+      return renderHook(() => useBoard(), { wrapper }).result.current;
+    };
+    expect(board(false, true)).toBe(true);
+    expect(board(true, true)).toBe(false);
+    expect(board(false, false)).toBe(false);
+    expect(board(false, true, { calendar: false })).toBe(false);
+    expect(board(false, true, { start: 'compact' })).toBe(false);
   });
   it('useWindowHeight folgt dem Drehen und räumt auf', () => {
     vi.stubGlobal('innerHeight', 748);

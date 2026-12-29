@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef, type ComponentType } from 'react';
 import type { NavFeature } from '../../../shared/navOrder';
 import { useApp } from '../../ctx';
-import { useTimetables } from '../../hooks';
+import { useBoard, useTimetables } from '../../hooks';
 import { rowSpan } from '../../lib/start';
 import { navItems } from '../nav';
 import { ChoresTile, ContactsTile, ListsTile, SchoolTile, VacationTile } from './AreaTiles';
@@ -53,7 +53,7 @@ export function StartView() {
   // die Schule steht dann als Zeile in „Heute“, nicht als eigene Kachel
   const areas = every.filter((v) => !(v === 'school' && settings.features.calendar));
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
-  const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
+  const focus = useBoard();
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
   // am iPad mit Kalender die Tafel; die Bereiche stehen dort als Zeilen unter der Startkarte, die Musik als eigene Karte
   if (focus)

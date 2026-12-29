@@ -15,6 +15,7 @@ export function useLive() {
     let es: EventSource | null = null;
     let retry: number | undefined;
     let connected = false;
+    const started = Date.now();
     let lastSeen = Date.now();
     const alive = () => {
       lastSeen = Date.now();
@@ -26,7 +27,9 @@ export function useLive() {
       es.addEventListener('hello', () => {
         alive();
         setOnline(true);
-        void refreshQueries(qc);
+        // Erste Verbindung: Was seit dem Öffnen schon geladen wurde oder gerade lädt, ist frisch – sonst fragt die App alles doppelt ab
+        if (connected) void refreshQueries(qc);
+        else void qc.invalidateQueries({ predicate: (q) => q.state.data !== undefined && q.state.dataUpdatedAt < started });
         // Wieder verbunden (z. B. Kompass-Rechner nach „npm run update“ neu gestartet) ⇒ gleich nach neuer Version sehen
         if (connected) void checkForUpdate();
         connected = true;

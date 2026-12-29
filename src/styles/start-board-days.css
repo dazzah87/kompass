@@ -234,3 +234,15 @@
     padding-block: 0;
   }
 }
+.bd-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+}
+@media (max-height: 723px) {
+  .bd-areas .st-tile.short .st-head {
+    min-height: 44px;
+  }
+}

@@ -119,6 +119,7 @@
 }
 .bd-days small {
   color: var(--side-text);
+  font-size: var(--fs-sm);
 }
 
 /* Musik: eigene Karte unter den Bereichen; ohne zuletzt gehörten Sender gibt es sie nicht */
@@ -137,6 +138,18 @@
 }
 .bd-music .st-body {
   padding: 0 var(--space-xl) var(--space-lg);
+}
+/* niedriges Fenster (iPad in Safari mit Leisten) mit Musik: die drei Wettertage weichen, Antippen zeigt sie weiter */
+@media (max-height: 723px) {
+  .bd-side:has(.bd-music .st-tile:not(.idle)) .bd-days {
+    display: none;
+  }
+  .bd-side {
+    gap: var(--space-md);
+  }
+  .bd-clock {
+    padding-block: var(--space-md);
+  }
 }
 /* Wand-iPad: flacher, damit alles ohne Scrollen passt */
 @media (max-height: 780px) {

@@ -76,6 +76,16 @@ describe('useLive', () => {
     expect(checkForUpdate).toHaveBeenCalledOnce();
   });
 
+  it('erste Verbindung: gerade Geladenes nicht noch einmal, Älteres (letzter Stand) schon', () => {
+    const { invalidate } = setup();
+    act(() => last().emit('hello'));
+    const { predicate } = invalidate.mock.calls[0]![0] as { predicate: (q: unknown) => boolean };
+    const q = (data: unknown, dataUpdatedAt: number) => ({ state: { data, dataUpdatedAt } });
+    expect(predicate(q([], Date.now()))).toBe(false);
+    expect(predicate(q(undefined, 0))).toBe(false); // lädt gerade zum ersten Mal
+    expect(predicate(q([], Date.now() - 60_000))).toBe(true);
+  });
+
   it('kein Lebenszeichen ⇒ verbindet selbst neu; mit Ping bleibt die Verbindung', () => {
     setup();
     act(() => vi.advanceTimersByTime(LIVE_PING_MS));

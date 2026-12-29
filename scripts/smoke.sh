@@ -33,6 +33,7 @@ if [ -f dist/index.html ]; then
   expect "Seite wird nachgefragt"  "$(curl -sI http://localhost:$PORT/icon.svg | grep -ci 'cache-control: no-cache')" 1
   asset="$(ls dist/assets/index-*.js | head -1)"
   expect "Assets bleiben gespeichert" "$(curl -sI "http://localhost:$PORT/assets/$(basename "$asset")" | grep -ci 'immutable')" 1
+  expect "Dateien gepackt"       "$(curl -s -o /dev/null -D - -H "Accept-Encoding: gzip" "http://localhost:$PORT/assets/$(basename "$asset")" | grep -ci "content-encoding: gzip")" 1
 fi
 
 # Rücksicherung echt durchspielen: Sicherung am zweiten Ort → Kompass aus → npm run restore in einen neuen Ordner →

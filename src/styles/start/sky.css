@@ -48,14 +48,6 @@
 .sky-end {
   fill: var(--sun);
 }
-.sky span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.sky span svg {
-  color: var(--sun);
-}
 .sky-sun,
 .sky-glow {
   fill: var(--sun);

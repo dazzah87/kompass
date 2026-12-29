@@ -16,6 +16,7 @@ import {
   fetchCount,
   withProblems,
   preparePage,
+  settled,
 } from './helpers.ts';
 import { backupProblem, findProblems, type BackupStatus } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
@@ -640,6 +641,7 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await settled(page); // erst messen, wenn der Reiter eingeblendet ist (unterwegs 43,9999 statt 44 px)
     for (const title of ['Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));

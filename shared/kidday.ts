@@ -21,7 +21,9 @@ const ICONS: [RegExp, string][] = [
   [/hausaufgab|lern|üben/i, '✏️'],
   [/aufräum|zimmer|spielzeug/i, '🧸'],
   [/händ|wasch/i, '🧼'],
-  [/tisch|geschirr|spülmasch/i, '🍽️'],
+  // eigenes Bild: Wer nicht liest, kann „Spülmaschine ausräumen“ sonst nicht von „Tisch decken“ unterscheiden
+  [/geschirr|spülmasch/i, '🧽'],
+  [/tisch/i, '🍽️'],
   [/müll|abfall|tonne/i, '🗑️'],
   [/pflanz|blume|gieß/i, '🪴'],
   [/hund|katze|füttern|tier/i, '🐾'],

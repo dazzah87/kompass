@@ -22,6 +22,9 @@ describe('choreIcon', () => {
     expect(choreIcon('Zähne putzen')).toEqual({ icon: '🦷', text: 'Zähne putzen' });
     expect(choreIcon('Schultasche packen').icon).toBe('🎒');
     expect(choreIcon('Bett machen').icon).toBe('🛏️');
+    // zwei Aufgaben, zwei Bilder: sonst kann ein Kind, das nicht liest, sie nicht unterscheiden
+    expect(choreIcon('Spülmaschine ausräumen').icon).toBe('🧽');
+    expect(choreIcon('Tisch decken').icon).toBe('🍽️');
     expect(choreIcon('Etwas Neues')).toEqual({ icon: '⭐', text: 'Etwas Neues' });
     expect(choreIcon('👨‍👩‍👧 Familienrunde').icon).toBe('👨‍👩‍👧');
   });

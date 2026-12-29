@@ -3,6 +3,7 @@ import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { eventVars, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
+import { isOver, pastLast } from '../../lib/nowNext';
 import { splitSymbol } from '../../lib/titles';
 import { cssVars } from '../ui';
 import { Badges } from './Badges';
@@ -24,6 +25,7 @@ export function MonthCell({
   week,
   lines = false,
   clashes,
+  now,
 }: {
   label: string;
   events: CalendarEvent[];
@@ -39,25 +41,31 @@ export function MonthCell({
   lines?: boolean;
   /** Termine mit Überschneidung (⚠) */
   clashes?: Set<string>;
+  /** nur heute: passt nicht alles, weicht zuerst, was schon vorbei ist */
+  now?: Date;
 }) {
   const { members, openEvent } = useApp();
   const cell = useRef<HTMLDivElement>(null);
   // null = alle zeigen und messen; Zahl = so viele passen
   const [shown, setShown] = useState<number | null>(null);
-  // Passt nicht alles: erst enger setzen (Titel einzeilig), bevor „+N“ kommt – so nutzt der Monat die Kachelhöhe
-  const [dense, setDense] = useState(false);
+  // Passt nicht alles: erst enger setzen (Titel einzeilig), bevor „+N“ kommt – so nutzt der Monat die Kachelhöhe.
+  // Reicht das heute nicht, rückt Vorbeies ans Ende und verschwindet zuerst hinter „+N“
+  const [step, setStep] = useState<'normal' | 'dense' | 'cut'>('normal');
+  const dense = step !== 'normal';
+  const past = now ? events.filter((e) => isOver(e, now)).length : 0;
+  const list = step === 'cut' && now ? pastLast(events, now) : events;
 
   // Neue Termine oder neue Groesse -> erneut messen (wieder mit normaler Größe beginnen)
   useLayoutEffect(() => {
     setShown(null);
-    setDense(false);
-  }, [events, bars]);
+    setStep('normal');
+  }, [events, bars, past]);
   useLayoutEffect(() => {
     const el = cell.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
       setShown(null);
-      setDense(false);
+      setStep('normal');
     });
     ro.observe(el);
     // Schrift (Nunito) erst nach dem Messen geladen ⇒ Titel umbrechen anders, die Kachel selbst bleibt gleich groß
@@ -82,13 +90,14 @@ export function MonthCell({
     // „+N weitere“ steht als letzte Zeile unten (gut zu sehen, Antippen öffnet den Tag) und braucht dort Platz;
     // passt unter die Balken gar kein Eintrag, steht es neben der Tageszahl („.top“)
     const fit = fitCount(bottoms, el.clientHeight - 4, MORE_H);
-    if (fit < bottoms.length && !dense && !lines) {
-      setDense(true);
+    const next = step === 'normal' ? 'dense' : step === 'dense' && past ? 'cut' : null;
+    if (fit < bottoms.length && next && !lines) {
+      setStep(next);
       return;
-    } // eng neu messen
+    } // neu messen
     setShown(fit);
-  }, [shown, dense, lines]);
-  const visible = shown === null ? events : events.slice(0, shown);
+  }, [shown, step, past, lines]);
+  const visible = shown === null ? list : list.slice(0, shown);
 
   return (
     // Kachel selbst ist nur für Finger antippbar (öffnet den Tag); für VoiceOver und Tastatur ist das die Tageszahl.

@@ -4,6 +4,7 @@ import { ExternalLink, Lock, MapPin, Pencil, StickyNote } from 'lucide-react';
 import { linkLabel } from '../../../shared/eventLink';
 import { isLongNotes, plainNotes } from '../../../shared/eventNotes';
 import type { CalendarEvent } from '../../../shared/types';
+import { rideText } from '../../../shared/rides';
 import { useApp } from '../../ctx';
 import { eventColor, fmt, memberOf, multiDay, timeRange } from '../../lib/date';
 import { Modal, cssVars } from '../ui';
@@ -18,7 +19,9 @@ import { RideChoice, drivers } from './RideChoice';
 export function EventDetails({ e, onClose, note, onEdit }: { e: CalendarEvent; onClose: () => void; note?: string; onEdit?: () => void }) {
   const { members, me } = useApp();
   const notes = plainNotes(e.notes);
-  const adults = choosable(e) || onEdit ? drivers(e, members) : [];
+  const adults = choosable(e) ? drivers(e, members) : [];
+  // gesperrt nur zeigen, was eingetragen ist: Gesichter zur Auswahl sähen aus, als führen beide
+  const rides = choosable(e) ? '' : e.ride && rideText(e.ride, (id) => memberOf(members, id)?.name);
   const who =
     e.memberIds
       .map((id) => memberOf(members, id))
@@ -38,6 +41,7 @@ export function EventDetails({ e, onClose, note, onEdit }: { e: CalendarEvent; o
           </div>
         )}
         {!choosable(e) && <div className="hint u-mt-3">{who}</div>}
+        {rides && <div className="hint u-mt-3">{rides}</div>}
       </div>
       <ReminderNote e={e} />
       {/* Für wen: Eltern wählen hier (Wand-iPad fragt beim Antippen nach der Eltern-PIN) */}

@@ -255,13 +255,18 @@ test.describe('Wand-Display (Kinder)', () => {
   }) => {
     await adminApi('/pin', { pin: '4711' }, 'PUT');
     await adminApi('/events', { title: 'Zahnarzt Wand', start: localDay(0), end: localDay(1), allDay: true, memberIds: ['m-3'] });
+    const list = await adminApi(`/events?from=${localDay(0)}T00:00:00.000Z&to=${localDay(1)}T00:00:00.000Z`, undefined, 'GET');
+    const e = (list as { id: string; title: string; end: string }[]).find((x) => x.title === 'Zahnarzt Wand')!;
+    await adminApi('/events/rides', { id: e.id, to: 'm-2', end: e.end }, 'PUT');
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await expect(page.getByRole('button', { name: 'Eltern-Modus (PIN)' })).toBeVisible();
     await page.getByText('Zahnarzt Wand').first().click();
     // gesperrt nur nachlesen: kein Formular, „Bearbeiten“ fragt die PIN, bevor jemand etwas eintippt
     await expect(page.getByRole('dialog', { name: 'Termin' }).locator('input, .btn.danger')).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'Wer fährt? (freiwillig)' })).toBeVisible(); // Fahrdienst bleibt nachlesbar
+    // Fahrdienst bleibt nachlesbar, aber nur als Text: Gesichter zur Auswahl sähen aus, als führen beide
+    await expect(page.getByRole('dialog', { name: 'Termin' })).toContainText('Bringt Nutzer 2');
+    await expect(page.getByRole('group', { name: 'Wer fährt? (freiwillig)' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Bearbeiten' }).click();
     const pin = page.getByRole('dialog', { name: 'Eltern-PIN' });
     const type = async (digits: string) => {

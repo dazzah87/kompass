@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOver, isRunning, leftText, nowAndNext, progress, soonText } from './nowNext';
+import { isOver, isRunning, leftText, nowAndNext, pastLast, progress, soonText } from './nowNext';
 
 const at = (h: number, m = 0, day = 5) => new Date(2026, 11, day, h, m).toISOString();
 const ev = (id: string, s: string, e: string, allDay = false) => ({ id, start: s, end: e, allDay });
@@ -20,6 +20,15 @@ describe('Jetzt & gleich', () => {
     const r = nowAndNext(list, now);
     expect(r.running.map((e) => e.id)).toEqual(['läuft']);
     expect(r.next.map((e) => e.id)).toEqual(['gleich', 'später']);
+  });
+  it('Kürzen: Vorbeies rückt ans Ende, der Rest bleibt in seiner Reihenfolge', () => {
+    const day = [
+      ev('früh', at(8), at(9)),
+      ev('läuft', at(11), at(13)),
+      ev('ganztags', '2026-12-05', '2026-12-06', true),
+      ev('spät', at(18), at(19)),
+    ];
+    expect(pastLast(day, now).map((e) => e.id)).toEqual(['läuft', 'ganztags', 'spät', 'früh']);
   });
   it('höchstens max Termine unter „Gleich“', () => {
     expect(nowAndNext(list, now, 1).next.map((e) => e.id)).toEqual(['gleich']);

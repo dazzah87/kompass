@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { DEFAULT_PERIODS, MAX_PERIODS, SCHOOL_DAYS, abStartFor, cellKey, weekLetter } from '../../../shared/timetable';
 import { dayKey } from '../../lib/date';
-import { Switch } from '../ui';
 import type { Member, Period, Timetable, TimetableCell } from '../../../shared/types';
 import { api } from '../../api';
 import { useUndo } from '../../useUndo';
 import { errMsg } from '../../lib/mutationErrors';
-import { cssVars } from '../ui';
+import { cssVars, Switch } from '../ui';
 import { SlideMark } from '../SlideMark';
 
 const DAY = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
@@ -53,6 +52,7 @@ export function TimetableEditor({
   const [cellsA, setCellsA] = useState<Record<string, TimetableCell>>(src?.cells ?? {});
   // A/B-Wochen: zweiter Plan (null = jede Woche gleich), Startwoche, gerade bearbeitete Woche
   const [cellsB, setCellsB] = useState<Record<string, TimetableCell> | null>(src?.cellsB ?? null);
+  const lastB = useRef(cellsB); // Schalter aus und wieder an: die B-Woche ist noch da
   const today = dayKey(new Date());
   const [abStart, setAbStart] = useState(src?.abStart ?? abStartFor(today, 'A'));
   const [week, setWeek] = useState<'A' | 'B'>('A');
@@ -141,7 +141,8 @@ export function TimetableEditor({
           <Switch
             on={Boolean(cellsB)}
             onChange={(on) => {
-              setCellsB(on ? { ...cellsA } : null);
+              if (!on) lastB.current = cellsB;
+              setCellsB(on ? (lastB.current ?? { ...cellsA }) : null);
               setWeek('A');
             }}
             label="A/B-Wochen"

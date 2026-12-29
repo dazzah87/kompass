@@ -1070,6 +1070,14 @@ describe('Migrationsschritte', () => {
     expect(migrate({ ...old, settings: { ...s, todos } }).settings.todos.kidViews).toEqual({});
   });
 
+  it('v70 → 71: „neu üben ab“ ist optional – Aufgaben bleiben unverändert', () => {
+    const old = { ...seed(), version: 70 };
+    const before = structuredClone(old.todos);
+    const db = migrate(old as unknown as Record<string, unknown>);
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.todos).toEqual(before);
+  });
+
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
     const now = PASTELS.map((p) => p.hex);
     for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);

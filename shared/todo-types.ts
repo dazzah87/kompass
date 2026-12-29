@@ -21,6 +21,9 @@ export interface Todo {
   /** Ohne Stern weiterführen (schon Gewohnheit): bleibt in „Mein Tag“, gibt aber keinen Stern und zählt nicht zum Wochenziel.
    *  Freiwillig, je Aufgabe; fehlt/false = mit Stern */
   noStar?: boolean;
+  /** Tag (YYYY-MM-DD), ab dem neu geübt wird: Eltern tippten „Weiter üben“ oder schalteten den Stern wieder ein.
+   *  Erst acht Wochen danach schlägt Kompass wieder „ohne Stern“ vor (shared/settled.ts). Fehlt = seit dem Anlegen */
+  starSince?: string;
   /** Einkaufsliste mit Cookidoo verbunden: Art + Cookidoo-ID („a:…“ eigener Eintrag, „i:…“ Zutat), shared/addons/cookidoo/cookidoo.ts */
   cookidoo?: string;
   createdAt: string;

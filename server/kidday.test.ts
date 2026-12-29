@@ -232,6 +232,49 @@ describe('Sterne mit Augenmaß', () => {
     expect(await total()).toBe(before);
   });
 
+  it('„Sitzt schon“: nach acht Wochen Vorschlag an die Eltern; „Weiter üben“ und „Ohne Stern“ beenden ihn', async () => {
+    const { addDay } = await import('../shared/zone.ts');
+    const kid = getDb().members[2]!.id;
+    const id = (
+      await t.call('POST', '/todos', { cookie: admin, body: { title: 'Tisch decken', list: 'chores', memberId: kid, repeat: 'daily' } })
+    ).json.id as string;
+    const mine = async () =>
+      ((await t.call('GET', '/todos/settled', { cookie: admin })).json as { todoId: string }[]).filter((s) => s.todoId === id);
+    const todo = () => getDb().todos.find((x) => x.id === id)!;
+    const patch = (body: object, cookie = admin) => t.call('PATCH', `/todos/${id}`, { cookie, body });
+    const keep = getDb().todoLog;
+    getDb().todoLog = Array.from({ length: 50 }, (_, i) => ({ todoId: id, memberId: kid, day: addDay(today(), -1 - i) }));
+    try {
+      expect(await mine()).toEqual([]); // gerade erst angelegt
+      todo().createdAt = new Date(Date.now() - 100 * 86400_000).toISOString();
+      expect(await mine()).toEqual([{ todoId: id, memberId: kid, done: 50, due: 56 }]);
+      // nur Eltern: weder sehen noch antworten am Wand-iPad ohne PIN
+      expect((await t.call('GET', '/todos/settled', { cookie: wall })).status).toBe(403);
+      expect((await patch({ practise: true }, wall)).status).toBe(403);
+      expect(todo().starSince).toBeUndefined();
+
+      expect((await patch({ practise: true })).status).toBe(200);
+      expect(todo()).toMatchObject({ starSince: today() });
+      expect(todo().noStar).toBeUndefined();
+      expect(await mine()).toEqual([]);
+
+      await patch({ practise: false }); // Rückgängig, nachdem schon gespeichert war
+      expect(await mine()).toHaveLength(1);
+      await patch({ noStar: true });
+      expect(await mine()).toEqual([]);
+      await patch({ noStar: false, practise: false });
+      expect(await mine()).toHaveLength(1);
+      await patch({ noStar: true });
+      await patch({ noStar: false }); // Stern wieder an ⇒ neu üben, nicht gleich wieder vorschlagen
+      expect(await mine()).toEqual([]);
+      delete todo().starSince;
+      await patch({ noStar: false }); // war gar nicht ohne Stern ⇒ nichts beginnt neu
+      expect(await mine()).toHaveLength(1);
+    } finally {
+      getDb().todoLog = keep;
+    }
+  });
+
   it('Einkauf und To-Dos bekommen den Schalter nicht', async () => {
     const id = (await t.call('POST', '/todos', { cookie: admin, body: { title: 'Brief abschicken', list: 'todo', noStar: true } })).json
       .id as string;

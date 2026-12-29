@@ -15,7 +15,7 @@ paths:
 - Screenshot nur bei **gewollt geänderter Optik** – iPad 1180×820 (iPhone 390×844 nur, wenn das Layout dort anders ist), dunkel nur, wenn Farben geändert. Varianten zum Auswählen: höchstens zwei, ein Bild je Variante. Gewollt geänderte Optik geht nie direkt auf `main` (Skill `/ship`).
 
 ## Plugins (wo sie Mehrwert bringen, im Bericht nennen)
-- Neue oder umgebaute Ansicht: `/impeccable` für Gestaltung und Prüfung (`critique`, `audit`, `polish`; Skill-Vorrang in `CLAUDE.md`; Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `DESIGN.md` und `docs/PRODUKT.md` gehen vor; Design-Hook bewusst nicht eingerichtet).
+- Neue oder umgebaute Ansicht: `/impeccable` für Gestaltung und Prüfung (`critique`, `audit`, `polish`; Skill-Vorrang in `CLAUDE.md`; Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `DESIGN.md` und `docs/PRODUKT.md` gehen vor; Design-Hook an: prüft jede geänderte UI-Datei, Regeln in `.claude/skills/impeccable/reference/hooks.md`, Schalter `/impeccable hooks on|off`).
 - Farben/Schrift/Tippflächen: `/impeccable audit`.
 - Nur auf Wunsch: `design:design-critique`, `design:accessibility-review`.
 - `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten.

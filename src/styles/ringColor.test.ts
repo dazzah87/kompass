@@ -94,6 +94,9 @@ it.each([
   ['kidday.css', '.kid-card'],
   ['kidday.css', '.kid-card.done'],
   ['kidday.css', '.kid-rank .bar i'], // offene Karte: voller Ring
+  ['kidday.css', '.kid-row'],
+  ['kidday.css', '.kid-row.done'],
+  ['kidday.css', '.kid-goal .bar i'],
 ])('%s %s: Ring/Rahmen in --cr, nicht in der dunklen --cs', (file, sel) => {
   const src = css(file);
   const r = src.slice(src.indexOf(`${sel} {`), src.indexOf('}', src.indexOf(`${sel} {`)));
@@ -120,4 +123,5 @@ describe.each(['light'])('Ring offener Aufgaben (--crl) im Design %s', (t) => {
 it('Das helle Design nutzt --crl für den offenen Ring, das dunkle bleibt bei --cr', () => {
   const src = css('components.css');
   expect(src).toContain("[data-theme='light'] .item:not(.done) .check { border-color: var(--crl); }");
+  expect(css('kidday.css')).toContain("[data-theme='light'] .kid-row:not(.done) .kid-check { box-shadow: inset 0 0 0 3px var(--crl); }");
 });

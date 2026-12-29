@@ -39,7 +39,7 @@ Kalender, Aufgaben, Listen, Schule, Vorfreude und Lokales sind der Kern. Musik (
 - **contacts** = „Lokales“ (`shared/contacts.ts`), Nummer nur Ziffern/Leerzeichen/`+ / - ( )`; Sprechzeiten `hours` und Adresse `address` (mehrzeiliger Text), Symbol `icon` (`''` = automatisch per `contactIcon`). Kein Anruf-Link.
 - **Settings** (`shared/settings.ts`, Aufbau und Standardwerte in `shared/settings-types.ts`): familienweit, geprüft durch `mergeSettings()`. Gerätespezifisches (Design, Startansicht, Rastergröße) liegt im Browser (`src/lib/prefs.ts`).
 
-Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (abgeschlossene Schritte 1–20 in `server/migrationsLegacy.ts`) (v1 bis `DB_VERSION` in `server/schema.ts`), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
+Datei-Migrationen: `server/migrations.ts` – je Version ein Schritt in `STEPS` (abgeschlossene Schritte 1–24 in `server/migrationsLegacy.ts`) (v1 bis `DB_VERSION` in `server/schema.ts`), ein Test prüft Lückenlosigkeit. Schreiben erfolgt atomar (tmp + rename), Rechte 600.
 
 ## Laufzeit und Betrieb
 

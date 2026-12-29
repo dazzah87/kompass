@@ -157,10 +157,12 @@ describe('Sterne', () => {
     ).json.id as string;
     await t.call('PATCH', `/todos/${todo}`, { cookie: admin, body: { done: true } });
     await t.call('POST', `/todos/stars/${id}/seen`, { cookie: admin, body: { index: 0 } });
+    getDb().settings.todos.kidViews[id] = { view: 'list' };
     expect(getDb().starTotals[id]).toBe(1);
     await t.call('DELETE', `/members/${id}`, { cookie: admin });
     expect(getDb().starTotals[id]).toBeUndefined();
     expect(getDb().rankSeen[id]).toBeUndefined();
+    expect(getDb().settings.todos.kidViews[id]).toBeUndefined();
     expect(getDb().todoLog.some((l) => l.memberId === id)).toBe(false);
   });
 

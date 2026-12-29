@@ -40,7 +40,7 @@ Jeden Bereich könnt ihr einzeln ein- oder ausschalten (Einstellungen → Funkti
 ### Schule, Aufgaben und „Mein Tag“
 - **Stundenplan** pro Kind, auch mit A/B-Wochen und vorbereitet mit „gilt ab“. An Feiertagen, in den Ferien und an Tagen mit „Schulfrei“ ist frei.
 - **Aufgaben** pro Person, einmalig oder wiederkehrend, auch „an Schultagen“. **Routinen** wie Morgen und Abend erscheinen nur zu ihrer Uhrzeit.
-- **„Mein Tag“** für Kinder am Wand-iPad: große Karten zum Abhaken, Vorlesen mit einer Stimme vom eigenen Server, Sterne, Stufen und Belohnungen, die ihr festlegt. Für Ältere gibt es stattdessen ein Wochenziel. Geschwister werden nie verglichen. Ein Countdown zeigt „noch 5-mal schlafen“.
+- **„Mein Tag“** für Kinder am Wand-iPad: große Karten zum Abhaken, Vorlesen mit einer Stimme vom eigenen Server, Sterne, Stufen und Belohnungen, die ihr festlegt. Für Ältere wird daraus eine Liste mit Wochenziel. Geschwister werden nie verglichen. Ein Countdown zeigt „noch 5-mal schlafen“.
 - **Listen:** To-Dos und Einkaufsliste, auf Wunsch in beide Richtungen mit **Cookidoo** (Thermomix) abgeglichen.
 
 ### Vorfreude und Lokales

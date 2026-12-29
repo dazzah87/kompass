@@ -1,11 +1,11 @@
-// „Mein Tag“ fürs Kind: große Bildkarten zum Abhaken, nach Tageszeit. Ganzer Bildschirm, für Kinderhände.
+// „Mein Tag“ fürs Kind: Aufgaben von heute zum Abhaken. Ganzer Bildschirm, für Kinderhände. Wie es aussieht und was dazugehört
+// (Bilder mit Sternen oder Liste mit Wochenziel), legt shared/kidView.ts je Kind fest.
 // Oben eine große Zahl: alle Sterne (mit Stufen) bzw. Sterne der Woche (ohne Stufen); die Woche sonst als kleine Sterne-Reihe.
-// Kind mit Wochenziel (ältere Kinder): statt Sternen, Stufen und Belohnungen nur der Weg zum eigenen Ziel der Woche.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Gift, ListPlus, Users, Volume2, X } from 'lucide-react';
-import { choreIcon, finishesDay, readAloud, slotOf, SLOTS, starsFromTomorrow } from '../../../shared/kidday';
+import { Gift, ListPlus, Volume2, X } from 'lucide-react';
+import { finishesDay, readAloud, starsFromTomorrow } from '../../../shared/kidday';
 import { canSpeak, speak, stopSpeaking } from '../../addons/tts/speak';
-import { cardSay, headStars, KID_RETRY } from '../../../shared/kidSay';
+import { headStars, KID_RETRY } from '../../../shared/kidSay';
 import { FLIGHT_MS, flyStar } from '../../lib/starFlight';
 import { useCountUp } from '../../lib/countUp';
 import { KidCheer } from './KidCheer';
@@ -19,6 +19,10 @@ import { useDialog, useStars, useTapGuard, useTodoMutations, useTodos } from '..
 import { createPortal } from 'react-dom';
 import { KidRank } from './KidRank';
 import { KidGoal } from './KidGoal';
+import { KidCards, KidRows } from './KidItems';
+import { KidWelcome } from './KidWelcome';
+import { kidDayRules } from '../../../shared/kidView';
+import { firstListOpen } from '../../lib/kidWelcome';
 import { goalSay, goalState } from '../../../shared/weekGoal';
 import { TemplatePicker } from './TemplatePicker';
 import { cssVars, Face } from '../ui';
@@ -33,17 +37,18 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
   const ref = useDialog(onClose); // Vorlagen-Fenster liegt darüber und fängt Escape zuerst ab (oberstes <dialog>)
   useEffect(() => () => stopSpeaking(), []); // geschlossen (X, Escape, Wechsel) ⇒ nicht weiter vorlesen
   const count = useStars().data?.[member.id];
-  const ranks = settings.todos.ranks;
-  const goal = settings.todos.weekGoals[member.id];
-  const rewards = settings.todos.rewards && !goal;
-  const head = goal
-    ? { n: count?.week ?? 0, label: `von ${goal.goal}`, say: goalSay(goalState(count?.week ?? 0, goal), goal.allowance) }
-    : headStars(count, { ranks, rewards });
+  const { view, goal, ranks, rewards } = kidDayRules(settings.todos, member.id);
+  const Items = view === 'list' ? KidRows : KidCards;
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    if (firstListOpen(member.id, view)) setWelcome(true);
+  }, [member.id, view]);
+  const head = headStars(count, { ranks, rewards });
   const [cheer, setCheer] = useState(false);
   const [just, setJust] = useState<string | null>(null); // eben abgehakt ⇒ Bild hüpft, Haken springt herein
   const endCheer = useCallback(() => setCheer(false), []);
   const target = useRef<HTMLSpanElement>(null);
-  const { shown, bump } = useCountUp(count === undefined ? undefined : head.n, goal ? 0 : FLIGHT_MS);
+  const { shown, bump } = useCountUp(count === undefined ? undefined : head.n, FLIGHT_MS);
   const open = todos.filter((t) => !t.done).length;
   const today = dayKey(new Date());
   // hier am Wand-iPad heute angelegt ⇒ Stern erst ab morgen (Regel wie am Server)
@@ -93,18 +98,24 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
             )}
           </div>
         </div>
-        <div className="kid-stars">
-          <span className="sr-only">{head.say}</span>
-          <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>
-            <i className="kid-twinkle">{goal ? '🎯' : '⭐'}</i> {shown ?? head.n}
-          </span>
-          {head.label && <small aria-hidden>{head.label}</small>}
-        </div>
+        {!goal && (
+          <div className="kid-stars">
+            <span className="sr-only">{head.say}</span>
+            <span aria-hidden key={bump} ref={target} className={bump ? 'kid-n bump' : 'kid-n'}>
+              <i className="kid-twinkle">⭐</i> {shown ?? head.n}
+            </span>
+            {head.label && <small aria-hidden>{head.label}</small>}
+          </div>
+        )}
         {canSpeak() && (
           <button
             className="btn ghost icon"
             onClick={() =>
-              speak(`${readAloud(member.name, todos)} ${goal ? head.say : ''} ${countdownText(soon)}`.replace(/\s+/g, ' ').trim())
+              speak(
+                `${readAloud(member.name, todos)} ${goal ? goalSay(goalState(count?.week ?? 0, goal), goal.allowance) : ''} ${countdownText(soon)}`
+                  .replace(/\s+/g, ' ')
+                  .trim(),
+              )
             }
             aria-label="Vorlesen"
           >
@@ -115,52 +126,12 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
           <X size={28} />
         </button>
       </header>
+      {welcome && view === 'list' && <KidWelcome total={count?.total ?? 0} ranks={settings.todos.ranks} onDone={() => setWelcome(false)} />}
       {soon.length > 0 && <KidCountdown list={soon} />}
       {goal && <KidGoal week={count?.week} goal={goal} />}
-      {ranks && !goal && (
-        <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />
-      )}
+      {ranks && <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
       <div className="kid-body">
-        {SLOTS.map((slot) => {
-          const list = todos.filter((t) => slotOf(t, settings.todos.routines) === slot);
-          if (!list.length) return null;
-          return (
-            <section key={slot}>
-              {slot !== 'Heute' || list.length !== todos.length ? <h3>{slot}</h3> : null}
-              <div className="kid-cards">
-                {list.map((t) => {
-                  const { icon, text } = choreIcon(t.title);
-                  return (
-                    <button
-                      key={t.id}
-                      className={`kid-card press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`}
-                      aria-pressed={t.done}
-                      onClick={(e) => tap(t, e.currentTarget)}
-                      aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: !!goal })}
-                    >
-                      <span className="pic" aria-hidden>
-                        {icon}
-                      </span>
-                      <span className="label">{text}</span>
-                      {t.remind && <span className="when">{t.remind.time}</span>}
-                      {t.memberId === null && (
-                        <span className="for-all" aria-hidden>
-                          <Users size={16} /> für alle
-                        </span>
-                      )}
-                      {t.done && (
-                        <span className="kid-tick" aria-hidden>
-                          <Check size={24} strokeWidth={4} />
-                        </span>
-                      )}
-                      {later(t) && <span className="when">{goal ? 'zählt ab morgen' : '⭐ ab morgen'}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
+        <Items todos={todos} routines={settings.todos.routines} just={just} later={later} onTap={tap} />
         <div className="kid-actions">
           {rewards && (
             <button className="btn kid-more" onClick={() => setShop(true)}>

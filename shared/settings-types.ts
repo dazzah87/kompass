@@ -3,6 +3,7 @@ import type { FeatureUse } from './featureUse.ts';
 import type { Region } from './holidays.ts';
 import { NAV_FEATURES, type NavFeature } from './navOrder.ts';
 import { DEFAULT_ROUTINES, type Routine } from './routines.ts';
+import type { KidViewChoice } from './kidView.ts';
 import type { WeekGoal } from './weekGoal.ts';
 
 export type ThemeName = 'auto' | 'light' | 'dark';
@@ -48,7 +49,8 @@ export interface Settings {
    *  rewards = Belohnungen gegen Sterne (Eltern legen fest, Kinder loesen in „Mein Tag“ ein) ·
    *  countdown = „noch N-mal schlafen“ bis Urlaub, Geburtstag, Ferien (in „Mein Tag“) ·
    *  routines = Gruppen wie Morgen-/Abendroutine, optional erst ab einer Uhrzeit sichtbar (shared/routines.ts) ·
-   *  weekGoals = Wochenziel statt einzelner Sterne je Kind (Person → Ziel, shared/weekGoal.ts); fehlt = Sterne */
+   *  weekGoals = Wochenziel je Kind (Person → Ziel, shared/weekGoal.ts), gilt nur in der Ansicht „Liste“ ·
+   *  kidViews = Ansicht von „Mein Tag“ je Kind (Person → Bilder/Liste, shared/kidView.ts); fehlt = Bilder */
   todos: {
     keepDoneDays: number;
     familyColumn: boolean;
@@ -59,6 +61,7 @@ export interface Settings {
     countdown: boolean;
     routines: Routine[];
     weekGoals: Record<string, WeekGoal>;
+    kidViews: Record<string, KidViewChoice>;
   };
   /** weather = Wetter in der Kopfzeile (fragt Open-Meteo direkt vom Geraet nach der eingestellten Stadt; schickt etwas nach
    *  draußen ⇒ bei neuer Einrichtung aus, wer es einschaltet, behält es) · shopping = Einkaufsliste
@@ -116,6 +119,7 @@ export const DEFAULT_SETTINGS: Settings = {
     countdown: true,
     routines: DEFAULT_ROUTINES,
     weekGoals: {},
+    kidViews: {},
   },
   features: {
     calendar: true,

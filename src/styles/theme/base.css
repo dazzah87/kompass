@@ -18,6 +18,19 @@
   --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
   /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
   --crl: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.6) min(calc(c * 1.8), 0.16) h);
+  /* --crs = Personenstreifen in hellen Terminen: ≥ 3:1 auch auf der getönten Fläche; gleiche Formel in src/lib/color.ts */
+  --crs: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.585) min(calc(c * 1.8), 0.16) h);
+}
+/* --bar = Farbleiste einer Person oder mehrerer (--who aus eventVars); im hellen Design kräftig, sonst verschwimmt sie mit dem Termin */
+*,
+*::before,
+*::after {
+  --bar: var(--who, var(--c));
+}
+[data-theme='light'] *,
+[data-theme='light'] *::before,
+[data-theme='light'] *::after {
+  --bar: var(--who-l, var(--crs));
 }
 /* iPadOS 16/17 (Safari ohne relative Farben): dieselbe Farbe abgedunkelt – ähnlich, aber nicht exakt wie oben */
 @supports not (color: oklch(from red l c h)) {
@@ -27,6 +40,7 @@
     --cs: color-mix(in oklch, var(--c, #dcdfe6) 55%, #000);
     --cr: color-mix(in oklch, var(--c, #dcdfe6) 82%, #000);
     --crl: color-mix(in oklch, var(--c, #dcdfe6) 75%, #000);
+    --crs: color-mix(in oklch, var(--c, #dcdfe6) 68%, #000);
   }
 }
 * {

@@ -129,7 +129,7 @@
   left: var(--space-xs);
   width: var(--stripe);
   border-radius: var(--radius-pill);
-  background: var(--who, var(--c));
+  background: var(--bar);
   pointer-events: none;
 }
 .u-stripe-l::after {

@@ -1,3 +1,4 @@
+import { stripeColor } from './color';
 import { describe, expect, it } from 'vitest';
 import { asEvent, type LooseEvent } from '../../shared/testEvent';
 import {
@@ -136,6 +137,7 @@ describe('Beteiligte Personen', () => {
     expect(eventVars(all, { memberIds: ['a', 'b'] })).toEqual({
       '--c': FAMILY_COLOR,
       '--who': `linear-gradient(to bottom, ${a.color} 0% 50%, ${b.color} 50% 100%)`,
+      '--who-l': `linear-gradient(to bottom, ${stripeColor(a.color)} 0% 50%, ${stripeColor(b.color)} 50% 100%)`,
     });
   });
 });

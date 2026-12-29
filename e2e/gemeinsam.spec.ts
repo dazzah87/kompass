@@ -25,7 +25,7 @@ test('gemeinsamer Termin: beide Farben an der Leiste, einer allein ohne', { tag:
   const stripe = (title: string) =>
     page.locator('.adbar', { hasText: title }).evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
   await expect(page.locator('.adbar', { hasText: 'Gemeinsam' })).toBeVisible();
-  expect(await stripe('Gemeinsam')).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
+  expect(await stripe('Gemeinsam')).toMatch(/gradient.*0, 128, 213.*0, 150, 143/);
   expect(await stripe('Ferienlager')).toBe('none');
 });
 
@@ -41,5 +41,5 @@ test('Tagesansicht: Karte „Jetzt“ hat bei gemeinsamen Terminen die Farbleist
     return { width: s.width, colors: s.backgroundImage };
   });
   expect(stripe.width).toBe('6px');
-  expect(stripe.colors).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
+  expect(stripe.colors).toMatch(/gradient.*0, 128, 213.*0, 150, 143/);
 });

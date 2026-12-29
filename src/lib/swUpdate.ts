@@ -11,18 +11,18 @@ export const RELOAD_RETRY_MS = 30_000;
 /** Seite gerade erst (neu) geladen: dann sofort die neue Version zeigen statt erst die alte */
 export const JUST_LOADED_MS = 15_000;
 
-/** So lange nach einem Tipp auf „Aktualisieren“/„Neu laden“ gilt: die neue Version sofort zeigen, keine Ruhepause abwarten */
+/** So lange nach einem Tipp auf „Neu laden“ gilt: die neue Version sofort zeigen, keine Ruhepause abwarten */
 export const WANTED_MS = 60_000;
 /** Höchstens so lange auf eine gerade ladende neue Version warten, dann trotzdem neu laden */
 export const UPDATE_WAIT_MS = 15_000;
 
 /** Jetzt neu laden? Nur ohne offenes Fenster/Eingabefeld – direkt nach dem Öffnen oder nach einem Tipp auf
- *  „Aktualisieren“ sofort, sonst nach einer Ruhepause (das Wand-iPad soll niemandem unter dem Finger neu laden). */
+ *  „Neu laden“ sofort, sonst nach einer Ruhepause (das Wand-iPad soll niemandem unter dem Finger neu laden). */
 export const reloadNow = (now: number, lastInput: number, busy: boolean, loadedAt = -Infinity, wantedAt = -Infinity) =>
   !busy && (now - loadedAt < JUST_LOADED_MS || now - wantedAt < WANTED_MS || now - lastInput >= IDLE_BEFORE_RELOAD_MS);
 
 let wantedAt = -Infinity;
-/** Zeitpunkt des letzten Tipps auf „Aktualisieren“/„Neu laden“ (für reloadNow) */
+/** Zeitpunkt des letzten Tipps auf „Neu laden“ (für reloadNow) */
 export const updateWantedAt = () => wantedAt;
 
 type Sw = Pick<ServiceWorkerContainer, 'getRegistration'> | undefined;
@@ -40,7 +40,7 @@ export async function checkForUpdate(sw: Sw = navigator.serviceWorker): Promise<
   }
 }
 
-/** Tipp auf „Aktualisieren“: nach neuer Version fragen – kommt eine, lädt die Seite sofort neu statt erst in der Ruhepause */
+/** Tipp auf „Neu laden“: nach neuer Version fragen – kommt eine, lädt die Seite sofort neu statt erst in der Ruhepause */
 export function requestUpdate(sw: Sw = navigator.serviceWorker, now = Date.now()): Promise<boolean> {
   wantedAt = now;
   return checkForUpdate(sw);

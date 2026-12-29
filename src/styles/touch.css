@@ -72,7 +72,7 @@ dialog:focus-visible {
   outline: none;
 }
 
-/* Leiste (iPad): Neu-Knopf und „Aktualisieren“ behalten ihre Größe, auch wenn es eng wird – sonst quetscht die Leiste sie zusammen */
+/* Leiste (iPad): Neu-Knopf und „Neu laden“ behalten ihre Größe, auch wenn es eng wird – sonst quetscht die Leiste sie zusammen */
 .side > :is(.fab, .side-tool) {
   flex: none;
 }

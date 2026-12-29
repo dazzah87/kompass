@@ -7,11 +7,9 @@ import { usePopoverAnchor } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { cssVars, Face } from '../ui';
 import { Popover } from '../overlays';
-import { NavFace } from '../NavFace';
 
 export function KidDayButton() {
-  const { me, members, settings, openKidDay, prefs } = useApp();
-  const iconsOnly = prefs.nav === 'compact';
+  const { me, members, settings, openKidDay } = useApp();
   const pick = usePopoverAnchor();
   const today = dayKey(new Date());
   const kids = kidsAmong(members, today);
@@ -27,10 +25,10 @@ export function KidDayButton() {
         className="nav-btn"
         onPointerDown={pick.onPointerDown}
         onClick={(e) => (only ? openKidDay(only.id) : pick.toggle(e))}
-        title={iconsOnly ? 'Mein Tag' : undefined}
         aria-expanded={only ? undefined : !!pick.anchor}
       >
-        <NavFace icon={Sparkles} label="Mein Tag" />
+        <Sparkles size={28} />
+        <span className="nav-label">Mein Tag</span>
       </button>
       {pick.anchor && (
         <Popover anchor={pick.anchor} onClose={pick.close}>

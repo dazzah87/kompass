@@ -13,87 +13,40 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-lg) 0 var(--space-xl) var(--space-xs); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
+  padding: var(--space-2xl) 0 var(--space-xl); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
+  gap: var(--space-xs);
   min-height: 0;
-  position: relative;
-  z-index: 1; /* die Rundungen der Lasche und der Blattecken liegen auf dem Blatt */
 }
-/* Lasche: Der offene Bereich hängt am Kartenblatt (Form src/lib/navTab.ts, Bewegung src/hooks/navTab.ts) */
-.nav-tab {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.nav-tab-corners {
-  fill: var(--side);
-}
-.nav-tab-shape {
-  fill: var(--app);
-}
-.nav-btn,
-.nav-on {
+.nav-btn {
   display: grid;
   justify-items: center;
   align-content: center;
+  flex: none; /* ein Raster für alle Punkte, egal wie viele Bereiche an sind */
+  height: 56px;
   gap: var(--space-xs);
-}
-.nav-btn {
-  flex: 0 1 78px; /* ein Raster für alle Punkte; wird es eng (Wand-iPad mit allen Bereichen), rücken alle gleich zusammen */
-  min-height: 56px;
-  min-width: 0;
-  color: var(--side-ink);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-snug);
-  border-radius: 25% / 28%; /* wie die Lasche: der Fokusring bleibt innerhalb ihrer Rundung */
+  color: var(--side-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
   position: relative;
 }
-/* Symbol und Name immer in derselben Farbe, hell wie dunkel: die Schriftfarbe des Blattes */
-.nav-btn.active,
-.nav-on {
-  color: var(--tab-ink);
+.nav-btn.active {
+  color: var(--side-active);
 }
-/* am Ziel trägt der Name den Grund der Lasche selbst (unsichtbar): Kontrast-Prüfungen sehen keine SVG-Flächen */
-.side:not([data-moving]) .nav-btn.active .nav-label {
-  background: var(--app);
-}
-.in-nav .compass-needle {
-  transform-origin: 20px 20px;
-}
-.in-nav .needle-s {
-  opacity: 0.55;
-}
-:is(.nav-btn.active, .nav-on) .needle-n {
-  fill: var(--needle);
-}
-.nav-on {
-  display: none;
+/* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
+.nav-btn.active::after {
+  content: '';
   position: absolute;
-  inset: 0;
-}
-.nav-on [data-label]::before {
-  content: attr(data-label);
-}
-.side[data-moving] .nav-btn {
-  color: var(--side-ink);
-}
-.side[data-moving] .nav-btn.active > svg .needle-n {
-  fill: currentColor;
-}
-.side[data-moving] .nav-on {
-  display: grid;
-}
-.nav-label {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 10px solid var(--brass);
 }
 .side .spacer {
-  flex: 1 1 0;
+  flex: 1;
 }
 .side-tool {
   display: grid;
@@ -101,55 +54,29 @@
   align-content: center;
   height: 56px;
   gap: var(--space-xs);
-  color: var(--side-ink);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
+  color: var(--side-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
 }
 .side-tool + .fab {
   margin-top: var(--space-sm);
 }
-@media (hover: hover) {
-  :is(.nav-btn:not(.active), .side-tool):hover {
-    color: var(--side-active);
-  }
-}
-.nav-btn[aria-expanded='true'] {
-  color: var(--side-active);
-}
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */
-  /* In der Leiste ruhig: ohne Rand, damit er nicht lauter ist als der offene Bereich. Am iPhone schwebt er (phone.css). */
-  width: 56px;
-  height: 56px;
+  /* rund mit weißem Rand, Haarlinie und Schatten: hebt sich ab und sieht drückbar aus (auch auf hellem Papier am iPhone) */
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   margin: 0 auto;
   background: var(--brass);
   color: var(--on-brass);
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
-}
-/* Kompakt (Einstellungen → Anzeige → Navigation, je Gerät): nur Symbole. Die Namen bleiben fürs Vorlesen da. */
-@media (min-width: 761px) {
-  .nav-compact {
-    --side-w: 72px;
-  }
-  .nav-compact .nav-btn {
-    flex-basis: 60px;
-    min-height: 48px;
-  }
-  .nav-compact .side .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-/* Wand-iPad: etwas flachere Punkte, der Kompass bleibt auf Höhe der Uhrzeit */
-@media (max-height: 780px) {
-  .side {
-    padding-top: var(--space-xl);
-  }
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.14),
+    0 8px 20px rgb(0 0 0 / 0.28),
+    0 2px 5px rgb(0 0 0 / 0.16);
 }
 .main {
   background: var(--app);

@@ -12,8 +12,6 @@ export interface DevicePrefs {
   weekFrom: 'monday' | 'today';
   /** Startseite: normal = Kacheln mit Inhalt, kompakt = je Bereich eine Zeile (nur „Heute“ und Musik behalten Inhalt) */
   start: 'normal' | 'compact';
-  /** Leiste links (iPad, Mac): normal = Symbole mit Namen, kompakt = nur Symbole */
-  nav: 'normal' | 'compact';
 }
 
 export const DEFAULT_PREFS: DevicePrefs = {
@@ -22,7 +20,6 @@ export const DEFAULT_PREFS: DevicePrefs = {
   quiet: 'auto',
   weekFrom: 'monday',
   start: 'normal',
-  nav: 'normal',
 };
 /** Hoehe einer Stunde im Zeitraster (px). Normal = frueheres „Kompakt“; Kompakt passt einen ganzen Tag auf das iPad. */
 export const HOUR_PX: Record<DevicePrefs['density'], number> = { compact: 36, normal: 46, large: 74 };
@@ -36,7 +33,6 @@ export function loadPrefs(): DevicePrefs {
     if (!['auto', 'on', 'off'].includes(p.quiet)) p.quiet = DEFAULT_PREFS.quiet;
     if (p.weekFrom !== 'today') p.weekFrom = 'monday';
     if (p.start !== 'compact') p.start = 'normal';
-    if (p.nav !== 'compact') p.nav = 'normal';
     return p;
   } catch {
     return DEFAULT_PREFS;

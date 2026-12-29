@@ -76,6 +76,11 @@ Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addE
 - Testdaten vor `page.goto` anlegen (`seedEventToday`, `adminApi`), nicht danach mit `page.reload()`: Safaris Technik bricht das Neuladen sonst manchmal ab.
 - Kein Internet: `scripts/testServer.ts` und `e2e/helpers.ts` sperren fremde Adressen, Antworten mit `page.route` vorgeben.
 
+### Bilder für die README
+
+`E2E_CHROMIUM=<pfad> npm run readme:bilder` nimmt `docs/img/*.png` neu auf (`e2e/readme-bilder.spec.ts`: erfundene Termine, feste
+Uhrzeit, echte Schrift der App). Nach jeder sichtbar geänderten Optik an Startseite oder Woche ausführen und die Bilder ansehen.
+
 ### Bildvergleich (freiwillig, ausgelagert)
 
 `e2e/visual.spec.ts` vergleicht Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen mit gespeicherten Referenzbildern

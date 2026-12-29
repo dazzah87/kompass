@@ -71,6 +71,11 @@ Neue Tests: in die passende Datei, Hilfen (`IPAD`, `IPHONE`, `chooseView`, `addE
 - Fristen (z. B. 6 s für „Rückgängig“): `page.clock.install(…)` vor `page.goto`, dann `page.clock.runFor(UNDO_MS + 500)` statt echt zu warten.
 - Uhrzeit: Browser startet jeden Test auf heute 12:00 (`noon()`), der Testserver läuft mit echter Zeit am selben Tag. `playwright.config.ts` stellt Testlauf, Server und Browser auf eine Zone (`E2E_ZONE`), damit `setHours(…)` überall dieselbe Uhrzeit meint – auch auf einem Rechner in UTC.
 
+### Bilder für die README
+
+`E2E_CHROMIUM=<pfad> npm run readme:bilder` nimmt `docs/img/*.png` neu auf (`e2e/readme-bilder.spec.ts`: erfundene Termine, feste
+Uhrzeit, echte Schrift der App). Nach jeder sichtbar geänderten Optik an Startseite oder Woche ausführen und die Bilder ansehen.
+
 ### Bildvergleich (freiwillig, ausgelagert)
 
 `e2e/visual.spec.ts` vergleicht Woche, Monat, iPhone-Liste, Aufgaben und Einstellungen mit gespeicherten Referenzbildern

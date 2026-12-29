@@ -12,9 +12,14 @@ Eure Familiendaten bleiben auf eurem eigenen Rechner. Was nach draußen geht und
 
 > 🤖 **Mit KI entwickelt:** Code, Tests und Doku entstehen größtenteils mit dem KI-Assistenten Claude (Anthropic). Die App schickt nichts an KI-Dienste; nur „Kurz gemeldet“ im Bereich Musik nutzt eine Spracherkennung und ein kleines Sprachmodell, beide laufen auf eurem eigenen Server – mehr unter [KI-Hinweis](#ki-hinweis).
 
-![Wochenansicht am iPad](docs/img/woche.png)
+![Startseite am iPad: links Uhr, Wetter und Bereiche, rechts die Termine von heute und morgen](docs/img/start.png)
 
-<sub>Screenshot mit Beispieldaten (Version 0.4, Dezember 2026) – ältere Ansicht, ohne Startseite und mit früherem Formstil.</sub>
+<p>
+  <img src="docs/img/woche.png" alt="Wochenansicht am iPad mit Terminen in den Farben der Personen" width="73%">
+  <img src="docs/img/start-iphone.png" alt="Startseite am iPhone mit den Terminen von heute und offenen Aufgaben" width="24%">
+</p>
+
+<sub>Startseite und Woche am iPad, Startseite am iPhone. Alle Termine und Personen sind erfunden.</sub>
 
 ## Funktionen
 

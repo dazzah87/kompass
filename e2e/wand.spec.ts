@@ -116,7 +116,9 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(day.locator('.kid-stars')).toContainText(String(before));
   });
 
-  test('„Mein Tag“: Stern fliegt zur Zahl, letzte Aufgabe ⇒ Sternenregen, Stufe öffnet die Expeditionskarte', async ({ page }) => {
+  test('„Mein Tag“: Stern fliegt zur Zahl, letzte Aufgabe ⇒ Kompass aus den Bildern des Tages, Stufe öffnet die Expeditionskarte', async ({
+    page,
+  }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.locator('nav').getByRole('button', { name: 'Mein Tag' }).click();
@@ -135,7 +137,7 @@ test.describe('Wand-Display (Kinder)', () => {
     const rank = day.locator('.kid-rank');
     await expect(rank).toBeFocused();
     expect(await rank.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');
-    // alles offene abhaken: jeder Stern fliegt, die letzte Karte löst den Sternenregen aus (Tippen geht hindurch)
+    // alles offene abhaken: jeder Stern fliegt, die letzte Karte baut den Kompass
     const open = day.locator('.kid-card:not(.done)');
     const n = await open.count();
     expect(n).toBeGreaterThan(0);
@@ -145,9 +147,37 @@ test.describe('Wand-Display (Kinder)', () => {
       if (i < n - 1) await expect(page.locator('.kid-cheer')).toHaveCount(0);
       await page.waitForTimeout(550); // kein Doppel-Tipp
     }
-    await expect(page.locator('.kid-cheer')).toHaveCount(1);
+    const cheer = page.locator('.kid-cheer');
+    await expect(cheer).toHaveCount(1);
+    expect(await cheer.locator('.cheer-pic').allTextContents()).toEqual(await day.locator('.kid-card .pic').allTextContents());
     await expect(day.locator('.sub')).toContainText('Alles geschafft');
-    await expect(page.locator('.kid-cheer')).toHaveCount(0, { timeout: 5000 }); // verschwindet von selbst
+    await expect(cheer).toHaveCount(0, { timeout: 5000 }); // verschwindet von selbst
+    // noch einmal: Antippen beendet die Feier sofort und hakt darunter nichts auf
+    const last = day.locator('.kid-card').last();
+    await last.click();
+    await expect(last).not.toHaveClass(/done/);
+    await page.waitForTimeout(550);
+    await last.click();
+    await expect(cheer).toHaveCount(1);
+    await page.waitForTimeout(550);
+    const box = (await last.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(cheer).toHaveCount(0, { timeout: 1000 });
+    await expect(last).toHaveClass(/done/);
+    // „Bewegung reduzieren“: dasselbe Bild, nur ein- und ausgeblendet
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(550);
+    await last.click();
+    await expect(last).not.toHaveClass(/done/);
+    await page.waitForTimeout(550);
+    await last.click();
+    await expect(cheer.locator('.cheer-pic')).toHaveCount(await day.locator('.kid-card').count());
+    const names = await cheer.evaluate((e) => e.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName));
+    expect(names.filter((n) => !['cheer-in', 'cheer-out'].includes(n))).toEqual([]);
+    await cheer.click();
+    await expect(cheer).toHaveCount(0, { timeout: 1000 });
+    await page.waitForTimeout(550); // kein Doppel-Tipp beim Aufräumen
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     // aufräumen: die eben abgehakten wieder öffnen (folgende Tests brauchen offene Karten)
     for (let i = 0; i < n; i++) {
       await day.locator('.kid-card.done').last().click();

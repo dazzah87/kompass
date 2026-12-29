@@ -1,0 +1,194 @@
+/* Tag am iPad/Rechner: „Jetzt & gleich“ – links was läuft (groß), rechts was heute noch kommt; Karten in der Farbe des Termins */
+.dn {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3xl);
+  padding-top: var(--space-sm);
+}
+.dn-other {
+  grid-template-columns: minmax(0, 720px);
+}
+.dn-col {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-hair) var(--space-hair) var(--space-lg);
+}
+.dn-col > * {
+  flex: none;
+}
+.dn-label {
+  margin: 0 var(--space-hair);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+.dn-label.now {
+  color: var(--accent);
+} /* Rot nur für „Jetzt“ */
+.dn-card,
+.dn-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius-lg);
+  color: var(--evtext);
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase));
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+/* „Gleich“ ruhig wie die Woche (getönt, Farbleiste = Person) – volle Farbe nur für „Jetzt“ */
+.dn-card {
+  padding: var(--space-lg) var(--space-xl);
+  min-height: 44px;
+  background: var(--ev-bg);
+  border: 0;
+  border-left: var(--stripe-l) solid var(--c);
+}
+.dn-card b {
+  color: var(--ev-title);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-snug);
+}
+.dn-meta {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.dn-note {
+  font-weight: var(--fw-semibold);
+}
+.dn-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  font-size: var(--fs-md);
+  opacity: 0.85;
+}
+.dn-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.dn-person .avatar {
+  font-size: var(--fs-sm);
+}
+.dn-now {
+  flex: 1 0 auto !important;
+  min-height: 320px;
+  padding: var(--space-3xl);
+  gap: var(--space-md);
+  border-radius: var(--radius-lg);
+}
+.dn-title {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+}
+.dn-now .dn-who {
+  font-size: var(--fs-lg);
+}
+.dn-place {
+  font-size: var(--fs-lg);
+  opacity: 0.85;
+}
+/* Restzeit in Terminschrift: Rot auf der Personenfarbe käme nur auf 2,2–3,9:1; Rot bleibt am Balken und an „Jetzt“ */
+.dn-left {
+  margin-top: auto;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  color: var(--evtext);
+  font-variant-numeric: tabular-nums;
+}
+.dn-bar {
+  height: 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+.dn-bar i {
+  display: block;
+  height: 100%;
+  width: calc(var(--p) * 100%);
+  background: var(--accent);
+  border-radius: inherit;
+}
+.dn-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.dn-free {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-3xl);
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+}
+.dn-free b {
+  font-size: 34px;
+}
+.dn-free span,
+.dn-empty {
+  color: var(--muted);
+  font-size: var(--fs-md);
+  margin: 0;
+}
+/* Ganztägiges als Leiste über beiden Spalten: farbige Chips wie die Karten, umbrechen statt abschneiden */
+.dn:has(> .ad-strip) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.dn-other:has(> .ad-strip) {
+  grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+}
+.ad-strip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: 0 var(--space-hair);
+}
+.ad-strip .dn-label {
+  margin-right: var(--space-xs);
+}
+.ad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-pill);
+  color: var(--evtext);
+  font-size: var(--fs-md);
+  background: color-mix(in srgb, var(--c) var(--evmix), var(--evbase));
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+.ad-chip:has(.avatar) {
+  padding-left: var(--space-sm);
+}
+.ad-chip .avatar {
+  font-size: var(--fs-sm);
+  flex: none;
+}
+.ad-chip .avatar + .avatar {
+  margin-left: calc(-1 * var(--space-sm));
+  box-shadow: 0 0 0 1.5px var(--app);
+}
+.ad-chip b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

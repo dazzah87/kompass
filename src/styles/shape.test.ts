@@ -1,14 +1,9 @@
 // Formstil „Kreis & Kante“ (theme.css): alles zum Antippen ist Pille oder Kreis – auch Schalter, „↑ früher“ und die Kalender-Wahl im Termin.
-import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SHEETS, sheet } from './sheet.ts';
 /** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
 const flat = (s: string) => s.replace(/\s+/g, ' ');
-
-const dir = new URL('./', import.meta.url);
-const css = readdirSync(dir)
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => flat(readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')))
-  .join('\n');
+const css = SHEETS.map((f) => flat(sheet(f).replace(/\/\*[\s\S]*?\*\//g, ''))).join('\n');
 /** Rundung der ersten Regel, deren Auswahl genau so lautet */
 const radius = (selector: string) => {
   const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) => (m[1] ?? '').trim() === selector);

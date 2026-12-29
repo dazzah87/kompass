@@ -1,12 +1,10 @@
 // Abstände, Rundungen, Schrift: neue Regeln nutzen die Stufen aus theme.css (docs/GUIDELINES.md).
 // Erlaubt bleiben 0/1px (Haarlinie) und große Anzeigen ab 30px (Uhr, Emojis, Zahlen), alles andere über var(--…).
-import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-const dir = new URL('./', import.meta.url);
-const files = readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'theme.css');
+import { SHEETS, sheet } from './sheet.ts';
+const files = SHEETS.filter((f) => f !== 'theme.css');
 const decls = files.flatMap((f) => {
-  const css = readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = sheet(f).replace(/\/\*[\s\S]*?\*\//g, '');
   return [...css.matchAll(/(?:^|[;{\s])([a-z-]+)\s*:\s*([^;{}]+)/g)].map((m) => ({ f, prop: m[1] ?? '', value: (m[2] ?? '').trim() }));
 });
 /** Zahlen in px, ohne die Rückfallwerte in var(--x, 12px) */
@@ -20,12 +18,10 @@ describe('Design-Skala', () => {
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
   });
   it('nur die Stufen aus theme.css (4-px-Raster, drei Rundungen)', () => {
-    const theme = readFileSync(new URL('theme.css', dir), 'utf8');
+    const theme = sheet('theme.css');
     const defined = new Set([...theme.matchAll(/(--(?:space|radius)-[a-z0-9]+)\s*:/g)].map((m) => m[1]));
     const used = new Set(
-      files
-        .concat('theme.css')
-        .flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/var\((--(?:space|radius)-[a-z0-9]+)\)/g)].map((m) => m[1])),
+      files.concat('theme.css').flatMap((f) => [...sheet(f).matchAll(/var\((--(?:space|radius)-[a-z0-9]+)\)/g)].map((m) => m[1])),
     );
     expect([...used].filter((v) => !defined.has(v))).toEqual([]);
     expect([...defined].sort()).toEqual([
@@ -44,16 +40,14 @@ describe('Design-Skala', () => {
     ]);
   });
   it('Schrift in sechs Größen (12, 14, 16, 18, 22, 32 px)', () => {
-    const theme = readFileSync(new URL('theme.css', dir), 'utf8');
+    const theme = sheet('theme.css');
     const defined = [...theme.matchAll(/(--fs-[a-z0-9]+)\s*:\s*(\d+)px/g)].map((m) => `${m[1]}:${m[2]}`);
     expect(defined).toEqual(['--fs-xs:12', '--fs-sm:14', '--fs-md:16', '--fs-lg:18', '--fs-xl:22', '--fs-2xl:32']);
     const names = new Set(defined.map((d) => d.split(':')[0]));
-    const used = files
-      .concat('theme.css')
-      .flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/var\((--fs-[a-z0-9]+)\)/g)].map((m) => m[1]));
+    const used = files.concat('theme.css').flatMap((f) => [...sheet(f).matchAll(/var\((--fs-[a-z0-9]+)\)/g)].map((m) => m[1]));
     expect(used.filter((v) => !names.has(v))).toEqual([]);
     // 12 px nie in „Mein Tag“ (Kinder lesen aus der Ferne)
-    expect(readFileSync(new URL('kidday.css', dir), 'utf8')).not.toMatch(/var\(--fs-xs\)/);
+    expect(sheet('kidday.css')).not.toMatch(/var\(--fs-xs\)/);
   });
   it('Personen-Streifen nur über --stripe (4 px) und --stripe-l (6 px)', () => {
     // Ausnahme: das Dreieck der Jetzt-Linie ist ein Rand-Trick, kein Streifen
@@ -102,6 +96,6 @@ describe('Design-Skala', () => {
     expect(off.map((d) => `${d.f}: ${d.value}`)).toEqual([]);
   });
   it('Farbe der Schulferien kommt aus --school', () => {
-    expect(readFileSync(new URL('vacation.css', dir), 'utf8')).not.toMatch(/#3a8fb7/i);
+    expect(sheet('vacation.css')).not.toMatch(/#3a8fb7/i);
   });
 });

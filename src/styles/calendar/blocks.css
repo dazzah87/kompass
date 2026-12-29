@@ -1,0 +1,249 @@
+/* Uhrzeit fett: bei kurzen Terminen einzeilig vor dem Titel, sonst einheitlich „von – bis“ in eigener Zeile darueber; Titel eine Stufe kleiner, damit er meist ganz passt */
+.blk:not(.short) {
+  padding: var(--space-xs) var(--space-sm);
+}
+/* word-break: break-word zusätzlich für Safari 16: dort greift overflow-wrap bei überlangen Wörtern im Termin nicht verlässlich */
+.blk .tx {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.blk .tx .bt {
+  display: inline;
+  font-size: var(--fs-sm);
+  line-height: inherit;
+}
+.blk .tx .bm {
+  display: inline;
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--evtext);
+  word-break: normal; /* Ziffern nie mitten in „15:00“ trennen */
+  overflow-wrap: normal;
+}
+.blk.tall .tx .bm {
+  display: block;
+  margin: 0 0 1px;
+}
+/* nur so viele Titelzeilen, wie ganz passen (--lines aus TimeBlock), dann „…“ – -webkit-line-clamp kann auch Safari 16 */
+.blk.tall .tx .bt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  overflow: hidden;
+}
+/* enger gesetzt (1 Std. bei „Kompakt“): Uhrzeit und eine Titelzeile passen in 36 px */
+.blk.snug {
+  padding-top: var(--space-hair);
+  padding-bottom: var(--space-hair);
+}
+.blk.snug .tx .bm {
+  line-height: 1;
+  margin: 0;
+}
+.blk.snug .tx .bt {
+  line-height: var(--lh-tight);
+}
+/* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn */
+@container (max-width: 80px) {
+  .blk.snug .bm-end {
+    display: none;
+  }
+}
+.blk .bm-end {
+  white-space: nowrap;
+}
+.blk:not(.tall) .tx .badges {
+  margin-left: var(--space-xs);
+}
+.blk.short {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-top: var(--space-hair);
+  padding-bottom: var(--space-hair);
+}
+.blk.short .bt {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.blk.short .bm {
+  order: -1;
+  flex-wrap: nowrap;
+  margin: 0;
+  flex: none;
+}
+/* Sehr schmale Spalten (mehrere Termine gleichzeitig): nur der Titel, keine halben Uhrzeiten */
+.blk {
+  container-type: inline-size;
+}
+/* … kleiner und mit weniger Rand, damit kurze Wörter („Brunch“) nicht mitten im Wort umbrechen */
+@container (max-width: 60px) {
+  .blk .bm,
+  .blk .tx .bm {
+    display: none;
+  }
+  .blk .bt,
+  .blk .tx .bt {
+    font-size: var(--fs-xs);
+    margin-inline: calc(-1 * var(--space-xs));
+  }
+}
+.badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  display: grid;
+  place-items: center;
+  background: var(--cs);
+  color: #fff;
+  opacity: 0.85;
+}
+.blk.past,
+.ag-item.past {
+  opacity: 0.45;
+}
+/* Woche ruhiger: Termine nur getönt (Farbleiste links = Person); der laufende voll in Farbe und leicht angehoben, heute leicht rot */
+.blk.running,
+.ag-item.running {
+  --evtext: var(--evrun);
+  --evtitle: 0%;
+  background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase));
+  border-left-color: var(--cr);
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.16),
+    0 0 0 2px var(--app);
+}
+/* „für alle“ (Hellgrau): im Dunkeln weniger Farbe, sonst leuchtet der Block (Anteil: theme.css --evrunfam) */
+.blk.running.fam,
+.ag-item.running.fam {
+  background: color-mix(in srgb, var(--c) var(--evrunfam, var(--evrunmix)), var(--evbase));
+}
+.blk.running {
+  z-index: 4;
+  transform: scale(1.02);
+}
+.blk.running.clash,
+.ag-item.running.clash {
+  box-shadow:
+    inset 0 0 0 2px var(--clash),
+    0 6px 16px rgb(0 0 0 / 0.16),
+    0 0 0 2px var(--app);
+}
+.tcol.today {
+  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.ag-day.today {
+  --today: color-mix(in srgb, var(--accent) 5%, var(--app));
+  background: var(--today);
+  margin: 0 calc(-1 * var(--space-sm));
+  padding: 0 var(--space-sm) var(--space-xs);
+  border-radius: var(--radius-lg);
+}
+.ag-day.today .ag-head {
+  background: var(--today);
+}
+/* eingerueckt ueber einem laufenden Termin: schmaler Rand in Hintergrundfarbe trennt die beiden */
+.blk.over {
+  box-shadow:
+    0 0 0 2px var(--app),
+    0 2px 6px rgb(0 0 0 / 0.12);
+  z-index: 4; /* auch über einem laufenden (angehobenen) Termin – sonst wären ihre Titel links abgeschnitten */
+}
+/* vergangene Termine nicht durchscheinend, sonst schimmert der Text darunter durch */
+.blk.past.over {
+  opacity: 1;
+  filter: saturate(0.4) brightness(1.04);
+  color: color-mix(in srgb, var(--evtext) 50%, transparent);
+}
+/* … auch die (sonst fette, volle) Uhrzeit und Symbole grau wie der Titel */
+.blk.past.over .bm,
+.blk.past.over .tx .bm,
+.blk.past.over .bt {
+  color: inherit;
+}
+.badges {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  gap: var(--space-hair);
+}
+.badges .badge {
+  position: static;
+}
+.adbar .badges {
+  position: static;
+}
+/* Wer ist dabei: Fotos/Emojis leicht ueberlappend, mit Rand in Hintergrundfarbe */
+.badges .avatar {
+  border: 1.5px solid var(--app);
+  font-size: calc(var(--s) * 0.62);
+  overflow: hidden;
+}
+.badges .avatar + .avatar {
+  margin-left: calc(-1 * var(--space-xs));
+}
+.badges .badge.more {
+  min-width: 0;
+  height: auto;
+  padding: 0 var(--space-hair);
+  background: none;
+  color: var(--evtext);
+  opacity: 0.85;
+}
+.badges.inline {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1; /* sonst macht „+1“ hinter den Gesichtern die Zeile doppelt so hoch */
+  vertical-align: middle;
+}
+.mchip .mwhen {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.mchip .badges .avatar + .avatar {
+  margin-left: calc(-1 * var(--space-sm));
+} /* im Monat enger: Titel braucht den Platz */
+.rep {
+  margin-left: var(--space-xs);
+  vertical-align: -1px;
+  opacity: 0.7;
+}
+.nowline {
+  position: absolute;
+  left: -5px;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--app);
+} /* über dem laufenden Termin (z 4), heller Rand hebt sie auf farbigen Terminen ab */
+.nowline::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -6px;
+  border: 7px solid transparent;
+  border-left: 10px solid var(--accent);
+  border-right: 0;
+}

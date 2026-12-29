@@ -1,15 +1,13 @@
 // iPhone: Kalender-Steuerung in einer Zeile. Der Zeitraum ist selbst der Knopf für die Ansicht (Tag, Woche, 2 Wochen,
 // Monat); im Kalender („eine Zeile“) steht dort auch „Heute“, und die Personen stehen mit in der Zeile (PeopleButton.tsx).
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
-import { VIEW_LABEL, compactLabel, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
+import { compactLabel, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { schoolToday } from '../../lib/schoolWeek';
 import { Popover } from '../overlays';
 import { PeopleButton } from './PeopleButton';
-
-const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
+import { ViewItems } from './ViewItems';
 
 export function CompactControls({ oneRow }: { oneRow: boolean }) {
   const { cal, setCal } = useApp();
@@ -61,20 +59,7 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
                 Heute
               </button>
             )}
-            {!cal.school &&
-              VIEWS.map((m) => (
-                <button
-                  key={m}
-                  aria-pressed={cal.mode === m}
-                  className={`menu-item${cal.mode === m ? ' on' : ''}`}
-                  onClick={() => {
-                    setCal({ mode: m });
-                    menu.close();
-                  }}
-                >
-                  {VIEW_LABEL[m]}
-                </button>
-              ))}
+            {!cal.school && <ViewItems onDone={menu.close} />}
           </div>
         </Popover>
       )}

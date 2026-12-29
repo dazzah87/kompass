@@ -7,7 +7,8 @@ import type { CalendarEvent } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { FieldGroup, MultiMemberPicker } from '../ui';
-import { Seg, errMsg } from '../settings/common';
+import { Seg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 
 /** Nur für Termine mit Quelle (Link oder Konto) – nicht für Feiertage, Geburtstage, Beispieldaten */
 export const choosable = (e: CalendarEvent) => e.origin === 'feed' || e.origin === 'remote';

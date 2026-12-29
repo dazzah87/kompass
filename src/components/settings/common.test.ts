@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../api';
-import { errMsg, ROLE_LABEL } from './common';
+import { ROLE_LABEL } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 
 describe('errMsg', () => {
   it('sagt, was passiert ist und was zu tun ist – ohne Fachwörter', () => {

@@ -9,7 +9,8 @@ import { currentEnv, disablePush, enablePush, pushSupport, syncDevice } from '..
 import { leadLabel, REMINDER_LEADS } from '../../../shared/reminders';
 import type { ReminderPrefs } from '../../../shared/types';
 import { Switch } from '../ui';
-import { Card, Seg, SetRow, errMsg } from './common';
+import { Card, Seg, SetRow } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { useUndo } from '../../useUndo';
 
 const HINTS = {

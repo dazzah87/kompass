@@ -59,7 +59,7 @@ expect(r.status).toBe(201);
 ## Oberflächen-Tests (Playwright)
 
 Die Oberflächen-Tests prüfen im echten Browser, was Unit-Tests nicht sehen – je Bereich eine Datei:
-`e2e/<bereich>.spec.ts` – z. B. Kalender, Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` („Lokales“), `e2e/offline.spec.ts` (letzter Stand bei Ausfall, Abmelden löscht ihn vom Gerät), `e2e/live.spec.ts` (Änderung am Handy erscheint ohne Neuladen am Wand-iPad), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster), `e2e/barrierefrei-bereiche.spec.ts` (jeder Knopf mit Namen und Tippflächen in allen Bereichen samt Schule, Vorfreude, Lokales, „Mein Tag“; jedes Fenster modal, Escape, Fokus zurück; Prüfhilfen `e2e/a11y.ts`), `e2e/kontrast.spec.ts` (jede Schrift ≥ 4,5:1 in hell und dunkel); freiwilliger Bildvergleich in `e2e/visual.spec.ts` (siehe unten).
+`e2e/<bereich>.spec.ts` – z. B. Kalender (dazu `e2e/kalender-woche.spec.ts` und `e2e/kalender-termine.spec.ts`), Aufgaben, Einstellungen, Stundenplan, App, `e2e/wand.spec.ts` (Wand-iPad: abhaken ja, löschen und ziehen nein, „Mein Tag“), Urlaub, `e2e/nummern.spec.ts` („Lokales“), `e2e/offline.spec.ts` (letzter Stand bei Ausfall, Abmelden löscht ihn vom Gerät), `e2e/live.spec.ts` (Änderung am Handy erscheint ohne Neuladen am Wand-iPad), `e2e/barrierefrei.spec.ts` (Tippflächen ≥ 44 px, Beschriftungen, Fokus, Fenster), `e2e/barrierefrei-bereiche.spec.ts` (jeder Knopf mit Namen und Tippflächen in allen Bereichen samt Schule, Vorfreude, Lokales, „Mein Tag“; jedes Fenster modal, Escape, Fokus zurück; Prüfhilfen `e2e/a11y.ts`), `e2e/kontrast.spec.ts` (jede Schrift ≥ 4,5:1 in hell und dunkel); freiwilliger Bildvergleich in `e2e/visual.spec.ts` (siehe unten).
 `e2e/setup.ts` startet dafür einen eigenen Server mit leerer Datenbank (Port 8790), legt Testdaten an und merkt sich diesen Stand. Der Verwalter ist dort „Nutzer 2“ (wie `setupAdmin()` in `server/test-utils.ts`), „Nutzer 1“ und „Nutzer 3“ zählen als Kinder.
 **Jede Datei beginnt mit genau diesem Stand** (`freshData()` aus `e2e/helpers.ts`) – Reste anderer Dateien stören nicht mehr.
 Das Zurücksetzen (`POST /api/test/reset`), Merken des Ausgangsstands (`/api/test/snapshot`) und Vorgeben von Schulferien (`POST /api/test/holidays`, weil OpenHolidays im Test nicht erreichbar ist) gibt es nur im Testbetrieb (`KOMPASS_E2E=1`, setzt `setup.ts`) und nur für Admins.
@@ -109,6 +109,10 @@ sind Abläufe, die am Wand-iPad und iPhone zählen (Kopfzeile, Kalender, Aufgabe
 höchstens so viele, dass ein Safari-Teil nicht länger braucht als ein Chrome-Teil. Tests, die auf Daten eines früheren Tests derselben Datei aufbauen, nicht markieren (der Safari-Lauf überspringt die unmarkierten). Ohne Service Worker (WebKit leitet dessen Abrufe nicht über `page.route` um). Playwrights WebKit ist neuer als Safari 16:
 fehlende Funktionen des alten iPads prüft `e2e/altes-safari.spec.ts` (nimmt sie im Browser weg). Lokal braucht der Lauf
 `npx playwright install webkit`.
+
+**Python-Teile** (Mithören, Vorlesestimme): `.github/workflows/python.yml` prüft bei Änderungen dort und jeden Montag die beiden
+Paketlisten auf bekannte Sicherheitslücken und lässt `scripts/listen_test.py` laufen (nachgemachter Sender, echte Pakete, ohne
+Sprachmodell). Keine Pflichtprüfung. Ob ein echter Sender und die Erkennung selbst gehen, zeigt nur der Server.
 
 **Maus und Trackpad** (`e2e/maus.spec.ts`, `expectWheelScrolls` in `e2e/helpers.ts`): Das Mausrad über einem Kindelement
 (Termin, Cover, Schalter) muss die Fläche darüber scrollen.

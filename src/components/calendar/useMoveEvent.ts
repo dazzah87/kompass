@@ -6,7 +6,7 @@ import { eventWriter } from '../../lib/eventWriter';
 import { patchCachedEvent } from '../../lib/eventCache';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
-import { errMsg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 import { useUndo } from '../../useUndo';
 
 const writer = eventWriter(api);

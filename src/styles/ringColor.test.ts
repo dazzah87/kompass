@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
 /** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 import { PASTELS } from '../../shared/palette';
+import { sheet } from './sheet.ts';
 
-const css = (f: string) => flat(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
+const css = (f: string) => flat(sheet(f));
 const theme = css('theme.css');
 
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

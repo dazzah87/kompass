@@ -1,0 +1,210 @@
+/* ===== „Mein Tag“ (Kinder) =========================================== */
+/* „Mein Tag“ (Kinder): ganzer Bildschirm, grosse Bildkarten, Farbe des Kindes */
+.kidday {
+  position: fixed;
+  inset: 0;
+  background: var(--app);
+  box-shadow: inset 0 6px 0 var(--c); /* ruhige Fläche, Farbe nur am Rand und am Kopf */
+  display: flex;
+  flex-direction: column;
+  padding: max(var(--space-lg), env(safe-area-inset-top)) var(--space-xl) var(--space-xl);
+  overflow-y: auto;
+}
+/* Formstil fürs Kind: weiche Ecken (die übrige App ist sachlicher, theme.css „Kreis & Kante“) */
+.kidday {
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+.kid-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+.kid-face {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 60%, var(--app));
+}
+.kid-face .photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kid-head h2 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+.kid-stars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+.kid-stars small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  margin-top: var(--space-xs);
+}
+.kidday h3 {
+  margin: var(--space-sm) var(--space-xs) var(--space-sm);
+  font-size: var(--fs-lg);
+  color: var(--muted);
+}
+.kid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr));
+  gap: var(--space-md);
+}
+.kid-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 140px;
+  padding: var(--space-md) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--app);
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 3px var(--cr);
+  text-align: center;
+}
+/* Offen = kräftig (3-px-Ring, Schatten); erledigt = ruhig (dünnerer Ring, getönte Fläche, leiser Text, Haken) – nicht umgekehrt */
+.kid-card .pic {
+  font-size: 52px;
+  line-height: 1;
+}
+.kid-card .label {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.kid-card .when {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+/* Schild „für alle“: Text statt nur 16-px-Symbol */
+.kid-card .for-all {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-hair) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.kid-week {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-hair);
+  font-size: var(--fs-lg);
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+.kid-week small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.kid-week b {
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
+}
+/* noch kein Stern diese Woche: blasser Stern statt verlorenem ☆ (auch ohne Lesen verständlich) */
+.kid-week-none {
+  font-style: normal;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+/* Großes Wand-iPad (13"): Karten für Kinderhände größer, aber mind. sechs (zwei Reihen) passen ganz auf den Schirm */
+@media (min-width: 1000px) {
+  .kid-cards {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-lg);
+  }
+  .kid-card {
+    min-height: 140px;
+  }
+  .kid-card .pic {
+    font-size: 56px;
+  }
+  .kid-card .label {
+    font-size: var(--fs-lg);
+  }
+}
+.kid-card.done {
+  background: color-mix(in srgb, var(--cr) 14%, var(--app));
+  box-shadow: inset 0 0 0 2px var(--cr); /* Rand bleibt: Felder sonst nicht abgegrenzt */
+}
+.kid-card.done .label {
+  color: var(--muted);
+}
+.kid-card.done .pic {
+  filter: grayscale(0.6);
+  opacity: 0.55;
+}
+/* Haken dunkel (--on-person) auf Kreis in Personenfarbe: ≥ 3,9:1 bei allen zehn Farben (weiß wären es nur 2,1–3,2:1) */
+.kid-card.done::after {
+  content: '✓';
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  background: var(--cr);
+  color: var(--on-person);
+}
+/* Abhaken: Stern fliegt von der Karte zur Zahl oben (src/lib/starFlight.ts), die Zahl hüpft beim Hochzählen */
+.kid-fly {
+  position: fixed;
+  z-index: var(--z-party);
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Punkt in der Kartenmitte, Stern darum zentriert */
+  font-size: 44px;
+  line-height: 1;
+  pointer-events: none;
+}
+.kid-n {
+  display: inline-block;
+}
+.kid-n.bump {
+  animation: kid-bump 0.5s ease-out 0.6s;
+}
+@keyframes kid-bump {
+  40% {
+    transform: scale(1.35);
+  }
+}

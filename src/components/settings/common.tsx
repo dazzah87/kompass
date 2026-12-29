@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { Role } from '../../../shared/types';
 import { hourOptions } from '../../lib/hours';
 
-export { errMsg } from '../../lib/mutationErrors';
 export const ROLE_LABEL: Record<Role, string> = { admin: 'Verwalter', member: 'Elternteil', display: 'Wand-iPad' };
 
 export function Card({ title, children, hint, id }: { title: string; children: ReactNode; hint?: ReactNode; id?: string }) {

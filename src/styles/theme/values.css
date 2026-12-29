@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Design „Kompass“: Seekarte statt Bilderbuch.
+   Petrol-Leiste, kuehles Kartenpapier, Rot nur fuer Nadel/Jetzt, Messing als Zier.
+   Personenfarben (Pastell) bleiben die einzigen bunten Flaechen.
+   Rolle „gewählt/aktiv“ (Knöpfe, gewählte Ansicht, Schalter): --primary/--on-primary – hell Petrol, dunkel Messing.
+   ========================================================================== */
+/* Schrift „Nunito“ (SIL Open Font License, src/styles/fonts/OFL-Nunito.txt): freundlich und rund, gut lesbar fuer Kinder.
+   Liegt der App bei (kein Abruf aus dem Internet) und wird vom Service Worker fuer den Offline-Betrieb gemerkt. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../fonts/nunito-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../fonts/nunito-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  --evening-a: 0.15; /* Abend-Schleier (layout.css .evening-dim): Haupt- und Grautext bleiben ≥ 4,5:1 (theme.test.ts) */
+  --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --side-w: 82px;
+  --hour: 58px;
+  --gut: 40px;
+  /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
+  /* Abstand: 4-px-Raster; --space-hair nur für enge Chips und Plaketten */
+  --space-hair: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  /* weiche Kante, solange in einer Scrollfläche noch Inhalt folgt (scroll-hint.css) */
+  --scroll-fade: 72px;
+  /* Formstil „Kreis & Kante“: Inhalt eckig (sm Chips, md Karten/Termine/Felder, lg Spalten/Menüs/Fenster),
+     alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
+     „Mein Tag“ der Kinder bleibt weich (kidday.css setzt die Stufen dort größer). */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 999px;
+  /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
+  --stripe: 4px;
+  --stripe-l: 6px;
+  /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur an den Stellen in fontXs.test.ts – nie in „Mein Tag“ oder für Kinder */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 32px;
+  /* Zeilenhöhe: eng (Überschriften, große Titel), knapp (Titel in Kärtchen und Listen), Fließtext (Hinweise, Notizen). 1 für Symbole, Zahlen und einzeilige Plaketten */
+  --lh-tight: 1.15;
+  --lh-snug: 1.2;
+  --lh-body: 1.45;
+  /* Buchstabenabstand: eng (große Überschriften, Uhr), weit (Ziffern, Kürzel), Großbuchstaben (Abschnittsnamen) */
+  --ls-tight: -0.015em;
+  --ls-wide: 0.04em;
+  --ls-caps: 0.08em;
+  /* Schriftstärke */
+  --fw-light: 300;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --fw-black: 900;
+  /* Ebenen innerhalb der Seite bzw. eines Fensters (Fenster und „Mein Tag“ liegen als <dialog> ohnehin ganz oben) */
+  /* Bewegung der Bedienung: kurz (Schalter, Menüs), normal (Fenster, Wischen, Blättern), langsam (Balken). Feiern in „Mein Tag“ und Ruhemodus haben eigene Zeiten */
+  --dur-fast: 0.15s;
+  --dur: 0.2s;
+  --dur-slow: 0.4s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* weich auslaufend, am Wand-iPad ausgewählt */
+  --z-fab: 30;
+  --z-popover: 40;
+  --z-party: 80;
+  --z-top: 90;
+  --family: #d9e1de;
+  --school: #3a8fb7; /* Schulferien im Urlaubsplaner */
+  --fab-room: 88px; /* Platz unter dem runden Neu-Knopf (iPhone) */
+  --brass: #d4a64a;
+  --clash: var(--brass); /* Überschneidung; im Hellen dunkler (≥ 3:1 auf dem Blatt) */
+  /* Logo-Farben gelten in jedem Thema gleich (nie in [data-theme] ueberschreiben) */
+  --needle: #d2483b;
+  --needle-s: #eef3f1;
+  /* Feste Werte, in jedem Design gleich: Petrol der Marke, Schrift auf Messing, Schleier hinter Fenstern, Uhr im Ruhemodus (schwarzer Grund) */
+  --petrol: #17414a;
+  --on-brass: #1d1606;
+  --scrim: rgb(12 23 26 / 0.45);
+  --quiet-text: #b89a5c;
+}
+/* „Bewegung reduzieren“: alles, was über --dur-* läuft, springt sofort (Schalter, Haken, Wischen inklusive) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01s;
+    --dur: 0.01s;
+    --dur-slow: 0.01s;
+  }
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --clash: #946512;
+  --page: #e8edea;
+  --side: #17414a;
+  --app: #fbfcfb;
+  --soft: #f0f4f2;
+  --soft-2: #e4ebe8;
+  --line: #edf1ef;
+  --line-2: #dce4e1;
+  --text: #1c2b2f;
+  --muted: #58696d;
+  --edge: #c2ccc8; /* Kante der Inhalte (Aufgaben-Karten) statt Schatten: ≥ 1,4:1 auf Karte und Spalte (theme.test.ts) */
+  --accent: #bf3f33;
+  --on-accent: #fff;
+  --primary: #17414a;
+  --on-primary: #ffffff;
+  --side-text: #9dbbbe;
+  --side-active: #ffffff;
+  --evmix: 100%;
+  --evtext: #1c2b2f;
+  --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
+  --evtint: 30%;
+  --evrun: #1c2b2f;
+  --evrunmix: 100%;
+  --evbase: #fbfcfb; /* Personenfarben werden aufs Blatt gemischt */ /* Woche: Termine getönt, der laufende voll in Farbe (Schrift --evrun) */
+  --shadow: 0 12px 32px rgba(23, 65, 74, 0.12);
+  --shadow-sm: 0 2px 8px rgba(23, 65, 74, 0.08);
+  --info: #1f5fbf;
+  --danger: #c63d31;
+  --ok: #287a4f;
+  --on-danger: #fff;
+  --on-ok: #fff;
+  --on-person: #20363b; /* Kürzel im Personenkreis */
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0c171a;
+  --side: #17414a; /* Petrol wie im hellen Thema: Leiste hebt sich klar vom Kartenblatt ab */
+  --app: #13232a;
+  --soft: #1a2d33;
+  --soft-2: #213840;
+  --line: rgba(255, 255, 255, 0.05);
+  --line-2: rgba(255, 255, 255, 0.09);
+  --text: #e6eeec;
+  --muted: #8ba1a4;
+  --edge: #33494f;
+  --accent: #ff6b5e;
+  --on-accent: #1d1606;
+  --primary: #e3b25a;
+  --on-primary: var(--on-brass);
+  --side-text: #9dbbbe;
+  --side-active: #ffffff;
+  --evmix: 36%;
+  --evtext: #f1f6f4;
+  --evmeta: 100%;
+  --evtint: 12%;
+  --evtitle: 100%; /* nachts: leise Tönung, Titel in der Personenfarbe (Gelb und Orange würden als Fläche oliv/braun) */
+  --evrun: #13232a;
+  --evrunmix: 85%; /* laufender Termin im Dunkeln etwas gedämpft, blendet sonst */
+  --evrunfam: 60%; /* „für alle“ noch weniger */
+  --evbase: #1b1d21; /* neutrales Dunkel statt Petrol: Personenfarben bleiben klar statt trüb */
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --info: #7ab0ff;
+  --danger: #ff7a6e;
+  --ok: #5fd39a;
+  --on-danger: #1d1606;
+  --on-ok: #0c171a;
+  --evening-a: 0; /* kein Schleier: das dunkle Design ist schon gedämpft, jeder Schleier drückte Grautext unter 4,5:1 */
+  --on-person: #000000; /* Kreis ist im Dunkeln mit dem Blatt gemischt: #20363b käme nur auf 3,1:1 */
+}

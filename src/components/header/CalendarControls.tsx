@@ -1,13 +1,11 @@
 import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useMedia, usePopoverAnchor } from '../../hooks';
 import { VIEW_LABEL, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { periodGhost } from '../../lib/periodGhost';
 import { Popover } from '../overlays';
+import { VIEWS, ViewItems } from './ViewItems';
 import { schoolToday } from '../../lib/schoolWeek';
-
-const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 
 /** Zweite Zeile der Kopfzeile: Heute, Ansicht (Umschalter; am iPhone Menü) und ‹ Zeitraum ›. */
 export function CalendarControls() {
@@ -69,19 +67,7 @@ export function CalendarControls() {
       {menu.anchor && (
         <Popover anchor={menu.anchor} onClose={menu.close}>
           <div role="group" aria-label="Ansicht wählen">
-            {VIEWS.map((m) => (
-              <button
-                key={m}
-                aria-pressed={cal.mode === m}
-                className={`menu-item${cal.mode === m ? ' on' : ''}`}
-                onClick={() => {
-                  setCal({ mode: m });
-                  menu.close();
-                }}
-              >
-                {VIEW_LABEL[m]}
-              </button>
-            ))}
+            <ViewItems onDone={menu.close} />
           </div>
         </Popover>
       )}

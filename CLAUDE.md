@@ -24,7 +24,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Fotos, Karte im Termin | `shared/{image,geo}.ts`, `server/{geo.ts,routes/photos.ts}`, `src/lib/photo.ts` |
 | Login, PIN, Bremse | `server/{auth,passwords,kdf,credentials,throttle,clientIp,elevation}.ts`, Eltern-PIN `server/parentPin.ts`, `shared/pin.ts`, `src/lib/pinGate.ts`, Wächter in `server/routes/util.ts` |
 | API | `server/routes/<bereich>.ts` (verkettet), Sammlung `server/routes/index.ts` (`ApiType`), Prüfung `server/validate.ts` (+ `server/events.ts`); Client `src/api.ts`, `src/apiFamily.ts`, Abfrage-Schlüssel + Live-Sync `src/lib/queryKeys.ts` (Anschluss: Fehler, Zeitlimit, PIN `src/apiClient.ts`) |
-| Startseite | `src/components/start/*` (iPad-Tafel `BoardView.tsx`), `src/lib/{start,board}.ts` (Zeilenzahl nach Fensterhöhe), `src/styles/{start,start-board,start-board-days}.css` |
+| Startseite | `src/components/start/*` (iPad-Tafel `BoardView.tsx`), `src/lib/{start,board}.ts` (Zeilenzahl nach Fensterhöhe), `src/styles/{start,start-board,start-board-days}.css` (+ `src/styles/start/`) |
 | Kalender-UI | `src/components/calendar/*`, `src/lib/{date,layout,nowNext,drag,crowd,calMotion}.ts`, `shared/conflicts.ts` |
 | Termin-Formular | `src/lib/eventForm.ts` + `src/components/event/*` |
 | Aufgaben, „Mein Tag“, Sterne | `src/components/todos/*`, `shared/{todos,kidday,routines,ranks,choreTemplates,countdown,rewards}.ts`, Sterne-Konto `server/stars.ts` (einziger Schreiber der Sterne-Felder) + `server/routes/stars.ts`, Pflege `server/todoMaintenance.ts` |
@@ -44,7 +44,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Grundbausteine | `src/components/ui.tsx` (Modal, Field, …), `src/components/overlays.tsx` (Popover, Toast, Warnhinweis); Adresse/Ansicht `src/hooks/route.ts`, Design anwenden `src/hooks/theme.ts` (+ `public/theme-boot.js` vor dem Laden); Weiterscroll-Hinweis `src/lib/scrollHint.ts` + `src/lib/scrollHintWatch.ts` (Liste der Scrollflächen) |
 | Einstellungen, Kopfzeile, Leiste | Namen der Bereiche nur in `src/lib/areas.ts`; `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
-| Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css`, Bewegung und Drücken in `src/styles/motion.css`, Hilfsklassen `u-*` statt Inline-Styles in `src/styles/utils.css` |
+| Styles | `src/styles/<bereich>.css`, große Bereiche als Liste von Teilen in `src/styles/<bereich>/` (Reihenfolge zählt); ein Klassenname gehört zu einem Bereich (`src/styles/names.test.ts`); Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme/values.css`, Tippflächen/Fokus in `src/styles/touch.css`, Bewegung und Drücken in `src/styles/motion.css`, Hilfsklassen `u-*` statt Inline-Styles in `src/styles/utils.css` |
 | Dienst (macOS/Linux) | `scripts/service.sh` → `scripts/{install-macos-service,install-linux-service}.sh`, `docs/SETUP-Linux.md`; nächtliches Update `scripts/auto-update.sh`, `{shared,server}/autoUpdate.ts` |
 | Sicherung, Wiederherstellen | `server/{backup,offsite,offsiteCrypto,bundle,restore,restore-cli,cliGuard,secretBox}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
 | Name, Version | `shared/app.ts` + `package.json`, `server/git.ts` |

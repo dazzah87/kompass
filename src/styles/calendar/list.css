@@ -1,0 +1,228 @@
+/* ===== Liste (Agenda), Rueckgaengig, Schnellwahl ==================== */
+.cal-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Nur senkrecht scrollbar: Platz für den heute-Hintergrund (ragt --space-sm seitlich heraus) liegt in der Liste selbst –
+   sonst war sie ein paar Pixel breiter als sichtbar und ließ sich seitlich verschieben */
+.agenda {
+  flex: 1;
+  min-height: 0;
+  --bleed: var(--space-sm);
+  width: calc(100% + 2 * var(--bleed));
+  max-width: calc(820px + 2 * var(--bleed));
+  margin: 0 calc(-1 * var(--bleed));
+  align-self: center;
+  padding: 0 var(--bleed) var(--fab-room);
+  overflow-x: hidden;
+}
+.ag-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xs) var(--space-sm);
+  font-size: var(--fs-lg);
+  position: sticky;
+  top: 0;
+  background: var(--app);
+  z-index: 1;
+}
+/* Weiche Kante beim Weiterscrollen erst unter der klebenden Tagesüberschrift (Höhe: Innenabstand + 40-px-Plus), sonst ist „Heute …“ kaum lesbar */
+.agenda.sh-area {
+  --sh-o: calc(var(--space-lg) + var(--space-sm) + 40px);
+}
+.ag-head span {
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.ag-head.today b {
+  color: var(--accent);
+}
+.ag-head .add {
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: var(--radius-pill);
+}
+.ag-empty {
+  margin: 0 var(--space-xs) var(--space-sm);
+}
+.ag-item {
+  display: flex;
+  gap: var(--space-lg);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-md) var(--space-md);
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--ev-bg);
+  border: 0;
+  border-left: var(--stripe-l) solid var(--c);
+  color: var(--evtext);
+}
+.ag-time {
+  width: 70px;
+  flex: none;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-md);
+}
+.ag-time small {
+  font-weight: var(--fw-medium);
+  opacity: 0.85;
+} /* gedimmte Terminschrift: ≥ 4,5:1 auf jeder Personenfarbe (theme.test.ts) */
+.ag-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-hair);
+  min-width: 0;
+}
+.ag-body b {
+  color: var(--ev-title);
+  font-size: var(--fs-md);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-top); /* liegt im obersten offenen Fenster (overlay in ui.tsx), dort über allem – sonst wäre „Rückgängig“ unsichtbar */
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-xl);
+  border-radius: var(--radius-md);
+  background: var(--text);
+  color: var(--app); /* umgekehrt zum Blatt: hebt sich in jedem Design ab, auch nachts */
+  box-shadow: var(--shadow);
+  font-weight: var(--fw-semibold);
+  width: max-content; /* sonst nur halbe Breite (left: 50 %) und am iPhone viele Zeilen */
+  max-width: calc(100vw - 32px);
+  animation: rise var(--dur) var(--ease);
+}
+.toast .btn {
+  background: var(--app);
+  color: var(--text);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.chip-btn {
+  height: 36px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.chip-btn.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.err-text {
+  color: var(--danger);
+  display: block;
+}
+.err-ico {
+  vertical-align: -2px;
+}
+.sm-icon {
+  width: 40px;
+  height: 40px;
+}
+.form-box {
+  background: var(--soft);
+}
+@media (max-width: 760px) {
+  .toast {
+    bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .ag-time {
+    width: 56px;
+  }
+}
+.targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.targets .chip-btn {
+  height: 44px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-time > small:only-child {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  opacity: 0.8;
+}
+/* Grundlinie aus dem Namen, nicht aus dem Foto: sonst rutscht die zweite Person (mit Komma davor) samt Ort tiefer */
+.ag-who {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.ag-who .avatar {
+  align-self: center;
+}
+/* Namen im farbigen Termin: Terminschrift statt Grau – Grau wäre auf den Personenfarben zu blass */
+.ag-item .hint {
+  color: color-mix(in srgb, var(--evtext) 85%, transparent);
+}
+.ag-who .avatar {
+  font-size: var(--fs-xs);
+}
+/* Schmale Kachel (iPad hochkant): Uhrzeit ueber den Titel, damit der Titel die volle Breite hat */
+/* Schmale Kachel (iPhone): nur die Wochennummer, damit sie die Tageszahl nicht ueberdeckt */
+@container (max-width: 80px) {
+  .mkw-l {
+    display: none;
+  }
+}
+@container (max-width: 125px) {
+  .mchip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .mchip .mtt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: break-word;
+  } /* Uhrzeit über dem Titel: zwei Zeilen, ohne Trennung („Yoga…“ statt „Yog-…“) */
+}
+.mchip .mtt .sym {
+  white-space: nowrap;
+}
+.mchip .mwhen .biz-mark {
+  margin-right: 0;
+}
+.mchip .mwhen:empty {
+  display: none;
+} /* ganztägig: keine Zeile für die Uhrzeit */

@@ -1,0 +1,173 @@
+/* ===== iPhone / schmale Displays ===================================== */
+@media (max-width: 760px) {
+  :root {
+    --hour: 54px;
+    --gut: 38px;
+  }
+  /* unten kein Rand: die Leiste reicht bis zum Bildschirmrand und hält selbst Abstand zum Home-Balken –
+     sonst zählte er doppelt (heller Streifen unter der Leiste, Neu-Knopf über „Mehr“) */
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    background: var(--app);
+    padding-bottom: 0;
+  }
+  .main {
+    grid-row: 1;
+    padding: var(--space-md) var(--space-md) 0;
+  }
+  .side {
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
+    background: var(--side);
+  }
+  .logo,
+  .side .spacer,
+  .side-tool {
+    display: none;
+  }
+  /* Untere Leiste: Punkte teilen sich die Breite und schrumpfen – nie breiter als der Bildschirm (auch mit breiteren Schriften) */
+  .side {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .nav-btn {
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) 0;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: var(--fs-xs);
+  } /* „Aufgaben“ in 12 px braucht die volle Breite */
+  .nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
+  .nav-extra {
+    display: none;
+  }
+  .nav-btn.active::after {
+    right: auto;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    border: 8px solid transparent;
+    border-top: 9px solid var(--brass);
+    border-bottom: 0;
+  }
+  .fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: var(--z-fab);
+    width: 60px;
+    height: 60px;
+  }
+  .hdr {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  /* ohne Uhr (steht in der Statusleiste) ist der Titel das Kräftigste; das Datum steht klein daneben statt in eigener Zeile */
+  .hdr-title {
+    min-width: 0;
+    font-size: var(--fs-xl);
+  }
+  .hdr-title > h1:not(.clock):not(.bar) {
+    color: var(--text);
+    font-weight: var(--fw-bold);
+  } /* so spezifisch wie die graue Regel oben */
+  .hdr-ctrl {
+    margin-top: var(--space-sm);
+    gap: var(--space-sm);
+  }
+  .pill {
+    padding: 0 var(--space-md);
+  }
+  .ctl {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 var(--space-md);
+    font-size: var(--fs-md);
+  }
+  .period {
+    flex: 1;
+    gap: var(--space-xs);
+  }
+  .period .pills {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+  .period .pill.on {
+    font-size: var(--fs-md);
+    padding: 0;
+  } /* 16 px Datum passt nur ohne Innenabstand neben die Pfeile */
+  .hdr-sep {
+    display: none;
+  }
+  .hdr-right {
+    gap: var(--space-hair);
+  }
+  .ring-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .ring-btn .face {
+    width: 34px;
+    height: 34px;
+    font-size: var(--fs-lg);
+  }
+  .family-bar {
+    gap: var(--space-hair);
+  }
+  /* iPhone: Tippfläche 44 px wie die Lupe, Bild etwas kleiner – sonst stoßen die Gesichter aneinander */
+  .ring-btn.plain {
+    width: 44px;
+    height: 44px;
+  }
+  .ring-btn.plain .face {
+    width: 38px;
+    height: 38px;
+  }
+  .ring-btn .ring-badge {
+    width: 16px;
+    height: 16px;
+    right: -2px;
+    bottom: -2px;
+  }
+  .ring-btn .ring-badge svg {
+    width: 10px;
+    height: 10px;
+  }
+  .wx-chip {
+    height: 44px;
+    font-size: var(--fs-md);
+    padding: 0 var(--space-md) 0 var(--space-sm);
+  }
+  .gear,
+  .hide-compact {
+    display: none;
+  }
+  .gear.always {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    background: none;
+  }
+  .wx-chip {
+    background: none;
+  }
+  .only-compact {
+    display: grid !important;
+  }
+  .fab.fab-off {
+    display: none;
+  }
+}

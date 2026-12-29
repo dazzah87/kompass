@@ -7,7 +7,7 @@ import { api } from '../../api';
 import { fmt } from '../../lib/date';
 import { PROVIDER_NAME } from '../../lib/targets';
 import { Switch, Field } from '../ui';
-import { errMsg } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { useUndo } from '../../useUndo';
 
 const CLS = { google: ['google', 'G'], microsoft: ['outlook', 'O'], caldav: ['icloud', 'iC'] } as const;

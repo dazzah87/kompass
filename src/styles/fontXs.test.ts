@@ -1,7 +1,7 @@
 // 12 px (--fs-xs) nur an festen Stellen mit knappem Platz (docs/GUIDELINES.md).
 // Neue Stelle? Erst prüfen, ob 14 px (--fs-sm) passt – sonst hier begründet eintragen.
-import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SHEETS, sheet } from './sheet.ts';
 
 const ALLOWED: Record<string, string[]> = {
   // Wochen-/Monatsraster: Platz pro Termin ist fest
@@ -41,17 +41,15 @@ const ALLOWED: Record<string, string[]> = {
   ],
   'views.css': ['.evmap-osm'],
 };
-
-const dir = new URL('./', import.meta.url);
 const used = (f: string) => {
-  const css = readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = sheet(f).replace(/\/\*[\s\S]*?\*\//g, '');
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter((m) => m[2]?.includes('var(--fs-xs)'))
     .map((m) => (m[1] ?? '').trim().replace(/\s+/g, ' '));
 };
 
 describe('12 px nur an erlaubten Stellen', () => {
-  const files = readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'theme.css');
+  const files = SHEETS.filter((f) => f !== 'theme.css');
   it.each(files)('%s', (f) => {
     expect([...new Set(used(f))].sort()).toEqual([...(ALLOWED[f] ?? [])].sort());
   });

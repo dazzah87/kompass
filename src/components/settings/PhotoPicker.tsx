@@ -6,7 +6,7 @@ import type { Member } from '../../../shared/types';
 import { api } from '../../api';
 import { PhotoError, cropPhoto, loadPhoto, type LoadedPhoto } from '../../lib/photo';
 import { Avatar } from '../ui';
-import { errMsg } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { PhotoCropper } from './PhotoCropper';
 
 /** Foto aufnehmen/auswaehlen (iPhone/iPad: Kamera oder Mediathek), Ausschnitt waehlen, verkleinert hochladen. */

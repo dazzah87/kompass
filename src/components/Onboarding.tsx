@@ -6,7 +6,7 @@ import { useApp } from '../ctx';
 import { CalendarAccounts } from './settings/CalendarAccounts';
 import { ColorPicker, EmojiPicker } from './settings/ColorPicker';
 import { PhotoPicker } from './settings/PhotoPicker';
-import { errMsg } from './settings/common';
+import { errMsg } from '../lib/mutationErrors';
 import { Modal, Field, FieldGroup } from './ui';
 
 /** Assistent beim ersten Login: 1) Name, Symbol, Lieblingsfarbe  2) bis zu 5 Kalender-Konten verknuepfen */

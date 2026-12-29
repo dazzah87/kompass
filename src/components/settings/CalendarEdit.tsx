@@ -5,7 +5,7 @@ import { feedUrlProblem } from '../../../shared/providers';
 import type { CalendarSource } from '../../../shared/types';
 import { api } from '../../api';
 import { Field } from '../ui';
-import { errMsg } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 
 /** Verbundenen Kalender-Link ändern: Name und – falls der Anbieter einen neuen ausgibt – der Link; hier auch entfernen (mit Rückgängig).
  *  Der alte Link wird nie angezeigt (geheim, bleibt auf dem Server); leer lassen = er bleibt. */

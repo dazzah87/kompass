@@ -5,12 +5,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cookidooApi } from './apiCookidoo';
 import { useApp } from '../../ctx';
 import { Field } from '../../components/ui';
-import { Card, SetRow, errMsg } from '../../components/settings/common';
+import { Card, SetRow } from '../../components/settings/common';
+import { errMsg } from '../../lib/mutationErrors';
+import { ConnectForm } from '../../components/settings/ConnectForm';
 
 const KEY = ['cookidoo'];
 const time = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
-function ConnectForm({ onDone }: { onDone: () => void }) {
+function CookidooForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,13 +27,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
   });
   const ready = email.includes('@') && password.length > 0;
   return (
-    <form
-      className="note form-box"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (ready) add.mutate();
-      }}
-    >
+    <ConnectForm add={add} ready={ready} onCancel={onDone}>
       <Field label="E-Mail des Cookidoo-Kontos">
         <input
           value={email}
@@ -47,20 +43,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={200} />
       </Field>
       <p className="hint">Das Passwort geht nur einmal an Vorwerk und wird nicht gespeichert.</p>
-      {add.error && (
-        <div className="note err" role="alert">
-          {errMsg(add.error)}
-        </div>
-      )}
-      <div className="row">
-        <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
-          {add.isPending ? 'Verbinde …' : 'Verbinden'}
-        </button>
-        <button className="btn ghost sm" type="button" onClick={onDone}>
-          Abbrechen
-        </button>
-      </div>
-    </form>
+    </ConnectForm>
   );
 }
 
@@ -108,7 +91,7 @@ export function CookidooSettings() {
           </div>
         )}
       </SetRow>
-      {form && <ConnectForm onDone={() => setForm(false)} />}
+      {form && <CookidooForm onDone={() => setForm(false)} />}
       {(sync.error ?? off.error) && (
         <div className="note err" role="alert">
           {errMsg(sync.error ?? off.error)}

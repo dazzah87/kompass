@@ -67,6 +67,7 @@ Das Repository ist seit 10.12.2026 öffentlich (Schutz, Prüfungen und Dependabo
 Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Siri und Teilen, Jahresrückblick, privater Kalender-Abo-Link, eigene größere Schrift fürs Wand-iPad, Ganztags-Chips über freie Nachbartage verlängern (14.12.2026), Kürzel als Personen-Gesicht (14.12.2026: nur Foto oder Symbol).
 
 ### Familienorganisation
+- **„Mein Tag“ als Woche** (dritte Ansicht je Kind, etwa ab 12; Entwurf vom Nutzer am 29.12.2026 für später gewählt): „Meine Woche“ mit sieben Tagen (ein Punkt je Aufgabe, gefüllt = erledigt), darunter „Heute“ und „Später“; ohne Sterne, Bilder und Ziel, eigene Aufgaben für sich selbst. Anschluss: ein Eintrag in `KID_VIEWS` und `kidDayRules` (`shared/kidView.ts`). Weiter, sobald ein Kind so weit ist. Ein eigenes Login fürs Kind-Handy braucht erst eine Kind-Rolle (V0.1).
 - **Neues Schuljahr**: Assistent im Stundenplan – Plan kopieren, Fächer übernehmen, „gültig ab“, alten archivieren. Passend vor dem Sommer 2027.
 - **Reisen**: Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
 

@@ -8,7 +8,7 @@ export const MAX_LINES = 250;
 
 /** Bis zum Aufteilen geduldet: Höchststand je Datei (nach dem Verkleinern hier senken oder streichen) */
 const GROWN: Record<string, number> = {
-  'server/migrations.ts': 289,
+  'server/migrations.ts': 277,
   'src/components/ui.tsx': 261,
 };
 

@@ -10,7 +10,7 @@ import { RewardsSettings } from './RewardsSettings';
 import { SchoolSettings } from './SchoolSettings';
 import { StarsSettings } from './StarsSettings';
 import { WallSettings } from './WallSettings';
-import { WeekGoalSettings } from './WeekGoalSettings';
+import { KidViewSettings } from './KidViewSettings';
 
 export function KidsSettings() {
   const { settings: s, me } = useApp();
@@ -20,7 +20,7 @@ export function KidsSettings() {
   return (
     <>
       {s.features.chores && (
-        <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: große Bildkarten zum Abhaken, Sterne der Woche, Vorlesen.">
+        <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: Aufgaben zum Abhaken, Sterne oder Wochenziel, Vorlesen.">
           <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'An – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'Aus'}>
             <Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />
           </SetRow>
@@ -43,7 +43,7 @@ export function KidsSettings() {
         </Card>
       )}
       {day && t.rewards && <RewardsSettings />}
-      {day && me.role !== 'display' && <WeekGoalSettings />}
+      {day && me.role !== 'display' && <KidViewSettings />}
       {day && me.role !== 'display' && <StarsSettings />}
       {me.role !== 'display' && <WallSettings />}
       {s.features.school && <SchoolSettings />}

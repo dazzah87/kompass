@@ -1,5 +1,6 @@
-// Sterne mit Augenmaß: „Ohne Stern weiterführen“ je Aufgabe und Wochenziel statt Sternen (ältere Kinder).
-import { test, expect, auth, IPAD, freshData } from './helpers.ts';
+// Sterne mit Augenmaß: „Ohne Stern weiterführen“ je Aufgabe und Ansicht je Kind (Bilder mit Sternen, Liste mit Wochenziel).
+import { test, expect, auth, IPAD, IPHONE, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 import type { Page } from '@playwright/test';
 
 freshData();
@@ -20,49 +21,156 @@ const starsOf = (page: Page, name: string) =>
     return s[id]!;
   }, name);
 
+/** Einstellungen → Kinder, Karte „Ansicht je Kind“ */
+async function viewCard(page: Page) {
+  await page.goto('/#/settings');
+  await page.locator('.tab', { hasText: 'Kinder' }).click();
+  return page.locator('.card', { has: page.locator('h2', { hasText: /^Ansicht je Kind$/ }) });
+}
+
+const putTodos = (page: Page, todos: object) =>
+  page.evaluate(
+    (t) => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ todos: t }) }),
+    todos,
+  );
+
 test.describe('Sterne mit Augenmaß', () => {
   test.use({ storageState: auth('admin') });
 
-  test('Wochenziel: in Einstellungen → Kinder einschalten, „Mein Tag“ zeigt nur das eigene Ziel', async ({ page }) => {
+  test('Ansicht je Kind: Liste mit Wochenziel einschalten, Begrüßung einmal, zurück zu Bildern verliert nichts', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const { name } = await firstKid(page);
-    await page.goto('/#/settings');
-    await page.locator('.tab', { hasText: 'Kinder' }).click();
-    const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Wochenziel$/ }) });
-    await card.getByRole('switch', { name: `Wochenziel für ${name}` }).click();
+    const first = await firstKid(page);
+    const { name } = first;
+    const day = page.getByRole('dialog', { name: /Mein Tag/ });
+    // einmal mit Bildern öffnen (das Gerät merkt sich die Ansicht)
+    await first.col.getByRole('button', { name: 'Mein Tag' }).click();
+    await expect(day.locator('.kid-card').first()).toBeVisible();
+    await expect(day.locator('.kid-welcome')).toHaveCount(0);
+    await day.getByRole('button', { name: 'Schließen' }).click();
+
+    const card = await viewCard(page);
+    const pick = card.getByRole('group', { name: `Ansicht für ${name}` });
+    await expect(pick.getByRole('radio', { name: 'Bilder' })).toHaveAttribute('aria-checked', 'true');
+    await pick.getByRole('radio', { name: 'Liste' }).click();
     await expect(card.getByLabel(`Aufgaben je Woche für ${name}`)).toBeVisible();
     await card.getByLabel(`Taschengeld für ${name}`).fill('2,50');
     await card.getByLabel(`Aufgaben je Woche für ${name}`).click(); // verlassen = speichern
     await expect(card).toContainText('2,50 €, wenn das Ziel erreicht ist');
-    await page.screenshot({ path: 'test-results/wochenziel-einstellung-ipad.png' });
+    await page.screenshot({ path: 'test-results/ansicht-einstellung-ipad.png' });
+    try {
+      const { col } = await firstKid(page);
+      await col.getByRole('button', { name: 'Mein Tag' }).click();
+      await expect(day.locator('.kid-welcome')).toContainText('Das ist jetzt deine Liste');
+      await page.screenshot({ path: 'test-results/liste-begruessung-ipad.png' });
+      await day.getByRole('button', { name: 'Los geht’s' }).click();
+      await expect(day.locator('.kid-welcome')).toHaveCount(0);
+      await expect(day.locator('.kid-goal')).toContainText('bis 2,50 €');
+      await expect(day.locator('.kid-rank, .kid-stars, .kid-card')).toHaveCount(0); // keine Stufen, Sterne, Bildkarten
+      await expect(day.getByRole('button', { name: /Belohnungen/ })).toHaveCount(0);
+      expect(await day.ariaSnapshot()).toMatch(/Wochenziel: Du hast/);
+      const before = (await starsOf(page, name)).week;
+      const goal = day.locator('.kid-goal b');
+      const label = (await day.locator('.kid-row:not(.done)').first().getAttribute('aria-label'))!;
+      const open = day.getByRole('button', { name: label, exact: true });
+      expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(60);
+      await open.click();
+      await expect(open).toHaveAttribute('aria-pressed', 'true');
+      await expect(goal).toContainText(`${before + 1} von`); // zählt zum Ziel
+      await expect(day.locator('.kid-fly')).toHaveCount(0); // kein einzelner Stern
+      await page.screenshot({ path: 'test-results/liste-ipad.png' });
+      await page.waitForTimeout(600); // Doppel-Tipp-Schutz (500 ms) abwarten
+      await open.click(); // dieselbe Zeile wieder öffnen
+      await expect(goal).toContainText(`${before} von`);
+      await day.getByRole('button', { name: 'Schließen' }).click();
+      await col.getByRole('button', { name: 'Mein Tag' }).click();
+      await expect(day.locator('.kid-row').first()).toBeVisible();
+      await expect(day.locator('.kid-welcome')).toHaveCount(0); // nur einmal
+      await day.getByRole('button', { name: 'Schließen' }).click();
+      // zurück zu Bildern und wieder zur Liste: das Ziel samt Taschengeld gilt weiter
+      const again = (await viewCard(page)).getByRole('group', { name: `Ansicht für ${name}` });
+      await again.getByRole('radio', { name: 'Bilder' }).click();
+      await expect(card.getByLabel(`Taschengeld für ${name}`)).toHaveCount(0);
+      await again.getByRole('radio', { name: 'Liste' }).click();
+      await expect(card.getByLabel(`Taschengeld für ${name}`)).toHaveValue('2,50');
+    } finally {
+      await putTodos(page, { weekGoals: {}, kidViews: {} });
+    }
+  });
+
+  test('Ansicht „Liste“ passt aufs Wand-iPad und aufs iPhone; ohne Stern steht unter „Sitzt schon“', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 748 });
+    const { name } = await firstKid(page);
+    await page.evaluate(async (n) => {
+      const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+      const id = ms.find((m) => m.name === n)!.id;
+      const send = (path: string, method: string, body: unknown) =>
+        fetch(`/api${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      await send('/settings', 'PUT', { todos: { kidViews: { [id]: { view: 'list' } } } });
+      for (const [title, extra] of [
+        ['Donaudampfschifffahrtsgesellschaftskapitänsmütze aufräumen und danach Klavier üben', {}],
+        ['Bett machen', { noStar: true }],
+      ] as const)
+        await send('/todos', 'POST', { title, list: 'chores', memberId: id, repeat: 'daily', ...extra });
+    }, name);
     try {
       const { col } = await firstKid(page);
       await col.getByRole('button', { name: 'Mein Tag' }).click();
       const day = page.getByRole('dialog', { name: /Mein Tag/ });
-      await expect(day.locator('.kid-goal')).toBeVisible();
-      await expect(day.locator('.kid-goal')).toContainText('bis 2,50 €');
-      await expect(day.locator('.kid-rank:not(.kid-goal)')).toHaveCount(0); // keine Stufen
-      await expect(day.getByRole('button', { name: /Belohnungen/ })).toHaveCount(0);
-      await expect(day.locator('.kid-stars')).toContainText('🎯');
-      expect(await day.ariaSnapshot()).toMatch(/Wochenziel: Du hast/);
-      const before = (await starsOf(page, name)).week;
-      const label = (await day.locator('.kid-card:not(.done)').first().getAttribute('aria-label'))!;
-      const open = day.getByRole('button', { name: label, exact: true });
-      await open.click();
-      await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`🎯 ${before + 1}`); // zählt zum Ziel
-      await expect(day.locator('.burst')).toHaveCount(0); // kein einzelner Stern
-      await page.screenshot({ path: 'test-results/wochenziel-meintag-ipad.png' });
-      await page.waitForTimeout(600); // Doppel-Tipp-Schutz (500 ms) abwarten
-      await open.click(); // dieselbe Karte wieder öffnen
-      await expect(day.locator('.kid-stars > span[aria-hidden]')).toHaveText(`🎯 ${before}`);
+      const calm = day.locator('section', { has: page.getByRole('heading', { name: 'Sitzt schon' }) });
+      await expect(calm.locator('.kid-row')).toHaveText(['Bett machen']);
+      for (const size of [{ width: 1024, height: 748 }, IPHONE]) {
+        await page.setViewportSize(size);
+        const wide = await day.evaluate(
+          (d) => [...d.querySelectorAll('.kid-row, .kid-goal')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        );
+        expect(wide).toBe(0);
+        expect(await day.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
+        await page.screenshot({ path: `test-results/liste-${size.width}.png` });
+      }
     } finally {
-      await page.evaluate(() =>
-        fetch('/api/settings', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ todos: { weekGoals: {} } }),
-        }),
+      await putTodos(page, { weekGoals: {}, kidViews: {} });
+    }
+  });
+
+  test('Ab dem 8. Geburtstag schlägt Kompass einmal die Liste vor; „Nicht jetzt“ gilt für immer', async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const { name } = await firstKid(page);
+    const birthday = (v: string) =>
+      page.evaluate(
+        async ({ n, v }) => {
+          const ms = (await fetch('/api/members').then((r) => r.json())) as { id: string; name: string }[];
+          await fetch(`/api/members/${ms.find((m) => m.name === n)!.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ birthday: v }),
+          });
+        },
+        { n: name, v },
       );
+    await birthday(`${now().getFullYear() - 9}-01-01`);
+    try {
+      const card = await viewCard(page);
+      const hint = card.locator('.set-row', { hasText: `${name} ist schon ` });
+      await expect(hint).toBeVisible();
+      // Liste ausprobiert und bewusst zurück: auch das ist eine Antwort
+      const pick = card.getByRole('group', { name: `Ansicht für ${name}` });
+      await pick.getByRole('radio', { name: 'Liste' }).click();
+      await expect(card.getByLabel(`Taschengeld für ${name}`)).toBeVisible();
+      await pick.getByRole('radio', { name: 'Bilder' }).click();
+      await expect(card.getByLabel(`Taschengeld für ${name}`)).toHaveCount(0);
+      await expect(hint).toHaveCount(0);
+      await putTodos(page, { kidViews: {} });
+      await page.reload();
+      await viewCard(page);
+      await hint.getByRole('button', { name: 'Nicht jetzt' }).click();
+      await expect(hint).toHaveCount(0);
+      await page.reload();
+      await viewCard(page);
+      await expect(card.getByRole('group', { name: `Ansicht für ${name}` })).toBeVisible();
+      await expect(hint).toHaveCount(0);
+    } finally {
+      await birthday('');
+      await putTodos(page, { kidViews: {} });
     }
   });
 

@@ -53,6 +53,10 @@ export function slotOf(t: Pick<Todo, 'remind' | 'routine'>, routines: Routine[] 
   return h < 11 ? 'Morgens' : h < 16 ? 'Mittags' : 'Abends';
 }
 
+/** Reihenfolge der Liste ohne Überschriften: morgens, mittags, abends, dann ohne Uhrzeit; sonst bleibt die Reihenfolge */
+export const inDayOrder = <T extends Pick<Todo, 'remind' | 'routine'>>(todos: T[], routines: Routine[] = []): T[] =>
+  SLOTS.flatMap((s) => todos.filter((t) => slotOf(t, routines) === s));
+
 export interface DoneLog {
   todoId: string;
   memberId: string;

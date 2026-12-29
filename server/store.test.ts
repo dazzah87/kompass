@@ -1056,6 +1056,20 @@ describe('Migrationsschritte', () => {
     expect(db.members).toEqual(before);
   });
 
+  it('v69 → 70: wer ein Wochenziel hat, bekommt die Liste und behält sein Ziel – alle anderen Bilder', () => {
+    const old = { ...seed(), version: 69 } as Record<string, unknown>;
+    const s = old.settings as { todos: Record<string, unknown> };
+    const { kidViews: _k, ...todos } = s.todos;
+    const goal = { goal: 12, allowance: 2.5 };
+    const kid = 'm-1';
+    const db = migrate({ ...old, settings: { ...s, todos: { ...todos, weekGoals: { [kid]: goal } } } });
+    expect(db.version).toBe(DB_VERSION);
+    expect(db.settings.todos.kidViews).toEqual({ [kid]: { view: 'list' } });
+    expect(db.settings.todos.weekGoals).toEqual({ [kid]: goal });
+    // ohne Wochenziele (auch sehr alte Dateien ohne das Feld): alle Bilder
+    expect(migrate({ ...old, settings: { ...s, todos } }).settings.todos.kidViews).toEqual({});
+  });
+
   it('jede frühere Pastellfarbe wird zu einer Farbe der heutigen Auswahl', () => {
     const now = PASTELS.map((p) => p.hex);
     for (const v of Object.values(SOFT_TO_STRONG)) expect(now).toContain(v);

@@ -1,4 +1,4 @@
-// Wochenziel bei „Mein Tag“ (ältere Kinder, statt Sternen und Stufen): Weg bis zum Ziel der Woche, optional Taschengeld.
+// Wochenziel bei „Mein Tag“ (Ansicht „Liste“, statt Sternen und Stufen): Weg bis zum Ziel der Woche, optional Taschengeld.
 // Nur das eigene Ziel – nie ein Vergleich mit Geschwistern.
 import { useEffect, useRef } from 'react';
 import { euro, goalSay, goalState, type WeekGoal } from '../../../shared/weekGoal';
@@ -16,23 +16,16 @@ export function KidGoal({ week, goal }: { week: number | undefined; goal: WeekGo
     prev.current = week;
   }, [week, goal]);
   return (
-    <div className={`kid-rank kid-goal${s.reached ? ' reached' : ''}`}>
+    <div className="kid-goal">
       <span className="sr-only">{goalSay(s, goal.allowance)}</span>
-      <span className="pic" aria-hidden>
-        {s.reached ? '🏆' : '🎯'}
-      </span>
-      <div className="grow" aria-hidden>
-        <b>{s.reached ? 'Wochenziel geschafft!' : 'Wochenziel'}</b>
-        <div className="bar" style={cssVars({ '--p': s.progress })}>
-          <i />
-        </div>
-        <small>
-          {s.reached
-            ? goal.allowance
-              ? `${euro(goal.allowance)} Taschengeld verdient`
-              : 'Super gemacht diese Woche'
-            : `${s.done} von ${s.goal} Aufgaben · noch ${s.left}${goal.allowance ? ` bis ${euro(goal.allowance)}` : ''}`}
-        </small>
+      <div className="kid-goal-text" aria-hidden>
+        <b>{s.reached ? `Wochenziel geschafft: ${s.done} von ${s.goal}` : `Diese Woche ${s.done} von ${s.goal} geschafft`}</b>
+        {goal.allowance && (
+          <span>{s.reached ? `${euro(goal.allowance)} Taschengeld verdient` : `noch ${s.left} bis ${euro(goal.allowance)}`}</span>
+        )}
+      </div>
+      <div className="bar" style={cssVars({ '--p': s.progress })} aria-hidden>
+        <i />
       </div>
     </div>
   );

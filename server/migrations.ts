@@ -6,30 +6,12 @@ import { SOFT_TO_STRONG } from '../shared/palette.ts';
 import { MORNING_UNTIL } from '../shared/routines.ts';
 import { kindFromText } from '../shared/problems.ts';
 import { CONTACT_PRESETS, LEGACY_KINDS, MAX_CONTACTS } from '../shared/contacts.ts';
-import { LEGACY_STEPS, type Old } from './migrationsLegacy.ts';
+import { LEGACY_STEPS, versionOnly, type Old } from './migrationsLegacy.ts';
 import { DB_VERSION, uid, type Db } from './schema.ts';
 
-/**
- * Schritt ohne Umbau: nur neue optionale Felder oder Einstellungen. Die höhere Version ist trotzdem nötig –
- * eine ältere Kompass-Version (Rückweg beim Update) würde die Datei sonst laden und beim Speichern alles
- * verwerfen, was `normalizeSettings`/`normalizeReminders` nicht kennt. So lehnt sie die Datei ab (`assertNotNewer`).
- */
-const versionOnly = (): void => {};
-
-/** Schritt von Version n nach n + 1 (1 … 20 in server/migrationsLegacy.ts) */
+/** Schritt von Version n nach n + 1 (1 … 24 in server/migrationsLegacy.ts) */
 export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   ...LEGACY_STEPS,
-  // Aufgaben: neue Wiederholung „an Schultagen“ (repeat 'school'). Nichts umzustellen – die höhere Version sorgt nur
-  // dafür, dass eine ältere Kompass-Version (Rückweg beim Update) diese Datei nicht falsch liest, sondern ablehnt.
-  21: versionOnly,
-  // Urlaubsansicht: Termine mit `vacation` (optional) und Schalter settings.features.vacation (normalizeSettings, Standard aus).
-  // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
-  22: versionOnly,
-  // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
-  // Schalter – wer den Essensplaner an hatte, behält die Liste (Schritt 48 übernimmt dessen Stand).
-  23: versionOnly,
-  // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
-  24: versionOnly,
   // Urlaubstage je Elternteil (Member.vacationDays, optional) und A/B-Wochen im Stundenplan (Timetable.cellsB/abStart, optional):
   // nichts umzustellen – die höhere Version schützt den Rückweg beim Update.
   25: versionOnly,
@@ -227,6 +209,12 @@ export const STEPS: Record<number, (db: Db, raw: Old) => void> = {
   67: versionOnly,
   // Urlaubstage je Person (Member.leave, shared/leave.ts, optional, fehlt = nicht gezählt). Rückweg wie oben.
   68: versionOnly,
+  // Ansicht von „Mein Tag“ je Kind (settings.todos.kidViews, shared/kidView.ts; fehlt = Bilder). Wer schon ein Wochenziel
+  // hat, bekommt die Liste (dort gilt das Ziel) – sonst fiele das Kind still auf einzelne Sterne zurück.
+  69: (db) => {
+    const t = db.settings?.todos;
+    if (t?.weekGoals) t.kidViews = Object.fromEntries(Object.keys(t.weekGoals).map((id) => [id, { view: 'list' }]));
+  },
 };
 
 export function migrate(raw: Old): Db {

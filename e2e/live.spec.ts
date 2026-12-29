@@ -1,5 +1,5 @@
 // Live-Abgleich zwischen Geräten: eine Änderung am Handy erscheint am Wand-iPad ohne Neuladen (src/hooks/live.ts).
-import { test, expect, auth, IPAD, IPHONE, freshData, addEventToday, adminApi } from './helpers.ts';
+import { test, expect, auth, IPAD, IPHONE, freshData, addEventToday, adminApi, preparePage } from './helpers.ts';
 
 freshData();
 
@@ -16,6 +16,7 @@ test.describe('Live-Abgleich', () => {
     const phone = await browser.newContext({ storageState: auth('admin'), viewport: IPHONE, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
     try {
       const mobile = await phone.newPage();
+      await preparePage(mobile);
       await mobile.goto('/#/calendar');
       const send = (path: string, method: string, body: unknown) =>
         mobile.evaluate(

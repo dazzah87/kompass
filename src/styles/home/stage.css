@@ -1,0 +1,129 @@
+/* Bereich „Musik“ (src/components/home): ein Player – links die Bühne (Stage.tsx), rechts das Regal (Shelf.tsx);
+   am iPhone Regal oben, schmale Player-Leiste unten (MiniPlayer.tsx).
+   Safari 16: nur Grid/Flex, aspect-ratio, keine Verschachtelung, kein color-mix(); Füllung des Reglers über --fill. */
+.home {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-bottom: var(--space-lg);
+}
+.home.compact {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding-bottom: 0;
+}
+
+/* Bühne */
+.stage {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-lg);
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Inhalt mittig zwischen Kopf und unterem Rand (statt leerer Fläche unten) */
+.stage > .stage-art {
+  margin-top: auto;
+}
+.stage > :last-child {
+  margin-bottom: auto;
+}
+.stage > * {
+  position: relative;
+}
+.stage > .stage-tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: background-color var(--dur-slow) var(--ease);
+  -webkit-mask-image: radial-gradient(140% 90% at 50% 25%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(140% 90% at 50% 25%, #000 35%, transparent 100%);
+}
+.home-music .card-head {
+  margin-bottom: 0;
+}
+.stage-src {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+} /* schlichter Text: rund hieße „antippbar“ (DESIGN.md) */
+.stage-src.plex {
+  color: var(--primary);
+}
+.stage-art {
+  display: flex;
+  justify-content: center;
+}
+.stage-art .home-cover,
+.stage-art .home-cover.has-logo.full:not(.round) {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xl);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+.stage-art .home-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-art .home-cover.has-logo:not(.full) img {
+  width: 78%;
+  height: 60%;
+  object-fit: contain;
+}
+.home-now {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.home-now-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--space-hair);
+}
+.home-now-txt b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-now-txt .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Interpret – Titel bzw. Interpret · Album, höchstens zwei Zeilen */
+.home-onair {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* Zeile unter dem Titel hat immer Platz für zwei Zeilen – sonst springt das Logo, wenn der Text umbricht (Inhalt steht mittig) */
+.home-now-txt > :last-child {
+  line-height: var(--lh-snug);
+  min-height: calc(2 * var(--lh-snug) * var(--fs-md));
+}
+.btn.home-airplay-on {
+  color: var(--accent);
+}
+.home-vol-hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  text-align: center;
+}

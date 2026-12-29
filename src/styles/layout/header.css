@@ -1,0 +1,193 @@
+/* ===== Kopfzeile ===================================================== */
+.hdr {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-md);
+}
+.hdr-left {
+  min-width: 0;
+}
+/* iPad und Rechner: oben Uhr + Personen/Wetter/Suche/Einstellungen, darunter die Bedienknoepfe in voller Breite */
+@media (min-width: 761px) {
+  .hdr {
+    flex-wrap: wrap;
+    row-gap: var(--space-md);
+    align-items: center;
+  }
+  .hdr-left {
+    display: contents;
+  }
+  .hdr-title {
+    order: 1;
+  }
+  .hdr-right {
+    order: 2;
+  }
+  .hdr-ctrl {
+    order: 3;
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+}
+.hdr-title {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+.hdr-title .clock {
+  font-variant-numeric: tabular-nums;
+}
+.hdr-title .bar {
+  display: none;
+}
+.hdr-title .clock {
+  color: var(--text);
+}
+[data-theme='light'] .hdr-title .clock {
+  color: var(--side);
+}
+[data-theme='dark'] .hdr-title .clock {
+  color: var(--brass);
+}
+.hdr-title > :not(.clock):not(.bar) {
+  font-weight: var(--fw-medium);
+  color: var(--muted);
+}
+.hdr-title h1 {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+.hdr-title .sec {
+  font-size: 0.55em;
+  color: var(--muted);
+}
+.hdr-ctrl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.hdr-title .hdr-day {
+  font-size: var(--fs-md);
+  letter-spacing: normal;
+}
+/* iPad hochkant: neben Titel und Personen kein Platz – das Datum steht klein unter dem Titel */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .hdr-title:has(.hdr-day) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: var(--space-md);
+    align-items: baseline;
+  }
+  .hdr-title .hdr-day {
+    order: 1; /* nach dem Punkt „Keine Live-Verbindung“, der neben dem Titel bleibt */
+    grid-column: 1 / -1;
+  }
+}
+.hdr-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.hdr-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--line-2);
+  margin: 0 var(--space-xs);
+  flex: none;
+}
+/* Heute-Knopf hervorheben, wenn man woanders hingeblaettert hat – voll in Messing wie der Neu-Knopf und der Ring im Logo:
+   fällt auf, ohne Rot (Rot steht für Löschen bzw. markiert nur den heutigen Tag, nie einen Knopf). Dunkle Schrift wie im Neu-Knopf (≈ 8:1) */
+.ctl.hl {
+  color: var(--on-brass);
+  background: var(--brass);
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.ctl svg {
+  flex: none;
+}
+.ctl {
+  flex: none;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
+  /* Haarlinie + leichter Schatten: als Knopf erkennbar (Heute, Pfeile) */
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
+}
+/* Ansicht-Umschalter in der Kopfzeile: gleiche Haarlinie, die gewählte Ansicht hebt sich ab */
+.hdr-ctrl .seg {
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.hdr-ctrl .seg button[aria-selected='true'] {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent),
+    var(--shadow-sm);
+}
+.period .ctl {
+  padding: 0;
+  color: var(--muted);
+}
+/* ‹ Zeitraum › */
+.period {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.period .pills {
+  flex: 0 1 auto;
+  min-width: auto;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Breite = breiteste mögliche Beschriftung (unsichtbarer Platzhalter im selben Rasterfeld, s. periodGhost.ts):
+   „Weiter“ bleibt beim Blättern an seinem Platz, ohne pauschal Luft neben den Pfeilen */
+.period-fit {
+  display: inline-grid;
+  justify-items: center;
+}
+.period-fit::before {
+  content: attr(data-ghost);
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.period-fit > span {
+  grid-area: 1 / 1;
+}
+.period .pill.on {
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-md);
+  padding: 0;
+}
+.period .kw {
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+}
+/* iPad hochkant/kleineres iPad: Knöpfe etwas schmaler, Zeitraum kurz (s. CalendarControls) */
+@media (min-width: 761px) and (max-width: 1050px) {
+  .ctl {
+    padding: 0 var(--space-lg);
+  }
+}

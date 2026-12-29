@@ -1,6 +1,6 @@
 // React-Anbindung fuer den gemeinsamen Rueckgaengig-Ablauf (src/lib/undo.ts) – ueberall gleich: Meldung unten + „Rückgängig“.
 import { useSyncExternalStore } from 'react';
-import { errMsg } from './components/settings/common';
+import { errMsg } from './lib/mutationErrors';
 import { useApp } from './ctx';
 import { createUndoQueue } from './lib/undo';
 

@@ -6,7 +6,7 @@ import { VIEW_LABEL } from '../../lib/date';
 import { Card, HourRange, Seg, SetRow } from './common';
 import { ScreenSettings } from './ScreenSettings';
 
-// Vorschau aus den echten Farben (src/styles/theme.css): Leiste links, Blatt rechts
+// Vorschau aus den echten Farben (src/styles/theme/values.css): Leiste links, Blatt rechts
 const THEMES: { id: ThemeName; label: string; bg: string }[] = [
   { id: 'light', label: 'Hell', bg: 'linear-gradient(90deg,#17414a 24%,#fbfcfb 24%)' },
   { id: 'dark', label: 'Dunkel', bg: 'linear-gradient(90deg,#17414a 24%,#13232a 24%)' },

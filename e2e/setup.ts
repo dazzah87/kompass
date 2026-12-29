@@ -5,9 +5,10 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { E2E_PORT } from '../playwright.config.ts';
+import { now } from './clock.ts';
 
 const BASE = `http://localhost:${E2E_PORT}`;
-export const AUTH_DIR = join(import.meta.dirname, '.auth');
+export const AUTH_DIR = join(import.meta.dirname, '.auth', String(E2E_PORT));
 
 async function api(path: string, body: unknown, cookie = '', method = 'POST') {
   const res = await fetch(`${BASE}/api${path}`, {
@@ -35,7 +36,7 @@ function storeAuth(name: string, cookie: string) {
 export default async function setup() {
   const data = mkdtempSync(join(tmpdir(), 'kompass-e2e-'));
   // Direkt mit Node starten (TypeScript kann Node selbst): ein einziger Prozess, den kill() sicher beendet
-  const server = spawn(process.execPath, ['server/index.ts'], {
+  const server = spawn(process.execPath, ['--import', './scripts/testServer.ts', 'server/index.ts'], {
     env: { ...process.env, DATA_DIR: data, PORT: String(E2E_PORT), NODE_ENV: 'production', KOMPASS_E2E: '1' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
@@ -82,7 +83,7 @@ export default async function setup() {
     await api('/settings', { holidays: { public: false } }, admin.cookie, 'PUT');
 
     // Ein voller Tag (fuer „+N“ im Monat) und ein Stundenplan
-    const day = new Date();
+    const day = now();
     for (let h = 7; h < 19; h++) {
       const s = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h);
       await api(

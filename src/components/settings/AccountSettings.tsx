@@ -4,7 +4,8 @@ import { LogOut } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
-import { Card, ROLE_LABEL, errMsg } from './common';
+import { Card, ROLE_LABEL } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { PersonCard } from './PersonCard';
 import { PhoneSetup } from './PhoneSetup';
 import { ReminderSettings } from './ReminderSettings';
@@ -85,7 +86,7 @@ export function AccountSettings() {
               </b>
               <span className="hint">Zuletzt aktiv {fmt(new Date(s.lastSeenAt), 'd. MMM, HH:mm')}</span>
             </div>
-            {!s.current && (
+            {canEdit && !s.current && (
               <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>
                 Abmelden
               </button>

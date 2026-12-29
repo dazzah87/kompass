@@ -1,0 +1,250 @@
+/* Fenster und „Mein Tag“ sind <dialog> (showModal, oberste Ebene): Browser-Vorgaben für <dialog> aufheben,
+   der Dialog selbst ist die abgedunkelte Fläche (daneben tippen schließt), ::backdrop bleibt durchsichtig */
+dialog:is(.modal-bg, .kidday) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: var(--text);
+}
+dialog:is(.modal-bg, .kidday):not([open]) {
+  display: none;
+}
+dialog:is(.modal-bg, .kidday)::backdrop {
+  background: transparent;
+}
+/* Fenster immer mittig, ein langes beginnt oben und scrollt: über margin: auto statt „place-items: safe center“
+   (das kennt Safari erst ab 17.6 – auf iPadOS 16 fiel die Zeile weg, das Fenster klebte links und war gestreckt) */
+.modal-bg > * {
+  margin: auto;
+}
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* langer Text in einer Zeile drückt das Fenster nicht breiter als das iPhone */
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  /* iPhone quer / mit Notch: Fenster nicht unter Kamera oder Home-Balken */
+  padding: max(var(--space-lg), env(safe-area-inset-top)) max(var(--space-lg), env(safe-area-inset-right))
+    max(var(--space-lg), env(safe-area-inset-bottom)) max(var(--space-lg), env(safe-area-inset-left));
+}
+.modal {
+  width: min(560px, 100%);
+  background: var(--app);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2xl);
+  box-shadow: var(--shadow);
+}
+.modal.wide {
+  width: min(960px, 100%);
+}
+.modal.roomy {
+  width: min(800px, 100%);
+}
+.modal.search-modal {
+  width: min(680px, 100%);
+}
+/* Schließen-Knopf oben im Fenster: Tippfläche 44 px */
+.btn.icon.close-btn {
+  width: 44px;
+  height: 44px;
+  flex: none; /* lange Titel drücken den Knopf nicht schmal */
+}
+.modal h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.ev-detail {
+  border-left: var(--stripe-l) solid var(--c); /* Farbe wie im Kalender (die dunkle Schriftfarbe wirkte bei Gelb braun) */
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.ev-notes {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-hair) 0 var(--space-hair) var(--space-md);
+  border-left: var(--stripe) solid var(--line-2);
+}
+.ev-notes-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+.ev-notes p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ev-detail .t {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+}
+/* Menü am Knopf (natives popover, Ankerpunkt = Knopf über showPopover({ source })): unter dem Knopf, am Rand umgeklappt */
+.popover {
+  inset: auto;
+  margin: var(--space-sm) 0;
+  border: 0;
+  color: var(--text);
+  background: var(--app);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--line-2);
+  padding: var(--space-sm);
+  min-width: 200px;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+}
+.popover.up {
+  position-area: block-start span-inline-end;
+}
+/* Safari vor 26 (kein popover bzw. kein position-area): Lage rechnet overlays.tsx (legacyPopover), sonst wie oben */
+.popover.legacy {
+  position: fixed;
+  z-index: var(--z-popover);
+  margin: 0;
+  opacity: 1;
+  translate: 0 0;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  font-size: var(--fs-md);
+}
+.menu-item.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.menu-item .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brass);
+  margin-left: auto;
+}
+.wx-pop {
+  padding: var(--space-lg);
+  width: 340px;
+}
+.wx-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.wx-now .temp {
+  font-size: 52px;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-tight);
+}
+.wx-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.wx-day {
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-xs);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-hair);
+  font-size: var(--fs-sm);
+}
+.wx-day b {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.emojis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.emojis button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-xl);
+  background: var(--soft);
+  border: 2px solid transparent;
+}
+.emojis button.on {
+  border-color: var(--primary);
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: var(--soft);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-lg);
+}
+/* width: 0 – die Grundbreite des Felds zwang das Fenster am iPhone breiter als den Bildschirm (×-Knopf abgeschnitten) */
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 54px;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-lg);
+}
+/* iPhone: Suche oben statt mittig – sonst liegen die Treffer unter der Tastatur */
+@media (max-width: 600px) {
+  .modal-bg > .modal.search-modal {
+    margin-top: var(--space-lg);
+  }
+}
+.results {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-top: var(--space-md);
+}
+.res {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.res:active {
+  background: var(--soft);
+}
+.res .dot {
+  width: 6px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--who, var(--c));
+  flex: none;
+}
+.res b {
+  display: block;
+  font-size: var(--fs-md);
+}

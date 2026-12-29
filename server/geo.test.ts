@@ -16,7 +16,7 @@ vi.mock('./net.js', async (orig) => ({
     return { status: 200, body: JSON.stringify(mode === 'none' ? [] : [{ lat: '52.5163', lon: '13.3777', display_name: 'x' }]) };
   }),
 }));
-const { geocode, setGap, clearTiles, trimTiles, resetTileBudget, TILE_BUDGET, TILE_USER_BUDGET } = await import('./geo');
+const { geocode, setGap, clearTiles, trimTiles, resetBudgets, TILE_BUDGET, TILE_USER_BUDGET, GEO_USER_BUDGET } = await import('./geo');
 const { existsSync, readdirSync, utimesSync } = await import('node:fs');
 const { join } = await import('node:path');
 const store = await import('./store');
@@ -32,7 +32,7 @@ beforeEach(async () => {
   getDb().settings.calendar.map = true;
   clearTiles();
   setGap(0);
-  resetTileBudget();
+  resetBudgets();
   calls.length = 0;
   mode = 'ok';
 });
@@ -62,6 +62,13 @@ describe('Ort nachschlagen', () => {
     const all = await Promise.allSettled(Array.from({ length: 25 }, (_, i) => geocode(`Ort Nummer ${i}`)));
     expect(all.filter((r) => r.status === 'rejected').length).toBeGreaterThanOrEqual(4);
     expect(calls.length).toBeLessThanOrEqual(21);
+  });
+  it('je Login höchstens GEO_USER_BUDGET neue Orte je Stunde; Gespeichertes und andere Logins gehen weiter', async () => {
+    for (let i = 0; i < GEO_USER_BUDGET; i++) await geocode(`Ort Nummer ${i}`, 'u1');
+    await expect(geocode('Noch ein Ort', 'u1')).rejects.toThrow('Zu viele');
+    expect(calls).toHaveLength(GEO_USER_BUDGET);
+    expect(await geocode('Ort Nummer 1', 'u1')).toMatchObject({ lat: 52.5163 });
+    expect(await geocode('Noch ein Ort', 'u2')).toMatchObject({ lat: 52.5163 });
   });
   it('nicht gefunden wird gemerkt; Netzfehler nicht (nächstes Öffnen versucht es neu)', async () => {
     mode = 'none';

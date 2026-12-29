@@ -11,7 +11,7 @@ import { MoreButton } from './MoreButton';
 import { CompassMark } from './CompassMark';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
-import { errMsg } from './settings/common';
+import { errMsg } from '../lib/mutationErrors';
 import { useTapGuard } from '../hooks/taps';
 import { plusItems, type PlusItem } from './plusMenu';
 import { AREA_NAME } from '../lib/areas';

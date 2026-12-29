@@ -1,13 +1,17 @@
 // Aenderungen: Einstellungen speichern, Aufgaben (optimistisch – sofort sichtbar, bei Fehler zurueck).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Settings, Todo } from '../../shared/types';
+import type { Settings, SettingsPatch, Todo } from '../../shared/types';
 import { peopleFields } from '../../shared/todos';
 import { api } from '../api';
 
 export function useSaveSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: api.saveSettings,
+    // Nacheinander statt gleichzeitig: jede Änderung baut auf der Antwort der vorigen auf. Hängt die neue Angabe vom alten
+    // Stand ab (Reihenfolge der Leiste), eine Funktion übergeben – sonst gingen schnelle Tipps hintereinander verloren.
+    scope: { id: 'settings' },
+    mutationFn: async (p: SettingsPatch | ((now: Settings) => SettingsPatch)) =>
+      api.saveSettings(typeof p === 'function' ? p(qc.getQueryData<Settings>(['settings']) ?? (await api.settings())) : p),
     onSuccess: (s: Settings) => {
       qc.setQueryData(['settings'], s);
       void qc.invalidateQueries({ queryKey: ['events'] }); // Feiertage/Schulferien hängen an den Einstellungen

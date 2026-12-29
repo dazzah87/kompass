@@ -1,11 +1,11 @@
 // Personenfarbe überall: Ringe, Haken und „erledigt“ in Aufgaben/„Mein Tag“ nehmen die Farbe aus Einstellungen → Familie (--c/--cs),
 // nicht das allgemeine Grün (--ok) oder ein festes Grau.
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { sheet } from './sheet.ts';
 /** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 
-const read = (f: string) => flat(readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'));
+const read = (f: string) => flat(sheet(f));
 const rule = (css: string, sel: string) => {
   const i = css.indexOf(`${sel} {`);
   expect(i, `${sel} fehlt`).toBeGreaterThanOrEqual(0);

@@ -1,0 +1,99 @@
+/* ===== Rahmen: Petrol-Leiste (Kartenrand) + Kartenblatt ============== */
+.app {
+  /* fest an den Bildschirmrändern statt 100dvh: iPadOS rechnet die Höhe als Home-Bildschirm-App
+     ohne die Statusleiste – darunter blieb ein heller Streifen über die ganze Breite */
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  background: var(--side);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--space-lg) 0 var(--space-xl); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */
+  gap: var(--space-sm);
+  min-height: 0;
+}
+.logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 56px;
+  margin: 0 0 var(--space-lg);
+  border-radius: var(--radius-md);
+}
+.nav-btn {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0 var(--space-sm);
+  color: var(--side-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  position: relative;
+}
+.nav-btn.active {
+  color: var(--side-active);
+}
+/* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
+.nav-btn.active::after,
+.logo.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 10px solid var(--brass);
+}
+.side .spacer {
+  flex: 1;
+}
+.side-tool {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--space-md);
+  display: grid;
+  place-items: center;
+  color: var(--side-text);
+  border-radius: var(--radius-pill);
+}
+.fab {
+  /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */
+  /* rund mit weißem Rand, Haarlinie und Schatten: hebt sich ab und sieht drückbar aus (auch auf hellem Papier am iPhone) */
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: var(--brass);
+  color: var(--on-brass);
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.14),
+    0 8px 20px rgb(0 0 0 / 0.28),
+    0 2px 5px rgb(0 0 0 / 0.16);
+}
+.main {
+  background: var(--app);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-xl) var(--space-md) 0 var(--space-lg); /* schmaler Rand: der Kalender nutzt die Breite */
+}
+.main-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-sm);
+}

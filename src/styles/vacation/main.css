@@ -1,0 +1,227 @@
+/* Urlaubsansicht: Jahr auf Kartenpapier – Urlaub grün (gemeinsam gefüllt, einzeln umrandet), Feiertage Messing,
+   Schulferien hellblau (in allen Designs gleich), Geburtstag als Punkt; Rot nur für heute. */
+.vacation {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.vac-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+/* wie der Zeitraum in Kalender und Schule */
+.vac-head h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+.vac-head .btn.sm {
+  min-height: 44px;
+}
+.vac-head .period {
+  flex: none;
+}
+
+.year-grid {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: var(--space-md);
+  align-content: start;
+  padding-bottom: var(--space-md);
+}
+.ym {
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-md) var(--space-md);
+}
+.ym h3 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.ym h3 small {
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.ym-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-hair);
+}
+.ym-wd {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  font-weight: var(--fw-bold);
+}
+
+.yd {
+  position: relative;
+  font-size: var(--fs-xs);
+  line-height: 22px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.yd.we {
+  color: var(--muted);
+}
+.yd.sc {
+  background: color-mix(in srgb, var(--school) 26%, transparent);
+}
+.yd.ho {
+  background: color-mix(in srgb, var(--brass) 60%, var(--app));
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+.yd.vp {
+  box-shadow: inset 0 0 0 2px var(--ok);
+  font-weight: var(--fw-bold);
+}
+.yd.va {
+  background: var(--ok);
+  color: var(--on-ok);
+  font-weight: var(--fw-bold);
+}
+.yd.bday::after {
+  content: '';
+  position: absolute;
+  inset: var(--dot, 2px 2px auto auto);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.yd.va.bday::after {
+  background: #fff;
+}
+.yd.today {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.y-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.y-legend .yd {
+  --dot: 5.5px auto auto 5.5px; /* Geburtstags-Punkt mittig statt oben rechts */
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  vertical-align: -3px;
+  margin-right: var(--space-xs);
+}
+
+/* iPhone: alles untereinander, eine Bildlaufleiste */
+@media (max-width: 760px) {
+  .vacation {
+    overflow: auto;
+  }
+  /* „Urlaub eintragen“ bleibt neben Jahr | Planen, der Zeitraum steht darunter in voller Breite wie in Schule */
+  .vac-head .period {
+    order: 1;
+    flex: 1 1 240px;
+    justify-content: space-between;
+  }
+  .vac-head .period + .btn {
+    order: 2;
+  }
+}
+/* Urlaub direkt im Jahr eintragen */
+.year-grid.pickable .yd[data-day] {
+  cursor: pointer;
+}
+.yd.picked {
+  background: var(--ok);
+  color: var(--on-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.vac-pick {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 32px;
+}
+.vac-pick.on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--ok) 14%, var(--app));
+  border-radius: var(--radius-md);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+}
+
+/* Zwei Seiten (Jahr | Planen). „Jahr“: alle zwölf Monate ohne Scrollen – 4 × 3 am iPad quer, 3 × 4 hochkant;
+   die Tage füllen die Höhe (bewusst kleiner als 44 px: Überblick zuerst, Urlaub trägt man selten ein) */
+.year-grid,
+.year-grid.pickable {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.ym {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-sm) var(--space-md);
+}
+.ym h3 {
+  margin-bottom: var(--space-xs);
+}
+.ym-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+}
+.yd,
+.year-grid.pickable .yd {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  line-height: 1;
+  font-size: var(--fs-xs);
+}
+@media (max-width: 1000px) {
+  .year-grid,
+  .year-grid.pickable {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .year-grid,
+  .year-grid.pickable {
+    flex: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .ym-grid {
+    grid-auto-rows: 44px;
+    grid-template-rows: auto;
+  } /* iPhone: Tage tippgroß, die Zeile der Wochentage so niedrig wie ihre Schrift */
+}
+/* Ferienbetreuung: ein Kästchen je Arbeitstag – Farbe/Anfangsbuchstabe = Elternteil mit Urlaub, ✓ = beide, Rahmen = offen */
+.vac-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}

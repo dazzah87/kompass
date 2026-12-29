@@ -1,8 +1,8 @@
 // Safari (iPad/iPhone) malt in <input type="search"> eine eigene Lupe – neben unserer Lupe am Feld wären es zwei.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { sheet } from './sheet.ts';
 
-const forms = readFileSync(new URL('./forms.css', import.meta.url), 'utf8');
+const forms = sheet('forms.css');
 const hidesNativeIcon = (css: string) =>
   /input\[type='search'\][^{]*\{[^}]*-webkit-appearance:\s*none/.test(css) &&
   /::-webkit-search-decoration[^{]*\{[^}]*-webkit-appearance:\s*none/.test(css);

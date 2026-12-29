@@ -83,6 +83,23 @@ export default tseslint.config(
     },
   },
   {
+    // Browser-Tests: Zeit im Testlauf nur aus e2e/clock.ts – die echte Uhr macht Tests abends oder an Feiertagen rot.
+    // Innerhalb von page.evaluate & Co. läuft der Code im Browser, dort gilt dessen gestellte Uhr.
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          "NewExpression[callee.name='Date'][arguments.length=0]",
+          "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+        ].map((what) => ({
+          selector: `${what}:not(CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|addInitScript|waitForFunction)$/] *)`,
+          message: 'now() aus e2e/clock.ts nehmen (feste Uhr der Tests)',
+        })),
+      ],
+    },
+  },
+  {
     // Vergessene Fehlerbehandlung: ein Promise ohne await, .catch oder bewusstes „void“ scheitert sonst still (braucht Typen)
     files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'shared/**/*.ts'],
     ignores: ['**/*.test.{ts,tsx}'],

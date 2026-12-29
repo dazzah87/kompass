@@ -19,7 +19,8 @@ import { calendarMembers } from '../../shared/calendarMembers.ts';
 // Kennungen vom Gerät landen in Adressen und im iCal-Text (UID): nur kurze Zeichenfolgen ohne Steuerzeichen/Zeilenumbruch
 // eslint-disable-next-line no-control-regex
 const SAFE_ID = /^[^\u0000-\u001f\u007f]{1,1024}$/;
-const id = (v: unknown): v is string => typeof v === 'string' && SAFE_ID.test(v);
+// „.“ und „..“ wären in der Adresse ein Schritt nach oben (…/events/.. = der ganze Kalender)
+const id = (v: unknown): v is string => typeof v === 'string' && SAFE_ID.test(v) && !/^\.{1,2}$/.test(v);
 const optId = (v: unknown): v is string | undefined => v === undefined || v === null || id(v);
 
 const asRef = (v: unknown): RemoteRef | null => {

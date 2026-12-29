@@ -51,7 +51,6 @@ jobs:
   # In vier Teilen gleichzeitig (je eigener Testserver) – viertelt die Wartezeit (ein Teil ≈ 1 Minute)
   e2e:
     # In jedem Pull Request (vor dem Übernehmen – „grün“ heißt dann wirklich alles), auf main und von Hand.
-    # Ohne Bildvergleich (freiwillig, bilder.yml)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

@@ -1,13 +1,9 @@
 // Wand-iPad läuft mit iPadOS 16: CSS-Werte, die Safari 16 nicht kennt, lassen die ganze Zeile wegfallen – ohne Fehlermeldung.
 // Die breite Prüfung gegen Browser-Daten macht eslint (`css/use-baseline` in eslint.config.js). Hier steht, was jene nicht sieht:
 // Werte, die schon einmal durchgerutscht sind, und Eigenschaften, die Safari 16 nur mit „-webkit-“ davor kennt.
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-const dir = new URL('./', import.meta.url);
-const sheets = readdirSync(dir)
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => ({ f, css: readFileSync(new URL(f, dir), 'utf8') }));
+import { SHEETS, sheet } from './sheet.ts';
+const sheets = SHEETS.map((f) => ({ f, css: sheet(f) }));
 /** Sicher ausrichten („safe center“) kann Safari erst ab 17.6 – stattdessen margin: auto am Kind */
 const SAFE_ALIGN = /(?:place|align|justify)-(?:items|content|self)\s*:[^;}]*\bsafe\b/;
 /** Safari 16 kennt diese nur mit „-webkit-“ davor (ohne erst ab 17 bzw. 18) – beide Schreibweisen gehören in denselben Block */

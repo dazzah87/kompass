@@ -2,7 +2,7 @@
 // auch Stundenplan, Urlaub, Nummern und „Mein Tag“. Fenster: modal, Escape schließt, Fokus kehrt zum Knopf zurück.
 import type { Locator, Page } from '@playwright/test';
 import { nameless, tooSmall } from './a11y.ts';
-import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test } from './helpers.ts';
+import { adminApi, auth, chooseView, erweitert, expect, freshData, IPAD, IPHONE, test, settled } from './helpers.ts';
 
 freshData();
 
@@ -86,7 +86,7 @@ test.describe('Barrierefreiheit in allen Bereichen', () => {
     await open();
     const dlg = page.locator('dialog[open]').last();
     await expect(dlg).toBeVisible();
-    await page.waitForTimeout(250); // Einblenden abwarten (sonst misst man verkleinert)
+    await settled(page); // Einblenden abwarten (sonst misst man verkleinert)
     expect(await dlg.evaluate((d) => d.matches(':modal')), `${label}: modal`).toBe(true);
     expect(await nameless(page, 'dialog[open]'), label).toEqual([]);
     expect(await tooSmall(page), label).toEqual([]);

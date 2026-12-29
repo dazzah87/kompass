@@ -1,5 +1,5 @@
 // Dateigrößen, gezählt am formatierten Code (scripts/format.sh): höchstens MAX_LINES Zeilen je Datei.
-// Ältere, größere Dateien stehen in GROWN mit ihrem Stand vom 19.12.2026 – sie dürfen nur noch schrumpfen.
+// Ältere, größere Dateien stehen in GROWN mit ihrem Höchststand – sie dürfen nur noch schrumpfen.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -10,18 +10,6 @@ export const MAX_LINES = 250;
 const GROWN: Record<string, number> = {
   'server/migrations.ts': 289,
   'src/components/ui.tsx': 261,
-  'src/styles/calendar.css': 1359,
-  'src/styles/components.css': 442,
-  'src/styles/contacts.css': 572,
-  'src/styles/family.css': 268,
-  'src/styles/forms.css': 580,
-  'src/styles/home.css': 774,
-  'src/styles/kidday.css': 690,
-  'src/styles/layout.css': 909,
-  'src/styles/settings.css': 686,
-  'src/styles/start.css': 272,
-  'src/styles/theme.css': 333,
-  'src/styles/vacation.css': 716,
 };
 
 /** Erlaubte Zeilen einer Datei */
@@ -50,6 +38,6 @@ describe('Dateigrößen', () => {
   });
   it('Gegenprobe: ohne Eintrag gilt die Grenze', () => {
     expect(limitFor('src/neu.ts')).toBe(MAX_LINES);
-    expect(limitFor('src/styles/calendar.css')).toBe(1359);
+    expect(limitFor('src/components/ui.tsx')).toBe(261);
   });
 });

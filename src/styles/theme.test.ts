@@ -1,11 +1,11 @@
 // Kontraste der Farb-Tokens je Thema (WCAG 2.1: Text 4,5:1). Rechnet direkt aus theme.css.
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 /** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 import { PASTELS } from '../../shared/palette';
+import { SHEETS, sheet } from './sheet.ts';
 
-const css = flat(readFileSync(new URL('./theme.css', import.meta.url), 'utf8'));
+const css = flat(sheet('theme.css'));
 const block = (sel: string) => css.slice(css.indexOf(sel)).split('}')[0] ?? '';
 const tokens = (theme: string) => {
   const out: Record<string, string> = {};
@@ -79,7 +79,7 @@ describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
 });
 
 it('Rot nur für Heute/Jetzt: die Nadel in der Leiste ist Messing', () => {
-  const layout = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+  const layout = sheet('layout.css');
   const needles = [...layout.matchAll(/\.nav-btn\.active::after[^}]*\}/g)].map((m) => m[0]);
   expect(needles.length).toBeGreaterThan(0);
   for (const n of needles) expect(n).toContain('var(--brass)');
@@ -173,10 +173,7 @@ it('Wand-iPad: nichts lässt sich herunterziehen – Seite und alle Scrollfläch
   );
   expect(list).toContain('html');
   expect(block('* { box-sizing')).not.toContain('overscroll');
-  const dir = new URL('./', import.meta.url);
-  const scrollers = readdirSync(dir)
-    .filter((f) => f.endsWith('.css'))
-    .map((f) => readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  const scrollers = SHEETS.map((f) => sheet(f).replace(/\/\*[\s\S]*?\*\//g, ''))
     .flatMap((text) => [...text.matchAll(/([^{}]+)\{[^{}]*overflow(?:-y)?:\s*(?:auto|scroll)/g)])
     .flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
   expect(scrollers.length).toBeGreaterThan(10);
@@ -198,7 +195,7 @@ describe.each(['light', 'dark'])('Leiste, Thema %s', (theme) => {
 });
 
 // Gedimmte und farbige Schrift auf Personenfarben: rechnet mit den Werten aus den CSS-Dateien, für jede Personenfarbe
-const file = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+const file = (name: string) => sheet(name);
 const rule = (src: string, sel: string) => {
   const i = src.indexOf(`\n${sel} {`);
   return i < 0 ? '' : src.slice(i).split('}')[0]!;
@@ -279,9 +276,7 @@ it('Anbieter-Kürzel: weiße Schrift auf der Anbieterfarbe ≥ 4,5:1', () => {
 
 // Audit F1: Fokusring in der Leiste. --primary ist im hellen Design die Farbe der Leiste (1:1), daher dort Messing ≥ 3:1 (WCAG 2.4.7/1.4.11)
 it('Holz-Design ist entfernt (keine Farbwerte, keine Regeln)', () => {
-  const all = ['theme.css', 'layout.css', 'components.css', 'settings.css']
-    .map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'))
-    .join('\n');
+  const all = ['theme.css', 'layout.css', 'components.css', 'settings.css'].map((f) => sheet(f)).join('\n');
   expect(all).not.toMatch(/data-theme='wood'/);
 });
 
@@ -297,14 +292,14 @@ describe('Fokusring in der Leiste', () => {
     expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
   it('touch.css setzt Messing für die Leiste', () => {
-    const touch = flat(readFileSync(new URL('./touch.css', import.meta.url), 'utf8'));
+    const touch = flat(sheet('touch.css'));
     expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); }');
   });
 });
 
 // Audit F3: ausgeschalteter Schalter mit Rand in --muted (≥ 4,5:1 auf --soft-2, oben geprüft); ohne Rand nur 1,18:1
 it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
-  const forms = flat(readFileSync(new URL('./forms.css', import.meta.url), 'utf8'));
+  const forms = flat(sheet('forms.css'));
   expect(forms).toContain('.switch:not(.on) { box-shadow: inset 0 0 0 2px var(--muted); }');
   for (const t of ['light', 'dark']) expect(ratio(tokens(t)['--soft-2']!, tokens(t)['--app']!)).toBeLessThan(3); // Gegenprobe
 });
@@ -321,6 +316,6 @@ describe.each(['light', 'dark'])('Kante der Karten, Thema %s', (theme) => {
   });
 });
 it('Aufgaben-Karten nutzen die Kante', () => {
-  const comp = readFileSync(new URL('./components.css', import.meta.url), 'utf8');
+  const comp = sheet('components.css');
   expect(comp).toMatch(/\.item \{[^}]*box-shadow: inset 0 0 0 1px var\(--edge\)/);
 });

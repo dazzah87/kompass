@@ -1,5 +1,6 @@
 // Ganze App: Leiste, Fenster und Menüs, Laden bei Bedarf, Ruhemodus, Mitteilungen.
 import { test, expect, erweitert, auth, adminApi, forceTheme, IPAD, IPHONE, freshData } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -204,7 +205,7 @@ test.describe('App', () => {
   });
 
   test('Ruhemodus nachts: nach 2 Min. große Uhr, Tippen weckt', async ({ page }) => {
-    const night = new Date();
+    const night = now();
     night.setHours(23, 0, 0, 0);
     await page.clock.install({ time: night });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
@@ -224,7 +225,7 @@ test.describe('App', () => {
   });
 
   test('Familienfotos: in den Einstellungen anschalten und hochladen, im Ruhemodus nur in der ersten Stunde', async ({ page }) => {
-    const night = new Date();
+    const night = now();
     night.setHours(22, 0, 0, 0);
     await page.clock.install({ time: night });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
@@ -305,7 +306,7 @@ test.describe('App', () => {
   });
 
   test('Abendmodus ab 19 Uhr: warmer Schleier, Tippen geht hindurch; in den Einstellungen abschaltbar', async ({ page }) => {
-    const evening = new Date();
+    const evening = now();
     evening.setHours(19, 30, 0, 0);
     await page.clock.install({ time: evening });
     await page.addInitScript(() => localStorage.setItem('pk.prefs', JSON.stringify({ quiet: 'on' })));
@@ -339,16 +340,18 @@ test.describe('App', () => {
 
   test('Uhren im Test gleich: Browser steht auf 12:00 Ortszeit, Server rechnet mit demselben Tag', async ({ page }) => {
     await page.setViewportSize(IPAD);
-    const res = await page.goto('/#/calendar');
+    await page.goto('/#/calendar');
     const browser = await page.evaluate(() => ({ hour: new Date().getHours(), day: new Date().toLocaleDateString('sv-SE') }));
     expect(browser.hour).toBe(12); // noon() im Testlauf und die Uhr im Browser in derselben Zone
-    const serverDay = new Date(res!.headers()['date']!).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+    // startedAt kommt aus der Uhr des Servers (der Date-Kopf der Antwort wäre die echte Zeit)
+    const { startedAt } = (await (await page.request.get('/api/health')).json()) as { startedAt: string };
+    const serverDay = new Date(startedAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
     expect(browser.day).toBe(serverDay);
     await expect(page.locator('.hdr')).toContainText('12:00');
   });
 
   test('Abendmodus: an Eltern-Handys mit „Auto“ nie', async ({ page }) => {
-    const late = new Date();
+    const late = now();
     late.setHours(21, 0, 0, 0);
     await page.clock.install({ time: late });
     await page.setViewportSize(IPHONE);
@@ -430,7 +433,7 @@ test.describe('Absturzschutz', () => {
 test.describe('Tagwechsel', () => {
   test.use({ storageState: auth('admin') });
   test('um Mitternacht: Kalender springt von „heute“ auf den neuen Tag, Termine laden neu – ohne Neuladen der Seite', async ({ page }) => {
-    const late = new Date();
+    const late = now();
     late.setHours(23, 59, 0, 0);
     await page.clock.install({ time: late });
     await page.setViewportSize(IPAD);

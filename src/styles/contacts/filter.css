@@ -1,0 +1,125 @@
+/* Reiter je Kategorie (kurz beschriftet, damit sie am iPad in eine Zeile passen) und Suche oben in der Liste */
+.ct-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.ct-cats .chip-btn {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+}
+.ct-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-heavy);
+}
+/* Schnellfilter „Jetzt offen“ als Schalter, nicht als Reiter: Umriss mit grünem Punkt; an grüner Rand, Haken, nur leicht getönt –
+   so ist neben dem gefüllten Reiter („Alle“) klar, dass beides gleichzeitig gilt (16.12.2026, Variante A) */
+.ct-cats .ct-open-chip {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--line-2);
+}
+.ct-open-chip .ct-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.ct-cats .ct-open-chip.on {
+  color: var(--ok);
+  box-shadow: inset 0 0 0 2px var(--ok);
+  background: var(--soft-2);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+/* Senkrechter Strich zwischen Schnellfilter und Reitern */
+.ct-cats-sep {
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  margin: var(--space-sm) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--line-2);
+}
+.ct-search {
+  display: flex;
+  margin: 0 0 var(--space-sm);
+  align-items: center;
+  gap: var(--space-xs);
+  padding-left: var(--space-md);
+  background: var(--soft);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+}
+.ct-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.ct-none {
+  padding: var(--space-lg) var(--space-md);
+}
+.ct-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.ct-kinds .chip-btn {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.ct-row-num {
+  flex: none;
+  margin-left: auto; /* rechtsbündig; passt es nicht neben den Namen, rutscht die Nummer darunter */
+  font-size: var(--fs-md);
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-wide);
+}
+.ct-chev {
+  flex: none;
+  color: var(--muted);
+}
+.ct-chev-gap {
+  flex: none;
+  width: 20px;
+  height: 20px;
+} /* Platz des Pfeils bei Zeilen ohne Details: Nummern bündig */
+.ct-row.sel .ct-chev {
+  color: var(--primary);
+}
+.ct-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-hair) var(--space-sm);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  background: var(--soft-2);
+  color: var(--muted);
+}
+.ct-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ct-status.open {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+.ct-status.later {
+  color: var(--clash);
+  background: color-mix(in srgb, var(--brass) 18%, transparent);
+}

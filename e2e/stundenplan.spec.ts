@@ -1,5 +1,6 @@
 // Stundenplan: eigener Punkt in der Leiste, Pläne je Kind.
 import { test, expect, auth, IPAD, IPHONE, freshData, adminApi, midweek } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -118,7 +119,7 @@ test.describe('Stundenplan', () => {
     await expect(dlg.getByRole('switch', { name: 'Schulfrei' })).toHaveCount(0); // mit Uhrzeit: kein Schalter
     await dlg.getByRole('switch', { name: 'Ganztägig' }).click();
     // Montag dieser Woche bis Freitag – egal an welchem Wochentag der Test läuft, die angezeigte Schulwoche ist frei
-    const d = new Date();
+    const d = now();
     const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
     const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     await dlg.getByLabel('Datum', { exact: true }).fill(key(mon));

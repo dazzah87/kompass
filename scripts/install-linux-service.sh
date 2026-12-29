@@ -149,6 +149,8 @@ Environment=PATH=$(dirname "$NODE"):/usr/bin:/bin
 Environment=GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$DIR
 Restart=always
 RestartSec=15
+# Beendet Linux wegen Speichermangel ein Hilfsprogramm (Mithören), läuft Kompass selbst weiter statt neu zu starten
+OOMPolicy=continue
 StandardOutput=append:$LOGDIR/server.log
 StandardError=append:$LOGDIR/server.log
 UMask=0077

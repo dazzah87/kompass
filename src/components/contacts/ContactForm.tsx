@@ -11,7 +11,7 @@ import { useApp } from '../../ctx';
 import { CONTACT_KEYS, useFamilyMutation } from '../../hooks';
 import { Modal, FieldGroup } from '../ui';
 import { WeekEditor } from './WeekEditor';
-import { errMsg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 
 type Form = Omit<Contact, 'id'>;
 const empty: Form = {

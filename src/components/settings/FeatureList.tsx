@@ -53,7 +53,7 @@ export function FeatureList() {
             className="btn ghost icon sm-icon"
             aria-label={`${TITLE[k]} nach oben`}
             disabled={i === 0}
-            onClick={() => save.mutate({ navOrder: moveNav(order, k, -1) })}
+            onClick={() => save.mutate((now) => ({ navOrder: moveNav(now.navOrder, k, -1) }))}
           >
             <ChevronUp size={20} />
           </button>
@@ -62,7 +62,7 @@ export function FeatureList() {
             className="btn ghost icon sm-icon"
             aria-label={`${TITLE[k]} nach unten`}
             disabled={i === order.length - 1}
-            onClick={() => save.mutate({ navOrder: moveNav(order, k, 1) })}
+            onClick={() => save.mutate((now) => ({ navOrder: moveNav(now.navOrder, k, 1) }))}
           >
             <ChevronDown size={20} />
           </button>

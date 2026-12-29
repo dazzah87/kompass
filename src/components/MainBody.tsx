@@ -1,9 +1,7 @@
 import { useApp } from '../ctx';
 import { CalendarView } from './calendar';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ContactsView, HomeView, SettingsView, StartView, VacationView } from './lazy';
-import { ChoresView } from './lazy';
-import { ListsView } from './todos/ListsView';
+import { ChoresView, ContactsView, HomeView, ListsView, SettingsView, StartView, VacationView } from './lazy';
 
 /** Inhalt rechts neben der Leiste: der gewählte Bereich, mit eigener Fehlergrenze */
 export function MainBody() {

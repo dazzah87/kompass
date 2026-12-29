@@ -1,0 +1,95 @@
+/* iPhone: Kalender, Spalten, Einstellungen */
+@media (max-width: 760px) {
+  /* Kalender am iPhone: Zeitraum ist der Knopf für die Ansicht (CompactControls.tsx) */
+  .compact-ctrl .period-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 var(--space-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .compact-ctrl .period-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compact-ctrl .period-btn svg {
+    color: var(--muted);
+  }
+  .compact-ctrl .ctl.hl svg {
+    color: inherit;
+  }
+  .tg-body {
+    padding-bottom: var(--fab-room);
+  } /* Platz unter dem runden Neu-Knopf: späte Termine bleiben antippbar */
+  .month {
+    padding-bottom: var(--fab-room);
+  } /* ebenso: der Neu-Knopf verdeckt nicht die Zelle unten rechts */
+  .dayhead {
+    padding-left: var(--space-sm);
+  }
+  .dayhead .num {
+    height: 28px;
+    min-width: 28px;
+    font-size: var(--fs-md);
+  }
+  .board {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .board .card {
+    min-height: auto;
+  } /* nicht schrumpfen lassen: sonst ueberlappen die Spalten */
+  .board .card .scroll {
+    flex: none;
+  } /* iPhone: Seite scrollt, Spalte so hoch wie ihr Inhalt (sonst Hoehe 0) */
+  .settings {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  /* Reiter wischen: Rand blendet aus, solange dort noch Reiter folgen (scroll-hint.css) */
+  .tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-padding-inline: var(--scroll-fade);
+  }
+  .tab {
+    white-space: nowrap;
+    padding: var(--space-md) var(--space-md);
+  }
+  .adv-toggle {
+    margin-top: 0;
+    padding: 0 var(--space-md);
+  }
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .month .mchip {
+    font-size: var(--fs-xs);
+    padding: 1px var(--space-hair);
+    gap: var(--space-hair);
+  }
+  .month .mchip .mt,
+  .month .mchip .badges {
+    display: none;
+  } /* zu schmal: Titel geht vor */
+  .month {
+    --bar: 16px;
+  }
+  .mkw {
+    top: 3px;
+    right: 3px;
+    font-size: var(--fs-xs);
+  }
+  .month .mbar {
+    font-size: var(--fs-xs);
+    padding: 0 var(--space-xs);
+    margin-left: var(--space-hair);
+    margin-right: var(--space-hair);
+  }
+}

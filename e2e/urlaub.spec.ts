@@ -1,6 +1,7 @@
 // Urlaubsansicht: einschalten, Jahr mit Urlauben/Ferien/Feiertagen, Brückentage, Tipp als Urlaub eintragen.
 import type { Locator } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, settled, preparePage } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 
@@ -64,7 +65,7 @@ test.describe('Urlaubsansicht', () => {
     await expect(bridge).toContainText('1 Urlaubstag ⇒ 4 Tage frei');
     await expect(bridge.locator('.mini-cal .take')).toHaveText('7');
     await expect(bridge.locator('.mini-cal .hol')).toHaveText('6');
-    await page.waitForTimeout(300);
+    await settled(page);
     await page.screenshot({ path: 'test-results/urlaub-ipad.png' });
     await expect(bridge.getByRole('button')).toHaveCount(0); // nur Vorschlag, eintragen über „Urlaub eintragen“
     await expect(bridge.locator('.bridge-tag')).toHaveText('Vorschlag');
@@ -80,6 +81,7 @@ test.describe('Urlaubsansicht', () => {
     await page.screenshot({ path: 'test-results/urlaub-iphone.png' });
     const wall = await browser.newContext({ storageState: auth('wall'), viewport: IPAD, baseURL: test.info().project.use.baseURL });
     const p2 = await wall.newPage();
+    await preparePage(p2);
     await p2.goto('/#/vacation');
     await expect(p2.locator('.ym')).toHaveCount(12);
     await expect(p2.getByRole('button', { name: /eintragen/i })).toHaveCount(0);
@@ -192,7 +194,7 @@ test.describe('Urlaubsansicht', () => {
     const arrow = await look('Weiter');
     await page.goto('/#/vacation');
     expect(await look('Einen Monat weiter')).toEqual(arrow);
-    // iPhone: der Zeitraum steht in einer Zeile zwischen den Pfeilen, die Seitenwahl liegt nicht darüber
+    // iPhone: der Zeitraum steht in einer Zeile zwischen den Pfeilen, die Seitenwahl steht darüber wie im Kalender und überdeckt nichts
     await page.setViewportSize(IPHONE);
     const at = async (l: Locator) => (await l.boundingBox())!;
     const [prev, title, next, tabs] = [
@@ -204,7 +206,7 @@ test.describe('Urlaubsansicht', () => {
     expect(title.x).toBeGreaterThanOrEqual(prev.x + prev.width);
     expect(next.x).toBeGreaterThanOrEqual(title.x + title.width);
     expect(title.height).toBeLessThan(prev.height);
-    expect(tabs.y).toBeGreaterThanOrEqual(next.y + next.height);
+    expect(prev.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
     await page.setViewportSize(IPAD);
     const first = page.locator('.ym h3').first();
     const before = await first.innerText();
@@ -216,7 +218,7 @@ test.describe('Urlaubsansicht', () => {
     // Jahr: 12 Monate; Planen: 13 Monate (im Dezember auch die Weihnachtsferien des nächsten Jahres)
     const M = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sept', 'Okt', 'Nov', 'Dez'];
     const ahead = (n: number) => {
-      const d = new Date();
+      const d = now();
       d.setDate(1);
       d.setMonth(d.getMonth() + n);
       return `${M[d.getMonth()]} ${d.getFullYear()}`;

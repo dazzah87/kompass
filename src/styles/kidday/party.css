@@ -1,0 +1,127 @@
+/* „Alles geschafft“: Sternenregen, Tippen geht durch */
+.kid-cheer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-party);
+  pointer-events: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.kid-cheer span {
+  position: absolute;
+  top: -60px;
+  line-height: 1;
+  animation: kid-rain 1.9s ease-in forwards;
+}
+.kid-cheer b {
+  font-size: 140px;
+  line-height: 1;
+  animation:
+    party-pop 0.7s ease-out,
+    kid-fade 0.6s ease-in 2s forwards;
+}
+@keyframes kid-rain {
+  to {
+    transform: translateY(calc(100vh + 120px)) rotate(200deg);
+  }
+}
+@keyframes kid-fade {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kid-n.bump,
+  .kid-cheer b {
+    animation: none;
+  }
+  .kid-cheer span {
+    display: none;
+  }
+}
+.kid-open {
+  flex: 1 0 auto;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+/* „Mein Tag“ mit Text passt in schmalen Spalten nicht neben „+ Aufgabe“: dann eigene Zeile in voller Breite */
+.col-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+/* „Mein Tag“ über „+ Aufgabe“: so steht die letzte Reihe (Aufgabe, Vorlagen) in allen Spalten auf einer Höhe */
+.col-foot .kid-open {
+  order: -1;
+  flex-basis: 100%;
+}
+.add-todo {
+  flex: 1;
+  min-height: 48px;
+  justify-content: center;
+}
+.kid-face.sm {
+  width: 40px;
+  height: 40px;
+  font-size: var(--fs-xl);
+}
+/* Vorlagen (Aufgaben, „Mein Tag“) */
+.tpl h4 {
+  margin: var(--space-xs) var(--space-hair) var(--space-sm);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.tpl section + section {
+  margin-top: var(--space-lg);
+}
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.tpl-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--soft);
+  text-align: left;
+  color: var(--text);
+}
+.tpl-item .pic {
+  font-size: var(--fs-2xl);
+  flex: none;
+}
+.tpl-item b {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+.tpl-item small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.tpl-item svg {
+  flex: none;
+  color: var(--primary);
+}
+.tpl-item.has {
+  opacity: 0.55;
+}
+.tpl-item.has svg {
+  color: var(--cs);
+}

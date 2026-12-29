@@ -44,6 +44,16 @@ Prettier prüft nur geänderte Dateien (`scripts/format.sh`).
 
 ## Betrieb
 
+**Nächtliches Update, anfangs aus** (21.12.2026)
+Mit `AUTO_UPDATE=1` aktualisiert sich der Linux-Server jede Nacht um 4 Uhr selbst, mit demselben Skript und derselben Rücknahme wie von Hand.
+*Warum:* `main` ist immer geprüft, und niemand muss an das Update denken.
+*Folge:* Ein Fehlschlag darf nicht unbemerkt bleiben, darum meldet ihn das Zahnrad (`docs/SETUP-Linux.md`, „Aktualisieren“).
+
+**Als root nie über npm** (21.12.2026)
+Update und Dienst starten auf dem Server direkt mit `bash scripts/…`.
+*Warum:* npm sucht Programme zuerst in den installierten Paketen. Ein manipuliertes Paket bekäme so alle Rechte.
+*Folge:* Die Anleitung für den Server nennt keine npm-Befehle. Wer dort etwas ergänzt, bleibt dabei.
+
 **Linux-Server statt Mac, nur über Tailscale** (Dez. 2026)
 Kompass läuft auf der Seedbox (Debian 12) als systemd-Dienst. Der Mac dient nur noch zum Testen und bleibt als Rückfall.
 *Warum:* Der Server läuft immer. Tailscale liefert https und hält Kompass aus dem offenen Internet heraus.
@@ -94,6 +104,10 @@ Nach vier Wochen ohne Benutzung schaltet Kompass Einkaufsliste, Stundenplan, Num
 **iPhone-Kalender mit Kopfzeile in einer Zeile** (14.12.2026)
 Der Zeitraum ist der Knopf für Ansicht und „Heute“, die Personen liegen hinter einem Knopf. Die Uhrzeit steht nur in der Statusleiste.
 *Warum:* Vorher kostete die Kopfzeile drei Zeilen, bevor der erste Termin kam. Gewählt aus zwei Entwürfen.
+
+**Kopfzeile in jedem Bereich gleich** (29.12.2026)
+Eine Titelzeile, rechts immer an derselben Stelle Personen, Wetter und Suche; das Datum steht neben dem Titel. Am iPhone liegen die Personen überall hinter einem Knopf wie im Kalender. Nur Kalender und Schule haben darunter eine Zeile mit Knöpfen.
+*Warum:* Suche und Inhalt sprangen beim Wechsel des Bereichs, und am Wand-iPad kostete das Datum eine eigene Zeile.
 
 ## Datenschutz und fremde Dienste
 

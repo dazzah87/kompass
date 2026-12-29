@@ -1,0 +1,44 @@
+/* Kopfzeile nur auf der Startseite: Uhr groß (Blick aus zwei Metern) */
+@media (min-width: 761px) {
+  .hdr.big-clock .hdr-title .clock {
+    font-size: 56px;
+  }
+  .hdr.big-clock .st-date {
+    font-size: var(--fs-2xl);
+  }
+}
+
+.st-stale {
+  flex: none;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.st-line-val {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.st-tile.short .st-head {
+  min-height: 56px;
+}
+
+/* Zeilen, die direkt an ihre Stelle springen (Liste, Spalte einer Person) */
+.st-jump {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}

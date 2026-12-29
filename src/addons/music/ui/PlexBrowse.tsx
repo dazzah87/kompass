@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Disc3, Play, Shuffle, UserRound, Volume2 } from 'lucide-react';
 import { formatDuration, type PlexItem, type PlexKind, type PlexSort, type PlexTrack } from '../../../../shared/addons/music/plex';
 import { plexApi, plexCoverUrl } from '../apiPlex';
-import { errMsg } from '../../../components/settings/common';
+import { errMsg } from '../../../lib/mutationErrors';
 import { radio, shuffled } from '../lib/radio';
 
 const ICON = { album: Disc3, artist: UserRound };

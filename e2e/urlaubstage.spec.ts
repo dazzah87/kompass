@@ -1,8 +1,9 @@
 // Urlaubstage je Person: Verwalter trägt Anspruch und Resturlaub ein, „Planen“ rechnet den freien Rest aus.
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, preparePage } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
-const Y = new Date().getFullYear() + 1; // nächstes Jahr: in „Planen“ immer sichtbar, unabhängig vom heutigen Tag
+const Y = now().getFullYear() + 1; // nächstes Jahr: in „Planen“ immer sichtbar, unabhängig vom heutigen Tag
 
 /** Zweiter Montag im September (in Berlin ohne Feiertag) + n Tage */
 const sept = (n: number) => {
@@ -67,6 +68,7 @@ test.describe('Urlaubstage', () => {
 
     const wall = await browser.newContext({ storageState: auth('wall'), viewport: IPAD, baseURL: test.info().project.use.baseURL });
     const p2 = await wall.newPage();
+    await preparePage(p2);
     await p2.addInitScript(() => localStorage.setItem('pk.kioskGuide', '1'));
     await p2.goto('/#/vacation');
     await p2.getByRole('tab', { name: 'Planen' }).click();

@@ -1,0 +1,59 @@
+/* Formular: Zeiten je Wochentag */
+.week-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: flex-start;
+}
+.week-day {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.week-name {
+  width: 96px;
+  flex: none;
+  font-weight: var(--fw-bold);
+}
+.week-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.week-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.week-slot input[type='time'] {
+  width: 7.2em;
+  min-height: 44px;
+}
+.week-note {
+  flex: 1;
+  min-width: 150px;
+  min-height: 44px;
+}
+.week-edit .chip-btn {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+@media (max-width: 760px) {
+  .week-day {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+}
+.contacts-empty {
+  align-items: center;
+  gap: var(--space-sm);
+}

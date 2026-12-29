@@ -171,6 +171,7 @@
   gap: var(--space-md);
   margin-bottom: var(--space-sm);
   padding: var(--space-md) var(--space-lg);
+  border-left: var(--stripe-l) solid transparent; /* heute mit Farbstreifen: Fächer stehen an allen Tagen untereinander */
 }
 .tt-line b {
   font-size: var(--fs-lg);
@@ -180,6 +181,7 @@
   font-weight: var(--fw-bold);
   opacity: 0.85;
   width: 22px;
+  flex: none;
 }
 .tt-line .t {
   font-variant-numeric: tabular-nums;

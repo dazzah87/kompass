@@ -6,11 +6,13 @@ import { PLEX_DEFAULT_URL, type PlexStatus } from '../../../../shared/addons/mus
 import { plexApi } from '../apiPlex';
 import { useApp } from '../../../ctx';
 import { Field } from '../../../components/ui';
-import { Card, SetRow, errMsg } from '../../../components/settings/common';
+import { Card, SetRow } from '../../../components/settings/common';
+import { errMsg } from '../../../lib/mutationErrors';
+import { ConnectForm } from '../../../components/settings/ConnectForm';
 
 const KEY = ['plex'];
 
-function ConnectForm({ onDone }: { onDone: () => void }) {
+function PlexForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [url, setUrl] = useState(PLEX_DEFAULT_URL);
   const [token, setToken] = useState('');
@@ -25,13 +27,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
   });
   const ready = url.trim().length > 0 && token.trim().length >= 8;
   return (
-    <form
-      className="note form-box"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (ready) add.mutate();
-      }}
-    >
+    <ConnectForm add={add} ready={ready} onCancel={onDone}>
       <Field label="Adresse des Plex-Servers">
         <input
           value={url}
@@ -55,20 +51,7 @@ function ConnectForm({ onDone }: { onDone: () => void }) {
         <li>Unten links „XML anzeigen“ („View XML“) – es öffnet sich eine neue Seite.</li>
         <li>In deren Adresszeile alles hinter „X-Plex-Token=“ kopieren (bis zum nächsten „&amp;“, falls eins folgt) und hier einfügen.</li>
       </ol>
-      {add.error && (
-        <div className="note err" role="alert">
-          {errMsg(add.error)}
-        </div>
-      )}
-      <div className="row">
-        <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
-          {add.isPending ? 'Verbinde …' : 'Verbinden'}
-        </button>
-        <button className="btn ghost sm" type="button" onClick={onDone}>
-          Abbrechen
-        </button>
-      </div>
-    </form>
+    </ConnectForm>
   );
 }
 
@@ -106,7 +89,7 @@ export function PlexSettings() {
           </button>
         )}
       </SetRow>
-      {form && <ConnectForm onDone={() => setForm(false)} />}
+      {form && <PlexForm onDone={() => setForm(false)} />}
       {off.error && (
         <div className="note err" role="alert">
           {errMsg(off.error)}

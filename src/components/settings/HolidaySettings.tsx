@@ -9,10 +9,12 @@ export function HolidaySettings() {
   const { settings } = useApp();
   const save = useSaveSettings();
   const h = settings.holidays;
-  const toggleSchool = (r: Region) => {
-    const next = h.schoolRegions.includes(r) ? h.schoolRegions.filter((x) => x !== r) : [...h.schoolRegions, r];
-    if (next.length) save.mutate({ holidays: { schoolRegions: next } });
-  };
+  // Vom zuletzt gespeicherten Stand aus: zwei Länder schnell nacheinander antippen darf keins verlieren; mindestens eins bleibt
+  const toggleSchool = (r: Region) =>
+    save.mutate(({ holidays: { schoolRegions: on } }) => {
+      const next = on.includes(r) ? on.filter((x) => x !== r) : [...on, r];
+      return next.length ? { holidays: { schoolRegions: next } } : {};
+    });
   return (
     <Card
       title="Feiertage & Schulferien"

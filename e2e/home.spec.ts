@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, settled } from './helpers.ts';
 
 freshData();
 const SHOTS = process.env.HOME_SHOTS; // Ordner für Bilder (nur auf Wunsch)
@@ -126,7 +126,17 @@ test.describe('Home', () => {
     await expect(music.locator('.home-onair')).toHaveText(`Band – ${LONG}`);
     expect((await music.locator('.home-onair').boundingBox())!.height).toBeGreaterThan(30); // wirklich zwei Zeilen
     expect(await logoTop()).toBe(top); // Logo springt nicht, wenn die Zeile umbricht
+    // Logo des nächsten Senders lädt noch: die Fläche ist schon so groß wie mit Logo
+    let logoDone!: () => void;
+    const logoGate = new Promise<void>((done) => (logoDone = done));
+    await page.route('**/api/home/logo/jam', async (r) => {
+      await logoGate;
+      await r.fulfill({ status: 404, json: {} });
+    });
     await music.getByRole('button', { name: 'Nächster Sender' }).click(); // JAM FM sagt nichts ⇒ „Läuft“
+    await expect(music.locator('.home-now-txt')).toContainText('JAM FM');
+    expect(await logoTop()).toBe(top);
+    logoDone();
     await sound();
     await expect(music.locator('.home-onair')).toHaveCount(0);
     await expect(music.locator('.home-now-txt')).toContainText('Läuft');
@@ -205,7 +215,7 @@ test.describe('Home', () => {
         await page.evaluate((t) => {
           document.documentElement.dataset.theme = t;
         }, theme);
-        await page.waitForTimeout(400);
+        await settled(page);
         await page.screenshot({ path: `${SHOTS}/home-${name}-${theme === 'light' ? 'hell' : 'dunkel'}.png` });
       }
     }

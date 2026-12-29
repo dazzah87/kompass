@@ -1,0 +1,43 @@
+# Python-Teile auf dem Server (Mithoeren, Vorlesestimme): bekannte Sicherheitsluecken und der Test fuers Mithoeren.
+# Eigener Ablauf, keine Pflichtpruefung: laeuft nur, wenn sich dort etwas aendert, und jeden Montag.
+# Neue Versionen kommen von Hand (Koepfe der beiden Paketlisten), nicht ueber Dependabot: av muss zu faster-whisper passen.
+name: Python
+
+on:
+  push:
+    branches: [main]
+    paths: &paths ['scripts/*.py', 'scripts/*-requirements.txt', '.github/workflows/python.yml']
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Python 3.11 wie auf dem Server (Debian 12); liegt auf den GitHub-Rechnern bereit
+      - name: Pakete einrichten (nur mit festem Pruefwert)
+        run: |
+          "$(ls -d "$RUNNER_TOOL_CACHE"/Python/3.11.*/x64/bin/python3 | tail -1)" -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r scripts/whisper-requirements.txt
+      - name: Test Mithoeren
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/listen_test.py'
+      - name: Bekannte Sicherheitsluecken
+        if: always()
+        run: |
+          for list in whisper piper; do
+            pipx run --spec pip-audit==2.10.1 pip-audit --require-hashes --disable-pip -r "scripts/$list-requirements.txt"
+          done

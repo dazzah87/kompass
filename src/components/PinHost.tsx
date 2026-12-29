@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { familyApi } from '../apiFamily';
 import { getUnlockedUntil, noteLeft, onUnlockExtended, setPinAsker, setUnlockedUntil } from '../lib/pinGate';
 import { isParentWork, keepAliveDue } from '../lib/parentKeepAlive';
-import { PinDialog } from './PinDialog';
+import { PinDialog } from './lazy';
 
 export function PinHost() {
   const qc = useQueryClient();

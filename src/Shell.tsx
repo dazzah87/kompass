@@ -4,7 +4,7 @@ import { PinHost } from './components/PinHost';
 import type { CalView, User } from '../shared/types';
 import { api } from './api';
 import { Header } from './components/header/Header';
-import { Onboarding, KioskGuide } from './components/lazy';
+import { Onboarding, KioskGuide, warmUp } from './components/lazy';
 import { Splash, Unreachable } from './components/Splash';
 import { kioskSeen, markKioskSeen } from './lib/kiosk';
 import { Sidebar } from './components/Sidebar';
@@ -24,7 +24,7 @@ import { gearTarget } from './lib/gear';
 import { homeCal, homeView, viewOff } from './addons/music/lib/home';
 import { mayCreate } from './lib/pinGate';
 import { Ctx, type AppCtx, type View } from './ctx';
-import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings } from './hooks';
+import { hourStep, useEventsReserve, useLive, useMedia, useMembers, useNow, useParentMode, useSettings, useStartData } from './hooks';
 import { effectiveTheme, loadPrefs, storePrefs, type DevicePrefs } from './lib/prefs';
 import { setWantAwake } from './lib/system';
 import { toggleMember } from './lib/filter';
@@ -55,6 +55,7 @@ export function Shell({ me }: { me: User }) {
   );
 
   const { view, go } = useHashView();
+  useStartData(view === 'start');
   const [filter, setFilter] = useState<string[]>([]);
   // Fenster (Termin, Suche, „Mein Tag“ …) mit eigenem Zustand: Öffnen zeichnet nicht die ganze App neu
   const [overlays] = useState(createOverlayStore);
@@ -109,6 +110,11 @@ export function Shell({ me }: { me: User }) {
     const f = usageToReport(view, dayKey(new Date()), localStorage);
     if (f) api.usage(f).catch(() => {});
   }, [view]);
+  // Übrige Bereiche in Ruhe vorladen – einmal je Start, nicht bei jeder geänderten Einstellung
+  const features = useRef(s?.features);
+  features.current = s?.features;
+  const loaded = !!s;
+  useEffect(() => (loaded && features.current ? warmUp(features.current) : undefined), [loaded]);
   // Bildschirm wachhalten nach Geraete-Einstellung (angefordert wird beim naechsten Tippen, siehe lib/system.ts)
   useEffect(() => {
     setWantAwake(prefs.awake);

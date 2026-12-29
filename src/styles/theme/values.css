@@ -85,6 +85,9 @@
   /* Personen oben klappen in „Alle“ ein (header-fold.css): Weg, Abstand von Person zu Person, sanft an beiden Enden */
   --dur-fold: 0.5s;
   --fold-step: 0.06s;
+  /* Kompassnadel in der Leiste: dreht sich zum Bereich und schwingt leicht über */
+  --dur-needle: 0.75s;
+  --ease-needle: cubic-bezier(0.3, 1.5, 0.5, 1);
   --dur-fade: 0.25s; /* reines Überblenden: gilt auch bei „Bewegung reduzieren“ */
   --ease-both: cubic-bezier(0.77, 0, 0.175, 1);
   --z-fab: 30;
@@ -112,6 +115,7 @@
     --dur: 0.01s;
     --dur-slow: 0.01s;
     --dur-fold: 0.01s;
+    --dur-needle: 0.01s;
     --fold-step: 0s;
   }
 }

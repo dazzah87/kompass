@@ -52,7 +52,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Startseite, Entwurf A mit großen Titeln** (29.12.2026): Beginn und Titel in einer Zeile mit 22 px, ohne Ende, lange Titel gekürzt. Gewählt: Entwurf B mit ganzen Titeln, dort die Startzeit nicht extra groß.
 - **Schriften Geist und Geist Mono** (29.12.2026): an der Startseite gezeigt, teils besser lesbar, der Nutzer bleibt trotzdem bei Nunito.
 - **Leiste: Messing-Pfeil am offenen Bereich** (bis 29.12.2026): zu klein, der offene Bereich ging unter, und der Neu-Knopf war lauter. Gewählt: die **Lasche**, der offene Bereich hängt am Kartenblatt. Symbol und Name darauf tragen hell wie dunkel die Schriftfarbe des Blattes, nie Messing. Am iPhone bleibt der Pfeil.
-- **Leiste: Skala mit wandernder Nadel** (29.12.2026): zweiter Entwurf neben der Lasche.
+- **Leiste: Skala mit wandernder Nadel** (29.12.2026): zweiter Entwurf neben der Lasche. Geblieben ist die Idee im Kleinen: Die Nadel im Start-Symbol dreht sich zum offenen Bereich (30.12.2026).
 - **Leiste: helle Pille hinter dem Symbol des offenen Bereichs** (29.12.2026): als Entwurf neben dem Messing-Pfeil gezeigt.
 - **Größeres Kompass-Logo oben in der Leiste** (bis 29.12.2026): ohne Beschriftung und mit eigenem Abstand, die Leiste wirkte dadurch ungleichmäßig. Jetzt ist der Kompass ein Punkt wie die anderen.
 - **Form „Kreis & Kante“** (bis 29.12.2026): Inhalt fast eckig mit feinem Rahmen, nur Antippbares rund. Neben den runden Knöpfen und der runden Schrift wirkte es uneinheitlich. Abgelöst durch „Fläche & Kreis“.

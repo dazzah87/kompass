@@ -67,6 +67,8 @@
 }
 .in-nav .compass-needle {
   transform-origin: 20px 20px;
+  transform: rotate(var(--needle-turn, 0deg)); /* Richtung des offenen Bereichs, src/lib/needle.ts */
+  transition: transform var(--dur-needle) var(--ease-needle);
 }
 .in-nav .needle-s {
   opacity: 0.55;
@@ -75,7 +77,7 @@
   fill: var(--needle);
 }
 .nav-on {
-  display: none;
+  visibility: hidden; /* nicht display: none, sonst dreht sich die Nadel in der Kopie nicht mit */
   position: absolute;
   inset: 0;
 }
@@ -89,7 +91,7 @@
   fill: currentColor;
 }
 .side[data-moving] .nav-on {
-  display: grid;
+  visibility: visible;
 }
 .nav-label {
   max-width: 100%;
@@ -133,6 +135,12 @@
   display: grid;
   place-items: center;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+@media (min-width: 761px) {
+  /* etwas größer als die anderen, damit man die Richtung der Nadel sieht; der Platz bleibt gleich. iPhone: alle gleich groß */
+  .compass-mark.in-nav {
+    transform: scale(1.15);
+  }
 }
 /* Kompakt (Einstellungen → Anzeige → Navigation, je Gerät): nur Symbole. Die Namen bleiben fürs Vorlesen da. */
 @media (min-width: 761px) {

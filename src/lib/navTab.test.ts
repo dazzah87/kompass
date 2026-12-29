@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverClip, sheetCorners, swing, tabAt, tabEdges, tabPath, TAB_R, TRAIL_MS, type Tab } from './navTab';
+import { coverClip, sheetCorners, tabAt, tabEdges, tabPath, TAB_R, TRAIL_MS, type Tab } from './navTab';
 
 const at = (mid: number, more: Partial<Tab> = {}): Tab => ({ x: 4, w: 96, lead: mid, trail: mid, h: 76, open: 1, ...more });
 
@@ -46,14 +46,5 @@ describe('Weg', () => {
     expect(mid.lead).toBe(282);
     expect(mid.trail).toBeLessThan(282);
     expect(tabAt(from, to, TRAIL_MS)).toEqual(to);
-  });
-  it('Nadel folgt der Fahrt, höchstens 70 Grad, und pendelt aus', () => {
-    let a = 0;
-    for (let i = 0; i < 30; i++) a = swing(a, 100, 16);
-    expect(a).toBeGreaterThan(60);
-    expect(a).toBeLessThanOrEqual(70);
-    for (let i = 0; i < 60; i++) a = swing(a, 0, 16);
-    expect(Math.abs(a)).toBeLessThan(0.5);
-    expect(swing(5, 10, 0)).toBe(5);
   });
 });

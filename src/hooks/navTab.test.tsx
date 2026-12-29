@@ -57,7 +57,7 @@ beforeEach(() => {
     },
   );
   // happy-dom misst nichts: Leiste 96 px breit, Punkte je 76 px hoch
-  const index = (e: HTMLElement) => [...e.parentElement!.querySelectorAll('.nav-btn')].indexOf(e);
+  const index = (e: HTMLElement) => [...nav().querySelectorAll('.nav-btn')].indexOf(e.closest('.nav-btn')!);
   const size = (name: 'offsetTop' | 'offsetLeft' | 'offsetHeight' | 'offsetWidth', of: (e: HTMLElement) => number) =>
     vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function (this: HTMLElement) {
       return of(this);

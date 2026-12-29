@@ -21,6 +21,7 @@
 /* Lasche: Der offene Bereich hängt am Kartenblatt (Form src/lib/navTab.ts, Bewegung src/hooks/navTab.ts) */
 .nav-tab {
   position: absolute;
+  z-index: -1; /* unter den Punkten, die selbst nicht positioniert sind (siehe .nav-btn) */
   inset: 0;
   width: 100%;
   height: 100%;
@@ -49,7 +50,14 @@
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
   border-radius: 25% / 28%; /* wie die Lasche: der Fokusring bleibt innerhalb ihrer Rundung */
-  position: relative;
+  /* kein „position: relative“: iPadOS 16 malte die Punkte 300 px tiefer, „Neu laden“ und „Neu“ (nicht positioniert) saßen richtig.
+     Vermutete Ursache, nur am Gerät prüfbar (29.12.2026) */
+}
+.nav-btn > svg {
+  grid-area: 1 / 1;
+}
+.nav-btn > .nav-label {
+  grid-area: 2 / 1;
 }
 /* Symbol und Name immer in derselben Farbe, hell wie dunkel: die Schriftfarbe des Blattes */
 .nav-btn.active,
@@ -71,8 +79,8 @@
 }
 .nav-on {
   display: none;
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1 / 3 / 2; /* deckungsgleich über Symbol und Name */
+  max-width: 100%;
 }
 .nav-on [data-label]::before {
   content: attr(data-label);
@@ -137,6 +145,9 @@
   .nav-compact .nav-btn {
     flex-basis: 60px;
     min-height: 48px;
+  }
+  .nav-compact .nav-on {
+    grid-area: 1 / 1;
   }
   .nav-compact .side .nav-label {
     position: absolute;

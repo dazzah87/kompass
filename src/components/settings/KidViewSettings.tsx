@@ -1,49 +1,65 @@
-// Wochenziel (Eltern): je Kind statt einzelner Sterne ein Ziel für die Woche, optional mit Taschengeld.
+// Ansicht von „Mein Tag“ je Kind (Eltern): Bilder mit Sternen oder Liste mit Wochenziel, optional mit Taschengeld.
 // Bewusst kein Vergleich zwischen Geschwistern – jedes Kind sieht nur sein eigenes Ziel.
+import { KID_VIEWS, kidDayRules, suggestList, type KidViewChoice } from '../../../shared/kidView';
 import { isKidAmong } from '../../../shared/timetable';
 import { DEFAULT_GOAL, euro, goalHint, MAX_GOAL, parseAllowance, type WeekGoal } from '../../../shared/weekGoal';
 import { useApp } from '../../ctx';
 import { dayKey } from '../../lib/date';
 import { useSaveSettings, useStars } from '../../hooks';
-import { Switch } from '../ui';
-import { Card, NumberInput, SetRow } from './common';
+import { Card, NumberInput, Seg, SetRow } from './common';
 
-export function WeekGoalSettings() {
+export function KidViewSettings() {
   const { members, settings } = useApp();
   const stars = useStars().data;
   const save = useSaveSettings();
-  const goals = settings.todos.weekGoals;
   const today = dayKey(new Date());
   const kids = members.filter((m) => isKidAmong(m, members, today));
   if (!kids.length) return null;
   // Vom zuletzt gespeicherten Stand aus: Ziele zweier Kinder schnell nacheinander ändern darf keins verlieren
-  const set = (id: string, change: Partial<WeekGoal> | null) =>
-    save.mutate((now) => {
-      const { [id]: old, ...others } = now.todos.weekGoals;
-      return { todos: { weekGoals: change ? { ...others, [id]: { goal: DEFAULT_GOAL, allowance: null, ...old, ...change } } : others } };
-    });
-  // Vorschlag beim Einschalten: so viel wie letzte Woche geschafft (wenn es mehr als eine Handvoll war)
+  const setGoal = (id: string, change: Partial<WeekGoal>) =>
+    save.mutate((now) => ({
+      todos: { weekGoals: { ...now.todos.weekGoals, [id]: { goal: suggest(id), allowance: null, ...now.todos.weekGoals[id], ...change } } },
+    }));
+  // Zur Liste gehört ein Ziel: beim ersten Mal vorgeschlagen, ein früheres gilt weiter (auch nach einem Abstecher zu Bildern)
+  const setView = (id: string, choice: KidViewChoice) =>
+    save.mutate((now) => ({
+      todos: {
+        kidViews: { ...now.todos.kidViews, [id]: { ...now.todos.kidViews[id], ...choice } },
+        ...(choice.view === 'list' ? { weekGoals: { [id]: { goal: suggest(id), allowance: null }, ...now.todos.weekGoals } } : {}),
+      },
+    }));
+  // Vorschlag fürs Ziel: so viel wie letzte Woche geschafft (wenn es mehr als eine Handvoll war)
   const suggest = (id: string) => {
     const last = stars?.[id]?.lastWeek ?? 0;
     return last >= 5 ? Math.min(MAX_GOAL, last) : DEFAULT_GOAL;
   };
   return (
     <Card
-      title="Wochenziel"
-      hint="Für ältere Kinder: statt einzelner Sterne ein Ziel für die ganze Woche (Mo–So). Jedes Kind sieht nur sein eigenes Ziel."
+      title="Ansicht je Kind"
+      hint="„Mein Tag“ wächst mit. Bilder: große Karten und Sterne, geht ohne Lesen. Liste: Zeilen und ein Ziel für die ganze Woche (Mo–So). Gesammelte Sterne bleiben beim Wechsel erhalten."
     >
       {kids.map((m) => {
-        const g = goals[m.id];
+        const { view, goal: g } = kidDayRules(settings.todos, m.id);
+        const age = suggestList(settings.todos, m, today);
         const c = stars?.[m.id];
         return (
           <div key={m.id}>
             <SetRow title={m.name} hint={g ? goalHint(c?.week ?? 0, c?.lastWeek ?? 0, g) : 'Sammelt einzelne Sterne'}>
-              <Switch
-                on={!!g}
-                onChange={(v) => set(m.id, v ? { goal: suggest(m.id), allowance: null } : null)}
-                label={`Wochenziel für ${m.name}`}
-              />
+              <div role="group" aria-label={`Ansicht für ${m.name}`}>
+                <Seg
+                  value={view}
+                  options={KID_VIEWS.map((v) => [v.id, v.label])}
+                  onChange={(v) => setView(m.id, { view: v, asked: true })}
+                />
+              </div>
             </SetRow>
+            {age !== null && (
+              <SetRow title={`${m.name} ist schon ${age}`} hint="Liest dein Kind sicher? Dann passt vielleicht die Liste besser.">
+                <button type="button" className="btn ghost sm" onClick={() => setView(m.id, { view: 'pictures', asked: true })}>
+                  Nicht jetzt
+                </button>
+              </SetRow>
+            )}
             {g && (
               <>
                 <SetRow title="Aufgaben je Woche" hint="Erledigte Aufgaben von Montag bis Sonntag">
@@ -52,7 +68,7 @@ export function WeekGoalSettings() {
                     min={1}
                     max={MAX_GOAL}
                     label={`Aufgaben je Woche für ${m.name}`}
-                    onChange={(v) => set(m.id, { goal: v })}
+                    onChange={(v) => setGoal(m.id, { goal: v })}
                   />
                 </SetRow>
                 <SetRow
@@ -63,7 +79,11 @@ export function WeekGoalSettings() {
                       : 'Freiwillig – leer lassen für ohne'
                   }
                 >
-                  <AllowanceInput value={g.allowance} label={`Taschengeld für ${m.name}`} onChange={(v) => set(m.id, { allowance: v })} />
+                  <AllowanceInput
+                    value={g.allowance}
+                    label={`Taschengeld für ${m.name}`}
+                    onChange={(v) => setGoal(m.id, { allowance: v })}
+                  />
                 </SetRow>
               </>
             )}

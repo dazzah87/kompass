@@ -133,7 +133,8 @@ export const familyRoutes = new Hono<Env>()
       e.memberIds = e.memberIds.filter((m) => m !== id);
     });
     clearStars(id, false); // Sterne, Stufe und Eingelöstes gehören zur Person
-    delete db.settings.todos.weekGoals[id]; // ebenso das Wochenziel
+    delete db.settings.todos.weekGoals[id]; // ebenso das Wochenziel …
+    delete db.settings.todos.kidViews[id]; // … und die Ansicht von „Mein Tag“
     db.contacts.forEach((k) => {
       k.memberIds = k.memberIds.filter((m) => m !== id);
     });

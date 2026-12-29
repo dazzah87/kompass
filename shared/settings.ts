@@ -6,6 +6,7 @@ import { isRegion } from './holidays.ts';
 import { cleanNavOrder } from './navOrder.ts';
 import { cleanText } from './text.ts';
 import { normalizeRoutines } from './routines.ts';
+import { parseKidViews } from './kidView.ts';
 import { parseWeekGoals } from './weekGoal.ts';
 import { PASTELS } from './palette.ts';
 import { CAL_VIEWS, DEFAULT_SETTINGS, type Settings } from './settings-types.ts';
@@ -88,8 +89,10 @@ export function mergeSettings(cur: Settings, patchIn: unknown, themeOnly = false
     rewards: or(bool(td.rewards), ct.rewards),
     countdown: or(bool(td.countdown), ct.countdown),
     routines: normalizeRoutines(td.routines) ?? structuredClone(ct.routines),
-    // immer die ganze Liste (Person → Ziel); wer fehlt, sammelt wieder einzelne Sterne
+    // immer die ganze Liste (Person → Ziel); wer fehlt, bekommt in der Ansicht „Liste“ die Vorgabe
     weekGoals: parseWeekGoals(td.weekGoals) ?? structuredClone(ct.weekGoals),
+    // immer die ganze Liste (Person → Ansicht); wer fehlt, hat Bilder
+    kidViews: parseKidViews(td.kidViews) ?? structuredClone(ct.kidViews),
   };
   const pf = obj(p.features);
   next.features = {

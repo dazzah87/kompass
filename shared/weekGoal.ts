@@ -14,8 +14,8 @@ export const DEFAULT_GOAL = 15;
 export const MAX_GOAL = 100;
 export const MAX_ALLOWANCE = 500;
 /** Höchstens so viele Kinder mit Wochenziel (Schutz gegen Unsinn) */
-const MAX_ENTRIES = 30;
-const ID = /^[\w-]{1,64}$/;
+export const MAX_KIDS = 30;
+export const MEMBER_ID = /^[\w-]{1,64}$/;
 
 /** Taschengeld prüfen: 0,01–500 €, auf Cent gerundet; leer/0 = ohne */
 export function parseAllowance(v: unknown): number | null | undefined {
@@ -29,8 +29,8 @@ export function parseAllowance(v: unknown): number | null | undefined {
 export function parseWeekGoals(raw: unknown): Record<string, WeekGoal> | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const out: Record<string, WeekGoal> = {};
-  for (const [id, v] of Object.entries(raw).slice(0, MAX_ENTRIES)) {
-    if (!ID.test(id) || id === '__proto__' || !v || typeof v !== 'object') continue;
+  for (const [id, v] of Object.entries(raw).slice(0, MAX_KIDS)) {
+    if (!MEMBER_ID.test(id) || id === '__proto__' || !v || typeof v !== 'object') continue;
     const g = (v as { goal?: unknown }).goal;
     const allowance = parseAllowance((v as { allowance?: unknown }).allowance ?? null);
     if (typeof g !== 'number' || !Number.isInteger(g) || g < 1 || g > MAX_GOAL || allowance === undefined) continue;

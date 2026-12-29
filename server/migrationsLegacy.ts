@@ -1,5 +1,12 @@
-// Schritte der Dateiversionen 1 bis 20 – abgeschlossen, ändern sich nicht mehr. Neue Schritte: server/migrations.ts.
+// Schritte der Dateiversionen 1 bis 24 – abgeschlossen, ändern sich nicht mehr. Neue Schritte: server/migrations.ts.
 import type { Db } from './schema.ts';
+
+/**
+ * Schritt ohne Umbau: nur neue optionale Felder oder Einstellungen. Die höhere Version ist trotzdem nötig –
+ * eine ältere Kompass-Version (Rückweg beim Update) würde die Datei sonst laden und beim Speichern alles
+ * verwerfen, was `normalizeSettings`/`normalizeReminders` nicht kennt. So lehnt sie die Datei ab (`assertNotNewer`).
+ */
+export const versionOnly = (): void => {};
 
 /** Kraeftige Farben aus v1/v2 auf die neuen Pastelltoene abbilden */
 const LEGACY_COLORS: Record<string, string> = {
@@ -113,4 +120,15 @@ export const LEGACY_STEPS: Record<number, (db: Db, raw: Old) => void> = {
       st.features.weather ??= true;
     }
   },
+  // Aufgaben: neue Wiederholung „an Schultagen“ (repeat 'school'). Nichts umzustellen – die höhere Version sorgt nur
+  // dafür, dass eine ältere Kompass-Version (Rückweg beim Update) diese Datei nicht falsch liest, sondern ablehnt.
+  21: versionOnly,
+  // Urlaubsansicht: Termine mit `vacation` (optional) und Schalter settings.features.vacation (normalizeSettings, Standard aus).
+  // Bestehendes bleibt; die höhere Version schützt wie oben den Rückweg.
+  22: versionOnly,
+  // Belohnungen, eingelöste Belohnungen, Wichtige Nummern: leer anlegen (unten). Einkaufsliste bekommt einen eigenen
+  // Schalter – wer den Essensplaner an hatte, behält die Liste (Schritt 48 übernimmt dessen Stand).
+  23: versionOnly,
+  // Eltern-PIN fürs Wand-iPad (parentPin, unten null) und Schalter settings.wall.kidsCreate (normalizeSettings, Standard aus).
+  24: versionOnly,
 };

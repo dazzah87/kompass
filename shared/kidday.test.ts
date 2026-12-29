@@ -5,6 +5,7 @@ import {
   finishesDay,
   kidLoginWarning,
   freeByEvents,
+  inDayOrder,
   readAloud,
   kidDayTodos,
   showsToday,
@@ -197,6 +198,14 @@ describe('finishesDay', () => {
     expect(finishesDay([...list, { id: 'd', done: false }], 'b')).toBe(false);
     expect(finishesDay(list, 'a')).toBe(false);
     expect(finishesDay(list, 'x')).toBe(false);
+  });
+});
+
+describe('inDayOrder', () => {
+  it('Morgens → Abends → ohne Uhrzeit; gleiche Tageszeit behält ihre Reihenfolge, nichts geht verloren', () => {
+    const at = (id: string, time?: string) => ({ id, remind: time ? { time } : null });
+    const list = [at('frei'), at('abend', '19:00'), at('b', '08:00'), at('a', '07:00'), at('mittag', '12:00')];
+    expect(inDayOrder(list).map((t) => t.id)).toEqual(['b', 'a', 'mittag', 'abend', 'frei']);
   });
 });
 

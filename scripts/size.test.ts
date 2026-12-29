@@ -8,7 +8,7 @@ export const MAX_LINES = 250;
 
 /** Bis zum Aufteilen geduldet: Höchststand je Datei (nach dem Verkleinern hier senken oder streichen) */
 const GROWN: Record<string, number> = {
-  'server/migrations.ts': 289,
+  'server/migrations.ts': 277,
 };
 
 /** Erlaubte Zeilen einer Datei */
@@ -37,6 +37,6 @@ describe('Dateigrößen', () => {
   });
   it('Gegenprobe: ohne Eintrag gilt die Grenze', () => {
     expect(limitFor('src/neu.ts')).toBe(MAX_LINES);
-    expect(limitFor('server/migrations.ts')).toBe(289);
+    expect(limitFor('server/migrations.ts')).toBe(277);
   });
 });

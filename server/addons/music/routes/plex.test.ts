@@ -23,6 +23,8 @@ const track = {
   title: 'Lied',
   grandparentTitle: 'Band',
   parentTitle: 'Album',
+  parentRatingKey: '40',
+  grandparentRatingKey: '30',
   parentThumb: '/library/metadata/40/thumb/1',
   Media: [{ Part: [{ key: '/library/parts/9/1/file.flac', container: 'flac' }] }],
 };
@@ -121,7 +123,17 @@ describe('API: Plex-Musik', () => {
     ]);
     const opened = await t.call('GET', '/home/plex/open/album/40', { cookie: wall });
     expect(opened.json.tracks).toEqual([
-      { id: '41', title: 'Lied', artist: 'Band', album: 'Album', duration: null, cover: expect.any(String), playable: true },
+      {
+        id: '41',
+        title: 'Lied',
+        artist: 'Band',
+        artistId: '30',
+        album: 'Album',
+        albumId: '40',
+        duration: null,
+        cover: expect.any(String),
+        playable: true,
+      },
     ]);
     const found = await t.call('GET', '/home/plex/search?q=Lie', { cookie: wall });
     expect(found.json.tracks).toHaveLength(1);

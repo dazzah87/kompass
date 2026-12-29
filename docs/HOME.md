@@ -66,6 +66,10 @@ das Regal oben und unten eine schmale Player-Leiste; Antippen klappt die Bühne 
 Quelle: Startet man einen Sender, endet die Plex-Musik und umgekehrt. Sperrbildschirm und Kontrollzentrum zeigen Titel und
 Cover und haben die Knöpfe.
 
+Bei Plex stehen Interpret und Album unter dem Titel als Knöpfe (`src/addons/music/ui/TrackLinks.tsx`): Ein Tipp öffnet sie im
+Regal, die Musik läuft weiter. Am iPhone schließt sich dabei das Fenster, von der Startseite aus öffnet sich „Musik“. Auf
+Samplern ist der Interpret nur Text, weil Plex das Album dort unter „Verschiedene“ führt.
+
 Um Play/Pause liegt ein **Ring** (`src/addons/music/ui/PlayButton.tsx`, auch in der Musik-Karte der Startseite und in der Player-Leiste):
 Bei Plex füllt er sich bis zum Ende des Titels (`src/addons/music/lib/playhead.ts`). Das Radio nennt kein Ende, dort ist er
 geschlossen, solange der Sender läuft, und leer bei Pause. Während „Verbinde …“ kreist ein kurzes Stück.

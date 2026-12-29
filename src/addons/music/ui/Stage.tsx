@@ -8,6 +8,7 @@ import { imageTint } from '../lib/logoFill';
 import { PlayButton } from './PlayButton';
 import { Cover } from './stations';
 import { usePlayer, type Player } from './usePlayer';
+import { TrackLinks } from './TrackLinks';
 import { VolumeRow } from './VolumeRow';
 import { useMediaSession } from './mediaSession';
 
@@ -41,7 +42,8 @@ function Art({ p, onTint }: { p: Player; onTint: (c: string | null) => void }) {
   );
 }
 
-export function Stage({ id = 'home-music' }: { id?: string }) {
+/** onJump: nach dem Sprung zu Album oder Interpret (schließt am iPhone das Fenster) */
+export function Stage({ id = 'home-music', onJump }: { id?: string; onJump?: () => void }) {
   const p = usePlayer();
   const [tint, setTint] = useState<string | null>(null);
   useEffect(() => {
@@ -81,7 +83,13 @@ export function Stage({ id = 'home-music' }: { id?: string }) {
       <div className="home-now">
         <div className="home-now-txt">
           <b>{p.title ?? 'Nichts läuft'}</b>
-          {p.line && !p.error && !p.connecting ? <span className="home-onair">{p.line}</span> : <span className="muted">{status}</span>}
+          {p.error || p.connecting || !p.line ? (
+            <span className="muted">{status}</span>
+          ) : p.track?.artistId || p.track?.albumId ? (
+            <TrackLinks track={p.track} onJump={onJump} />
+          ) : (
+            <span className="home-onair">{p.line}</span>
+          )}
         </div>
       </div>
       <div className="home-ctrl">

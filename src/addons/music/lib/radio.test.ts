@@ -133,7 +133,17 @@ describe('Radio auf diesem Gerät', () => {
       on[t] = f;
     });
     const r = createRadio(() => a as never);
-    const t = (id: string, playable = true) => ({ id, title: id, artist: null, album: null, duration: null, cover: null, playable });
+    const t = (id: string, playable = true) => ({
+      id,
+      title: id,
+      artist: null,
+      artistId: null,
+      album: null,
+      albumId: null,
+      duration: null,
+      cover: null,
+      playable,
+    });
     r.playTracks([t('1'), t('2', false), t('3'), t('4')], 2);
     expect(r.get()).toMatchObject({ source: 'plex', index: 1, playing: true });
     expect(r.get().queue.map((x) => x.id)).toEqual(['1', '3', '4']);
@@ -168,7 +178,17 @@ describe('Radio auf diesem Gerät', () => {
     r.resume(); // Radio nach Pause ⇒ wieder live
     expect(a.load).toHaveBeenCalledTimes(2);
 
-    const t = (id: string) => ({ id, title: id, artist: null, album: null, duration: null, cover: null, playable: true });
+    const t = (id: string) => ({
+      id,
+      title: id,
+      artist: null,
+      artistId: null,
+      album: null,
+      albumId: null,
+      duration: null,
+      cover: null,
+      playable: true,
+    });
     r.playTracks([t('1'), t('2')]);
     r.pause();
     r.resume(); // Plex nach Pause ⇒ an derselben Stelle weiter

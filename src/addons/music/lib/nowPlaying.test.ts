@@ -18,7 +18,17 @@ const fakeAudio = () => {
   };
   return { a, on };
 };
-const t = (id: string) => ({ id, title: `Lied ${id}`, artist: 'Band', album: 'Album', duration: null, cover: `c${id}-1`, playable: true });
+const t = (id: string) => ({
+  id,
+  title: `Lied ${id}`,
+  artist: 'Band',
+  artistId: '30',
+  album: 'Album',
+  albumId: '40',
+  duration: null,
+  cover: `c${id}-1`,
+  playable: true,
+});
 class Meta {
   init: MediaMetadataInit;
   constructor(init: MediaMetadataInit) {

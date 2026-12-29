@@ -114,6 +114,30 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+/* Interpret und Album als Knöpfe (Sprung ins Regal): nebeneinander, lange Namen gekürzt; so hoch wie die zwei Zeilen Text */
+.home-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+.home-link {
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+}
+.btn.home-link {
+  padding: 0 var(--space-md);
+  gap: var(--space-xs);
+}
+.home-link > svg {
+  flex: none;
+}
+.home-link > span,
+span.home-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Zeile unter dem Titel hat immer Platz für zwei Zeilen – sonst springt das Logo, wenn der Text umbricht (Inhalt steht mittig) */
 .home-now-txt > :last-child {
   line-height: var(--lh-snug);

@@ -1,7 +1,7 @@
 // Zeichnet die Lasche der Leiste (Form und Weg: src/lib/navTab.ts). Beim Wechsel des Bereichs fährt sie, sonst (Fenstergröße,
 // kompakte Leiste, Bereiche an/aus, „Bewegung reduzieren“) steht sie sofort richtig.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { coverClip, sheetCorners, swing, tabAt, tabPath, TRAIL_MS, type Tab } from '../lib/navTab';
+import { coverClip, sheetCorners, tabAt, tabPath, TRAIL_MS, type Tab } from '../lib/navTab';
 import { reducedMotion } from '../lib/starFlight';
 
 /** Platz des offenen Punktes; ohne offenen Bereich (Einstellungen) schließt sich die Lasche, wo sie zuletzt stand */
@@ -26,10 +26,6 @@ function cover(nav: HTMLElement, tab: Tab | null) {
   }
 }
 
-function turnNeedle(nav: HTMLElement, angle: number) {
-  for (const el of nav.querySelectorAll<SVGElement>('.compass-needle')) el.style.transform = angle ? `rotate(${angle.toFixed(1)}deg)` : '';
-}
-
 interface State {
   tab: Tab | null;
   raf: number;
@@ -42,7 +38,6 @@ function settle(nav: HTMLElement, s: State) {
   s.tab = measure(nav, s.tab);
   draw(nav, s.tab);
   cover(nav, null);
-  turnNeedle(nav, 0);
 }
 
 /** `view`: offener Bereich (Wechsel ⇒ Fahrt) · `layout`: alles, was Punkte verschiebt (⇒ springen) · `on`: am iPhone aus */
@@ -68,17 +63,14 @@ export function useNavTab(view: string, layout: string, on: boolean): RefObject<
     stop(s);
     // aus den Einstellungen zurück: Die Lasche öffnet sich am neuen Platz, statt dorthin zu fahren
     const start = from.open > 0 ? from : { ...to, open: 0 };
-    let [t0, last, angle] = [0, 0, 0];
+    let t0 = 0;
     const frame = (t: number) => {
       t0 ||= t;
       const tab = tabAt(start, to, t - t0);
-      angle = swing(angle, last ? tab.lead - s.tab!.lead : 0, last ? t - last : 0);
-      last = t;
       s.tab = tab;
-      if (t - t0 >= TRAIL_MS && Math.abs(angle) < 0.5) return settle(nav, s);
+      if (t - t0 >= TRAIL_MS) return settle(nav, s);
       draw(nav, tab);
       cover(nav, tab);
-      turnNeedle(nav, angle);
       s.raf = requestAnimationFrame(frame);
     };
     s.tab = start;

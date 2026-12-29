@@ -25,9 +25,7 @@ function Rail({ view, layout = 'normal', on = true }: { view: string; layout?: s
       </svg>
       {['a', 'b', 'c'].map((v) => (
         <button key={v} className={`nav-btn${v === view ? ' active' : ''}`}>
-          <span className="nav-on">
-            <i className="compass-needle" />
-          </span>
+          <span className="nav-on"></span>
         </button>
       ))}
       {/* „Mehr“ (nur iPhone): in den Einstellungen aktiv, am iPad versteckt */}
@@ -85,7 +83,6 @@ it('steht beim Laden sofort richtig, fährt beim Wechsel und kommt an derselben 
   tick(1000);
   tick(1100);
   expect(clips().every((c) => c.startsWith('inset('))).toBe(true);
-  expect(document.querySelector<HTMLElement>('.compass-needle')!.style.transform).toMatch(/^rotate\(/);
   let t = 1100;
   while (tick((t += 16)) && t < 4000);
   expect(t).toBeLessThan(2500);

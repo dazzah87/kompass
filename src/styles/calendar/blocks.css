@@ -49,9 +49,9 @@
 .blk.snug .tx .bt {
   line-height: var(--lh-tight);
 }
-/* … dort nur eine Zeile für die Uhrzeit: in schmalen Spalten nur der Beginn */
+/* nur eine Titelzeile frei: die Uhrzeit darf keine zweite Zeile nehmen, in schmalen Spalten steht nur der Beginn */
 @container (max-width: 80px) {
-  .blk.snug .bm-end {
+  .blk.one .bm-end {
     display: none;
   }
 }

@@ -309,6 +309,7 @@ test.describe('Kalender: Termine', () => {
     await expect(page.getByTestId('clash')).toContainText(/Überschneidung: .+ hat da schon „Elternabend“ \(06:30–07:30\)/);
     await page.getByRole('button', { name: 'Abbrechen' }).click();
     // dieselbe Markierung (Rahmen + ⚠) im Monat und in der iPhone-Liste
+    await page.clock.setFixedTime(new Date(now().setHours(5, 0))); // früh: Vorbeies weicht im Monat zuerst
     await chooseView(page, 'Monat');
     await expect(page.locator('.mchip.clash', { hasText: 'Yoga' }).getByRole('img', { name: 'Überschneidung' })).toBeVisible();
     await page.setViewportSize(IPHONE);

@@ -48,7 +48,7 @@ export function PlanList({
             {basis === 'kita'
               ? 'Keine Kita-Schließzeiten in diesem Zeitraum.'
               : school
-                ? 'Keine Schulferien in diesem Zeitraum.'
+                ? 'Für diesen Zeitraum liegen Kompass keine Schulferien vor. Das Bundesland steht unter Einstellungen → Kalender.'
                 : 'Hier stehen die Schulferien, sobald sie eingeschaltet sind.'}
           </p>
         )}

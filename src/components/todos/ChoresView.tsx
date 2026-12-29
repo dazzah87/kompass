@@ -60,6 +60,7 @@ export function ChoresView() {
             <section
               className={`card${allDone ? ' all-done' : ''}`}
               key={col.id ?? 'family'}
+              aria-label={`Aufgaben: ${col.name}`}
               data-focus={`who-${col.id ?? 'family'}`}
               style={cssVars({ '--c': col.color })}
             >

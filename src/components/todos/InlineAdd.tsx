@@ -10,11 +10,14 @@ export function InlineAdd({
   list,
   memberId,
   placeholder,
+  title: listTitle,
   withRepeat,
 }: {
   list: TodoList;
   memberId: string | null;
   placeholder: string;
+  /** Name der Liste, für den Knopf beim Vorlesen */
+  title: string;
   withRepeat?: boolean;
 }) {
   const { add } = useTodoMutations();
@@ -52,7 +55,7 @@ export function InlineAdd({
           {TODO_REPEAT_SHORT[repeat]}
         </button>
       )}
-      <button className="btn icon" type="submit" disabled={!title.trim()} aria-label="Hinzufügen">
+      <button className="btn icon" type="submit" disabled={!title.trim()} aria-label={`Hinzufügen zu ${listTitle}`}>
         <Plus size={24} />
       </button>
     </form>

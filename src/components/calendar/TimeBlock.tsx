@@ -85,7 +85,7 @@ export function TimeBlock({
   return (
     <button
       {...handlers}
-      className={`blk u-stripe press ${mode === 'snug' ? 'tall snug' : mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk u-stripe press ${mode === 'snug' ? 'tall snug' : mode}${lines === 1 ? ' one' : ''}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
         ...cssVars({
@@ -126,7 +126,8 @@ export function TimeBlock({
             <BizMark e={p.e} size={12} />
             {p.e.title}
           </span>
-          {!drag && <Badges e={p.e} members={members} inline />}
+          {/* „snug“: neben Uhrzeit und Titel bliebe von den Gesichtern nur ein Rand; die Farbe sagt, wer dran ist */}
+          {!drag && mode !== 'snug' && <Badges e={p.e} members={members} inline />}
           {away && mode !== 'snug' && <span className="away-chip">{away} auch weg</span>}
         </span>
       )}

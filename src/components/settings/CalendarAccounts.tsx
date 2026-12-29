@@ -51,7 +51,11 @@ export function CalendarAccounts({
     : '';
 
   const connect = !mode && !full && (
-    <button className="btn ghost sm" aria-label="Kalender verbinden" onClick={() => setMode('choose')}>
+    <button
+      className="btn ghost sm"
+      aria-label={person ? `Kalender verbinden für ${person.name}` : 'Kalender verbinden'}
+      onClick={() => setMode('choose')}
+    >
       <Plus size={16} /> {person ? 'Verbinden' : 'Kalender verbinden'}
     </button>
   );

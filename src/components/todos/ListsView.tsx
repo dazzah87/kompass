@@ -54,7 +54,7 @@ export function ListsView() {
                 <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />
               ))}
             </GlideList>
-            {canCreate && <InlineAdd list={list} memberId={null} placeholder={placeholder} />}
+            {canCreate && <InlineAdd list={list} memberId={null} placeholder={placeholder} title={title} />}
           </section>
         );
       })}

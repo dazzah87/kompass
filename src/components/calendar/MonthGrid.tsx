@@ -54,6 +54,7 @@ export function MonthGrid({ days, events }: { days: Date[]; events: CalendarEven
             bars={weeks[w]?.lanes ?? 0}
             lines={compact && isMonth}
             clashes={clashes}
+            now={isSameDay(day, now) ? now : undefined}
             style={{ gridRow: w + 1 + head, gridColumn: (i % 7) + 1 }}
             week={settings.calendar.showWeekNumbers && i % 7 === 0 ? fmt(day, 'I') : undefined}
             className={`mcell${!isMonth || isSameMonth(day, cal.anchor) ? '' : ' other'}${isSameDay(day, now) ? ' today' : ''}`}

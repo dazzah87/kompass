@@ -12,6 +12,12 @@ export const isRunning = (e: Ev, now: Date) => !e.allDay && Date.parse(e.start) 
 /** Schon vorbei (nur Termine mit Uhrzeit): Ende erreicht – zum Abblenden in der iPhone-Liste wie im Raster */
 export const isOver = (e: Ev, now: Date) => !e.allDay && Date.parse(e.end) <= +now;
 
+/** Reihenfolge fürs Kürzen: Vorbeies ans Ende, sonst wie gehabt (heute zählt, was noch kommt) */
+export const pastLast = <T extends Ev>(events: T[], now: Date): T[] => [
+  ...events.filter((e) => !isOver(e, now)),
+  ...events.filter((e) => isOver(e, now)),
+];
+
 /** Laufende Termine (mit Uhrzeit) und die nächsten bis Mitternacht, nach Beginn sortiert.
  *  Ganztägiges und Mehrtägiges ab 24 Std. stehen in der Leiste darüber (`allDayOn`), nicht hier. */
 export function nowAndNext<T extends Ev>(events: T[], now: Date, max = 5): { running: T[]; next: T[] } {

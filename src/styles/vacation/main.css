@@ -209,7 +209,7 @@
   .year-grid.pickable {
     flex: none;
     overflow: visible;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr); /* untereinander: zu zweit wären die Tage nur 20 px breit */
     grid-template-rows: none;
   }
   .ym-grid {

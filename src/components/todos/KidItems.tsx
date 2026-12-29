@@ -34,6 +34,7 @@ export function KidCards({ todos, routines, just, later, onTap }: ItemsProps) {
             return (
               <button
                 key={t.id}
+                data-todo={t.id}
                 className={cls('kid-card', t, just)}
                 aria-pressed={t.done}
                 onClick={(e) => onTap(t, e.currentTarget)}
@@ -74,6 +75,7 @@ export function KidRows({ todos, routines, just, later, onTap, onTapAll }: Items
     return (
       <KidRow
         key={t.id}
+        id={t.id}
         className={cls('kid-row', t, just)}
         done={t.done}
         say={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: true })}
@@ -114,6 +116,8 @@ export function KidRows({ todos, routines, just, later, onTap, onTapAll }: Items
 }
 
 function KidRow(p: {
+  /** Aufgabe (nicht bei ganzen Routinen): von hier fliegt ihr Bild in den Kompass (KidCheer.tsx) */
+  id?: string;
   className: string;
   done: boolean;
   say: string;
@@ -123,7 +127,7 @@ function KidRow(p: {
   onClick: (el: Element) => void;
 }) {
   return (
-    <button className={p.className} aria-pressed={p.done} aria-label={p.say} onClick={(e) => p.onClick(e.currentTarget)}>
+    <button data-todo={p.id} className={p.className} aria-pressed={p.done} aria-label={p.say} onClick={(e) => p.onClick(e.currentTarget)}>
       <span className="kid-check" aria-hidden>
         {p.done && <Check size={24} strokeWidth={4} />}
       </span>

@@ -225,3 +225,48 @@ test('„Bewegung reduzieren“: Aufgaben und Reiter stehen sofort am Ziel', asy
   await expect(month).toHaveAttribute('aria-selected', 'true');
   expect(await moves(month)).toEqual([]);
 });
+
+/** Tippt auf „Alle“ und misst eine Sekunde lang mit: Deckkraft und Weg der ersten Person, Deckkraft des Farbrings */
+const foldFrames = (page: Page) =>
+  page.evaluate(async () => {
+    const person = document.querySelector('.fold-item')!;
+    const ring = document.querySelector('.fold-ring')!;
+    document.querySelector<HTMLElement>('.family-bar > .ring-btn')!.click();
+    const frames: { person: number; x: number; ring: number }[] = [];
+    for (const start = performance.now(); performance.now() - start < 1000;) {
+      await new Promise(requestAnimationFrame);
+      const s = getComputedStyle(person);
+      frames.push({ person: +s.opacity, x: new DOMMatrix(s.transform).e, ring: +getComputedStyle(ring).opacity });
+    }
+    return frames;
+  });
+const between = (values: number[], max = 1) => values.some((v) => v > max * 0.05 && v < max * 0.95);
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  const calm = reducedMotion === 'reduce';
+  test(
+    `Personen oben klappen sichtbar ein und aus (${calm ? '„Bewegung reduzieren“: nur überblenden' : 'gleitend'})`,
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/calendar');
+      await expect(page.locator('.family-bar.shut')).toBeVisible();
+      for (const open of [true, false]) {
+        const f = await foldFrames(page);
+        expect(between(f.map((v) => v.person)), `Person blendet (${open ? 'auf' : 'zu'})`).toBe(true);
+        expect(between(f.map((v) => v.ring)), `Ring blendet (${open ? 'auf' : 'zu'})`).toBe(true);
+        const way = Math.max(...f.map((v) => v.x));
+        if (calm) expect(way).toBe(0);
+        else
+          expect(
+            between(
+              f.map((v) => v.x),
+              way,
+            ),
+          ).toBe(true);
+        expect(f.at(-1)!.person).toBe(open ? 1 : 0);
+      }
+    },
+  );
+}

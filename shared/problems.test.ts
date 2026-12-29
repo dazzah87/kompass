@@ -112,7 +112,7 @@ describe('plain', () => {
   it('übersetzt nach dem gespeicherten Grund, nicht nach dem Text', () => {
     expect(plain('Kalender-Server antwortet mit HTTP 404', 'notFound')).toMatch(/^Adresse nicht gefunden/);
     expect(plain('HTTP 403 Forbidden', 'denied')).toMatch(/^Zugriff verweigert/);
-    expect(plain('getaddrinfo ENOTFOUND verein.example', 'network')).toMatch(/^Server nicht erreichbar/);
+    expect(plain('getaddrinfo ENOTFOUND verein.example', 'network')).toMatch(/^Server nicht erreichbar, Kompass versucht es/);
     expect(plain('Zugang abgelaufen – bitte Konto neu verbinden', 'reconnect')).toBe('Zugang abgelaufen – bitte Konto neu verbinden');
     expect(plain('getaddrinfo ENOTFOUND verein.example', null)).toBe('getaddrinfo ENOTFOUND verein.example'); // ohne Grund kein Raten
   });

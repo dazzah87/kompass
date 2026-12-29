@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Einstellungen klarer formuliert (29.12.):** Wo ein Text knapp oder doppeldeutig war, steht jetzt, was passiert: „Von selbst zurückspringen“ und „Dann erscheint“ statt „Zurück zur Startansicht“ und „Zurück zu“, „Wann erinnern“ statt „Wann“, „Dunkles Design“ statt „Auto: dunkel“. Leere Felder und Fehlermeldungen sagen, was sie bedeuten und wie es weitergeht. Vorgelesen heißen Schalter und Knöpfe wie auf dem Bildschirm, bei Kalendern mit ihrem Namen. Lange Adressen unter „Kalender verbinden“ ragen am iPhone nicht mehr über den Rand.
 - **Leiste aus einem Guss (29.12.):** Der Kompass ist jetzt der erste Punkt „Start“, gleich groß wie die anderen. Alle Punkte haben denselben Abstand, egal wie viele Bereiche an sind. Der Messing-Pfeil am offenen Bereich bleibt.
 - **Ring um den Play-Knopf (29.12.):** In „Musik“, in der Musik-Karte der Startseite und in der Player-Leiste am iPhone zeigt ein Ring um Play/Pause, wie weit der Titel ist. Radio hat kein Ende: Dort ist der Ring geschlossen, solange der Sender läuft. Bis der Ton da ist, kreist ein kurzes Stück.
 - **Startseite am iPad: zwei gleich breite Spalten (29.12.):** Links ist mehr Platz für Uhr, Sonnenbogen und Bereiche. Die Musik steht nicht mehr als Zeile in der Liste, sondern als eigene Karte darunter.

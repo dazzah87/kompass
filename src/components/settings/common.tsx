@@ -108,13 +108,15 @@ export function Seg<T extends string | number>({
   value,
   options,
   onChange,
+  label,
 }: {
+  label: string;
   value: T;
   options: [T, string][];
   onChange: (v: T) => void;
 }) {
   return (
-    <SlideMark className="seg" role="radiogroup">
+    <SlideMark className="seg" role="radiogroup" aria-label={label}>
       {options.map(([v, label]) => (
         <button
           key={String(v)}

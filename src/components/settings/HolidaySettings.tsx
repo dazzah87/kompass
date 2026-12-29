@@ -26,7 +26,7 @@ export function HolidaySettings() {
           className="inline-input"
           value={h.region}
           onChange={(e) => save.mutate({ holidays: { region: e.target.value as Region } })}
-          aria-label="Bundesland für Feiertage"
+          aria-label="Bundesland für gesetzliche Feiertage"
         >
           {Object.entries(REGIONS).map(([k, v]) => (
             <option key={k} value={k}>
@@ -34,7 +34,7 @@ export function HolidaySettings() {
             </option>
           ))}
         </select>
-        <Switch on={h.public} onChange={(v) => save.mutate({ holidays: { public: v } })} label="Feiertage anzeigen" />
+        <Switch on={h.public} onChange={(v) => save.mutate({ holidays: { public: v } })} label="Gesetzliche Feiertage" />
       </SetRow>
       <SetRow title="Schulferien" hint={h.school ? h.schoolRegions.map((r) => REGIONS[r]).join(', ') : 'Für ein oder mehrere Bundesländer'}>
         <Switch on={h.school} onChange={(v) => save.mutate({ holidays: { school: v } })} label="Schulferien anzeigen" />

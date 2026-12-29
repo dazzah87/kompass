@@ -242,3 +242,7 @@
     justify-self: start;
   }
 }
+/* Weiterleitungs-Adressen brechen am iPhone um, statt die Seite breiter zu machen */
+.set-form code {
+  overflow-wrap: anywhere;
+}

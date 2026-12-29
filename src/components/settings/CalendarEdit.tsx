@@ -40,7 +40,7 @@ export function CalendarEdit({ c, onDone, onRemove }: { c: CalendarSource; onDon
           autoCapitalize="sentences"
         />
       </Field>
-      <Field label="Neuer Kalender-Link (leer lassen = bleibt)">
+      <Field label="Neuer Kalender-Link (leer lassen, wenn er bleibt)">
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}

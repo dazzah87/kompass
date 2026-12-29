@@ -32,7 +32,7 @@ export function UsersSettings({ presetMember }: { presetMember?: string | null }
     mutationFn: api.revokeUser,
     // eigenes Login: auch dieses Gerät ist abgemeldet ⇒ alles neu laden, dann erscheint die Anmeldung
     onSuccess: (_r, id) =>
-      id === me.id ? void qc.invalidateQueries() : setMsg({ ok: true, text: 'Alle Geräte dieses Kontos wurden abgemeldet.' }),
+      id === me.id ? void qc.invalidateQueries() : setMsg({ ok: true, text: 'Alle Geräte dieses Logins sind abgemeldet.' }),
     onError,
   });
   const [pwFor, setPwFor] = useState<User | null>(null);

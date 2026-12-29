@@ -30,7 +30,8 @@ export function SettledSettings() {
   return (
     <Card
       title="Sitzt schon?"
-      hint={`Diese Aufgaben klappen seit acht Wochen fast immer. Ohne Stern bleiben sie in „Mein Tag“, und das Kind macht sie aus Gewohnheit.${
+      hint="Diese Aufgaben klappen seit acht Wochen fast immer."
+      info={`Ohne Stern bleiben sie in „Mein Tag“, und das Kind macht sie aus Gewohnheit.${
         goals ? ' Sie zählen dann nicht mehr zum Wochenziel, passt es danach an.' : ''
       }`}
     >

@@ -50,10 +50,10 @@ export function TokenSettings() {
       )}
       {token && (
         <div className="note">
-          <b>Nur jetzt sichtbar – bitte sicher speichern:</b>
+          <b>Nur jetzt sichtbar, bitte sicher speichern:</b>
           <div className="secret u-mt-3">{token}</div>
           <p className="hint u-mt-3 u-mb-0">
-            Verwendung: <code>Authorization: Bearer …</code> – siehe docs/API.md
+            Bei jeder Anfrage mitschicken: <code>Authorization: Bearer …</code> Anleitung: docs/API.md
           </p>
         </div>
       )}

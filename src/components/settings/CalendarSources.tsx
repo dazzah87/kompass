@@ -29,7 +29,7 @@ export function CalendarSources() {
       <Card
         title="Kalender für die ganze Familie"
         hint="Zum Beispiel vom Verein oder von der Schule."
-        info="Die Termine haben die Farbe für „Alle“ (Reiter „Familie“). Wählst du unter dem Kalender Personen aus, gilt die Farbe der ersten."
+        info="Die Termine haben die Farbe für „Alle“ (Reiter „Familie“). Wählt ihr unter dem Kalender Personen aus, gilt die Farbe der ersten."
       >
         {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
         {list

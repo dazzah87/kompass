@@ -491,7 +491,7 @@ test.describe('Einstellungen', () => {
     await expect.poll(async () => (await wl()).requests).toBeGreaterThan(0);
     await sw.click();
     await expect.poll(async () => (await wl()).releases).toBeGreaterThan(0);
-    await expect(row).toContainText('Aus – das Gerät sperrt sich');
+    await expect(row).toContainText('Aus, das Gerät sperrt sich');
     await page.reload();
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     await page.mouse.click(700, 60);
@@ -521,13 +521,13 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
     const row = page.locator('.set-row', { hasText: 'Bildschirm wachhalten' });
-    await expect(row).toContainText('An – der Bildschirm bleibt hell');
+    await expect(row).toContainText('An, der Bildschirm bleibt hell');
     await page.evaluate(() => (window as unknown as { __wl: { drop: () => void } }).__wl.drop()); // System gibt frei
-    await expect(row).toContainText('Wird beim nächsten Tippen aktiv');
+    await expect(row).toContainText('Startet, sobald du den Bildschirm antippst');
     const before = await wl();
     await page.mouse.click(700, 60);
     await expect.poll(wl).toBe(before + 1);
-    await expect(row).toContainText('An – der Bildschirm bleibt hell');
+    await expect(row).toContainText('An, der Bildschirm bleibt hell');
   });
 
   test('Erinnerungen: iPhone in Safari bekommt den Hinweis „Zum Home-Bildschirm“', async ({ page }) => {
@@ -580,14 +580,14 @@ test.describe('Einstellungen', () => {
     await expect(here).toBeChecked();
     await expect(card).toContainText('Eingeschaltet. Tippe auf „Test senden“');
     await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
-    await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
+    await card.getByLabel('Wann erinnern', { exact: true }).selectOption({ label: '1 Std. vorher' });
     await card.getByRole('radio', { name: 'Alle' }).click();
     await expect(card).toContainText('Alle Termine und Aufgaben');
     await card.getByLabel('Wochenvorschau um').fill('09:00');
     await expect(card).toContainText('Sonntags 09:00 Uhr');
     await page.reload();
     await page.locator('.tab', { hasText: 'Konto' }).click();
-    await expect(card.getByLabel('Vorlauf')).toHaveValue('60');
+    await expect(card.getByLabel('Wann erinnern', { exact: true })).toHaveValue('60');
     await page.screenshot({ path: 'test-results/erinnerungen-ipad.png', fullPage: true });
     // nach Neuladen hat der nachgebildete Browser kein Abo mehr -> ehrlich „Ausgeschaltet“, Gerät bleibt in der Liste
     await expect(card.locator('.set-row', { hasText: 'Auf diesem Gerät' })).toContainText('Ausgeschaltet');
@@ -601,7 +601,7 @@ test.describe('Einstellungen', () => {
     });
     await item.getByRole('button', { name: 'Entfernen' }).click();
     expect((await gone).status()).toBe(200);
-    await card.getByLabel('Vorlauf').selectOption({ label: '15 Min. vorher' });
+    await card.getByLabel('Wann erinnern', { exact: true }).selectOption({ label: '15 Min. vorher' });
     await card.getByRole('radio', { name: 'Meine' }).click();
   });
 
@@ -784,7 +784,7 @@ test.describe('Einstellungen', () => {
     await expect(page.locator('.pane .card h2')).toHaveText(['Design', 'Startseite', 'Kalender', 'Nachts', 'Bildschirm']);
     // jede Einstellung genau einmal (früher: Design und Ruhezeit je zweimal, in „Für alle Geräte“ und „Nur dieses Gerät“)
     for (const t of ['Für alle Geräte', 'Nur dieses Gerät']) await expect(page.locator('.card h2', { hasText: t })).toHaveCount(0);
-    for (const t of ['Startansicht', 'Ruhezeit', 'Uhr mit Sekunden', 'Zurück zur Startansicht']) {
+    for (const t of ['Startansicht', 'Ruhezeit', 'Uhr mit Sekunden', 'Von selbst zurückspringen']) {
       await expect(page.locator('.set-row', { hasText: t }).first().locator('.scope')).toHaveText('Alle Geräte');
     }
     for (const t of ['Größe im Kalender', 'Bildschirm wachhalten'])
@@ -799,7 +799,7 @@ test.describe('Einstellungen', () => {
     await expect.poll(async () => ((await adminApi('/settings', undefined, 'GET')) as { theme: string }).theme).toBe('dark'); // gespeichert für alle
     await tiles.getByRole('radio', { name: 'Auto' }).click();
     await expect(tiles.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
-    // „Uhr“ und „Zurück zur Startansicht“ stehen nicht unter „Funktionen“, die Startansicht nicht unter „Kalender“
+    // „Uhr“ und „Von selbst zurückspringen“ stehen nicht unter „Funktionen“, die Startansicht nicht unter „Kalender“
     await page.locator('.tab', { hasText: 'Funktionen' }).click();
     await expect(page.getByRole('switch', { name: 'Uhr mit Sekunden' })).toHaveCount(0);
     await page.locator('.tab', { hasText: 'Kalender' }).click();
@@ -813,16 +813,16 @@ test.describe('Einstellungen', () => {
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Anzeige' }).click();
       await page.getByRole('radiogroup', { name: 'Design' }).getByRole('radio', { name: 'Auto' }).click();
-      const row = page.locator('.set-row', { hasText: 'Auto: dunkel' });
+      const row = page.locator('.set-row', { hasText: 'Dunkles Design' });
       await expect(row.getByRole('spinbutton')).toHaveCount(0); // kein Zahlenfeld mit iOS-Tastatur mehr
-      const from = row.getByRole('combobox', { name: 'Dunkel von' });
+      const from = row.getByRole('combobox', { name: 'Dunkles Design von' });
       await expect(from.locator('option')).toHaveCount(24);
       await from.selectOption({ label: '21:00' });
       await page.screenshot({ path: `test-results/auto-dunkel-${size.width}.png` });
     }
     await page.reload();
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    await expect(page.getByRole('combobox', { name: 'Dunkel von' })).toHaveValue('21');
+    await expect(page.getByRole('combobox', { name: 'Dunkles Design von' })).toHaveValue('21');
     await adminApi('/settings', { autoDark: { from: 20, to: 7 } }, 'PUT');
   });
 

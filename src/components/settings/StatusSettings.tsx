@@ -177,7 +177,7 @@ export function StatusSettings() {
       <Group title="Geräte" items={devices} />
       {status.isError && (
         <p className="note err" role="alert">
-          Die Geräte ließen sich nicht laden.
+          Sicherung und Geräte ließen sich nicht laden. Kompass versucht es alle 5 Minuten wieder.
         </p>
       )}
     </Card>

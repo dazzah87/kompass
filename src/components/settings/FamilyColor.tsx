@@ -15,6 +15,7 @@ export function FamilyColor() {
     <Card title="Farbe für „Alle“" hint="Für Termine und Aufgaben ohne bestimmte Person.">
       <SetRow title="Farbe" hint={own ? pastelName(s.familyColor) : 'Neutral'}>
         <Seg
+          label="Farbe für „Alle“"
           value={own ? 'own' : 'grey'}
           options={[
             ['grey', 'Grau'],

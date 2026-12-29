@@ -22,7 +22,7 @@ const HINTS = {
   ),
   insecure: (
     <>
-      Erinnerungen brauchen eine sichere Verbindung: Kompass bitte über die Adresse mit <b>https://</b> öffnen (Tailscale).
+      Erinnerungen brauchen eine sichere Verbindung. Schalte Tailscale ein und öffne Kompass über die Adresse mit <b>https://</b>.
     </>
   ),
   unsupported: <>Dieser Browser kann keine Erinnerungen empfangen.</>,
@@ -63,7 +63,7 @@ export function ReminderSettings() {
       setMsg(
         r.sent
           ? { ok: true, text: `Testnachricht an ${r.sent} ${r.sent === 1 ? 'Gerät' : 'Geräte'} geschickt.` }
-          : { ok: false, text: 'Kein Gerät erreicht – bitte später erneut versuchen.' },
+          : { ok: false, text: 'Kein Gerät erreicht. Versuch es in ein paar Minuten noch einmal.' },
       ),
     onError: (e) => setMsg({ ok: false, text: errMsg(e) }),
   });
@@ -88,13 +88,13 @@ export function ReminderSettings() {
         </SetRow>
       )}
       <SetRow
-        title="Wann"
+        title="Wann erinnern"
         hint="Gilt für alle Termine mit Uhrzeit"
         info="Für einen einzelnen Termin geht es auch anders: Termin öffnen, „Mehr“ antippen und dort die Erinnerung ändern."
       >
         <select
           className="inline-input"
-          aria-label="Vorlauf"
+          aria-label="Wann erinnern"
           value={r.lead}
           onChange={(e) => prefs.mutate({ ...r, lead: Number(e.target.value) })}
         >
@@ -107,6 +107,7 @@ export function ReminderSettings() {
       </SetRow>
       <SetRow title="Für wen" hint={r.scope === 'mine' ? 'Meine, die der Kinder und der ganzen Familie' : 'Alle Termine und Aufgaben'}>
         <Seg
+          label="Für wen"
           value={r.scope}
           options={[
             ['mine', 'Meine'],

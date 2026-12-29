@@ -41,6 +41,7 @@ export function FeaturesSettings() {
         <Reveal open={s.features.weather}>
           <SetRow title="Einheit">
             <Seg
+              label="Einheit"
               value={s.tempUnit}
               onChange={(v) => save.mutate({ tempUnit: v })}
               options={[

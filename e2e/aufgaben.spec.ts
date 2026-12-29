@@ -526,7 +526,7 @@ test.describe('Aufgaben & Listen', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Aufgaben' }).click();
-    const sw = page.getByRole('switch', { name: 'Spalte Alle' });
+    const sw = page.getByRole('switch', { name: 'Spalte „Alle“' });
     await expect(sw).toHaveAttribute('aria-checked', 'true');
     await sw.click();
     await expect(page.locator('.set-row', { hasText: 'Spalte „Alle“' })).toContainText('ausgeblendet');
@@ -535,7 +535,7 @@ test.describe('Aufgaben & Listen', () => {
     await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(0);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Aufgaben' }).click();
-    await page.getByRole('switch', { name: 'Spalte Alle' }).click();
+    await page.getByRole('switch', { name: 'Spalte „Alle“' }).click();
     await page.goto('/#/chores');
     await expect(page.locator('.board > .card h2', { hasText: /^Alle$/ })).toHaveCount(1);
   });

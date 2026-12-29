@@ -46,7 +46,12 @@ describe('GET /problems', () => {
     const r = await t.call('GET', '/problems', { cookie: admin });
     expect(r.status).toBe(200);
     expect(r.json).toEqual([
-      { id: 'cal:x', action: 'look', title: '„schule.ics“ lädt nicht', detail: 'Server nicht erreichbar – später erneut versucht' },
+      {
+        id: 'cal:x',
+        action: 'look',
+        title: '„schule.ics“ lädt nicht',
+        detail: 'Server nicht erreichbar, Kompass versucht es von selbst weiter',
+      },
     ]);
     expect(JSON.stringify(r.json)).not.toContain('schule.example/k.ics'); // Link bleibt geheim
   });

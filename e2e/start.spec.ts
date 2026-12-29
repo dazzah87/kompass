@@ -220,7 +220,7 @@ test('iPhone: Wetter oben in der Kopfzeile statt als Kachel; Musik bietet den zu
   await adminApi('/settings', { features: { home: false, weather: false } }, 'PUT');
 });
 
-test('Leerlauf: mit „Zurück zu Startseite“ landet das Gerät nach der Wartezeit auf der Startseite', async ({ page }) => {
+test('Leerlauf: mit „Dann erscheint: Startseite“ landet das Gerät nach der Wartezeit auf der Startseite', async ({ page }) => {
   await adminApi('/settings', { display: { idleMinutes: 1, idleTarget: 'start' } }, 'PUT');
   await page.clock.install({ time: noon() }); // tagsüber: nachts greift der Ruhemodus statt des Leerlaufs
   await page.setViewportSize(IPAD);

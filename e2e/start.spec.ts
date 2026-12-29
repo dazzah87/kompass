@@ -412,6 +412,8 @@ test('Startkarte: „Bewegung reduzieren“ ⇒ die Sonne steht sofort an ihrem 
   await page.goto('/#/start');
   await expect(page.locator('.sky-sun')).toBeAttached();
   await expect(page.locator('.sky animateMotion')).toHaveCount(1); // Gegenprobe
+  // Dauerbewegung am Wand-iPad: genau eine je Element und außerhalb des SVG, sonst rechnet der Hauptprozessor jedes Bild
+  expect(await page.locator('div > .sky-glow').evaluate((e) => getComputedStyle(e).animationName)).toBe('sky-breathe');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await expect(page.locator('.sky-sun')).toBeAttached();

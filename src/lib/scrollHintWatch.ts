@@ -10,6 +10,16 @@ export const SCROLL_AREAS =
 export const STEP = 0.8;
 const ARROW = { down: 'm6 9 6 6 6-6', right: 'm9 6 6 6-6 6' };
 
+/** Seiten mit weicher Kante; Tageslisten oben nur, wenn dort ein Tag angeschnitten ist */
+function sidesOf(el: HTMLElement) {
+  const hidden = hiddenSides(el);
+  if (hidden.has('up') && el.matches('.agenda')) {
+    const days = [...el.querySelectorAll('.ag-day')].map((d) => d.getBoundingClientRect());
+    if (!dayCut(el.getBoundingClientRect().top, days)) hidden.delete('up');
+  }
+  return hidden;
+}
+
 export function startScrollHints() {
   const layer = document.createElement('div');
   layer.className = 'sh-layer';
@@ -44,11 +54,7 @@ export function startScrollHints() {
         sizes.observe(el);
         el.classList.add('sh-area');
       }
-      const hidden = hiddenSides(el);
-      if (hidden.has('up') && el.matches('.agenda')) {
-        const days = [...el.querySelectorAll('.ag-day')].map((d) => d.getBoundingClientRect());
-        if (!dayCut(el.getBoundingClientRect().top, days)) hidden.delete('up');
-      }
+      const hidden = sidesOf(el);
       for (const side of SIDES) el.classList.toggle(`sh-${side}`, hidden.has(side));
       const spot = markSpot(el.getBoundingClientRect(), hidden);
       // nur, wo die Fläche zu sehen ist (nicht unter einem Fenster oder dem Ruhemodus)
@@ -72,7 +78,18 @@ export function startScrollHints() {
     layer.style.visibility = '';
   }
 
-  addEventListener('scroll', schedule, { capture: true, passive: true });
+  // Beim Scrollen reicht meist ein Blick auf die eine Fläche: ändern sich ihre Kanten nicht und trägt keine Fläche darin einen
+  // Pfeil (der wandern müsste), bleibt alles stehen. Das volle Nachsehen kostet sonst in jedem Bild eine Stilberechnung.
+  const onScroll = (e: Event) => {
+    const el = e.target;
+    if (!frame && el instanceof HTMLElement && seen.has(el)) {
+      const hidden = sidesOf(el);
+      const same = SIDES.every((s) => el.classList.contains(`sh-${s}`) === hidden.has(s));
+      if (same && ![...seen].some((a) => a !== el && el.contains(a))) return;
+    }
+    schedule();
+  };
+  addEventListener('scroll', onScroll, { capture: true, passive: true });
   addEventListener('resize', schedule);
   // Inhalt kommt und geht ohne Scrollen (Aufgabe dazu, Ansicht gewechselt); eigene Pfeile zählen nicht
   const content = new MutationObserver((list) => {
@@ -82,7 +99,7 @@ export function startScrollHints() {
   schedule();
   /** Aufräumen (Tests) */
   return () => {
-    removeEventListener('scroll', schedule, { capture: true });
+    removeEventListener('scroll', onScroll, { capture: true });
     removeEventListener('resize', schedule);
     content.disconnect();
     sizes.disconnect();

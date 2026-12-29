@@ -9,6 +9,7 @@ paths:
 # Oberfläche
 
 - Touch-first (≥ 44 px), Ziel iPad-Safari ab iPadOS 16 – Neueres nur mit Rückfallebene (`docs/PRODUKT.md`). Löschen mit „Rückgängig“ statt Rückfrage.
+- Dauerbewegungen (`infinite`) laufen am Wand-iPad den ganzen Tag: nur `transform`/`opacity`, eine Animation je Element, nicht innerhalb eines SVG (Vorbild `.sky-glow`).
 - Optik: Grundsätze und Ablauf in `DESIGN.md`; Design-Werte in `src/styles/theme/values.css`, Hilfsklassen `u-*` statt Inline-Styles (`src/styles/utils.css`).
 - Das Wand-iPad hat 1024×768 (sichtbar 1024×748): Startseite und Wand-Ansichten dort ansehen und testen.
 - Das Wand-Login gehört zu keiner Person: Was nach „meine“ filtert, muss dort alles zeigen.

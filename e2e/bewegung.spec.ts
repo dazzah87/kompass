@@ -226,21 +226,24 @@ test('„Bewegung reduzieren“: Aufgaben und Reiter stehen sofort am Ziel', asy
   expect(await moves(month)).toEqual([]);
 });
 
-/** Tippt auf „Alle“ und misst eine Sekunde lang mit: Deckkraft und Weg der ersten Person, Deckkraft des Farbrings */
-const foldFrames = (page: Page) =>
+/** Tippt auf „Alle“ und sammelt die gelaufenen Übergänge der ersten Person und des Farbrings (Eigenschaft ⇒ Dauer in s).
+ *  Gemeldet vom Browser selbst: einzelne Bilder abzutasten verpasst auf langsamen Rechnern kurze Übergänge. */
+const foldRuns = (page: Page) =>
   page.evaluate(async () => {
     const person = document.querySelector('.fold-item')!;
     const ring = document.querySelector('.fold-ring')!;
+    const runs = { person: {} as Record<string, number>, ring: {} as Record<string, number> };
+    const note = (e: Event) => {
+      const t = e as TransitionEvent;
+      const who = t.target === person ? runs.person : t.target === ring ? runs.ring : null;
+      if (who) who[t.propertyName] = +t.elapsedTime.toFixed(2);
+    };
+    document.addEventListener('transitionend', note);
     document.querySelector<HTMLElement>('.family-bar > .ring-btn')!.click();
-    const frames: { person: number; x: number; ring: number }[] = [];
-    for (const start = performance.now(); performance.now() - start < 1000;) {
-      await new Promise(requestAnimationFrame);
-      const s = getComputedStyle(person);
-      frames.push({ person: +s.opacity, x: new DOMMatrix(s.transform).e, ring: +getComputedStyle(ring).opacity });
-    }
-    return frames;
+    await new Promise((r) => setTimeout(r, 1500));
+    document.removeEventListener('transitionend', note);
+    return { ...runs, opacity: +getComputedStyle(person).opacity };
   });
-const between = (values: number[], max = 1) => values.some((v) => v > max * 0.05 && v < max * 0.95);
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   const calm = reducedMotion === 'reduce';
@@ -253,19 +256,12 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await page.goto('/#/calendar');
       await expect(page.locator('.family-bar.shut')).toBeVisible();
       for (const open of [true, false]) {
-        const f = await foldFrames(page);
-        expect(between(f.map((v) => v.person)), `Person blendet (${open ? 'auf' : 'zu'})`).toBe(true);
-        expect(between(f.map((v) => v.ring)), `Ring blendet (${open ? 'auf' : 'zu'})`).toBe(true);
-        const way = Math.max(...f.map((v) => v.x));
-        if (calm) expect(way).toBe(0);
-        else
-          expect(
-            between(
-              f.map((v) => v.x),
-              way,
-            ),
-          ).toBe(true);
-        expect(f.at(-1)!.person).toBe(open ? 1 : 0);
+        const f = await foldRuns(page);
+        expect(f.person.opacity, 'Person blendet').toBeGreaterThanOrEqual(0.15);
+        expect(f.ring.opacity, 'Ring blendet').toBeGreaterThanOrEqual(0.15);
+        if (calm) expect([f.person.transform, f.ring.transform]).toEqual([undefined, undefined]);
+        else expect(f.person.transform, 'Person gleitet').toBeGreaterThanOrEqual(0.4);
+        expect(f.opacity).toBe(open ? 1 : 0);
       }
     },
   );

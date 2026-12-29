@@ -74,7 +74,8 @@ export function PlexSettings() {
     <Card
       id="plex-settings"
       title="Plex"
-      hint="Der Player im Bereich „Musik“ spielt dann eure Musik vom Plex-Server: Alben, Interpreten und Suche, im Browser oder per AirPlay auf Boxen. Plexamp braucht es dafür nicht."
+      hint="Spielt im Bereich „Musik“ eure eigenen Alben ab."
+      info="Mit Alben, Interpreten und Suche, auf diesem Gerät oder per AirPlay auf Boxen. Plexamp braucht ihr dafür nicht."
     >
       <SetRow title="Plex-Server" hint={!s ? undefined : s.connected ? `Verbunden mit ${s.url}` : 'Nicht verbunden'}>
         {!s ? null : !s.connected ? (

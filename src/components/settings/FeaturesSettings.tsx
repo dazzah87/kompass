@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { searchPlaces, type Geo } from '../../lib/weather';
+import { Reveal } from '../Reveal';
 import { Switch } from '../ui';
 import { Card, Seg, SetRow } from './common';
 import { FeatureList } from './FeatureList';
@@ -31,56 +32,51 @@ export function FeaturesSettings() {
       {listOn(s, 'shopping') && <CookidooSettings />}
       {s.features.home && <PlexSettings />}
 
-      <Card title="Wetter">
-        <SetRow title="Wetter anzeigen" hint="Oben neben der Uhr – fragt Open-Meteo direkt vom Gerät, ohne Familiendaten">
-          <Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" />
-        </SetRow>
-        {s.features.weather && (
-          <>
-            <SetRow title="Einheit">
-              <Seg
-                value={s.tempUnit}
-                onChange={(v) => save.mutate({ tempUnit: v })}
-                options={[
-                  ['c', '°C'],
-                  ['f', '°F'],
-                ]}
-              />
-            </SetRow>
-            <p className="u-my-5">
-              <b>{s.location.name}</b>{' '}
-              <span className="muted">
-                ({s.location.lat.toFixed(2)}, {s.location.lon.toFixed(2)})
-              </span>
-            </p>
-            <form
-              className="addbar u-mt-0"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (q.trim()) places.mutate();
-              }}
-            >
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" aria-label="Wetter-Ort suchen" />
-              <button className="btn" type="submit">
-                Suchen
-              </button>
-            </form>
-            {places.isError && (
-              <div className="note err" role="alert">
-                Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.
+      <Card
+        title="Wetter"
+        hint="Steht oben neben der Uhr."
+        info="Das Gerät fragt direkt bei Open-Meteo nach. Mitgeschickt wird nur der Ort, keine Familiendaten."
+        action={<Switch on={s.features.weather} onChange={(v) => save.mutate({ features: { weather: v } })} label="Wetter anzeigen" />}
+      >
+        <Reveal open={s.features.weather}>
+          <SetRow title="Einheit">
+            <Seg
+              value={s.tempUnit}
+              onChange={(v) => save.mutate({ tempUnit: v })}
+              options={[
+                ['c', '°C'],
+                ['f', '°F'],
+              ]}
+            />
+          </SetRow>
+          <SetRow title="Ort" hint={s.location.name} />
+          <form
+            className="addbar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (q.trim()) places.mutate();
+            }}
+          >
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anderen Ort suchen …" aria-label="Wetter-Ort suchen" />
+            <button className="btn" type="submit">
+              Suchen
+            </button>
+          </form>
+          {places.isError && (
+            <div className="note err" role="alert">
+              Ortssuche gerade nicht erreichbar. Später noch einmal versuchen.
+            </div>
+          )}
+          {places.data?.length === 0 && <div className="note">Kein Ort „{q.trim()}“ gefunden. Mit Postleitzahl versuchen?</div>}
+          {places.data?.map((g) => (
+            <button key={`${g.lat},${g.lon}`} className="list-item u-full u-left" onClick={() => pick(g)}>
+              <div className="grow">
+                <b>{g.name}</b>
+                <span className="hint">{g.detail}</span>
               </div>
-            )}
-            {places.data?.length === 0 && <div className="note">Kein Ort „{q.trim()}“ gefunden. Mit Postleitzahl versuchen?</div>}
-            {places.data?.map((g) => (
-              <button key={`${g.lat},${g.lon}`} className="list-item u-full u-left" onClick={() => pick(g)}>
-                <div className="grow">
-                  <b>{g.name}</b>
-                  <span className="hint">{g.detail}</span>
-                </div>
-              </button>
-            ))}
-          </>
-        )}
+            </button>
+          ))}
+        </Reveal>
       </Card>
     </>
   );

@@ -2,6 +2,7 @@
 import { nextFreePastel, pastelName } from '../../../shared/palette';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
+import { Reveal } from '../Reveal';
 import { ColorPicker } from './ColorPicker';
 import { Card, Seg, SetRow } from './common';
 
@@ -11,8 +12,8 @@ export function FamilyColor() {
   const own = s.familyColor !== '';
   const pick = (familyColor: string) => save.mutate({ familyColor });
   return (
-    <Card title="Farbe für „Alle“" hint="Für Termine und Aufgaben der ganzen Familie (ohne bestimmte Person).">
-      <SetRow title="Farbe" hint={own ? pastelName(s.familyColor) : 'Wie bisher'} family>
+    <Card title="Farbe für „Alle“" hint="Für Termine und Aufgaben ohne bestimmte Person.">
+      <SetRow title="Farbe" hint={own ? pastelName(s.familyColor) : 'Neutral'}>
         <Seg
           value={own ? 'own' : 'grey'}
           options={[
@@ -22,7 +23,9 @@ export function FamilyColor() {
           onChange={(v) => pick(v === 'grey' ? '' : nextFreePastel(members.map((m) => m.color)))}
         />
       </SetRow>
-      {own && <ColorPicker value={s.familyColor} onChange={pick} members={members} />}
+      <Reveal open={own}>
+        <ColorPicker value={s.familyColor} onChange={pick} members={members} />
+      </Reveal>
     </Card>
   );
 }

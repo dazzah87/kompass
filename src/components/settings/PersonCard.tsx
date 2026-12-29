@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Backpack, ChevronDown, ChevronUp, KeyRound, Trash2 } from 'lucide-react';
+import { Backpack, ChevronDown, KeyRound, Trash2 } from 'lucide-react';
 import type { Member } from '../../../shared/types';
 import { ageOn } from '../../../shared/birthdays';
-import { pastelName } from '../../../shared/palette';
 import { isKidAmong } from '../../../shared/timetable';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
@@ -11,6 +10,7 @@ import { fallbackEmojis } from '../../../shared/initial';
 import { useCalendars, useSyncAccounts, useTimetables } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { schoolEditLink } from '../../lib/schoolLink';
+import { Reveal } from '../Reveal';
 import { Face, cssVars, Field, FieldGroup, Switch } from '../ui';
 import { SetRow } from './common';
 import { ColorPicker, EmojiPicker } from './ColorPicker';
@@ -53,6 +53,14 @@ export function PersonCard({
       api.deleteMember(m.id).then(() => qc.invalidateQueries()),
     );
   if (undo.hidden(`member:${m.id}`)) return null;
+  const about = [
+    m.relative && 'Verwandte',
+    m.birthday && `${ageOn(m.birthday, dayKey(new Date()))} Jahre`,
+    count ? `${count} Kalender` : 'Kein Kalender',
+    own ? '' : login ? `Login @${login}` : 'Kein Login',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className="person" style={cssVars({ '--c': m.color })}>
@@ -62,23 +70,12 @@ export function PersonCard({
         </span>
         <div className="grow">
           <b className="u-fs-lg">{m.name}</b>
-          <span className="hint u-block">
-            {m.relative && <>Verwandte · </>}
-            {m.birthday && <>{ageOn(m.birthday, dayKey(new Date()))} Jahre · </>}
-            {pastelName(m.color)} · {count === 0 ? <b className="accent-text">noch kein Kalender</b> : `${count} Kalender`} ·{' '}
-            {login ? (
-              <>
-                Login <b>@{login}</b>
-              </>
-            ) : (
-              'ohne Login'
-            )}
-          </span>
+          <span className="hint u-block">{about}</span>
         </div>
-        {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+        <ChevronDown size={20} className={open ? 'fold-ico open' : 'fold-ico'} aria-hidden />
       </button>
-      {open && (
-        <div className="u-mt-7">
+      <Reveal open={open}>
+        <div className="person-body">
           <Field label="Name">
             <input
               key={m.name}
@@ -87,7 +84,7 @@ export function PersonCard({
               onBlur={(e) => e.target.value.trim() && e.target.value !== m.name && upd.mutate({ name: e.target.value })}
             />
           </Field>
-          <Field label="Geburtstag (optional – Alter und Geburtstag erscheinen dann jedes Jahr im Kalender)">
+          <Field label="Geburtstag (steht dann jedes Jahr im Kalender)">
             <input
               type="date"
               key={m.birthday ?? ''}
@@ -98,10 +95,7 @@ export function PersonCard({
             />
           </Field>
           {!m.parent && (
-            <SetRow
-              title="Verwandte"
-              hint="Optional, z. B. Großeltern: zählt nicht als Kind – kein „Mein Tag“, keine Sterne, kein Stundenplan"
-            >
+            <SetRow title="Verwandte" hint="Zum Beispiel Großeltern" info="Zählt nicht als Kind: ohne „Mein Tag“, Sterne und Stundenplan.">
               <Switch on={!!m.relative} onChange={(relative) => upd.mutate({ relative })} label="Verwandte" />
             </SetRow>
           )}
@@ -109,7 +103,7 @@ export function PersonCard({
           <FieldGroup label="Foto">
             <PhotoPicker member={m} />
           </FieldGroup>
-          <FieldGroup label="Symbol (wenn kein Foto)">
+          <FieldGroup label="Symbol, solange es kein Foto gibt">
             <EmojiPicker
               value={m.emoji || (fallbackEmojis(members).get(m.id) ?? '')}
               photo={!!m.photo}
@@ -138,7 +132,7 @@ export function PersonCard({
             )}
           </div>
         </div>
-      )}
+      </Reveal>
     </div>
   );
 }

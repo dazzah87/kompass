@@ -15,7 +15,7 @@ interface Props {
 export function ConnectForm({ add, ready, onCancel, children }: Props) {
   return (
     <form
-      className="note form-box"
+      className="note form-box set-form"
       onSubmit={(e) => {
         e.preventDefault();
         if (ready) add.mutate();

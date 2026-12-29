@@ -12,8 +12,8 @@ export function CalendarSettings() {
   return (
     <>
       <CalendarSources />
-      <Card title="Darstellung" hint="Gilt für alle Geräte. Startansicht, Design und Größe stehen unter „Anzeige“.">
-        <SetRow title="Immer sichtbare Uhrzeiten" hint="Frühere oder spätere Termine erweitern die Woche von selbst">
+      <Card title="Darstellung" hint="Gilt für alle Geräte. Startansicht und Größe stehen unter „Anzeige“.">
+        <SetRow title="Immer sichtbare Uhrzeiten" hint="Für frühere oder spätere Termine wächst die Woche von selbst">
           <HourRange
             label="Sichtbar"
             from={s.calendar.dayStart}
@@ -29,7 +29,8 @@ export function CalendarSettings() {
         </SetRow>
         <SetRow
           title="Karte im Termin"
-          hint="Standardmäßig aus. Zeigt eine kleine Karte zum Ort – dafür fragt Kompass den Ortstext einmal bei OpenStreetMap nach (nur beim Öffnen eines Termins, keine Namen oder Uhrzeiten)."
+          hint="Kleine Karte zum Ort"
+          info="Dafür fragt Kompass beim Öffnen eines Termins einmal den Ortstext bei OpenStreetMap ab. Namen und Uhrzeiten gehen nicht mit."
         >
           <Switch on={s.calendar.map} onChange={(v) => save.mutate({ calendar: { map: v } })} label="Karte im Termin" />
         </SetRow>

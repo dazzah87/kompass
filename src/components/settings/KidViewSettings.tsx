@@ -36,7 +36,8 @@ export function KidViewSettings() {
   return (
     <Card
       title="Ansicht je Kind"
-      hint="„Mein Tag“ wächst mit. Bilder: große Karten und Sterne, geht ohne Lesen. Liste: Zeilen und ein Ziel für die ganze Woche (Mo–So). Gesammelte Sterne bleiben beim Wechsel erhalten."
+      hint="Bilder für die Kleinen, eine Liste mit Wochenziel für die Großen."
+      info="Bilder: große Karten und Sterne, geht ohne Lesen. Liste: Zeilen und ein Ziel von Montag bis Sonntag. Gesammelte Sterne bleiben beim Wechsel erhalten."
     >
       {kids.map((m) => {
         const { view, goal: g } = kidDayRules(settings.todos, m.id);
@@ -54,7 +55,7 @@ export function KidViewSettings() {
               </div>
             </SetRow>
             {age !== null && (
-              <SetRow title={`${m.name} ist schon ${age}`} hint="Liest dein Kind sicher? Dann passt vielleicht die Liste besser.">
+              <SetRow title={`${m.name} ist schon ${age}`} hint="Liest dein Kind sicher? Dann passt vielleicht die Liste.">
                 <button type="button" className="btn ghost sm" onClick={() => setView(m.id, { view: 'pictures', asked: true })}>
                   Nicht jetzt
                 </button>
@@ -75,8 +76,8 @@ export function KidViewSettings() {
                   title="Taschengeld"
                   hint={
                     g.allowance
-                      ? `${euro(g.allowance)}, wenn das Ziel erreicht ist – auszahlen macht ihr selbst`
-                      : 'Freiwillig – leer lassen für ohne'
+                      ? `${euro(g.allowance)}, wenn das Ziel erreicht ist. Auszahlen macht ihr selbst`
+                      : 'Freiwillig, leer heißt ohne'
                   }
                 >
                   <AllowanceInput

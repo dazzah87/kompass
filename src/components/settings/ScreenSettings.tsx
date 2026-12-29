@@ -12,9 +12,11 @@ import {
   toggleFullscreen,
   wakeSupported,
 } from '../../lib/system';
+import { idleChoices } from '../../lib/choices';
+import { Reveal } from '../Reveal';
 import { Switch } from '../ui';
 import { AlbumSettings } from './AlbumSettings';
-import { Card, HourRange, HourSelect, NumberInput, Seg, SetRow } from './common';
+import { Card, ChoiceSelect, HourRange, HourSelect, Seg, SetRow } from './common';
 
 /** Vollbild an/aus – folgt auch dem Verlassen per Wischgeste/Esc */
 function useFullscreen(): [boolean, () => void] {
@@ -30,6 +32,8 @@ function useFullscreen(): [boolean, () => void] {
   }, []);
   return [on, () => void toggleFullscreen()];
 }
+
+const QUIET_HINT = { auto: 'Nur am Wand-iPad', on: 'Auf diesem Gerät an', off: 'Auf diesem Gerät aus' };
 
 export function ScreenSettings() {
   const { settings: s, prefs, setPrefs, canManage } = useApp();
@@ -49,12 +53,19 @@ export function ScreenSettings() {
     <>
       <Card
         title="Nachts"
-        hint="Abendmodus: Bild gedimmt und warm. Ruhemodus: große, gedimmte Uhr und der nächste Termin, auf Wunsch zuerst Familienfotos."
+        hint="Abends gedimmt und warm, nachts nur noch eine große Uhr."
+        info={
+          <>
+            <p>
+              <b>Abendmodus:</b> Das Bild wird dunkler und wärmer, alles bleibt bedienbar.
+            </p>
+            <p>
+              <b>Ruhemodus:</b> Eine gedimmte Uhr mit dem nächsten Termin. Antippen weckt Kompass wieder auf.
+            </p>
+          </>
+        }
       >
-        <SetRow
-          title="Abend- und Ruhemodus"
-          hint={`${ev.on ? `Abends ab ${ev.from} Uhr · ` : ''}Ruhe ${q.from}–${q.to} Uhr · „Auto“ = nur am Wand-iPad`}
-        >
+        <SetRow title="Abend- und Ruhemodus" hint={QUIET_HINT[prefs.quiet]}>
           <Seg
             value={prefs.quiet}
             onChange={(quiet) => setPrefs({ quiet })}
@@ -86,7 +97,7 @@ export function ScreenSettings() {
           </SetRow>
         )}
         {canManage && (
-          <SetRow title="Ruhezeit" family>
+          <SetRow title="Ruhezeit" family hint="Dann läuft der Ruhemodus">
             <HourRange
               label="Ruhemodus"
               from={q.from}
@@ -113,22 +124,17 @@ export function ScreenSettings() {
           </SetRow>
         )}
         {canManage && (
-          <SetRow
-            title="Zurück zur Startansicht"
-            family
-            hint="Minuten ohne Berührung, danach zur Startseite oder zu „Kalender, heute“ (0 = nie)"
-          >
-            <NumberInput
+          <SetRow title="Zurück zur Startansicht" family hint="Wenn niemand das Gerät berührt">
+            <ChoiceSelect
               value={s.display.idleMinutes}
-              min={0}
-              max={120}
-              label="Minuten"
+              choices={idleChoices(s.display.idleMinutes)}
+              label="Zurück zur Startansicht"
               onChange={(v) => save.mutate({ display: { idleMinutes: v } })}
             />
           </SetRow>
         )}
-        {canManage && s.display.idleMinutes > 0 && s.features.calendar && (
-          <SetRow title="Zurück zu" family hint="Wohin es nach den Minuten ohne Berührung geht">
+        <Reveal open={canManage && s.display.idleMinutes > 0 && s.features.calendar}>
+          <SetRow title="Zurück zu" family>
             <Seg
               value={s.display.idleTarget}
               onChange={(idleTarget) => save.mutate({ display: { idleTarget } })}
@@ -138,10 +144,7 @@ export function ScreenSettings() {
               ]}
             />
           </SetRow>
-        )}
-        <p className="hint u-mb-0">
-          Kiosk-Modus: Safari → Teilen → „Zum Home-Bildschirm“, dann von dort starten. Mit „Geführter Zugriff“ bleibt das iPad in der App.
-        </p>
+        </Reveal>
       </Card>
     </>
   );

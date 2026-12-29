@@ -62,6 +62,8 @@ test.describe('Ring um Play/Pause', () => {
     await expect(bar).toHaveAttribute('aria-valuenow', '25');
     await expect(bar).toHaveAttribute('aria-valuetext', '0:50 von 3:20');
     await expect(bar.locator('.home-ring-part')).toHaveAttribute('stroke-dasharray', '25 100');
+    // erst messen, wenn der Ton da ist: beim Verbinden dreht sich der Ring, gedreht ist sein Rahmen größer
+    await expect(stage.locator('.home-ring.busy')).toHaveCount(0);
     // der Ring liegt mit Abstand um den Knopf, die Bühne scrollt dadurch nicht
     const [ring, btn] = [(await bar.boundingBox())!, (await stage.getByRole('button', { name: 'Pause' }).boundingBox())!];
     expect(Math.round(ring.width - btn.width)).toBe(14);

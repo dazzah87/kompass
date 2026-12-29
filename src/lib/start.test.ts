@@ -15,6 +15,8 @@ import {
   moreText,
   timeGroups,
   dayRows,
+  firstTomorrow,
+  isSoon,
   nextBusyDay,
 } from './start';
 
@@ -240,4 +242,31 @@ describe('Startseite: Morgen und der nächste Tag mit Terminen', () => {
     expect(n && [n.day.getDate(), n.first.label, n.first.e.id]).toEqual([22, '08:00', 'zahnarzt']);
     expect(nextBusyDay(list, new Date(2026, 11, 19), 2)).toBeNull();
   });
+});
+
+describe('iPhone abends: Blick auf morgen', () => {
+  const on = (id: string, d: number, h: number, m = 0) =>
+    ({
+      id,
+      start: new Date(2026, 11, d, h, m).toISOString(),
+      end: new Date(2026, 11, d, h + 1, m).toISOString(),
+      allDay: false,
+    }) as CalendarEvent;
+  const all = (id: string) => ({ id, start: '2026-12-18', end: '2026-12-19', allDay: true }) as CalendarEvent;
+  const flat = (events: CalendarEvent[], school: CalendarEvent[] = []) =>
+    firstTomorrow(events, school, now).map((g) => `${g.label} ${g.events.map((e) => e.id).join('+')}`);
+
+  it('Schule und der erste Termin, Gleichzeitiges zusammen; Späteres, Ganztägiges und andere Tage nicht', () => {
+    const list = [on('heute', 17, 20), on('spät', 18, 19), on('arzt', 18, 8, 30), on('b', 18, 8, 30), on('übermorgen', 19, 7), all('fest')];
+    expect(flat(list, [on('schule', 18, 8)])).toEqual(['08:00 schule', '08:30 arzt+b']);
+    expect(flat([on('früh', 18, 6), on('x', 18, 9)], [on('schule', 18, 8)])).toEqual(['06:00 früh', '08:00 schule']);
+  });
+  it('morgen nichts ⇒ leer', () => {
+    expect(flat([all('fest')])).toEqual([]);
+    expect(flat([], [on('schule', 18, 8)])).toEqual(['08:00 schule']);
+  });
+});
+
+it('„in 40 Min“ ist nur in der letzten Stunde rot', () => {
+  expect([at(12), at(12, 1), at(13), at(13, 1)].map((s) => isSoon(s, now))).toEqual([false, true, true, false]);
 });

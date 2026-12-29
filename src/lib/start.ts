@@ -41,6 +41,24 @@ export function timeGroups<T extends Ev>(events: T[], now: Date, max = 6): { gro
   return { groups, more: running.length + next.length - shown };
 }
 
+/** Abends, wenn heute nichts mehr ansteht: was morgen zuerst kommt, nach Uhrzeit gebündelt wie „Heute“ – der Schultag und dazu
+ *  der erste richtige Termin (sonst stünde an jedem Schultag nur „Schule“ da) */
+export function firstTomorrow<S extends Ev>(events: CalendarEvent[], school: S[], now: Date): TimeGroup<CalendarEvent | S>[] {
+  const own = dayRows(events, addDays(now, 1)).filter((r) => !asBar(r.e));
+  const rows: { label: string; e: CalendarEvent | S }[] = [
+    ...school.map((e) => ({ label: fmt(new Date(e.start), 'HH:mm'), e })),
+    ...own.filter((r) => r.e.start === own[0]!.e.start),
+  ];
+  const labels = [...new Set(rows.map((r) => r.label))].sort();
+  return labels.map((label) => ({ label, now: false, events: rows.filter((r) => r.label === label).map((r) => r.e) }));
+}
+
+/** Beginnt es innerhalb der nächsten Stunde? Dann ist der Hinweis „in 40 Min“ rot, sonst Petrol (Startseite, überall gleich) */
+export function isSoon(start: string, now: Date): boolean {
+  const wait = Date.parse(start) - now.getTime();
+  return wait > 0 && wait <= 3_600_000;
+}
+
 /** Wie lange bis zum nächsten Termin: bis drei Stunden minutengenau, danach in halben Stunden – wie in der Tagesansicht, nie aufgerundet */
 export function startsIn(start: string, now: Date): string {
   return soonText({ start, end: start, allDay: false }, now).replace(/Min\.$/, 'Min');

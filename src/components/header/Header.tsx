@@ -54,7 +54,7 @@ export function Header({ online }: { online: boolean }) {
   // Ohne Kalender-Knöpfe: Datum klein neben dem Titel statt in einer eigenen Zeile – so beginnt der Inhalt in jedem Bereich auf
   // derselben Höhe (Einstellungen: kein Datum – es sagt dort nichts; Startseite am iPad: eigenes großes Datum)
   const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
-  const inlineDate = dated && (compact || view !== 'start');
+  const inlineDate = dated && view !== 'start';
   // Startseite als „Tafel“ (iPad mit Kalender): Uhr, Datum und Wetter stehen dort in der Startkarte – hier groß das Datum
   const board = useBoard() && view === 'start';
   return (
@@ -65,9 +65,11 @@ export function Header({ online }: { online: boolean }) {
           {!compact && !board && <Clock secs={settings.display.showSeconds} />}
           {!compact && view !== 'start' && <span className="bar">|</span>}
           {/* Überschrift der Ansicht (VoiceOver: Überschriften-Rotor); im Kalender steht sichtbar der Familienname.
-              Startseite am iPad: neben der großen Uhr kein Titel (nur für VoiceOver); am iPhone wie überall Titel + Datum */}
+              Startseite am iPad: neben der großen Uhr kein Titel (nur für VoiceOver); am iPhone das Datum als Titel (daneben war kein Platz dafür, seit 29.12.2026) */}
           {view === 'start' ? (
-            <h1 className={compact ? undefined : board ? 'st-family' : 'sr-only'}>{board ? fmt(now, 'EEEE, d. MMMM') : 'Startseite'}</h1>
+            <h1 className={compact ? undefined : board ? 'st-family' : 'sr-only'}>
+              {board ? fmt(now, 'EEEE, d. MMMM') : compact ? fmt(now, 'EEE, d. MMM') : 'Startseite'}
+            </h1>
           ) : (
             <h1>
               {TITLES[view] || settings.familyName}

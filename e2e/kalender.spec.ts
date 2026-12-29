@@ -409,7 +409,7 @@ test.describe('Kalender', () => {
     await page.route('**/api/calendars/refresh', (r) =>
       r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Server nicht erreichbar"}' }),
     );
-    await page.getByRole('button', { name: 'Aktualisieren' }).click();
+    await page.getByRole('button', { name: 'Neu laden' }).click();
     await expect(page.locator('.toast')).toContainText('Aktualisieren klappt gerade nicht');
   });
 
@@ -428,7 +428,7 @@ test.describe('Kalender', () => {
     await page.goto('/#/calendar');
     await page.evaluate(() => navigator.serviceWorker.ready);
     const before = await page.evaluate(() => (window as unknown as { swChecks: number }).swChecks);
-    await page.getByRole('button', { name: 'Aktualisieren' }).click();
+    await page.getByRole('button', { name: 'Neu laden' }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { swChecks: number }).swChecks)).toBeGreaterThan(before);
   });
 

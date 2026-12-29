@@ -28,7 +28,7 @@ describe('neue Version am Wand-iPad', () => {
   });
 });
 
-describe('Tipp auf „Aktualisieren“/„Neu laden“', () => {
+describe('Tipp auf „Neu laden“', () => {
   // kleiner Ersatz für den Service Worker: update() findet (oder findet keine) neue Version
   const sw = (found: boolean, fail = false) => {
     const reg = { installing: null as object | null, waiting: null, update: vi.fn() };

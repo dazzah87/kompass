@@ -2,7 +2,7 @@
 import { addDays, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '../../shared/types';
 import { asBar, fmt } from './date';
-import { dayRows, nextBusyDay, startsIn, type DayRow } from './start';
+import { dayRows, nextBusyDay, isSoon, startsIn, type DayRow } from './start';
 
 /** Gruß nach Tageszeit (Stunde 0–23) */
 export const greeting = (hour: number) => (hour < 5 ? 'Gute Nacht' : hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend');
@@ -78,10 +78,9 @@ export interface Mark {
   text: string;
   soon: boolean;
 }
-const HOUR = 3_600_000;
 export function markOf(e: CalendarEvent, now: Date): Mark {
   const wait = Date.parse(e.start) - now.getTime();
-  return { id: e.id, text: wait <= 0 ? 'läuft' : startsIn(e.start, now), soon: wait > 0 && wait <= HOUR };
+  return { id: e.id, text: wait <= 0 ? 'läuft' : startsIn(e.start, now), soon: isSoon(e.start, now) };
 }
 /** up: der laufende oder nächste Termin, steht groß da. then: läuft er schon, der nächste danach (Hinweis in seiner Zeile) */
 export function nextUp(rows: DayRow[], now: Date): { up: Mark | null; then: Mark | null } {

@@ -22,8 +22,8 @@ const ALLOWED: Record<string, string[]> = {
   // Zusatzzeile unter Aufgaben, Abschnitts-Überschrift in Großbuchstaben, Plaketten an Personen
   'components.css': ['.item .meta', '.sep', '.member-pick .avatar.on::after', '.member-pick .fam'],
   'forms.css': ['.wx-day b'],
-  // Leiste am iPhone, Monatsansicht am iPhone, Plakette am Ring
-  'layout.css': ['.nav-btn', '.ring-btn .tag', '.month .mchip', '.mkw', '.month .mbar'],
+  // Leiste (Punkte und „Neu laden“), Monatsansicht am iPhone, Plakette am Ring
+  'layout.css': ['.nav-btn', '.side-tool', '.ring-btn .tag', '.month .mchip', '.mkw', '.month .mbar'],
   'school.css': ['.tt-time small'],
   'settings.css': ['.role', '.color-opt', '.set-row .scope'],
   // Jahreskalender und Mini-Kalender (Tageszahlen), Datumsspalte, kleine Plaketten

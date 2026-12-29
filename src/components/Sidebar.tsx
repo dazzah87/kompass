@@ -9,6 +9,7 @@ import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems, type NavItem } from
 import { requestNewContact } from '../lib/newContact';
 import { NavFace } from './NavFace';
 import { useNavTab } from '../hooks/navTab';
+import { useNeedle } from '../hooks/needle';
 import { MoreButton } from './MoreButton';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
@@ -32,6 +33,11 @@ export function Sidebar() {
   const extra = items.slice(COMPACT_SLOTS);
   const iconsOnly = prefs.nav === 'compact' && !compact; // dann nennt die Maus den Namen
   const nav = useNavTab(view, `${prefs.nav} ${items.map((i) => i.v).join(' ')}`, !compact);
+  useNeedle(
+    nav,
+    items.findIndex((i) => i.v === view),
+    items.length,
+  );
 
   // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es.
   // Gibt es eine neue Kompass-Version, kommt sie gleich mit (die Seite lädt dann sofort neu).

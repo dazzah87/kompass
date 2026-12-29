@@ -54,6 +54,36 @@ test('Symbol und Name sitzen in ihrem Punkt, die Kopie für die Fahrt deckt gena
   expect(off).toBeLessThanOrEqual(0.5);
 });
 
+test(
+  'Nadel im Start-Symbol dreht sich zum offenen Bereich und bleibt in den Einstellungen stehen',
+  { tag: '@safari' },
+  async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/start');
+    await expect(btn(page, 'Start')).toBeVisible();
+    const angle = () =>
+      page.locator('.nav-btn > svg .compass-needle').evaluate((e) => {
+        const m = new DOMMatrix(getComputedStyle(e).transform);
+        return (Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI) + 360) % 360;
+      });
+    // Start, Kalender, Schule, Aufgaben, Listen: fünf Richtungen, je 72 Grad
+    await expect.poll(angle).toBe(0);
+    for (const [name, deg] of [
+      ['Kalender', 72],
+      ['Listen', 288],
+      ['Aufgaben', 216],
+    ] as const) {
+      await btn(page, name).click();
+      await expect.poll(angle).toBe(deg);
+    }
+    await page.goto('/#/settings');
+    await expect(page.locator('.nav-btn.active:not(.only-compact)')).toHaveCount(0);
+    await expect.poll(angle).toBe(216);
+    await btn(page, 'Start').click();
+    await expect.poll(angle).toBe(0);
+  },
+);
+
 test('„Bewegung reduzieren“: Lasche steht sofort am Ziel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(IPAD);

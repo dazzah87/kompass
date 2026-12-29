@@ -44,6 +44,16 @@ Prettier prüft nur geänderte Dateien (`scripts/format.sh`).
 
 ## Betrieb
 
+**Nächtliches Update, anfangs aus** (21.12.2026)
+Mit `AUTO_UPDATE=1` aktualisiert sich der Linux-Server jede Nacht um 4 Uhr selbst, mit demselben Skript und derselben Rücknahme wie von Hand.
+*Warum:* `main` ist immer geprüft, und niemand muss an das Update denken.
+*Folge:* Ein Fehlschlag darf nicht unbemerkt bleiben, darum meldet ihn das Zahnrad (`docs/SETUP-Linux.md`, „Aktualisieren“).
+
+**Als root nie über npm** (21.12.2026)
+Update und Dienst starten auf dem Server direkt mit `bash scripts/…`.
+*Warum:* npm sucht Programme zuerst in den installierten Paketen. Ein manipuliertes Paket bekäme so alle Rechte.
+*Folge:* Die Anleitung für den Server nennt keine npm-Befehle. Wer dort etwas ergänzt, bleibt dabei.
+
 **Linux-Server statt Mac, nur über Tailscale** (Dez. 2026)
 Kompass läuft auf der Seedbox (Debian 12) als systemd-Dienst. Der Mac dient nur noch zum Testen und bleibt als Rückfall.
 *Warum:* Der Server läuft immer. Tailscale liefert https und hält Kompass aus dem offenen Internet heraus.

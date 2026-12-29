@@ -51,11 +51,20 @@ test.describe('Letzter Stand bei Ausfall', () => {
       await page.route('**/api/**', (r) => r.abort('connectionrefused'));
       await page.reload();
       await expect(page.getByText('Offline heute').first()).toBeVisible(); // ohne Server, aus dem gemerkten Stand
-      const bar = page.locator('.offline-bar').filter({ hasText: 'Keine Verbindung zum Kompass-Rechner' });
+      const bar = page.getByRole('button', { name: /^Getrennt · Stand \d\d:\d\d$/ });
       await expect(bar).toBeVisible({ timeout: 10_000 });
-      await expect(bar).toContainText(/Stand von \d\d:\d\d Uhr/);
-      await expect(bar).toContainText('Tailscale an?');
+      expect(await bar.evaluate((e) => getComputedStyle(e).fontWeight), 'fett, nicht wie der blasse Titel').toBe('700');
+      expect((await bar.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nichts ragt heraus').toBe(true);
       await page.screenshot({ path: `test-results/offline-${name}.png` });
+      await bar.click();
+      const why = page.locator('.offline-pop');
+      await expect(why).toContainText('Keine Verbindung zum Kompass-Rechner');
+      await expect(why).toContainText(/Stand von \d\d:\d\d Uhr/);
+      await expect(why).toContainText('Tailscale an?');
+      await page.screenshot({ path: `test-results/offline-offen-${name}.png` });
+      await page.keyboard.press('Escape');
+      await expect(why).toHaveCount(0);
       // iPad (Woche): nächste Woche nie angesehen, aber im Vorrat (2 Monate)
       if (name === 'iPad') {
         await page.getByRole('button', { name: 'Weiter' }).click();

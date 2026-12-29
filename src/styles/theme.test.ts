@@ -306,6 +306,25 @@ describe('Himmel der Startkarte (start/clock.css)', () => {
   });
 });
 
+describe('Schild „Getrennt“ (layout/header-people.css)', () => {
+  const mix = (a: string, b: string, share: number) =>
+    `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  it.each(['light', 'dark'] as const)('%s: Schrift ≥ 4,5:1 auf der getönten Fläche', (t) => {
+    const css = sheet('layout/header-people.css');
+    expect(css).toContain('background: color-mix(in srgb, var(--danger) 10%, var(--app))');
+    expect(css).toContain('color: color-mix(in srgb, var(--danger) 86%, var(--text))');
+    const c = tokens(t);
+    const [danger, app, text] = [c['--danger']!, c['--app']!, c['--text']!];
+    expect(ratio(mix(danger, text, 0.86), mix(danger, app, 0.1))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 // Audit F3: ausgeschalteter Schalter mit Rand in --muted (≥ 4,5:1 auf --soft-2, oben geprüft); ohne Rand nur 1,18:1
 it('Schalter im Aus-Zustand hat einen sichtbaren Rand', () => {
   const forms = flat(sheet('forms.css'));

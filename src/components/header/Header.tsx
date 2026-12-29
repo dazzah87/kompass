@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Search, Settings as Gear } from 'lucide-react';
 import { APP_NAME } from '../../../shared/app';
 import { ParentChip } from './ParentChip';
@@ -38,7 +38,7 @@ function Clock({ secs }: { secs: boolean }) {
 }
 
 /** Kopfzeile: oben Uhr + Familienname … Personen-Filter | Wetter, Suche, Einstellungen; darunter die Ansicht-Steuerung */
-export function Header({ online }: { online: boolean }) {
+export function Header({ notice }: { notice: ReactNode }) {
   const { settings, view, toggleSettings, compact, openSearch, canManage, me } = useApp();
   const problems = useProblems(canManage);
   const now = useNow(60_000); // Datum; die Uhr zählt für sich (Clock) – sonst zeichnet jede Sekunde die ganze Kopfzeile neu
@@ -79,7 +79,7 @@ export function Header({ online }: { online: boolean }) {
           {inlineDate && <span className="hdr-date hdr-day">{fmt(now, 'EEE, d. MMM')}</span>}
           {/* Startseite am iPad: Datum in der Zeile der großen Uhr statt darunter – eine Zeile mehr Platz für die Kacheln */}
           {view === 'start' && !compact && !board && <span className="hdr-date st-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</span>}
-          {!online && <span className="live-dot" role="img" aria-label="Keine Live-Verbindung" title="Keine Live-Verbindung" />}
+          {notice}
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (
           <CompactControls oneRow={oneRow} />

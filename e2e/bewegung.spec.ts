@@ -225,3 +225,44 @@ test('„Bewegung reduzieren“: Aufgaben und Reiter stehen sofort am Ziel', asy
   await expect(month).toHaveAttribute('aria-selected', 'true');
   expect(await moves(month)).toEqual([]);
 });
+
+/** Tippt auf „Alle“ und sammelt die gelaufenen Übergänge der ersten Person und des Farbrings (Eigenschaft ⇒ Dauer in s).
+ *  Gemeldet vom Browser selbst: einzelne Bilder abzutasten verpasst auf langsamen Rechnern kurze Übergänge. */
+const foldRuns = (page: Page) =>
+  page.evaluate(async () => {
+    const person = document.querySelector('.fold-item')!;
+    const ring = document.querySelector('.fold-ring')!;
+    const runs = { person: {} as Record<string, number>, ring: {} as Record<string, number> };
+    const note = (e: Event) => {
+      const t = e as TransitionEvent;
+      const who = t.target === person ? runs.person : t.target === ring ? runs.ring : null;
+      if (who) who[t.propertyName] = +t.elapsedTime.toFixed(2);
+    };
+    document.addEventListener('transitionend', note);
+    document.querySelector<HTMLElement>('.family-bar > .ring-btn')!.click();
+    await new Promise((r) => setTimeout(r, 1500));
+    document.removeEventListener('transitionend', note);
+    return { ...runs, opacity: +getComputedStyle(person).opacity };
+  });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  const calm = reducedMotion === 'reduce';
+  test(
+    `Personen oben klappen sichtbar ein und aus (${calm ? '„Bewegung reduzieren“: nur überblenden' : 'gleitend'})`,
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.setViewportSize(IPAD);
+      await page.goto('/#/calendar');
+      await expect(page.locator('.family-bar.shut')).toBeVisible();
+      for (const open of [true, false]) {
+        const f = await foldRuns(page);
+        expect(f.person.opacity, 'Person blendet').toBeGreaterThanOrEqual(0.15);
+        expect(f.ring.opacity, 'Ring blendet').toBeGreaterThanOrEqual(0.15);
+        if (calm) expect([f.person.transform, f.ring.transform]).toEqual([undefined, undefined]);
+        else expect(f.person.transform, 'Person gleitet').toBeGreaterThanOrEqual(0.4);
+        expect(f.opacity).toBe(open ? 1 : 0);
+      }
+    },
+  );
+}

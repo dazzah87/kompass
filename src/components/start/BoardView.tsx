@@ -1,5 +1,5 @@
-// Startseite als „Tafel“ (iPad mit Kalender), zwei Spalten: links Uhr mit Wetter und darunter die übrigen Bereiche als je
-// eine Zeile (Aufgaben, Listen, Vorfreude …), rechts breit die nächsten Tage. Die Termine werden hier einmal geholt.
+// Startseite als „Tafel“ (iPad mit Kalender), zwei gleich breite Spalten: links Uhr mit Wetter, die übrigen Bereiche als je
+// eine Zeile (Aufgaben, Listen, Vorfreude …) und die Musik als eigene Karte, rechts die nächsten Tage. Die Termine werden hier einmal geholt.
 import type { ReactNode } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { matches, useApp } from '../../ctx';
@@ -10,8 +10,8 @@ import { ShortTiles } from './Tile';
 import '../../styles/start-board.css';
 import '../../styles/start-board-days.css';
 
-/** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter der Startkarte */
-export function BoardView({ children }: { children: ReactNode }) {
+/** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter der Startkarte; music: der kleine Player */
+export function BoardView({ children, music }: { children: ReactNode; music?: ReactNode }) {
   const { filter } = useApp();
   const now = useNow(60_000);
   const day = startOfDay(now);
@@ -24,6 +24,7 @@ export function BoardView({ children }: { children: ReactNode }) {
         <section className="bd-card bd-areas" aria-label="Bereiche">
           <ShortTiles.Provider value={true}>{children}</ShortTiles.Provider>
         </section>
+        {music && <div className="bd-card bd-music">{music}</div>}
       </div>
       <BoardAgenda events={events} now={now} q={q} />
     </div>

@@ -56,9 +56,18 @@
     transform var(--dur-fold) var(--ease) var(--dur-fold),
     opacity var(--dur) var(--ease) var(--dur-fold);
 }
-/* „Bewegung reduzieren“: nur überblenden */
+/* „Bewegung reduzieren“: nichts gleitet oder dreht sich, Personen und Ring blenden sichtbar über */
 @media (prefers-reduced-motion: reduce) {
-  .fold-ring {
+  .fold-item,
+  .shut > .fold-item:not(.stays) {
+    transform: none;
+    transition:
+      opacity var(--dur-fade) linear,
+      visibility var(--dur-fade) linear;
+  }
+  .fold-ring,
+  .shut:not(.picked) > .fold-ring {
     transform: rotate(-90deg);
+    transition: opacity var(--dur-fade) linear;
   }
 }

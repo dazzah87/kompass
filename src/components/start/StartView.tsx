@@ -55,14 +55,16 @@ export function StartView() {
   // alles, was Kacheln hinzufügt oder wegnimmt (auch per Live-Sync von einem anderen Gerät) – sonst würde eine neue Kachel nicht vermessen
   const focus = settings.features.calendar && !compact && prefs.start !== 'compact';
   const cols = useMasonry(`${areas.join()}|${settings.features.calendar}|${prefs.start}|${focus}`);
-  // am iPad mit Kalender die Tafel; die Bereiche stehen dort als Zeilen unter der Startkarte
+  // am iPad mit Kalender die Tafel; die Bereiche stehen dort als Zeilen unter der Startkarte, die Musik als eigene Karte
   if (focus)
     return (
-      <BoardView>
-        {every.map((a) => {
-          const T = TILES[a];
-          return <T key={a} />;
-        })}
+      <BoardView music={every.includes('home') && <MusicTile />}>
+        {every
+          .filter((a) => a !== 'home')
+          .map((a) => {
+            const T = TILES[a];
+            return <T key={a} />;
+          })}
       </BoardView>
     );
   return (

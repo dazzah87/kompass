@@ -60,6 +60,6 @@ test('dunkles Design: Streifen hebt sich auch vom laufenden Termin in voller Per
   await expect(blk).toBeVisible();
   await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
   const [stripe, face] = await blk.evaluate((e) => [getComputedStyle(e, '::after'), getComputedStyle(e)].map((s) => s.backgroundColor));
-  expect(stripe).toMatch(/^oklch\(0\.585 /);
+  expect(stripe).toBe('rgb(0, 128, 213)'); // dieselbe Farbe wie in der Leiste gemeinsamer Termine (oben)
   expect(face).not.toBe(stripe);
 });

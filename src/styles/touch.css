@@ -50,6 +50,15 @@
 .side :focus-visible {
   outline-color: var(--brass);
 }
+/* Punkte der Leiste: Ring innen, damit er auf der Lasche liegt statt über ihren Rand; dort im Hellen dunkler (≥ 3:1 auf dem Blatt) */
+.side .nav-btn:focus-visible {
+  outline-offset: -5px;
+}
+@media (min-width: 761px) {
+  .side .nav-btn.active:focus-visible {
+    outline-color: var(--clash);
+  }
+}
 /* Suchfeld ohne eigenen Rahmen: der Ring gehört um das ganze Feld */
 .search-box input:focus-visible {
   outline: none;
@@ -82,5 +91,12 @@ dialog:focus-visible {
   }
   .side > * {
     flex-shrink: 0;
+  }
+  .side > .nav-btn {
+    height: 60px;
+  }
+  .side .nav-btn,
+  .side .nav-on {
+    --face-top: 4px;
   }
 }

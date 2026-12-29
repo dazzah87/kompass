@@ -1,20 +1,19 @@
 // iPhone: Kalender-Steuerung in einer Zeile. Der Zeitraum ist selbst der Knopf für die Ansicht (Tag, Woche, 2 Wochen,
-// Monat); im Entwurf „eine Zeile“ steht dort auch „Heute“, und die Personen öffnen sich hinter einem Knopf.
-import { ChevronDown, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+// Monat); im Kalender („eine Zeile“) steht dort auch „Heute“, und die Personen stehen mit in der Zeile (PeopleButton.tsx).
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalView } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
 import { VIEW_LABEL, compactLabel, headerLabel, periodStart, shiftPeriod } from '../../lib/date';
 import { schoolToday } from '../../lib/schoolWeek';
 import { Popover } from '../overlays';
-import { FamilyBar } from './FamilyBar';
+import { PeopleButton } from './PeopleButton';
 
 const VIEWS: CalView[] = ['day', 'week', '2week', 'month'];
 
 export function CompactControls({ oneRow }: { oneRow: boolean }) {
-  const { cal, setCal, filter } = useApp();
+  const { cal, setCal } = useApp();
   const menu = usePopoverAnchor();
-  const people = usePopoverAnchor();
   const atToday =
     +periodStart(cal.mode, cal.anchor, cal.from) === +periodStart(cal.mode, cal.school ? schoolToday(new Date()) : new Date(), cal.from);
   // Sichtbar: KW (passt neben die Knöpfe); vorgelesen: der volle Zeitraum
@@ -47,17 +46,7 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
       <button className="ctl press" onClick={() => step(1)} aria-label="Weiter">
         <ChevronRight size={20} />
       </button>
-      {oneRow && (
-        <button
-          className={`ctl press people-btn${filter.length ? ' hl' : ''}`}
-          onPointerDown={people.onPointerDown}
-          onClick={people.toggle}
-          aria-label={filter.length ? 'Personen – gefiltert' : 'Personen'}
-          aria-expanded={!!people.anchor}
-        >
-          <Users size={20} />
-        </button>
-      )}
+      {oneRow && <PeopleButton />}
       {menu.anchor && (
         <Popover anchor={menu.anchor} onClose={menu.close}>
           <div role="group" aria-label="Ansicht wählen">
@@ -87,11 +76,6 @@ export function CompactControls({ oneRow }: { oneRow: boolean }) {
                 </button>
               ))}
           </div>
-        </Popover>
-      )}
-      {people.anchor && (
-        <Popover anchor={people.anchor} onClose={people.close}>
-          <FamilyBar />
         </Popover>
       )}
     </div>

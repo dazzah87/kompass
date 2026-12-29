@@ -8,6 +8,7 @@ import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
 import { CompactControls } from './CompactControls';
 import { FamilyBar } from './FamilyBar';
+import { PeopleButton } from './PeopleButton';
 import { WeatherChip } from '../lazy';
 import { AREA_NAME } from '../../lib/areas';
 
@@ -50,9 +51,10 @@ export function Header({ online }: { online: boolean }) {
   const phoneCal = compact && view === 'calendar';
   // … und alles steht in einer Zeile: Zeitraum (Menü mit Heute und Ansicht), Pfeile, Personen hinter einem Knopf, Suche
   const oneRow = phoneCal;
-  // iPhone ohne Kalender-Knöpfe: Datum klein neben dem Titel statt in einer eigenen Zeile (Einstellungen: kein Datum – es sagt dort nichts)
+  // Ohne Kalender-Knöpfe: Datum klein neben dem Titel statt in einer eigenen Zeile – so beginnt der Inhalt in jedem Bereich auf
+  // derselben Höhe (Einstellungen: kein Datum – es sagt dort nichts; Startseite am iPad: eigenes großes Datum)
   const dated = view !== 'calendar' && view !== 'school' && view !== 'settings';
-  const inlineDate = compact && dated;
+  const inlineDate = dated && (compact || view !== 'start');
   // Startseite als „Tafel“ (iPad mit Kalender): Uhr, Datum und Wetter stehen dort in der Startkarte – hier groß das Datum
   const board = view === 'start' && !compact && settings.features.calendar && prefs.start !== 'compact';
   return (
@@ -79,17 +81,13 @@ export function Header({ online }: { online: boolean }) {
         </div>
         {(view === 'calendar' || view === 'school') && compact ? (
           <CompactControls oneRow={oneRow} />
-        ) : view === 'calendar' || view === 'school' ? (
-          <CalendarControls />
         ) : (
-          dated &&
-          !compact &&
-          view !== 'start' && <div className="hdr-ctrl muted u-fw-semibold hdr-date">{fmt(now, 'EEEE, d. MMMM yyyy')}</div>
+          (view === 'calendar' || view === 'school') && <CalendarControls />
         )}
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}
-        {FILTERED.has(view) && !oneRow && <FamilyBar />}
+        {FILTERED.has(view) && !oneRow && (compact ? <PeopleButton /> : <FamilyBar />)}
         {(FILTERED.has(view) || me.role === 'display') && view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         {/* Startseite als Tafel: das Wetter steht dort groß in der Startkarte */}
         {!board && <WeatherChip />}

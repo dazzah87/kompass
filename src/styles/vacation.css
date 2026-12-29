@@ -13,10 +13,11 @@
   gap: var(--space-sm);
   flex-wrap: wrap;
 }
+/* wie der Zeitraum in Kalender und Schule */
 .vac-head h2 {
   margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
 }
 .vac-head .btn.sm {
   min-height: 44px;
@@ -127,24 +128,19 @@
   .vacation {
     overflow: auto;
   }
-  .year-grid {
-    overflow: visible;
+  /* „Urlaub eintragen“ bleibt neben Jahr | Planen, der Zeitraum steht darunter in voller Breite wie in Schule */
+  .vac-head .period {
+    order: 1;
+    flex: 1 1 240px;
+    justify-content: space-between;
   }
-  .year-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  .vac-head .period + .btn {
+    order: 2;
   }
 }
 /* Urlaub direkt im Jahr eintragen */
 .year-grid.pickable .yd[data-day] {
   cursor: pointer;
-}
-/* Tage zum Antippen (Eltern): Monate breiter, jeder Tag mind. 44 px hoch – sonst trifft man am iPad/iPhone den Nachbartag */
-.year-grid.pickable {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-.year-grid.pickable .yd {
-  font-size: var(--fs-sm);
-  line-height: 44px;
 }
 .yd.picked {
   background: var(--ok);
@@ -218,8 +214,8 @@
   }
   .ym-grid {
     grid-auto-rows: 44px;
-    grid-template-rows: none;
-  } /* iPhone: Tage tippgroß */
+    grid-template-rows: auto;
+  } /* iPhone: Tage tippgroß, die Zeile der Wochentage so niedrig wie ihre Schrift */
 }
 /* Ferienbetreuung: ein Kästchen je Arbeitstag – Farbe/Anfangsbuchstabe = Elternteil mit Urlaub, ✓ = beide, Rahmen = offen */
 .vac-bar {

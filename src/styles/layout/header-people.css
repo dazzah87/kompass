@@ -1,0 +1,157 @@
+/* Pillen, die nicht ganz passen, rutschen in eine unsichtbare zweite Zeile. clip statt hidden: sonst scrollt der Browser beim Antippen dorthin */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  overflow: clip;
+  min-width: 0;
+  flex: 1;
+  height: 40px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.wx-chip {
+  height: 48px;
+  padding: 0 var(--space-lg) 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--line-2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-md);
+}
+.wx-chip svg {
+  color: var(--brass);
+}
+.ring-btn {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.ring-btn svg.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ring-btn .face {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-2xl);
+  line-height: 1;
+  background: color-mix(in srgb, var(--c, var(--family)) 75%, var(--app));
+  color: var(--muted);
+  border: 2px solid var(--app);
+}
+.ring-btn.dim {
+  opacity: 0.38;
+}
+/* Kopfzeile: Personen ohne Ring, genau so groß wie Lupe und Zahnrad (.gear) */
+.ring-btn.plain {
+  width: 48px;
+  height: 48px;
+}
+.ring-btn.plain .face {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  outline: 3px solid var(--cr);
+  outline-offset: -3px;
+} /* Ring in der Personenfarbe */
+/* „Alle“ ist keine Person: ohne farbigen Ring (hervorgehoben dunkel, sonst grau wie Lupe/Zahnrad) –
+   mit eigener Farbe für „Alle“ (Einstellungen → Familie) aber mit Ring in dieser Farbe wie die Personen */
+.family-bar:not(.fam-color) > .ring-btn:first-child .face {
+  outline-color: transparent;
+}
+/* Personen-Filter: „Alle“ hervorgehoben, Gewählte mit Haken, Ausgeblendete grau und kleiner */
+.family-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.family-bar .ring-btn.dim {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.family-bar .ring-btn.dim .face {
+  transform: scale(0.88);
+}
+.ring-btn .face {
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+.ring-btn.active .face {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.ring-btn .ring-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 2px solid var(--app);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-btn .face {
+    transition: none;
+  }
+}
+.ring-btn .tag {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  background: var(--app);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  padding: 1px var(--space-xs);
+  box-shadow: var(--shadow-sm);
+}
+.gear {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: var(--line-2);
+}
+.gear[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+} /* in den Einstellungen: „hier bist du“ wie die gewählte Ansicht */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: inline-block;
+}

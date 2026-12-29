@@ -9,7 +9,7 @@ import { eventKeys } from '../../lib/undo';
 import { useUndo } from '../../useUndo';
 import { useTapGuard } from '../../hooks/taps';
 import { dayKey, fmt } from '../../lib/date';
-import { errMsg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 import { eventWriter, type DeleteScope } from '../../lib/eventWriter';
 import type { PeopleScope } from '../../../shared/eventPeople';
 

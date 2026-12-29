@@ -6,7 +6,8 @@ import { familyApi } from '../../apiFamily';
 import { useApp } from '../../ctx';
 import { useFamilyMutation, useParentMode, useSaveSettings } from '../../hooks';
 import { Switch } from '../ui';
-import { Card, errMsg, SetRow } from './common';
+import { Card, SetRow } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { KioskGuide } from '../KioskGuide';
 
 const PIN_KEYS = [['pin']];

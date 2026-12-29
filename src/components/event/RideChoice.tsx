@@ -9,7 +9,7 @@ import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { dayKey } from '../../lib/date';
 import { Avatar, FieldGroup } from '../ui';
-import { errMsg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 
 /** Fahrdienst anbieten? Nur bei Terminen mit (mindestens) einem Kind und wenn es Erwachsene gibt */
 export const drivers = (e: Pick<CalendarEvent, 'memberIds'>, members: Member[], day = dayKey(new Date())): Member[] => {

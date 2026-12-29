@@ -1,7 +1,7 @@
 # Design „Kompass“ – Grundsätze
 
 Was das Erscheinungsbild ausmacht und wie neue Optik entsteht. **Grundsätze, keine Pixel:** Werte stehen in
-`src/styles/theme.css`, Regeln zu Werten und CSS in `docs/GUIDELINES.md`, Produktregeln in `docs/PRODUKT.md` (geht vor).
+`src/styles/theme/values.css`, Regeln zu Werten und CSS in `docs/GUIDELINES.md`, Produktregeln in `docs/PRODUKT.md` (geht vor).
 Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ändert sich aber nach diesen Grundsätzen.
 
 ## Wofür es gebaut ist
@@ -34,7 +34,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 1. **Erst das Problem benennen.** „Wirkt alt“ reicht nicht. Gemeint ist zum Beispiel: „Am iPhone sieht man erst nach Scrollen den ersten Termin.“
 2. **Höchstens zwei Entwürfe** auf eigenem Zweig, je ein Screenshot vom iPad (1180×820), vom iPhone nur, wenn das Layout dort anders ist.
 3. **Der Nutzer wählt.** Erst danach wird ausgebaut. Kein Hin und Her in `main`, kein „einen Tag drin, dann wieder raus“.
-4. **Werte statt Zahlen:** Abstand, Rundung, Schrift und Farbe nur aus `src/styles/theme.css`. Neue Werte erst dort anlegen.
+4. **Werte statt Zahlen:** Abstand, Rundung, Schrift und Farbe nur aus `src/styles/theme/values.css`. Neue Werte erst dort anlegen.
 5. **Verworfenes notieren:** Was probiert und verworfen wurde, kommt mit Datum (und Grund, wenn bekannt) hierher. So wird es nicht noch einmal versucht.
 
 ## Verworfen

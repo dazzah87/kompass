@@ -1,0 +1,91 @@
+/* Regal */
+.shelf {
+  min-height: 0;
+  gap: var(--space-md);
+}
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.shelf-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.shelf-search {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-xs) 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--app);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.shelf-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: var(--space-sm) 0;
+  color: var(--text);
+  font: inherit;
+}
+.shelf-search input:focus {
+  outline: none;
+}
+.shelf-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.shelf-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf-empty {
+  margin: var(--space-md) 0;
+}
+.shelf-h {
+  margin: var(--space-md) 0 var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+.home-stations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--space-md);
+}
+/* feste Größe (Logo + Rand): Knopf so hoch wie breit ⇒ Fokus-Ring rund um das Logo */
+.home-station {
+  display: grid;
+  place-items: center;
+  width: calc(88px + 2 * var(--space-xs));
+  height: calc(88px + 2 * var(--space-xs));
+  padding: 0;
+  border-radius: 50%;
+}
+/* Laufender Sender: ein Ring direkt am Logo (keine Lücke ⇒ kein Doppelring bei Logos mit eigenem Rand); er markiert auch den Fokus */
+.home-station.on .home-cover.round {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+.home-station.on:focus-visible {
+  outline: none;
+}
+
+.shelf .home-stations {
+  justify-content: flex-start;
+  padding: var(--space-sm);
+} /* Platz für Ring und Fokus, sonst schneidet das Regal sie ab */
+.plex-sort {
+  display: inline-flex;
+  margin-bottom: var(--space-md);
+}

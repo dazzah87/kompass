@@ -1,0 +1,101 @@
+/* iPhone: Player-Leiste unten (bleibt beim Blättern stehen, lässt rechts Platz für den Neu-Knopf) */
+.mini-player {
+  position: sticky;
+  bottom: var(--space-sm);
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  margin-right: var(--fab-room);
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--app);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 18px rgb(0 0 0 / 0.14);
+}
+.mini-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0;
+  text-align: left;
+  min-height: 56px;
+}
+.mini-open .home-cover,
+.mini-open .home-cover.has-logo.full:not(.round) {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+}
+.mini-open .home-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-open .home-cover.has-logo:not(.full) img {
+  width: 80%;
+  height: 60%;
+  object-fit: contain;
+}
+.mini-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mini-txt b,
+.mini-txt span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-txt span {
+  font-size: var(--fs-sm);
+}
+.mini-player .btn.home-play {
+  width: 48px;
+  height: 48px;
+}
+.modal .stage {
+  background: var(--app);
+  padding: 0;
+}
+.plex-head .btn.ghost {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* iPhone (am Ende, damit es die Regeln oben überschreibt) */
+@media (max-width: 760px) {
+  .shelf {
+    flex: 1 0 auto;
+  }
+  .shelf-body {
+    overflow: visible;
+  }
+  .home-cover.round {
+    width: 64px;
+    height: 64px;
+  }
+  .home-station {
+    width: calc(64px + 2 * var(--space-xs));
+    height: calc(64px + 2 * var(--space-xs));
+  }
+  .plex-grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  .shelf-tabs {
+    width: 100%;
+  }
+  .shelf-tabs > button {
+    flex: 1;
+    padding-left: var(--space-xs);
+    padding-right: var(--space-xs);
+  }
+  .plex-art.lg {
+    width: 96px;
+  }
+}

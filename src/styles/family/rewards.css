@@ -1,0 +1,144 @@
+/* Belohnungen und Eltern-PIN (Wichtige Nummern: contacts.css). */
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  flex: none;
+}
+
+/* Belohnungen: Einlösen (Kind) */
+.reward-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.reward-balance {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+}
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-md);
+}
+.reward-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--soft);
+  text-align: center;
+  font-weight: var(--fw-bold);
+  min-height: 130px;
+  justify-content: center;
+}
+.reward-card .pic {
+  font-size: 40px;
+  line-height: 1;
+}
+.reward-card .cost {
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+.reward-card:disabled,
+.reward-card[aria-disabled='true'] {
+  opacity: 0.45;
+}
+.reward-card .need {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+}
+.reward-pending {
+  margin-top: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.reward-pending .note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Belohnungen: Eltern */
+.reward-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--line);
+}
+.reward-row input {
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--app);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+}
+.reward-row input:focus {
+  border-color: var(--primary);
+}
+.reward-row .icon-in {
+  width: 52px;
+  text-align: center;
+  font-size: var(--fs-lg);
+}
+.reward-row .cost-in {
+  width: 76px;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.kid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+  margin: var(--space-xl) 0 var(--space-xs);
+}
+.kid-actions .kid-more {
+  margin: 0;
+}
+/* iPhone: Kopf von „Mein Tag“ mit Vorlese-Knopf – Titel bleibt einzeilig */
+@media (max-width: 760px) {
+  .kid-head {
+    gap: var(--space-sm);
+  }
+  .kid-face {
+    width: 44px;
+    height: 44px;
+    font-size: var(--fs-2xl);
+  }
+  .kid-head h2 {
+    font-size: var(--fs-xl);
+    white-space: nowrap;
+  }
+  .kid-head .sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kid-stars {
+    font-size: var(--fs-xl);
+  }
+  .kid-head .btn.icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+}

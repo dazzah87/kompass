@@ -9,7 +9,8 @@ import { dayKey, fmt } from '../../lib/date';
 import { kidLoginWarning } from '../../../shared/kidday';
 import { Avatar, Modal, Field } from '../ui';
 import { WarnNote } from '../overlays';
-import { Card, ROLE_LABEL, errMsg } from './common';
+import { Card, ROLE_LABEL } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { useUndo } from '../../useUndo';
 
 /** Logins verwalten (nur Superadmin). `presetMember`: "Login anlegen" aus einer Personen-Karte. */

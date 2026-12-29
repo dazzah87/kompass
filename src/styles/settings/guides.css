@@ -1,0 +1,230 @@
+/* Kompass aufs Handy: QR-Code + nummerierte Schritte (echte Reihenfolge) */
+.phone-setup {
+  display: flex;
+  gap: var(--space-xl);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.phone-setup .qr {
+  width: 168px;
+  height: 168px;
+  flex: none;
+  border-radius: var(--radius-md);
+}
+.num-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  flex: 1 1 240px;
+}
+.num-steps li {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  font-size: var(--fs-md);
+}
+.num-steps .n {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+}
+.backup-status {
+  display: flex;
+  gap: var(--space-md);
+  align-items: flex-start;
+}
+.backup-status .hint {
+  display: block;
+  margin-top: var(--space-hair);
+  overflow-wrap: anywhere;
+}
+.status-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+.status-row.ok > svg {
+  color: var(--ok);
+}
+.status-row.old > svg {
+  color: var(--brass);
+}
+.status-row .hint {
+  display: block;
+  margin-top: var(--space-hair);
+  overflow-wrap: anywhere;
+}
+.status-sub {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+  margin: var(--space-md) 0 0;
+}
+.ok-ico {
+  color: var(--ok);
+  flex: none;
+  margin-top: var(--space-hair);
+}
+/* Anleitung „Wand-iPad einrichten“ */
+.kiosk-steps {
+  margin: 0 0 var(--space-lg);
+  padding-left: var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.kiosk-steps li {
+  padding-left: var(--space-xs);
+}
+.kiosk-steps b {
+  display: block;
+  font-size: var(--fs-md);
+}
+.kiosk-steps .hint {
+  display: block;
+  margin-top: var(--space-hair);
+}
+/* Foto zuschneiden: Quadrat mit Kreis-Maske (so sieht das Gesicht später aus) */
+.crop-stage {
+  position: relative;
+  width: min(320px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto var(--space-lg);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--soft-2);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.crop-stage:active {
+  cursor: grabbing;
+}
+.crop-stage img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+.crop-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px var(--scrim);
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.crop-stage:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+.crop-zoom {
+  flex-wrap: nowrap;
+  margin-bottom: var(--space-lg);
+  color: var(--muted);
+}
+.crop-zoom input {
+  min-height: 44px;
+  accent-color: var(--primary);
+}
+
+/* Familienfotos (Anzeige → Nachts): kleine Vorschau, Entfernen-Knopf mit voller Tippfläche in der Ecke */
+.album {
+  padding: 0 0 var(--space-md);
+  border-bottom: 1px solid var(--line-2);
+}
+.album:last-child {
+  border-bottom: 0;
+}
+.album-grid {
+  list-style: none;
+  margin: 0 0 var(--space-sm);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-sm);
+}
+.album-grid li {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--soft-2);
+}
+.album-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.album-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.album-del svg {
+  width: 20px;
+  height: 20px;
+  padding: var(--space-xs);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  box-sizing: content-box;
+}
+
+/* Funktionen: Pfeile zum Sortieren neben dem Schalter (FeatureList.tsx); die Einkaufsliste hängt eingerückt an „Listen“ */
+.feature-row {
+  border-bottom: 1px solid var(--line-2);
+}
+.feature-row:last-child {
+  border-bottom: 0;
+}
+.feature-row > .set-row {
+  border-bottom: 0;
+  flex-wrap: nowrap;
+} /* Pfeile und Schalter bleiben auch am iPhone neben dem Text */
+.feature-row > .set-row + .set-row {
+  padding-top: 0;
+  padding-left: var(--space-lg);
+}
+.feature-move {
+  display: flex;
+  gap: var(--space-xs);
+}
+.feature-move .btn:disabled {
+  opacity: 0.35;
+}
+/* iPhone: Knopf eines Hinweises unter den Text (sonst wird der Text sehr schmal und lang), bündig mit ihm */
+@media (max-width: 760px) {
+  .problem {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+  }
+  .problem > svg {
+    margin-top: var(--space-hair);
+  } /* Zeichen auf Höhe der Überschrift */
+  .problem > .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

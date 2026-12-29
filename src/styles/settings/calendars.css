@@ -1,0 +1,217 @@
+/* „aktualisiert 21:18 ⌄“: ganze Zeile tippbar (≥ 44 px, ohne die Karte höher zu machen), blauer Pfeil = ausklappbar */
+.cal-more {
+  display: block;
+  width: 100%;
+  padding: var(--space-md) 0;
+  margin: calc(-1 * var(--space-md)) 0;
+  text-align: left;
+}
+.cal-more-end {
+  white-space: nowrap;
+}
+.cal-more-ico {
+  display: inline-block;
+  vertical-align: -4px;
+  margin-left: var(--space-xs);
+  color: var(--info);
+  transition: transform var(--dur) var(--ease);
+}
+.cal-more-ico.open {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-more-ico {
+    transition: none;
+  }
+}
+.prov {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-weight: var(--fw-heavy);
+  color: #fff;
+  flex: none;
+  font-size: var(--fs-sm);
+}
+/* Weiße Kürzel ≥ 4,5:1 (theme.test.ts): Anbieterfarben etwas dunkler als die Markenfarben */
+.prov.google {
+  background: #1a73e8;
+}
+.prov.outlook {
+  background: #0f6cbd;
+}
+.prov.icloud {
+  background: linear-gradient(135deg, #0b74da, #0a5fc2);
+}
+.prov.ics {
+  background: #6b7280;
+}
+.prov.demo {
+  background: #b8b1ff;
+  color: #3a3f4a;
+}
+@media (max-width: 760px) {
+  .colors {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .color-opt {
+    height: 44px;
+    font-size: 0;
+  }
+}
+.connect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+.btn.connect {
+  justify-content: flex-start;
+  min-height: var(--set-indent);
+  gap: var(--space-md);
+}
+.btn.connect .grow {
+  text-align: left;
+}
+.btn.connect .ro {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--muted);
+}
+.sync-cals {
+  padding: var(--space-xs) 0 var(--space-md) var(--set-indent);
+  display: grid;
+  gap: var(--space-sm);
+}
+.sync-cals > label {
+  min-height: 44px;
+  gap: var(--space-md);
+}
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-sm);
+}
+.region-chips .chip-btn {
+  height: 44px;
+}
+.region-chips.codes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+} /* 16 Kürzel (BW, BY …): zwei gleich breite Reihen */
+.region-chips.codes .chip-btn {
+  justify-content: center;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+}
+/* Einstellungen: Zeilen passen sich der Breite an. Schmal (iPhone) steht eine Auswahl unter dem Titel
+   und nutzt die volle Breite mit gleich breiten Knoepfen – statt in zwei Reihen umzubrechen. */
+.pane .card {
+  container-type: inline-size;
+}
+.set-row > .grow {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+/* Schild „Alle Geräte“: diese Zeile gilt für die ganze Familie, alle anderen nur für dieses Gerät */
+.set-row .scope {
+  display: inline-block;
+  margin-left: var(--space-sm);
+  padding: 1px var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--soft-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  vertical-align: 2px;
+}
+.set-row > .seg {
+  flex-wrap: nowrap;
+}
+.hour-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+}
+.hour-range .num-input {
+  width: 60px;
+  color: var(--text);
+}
+.hour-range .hour-select {
+  color: var(--text);
+  padding: 0 var(--space-md);
+}
+.hour-range .inline-input {
+  color: var(--text);
+  padding: 0 var(--space-sm);
+  font-weight: var(--fw-semibold);
+}
+@container (max-width: 560px) {
+  .set-row:has(> .seg > button:nth-child(4)) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+  .set-row:has(> .seg > button:nth-child(4)) > .grow {
+    flex: none;
+  }
+  /* Schmal (iPhone): lesbare Schrift, ganze Wörter – lieber zweite Reihe als „2 Woc…“ */
+  .set-row > .seg:has(> button:nth-child(4)) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .set-row > .seg:has(> button:nth-child(4)) button {
+    flex: 1 1 auto;
+    padding: var(--space-sm) var(--space-sm);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .set-row:has(> .hour-range) > .hour-range {
+    margin-left: auto;
+  }
+  .tiles.themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .region-chips.codes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tiles.themes .tile {
+    padding: var(--space-md) var(--space-hair);
+  }
+}
+.btn.logout {
+  display: flex;
+  width: 100%;
+  max-width: 320px;
+  margin: var(--space-xs) auto var(--space-lg);
+} /* zerstoererisch: zuletzt, nicht bildschirmbreit */
+.card.problems {
+  background: color-mix(in srgb, var(--brass) 16%, var(--app));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.problems-line {
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  padding: var(--space-md) var(--space-lg);
+}
+.problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.problem .grow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

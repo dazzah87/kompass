@@ -1,0 +1,149 @@
+/* ===== Basis: Touch & Kiosk ========================================== */
+/* --c = Personenfarbe (aus Einstellungen → Familie)
+   --cr = Ringfarbe: dieselbe Farbe kräftig und erkennbar (Ringe, Rahmen, Haken) – Vanille bleibt gelb, nicht braun
+   --crl = Ring offener Aufgaben in den hellen Designs (≥ 3:1 auf dem Papier)
+   --cs = dunkle Variante nur für Schrift auf Hell (Kontrast ≥ 4,5:1); bei Gelb wirkt sie braun, daher nie für Ringe */
+/* Kräftige Variante im Farbton der Person (Meeresgrün bleibt grün statt grau), Kontrast ≥ 4,5:1 auf Hell; Sättigung begrenzt, sonst kippt Gelb ins Rötliche.
+   Relative Farben (oklch from …) kann Safari seit 18; für iPadOS 16/17 gilt die Näherung im @supports-Block darunter */
+*,
+*::before,
+*::after {
+  --ev-bg: color-mix(in srgb, var(--c) var(--evtint), var(--evbase)); /* getönter Termin (Woche, Monat, Liste, Jetzt) */
+  --ev-title: color-mix(
+    in srgb,
+    var(--c) var(--evtitle, 0%),
+    var(--evtext)
+  ); /* Titel: im Dunkeln in der Personenfarbe, sonst wie der Text */
+  --cs: oklch(from var(--c, #dcdfe6) 0.52 min(calc(c * 2.6), 0.18) h);
+  --cr: oklch(from var(--c, #dcdfe6) calc(l - 0.12) min(calc(c * 1.8), 0.2) h); /* ringColor.test.ts */
+  /* --crl = Ring offener Aufgaben auf hellem Papier: höchstens Helligkeit 0,6 (≥ 3:1, WCAG 1.4.11), Sättigung 0,16 (sonst kippt Gelb ins Bräunliche) */
+  --crl: oklch(from var(--c, #dcdfe6) min(calc(l - 0.12), 0.6) min(calc(c * 1.8), 0.16) h);
+}
+/* iPadOS 16/17 (Safari ohne relative Farben): dieselbe Farbe abgedunkelt – ähnlich, aber nicht exakt wie oben */
+@supports not (color: oklch(from red l c h)) {
+  *,
+  *::before,
+  *::after {
+    --cs: color-mix(in oklch, var(--c, #dcdfe6) 55%, #000);
+    --cr: color-mix(in oklch, var(--c, #dcdfe6) 82%, #000);
+    --crl: color-mix(in oklch, var(--c, #dcdfe6) 75%, #000);
+  }
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none;
+}
+/* Kein Gummiband/Herunterziehen auf dem iPad: nur die Seite und die Scrollflächen – nicht jedes Element. Sonst hält
+   jedes Kind mit „overflow: hidden“ (Termin, Cover, gekürzter Text) das Mausrad fest, und nichts scrollt (e2e/maus.spec.ts).
+   Neue Scrollfläche ⇒ hier ergänzen. */
+html,
+body,
+.side,
+.scroll,
+.pane,
+.tabs,
+.modal-bg,
+.popover,
+.results,
+.auth,
+.tg-body,
+.dn-col,
+.allday.open,
+.year-grid,
+.board,
+.contacts,
+.ct-cats,
+.plan,
+.vacation,
+.home.compact,
+.stage,
+.shelf-tabs,
+.shelf-body,
+.news-body,
+.kidday,
+.rank-map {
+  overscroll-behavior: none;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+/* Home-Bildschirm-App (iPadOS/iOS, Statusleiste black-translucent): iOS startet sie eine Statusleiste zu kurz –
+   unten bleibt ein heller Streifen, den kein Element erreicht. Ist die Seite 100vh hoch (ganzer Bildschirm),
+   wächst die App kurz nach dem Start auf volle Höhe. Nur hier: im Browser wäre 100vh zu hoch. Quelle: github.com/LivingSparks10/ios-pwa-status-bar-gap (WebKit-Fehler 254868) */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--page);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+  font: inherit;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+.scroll {
+  overflow-y: auto;
+}
+.muted {
+  color: var(--muted);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.row.sp {
+  justify-content: space-between;
+}
+/* Abends (data-evening, EveningDim.tsx) Grautext im Hellen dunkler, damit er unter dem Schleier ≥ 4,5:1 bleibt.
+   :where hält die Gewichtung niedrig – „Kontrast erhöhen“ (darunter) gewinnt weiter. */
+[data-theme='light']:where([data-evening]) {
+  --muted: #4d5e62;
+}
+
+/* iPadOS „Kontrast erhöhen“: Nebentexte in voller Schriftfarbe, Linien und Ränder kräftiger */
+@media (prefers-contrast: more) {
+  [data-theme] {
+    --muted: var(--text);
+    --side-text: #ffffff;
+    --line: color-mix(in srgb, var(--text) 25%, transparent);
+    --line-2: color-mix(in srgb, var(--text) 45%, transparent);
+    --edge: var(--line-2);
+    --evmeta: 100%;
+  }
+}

@@ -7,7 +7,7 @@ import { Switch } from '../ui';
 import type { Member, Period, Timetable, TimetableCell } from '../../../shared/types';
 import { api } from '../../api';
 import { useUndo } from '../../useUndo';
-import { errMsg } from '../settings/common';
+import { errMsg } from '../../lib/mutationErrors';
 import { cssVars } from '../ui';
 
 const DAY = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];

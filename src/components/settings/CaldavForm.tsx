@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
-import { errMsg } from './common';
 import { Field } from '../ui';
+import { ConnectForm } from './ConnectForm';
 
 /** iCloud (oder anderer CalDAV-Server): Apple-ID + app-spezifisches Passwort */
 export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | null; icloud: boolean; onDone: () => void }) {
@@ -22,13 +22,7 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
   const ready = email.includes('@') && password.length >= 4 && (icloud || serverUrl.startsWith('https://'));
 
   return (
-    <form
-      className="note form-box"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (ready) add.mutate();
-      }}
-    >
+    <ConnectForm add={add} ready={ready} onCancel={onDone}>
       {icloud ? (
         <p className="hint">
           Apple verlangt ein <b>app-spezifisches Passwort</b> (nicht das normale):{' '}
@@ -70,19 +64,6 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
           maxLength={200}
         />
       </Field>
-      {add.error && (
-        <div className="note err" role="alert">
-          {errMsg(add.error)}
-        </div>
-      )}
-      <div className="row">
-        <button className="btn sm" type="submit" disabled={!ready || add.isPending}>
-          {add.isPending ? 'Verbinde …' : 'Verbinden'}
-        </button>
-        <button className="btn ghost sm" type="button" onClick={onDone}>
-          Abbrechen
-        </button>
-      </div>
-    </form>
+    </ConnectForm>
   );
 }

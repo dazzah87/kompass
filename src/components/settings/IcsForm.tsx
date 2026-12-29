@@ -5,7 +5,7 @@ import { PROVIDER_HELP, PROVIDER_INFO, feedUrlProblem, providerFromEmail, provid
 import type { CalendarProvider } from '../../../shared/types';
 import { api } from '../../api';
 import { linkify } from '../../lib/linkify';
-import { errMsg } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 import { Field } from '../ui';
 
 export type Real = Exclude<CalendarProvider, 'demo'>;

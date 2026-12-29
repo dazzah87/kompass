@@ -1,0 +1,193 @@
+/* Kleiner Kalender in den Karten: Ferien Mo–Fr (Zeile = Kalenderwoche), Brückentag Mo–So */
+.mini-cal {
+  --cell: 44px;
+  flex: none;
+  display: grid;
+  grid-template-columns: 40px repeat(5, var(--cell));
+  gap: var(--space-xs);
+}
+.mini-cal.week {
+  --cell: 1fr;
+  grid-template-columns: repeat(7, 1fr);
+}
+.mini-cal b {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  font-weight: var(--fw-bold);
+}
+.mini-cal small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+  align-self: center;
+  white-space: nowrap;
+}
+.mini-cal i {
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.mini-cal .out {
+  visibility: hidden;
+}
+.mini-cal.week .out {
+  visibility: visible;
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+}
+.mini-cal .all {
+  background: var(--ok);
+  color: var(--on-ok);
+}
+.mini-cal .one {
+  background: var(--c);
+  color: #3a3f4a;
+}
+.mini-cal .none {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--danger) 10%, var(--app)) 0 5px,
+    color-mix(in srgb, var(--danger) 22%, var(--app)) 5px 10px
+  );
+}
+.mini-cal .hol {
+  background: color-mix(in srgb, var(--brass) 45%, var(--app));
+  color: var(--text);
+}
+.mini-cal .plain {
+  background: color-mix(in srgb, var(--school) 22%, var(--app));
+}
+.mini-cal .we {
+  background: var(--soft-2);
+  color: var(--text);
+}
+.mini-cal .take {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.plan-side {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  font-size: var(--fs-sm);
+  padding-bottom: var(--space-lg);
+}
+.plan-side section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.side-box {
+  background: var(--soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+.plan-side h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-heavy);
+}
+.side-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.side-line small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.plan-sum {
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+}
+.plan-sum b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+  margin-right: var(--space-xs);
+}
+.plan-bar {
+  display: grid;
+  grid-template-columns: 72px 1fr 64px;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.plan-bar > i {
+  height: 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--danger) 20%, var(--app));
+}
+.plan-bar > i > i {
+  display: block;
+  height: 100%;
+  width: var(--p);
+  background: var(--ok);
+}
+.plan-bar b {
+  text-align: right;
+}
+.plan-bar .open {
+  color: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+.plan-bar .ok {
+  color: var(--ok);
+}
+@media (max-width: 1000px) {
+  .plan {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .plan-feed {
+    flex: none;
+  }
+  .plan-side {
+    width: auto;
+  }
+}
+@media (max-width: 760px) {
+  .plan {
+    overflow: visible;
+    --date-w: 40px;
+  }
+  .feed-date b {
+    font-size: var(--fs-lg);
+  }
+  .feed-card {
+    padding: var(--space-md);
+  }
+  .feed-card.care {
+    padding-left: var(--space-lg);
+  }
+  .bridge-body,
+  .care-body {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .mini-cal {
+    --cell: 1fr;
+    width: 100%;
+    grid-template-columns: 40px repeat(5, 1fr);
+  }
+  .mini-cal.week {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .mini-cal i {
+    height: 44px;
+  }
+}

@@ -11,7 +11,8 @@ import { useSaveSettings } from '../../hooks';
 import { PhotoError, albumUrl, loadPhoto, shrinkPhoto } from '../../lib/photo';
 import { useUndo } from '../../useUndo';
 import { Switch } from '../ui';
-import { SetRow, errMsg } from './common';
+import { SetRow } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 
 export function AlbumSettings() {
   const { settings: s } = useApp();

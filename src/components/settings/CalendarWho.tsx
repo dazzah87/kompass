@@ -4,7 +4,7 @@ import type { CalendarSource } from '../../../shared/types';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { MultiMemberPicker } from '../ui';
-import { errMsg } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 
 /** „Für wen?“ eines Kalender-Links: mehrere Personen möglich. Unter „Familie“: keine = ganze Familie.
  *  In einer Personenkarte gehört er ohne Auswahl dieser Person (kein „Alle“) – nichts abwählbar, was dort leer wäre.

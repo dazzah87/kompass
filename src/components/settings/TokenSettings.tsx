@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
 import { api } from '../../api';
-import { Card, errMsg } from './common';
+import { Card } from './common';
+import { errMsg } from '../../lib/mutationErrors';
 
 export function TokenSettings() {
   const qc = useQueryClient();

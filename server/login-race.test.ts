@@ -123,7 +123,11 @@ describe('Logins verwalten, zwei Anfragen gleichzeitig', () => {
     const all = await Promise.all(
       ids.map((id) => t.call('PATCH', `/users/${id}`, { cookie: admin, body: { role: 'member', password: 'ein-neues-passwort-1' } })),
     );
-    expect(all.map((r) => r.status).sort()).toEqual([200, 400]);
+    // Wer zuerst fertig ist, entscheidet die Rechenzeit: Stuft sich der Aufrufende selbst zuerst herab, ist die zweite
+    // Anfrage nicht mehr erlaubt (403), sonst wäre er der letzte Admin (400). Beides ist richtig.
+    const [first, second] = all.map((r) => r.status).sort();
+    expect(first).toBe(200);
+    expect([400, 403]).toContain(second);
     expect(getDb().users.filter((u) => u.role === 'admin')).toHaveLength(1);
   });
   it('Login während des Änderns gelöscht ⇒ nicht gefunden', async () => {

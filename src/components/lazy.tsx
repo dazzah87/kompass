@@ -59,6 +59,9 @@ export const EventModal = later(() => import('./event/EventModal').then((m) => m
 // Ebenso: Aufgaben-Fenster, Ansicht „Aufgaben“, Wetter (anfangs aus) sowie Anmelden und Ersteinrichtung (nur ohne Login)
 export const TodoModal = later(() => import('./todos/TodoModal').then((m) => m.TodoModal), true);
 export const ChoresView = later(() => import('./todos/ChoresView').then((m) => m.ChoresView));
+export const ListsView = later(() => import('./todos/ListsView').then((m) => m.ListsView));
+// PIN-Abfrage: gibt es nur am Wand-iPad
+export const PinDialog = later(() => import('./PinDialog').then((m) => m.PinDialog), true);
 export const WeatherChip = later(() => import('./header/WeatherChip').then((m) => m.WeatherChip), true);
 export const LoginScreen = later(() => import('./Auth').then((m) => m.LoginScreen));
 export const SetupScreen = later(() => import('./Auth').then((m) => m.SetupScreen));

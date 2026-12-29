@@ -18,7 +18,7 @@ const WEBKIT = !!process.env.E2E_WEBKIT;
 
 export default defineConfig({
   testDir: 'e2e',
-  testIgnore: BILDVERGLEICH ? [] : ['**/visual.spec.ts'],
+  testIgnore: BILDVERGLEICH ? [] : ['**/visual.spec.ts', '**/readme-bilder.spec.ts'],
   grep: WEBKIT ? /@safari/ : undefined,
   globalSetup: './e2e/setup.ts',
   snapshotPathTemplate: `{testDir}/{testFileName}-snapshots/{arg}-${ENGINE}{ext}`,

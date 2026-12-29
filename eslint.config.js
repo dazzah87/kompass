@@ -39,6 +39,7 @@ const CSS_PLAIN = {
     'position-try-fallbacks' /* 26 */,
     'scrollbar-width' /* 18.2: Rollbalken bleibt sichtbar */,
     'resize' /* iOS nie: Textfeld ohne Ziehgriff */,
+    'text-wrap' /* 17.4/17.5: Zeilen brechen um wie bisher */,
   ],
 };
 const merged = (key) => [...(CSS_OK[key] ?? []), ...(CSS_PLAIN[key] ?? [])];

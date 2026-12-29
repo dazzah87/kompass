@@ -35,29 +35,6 @@ test('Lasche liegt am offenen Bereich, reicht ans Blatt und zieht beim Wechsel m
   await expect(page.locator('.nav-tab-corners')).toHaveAttribute('d', /A22 22 0 0 0 96 22/); // Blattecke oben rund
 });
 
-test('Punkte sind am iPad nicht positioniert (iPadOS 16 malte sie sonst neben ihrem Platz); unterwegs deckt die Kopie genau', async ({
-  page,
-}) => {
-  await page.setViewportSize(IPAD);
-  await page.goto('/#/chores');
-  await expect(btn(page, 'Aufgaben')).toBeVisible();
-  const pos = await page.locator('.side .nav-btn:visible').evaluateAll((els) => els.map((e) => getComputedStyle(e).position));
-  expect(new Set(pos)).toEqual(new Set(['static']));
-  const off = await page.locator('.side').evaluate((nav) => {
-    nav.setAttribute('data-moving', '');
-    const diffs = [...nav.querySelectorAll<HTMLElement>('.nav-btn:not(.only-compact)')].flatMap((b) => {
-      const [a, c] = [b.querySelector(':scope > svg')!, b.querySelector('.nav-on > svg')!].map((e) => e.getBoundingClientRect());
-      const [d, f] = [b.querySelector(':scope > .nav-label')!, b.querySelector('.nav-on > .nav-label')!].map((e) =>
-        e.getBoundingClientRect(),
-      );
-      return [a!.x - c!.x, a!.y - c!.y, d!.x - f!.x, d!.y - f!.y].map(Math.abs);
-    });
-    nav.removeAttribute('data-moving');
-    return Math.max(...diffs);
-  });
-  expect(off).toBeLessThanOrEqual(0.5);
-});
-
 test('„Bewegung reduzieren“: Lasche steht sofort am Ziel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(IPAD);

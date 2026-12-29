@@ -39,7 +39,6 @@
     display: none;
   }
   .nav-btn {
-    position: relative; /* Bezug für Pfeil und Hinweis-Punkt */
     border-radius: var(--radius-md);
     min-height: 0;
     padding: var(--space-sm) 0;

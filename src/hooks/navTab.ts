@@ -21,7 +21,8 @@ function draw(nav: HTMLElement, tab: Tab | null) {
 function cover(nav: HTMLElement, tab: Tab | null) {
   nav.toggleAttribute('data-moving', !!tab);
   for (const el of nav.querySelectorAll<HTMLElement>('.nav-on')) {
-    el.style.clipPath = tab ? coverClip(tab, { left: el.offsetLeft, top: el.offsetTop, height: el.offsetHeight }) : '';
+    const btn = el.parentElement!;
+    el.style.clipPath = tab ? coverClip(tab, { left: btn.offsetLeft, top: btn.offsetTop, height: btn.offsetHeight }) : '';
   }
 }
 

@@ -11,7 +11,8 @@ const tab = (page: Page) =>
   page.evaluate(() => {
     const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
     const [t, b, m] = [box('.nav-tab-shape'), box('.nav-btn.active'), box('.main')];
-    return { above: Math.round(b.top - t.top), below: Math.round(t.bottom - b.bottom), gap: Math.round(m.left - t.right) };
+    // + 0: Safari misst einen Bruchteil unter null, gerundet wäre das -0 und für toEqual nicht 0
+    return { above: Math.round(b.top - t.top), below: Math.round(t.bottom - b.bottom), gap: Math.round(m.left - t.right) + 0 };
   });
 const colors = (page: Page, name: string) =>
   btn(page, name).evaluate((e) => {

@@ -172,6 +172,97 @@ test.describe('Musik mit Plex', () => {
     await expect(page.getByRole('tab', { name: 'Radio' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  // Titel mit Zuordnung (artistId/albumId), dazu Interpret und Album zum Öffnen
+  const simulateLinks = async (page: Page) => {
+    await simulate(page);
+    const long = { ...track(1), artist: 'Ein Interpret mit sehr langem Namen', artistId: '30', album: album(1).title, albumId: '41' };
+    const sampler = { ...track(3), artist: 'Gast', artistId: null, albumId: '41' };
+    await page.route('**/api/home/plex/open/**', (r) =>
+      r.fulfill({
+        json: r.request().url().endsWith('/artist/30')
+          ? { item: { kind: 'artist', id: '30', title: 'Band 1', sub: null, cover: 'c2' }, albums: [album(1), album(2)], tracks: [] }
+          : { item: album(1), albums: [], tracks: [long, sampler] },
+      }),
+    );
+    await page.route('**/api/home/plex/search?*', (r) => r.fulfill({ json: { items: [], tracks: [long, sampler] } }));
+  };
+
+  test('Wand-iPad: vom Player zum Interpreten und zum Album, die Musik läuft weiter', { tag: '@safari' }, async ({ page }) => {
+    await simulateLinks(page);
+    await page.setViewportSize({ width: 1024, height: 748 });
+    await page.goto('/#/home');
+    const stage = page.getByRole('region', { name: 'Läuft gerade' });
+    const shelf = page.getByRole('region', { name: 'Musik wählen' });
+    await page.getByRole('searchbox', { name: 'Plex durchsuchen' }).fill('Lied');
+    await page.getByRole('button', { name: /Lied 1/ }).click();
+    const [artist, albumBtn] = [
+      stage.getByRole('button', { name: /^Interpret öffnen/ }),
+      stage.getByRole('button', { name: /^Album öffnen/ }),
+    ];
+    await expect(artist).toBeVisible();
+    // lange Namen: beide Knöpfe bleiben in der Bühne, nebeneinander, die Bühne scrollt nicht
+    const [s, a, b] = [(await stage.boundingBox())!, (await artist.boundingBox())!, (await albumBtn.boundingBox())!];
+    expect(a.x).toBeGreaterThanOrEqual(s.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(s.x + s.width);
+    expect(b.x).toBeGreaterThanOrEqual(a.x + a.width);
+    expect(await stage.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+
+    await artist.click();
+    await expect(page.getByRole('searchbox')).toHaveValue(''); // die Suche macht Platz
+    await expect(page.getByRole('tab', { name: 'Interpreten' })).toHaveAttribute('aria-selected', 'true');
+    await expect(shelf.locator('.plex-head-txt b')).toHaveText('Band 1');
+    await settled(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/sprung-ipad.png` });
+    await albumBtn.click();
+    await expect(page.getByRole('tab', { name: 'Alben' })).toHaveAttribute('aria-selected', 'true');
+    await expect(shelf.getByRole('button', { name: /Lied 1/ })).toHaveAttribute('aria-current', 'true');
+    await expect(stage.getByRole('button', { name: 'Pause' })).toBeVisible();
+    // zurück führt in die Liste; derselbe Sprung geht danach noch einmal und beginnt oben
+    await shelf.getByRole('button', { name: 'Alben', exact: true }).click();
+    await expect(page.locator('.plex-tile')).toHaveCount(24);
+    await page.locator('.shelf-body').evaluate((e) => e.scrollTo(0, 200));
+    await albumBtn.click();
+    await expect(shelf.getByRole('button', { name: /Lied 1/ })).toBeVisible();
+    expect(await page.locator('.shelf-body').evaluate((e) => e.scrollTop)).toBe(0);
+    // Sampler: Interpret ohne Zuordnung ist Text, kein Knopf
+    await shelf.getByRole('button', { name: /Lied 3/ }).click();
+    await expect(stage.locator('.home-links')).toContainText('Gast');
+    await expect(artist).toHaveCount(0);
+    await expect(albumBtn).toBeVisible();
+  });
+
+  test(
+    'iPhone: Sprung schließt den Player, auch von der Startseite; danach öffnet „Musik“ wieder normal',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await simulateLinks(page);
+      await page.setViewportSize(IPHONE);
+      await page.goto('/#/home');
+      await page.getByRole('searchbox', { name: 'Plex durchsuchen' }).fill('Lied');
+      await page.getByRole('button', { name: /Lied 1/ }).click();
+      const bar = page.getByRole('group', { name: 'Player' });
+      const sheet = page.getByRole('dialog', { name: 'Player' });
+      await bar.getByRole('button', { name: /Player öffnen/ }).click();
+      await expect(sheet.getByRole('button', { name: /^Album öffnen/ })).toBeVisible();
+      await settled(page);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/sprung-iphone.png` });
+      await sheet.getByRole('button', { name: /^Album öffnen/ }).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Alle abspielen' })).toBeInViewport();
+
+      await page.evaluate(() => void (location.hash = '#/start'));
+      await bar.getByRole('button', { name: /Player öffnen/ }).click();
+      await sheet.getByRole('button', { name: /^Interpret öffnen/ }).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(page).toHaveURL(/#\/home$/);
+      await expect(page.locator('.plex-head-txt b')).toHaveText('Band 1');
+      await page.evaluate(() => void (location.hash = '#/start'));
+      await expect(page.locator('.plex-head-txt')).toHaveCount(0);
+      await page.evaluate(() => void (location.hash = '#/home'));
+      await expect(page.getByRole('tab', { name: 'Radio' })).toHaveAttribute('aria-selected', 'true');
+    },
+  );
+
   test('iPhone: Player-Leiste unten, antippen öffnet die Bühne', { tag: '@safari' }, async ({ page }) => {
     await simulate(page);
     await page.setViewportSize(IPHONE);
@@ -228,7 +319,7 @@ test.describe('Musik mit Plex', () => {
       document.documentElement.dataset.theme = 'light';
     });
     await page.setViewportSize({ width: IPHONE.width, height: IPHONE.height });
-    await page.getByRole('button', { name: 'Alben' }).click();
+    await page.getByRole('tab', { name: 'Alben' }).click();
     await settled(page);
     await page.screenshot({ path: `${SHOTS}/musik-iphone.png` });
   });

@@ -47,6 +47,8 @@ function item(m: Raw, out: Parsed): PlexItem | null {
   return { kind, id, title, sub, cover: cover(out, m.thumb) };
 }
 
+const plexId = (v: unknown): string | null => (isPlexId(String(v ?? '')) ? String(v) : null);
+
 function track(m: Raw, out: Parsed): PlexTrack | null {
   const id = String(m.ratingKey ?? '');
   const title = text(m.title);
@@ -55,13 +57,17 @@ function track(m: Raw, out: Parsed): PlexTrack | null {
   const part = (Array.isArray(media?.Part) ? media.Part[0] : null) as Raw | null;
   const container = String(part?.container ?? media?.container ?? '').toLowerCase();
   const playable = isPlexPart(part?.key) && PLAYABLE.has(container);
+  const band = text(m.grandparentTitle);
+  const artist = text(m.originalTitle) ?? band;
   if (playable) out.parts.set(id, part!.key as string);
   return {
     id,
     title,
     playable,
-    artist: text(m.originalTitle) ?? text(m.grandparentTitle),
+    artist,
+    artistId: band && artist?.toLowerCase().includes(band.toLowerCase()) ? plexId(m.grandparentRatingKey) : null,
     album: text(m.parentTitle),
+    albumId: plexId(m.parentRatingKey),
     duration: typeof m.duration === 'number' && m.duration > 0 ? m.duration : null,
     cover: cover(out, m.parentThumb, m.thumb, m.grandparentThumb),
   };

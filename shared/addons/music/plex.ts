@@ -12,12 +12,15 @@ export interface PlexItem {
   sub: string | null;
   cover: string | null;
 }
-/** Ein Titel. `playable`: Format spielt in Safari/Chrome (sonst ausgegraut). */
+/** Ein Titel. `playable`: Format spielt in Safari/Chrome (sonst ausgegraut). `artistId`/`albumId`: zum Öffnen im Regal
+ *  (null = unbekannt; bei Samplern auch der Interpret, denn dort führt Plex nur „Verschiedene“). */
 export interface PlexTrack {
   id: string;
   title: string;
   artist: string | null;
+  artistId: string | null;
   album: string | null;
+  albumId: string | null;
   duration: number | null;
   cover: string | null;
   playable: boolean;

@@ -8,6 +8,8 @@ const tr = (n: number, extra: Record<string, unknown> = {}) => ({
   title: `Lied ${n}`,
   grandparentTitle: 'Band',
   parentTitle: 'Album',
+  parentRatingKey: '40',
+  grandparentRatingKey: '30',
   duration: 187000,
   parentThumb: '/library/metadata/40/thumb/1700000000',
   Media: [{ Part: [{ key: `/library/parts/${n}/1700000000/file.flac`, container: 'flac' }] }],
@@ -75,6 +77,22 @@ describe('Plex-Antworten: Titel', () => {
     );
     expect(r.tracks.map((t) => t.playable)).toEqual([false, false]);
     expect(r.parts.size).toBe(0);
+  });
+  it('Album und Interpret zum Öffnen: Gastsänger zählen zur Band, Sampler-Interpret nicht; kaputte Ids fallen weg', () => {
+    const r = parseTracks(
+      mc([
+        tr(1),
+        tr(2, { originalTitle: 'Band feat. Sängerin' }),
+        tr(3, { originalTitle: 'Sängerin', grandparentTitle: 'Verschiedene' }),
+        tr(4, { parentRatingKey: '../4', grandparentRatingKey: undefined }),
+      ]),
+    );
+    expect(r.tracks.map((t) => [t.artistId, t.albumId])).toEqual([
+      ['30', '40'],
+      ['30', '40'],
+      [null, '40'],
+      [null, null],
+    ]);
   });
   it('Texte werden gekürzt', () => {
     expect(parseTracks(mc([tr(1, { title: 'x'.repeat(500) })])).tracks[0]!.title).toHaveLength(120);

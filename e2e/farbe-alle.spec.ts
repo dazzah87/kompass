@@ -29,7 +29,7 @@ test.describe('Farbe für „Alle“', () => {
       await expect.poll(root).toBe('#80d6d0');
 
       // Knopf „Alle“ oben: Ring in der Farbe (bei Grau ohne Ring)
-      const allBtn = page.getByRole('button', { name: 'Alle anzeigen' }).locator('.face');
+      const allBtn = page.locator('.family-bar > .ring-btn').locator('.face');
       if (name === 'iPad') {
         await page.goto('/#/calendar');
         await expect(allBtn).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');

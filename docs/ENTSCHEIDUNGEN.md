@@ -109,6 +109,10 @@ Der Zeitraum ist der Knopf für Ansicht und „Heute“, die Personen liegen hin
 Eine Titelzeile, rechts immer an derselben Stelle Personen, Wetter und Suche; das Datum steht neben dem Titel. Am iPhone liegen die Personen überall hinter einem Knopf wie im Kalender. Nur Kalender und Schule haben darunter eine Zeile mit Knöpfen.
 *Warum:* Suche und Inhalt sprangen beim Wechsel des Bereichs, und am Wand-iPad kostete das Datum eine eigene Zeile.
 
+**Form „Fläche & Kreis“, Sonnenbogen, Personen zugeklappt** (29.12.2026)
+Helle Karten auf getönten Flächen statt Kästen mit Rahmen. Neben der großen Uhr der Startseite wandert die Sonne von Aufgang bis Untergang. Oben am iPad steht nur „Alle“, die Personen kommen beim Antippen und gleiten nach fünf Sekunden zurück.
+*Warum:* Kompass sollte runder und eigener wirken, aber professionell und familienfreundlich bleiben. Gewählt aus Entwürfen; was verworfen wurde, steht in `DESIGN.md`.
+
 ## Datenschutz und fremde Dienste
 
 **Alles nach draußen ist anfangs aus** (Grundregel)

@@ -1,0 +1,59 @@
+/* Sonnenbogen rechts neben der großen Uhr (SkyArc.tsx) */
+.bd-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+.sky {
+  flex: 0 1 172px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: var(--space-xs);
+  color: var(--side-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sky svg {
+  grid-column: 1 / -1;
+  width: 100%;
+  overflow: visible; /* tiefe Sonne: der Schein reicht etwas über den Rand */
+}
+.sky path {
+  fill: none;
+  stroke-linecap: round;
+}
+.sky-way,
+.sky-line {
+  stroke: color-mix(in srgb, var(--side-text) 55%, var(--side));
+  stroke-width: 2px;
+}
+.sky-way {
+  stroke-dasharray: 1 7;
+}
+.sky-done {
+  stroke: var(--brass);
+  stroke-width: 3px;
+}
+.sky-sun,
+.sky-glow {
+  fill: var(--brass);
+}
+.sky-glow {
+  opacity: 0.25;
+}
+.sky.night .sky-done {
+  stroke: var(--side-text);
+}
+.sky.night .sky-glow {
+  fill: var(--side-text);
+}
+.sky-back {
+  fill: var(--side);
+}
+.sky .sky-moon {
+  fill: var(--side-active);
+}

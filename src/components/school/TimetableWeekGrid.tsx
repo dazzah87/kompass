@@ -9,7 +9,7 @@ import { cssVars } from '../ui';
 export type FreeDay = (d: Date) => { title: string; note: string } | undefined;
 
 /** Klassen einer Stunde: heute in der Farbe des Kindes getönt, die laufende voll in Farbe */
-export const lessonClass = (today: boolean, runs: boolean) => (today ? ` today${runs ? ' now' : ''}` : '');
+export const lessonClass = (today: boolean, runs: boolean) => (today ? ` today u-stripe-l${runs ? ' now' : ''}` : '');
 
 /** iPad: Stundenplan als Raster Mo–Fr. Freie Tage werden als ganze Spalte angezeigt. */
 export function TimetableWeekGrid({ days, plan, free, color }: { days: Date[]; plan: Timetable; free: FreeDay; color: string }) {

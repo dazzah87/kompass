@@ -1,0 +1,64 @@
+/* Personen am iPad (PeopleFold.tsx): „Alle“ steht rechts, die Personen gleiten beim Einklappen nacheinander darunter,
+   ihre Farben werden zum Ring. Bewegt werden nur transform und opacity; nichts rückt, die Plätze bleiben frei. */
+.family-bar.fold {
+  position: relative;
+}
+.family-bar.fold > .ring-btn {
+  z-index: 1;
+}
+.fold-item {
+  display: grid;
+  transition:
+    transform var(--dur-slow) var(--ease) calc((var(--k) - 1) * var(--fold-step)),
+    opacity var(--dur-fast) var(--ease) calc((var(--k) - 1) * var(--fold-step));
+}
+/* zugeklappt: auf dem Platz von „Alle“; unsichtbar erst nach der Ankunft, dann auch nicht mehr antippbar oder ansteuerbar */
+.shut > .fold-item {
+  transform: translateX(calc(var(--k) * (48px + var(--space-sm)))) scale(0.72);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--dur-fold) var(--ease-both) calc(var(--i) * var(--fold-step)),
+    opacity var(--dur-fast) var(--ease) calc(var(--i) * var(--fold-step) + var(--dur-fold) * 0.8),
+    visibility var(--dur-fast) linear calc(var(--i) * var(--fold-step) + var(--dur-fold) * 0.8);
+}
+/* gefiltert: das gewählte Gesicht liegt auf „Alle“, getippt wird aber der Knopf darunter */
+.shut > .fold-item.stays {
+  z-index: 2;
+  transform: translateX(calc(var(--k) * (48px + var(--space-sm))));
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+}
+.fold-ring {
+  position: absolute;
+  right: -5px;
+  inset-block: 0;
+  margin-block: auto;
+  width: 58px;
+  height: 58px;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-210deg) scale(0.86);
+  transition:
+    transform var(--dur) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+.fold-ring circle {
+  fill: none;
+  stroke: var(--cr);
+  stroke-width: 3px;
+}
+.shut:not(.picked) > .fold-ring {
+  opacity: 1;
+  transform: rotate(-90deg);
+  transition:
+    transform var(--dur-fold) var(--ease) var(--dur-fold),
+    opacity var(--dur) var(--ease) var(--dur-fold);
+}
+/* „Bewegung reduzieren“: nur überblenden */
+@media (prefers-reduced-motion: reduce) {
+  .fold-ring {
+    transform: rotate(-90deg);
+  }
+}

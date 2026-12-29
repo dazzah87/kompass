@@ -22,7 +22,8 @@ test('gemeinsamer Termin: beide Farben an der Leiste, einer allein ohne', { tag:
   // aus setup.ts: „Gemeinsam“ (Nutzer 1 und 2) und „Ferienlager“ (nur Nutzer 2)
   await page.goto('/#/calendar');
   await chooseView(page, 'Woche');
-  const stripe = (title: string) => page.locator('.adbar', { hasText: title }).evaluate((e) => getComputedStyle(e).borderImageSource);
+  const stripe = (title: string) =>
+    page.locator('.adbar', { hasText: title }).evaluate((e) => getComputedStyle(e, '::after').backgroundImage);
   await expect(page.locator('.adbar', { hasText: 'Gemeinsam' })).toBeVisible();
   expect(await stripe('Gemeinsam')).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
   expect(await stripe('Ferienlager')).toBe('none');
@@ -34,6 +35,11 @@ test('Tagesansicht: Karte „Jetzt“ hat bei gemeinsamen Terminen die Farbleist
   await page.goto('/#/calendar');
   await chooseView(page, 'Tag');
   const card = page.locator('.dn-now', { hasText: 'Läuft zusammen' });
-  await expect(card).toHaveCSS('border-width', '0px 0px 0px 6px');
-  expect(await card.evaluate((e) => getComputedStyle(e).borderImageSource)).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
+  await expect(card).toBeVisible();
+  const stripe = await card.evaluate((e) => {
+    const s = getComputedStyle(e, '::after');
+    return { width: s.width, colors: s.backgroundImage };
+  });
+  expect(stripe.width).toBe('6px');
+  expect(stripe.colors).toMatch(/gradient.*148, 202, 254.*128, 214, 208/);
 });

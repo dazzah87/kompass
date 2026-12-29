@@ -118,7 +118,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
           {rows.bars.map(({ e, col, span, lane }) => (
             <button
               key={e.id}
-              className={`adbar press${isTrip(e) ? ' trip' : ''}`}
+              className={`adbar u-stripe press${isTrip(e) ? ' trip' : ''}`}
               style={{ gridColumn: `${col} / span ${span}`, gridRow: lane + 1, ...cssVars(eventVars(members, e)) }}
               onClick={() => openEvent(e)}
             >

@@ -143,7 +143,6 @@ button:disabled {
     --side-text: #ffffff;
     --line: color-mix(in srgb, var(--text) 25%, transparent);
     --line-2: color-mix(in srgb, var(--text) 45%, transparent);
-    --edge: var(--line-2);
     --evmeta: 100%;
   }
 }

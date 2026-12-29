@@ -10,8 +10,7 @@
 }
 .bd-card {
   min-width: 0;
-  background: var(--app);
-  border: 1px solid var(--edge);
+  background: var(--soft); /* getönte Fläche statt Rahmen, helle Karten liegen darauf */
   border-radius: var(--radius-lg);
 }
 .bd-side {
@@ -30,7 +29,6 @@
 .bd-clock {
   flex: none;
   padding: var(--space-lg) var(--space-xl);
-  border-color: var(--side);
   background: var(--side);
   color: var(--side-active);
 }

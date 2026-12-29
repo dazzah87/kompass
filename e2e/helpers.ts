@@ -45,6 +45,9 @@ export const midweek = () => {
   return d;
 };
 
+/** iPad: die Personen oben sind zugeklappt – aufklappen */
+export const openPeople = (page: Page) => page.locator('.family-bar.shut > .ring-btn').click();
+
 /** Uhr auf Mittag, kein Internet: nur der Testserver antwortet. Für jede selbst geöffnete Seite (`browser.newContext`) aufrufen.
  *  Tests, die mehr brauchen, leiten selbst um (später angemeldet = zuerst gefragt) */
 export async function preparePage(page: Page) {

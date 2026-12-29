@@ -25,7 +25,7 @@
 .st-tile.idle {
   order: 1;
   background: none;
-  border-style: dashed;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .st-tile.idle .st-line-val {
   color: var(--muted);
@@ -37,8 +37,7 @@
   flex-direction: column;
   min-width: 0;
   margin-bottom: var(--space-lg);
-  background: var(--app);
-  border: 1px solid var(--edge);
+  background: var(--soft); /* getönte Fläche statt Rahmen */
   border-radius: var(--radius-lg);
 }
 .st-head {
@@ -185,7 +184,6 @@
   text-align: left;
   color: var(--evtext);
   background: var(--ev-bg);
-  border-left: var(--stripe-l) solid var(--c);
   border-radius: var(--radius-md);
 }
 .st-ev b {

@@ -86,7 +86,6 @@
   text-align: left;
   color: var(--evtext);
   background: var(--ev-bg);
-  border-left: var(--stripe-l) solid var(--c);
   border-radius: var(--radius-md);
 }
 .bd-ev time {
@@ -109,6 +108,10 @@
 .bd-ev.bar {
   min-height: 44px;
   grid-template-areas: 't f';
+}
+/* für mehrere oder alle: helle Karte – der graue Ton ginge auf der getönten Fläche unter */
+.bd-ev.fam:not(.next) {
+  background: var(--app);
 }
 /* Der laufende oder nächste Termin: groß und voll in Farbe, aus 2 m lesbar; mit „läuft“ bzw. „in 40 Min“ */
 .bd-ev.next {
@@ -198,7 +201,7 @@
 .bd-areas .st-tile {
   min-width: 0;
   margin: 0;
-  border: 0;
+  border-radius: 0; /* sonst biegt sich die Trennlinie an den Enden */
   background: none;
 }
 /* Bereiche ohne Inhalt („noch kein Stundenplan“) stehen auf der Startseite nicht; sind alle leer, entfällt die Karte */

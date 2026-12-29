@@ -28,7 +28,9 @@ test.describe('Stundenplan', () => {
       await page.goto('/#/school');
       await expect(page.locator('.tt-cell.now')).toHaveCount(1);
       await expect(page.locator('.tt-cell.now')).toHaveAttribute('aria-current', 'time');
-      await expect(page.locator('.tt-cell.today')).toHaveCSS('border-left-color', 'rgb(251, 212, 109)'); // Nutzer 3: Vanille
+      expect(await page.locator('.tt-cell.today').evaluate((e) => getComputedStyle(e, '::after').backgroundColor)).toBe(
+        'rgb(251, 212, 109)',
+      ); // Nutzer 3: Vanille
       expect(await page.locator('.tt-cell:not(.today)').count()).toBeGreaterThan(0);
     }
   });

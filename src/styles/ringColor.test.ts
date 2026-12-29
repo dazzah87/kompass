@@ -105,7 +105,7 @@ it.each([
 });
 
 it('Aufgabenring (Fortschritt) in --cr', () => {
-  expect(readFileSync(new URL('../components/ui.tsx', import.meta.url), 'utf8')).toContain("stroke: 'var(--cr)'");
+  expect(readFileSync(new URL('../components/RingAvatar.tsx', import.meta.url), 'utf8')).toContain("stroke: 'var(--cr)'");
 });
 
 // Audit F2: offene Aufgabe = leerer Ring. Auf hellem Papier braucht er ≥ 3:1 (WCAG 1.4.11), --cr schafft nur 2,1–3,1:1

@@ -26,7 +26,7 @@ export function ReminderBar() {
   return (
     <div className="reminder-bars" role="status">
       {hints.map((e) => (
-        <div key={hintKey(e)} className="reminder-bar" style={cssVars({ '--c': eventColor(members, e) })}>
+        <div key={hintKey(e)} className="reminder-bar u-stripe-l" style={cssVars({ '--c': eventColor(members, e) })}>
           <button className="reminder-open press" onClick={() => openEvent(e)}>
             <Bell size={20} aria-hidden />
             <span>

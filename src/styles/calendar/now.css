@@ -48,7 +48,6 @@
   min-height: 44px;
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe-l) solid var(--c);
 }
 .dn-card b {
   color: var(--ev-title);

@@ -330,6 +330,9 @@ test.describe('Kalender: Woche', () => {
     await blk.scrollIntoViewIfNeeded();
     await expect(blk).toHaveClass(/\btall\b/);
     await expect(blk.locator('.bm')).toHaveText('16:45 – 17:45');
+    // der Titel fällt zuerst auf, die Uhrzeit steht dünner darüber
+    await expect(blk.locator('.bm')).toHaveCSS('font-weight', '500');
+    await expect(blk.locator('.bt')).toHaveCSS('font-weight', '600');
     // Uhrzeit und Titel passen ganz hinein (Text endet innerhalb des Kastens)
     const [txt, box] = await blk.evaluate((el) => [
       el.querySelector('.tx')!.getBoundingClientRect().bottom,

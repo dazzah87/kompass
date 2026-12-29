@@ -191,6 +191,7 @@
 }
 /* Namen im farbigen Termin: Terminschrift statt Grau – Grau wäre auf den Personenfarben zu blass */
 .ag-item .hint {
+  text-wrap: wrap; /* Personen und Ort füllen die Zeile, ausgeglichen risse der Ort ab */
   color: color-mix(in srgb, var(--evtext) 85%, transparent);
 }
 .ag-who .avatar {

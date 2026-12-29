@@ -20,10 +20,10 @@ export function useSaveSettings() {
 }
 
 /** Änderung einer Aufgabe; `memberIds` = mehrere Personen (nur To-Do-Liste, der Server teilt sie auf) */
-type TodoPatch = Partial<Todo> & { memberIds?: string[] };
+type TodoPatch = Partial<Todo> & { memberIds?: string[]; practise?: boolean };
 
 /** Sofort-Anzeige wie am Server: memberIds wird zu memberId + alsoIds */
-function patched(t: Todo, { memberIds, ...p }: TodoPatch): Todo {
+function patched(t: Todo, { memberIds, practise: _p, ...p }: TodoPatch): Todo {
   const n: Todo = { ...t, ...p };
   if (!memberIds || t.list !== 'todo') return n;
   delete n.alsoIds;
@@ -52,13 +52,19 @@ export function useTodoMutations() {
     return { prev };
   };
   const rollback = (_e: unknown, _v: unknown, ctx?: { prev?: Todo[] }) => ctx?.prev && qc.setQueryData(key, ctx.prev);
+  // Mehrere Änderungen gleichzeitig (ganze Routine abhaken): nur diese eine Aufgabe zurücksetzen – die ganze Liste von vorhin
+  // enthielte die Haken der anderen, auch wenn die ebenfalls scheitern
+  const rollbackOne = (_e: unknown, { id }: { id: string }, ctx?: { prev?: Todo[] }) => {
+    const before = ctx?.prev?.find((t) => t.id === id);
+    if (before) qc.setQueryData<Todo[]>(key, (now) => now?.map((t) => (t.id === id ? before : t)));
+  };
   const settle = () => Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ['stars'] })]);
   const toggle = useMutation({
     // by: Aufgabe für alle in „Mein Tag“ abgehakt ⇒ dieses Kind bekommt den Stern
     mutationFn: ({ id, done, by }: { id: string; done: boolean; by?: string }) => api.updateTodo(id, by ? { done, by } : { done }),
     onMutate: ({ id, done }) =>
       optimistic((o) => o.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : null } : t))),
-    onError: rollback,
+    onError: rollbackOne,
     onSettled: settle,
   });
   const remove = useMutation({
@@ -71,7 +77,7 @@ export function useTodoMutations() {
   const update = useMutation({
     mutationFn: ({ id, p }: { id: string; p: TodoPatch }) => api.updateTodo(id, p),
     onMutate: ({ id, p }) => optimistic((o) => o.map((t) => (t.id === id ? patched(t, p) : t))),
-    onError: rollback,
+    onError: rollbackOne,
     onSettled: settle,
   });
   return { toggle, remove, add, update };

@@ -9,6 +9,7 @@ import { Switch } from '../ui';
 import { Card, SetRow } from './common';
 import { RewardsSettings } from './RewardsSettings';
 import { SchoolSettings } from './SchoolSettings';
+import { SettledSettings } from './SettledSettings';
 import { StarsSettings } from './StarsSettings';
 import { WallSettings } from './WallSettings';
 import { KidViewSettings } from './KidViewSettings';
@@ -45,6 +46,7 @@ export function KidsSettings() {
       )}
       {day && t.rewards && <RewardsSettings />}
       {day && me.role !== 'display' && <KidViewSettings />}
+      {day && me.role !== 'display' && <SettledSettings />}
       {day && me.role !== 'display' && <StarsSettings />}
       {me.role !== 'display' && <WallSettings />}
       {s.features.school && <SchoolSettings />}

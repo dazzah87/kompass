@@ -25,6 +25,7 @@ import { kidDayRules } from '../../../shared/kidView';
 import { firstListOpen } from '../../lib/kidWelcome';
 import { goalSay, goalState } from '../../../shared/weekGoal';
 import { TemplatePicker } from './TemplatePicker';
+import { routineTap } from '../../../shared/settled';
 import { cssVars, Face } from '../ui';
 
 /** soon = Countdown für Vorfreude (leer = aus) */
@@ -61,23 +62,32 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
     if (!guard.take(t.id, 500)) return;
     if (!t.done && !later(t) && !t.noStar && !goal) flyStar(card, target.current);
     // letzte offene Aufgabe: Sternenregen, bewusst ohne Ansage (Wunsch der Familie) – „Vorlesen“ sagt das Lob weiterhin
-    if (!t.done) {
-      setJust(t.id);
-      window.setTimeout(() => setJust((j) => (j === t.id ? null : j)), 900);
-    }
-    if (finishesDay(todos, t.id)) setCheer(true);
-    toggle.mutate(
-      { id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) },
-      {
-        // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
-        onError: () => {
-          setCheer(false);
-          toast({ text: `⚠️ ${KID_RETRY}` });
-          if (canSpeak()) speak(KID_RETRY);
-        },
-      },
-    );
+    if (!t.done) markJust(t.id);
+    if (finishesDay(todos, [t.id])) setCheer(true);
+    void save([t]);
   };
+  const markJust = (id: string) => {
+    setJust(id);
+    window.setTimeout(() => setJust((j) => (j === id ? null : j)), 900);
+  };
+  // Sitzende Routine: ein Tipp hakt alle offenen ab; sind alle erledigt, öffnet er die von heute wieder
+  const tapAll = (id: string, list: Todo[]) => {
+    if (!guard.take(id, 500)) return;
+    const turn = routineTap(list, (at) => dayKey(new Date(at)) === today);
+    if (!turn[0]?.done) markJust(id);
+    const ids = turn.map((t) => t.id);
+    if (finishesDay(todos, ids)) setCheer(true);
+    void save(turn);
+  };
+  const save = (list: Todo[]) =>
+    Promise.all(
+      list.map((t) => toggle.mutateAsync({ id: t.id, done: !t.done, ...(t.memberId === null ? { by: member.id } : {}) })),
+      // sonst springt der Haken still zurück, obwohl der Stern schon aufgeblitzt ist
+    ).catch(() => {
+      setCheer(false);
+      toast({ text: `⚠️ ${KID_RETRY}` });
+      if (canSpeak()) speak(KID_RETRY);
+    });
   return createPortal(
     <dialog ref={ref} className="kidday" style={cssVars({ '--c': member.color })} aria-label={`Mein Tag – ${member.name}`}>
       <header className="kid-head">
@@ -131,7 +141,7 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
       {goal && <KidGoal week={count?.week} goal={goal} />}
       {ranks && <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
       <div className="kid-body">
-        <Items todos={todos} routines={settings.todos.routines} just={just} later={later} onTap={tap} />
+        <Items todos={todos} routines={settings.todos.routines} just={just} later={later} onTap={tap} onTapAll={tapAll} />
         <div className="kid-actions">
           {rewards && (
             <button className="btn kid-more" onClick={() => setShop(true)}>

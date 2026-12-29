@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import type { Env } from '../auth.ts';
 import { clearStars, markSeen, starCounts } from '../stars.ts';
+import { settledTodos } from '../settled.ts';
 import { getDb, save } from '../store.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, notFound, ok } from './util.ts';
@@ -10,6 +11,9 @@ const known = (id: string) => getDb().members.some((m) => m.id === id);
 
 export const starRoutes = new Hono<Env>()
   .get('/todos/stars', (c) => c.json(starCounts()))
+
+  /** Eltern: Aufgaben, die schon sitzen (Vorschlag „ohne Stern weiterführen“, server/settled.ts) */
+  .get('/todos/settled', manage, (c) => c.json(settledTodos()))
 
   /** Beförderung gefeiert (auf irgendeinem Geraet) ⇒ auf keinem anderen noch einmal. Nur hoeher, nie zurueck. */
   .post('/todos/stars/:memberId/seen', json({ index: f.number() }), (c) => {

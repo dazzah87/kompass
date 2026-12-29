@@ -158,6 +158,7 @@ export const api = {
   deleteTodo: (id: string) => ok(client.todos[':id'].$delete({ param: { id } })),
   clearDone: ({ list, ids }: { list: TodoList; ids: string[] }) => ok(client.todos['clear-done'].$post({ json: { list, ids } })),
   stars: () => ok(client.todos.stars.$get()),
+  settled: () => ok(client.todos.settled.$get()),
   rankSeen: (memberId: string, index: number) => ok(client.todos.stars[':memberId'].seen.$post({ param: { memberId }, json: { index } })),
   resetStars: (memberId: string) => ok(client.todos.stars[':memberId'].reset.$post({ param: { memberId } })),
 

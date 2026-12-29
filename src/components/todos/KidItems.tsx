@@ -3,6 +3,7 @@ import { Check, Users } from 'lucide-react';
 import { choreIcon, inDayOrder, slotOf, SLOTS } from '../../../shared/kidday';
 import { cardSay } from '../../../shared/kidSay';
 import type { Routine } from '../../../shared/routines';
+import { settledRows } from '../../../shared/settled';
 import type { Todo } from '../../../shared/types';
 
 interface ItemsProps {
@@ -13,9 +14,12 @@ interface ItemsProps {
   /** zählt erst ab morgen (hier am Wand-iPad heute angelegt) */
   later: (t: Todo) => boolean;
   onTap: (t: Todo, el: Element) => void;
+  /** Routine, die schon sitzt: alle ihre Aufgaben auf einmal */
+  onTapAll: (id: string, todos: Todo[]) => void;
 }
 
-const cls = (base: string, t: Todo, just: string | null) => `${base} press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`;
+const cls = (base: string, t: Pick<Todo, 'id' | 'done'>, just: string | null) =>
+  `${base} press${t.done ? ' done' : ''}${just === t.id ? ' just' : ''}`;
 
 export function KidCards({ todos, routines, just, later, onTap }: ItemsProps) {
   return SLOTS.map((slot) => {
@@ -61,49 +65,75 @@ export function KidCards({ todos, routines, just, later, onTap }: ItemsProps) {
 }
 
 /** Liste: erst, was zum Wochenziel zählt (Morgens → Abends), darunter leise, was ohne Stern weiterläuft */
-export function KidRows({ todos, routines, just, later, onTap }: ItemsProps) {
+export function KidRows({ todos, routines, just, later, onTap, onTapAll }: ItemsProps) {
   const sorted = inDayOrder(todos, routines);
-  const settled = sorted.filter((t) => t.noStar);
-  const rows = (list: Todo[], calm: boolean) => (
-    <div className={calm ? 'kid-rows calm' : 'kid-rows'}>
-      {list.map((t) => {
-        const { icon, text } = choreIcon(t.title);
-        const notes = [t.memberId === null && 'für alle', later(t) && 'zählt ab morgen', t.remind?.time].filter(Boolean);
-        return (
-          <button
-            key={t.id}
-            className={cls('kid-row', t, just)}
-            aria-pressed={t.done}
-            onClick={(e) => onTap(t, e.currentTarget)}
-            aria-label={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: true })}
-          >
-            <span className="kid-check" aria-hidden>
-              {t.done && <Check size={24} strokeWidth={4} />}
-            </span>
-            {!calm && (
-              <span className="pic" aria-hidden>
-                {icon}
-              </span>
-            )}
-            <span className="label">{text}</span>
-            {notes.length > 0 && <span className="when">{notes.join(' · ')}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const settled = settledRows(sorted, routines);
+  const row = (t: Todo, calm: boolean) => {
+    const { icon, text } = choreIcon(t.title);
+    const notes = [t.memberId === null && 'für alle', later(t) && 'zählt ab morgen', t.remind?.time].filter(Boolean);
+    return (
+      <KidRow
+        key={t.id}
+        className={cls('kid-row', t, just)}
+        done={t.done}
+        say={cardSay({ text, time: t.remind?.time, forAll: t.memberId === null, later: later(t), goal: true })}
+        icon={calm ? undefined : icon}
+        text={text}
+        note={notes.join(' · ')}
+        onClick={(el) => onTap(t, el)}
+      />
+    );
+  };
+  const routineRow = (r: Routine, list: Todo[]) => {
+    const names = list.map((t) => choreIcon(t.title).text).join(', ');
+    const n = list.filter((t) => t.done).length;
+    const done = n === list.length;
+    return (
+      <KidRow
+        key={r.id}
+        className={cls('kid-row', { id: r.id, done }, just)}
+        done={done}
+        say={`${r.name}: ${names}`}
+        text={r.name}
+        note={n > 0 && !done ? `${n} von ${list.length} · ${names}` : names}
+        onClick={() => onTapAll(r.id, list)}
+      />
+    );
+  };
   return (
     <>
-      {rows(
-        sorted.filter((t) => !t.noStar),
-        false,
-      )}
+      <div className="kid-rows">{sorted.filter((t) => !t.noStar).map((t) => row(t, false))}</div>
       {settled.length > 0 && (
         <section>
           <h3>Sitzt schon</h3>
-          {rows(settled, true)}
+          <div className="kid-rows calm">{settled.map((x) => (x.routine ? routineRow(x.routine, x.todos) : row(x.todos[0]!, true)))}</div>
         </section>
       )}
     </>
+  );
+}
+
+function KidRow(p: {
+  className: string;
+  done: boolean;
+  say: string;
+  icon?: string;
+  text: string;
+  note: string;
+  onClick: (el: Element) => void;
+}) {
+  return (
+    <button className={p.className} aria-pressed={p.done} aria-label={p.say} onClick={(e) => p.onClick(e.currentTarget)}>
+      <span className="kid-check" aria-hidden>
+        {p.done && <Check size={24} strokeWidth={4} />}
+      </span>
+      {p.icon && (
+        <span className="pic" aria-hidden>
+          {p.icon}
+        </span>
+      )}
+      <span className="label">{p.text}</span>
+      {p.note && <span className="when">{p.note}</span>}
+    </button>
   );
 }

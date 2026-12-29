@@ -41,3 +41,11 @@ test('Kalender verbinden: lange Adressen im Hinweis machen die Seite am iPhone n
   const card = (await page.locator('.card', { has: page.locator('.set-form') }).boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
 });
+
+test('Am Laptop stehen Name und Schalter nah beieinander: Karten sind begrenzt breit', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/settings');
+  const card = page.locator('.pane .card').first();
+  await expect(card).toBeVisible();
+  expect((await card.boundingBox())!.width).toBeLessThanOrEqual(860);
+});

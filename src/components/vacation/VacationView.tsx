@@ -124,7 +124,7 @@ export function VacationView() {
       {page === 'year' ? (
         <>
           <div className="vac-bar">
-            <Legend school={settings.holidays.school} />
+            <Legend days={plan.days} months={months} />
             {add && (
               <div className={`vac-pick${pick ? ' on' : ''}`} role="status">
                 {pick ? (
@@ -135,7 +135,7 @@ export function VacationView() {
                     </button>
                   </>
                 ) : (
-                  'Tipp: ersten und letzten Urlaubstag im Kalender antippen.'
+                  'Tipp: ersten und letzten Urlaubstag antippen.'
                 )}
               </div>
             )}

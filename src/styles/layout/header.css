@@ -40,6 +40,10 @@
   align-items: baseline;
   gap: var(--space-md);
 }
+/* mit Schild „Getrennt“: alles auf eine Mitte – auf der Grundlinie säße das Schild tiefer als Uhr und Titel */
+.hdr-title:has(.offline-chip) {
+  align-items: center;
+}
 .hdr-title .clock {
   font-variant-numeric: tabular-nums;
 }
@@ -75,6 +79,10 @@
 .hdr-title .hdr-day {
   font-size: var(--fs-md);
   letter-spacing: normal;
+}
+/* das Datum macht dem Schild Platz, sonst rutschen die Knöpfe rechts in eine zweite Zeile */
+.hdr-title:has(.offline-chip) .hdr-day {
+  display: none;
 }
 /* iPad hochkant: neben Titel und Personen kein Platz – das Datum steht klein unter dem Titel */
 @media (min-width: 761px) and (max-width: 1000px) {

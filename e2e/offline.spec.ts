@@ -69,6 +69,18 @@ test.describe('Letzter Stand bei Ausfall', () => {
       if (name === 'iPad') {
         await page.getByRole('button', { name: 'Weiter' }).click();
         await expect(page.getByText('Offline nächste Woche').first()).toBeVisible();
+        // Uhr, Titel, Schild und Knöpfe auf einer Mitte, in jedem Bereich (auch neben dem Datum in einer Zeile)
+        for (const view of ['calendar', 'chores', 'vacation']) {
+          await page.goto(`/#/${view}`);
+          const mid = async (sel: string) => {
+            const b = (await page.locator(sel).first().boundingBox())!;
+            return b.y + b.height / 2;
+          };
+          const at = await mid('.hdr-right');
+          for (const sel of ['.hdr-title .clock', '.hdr-title h1', '.offline-chip'])
+            expect(Math.abs((await mid(sel)) - at), `${view}: ${sel}`).toBeLessThanOrEqual(1);
+        }
+        await page.goto('/#/calendar');
       }
 
       // wieder erreichbar ⇒ Hinweis verschwindet

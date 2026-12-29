@@ -34,16 +34,18 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Vorlesen (Zusatz) | `server/addons/tts/*` (`tts.ts`, `ttsEngines.ts`, `routes/tts.ts`), `src/addons/tts/*` (`speak.ts`, `ttsPlayer.ts`, `voice.ts`) |
 | Kern und Zusätze | Zusätze liegen je Schicht unter `addons/<name>/`; wer von außen hineingreifen darf, steht in `scripts/addons.test.ts` (Liste darf nur schrumpfen) |
 | „Vorfreude“ (`vacation`, Urlaubstage `leave`), „Lokales“ (`contacts`) | `shared/{vacation,leave,contacts}.ts`, `src/components/{vacation,contacts}/*` |
+| Dienstreisen, Fahrdienst | `shared/{business,tripTitle,tripNotice,away}.ts` (Reise am Titel erkennen, Hinweis am Vorabend), `shared/rides.ts`, `server/routes/rides.ts` |
+| Bereiche an/aus | `shared/{features,featureUse,setupProfiles,navOrder}.ts`, `server/featureUse.ts` (Ungenutztes ausblenden) |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
-| Ruhemodus, Hinweise, Wand-iPad | `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Regeln der Hinweise), fertige Liste `server/problems.ts` (`GET /problems`, `useProblems` in `src/hooks/queries.ts`), Grund der Störung `server/errorKind.ts`, `server/macSleep.ts` |
+| Ruhemodus, Familienfotos, Hinweise, Wand-iPad | `shared/album.ts`, `server/routes/album.ts`, `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Regeln der Hinweise), fertige Liste `server/problems.ts` (`GET /problems`, `useProblems` in `src/hooks/queries.ts`), Grund der Störung `server/errorKind.ts`, `server/macSleep.ts` |
 | Hintergrundaufgaben, Geheimnisse, Netzfehler | Takt nur über `server/schedule.ts` (`startJob`, Zustand `server/jobs.ts`), was verschlüsselt gespeichert wird nur in `server/sealed.ts`, Netzfehler `server/netError.ts` → `server/errorKind.ts` |
 | Laden bei Bedarf | `src/components/lazy.tsx`; Größengrenze in `scripts/check.sh` |
 | Grundbausteine | `src/components/ui.tsx` (Modal, Field, …), `src/components/overlays.tsx` (Popover, Toast, Warnhinweis); Adresse/Ansicht `src/hooks/route.ts`, Design anwenden `src/hooks/theme.ts` (+ `public/theme-boot.js` vor dem Laden); Weiterscroll-Hinweis `src/lib/scrollHint.ts` + `src/lib/scrollHintWatch.ts` (Liste der Scrollflächen) |
 | Einstellungen, Kopfzeile, Leiste | Namen der Bereiche nur in `src/lib/areas.ts`; `src/components/settings/*` (je Reiter eine Datei, Aufbau `index.tsx`), `src/components/header/*`, `src/components/nav.ts` |
 | Styles | `src/styles/*.css`; Design-Werte (`--space-*`, `--radius-*`, `--fs-*`, `--fw-*`) in `src/styles/theme.css`, Tippflächen/Fokus in `src/styles/touch.css`, Bewegung und Drücken in `src/styles/motion.css`, Hilfsklassen `u-*` statt Inline-Styles in `src/styles/utils.css` |
-| Dienst (macOS/Linux) | `scripts/service.sh` → `scripts/{install-macos-service,install-linux-service}.sh`, `docs/SETUP-Linux.md` |
+| Dienst (macOS/Linux) | `scripts/service.sh` → `scripts/{install-macos-service,install-linux-service}.sh`, `docs/SETUP-Linux.md`; nächtliches Update `scripts/auto-update.sh`, `{shared,server}/autoUpdate.ts` |
 | Sicherung, Wiederherstellen | `server/{backup,offsite,offsiteCrypto,bundle,restore,restore-cli,cliGuard,secretBox}.ts`, `scripts/update.sh` (+ `scripts/update.test.ts`) |
 | Name, Version | `shared/app.ts` + `package.json`, `server/git.ts` |
 
@@ -52,19 +54,18 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 ## Arbeitsablauf
 1. Aufgabe ≥ 3 Schritte ⇒ Aufgabenliste.
 2. Umsetzen ⇒ Unit-Test (+ Gegenprobe) ⇒ bei UI: e2e-Test.
-3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Commit ⇒ `git push`. **Gewollt geänderte Optik** nie direkt auf `main`: über Zweig + PR mit Skill **`/ship`** (dort auch Dependabot-PRs).
+3. `npm run check` grün (bei UI zusätzlich `npm run e2e`) ⇒ Skill **`/ship`**: Zweig + PR, bei grünen Prüfungen ohne Rückfrage nach `main` (auch Doku und Dependabot). **Neue Optik**: Ablauf in `DESIGN.md`.
 4. Bericht: was geändert · *geprüft* (wie) · *nicht prüfbar* · *offen* · ggf. Update-Befehl.
 
 ## Sparsam arbeiten (Tokens)
 - Nur lesen, was die Aufgabe braucht: Datei gezielt (Zeilenbereich, `grep`), nicht ganz; `CHANGELOG.md` nur oben (`head -40`), Einträge unter „Unveröffentlicht“.
-- Plugins, Skills und Review-Agenten gezielt: nur, wenn sie für diese Änderung einen Mehrwert bringen (z. B. Sicherheits-Review bei Login-Code, Design-Kritik bei neuer Ansicht), nicht routinemäßig bei jedem Schritt.
 - Bilder kosten viel: nur ansehen, was zur Entscheidung nötig ist; nicht dieselbe Ansicht mehrfach.
-- Ausgaben kürzen: `npm run check > log; status=$?` und nur bei Fehler `tail` lesen.
+- Ausgaben kürzen: `npm run check > /tmp/check.log; status=$?`, nur bei Fehler `tail` lesen. Nie `npm run check | grep … && git commit` (Pipe verschluckt den Fehlercode).
 
 ## Plugins (einsetzen, wo sie Mehrwert bringen, im Bericht nennen)
 - Server- und UI-Plugins stehen in `.claude/rules/server.md` und `.claude/rules/ui.md` – sie laden automatisch, sobald Claude passende Dateien liest oder ändert. Browser-Tests: `.claude/rules/e2e.md`.
 - **Größeres**: vorher `superpowers:brainstorming` und `superpowers:writing-plans` (Pläne nicht ins Repo), danach `pr-review-toolkit:code-reviewer` auf den Diff. Nur auf Wunsch: `/improve-codebase-architecture` (Vokabular `codebase-design`), `wizard` für Schritte, die nur der Nutzer erledigen kann, `/grill-me` (Plan vor größerer Funktion ausfragen), `/retro` (nach einer Sitzung: Anweisungen und Prüfungen verbessern; Stil `writing-for-agents`, gilt auch beim Ändern von CLAUDE.md/`.claude/rules/`) (Projekt-Skills aus mattpocock/skills, MIT).
-- **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH.
+- **Code-Navigation**: `typescript-lsp` vor grep, wenn Symbole quer durch `src/`/`server/`/`shared/` gesucht werden; braucht `typescript-language-server` im PATH (fehlt in Cloud-Sitzungen: dort grep).
 - Befunde sind Hinweise: erst im Code prüfen, dann umsetzen oder begründet verwerfen.
 
 ## Skill-Vorrang
@@ -77,7 +78,7 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
   testing-with-discernment.
 - Debugging: systematic-debugging; debugging-discipline nur bei Prod-/Staging-Vorfällen.
 - Frontend: Impeccable für Gestaltung und Prüfung (critique, audit, polish),
-  Modern Web Guidance für Technik.
+  Modern Web Guidance für Technik. `DESIGN.md` und `docs/PRODUKT.md` gehen jedem Skill vor.
 - UI-Prüfung und Screenshots: Playwright. Andere Browser nur, wenn ein Login nötig ist.
 - Apple design nur für Gestenphysik heranziehen, wenn ich es verlange;
   die Stilrichtung bestimmt Impeccable.
@@ -99,6 +100,5 @@ Mehr nur bei Bedarf: `docs/ENTSCHEIDUNGEN.md` (warum etwas so ist – neue Grund
 5. **Doku = Code**: `server/docs.test.ts` prüft Pfade, `npm run …`-Befehle, Routen in `docs/API.md` und `.env.example`. Zahlen: Grenzen wie im Code, keine Messwerte von Hand (`server/docNumbers.test.ts`). Rot ⇒ Doku oder Code korrigieren, Test nie abschwächen.
 
 ## Stolperstellen
-- Nie `npm run check | grep … && git commit` (Pipe verschluckt den Fehlercode): erst `npm run check > log; status=$?`.
 - Cloud-Sitzungen: `.claude/hooks/session-start.sh` installiert die Pakete beim Start (nur wenn sich `package.json`/`package-lock.json` geändert haben). Fehlt `node_modules` (Sitzung außerhalb des Repos gestartet): `npm ci`.
 - Commits als `dazzah87 <dazzah87@users.noreply.github.com>`; `data/`, `.env`, `e2e/.auth` nie committen.

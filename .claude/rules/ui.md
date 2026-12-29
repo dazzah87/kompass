@@ -17,7 +17,7 @@ paths:
 ## Plugins (wo sie Mehrwert bringen, im Bericht nennen)
 - Neue oder umgebaute Ansicht: `/impeccable` für Gestaltung und Prüfung (`critique`, `audit`, `polish`; Skill-Vorrang in `CLAUDE.md`; Projekt-Skill `.claude/skills/impeccable/`, Apache-2.0, mit `LICENSE`/`NOTICE.md`; Modus „Operate“, `DESIGN.md` und `docs/PRODUKT.md` gehen vor; Design-Hook bewusst nicht eingerichtet).
 - Farben/Schrift/Tippflächen: `/impeccable audit`.
-- Nur auf Wunsch: `design:design-critique`, `design:accessibility-review`, `frontend-design`.
+- Nur auf Wunsch: `design:design-critique`, `design:accessibility-review`.
 - `ui-ux-pro-max` (`.claude/skills/ui-ux-pro-max/`, MIT) nur als Nachschlagewerk einzelner UX-Regeln (`--domain ux`, `--stack react`), nie für Stile/Paletten.
 - `design-taste-frontend` (Taste Skill 2.6, `.claude/skills/design-taste-frontend/`, MIT, Kompaktpaket ohne Hook), nur auf Wunsch, für Entwurfsideen und Kritik an neuen oder umgebauten Ansichten, Art `dashboard`. `DESIGN.md` und `docs/PRODUKT.md` gehen vor: keine neuen Schriften, Farben oder Formen daraus übernehmen, Safari 16 bleibt Maßstab. Den Skripten keine echten Namen oder Daten geben.
 - Skills von Emil Kowalski (`emilkowalski/skills`, Stand 3ee2f06, MIT, unverändert, nur Text) für Bewegung und Feinschliff: `emil-design-eng` (eine Animation oder ein Bauteil), `improve-animations` (vorhandene Bewegung prüfen: `review`, `audit`, `find`, `remove`, `interrupt`, `performance`), `choreograph`, `gestures`, `mobile-native`, `break-ui` (Härtetest mit Extremdaten), `fix-layout-shift`, `animation-vocabulary`, `ui-research`. Nur auf Wunsch: `/prototype`, `/learn-taste`. Dabei gilt:

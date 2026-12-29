@@ -175,17 +175,21 @@
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }
-.hdr-ctrl.hdr-date {
-  height: 40px;
+.hdr-title .hdr-day {
+  font-size: var(--fs-md);
+  letter-spacing: normal;
 }
-/* iPad/Rechner: Ansichten ohne Kalender-Knöpfe zeigen nur das Datum – schmale Zeile dicht unter dem Titel, damit der Inhalt mehr Platz hat */
-@media (min-width: 761px) {
-  .hdr:has(.hdr-date) {
-    row-gap: var(--space-xs);
+/* iPad hochkant: neben Titel und Personen kein Platz – das Datum steht klein unter dem Titel */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .hdr-title:has(.hdr-day) {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: var(--space-md);
+    align-items: baseline;
   }
-  .hdr-ctrl.hdr-date {
-    height: auto;
-    line-height: var(--lh-snug);
+  .hdr-title .hdr-day {
+    order: 1; /* nach dem Punkt „Keine Live-Verbindung“, der neben dem Titel bleibt */
+    grid-column: 1 / -1;
   }
 }
 .hdr-right {
@@ -530,12 +534,6 @@
     color: var(--text);
     font-weight: var(--fw-bold);
   } /* so spezifisch wie die graue Regel oben */
-  .hdr-title .hdr-day {
-    font-size: var(--fs-md);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .hdr-ctrl {
     margin-top: var(--space-sm);
     gap: var(--space-sm);
@@ -549,9 +547,6 @@
     padding: 0 var(--space-md);
     font-size: var(--fs-md);
   }
-  .hdr-left:has(.hdr-ctrl) {
-    flex-basis: 100%;
-  } /* Steuerung über die volle Breite: das Datum steht mittig zwischen den Pfeilen, nie direkt daran */
   .period {
     flex: 1;
     gap: var(--space-xs);
@@ -570,14 +565,6 @@
   }
   .hdr-right {
     gap: var(--space-hair);
-  }
-  /* Personen links, Suche rechts – keine halb leere Zeile (ohne Personen, z. B. Einstellungen, bleibt die Suche neben dem Titel) */
-  .hdr-right:has(.family-bar) {
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-  .hdr-right .family-bar {
-    margin-right: auto;
   }
   .ring-btn {
     width: 44px;

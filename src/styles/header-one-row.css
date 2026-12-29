@@ -1,4 +1,4 @@
-/* iPhone: Kalender-Kopfzeile in einer Zeile: Zeitraum · Pfeile · Personen · Wetter · Suche (Header.tsx, CompactControls.tsx).
+/* iPhone: Kopfzeile. Unten: Titelzeile der übrigen Bereiche. Kalender-Kopfzeile in einer Zeile: Zeitraum · Pfeile · Personen · Wetter · Suche (Header.tsx, CompactControls.tsx).
    Der Zeitraum wird nie gekürzt: enge Abstände, und passt es trotzdem nicht (schmales iPhone, „KW 52–53“, „-12°“),
    rutscht die rechte Gruppe in eine zweite Zeile (Browser-Test mit Wetter: e2e/kalender.spec.ts). */
 @media (max-width: 760px) {
@@ -24,5 +24,25 @@
   }
   .hdr.one-row .wx-chip {
     padding: 0 var(--space-xs);
+  }
+  /* Titelzeile in jedem Bereich gleich: links Titel und Datum, rechts Personen, Wetter, Suche; Steuerung darunter in voller Breite */
+  .hdr:not(.one-row) .hdr-left {
+    display: contents;
+  }
+  /* Passt das Datum nicht mehr daneben (schmales iPhone, „-12°“), rutscht es unsichtbar in die zweite Zeile, statt als „Di., …“ dazustehen */
+  .hdr:not(.one-row) .hdr-title {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    row-gap: 1em;
+    max-height: 1.3em;
+    overflow: hidden;
+  }
+  .hdr-title .hdr-day {
+    order: 1;
+  }
+  .hdr:not(.one-row) .hdr-ctrl {
+    order: 1;
+    flex-basis: 100%;
+    margin-top: 0;
   }
 }

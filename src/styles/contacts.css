@@ -401,11 +401,8 @@
   align-items: center;
   gap: var(--space-xs);
   margin: 0 0 var(--space-sm);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-heavy);
-  letter-spacing: var(--ls-caps);
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
 }
 .ct-box h3:not(:first-child) {
   margin-top: var(--space-lg);

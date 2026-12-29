@@ -51,8 +51,10 @@ test.describe('Altes Safari ohne popover', () => {
     expect(b.y).toBeGreaterThan(c.y + c.height);
     expect(b.x + b.width).toBeLessThanOrEqual(IPAD.width);
     await page.screenshot({ path: 'test-results/altes-safari-wetter-ipad.png' });
+    // Tippen daneben schließt nur das Wetter – nicht auch noch „Neuer Termin“ in der freien Fläche darunter
     await page.mouse.click(300, 600);
     await expect(pop).toHaveCount(0);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     // nochmal auf den Knopf tippen schließt ebenfalls
     await chip.click();
     await expect(pop).toBeVisible();
@@ -84,6 +86,16 @@ test.describe('Menü-Knöpfe mit natürlichem popover', () => {
       await expect(pop).toHaveCount(0);
       await expect(chip).toHaveAttribute('aria-expanded', 'false');
     }
+    // Tippen daneben: Wetter zu, sonst nichts; das nächste Tippen legt wieder einen Termin an
+    await chip.click();
+    await expect(pop).toBeVisible();
+    await page.mouse.click(300, 600);
+    await expect(pop).toHaveCount(0);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await page.mouse.click(300, 600);
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     const neu = page.getByLabel('Neu', { exact: true });
     const menu = page.getByRole('group', { name: 'Neu anlegen' });
     await neu.click();

@@ -4,6 +4,8 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError } from './api';
 import App from './App';
+import { StartView } from './components/lazy';
+import { viewFromHash } from './hooks/route';
 import { ErrorBoundary, reportCrash } from './components/ErrorBoundary';
 import { keepOffline } from './lib/offline';
 import { isBusy, isNetworkError, RELOAD_RETRY_MS, reloadNow, UPDATE_CHECK_MS, updateWantedAt } from './lib/swUpdate';
@@ -81,6 +83,9 @@ window.addEventListener('error', (e) => reportCrash(e.error ?? e.message, 'globa
 window.addEventListener('unhandledrejection', (e) => {
   if (!(e.reason instanceof ApiError) && !isNetworkError(e.reason)) reportCrash(e.reason, 'global');
 });
+
+// Startseite: ihren Teil neben Anmeldung und Einstellungen her holen, nicht erst danach
+if (viewFromHash() === 'start') void StartView.preload();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

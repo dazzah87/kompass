@@ -22,6 +22,7 @@ import { crowds } from '../../lib/crowd';
 import { gridScrollTop, gridStartHour, timedSpans } from '../../lib/gridScroll';
 import { isRunning } from '../../lib/nowNext';
 import { fillHourPx, fitHours } from '../../lib/fitHours';
+import { tapClosedMenu } from '../../lib/tapAway';
 
 /** Zeitraster fuer 1–7 Tage: Ganztaegiges oben, Termine nach Uhrzeit (ziehbar), rote Jetzt-Linie. */
 export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent[] }) {
@@ -73,6 +74,7 @@ export function TimeGrid({ days, events }: { days: Date[]; events: CalendarEvent
   };
 
   const newAt = (day: Date, e: React.MouseEvent<HTMLDivElement>) => {
+    if (tapClosedMenu()) return; // Tippen neben ein offenes Menü schließt nur das Menü
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
     // Uhrzeit setzen statt Minuten addieren: am Tag der Zeitumstellung läge der Termin sonst 1 Std. daneben
     const start = startOfDay(day);

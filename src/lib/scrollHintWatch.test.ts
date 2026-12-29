@@ -104,6 +104,46 @@ describe('startScrollHints', () => {
     expect(tabs.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 240 }));
   });
 
+  it('mitten im Scrollen (Kanten bleiben gleich): kein neues Nachsehen; ändert sich eine Kante, wieder', async () => {
+    const el = area('scroll', { scrollHeight: 900 });
+    const look = vi.fn(() => el);
+    document.elementFromPoint = look;
+    stop = startScrollHints();
+    await frame();
+    const scrollTo = async (top: number) => {
+      look.mockClear();
+      el.scrollTop = top;
+      el.dispatchEvent(new Event('scroll'));
+      await frame();
+      return look.mock.calls.length;
+    };
+    expect(await scrollTo(100)).toBe(1); // oben kommt die Kante dazu
+    expect(await scrollTo(200)).toBe(0);
+    expect(await scrollTo(300)).toBe(0);
+    expect(el.classList.contains('sh-up')).toBe(true);
+    expect(document.querySelectorAll('.sh-mark')).toHaveLength(1);
+    await scrollTo(500); // ganz unten: Pfeil weg
+    expect(document.querySelectorAll('.sh-mark')).toHaveLength(0);
+  });
+
+  it('Fläche in einer Fläche: scrollt die äußere, wandert der Pfeil der inneren mit', async () => {
+    const outer = area('scroll', { scrollHeight: 900 });
+    const inner = area('tabs', { scrollWidth: 900, clientHeight: 44 });
+    outer.appendChild(inner);
+    const look = vi.fn(() => inner);
+    document.elementFromPoint = look;
+    stop = startScrollHints();
+    await frame();
+    outer.scrollTop = 100;
+    outer.dispatchEvent(new Event('scroll'));
+    await frame();
+    look.mockClear();
+    outer.scrollTop = 120;
+    outer.dispatchEvent(new Event('scroll'));
+    await frame();
+    expect(look).toHaveBeenCalled();
+  });
+
   it('verschwundene Fläche wird beim ResizeObserver wieder abgemeldet', async () => {
     const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
     const el = area('scroll', { scrollHeight: 900 });

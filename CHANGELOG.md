@@ -4,6 +4,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Ve
 
 ## Unveröffentlicht
 
+- **Zwei Korrekturen aus dem Code-Review (29.12.):** **„Kurz gemeldet“:** Blieb die Spracherkennung nach einem echten Satz an einem Wort hängen, fiel der ganze Abschnitt weg. Jetzt verschwindet nur die Wiederholung. **Cookidoo:** Wechselt das Konto genau dann, wenn die Anmeldung erneuert wird, geht kein Eintrag des alten Kontos mehr an das neue.
 - **„Kurz gemeldet“ verpasst weniger Radio (29.12.):** Bei undeutlichen Stellen (Lärm, zwei Stimmen) probierte die Spracherkennung bis zu sechsmal und hing dann bis zu 38 Sekunden; was in der Zeit lief, ging verloren. Jetzt gibt es höchstens einen zweiten Versuch.
 - **Alter Bildvergleich entfernt (29.12.):** Der freiwillige Vergleich mit gespeicherten Bildern war seit Wochen veraltet und nie Teil der Prüfungen. Die übrigen Browser-Tests bleiben unverändert.
 - **Aufgeräumt (29.12.):** Zwölf große Stilvorlagen sind in übersichtliche Teile zerlegt, das Ergebnis im Browser ist dasselbe. Eine neue Prüfung verhindert, dass zwei Bereiche denselben Stil-Namen benutzen und sich gegenseitig das Aussehen verstellen. Die App lädt beim Start etwas weniger: PIN-Abfrage und Listen kommen erst, wenn sie gebraucht werden. Die drei Formulare zum Verbinden (Kalender, Cookidoo, Plex) teilen sich einen Rahmen. Die Python-Pakete fürs Mithören und Vorlesen prüft GitHub jede Woche auf bekannte Sicherheitslücken.

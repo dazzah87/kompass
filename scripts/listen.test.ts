@@ -35,12 +35,20 @@ it('höchstens zwei Versuche je Stück und begrenzte Länge – sonst hängt die
   expect(options.max_new_tokens).toBe(128);
 });
 
-it('Text, der sich nur noch wiederholt, fällt weg; der Rest bleibt', () => {
-  const loop = { text: 'Kodem, '.repeat(40), compression_ratio: 15.6 };
-  expect(recognize([{ text: ' Die Polizei', compression_ratio: 1.1 }, loop, { text: ' ermittelt. ', compression_ratio: 1 }]).text).toBe(
-    'Die Polizei ermittelt.',
+// faster-whisper gibt allen Abschnitten eines Stücks denselben Wert – hier genauso
+const piece = (ratio: number, ...texts: string[]) => texts.map((text) => ({ text, compression_ratio: ratio }));
+
+it('Text, der sich nur noch wiederholt, fällt weg; echte Sätze im selben Stück bleiben', () => {
+  const loop = 'Kodem, '.repeat(40);
+  expect(recognize(piece(2.8, ' In Potsdam hat die Polizei ein Haus geräumt.', loop, ' Das Wetter. ')).text).toBe(
+    'In Potsdam hat die Polizei ein Haus geräumt. Das Wetter.',
   );
-  expect(recognize([loop]).text).toBe('');
+  expect(recognize(piece(15.6, loop)).text).toBe('');
+});
+
+it('Wiederholung in vielen kurzen Abschnitten bleibt nur einmal; ohne Schleife darf sich ein Wort wiederholen', () => {
+  expect(recognize(piece(6, ' Guten Tag.', ...Array<string>(20).fill(' Kodem,'))).text).toBe('Guten Tag. Kodem,');
+  expect(recognize(piece(1, ' Ja.', ' Ja.')).text).toBe('Ja. Ja.');
 });
 
 it('Spickzettel geht mit, ein leerer nicht', () => {

@@ -57,10 +57,12 @@ function renew(): Promise<void> {
 }
 
 async function call(method: 'GET' | 'POST', rel: Rel, body?: unknown): Promise<unknown> {
+  // Anmeldung vom Anfang festhalten: wechselt das Konto beim Warten (Pfade, neuer Token), geht nichts mit der neuen hinaus
+  const { link } = getDb().cookidoo;
   const url = `${BASE}/${await pathOf(rel)}`;
   const send = () => {
-    const link = getDb().cookidoo.link;
     if (!link?.secret.accessToken) throw new CookidooError('Nicht verbunden', 409);
+    if (getDb().cookidoo.link !== link) throw new Error('Cookidoo: Anmeldung gewechselt');
     return fetch(url, {
       method,
       redirect: 'error',
@@ -73,7 +75,7 @@ async function call(method: 'GET' | 'POST', rel: Rel, body?: unknown): Promise<u
       signal: AbortSignal.timeout(20_000),
     });
   };
-  if ((getDb().cookidoo.link?.secret.expiresAt ?? 0) < Date.now() + 5 * 60_000) await renew();
+  if ((link?.secret.expiresAt ?? 0) < Date.now() + 5 * 60_000) await renew();
   let res = await send();
   if (res.status === 401) {
     await res.body?.cancel();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetPaths } from '../api.ts';
+import { addItems, forgetPaths } from '../api.ts';
 import { forgetDiscovery, requestIdOf } from '../login.ts';
 import { cookidooStatus, syncCookidoo } from '../service.ts';
 import { fakeFetch, ok, type Seen } from '../../../fakeFetch.ts';
@@ -275,6 +275,26 @@ describe('API: Cookidoo', () => {
     });
     await syncCookidoo();
     expect(cookidooStatus()).toMatchObject({ connected: true, error: null, reconnect: false });
+  });
+
+  it('Konto gewechselt, während der Token erneuert wird: der Auftrag des alten Kontos geht nicht mit dem neuen hinaus', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    getDb().cookidoo.link!.secret.expiresAt = 0;
+    const real = globalThis.fetch;
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (input.endsWith('/oauth2/token')) {
+        const db = getDb();
+        const link = db.cookidoo.link!;
+        const secret = { ...link.secret, accessToken: 'neu', expiresAt: Date.now() + 3_600_000 };
+        db.cookidoo = { link: { ...link, email: 'nutzer2@example.org', secret }, items: {} };
+      }
+      if (input.endsWith('/additional-items/add')) sent.push(new Headers(init?.headers).get('authorization')!);
+      return real(input, init);
+    });
+    await expect(addItems(['Brot'])).rejects.toThrow('Anmeldung gewechselt');
+    expect(sent).toEqual([]);
   });
 
   it('Schild „Cookidoo-Sync“: auch das Wand-iPad sieht den Zustand, aber weder Konto noch Fehlertext', async () => {

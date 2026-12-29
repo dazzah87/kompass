@@ -39,7 +39,7 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   await card.getByRole('button', { name: 'Fertig' }).click();
   await expect(card.locator('.feature-row', { hasText: 'Listen' }).getByRole('switch', { name: 'Einkaufsliste' })).toBeVisible();
   await page.reload();
-  await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
+  await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
   // iPhone: dieselbe Reihenfolge, vier unten, der Rest unter „Mehr“
   await page.setViewportSize(IPHONE);
   await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Mehr']);

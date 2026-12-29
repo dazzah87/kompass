@@ -1,5 +1,6 @@
 // Kacheln der übrigen Bereiche: je eine kurze Zusammenfassung, Antippen des Kopfes öffnet den Bereich.
 import { useMemo, type ReactNode } from 'react';
+import { addDays } from 'date-fns';
 import { Users } from 'lucide-react';
 import { countdowns } from '../../../shared/countdown';
 import { openStatus, statusText } from '../../../shared/contactHours';
@@ -55,6 +56,27 @@ function Person({ id, text, jump }: { id: string; text: string; jump?: boolean }
   );
 }
 
+/** Kurzfassung mit Gesichtern: wer gemeint ist, sieht man auch ohne Lesen */
+function Who({ list, label }: { list: { id: string; text: string }[]; label?: string }) {
+  const { members } = useApp();
+  return (
+    <span className="st-who">
+      {list.map(({ id, text }) => {
+        const m = memberOf(members, id);
+        return (
+          <span key={id} className="st-one">
+            <span className="avatar" role="img" aria-label={m?.name ?? 'Alle'} style={cssVars({ '--s': '28px', '--c': m?.color })}>
+              {m ? <Face member={m} /> : <Users size={16} aria-hidden />}
+            </span>{' '}
+            {text}
+          </span>
+        );
+      })}
+      {label && <span className="sr-only">{label}</span>}
+    </span>
+  );
+}
+
 export function ChoresTile() {
   const { members, settings } = useApp();
   const q = useTodos();
@@ -75,7 +97,7 @@ export function ChoresTile() {
     <Tile
       item={NAV_ENTRY.chores}
       q={q}
-      line={`${rows.reduce((n, r) => n + r.open, 0)} offen`}
+      line={<Who list={rows.map((r) => ({ id: r.id, text: String(r.open) }))} label="offen" />}
       idle={rows.length ? undefined : 'alles erledigt'}
     >
       {rows.map((r) => (
@@ -112,18 +134,21 @@ export function SchoolTile() {
   const q = useTimetables();
   const events = useEventsReserve().data ?? []; // Feiertage, Ferien, „schulfrei“: dann „frei“ statt des Stundenplans
   const plans = q.data ?? [];
+  const next = addDays(now, 1);
   const today = schoolRows(plans, events, now, dayKey(now));
+  const tomorrow = schoolRows(plans, events, next, dayKey(next));
   const kids = [...new Set(plans.map((p) => p.memberId))];
   const rows = kids.map((id) => {
-    const row = today.find((r) => r.memberIds.includes(id));
-    const short = schoolShort(row, now);
+    const of = (list: typeof today) => list.find((r) => r.memberIds.includes(id));
+    const row = of(today);
+    const short = schoolShort(row, of(tomorrow), now);
     return { id, text: row ? `${row.count} Std. · ${short}` : 'heute frei', short };
   });
   return (
     <Tile
       item={NAV_ENTRY.school}
       q={q}
-      line={rows.map((r) => r.short).join(' · ')}
+      line={<Who list={rows.map((r) => ({ id: r.id, text: r.short }))} />}
       idle={rows.length ? undefined : 'noch kein Stundenplan'}
     >
       {rows.map((r) => (

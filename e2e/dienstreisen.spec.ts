@@ -124,6 +124,12 @@ test.describe('Dienstreisen', () => {
     await expect(day(0)).not.toHaveClass(/\baway\b/);
     await expect(day(5)).not.toHaveClass(/\baway\b/);
     await expect(page.locator('.y-legend')).toContainText('Dienstreise');
+    // die Legende erklärt genau das, was im gezeigten Jahr vorkommt
+    const kinds = ['va', 'vp', 'away', 'ho', 'sc', 'bday'];
+    const used = await page.locator('.year-grid').evaluate((el, k) => k.filter((c) => el.querySelector(`.yd.${c}`)), kinds);
+    const told = await page.locator('.y-legend').evaluate((el, k) => k.filter((c) => el.querySelector(`.yd.${c}`)), kinds);
+    expect(told).toEqual(used);
+    expect(told.length).toBeLessThan(kinds.length);
     await expect(page.locator('.ym').last()).toBeInViewport({ ratio: 1 }); // weiter ohne Scrollen
   });
 

@@ -105,29 +105,28 @@ export function YearGrid({
   );
 }
 
-export function Legend({ school }: { school: boolean }) {
+const LEGEND = [
+  ['va', 'Urlaub (gemeinsam)'],
+  ['vp', 'Urlaub (einzeln)'],
+  ['away', 'Dienstreise'],
+  ['ho', 'Feiertag'],
+  ['sc', 'Schulferien'],
+  ['bday', 'Geburtstag'],
+] as const;
+
+/** Nur erklären, was in den gezeigten Monaten vorkommt – sonst schiebt die Legende am iPhone das Jahr nach unten */
+export function Legend({ days, months }: { days: Map<string, PlanDay>; months: string[] }) {
+  const shown = new Set(months.map((m) => m.slice(0, 7)));
+  const used = new Set([...days].flatMap(([d, p]) => (shown.has(d.slice(0, 7)) ? cls(p, false, false).split(' ') : [])));
+  const list = LEGEND.filter(([c]) => used.has(c));
+  if (!list.length) return null;
   return (
     <div className="y-legend" aria-label="Legende">
-      <span>
-        <i className="yd va" /> Urlaub (gemeinsam)
-      </span>
-      <span>
-        <i className="yd vp" /> Urlaub (einzeln)
-      </span>
-      <span>
-        <i className="yd away" /> Dienstreise
-      </span>
-      <span>
-        <i className="yd ho" /> Feiertag
-      </span>
-      {school && (
-        <span>
-          <i className="yd sc" /> Schulferien
+      {list.map(([c, text]) => (
+        <span key={c}>
+          <i className={`yd ${c}`} /> {text}
         </span>
-      )}
-      <span>
-        <i className="yd bday" /> Geburtstag
-      </span>
+      ))}
     </div>
   );
 }

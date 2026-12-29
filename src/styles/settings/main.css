@@ -6,7 +6,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 860px); /* am Laptop begrenzt: sonst steht der Schalter weit weg von seinem Namen */
   gap: var(--space-xl);
 }
 .tabs {

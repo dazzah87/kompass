@@ -43,24 +43,20 @@
 .bd-music .st-body {
   padding: 0 var(--space-xl) var(--space-lg);
 }
-/* niedriges Fenster (iPad in Safari mit Leisten) mit Musik: die Wettertage weichen, Antippen zeigt sie weiter */
-@media (max-height: 723px) {
-  .bd-side:has(.bd-music .st-tile:not(.idle)) .bd-days {
-    display: none;
-  }
+/* Wand-iPad: flacher, damit alles ohne Scrollen passt */
+@media (max-height: 780px) {
   .bd-side {
     gap: var(--space-md);
   }
-  .bd-clock {
-    padding-block: var(--space-md) var(--space-sm);
-  }
-}
-/* Wand-iPad: flacher, damit alles ohne Scrollen passt */
-@media (max-height: 780px) {
   .bd-music .st-head {
     padding-block: 0;
   }
   .bd-music .st-body {
     padding-bottom: var(--space-md);
+  }
+}
+@media (max-height: 723px) {
+  .bd-side {
+    gap: var(--space-sm);
   }
 }

@@ -1,20 +1,33 @@
-// Wetter in der Startkarte: eine Zeile für den gewählten Tag (Antippen öffnet die Vorhersage), darunter „Heute“ und die nächsten drei Tage.
+// Wetter unter der Startkarte: ein Widget. Links heute (Antippen öffnet die Vorhersage), rechts die nächsten drei Tage.
+// Antippen eines Tages zeigt sein Wetter links, noch einmal antippen oder warten führt zurück zu heute.
+import { useEffect, useState } from 'react';
 import { useApp } from '../../ctx';
 import { usePopoverAnchor } from '../../hooks';
 import { fmt, parseKey } from '../../lib/date';
 import { describe, type Weather } from '../../lib/weather';
 import { WeatherPop } from '../header/WeatherPop';
 
-export function BoardWeather({ w, picked, onPick }: { w: Weather; picked: number; onPick: (day: number) => void }) {
+/** So lange bleibt ein angetippter anderer Tag stehen, dann zeigt die Wand wieder heute */
+const BACK_MS = 30_000;
+/** Ab dieser Wahrscheinlichkeit (%) steht der Regen dabei, darunter wäre er nur eine Zahl mehr */
+const RAIN_FROM = 30;
+
+export function BoardWeather({ w }: { w: Weather }) {
   const { settings } = useApp();
   const pop = usePopoverAnchor();
+  const [picked, setPicked] = useState(0);
+  useEffect(() => {
+    if (!picked) return;
+    const t = window.setTimeout(() => setPicked(0), BACK_MS);
+    return () => clearTimeout(t);
+  }, [picked]);
   const day = w.daily[picked];
   const now = describe(w.current.code, w.current.isDay);
   const cur = picked && day ? describe(day.code) : now;
   const temp = Math.round(picked && day ? day.max : w.current.temp);
   const name = picked && day ? fmt(parseKey(day.date), 'EEEE') : '';
   return (
-    <>
+    <section className="bd-card bd-weather" aria-label="Wetter">
       <button
         type="button"
         className="bd-wx press"
@@ -23,37 +36,38 @@ export function BoardWeather({ w, picked, onPick }: { w: Weather; picked: number
         aria-expanded={!!pop.anchor}
         aria-label={`Wetter${name && ` am ${name}`}: ${temp}°, ${cur.label}, ${settings.location.name}. Vorhersage zeigen`}
       >
-        <cur.icon size={24} strokeWidth={1.75} aria-hidden />
+        <cur.icon size={28} strokeWidth={1.75} aria-hidden />
         <b>{temp}°</b>
-        <span>
-          {cur.label}
-          {day && (
-            <small>
-              {name ? `${name}, nachts ${Math.round(day.min)}°` : `bis ${Math.round(day.max)}°`} · Regen {day.rain} %
-            </small>
-          )}
-        </span>
+        {day && (
+          <small>
+            {name ? `nachts ${Math.round(day.min)}°` : `bis ${Math.round(day.max)}°`}
+            {day.rain >= RAIN_FROM && <i>Regen {day.rain} %</i>}
+          </small>
+        )}
+        <span>{name ? `${name}: ${cur.label}` : cur.label}</span>
       </button>
       {pop.anchor && <WeatherPop d={w} anchor={pop.anchor} onClose={pop.close} />}
       <ul className="bd-days">
-        {w.daily.slice(0, 4).map((d, i) => {
-          const D = i ? describe(d.code) : now;
+        {w.daily.slice(1, 4).map((d, n) => {
+          const i = n + 1;
+          const D = describe(d.code);
           const max = `${Math.round(d.max)}°`;
           return (
             <li key={d.date}>
               <button
                 type="button"
                 aria-pressed={i === picked}
-                aria-label={i ? `${fmt(parseKey(d.date), 'EEEE')}: ${max}, ${D.label}` : 'Heute'}
-                onClick={() => onPick(i)}
+                aria-label={`${fmt(parseKey(d.date), 'EEEE')}: ${max}, ${D.label}`}
+                onClick={() => setPicked(i === picked ? 0 : i)}
               >
+                {fmt(parseKey(d.date), 'EEEEEE')}
                 <D.icon size={20} aria-hidden />
-                {i ? `${fmt(parseKey(d.date), 'EEEEEE')} ${max}` : 'Heute'}
+                <b>{max}</b>
               </button>
             </li>
           );
         })}
       </ul>
-    </>
+    </section>
   );
 }

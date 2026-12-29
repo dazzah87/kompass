@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PIPER_VERSION=1.9.1
+PIPER_VERSION=1.9.3
 VOICE=de_DE-eva_k-x_low
 # Stimmen-Stand v1.0.0 von rhasspy/piper-voices (Hugging Face); Datensatz M-AILABS (MODEL_CARD)
 VOICE_URL=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/eva_k/x_low

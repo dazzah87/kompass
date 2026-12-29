@@ -1,10 +1,13 @@
 // scripts/piper.sh: Vorlesestimme Eva einrichten – nur mit passendem Prüfwert, Fehler hinterlassen nichts Halbes.
 // curl ist nachgestellt (kein Netz in Tests): liefert Unsinn, dessen Prüfwert nie passt.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+/** Version aus der Paketliste: muss zu PIPER_VERSION in piper.sh passen, sonst wird „schon eingerichtet“ rot */
+const VERSION = /^piper-tts==(\S+)/m.exec(readFileSync(join(import.meta.dirname, 'piper-requirements.txt'), 'utf8'))?.[1];
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'pk-piper-'));
@@ -43,7 +46,7 @@ describe('npm run update → Vorlesestimme Eva (scripts/piper.sh)', () => {
     chmodSync(join(s.root, '.piper', 'venv', 'bin', 'python'), 0o755);
     writeFileSync(join(s.root, '.piper', 'voices', 'de_DE-eva_k-x_low.onnx'), '');
     const py = spawnSync('python3', ['-c', 'import sys; print("%d.%d" % sys.version_info[:2])'], { encoding: 'utf8' }).stdout.trim();
-    writeFileSync(join(s.root, '.piper', 'stand'), `piper-tts 1.9.1 de_DE-eva_k-x_low py${py}\n`);
+    writeFileSync(join(s.root, '.piper', 'stand'), `piper-tts ${VERSION} de_DE-eva_k-x_low py${py}\n`);
     const r = s.run();
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain('ist eingerichtet');

@@ -781,7 +781,7 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
-    await expect(page.locator('.pane .card h2')).toHaveText(['Design', 'Startseite', 'Kalender', 'Nachts', 'Bildschirm']);
+    await expect(page.locator('.pane .card h2')).toHaveText(['Design', 'Navigation', 'Startseite', 'Kalender', 'Nachts', 'Bildschirm']);
     // jede Einstellung genau einmal (früher: Design und Ruhezeit je zweimal, in „Für alle Geräte“ und „Nur dieses Gerät“)
     for (const t of ['Für alle Geräte', 'Nur dieses Gerät']) await expect(page.locator('.card h2', { hasText: t })).toHaveCount(0);
     for (const t of ['Startansicht', 'Ruhezeit', 'Uhr mit Sekunden', 'Von selbst zurückspringen']) {

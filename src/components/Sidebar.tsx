@@ -7,6 +7,8 @@ import { usePopoverAnchor, useProblems, useTimetables } from '../hooks';
 import { useApp } from '../ctx';
 import { CALENDAR_ENTRY, COMPACT_SLOTS, NAV_ENTRY, navItems, type NavItem } from './nav';
 import { requestNewContact } from '../lib/newContact';
+import { NavFace } from './NavFace';
+import { useNavTab } from '../hooks/navTab';
 import { MoreButton } from './MoreButton';
 import { KidDayButton } from './todos/KidDayButton';
 import { Popover } from './overlays';
@@ -17,7 +19,7 @@ import { AREA_NAME } from '../lib/areas';
 import { requestUpdate } from '../lib/swUpdate';
 
 export function Sidebar() {
-  const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast } = useApp();
+  const { view, go, settings, openEvent, quickAdd, canManage, canCreate, toast, prefs, compact } = useApp();
   const guard = useTapGuard();
   const problems = useProblems(canManage);
   const plans = useTimetables();
@@ -28,6 +30,8 @@ export function Sidebar() {
   // Kompass „Start“ ist überall ein Punkt wie die anderen (seit 29.12.2026, vorher am iPad ein größeres Logo mit eigenem Abstand)
   const items = navItems(settings, canManage || (plans.data?.length ?? 0) > 0);
   const extra = items.slice(COMPACT_SLOTS);
+  const iconsOnly = prefs.nav === 'compact' && !compact; // dann nennt die Maus den Namen
+  const nav = useNavTab(view, `${prefs.nav} ${items.map((i) => i.v).join(' ')}`, !compact);
 
   // Doppel-Tipp startet keinen zweiten Abruf; scheitert er (Server weg), sagt ein Hinweis es.
   // Gibt es eine neue Kompass-Version, kommt sie gleich mit (die Seite lädt dann sofort neu).
@@ -67,23 +71,27 @@ export function Sidebar() {
   };
 
   return (
-    <nav className="side" aria-label="Navigation">
-      {items.map(({ v, label, icon: Icon }, i) => (
+    <nav className="side" aria-label="Navigation" ref={nav}>
+      <svg className="nav-tab" aria-hidden>
+        <path className="nav-tab-corners" />
+        <path className="nav-tab-shape" />
+      </svg>
+      {items.map(({ v, label, icon }, i) => (
         <button
           key={v}
           className={`nav-btn${view === v ? ' active' : ''}${i >= COMPACT_SLOTS ? ' nav-extra' : ''}`}
           onClick={() => go(v)}
           aria-current={view === v ? 'page' : undefined}
+          title={iconsOnly ? label : undefined}
         >
-          <Icon size={28} strokeWidth={view === v ? 2.3 : 1.9} />
-          <span className="nav-label">{label}</span>
+          <NavFace icon={icon} label={label} />
         </button>
       ))}
       {/* Wand-iPad: „Mein Tag“ direkt, ohne Umweg über die Aufgaben */}
       <KidDayButton />
       <MoreButton extra={extra} dot={problems.length > 0} />
       <div className="spacer" />
-      <button className="side-tool press" onClick={() => void refresh()}>
+      <button className="side-tool press" onClick={() => void refresh()} title={iconsOnly ? 'Neu laden' : undefined}>
         <RefreshCw size={24} className={spin ? 'spin' : ''} />
         <span className="nav-label">Neu laden</span>
       </button>

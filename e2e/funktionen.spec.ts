@@ -12,7 +12,7 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   await page.locator('.tab', { hasText: 'Funktionen' }).click();
   const nav = page.locator('.side .nav-btn:visible');
   const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Funktionen$/ }) });
-  await expect(nav).toHaveText(['Kalender', 'Schule', 'Aufgaben', 'Listen', 'Musik']);
+  await expect(nav).toHaveText(['Start', 'Kalender', 'Schule', 'Aufgaben', 'Listen', 'Musik']);
   // Kalender: keine Pfeile, aber ein Schalter (seit der Startseite abschaltbar)
   const cal = card.locator('.set-row', { hasText: 'Kalender' }).first();
   await expect(cal.getByRole('button')).toHaveCount(0);
@@ -31,9 +31,9 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
     await r.fallback();
   });
   for (const _ of [1, 2, 3, 4, 5]) await card.getByRole('button', { name: 'Musik nach oben' }).click();
-  await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Aufgaben', 'Listen']);
+  await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Aufgaben', 'Listen']);
   await card.getByRole('button', { name: 'Aufgaben nach unten' }).click();
-  await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
+  await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
   await page.screenshot({ path: 'test-results/funktionen-sortieren-ipad.png' });
   // Einkaufsliste hängt weiter an „Listen“
   await card.getByRole('button', { name: 'Fertig' }).click();

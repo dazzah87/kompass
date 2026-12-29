@@ -7,35 +7,51 @@ freshData();
 test.describe('App', () => {
   test.use({ storageState: auth('admin') });
 
-  test(
-    'Kompass-Logo oben öffnet die Startseite und ist dann markiert; „Start“ nur am iPhone in der Leiste',
-    { tag: '@safari' },
-    async ({ page }) => {
-      await page.setViewportSize(IPAD);
+  test('Kompass „Start“ ist der erste Punkt der Leiste und öffnet die Startseite', { tag: '@safari' }, async ({ page }) => {
+    for (const size of [IPAD, IPHONE]) {
+      await page.setViewportSize(size);
       await page.goto('/#/chores');
-      const logo = page.getByRole('button', { name: 'Startseite' });
-      await expect(logo).not.toHaveClass(/active/);
-      await expect(page.locator('.side .nav-btn:visible').first()).toHaveText('Kalender');
-      await logo.click();
+      const start = page.locator('.side .nav-btn:visible').first();
+      await expect(start).toHaveText('Start');
+      await expect(start).not.toHaveClass(/active/);
+      await start.click();
       await expect(page).toHaveURL(/#\/start$/);
-      await expect(logo).toHaveClass(/active/);
-      await expect(logo).toHaveAttribute('aria-current', 'page');
-      await page.setViewportSize(IPHONE);
-      await expect(logo).toBeHidden();
-      await expect(page.locator('.side .nav-btn:visible').first()).toHaveText('Start');
-    },
-  );
+      await expect(start).toHaveClass(/active/);
+      await expect(start).toHaveAttribute('aria-current', 'page');
+    }
+  });
+
+  test('iPad-Leiste: alle Punkte im selben Raster, mit wenigen wie mit allen Bereichen', { tag: '@safari' }, async ({ page }) => {
+    await page.setViewportSize(IPAD);
+    const btns = page.locator('.side .nav-btn:visible');
+    const steps = () =>
+      btns.locator('svg').evaluateAll((els) => {
+        const mids = els.map((e) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2);
+        return mids.slice(1).map((y, i) => Math.round(y - mids[i]!));
+      });
+    try {
+      for (const on of [false, true]) {
+        await adminApi('/settings', { features: { vacation: on, contacts: on, home: on } }, 'PUT');
+        await page.goto('/#/calendar');
+        await page.reload();
+        await expect(btns).toHaveCount(on ? 8 : 5);
+        expect(new Set(await steps())).toEqual(new Set([60]));
+      }
+    } finally {
+      await adminApi('/settings', { features: { vacation: false, contacts: false, home: false } }, 'PUT');
+    }
+  });
 
   test('Kompass steht auf Höhe der Uhrzeit', async ({ page }) => {
     await page.setViewportSize(IPAD);
     const mitte = async (sel: string) => {
-      const b = (await page.locator(sel).boundingBox())!;
+      const b = (await page.locator(sel).first().boundingBox())!;
       return b.y + b.height / 2;
     };
     for (const seite of ['calendar', 'chores', 'settings']) {
       await page.goto(`/#/${seite}`);
       await expect(page.locator('.hdr-title .clock')).toBeVisible();
-      expect(Math.abs((await mitte('.logo')) - (await mitte('.hdr-title .clock'))), seite).toBeLessThanOrEqual(1);
+      expect(Math.abs((await mitte('.side .compass-mark')) - (await mitte('.hdr-title .clock'))), seite).toBeLessThanOrEqual(1);
     }
   });
 

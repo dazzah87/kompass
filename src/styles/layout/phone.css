@@ -24,7 +24,6 @@
     padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
     background: var(--side);
   }
-  .logo,
   .side .spacer,
   .side-tool {
     display: none;
@@ -36,7 +35,8 @@
   }
   .nav-btn {
     border-radius: var(--radius-md);
-    padding: var(--space-sm) 0;
+    height: auto;
+    padding: var(--space-xs) 0;
     flex: 1 1 0;
     min-width: 0;
     font-size: var(--fs-xs);
@@ -51,15 +51,6 @@
   /* höchstens vier Bereiche + „Mehr“ – der Rest steht im „Mehr“-Menü */
   .nav-extra {
     display: none;
-  }
-  .nav-btn.active::after {
-    right: auto;
-    top: 0;
-    left: 50%;
-    translate: -50% 0;
-    border: 8px solid transparent;
-    border-top: 9px solid var(--brass);
-    border-bottom: 0;
   }
   .fab {
     position: fixed;

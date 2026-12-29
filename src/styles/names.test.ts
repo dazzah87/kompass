@@ -7,7 +7,7 @@ import { SHEETS, sheet } from './sheet.ts';
 const SHARED = ['components', 'forms', 'touch', 'utils', 'theme', 'motion', 'scroll', 'header'];
 /** Bewusst in zwei Bereichen (z. B. iPhone-Anpassungen in layout/phone*.css). Die Liste darf nur schrumpfen */
 const KNOWN = [
-  'adv-toggle badges chip-btn dayhead hdr hdr-title kid-face kid-head kid-more kid-stars logo mbar mchip mini-player mkw month',
+  'adv-toggle badges chip-btn dayhead hdr hdr-title kid-face kid-head kid-more kid-stars mbar mchip mini-player mkw month',
   'period settings tab tabs tg-body tiles',
 ].flatMap((s) => s.split(' '));
 

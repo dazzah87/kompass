@@ -78,11 +78,10 @@ describe.each(['light', 'dark'])('Abend-Schleier, Thema %s', (theme) => {
   });
 });
 
-it('Rot nur für Heute/Jetzt: die Nadel in der Leiste ist Messing', () => {
-  const layout = sheet('layout.css');
-  const needles = [...layout.matchAll(/\.nav-btn\.active::after[^}]*\}/g)].map((m) => m[0]);
-  expect(needles.length).toBeGreaterThan(0);
-  for (const n of needles) expect(n).toContain('var(--brass)');
+it('Rot nur für Heute/Jetzt: die Markierung in der Leiste ist neutral', () => {
+  const marks = [...sheet('layout.css').matchAll(/\.nav-btn\.active > svg[^}]*\}/g)].map((m) => m[0]);
+  expect(marks.length).toBeGreaterThan(0);
+  for (const m of marks) expect(m).toContain('var(--side-mark)');
 });
 
 // Uhrzeit im Termin (Woche, Monat): Schrift `--evtext` zu `--evmeta` deckend auf der Personenfarbe (mit `--evmix` aufs Papier gemischt)

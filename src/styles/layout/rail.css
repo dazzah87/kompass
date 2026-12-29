@@ -13,24 +13,17 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-lg) 0 var(--space-xl); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */
-  gap: var(--space-sm);
+  padding: var(--space-2xl) 0 var(--space-xl); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
+  gap: var(--space-xs);
   min-height: 0;
-}
-.logo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 56px;
-  margin: 0 0 var(--space-lg);
-  border-radius: var(--radius-md);
 }
 .nav-btn {
   display: grid;
   justify-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-md) 0 var(--space-sm);
+  align-content: center;
+  flex: none; /* ein Raster für alle Punkte, egal wie viele Bereiche an sind */
+  height: 56px;
+  gap: var(--space-hair);
   color: var(--side-text);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
@@ -39,19 +32,15 @@
 .nav-btn.active {
   color: var(--side-active);
 }
-/* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
-.nav-btn.active::after,
-.logo.active::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: 0;
-  height: 0;
-  border-top: 9px solid transparent;
-  border-bottom: 9px solid transparent;
-  border-right: 10px solid var(--brass);
+/* Aktiver Bereich: helle Pille hinter dem Symbol (Form wie alles Antippbare), am iPad und iPhone gleich */
+.nav-btn > svg {
+  box-sizing: content-box;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.nav-btn.active > svg {
+  background: var(--side-mark);
 }
 .side .spacer {
   flex: 1;
@@ -59,11 +48,14 @@
 .side-tool {
   width: 48px;
   height: 48px;
-  margin: 0 auto var(--space-md);
+  margin: 0 auto;
   display: grid;
   place-items: center;
   color: var(--side-text);
   border-radius: var(--radius-pill);
+}
+.side-tool + .fab {
+  margin-top: var(--space-sm);
 }
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */

@@ -70,10 +70,3 @@ export function tabAt(from: Tab, to: Tab, ms: number): Tab {
     open: from.open + (to.open - from.open) * a,
   };
 }
-
-/** Ausschlag der Kompassnadel (Grad): folgt der Fahrt der Lasche und pendelt danach aus */
-export function swing(angle: number, movedPx: number, ms: number): number {
-  if (ms <= 0) return angle;
-  const target = clamp((movedPx / ms) * 60, -70, 70);
-  return angle + (target - angle) * Math.min(1, ms / 90);
-}

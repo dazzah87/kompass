@@ -1,0 +1,224 @@
+/* Startseite als „Tafel“, zweiter Teil: Heute, Morgen und „Danach“ (rechte Spalte, src/components/start/BoardAgenda.tsx) */
+/* scrollt nie: boardPlan (src/lib/board.ts) begrenzt die Zeilen */
+.bd-agenda {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-sm) var(--space-xl) var(--space-md);
+}
+.bd-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+}
+.bd-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.bd-day + .bd-day {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--line-2);
+}
+/* Überschrift links, Ganztägiges und Reisen als Schilder rechts daneben */
+.bd-headrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.bd-dayhead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  text-align: left;
+}
+.bd-dayhead h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+}
+.bd-dayhead span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.bd-bars {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.bd-bar,
+.bd-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  font-weight: var(--fw-bold);
+}
+.bd-bar {
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  background: var(--ev-bg);
+  color: var(--ev-title);
+}
+.bd-bar > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-bar .st-faces {
+  flex: none;
+}
+.bd-plus {
+  flex: none;
+  color: var(--muted);
+}
+/* Ein Termin: links Beginn und Ende, daneben der ganze Titel (bis zwei Zeilen), rechts wer dabei ist */
+.bd-ev {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'z t i f';
+  align-items: center;
+  column-gap: var(--space-md);
+  min-height: 56px;
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-lg);
+  text-align: left;
+  color: var(--evtext);
+  background: var(--ev-bg);
+  border-radius: var(--radius-md);
+}
+.bd-ev time {
+  grid-area: z;
+  display: grid;
+  min-width: 68px; /* Titel aller Zeilen beginnen an derselben Stelle */
+  white-space: nowrap;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  font-variant-numeric: tabular-nums;
+}
+.bd-ev time small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  opacity: 0.85;
+}
+.bd-ev b {
+  grid-area: t;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--ev-title);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+/* für mehrere oder alle: helle Karte – der graue Ton ginge auf der getönten Fläche unter */
+.bd-ev.fam:not(.next) {
+  background: var(--app);
+}
+/* … im Dunkeln heller als die Fläche: „--app“ ist dort dunkler und wirkte eingesunken */
+:root[data-theme='dark'] .bd-ev.fam:not(.next) {
+  background: color-mix(in srgb, var(--text) 9%, var(--soft));
+}
+/* Der laufende oder nächste Termin: groß und voll in Farbe, aus 2 m lesbar; mit „läuft“ bzw. „in 40 Min“ */
+.bd-ev.next {
+  --evtext: var(--evrun);
+  --evtitle: 0%; /* Titel auch im Dunkeln in --evrun, nicht in der Personenfarbe */
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'z f' 't f';
+  align-content: center;
+  row-gap: var(--space-xs);
+  min-height: 112px;
+  padding: var(--space-sm) var(--space-xl);
+  background: color-mix(in srgb, var(--c) var(--evrunmix), var(--evbase));
+}
+/* für mehrere oder alle: neutrale Fläche, nachts gedämpft (wie im Kalender) */
+.bd-ev.next.fam {
+  background: color-mix(in srgb, var(--c) var(--evrunfam, var(--evrunmix)), var(--evbase));
+}
+.bd-ev.next time {
+  display: block;
+  font-size: var(--fs-lg);
+}
+.bd-ev.next b {
+  font-size: 26px; /* einzige Größe neben der Skala: lange Titel passen so ganz in zwei Zeilen (scale.test.ts) */
+  font-weight: var(--fw-heavy);
+}
+/* „in 40 Min“: Rot nur in der letzten Stunde, sonst Petrol */
+.bd-in {
+  grid-area: i;
+  padding: var(--space-hair) var(--space-md);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.bd-in.soon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.bd-ev.next .bd-in {
+  margin-left: var(--space-md);
+  font-size: var(--fs-md);
+}
+/* „+2 18:00 Yoga · 19:00 Babysitter“ und „Danach“: eine Zeile, öffnet Kalender bzw. Termin */
+.bd-more,
+.bd-later {
+  width: 100%;
+  min-height: 44px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-more b,
+.bd-later b {
+  color: var(--text);
+}
+.bd-later {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+.bd-later b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--fw-semibold);
+}
+/* wenig los: Termine höher statt leerer Fläche */
+.roomy .bd-ev:not(.next) {
+  min-height: 64px;
+}
+/* niedriges Fenster (iPad in Safari mit Leisten): etwas kleiner, sonst wird unten etwas abgeschnitten */
+@media (max-height: 723px) {
+  .bd-ev.next {
+    min-height: 76px;
+  }
+  .bd-ev.next time,
+  .bd-ev.next .bd-in {
+    font-size: var(--fs-md);
+  }
+  .bd-ev.next b {
+    font-size: var(--fs-xl);
+    -webkit-line-clamp: 1;
+  }
+}

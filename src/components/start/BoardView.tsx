@@ -8,6 +8,7 @@ import { BoardAgenda } from './BoardAgenda';
 import { BoardClock } from './BoardClock';
 import { ShortTiles } from './Tile';
 import '../../styles/start-board.css';
+import '../../styles/start-board-events.css';
 import '../../styles/start-board-days.css';
 
 /** children: die übrigen Bereiche (Kacheln der Startseite) – stehen als Zeilen unter der Startkarte; music: der kleine Player */

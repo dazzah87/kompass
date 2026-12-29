@@ -57,7 +57,11 @@ export function BoardClock({ now }: { now: Date }) {
             <b>{Math.round(w.current.temp)}°</b>
             <span>
               {cur.label}
-              <small>{settings.location.name}</small>
+              {w.daily[0] && (
+                <small>
+                  heute bis {Math.round(w.daily[0].max)}° · Regen {w.daily[0].rain} %
+                </small>
+              )}
             </span>
           </button>
           {pop.anchor && <WeatherPop d={w} anchor={pop.anchor} onClose={pop.close} />}

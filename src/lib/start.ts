@@ -154,9 +154,13 @@ export function schoolRows(plans: Timetable[], events: CalendarEvent[], now: Dat
   });
 }
 
-/** Kurzfassung „Schule“ für ein Kind: „bis 12:30“, nach der letzten Stunde „schon aus“, ohne Schule heute „frei“ */
-export const schoolShort = (row: SchoolRow | undefined, now: Date) =>
-  !row ? 'frei' : Date.parse(row.end) <= +now ? 'schon aus' : `bis ${fmt(new Date(row.end), 'HH:mm')}`;
+/** Kurzfassung „Schule“ für ein Kind: „bis 12:30“, nach der letzten Stunde der nächste Tag („morgen ab 08:00“ bzw. „morgen frei“),
+ *  ohne Schule heute „frei“ */
+export function schoolShort(row: SchoolRow | undefined, tomorrow: SchoolRow | undefined, now: Date): string {
+  if (!row) return 'frei';
+  if (Date.parse(row.end) > +now) return `bis ${fmt(new Date(row.end), 'HH:mm')}`;
+  return tomorrow ? `morgen ab ${fmt(new Date(tomorrow.start), 'HH:mm')}` : 'morgen frei';
+}
 
 /** „und 1 weiterer“ / „und 3 weitere“ (Termine) */
 export const moreText = (n: number) => `und ${n} ${n === 1 ? 'weiterer' : 'weitere'}`;

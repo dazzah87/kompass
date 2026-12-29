@@ -114,19 +114,19 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const [today, tomorrow] = [page.locator('.bd-day').nth(0), page.locator('.bd-day').nth(1)];
-  await expect(today.locator('.bd-dayhead')).toHaveText(/^Heute\d+ Termine vorbei$/); // Termin 7 bis 13 (setup.ts) und was frühere Tests anlegten
+  await expect(today.locator('.bd-dayhead')).toHaveText(/^Heute\d+ vorbei$/); // Termin 7 bis 13 (setup.ts) und was frühere Tests anlegten
   // „in 20 Min“ genau einmal, am nächsten Termin
   await expect(page.locator('.bd-in')).toHaveText('in 20 Min');
   await expect(today.locator('.bd-ev.next b')).toHaveText(/Termin 14/);
   await expect(today.locator('.bd-ev', { hasText: 'Termin 13' })).toHaveCount(0);
-  // aus 2 m lesbar: doppelt so groß wie die anderen Termine und kräftig in Farbe statt nur getönt
+  // aus 2 m lesbar: deutlich größer als die anderen Termine und kräftig in Farbe statt nur getönt
   const look = (sel: string) =>
     today
       .locator(sel)
       .first()
       .evaluate((e) => [parseFloat(getComputedStyle(e.querySelector('b')!).fontSize), getComputedStyle(e).backgroundColor] as const);
-  const [big, other] = [await look('.bd-ev.next'), await look('.bd-ev:not(.next):not(.bar)')];
-  expect(big[0]).toBeGreaterThanOrEqual(2 * other[0]);
+  const [big, other] = [await look('.bd-ev.next'), await look('.bd-ev:not(.next)')];
+  expect(big[0]).toBeGreaterThan(1.4 * other[0]);
   expect(big[1]).not.toBe(other[1]);
   // im Dunkeln: Titel in dunkler Schrift wie die Uhrzeit, nicht in der Personenfarbe auf derselben Farbe
   await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
@@ -137,14 +137,16 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
       return (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => Math.round(Number(n) * (c.startsWith('color') ? 255 : 1)));
     });
   expect(await ink('b')).toEqual(await ink('time'));
-  // Morgen: das mehrtägige „Ferienlager“ (setup.ts) als Zeile ohne Uhrzeit
+  // das mehrtägige „Ferienlager“ (setup.ts) als Schild neben „Heute“, nicht noch einmal bei Morgen
   await expect(tomorrow.locator('.bd-dayhead h2')).toHaveText('Morgen');
-  // nach Titel suchen: an Feiertagen steht dort eine weitere Zeile (am 24.12. „1. Weihnachtstag“)
-  await expect(tomorrow.locator('.bd-ev.bar', { hasText: 'Ferienlager' })).toHaveCount(1);
+  const bar = page.locator('.bd-bar', { hasText: 'Ferienlager' });
+  await expect(bar).toHaveCount(1);
+  expect((await bar.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // voller Tag: trotzdem scrollt die Mitte nicht
   expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
-  // „und … weitere“ ist groß genug zum Tippen und öffnet den Kalender
-  const more = today.getByRole('button', { name: /^und \d+ weiterer?$/ });
+  await page.setViewportSize({ width: 1024, height: 600 }); // niedrig: nicht alles passt
+  // „+4 15:00 …“ nennt das Versteckte, ist groß genug zum Tippen und öffnet den Kalender
+  const more = today.getByRole('button', { name: /^\+\d+ \d\d:\d\d \S/ });
   expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await more.click();
   await expect(page).toHaveURL(/#\/calendar$/);
@@ -152,6 +154,22 @@ test('iPad: nächster Termin hervorgehoben, Vergangenes nur als Zahl, Morgen dar
   // Termin antippen öffnet ihn
   await today.locator('.bd-ev.next').click();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('iPad abends: heute nichts mehr ⇒ der erste Termin von morgen steht groß da, langer Titel über zwei Zeilen', async ({ page }) => {
+  const d = now();
+  const at = (h: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, h, 5).toISOString();
+  const title = 'Schulausflug ins Naturkundemuseum mit allen Klassen';
+  await adminApi('/events', { title, start: at(5), end: at(6), allDay: false, memberIds: ['m-3'] });
+  await page.clock.setFixedTime(new Date(now().setHours(23, 50, 0, 0)));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  const big = page.locator('.bd-ev.next');
+  await expect(big).toHaveCount(1);
+  await expect(big).toContainText('05:05 – 06:05 morgen');
+  await expect(page.locator('.bd-in')).not.toHaveClass(/soon/); // Petrol, Rot erst in der letzten Stunde
+  const b = big.locator('b');
+  expect(Math.round((await b.boundingBox())!.height / (await b.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight))))).toBe(2);
 });
 
 test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abgeschnitten', async ({ page }) => {
@@ -174,7 +192,7 @@ test('iPad: höheres Fenster zeigt mehr Termine, in keiner Größe ist etwas abg
     const cut = await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight);
     expect(cut, `${width}×${height}`).toBeLessThanOrEqual(1);
   }
-  // wenige Zeilen, aber zweimal „und … weitere“ (niedriges Fenster): auch dann nichts abgeschnitten
+  // wenige Zeilen, aber zweimal „+2 …“ (niedriges Fenster): auch dann nichts abgeschnitten
   for (const height of [670, 640, 600]) {
     await page.setViewportSize({ width: 1024, height });
     await expect
@@ -196,7 +214,7 @@ test('iPhone: langer Titel steht über zwei Zeilen statt nach dem ersten Wort ab
 test('iPad: Zeile „Aufgaben“ der Tafel öffnet die Aufgaben', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
-  await expect(page.locator('.bd-areas .st-chores .st-line-val')).toHaveText(/offen|erledigt/);
+  await expect(page.locator('.bd-areas .st-chores .st-line-val')).toContainText('offen');
   await page.locator('.bd-areas .st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
 });
@@ -307,23 +325,25 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(when).toHaveText(/^(in \d+ Tagen|morgen)$/);
   const [w, line] = [await when.boundingBox(), await page.locator('.bd-areas .st-vacation .st-line-val').boundingBox()];
   expect(w!.x + w!.width).toBeLessThanOrEqual(line!.x + line!.width + 1);
-  // Schule (bis 09:35) ist um 12 Uhr vorbei
-  await expect(page.locator('.bd-areas .st-school .st-line-val')).toHaveText(/schon aus|frei/);
+  // Schule (bis 09:35) ist um 12 Uhr vorbei: dann zählt morgen
+  await expect(page.locator('.bd-areas .st-school .st-line-val')).toHaveText(/morgen (ab \d\d:\d\d|frei)/);
 });
 
 test('iPad: „Aufgaben“ zählt nur, was heute dran ist – eine Aufgabe für einen anderen Wochentag nicht', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');
   const line = page.locator('.bd-areas .st-chores .st-line-val');
-  await expect(line).toHaveText(/^\d+ offen$/);
-  const before = Number.parseInt((await line.textContent()) ?? '', 10);
+  // je Person Gesicht und Zahl
+  const count = line.locator('.st-who > span', { has: page.getByRole('img', { name: 'Nutzer 3' }) });
+  await expect(line).toContainText('offen');
+  const before = (await count.count()) ? Number.parseInt((await count.innerText()).replace(/\D/g, ''), 10) : 0;
   const add = (title: string, weekday: number) =>
     adminApi('/todos', { list: 'chores', title, memberId: 'm-3', repeat: 'weekly', remind: { weekday, time: '08:00' } });
   const today = ((noon().getDay() + 6) % 7) + 1;
   await add('Anderer Tag', (today % 7) + 1);
   await add('Heute', today);
   await page.reload();
-  await expect(line).toHaveText(`${before + 1} offen`);
+  await expect(count).toContainText(String(before + 1));
 });
 
 test('iPhone im Querformat: Kacheln zum Scrollen statt der Tafel, die dort nicht passt', async ({ page }) => {

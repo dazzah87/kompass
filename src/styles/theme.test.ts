@@ -291,9 +291,18 @@ describe('Fokusring in der Leiste', () => {
   it('Gegenprobe: --primary auf der Leiste im hellen Design ist unsichtbar', () => {
     expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
-  it('touch.css setzt Messing für Leiste und Startkarte (beide in --side)', () => {
+  it('touch.css setzt Messing für die Leiste, Weiß vor dem Himmel der Startkarte', () => {
     const touch = flat(sheet('touch.css'));
-    expect(touch).toContain('.side :focus-visible, .bd-clock :focus-visible { outline-color: var(--brass); }');
+    expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); } .bd-clock :focus-visible { outline-color: #fff; }');
+  });
+});
+
+describe('Himmel der Startkarte (start/clock.css)', () => {
+  const css = sheet('start/clock.css');
+  const colors = [...css.matchAll(/linear-gradient\(([^)]*)\)/g)].flatMap((m) => m[1]!.match(/#[0-9a-f]{6}/g) ?? []);
+  it('weiße Schrift ist auf jeder Farbe des Himmels lesbar (≥ 4,5:1)', () => {
+    expect(colors.length).toBe(9);
+    expect(colors.filter((c) => ratio('#ffffff', c) < 4.5)).toEqual([]);
   });
 });
 

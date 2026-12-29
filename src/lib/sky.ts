@@ -31,3 +31,18 @@ export function arcPoint(t: number): { x: number; y: number } {
   const a = Math.PI * (1 - t);
   return { x: 100 + 82 * Math.cos(a), y: 82 - 68 * Math.sin(a) };
 }
+
+/** Himmel als Hintergrund der Startkarte: klar, bedeckt (auch Regen, Schnee), Dämmerung, Nacht */
+export type SkyTone = 'clear' | 'grey' | 'dusk' | 'night';
+
+/** `sky` = Stand jetzt; null für einen anderen Tag (dann zählt nur das Wetter) oder ohne Auf- und Untergang */
+export function skyTone(code: number, sky: Sky | null): SkyTone {
+  if (sky && !sky.day) return 'night';
+  if (code >= 3) return 'grey';
+  return sky && (sky.t < DUSK || sky.t > 1 - DUSK) ? 'dusk' : 'clear';
+}
+/** Anteil des Tages am Anfang und Ende, der als Dämmerung gilt (bei 12 Stunden Tag gut 40 Minuten) */
+const DUSK = 0.06;
+
+/** Fällt Regen (Niesel, Regen, Schauer, Gewitter – kein Schnee)? WMO-Wettercodes wie in src/lib/weather.ts */
+export const isWet = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;

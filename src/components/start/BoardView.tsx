@@ -8,6 +8,7 @@ import { BoardAgenda } from './BoardAgenda';
 import { BoardClock } from './BoardClock';
 import { ShortTiles } from './Tile';
 import '../../styles/start-board.css';
+import '../../styles/start/clock.css';
 import '../../styles/start-board-events.css';
 import '../../styles/start-board-days.css';
 

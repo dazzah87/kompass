@@ -1,12 +1,17 @@
-// Startkarte links oben (Petrol): Gruß, große Uhr, Sonnenbogen, darunter das Wetter mit den nächsten Tagen.
+// Startkarte links oben: Uhrzeit und Wetter in einem Block, der Hintergrund ist der Himmel (Tag, Dämmerung, Nacht, Regen).
+// Oben Gruß, große Uhr und Sonnenbogen, darunter das Wetter, unten die nächsten Tage zum Antippen (BoardWeather.tsx).
+import { useEffect, useState } from 'react';
 import { CloudOff } from 'lucide-react';
 import { useApp } from '../../ctx';
-import { useNow, usePopoverAnchor, useWeather } from '../../hooks';
+import { useNow, useWeather } from '../../hooks';
 import { greeting } from '../../lib/board';
-import { fmt, parseKey } from '../../lib/date';
-import { describe } from '../../lib/weather';
+import { fmt } from '../../lib/date';
+import { isWet, skyAt, skyTone } from '../../lib/sky';
+import { BoardWeather } from './BoardWeather';
 import { SkyArc } from './SkyArc';
-import { WeatherPop } from '../header/WeatherPop';
+
+/** So lange bleibt ein angetippter anderer Tag stehen, dann zeigt die Wand wieder heute */
+const BACK_MS = 30_000;
 
 function Time({ secs }: { secs: boolean }) {
   const now = useNow(secs ? 1000 : 60_000);
@@ -23,63 +28,36 @@ export function BoardClock({ now }: { now: Date }) {
   const on = settings.features.weather;
   const wx = useWeather(on ? settings.location.lat : undefined, on ? settings.location.lon : undefined, settings.tempUnit);
   const w = wx.data;
-  const pop = usePopoverAnchor();
-  const cur = w && describe(w.current.code, w.current.isDay);
+  const [picked, setPicked] = useState(0);
+  useEffect(() => {
+    if (!picked) return;
+    const t = window.setTimeout(() => setPicked(0), BACK_MS);
+    return () => clearTimeout(t);
+  }, [picked]);
+  const other = picked ? w?.daily[picked] : undefined;
+  const code = other?.code ?? w?.current.code;
+  const sky = skyAt(now, w?.sunrise, w?.sunset);
+  const tone = code === undefined ? '' : ` sky-${skyTone(code, other ? null : sky)}`;
   return (
-    <section className="bd-card bd-clock" aria-label="Heute im Überblick">
+    <section className={`bd-card bd-clock${tone}`} aria-label="Heute im Überblick">
+      {code !== undefined && isWet(code) && <div className="sky-rain" aria-hidden />}
       <div className="bd-top">
         <div>
           <h2 className="bd-greet">{greeting(now.getHours())}</h2>
           <Time secs={settings.display.showSeconds} />
         </div>
-        <SkyArc now={now} sunrise={w?.sunrise} sunset={w?.sunset} />
+        {sky && <SkyArc sky={sky} />}
       </div>
       {on && !w && wx.isError && (
         <button type="button" className="bd-wx press" onClick={() => void wx.refetch()}>
-          <CloudOff size={24} strokeWidth={1.75} aria-hidden />
+          <CloudOff size={28} strokeWidth={1.75} aria-hidden />
           <span>
             Wetter nicht erreichbar
             <small>Antippen versucht es noch einmal</small>
           </span>
         </button>
       )}
-      {w && cur && (
-        <>
-          <button
-            type="button"
-            className="bd-wx press"
-            onPointerDown={pop.onPointerDown}
-            onClick={pop.toggle}
-            aria-expanded={!!pop.anchor}
-            aria-label={`Wetter: ${Math.round(w.current.temp)}°, ${cur.label}, ${settings.location.name}. Vorhersage zeigen`}
-          >
-            <cur.icon size={24} strokeWidth={1.75} aria-hidden />
-            <b>{Math.round(w.current.temp)}°</b>
-            <span>
-              {cur.label}
-              {w.daily[0] && (
-                <small>
-                  heute bis {Math.round(w.daily[0].max)}° · Regen {w.daily[0].rain} %
-                </small>
-              )}
-            </span>
-          </button>
-          {pop.anchor && <WeatherPop d={w} anchor={pop.anchor} onClose={pop.close} />}
-          <ul className="bd-days">
-            {w.daily.slice(1, 4).map((d) => {
-              const D = describe(d.code);
-              return (
-                <li key={d.date}>
-                  <span>{fmt(parseKey(d.date), 'EEEEEE')}</span>
-                  <D.icon size={20} aria-label={D.label} />
-                  <b>{Math.round(d.max)}°</b>
-                  <small>{Math.round(d.min)}°</small>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
+      {w && <BoardWeather w={w} picked={other ? picked : 0} onPick={setPicked} />}
     </section>
   );
 }

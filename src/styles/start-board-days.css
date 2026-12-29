@@ -40,11 +40,6 @@
     font-weight: var(--fw-heavy);
   }
 }
-.bd-wx {
-  width: 100%;
-  color: inherit;
-  text-align: left;
-}
 /* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */
 .bd-areas {
   padding: var(--space-xs) var(--space-xl); /* Trennlinien bündig mit Startkarte und Terminen */

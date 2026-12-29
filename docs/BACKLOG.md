@@ -71,7 +71,6 @@ Bewusst gestrichen (nicht wieder aufnehmen): Pinnwand, Termin in einem Satz, Sir
 - **Reisen**: Zeitzone der Familie sichtbar, wenn ein iPhone woanders ist.
 
 ### Technik (erst bei Bedarf)
-- **Mehr Bildvergleiche**: Tag-Ansicht, Dunkel, iPad hochkant; Screenshots immer mit `animations: 'disabled'`.
 
 ## Betrieb auf einem Server
 Kompass läuft auf dem Linux-Server (`docs/SETUP-Linux.md`). Hier nur, was für andere Haushalte oder einen Umzug wichtig ist.

@@ -30,6 +30,8 @@ export const useBackupStatus = (enabled = true) =>
   useQuery({ queryKey: ['backup'], queryFn: api.backupStatus, enabled, refetchInterval: 30 * MIN });
 export const useSyncStatus = () => useQuery({ queryKey: ['sync', 'status'], queryFn: api.syncStatus, staleTime: Infinity });
 export const useStars = () => useQuery({ queryKey: ['stars'], queryFn: api.stars, refetchInterval: 10 * MIN });
+/** Vorschläge „Sitzt schon?“ (nur Eltern) – unter ['stars'], lädt also mit den Sternen neu */
+export const useSettled = () => useQuery({ queryKey: ['stars', 'settled'], queryFn: api.settled });
 export const useTimetables = () => useQuery({ queryKey: ['timetables'], queryFn: api.timetables });
 /** Aufgaben – ohne die gerade geloeschten (noch rueckgaengig machbar). Gefiltert per `select`:
  *  so bleibt die Abfrage dieselbe und es wird nur neu gezeichnet, wenn sich das Ergebnis aendert. */

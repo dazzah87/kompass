@@ -81,6 +81,7 @@ const ROUTES: Record<string, Level> = {
   'DELETE /api/timetables/:memberId': 'manage',
   'GET /api/todos': 'any',
   'GET /api/todos/stars': 'any', // Sterne fuer „Mein Tag“ – auch am Wand-Display
+  'GET /api/todos/settled': 'manage', // Vorschlag „Sitzt schon?“ nur Eltern
   'POST /api/todos/stars/:memberId/seen': 'any', // Feier am Wand-Display gesehen
   'POST /api/todos/stars/:memberId/reset': 'manage', // Sterne auf 0 nur Eltern
   'POST /api/todos': 'wall',

@@ -5,6 +5,7 @@ import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { TODO_REPEATS, peopleFields } from '../../shared/todos.ts';
 import { MAX_TODOS, type Todo, type TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
+import { today } from '../config.ts';
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { logDone } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
@@ -38,6 +39,8 @@ const TodoIn = {
   routine: f.ref(),
   /** Ohne Stern weiterführen (nur Aufgaben/chores, nur Eltern) */
   noStar: f.boolean(),
+  /** Vorschlag „Sitzt schon?“ abgelehnt: weiter mit Stern, die acht Wochen beginnen neu; false = Rückgängig (nur Eltern) */
+  practise: f.boolean(),
   /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
   by: f.ref(),
 };
@@ -106,8 +109,13 @@ export const todoRoutes = new Hono<Env>()
     if ('routine' in b) t.routine = routineRef(b.routine, t.list);
     if (b.noStar !== undefined) {
       if (b.noStar && t.list === 'chores') t.noStar = true;
-      else delete t.noStar;
+      else if (t.noStar) {
+        delete t.noStar;
+        t.starSince = today(); // klappte ohne Stern nicht: neu üben
+      }
     }
+    if (b.practise && t.list === 'chores') t.starSince = today();
+    else if (b.practise === false) delete t.starSince; // Rückgängig: der Vorschlag steht wieder da
     // Erinnerung: nur Eltern (Wand-Display wird ignoriert); muss zur (evtl. neuen) Wiederholung passen, sonst entfaellt sie
     const remind = c.get('user').role === 'display' ? undefined : b.remind;
     if (remind !== undefined || b.repeat) t.remind = normalizeRemind(remind !== undefined ? remind : t.remind, t.repeat);

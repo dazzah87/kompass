@@ -37,6 +37,16 @@ describe('useTodoMutations', () => {
     await waitFor(() => expect(todos()[0]!.done).toBe(false));
   });
 
+  it('mehrere auf einmal abgehakt und alle scheitern: keine bleibt fälschlich erledigt', async () => {
+    const { wrapper, todos } = setup();
+    vi.spyOn(api, 'updateTodo').mockRejectedValue(new Error('weg'));
+    const { result } = renderHook(() => useTodoMutations(), { wrapper });
+    await act(async () => {
+      await Promise.allSettled(['a', 'b'].map((id) => result.current.toggle.mutateAsync({ id, done: true })));
+    });
+    expect(todos().map((t) => t.done)).toEqual([false, false]);
+  });
+
   it('Löschen nimmt die Aufgabe sofort heraus; „für mich abgehakt“ schickt das Kind mit', async () => {
     const { wrapper, todos } = setup();
     vi.spyOn(api, 'deleteTodo').mockResolvedValue({ ok: true } as never);

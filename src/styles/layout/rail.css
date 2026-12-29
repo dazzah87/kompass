@@ -23,7 +23,7 @@
   align-content: center;
   flex: none; /* ein Raster für alle Punkte, egal wie viele Bereiche an sind */
   height: 56px;
-  gap: var(--space-hair);
+  gap: var(--space-xs);
   color: var(--side-text);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
@@ -32,15 +32,18 @@
 .nav-btn.active {
   color: var(--side-active);
 }
-/* Aktiver Bereich: helle Pille hinter dem Symbol (Form wie alles Antippbare), am iPad und iPhone gleich */
-.nav-btn > svg {
-  box-sizing: content-box;
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-pill);
-  transition: background-color var(--dur-fast) var(--ease);
-}
-.nav-btn.active > svg {
-  background: var(--side-mark);
+/* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 10px solid var(--brass);
 }
 .side .spacer {
   flex: 1;

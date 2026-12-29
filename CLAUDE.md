@@ -37,6 +37,7 @@ Betrieb beim Nutzer: **Linux-Server** (Debian 12, Seedbox) unter `/opt/kompass`,
 | Dienstreisen, Fahrdienst | `shared/{business,tripTitle,tripNotice,away}.ts` (Reise am Titel erkennen, Hinweis am Vorabend), `shared/rides.ts`, `server/routes/rides.ts` |
 | Bereiche an/aus | `shared/{features,featureUse,setupProfiles,navOrder}.ts`, `server/featureUse.ts` (Ungenutztes ausblenden) |
 | Rückgängig, Doppel-Tipp | `src/lib/undo.ts` + `src/useUndo.ts`; `src/lib/taps.ts` + `src/hooks/taps.ts` (nicht über `isPending`) |
+| Doppelanlage nach verlorener Antwort (`writeId`) | `src/lib/writeId.ts`, `server/writeId.ts` |
 | Ortszeit | `shared/zone.ts`; Server rechnet überall in `TZ` (`server/config.ts`) |
 | Offline, Updates, Absturz | `src/lib/{snapshot,offline,eventCache,swUpdate,crash,dayChange}.ts`, `server/{clientErrors,cacheHeaders}.ts` |
 | Ruhemodus, Familienfotos, Hinweise, Wand-iPad | `shared/album.ts`, `server/routes/album.ts`, `src/lib/{quiet,kiosk,clock}.ts`, `shared/{problems,sleep,health}.ts` (Regeln der Hinweise), fertige Liste `server/problems.ts` (`GET /problems`, `useProblems` in `src/hooks/queries.ts`), Grund der Störung `server/errorKind.ts`, `server/macSleep.ts` |

@@ -1,5 +1,6 @@
 // API-Ergänzung: Belohnungen, Wichtige Nummern, Eltern-PIN (gleicher Vertrag wie src/api.ts, Anschluss src/apiClient.ts – Typen kommen aus dem Server).
 import { client, ok } from './apiClient';
+import { repeatable } from './lib/writeId';
 
 type Json<T> = T extends (args: { json: infer J }) => unknown ? J : never;
 export type RewardInput = Json<typeof client.rewards.$post>;
@@ -10,7 +11,9 @@ export const familyApi = {
   addReward: (r: RewardInput) => ok(client.rewards.$post({ json: r })),
   updateReward: (id: string, r: RewardInput) => ok(client.rewards[':id'].$patch({ param: { id }, json: r })),
   deleteReward: (id: string) => ok(client.rewards[':id'].$delete({ param: { id } })),
-  redeem: (id: string, memberId: string) => ok(client.rewards[':id'].redeem.$post({ param: { id }, json: { memberId } })),
+  redeem: repeatable((writeId, id: string, memberId: string) =>
+    ok(client.rewards[':id'].redeem.$post({ param: { id }, json: { memberId, writeId } })),
+  ),
   undoRedeem: (id: string) => ok(client.redemptions[':id'].$delete({ param: { id } })),
   fulfill: (id: string, done: boolean) => ok(client.redemptions[':id'].$patch({ param: { id }, json: { done } })),
   pin: () => ok(client.pin.$get()),

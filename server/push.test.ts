@@ -92,7 +92,7 @@ describe('Erinnerungen', () => {
       createdAt: '',
       lastOkAt: null,
     };
-    await expect(sendTo(sub, { title: 't', body: 'b', tag: 't' } as never)).resolves.toBe('failed');
+    await expect(sendTo(sub, { title: 't', body: 'b', tag: 't' } as never)).resolves.toBe('rejected');
   });
 
   it('erinnert 15 Min. vorher – nur eigene/Familien-Termine – und die Nachricht laesst sich entschluesseln', async () => {
@@ -281,8 +281,8 @@ describe('Erinnerungen', () => {
     });
     try {
       expect(await checkReminders(at)).toBe(1);
-      expect(tries).toHaveLength(3);
-      expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull();
+      await vi.waitFor(() => expect(tries).toHaveLength(3)); // laufen neben der Runde
+      await vi.waitFor(() => expect(getDb().pushSubs[0]!.lastOkAt).not.toBeNull());
     } finally {
       setSender(async (url, init) => {
         sent.push({ url, headers: init.headers as Record<string, string>, body: Buffer.from(init.body as Uint8Array) });

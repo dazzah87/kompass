@@ -11,6 +11,7 @@ import { logDone } from '../stars.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { maintainTodos } from '../todoMaintenance.ts';
 import { markUsed } from '../featureUse.ts';
+import { idFor } from '../writeId.ts';
 import { f, json } from '../validate.ts';
 import { bad, manage, memberRef, notFound, ok, str, wallCreate, wallPin } from './util.ts';
 
@@ -43,6 +44,8 @@ const TodoIn = {
   practise: f.boolean(),
   /** Nur beim Abhaken einer Aufgabe für alle in „Mein Tag“: welches Kind den Stern bekommt */
   by: f.ref(),
+  /** Schlüssel gegen Doppelanlage (nur Anlegen) */
+  writeId: f.string(),
 };
 
 /** Aufgaben (chores), To-Dos und Einkaufsliste */
@@ -57,6 +60,10 @@ export const todoRoutes = new Hono<Env>()
     const title = str(b.title, 120);
     if (!title) return bad(c, 'Titel erforderlich');
     const list: TodoList = b.list ?? 'todo';
+    const key = idFor(b.writeId, c.get('user').id);
+    const sent = getDb().todos.find((x) => x.id === key);
+    if (sent && !sent.done) return c.json(sent, 200); // schon angekommen, nur die Antwort ging verloren
+    const id = sent ? uid() : key; // inzwischen abgehakt und noch einmal eingetragen: ein neuer Wunsch
     // Einkaufsliste: steht es schon offen drauf (z. B. beide tragen „Milch“ ein)? Dann nicht doppelt anlegen.
     const same =
       list === 'shopping' &&
@@ -66,7 +73,7 @@ export const todoRoutes = new Hono<Env>()
     if (getDb().todos.length >= MAX_TODOS) return bad(c, `Höchstens ${MAX_TODOS} Aufgaben und Einträge`);
     const repeat = b.repeat ?? 'none';
     const t: Todo = {
-      id: uid(),
+      id,
       title,
       list,
       ...people(b, list),

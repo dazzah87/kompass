@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import type { EventInput, RemoteRef, WriteTarget } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { parseEvent } from '../events.ts';
+import { parseWriteId } from '../writeId.ts';
 import { createRemote, removeRemote, updateRemote } from '../sync/write.ts';
 import { accountPeople } from '../sync/toEvent.ts';
 import { withPeople } from '../../shared/eventPeople.ts';
@@ -41,7 +42,6 @@ const asRef = (v: unknown): RemoteRef | null => {
 /** Termin in einem Online-Kalender: Ziel (Konto + Kalender) bzw. Verweis auf den vorhandenen Termin */
 /** `writeId`: Schlüssel des Formulars gegen Doppelanlage (erneutes Speichern nach Zeitüberschreitung) */
 type NewRemote = EventInput & WriteTarget & { writeId?: string };
-const WRITE_ID = /^[a-z0-9-]{16,64}$/i;
 type ChangeRemote = EventInput & { ref: RemoteRef };
 
 export const syncEventRoutes = new Hono<Env>()
@@ -50,9 +50,8 @@ export const syncEventRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     const r = parseEvent(b);
     if (!r.ok) return bad(c, r.error);
-    const writeId = typeof b.writeId === 'string' && WRITE_ID.test(b.writeId) ? b.writeId : undefined;
     try {
-      await createRemote({ accountId: String(b.accountId), calendarId: String(b.calendarId) }, r.v, writeId);
+      await createRemote({ accountId: String(b.accountId), calendarId: String(b.calendarId) }, r.v, parseWriteId(b.writeId));
     } catch (e) {
       return fail(c, e);
     }

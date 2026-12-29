@@ -1,10 +1,10 @@
 // API-Tests je Bereich (Familie, Kalender, Termine, Aufgaben, Suche) ueber die echte App.
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_TODOS } from '../shared/types.ts';
 import { photoDir } from './routes/photos.ts';
-import { getDb } from './store';
+import { DATA_DIR, getDb } from './store';
 import { maintainTodos } from './todoMaintenance.ts';
 import { testApp } from './test-utils';
 
@@ -255,6 +255,25 @@ describe('Profilfotos', () => {
     expect((await t.app.request('/api/members/m-1/photo', { headers: { cookie: admin } })).headers.get('content-type')).toBe('image/png');
     await send('DELETE', '/members/m-1/photo');
     expect((await get('/members/m-1/photo')).status).toBe(404);
+  });
+
+  it('neues Foto lässt sich nicht schreiben ⇒ das alte bleibt', async () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    await put(jpg);
+    // Speicherfehler nachstellen: am Ziel liegt ein Ordner
+    const blocked = join(DATA_DIR, 'photos', 'm-1.png');
+    mkdirSync(blocked);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await put(png, 'image/png')).status).toBe(500);
+    err.mockRestore();
+    rmdirSync(blocked);
+    const img = await t.app.request('/api/members/m-1/photo', { headers: { cookie: admin } });
+    expect(new Uint8Array(await img.arrayBuffer())).toEqual(jpg);
+    expect(readdirSync(join(DATA_DIR, 'photos')).filter((f) => f.includes('m-1'))).toEqual(['m-1.jpg']); // keine Reste
+    // Gegenprobe: klappt es, bleibt nur das neue
+    expect((await put(png, 'image/png')).status).toBe(200);
+    expect(readdirSync(join(DATA_DIR, 'photos')).filter((f) => f.includes('m-1'))).toEqual(['m-1.png']);
+    await send('DELETE', '/members/m-1/photo');
   });
 
   it('lehnt Nicht-Bilder und zu große Dateien ab, Display darf nicht hochladen', async () => {

@@ -17,12 +17,13 @@ export function errorKind(e: unknown): ErrorKind {
 }
 
 /** Text für den Nutzer: bekannte Fehler eines Anbieters (`known`) mit ihrem Text, Netzfehler als „nicht erreichbar“; alles
- *  andere ist ein Programmfehler in Kompass ⇒ ins Protokoll und als solcher benannt (sonst sucht man ihn beim Anbieter) */
-export function userText(e: unknown, known: abstract new (...args: never[]) => Error, area: string): string {
+ *  andere ist ein Programmfehler in Kompass ⇒ ins Protokoll und als solcher benannt (sonst sucht man ihn beim Anbieter).
+ *  `log`: wer jede Minute prüft, protokolliert selbst nur beim Wechsel */
+export function userText(e: unknown, known: abstract new (...args: never[]) => Error, area: string, log = console.warn): string {
   if (e instanceof known) return e.message;
   // Netz weg, Anbieter antwortet nicht rechtzeitig: kein Fehler in Kompass (roher fetch-Fehler, nicht als `known` verpackt)
   if (isNetworkError(e)) return `${area} gerade nicht erreichbar`;
-  console.warn(`[${area.toLowerCase()}]`, messageOf(e));
+  log(`[${area.toLowerCase()}]`, messageOf(e));
   return bugText(area);
 }
 export const bugText = (area: string) => `Fehler in Kompass bei ${area} – steht im Server-Protokoll`;

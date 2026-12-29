@@ -71,9 +71,10 @@ describe('Termin-Schreiber', () => {
 
   it('neu: in Kompass oder im gewählten Online-Kalender (mit Schlüssel gegen Doppelte)', async () => {
     const { w, calls } = fake();
-    await w.save(null, v);
+    await w.save(null, v, { writeId: 'y' });
     await w.save(null, v, { target: { accountId: 'a', calendarId: 'c' }, writeId: 'x' });
     expect(calls.map((c) => c[0])).toEqual(['addEvent', 'addRemoteEvent']);
+    expect(calls[0]![2]).toBe('y');
     expect(calls[1]![3]).toBe('x');
   });
 

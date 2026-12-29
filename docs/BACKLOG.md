@@ -2,12 +2,12 @@
 
 Ist-Stand, was als Nächstes kommen kann, und bewusst verschobene Ideen – jeweils mit dem Grund, warum sie warten. Neues passend einsortieren, Erledigtes löschen (es steht im CHANGELOG).
 
-Stand: **24.12.2026** – Version 0.6.0 (18.12.), seitdem alles unter „Unveröffentlicht“ im CHANGELOG (bis zur Beta keine neuen Versionen).
+Stand: **29.12.2026** – Version 0.6.0 (18.12.), seitdem alles unter „Unveröffentlicht“ im CHANGELOG (bis zur Beta keine neuen Versionen).
 
 ## Phase bis Beta (Entscheidung 14.12.2026)
 Kompass bleibt Experimentierfeld, bis der Nutzer es „Beta“ nennt: Funktionen werden ein- und wieder ausgebaut, das Design ändert sich. Danach beginnt **V0.1 in einem neuen GitHub-Repository**, von Anfang an richtig, sicher und neu aufgebaut. Bis dahin keine Arbeit in Release-Tags, Versionen und Datenstand-Pflege über das Nötige hinaus. Was wir hier lernen (Produktregeln, Tests, Betrieb), ist die Vorlage für den Neubau.
 
-## Ist-Stand (Projekt-Review 12.12.2026, Funktionen ergänzt 24.12.2026)
+## Ist-Stand (Projekt-Review 12.12.2026, Funktionen ergänzt 29.12.2026)
 
 **Was Kompass heute kann:** Familienkalender mit Tag, Woche, 2 Wochen und Monat, „Wer fährt, wer holt ab?“ und Vorschlägen aus bisherigen Terminen, Zwei-Wege-Abgleich mit Google, Outlook und iCloud/CalDAV, Kalender-Links, Feiertage und Schulferien. Stundenplan mit A/B-Wochen und Schulfrei-Tagen. Aufgaben mit Routinen, „Mein Tag“ für Kinder (Sterne, Stufen, Belohnungen, Wochenziel, Countdown, Vorlesen mit eigener Stimme), Listen und Einkauf. „Vorfreude“ mit Urlaubsplanung, Ferienbetreuung, Kita-Schließzeiten, Dienstreisen und Urlaubstagen je Person. „Lokales“ mit wichtigen Nummern und Sprechzeiten. Startseite mit allen Bereichen. Erinnerungen als Push (Termine, Aufgaben, Wochenvorschau, Dienstreise am Vorabend). Wand-iPad mit Eltern-PIN, Abend- und Ruhemodus, Familienfotos. Zusätze: „Musik“ (Radio und Plex, per AirPlay auf Boxen) mit „Kurz gemeldet“, Einkaufsliste mit Cookidoo.
 

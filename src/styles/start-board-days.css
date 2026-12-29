@@ -75,7 +75,7 @@
   min-width: 0;
   max-width: none;
   color: var(--muted);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md); /* eine Stufe unter dem Namen des Bereichs (Wunsch des Nutzers, 29.12.2026) */
   font-weight: var(--fw-medium);
   text-align: right;
 }

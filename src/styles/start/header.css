@@ -34,7 +34,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: none;
   color: inherit;
   font: inherit;

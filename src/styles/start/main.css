@@ -38,7 +38,7 @@
   min-width: 0;
   margin-bottom: var(--space-lg);
   background: var(--soft); /* getönte Fläche statt Rahmen */
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 .st-head {
   display: flex;
@@ -151,7 +151,7 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--on-primary);
   font-size: var(--fs-sm);
@@ -182,7 +182,7 @@
   text-align: left;
   color: var(--evtext);
   background: var(--ev-bg);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 .st-ev b {
   grid-area: t;

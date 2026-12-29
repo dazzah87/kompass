@@ -12,7 +12,7 @@
 .bd-card {
   min-width: 0;
   background: var(--soft); /* getönte Fläche statt Rahmen, helle Karten liegen darauf */
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 .bd-side {
   display: flex;

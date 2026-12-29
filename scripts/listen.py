@@ -9,6 +9,7 @@ import os
 import queue
 import sys
 import threading
+import zlib
 from datetime import datetime, timezone
 
 import av
@@ -75,9 +76,25 @@ def hints() -> None:
 LOOP = 2.4  # ab diesem Wert wiederholt sich der Text nur noch („Kodem, Kodem, …“; Grenze wie in faster-whisper)
 
 
+def speech(segments) -> str:
+    """Text ohne die Abschnitte, die sich nur wiederholen. s.compression_ratio gilt für das ganze Stück (alle Abschnitte
+    haben denselben Wert), darum zählt der eigene Text: sonst fiele ein echter Satz vor einer Wiederholung mit weg."""
+    kept: list[str] = []
+    for s in segments:
+        text = s.text.strip()
+        raw = text.encode()
+        if len(raw) / len(zlib.compress(raw)) > LOOP:
+            continue
+        if s.compression_ratio > LOOP and text in kept:  # Wiederholung, auf viele kurze Abschnitte verteilt
+            continue
+        kept.append(text)
+    return " ".join(kept).strip()
+
+
 def recognize(model, audio, hint: str) -> str:
     """Ein Stück erkennen. Unklare Stellen (Lärm, zwei Stimmen) versucht faster-whisper sonst bis zu sechsmal: auf der
-    Seedbox bis zu 38 s je Stück, dann fallen die nächsten weg. Darum nur ein zweiter Versuch und eine Höchstlänge."""
+    Seedbox bis zu 38 s je Stück, dann fallen die nächsten weg. Darum nur ein zweiter Versuch und eine Höchstlänge
+    (nach einem abgeschnittenen Text setzt faster-whisper für den Rest noch einmal an)."""
     segments, _ = model.transcribe(
         audio,
         language="de",
@@ -89,7 +106,7 @@ def recognize(model, audio, hint: str) -> str:
         condition_on_previous_text=False,
         hotwords=hint or None,
     )
-    return " ".join(s.text.strip() for s in segments if s.compression_ratio <= LOOP).strip()
+    return speech(segments)
 
 
 def main() -> int:

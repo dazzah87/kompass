@@ -463,6 +463,36 @@ test('Tafel: Wetter und Termine fallen aus ⇒ Hinweis mit Knopf statt stiller L
   await expect(page.locator('.bd-day').first()).toBeVisible();
 });
 
+test('iPad, wenig los: Ganztägiges steht ganz lesbar in eigenen Zeilen; „später Regen“, solange es noch trocken ist', async ({ page }) => {
+  await adminApi('/settings', { features: { weather: true } }, 'PUT');
+  await page.route('https://api.open-meteo.com/**', (r) =>
+    r.fulfill({ json: { ...WEATHER, daily: { ...WEATHER.daily, precipitation_probability_max: [98, 50, 80, 10] } } }),
+  );
+  const day = (n: number) => {
+    const d = new Date(now().setDate(now().getDate() + n));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const long = 'Weihnachtsferien mit Oma und Opa';
+  // ein ruhiger Tag in fünf Wochen: nur Ganztägiges
+  for (const title of [long, 'Urlaub von Nutzer 1', 'Straßensperrung vor dem Haus'])
+    await adminApi('/events', { title, start: day(35), end: day(36), allDay: true, memberIds: [] });
+  const quiet = new Date(now().setDate(now().getDate() + 35));
+  await page.clock.setFixedTime(new Date(quiet.setHours(12, 0, 0, 0)));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  const bars = page.locator('.bd-day').first().locator('.bd-bar');
+  await expect(bars).toHaveCount(3);
+  await expect(page.locator('.bd-day').first().locator('.bd-plus')).toHaveCount(0);
+  const cut = await bars.locator('> span:last-child').evaluateAll((els) => els.some((e) => e.scrollWidth > e.clientWidth));
+  expect(cut).toBe(false);
+  expect(await page.locator('.bd-agenda').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(page.locator('.bd-wx')).toContainText('später Regen 98 %');
+  await page.locator('.bd-days button').nth(1).click();
+  await expect(page.locator('.bd-wx')).toContainText(/Regen 80 %/);
+  await expect(page.locator('.bd-wx')).not.toContainText('später');
+  await adminApi('/settings', { features: { weather: false } }, 'PUT');
+});
+
 test('„Schule“ am Wand-iPad: zwei und drei Kinder passen ganz in die Zeile, auch mit verschiedenen Zeiten', async ({ page }) => {
   const plan = (id: string, start: string) =>
     adminApi(

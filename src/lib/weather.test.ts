@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchWeather, searchPlaces, describe as wx } from './weather';
+import { fetchWeather, isWet, restRain, searchPlaces, describe as wx } from './weather';
 
 describe('Wettercodes (WMO)', () => {
   it.each([
@@ -48,6 +48,19 @@ describe('Wetter abrufen (simuliert)', () => {
     const u = f.mock.calls[0]![0];
     expect(u.host).toBe('api.open-meteo.com');
     expect(u.searchParams.get('temperature_unit')).toBeNull();
+  });
+
+  it('Regen heute: nur die Stunden, die noch kommen; ohne Stundenwerte der ganze Tag', async () => {
+    const time = ['2026-12-04T06:00', '2026-12-04T14:00', '2026-12-04T15:00', '2026-12-04T23:00', '2026-12-05T01:00'];
+    const hourly = { time, precipitation_probability: [98, 20, 35, null, 90] };
+    expect(restRain(hourly, '2026-12-04T14:45')).toBe(35);
+    expect(restRain(hourly, '2026-12-04T23:15')).toBeNull();
+    expect(restRain(undefined, '2026-12-04T14:45')).toBeNull();
+    const f = reply({ ...API, current: { ...API.current, time: '2026-12-04T14:45' }, hourly });
+    vi.stubGlobal('fetch', f);
+    expect((await fetchWeather(1, 2)).daily.map((d) => d.rain)).toEqual([35, 0]);
+    expect(f.mock.calls[0]![0].searchParams.get('hourly')).toBe('precipitation_probability');
+    expect([isWet(3), isWet(45), isWet(61), isWet(95)]).toEqual([false, false, true, true]);
   });
 
   it('Fahrenheit wird angefragt; Dienst nicht erreichbar ⇒ verständlicher Fehler', async () => {

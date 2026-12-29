@@ -22,7 +22,8 @@ export function TokenSettings() {
   return (
     <Card
       title="API-Schlüssel"
-      hint="Für die iOS-App und Kurzbefehle; gilt für dein Login. Entfernen unter Konto → Angemeldete Geräte (🔑)."
+      hint="Für die iOS-App und Kurzbefehle, gilt für dein Login."
+      info="Entfernen kannst du einen Schlüssel unter „Konto“ bei den angemeldeten Geräten."
     >
       <form
         className="addbar u-mt-0"

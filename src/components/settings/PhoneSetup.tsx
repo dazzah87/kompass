@@ -19,7 +19,7 @@ const STEPS = [
     Kompass vom <b>Home-Bildschirm</b> öffnen und anmelden.
   </>,
   <>
-    Unter Einstellungen → Konto → <b>Erinnerungen</b> auf „Einschalten“ tippen und erlauben.
+    Unter Einstellungen → Konto die <b>Erinnerungen</b> einschalten und erlauben.
   </>,
 ];
 
@@ -31,7 +31,7 @@ export function PhoneSetup() {
   if (env.ios && env.standalone) return null;
   const onPhone = env.ios || /Android/.test(navigator.userAgent);
   return (
-    <Card title="Kompass aufs Handy" hint="Einmal pro Handy, dauert eine Minute.">
+    <Card title="Kompass aufs Handy" hint="Einmal je Handy, dauert eine Minute.">
       <div className="phone-setup">
         {!onPhone && (
           <svg className="qr" viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`} role="img" aria-label={`QR-Code für ${url}`} data-testid="qr">
@@ -50,8 +50,7 @@ export function PhoneSetup() {
       </div>
       {!env.secure && (
         <div className="note warn">
-          Diese Adresse beginnt nicht mit https:// – Installation und Erinnerungen klappen nur über die https-Adresse (Tailscale). Den Code
-          bitte von dort aus zeigen.
+          Das klappt nur über die https-Adresse (Tailscale). Bitte Kompass dort öffnen und den Code von da aus zeigen.
         </div>
       )}
     </Card>

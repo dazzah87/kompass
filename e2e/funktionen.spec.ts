@@ -17,6 +17,11 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   const cal = card.locator('.set-row', { hasText: 'Kalender' }).first();
   await expect(cal.getByRole('button')).toHaveCount(0);
   await expect(cal.getByRole('switch', { name: 'Kalender' })).toBeVisible();
+  // Pfeile gibt es erst nach „Sortieren“, dafür sind die Schalter so lange weg
+  await expect(card.getByRole('button', { name: 'Schule nach oben' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Sortieren' }).click();
+  await expect(card.getByRole('switch')).toHaveCount(0);
+  await expect(cal.getByRole('button')).toHaveCount(0);
   // erster Bereich kann nicht über den Kalender, letzter nicht weiter nach unten
   await expect(card.getByRole('button', { name: 'Schule nach oben' })).toBeDisabled();
   await expect(card.getByRole('button', { name: 'Musik nach unten' })).toBeDisabled();
@@ -29,14 +34,16 @@ test('Pfeile sortieren die Leiste (iPad und iPhone), Kalender fest oben, bleibt 
   await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Aufgaben', 'Listen']);
   await card.getByRole('button', { name: 'Aufgaben nach unten' }).click();
   await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
-  // Einkaufsliste hängt weiter an „Listen“
-  await expect(card.locator('.feature-row', { hasText: 'Listen' }).getByRole('switch', { name: 'Einkaufsliste' })).toBeVisible();
   await page.screenshot({ path: 'test-results/funktionen-sortieren-ipad.png' });
+  // Einkaufsliste hängt weiter an „Listen“
+  await card.getByRole('button', { name: 'Fertig' }).click();
+  await expect(card.locator('.feature-row', { hasText: 'Listen' }).getByRole('switch', { name: 'Einkaufsliste' })).toBeVisible();
   await page.reload();
   await expect(nav).toHaveText(['Kalender', 'Musik', 'Schule', 'Listen', 'Aufgaben']);
   // iPhone: dieselbe Reihenfolge, vier unten, der Rest unter „Mehr“
   await page.setViewportSize(IPHONE);
   await expect(nav).toHaveText(['Start', 'Kalender', 'Musik', 'Schule', 'Mehr']);
+  await card.getByRole('button', { name: 'Sortieren' }).click();
   await expect(card.getByRole('button', { name: 'Musik nach unten' })).toBeVisible();
   await page.screenshot({ path: 'test-results/funktionen-sortieren-iphone.png' });
   await adminApi(

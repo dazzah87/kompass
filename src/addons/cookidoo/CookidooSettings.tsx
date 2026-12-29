@@ -63,7 +63,7 @@ export function CookidooSettings() {
   if (!canManage) return null;
   const s = st.data;
   const hint = !s
-    ? 'Einkaufsliste mit Cookidoo (Thermomix) abgleichen'
+    ? 'Wird geladen …'
     : !s.connected
       ? 'Nicht verbunden'
       : (s.error ?? (s.lastSync ? `Abgeglichen um ${time(s.lastSync)} Uhr` : 'Wird abgeglichen …'));
@@ -71,7 +71,8 @@ export function CookidooSettings() {
     <Card
       id="cookidoo-settings"
       title="Cookidoo"
-      hint="Die Einkaufsliste gleicht sich in beide Richtungen mit der Cookidoo-Einkaufsliste ab, auch die Zutaten aus Rezepten. Inoffiziell: Vorwerk bietet dafür keine Schnittstelle, eine Änderung bei Cookidoo kann den Abgleich unterbrechen."
+      hint="Hält eure Einkaufsliste und die von Cookidoo (Thermomix) gleich."
+      info="Der Abgleich geht in beide Richtungen, auch für Zutaten aus Rezepten. Vorwerk bietet dafür nichts Offizielles an: Ändert sich etwas bei Cookidoo, kann er ausfallen."
     >
       <SetRow title={s?.email ?? 'Cookidoo-Konto'} hint={hint}>
         {!s ? null : !s.connected || s.reconnect ? (

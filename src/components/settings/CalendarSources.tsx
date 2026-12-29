@@ -1,9 +1,10 @@
 // Reiter „Kalender“, oben: Online-Kalender verbinden – je Person und fuer die ganze Familie (frueher unter „Familie“).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useCalendars } from '../../hooks';
-import { Face, cssVars } from '../ui';
+import { cssVars } from '../ui';
 import { CalendarAccounts } from './CalendarAccounts';
 import { CalendarRow } from './CalendarRow';
 import { Card } from './common';
@@ -13,40 +14,35 @@ export function CalendarSources() {
   const qc = useQueryClient();
   const refresh = useMutation({ mutationFn: api.refreshCalendars, onSuccess: () => qc.invalidateQueries({ queryKey: ['calendars'] }) });
   const cals = useCalendars();
+  const list = cals.data ?? [];
+  // Beispieldaten noch an, obwohl echte Kalender da sind
+  const demoOn = list.some((c) => c.provider === 'demo' && c.enabled) && list.some((c) => c.provider !== 'demo');
   return (
     <>
-      <Card
-        title="Kalender verbinden"
-        hint="Je Person: Gmail, Outlook/Hotmail, iCloud oder ein Kalender-Link. Die Termine erscheinen in der Farbe der Person. Personen legst du unter „Familie“ an."
-      >
+      <Card title="Kalender verbinden" hint="Gmail, Outlook, iCloud oder ein Link. Termine erscheinen in der Farbe der Person.">
         {members.map((m) => (
           <section key={m.id} className="cal-person" style={cssVars({ '--c': m.color })} aria-label={`Kalender von ${m.name}`}>
-            <h3>
-              <span className="avatar" style={cssVars({ '--s': '32px', '--c': m.color })}>
-                <Face member={m} />
-              </span>
-              {m.name}
-            </h3>
-            <CalendarAccounts memberId={m.id} />
+            <CalendarAccounts memberId={m.id} person={m} />
           </section>
         ))}
       </Card>
       <Card
         title="Kalender für die ganze Familie"
-        hint="Zum Beispiel Schul- oder Vereinskalender. Alle sehen sie – in der Farbe für „Alle“ (Reiter Familie) oder, wenn du Personen wählst, in der Farbe der ersten."
+        hint="Zum Beispiel vom Verein oder von der Schule."
+        info="Die Termine haben die Farbe für „Alle“ (Reiter „Familie“). Wählst du unter dem Kalender Personen aus, gilt die Farbe der ersten."
       >
         {/* Beispieldaten: hier ein-/ausschalten oder entfernen */}
-        {(cals.data ?? [])
+        {list
           .filter((c) => c.provider === 'demo')
           .map((c) => (
             <CalendarRow key={c.id} c={c} />
           ))}
         <CalendarAccounts memberId={null} />
         <div className="row u-mt-4">
-          <button className="btn ghost sm" onClick={() => refresh.mutate()}>
-            Jetzt neu abgleichen
+          <button className="btn ghost sm" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
+            <RefreshCw size={16} className={refresh.isPending ? 'spin' : ''} /> Alle Kalender abgleichen
           </button>
-          <span className="hint">„Beispieldaten“ oben ausschalten, sobald echte Kalender verbunden sind.</span>
+          {demoOn && <span className="hint">Eure Kalender sind verbunden, die Beispieldaten können aus.</span>}
         </div>
       </Card>
     </>

@@ -1,7 +1,7 @@
 // Einstellungen → Konto: Erinnerungen auf diesem Geraet ein-/ausschalten, Vorlauf, welche Termine, Testnachricht.
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellOff, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { fmt } from '../../lib/date';
@@ -22,7 +22,7 @@ const HINTS = {
   ),
   insecure: (
     <>
-      Erinnerungen brauchen eine sichere Verbindung (Adresse mit <b>https://</b>), z. B. über Tailscale – siehe Anleitung „Einrichtung“.
+      Erinnerungen brauchen eine sichere Verbindung: Kompass bitte über die Adresse mit <b>https://</b> öffnen (Tailscale).
     </>
   ),
   unsupported: <>Dieser Browser kann keine Erinnerungen empfangen.</>,
@@ -77,27 +77,21 @@ export function ReminderSettings() {
   const list = (devices.data ?? []).filter((d) => !undo.hidden(`push:${d.id}`));
 
   return (
-    <Card title="Erinnerungen" hint="Kurz vor Terminen eine Mitteilung aufs Handy – auch wenn Kompass geschlossen ist.">
+    <Card title="Erinnerungen" hint="Mitteilungen vor Terminen, auch wenn Kompass geschlossen ist.">
       {support !== 'ok' && !here ? (
         <div className="note" data-testid="push-hint">
           {HINTS[support]}
         </div>
       ) : (
-        <SetRow title="Auf diesem Gerät" hint={here ? 'Eingeschaltet' : 'Ausgeschaltet'}>
-          <button className={`btn ${here ? 'ghost' : ''}`} onClick={() => toggle.mutate()} disabled={toggle.isPending}>
-            {here ? (
-              <>
-                <BellOff size={20} /> Ausschalten
-              </>
-            ) : (
-              <>
-                <Bell size={20} /> Einschalten
-              </>
-            )}
-          </button>
+        <SetRow title="Auf diesem Gerät" hint={toggle.isPending ? 'Einen Moment …' : here ? 'Eingeschaltet' : 'Ausgeschaltet'}>
+          <Switch on={!!here} onChange={() => !toggle.isPending && toggle.mutate()} label="Erinnerungen auf diesem Gerät" />
         </SetRow>
       )}
-      <SetRow title="Wann" hint="Vor Terminen mit Uhrzeit – einzelne Termine: unter „Mehr“ im Termin">
+      <SetRow
+        title="Wann"
+        hint="Gilt für alle Termine mit Uhrzeit"
+        info="Für einen einzelnen Termin geht es auch anders: Termin öffnen, „Mehr“ antippen und dort die Erinnerung ändern."
+      >
         <select
           className="inline-input"
           aria-label="Vorlauf"
@@ -121,7 +115,7 @@ export function ReminderSettings() {
           onChange={(scope) => prefs.mutate({ ...r, scope })}
         />
       </SetRow>
-      <SetRow title="Wochenvorschau" hint={r.weekly ? `Sonntags ${r.weeklyAt} Uhr` : 'Was die Woche ansteht – aus'}>
+      <SetRow title="Wochenvorschau" hint={r.weekly ? `Sonntags ${r.weeklyAt} Uhr` : 'Sonntags, was in der Woche ansteht'}>
         <span className="row u-gap-5 u-nowrap">
           {r.weekly && (
             <input
@@ -136,10 +130,7 @@ export function ReminderSettings() {
           <Switch on={r.weekly} onChange={(weekly) => prefs.mutate({ ...r, weekly })} label="Wochenvorschau" />
         </span>
       </SetRow>
-      <SetRow
-        title="Dienstreisen"
-        hint={r.trips ? 'Am Vorabend um 18 Uhr, wenn der andere Elternteil verreist' : 'Hinweis am Vorabend einer Dienstreise – aus'}
-      >
+      <SetRow title="Dienstreisen" hint={'Am Vorabend um 18 Uhr, wenn der andere Elternteil verreist'}>
         <Switch on={r.trips} onChange={(trips) => prefs.mutate({ ...r, trips })} label="Dienstreisen" />
       </SetRow>
       {msg && (

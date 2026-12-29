@@ -25,10 +25,7 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
   return (
     <>
       <FamilyName />
-      <Card
-        title="Personen"
-        hint="Tippe auf eine Person: Name, Geburtstag, Foto und Lieblingsfarbe. Kalender verbindest du unter „Kalender“."
-      >
+      <Card title="Personen" hint="Antippen, um Name, Geburtstag, Foto und Farbe zu ändern.">
         {members.map((m) => (
           <PersonCard key={m.id} m={m} login={loginOf(m.id)} onCreateLogin={() => onCreateLogin(m.id)} />
         ))}
@@ -43,12 +40,12 @@ export function FamilySettings({ onCreateLogin }: { onCreateLogin: (memberId: st
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Person hinzufügen, z. B. ein Kind ohne E-Mail …"
+              placeholder="Name der neuen Person"
               aria-label="Name der neuen Person"
               maxLength={30}
             />
-            <button className="btn icon" type="submit" aria-label="Hinzufügen">
-              <Plus size={20} />
+            <button className="btn" type="submit" disabled={!name.trim() || add.isPending}>
+              <Plus size={20} /> Hinzufügen
             </button>
           </form>
         )}

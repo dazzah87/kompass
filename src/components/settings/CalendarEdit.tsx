@@ -24,7 +24,7 @@ export function CalendarEdit({ c, onDone, onRemove }: { c: CalendarSource; onDon
   });
   return (
     <form
-      className="note form-box cal-edit"
+      className="note form-box set-form cal-edit"
       aria-label={`${c.account || c.name} bearbeiten`}
       onSubmit={(e) => {
         e.preventDefault();

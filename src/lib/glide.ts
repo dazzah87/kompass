@@ -73,3 +73,22 @@ export function slideMark(prev: HTMLElement, on: HTMLElement) {
   const clear = { backgroundColor: 'transparent', boxShadow: 'none' };
   on.animate([clear, clear], time);
 }
+
+/** Kasten klappt weich auf und zu (Reveal.tsx). Mitten in der Bewegung umgekehrt, geht es von der jetzigen Höhe aus weiter.
+ *  `done` erst am Ende – ohne Bewegung sofort. */
+export function foldBox(el: HTMLElement, open: boolean, done?: () => void) {
+  const now = el.offsetHeight;
+  const running = el.getAnimations?.() ?? [];
+  running.forEach((a) => a.cancel());
+  if (!canMove(el)) return done?.();
+  const [shut, full] = [
+    { height: '0px', opacity: 0 },
+    { height: `${el.scrollHeight}px`, opacity: 1 },
+  ];
+  const from = running.length ? { height: `${now}px` } : open ? shut : full;
+  el.style.overflow = 'hidden'; // nur unterwegs: sonst wären Fokusringe am Rand abgeschnitten
+  el.animate([from, open ? full : shut], timing()).onfinish = () => {
+    el.style.overflow = '';
+    done?.();
+  };
+}

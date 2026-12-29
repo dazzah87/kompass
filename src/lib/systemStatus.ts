@@ -55,3 +55,12 @@ export function usageText(u: FeatureUsage, today: string): { state: DeviceState;
         : `ohne Benutzung in ${left} Tagen ausgeblendet`;
   return { state: left <= 7 ? 'old' : 'ok', text: `Zuletzt benutzt: ${ago(u.lastUsed, today)} · ${soon}` };
 }
+
+/** Zusammenfassung einer Gruppe im „Zustand“: erst das Urteil, die Zeilen klappen auf. Achtung geht vor „noch unbekannt“. */
+export function groupState(states: readonly DeviceState[]): { state: DeviceState; text: string } {
+  const old = states.filter((s) => s === 'old').length;
+  if (old) return { state: 'old', text: old === 1 ? '1 Hinweis' : `${old} Hinweise` };
+  const open = states.filter((s) => s === 'unknown').length;
+  if (open) return { state: 'unknown', text: `Keine Probleme, ${open} noch offen` };
+  return { state: 'ok', text: 'Alles in Ordnung' };
+}

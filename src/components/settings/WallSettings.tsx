@@ -36,9 +36,10 @@ export function WallSettings() {
   return (
     <Card
       title="Wand-iPad (Kinder)"
-      hint="Am Wand-iPad dürfen Kinder abhaken, „Mein Tag“ benutzen und Belohnungen einlösen. Löschen, Ändern und Einstellungen gehen dort nur mit der Eltern-PIN (danach 2 Minuten Eltern-Modus)."
+      hint="Kinder haken ab und lösen Belohnungen ein. Alles andere braucht die Eltern-PIN."
+      info="Nach der PIN könnt ihr am Wand-iPad zwei Minuten lang ändern, löschen und einstellen. Danach sperrt es sich von selbst wieder."
     >
-      <SetRow title="Eltern-PIN" hint={pinSet ? 'Festgelegt – hier ändern' : 'Noch keine – ohne PIN ist am Wand-iPad nichts davon möglich'}>
+      <SetRow title="Eltern-PIN" hint={pinSet ? 'Festgelegt' : 'Noch keine. Ohne PIN lässt sich am Wand-iPad nichts ändern'}>
         <form
           className="row"
           onSubmit={(e) => {
@@ -88,11 +89,12 @@ export function WallSettings() {
       )}
       <SetRow
         title="Kinder dürfen anlegen"
-        hint="Neue Termine und Aufgaben am Wand-iPad ohne PIN – für Kinder, die schon lesen und schreiben. Ändern und Löschen bleiben bei der PIN."
+        hint="Neue Termine und Aufgaben ohne PIN"
+        info="Für Kinder, die schon lesen und schreiben. Ändern und Löschen brauchen weiter die PIN."
       >
         <Switch on={s.wall.kidsCreate} onChange={(v) => save.mutate({ wall: { kidsCreate: v } })} label="Kinder dürfen anlegen" />
       </SetRow>
-      <SetRow title="Wand-iPad einrichten" hint="Anleitung: vom Home-Bildschirm öffnen, Bildschirm bleibt an, Geführter Zugriff, Laden">
+      <SetRow title="Wand-iPad einrichten" hint="Fünf Schritte zum Familien-Display">
         <button className="btn ghost sm" onClick={() => setGuide(true)}>
           Anleitung
         </button>

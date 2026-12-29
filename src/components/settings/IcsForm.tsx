@@ -53,7 +53,7 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
   });
 
   return (
-    <div className="note form-box">
+    <div className="note form-box set-form">
       <Field label="Name oder E-Mail (zur Erkennung)">
         <input
           value={account}

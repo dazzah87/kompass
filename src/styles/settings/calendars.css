@@ -99,6 +99,9 @@
 .region-chips .chip-btn {
   height: 44px;
 }
+.region-chips .chip-btn:not(.on) {
+  background: var(--app);
+}
 .region-chips.codes {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -122,6 +125,7 @@
   display: inline-block;
   margin-left: var(--space-sm);
   padding: 1px var(--space-sm);
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   background: var(--soft-2);
   color: var(--muted);
@@ -131,6 +135,13 @@
 }
 .set-row > .seg {
   flex-wrap: nowrap;
+}
+.set-row .seg {
+  background: var(--soft-2); /* sichtbare Schiene: sonst stehen die nicht gewählten Wörter wie loser Text da */
+}
+/* letzte Zeile in einem aufgeklappten Teil (Reveal.tsx): Linie, solange darunter noch etwas folgt */
+.reveal:not(:last-child) > .set-row:last-child {
+  border-bottom: 1px solid var(--line-2);
 }
 .hour-range {
   display: inline-flex;
@@ -164,6 +175,7 @@
   }
   /* Schmal (iPhone): lesbare Schrift, ganze Wörter – lieber zweite Reihe als „2 Woc…“ */
   .set-row > .seg:has(> button:nth-child(4)) {
+    margin-left: 0;
     display: flex;
     flex-wrap: wrap;
   }
@@ -173,7 +185,8 @@
     font-size: var(--fs-sm);
     white-space: nowrap;
   }
-  .set-row:has(> .hour-range) > .hour-range {
+  /* Bedienung steht immer rechts, auch wenn sie unter den Titel rutscht */
+  .set-row:not(.routine-row) > .grow + * {
     margin-left: auto;
   }
   .tiles.themes {

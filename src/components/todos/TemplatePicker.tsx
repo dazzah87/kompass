@@ -7,7 +7,8 @@ import { TODO_REPEATS, TODO_REPEAT_LABEL } from '../../../shared/todos';
 import type { Routine } from '../../../shared/routines';
 import type { Member, Todo } from '../../../shared/types';
 import { useTodoMutations } from '../../hooks';
-import { cssVars, FieldGroup, Modal } from '../ui';
+import { RepeatPick } from '../RepeatPick';
+import { cssVars, Modal } from '../ui';
 
 /** `routine` = oben gewählte Routine: neue Aufgaben landen darin (sonst ohne Routine, z. B. aus „Mein Tag“) */
 export function TemplatePicker({
@@ -50,21 +51,7 @@ export function TemplatePicker({
       color={member?.color}
       wide
     >
-      <FieldGroup label="Wiederholen">
-        <div className="row">
-          {TODO_REPEATS.map((r) => (
-            <button
-              type="button"
-              key={r}
-              className={`btn sm ${repeat === r ? '' : 'ghost'}`}
-              aria-pressed={repeat === r}
-              onClick={() => setRepeat(r)}
-            >
-              {TODO_REPEAT_LABEL[r]}
-            </button>
-          ))}
-        </div>
-      </FieldGroup>
+      <RepeatPick values={TODO_REPEATS} labels={TODO_REPEAT_LABEL} value={repeat} onChange={setRepeat} />
       <div className="tpl" style={cssVars({ '--c': member?.color })}>
         {templateGroups(kid).map((g) => (
           <section key={g.title}>

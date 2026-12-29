@@ -1,4 +1,5 @@
 import { addDays, addMonths, endOfMonth, isSameDay, parseISO, startOfDay, startOfMonth } from 'date-fns';
+import { stripeColor } from './color';
 import type { CalView, CalendarEvent, Member } from '../../shared/types';
 import { ends } from '../../shared/arrays';
 import { dayKey, fmt } from './fmt';
@@ -141,8 +142,9 @@ export const eventVars = (members: Member[], e: Who): Record<string, string> => 
   const color = { '--c': eventColor(members, e) };
   if (who.length < 2) return color;
   const part = 100 / who.length;
-  const stops = who.map((m, i) => `${m.color} ${Math.round(i * part)}% ${Math.round((i + 1) * part)}%`);
-  return { ...color, '--who': `linear-gradient(to bottom, ${stops.join(', ')})` };
+  const bar = (paint: (color: string) => string) =>
+    `linear-gradient(to bottom, ${who.map((m, i) => `${paint(m.color)} ${Math.round(i * part)}% ${Math.round((i + 1) * part)}%`).join(', ')})`;
+  return { ...color, '--who': bar((c) => c), '--who-l': bar(stripeColor) }; // --who-l: helles Design
 };
 
 /** Uhrzeit im Zeitraster fuer den sichtbaren Teil eines Tages: mehrtaegig ⇒ „ab 15:00“ / „bis 13:00“ / „ganzer Tag“

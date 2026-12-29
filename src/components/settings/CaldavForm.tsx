@@ -22,7 +22,7 @@ export function CaldavForm({ memberId, icloud, onDone }: { memberId: string | nu
   const ready = email.includes('@') && password.length >= 4 && (icloud || serverUrl.startsWith('https://'));
 
   return (
-    <ConnectForm add={add} ready={ready} onCancel={onDone}>
+    <ConnectForm what="Kalender" add={add} ready={ready} onCancel={onDone}>
       {icloud ? (
         <p className="hint">
           Apple verlangt ein <b>app-spezifisches Passwort</b> (nicht das normale):{' '}

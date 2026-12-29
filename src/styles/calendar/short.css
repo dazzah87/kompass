@@ -1,0 +1,32 @@
+/* Kurze Termine im Zeitraster (unter etwa 45 Min.): eine Zeile */
+/* Beginn und Titel in einer Zeile. Passen nicht beide ganz hin, rutscht der Beginn in eine zweite, unsichtbare Zeile (die Lage im
+   Raster zeigt ihn, VoiceOver liest ihn weiter) und der Titel bekommt die volle Breite, statt nach wenigen Buchstaben mit „…“ zu enden */
+.blk.short {
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  align-content: flex-start;
+  gap: var(--h) var(--space-sm);
+  padding-top: var(--space-hair);
+  padding-bottom: var(--space-hair);
+}
+.blk.short .bt {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 0 auto;
+  max-width: 100%;
+  line-height: calc(var(--h) - 2 * var(--space-hair));
+}
+.blk.short .bm {
+  line-height: calc(var(--h) - 2 * var(--space-hair));
+  flex-wrap: nowrap;
+  margin: 0;
+  flex: none;
+}
+/* sehr schmal: Der Titel nutzt den Rand mit (negative Ränder in blocks.css) */
+@container (max-width: 60px) {
+  .blk.short .bt {
+    max-width: calc(100% + var(--space-hair) + var(--space-xs));
+  }
+}

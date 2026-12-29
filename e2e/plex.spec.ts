@@ -290,11 +290,11 @@ test.describe('Musik mit Plex', () => {
     await page.goto('/#/settings?tab=features');
     const card = page.locator('#plex-settings');
     await expect(card).toContainText('Nicht verbunden');
-    await card.getByRole('button', { name: 'Verbinden' }).click();
+    await card.getByRole('button', { name: 'Plex verbinden' }).click();
     await expect(card.getByLabel('Adresse des Plex-Servers')).toHaveValue('http://127.0.0.1:32400');
     await expect(card.getByLabel('Plex-Schlüssel (X-Plex-Token)')).toHaveAttribute('type', 'password');
     await card.getByLabel('Plex-Schlüssel (X-Plex-Token)').fill('abcdefgh1234');
-    await card.getByRole('button', { name: 'Verbinden' }).click();
+    await card.getByRole('button', { name: 'Plex verbinden' }).click();
     await expect(card.getByText('Plex-Schlüssel stimmt nicht')).toBeVisible();
   });
 

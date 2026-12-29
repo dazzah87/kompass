@@ -6,50 +6,17 @@ import { describe, expect, it } from 'vitest';
 /** CSS in einer Zeile (formatiert stehen Regeln über mehrere Zeilen) */
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 import { PASTELS } from '../../shared/palette';
+import { hex, oklch, stripeColor, toLin } from '../lib/color';
 import { sheet } from './sheet.ts';
 
 const css = (f: string) => flat(sheet(f));
 const theme = css('theme.css');
 
-const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const toSrgb = (c: number) => {
-  const x = Math.min(1, Math.max(0, c));
-  return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-};
-function oklch(hex: string): [number, number, number] {
-  const [r, g, b] = [1, 3, 5].map((i) => toLin(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
-}
-function hex(L: number, C: number, H: number): string {
-  const a = C * Math.cos((H * Math.PI) / 180),
-    b = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
-    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
-    s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const rgb = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-  return `#${rgb
-    .map((x) =>
-      Math.round(toSrgb(x) * 255)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-}
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 /** Formel einer Variablen aus theme.css: oklch(from var(--c …) <L> min(calc(c * k), cap) h) – L fest, „calc(l - d)“
  *  oder „min(calc(l - d), max)“ */
-function variant(name: '--cr' | '--crl' | '--cs') {
+function variant(name: '--cr' | '--crl' | '--crs' | '--cs') {
   const m = new RegExp(
     `${name}: oklch\\(from var\\(--c[^)]*\\) (min\\(calc\\(l - ([\\d.]+)\\), ([\\d.]+)\\)|calc\\(l - ([\\d.]+)\\)|[\\d.]+) min\\(calc\\(c \\* ([\\d.]+)\\), ([\\d.]+)\\) h\\)`,
   ).exec(theme);
@@ -124,4 +91,28 @@ it('Das helle Design nutzt --crl für den offenen Ring, das dunkle bleibt bei --
   const src = css('components.css');
   expect(src).toContain("[data-theme='light'] .item:not(.done) .check { border-color: var(--crl); }");
   expect(css('kidday.css')).toContain("[data-theme='light'] .kid-row:not(.done) .kid-check { box-shadow: inset 0 0 0 3px var(--crl); }");
+});
+
+// Kritik A10: Streifen in Personenfarbe hoben sich in hellen Terminen kaum ab (1,25–1,6:1)
+describe('Personenstreifen in Terminen, helles Design (--crs)', () => {
+  const tint = (c: string) => {
+    const at = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+    return `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(at(c, i) * 0.3 + at(paper('light'), i) * 0.7)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  };
+  it.each(PASTELS.map((p) => [p.name, p.hex]))('%s: ≥ 3:1 auf dem getönten Termin, gleicher Farbton, wie im CSS', (_n, base) => {
+    expect(theme).toContain('--evtint: 30%');
+    expect(ratio(stripeColor(base), tint(base))).toBeGreaterThanOrEqual(3);
+    expect(hueGap(oklch(stripeColor(base))[2], oklch(base)[2])).toBeLessThanOrEqual(10);
+    expect(stripeColor(base)).toBe(variant('--crs')(base)); // eine Person (CSS) und mehrere (eventVars) sehen gleich aus
+  });
+  it('Gegenprobe: die Personenfarbe selbst bleibt überall unter 2:1; Unbekanntes bleibt, wie es ist', () => {
+    expect(PASTELS.every((p) => ratio(p.hex, tint(p.hex)) < 2)).toBe(true);
+    expect(stripeColor('var(--family)')).toBe('var(--family)');
+  });
 });

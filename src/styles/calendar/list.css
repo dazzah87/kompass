@@ -216,6 +216,12 @@
     overflow-wrap: break-word;
   } /* Uhrzeit über dem Titel: zwei Zeilen, ohne Trennung („Yoga…“ statt „Yog-…“) */
 }
+/* gemeinsamer Termin, solange die Kachel Platz hat: Gesichter neben der Uhrzeit, der Titel darunter in voller Breite */
+.mchip.duo {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
 .mchip .mtt .sym {
   white-space: nowrap;
 }

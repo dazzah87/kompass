@@ -6,6 +6,7 @@ import { periodGhost } from '../../lib/periodGhost';
 import { Popover } from '../overlays';
 import { VIEWS, ViewItems } from './ViewItems';
 import { schoolToday } from '../../lib/schoolWeek';
+import { SlideMark } from '../SlideMark';
 
 /** Zweite Zeile der Kopfzeile: Heute, Ansicht (Umschalter; am iPhone Menü) und ‹ Zeitraum ›. */
 export function CalendarControls() {
@@ -25,13 +26,13 @@ export function CalendarControls() {
         Heute
       </button>
       {!cal.school && !compact && (
-        <div className="seg" role="tablist" aria-label="Ansicht">
+        <SlideMark className="seg" role="tablist" aria-label="Ansicht">
           {VIEWS.map((m) => (
             <button key={m} role="tab" aria-selected={cal.mode === m} className="press" onClick={() => setCal({ mode: m })}>
               {VIEW_LABEL[m]}
             </button>
           ))}
-        </div>
+        </SlideMark>
       )}
       {!cal.school && compact && (
         <button

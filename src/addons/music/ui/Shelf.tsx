@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 import { radio } from '../lib/radio';
 import { plexList, PlexShelf, PlexSearch } from './PlexBrowse';
 import { StationPicks } from './stations';
+import { SlideMark } from '../../../components/SlideMark';
 
 type Tab = 'radio' | PlexKind;
 const LABEL: Record<PlexKind, string> = { album: 'Alben', artist: 'Interpreten' };
@@ -39,7 +40,7 @@ export function Shelf({ onRadio }: { onRadio?: (radio: boolean) => void } = {}) 
     <section className={`card shelf${onlyRadio ? ' only-radio' : ''}`} aria-label="Musik wählen">
       <div className="shelf-head">
         {tabs.length > 1 && (
-          <div className="seg shelf-tabs" role="tablist" aria-label="Quelle">
+          <SlideMark className="seg shelf-tabs" role="tablist" aria-label="Quelle">
             {tabs.map(([t, label]) => (
               <button
                 key={t}
@@ -54,7 +55,7 @@ export function Shelf({ onRadio }: { onRadio?: (radio: boolean) => void } = {}) 
                 {label}
               </button>
             ))}
-          </div>
+          </SlideMark>
         )}
         {plex && (
           <label className="shelf-search">

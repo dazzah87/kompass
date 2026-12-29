@@ -9,6 +9,7 @@ import { api } from '../../api';
 import { useUndo } from '../../useUndo';
 import { errMsg } from '../../lib/mutationErrors';
 import { cssVars } from '../ui';
+import { SlideMark } from '../SlideMark';
 
 const DAY = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
 const SUBJECTS = [
@@ -149,7 +150,7 @@ export function TimetableEditor({
         </label>
         {cellsB && (
           <>
-            <div className="seg" role="radiogroup" aria-label="Woche bearbeiten">
+            <SlideMark className="seg" role="radiogroup" aria-label="Woche bearbeiten">
               {(['A', 'B'] as const).map((w) => (
                 <button
                   key={w}
@@ -162,9 +163,9 @@ export function TimetableEditor({
                   {w}-Woche
                 </button>
               ))}
-            </div>
+            </SlideMark>
             <span className="hint">Diese Woche ist eine</span>
-            <div className="seg" role="radiogroup" aria-label="Diese Woche ist">
+            <SlideMark className="seg" role="radiogroup" aria-label="Diese Woche ist">
               {(['A', 'B'] as const).map((w) => (
                 <button
                   key={w}
@@ -177,7 +178,7 @@ export function TimetableEditor({
                   {w}-Woche
                 </button>
               ))}
-            </div>
+            </SlideMark>
           </>
         )}
       </div>

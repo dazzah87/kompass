@@ -5,6 +5,7 @@ import { matches, useApp } from '../../ctx';
 import { useMedia, useTodos } from '../../hooks';
 import { todoPeople } from '../../../shared/todos';
 import { CookidooBadge } from '../../addons/cookidoo/CookidooBadge';
+import { GlideList } from '../GlideList';
 import { InlineAdd } from './InlineAdd';
 import { TodoRow, sortTodos } from './TodoRow';
 
@@ -45,14 +46,14 @@ export function ListsView() {
                 </button>
               )}
             </div>
-            <div className="scroll">
+            <GlideList className="scroll" ids={mine.map((t) => t.id)} scope={filter.join()}>
               {mine.length === 0 && (
                 <div className="empty">{todos.isPending ? 'Lade …' : filter.length ? 'Für diese Auswahl steht hier nichts' : empty}</div>
               )}
               {mine.map((t) => (
                 <TodoRow key={t.id} t={t} members={members} showMember={list === 'todo'} />
               ))}
-            </div>
+            </GlideList>
             {canCreate && <InlineAdd list={list} memberId={null} placeholder={placeholder} />}
           </section>
         );

@@ -6,6 +6,7 @@ import { APP_NAME } from '../../shared/app';
 import { PROFILE_INFO, SETUP_PROFILES, type SetupProfile } from '../../shared/setupProfiles';
 import { Field } from './ui';
 import { REACH_HINT } from '../lib/contact';
+import { SlideMark } from './SlideMark';
 
 const msg = (e: unknown) => {
   if (!(e instanceof ApiError)) return `Server nicht erreichbar. ${REACH_HINT}`;
@@ -124,7 +125,7 @@ export function SetupScreen() {
           <span className="field-label" id="setup-profile">
             Wofür nutzt ihr Kompass?
           </span>
-          <div className="seg setup-profiles" role="radiogroup" aria-labelledby="setup-profile">
+          <SlideMark className="seg setup-profiles" role="radiogroup" aria-labelledby="setup-profile">
             {SETUP_PROFILES.map((p) => (
               <button
                 key={p}
@@ -137,7 +138,7 @@ export function SetupScreen() {
                 {PROFILE_INFO[p].title}
               </button>
             ))}
-          </div>
+          </SlideMark>
           <p className="hint u-mb-0" data-testid="setup-profile-hint">
             {PROFILE_INFO[f.profile].hint} Später änderbar unter Einstellungen → Funktionen.
           </p>

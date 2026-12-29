@@ -18,7 +18,7 @@ it.each([
   ['components.css', '.check'],
   ['components.css', '.item.done .check'],
   ['kidday.css', '.kid-card.done'],
-  ['kidday.css', '.kid-card.done::after'],
+  ['kidday.css', '.kid-tick'],
   ['kidday.css', '.kid-rank .bar i'],
   ['kidday.css', '.tpl-item.has svg'],
 ])('%s %s in der Personenfarbe', (file, sel) => {

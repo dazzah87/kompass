@@ -258,7 +258,7 @@ describe.each(['light', 'dark'])('Schrift auf Personenfarben, Thema %s', (theme)
 // Haken auf dem Ring in Personenfarbe (--cr): Weiß käme bei Gelb/Grün nur auf 2,1–3,2:1, dunkel (--on-person) auf ≥ 3,9:1
 it.each([
   ['components.css', '.check'],
-  ['kidday.css', '.kid-card.done::after'],
+  ['kidday.css', '.kid-tick'],
 ])('Haken in %s %s dunkel statt weiß', (name, sel) => {
   const r = rule(file(name), sel);
   expect(r).toMatch(/background:\s*var\(--cr\)|border:[^;]*var\(--cr\)/);

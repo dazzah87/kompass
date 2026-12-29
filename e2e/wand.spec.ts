@@ -270,6 +270,7 @@ test.describe('Wand-Display (Kinder)', () => {
     };
     await type('0000');
     await expect(pin.getByRole('alert')).toContainText('PIN falsch');
+    await expect(pin.locator('.pin-dots')).toHaveCSS('animation-name', 'pin-shake');
     await page.screenshot({ path: 'test-results/pin-ipad.png' });
     await type('4711');
     await expect(pin).toHaveCount(0);

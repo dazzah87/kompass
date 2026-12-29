@@ -48,6 +48,22 @@ describe('Eltern-PIN (Tastenfeld)', () => {
     expect(ok()).toHaveProperty('disabled', true);
   });
 
+  it('Punkte wackeln nur bei falscher PIN, bis zur nächsten Ziffer – nicht bei Sperre oder Störung', async () => {
+    const { baseElement } = render(<PinDialog onDone={() => {}} />);
+    const dots = () => baseElement.querySelector('.pin-dots')!.classList.contains('wrong');
+    const fails = async (e: Error) => {
+      unlock.mockRejectedValueOnce(e);
+      tap('9', '9', '9', '9');
+      expect(dots()).toBe(false);
+      fireEvent.click(ok());
+      await screen.findByRole('alert', { hidden: true });
+      return dots();
+    };
+    expect(await fails(new ApiError(401, 'PIN falsch'))).toBe(true);
+    expect(await fails(new ApiError(429, 'Zu viele Versuche'))).toBe(false);
+    expect(await fails(new Error('offline'))).toBe(false);
+  });
+
   it('Löschen nimmt die letzte Ziffer zurück', () => {
     render(<PinDialog onDone={() => {}} />);
     tap('1', '2', '3', '4');

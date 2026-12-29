@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Role } from '../../../shared/types';
 import { hourOptions } from '../../lib/hours';
+import { SlideMark } from '../SlideMark';
 
 export const ROLE_LABEL: Record<Role, string> = { admin: 'Verwalter', member: 'Elternteil', display: 'Wand-iPad' };
 
@@ -44,7 +45,7 @@ export function Seg<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="seg" role="radiogroup">
+    <SlideMark className="seg" role="radiogroup">
       {options.map(([v, label]) => (
         <button
           key={String(v)}
@@ -57,7 +58,7 @@ export function Seg<T extends string | number>({
           {label}
         </button>
       ))}
-    </div>
+    </SlideMark>
   );
 }
 

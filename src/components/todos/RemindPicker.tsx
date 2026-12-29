@@ -3,6 +3,7 @@ import { defaultRemind, WEEKDAYS } from '../../../shared/todoReminders';
 import type { Repeat, TodoRemind } from '../../../shared/types';
 import { dayKey } from '../../lib/date';
 import { Switch } from '../ui';
+import { SlideMark } from '../SlideMark';
 
 export function RemindPicker({
   repeat,
@@ -32,7 +33,7 @@ export function RemindPicker({
             <input type="date" value={value.date ?? ''} onChange={(e) => set({ date: e.target.value })} aria-label="Erinnerung am" />
           )}
           {repeat === 'weekly' && (
-            <div className="seg" role="radiogroup" aria-label="Wochentag">
+            <SlideMark className="seg" role="radiogroup" aria-label="Wochentag">
               {WEEKDAYS.map((w, i) => (
                 <button
                   key={w}
@@ -45,7 +46,7 @@ export function RemindPicker({
                   {w}
                 </button>
               ))}
-            </div>
+            </SlideMark>
           )}
           {repeat === 'monthly' && (
             <label className="hour-range">

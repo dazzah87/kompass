@@ -11,6 +11,22 @@
   gap: var(--space-md);
   margin: var(--space-lg) 0;
 }
+/* Falsche PIN: kurz wackeln wie ein Kopfschütteln */
+@media (prefers-reduced-motion: no-preference) {
+  .pin-dots.wrong {
+    animation: pin-shake var(--dur-slow) var(--ease);
+  }
+}
+@keyframes pin-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
 .pin-dots span {
   width: 16px;
   height: 16px;

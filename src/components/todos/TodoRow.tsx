@@ -66,7 +66,7 @@ export function TodoRow({
     .map((id) => memberOf(members, id))
     .filter((x): x is Member => !!x);
   return (
-    <div className={`item-wrap${swipe.armed ? ' armed' : ''}`}>
+    <div className={`item-wrap${swipe.armed ? ' armed' : ''}`} data-glide={t.id}>
       {swipe.offset < 0 && (
         <span className="item-del" aria-hidden>
           <Trash2 size={20} /> Löschen

@@ -13,6 +13,7 @@ import { useEvents } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { PlanList } from './PlanList';
 import { Legend, YearGrid } from './YearGrid';
+import { SlideMark } from '../SlideMark';
 
 const atNoon = (d: string) => new Date(`${d}T12:00:00`);
 
@@ -81,14 +82,14 @@ export function VacationView() {
   return (
     <div className="vacation">
       <div className="vac-head">
-        <div className="seg" role="tablist" aria-label="Seite">
+        <SlideMark className="seg" role="tablist" aria-label="Seite">
           <button role="tab" aria-selected={page === 'year'} className="press" onClick={() => setPage('year')}>
             Jahr
           </button>
           <button role="tab" aria-selected={page === 'plan'} className="press" onClick={() => setPage('plan')}>
             Planen
           </button>
-        </div>
+        </SlideMark>
         <div className="period">
           <button className="ctl press" onClick={() => setShift(shift - 1)} aria-label="Einen Monat zurück">
             <ChevronLeft size={20} />

@@ -6,6 +6,7 @@ import type { Member } from '../../../shared/types';
 import { useApp } from '../../ctx';
 import { useEvents } from '../../hooks';
 import { cssVars } from '../ui';
+import { SlideMark } from '../SlideMark';
 
 export function LeaveCard({ years, people }: { years: number[]; people: Member[] }) {
   const { isAdmin, settings } = useApp();
@@ -32,13 +33,13 @@ export function LeaveCard({ years, people }: { years: number[]; people: Member[]
       <div className="leave-head">
         <h3>Urlaubstage</h3>
         {years.length > 1 ? (
-          <div className="seg" role="group" aria-label="Jahr">
+          <SlideMark className="seg" role="group" aria-label="Jahr">
             {years.map((y) => (
               <button key={y} type="button" className={y === year ? 'on' : ''} aria-pressed={y === year} onClick={() => setPicked(y)}>
                 {y}
               </button>
             ))}
-          </div>
+          </SlideMark>
         ) : (
           <b>{year}</b>
         )}

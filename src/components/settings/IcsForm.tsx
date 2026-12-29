@@ -7,6 +7,7 @@ import { api } from '../../api';
 import { linkify } from '../../lib/linkify';
 import { errMsg } from '../../lib/mutationErrors';
 import { Field } from '../ui';
+import { SlideMark } from '../SlideMark';
 
 export type Real = Exclude<CalendarProvider, 'demo'>;
 const CHOICES: Real[] = ['google', 'outlook', 'icloud', 'ics'];
@@ -63,13 +64,13 @@ export function IcsForm({ memberId, initial = 'ics', onDone }: { memberId: strin
           maxLength={80}
         />
       </Field>
-      <div className="seg u-mb-4">
+      <SlideMark className="seg u-mb-4">
         {CHOICES.map((p) => (
           <button key={p} type="button" className={provider === p ? 'on' : ''} onClick={() => setProvider(p)}>
             {PROVIDER_INFO[p].label}
           </button>
         ))}
-      </div>
+      </SlideMark>
       <div className="how-to" role="note" aria-label="So findest du den Link">
         <Info size={20} aria-hidden="true" />
         <div>

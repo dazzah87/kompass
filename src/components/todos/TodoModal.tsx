@@ -9,6 +9,7 @@ import { useApp } from '../../ctx';
 import { reportAdd, useTodoMutations } from '../../hooks';
 import { dayKey } from '../../lib/date';
 import { TitleField } from '../TitleField';
+import { RepeatPick } from '../RepeatPick';
 import { MemberPicker, Modal, FieldGroup, MultiMemberPicker, Switch } from '../ui';
 import { RemindPicker } from './RemindPicker';
 
@@ -96,23 +97,7 @@ export function TodoModal({
             <MemberPicker members={members} value={memberId} onChange={setMemberId} />
           </FieldGroup>
         )}
-        {list === 'chores' && (
-          <FieldGroup label="Wiederholen">
-            <div className="row">
-              {TODO_REPEATS.map((r) => (
-                <button
-                  type="button"
-                  key={r}
-                  className={`btn sm ${repeat === r ? '' : 'ghost'}`}
-                  aria-pressed={repeat === r}
-                  onClick={() => setRepeat(r)}
-                >
-                  {TODO_REPEAT_LABEL[r]}
-                </button>
-              ))}
-            </div>
-          </FieldGroup>
-        )}
+        {list === 'chores' && <RepeatPick values={TODO_REPEATS} labels={TODO_REPEAT_LABEL} value={repeat} onChange={setRepeat} />}
         {list === 'chores' && routines.length > 0 && (
           <FieldGroup label="Routine">
             <div className="row">

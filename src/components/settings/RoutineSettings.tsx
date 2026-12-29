@@ -33,7 +33,7 @@ export function RoutineSettings() {
               key={r.name}
               defaultValue={r.name}
               maxLength={30}
-              aria-label="Name der Routine"
+              aria-label={`Name der Routine „${r.name}“`}
               onBlur={(e) => {
                 const v = e.target.value.trim();
                 if (v && v !== r.name) change(r.id, { name: v });

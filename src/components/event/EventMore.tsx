@@ -5,6 +5,7 @@ import { REPEATS, REPEAT_LABEL } from '../../../shared/recurrence';
 import { moreSummary, type EventForm } from '../../lib/eventForm';
 import { reminderFromValue, reminderOptions, reminderValue } from '../../lib/reminderChoice';
 import type { TargetOption } from '../../lib/targets';
+import { RepeatPick } from '../RepeatPick';
 import { Switch, Field } from '../ui';
 import { TargetPicker } from './TargetPicker';
 
@@ -53,22 +54,14 @@ export function EventMore({
       {open && (
         <div className="more-body">
           {!isRemote && (
-            <div className="field-row u-cols-2">
-              <Field label="Wiederholen">
-                <select value={f.repeat} onChange={(e) => set({ repeat: e.target.value as EventForm['repeat'] })}>
-                  {REPEATS.map((r) => (
-                    <option key={r} value={r}>
-                      {REPEAT_LABEL[r]}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            <>
+              <RepeatPick values={REPEATS} labels={REPEAT_LABEL} value={f.repeat} onChange={(repeat) => set({ repeat })} />
               {f.repeat !== 'none' && (
-                <Field label="bis (optional)">
+                <Field label="Wiederholen bis (optional)">
                   <input type="date" value={f.repeatUntil} min={f.date} onChange={(e) => set({ repeatUntil: e.target.value })} />
                 </Field>
               )}
-            </div>
+            </>
           )}
           {!toRemote && f.repeat !== 'none' && (
             <label className="row pause-row">

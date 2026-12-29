@@ -107,6 +107,24 @@ test.describe('Urlaubsansicht', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nichts ragt seitlich heraus').toBe(true);
   });
 
+  test('Urlaub direkt im Jahr mit der Tastatur: ein Halt in der Tab-Reihe, Pfeile wandern, Eingabe wählt', async ({ page }) => {
+    await prepare();
+    await page.setViewportSize(IPAD);
+    await page.goto('/#/vacation');
+    const day = (d: string) => page.locator(`.year-grid [data-day="${d}"]`);
+    await expect(page.locator('.year-grid [tabindex="0"]')).toHaveCount(1);
+    await day('2027-05-31').focus();
+    await day('2027-05-31').click();
+    await expect(page.locator('.vac-pick')).toContainText('Beginn 31.5.');
+    await page.keyboard.press('ArrowRight');
+    await expect(day('2027-06-01')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(day('2027-06-08')).toBeFocused();
+    await expect(page.locator('.year-grid [tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Titel')).toHaveValue('Urlaub');
+  });
+
   test('Urlaub direkt im Jahr: ersten und letzten Tag antippen ⇒ Formular mit diesen Tagen', async ({ page }) => {
     await prepare();
     await page.setViewportSize(IPAD);

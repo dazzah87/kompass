@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { CalendarEvent } from '../../../shared/types';
 import { useApp } from '../../ctx';
-import { eventVars, fmt } from '../../lib/date';
+import { eventPeople, eventVars, fmt } from '../../lib/date';
 import { fitCount } from '../../lib/layout';
 import { isOver, pastLast } from '../../lib/nowNext';
 import { splitSymbol } from '../../lib/titles';
@@ -130,7 +130,7 @@ export function MonthCell({
         visible.map((e) => (
           <button
             key={e.id}
-            className={`mchip u-stripe${clashes?.has(e.id) ? ' clash' : ''}`}
+            className={`mchip u-stripe${!dense && eventPeople(members, e).length > 1 ? ' duo' : ''}${clashes?.has(e.id) ? ' clash' : ''}`}
             style={cssVars(eventVars(members, e))}
             onClick={(x) => {
               x.stopPropagation();
@@ -142,7 +142,7 @@ export function MonthCell({
               {!e.allDay && <span className="mt">{fmt(new Date(e.start), 'HH:mm')}</span>}
               {/* Koffer bei der Uhrzeit statt im Titel: in schmalen Kacheln bliebe sonst nur „💼 …“ */}
               <BizMark e={e} size={12} />
-              <Badges e={e} members={members} size={14} max={2} inline />
+              <Badges e={e} members={members} size={dense ? 16 : 22} max={2} inline />
             </span>
             <span className="mtt">
               <Title text={e.title} />

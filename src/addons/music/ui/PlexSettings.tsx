@@ -27,7 +27,7 @@ function PlexForm({ onDone }: { onDone: () => void }) {
   });
   const ready = url.trim().length > 0 && token.trim().length >= 8;
   return (
-    <ConnectForm add={add} ready={ready} onCancel={onDone}>
+    <ConnectForm what="Plex" add={add} ready={ready} onCancel={onDone}>
       <Field label="Adresse des Plex-Servers">
         <input
           value={url}
@@ -80,7 +80,7 @@ export function PlexSettings() {
       <SetRow title="Plex-Server" hint={!s ? undefined : s.connected ? `Verbunden mit ${s.url}` : 'Nicht verbunden'}>
         {!s ? null : !s.connected ? (
           !form && (
-            <button type="button" className="btn sm" onClick={() => setForm(true)}>
+            <button type="button" className="btn sm" aria-label="Plex verbinden" onClick={() => setForm(true)}>
               Verbinden
             </button>
           )

@@ -150,7 +150,8 @@ test.describe('Kalender: Termine', () => {
     await page.getByRole('button', { name: /Wiederholen, (Erinnerung, )?Ort, Notiz/ }).click();
     const pause = page.getByRole('switch', { name: 'In den Schulferien pausieren' });
     await expect(pause).toHaveCount(0);
-    await page.locator('select').first().selectOption('weekly');
+    await page.getByRole('button', { name: 'Wöchentlich' }).click(); // Knöpfe wie bei Aufgaben, keine Liste
+    await expect(page.getByRole('button', { name: 'Wöchentlich', pressed: true })).toBeVisible();
     await expect(pause).toBeVisible();
     const box = (await pause.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(24);

@@ -5,11 +5,11 @@ import { weekday } from './zone.ts';
 
 export const TODO_REPEATS: NonEmpty<Repeat> = ['none', 'daily', 'school', 'weekly', 'monthly'];
 export const TODO_REPEAT_LABEL: Record<Repeat, string> = {
-  none: 'einmalig',
-  daily: 'täglich',
-  school: 'an Schultagen',
-  weekly: 'wöchentlich',
-  monthly: 'monatlich',
+  none: 'Nie',
+  daily: 'Täglich',
+  school: 'An Schultagen',
+  weekly: 'Wöchentlich',
+  monthly: 'Monatlich',
 };
 /** Kurzform fuer den Knopf beim Anlegen */
 export const TODO_REPEAT_SHORT: Record<Repeat, string> = { none: '', daily: 'T', school: 'S', weekly: 'W', monthly: 'M' };

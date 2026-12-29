@@ -290,9 +290,9 @@ test.describe('Aufgaben & Listen', () => {
     await expect(pick.locator('h4').first()).toHaveText('Für Kinder'); // Kind: Kinder-Vorlagen zuerst
     // Doppeltippen (Kinder!) legt nur eine Aufgabe an
     await expect(pick.getByRole('button', { name: 'Duschen hinzufügen' })).toBeVisible(); // neue Vorlagen
-    await expect(pick.locator('.tpl')).not.toContainText(/täglich|wöchentlich|monatlich/); // keine feste Wiederholung an den Vorlagen
-    await expect(pick.getByRole('button', { name: 'täglich', pressed: true })).toBeVisible(); // Vorgabe
-    await pick.getByRole('button', { name: 'wöchentlich' }).click(); // Person wählt selbst
+    await expect(pick.locator('.tpl')).not.toContainText(/täglich|wöchentlich|monatlich/i); // keine feste Wiederholung an den Vorlagen
+    await expect(pick.getByRole('button', { name: 'Täglich', pressed: true })).toBeVisible(); // Vorgabe
+    await pick.getByRole('button', { name: 'Wöchentlich' }).click(); // Person wählt selbst
     await pick.getByRole('button', { name: 'Haustier füttern hinzufügen' }).dblclick();
     await expect(pick.getByRole('button', { name: 'Haustier füttern (schon da)' })).toBeDisabled();
     await expect

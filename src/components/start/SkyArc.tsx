@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sunrise, Sunset } from 'lucide-react';
 import { arcPoint, type Sky } from '../../lib/sky';
 import { reducedMotion } from '../../lib/starFlight';
 
@@ -12,6 +13,7 @@ const GLOW = 17;
  *  Der Schein liegt als eigenes Element hinter dem Bild: Bewegung innerhalb eines SVG malt Safari auf dem Hauptprozessor
  *  Bild für Bild neu, am Wand-iPad den ganzen Tag. So übernimmt sie der Grafikchip. */
 export function SkyArc({ sky }: { sky: Sky }) {
+  const [From, To] = sky.day ? [Sunrise, Sunset] : [Sunset, Sunrise];
   const [moves] = useState(() => !reducedMotion());
   const { x, y } = arcPoint(sky.t);
   const text = sky.day ? `Sonnenaufgang ${sky.from}, Sonnenuntergang ${sky.to}` : `Nacht, Sonnenaufgang ${sky.to}`;
@@ -56,8 +58,12 @@ export function SkyArc({ sky }: { sky: Sky }) {
           </g>
         </g>
       </svg>
-      <span>{sky.from}</span>
-      <span>{sky.to}</span>
+      <span>
+        <From size={12} strokeWidth={2.5} aria-hidden /> {sky.from}
+      </span>
+      <span>
+        <To size={12} strokeWidth={2.5} aria-hidden /> {sky.to}
+      </span>
     </div>
   );
 }

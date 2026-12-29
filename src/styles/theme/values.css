@@ -29,7 +29,7 @@
 :root {
   --evening-a: 0.15; /* Abend-Schleier (layout.css .evening-dim): Haupt- und Grautext bleiben ≥ 4,5:1 (theme.test.ts) */
   --font: Nunito, 'Avenir Next', Avenir, 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --side-w: 96px;
+  --side-w: 82px;
   --hour: 58px;
   --gut: 40px;
   /* Design-Werte: neue Regeln nutzen diese Stufen statt fester Zahlen (Liste in docs/GUIDELINES.md) */
@@ -134,8 +134,6 @@
   --on-primary: #ffffff;
   --side-text: #9dbbbe;
   --side-active: #ffffff;
-  --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
-  --tab-ink: var(--primary); /* … auf der Lasche */
   --evmix: 100%;
   --evtext: #1c2b2f;
   --evmeta: 90%; /* Zeit im Termin: ≥ 4,5:1 */
@@ -165,12 +163,10 @@
   --muted: #8ba1a4;
   --accent: #ff6b5e;
   --on-accent: #1d1606;
-  --primary: #8dbfc6; /* helles Petrol: Messing bleibt für „Neu“, Sonne und Hinweise (Nutzer, 29.12.2026) */
+  --primary: #8dbfc6; /* helles Petrol: Messing bleibt für Leisten-Pfeil, „Neu“, Sonne und Hinweise (Nutzer, 29.12.2026) */
   --on-primary: #0c171a;
   --side-text: #9dbbbe;
   --side-active: #ffffff;
-  --side-ink: #d3e2e2; /* Symbole und Namen in der Leiste */
-  --tab-ink: var(--text); /* … auf der Lasche */
   --evmix: 36%;
   --evtext: #f1f6f4;
   --evmeta: 100%;

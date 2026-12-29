@@ -4,6 +4,7 @@
 // länger bis zum nächsten Versuch und meldet das höchstens einmal je Stunde. Nicht eingerichtet ⇒ kein Mithören,
 // „Kurz gemeldet“ nimmt dann die Themen aus dem Stream (server/addons/news/news.ts).
 import { spawn } from 'node:child_process';
+import { childEnv } from '../../childEnv.ts';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -61,7 +62,11 @@ type State = {
   sent: string;
 };
 
-export function createListener(dir: string, script: string, run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'] })) {
+export function createListener(
+  dir: string,
+  script: string,
+  run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'], env: childEnv() }),
+) {
   const python = join(dir, 'venv', 'bin', 'python');
   const model = join(dir, 'model');
   const ready = () => existsSync(python) && existsSync(join(model, 'model.bin')) && existsSync(script);

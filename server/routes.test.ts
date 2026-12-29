@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_TODOS } from '../shared/types.ts';
 import { photoDir } from './routes/photos.ts';
 import { getDb } from './store';
 import { maintainTodos } from './todoMaintenance.ts';
@@ -145,6 +146,15 @@ describe('Termine', () => {
 });
 
 describe('Aufgaben & Listen', () => {
+  it('Aufgaben sind begrenzt, Doppeltes auf der Einkaufsliste geht weiter', async () => {
+    const all = getDb().todos;
+    const milk = { id: 'x', title: 'Milch', list: 'shopping', done: false } as (typeof all)[number];
+    getDb().todos = Array.from({ length: MAX_TODOS }, () => milk);
+    const add = (title: string) => t.call('POST', '/todos', { cookie: admin, body: { title, list: 'shopping' } });
+    expect((await add('Brot')).json.error).toMatch(/Höchstens/);
+    expect((await add('Milch')).status).toBe(200);
+    getDb().todos = all;
+  });
   it('To-Do für mehrere Personen: anlegen, ändern, Person löschen – Aufgaben bleiben bei einer Person', async () => {
     const a = (await send('POST', '/members', { name: 'A' })).json.id as string;
     const b = (await send('POST', '/members', { name: 'B' })).json.id as string;

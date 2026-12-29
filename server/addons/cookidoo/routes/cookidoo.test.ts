@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetPaths } from '../api.ts';
 import { forgetDiscovery, requestIdOf } from '../login.ts';
-import { syncCookidoo } from '../service.ts';
+import { cookidooStatus, syncCookidoo } from '../service.ts';
 import { fakeFetch, ok, type Seen } from '../../../fakeFetch.ts';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -236,6 +236,45 @@ describe('API: Cookidoo', () => {
     await syncCookidoo();
     await new Promise((r) => setTimeout(r, 400)); // gebündeltes Speichern wartet 300 ms
     expect(statSync(file).mtimeMs).toBe(before);
+  });
+
+  it('während des Abrufs mit einem anderen Konto verbunden: die alte Liste kommt nicht mehr an, gleich danach die neue', async () => {
+    const { list } = cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const real = globalThis.fetch;
+    let first = true;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (first && input.endsWith('/shopping/de-DE')) {
+        first = false;
+        list.additionalItems = [{ id: 'alt', name: 'Nur im alten Konto', isOwned: false }];
+        const old = await real(input, init);
+        list.additionalItems = [{ id: 'neu', name: 'Im neuen Konto', isOwned: false }];
+        const db = getDb();
+        db.todos = db.todos.filter((x) => x.list !== 'shopping');
+        db.cookidoo = { link: { ...db.cookidoo.link!, email: 'nutzer2@example.org' }, items: {} };
+        return old;
+      }
+      return real(input, init);
+    });
+    await syncCookidoo();
+    expect(shopping().join()).toContain('Im neuen Konto');
+    expect(shopping().join()).not.toContain('Nur im alten Konto');
+  });
+
+  it('Anmeldung gewechselt, während eine Anfrage der alten scheitert: Fehler zählt nicht für die neue', async () => {
+    cookidoo();
+    await t.call('POST', '/cookidoo/connect', { cookie: admin, body: { email: 'nutzer1@example.org', password: 'geheim' } });
+    const real = globalThis.fetch;
+    let first = true;
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+      if (!first || !input.endsWith('/shopping/de-DE')) return real(input, init);
+      first = false;
+      const db = getDb();
+      db.cookidoo = { link: { ...db.cookidoo.link!, email: 'nutzer2@example.org' }, items: {} };
+      return Promise.reject(new TypeError('fetch failed'));
+    });
+    await syncCookidoo();
+    expect(cookidooStatus()).toMatchObject({ connected: true, error: null, reconnect: false });
   });
 
   it('Schild „Cookidoo-Sync“: auch das Wand-iPad sieht den Zustand, aber weder Konto noch Fehlertext', async () => {

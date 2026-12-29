@@ -75,19 +75,28 @@ const saveTodos = () => {
   }
 };
 
+type Link = ReturnType<typeof getDb>['cookidoo']['link'];
+/** Nach jedem Warten auf Cookidoo: inzwischen getrennt oder neu verbunden (evtl. mit einem anderen Konto)? Dann gehört die
+ *  Antwort zur alten Anmeldung und darf nichts mehr ändern – run() fängt für die neue von vorn an */
+function sameLink(link: Link) {
+  if (getDb().cookidoo.link !== link) throw new Error('Cookidoo: Anmeldung gewechselt');
+}
+
 /** Gesammelt an Cookidoo senden; den abgeglichenen Stand erst nach Erfolg setzen */
-async function apply(ops: CookidooOp[]) {
+async function apply(ops: CookidooOp[], link: Link) {
   const items = () => getDb().cookidoo.items;
   const of = <K extends CookidooOp['op']>(k: K) => ops.filter((o): o is Extract<CookidooOp, { op: K }> => o.op === k);
   const remove = of('remove');
   if (remove.length) {
     await removeItems(remove.map((o) => o.id));
+    sameLink(link);
     for (const o of remove) delete items()[o.key];
   }
   for (const kind of ['a', 'i'] as const) {
     const own = of('own').filter((o) => o.kind === kind);
     if (!own.length) continue;
     await ownItems(kind, own);
+    sameLink(link);
     for (const o of own) {
       const b = items()[o.key];
       if (b) b.owned = o.owned;
@@ -96,6 +105,7 @@ async function apply(ops: CookidooOp[]) {
   const rename = of('rename');
   if (rename.length) {
     await renameItems(rename.map((o) => ({ id: o.id, name: o.title })));
+    sameLink(link);
     for (const o of rename) {
       const b = items()[o.key];
       if (b) b.title = o.title;
@@ -107,6 +117,7 @@ async function apply(ops: CookidooOp[]) {
     add.map((o) => o.title),
     await addItems(add.map((o) => o.title)),
   );
+  sameLink(link);
   let linked = false;
   add.forEach((o, i) => {
     const c = created[i];
@@ -126,10 +137,11 @@ async function apply(ops: CookidooOp[]) {
 async function run() {
   if (!active()) return;
   const before = JSON.stringify(getDb().cookidoo.items);
+  const { link } = getDb().cookidoo;
   try {
     const remote = await fetchList();
+    sameLink(link);
     const db = getDb();
-    if (!db.cookidoo.link) return; // während des Abrufs getrennt
     const { ops, changed, todos } = planSync(remote, db.todos, db.cookidoo.items, make);
     // Änderungen aus Cookidoo zählen als Benutzung: wer nur in der Cookidoo-App einkauft, behält den Abgleich
     if (changed) {
@@ -137,11 +149,12 @@ async function run() {
       markUsed('shopping');
       saveTodos();
     }
-    await apply(ops);
+    await apply(ops, link);
     lastSync = nowIso();
     lastError = null;
     failingSince = null;
   } catch (e) {
+    if (getDb().cookidoo.link !== link) return await run(); // auch der Fehler gehört zur alten Anmeldung (getrennt: tut nichts)
     lastError = userText(e, CookidooError, 'Cookidoo');
     reconnect = e instanceof CookidooError && e.reconnect;
     failingSince ??= nowIso();

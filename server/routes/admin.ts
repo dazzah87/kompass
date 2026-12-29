@@ -1,5 +1,5 @@
 // API: Logins verwalten und Sicherungs-Export – nur Superadmin.
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { latestBackupAt } from '../backup.ts';
 import { deviceList } from '../devices.ts';
 import { jobList } from '../jobs.ts';
@@ -9,7 +9,7 @@ import { today } from '../config.ts';
 import type { SystemStatus } from '../../shared/types.ts';
 import { APP_SLUG, APP_VERSION } from '../../shared/app.ts';
 import type { Role } from '../../shared/types.ts';
-import { clearSessionCookie, hashPassword, passwordProblem, revokeSessions, validUsername, type Env } from '../auth.ts';
+import { clearSessionCookie, hashPassword, passwordProblem, revokeSessions, sessionAlive, validUsername, type Env } from '../auth.ts';
 import { DATA_DIR, DB_VERSION, getDb, nowIso, save, uid } from '../store.ts';
 import { createMember, publicUser } from '../people.ts';
 import { f, json } from '../validate.ts';
@@ -28,7 +28,20 @@ const UserIn = {
   createPerson: f.boolean(),
 };
 
-const adminCount = () => getDb().users.filter((u) => u.role === 'admin').length;
+/** Regeln über alle Logins hinweg. Vor und nach dem (langsamen) Berechnen des Passworts prüfen: Dazwischen kann eine zweite
+ *  Anfrage denselben Namen, dieselbe Person oder den letzten Admin geändert haben */
+function conflict(o: { id?: string; username?: string; memberId?: string | null; role?: Role }): string | null {
+  const others = getDb().users.filter((u) => u.id !== o.id);
+  if (o.username && others.some((u) => u.username === o.username)) return 'Benutzername schon vergeben';
+  if (o.memberId && others.some((u) => u.memberId === o.memberId)) return 'Diese Person hat schon ein Login';
+  const wasAdmin = getDb().users.some((u) => u.id === o.id && u.role === 'admin');
+  if (wasAdmin && o.role && o.role !== 'admin' && !others.some((u) => u.role === 'admin')) return 'Mindestens ein Admin muss bleiben';
+  return null;
+}
+
+/** Nach dem Warten: ist, wer gerade ändert, noch angemeldet und Superadmin? */
+const stillAdmin = (c: Context<Env>) => sessionAlive(c.get('session').id) && c.get('user').role === 'admin';
+const REVOKED = { error: 'Keine Berechtigung' };
 
 export const adminRoutes = new Hono<Env>()
   .get('/users', adminOnly, (c) => c.json(getDb().users.map(publicUser)))
@@ -37,13 +50,19 @@ export const adminRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     const username = str(b.username, 32).toLowerCase();
     if (!validUsername(username)) return bad(c, 'Benutzername: 3–32 Zeichen, a–z, 0–9, . _ -');
-    if (getDb().users.some((u) => u.username === username)) return bad(c, 'Benutzername schon vergeben');
     if (!b.role || !ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
     const pwErr = passwordProblem(b.password);
     if (pwErr || typeof b.password !== 'string') return bad(c, pwErr ?? 'Passwort fehlt');
     const displayName = str(b.displayName, 40) || username;
     let memberId = memberRef(b.memberId);
-    if (memberId && getDb().users.some((u) => u.memberId === memberId)) return bad(c, 'Diese Person hat schon ein Login');
+    const clash = () => conflict({ username, memberId });
+    const before = clash();
+    if (before) return bad(c, before);
+    const passwordHash = await hashPassword(b.password);
+    if (!stillAdmin(c)) return c.json(REVOKED, 403);
+    const after = clash();
+    if (after) return bad(c, after);
+    memberId = memberRef(memberId); // Person inzwischen gelöscht?
     if (!memberId && b.role !== 'display' && b.createPerson !== false) {
       if (getDb().members.length >= 10) return bad(c, 'Maximal 10 Personen'); // wie POST /members
       memberId = createMember(displayName).id;
@@ -57,7 +76,7 @@ export const adminRoutes = new Hono<Env>()
       createdAt: nowIso(),
       lastLoginAt: null,
       onboardedAt: null,
-      passwordHash: await hashPassword(b.password),
+      passwordHash,
       reminders: { ...DEFAULT_REMINDERS },
     };
     getDb().users.push(user);
@@ -70,19 +89,21 @@ export const adminRoutes = new Hono<Env>()
     const b = c.req.valid('json');
     // erst alles prüfen, dann schreiben: sonst blieben Teil-Änderungen (z. B. Rolle) trotz Fehlermeldung im Speicher
     const target = 'memberId' in b ? memberRef(b.memberId) : user.memberId;
-    if ('memberId' in b && target && getDb().users.some((u) => u.id !== user.id && u.memberId === target))
-      return bad(c, 'Diese Person hat schon ein Login');
-    if (b.role !== undefined) {
-      if (!ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
-      if (user.role === 'admin' && b.role !== 'admin' && adminCount() <= 1) return bad(c, 'Mindestens ein Admin muss bleiben');
-    }
+    const clash = () => conflict({ id: user.id, memberId: 'memberId' in b ? target : null, role: b.role });
+    const before = clash();
+    if (before) return bad(c, before);
+    if (b.role !== undefined && !ROLES.includes(b.role)) return bad(c, 'Rolle ungültig');
     if (b.password !== undefined) {
       const pwErr = passwordProblem(b.password);
       if (pwErr || typeof b.password !== 'string') return bad(c, pwErr ?? 'Passwort fehlt');
     }
     const hash = typeof b.password === 'string' ? await hashPassword(b.password) : null;
+    if (!stillAdmin(c)) return c.json(REVOKED, 403);
+    if (!getDb().users.includes(user)) return notFound(c); // inzwischen gelöscht
+    const after = clash();
+    if (after) return bad(c, after);
     if (str(b.displayName, 40)) user.displayName = str(b.displayName, 40);
-    user.memberId = target;
+    if ('memberId' in b) user.memberId = memberRef(target);
     if (b.role !== undefined) {
       user.role = b.role;
       // Wand-Display bekommt keine Erinnerungen und kann Geraete nicht verwalten

@@ -1,5 +1,6 @@
 // Woher der Ton kommt (server/addons/tts/tts.ts): Piper mit „Eva“ auf diesem Rechner (eingerichtet von scripts/piper.sh in .piper/).
 import { spawn } from 'node:child_process';
+import { childEnv } from '../../childEnv.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -39,10 +40,9 @@ export function piperEngine(piperDir: string, timeoutMs = 20_000): Engine {
           reject(new Error('Piper fehlt'));
           return;
         }
-        // Code-Ordner ist für den Dienst nur lesbar: Python soll keine Zwischendateien (__pycache__) anlegen wollen
         const child = spawn(cmd.bin, [...cmd.args, '-m', model, '-f', out, '--length_scale', PIPER_LENGTH], {
           stdio: ['pipe', 'ignore', 'pipe'],
-          env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+          env: childEnv(),
         });
         let err = '';
         const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);

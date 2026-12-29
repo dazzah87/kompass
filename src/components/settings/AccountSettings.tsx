@@ -85,7 +85,7 @@ export function AccountSettings() {
               </b>
               <span className="hint">Zuletzt aktiv {fmt(new Date(s.lastSeenAt), 'd. MMM, HH:mm')}</span>
             </div>
-            {!s.current && (
+            {canEdit && !s.current && (
               <button className="btn ghost sm" onClick={() => revoke.mutate(s.id)}>
                 Abmelden
               </button>

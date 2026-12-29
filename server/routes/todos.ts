@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { kidTodoPatch } from '../../shared/pin.ts';
 import { normalizeRemind } from '../../shared/todoReminders.ts';
 import { TODO_REPEATS, peopleFields } from '../../shared/todos.ts';
-import type { Todo, TodoList } from '../../shared/types.ts';
+import { MAX_TODOS, type Todo, type TodoList } from '../../shared/types.ts';
 import type { Env } from '../auth.ts';
 import { lockedWall, parentUse, pinRequired } from '../elevation.ts';
 import { logDone } from '../stars.ts';
@@ -60,6 +60,7 @@ export const todoRoutes = new Hono<Env>()
       getDb().todos.find((x) => x.list === 'shopping' && !x.done && x.title.toLocaleLowerCase('de') === title.toLocaleLowerCase('de'));
     if (list === 'shopping') markUsed('shopping');
     if (same) return c.json({ ...same, duplicate: true as const }, 200);
+    if (getDb().todos.length >= MAX_TODOS) return bad(c, `Höchstens ${MAX_TODOS} Aufgaben und Einträge`);
     const repeat = b.repeat ?? 'none';
     const t: Todo = {
       id: uid(),

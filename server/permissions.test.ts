@@ -22,7 +22,7 @@ const ROUTES: Record<string, Level> = {
   'GET /api/push/health': 'manage', // Absturz melden (Wand-iPad auch), landet nur im Server-Log
   'PUT /api/me/password': 'manage',
   'GET /api/me/sessions': 'any',
-  'DELETE /api/me/sessions/:id': 'any',
+  'DELETE /api/me/sessions/:id': 'manage',
   'POST /api/me/tokens': 'manage',
   'PUT /api/me/reminders': 'manage',
   'GET /api/push/key': 'manage', // Erinnerungen: nur Eltern (das Wand-Display braucht keine)

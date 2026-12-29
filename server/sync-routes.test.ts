@@ -145,6 +145,9 @@ describe('Termine in Online-Kalendern ändern', () => {
       { accountId: 'a', calendarId: 'c', eventId: 'x\r\nATTENDEE:mailto:fremd@example.org' },
       { accountId: 'a', calendarId: 'c', eventId: 'x', href: 'x.ics\n' },
       { accountId: 'a', calendarId: 'c', eventId: 'x', etag: 1 },
+      // wäre in der Adresse beim Anbieter ein Schritt nach oben (…/events/.. = der ganze Kalender)
+      { accountId: 'a', calendarId: 'c', eventId: '..' },
+      { accountId: 'a', calendarId: 'c', eventId: 'x', seriesId: '.' },
     ]) {
       const r = await t.call('PATCH', '/sync/events', { cookie: admin, body: { ...ev, ref } });
       expect(r.status).toBe(400);

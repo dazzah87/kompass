@@ -16,6 +16,17 @@ MAX_TOKENS = 256  # längere Texte werden abgeschnitten (eine Meldung mit Kurzte
 MAX_TEXTS = 64
 
 
+def last_in_line() -> None:
+    """Hinter allem anderen anstellen: wenig Rechenzeit, und wird der Speicher knapp, beendet Linux zuerst dieses Programm
+    (nicht den Kompass-Server). Der Server startet es später neu."""
+    os.nice(10)
+    try:
+        with open("/proc/self/oom_score_adj", "w") as f:
+            f.write("800")
+    except OSError:  # nicht Linux
+        pass
+
+
 def load(folder: str):
     tok = Tokenizer.from_file(os.path.join(folder, "tokenizer.json"))
     tok.enable_truncation(MAX_TOKENS)
@@ -45,7 +56,7 @@ def main() -> int:
     if len(sys.argv) != 2:
         print("Aufruf: sense.py <Modell-Ordner>", file=sys.stderr)
         return 2
-    os.nice(10)
+    last_in_line()
     embed = load(sys.argv[1])
     for raw in sys.stdin.buffer:
         ask = None

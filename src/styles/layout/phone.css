@@ -24,7 +24,6 @@
     padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + env(safe-area-inset-bottom));
     background: var(--side);
   }
-  .logo,
   .side .spacer,
   .side-tool {
     display: none;
@@ -36,6 +35,7 @@
   }
   .nav-btn {
     border-radius: var(--radius-md);
+    height: auto;
     padding: var(--space-sm) 0;
     flex: 1 1 0;
     min-width: 0;

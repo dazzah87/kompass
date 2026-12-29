@@ -19,7 +19,7 @@ export const COMPACT_SLOTS = 4;
 /** Kalender: steht immer oben, nicht sortierbar */
 export const CALENDAR_ENTRY: NavItem = { v: 'calendar', label: AREA_NAME.calendar, icon: CalendarDays };
 
-/** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite. Symbol ist der Kompass (ersetzt das Logo oben).
+/** Entwurf Startseite: alle eingeschalteten Bereiche als Kacheln auf einer Seite. Symbol ist der Kompass.
  *  Gleiche Größe wie die anderen Symbole: der Ring füllt sie so weit wie deren Striche – größer schob „Start“ unten tiefer. */
 const StartIcon = ({ size = 28 }: { size?: number }) => createElement(CompassMark, { size });
 export const START_ENTRY: NavItem = { v: 'start', label: 'Start', icon: StartIcon };

@@ -21,7 +21,9 @@
   font-size: var(--fs-2xl);
 }
 .auth .logo {
-  margin: 0;
+  display: grid;
+  place-items: center;
+  height: 56px;
 }
 .setup-profiles {
   flex-wrap: nowrap;

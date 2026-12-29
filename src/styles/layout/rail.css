@@ -13,24 +13,17 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-lg) 0 var(--space-xl); /* oben 4 px weniger: Kompass mittig auf Höhe der Uhrzeit */
-  gap: var(--space-sm);
+  padding: var(--space-2xl) 0 var(--space-xl); /* Kompass-Symbol mittig auf Höhe der Uhrzeit */
+  gap: var(--space-xs);
   min-height: 0;
-}
-.logo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 56px;
-  margin: 0 0 var(--space-lg);
-  border-radius: var(--radius-md);
 }
 .nav-btn {
   display: grid;
   justify-items: center;
+  align-content: center;
+  flex: none; /* ein Raster für alle Punkte, egal wie viele Bereiche an sind */
+  height: 56px;
   gap: var(--space-xs);
-  padding: var(--space-md) 0 var(--space-sm);
   color: var(--side-text);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
@@ -40,8 +33,7 @@
   color: var(--side-active);
 }
 /* Nadel: markiert die aktive Seite am Leistenrand – Messing, denn Rot gehört nur Heute/Jetzt */
-.nav-btn.active::after,
-.logo.active::after {
+.nav-btn.active::after {
   content: '';
   position: absolute;
   right: 0;
@@ -59,11 +51,14 @@
 .side-tool {
   width: 48px;
   height: 48px;
-  margin: 0 auto var(--space-md);
+  margin: 0 auto;
   display: grid;
   place-items: center;
   color: var(--side-text);
   border-radius: var(--radius-pill);
+}
+.side-tool + .fab {
+  margin-top: var(--space-sm);
 }
 .fab {
   /* Rot (--accent) nur für Heute/Jetzt – der Neu-Knopf ist Messing wie die Kompassnadel (sichtbar auf der Petrol-Leiste) */

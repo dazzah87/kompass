@@ -1,0 +1,70 @@
+/* ===== Einstellungen: Info-Zeichen, Auf- und Zuklappen, Einblenden ===== */
+/* Neuer Reiter: Inhalt kommt ein kleines Stück hoch (Kopf und Reiter stehen still) */
+@media (prefers-reduced-motion: no-preference) {
+  .pane-in {
+    animation: pane-in var(--dur) var(--ease);
+  }
+  /* Formular, das nach einem Tipp erscheint (Kalender verbinden, bearbeiten) */
+  .set-form {
+    animation: pane-in var(--dur) var(--ease);
+  }
+}
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* Titel mit Info-Zeichen; der Text dazu klappt darunter auf (common.tsx, useInfo) */
+.set-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.info-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: calc(-1 * var(--space-xs)) 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.info-btn[aria-expanded='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.info-text {
+  max-width: 68ch;
+  padding: var(--space-xs) 0 var(--space-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+.info-text p {
+  margin: 0 0 var(--space-sm);
+}
+.info-text p:last-child {
+  margin-bottom: 0;
+}
+.fold-ico {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur) var(--ease);
+}
+.fold-ico.open {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-ico {
+    transition: none;
+  }
+}
+.person-body {
+  padding-top: var(--space-md);
+}
+.btn.set-add {
+  align-self: flex-start;
+  margin-top: var(--space-md);
+}

@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { AlertTriangle, CalendarDays, ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { plain } from '../../../shared/problems';
 import { PROVIDER_INFO } from '../../../shared/providers';
 import type { CalendarSource } from '../../../shared/types';
@@ -23,12 +23,14 @@ export function CalendarRow({ c, extra, below }: { c: CalendarSource; extra?: Re
   const belowId = useId();
   const remove = () => undo.later(`cal:${c.id}`, `„${c.account || c.name}“ entfernt`, () => api.deleteCalendar(c.id).then(refresh));
   if (undo.hidden(`cal:${c.id}`)) return null;
-  const status = `${PROVIDER_INFO[c.provider].label}${c.lastSync ? ` · aktualisiert ${fmt(new Date(c.lastSync), 'HH:mm')}` : ''}`;
+  const status = `${editable ? PROVIDER_INFO[c.provider].label : 'Zum Ausprobieren'}${c.lastSync ? ` · aktualisiert ${fmt(new Date(c.lastSync), 'HH:mm')}` : ''}`;
   const cut = status.lastIndexOf(' ') + 1; // Pfeil bleibt beim letzten Wort, auch wenn die Zeile umbricht
   const joined = (below && open) || editing;
   const row = (
     <div className={joined ? 'cal-acc joined' : 'cal-acc'}>
-      <span className={`prov ${c.provider}`}>{PROVIDER_INFO[c.provider].short}</span>
+      <span className={`prov ${c.provider}`}>
+        {c.provider === 'ics' ? <CalendarDays size={16} aria-hidden /> : PROVIDER_INFO[c.provider].short}
+      </span>
       <div className="grow">
         <b className="ellipsis">{c.account || c.name}</b>
         {below ? (

@@ -195,11 +195,19 @@
   border-bottom: 0;
   padding-bottom: 0;
 }
-.cal-person h3 {
+.cal-person-head {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  margin: 0 0 var(--space-md);
+}
+.cal-person-head .hint {
+  display: block;
+}
+.cal-person-head + * {
+  margin-top: var(--space-md);
+}
+.cal-person h3 {
+  margin: 0;
   font-size: var(--fs-md);
 }
 .cal-acc-box {

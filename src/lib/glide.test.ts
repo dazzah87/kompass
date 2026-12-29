@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enterRow, glideRow, slideMark, startTransform, toMs } from './glide';
+import { enterRow, foldBox, glideRow, slideMark, startTransform, toMs } from './glide';
 
 const place = (x: number, y: number, w = 100, h = 40) => ({ x, y, w, h });
 /** Element mit festem Platz im Layout (happy-dom rechnet kein Layout) */
@@ -64,5 +64,47 @@ describe('Bewegung', () => {
     vi.unstubAllGlobals();
     HTMLElement.prototype.animate = undefined as never;
     expect(go).not.toThrow();
+  });
+});
+
+describe('foldBox', () => {
+  const box = () => {
+    const el = at(0, 0, 100, 40);
+    Object.defineProperty(el, 'scrollHeight', { value: 90 });
+    return el;
+  };
+  it('klappt von 0 auf die volle Höhe auf; abgeschnitten nur unterwegs', () => {
+    const run: { onfinish?: () => void } = {};
+    animate.mockReturnValue(run);
+    const el = box();
+    foldBox(el, true);
+    expect(animate.mock.calls[0]![0]).toEqual([
+      { height: '0px', opacity: 0 },
+      { height: '90px', opacity: 1 },
+    ]);
+    expect(el.style.overflow).toBe('hidden');
+    run.onfinish!();
+    expect(el.style.overflow).toBe('');
+  });
+  it('mitten im Aufklappen geschlossen: weiter ab der jetzigen Höhe, weg erst am Ende', () => {
+    const run: { onfinish?: () => void } = {};
+    animate.mockReturnValue(run);
+    const el = box();
+    const cancel = vi.fn();
+    el.getAnimations = () => [{ cancel } as unknown as Animation];
+    const done = vi.fn();
+    foldBox(el, false, done);
+    expect(cancel).toHaveBeenCalled();
+    expect(animate.mock.calls[0]![0][0]).toEqual({ height: '40px' });
+    expect(done).not.toHaveBeenCalled();
+    run.onfinish!();
+    expect(done).toHaveBeenCalledOnce();
+  });
+  it('„Bewegung reduzieren“: sofort fertig', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const done = vi.fn();
+    foldBox(box(), false, done);
+    expect(animate).not.toHaveBeenCalled();
+    expect(done).toHaveBeenCalledOnce();
   });
 });

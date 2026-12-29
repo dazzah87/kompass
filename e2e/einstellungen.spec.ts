@@ -16,6 +16,7 @@ import {
   fetchCount,
   withProblems,
   preparePage,
+  settled,
 } from './helpers.ts';
 import { backupProblem, findProblems, type BackupStatus } from '../shared/problems.ts';
 import { deliveryProblems, holidayProblem } from '../shared/health.ts';
@@ -329,6 +330,11 @@ test.describe('Einstellungen', () => {
       await page.goto('/#/settings');
       await page.locator('.tab', { hasText: 'Verwaltung' }).click();
       const card = page.locator('.card', { hasText: 'Zustand' });
+      // zugeklappt steht nur das Urteil je Gruppe da, Antippen zeigt die Zeilen
+      const heads = card.locator('.status-head');
+      await expect(heads).toHaveCount(3);
+      if (name === 'ipad') await expect(card.getByTestId('status-device')).toHaveCount(0);
+      for (const g of await heads.all()) if ((await g.getAttribute('aria-expanded')) === 'false') await g.click();
       await expect(card).toContainText('Kompass-Rechner');
       await expect(card).toContainText('Tägliche Sicherung');
       // dieses Gerät hat seinen Stand mit den Anfragen gemeldet und ist aktuell
@@ -383,6 +389,8 @@ test.describe('Einstellungen', () => {
     });
     await page.reload();
     const card = page.locator('.card', { hasText: 'Zustand' });
+    // Gruppen mit einem Hinweis stehen von selbst offen
+    await expect(card.locator('.status-head', { hasText: 'Geräte' })).toContainText('1 Hinweis');
     await expect(card.getByTestId('status-device').filter({ hasText: 'Wand-iPad · Flur' })).toContainText('veraltet, am Gerät neu laden');
     await expect(card.getByTestId('status-device').filter({ hasText: 'Gerät · Nutzer 7' })).toContainText('noch nicht gemeldet');
     await expect(card.getByTestId('status-device').filter({ hasText: 'Wand-iPad · Flur' })).toContainText('als App');
@@ -566,7 +574,10 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
     const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Erinnerungen$/ }) });
-    await card.getByRole('button', { name: 'Einschalten' }).click();
+    const here = card.getByRole('switch', { name: 'Erinnerungen auf diesem Gerät' });
+    await expect(here).not.toBeChecked();
+    await here.click();
+    await expect(here).toBeChecked();
     await expect(card).toContainText('Eingeschaltet. Tippe auf „Test senden“');
     await expect(card.locator('.list-item', { hasText: 'dieses Gerät' })).toHaveCount(1);
     await card.getByLabel('Vorlauf').selectOption({ label: '1 Std. vorher' });
@@ -630,6 +641,7 @@ test.describe('Einstellungen', () => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Anzeige' }).click();
+    await settled(page); // erst messen, wenn der Reiter eingeblendet ist (unterwegs 43,9999 statt 44 px)
     for (const title of ['Startansicht']) {
       const row = page.locator('.set-row', { has: page.locator('b', { hasText: new RegExp(`^${title}(Alle Geräte)?$`) }) });
       const tops = await row.locator('.seg button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
@@ -685,6 +697,8 @@ test.describe('Einstellungen', () => {
     await page.locator('.tab', { hasText: 'Verwaltung' }).click();
     const card = page.locator('.card', { has: page.locator('h2', { hasText: /^Neues Login$/ }) });
     const warn = card.getByTestId('kid-login-warn');
+    await expect(card.getByLabel('Person')).toHaveCount(0); // Formular erst nach dem Tipp
+    await card.getByRole('button', { name: 'Anlegen', exact: true }).click();
     await expect(warn).toHaveCount(0);
     await card.getByLabel('Person').selectOption(kid.id);
     await expect(warn).toContainText('Kind 9 zählt als Kind');
@@ -1039,6 +1053,8 @@ test.describe('Einstellungen', () => {
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
     const profile = page.locator('.card', { has: page.locator('h2', { hasText: 'Mein Profil' }) });
+    await expect(profile).toContainText('Angemeldet als @nutzer1');
+    await profile.locator('.person-head').click(); // Karte ist erst zugeklappt
     await expect(profile.getByLabel('Name', { exact: true })).toBeVisible();
     await expect(profile.getByRole('button', { name: 'Person entfernen' })).toHaveCount(0);
     const devices = page.locator('.card', { has: page.locator('h2', { hasText: 'Angemeldete Geräte' }) });

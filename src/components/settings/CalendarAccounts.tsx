@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link2, Plus } from 'lucide-react';
-import { MAX_CALENDARS_PER_MEMBER } from '../../../shared/types';
+import { CalendarDays, Link2, Plus } from 'lucide-react';
+import { MAX_CALENDARS_PER_MEMBER, type Member } from '../../../shared/types';
 import { REPO_URL } from '../../../shared/app';
 import { api } from '../../api';
 import { useApp } from '../../ctx';
 import { useCalendars, useSyncAccounts, useSyncStatus } from '../../hooks';
+import { Face, cssVars } from '../ui';
 import { CalendarRow } from './CalendarRow';
 import { CalendarWho } from './CalendarWho';
 import { CaldavForm } from './CaldavForm';
@@ -18,7 +19,16 @@ type Mode = 'choose' | 'icloud' | 'caldav' | 'ics' | null;
  * Google/Outlook per Anmeldung und iCloud per App-Passwort: lesen + schreiben, Aenderungen in ~1 Minute.
  * iCal-Link: nur lesen.
  */
-export function CalendarAccounts({ memberId, startOpen = false }: { memberId: string | null; startOpen?: boolean }) {
+export function CalendarAccounts({
+  memberId,
+  startOpen = false,
+  person,
+}: {
+  memberId: string | null;
+  startOpen?: boolean;
+  /** Name der Person: „Verbinden“ steht dann rechts daneben statt darunter */
+  person?: Member;
+}) {
   const { isAdmin } = useApp();
   const cals = useCalendars();
   const accs = useSyncAccounts();
@@ -40,23 +50,36 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
     ? [!status.data.google && 'Google', !status.data.microsoft && 'Outlook'].filter(Boolean).join(' und ')
     : '';
 
+  const connect = !mode && !full && (
+    <button className="btn ghost sm" aria-label="Kalender verbinden" onClick={() => setMode('choose')}>
+      <Plus size={16} /> {person ? 'Verbinden' : 'Kalender verbinden'}
+    </button>
+  );
+
   return (
     <div>
+      {person && (
+        <div className="cal-person-head">
+          <span className="avatar" style={cssVars({ '--s': '40px', '--c': person.color })}>
+            <Face member={person} />
+          </span>
+          <div className="grow">
+            <h3>{person.name}</h3>
+            {used === 0 && !mode && <span className="hint">Noch kein Kalender</span>}
+          </div>
+          {connect}
+        </div>
+      )}
       {synced.map((a) => (
         <SyncAccountRow key={a.id} a={a} />
       ))}
       {links.map((c) => (
         <CalendarRow key={c.id} c={c} below={<CalendarWho c={c} />} />
       ))}
-      {used === 0 && !mode && <p className="hint">Noch kein Kalender verbunden. Termine kannst du trotzdem direkt in Kompass eintragen.</p>}
-      {!mode && !full && (
-        <button className="btn ghost sm" onClick={() => setMode('choose')}>
-          <Plus size={16} /> Kalender verbinden (noch {MAX_CALENDARS_PER_MEMBER - used} frei)
-        </button>
-      )}
-      {full && <p className="hint">Maximal {MAX_CALENDARS_PER_MEMBER} Konten pro Person erreicht.</p>}
+      {!person && connect}
+      {full && <p className="hint">Mehr als {MAX_CALENDARS_PER_MEMBER} Kalender gehen nicht.</p>}
       {mode === 'choose' && (
-        <div className="note form-box">
+        <div className="note form-box set-form">
           <p className="hint">
             {missing
               ? 'Termine erscheinen hier in deiner Farbe. Bei iCloud und CalDAV landen neue Termine aus Kompass auch direkt in deinem Kalender – auch am Handy.'
@@ -83,7 +106,10 @@ export function CalendarAccounts({ memberId, startOpen = false }: { memberId: st
               <span className="prov icloud">iC</span> iCloud
             </button>
             <button className="btn ghost connect" onClick={() => setMode('caldav')}>
-              <span className="prov ics">📅</span> Anderer (CalDAV)
+              <span className="prov ics">
+                <CalendarDays size={16} aria-hidden />
+              </span>{' '}
+              Anderer (CalDAV)
             </button>
           </div>
           {missing && (

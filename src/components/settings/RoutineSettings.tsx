@@ -23,7 +23,8 @@ export function RoutineSettings() {
   return (
     <Card
       title="Routinen"
-      hint="Aufgaben zu Gruppen zusammenfassen, z. B. morgens und abends. Mit Uhrzeit erscheinen die Aufgaben einer Routine ab dann – bis zu ihrem Ende oder bis die nächste Routine beginnt (z. B. Morgenroutine 05:00 bis 12:00). Was bis dahin nicht geschafft ist, verschwindet still bis zum nächsten Tag."
+      hint="Fasst Aufgaben zu Gruppen zusammen, z. B. für morgens und abends."
+      info="Mit Uhrzeit erscheinen die Aufgaben erst ab dann, bis zum Ende der Routine oder bis die nächste beginnt. Was nicht geschafft ist, verschwindet still und kommt am nächsten Tag wieder."
     >
       {list.map((r) => (
         <div className="set-row routine-row" key={r.id}>
@@ -81,8 +82,8 @@ export function RoutineSettings() {
         </div>
       ))}
       {list.length < MAX_ROUTINES && (
-        <button type="button" className="btn ghost" onClick={() => put((now) => [...now, newRoutine(now)])}>
-          <Plus size={20} /> Routine
+        <button type="button" className="btn ghost set-add" onClick={() => put((now) => [...now, newRoutine(now)])}>
+          <Plus size={20} /> Routine hinzufügen
         </button>
       )}
     </Card>

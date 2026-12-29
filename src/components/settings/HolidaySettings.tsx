@@ -1,6 +1,7 @@
 import { REGIONS, type Region } from '../../../shared/holidays';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
+import { Reveal } from '../Reveal';
 import { Switch } from '../ui';
 import { Card, SetRow } from './common';
 
@@ -18,7 +19,7 @@ export function HolidaySettings() {
   return (
     <Card
       title="Feiertage & Schulferien"
-      hint="Aktuelle Daten von openholidaysapi.org (täglich abgeglichen). Ohne Internet werden die Feiertage selbst berechnet."
+      info="Die Daten kommen täglich von openholidaysapi.org. Ohne Internet berechnet Kompass die Feiertage selbst."
     >
       <SetRow title="Gesetzliche Feiertage" hint="Bundesland, in dem ihr wohnt">
         <select
@@ -35,10 +36,10 @@ export function HolidaySettings() {
         </select>
         <Switch on={h.public} onChange={(v) => save.mutate({ holidays: { public: v } })} label="Feiertage anzeigen" />
       </SetRow>
-      <SetRow title="Schulferien" hint="Ein oder mehrere Bundesländer (offizielle Kürzel, z. B. BE und BB)">
+      <SetRow title="Schulferien" hint={h.school ? h.schoolRegions.map((r) => REGIONS[r]).join(', ') : 'Für ein oder mehrere Bundesländer'}>
         <Switch on={h.school} onChange={(v) => save.mutate({ holidays: { school: v } })} label="Schulferien anzeigen" />
       </SetRow>
-      {h.school && (
+      <Reveal open={h.school}>
         <div className="region-chips codes" role="group" aria-label="Schulferien-Bundesländer">
           {(Object.entries(REGIONS) as [Region, string][]).map(([k, v]) => (
             <button
@@ -54,7 +55,7 @@ export function HolidaySettings() {
             </button>
           ))}
         </div>
-      )}
+      </Reveal>
     </Card>
   );
 }

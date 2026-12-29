@@ -7,10 +7,10 @@
 }
 /* Kleine Knöpfe (Termin „+“, Papierkorb, Auswahl-Chips, kleine Knöpfe, Abhaken): Aussehen bleibt, Tippfläche mind. 44 px.
    Prozentwerte: oben/unten von der Höhe, links/rechts von der Breite – größere Knöpfe bekommen keinen Rand. */
-:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear) {
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear, .info-btn) {
   position: relative;
 }
-:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear)::before {
+:is(.dayhead .add, .ag-head .add, .item .del, .sm-icon, .chip-btn, .btn.sm, .check, .wx-chip, .gear, .info-btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc(50% - 22px));

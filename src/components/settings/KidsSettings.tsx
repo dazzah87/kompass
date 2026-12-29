@@ -4,6 +4,7 @@
 import { kidDayOn } from '../../../shared/features';
 import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
+import { Reveal } from '../Reveal';
 import { Switch } from '../ui';
 import { Card, SetRow } from './common';
 import { RewardsSettings } from './RewardsSettings';
@@ -21,26 +22,26 @@ export function KidsSettings() {
   return (
     <>
       {s.features.chores && (
-        <Card title="„Mein Tag“" hint="Der Bereich der Kinder am Wand-iPad: Aufgaben zum Abhaken, Sterne oder Wochenziel, Vorlesen.">
-          <SetRow title="„Mein Tag“ für Kinder" hint={t.kidDay ? 'An – Knopf „Mein Tag“ am Wand-iPad und bei den Aufgaben' : 'Aus'}>
-            <Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />
-          </SetRow>
-          {t.kidDay && (
-            <>
-              <SetRow title="Stufen" hint="Mit gesammelten Sternen befördert werden – vom Entdecker 🧭 bis zum Weltraumentdecker 🌌">
-                <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
-              </SetRow>
-              <SetRow
-                title="Countdown für Vorfreude"
-                hint="Zeigt „noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien (höchstens 3 Wochen voraus) – wird mit vorgelesen"
-              >
-                <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
-              </SetRow>
-              <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
-                <Switch on={t.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />
-              </SetRow>
-            </>
-          )}
+        <Card
+          title="„Mein Tag“"
+          hint="Der Bereich der Kinder am Wand-iPad: abhaken, Sterne oder Wochenziel, vorlesen lassen."
+          action={<Switch on={t.kidDay} onChange={(v) => save.mutate({ todos: { kidDay: v } })} label="Mein Tag" />}
+        >
+          <Reveal open={t.kidDay}>
+            <SetRow title="Stufen" hint="Mit Sternen aufsteigen, vom Entdecker bis zum Weltraumentdecker">
+              <Switch on={t.ranks} onChange={(v) => save.mutate({ todos: { ranks: v } })} label="Stufen" />
+            </SetRow>
+            <SetRow
+              title="Countdown für Vorfreude"
+              hint="„Noch 5-mal schlafen“ bis Urlaub, Geburtstag oder Ferien"
+              info="Beginnt drei Wochen vorher und wird mit vorgelesen."
+            >
+              <Switch on={t.countdown} onChange={(v) => save.mutate({ todos: { countdown: v } })} label="Countdown" />
+            </SetRow>
+            <SetRow title="Belohnungen" hint="Sterne gegen Belohnungen eintauschen, die ihr festlegt">
+              <Switch on={t.rewards} onChange={(v) => save.mutate({ todos: { rewards: v } })} label="Belohnungen" />
+            </SetRow>
+          </Reveal>
         </Card>
       )}
       {day && t.rewards && <RewardsSettings />}

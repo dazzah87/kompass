@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appText, deviceExtras, deviceLabel, deviceState, localBackupStale, usageText } from './systemStatus';
+import { appText, deviceExtras, deviceLabel, deviceState, groupState, localBackupStale, usageText } from './systemStatus';
 import type { FeatureUsage } from '../../shared/featureUse';
 import { appTag, fromTag } from './version';
 
@@ -80,5 +80,14 @@ describe('Zustand: Nutzung der Bereiche', () => {
     expect(usageText(u({ on: false }), today).text).toBe('Aus');
     expect(usageText(u({ inUse: true, lastUsed: '2026-11-01' }), today).state).toBe('ok');
     expect(usageText(u({}), today).text).toMatch(/^Noch nicht benutzt/);
+  });
+});
+
+describe('Zustand: Kopfzeile einer Gruppe', () => {
+  it('nennt zuerst Hinweise, dann Offenes, sonst alles gut', () => {
+    expect(groupState(['ok', 'old', 'unknown'])).toEqual({ state: 'old', text: '1 Hinweis' });
+    expect(groupState(['old', 'old']).text).toBe('2 Hinweise');
+    expect(groupState(['ok', 'unknown'])).toEqual({ state: 'unknown', text: 'Keine Probleme, 1 noch offen' });
+    expect(groupState(['ok', 'ok'])).toEqual({ state: 'ok', text: 'Alles in Ordnung' });
   });
 });

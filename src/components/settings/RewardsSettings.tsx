@@ -64,11 +64,11 @@ export function RewardsSettings() {
   const open = (data?.redemptions ?? []).filter((r) => !r.doneAt);
   const done = (data?.redemptions ?? []).filter((r) => r.doneAt).slice(0, 5);
   return (
-    <Card title="Belohnungen" hint="Kinder lösen Sterne bei „Mein Tag“ ein. Die Stufen zählen trotzdem alle gesammelten Sterne.">
+    <Card title="Belohnungen" hint="Kinder lösen ihre Sterne in „Mein Tag“ ein. Für die Stufen zählen sie weiter.">
       {rewards.map((r) => (
         <RewardRow key={r.id} r={r} />
       ))}
-      {!rewards.length && <p className="hint">Noch keine Belohnungen – Vorschläge übernehmen oder eigene anlegen.</p>}
+      {!rewards.length && <p className="hint">Noch keine Belohnungen. Tippt auf einen Vorschlag oder legt eine eigene an.</p>}
       <div className="presets">
         <button type="button" className="btn sm" onClick={() => add.mutate([{ title: 'Neue Belohnung', icon: '🎁', cost: 20 }])}>
           <Plus size={16} /> Eigene

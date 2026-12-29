@@ -1,4 +1,5 @@
 /* Reihenfolge wichtig: spätere Dateien überschreiben frühere */
 @import './settings/main.css';
+@import './settings/info.css';
 @import './settings/calendars.css';
 @import './settings/guides.css';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Baby, CalendarDays, CircleCheckBig, KeyRound, Monitor, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { useApp } from '../../ctx';
 import { SlideMark } from '../SlideMark';
@@ -46,8 +46,10 @@ export function SettingsView() {
       return null;
     }
   });
+  const pane = useRef<HTMLDivElement>(null);
   const setTab = (t: Tab) => {
     setChosen(t);
+    if (pane.current) pane.current.scrollTop = 0; // jeder Reiter beginnt oben
     try {
       localStorage.setItem(TAB_KEY, t);
     } catch {
@@ -111,7 +113,7 @@ export function SettingsView() {
           </label>
         )}
       </SlideMark>
-      <div className="pane">
+      <div className="pane" ref={pane}>
         <ProblemBanner
           tab={tab}
           full={tab === 'display'}
@@ -121,26 +123,29 @@ export function SettingsView() {
             setTab(t);
           }}
         />
-        {tab === 'display' && <DisplaySettings />}
-        {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
-        {tab === 'account' && <AccountSettings />}
-        {tab === 'features' && <FeaturesSettings />}
-        {tab === 'calendar' && <CalendarSettings />}
-        {tab === 'chores' && (
-          <>
-            <ChoresSettings />
-            <RoutineSettings />
-          </>
-        )}
-        {tab === 'kids' && <KidsSettings />}
-        {tab === 'admin' && (
-          <>
-            <StatusSettings />
-            <UsersSettings presetMember={presetMember} />
-            <TokenSettings />
-            <DataSettings />
-          </>
-        )}
+        {/* key: der neue Reiter blendet ein (settings/main.css) */}
+        <div key={tab} className="pane-in">
+          {tab === 'display' && <DisplaySettings />}
+          {tab === 'family' && <FamilySettings onCreateLogin={createLogin} />}
+          {tab === 'account' && <AccountSettings />}
+          {tab === 'features' && <FeaturesSettings />}
+          {tab === 'calendar' && <CalendarSettings />}
+          {tab === 'chores' && (
+            <>
+              <ChoresSettings />
+              <RoutineSettings />
+            </>
+          )}
+          {tab === 'kids' && <KidsSettings />}
+          {tab === 'admin' && (
+            <>
+              <StatusSettings />
+              <UsersSettings presetMember={presetMember} />
+              <TokenSettings />
+              <DataSettings />
+            </>
+          )}
+        </div>
         <VersionInfo />
       </div>
     </div>

@@ -10,6 +10,7 @@ import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { PhotoError, albumUrl, loadPhoto, shrinkPhoto } from '../../lib/photo';
 import { useUndo } from '../../useUndo';
+import { Reveal } from '../Reveal';
 import { Switch } from '../ui';
 import { SetRow } from './common';
 import { errMsg } from '../../lib/mutationErrors';
@@ -51,10 +52,10 @@ export function AlbumSettings() {
 
   return (
     <>
-      <SetRow title="Familienfotos" family hint={`Im Ruhemodus von ${from} bis ${(from + 1) % 24} Uhr als ruhige Diashow, danach dunkel`}>
+      <SetRow title="Familienfotos" family hint={`Ruhige Diashow von ${from} bis ${(from + 1) % 24} Uhr, danach die Uhr`}>
         <Switch on={p.on} onChange={(on) => save.mutate({ display: { photos: { on } } })} label="Familienfotos" />
       </SetRow>
-      {p.on && (
+      <Reveal open={p.on}>
         <div className="album" data-testid="album">
           {ids.length > 0 && (
             <ul className="album-grid">
@@ -88,9 +89,7 @@ export function AlbumSettings() {
             >
               <ImagePlus size={16} /> {busy || 'Fotos hinzufügen'}
             </button>
-            <span className="hint">
-              {ids.length ? `${ids.length} von ${MAX_ALBUM}` : 'Noch keine Fotos'} · bleiben auf dem Kompass-Rechner
-            </span>
+            <span className="hint">{ids.length ? `${ids.length} von ${MAX_ALBUM}` : 'Noch keine Fotos'} · bleiben auf eurem Server</span>
           </div>
           {err && (
             <span className="hint err-text" role="alert">
@@ -98,7 +97,7 @@ export function AlbumSettings() {
             </span>
           )}
         </div>
-      )}
+      </Reveal>
     </>
   );
 }

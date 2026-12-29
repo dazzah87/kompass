@@ -43,6 +43,8 @@ test.describe('Barrierefreiheit', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/settings');
     await page.locator('.tab', { hasText: 'Konto' }).click();
+    const pw = page.locator('.card', { has: page.locator('h2', { hasText: /^Passwort$/ }) });
+    await pw.getByRole('button', { name: 'Ändern' }).click();
     await expect(page.getByLabel('Aktuelles Passwort')).toHaveAttribute('type', 'password');
     await expect(page.getByLabel('Neues Passwort (min. 10 Zeichen)')).toBeVisible();
     // Antippen der Beschriftung setzt den Cursor ins Feld

@@ -13,8 +13,8 @@ export function SchoolSettings() {
   const plans = useTimetables().data ?? [];
   const kids = members.filter((m) => isKidAmong(m, members, dayKey(new Date())) || plans.some((p) => p.memberId === m.id));
   return (
-    <Card title="Stundenplan" hint="Nur für Kinder. Stunden, Zeiten und „gilt ab“ (z. B. neues Schuljahr) im Plan selbst.">
-      {kids.length === 0 && <div className="empty">Keine Kinder – Personen ohne Eltern-Login unter Familie anlegen.</div>}
+    <Card title="Stundenplan" hint="Stunden, Zeiten und ein neues Schuljahr stellt ihr im Plan selbst ein.">
+      {kids.length === 0 && <div className="empty">Noch keine Kinder. Legt sie unter „Familie“ an.</div>}
       {kids.map((m) => {
         const n = plans.filter((p) => p.memberId === m.id).length;
         return (

@@ -96,7 +96,7 @@ Voraussetzung: **iPadOS 16.4 oder neuer**; iPhones ebenso ab iOS 16.4. Die App w
 Safari → Adresse → mit dem eigenen Login anmelden → Teilen → **Zum Home-Bildschirm**.
 Beim ersten Login führt ein **Assistent** durch Symbol, Lieblingsfarbe und Kalender-Konten.
 
-**Erinnerungen** (Mitteilung kurz vor Terminen): Kompass **vom Home-Bildschirm** öffnen → Einstellungen → Konto → Erinnerungen → **Einschalten** → „Erlauben“ tippen → **Test senden**. Klappt nur über die https-Adresse (Tailscale, Schritt 4). Vorlauf (z. B. 15 Min.) und „Meine/Alle“ gelten für alle Geräte dieses Logins. Der Mac muss wach sein – er verschickt die Erinnerungen.
+**Erinnerungen** (Mitteilung kurz vor Terminen): Kompass **vom Home-Bildschirm** öffnen → Einstellungen → Konto → Erinnerungen → Schalter **Auf diesem Gerät** an → „Erlauben“ tippen → **Test senden**. Klappt nur über die https-Adresse (Tailscale, Schritt 4). Vorlauf (z. B. 15 Min.) und „Meine/Alle“ gelten für alle Geräte dieses Logins. Der Mac muss wach sein – er verschickt die Erinnerungen.
 
 ## 7. Kalender verbinden (bis zu 5 pro Person)
 
@@ -174,4 +174,4 @@ cd ~/Developer/Kompass && npm run restore -- --probe "<Pfad zur neuesten kompass
 ```
 
 Kommt „✔ Probelauf geklappt“ mit der richtigen Zahl an Personen und Fotos, ist die Sicherung in Ordnung. Auf einem neuen Mac: erst Kompass installieren (Schritt 1), `.env` mit demselben Passwort anlegen, dann zurückspielen.
-Zusätzlich: Einstellungen → **Erweitert** → **Verwaltung** → **Daten & Sicherung** → Daten exportieren (zum Ansehen, keine Sicherung zum Zurückspielen).
+Zusätzlich: Einstellungen → **Erweitert** → **Verwaltung** → **Daten & Sicherung** → Export → **Herunterladen** (zum Ansehen, keine Sicherung zum Zurückspielen).

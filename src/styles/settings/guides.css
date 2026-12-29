@@ -52,10 +52,10 @@
   flex: none;
   color: var(--muted);
 }
-.status-row.ok > svg {
+.status-row.ok > svg:first-child {
   color: var(--ok);
 }
-.status-row.old > svg {
+.status-row.old > svg:first-child {
   color: var(--brass);
 }
 .status-row .hint {
@@ -63,11 +63,19 @@
   margin-top: var(--space-hair);
   overflow-wrap: anywhere;
 }
-.status-sub {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--muted);
-  margin: var(--space-md) 0 0;
+.status-group {
+  border-bottom: 1px solid var(--line-2);
+}
+.status-group:last-child {
+  border-bottom: 0;
+}
+.status-head {
+  width: 100%;
+  text-align: left;
+  border-bottom: 0;
+}
+.status-items {
+  padding: 0 0 var(--space-sm) var(--space-3xl);
 }
 .ok-ico {
   color: var(--ok);
@@ -191,20 +199,26 @@
   box-sizing: content-box;
 }
 
-/* Funktionen: Pfeile zum Sortieren neben dem Schalter (FeatureList.tsx); die Einkaufsliste hängt eingerückt an „Listen“ */
+/* Funktionen (FeatureList.tsx): Zeichen wie in der Leiste, rechts Schalter oder beim Sortieren Pfeile; die Einkaufsliste hängt an „Listen“ */
 .feature-row {
+  display: flex;
+  gap: var(--space-lg);
   border-bottom: 1px solid var(--line-2);
 }
 .feature-row:last-child {
   border-bottom: 0;
 }
-.feature-row > .set-row {
+.feature-row > svg {
+  flex: none;
+  margin-top: var(--space-lg);
+  color: var(--muted);
+}
+.feature-row .set-row {
   border-bottom: 0;
   flex-wrap: nowrap;
-} /* Pfeile und Schalter bleiben auch am iPhone neben dem Text */
-.feature-row > .set-row + .set-row {
+} /* Schalter bleibt auch am iPhone neben dem Text */
+.feature-row .reveal .set-row {
   padding-top: 0;
-  padding-left: var(--space-lg);
 }
 .feature-move {
   display: flex;

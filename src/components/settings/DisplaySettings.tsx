@@ -4,6 +4,7 @@ import { useApp } from '../../ctx';
 import { useSaveSettings } from '../../hooks';
 import { VIEW_LABEL } from '../../lib/date';
 import { Card, HourRange, Seg, SetRow } from './common';
+import { Reveal } from '../Reveal';
 import { ScreenSettings } from './ScreenSettings';
 
 // Vorschau aus den echten Farben (src/styles/theme/values.css): Leiste links, Blatt rechts
@@ -21,7 +22,7 @@ export function DisplaySettings() {
   const save = useSaveSettings();
   return (
     <>
-      <Card title="Design" hint="Gilt für alle Geräte. „Auto“: nachts dunkel, tagsüber hell.">
+      <Card title="Design" hint="Gilt für alle Geräte. Auto ist tagsüber hell und abends dunkel.">
         <div className="tiles themes" role="radiogroup" aria-label="Design">
           {THEMES.map((t) => (
             <button
@@ -36,7 +37,7 @@ export function DisplaySettings() {
             </button>
           ))}
         </div>
-        {canManage && settings.theme === 'auto' && (
+        <Reveal open={canManage && settings.theme === 'auto'}>
           <SetRow title="Auto: dunkel">
             <HourRange
               label="Dunkel"
@@ -46,10 +47,10 @@ export function DisplaySettings() {
               onTo={(v) => save.mutate({ autoDark: { to: v } })}
             />
           </SetRow>
-        )}
+        </Reveal>
       </Card>
       <Card title="Startseite">
-        <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich eine Zeile, nur „Heute“ und Musik mehr">
+        <SetRow title="Darstellung" hint="Kompakt zeigt je Bereich nur eine Zeile">
           <Seg
             value={prefs.start}
             onChange={(start) => setPrefs({ start })}
@@ -70,7 +71,7 @@ export function DisplaySettings() {
             />
           </SetRow>
         )}
-        <SetRow title="Woche beginnt" hint="Gilt für Woche und 2 Wochen. „Heute“ zeigt immer die nächsten Tage">
+        <SetRow title="Woche beginnt" hint={prefs.weekFrom === 'today' ? 'Heute steht ganz links' : 'Von Montag bis Sonntag'}>
           <Seg
             value={prefs.weekFrom}
             onChange={(weekFrom) => setPrefs({ weekFrom })}
@@ -80,7 +81,7 @@ export function DisplaySettings() {
             ]}
           />
         </SetRow>
-        <SetRow title="Größe im Kalender" hint="Höhe einer Stunde">
+        <SetRow title="Größe im Kalender" hint="So hoch ist eine Stunde in Tag und Woche">
           <Seg
             value={prefs.density}
             onChange={(density) => setPrefs({ density })}

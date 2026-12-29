@@ -52,7 +52,7 @@
 [data-theme='light'] .hdr-title .clock {
   color: var(--side);
 }
-.hdr-title > :not(.clock):not(.bar) {
+.hdr-title > :not(.clock):not(.bar):not(button) {
   font-weight: var(--fw-medium);
   color: var(--muted);
 }
@@ -85,7 +85,6 @@
     align-items: baseline;
   }
   .hdr-title .hdr-day {
-    order: 1; /* nach dem Punkt „Keine Live-Verbindung“, der neben dem Titel bleibt */
     grid-column: 1 / -1;
   }
 }

@@ -365,6 +365,43 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-areas .st-school .st-line-val')).toHaveText(/morgen (ab \d\d:\d\d|frei)/);
 });
 
+test('Startkarte: Tag antippen zeigt sein Wetter, nach 30 Sekunden wieder heute', { tag: '@safari' }, async ({ page }) => {
+  await adminApi('/settings', { features: { weather: true } }, 'PUT');
+  await page.clock.install({ time: midweek() });
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  const days = page.locator('.bd-days button');
+  await expect(days).toHaveCount(4);
+  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  const wx = page.locator('.bd-wx');
+  await expect(wx).toContainText('bis ');
+  const box = (await days.nth(2).boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await days.nth(2).click();
+  await expect(days.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(wx).toHaveAttribute('aria-label', /^Wetter am [A-Z][a-z]+tag: /);
+  await expect(wx).toContainText('nachts');
+  await page.clock.fastForward(31_000);
+  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(wx).toContainText('bis ');
+});
+
+test('Startkarte: „Bewegung reduzieren“ ⇒ die Sonne steht sofort an ihrem Platz', async ({ page }) => {
+  await adminApi('/settings', { features: { weather: true } }, 'PUT');
+  await page.clock.setSystemTime(midweek());
+  await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER }));
+  await page.setViewportSize(WALL);
+  await page.goto('/#/start');
+  await expect(page.locator('.sky-sun')).toBeAttached();
+  await expect(page.locator('.sky animateMotion')).toHaveCount(1); // Gegenprobe
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('.sky-sun')).toBeAttached();
+  await expect(page.locator('.sky animateMotion')).toHaveCount(0);
+  expect(await page.locator('.sky-glow').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+});
+
 test('iPad: „Aufgaben“ zählt nur, was heute dran ist – eine Aufgabe für einen anderen Wochentag nicht', async ({ page }) => {
   await page.setViewportSize(IPAD);
   await page.goto('/#/start');

@@ -1,0 +1,111 @@
+/* Startkarte (BoardClock.tsx): Uhrzeit und Wetter in einem Block vor dem Himmel. Schrift immer weiß, die Farben des Himmels
+   gelten in beiden Designs; ohne Wetter bleibt die Karte Petrol wie die Leiste. */
+.bd-clock {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  background: var(--side);
+  color: #fff;
+}
+.sky-clear {
+  background: var(--side) linear-gradient(#1f69bd, #2c74c2);
+}
+.sky-grey {
+  background: var(--side) linear-gradient(#3f5266, #566a7e);
+}
+.sky-dusk {
+  background: var(--side) linear-gradient(#3d5183, #8a4f6b 55%, #a5533a);
+}
+.sky-night {
+  background: var(--side) linear-gradient(#0c1b33, #22406a);
+}
+.bd-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding-inline: var(--space-sm);
+}
+.bd-greet {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-snug);
+}
+.bd-time {
+  margin: var(--space-xs) 0 0;
+  font-size: 52px;
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+  letter-spacing: var(--ls-tight);
+  font-variant-numeric: tabular-nums;
+}
+.bd-time span {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+}
+.bd-wx {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 44px;
+  margin-block: var(--space-sm);
+  padding-inline: var(--space-sm);
+  color: inherit;
+  text-align: left;
+}
+.bd-wx svg {
+  flex: none;
+}
+.bd-wx b {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+/* Beschreibung links, Höchstwert und Regen rechts; reicht der Platz nicht, darunter */
+.bd-wx span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+}
+.bd-wx small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.bd-days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 0.22);
+  list-style: none;
+}
+.bd-days button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease);
+}
+.bd-days button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.16);
+}

@@ -60,13 +60,13 @@ describe('Design-Skala', () => {
     );
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);
   });
-  it('Bewegung der Bedienung über --dur-*/--ease (Feiern in „Mein Tag“, Ruhemodus, Drehen ausgenommen)', () => {
+  it('Bewegung der Bedienung über --dur-*/--ease (Feiern in „Mein Tag“, Ruhemodus, Drehen, Sonnenbogen ausgenommen)', () => {
     const own = new Set(['kidday.css']);
     const off = decls.filter(
       (d) =>
         !own.has(d.f) &&
         /^(transition|animation)(-duration|-timing-function)?$/.test(d.prop) &&
-        !/quiet-in|spin/.test(d.value) &&
+        !/quiet-in|spin|sky-(rise|in|breathe)/.test(d.value) &&
         /\d(\.\d+)?m?s\b|\bease\b/.test(d.value.replace(/var\([^()]*\)/g, '')),
     );
     expect(off.map((d) => `${d.f}: ${d.prop}: ${d.value}`)).toEqual([]);

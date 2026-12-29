@@ -1,59 +1,98 @@
 /* Sonnenbogen rechts neben der großen Uhr (SkyArc.tsx) */
-.bd-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-md);
-}
 .sky {
-  flex: 0 1 172px;
+  --sun: #ffd05c;
+  flex: 0 1 190px;
   min-width: 0;
   display: grid;
   grid-template-columns: 1fr auto;
   row-gap: var(--space-xs);
-  color: var(--side-text);
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.sky svg {
+/* nachts trägt der Mond die Farbe: Weiß statt Sonnengelb */
+.sky.night {
+  --sun: #fff;
+}
+.sky > svg {
   grid-column: 1 / -1;
   width: 100%;
   overflow: visible; /* tiefe Sonne: der Schein reicht etwas über den Rand */
 }
-.sky path {
+.sky > svg path:not(.sky-area) {
   fill: none;
   stroke-linecap: round;
 }
 .sky-way,
 .sky-line {
-  stroke: color-mix(in srgb, var(--side-text) 55%, var(--side));
+  stroke: rgb(255 255 255 / 0.55);
   stroke-width: 2px;
 }
 .sky-way {
-  stroke-dasharray: 1 7;
+  stroke-dasharray: 5 6;
 }
 .sky-done {
-  stroke: var(--brass);
+  stroke: var(--sun);
   stroke-width: 3px;
+  stroke-dasharray: 1 1;
+  animation: sky-rise 1.6s var(--ease);
+}
+/* zurückgelegter Teil des Tages: getönte Fläche unter dem Bogen, blendet ein, während die Sonne wandert */
+.sky-area {
+  animation: sky-in 1.6s var(--ease);
+}
+.sky-tint {
+  stop-color: var(--sun);
+}
+.sky-end {
+  fill: var(--sun);
 }
 .sky-sun,
 .sky-glow {
-  fill: var(--brass);
+  fill: var(--sun);
 }
 .sky-glow {
-  opacity: 0.25;
-}
-.sky.night .sky-done {
-  stroke: var(--side-text);
-}
-.sky.night .sky-glow {
-  fill: var(--side-text);
+  opacity: 0.28;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sky-breathe 5s ease-in-out infinite;
 }
 .sky-back {
-  fill: var(--side);
+  fill: #17305a;
 }
-.sky .sky-moon {
-  fill: var(--side-active);
+.sky > svg path.sky-moon:not(.sky-area) {
+  fill: #fff;
+}
+@keyframes sky-rise {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sky-breathe {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.18;
+  }
+}
+/* Regen: feine schräge Striche hinter der Schrift, stehen still */
+.sky-rain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(100deg, transparent 0 22px, rgb(255 255 255 / 0.12) 22px 23px, transparent 23px 37px);
+  -webkit-mask-image: repeating-linear-gradient(#000 0 14px, transparent 14px 30px);
+  mask-image: repeating-linear-gradient(#000 0 14px, transparent 14px 30px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-done,
+  .sky-area,
+  .sky-glow {
+    animation: none;
+  }
 }

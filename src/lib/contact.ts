@@ -24,6 +24,15 @@ export const lastContact = () => last;
 /** Kompass ist nur über Tailscale erreichbar (docs/SETUP-Linux.md): unterwegs ist das ausgeschaltete Tailscale der häufigste Grund */
 export const REACH_HINT = 'Ist das Gerät online und Tailscale an?';
 
+/** Für das Schild neben dem Titel: „Stand 20:45“, an anderen Tagen „Stand gestern“ bzw. „Stand 1.3.“ (rein) */
+export function standShort(at: number, now: number): string {
+  const long = standText(at, now);
+  const time = /^Stand von (\d\d:\d\d) Uhr$/.exec(long)?.[1];
+  if (time) return `Stand ${time}`;
+  if (long.startsWith('Stand von gestern')) return 'Stand gestern';
+  return at ? long.replace(/^Stand vom (.*), .*$/, 'Stand $1') : long;
+}
+
 /** „Stand von 20:45“, gestern „Stand von gestern, 20:45“, sonst mit Datum (rein) */
 export function standText(at: number, now: number): string {
   if (!at) return 'Stand unbekannt';

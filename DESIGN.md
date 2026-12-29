@@ -56,6 +56,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 - **Leiste: helle Pille hinter dem Symbol des offenen Bereichs** (29.12.2026): als Entwurf neben dem Messing-Pfeil gezeigt.
 - **Größeres Kompass-Logo oben in der Leiste** (bis 29.12.2026): ohne Beschriftung und mit eigenem Abstand, die Leiste wirkte dadurch ungleichmäßig. Jetzt ist der Kompass ein Punkt wie die anderen.
 - **Form „Kreis & Kante“** (bis 29.12.2026): Inhalt fast eckig mit feinem Rahmen, nur Antippbares rund. Neben den runden Knöpfen und der runden Schrift wirkte es uneinheitlich. Abgelöst durch „Fläche & Kreis“.
+- **Wetter als eigener Block unter der Uhr, Sonne mit Strahlen, Sterne in der Nacht** (29.12.2026): Die Uhr allein neben „Guten Tag“ wirkte verloren, Strahlen und Sterne waren zu viel. Gewählt: Uhrzeit und Wetter in einem Block vor dem Himmel. Er ist die einzige Fläche außerhalb von Petrol und Messing.
 - **Tagesnadel und Tagesband in der Startkarte** (29.12.2026): Eine Kompassnadel über einem Halbkreis als Tageszeit verstand der Nutzer nicht auf Anhieb. Das Band von 6 bis 22 Uhr mit den Terminen war die zweite Idee. Gewählt: Sonnenbogen.
 - **Schriften Figtree und Rubik** (29.12.2026): in der Vorschau verglichen, der Nutzer bleibt bei Nunito.
 - **Baukasten BoardUI** (29.12.2026): angesehen, nicht eingebaut (Tailwind, selbst recht allgemein). Übernommen ist nur die Idee heller Karten auf getönter Fläche.

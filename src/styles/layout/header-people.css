@@ -148,10 +148,32 @@
   background: var(--primary);
   color: var(--on-primary);
 } /* in den Einstellungen: „hier bist du“ wie die gewählte Ansicht */
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--danger);
-  display: inline-block;
+.offline-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  flex: none;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--danger) 10%, var(--app));
+  color: color-mix(in srgb, var(--danger) 86%, var(--text)); /* ≥ 4,5:1 auf der getönten Fläche (theme.test.ts) */
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  letter-spacing: normal;
+  line-height: 1;
+}
+.main > .offline-chip {
+  align-self: flex-start;
+  margin-bottom: var(--space-md);
+}
+.offline-pop {
+  width: 340px;
+  max-width: calc(100vw - 2 * var(--space-lg));
+  padding: var(--space-lg);
+}
+.offline-pop p {
+  margin: var(--space-xs) 0 0;
+  line-height: var(--lh-body);
 }

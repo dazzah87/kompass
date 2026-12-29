@@ -11,7 +11,7 @@ import { Sidebar } from './components/Sidebar';
 import { OverlayHost } from './components/OverlayHost';
 import { QuietScreen } from './components/QuietScreen';
 import { EveningDim } from './components/EveningDim';
-import { OfflineBar } from './components/OfflineBar';
+import { OfflineChip } from './components/header/OfflineChip';
 import { ReminderBar } from './components/ReminderBar';
 import { AutoHiddenBar } from './components/AutoHiddenBar';
 import { MainBody } from './components/MainBody';
@@ -39,6 +39,7 @@ export function Shell({ me }: { me: User }) {
   const online = useLive();
   useEventsReserve(); // Vorrat für den Ausfall (src/lib/offline.ts)
   const compact = useMedia('(max-width: 760px)');
+  const wide = useMedia('(min-width: 1001px)'); // iPad quer: das Schild „Getrennt“ passt neben den Titel, sonst eigene Zeile
   // nur Stunde und Tag zählen (Design „Auto“, Mitternacht): Shell zeichnet einmal pro Stunde statt jede Minute neu
   const hourNow = useNow(60_000, hourStep);
 
@@ -162,8 +163,8 @@ export function Shell({ me }: { me: User }) {
       <div className={`app${prefs.nav === 'compact' ? ' nav-compact' : ''}`}>
         <Sidebar />
         <main className="main">
-          <Header online={online} />
-          <OfflineBar online={online} />
+          <Header notice={wide && <OfflineChip online={online} />} />
+          {!wide && <OfflineChip online={online} />}
           <ReminderBar />
           <AutoHiddenBar />
           <MainBody />

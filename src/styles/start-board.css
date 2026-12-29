@@ -26,103 +26,6 @@
   font-size: var(--fs-md);
 }
 
-/* Startkarte: die eine laute Stelle der Seite – Petrol wie die Leiste, darauf Gruß, Uhr, Überblick und Wetter */
-.bd-clock {
-  flex: none;
-  padding: var(--space-lg) var(--space-xl);
-  background: var(--side);
-  color: var(--side-active);
-}
-.bd-clock .bd-time span,
-.bd-clock .bd-wx small,
-.bd-clock .bd-days span,
-.bd-clock .bd-days svg {
-  color: var(--side-text);
-}
-.bd-clock .bd-wx {
-  border-color: color-mix(in srgb, var(--side-text) 35%, transparent);
-}
-.bd-greet {
-  margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-heavy);
-  line-height: var(--lh-snug);
-}
-.bd-time {
-  margin: var(--space-xs) 0;
-  font-size: 52px;
-  font-weight: var(--fw-heavy);
-  line-height: 1;
-  letter-spacing: var(--ls-tight);
-  font-variant-numeric: tabular-nums;
-}
-.bd-time span {
-  color: var(--muted);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-}
-.bd-wx {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-top: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--line-2);
-}
-.bd-wx svg {
-  flex: none;
-  color: var(--brass);
-}
-.bd-wx b {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-heavy);
-  line-height: 1;
-}
-.bd-wx span {
-  min-width: 0;
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-snug);
-}
-.bd-wx small {
-  display: block;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bd-days {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-sm);
-  margin: var(--space-sm) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.bd-days li {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
-  align-items: center;
-  column-gap: var(--space-sm);
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-}
-.bd-days span {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-weight: var(--fw-bold);
-}
-.bd-days svg {
-  grid-row: 2 / span 2;
-  color: var(--muted);
-}
-.bd-days small {
-  color: var(--side-text);
-  font-size: var(--fs-sm);
-}
-
 /* Musik: eigene Karte unter den Bereichen; ohne zuletzt gehörten Sender gibt es sie nicht */
 .bd-music {
   flex: none;
@@ -140,7 +43,7 @@
 .bd-music .st-body {
   padding: 0 var(--space-xl) var(--space-lg);
 }
-/* niedriges Fenster (iPad in Safari mit Leisten) mit Musik: die drei Wettertage weichen, Antippen zeigt sie weiter */
+/* niedriges Fenster (iPad in Safari mit Leisten) mit Musik: die Wettertage weichen, Antippen zeigt sie weiter */
 @media (max-height: 723px) {
   .bd-side:has(.bd-music .st-tile:not(.idle)) .bd-days {
     display: none;
@@ -149,7 +52,7 @@
     gap: var(--space-md);
   }
   .bd-clock {
-    padding-block: var(--space-md);
+    padding-block: var(--space-md) var(--space-sm);
   }
 }
 /* Wand-iPad: flacher, damit alles ohne Scrollen passt */

@@ -15,7 +15,7 @@ export default function App() {
     document.documentElement.style.colorScheme = '';
   }, [loggedOut]);
   if (auth.isPending) return <Splash text="Lade …" />;
-  // nur ohne gemerkten Stand: sonst zeigt die App den letzten Stand (Hinweis oben, src/components/OfflineBar.tsx)
+  // nur ohne gemerkten Stand: sonst zeigt die App den letzten Stand (Hinweis oben, src/components/header/OfflineChip.tsx)
   if (auth.isError && !auth.data) return <Unreachable />;
   if (auth.data.setupRequired) return <SetupScreen />;
   if (!auth.data.user) return <LoginScreen />;

@@ -299,9 +299,37 @@ describe('Fokusring in der Leiste', () => {
   it('Gegenprobe: --primary auf der Leiste im hellen Design ist unsichtbar', () => {
     expect(ratio(tokens('light')['--primary']!, tokens('light')['--side']!)).toBeLessThan(1.1);
   });
-  it('touch.css setzt Messing für Leiste und Startkarte (beide in --side)', () => {
+  it('touch.css setzt Messing für die Leiste, Weiß vor dem Himmel der Startkarte', () => {
     const touch = flat(sheet('touch.css'));
-    expect(touch).toContain('.side :focus-visible, .bd-clock :focus-visible { outline-color: var(--brass); }');
+    expect(touch).toContain('.side :focus-visible { outline-color: var(--brass); } .bd-clock :focus-visible { outline-color: #fff; }');
+  });
+});
+
+describe('Himmel der Startkarte (start/clock.css)', () => {
+  const css = sheet('start/clock.css');
+  const colors = [...css.matchAll(/linear-gradient\(([^)]*)\)/g)].flatMap((m) => m[1]!.match(/#[0-9a-f]{6}/g) ?? []);
+  it('weiße Schrift ist auf jeder Farbe des Himmels lesbar (≥ 4,5:1)', () => {
+    expect(colors.length).toBe(9);
+    expect(colors.filter((c) => ratio('#ffffff', c) < 4.5)).toEqual([]);
+  });
+});
+
+describe('Schild „Getrennt“ (layout/header-people.css)', () => {
+  const mix = (a: string, b: string, share: number) =>
+    `#${[1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  it.each(['light', 'dark'] as const)('%s: Schrift ≥ 4,5:1 auf der getönten Fläche', (t) => {
+    const css = sheet('layout/header-people.css');
+    expect(css).toContain('background: color-mix(in srgb, var(--danger) 10%, var(--app))');
+    expect(css).toContain('color: color-mix(in srgb, var(--danger) 86%, var(--text))');
+    const c = tokens(t);
+    const [danger, app, text] = [c['--danger']!, c['--app']!, c['--text']!];
+    expect(ratio(mix(danger, text, 0.86), mix(danger, app, 0.1))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

@@ -31,7 +31,6 @@ export const setGap = (ms: number) => {
 };
 let waiting = 0;
 function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  if (waiting >= MAX_WAITING) return Promise.reject(new Error('Zu viele Ortsanfragen'));
   waiting++;
   const run = queue
     .finally(() => {
@@ -47,10 +46,36 @@ function inTurn<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
+const HOUR = 3600_000;
+/** Höchstens `perUser` je Login und `total` insgesamt in einer Stunde: Einer allein (z. B. ein Gerät, das wild über die Karte
+ *  wischt) verbraucht nicht das Kontingent der ganzen Familie */
+function hourly(total: number, perUser: number) {
+  let taken: { at: number; who: string }[] = [];
+  const take = (who: string, now = Date.now()) => {
+    taken = taken.filter((t) => now - t.at < HOUR);
+    if (taken.length >= total || taken.filter((t) => t.who === who).length >= perUser) return false;
+    taken.push({ at: now, who });
+    return true;
+  };
+  return { take, reset: () => (taken = []) };
+}
+/** Neue Orte (gespeicherte zählen nicht): mehr schlägt eine Familie beim Öffnen von Terminen nicht nach */
+export const GEO_USER_BUDGET = 60;
+/** Neue Kacheln von OpenStreetMap: eine Karte im Termin braucht etwa 9, mehr wäre Massenabruf – den untersagt die
+ *  Kachel-Regel von OSM, und eine Sperre der Server-Adresse träfe alle Karten */
+export const TILE_BUDGET = 120;
+export const TILE_USER_BUDGET = 40;
+const { take: takeGeoBudget, reset: resetGeo } = hourly(200, GEO_USER_BUDGET);
+const { take: takeTileBudget, reset: resetTiles } = hourly(TILE_BUDGET, TILE_USER_BUDGET);
+export const resetBudgets = () => {
+  resetGeo();
+  resetTiles();
+};
+
 const pending = new Map<string, Promise<GeoPoint | null>>();
 
 /** Ort → Koordinaten. Gespeichertes zuerst; Netzfehler werden nicht gespeichert (nächstes Öffnen versucht es neu). */
-export function geocode(text: string): Promise<GeoPoint | null> {
+export function geocode(text: string, who = ''): Promise<GeoPoint | null> {
   const key = geoKey(text);
   const db = getDb();
   const hit = db.geoCache[key];
@@ -58,6 +83,9 @@ export function geocode(text: string): Promise<GeoPoint | null> {
   if (hit && Date.now() - Date.parse(hit.at) < MISS_RETRY) return Promise.resolve(null);
   const running = pending.get(key);
   if (running) return running;
+  // Volle Warteschlange zuerst: was gar nicht gefragt wird, zählt nicht
+  if (waiting >= MAX_WAITING) return Promise.reject(new Error('Zu viele Ortsanfragen'));
+  if (!takeGeoBudget(who)) return Promise.reject(new Error('Zu viele neue Orte in der letzten Stunde'));
   const job = inTurn(async () => {
     const u = new URL(`${SEARCH}?${new URLSearchParams({ q: text, format: 'jsonv2', limit: '1', 'accept-language': 'de' })}`);
     const r = await request(u, { headers: { Accept: 'application/json' } });
@@ -91,24 +119,6 @@ function remember(key: string, p: GeoPoint | null) {
 const tileDir = () => join(DATA_DIR, 'tiles');
 const tileFile = (z: number, x: number, y: number) => join(tileDir(), `${z}-${x}-${y}.png`);
 let writes = 0;
-
-/** Höchstens so viele neue Kacheln je Stunde von OpenStreetMap: eine Karte im Termin braucht etwa 9, mehr wäre
- *  Massenabruf – den untersagt die Kachel-Regel von OSM, und eine Sperre der Server-Adresse träfe alle Karten */
-export const TILE_BUDGET = 120;
-/** Davon höchstens so viele je Login: einer allein (z. B. ein Gerät, das wild über die Karte wischt) verbraucht nicht
- *  das Kontingent der ganzen Familie */
-export const TILE_USER_BUDGET = 40;
-const TILE_WINDOW_MS = 3600_000;
-let fetched: { at: number; who: string }[] = [];
-export const resetTileBudget = () => {
-  fetched = [];
-};
-function takeTileBudget(who: string, now = Date.now()): boolean {
-  fetched = fetched.filter((t) => now - t.at < TILE_WINDOW_MS);
-  if (fetched.length >= TILE_BUDGET || fetched.filter((t) => t.who === who).length >= TILE_USER_BUDGET) return false;
-  fetched.push({ at: now, who });
-  return true;
-}
 
 /** `who`: Login, der die Kachel braucht (eigener Anteil am Stundenkontingent) */
 export async function tile(z: number, x: number, y: number, who = ''): Promise<{ data: Buffer; type: string } | null> {

@@ -24,7 +24,8 @@ def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
     try:
         # nur Netz-Adressen (kein file:, concat:, … – auch nicht nach einer Weiterleitung des Senders)
         opts = {"reconnect": "1", "reconnect_streamed": "1", "protocol_whitelist": "https,http,tls,tcp"}
-        with av.open(url, timeout=(15, 30), options=opts) as box:
+        # Format fest: sonst errät FFmpeg es am Inhalt, auch seltene Formate, die weitere Adressen nachladen können
+        with av.open(url, format="mp3", timeout=(15, 30), options=opts) as box:
             stream = box.streams.audio[0]
             resample = av.AudioResampler(format="flt", layout="mono", rate=RATE)
             parts: list[np.ndarray] = []
@@ -47,6 +48,17 @@ def read(url: str, out: "queue.Queue[tuple[str, np.ndarray] | None]") -> None:
     out.put(None)
 
 
+def last_in_line() -> None:
+    """Hinter allem anderen anstellen: wenig Rechenzeit, und wird der Speicher knapp, beendet Linux zuerst dieses Programm
+    (nicht den Kompass-Server). Der Server startet es später neu."""
+    os.nice(10)
+    try:
+        with open("/proc/self/oom_score_adj", "w") as f:
+            f.write("800")
+    except OSError:  # nicht Linux
+        pass
+
+
 HINT = {"text": ""}
 
 
@@ -64,7 +76,7 @@ def main() -> int:
     if len(sys.argv) != 3:
         print("Aufruf: listen.py <Modell-Ordner> <Stream-Adresse>", file=sys.stderr)
         return 2
-    os.nice(10)  # hinter allem anderen auf der Seedbox anstellen
+    last_in_line()
     model = WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=THREADS)
     chunks: "queue.Queue[tuple[str, np.ndarray] | None]" = queue.Queue(maxsize=1)
     threading.Thread(target=read, args=(sys.argv[2], chunks), daemon=True).start()

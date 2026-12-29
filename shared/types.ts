@@ -13,6 +13,8 @@ export type * from './event-types.ts';
 export const MAX_CALENDARS_PER_MEMBER = 5;
 /** Eigene Termine (inkl. Serien) insgesamt bzw. vom Wand-iPad ohne Eltern-PIN – jede Serie kostet bei jedem Laden Rechenzeit */
 export const MAX_EVENTS = 3000;
+/** Aufgaben und Einkaufsliste zusammen (Erledigtes räumt sich selbst weg) – hält die Datei klein, falls ein Gerät Amok läuft */
+export const MAX_TODOS = 2000;
 export const MAX_WALL_EVENTS = 200;
 
 /** admin = Superadmin, member = Elternteil, display = Wand-iPad (Kinder: abhaken, „Mein Tag“; Ändern und Einstellungen nur nach Eltern-PIN) */

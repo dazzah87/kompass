@@ -17,6 +17,7 @@ import {
   validUsername,
   checkCurrentPassword,
   type Env,
+  sessionAlive,
 } from '../auth.ts';
 import { getDb, nowIso, save, uid } from '../store.ts';
 import { createMember, publicUser } from '../people.ts';
@@ -165,7 +166,12 @@ export const authRoutes = new Hono<Env>()
       }
       const pwErr = passwordProblem(b.next);
       if (pwErr) return bad(c, pwErr);
-      user.passwordHash = await hashPassword(pw(b.next));
+      const old = user.passwordHash;
+      const hash = await hashPassword(pw(b.next));
+      // Währenddessen zurückgesetzt oder dieses Gerät abgemeldet: das gilt, nicht die noch laufende Änderung
+      if (user.passwordHash !== old || !sessionAlive(c.get('session').id))
+        return c.json({ error: 'Der Login wurde gerade geändert – bitte neu anmelden' }, 409);
+      user.passwordHash = hash;
       revokeSessions(user.id, c.get('session').id); // andere Geraete abmelden
       save('users');
       return ok(c);
@@ -187,7 +193,7 @@ export const authRoutes = new Hono<Env>()
       }));
     return c.json(list);
   })
-  .delete('/me/sessions/:id', (c) => {
+  .delete('/me/sessions/:id', notWall, (c) => {
     const me = c.get('user');
     getDb().sessions = getDb().sessions.filter((s) => !(s.userId === me.id && s.id === c.req.param('id')));
     save(); // betrifft nur diesen Login – keine Live-Meldung an andere Geräte

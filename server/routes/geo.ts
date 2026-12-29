@@ -24,7 +24,7 @@ export const geoRoutes = new Hono<Env>()
     if (!q) return bad(c, 'Kein Ort');
     if (!getDb().settings.calendar.map) return c.json({ lat: null, lon: null });
     try {
-      const p = await geocode(q);
+      const p = await geocode(q, c.get('user').id);
       return c.json(p ?? { lat: null, lon: null });
     } catch (e) {
       return unreachable(c, 'Ort', e);

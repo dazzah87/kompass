@@ -3,6 +3,7 @@
 // Meldungen bleiben im Speicher (je Text einmal rechnen). Nicht eingerichtet oder gestört ⇒ `null`, „Kurz gemeldet“ nimmt
 // dann den Wortabgleich (shared/addons/news/news.ts). Fehler höchstens einmal je Stunde im Protokoll.
 import { spawn } from 'node:child_process';
+import { childEnv } from '../../childEnv.ts';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -30,7 +31,11 @@ const KILL_MS = 5_000;
 const isVecs = (v: unknown, n: number): v is Vec[] =>
   Array.isArray(v) && v.length === n && v.every((x) => Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === 'number'));
 
-export function createSense(dir: string, script: string, run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'] })) {
+export function createSense(
+  dir: string,
+  script: string,
+  run: Spawn = (b, a) => spawn(b, a, { stdio: ['pipe', 'pipe', 'pipe'], env: childEnv() }),
+) {
   const python = join(dir, 'venv', 'bin', 'python');
   const model = join(dir, 'sense');
   const ready = () => existsSync(python) && existsSync(join(model, 'model.onnx')) && existsSync(script);

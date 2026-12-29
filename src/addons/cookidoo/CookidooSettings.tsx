@@ -27,7 +27,7 @@ function CookidooForm({ onDone }: { onDone: () => void }) {
   });
   const ready = email.includes('@') && password.length > 0;
   return (
-    <ConnectForm add={add} ready={ready} onCancel={onDone}>
+    <ConnectForm what="Cookidoo" add={add} ready={ready} onCancel={onDone}>
       <Field label="E-Mail des Cookidoo-Kontos">
         <input
           value={email}
@@ -77,7 +77,12 @@ export function CookidooSettings() {
       <SetRow title={s?.email ?? 'Cookidoo-Konto'} hint={hint}>
         {!s ? null : !s.connected || s.reconnect ? (
           !form && (
-            <button type="button" className="btn sm" onClick={() => setForm(true)}>
+            <button
+              type="button"
+              className="btn sm"
+              aria-label={s.connected ? 'Cookidoo neu verbinden' : 'Cookidoo verbinden'}
+              onClick={() => setForm(true)}
+            >
               {s.connected ? 'Neu verbinden' : 'Verbinden'}
             </button>
           )

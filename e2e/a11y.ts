@@ -8,7 +8,9 @@ export function tooSmall(page: Page) {
     const SEL =
       'button, a[href], [role="button"], [role="tab"], [role="switch"], [role="radio"], input:not([type="hidden"]), select, textarea';
     // .mday: Tageszahl im Monat ist der Knopf für VoiceOver/Tastatur – mit dem Finger ist die ganze Kachel antippbar
-    const SKIP = '.blk, .mchip, .mbar, .adbar, .mcell, .mday, .crowd';
+    // .yd: Tage im Jahr sind am iPad bewusst kompakt (ganzes Jahr ohne Scrollen, docs/produkt/schule-urlaub.md), daneben gibt es
+    // „Urlaub eintragen“; am iPhone sind sie ≥ 44 px (e2e/urlaub.spec.ts)
+    const SKIP = '.blk, .mchip, .mbar, .adbar, .mcell, .mday, .crowd, .yd';
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
       if (el.matches(SKIP) || el.closest('[inert]')) continue;
@@ -42,6 +44,7 @@ export function tooSmall(page: Page) {
         if (c && (y < c.top || y > c.bottom || x < c.left || x > c.right)) return false;
         const hit = document.elementFromPoint(x, y);
         if (!hit || el === hit || el.contains(hit)) return false;
+        if (hit.closest('.form-acts') && !el.closest('.form-acts')) return false; // angeheftete Knöpfe am Fensterrand: beim Scrollen frei
         if (hit.closest(SEL)) return false; // trifft ein anderes Bedienelement: Abstandsfrage, kein zu kleines Ziel
         (window as unknown as { lastMiss?: string }).lastMiss = hit.outerHTML.slice(0, 80);
         return true;

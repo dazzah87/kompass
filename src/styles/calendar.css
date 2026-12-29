@@ -1,6 +1,7 @@
 /* Reihenfolge wichtig: spätere Dateien überschreiben frühere */
 @import './calendar/grid.css';
 @import './calendar/blocks.css';
+@import './calendar/short.css';
 @import './calendar/month.css';
 @import './calendar/list.css';
 @import './calendar/drag.css';

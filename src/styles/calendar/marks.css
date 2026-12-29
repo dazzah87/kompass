@@ -59,6 +59,10 @@
   opacity: 0.3;
   background: repeating-linear-gradient(135deg, var(--c) 0 6px, transparent 6px 14px);
 }
+/* dunkel: die hellen Streifen lägen sonst grell hinter der hellen Schrift */
+[data-theme='dark'] :is(.adbar, .mbar).trip::before {
+  opacity: 0.12;
+}
 /* „… auch weg“: anderer Elternteil zur selben Zeit dienstlich weg */
 .blk .away-chip {
   display: table;

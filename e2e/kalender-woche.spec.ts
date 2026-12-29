@@ -12,6 +12,7 @@ import {
   expectTidyHeader,
   freshData,
 } from './helpers.ts';
+import { now } from './clock.ts';
 
 freshData();
 // Jeder Test beginnt mit demselben Datenstand: Termine früherer Tests (gleiche Uhrzeit, Überschneidungen) machten
@@ -351,9 +352,34 @@ test.describe('Kalender: Woche', () => {
     const short = page.locator('.blk.short').first();
     await expect(short).toBeVisible();
     await expect(short.locator('.bm')).toHaveText(/^\d\d:\d\d$/);
-    const h = await short.evaluate((el) => [el.scrollHeight, el.clientHeight]);
-    expect(h[0]).toBeLessThanOrEqual(h[1]! + 1);
+    // Beginn ganz sichtbar oder (Titel braucht die Breite) ganz unter der Kachel, nie halb
+    const [box, time] = await short.evaluate((el) => [el, el.querySelector('.bm')!].map((x) => x.getBoundingClientRect()));
+    expect(time!.bottom <= box!.bottom + 1 || time!.top >= box!.bottom - 1).toBe(true);
   });
+
+  test(
+    'Woche: Titel kurzer Termine bekommt die volle Breite, wenn Beginn und Titel nicht zusammen passen',
+    { tag: '@safari' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 748 });
+      const at = (h: number, m: number) => new Date(now().setHours(h, m, 0, 0)).toISOString();
+      const add = async (title: string, h: number) =>
+        ((await adminApi('/events', { title, start: at(h, 0), end: at(h, 30), allDay: false, memberIds: ['m-1'] })) as { id: string }).id;
+      const ids = [await add('Telefonat Versicherung', 20), await add('Yoga', 21)];
+      await page.goto('/#/calendar');
+      await chooseView(page, 'Woche');
+      const look = (title: string) =>
+        page.locator('.blk.short', { hasText: title }).evaluate((el) => {
+          const [b, bt, bm] = [el, el.querySelector('.bt')!, el.querySelector('.bm')!].map((x) => x.getBoundingClientRect());
+          return { share: bt!.width / b!.width, timeShown: bm!.top < b!.bottom, timeFirst: bm!.right <= bt!.left };
+        });
+      const long = await look('Telefonat');
+      expect(long.timeShown).toBe(false);
+      expect(long.share).toBeGreaterThan(0.75);
+      expect(await look('Yoga')).toMatchObject({ timeShown: true, timeFirst: true });
+      for (const id of ids) await adminApi(`/events/${id}`, undefined, 'DELETE');
+    },
+  );
 
   test('Kleine Knöpfe: sichtbar klein, aber mind. 44 px Tippfläche (Termin „+“ im Tageskopf)', async ({ page }) => {
     await page.setViewportSize(IPAD);

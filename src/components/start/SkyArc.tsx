@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sunrise, Sunset } from 'lucide-react';
 import { arcPoint, type Sky } from '../../lib/sky';
 import { reducedMotion } from '../../lib/starFlight';
 
@@ -7,6 +8,7 @@ const MOON = 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 
 /** Sonnenbogen: tags die Sonne zwischen Auf- und Untergang, nachts der Mond. Beim Öffnen wandert sie vom Horizont an ihren Platz
  *  (SVG-Bewegung statt CSS: gleiche Bahn auch in Safari 16; ohne sie steht die Sonne einfach dort), danach atmet nur der Schein. */
 export function SkyArc({ sky }: { sky: Sky }) {
+  const [From, To] = sky.day ? [Sunrise, Sunset] : [Sunset, Sunrise];
   const [moves] = useState(() => !reducedMotion());
   const { x, y } = arcPoint(sky.t);
   const text = sky.day ? `Sonnenaufgang ${sky.from}, Sonnenuntergang ${sky.to}` : `Nacht, Sonnenaufgang ${sky.to}`;
@@ -49,8 +51,12 @@ export function SkyArc({ sky }: { sky: Sky }) {
           </g>
         </g>
       </svg>
-      <span>{sky.from}</span>
-      <span>{sky.to}</span>
+      <span>
+        <From size={12} strokeWidth={2.5} aria-hidden /> {sky.from}
+      </span>
+      <span>
+        <To size={12} strokeWidth={2.5} aria-hidden /> {sky.to}
+      </span>
     </div>
   );
 }

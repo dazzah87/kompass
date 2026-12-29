@@ -329,6 +329,14 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await expect(page.locator('.bd-days li').first()).toBeVisible();
   // Sonnenbogen neben der Uhr: Zeiten vom Wetterdienst
   await expect(page.getByRole('img', { name: 'Sonnenaufgang 08:14, Sonnenuntergang 15:53' })).toBeVisible();
+  // Symbole für Auf- und Untergang: nicht größer als die Uhrzeiten, gleiche Farbe
+  const icons = await page.locator('.sky span svg').evaluateAll((els) =>
+    els.map((e) => {
+      const time = getComputedStyle(e.parentElement!);
+      return e.clientHeight <= parseFloat(time.fontSize) && getComputedStyle(e).stroke === time.color;
+    }),
+  );
+  expect(icons).toEqual([true, true]);
   // Uhr und Wetter: zwei Karten, die Uhrzeit ist das Größte auf der Seite
   await expect(page.locator('.bd-clock .bd-wx')).toHaveCount(0);
   expect(await page.locator('.bd-time').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(72);

@@ -11,6 +11,12 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* Symbole für Auf- und Untergang: so hoch wie die Ziffern und in ihrer Farbe (Wunsch des Nutzers, 30.12.2026) */
+.sky span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
 /* nachts trägt der Mond die Farbe: Weiß statt Sonnengelb */
 .sky.night {
   --sun: #fff;

@@ -63,12 +63,6 @@
 .home-ctrl .home-stop {
   margin-left: var(--space-md);
 }
-.home-ctrl .btn.home-play,
-.mini-player .btn.home-play {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-}
 
 .home-vol {
   display: flex;

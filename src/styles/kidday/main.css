@@ -10,7 +10,7 @@
   padding: max(var(--space-lg), env(safe-area-inset-top)) var(--space-xl) var(--space-xl);
   overflow-y: auto;
 }
-/* Formstil fürs Kind: weiche Ecken (die übrige App ist sachlicher, theme.css „Kreis & Kante“) */
+/* Formstil fürs Kind: eigene, weiche Stufen (die übrige App: theme.css „Fläche & Kreis“) */
 .kidday {
   --radius-sm: 6px;
   --radius-md: 14px;

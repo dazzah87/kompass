@@ -39,9 +39,7 @@
 }
 /* „Beide unterwegs“ */
 .feed-card.care.away {
-  box-shadow:
-    inset var(--stripe-l) 0 0 var(--danger),
-    inset 0 0 0 1px var(--line-2);
+  --c: var(--danger);
 }
 .away-body {
   display: grid;

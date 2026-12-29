@@ -1,9 +1,10 @@
-// Startkarte links oben (Petrol): Gruß, große Uhr, darunter das Wetter mit den nächsten Tagen.
+// Startkarte links oben (Petrol): Gruß, große Uhr, Sonnenbogen, darunter das Wetter mit den nächsten Tagen.
 import { useApp } from '../../ctx';
 import { useNow, usePopoverAnchor, useWeather } from '../../hooks';
 import { greeting } from '../../lib/board';
 import { fmt, parseKey } from '../../lib/date';
 import { describe } from '../../lib/weather';
+import { SkyArc } from './SkyArc';
 import { WeatherPop } from '../header/WeatherPop';
 
 function Time({ secs }: { secs: boolean }) {
@@ -24,8 +25,13 @@ export function BoardClock({ now }: { now: Date }) {
   const cur = w && describe(w.current.code, w.current.isDay);
   return (
     <section className="bd-card bd-clock" aria-label="Heute im Überblick">
-      <h2 className="bd-greet">{greeting(now.getHours())}</h2>
-      <Time secs={settings.display.showSeconds} />
+      <div className="bd-top">
+        <div>
+          <h2 className="bd-greet">{greeting(now.getHours())}</h2>
+          <Time secs={settings.display.showSeconds} />
+        </div>
+        <SkyArc now={now} sunrise={w?.sunrise} sunset={w?.sunset} />
+      </div>
       {w && cur && (
         <>
           <button

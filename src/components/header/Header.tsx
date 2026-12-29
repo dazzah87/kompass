@@ -7,7 +7,7 @@ import { useNow, useProblems } from '../../hooks';
 import { fmt } from '../../lib/date';
 import { CalendarControls } from './CalendarControls';
 import { CompactControls } from './CompactControls';
-import { FamilyBar } from './FamilyBar';
+import { PeopleFold } from './PeopleFold';
 import { PeopleButton } from './PeopleButton';
 import { WeatherChip } from '../lazy';
 import { AREA_NAME } from '../../lib/areas';
@@ -87,7 +87,7 @@ export function Header({ online }: { online: boolean }) {
       </div>
       <div className="hdr-right">
         {me.role === 'display' && <ParentChip />}
-        {FILTERED.has(view) && !oneRow && (compact ? <PeopleButton /> : <FamilyBar />)}
+        {FILTERED.has(view) && !oneRow && (compact ? <PeopleButton /> : <PeopleFold />)}
         {(FILTERED.has(view) || me.role === 'display') && view !== 'settings' && <span className="hdr-sep" aria-hidden />}
         {/* Startseite als Tafel: das Wetter steht dort groß in der Startkarte */}
         {!board && <WeatherChip />}

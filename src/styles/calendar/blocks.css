@@ -95,7 +95,7 @@
   .blk .bt,
   .blk .tx .bt {
     font-size: var(--fs-xs);
-    margin-inline: calc(-1 * var(--space-xs));
+    margin-inline: calc(-1 * var(--space-hair)) calc(-1 * var(--space-xs)); /* links bleibt der Streifen frei */
   }
 }
 .badge {

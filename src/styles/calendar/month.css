@@ -85,7 +85,6 @@
   /* ruhig wie die Woche: getönt mit Farbkante links */
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe) solid var(--c);
   color: var(--evtext);
 }
 /* Uhrzeit leichter und enger als der Titel – sonst wirkt jeder Eintrag wie zwei gleich schwere Zeilen (vor 0.5 war sie 10 px) */
@@ -162,14 +161,12 @@
   color: var(--ev-title);
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe) solid var(--c);
 }
 .month.two-weeks .mbar {
   font-size: var(--fs-sm);
 }
 .mbar.cut-start {
   margin-left: 0;
-  border-left: 0;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }

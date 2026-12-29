@@ -23,7 +23,6 @@
   display: flex;
   gap: var(--space-md);
   align-items: center;
-  border-left: var(--stripe-l) solid var(--c);
 }
 .crowd-item .tm {
   font-variant-numeric: tabular-nums;

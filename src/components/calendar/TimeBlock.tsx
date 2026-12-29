@@ -85,7 +85,7 @@ export function TimeBlock({
   return (
     <button
       {...handlers}
-      className={`blk press ${mode === 'snug' ? 'tall snug' : mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
+      className={`blk u-stripe press ${mode === 'snug' ? 'tall snug' : mode}${past ? ' past' : ''}${running ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clash ? ' clash' : ''}${p.over ? ' over' : ''}${draggable ? ' can-drag' : ''}${drag ? ' dragging' : ''}`}
       aria-current={running ? 'time' : undefined}
       style={{
         ...cssVars({

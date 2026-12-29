@@ -142,7 +142,6 @@
   text-align: left;
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe) solid var(--c);
   color: var(--evtext);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
@@ -215,7 +214,6 @@
   height: var(--h);
   background: var(--ev-bg);
   border: 0;
-  border-left: var(--stripe) solid var(--c);
   border-radius: var(--radius-md);
   padding: var(--space-sm) var(--space-sm) var(--space-xs);
   overflow: hidden;

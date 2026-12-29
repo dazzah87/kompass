@@ -5,7 +5,7 @@
   -webkit-touch-callout: none;
 }
 /* Griff nur beim Ziehen (vorher störte er Text und Ruhe) */
-.blk.can-drag.dragging:not(.short)::after {
+.blk.can-drag.dragging:not(.short)::before {
   content: '';
   position: absolute;
   left: 50%;

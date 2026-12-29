@@ -14,7 +14,7 @@ export function CrowdBlock({ c, members, onOpen }: { c: Crowd; members: Member[]
   return (
     <>
       <button
-        className="blk crowd press"
+        className="blk u-stripe crowd press"
         aria-label={`${c.items.length} Termine gleichzeitig`}
         style={cssVars({
           ...eventVars(members, first.e),
@@ -44,7 +44,7 @@ export function CrowdBlock({ c, members, onOpen }: { c: Crowd; members: Member[]
             {c.items.map((p) => (
               <button
                 key={p.e.id}
-                className="menu-item crowd-item"
+                className="menu-item crowd-item u-stripe-l"
                 style={cssVars(eventVars(members, p.e))}
                 onClick={() => {
                   pop.close();

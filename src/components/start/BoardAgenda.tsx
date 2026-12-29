@@ -26,7 +26,7 @@ function Row({ r, up }: { r: DayRow; up?: string }) {
   return (
     <button
       type="button"
-      className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ''}${people.length === 1 ? '' : ' fam'}`}
+      className={`bd-ev press${bar ? ' bar' : ''}${up ? ' next' : ' u-stripe-l'}${people.length === 1 ? '' : ' fam'}`}
       style={cssVars(eventVars(members, r.e))}
       onClick={() => openEvent(r.e)}
     >

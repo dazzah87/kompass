@@ -585,7 +585,7 @@ test.describe('Aufgaben & Listen', () => {
     expect(check).toBe(ring);
     expect(frame).toContain(ring);
     // Profilring oben (Kopfzeile): 3 px in derselben Farbe
-    const face = page.locator('.family-bar .ring-btn:not(.active) .face').first();
+    const face = page.locator('.family-bar .fold-item .face').first();
     expect(await face.evaluate((e) => getComputedStyle(e).outlineWidth)).toBe('3px');
     expect(await face.evaluate((e) => getComputedStyle(e).outlineColor)).toBe(ring); // Kopfzeile = Aufgabenring
     await page.screenshot({ path: 'test-results/personenfarbe-ipad.png' });

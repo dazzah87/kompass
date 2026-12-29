@@ -31,7 +31,11 @@ export function EventCard({ e, note, clash }: { e: CalendarEvent; note?: string;
   const { members, openEvent } = useApp();
   const time = e.allDay ? 'ganztägig' : span(e);
   return (
-    <button className={`dn-card press${clash ? ' clash' : ''}`} style={cssVars(eventVars(members, e))} onClick={() => openEvent(e)}>
+    <button
+      className={`dn-card u-stripe-l press${clash ? ' clash' : ''}`}
+      style={cssVars(eventVars(members, e))}
+      onClick={() => openEvent(e)}
+    >
       <span className="dn-meta">
         {clash && <ClashMark size={14} />}
         {time}
@@ -53,7 +57,7 @@ export function NowCard({ e, left, done, clash }: { e: CalendarEvent; left: stri
   const { members, openEvent } = useApp();
   return (
     <button
-      className={`dn-now press${clash ? ' clash' : ''}`}
+      className={`dn-now press${eventPeople(members, e).length > 1 ? ' u-stripe-l' : ''}${clash ? ' clash' : ''}`}
       style={cssVars({ ...eventVars(members, e), '--p': done })}
       onClick={() => openEvent(e)}
     >

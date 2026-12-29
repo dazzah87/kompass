@@ -44,14 +44,14 @@
   --space-3xl: 32px;
   /* weiche Kante, solange in einer Scrollfläche noch Inhalt folgt (scroll-hint.css) */
   --scroll-fade: 72px;
-  /* Formstil „Kreis & Kante“: Inhalt eckig (sm Chips, md Karten/Termine/Felder, lg Spalten/Menüs/Fenster),
-     alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
-     „Mein Tag“ der Kinder bleibt weich (kidday.css setzt die Stufen dort größer). */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  /* Formstil „Fläche & Kreis“: Inhalt weich (sm Chips, md Karten/Termine/Felder, lg Flächen/Spalten/Menüs/Fenster – außen
+     runder als innen), alles zum Antippen (Knöpfe, Reiter, Suche, Symbol-Knöpfe) als Pille bzw. Kreis (--radius-pill), Personen rund (50 %).
+     „Mein Tag“ der Kinder hat eigene Stufen (kidday.css). */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
-  /* Personen-Streifen: 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
+  /* Personen-Streifen (.u-stripe in utils.css, schwebt als runder Strich in der Karte): 4 px an kleinen Kärtchen (Woche, Monat, Leisten), 6 px an großen Karten und Listen */
   --stripe: 4px;
   --stripe-l: 6px;
   /* Schriftgröße (Text; Symbole, Emojis und die große Uhr behalten eigene Größen). 12 px nur an den Stellen in fontXs.test.ts – nie in „Mein Tag“ oder für Kinder */
@@ -82,6 +82,10 @@
   --dur: 0.2s;
   --dur-slow: 0.4s;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* weich auslaufend, am Wand-iPad ausgewählt */
+  /* Personen oben klappen in „Alle“ ein (header-fold.css): Weg, Abstand von Person zu Person, sanft an beiden Enden */
+  --dur-fold: 0.5s;
+  --fold-step: 0.06s;
+  --ease-both: cubic-bezier(0.77, 0, 0.175, 1);
   --z-fab: 30;
   --z-popover: 40;
   --z-party: 80;
@@ -106,6 +110,8 @@
     --dur-fast: 0.01s;
     --dur: 0.01s;
     --dur-slow: 0.01s;
+    --dur-fold: 0.01s;
+    --fold-step: 0s;
   }
 }
 
@@ -121,7 +127,6 @@
   --line-2: #dce4e1;
   --text: #1c2b2f;
   --muted: #58696d;
-  --edge: #c2ccc8; /* Kante der Inhalte (Aufgaben-Karten) statt Schatten: ≥ 1,4:1 auf Karte und Spalte (theme.test.ts) */
   --accent: #bf3f33;
   --on-accent: #fff;
   --primary: #17414a;
@@ -155,7 +160,6 @@
   --line-2: rgba(255, 255, 255, 0.09);
   --text: #e6eeec;
   --muted: #8ba1a4;
-  --edge: #33494f;
   --accent: #ff6b5e;
   --on-accent: #1d1606;
   --primary: #e3b25a;

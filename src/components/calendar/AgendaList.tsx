@@ -63,7 +63,7 @@ export function AgendaList({ days, events }: { days: Date[]; events: CalendarEve
             return (
               <button
                 key={e.id}
-                className={`ag-item press${dimPast && isOver(e, now) ? ' past' : ''}${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
+                className={`ag-item u-stripe-l press${dimPast && isOver(e, now) ? ' past' : ''}${isSameDay(d, today) && isRunning(e, now) ? ' running' : ''}${color === FAMILY_COLOR ? ' fam' : ''}${clashes.has(e.id) ? ' clash' : ''}`}
                 aria-current={isSameDay(d, today) && isRunning(e, now) ? 'time' : undefined}
                 style={cssVars(eventVars(members, e))}
                 onClick={() => openEvent(e)}

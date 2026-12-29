@@ -31,6 +31,10 @@ describe('Geräte-Einstellungen', () => {
     expect(loadPrefs().start).toBe('normal'); // unbekannte Darstellung der Startseite
     store.set('pk.prefs', JSON.stringify({ start: 'compact' }));
     expect(loadPrefs().start).toBe('compact');
+    store.set('pk.prefs', JSON.stringify({ nav: 'winzig' }));
+    expect(loadPrefs().nav).toBe('normal'); // unbekannte Leiste
+    store.set('pk.prefs', JSON.stringify({ nav: 'compact' }));
+    expect(loadPrefs().nav).toBe('compact');
     store.set('pk.prefs', JSON.stringify({ awake: 'ja' }));
     expect(loadPrefs().awake).toBe(true); // Unsinn -> Standard (an)
     storePrefs({ ...DEFAULT_PREFS, awake: false });

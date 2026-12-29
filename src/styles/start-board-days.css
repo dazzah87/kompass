@@ -16,7 +16,9 @@
 /* Gesichter in der Kurzfassung („Schule“, „Aufgaben“): wer gemeint ist, sieht man auch ohne Lesen */
 .st-who {
   display: inline-flex;
-  gap: var(--space-md);
+  flex-wrap: wrap; /* drei Kinder mit drei Zeiten: lieber zwei Zeilen als eine abgeschnittene Zeit */
+  justify-content: flex-end;
+  gap: 0 var(--space-md);
 }
 .st-one {
   display: inline-flex;
@@ -38,6 +40,12 @@
     color: var(--text);
     font-size: var(--fs-2xl);
     font-weight: var(--fw-heavy);
+  }
+}
+/* Wand-iPad: neben dem Schild „Getrennt“ kleiner, sonst rutschen die Knöpfe rechts in eine zweite Zeile (header-people.css) */
+@media (min-width: 1001px) and (max-width: 1179px) {
+  .hdr.big-clock .hdr-title > h1.st-family:not(:last-child) {
+    font-size: var(--fs-xl);
   }
 }
 /* Übrige Bereiche: je eine Zeile ohne eigenen Rahmen – Name links, Kurzfassung rechts */

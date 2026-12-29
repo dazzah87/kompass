@@ -140,7 +140,9 @@ export const eventColor = (members: Member[], e: Who) => {
 export const eventVars = (members: Member[], e: Who): Record<string, string> => {
   const who = eventPeople(members, e);
   const color = { '--c': eventColor(members, e) };
-  if (who.length < 2) return color;
+  // eine Person: im hellen Design gerechnet wie bei mehreren – Safari 16 kennt die Formel im CSS (--crs) nicht und zeigte sonst eine andere Farbe
+  if (who.length === 1) return { ...color, '--who-l': stripeColor(who[0]!.color) };
+  if (!who.length) return color;
   const part = 100 / who.length;
   const bar = (paint: (color: string) => string) =>
     `linear-gradient(to bottom, ${who.map((m, i) => `${paint(m.color)} ${Math.round(i * part)}% ${Math.round((i + 1) * part)}%`).join(', ')})`;

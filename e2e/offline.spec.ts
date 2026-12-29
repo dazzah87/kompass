@@ -1,7 +1,7 @@
 // Letzter Stand bei Ausfall: Kompass-Rechner nicht erreichbar ⇒ die App zeigt weiter den zuletzt geladenen Stand
 // (mit Hinweis „Stand von …“), Blättern geht im Vorrat; abgemeldet ⇒ nichts bleibt auf dem Gerät.
 import { LIVE_PING_MS, LIVE_STALE_MS } from '../shared/live.ts';
-import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon, preparePage } from './helpers.ts';
+import { test, expect, auth, adminApi, IPAD, IPHONE, freshData, noon, preparePage, settled } from './helpers.ts';
 import { now } from './clock.ts';
 
 freshData();
@@ -167,4 +167,43 @@ test.describe('Live-Verbindung mit Herzschlag', () => {
       await expect.poll(() => streams).toBe(2);
     },
   );
+});
+
+// Wand-iPad (1024 px): neben „Eltern“ ist wenig Platz – das Schild darf die Knöpfe nicht in eine zweite Zeile schieben
+test.describe('Ausfall am Wand-iPad', () => {
+  test.use({ storageState: auth('wall') });
+  test('„Getrennt“ verschiebt nichts, die Startseite bleibt ganz sichtbar', { tag: '@safari' }, async ({ page }) => {
+    await page.clock.setSystemTime(new Date(2026, 8, 24, 12, 0)); // Donnerstag, 24. September: das längste Datum
+    await page.setViewportSize({ width: 1024, height: 748 });
+    const views = ['start', 'calendar', 'school', 'chores', 'lists', 'settings'];
+    // echte Schrift statt der breiteren Testschrift: mit ihr bräche das lange Datum schon ohne Schild um
+    const nunito = () => page.addStyleTag({ content: 'html * { font-family: var(--font) !important; }' });
+    const height = () => page.locator('.hdr').evaluate((e) => (e as HTMLElement).offsetHeight);
+    const before: Record<string, number> = {};
+    await page.goto('/#/start');
+    await nunito();
+    for (const v of views) {
+      await page.goto(`/#/${v}`);
+      await expect(page.locator('.parent-chip')).toBeVisible();
+      await settled(page);
+      before[v] = await height();
+    }
+    await page.goto('/#/start');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('pk.snapshot') !== null), { timeout: 10_000 }).toBe(true);
+    await page.route('**/api/**', (r) => r.abort('connectionrefused'));
+    await page.reload();
+    await nunito();
+    const chip = page.getByRole('button', { name: /^Getrennt · Stand/ });
+    await expect(chip).toBeVisible({ timeout: 10_000 });
+    await expect(chip).toContainText('Getrennt');
+    await page.screenshot({ path: 'test-results/offline-wand.png' });
+    for (const v of views) {
+      await page.goto(`/#/${v}`);
+      await settled(page);
+      await expect(chip).toBeVisible();
+      expect(await height(), v).toBe(before[v]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), v).toBe(true);
+    }
+    expect(before.start, 'Gegenprobe: vorher eine Zeile').toBeLessThan(80);
+  });
 });

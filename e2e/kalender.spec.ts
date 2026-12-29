@@ -403,7 +403,7 @@ test.describe('Kalender', () => {
     await expect(page.locator('.mkw')).toHaveCount(rows);
   });
 
-  test('„Aktualisieren“ in der Leiste: scheitert der Abruf, sagt ein Hinweis es', async ({ page }) => {
+  test('„Neu laden“ in der Leiste: scheitert der Abruf, sagt ein Hinweis es', async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     await page.route('**/api/calendars/refresh', (r) =>
@@ -413,7 +413,7 @@ test.describe('Kalender', () => {
     await expect(page.locator('.toast')).toContainText('Aktualisieren klappt gerade nicht');
   });
 
-  test('„Aktualisieren“ in der Leiste fragt auch nach einer neuen Kompass-Version', async ({ page }) => {
+  test('„Neu laden“ in der Leiste fragt auch nach einer neuen Kompass-Version', async ({ page }) => {
     // update() des Service Workers mitzählen – nur so lässt sich die Nachfrage beim Kompass-Rechner beobachten
     await page.addInitScript(() => {
       const w = window as unknown as { swChecks: number };

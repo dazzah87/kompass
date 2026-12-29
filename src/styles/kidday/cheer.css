@@ -120,10 +120,6 @@
 .cheer-spark svg {
   display: block;
 }
-/* Neue Stufe am selben Tag: erst der Kompass, danach „Befördert!“ */
-.kidday:has(.kid-cheer) .kid-party {
-  display: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   .cheer-ring,
   .cheer-face {

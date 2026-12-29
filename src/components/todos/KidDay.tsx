@@ -139,7 +139,16 @@ export function KidDay({ member, todos, soon = [], onClose }: { member: Member; 
       {welcome && view === 'list' && <KidWelcome total={count?.total ?? 0} ranks={settings.todos.ranks} onDone={() => setWelcome(false)} />}
       {soon.length > 0 && <KidCountdown list={soon} />}
       {goal && <KidGoal week={count?.week} goal={goal} />}
-      {ranks && <KidRank memberId={member.id} color={member.color} total={count?.total} seen={count?.seen ?? -1} week={count?.week ?? 0} />}
+      {ranks && (
+        <KidRank
+          memberId={member.id}
+          color={member.color}
+          total={count?.total}
+          seen={count?.seen ?? -1}
+          week={count?.week ?? 0}
+          hold={cheer}
+        />
+      )}
       <div className="kid-body">
         <Items todos={todos} routines={settings.todos.routines} just={just} later={later} onTap={tap} onTapAll={tapAll} />
         <div className="kid-actions">

@@ -10,6 +10,7 @@ import { canSpeak, speak } from '../../addons/tts/speak';
 import { RankMap } from './RankMap';
 
 /** seen = hoechste schon gefeierte Stufe (am Server, fuer alle Geraete gleich) */
+/** hold = der Kompass „Alles geschafft“ läuft: neue Stufe erst danach zeigen und ansagen */
 /** week = Sterne dieser Woche, als kleine Reihe (die große Zahl oben zeigt alle Sterne) */
 export function KidRank({
   memberId,
@@ -17,12 +18,14 @@ export function KidRank({
   total,
   seen,
   week,
+  hold = false,
 }: {
   memberId: string;
   color: string;
   total: number | undefined;
   seen: number;
   week: number;
+  hold?: boolean;
 }) {
   const { mutate: markSeen } = useRankSeen();
   const prev = useRef<number | undefined>(undefined);
@@ -35,13 +38,16 @@ export function KidRank({
       const p = promotion(prev.current, total, seen);
       if (p) {
         setParty(p);
-        if (canSpeak()) speak(promotedText(p.name)); // auch ohne Lesen: neue Stufe hören
         // sofort hier merken (kein zweites Mal, falls die Antwort dauert), dann am Server fuer alle Geraete
         markSeen({ memberId, index: rankFor(total).index });
       }
     }
     prev.current = total;
   }, [total, memberId, seen, markSeen]);
+  const shown = hold ? null : party;
+  useEffect(() => {
+    if (shown && canSpeak()) speak(promotedText(shown.name)); // auch ohne Lesen: neue Stufe hören
+  }, [shown]);
   const s = rankFor(total ?? 0);
   return (
     <>
@@ -68,18 +74,18 @@ export function KidRank({
         <ChevronRight className="kid-rank-more" size={28} aria-hidden />
       </button>
       {map && <RankMap total={total ?? 0} color={color} onClose={() => setMap(false)} />}
-      {party && (
+      {shown && (
         <button
           className="kid-party"
           onClick={() => setParty(null)}
-          aria-label={`Neue Stufe! Du bist jetzt ${party.name}. Tippe, um weiterzumachen.`}
+          aria-label={`Neue Stufe! Du bist jetzt ${shown.name}. Tippe, um weiterzumachen.`}
         >
           <span className="pic" aria-hidden>
-            {party.icon}
+            {shown.icon}
           </span>
           <b>Befördert!</b>
           <span>
-            Du bist jetzt <strong>{party.name}</strong>
+            Du bist jetzt <strong>{shown.name}</strong>
           </span>
           <small>Antippen zum Weitermachen</small>
         </button>

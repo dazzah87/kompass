@@ -1,10 +1,11 @@
 // iPhone: schmale Player-Leiste unten (Cover, Titel, AirPlay in Safari, Play/Pause). Antippen klappt die ganze Bühne als Fenster auf.
 import { useEffect, useState } from 'react';
-import { Airplay, Music, Pause, Play } from 'lucide-react';
+import { Airplay, Music } from 'lucide-react';
 import { plexCoverUrl } from '../apiPlex';
 import { radio } from '../lib/radio';
 import { Modal } from '../../../components/ui';
 import { Stage } from './Stage';
+import { PlayButton } from './PlayButton';
 import { Cover } from './stations';
 import { usePlayer } from './usePlayer';
 import { useMediaSession } from './mediaSession';
@@ -49,15 +50,7 @@ export function MiniPlayer() {
             <Airplay size={20} />
           </button>
         )}
-        <button
-          type="button"
-          className="btn icon home-play"
-          onClick={p.playing ? p.pause : p.play}
-          disabled={!p.title && !p.last}
-          aria-label={p.playing ? 'Pause' : p.last ? `${p.last.name} abspielen` : 'Abspielen'}
-        >
-          {p.playing ? <Pause size={20} /> : <Play size={20} />}
-        </button>
+        <PlayButton p={p} size={20} last={p.last} />
       </div>
       {open && (
         <Modal title="Player" onClose={() => setOpen(false)}>

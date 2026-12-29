@@ -10,12 +10,12 @@ test.describe('Bedienung im Alltag', () => {
   test('Neuer Termin und neue Aufgabe: Cursor steht gleich im Titel', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPAD);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Neu' }).click();
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
     const menu = page.getByRole('group', { name: 'Neu anlegen' });
     await menu.getByRole('button', { name: 'Termin' }).click();
     await expect(page.getByRole('dialog').getByLabel('Titel')).toBeFocused();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Neu' }).click();
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
     await menu.getByRole('button', { name: /Aufgabe/ }).click();
     await expect(page.getByRole('dialog').getByLabel('Titel')).toBeFocused();
   });
@@ -29,7 +29,7 @@ test.describe('Bedienung im Alltag', () => {
     try {
       await page.setViewportSize(IPAD);
       await page.goto('/#/vacation'); // „Nummer“ auch außerhalb von „Nummern“
-      await page.getByRole('button', { name: 'Neu' }).click();
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
       const menu = page.getByRole('group', { name: 'Neu anlegen' });
       await expect(menu.locator('.menu-item')).toHaveText(['Termin', 'To-Do', 'Lokales', 'Aufgabe']);
       // Symbole wie in der Leiste: Termin = Kalender, To-Do = Listen, Nummer = Nummern, Aufgabe = Aufgaben

@@ -48,9 +48,44 @@ test('iPhone: nur eingeschaltete Bereiche als Kacheln, Kopf öffnet den Bereich'
   await page.setViewportSize(IPHONE);
   await page.goto('/#/start');
   await expect(page.locator('.st-head h2')).toHaveText(['Heute', 'Aufgaben', 'Listen', 'Lokales']); // Schule steht in „Heute“
+  await expect(page.locator('.hdr-title h1')).toHaveText(/^\S+, \d+\. \S+$/); // Datum statt „Startseite“
   await page.locator('.st-head', { hasText: 'Aufgaben' }).click();
   await expect(page).toHaveURL(/#\/chores$/);
 });
+
+test(
+  'iPhone: Ganztägiges antippbar mit Person, „in 40 Min“ rot, abends der erste Termin von morgen',
+  { tag: '@safari' },
+  async ({ page }) => {
+    // ein Tag ohne die übrigen Testtermine
+    const day = new Date(+midweek() + 28 * 86400_000);
+    const at = (d: number, h: number, m = 0) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + d, h, m);
+    const add = (title: string, s: Date) =>
+      adminApi('/events', { title, start: s.toISOString(), end: new Date(+s + 1800_000).toISOString(), allDay: false, memberIds: ['m-1'] });
+    await add('Zahnarzt', at(0, 18));
+    await add('Kinderarzt', at(1, 9));
+    await add('Abendessen', at(1, 19));
+    const key = (d: number) => new Date(+at(d, 12)).toISOString().slice(0, 10);
+    await adminApi('/events', { title: 'Projekttag', start: key(0), end: key(1), allDay: true, memberIds: ['m-1'] });
+    await page.setViewportSize(IPHONE);
+    await page.clock.setFixedTime(at(0, 17, 20));
+    await page.goto('/#/start');
+    const tile = page.locator('.st-tile').first();
+    await expect(tile.locator('.st-in')).toHaveText('in 40 Min');
+    await expect(tile.locator('.st-in')).toHaveClass(/soon/);
+    const bar = tile.locator('.st-ev', { hasText: 'Projekttag' });
+    await expect(bar).toContainText('ganztägig');
+    await expect(bar.locator('.avatar')).toHaveCount(1);
+    await bar.click();
+    await expect(page.getByRole('dialog').getByLabel('Titel')).toHaveValue('Projekttag');
+    await page.clock.setFixedTime(at(0, 21));
+    await page.reload();
+    await expect(tile).toContainText('Heute steht nichts mehr an');
+    await expect(tile.locator('.st-in')).toHaveText('Morgen');
+    await expect(tile).toContainText('Kinderarzt');
+    await expect(tile).not.toContainText('Abendessen');
+  },
+);
 
 test('Schultag steht in „Heute“, Tipp öffnet den Stundenplan; ohne Kalender wieder eigene Kachel', async ({ page }) => {
   await page.clock.setSystemTime(new Date(midweek().setHours(7, 0))); // vor Schulbeginn an einem Schultag
@@ -315,10 +350,11 @@ test('Wand-iPad: auch mit allen Bereichen und Wetter bleibt alles im Bild', { ta
   await page.setViewportSize({ width: 1024, height: 670 });
   await expect.poll(cut).toBeLessThanOrEqual(1);
   await page.setViewportSize(WALL);
-  // Leiste: Neu-Knopf bleibt rund, „Aktualisieren“ gut zu treffen, nichts ragt heraus
+  // Leiste: Neu-Knopf bleibt rund, „Neu laden“ beschriftet und gut zu treffen, nichts ragt heraus
   const size = (sel: string) => page.locator(sel).evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
   expect(await size('.side .fab')).toEqual([64, 64]);
-  expect(await size('.side .side-tool')).toEqual([48, 48]);
+  await expect(page.locator('.side .side-tool')).toHaveText('Neu laden');
+  expect(await size('.side .side-tool')).toEqual([82, 56]);
   expect(await page.locator('.side').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
   // Vorfreude: gekürzt wird höchstens der Name, nie „in 5 Tagen“
   const when = page.locator('.bd-areas .st-vacation .st-split > :last-child');

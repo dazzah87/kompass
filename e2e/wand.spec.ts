@@ -305,7 +305,7 @@ test.describe('Wand-Display (Kinder)', () => {
     expect(seen.size).toBeGreaterThan(1);
     // gesperrt: kein „+“ (Leiste, Tage), keine Vorlagen, kein „+ Aufgabe“ – sie führten Kinder nur zur PIN
     await expect(page.locator('.tg')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Neu' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Neu', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Termin am / })).toHaveCount(0);
     // leere Stelle im Raster legt nichts an – freie Stelle suchen (sonntags ist die letzte Spalte heute, mit Beispielterminen)
     const col = page.locator('.tcol').last();
@@ -331,7 +331,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await pin.getByRole('button', { name: 'OK' }).click();
     await expect(page.locator('.add-todo').first()).toBeVisible();
     await expect(page.locator('.tpl-open').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Neu' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Neu', exact: true })).toBeVisible();
     await page.screenshot({ path: 'test-results/wand-eltern-ipad.png' });
     // gesperrt, aber Kinder dürfen anlegen ⇒ Knöpfe sichtbar
     await page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' }).click();
@@ -359,7 +359,7 @@ test.describe('Wand-Display (Kinder)', () => {
     await expect(page.getByRole('button', { name: 'Eltern-Modus beenden (sperren)' })).toBeVisible();
     await page.locator('.tg').click({ position: { x: 5, y: 5 } }); // Tafel ⇒ kein Verlängern
     expect(extends_).toHaveLength(0);
-    await page.getByRole('button', { name: 'Neu' }).click();
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
     await page.getByText('Termin', { exact: true }).click();
     const form = page.getByRole('dialog');
     const done = page.waitForResponse((r) => r.url().endsWith('/api/pin/extend'));

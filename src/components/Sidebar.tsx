@@ -83,8 +83,9 @@ export function Sidebar() {
       <KidDayButton />
       <MoreButton extra={extra} dot={problems.length > 0} />
       <div className="spacer" />
-      <button className="side-tool press" onClick={() => void refresh()} aria-label="Aktualisieren">
+      <button className="side-tool press" onClick={() => void refresh()}>
         <RefreshCw size={24} className={spin ? 'spin' : ''} />
+        <span className="nav-label">Neu laden</span>
       </button>
       {/* iPhone: in Einstellungen, Aufgaben und Listen kein runder Knopf (verdeckt Inhalte; dort gibt es eigene Anlege-Knöpfe) */}
       {/* Wand-iPad: nur nach Eltern-PIN (sonst führte er Kinder nur zur PIN-Abfrage) */}

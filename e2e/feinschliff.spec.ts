@@ -201,7 +201,7 @@ test.describe('Durchgang mit dem Taste-Skill (28.12.2026)', () => {
   test('iPhone: „Neuer Termin“ steht mittig und ragt nicht über den Rand', { tag: '@safari' }, async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await page.goto('/#/calendar');
-    await page.getByRole('button', { name: /^Neu/ }).first().click();
+    await page.getByRole('button', { name: 'Neu', exact: true }).click();
     await page.locator('.menu-item', { hasText: 'Termin' }).first().click();
     const box = (await page.locator('.modal').boundingBox())!;
     expect(Math.abs(box.x - (IPHONE.width - box.x - box.width))).toBeLessThanOrEqual(1);
@@ -237,7 +237,7 @@ test.describe('Durchgang mit Impeccable (28.12.2026)', () => {
     await page.setViewportSize(IPAD);
     await page.goto('/#/calendar');
     const open = async () => {
-      await page.getByRole('button', { name: /^Neu/ }).first().click();
+      await page.getByRole('button', { name: 'Neu', exact: true }).click();
       await page.locator('.menu-item', { hasText: 'Termin' }).first().click();
     };
     const dlg = page.getByRole('dialog', { name: 'Neuer Termin' });

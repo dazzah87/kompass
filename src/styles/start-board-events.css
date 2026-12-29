@@ -65,7 +65,7 @@
   gap: var(--space-xs);
   min-width: 44px;
   min-height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-weight: var(--fw-bold);
 }
 .bd-bar {
@@ -162,7 +162,7 @@
 .bd-in {
   grid-area: i;
   padding: var(--space-hair) var(--space-md);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   background: var(--primary);
   color: var(--on-primary);

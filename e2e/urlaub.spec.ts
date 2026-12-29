@@ -192,7 +192,7 @@ test.describe('Urlaubsansicht', () => {
     const arrow = await look('Weiter');
     await page.goto('/#/vacation');
     expect(await look('Einen Monat weiter')).toEqual(arrow);
-    // iPhone: der Zeitraum steht in einer Zeile zwischen den Pfeilen, die Seitenwahl liegt nicht darüber
+    // iPhone: der Zeitraum steht in einer Zeile zwischen den Pfeilen, die Seitenwahl steht darüber wie im Kalender und überdeckt nichts
     await page.setViewportSize(IPHONE);
     const at = async (l: Locator) => (await l.boundingBox())!;
     const [prev, title, next, tabs] = [
@@ -204,7 +204,7 @@ test.describe('Urlaubsansicht', () => {
     expect(title.x).toBeGreaterThanOrEqual(prev.x + prev.width);
     expect(next.x).toBeGreaterThanOrEqual(title.x + title.width);
     expect(title.height).toBeLessThan(prev.height);
-    expect(tabs.y).toBeGreaterThanOrEqual(next.y + next.height);
+    expect(prev.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
     await page.setViewportSize(IPAD);
     const first = page.locator('.ym h3').first();
     const before = await first.innerText();

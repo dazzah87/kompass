@@ -90,6 +90,51 @@ test.describe('Feinschliff', () => {
     },
   );
 
+  test('Kopfzeile ruhig beim Bereichswechsel: Suche und Inhalt überall auf derselben Höhe', { tag: '@safari' }, async ({ page }) => {
+    await adminApi('/settings', { features: { home: true, contacts: true, vacation: true } }, 'PUT');
+    const top = async (sel: string) => Math.round((await page.locator(sel).first().boundingBox())!.y);
+    // ohne Kalender-Knöpfe (die brauchen eine zweite Zeile) beginnt der Inhalt direkt unter der Titelzeile
+    const areas = ['start', 'chores', 'lists', 'vacation', 'contacts', 'home', 'settings'];
+    for (const [name, size] of Object.entries({ IPAD, IPHONE, wand: { width: 1024, height: 748 } })) {
+      await page.setViewportSize(size);
+      const search = new Set<number>();
+      const body = new Set<number>();
+      for (const a of areas) {
+        await page.goto(`/#/${a}`);
+        await expect(page.locator('.hdr-title h1')).toBeVisible();
+        search.add(await top('.hdr [aria-label="Suche"]'));
+        body.add(await top('.main-body'));
+      }
+      for (const a of ['calendar', 'school']) {
+        await page.goto(`/#/${a}`);
+        await page.locator('.hdr-ctrl').waitFor();
+        search.add(await top('.hdr [aria-label="Suche"]'));
+      }
+      expect([...search], `${name}: Suche`).toHaveLength(1);
+      expect([...body], `${name}: Inhalt`).toHaveLength(1);
+    }
+  });
+
+  test('iPhone: Personen-Knopf auch in Aufgaben; Datum ganz oder gar nicht', async ({ page }) => {
+    await page.setViewportSize(IPHONE);
+    await page.goto('/#/chores');
+    const cards = page.locator('.board > section');
+    await expect(cards.nth(1)).toBeVisible();
+    await page.getByRole('button', { name: 'Personen' }).click();
+    await page.locator('.popover').getByRole('button', { name: 'Nutzer 1' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Personen – gefiltert' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Nutzer 2' })).toHaveCount(0);
+    // schmales iPhone: das Datum verschwindet, statt abgeschnitten dazustehen
+    await page.setViewportSize({ width: 320, height: 640 });
+    const cut = await page.locator('.hdr-title').evaluate((t) => {
+      const box = t.getBoundingClientRect();
+      const d = t.querySelector('.hdr-day')!.getBoundingClientRect();
+      return { right: d.right <= box.right + 1, whole: d.bottom <= box.bottom + 1, gone: d.top >= box.bottom - 1 };
+    });
+    expect(cut.gone || (cut.right && cut.whole)).toBe(true);
+  });
+
   test('iPhone: Nummern-Vorschlag bricht nie mitten in der Nummer um', async ({ page }) => {
     await page.setViewportSize(IPHONE);
     await adminApi('/settings', { features: { contacts: true } }, 'PUT');

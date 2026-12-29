@@ -105,6 +105,10 @@ Nach vier Wochen ohne Benutzung schaltet Kompass Einkaufsliste, Stundenplan, Num
 Der Zeitraum ist der Knopf für Ansicht und „Heute“, die Personen liegen hinter einem Knopf. Die Uhrzeit steht nur in der Statusleiste.
 *Warum:* Vorher kostete die Kopfzeile drei Zeilen, bevor der erste Termin kam. Gewählt aus zwei Entwürfen.
 
+**Kopfzeile in jedem Bereich gleich** (29.12.2026)
+Eine Titelzeile, rechts immer an derselben Stelle Personen, Wetter und Suche; das Datum steht neben dem Titel. Am iPhone liegen die Personen überall hinter einem Knopf wie im Kalender. Nur Kalender und Schule haben darunter eine Zeile mit Knöpfen.
+*Warum:* Suche und Inhalt sprangen beim Wechsel des Bereichs, und am Wand-iPad kostete das Datum eine eigene Zeile.
+
 ## Datenschutz und fremde Dienste
 
 **Alles nach draußen ist anfangs aus** (Grundregel)

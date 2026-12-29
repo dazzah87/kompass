@@ -13,6 +13,7 @@ import { MemberPicker, Modal, FieldGroup, MultiMemberPicker, Switch } from '../u
 import { RemindPicker } from './RemindPicker';
 
 const LIST_TITLE: Record<TodoList, string> = { chores: 'Neue Aufgabe', todo: 'Neues To-Do', shopping: 'Auf die Einkaufsliste' };
+const EDIT_TITLE: Record<TodoList, string> = { chores: 'Aufgabe bearbeiten', todo: 'To-Do bearbeiten', shopping: 'Einkauf bearbeiten' };
 const TITLE_HINT: Record<TodoList, string> = {
   chores: 'Was? z. B. Müll rausbringen',
   todo: 'Was? z. B. Pass verlängern',
@@ -77,7 +78,7 @@ export function TodoModal({
     onClose();
   };
   return (
-    <Modal title={todo ? 'Bearbeiten' : LIST_TITLE[list]} onClose={onClose}>
+    <Modal title={todo ? EDIT_TITLE[list] : LIST_TITLE[list]} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

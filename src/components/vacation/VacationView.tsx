@@ -81,6 +81,14 @@ export function VacationView() {
   return (
     <div className="vacation">
       <div className="vac-head">
+        <div className="seg" role="tablist" aria-label="Seite">
+          <button role="tab" aria-selected={page === 'year'} className="press" onClick={() => setPage('year')}>
+            Jahr
+          </button>
+          <button role="tab" aria-selected={page === 'plan'} className="press" onClick={() => setPage('plan')}>
+            Planen
+          </button>
+        </div>
         <div className="period">
           <button className="ctl press" onClick={() => setShift(shift - 1)} aria-label="Einen Monat zurück">
             <ChevronLeft size={20} />
@@ -95,14 +103,6 @@ export function VacationView() {
             Ab heute
           </button>
         )}
-        <div className="seg" role="tablist" aria-label="Seite">
-          <button role="tab" aria-selected={page === 'year'} className="press" onClick={() => setPage('year')}>
-            Jahr
-          </button>
-          <button role="tab" aria-selected={page === 'plan'} className="press" onClick={() => setPage('plan')}>
-            Planen
-          </button>
-        </div>
         <span className="grow" />
         {add && (
           <button className="btn sm" onClick={() => add(today, addDay(today, 6))}>

@@ -12,16 +12,16 @@ const GROWN: Record<string, number> = {
   'src/components/ui.tsx': 261,
   'src/styles/calendar.css': 1359,
   'src/styles/components.css': 442,
-  'src/styles/contacts.css': 572,
+  'src/styles/contacts.css': 569,
   'src/styles/family.css': 268,
   'src/styles/forms.css': 580,
   'src/styles/home.css': 774,
   'src/styles/kidday.css': 690,
-  'src/styles/layout.css': 909,
+  'src/styles/layout.css': 896,
   'src/styles/settings.css': 686,
   'src/styles/start.css': 272,
   'src/styles/theme.css': 333,
-  'src/styles/vacation.css': 716,
+  'src/styles/vacation.css': 712,
 };
 
 /** Erlaubte Zeilen einer Datei */

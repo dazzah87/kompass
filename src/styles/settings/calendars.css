@@ -117,6 +117,7 @@
   container-type: inline-size;
 }
 .set-row > .grow {
+  text-wrap: balance; /* der Hinweis steht als Text darin, an ihm selbst wirkt es nicht */
   flex: 1 1 160px;
   min-width: 0;
 }

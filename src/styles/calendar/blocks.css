@@ -1,4 +1,4 @@
-/* Uhrzeit fett: bei kurzen Terminen einzeilig vor dem Titel, sonst einheitlich „von – bis“ in eigener Zeile darueber; Titel eine Stufe kleiner, damit er meist ganz passt */
+/* Uhrzeit leiser als der Titel (das Raster zeigt die Zeit schon): bei kurzen Terminen einzeilig vor dem Titel, sonst einheitlich „von – bis“ in eigener Zeile darueber; Titel eine Stufe kleiner, damit er meist ganz passt */
 .blk:not(.short) {
   padding: var(--space-xs) var(--space-sm);
 }
@@ -21,7 +21,7 @@
   display: inline;
   margin: 0;
   font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-medium);
   color: var(--evtext);
   word-break: normal; /* Ziffern nie mitten in „15:00“ trennen */
   overflow-wrap: normal;

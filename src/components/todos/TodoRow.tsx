@@ -128,17 +128,17 @@ export function TodoRow({
               )}
               {t.repeat !== 'none' && (
                 <span>
-                  <Repeat size={12} className="u-ic-inline" /> {TODO_REPEAT_LABEL[t.repeat]}
+                  <Repeat size={14} className="u-ic-inline" /> {TODO_REPEAT_LABEL[t.repeat]}
                 </span>
               )}
               {routine && (
                 <span>
-                  <Clock size={12} className="u-ic-inline" /> {later && routine.from ? `ab ${routine.from}` : routine.name}
+                  <Clock size={14} className="u-ic-inline" /> {later && routine.from ? `ab ${routine.from}` : routine.name}
                 </span>
               )}
               {t.remind && (
                 <span>
-                  <Bell size={12} className="u-ic-inline" /> {remindLabel(t)}
+                  <Bell size={14} className="u-ic-inline" /> {remindLabel(t)}
                 </span>
               )}
               {t.noStar && <span>Ohne Stern</span>}

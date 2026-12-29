@@ -13,7 +13,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 
 ## Identität
 
-- **Petrol und Messing auf Kartenpapier.** Petrol für Leiste und Knöpfe, Messing für Hinweise und den Eltern-Modus, ein heller, leicht grüner Papiergrund. Im Dunkeln dieselbe Familie, nicht ihr Gegenteil.
+- **Petrol und Messing auf Kartenpapier.** Petrol für Leiste und Knöpfe, Messing für Hinweise und den Eltern-Modus, ein heller, leicht grüner Papiergrund. Im Dunkeln dieselbe Familie, nicht ihr Gegenteil: Gewähltes und Knöpfe in hellem Petrol, Messing nur für Leisten-Pfeil, „Neu“, Sonne und Hinweise.
 - **Rot heißt Heute oder Jetzt.** Bei Knöpfen ist Rot nur für Löschen erlaubt.
 - **Personen haben ihre Farbe.** Sie liegt immer auf neutralem Grund (`--evbase`), damit zwei Personen nebeneinander lesbar bleiben.
 - **Eine Schrift (Nunito).** Rangfolge entsteht über Größe und Stärke, nicht über weitere Schriften. Inter wurde ausprobiert und verworfen.
@@ -48,6 +48,7 @@ Bis zur Beta darf sich das Design ändern (`CLAUDE.md`). Was sich ändert, ände
 
 ## Verworfen
 
+- **Messing für alles Gewählte im dunklen Design** (bis 29.12.2026): Uhr, Reiter, Schalter und Knöpfe leuchteten gleichzeitig, das Auge fand keinen Halt.
 - **Startseite, Entwurf A mit großen Titeln** (29.12.2026): Beginn und Titel in einer Zeile mit 22 px, ohne Ende, lange Titel gekürzt. Gewählt: Entwurf B mit ganzen Titeln, dort die Startzeit nicht extra groß.
 - **Schriften Geist und Geist Mono** (29.12.2026): an der Startseite gezeigt, teils besser lesbar, der Nutzer bleibt trotzdem bei Nunito.
 - **Leiste: helle Pille hinter dem Symbol des offenen Bereichs** (29.12.2026): als Entwurf neben dem Messing-Pfeil gezeigt. Gewählt: der Pfeil bleibt.

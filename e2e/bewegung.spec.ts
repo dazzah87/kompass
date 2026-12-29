@@ -28,6 +28,9 @@ const addTodo = async (page: Page, title: string) => {
       }),
     title,
   );
+  // Erst wenn die Ansicht steht: Mitten im Nachladen von „Aufgaben“ neu laden bricht das Nachladen ab, darauf lädt die App selbst
+  // neu (lazy.tsx) und kommt dem Test in die Quere (Safari: „Frame load interrupted“)
+  await expect(page.locator('.board')).toBeVisible();
   await page.reload();
   const row = page.locator('.item', { hasText: title });
   await expect(row).toBeVisible();

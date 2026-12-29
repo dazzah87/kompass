@@ -7,6 +7,7 @@ import { formatDuration, type PlexItem, type PlexKind, type PlexSort, type PlexT
 import { plexApi, plexCoverUrl } from '../apiPlex';
 import { errMsg } from '../../../lib/mutationErrors';
 import { radio, shuffled } from '../lib/radio';
+import type { Open } from '../lib/jump';
 import { SlideMark } from '../../../components/SlideMark';
 
 const ICON = { album: Disc3, artist: UserRound };
@@ -18,7 +19,6 @@ export const plexList = (kind: PlexKind, sort: PlexSort = kind === 'album' ? alb
   queryFn: () => plexApi.browse(kind, sort),
   staleTime: 5 * 60_000,
 });
-type Open = { kind: PlexKind; id: string };
 
 function Art({ item, size }: { item: Pick<PlexItem, 'kind' | 'cover'>; size?: 'lg' }) {
   const [broken, setBroken] = useState(false);
@@ -131,9 +131,9 @@ function Detail({ open, onOpen, onBack, back }: { open: Open; onOpen: (o: Open) 
   );
 }
 
-/** Ein Plex-Reiter: Kacheln, darin blättern (Interpret ⇒ Album ⇒ Titel) und zurück */
-export function PlexShelf({ kind }: { kind: PlexKind }) {
-  const [path, setPath] = useState<Open[]>([]);
+/** Ein Plex-Reiter: Kacheln, darin blättern (Interpret ⇒ Album ⇒ Titel) und zurück. `start`: gleich geöffnet (Sprung vom Player) */
+export function PlexShelf({ kind, start }: { kind: PlexKind; start?: Open }) {
+  const [path, setPath] = useState<Open[]>(start ? [start] : []);
   const [sort, setSort] = useState<PlexSort>(kind === 'album' ? albumSort : 'title');
   const q = useQuery(plexList(kind, sort));
   const top = path[path.length - 1];

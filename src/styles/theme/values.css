@@ -2,7 +2,7 @@
    Design „Kompass“: Seekarte statt Bilderbuch.
    Petrol-Leiste, kuehles Kartenpapier, Rot nur fuer Nadel/Jetzt, Messing als Zier.
    Personenfarben (Pastell) bleiben die einzigen bunten Flaechen.
-   Rolle „gewählt/aktiv“ (Knöpfe, gewählte Ansicht, Schalter): --primary/--on-primary – hell Petrol, dunkel Messing.
+   Rolle „gewählt/aktiv“ (Knöpfe, gewählte Ansicht, Schalter): --primary/--on-primary – hell Petrol, dunkel helles Petrol.
    ========================================================================== */
 /* Schrift „Nunito“ (SIL Open Font License, src/styles/fonts/OFL-Nunito.txt): freundlich und rund, gut lesbar fuer Kinder.
    Liegt der App bei (kein Abruf aus dem Internet) und wird vom Service Worker fuer den Offline-Betrieb gemerkt. */
@@ -163,8 +163,8 @@
   --muted: #8ba1a4;
   --accent: #ff6b5e;
   --on-accent: #1d1606;
-  --primary: #e3b25a;
-  --on-primary: var(--on-brass);
+  --primary: #8dbfc6; /* helles Petrol: Messing bleibt für Leisten-Pfeil, „Neu“, Sonne und Hinweise (Nutzer, 29.12.2026) */
+  --on-primary: #0c171a;
   --side-text: #9dbbbe;
   --side-active: #ffffff;
   --evmix: 36%;

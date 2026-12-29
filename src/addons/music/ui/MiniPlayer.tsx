@@ -54,7 +54,7 @@ export function MiniPlayer() {
       </div>
       {open && (
         <Modal title="Player" onClose={() => setOpen(false)}>
-          <Stage id="home-music-sheet" />
+          <Stage id="home-music-sheet" onJump={() => setOpen(false)} />
         </Modal>
       )}
     </>

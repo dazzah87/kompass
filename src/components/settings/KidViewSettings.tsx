@@ -74,7 +74,11 @@ export function KidViewSettings() {
                 </SetRow>
                 <SetRow
                   title="Taschengeld"
-                  hint={g.allowance ? `${euro(g.allowance)} fürs Erreichen, auszahlen macht ihr selbst` : 'Freiwillig, leer heißt ohne'}
+                  hint={
+                    g.allowance
+                      ? `${euro(g.allowance)}, wenn das Ziel erreicht ist. Auszahlen macht ihr selbst`
+                      : 'Freiwillig, leer heißt ohne'
+                  }
                 >
                   <AllowanceInput
                     value={g.allowance}
